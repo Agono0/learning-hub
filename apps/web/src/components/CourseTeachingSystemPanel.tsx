@@ -208,7 +208,9 @@ export function CourseTeachingSystemPanel({
   if (failed) {
     return (
       <Panel className="space-y-3 rounded-3xl" dir={t.dir}>
-        <p className="text-sm text-rose-700">{t.t('tch.error')}</p>
+        <p role="alert" className="text-sm text-rose-700">
+          {t.t('tch.error')}
+        </p>
         <Button onClick={() => void load()}>{t.t('tch.error')}</Button>
       </Panel>
     )
@@ -300,7 +302,11 @@ export function CourseTeachingSystemPanel({
               <div key={profile.id} className="rounded-2xl bg-neutral-50 p-3 text-sm">
                 <p className="font-medium">{profile.label}</p>
                 <p className="text-neutral-600">{profile.blurb}</p>
-                <Button className="mt-2" disabled={saving} onClick={() => void useProfile(profile.id)}>
+                <Button
+                  className="mt-2"
+                  disabled={saving}
+                  onClick={() => void useProfile(profile.id)}
+                >
                   {t.t('tch.mine.applyProfile')}
                 </Button>
               </div>

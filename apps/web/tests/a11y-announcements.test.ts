@@ -53,7 +53,15 @@ describe('live announcements (4.1.3)', () => {
       expect(laneEn[key], `en ${key}`).toBeTruthy()
       expect(laneAr[key], `ar ${key}`).toBeTruthy()
       // The Arabic must carry the same placeholders as the English, or the line throws when spoken.
-      const placeholders = (text: string) => (text.match(/\{[a-zA-Z]+\}/g) ?? []).sort()
+      // A placeholder can also arrive as an ICU selector: `{count, plural, ...}` names `count`
+      // exactly as `{count}` does (packages/core/src/i18n/plural.ts renders both), so the argument
+      // name is read whether the next character is `}` or a comma. Reading only `{name}` reported
+      // the plural Arabic line for l11b.replace.announce.ran as carrying no placeholder at all.
+      const placeholders = (text: string) =>
+        Array.from(
+          text.matchAll(/\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*[,}]/g),
+          (m) => `{${m[1]}}`,
+        ).sort()
       expect(placeholders(laneAr[key]!), `ar ${key}`).toEqual(placeholders(laneEn[key]!))
     }
   })
