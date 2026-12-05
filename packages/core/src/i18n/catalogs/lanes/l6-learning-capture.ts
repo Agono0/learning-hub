@@ -464,6 +464,9 @@ export const en: Record<string, string> = {
     'Ending it records the session with no tracked work minutes, because the timer was lost.',
   'l6.studyTimer.stillOpen.end': 'End it now',
   'l6.studyTimer.stillOpen.fresh': 'Start fresh from here',
+  // Today's list: a row that has not ended has no tracked minutes, so it says what is true of it
+  // instead of printing the zero the server holds for an open session.
+  'l6.studyTimer.stillOpen.row': 'still open',
   'l6.studyTimer.openFor.minutes': '{n} min',
   'l6.studyTimer.openFor.hours': '{n} hours',
   'l6.studyTimer.openFor.days': '{n} days',
@@ -906,8 +909,7 @@ export const en: Record<string, string> = {
   'l6.rpage.surveyHeading': 'Survey heading.',
   'l6.rpage.guidingQuestion': 'How or why does “{heading}” work, and what is its key takeaway?',
   'l6.rpage.addQuestion': 'Add question',
-  'l6.rpage.noQuestions':
-    'No guiding questions yet — add one above or use “{add}” on a {heading}',
+  'l6.rpage.noQuestions': 'No guiding questions yet — add one above or use “{add}” on a {heading}',
   'l6.rpage.cancel': 'Cancel',
   'l6.rpage.answerQuestions': 'Answer your guiding questions as you read:',
   'l6.rpage.reciteHint':
