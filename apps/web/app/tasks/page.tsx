@@ -386,7 +386,19 @@ export default function TasksPage() {
   }, [displayTasks, cursorIndex, openTaskId, completeM])
 
   const loading = tasksQ.isLoading || tagsQ.isLoading || projectsQ.isLoading || sectionsQ.isLoading
-  const loadError = tasksQ.error ?? tagsQ.error ?? projectsQ.error ?? sectionsQ.error
+  // The read that builds the list is the only one whose failure makes "your list is empty" a lie, so
+  // it is the only one that may take the list's place. A failed label read is stated above the list
+  // instead: hiding a list that did load would be the same mistake the other way round.
+  const listError = tasksQ.error
+  const labelError = tagsQ.error ?? projectsQ.error ?? sectionsQ.error
+
+  /** Re-runs the four reads the list and its labels come from, after one of them failed. */
+  const retryReads = () => {
+    void tasksQ.refetch()
+    void tagsQ.refetch()
+    void projectsQ.refetch()
+    void sectionsQ.refetch()
+  }
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
@@ -431,10 +443,11 @@ export default function TasksPage() {
         </Link>
       </div>
 
-      {loadError !== null && (
+      {labelError !== null && listError === null && !loading && (
         <div className="mb-4">
-          <Callout tone="danger" title="Tasks could not be loaded">
-            Pull to refresh, or check your data folder.
+          <Callout tone="danger" title="Some labels could not be loaded">
+            Tags, projects or sections did not arrive, so rows may be missing their names. The list
+            itself loaded.
           </Callout>
         </div>
       )}
@@ -457,6 +470,16 @@ export default function TasksPage() {
             </li>
           ))}
         </ul>
+      ) : listError !== null ? (
+        <Callout tone="danger" title="Tasks could not be loaded">
+          <p>
+            Your list was not read, so nothing on this screen says whether you have any tasks. Try
+            again, or check your data folder.
+          </p>
+          <Button variant="secondary" onClick={retryReads} className="mt-2">
+            Try again
+          </Button>
+        </Callout>
       ) : tasks.length === 0 ? (
         <EmptyState icon={<ListChecks className="size-8" aria-hidden />} title="Your list is empty">
           Add the first task above — #tags, +projects, 10m estimates and @due dates all work in one
