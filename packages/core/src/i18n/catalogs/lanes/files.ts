@@ -158,6 +158,7 @@ import { en as en_l15_security_settings } from './l15-security-settings'
 import { en as en_l15b_admin_console } from './l15b-admin-console'
 import { en as en_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin'
 import { en as en_l18_ocr_text_layer } from './l18-ocr-text-layer'
+import { en as en_l18_review_mode } from './l18-review-mode'
 import { en as en_l18_terms_glossary } from './l18-terms-glossary'
 import { en as en_l18_terms_glossary_S6_I } from './l18-terms-glossary-S6-I'
 import { en as en_l19_vault_shred } from './l19-vault-shred'
@@ -449,6 +450,7 @@ import { ar as ar_l15_security_settings } from './l15-security-settings.ar'
 import { ar as ar_l15b_admin_console } from './l15b-admin-console.ar'
 import { ar as ar_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin.ar'
 import { ar as ar_l18_ocr_text_layer } from './l18-ocr-text-layer.ar'
+import { ar as ar_l18_review_mode } from './l18-review-mode.ar'
 import { ar as ar_l18_terms_glossary } from './l18-terms-glossary.ar'
 import { ar as ar_l18_terms_glossary_S6_I } from './l18-terms-glossary-S6-I.ar'
 import { ar as ar_l19_vault_shred } from './l19-vault-shred.ar'
@@ -751,6 +753,7 @@ export const LANE_FILES: Record<
   'l15b-admin-console': { en: en_l15b_admin_console, ar: ar_l15b_admin_console },
   'l15c-c8-workspace-admin': { en: en_l15c_c8_workspace_admin, ar: ar_l15c_c8_workspace_admin },
   'l18-ocr-text-layer': { en: en_l18_ocr_text_layer, ar: ar_l18_ocr_text_layer },
+  'l18-review-mode': { en: en_l18_review_mode, ar: ar_l18_review_mode },
   'l18-terms-glossary': { en: en_l18_terms_glossary, ar: ar_l18_terms_glossary },
   'l18-terms-glossary-S6-I': { en: en_l18_terms_glossary_S6_I, ar: ar_l18_terms_glossary_S6_I },
   'l19-vault-shred': { en: en_l19_vault_shred, ar: ar_l19_vault_shred },

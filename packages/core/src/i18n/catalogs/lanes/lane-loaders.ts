@@ -160,6 +160,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'l15b-admin-console': () => import('./l15b-admin-console'),
   'l15c-c8-workspace-admin': () => import('./l15c-c8-workspace-admin'),
   'l18-ocr-text-layer': () => import('./l18-ocr-text-layer'),
+  'l18-review-mode': () => import('./l18-review-mode'),
   'l18-terms-glossary': () => import('./l18-terms-glossary'),
   'l18-terms-glossary-S6-I': () => import('./l18-terms-glossary-S6-I'),
   'l19-vault-shred': () => import('./l19-vault-shred'),
