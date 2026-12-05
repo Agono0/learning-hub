@@ -5,114 +5,134 @@
   <img src="docs/assets/brand/banner-light.png" alt="Learning HUB: learn anything, keep it for good" width="100%">
 </picture>
 
-**Every high-effect learning method from the literature — in one local-first app you own.**
+**A local-first learning workspace: spaced repetition, courses, reading, notes and practice studios over one SQLite file.**
 
-Spaced repetition (FSRS-6) · retrieval practice · interleaving · elaboration · teach-back · memory palaces ·
-calibration training · AI-generated curricula · motivation & habit science · an idea inbox · a full MCP server
-so any AI agent can run your study session.
+Spaced repetition (FSRS-6) · courses with mastery gates · reading and annotation · notes, pages and databases ·
+practice studios · exam simulation · focus sessions and tasks · an MCP server, a CLI and a headless REST API over
+the same engine.
 
-[![CI](https://github.com/Agono0/learning-hub/actions/workflows/ci.yml/badge.svg 'CI status')](https://github.com/Agono0/learning-hub/actions/workflows/ci.yml)
+[![CI](https://github.com/Agono0/learning-hub/actions/workflows/ci.yml/badge.svg 'CI status, main only')](https://github.com/Agono0/learning-hub/actions/workflows/ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg 'Proprietary, all rights reserved')](./LICENSE)
-[![Node](https://img.shields.io/badge/node-%E2%89%A524-blue 'Node 24+')](https://nodejs.org)
-[![MCP](https://img.shields.io/badge/MCP-274%20tools-8a2be2 'Model Context Protocol server')](#connect-any-ai-agent-mcp)
+[![Node](https://img.shields.io/badge/node-%E2%89%A524-blue 'Node 24 or newer')](https://nodejs.org)
 
-[Quickstart](#quick-start) · [Screenshots](#-see-it) · [Learning science](#-built-on-learning-science) ·
-[For AI agents](#connect-any-ai-agent-mcp) · [Contributing](#-contributing) · [Docs](#-documentation)
+[Quick start](#quick-start) · [What is in the tree](#what-is-in-the-tree) · [Agent surfaces](#agent-surfaces-mcp-cli-and-rest) ·
+[Checking your work](#checking-your-work) · [Documentation](#documentation)
 
 </div>
 
 ---
 
-## Why Learning HUB?
+## What this is
 
-Most study apps pick **one** technique and stop. Learning HUB implements the _whole_ evidence base — ~120
-primary studies up to 2026, mapped to code in [docs/PLAN-RESEARCH.md](docs/PLAN-RESEARCH.md) — and makes them
-work **together**: a hypercorrection engine feeds your FSRS queue, calibration training reads your revlog,
-focus sessions fight tab-switching with a friction gate, and every claim is computable from your own data.
+Learning HUB is a study app that grew into a workspace, and the tree is the honest description of it: 287 page
+routes and 1,054 API route handlers under `apps/web/app`, 606 table declarations and 424 numbered migrations (the
+highest numbered 713) in `packages/db`, 274 MCP tools and 94 CLI commands over the same engine.
 
-**Local-first. Your data never leaves the machine.** One SQLite file (`data/learning-hub.db`, 94 tables, 29
-idempotent migrations) powers every surface: the web app, Windows/Android native shells, the CLI, the headless
-REST server, and the MCP server. No accounts, no cloud, no telemetry. (Optional end-to-end-encrypted sync is a
-module you can turn on.)
+The spine is still one card, graded once. Every surface calls `executeReview()` in
+`packages/db/src/review-service.ts`: one transaction updates the FSRS card, appends to `revlog`, awards XP, moves
+the streak and writes the Elo/BKT mastery event, then emits `review.completed` on the core event bus. The web app,
+the headless server, the MCP server and the CLI all drive that one path, which is why the same grade produces the
+same outcome from any of them.
 
-**Agent-native.** 274 built-in MCP tools mean Claude, Cursor, Cline or any MCP client can list what's due, run a review
-session, grade it, plan your curriculum, or audit your calibration — the same engine, the same DB, the same
-canonical grading path as the UI.
+Around that spine the tree holds:
 
-**AI optional, never required.** `none` is the default provider; every AI surface has a structured manual
-alternative and a copy-paste prompt transport (see [below](#ai-is-optional-not-required)).
+- **Review** (`/review`, `/decks`, `/cards`, `/review-ahead`): FSRS-6 scheduling with a 21-parameter optimizer, a
+  card linter, cloze and the other card formats, interleaved sessions, and Anki import and export.
+- **Courses** (`/courses/**`, `/course-authoring`, `/curriculum`): a catalogue, question banks, lessons, a
+  gradebook, placement, certificates and mastery gates, authored by hand or generated from a topic or a PDF.
+- **Reading** (`/reading/**`): a library, highlights, ink annotation, split view, and triage into cards.
+- **Notes and pages** (`/notes/**`, `/pages/**`, `/databases`, `/graph`): a page tree with a block editor,
+  databases, backlinks, a knowledge graph and print layouts.
+- **Practice studios** (`/practice-studio`, `/cognitive-load`, `/knowledge-space`, `/metacognition`,
+  `/complex-problem-solving`, `/palace`, `/arena-3d` and the rest of the studio routes): the research-backed
+  exercises that are not plain flashcards.
+- **Exams** (`/exam-sim/**`, `/exam-prep`): timed sittings, papers, dates, disputes and results.
+- **Focus and tasks** (`/focus`, `/tasks`, `/planner`, `/weekly`): a focus timer with a friction gate, a task
+  domain, and a plan for the day.
+- **Groups** (`/leagues`, `/shared`, `/collections`, `/marketplace`): shared decks and courses, leagues and study
+  rooms.
 
-## 👀 See it
+Two maps of the same tree: `docs/learning-science.md` ties each technique to the code that implements it, and
+`docs/product-spec/00-README.md` is the product backlog, one ID per feature with the files it touches.
 
-The app ships in the **Atelier** palette by default: warm cream canvas, clay-coral accent and a serif display
-face for headings, with a matching dark mode. Six more palettes (Calm, Forest, Ocean, Sunset, Blossom,
-Midnight) live under Settings. Screenshots below use sample data and are generated from a production build by
-[`scripts/readme-shots.mjs`](scripts/readme-shots.mjs).
+## See it
+
+The default palette is **Atelier**: warm cream canvas, clay-coral accent and a serif display face for headings, with
+a matching dark mode. Six more palettes live in `apps/web/src/lib/palettes.ts` (Calm, Forest, Ocean, Sunset,
+Blossom, Midnight) and are picked under Settings. The shots below come from a production build through
+`scripts/readme-shots.mjs`.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/screenshots/dashboard-light.png" alt="Dashboard, light"><br><b>Dashboard</b>: due cards, streak, XP level, focus goal and a 60-second quick review.</td>
-    <td width="50%"><img src="docs/assets/screenshots/dashboard-dark.png" alt="Dashboard, dark"><br><b>Dark mode</b>: the same layout on warm ink surfaces.</td>
+    <td width="50%"><img src="docs/assets/screenshots/dashboard-light.png" alt="Dashboard, light"><br><b>Dashboard</b></td>
+    <td width="50%"><img src="docs/assets/screenshots/dashboard-dark.png" alt="Dashboard, dark"><br><b>Dark mode</b></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/assets/screenshots/review-light.png" alt="Review"><br><b>Review</b>: pick a deck or interleave several, then grade with the keyboard.</td>
-    <td width="50%"><img src="docs/assets/screenshots/decks-light.png" alt="Decks and cards"><br><b>Decks &amp; Cards</b>: Leitner boxes, tag and state filters, inline editing.</td>
+    <td width="50%"><img src="docs/assets/screenshots/review-light.png" alt="Review"><br><b>Review</b></td>
+    <td width="50%"><img src="docs/assets/screenshots/courses-light.png" alt="Courses"><br><b>Courses</b></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/assets/screenshots/analytics-light.png" alt="Analytics"><br><b>Analytics</b>: true retention, learning score, forecast and review heatmap.</td>
-    <td width="50%" align="center"><img src="docs/assets/screenshots/dashboard-phone.png" alt="Dashboard on a phone" height="420"><br><b>Phone</b>: the same app on a 390 px screen.</td>
+    <td width="50%"><img src="docs/assets/screenshots/decks-light.png" alt="Decks and cards"><br><b>Decks and cards</b></td>
+    <td width="50%" align="center"><img src="docs/assets/screenshots/dashboard-phone.png" alt="Dashboard on a phone" height="420"><br><b>Phone</b></td>
   </tr>
 </table>
 
-More screens (Courses, Focus, Notes, Settings) are in [`docs/assets/screenshots/`](docs/assets/screenshots/).
-Older research-studio screenshots (knowledge space, cognitive load, metacognition) are in
-[`docs/screenshots/`](docs/screenshots/) and predate the Atelier palette.
-
-## 🧪 Built on learning science
-
-Every feature cites its literature, in code and in [docs/learning-science.md](docs/learning-science.md). A few of the engines:
-
-| Technique                                              | Researchers                                  | Where                                                  |
-| ------------------------------------------------------ | -------------------------------------------- | ------------------------------------------------------ |
-| Spaced repetition (FSRS-6, 21-parameter optimizer)     | Tsay et al. 2023 · ts-fsrs                   | `packages/core/src/fsrs`                               |
-| Retrieval practice & successive relearning             | Roediger & Karpicke 2006 · Rawson & Dunlosky | `packages/core/src/practice`, `successive-relearning`  |
-| Interleaving & structural invariance                   | Rohrer & Taylor 2007                         | `packages/core/src/interleaving`                       |
-| Hypercorrection of high-confidence errors              | Butterfield & Metcalfe 2001                  | `packages/core/src/metacognition`                      |
-| Calibration (Brier decomposition, Goodman-Kruskal γ)   | Murphy 1973 · Nelson & Narens 1990           | `packages/core/src/metacognition`, `analytics`         |
-| Bayesian knowledge tracing + Elo                       | Corbett & Anderson 1995 · Pelánek            | `packages/core/src/bkt`, `elo`                         |
-| Cognitive load theory & element interactivity          | Sweller 1988/2011 · Cowan 2001               | `packages/core/src/cognitive-load`, `interactivity`    |
-| Reflective equilibrium & fox/hedgehog forecasting      | Rawls · Tetlock                              | `packages/core/src/equilibrium`                        |
-| Complex problem solving (micro-worlds)                 | Dörner 1996                                  | `packages/core/src/complex-problem-solving`            |
-| Knowledge space theory (adaptive assessment)           | Doignon & Falmagne 1985/1999                 | `packages/core/src/knowledge-space`                    |
-| Dual coding & multimedia                               | Paivio 1971/1986 · Mayer 2001                | `packages/core/src/dualcoding`                         |
-| Memory palaces / method of loci                        | leg. Simonides · Maguire et al. 2003         | `packages/core/src/spatial`                            |
-| Friction gate (the 57 % tab-switch reduction mechanic) | Small et al. · Ariely & Wertenbroch          | `packages/core/src/focus-lock`                         |
-| Habit loops, WOOP goals, commitment contracts          | Fogg · Oettingen & Gollwitzer                | `packages/core/src/habits`, `freshStart`, `motivation` |
-
-**Addiction defense & honest motivation:** streak freezes instead of guilt, weekend amulets, an emergency
-1-card saver, white-hat achievements only, finish-time visibility, and no dark patterns — calm-by-default is
-enforced in the [UI design law](docs/ui-design-signature.md).
+More screens (focus, notes, settings, the extension) are in [`docs/assets/screenshots/`](docs/assets/screenshots/).
 
 ## Quick start
+
+Requirements: **Node ≥ 24** and **Bun ≥ 1.4.5**. Both are declared in the root `package.json` (`engines`, and
+`packageManager: bun@1.4.5`). The root scripts dispatch through `bun run --filter`, so Bun has to be on `PATH` even
+though `npm install` installs the dependencies.
 
 ```bash
 git clone https://github.com/Agono0/learning-hub.git
 cd learning-hub
 npm install
-npm run db:push    # create/refresh the SQLite schema → data/learning-hub.db
-npm run db:seed    # quotes library, achievements, defaults
-npm run dev        # → http://localhost:3000
+npm run db:push    # create or refresh the SQLite schema
+npm run db:seed    # quotes, achievements, defaults (idempotent)
+npm run dev        # http://localhost:3000
 ```
 
-- **Native:** `npm run app:dev` (Windows) or `npm run android:dev` — data lives in OPFS scoped to the app.
-- **CLI:** `npm run cli -- today` · `review` · `stats` · `focus 25` · `curriculum list` … (58 built-in commands)
-- **Headless API:** `npm run serve` → `GET /today`, `POST /review`, `GET /cognitive/load/benchmarks`, …
-- **Anki in/out** — import `.apkg` / plain-text exports; export any deck as Anki-importable `.txt` or JSON.
+The database is one file, `data/learning-hub.db`. `packages/db/src/paths.ts` resolves it: `$LEARNING_HUB_DB` when
+set, otherwise the repo root that holds the workspace `package.json`, then `data/learning-hub.db`. The test suites
+never touch it: each E2E file clones it into `data/test-dbs/` before its imports run and deletes the clone after.
 
-## Connect any AI agent (MCP)
+## What is in the tree
 
-Add to `%APPDATA%\Claude\claude_desktop_config.json` (or `.mcp.json` for Claude Code / Cursor) — point at
-your clone of this repo:
+```
+learning-hub/
+├── apps/
+│   ├── web/         Next.js 16 App Router: the UI and the REST API under app/api/**/route.ts
+│   ├── server/      headless REST server on node:http, no framework
+│   ├── mcp/         MCP stdio server: 274 tools in 33 modules
+│   ├── cli/         terminal client: 94 commands
+│   ├── native/      Tauri 2 shell: Windows installer and per-ABI Android APKs
+│   ├── extension/   browser extension: quick-add, save-to-read, Max Focus capture
+│   └── worker/      Cloudflare Worker: study rooms, boss raids, public library, presence
+├── packages/
+│   ├── core/        pure domain logic, the event bus, the plugin loader (no I/O, no AI SDK)
+│   ├── db/          better-sqlite3 + drizzle: schema, migrations, the one review service
+│   └── ai-adapters/ the only package allowed to import the AI SDK
+├── plugins/         loaded by every host at boot; example-echo is the reference
+├── tests/e2e/       opaque-box E2E suite, tiers 1 to 4
+├── scripts/         repo guards, generators, build and release helpers
+└── docs/            the docs index, the product spec, decisions, research
+```
+
+The dependency rule holds: `apps/*` imports the packages, `packages/db` and `packages/ai-adapters` import `core`,
+`plugins/*` import `core` only, and `core` imports neither the database nor an AI SDK (test-enforced). Multi-row
+writes go through `withTransaction` or the review service; nothing else writes SQLite.
+
+## Agent surfaces: MCP, CLI and REST
+
+```bash
+npm run mcp     # MCP stdio server
+npm run cli -- today
+npm run serve   # headless REST API
+```
+
+For Claude Desktop or any MCP client, point at your clone:
 
 ```json
 {
@@ -125,229 +145,116 @@ your clone of this repo:
 }
 ```
 
-(On Windows never spawn bare `npx` — use `node --import tsx <abs path>`.)
-
-274 built-in tools across 15 knowledge, review, focus, and cognitive domains + dynamic plugin contributions · (counted from the arrays registered in `apps/mcp/src/index.ts`)
-Resources: `idea://{id}`, `note://{id}`, `graph://overview`. Inspect with
+On Windows never spawn bare `npx`; use `node --import tsx <absolute path>`. The server registers 274 tools from
+`apps/mcp/src/tools/*` plus whatever the loaded plugins contribute, and three resources: `idea://{id}`,
+`note://{id}` and `graph://overview`. Inspect it with
 `npx @modelcontextprotocol/inspector node --import tsx apps/mcp/src/index.ts`.
 
-Then try: _"What's due today?"_ · _"Run a 20-card review and grade my answers"_ · _"Build me a course on
-information theory with mastery gates"_ · _"How well calibrated am I this month?"_ — the agent drives the
-same grading path the UI uses.
+AI is optional. `none` is the default provider, and every AI feature carries a manual alternative; a test enforces
+that pairing. When you do configure a provider, the registry covers Anthropic, OpenAI, Google, any
+OpenAI-compatible endpoint, a local Ollama, and a `custom-endpoint` HTTP contract, or you can use the copy-paste
+prompt transport with no provider at all. `docs/ai-providers.md` has the details.
 
-## AI is optional, not required
+## The other shells
 
-Learning HUB runs **fully without AI** — `none` is the default provider, every AI surface shows its manual
-alternative, and no API key is ever needed. When you _do_ want AI (Settings → AI provider):
+- **Desktop and Android**: `npm run app:dev` runs the Tauri shell on Windows, `npm run android:dev` the Android one.
+  Data lives in OPFS, scoped to the app. `docs/native.md` covers the shells and the hub worker.
+- **Browser extension**: `apps/extension` builds the companion for quick-add, save-to-read and Max Focus friction
+  capture.
+- **Cloudflare Worker**: `npm run worker:deploy` ships the worker that serves live study rooms, boss raids, the
+  public library and presence. `docs/worker-self-hosting.md` is the self-hosting guide.
+- **Plugins**: a plugin is one `setup(ctx)` function that reacts to events or contributes MCP tools and CLI
+  commands. Drop a folder in `plugins/` or publish it; `docs/plugins.md` has the contract and the event catalog.
+- **New feature scaffold**: `npm run new:feature -- my-feature --title "My Feature" --group Discipline` generates the
+  core module, the handler, the route, the page and the wiring.
 
-| Provider            | Needs                                          | Notes                                                                                                         |
-| ------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `anthropic`         | API key                                        | default model `claude-sonnet-4-5`                                                                             |
-| `openai`            | API key                                        | default model `gpt-4o-mini`                                                                                   |
-| `google`            | API key                                        | default model `gemini-2.5-flash` (@ai-sdk/google)                                                             |
-| `openai-compatible` | API key + base URL                             | GLM, DeepSeek, any OpenAI-compatible endpoint                                                                 |
-| `ollama`            | base URL (default `http://localhost:11434/v1`) | local, free                                                                                                   |
-| `custom-endpoint`   | base URL (+ optional headers JSON)             | **any** HTTP service becomes a provider — POST `{ v, feature, system, prompt, schema }`, respond `{ result }` |
-| `none`              | nothing                                        | **the default**                                                                                               |
+## Checking your work
 
-- **Prompt transport (copy-paste mode)** — every AI feature can be driven with no provider at all: fetch the
-  self-contained prompt envelope (`GET /api/ai/transport?feature=…`), paste it into any chatbot, paste the raw
-  reply back — the app strips fences, extracts the JSON and validates it with the _same_ zod schema an
-  in-process provider must satisfy.
-- **Manual modes** — every feature has a structured manual alternative (Socratic → self-explain ladder,
-  Feynman → teach a real person + rubric, course generator → manual curriculum builder…). The invariant
-  "every AI feature has a manual mode" is test-enforced.
-
-Full details: the provider registry, the custom-endpoint HTTP contract and the "add a provider" checklist live
-in [`docs/ai-providers.md`](docs/ai-providers.md).
-
-## Shared channels — living decks and courses
-
-Publish any deck or course as a **channel**, share the link (or invite tokens for private
-circles), and keep teaching after you publish: every update you ship reaches subscribers as a
-versioned, checksummed manifest they can review and apply. The merge never overwrites the
-learner — notes, FSRS scheduling state, progress and local edits are sacred; conflicts are
-surfaced, not silently resolved. Subscriptions sync from any static HTTPS host or a peer hub,
-and one click imports a channel into your library as a reviewable deck or a full curriculum
-course that stays current as the creator publishes. See
-[`docs/share-channels.md`](docs/share-channels.md).
-
-A hub can also **host channels itself** (`/shared` → Hosting): hosted channels are fetchable
-by subscribers over HTTP and open to **subscription pull requests** — learners propose card
-fixes or additions, the owner accepts or declines, and an accepted proposal ships as the next
-channel version everyone receives through normal sync. **Collections** bundle whole channels
-into one portable JSON (a semester pack in a single paste, subscribe-all in one click), and
-per-channel **analytics** show version activity, churn and top contributors. All of it works
-from the web UI, the server routes, MCP tools and the CLI alike.
-
-## Plugins — grow the product without touching it
-
-Everything is an extension point: hosts (web, MCP, CLI, server) load plugins at startup, and a plugin is a
-single `setup(ctx)` function. React to platform events (`review.completed`, `streak.broken`, …), contribute
-MCP tools, or contribute CLI commands — no base classes, no forks. Drop a folder into `plugins/` (a reference
-`example-echo` plugin is included) or publish to npm. See [`docs/plugins.md`](docs/plugins.md).
-
-## E2E walkthrough
-
-1. `npm run dev` → Dashboard shows due count, streak, quests, daily quote
-2. **Decks** → new deck → new cloze card (`{{c1::Paris}} is the capital of France`) → save (linter runs)
-3. **Review** → answer with keyboard 1-4 → XP/streak/quest update live
-4. **Focus** → start 25 min → click "end early" → friction gate enforces 10 s countdown + breathing + reflection
-5. **Reading** → paste article → highlight → triage → make flashcard
-6. **Curriculum** → generate course from topic or PDF → skill tree unlocks by mastery
-7. **Studios** → calibration, cognitive load, KST adaptive assessment, Dörner micro-worlds — 30+ research-backed practice studios
-8. **Ideas** → capture 2 ideas → evolve → hybrid offspring linked
-9. **MCP** → inspector lists all tools; `npm run cli -- stats` works
-10. **Analytics** → true retention, forecast, calibration, heat map
-
-## Architecture
-
-```mermaid
-flowchart LR
-    subgraph surfaces ["Surfaces — one brain, many doors"]
-        WEB["apps/web<br/>Next.js 16 · React 19<br/>Tailwind 4"]
-        SERVE["apps/server<br/>headless REST<br/>(node:http)"]
-        MCP["apps/mcp<br/>MCP stdio server<br/>274 tools"]
-        CLI["apps/cli<br/>terminal adapter<br/>58 commands"]
-    end
-
-    subgraph packages ["Packages"]
-        CORE["packages/core<br/>pure domain logic:<br/>FSRS-6 · BKT/Elo · XP · streaks<br/>linter · prompts · event bus · plugin loader"]
-        AIC["packages/ai-adapters<br/>the ONLY package allowed<br/>to import the AI SDK<br/>anthropic · openai · openai-compatible<br/>ollama · custom-endpoint"]
-        DB["packages/db<br/>better-sqlite3 + drizzle-orm<br/>94 tables · WAL · 47 repos<br/>canonical review service<br/>(one atomic transaction)"]
-    end
-
-    SQLITE[("SQLite<br/>data/learning-hub.db<br/>append-only revlog / xp_events /<br/>friction_events / elo_events")]
-
-    PLUGINS["plugins/<br/>your plugins<br/>(setup(ctx) only)"]
-
-    WEB --> CORE
-    WEB --> DB
-    WEB -.-> AIC
-    SERVE --> CORE
-    SERVE --> DB
-    MCP --> CORE
-    MCP --> DB
-    CLI --> CORE
-    CLI --> DB
-    CORE --> AIC
-    DB --> CORE
-    PLUGINS --> CORE
-    DB --> SQLITE
-```
-
-- **One canonical review pipeline** — every surface calls the same `executeReview()` in `packages/db`: one
-  atomic transaction (FSRS card update + append-only `revlog` + XP event + streak + Elo/BKT mastery), then
-  `review.completed` on the core event bus.
-- **Event bus** — durable facts emit typed events (`packages/core/src/events.ts`); plugins subscribe, hosts
-  forward webhooks. Listeners never break the emitter.
-- **Dependency rule** — `core` imports no AI SDK, `ai-adapters` is the only one that does, plugins depend on
-  `core` only, and `db` owns every transaction. The cross-host parity suite asserts the web app, the headless
-  server and the MCP subprocess answer identically for the same learner. Details in
-  [`ARCHITECTURE.md`](ARCHITECTURE.md).
-
-## 🤝 Contributing
-
-Contributions are welcome — bug fixes, new learning systems, plugins, AI providers, docs. Read
-[`CONTRIBUTING.md`](CONTRIBUTING.md), then:
-
-1. **Pick something.** Good first changes: a new practice studio, a CLI command for an engine missing one, a
-   host-parity route, a doc improvement, or a test that pins a documented claim.
-2. **Scaffold fast.** One command generates a full feature (core domain + test, handler, route shim, page,
-   nav + registry wiring): `npm run new:feature -- my-feature --title "My Feature" --group Discipline`.
-3. **Follow the manual.** [`AGENTS.md`](AGENTS.md) is the operating manual — the hard rules (no raw `fetch`
-   in UI code, zod at every boundary, one grading path, schema changes need a migration) are enforced by
-   ESLint, structural guard tests, and CI.
-4. **Local gate only:** `npm run typecheck && npm run lint && npm run format:check`. **Never build or run
-   tests locally** — CI is the only test gate and runs the full unit + e2e + parity + build matrix on every
-   PR. Machines vary; CI is the arbiter.
-5. **Conventional Commits** (commitlint-enforced), atomic PRs, CI green before merge.
-
-Please note the [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) applies to all project spaces, and report security
-issues via [`SECURITY.md`](SECURITY.md) (not a public issue).
-
-## 📚 Documentation
-
-| Start here                                                 | What it is                                              |
-| ---------------------------------------------------------- | ------------------------------------------------------- |
-| [docs/README.md](docs/README.md)                           | the full docs index                                     |
-| [docs/PLAN-RESEARCH.md](docs/PLAN-RESEARCH.md)             | ~120 studies behind every feature, with primary sources |
-| [docs/learning-science.md](docs/learning-science.md)       | technique → code map                                    |
-| [ARCHITECTURE.md](ARCHITECTURE.md)                         | the one-codebase hub architecture                       |
-| [docs/curriculum/PROMPT.md](docs/curriculum/PROMPT.md)     | LHCF — the public curriculum contract for any AI        |
-| [docs/ai-providers.md](docs/ai-providers.md)               | provider registry + manual modes                        |
-| [docs/native.md](docs/native.md)                           | Windows & Android shells, OPFS storage                  |
-| [docs/plugins.md](docs/plugins.md)                         | plugin contract, event catalog, testing recipe          |
-| [docs/api-server.md](docs/api-server.md)                   | headless REST server + webhooks                         |
-| [docs/adr/README.md](docs/adr/README.md)                   | architecture decision records                           |
-| [docs/TEST_INFRA.md](docs/TEST_INFRA.md)                   | the test pyramid                                        |
-| [docs/ui-design-signature.md](docs/ui-design-signature.md) | the design language                                     |
-
-## Development
+There is **no CI on a pull request** in this repository. `ci.yml` and `native-check.yml` trigger on a push to `main`
+only, so nothing verifies a branch but the person who opened it. Run the local gate and say in the PR what you ran:
 
 ```bash
-npm run typecheck      # typecheck across all workspaces   ← local gate
-npm run lint           # ESLint                            ← local gate
-npm run format:check   # Prettier                          ← local gate
+npm run typecheck      # every workspace's tsc --noEmit, plus tests/e2e
+npm run lint           # ESLint
+npm run format:check   # Prettier, printWidth 100
+npm run verify:changed # the typecheck and the tests that cover the files the branch changed
 ```
+
+`npm run check` chains the whole static set (typecheck, lint, the repo guard scripts, spec and test hygiene, supply
+chain) and then the unit tests. It is not the local gate; read it in `package.json` for the current list.
+
+Tests run per workspace and per file. There is no root vitest config, so a bare `npx vitest run` from the root uses
+the 5 s default and skips the package aliases:
 
 ```bash
-npm test        # unit tests — CI ONLY
-npm run test:e2e    # opaque-box E2E (API + CLI + MCP + DB) — CI ONLY (docs/TEST_INFRA.md)
-npm run build       # production build — CI ONLY
-npm run check       # typecheck + unit tests — CI ONLY
+npm test --workspace @learning-hub/core
+npm test --workspace @learning-hub/web -- tests/<file>.test.ts
+npm run test:dom --workspace @learning-hub/web
+npm run test:e2e -- tests/e2e/tier1-features/api-review.test.ts
+npm run test:ui --workspace @learning-hub/web -- tests/ui/<spec>.spec.ts
 ```
 
-> **Why?** Machines vary; CI is the arbiter. The pre-push gate is exactly typecheck + lint + format:check —
-> the full test/build matrix (unit, e2e, cross-host parity, Playwright, Next build, Tauri bundle) runs on
-> GitHub Actions for every PR and must be green before merge.
+A whole-tree typecheck needs more memory than a small machine has. Run this for a measured, scoped one, and treat a
+compiler killed at exit 137 as `did-not-fit`, never green:
 
-## 🗺️ Roadmap
+```bash
+bash scripts/project-partition-tsc.sh apps/web --buckets=6
+```
 
-- AI video-call roleplay — deliberately deferred: synchronous video adds hosting cost and complexity; the
-  voice tutor (offline-capable) covers the pedagogy today.
-- Full CRDT sync — LWW sync v1 is live; CRDT merge is the follow-up when concurrent-edit evidence justifies
-  it (see [docs/plan-M19-M21.md](docs/plan-M19-M21.md)).
-- Remaining engine content/logic splits and doc-claim guard tests — tracked, with evidence, in
-  [docs/tech-debt.md](docs/tech-debt.md).
+`docs/working-on-this-repo.md` is the page to read before opening a PR: the commands that work today, the generated
+files that fail a test after the merge, and the traps that make a check silently not run.
 
-Shipped items (multi-device sync v1 E2EE, party boss battles, FSRS optimizer UI, browser-extension friction
-capture, per-card TTS, native Windows/Android shells, 30+ research-backed studios) live in
-[CHANGELOG.md](CHANGELOG.md).
+What the workflows actually do:
 
-## ⭐ Support the project
+- `ci.yml` runs on a push to `main` and on manual dispatch: static checks (typecheck, lint, format, commitlint), the
+  repo guards, the anonymous-caller and honest-refusal route checks, unit tests and DOM tests.
+- `release-ci.yml` runs on a `v*` tag or by hand and holds the rest: production build, static export, a real page
+  render, the Playwright suites, production checks and a route sweep.
+- `native-check.yml` compiles the Rust shell on `main` pushes that touch it. `native.yml` builds the Windows
+  installer and the per-ABI Android APKs on a version tag or by hand.
+- `nightly.yml` (delta OTA release), `promote.yml` (channel promotion) and `readme-screenshots.yml` are manual only.
 
-If Learning HUB helps you learn, a star helps others find it. Bug reports and
-_"this study says X, the app should do Y"_ issues are the most valuable contributions of all.
+## Documentation
 
-<a href="https://star-history.com/#Agono0/learning-hub&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Agono0/learning-hub&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Agono0/learning-hub&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Agono0/learning-hub&type=Date" width="72%">
-  </picture>
-</a>
+- [`docs/README.md`](docs/README.md): the docs index, and the place to start.
+- [`docs/working-on-this-repo.md`](docs/working-on-this-repo.md): the commands that work, the scoped typecheck, the
+  generated files that bite.
+- [`docs/verifying-your-work.md`](docs/verifying-your-work.md): what a verification step looks like when it did not
+  actually run.
+- [`docs/learning-science.md`](docs/learning-science.md): technique to code map, with the primary sources.
+- [`docs/PLAN-RESEARCH.md`](docs/PLAN-RESEARCH.md): the research baseline behind the features.
+- [`ARCHITECTURE.md`](ARCHITECTURE.md): the monorepo, the canonical review pipeline, the event bus.
+- [`docs/ENGINE-REFERENCE.md`](docs/ENGINE-REFERENCE.md): the verified third-party APIs and the repo conventions.
+- [`docs/TEST_INFRA.md`](docs/TEST_INFRA.md): the test pyramid and the E2E harness.
+- [`docs/contracts.md`](docs/contracts.md): the stable interfaces (deps, repos, handlers, transport, AI, plugins).
+- [`docs/ai-providers.md`](docs/ai-providers.md), [`docs/plugins.md`](docs/plugins.md),
+  [`docs/api-server.md`](docs/api-server.md), [`docs/native.md`](docs/native.md),
+  [`docs/share-channels.md`](docs/share-channels.md): one page per extension point.
+- [`docs/adr/README.md`](docs/adr/README.md): architecture decision records.
+- [`docs/decisions/DECISIONS.md`](docs/decisions/DECISIONS.md): the append-only decision log, including the rule that
+  CI runs on `main` only.
+- [`docs/ui-design-signature.md`](docs/ui-design-signature.md): the design language and its tests.
+- [`CHANGELOG.md`](CHANGELOG.md): what shipped when.
 
-## 🙏 Acknowledgments
+## Contributing
 
-Built on the open work of many researchers and projects: the **FSRS** algorithm and
-[ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) (open-spaced-repetition), **Anki** (Damien
-Elmes) whose scheduling concepts informed the review pipeline, **Tauri**, **Next.js**, **better-sqlite3**,
-**drizzle-orm**, **Model Context Protocol** (Anthropic), and the primary literature cited throughout
-[docs/PLAN-RESEARCH.md](docs/PLAN-RESEARCH.md) — from Ebbinghaus (1885) to Dörner (1996) to the FSRS papers
-(2023+).
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for the standards (strict TypeScript, zod at every boundary, JSDoc on
+exports, transactional writes) and [`AGENTS.md`](AGENTS.md) for the operating rules. Branches and pull requests
+only: one logical change per commit, Conventional Commits (commitlint-enforced), and a PR body that says what you ran
+and what you did not.
 
-## 📄 License
+Every lane commits as `Agono-TOKENMAXXING <Agono0@users.noreply.github.com>`; `scripts/check-commit-identity.mjs`
+runs in the hooks and refuses anything else.
+
+## License
 
 Copyright © 2026 Abdelrhman Mohamed. All rights reserved.
 
-This repository is **proprietary**. No licence is granted to anyone: no copying, no
-modification, no redistribution, no derivative works, no commercial use, no
-sublicensing, and no use of the source to train, fine-tune or evaluate machine-learning
-models. The full terms are in [LICENSE](./LICENSE). Third-party components keep their own
-licences; see [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).
+This repository is **proprietary**. No licence is granted to anyone: no copying, no modification, no
+redistribution, no derivative works, no commercial use, no sublicensing, and no use of the source to train, fine-tune
+or evaluate machine-learning models. The full terms are in [LICENSE](./LICENSE). Third-party components keep their
+own licences; see [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).
 
-This repository is public, and GitHub's terms let anyone fork a public repository
-regardless of its licence. The licence governs what a person may do with the code; it
-does not stop a fork existing on GitHub, and it cannot withdraw rights already granted
-on earlier versions published under MIT.
+This repository is public, and GitHub's terms let anyone fork a public repository regardless of its licence. The
+licence governs what a person may do with the code; it does not stop a fork existing on GitHub, and it cannot
+withdraw rights already granted on earlier versions published under MIT.
