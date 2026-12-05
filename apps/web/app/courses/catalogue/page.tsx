@@ -9,7 +9,6 @@
  * catalogue is the same for everyone and nobody's progress reorders it.
  */
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
-import { z } from 'zod'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 
@@ -51,14 +50,21 @@ interface CatalogueResponse extends CatalogueResult {
  * Only the fields this page reads are modelled. Row shapes inside `rows` are not: the defect is the
  * top-level dereference, and a row contract that drifts is a different failure with a different fix.
  */
-const catalogueResponseSchema = z.object({
-  count: z.number(),
-  rows: z.array(z.unknown()),
-  levels: z.array(z.unknown()),
-  bands: z.array(z.unknown()),
-  languages: z.array(z.unknown()),
-  emptyReason: z.object({ kind: z.string() }).nullable().optional(),
-})
+async function readsAsCatalogue(body: unknown): Promise<boolean> {
+  // zod arrives with the first response, not with the route's first load: the page needs it only
+  // once a body has to be checked.
+  const { z } = await import('zod')
+  return z
+    .object({
+      count: z.number(),
+      rows: z.array(z.unknown()),
+      levels: z.array(z.unknown()),
+      bands: z.array(z.unknown()),
+      languages: z.array(z.unknown()),
+      emptyReason: z.object({ kind: z.string() }).nullable().optional(),
+    })
+    .safeParse(body).success
+}
 
 function Catalogue() {
   const router = useRouter()
@@ -86,9 +92,10 @@ function Catalogue() {
     if (filters.language) query.language = filters.language
     if (filters.hours) query.hours = filters.hours
     apiGet<CatalogueResponse>('/api/curriculum/courses/catalogue', query)
-      .then((res) => {
+      .then(async (res) => {
+        const readable = await readsAsCatalogue(res)
         if (!alive) return
-        if (!catalogueResponseSchema.safeParse(res).success) {
+        if (!readable) {
           // A body the page cannot read is a failed load, not an empty catalogue.
           setStatus('error')
           return
