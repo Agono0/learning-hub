@@ -499,4 +499,19 @@ export const en: Record<string, string> = {
   'related.show-all': 'Show all {count}',
   'related.show-fewer': 'Show fewer',
   'related.title': 'Related pages',
+  // /search page chrome (#2573)
+  'search.nl.failed.title': 'Question planning failed',
+  'search.nl.note': 'Ask planned keywords, not an answer or a complete merged result set.',
+  'search.nl.plan.ai': 'AI plan:',
+  'search.nl.needs-setup': 'Keyword search (add an AI provider in Settings for question planning)',
+  'search.nl.keyword-only':
+    'Keyword plan only. Results below come from the first keyword query; choose a kind to search that collection.',
+  'search.failed.title': 'Search failed',
+  'search.failed.retry': 'Retry search',
+  'search.empty.none.title': 'No matches',
+  'search.empty.none.body':
+    'Nothing found in {scope} for “{query}”. Try fewer words, a synonym — or use Ask above to let the planner try several keyword angles.',
+  'search.empty.idle.title': 'Search your library',
+  'search.empty.idle.body':
+    'Every note, card, lesson, highlight, idea, journal entry, quote, source, project, mind map, canvas, palace, goal, habit, capture, SQ3R session and tutor chat — one box.',
 }

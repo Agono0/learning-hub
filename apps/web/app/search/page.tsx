@@ -393,26 +393,23 @@ function SearchPageInner() {
           )}
           {nlError && (
             <div className="mt-2">
-              <Callout tone="danger" title="Question planning failed">
+              <Callout tone="danger" title={t('search.nl.failed.title')}>
                 {nlError}
               </Callout>
             </div>
           )}
           {nl && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-tertiary">
-              <span>Ask planned keywords, not an answer or a complete merged result set.</span>
+              <span>{t('search.nl.note')}</span>
               {nl.usedAI ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-indigo-600/10 px-2 py-0.5 text-ac-text dark:text-indigo-300">
-                  <Sparkles className="h-3 w-3" /> AI plan:{' '}
+                  <Sparkles className="h-3 w-3" /> {t('search.nl.plan.ai')}{' '}
                   {nl.plan?.queries.map((q) => `“${q}”`).join(' · ')}
                 </span>
               ) : nl.needsSetup ? (
-                <span>Keyword search (add an AI provider in Settings for question planning)</span>
+                <span>{t('search.nl.needs-setup')}</span>
               ) : (
-                <span>
-                  Keyword plan only. Results below come from the first keyword query; choose a kind
-                  to search that collection.
-                </span>
+                <span>{t('search.nl.keyword-only')}</span>
               )}
             </div>
           )}
@@ -473,10 +470,10 @@ function SearchPageInner() {
       ) : (
         <>
           {debounced && searchError && (
-            <Callout tone="danger" title="Search failed">
+            <Callout tone="danger" title={t('search.failed.title')}>
               {searchError}{' '}
               <button type="button" className="underline" onClick={search.retry}>
-                Retry search
+                {t('search.failed.retry')}
               </button>
             </Callout>
           )}
@@ -589,23 +586,24 @@ function SearchPageInner() {
                 <Skeleton className="h-16 w-full" />
               </div>
             ) : (
-              <EmptyState title="No matches" icon={<Search className="h-10 w-10 text-faint" />}>
+              <EmptyState
+                title={t('search.empty.none.title')}
+                icon={<Search className="h-10 w-10 text-faint" />}
+              >
                 <p>
-                  Nothing found in {searchScopeLabel(activeScope)} for “{debounced}”. Try fewer
-                  words, a synonym — or use Ask above to let the planner try several keyword angles.
+                  {t('search.empty.none.body', {
+                    scope: searchScopeLabel(activeScope),
+                    query: debounced,
+                  })}
                 </p>
               </EmptyState>
             )
           ) : (
             <EmptyState
-              title="Search your library"
+              title={t('search.empty.idle.title')}
               icon={<Search className="h-10 w-10 text-faint" />}
             >
-              <p>
-                Every note, card, lesson, highlight, idea, journal entry, quote, source, project,
-                mind map, canvas, palace, goal, habit, capture, SQ3R session and tutor chat — one
-                box.
-              </p>
+              <p>{t('search.empty.idle.body')}</p>
             </EmptyState>
           )}
         </>
