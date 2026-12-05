@@ -60,7 +60,12 @@ type DeleteBody = {
 const remove = (ids: (number | string)[]) =>
   route.DELETE(owner.request(`/api/cards?ids=${ids.join(',')}`, { method: 'DELETE' }))
 
-const storedIds = () => db.db.select({ id: db.cards.id }).from(db.cards).all().map((row) => row.id)
+const storedIds = () =>
+  db.db
+    .select({ id: db.cards.id })
+    .from(db.cards)
+    .all()
+    .map((row) => row.id)
 
 describe('DELETE /api/cards?ids=', () => {
   it('reports the rows it removed, not the ids it was asked for', async () => {
@@ -71,9 +76,7 @@ describe('DELETE /api/cards?ids=', () => {
     const body = (await res.json()) as DeleteBody
     expect(body.deleted).toBe(2)
     expect(body.requested).toBe(3)
-    expect(body.deletedIds.sort((a, b) => a - b)).toEqual(
-      [first!, second!].sort((a, b) => a - b),
-    )
+    expect(body.deletedIds.sort((a, b) => a - b)).toEqual([first!, second!].sort((a, b) => a - b))
     expect(body.missing).toEqual([absent])
     // The number keeps its old type, so a reader that only takes `deleted` still works.
     expect(typeof body.deleted).toBe('number')
