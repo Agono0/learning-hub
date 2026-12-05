@@ -61,7 +61,12 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   // Capture is user work: these are the two abilities the capture routes ask for. They live in
   // the content area rather than an area of their own, because a new area is a change to the
   // roles screen and its grouping, and that belongs in its own change (rule 3).
+  { id: 'capture.read', area: 'content', label: 'Read the capture inbox, review list and tags' },
   { id: 'capture.rules', area: 'content', label: 'Run and undo capture rules' },
+  // Arranging captured items is reversible: it destroys nothing and grants nothing. Merging two
+  // tags loses the distinction between them and removing a tag deletes it, and neither can be
+  // undone, so a key is refused those two operations on the same route. Giving them an ability of
+  // their own is a product decision, and until it is taken the route refuses them for key callers.
   { id: 'capture.organize', area: 'content', label: 'Organize captured items in bulk' },
   { id: 'content.delete', area: 'content', label: 'Delete shared content' },
   { id: 'sharing.invite', area: 'sharing', label: 'Share pages and manage share links' },
@@ -187,6 +192,7 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     'content.delete',
     'sharing.invite',
     'reading.read',
+    'capture.read',
     'capture.rules',
     'capture.organize',
   ),
