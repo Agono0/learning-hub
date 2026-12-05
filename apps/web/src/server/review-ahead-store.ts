@@ -3,12 +3,12 @@
  * which cards sit inside the window. Nothing is written here; the ahead session grades through the
  * ordinary review path.
  *
- * The due count uses the same selector the review queue uses, so "empty" means empty by the queue's
- * own rules, not by a second definition that could disagree with it.
+ * The due count is the same predicate the review queue applies - not suspended, not buried, due now -
+ * counted in SQL instead of by reading the backlog and filtering it here. `tests/review-ahead-store.test.ts`
+ * holds the two definitions equal, so "empty" still means empty by the queue's own rules.
  */
-import { and, gt, lt, lte } from 'drizzle-orm'
+import { and, eq, gt, isNull, lt, lte, or, sql } from 'drizzle-orm'
 import { cards, db } from '@learning-hub/db'
-import { dueQueueSelector } from '@learning-hub/core/fsrs'
 import {
   planAheadSession,
   type AheadCandidate,
@@ -36,17 +36,20 @@ function frontOf(content: unknown): string {
 
 export function readAhead(now: Date, windowDays: number): AheadView {
   const nowIso = now.toISOString()
-  const dueRows = db
-    .select({
-      id: cards.id,
-      due: cards.due,
-      suspended: cards.suspended,
-      buryUntil: cards.buryUntil,
-    })
+  // A count is a count: one row back, no card rows materialised. The predicate mirrors
+  // `dueQueueSelector` exactly (due now, not suspended, not buried past `now`).
+  const [dueRow] = db
+    .select({ count: sql<number>`count(*)` })
     .from(cards)
-    .where(lte(cards.due, nowIso))
+    .where(
+      and(
+        lte(cards.due, nowIso),
+        eq(cards.suspended, false),
+        or(isNull(cards.buryUntil), lte(cards.buryUntil, nowIso)),
+      ),
+    )
     .all()
-  const dueCount = dueQueueSelector(dueRows, now).length
+  const dueCount = Number(dueRow?.count ?? 0)
 
   const windowRows = db
     .select({
@@ -80,9 +83,7 @@ export function readAhead(now: Date, windowDays: number): AheadView {
   const deckIds: Record<number, number> = {}
   for (const row of rows) deckIds[row.id] = row.deckId
 
-  return {
-    dueCount,
-    plan: planAheadSession({ rows, now, windowDays, dueCount }),
-    deckIds,
-  }
+  const plan = planAheadSession({ rows, now, windowDays, dueCount })
+
+  return { dueCount, plan, deckIds }
 }

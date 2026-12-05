@@ -7,7 +7,7 @@
  * subscribers flagging one wrong answer is one problem. The rules are `@learning-hub/core`'s; this
  * route stores what they approve and never decides anything itself.
  */
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import {
   MAX_REPORT_NOTE_LENGTH,
@@ -64,6 +64,22 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   // The queue is the publisher's view, so it reads a principal too.
   requirePrincipal(req)
   const { id } = await ctx.params
-  const rows = db.select().from(cardReports).where(eq(cardReports.channelId, id)).all()
+  // Open reports only, filtered in SQL: the table keeps every report ever filed, and the queue
+  // discards the resolved ones anyway. The (channel_id, state) index carries the predicate.
+  const rows = db
+    .select({
+      id: cardReports.id,
+      channelId: cardReports.channelId,
+      sourceKey: cardReports.sourceKey,
+      reporterUserId: cardReports.reporterUserId,
+      kind: cardReports.kind,
+      note: cardReports.note,
+      state: cardReports.state,
+      createdAt: cardReports.createdAt,
+      resolvedAt: cardReports.resolvedAt,
+    })
+    .from(cardReports)
+    .where(and(eq(cardReports.channelId, id), eq(cardReports.state, 'open')))
+    .all()
   return Response.json({ groups: publisherQueue(rows.map(asReport)) })
 })
