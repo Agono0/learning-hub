@@ -15,6 +15,13 @@ import { createStoredPage } from '../src/repos/pages'
 import { indexPage } from '../src/repos/search-index'
 import { getTemplateApplication, recordTemplateApplication } from '../src/repos/page-template-applications'
 import { getPageTemplate, savePageTemplate } from '../src/repos/page-templates'
+import {
+  changeStoredProperty,
+  createStoredDatabase,
+  getStoredDatabase,
+  mutateStoredDatabase,
+} from '../src/repos/databases'
+import { createPageWorkspace } from '../src/repos/workspaces'
 import { ScopeConflictError, assertScopeHeld } from '../src/repos/scope-guard'
 
 const WS = '01ARZ3NDEKTSV4RRFFQ69G5FAX'
@@ -121,6 +128,41 @@ describe('upsert scope guard', () => {
     const kept = getPageTemplate('tpl-foreign', OTHER, { db })
     expect(kept?.title).toBe('Theirs')
     expect(kept?.body).toBe('body')
+  })
+
+  it('refuses to rewrite a database property through another database', () => {
+    const mine = createPageWorkspace('Mine', db)
+    const theirs = createPageWorkspace('Theirs', db)
+    const mineDb = createStoredDatabase({ workspaceId: mine.id, title: 'Mine' }, db)
+    const theirDb = createStoredDatabase({ workspaceId: theirs.id, title: 'Theirs' }, db)
+    // A non-title property, so the title invariant does not refuse the mutation before the guard
+    // can speak.
+    const withScore = changeStoredProperty(
+      theirDb.id,
+      theirs.id,
+      { action: 'add', name: 'Score', type: 'number' },
+      db,
+    )
+    const theirProperty = withScore.properties[1]
+
+    // A property id from their database, offered as an addition to mine. Before the guard the
+    // upsert on the property id alone rewrote their property's name and type.
+    expect(() =>
+      mutateStoredDatabase(
+        mineDb.id,
+        mine.id,
+        (state) => ({
+          ...state,
+          properties: [...state.properties, { ...theirProperty, name: 'Taken over' }],
+        }),
+        db,
+      ),
+    ).toThrow(ScopeConflictError)
+
+    const after = getStoredDatabase(theirDb.id, theirs.id, db)
+    const kept = after.properties.find((x) => x.id === theirProperty.id)
+    expect(kept?.name).toBe(theirProperty.name)
+    expect(kept?.type).toBe(theirProperty.type)
   })
 
   it('lets the guard through when the row is in scope or absent', () => {

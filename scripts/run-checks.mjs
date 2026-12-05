@@ -78,6 +78,8 @@ export const MEMBERS = [
   'check:tests',
   'check:supply-chain',
   'check:direction',
+  'check:upsert-scope',
+  'check:upsert-scope:test',
   'check:migration-order',
   'check:platform-mobile',
   'check:merge-reverts',

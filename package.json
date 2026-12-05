@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
-  "description": "The research-backed self-learning system: FSRS spaced repetition, curriculum, motivation, addiction defense, ideas — all AI-agent accessible via MCP",
+  "description": "The research-backed self-learning system: FSRS spaced repetition, curriculum, motivation, addiction defense, ideas \u2014 all AI-agent accessible via MCP",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -85,6 +85,8 @@
     "check:motion-numbers": "node scripts/check-motion-numbers.mjs",
     "check:scope-order": "node scripts/check-scope-order.mjs",
     "check:direction": "node scripts/check-logical-direction.mjs",
+    "check:upsert-scope": "node scripts/check-upsert-scope.mjs",
+    "check:upsert-scope:test": "node --test scripts/check-upsert-scope.test.mjs",
     "check:route-handlers": "tsx --tsconfig apps/web/tsconfig.json scripts/check-route-handlers.ts",
     "check:spec": "node scripts/check-spec-honesty.mjs",
     "check:tests": "node scripts/check-test-hygiene.mjs",
