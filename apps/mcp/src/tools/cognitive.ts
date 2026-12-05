@@ -34,18 +34,29 @@ import {
   evaluateFeynmanExplanation,
   buildTonightPlan,
   evaluateGenerationTrial,
-  evaluateHypercorrection,
-  evaluateMetacognitiveCalibrationProfile,
-  evaluateMetacognitiveProfile,
-  judgmentOfLearningFromRevlogRows,
-  toTrialMetacognitiveRecords,
   forecastWorkload,
   fragilityScore,
-  prioritizeRelearningQueue,
   sleepProfileSchema,
   toConsolidationCandidates,
   generationTierEnum,
   pretestRelatedness,
+} from '@learning-hub/core'
+import {
+  CALIBRATED_EQUILIBRIUM_SUITES,
+  evaluateReflectiveEquilibrium,
+  exportEquilibriumToFSRSCards as exportEquilibriumCards,
+} from '@learning-hub/core/equilibrium'
+import {
+  CALIBRATED_FLEXIBILITY_SUITES,
+  evaluateCognitiveFlexibility,
+  exportFlexibilityToFSRSCards,
+} from '@learning-hub/core/flexibility'
+import {
+  CALIBRATED_INTERACTIVITY_SUITES,
+  analyzeElementInteractivity,
+  calculateInstructionalEfficiency,
+} from '@learning-hub/core/interactivity'
+import {
   CALIBRATED_INVARIANCE_CATEGORIES,
   CALIBRATED_INVARIANCE_PROBLEMS,
   computeCategoryContrastMatrix,
@@ -53,16 +64,15 @@ import {
   computeSequenceMetrics,
   exportFSRSInterleavingDeck,
   generateContrastSchedule,
-  CALIBRATED_FLEXIBILITY_SUITES,
-  evaluateCognitiveFlexibility,
-  exportFlexibilityToFSRSCards,
-  CALIBRATED_INTERACTIVITY_SUITES,
-  CALIBRATED_EQUILIBRIUM_SUITES,
-  evaluateReflectiveEquilibrium,
-  exportEquilibriumToFSRSCards as exportEquilibriumCards,
-  analyzeElementInteractivity,
-  calculateInstructionalEfficiency,
-} from '@learning-hub/core'
+} from '@learning-hub/core/interleaving'
+import {
+  evaluateHypercorrection,
+  evaluateMetacognitiveCalibrationProfile,
+  evaluateMetacognitiveProfile,
+  judgmentOfLearningFromRevlogRows,
+  toTrialMetacognitiveRecords,
+  prioritizeRelearningQueue,
+} from '@learning-hub/core/metacognition'
 import {
   CALIBRATED_ANALOGICAL_SUITES,
   analogySuiteKeys,

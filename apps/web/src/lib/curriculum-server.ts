@@ -14,7 +14,7 @@ import {
   units,
 } from '@learning-hub/db'
 import { appendAuthoringLog, type LearningHubDB } from '@learning-hub/db'
-import type { GeneratedCourse } from '@learning-hub/core'
+import { GeneratedCourse } from '@learning-hub/core/curriculum'
 
 /** Ids created by insertGeneratedCourse (track/course/units/lessons/skills). */
 export interface InsertedCourseIds {

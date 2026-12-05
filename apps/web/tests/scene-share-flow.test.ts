@@ -2,12 +2,12 @@
 import { describe, expect, it } from 'vitest'
 import {
   applyImport,
-  soundIds,
   buildShareString,
   createDefaultScene,
   readShareString,
   reviewImport,
 } from '@learning-hub/core'
+import { soundIds } from '@learning-hub/core/audio'
 
 describe('share then import', () => {
   it('a copied share text reads back, reviews, and saves with limits applied and nothing playing', () => {

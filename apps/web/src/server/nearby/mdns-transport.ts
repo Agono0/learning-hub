@@ -12,7 +12,7 @@
  *   should say "could not scan" rather than break.
  */
 import { createSocket, type Socket } from 'node:dgram'
-import type { DiscoveryPacketTransport } from '@learning-hub/core'
+import { DiscoveryPacketTransport } from '@learning-hub/core/discovery'
 
 /** The mDNS multicast group and port (RFC 6762). */
 export const MDNS_GROUP = '224.0.0.251'

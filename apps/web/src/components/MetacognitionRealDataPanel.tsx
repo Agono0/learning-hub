@@ -14,7 +14,7 @@
  */
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
-import type { MetacognitiveCalibrationProfile } from '@learning-hub/core'
+import { MetacognitiveCalibrationProfile } from '@learning-hub/core/metacognition'
 import { Badge, Callout, Panel, ProgressBar, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'

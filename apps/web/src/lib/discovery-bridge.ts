@@ -19,8 +19,8 @@ import {
   addressRecords,
   buildResponse,
   serviceRecords,
-} from '@learning-hub/core'
-import type { AdvertisedService, DiscoveryPacketTransport } from '@learning-hub/core'
+} from '@learning-hub/core/discovery'
+import { AdvertisedService, DiscoveryPacketTransport } from '@learning-hub/core/discovery'
 import { getDeviceIdentity } from '@/lib/device'
 import { isTauri } from '@/lib/transport'
 

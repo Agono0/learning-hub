@@ -12,7 +12,7 @@ import {
   generateCoursePrompt,
   generatedCourseSchema,
   parseGeneratedCourse,
-} from '@learning-hub/core'
+} from '@learning-hub/core/curriculum'
 import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { insertGeneratedCourse } from '@/lib/curriculum-server'

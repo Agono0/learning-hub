@@ -33,10 +33,12 @@
 
 import { z } from 'zod'
 import {
-  CANONICAL_CATEGORIZATION_SETS,
   buildCategorizationDiagnostics,
   buildCategorizationMap,
   buildEnhancedCategorizationDeck,
+} from '@learning-hub/core/categorization'
+import {
+  CANONICAL_CATEGORIZATION_SETS,
   categorizationSubmissionSchema,
   evaluateCategorizationSession,
   findCategorySet,
@@ -47,7 +49,7 @@ import {
   studyPlanSessionSchema,
   type CategorizationEvaluation,
   type StudyPlan,
-} from '@learning-hub/core'
+} from '@learning-hub/core/prototype-exemplar'
 import {
   countSessions,
   exportSessions,

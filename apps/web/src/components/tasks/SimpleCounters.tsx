@@ -17,7 +17,7 @@
 import React, { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, Plus, RotateCcw, Trash2, Undo2 } from 'lucide-react'
-import { counterStreak, countSkippedLogs } from '@learning-hub/core'
+import { counterStreak, countSkippedLogs } from '@learning-hub/core/tasks'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'

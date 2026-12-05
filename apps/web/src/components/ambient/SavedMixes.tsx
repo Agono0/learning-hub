@@ -11,7 +11,8 @@
 
 import { useEffect, useState } from 'react'
 import { BookmarkPlus, Trash2 } from 'lucide-react'
-import { SOUND_GENERATORS, formatNumber, type MixerState } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core'
+import { SOUND_GENERATORS, type MixerState } from '@learning-hub/core/audio'
 import { MAX_SAVED_MIXES, type SavedMix } from '@learning-hub/core/audio/layering/presets'
 import {
   addSavedMix,

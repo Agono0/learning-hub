@@ -8,14 +8,12 @@
 import { safeMessage } from '../../errors'
 import { z } from 'zod'
 import { cards, getSource, withTransaction } from '@learning-hub/db'
+import { CLOZE_GENERATOR_SYSTEM, clozeCardsSchema, clozeGeneratorPrompt } from '@learning-hub/core'
 import {
-  CLOZE_GENERATOR_SYSTEM,
-  clozeCardsSchema,
-  clozeGeneratorPrompt,
   parseGeneratedCourse,
   generateCoursePrompt,
   generatedCourseSchema,
-} from '@learning-hub/core'
+} from '@learning-hub/core/curriculum'
 import { podcastScript, studyGuide } from '@learning-hub/core/media'
 import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'

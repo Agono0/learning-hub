@@ -55,13 +55,13 @@ import {
 } from '@/platform/haptics'
 import {
   applyMistake,
-  evaluateMetacognitiveProfile,
-  evaluateSpokenAnswer,
   initialEnergy,
   MAX_ENERGY,
   stepsToShow,
   workedExampleFade,
 } from '@learning-hub/core'
+import { evaluateSpokenAnswer } from '@learning-hub/core/audio'
+import { evaluateMetacognitiveProfile } from '@learning-hub/core/metacognition'
 import {
   DEFAULT_SR_CRITERION,
   initialSrState,
@@ -78,7 +78,16 @@ import { ExercisePractice, type PracticeResponse } from '@/ui/exercises'
 import { CognitiveLoadMeter } from '@/ui/CognitiveLoadMeter'
 import { MetacognitionRadar } from '@/ui/MetacognitionRadar'
 import { MetacognitiveCalibrationCard } from '@/ui/MetacognitiveCalibrationCard'
-import { Button, EmptyState, InkPad, PageHeader, SelectField, LoadFailure, Skeleton, useAnnounce } from '@/ui'
+import {
+  Button,
+  EmptyState,
+  InkPad,
+  PageHeader,
+  SelectField,
+  LoadFailure,
+  Skeleton,
+  useAnnounce,
+} from '@/ui'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
 import { CardExplanation } from '@/components/cards/CardExplanation'
 import { resolveReviewKey, REVIEW_KEY_ROWS } from './keymap'
@@ -1259,7 +1268,9 @@ function ReviewPageInner() {
                     }`}
                   >
                     {d.emoji} {d.name}
-                    <span className="ms-2 text-xs text-tertiary">{t('l7.review.dueCount', { count: d.due })}</span>
+                    <span className="ms-2 text-xs text-tertiary">
+                      {t('l7.review.dueCount', { count: d.due })}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -1286,7 +1297,9 @@ function ReviewPageInner() {
                       >
                         {isSelected ? '✓ ' : ''}
                         {d.emoji} {d.name}
-                        <span className="ms-2 text-xs text-tertiary">{t('l7.review.dueCount', { count: d.due })}</span>
+                        <span className="ms-2 text-xs text-tertiary">
+                          {t('l7.review.dueCount', { count: d.due })}
+                        </span>
                       </button>
                     )
                   })}
@@ -1378,9 +1391,7 @@ function ReviewPageInner() {
                         </option>
                       ))}
                     </SelectField>
-                    <p className="mt-2 text-xs text-tertiary">
-                      {t('l7.review.setup.successive')}
-                    </p>
+                    <p className="mt-2 text-xs text-tertiary">{t('l7.review.setup.successive')}</p>
                   </div>
                 </div>
                 {/* Speed Drill sub-panel (unchanged handlers) */}
@@ -1552,10 +1563,7 @@ function ReviewPageInner() {
             >
               <RotateCcw className="h-4 w-4" /> {t('l7.review.summary.newSession')}
             </Button>
-            <Button
-              variant="ghost"
-              onClick={() => setShowWorkloadModal(true)}
-            >
+            <Button variant="ghost" onClick={() => setShowWorkloadModal(true)}>
               <Sliders className="h-4 w-4" /> {t('l7.review.summary.workloadForecast')}
             </Button>
             <Link
@@ -2005,8 +2013,7 @@ function ReviewPageInner() {
                         }}
                         title={t('l7.review.ladder.title')}
                       >
-                        <Sparkles className="h-3.5 w-3.5" />{' '}
-                        {t('l7.review.generationPractice')}
+                        <Sparkles className="h-3.5 w-3.5" /> {t('l7.review.generationPractice')}
                       </Button>
                     )}
                   </div>
