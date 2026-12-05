@@ -110,7 +110,9 @@ describe('the /notes/paths screen against the real handlers', () => {
     fireEvent.change(screen.getByLabelText(/note title to link to/i), {
       target: { value: 'algebra/quadratics' },
     })
-    await waitFor(() => expect(screen.getByTestId('display-text').textContent).toContain('quadratics'))
+    await waitFor(() =>
+      expect(screen.getByTestId('display-text').textContent).toContain('quadratics'),
+    )
   })
 })
 
