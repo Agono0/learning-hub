@@ -291,5 +291,6 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'vault-items': () => import('./vault-items'),
   'vlt-epoch': () => import('./vlt-epoch'),
   'w2-diagnostics-space': () => import('./w2-diagnostics-space'),
+  'wgt-home-widgets': () => import('./wgt-home-widgets'),
   'wiring-S6-AE': () => import('./wiring-S6-AE'),
 }
