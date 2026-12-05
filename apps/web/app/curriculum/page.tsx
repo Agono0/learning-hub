@@ -11,6 +11,9 @@ import React from 'react'
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCurriculumT } from './use-curriculum-t'
+import { Markdown } from '@/ui/Markdown'
+import { ExerciseInput, isAnswerReady, type AnswerValue } from '@/ui/exercises'
+import { mockAnswerString, mockQuestionExercise } from '@/lib/mock-exercise'
 import { formatMockClock, mockClock, worryDumpShortfall } from '@/lib/mock-clock'
 import { CalendarClock, GraduationCap, Lock, Sparkles, Timer, Unlock, Wand2 } from 'lucide-react'
 // subpath import (NOT the barrel) — keeps the client bundle free of the AI/db graph
@@ -24,7 +27,7 @@ import Link from 'next/link'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
 import { skillGraphLocale, skillGraphText } from '@/lib/skill-graph-copy'
-import { PageHeader, Skeleton, useToast } from '@/ui'
+import { Badge, PageHeader, Skeleton, useToast } from '@/ui'
 import { MotionSurface } from '@/motion'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -167,7 +170,7 @@ export default function CurriculumPage() {
   const [mock, setMock] = useState<PublicMockExam | null>(null)
   const [worryDump, setWorryDump] = useState('')
   const [startedAt, setStartedAt] = useState<number | null>(null)
-  const [answers, setAnswers] = useState<Record<number, string>>({})
+  const [answers, setAnswers] = useState<Record<number, AnswerValue>>({})
   const [mockResult, setMockResult] = useState<{
     correct: number
     scored: number
@@ -338,10 +341,10 @@ export default function CurriculumPage() {
     mutationFn: async () => {
       if (!mock) return
       // The paper arrives without its keys, so nothing here can score it: send what the taker
-      // wrote and let the server decide.
-      const results = mock.questions.map((q) => ({
+      // wrote, as a string, and let the server grade it against the stored cards.
+      const answersForServer = mock.questions.map((q) => ({
         cardId: q.cardId,
-        answer: answers[q.index] ?? '',
+        answer: mockAnswerString(q, answers[q.index]),
       }))
       const body = await apiSend<{
         ok: boolean
@@ -349,7 +352,7 @@ export default function CurriculumPage() {
         scored?: number
         correct?: number
         error?: string
-      }>('/api/curriculum/exam', 'POST', { action: 'submit', results })
+      }>('/api/curriculum/exam', 'POST', { action: 'submit', results: answersForServer })
       if (!body.ok) throw new Error(body.error ?? 'failed')
       return body as { graded: { pKnownAfter: number }[]; scored: number; correct: number }
     },
@@ -677,7 +680,7 @@ export default function CurriculumPage() {
           {/* Weakness radar */}
           {skillData?.radar &&
             (skillData.radar.skills.length > 0 || skillData.radar.leeches.length > 0) && (
-              <div className="panel space-y-2">
+              <div id="weakness-radar" className="panel space-y-2">
                 <h2 className="text-sm font-semibold">{t.t('cls.mock.weakness')}</h2>
                 <p className="text-xs text-tertiary">{skillData.radar.summary}</p>
                 {skillData.radar.skills.length > 0 && (
@@ -911,35 +914,34 @@ export default function CurriculumPage() {
                   </div>
                   <MockClock limitMinutes={mock.minutes} startedAt={startedAt} />
                 </div>
-                {mock.questions.map((q) => (
-                  <div
-                    key={q.index}
-                    className="rounded-lg border border-neutral-200 p-3 text-sm dark:border-(--hub-border)"
-                  >
-                    <div className="font-medium">
-                      {q.index + 1}. {q.prompt.split('\n')[0]}
-                    </div>
-                    {q.options && (
-                      <div className="mt-1 text-xs text-faint">
-                        {/* options of one fetched exam question are immutable — index keys are safe */}
-                        {q.options.map((o, i) => (
-                          <span key={i} className="me-3">
-                            {String.fromCharCode(97 + i)}) {o}
-                          </span>
-                        ))}
+                {mock.questions.map((q) => {
+                  const exercise = mockQuestionExercise(q)
+                  const answered = isAnswerReady(exercise, answers[q.index])
+                  return (
+                    <div
+                      key={q.index}
+                      className="space-y-2 rounded-lg border border-neutral-200 p-3 text-sm dark:border-(--hub-border)"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs text-tertiary">
+                          {t.t('cls.mock.question', { n: q.index + 1 })}
+                        </span>
+                        {!answered && (
+                          <Badge tone="warning" data-testid="unanswered-marker">
+                            {t.t('cls.mock.unanswered')}
+                          </Badge>
+                        )}
                       </div>
-                    )}
-                    <input
-                      className="input mt-2 text-xs"
-                      placeholder={
-                        q.options ? t.t('cls.mock.answerLetter') : t.t('cls.mock.answerText')
-                      }
-                      aria-label={t.t('cls.mock.question', { n: q.index + 1 })}
-                      value={answers[q.index] ?? ''}
-                      onChange={(e) => setAnswers((a) => ({ ...a, [q.index]: e.target.value }))}
-                    />
-                  </div>
-                ))}
+                      <Markdown>{q.prompt}</Markdown>
+                      <ExerciseInput
+                        exercise={exercise}
+                        value={answers[q.index]}
+                        disabled={submitMock.isPending}
+                        onChange={(v) => setAnswers((a) => ({ ...a, [q.index]: v }))}
+                      />
+                    </div>
+                  )
+                })}
                 <button
                   className="btn"
                   onClick={() => submitMock.mutate()}
@@ -954,13 +956,37 @@ export default function CurriculumPage() {
               // never in SSR output — so the pop cannot mismatch the server
               // HTML; the celebrate panel pops in on the clay spring, gated by
               // `motionOK` (see ClayPop below).
-              <MotionSurface id="curriculum.client-state">
+              <MotionSurface id="curriculum.client-state" className="space-y-3">
                 <div className="celebrate rounded-lg bg-emerald-500/10 px-3 py-2 text-xs text-status-success-text">
                   {t.t('cls.mock.result', {
                     correct: mockResult.correct,
                     scored: mockResult.scored,
                     pKnown: mockResult.pKnownPct,
                   })}
+                </div>
+                <div className="space-y-2" data-testid="mock-next-steps">
+                  <div className="label">{t.t('cls.mock.nextTitle')}</div>
+                  <div className="flex flex-wrap gap-2">
+                    <Link href="/review" className="btn-ghost [@media(pointer:coarse)]:min-h-11">
+                      {t.t('cls.mock.nextReview')}
+                    </Link>
+                    <a
+                      href="#weakness-radar"
+                      className="btn-ghost inline-flex items-center [@media(pointer:coarse)]:min-h-11"
+                    >
+                      {t.t('cls.mock.nextWeak')}
+                    </a>
+                    <button
+                      className="btn-ghost [@media(pointer:coarse)]:min-h-11"
+                      onClick={() => {
+                        setMockResult(null)
+                        startMock.mutate()
+                      }}
+                      disabled={startMock.isPending}
+                    >
+                      {t.t('cls.mock.nextAgain')}
+                    </button>
+                  </div>
                 </div>
               </MotionSurface>
             )}

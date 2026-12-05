@@ -76,4 +76,9 @@ export const en: Record<string, string> = {
     'Exam in less than 7 days: cramming mode. Spaced repetition cannot build new memories this fast. Prioritize your weakest skills only, do short high-intensity retrieval sessions (25 minutes max, frequent breaks), and sleep tonight, because sleep consolidates what you retrieve today. Do not pull an all-nighter: it trades tomorrow’s recall for tonight’s anxiety.',
   'cls.mock.worryPrompt':
     'Before you begin, take the next 10 minutes to write, as freely and continuously as you can, about your thoughts and feelings regarding this exam. What worries you? What are you afraid might happen? What is at stake? Don’t worry about spelling, grammar, or structure: put the worries on the page so your working memory doesn’t carry them into the exam. (Ramirez & Beilock: a 10-minute expressive writing bout before a high-stakes test significantly improves scores for anxious students.)',
+  'cls.mock.unanswered': 'Not answered',
+  'cls.mock.nextTitle': 'What next',
+  'cls.mock.nextReview': 'Review due cards',
+  'cls.mock.nextWeak': 'See your weak skills',
+  'cls.mock.nextAgain': 'Take another mock',
 }

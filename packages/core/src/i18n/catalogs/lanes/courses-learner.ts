@@ -171,4 +171,6 @@ export const en: Record<string, string> = {
   'cls.ltype.review': 'Review',
   'cls.course.tools': 'Course tools',
   'cls.course.toolsHint': 'Settings, checks and changes for whoever runs this course.',
+  'cls.exam.nextCourse': 'Back to the course',
+  'cls.exam.nextPractice': 'Practice this course’s cards',
 }
