@@ -57,7 +57,7 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
     'PUBLIC_BY_DESIGN: a shared course link is readable by whoever holds the token, before they have an account; the token is the only credential, and a withdrawn and an unknown link answer the same 404',
   'api/hooks/[pathToken]': 'an inbound webhook call, verified by its path token or signature',
   'api/capture/mail/inbound':
-    'PUBLIC_BY_DESIGN: the mail provider delivers to a capture address before any session exists and cannot hold a cookie; the call is authenticated by the per-address token plus the provider shared secret, both compared in constant time, and a refusal is a code with no content',
+    'PUBLIC_BY_DESIGN: the mail provider delivers to a capture address before any session exists and cannot hold a cookie; the call is authenticated by the provider shared secret, compared in constant time (the per-address header only repeats the local part of the recipient and adds no credential), and a refusal is a code with no content',
   'api/f/[publicId]/submit':
     "PUBLIC_BY_DESIGN: a submission to a published form, sent by whoever holds the form link; the form's own schema decides what it accepts",
   'api/f/[publicId]/start':

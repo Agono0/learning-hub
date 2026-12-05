@@ -133,6 +133,7 @@ import { linkCardTargetsMigration } from './712-link-card-targets'
 import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
+import { captureAddressFormatMigration } from './727-capture-address-format'
 import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -1009,6 +1010,8 @@ export const MIGRATIONS: readonly Migration[] = [
   teachingSystemsMigration,
   // The workspace a reading source belongs to. Number 716: one defaulted column on `sources`.
   sourcesWorkspaceMigration,
+  // A check on stored capture addresses, no schema change. Number 727: 717 to 726 are taken by open branches.
+  captureAddressFormatMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
