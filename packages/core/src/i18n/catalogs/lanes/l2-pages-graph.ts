@@ -275,6 +275,8 @@ export const en: Record<string, string> = {
   'bookmarks.broken.hint':
     'This target was deleted or trashed. It comes back on its own if it is restored.',
   'bookmarks.remove': 'Remove bookmark',
+  'bookmarks.removed': 'Removed {title}.',
+  'bookmarks.removed.undo': 'Undo',
   'bookmarks.empty': 'No bookmarks yet',
   'bookmarks.empty.hint': 'Bookmark a page or a link and it shows up here.',
   'bookmarks.loading': 'Loading bookmarks…',
