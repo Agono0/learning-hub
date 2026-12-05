@@ -9,16 +9,29 @@
 # result, the dates studio or the packs screen existed anywhere. The specs in tests/ui that these
 # runs drive are the ones that produce them.
 #
-# Triggered by hand, and on a push to a section or slice branch, so the shots for a branch exist as
-# soon as the branch does.
+# Triggered by hand, on a push to main, on a push to a section or slice branch, and on a pull request
+# that touches what the specs drive. main and pull_request were missing until #1458: the shards were
+# reported red on main while this file listened only to section and slice branches, so nothing ever
+# ran there - and the workflow itself was disabled on top of that. A check nobody can reach reports
+# nothing, and "unmeasurable" is not "green".
 name: UI shots
 
 on:
   workflow_dispatch:
   push:
     branches:
+      - main
       - 'feat/section-*'
       - 'slice/**'
+  # A pull request runs it only when it touches what the specs drive, so the shots stay evidence
+  # rather than a 60-minute tax on every pull request.
+  pull_request:
+    paths:
+      - 'apps/web/src/**'
+      - 'apps/web/tests/ui/**'
+      - 'apps/web/playwright.shots.config.ts'
+      - 'packages/core/src/**'
+      - '.github/workflows/ui-shots.yml'
 
 permissions:
   contents: read
@@ -41,6 +54,16 @@ jobs:
         with:
           node-version: 24
           cache: npm
+
+      # The root `db:push`, `db:seed` and `test:ui` scripts are `bun run --filter ...`, and without
+      # Bun the first of them exits 127 with `sh: 1: bun: not found`. That is the named reason the
+      # first run of this workflow on main failed (47510360088): it stopped at "Create database
+      # schema + seed" and the shots step never ran, so "Upload the shots" found no files. ci.yml
+      # sets Bun up the same way and pins the same version.
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
 
       - name: Install dependencies
         run: npm ci --prefer-offline --no-audit --no-fund
