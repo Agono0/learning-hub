@@ -81,9 +81,9 @@ export const ar: Record<string, string> = {
     'تبقّى {left} اليوم، القوة {strength}، يُحسب كمرئي بعد {seconds, plural, zero {# ثانية}, one {ثانية واحدة}, two {ثانيتين}, few {# ثوانٍ}, many {# ثانيةً}, other {# ثانية}} على الشاشة',
   'resurface.keep': 'احتفظ',
   'resurface.discard': 'استبعد',
-  'resurface.suggest.label': '{label}: {count}',
+  'resurface.suggest.label': '{label}: {count, plural, zero {لا شيء} one {واحد} two {اثنان} few {#} many {#} other {#}}',
   'resurface.suggest.keep': 'احتفظ: {text}',
-  'resurface.suggest.ticked': '{count} محدّد',
+  'resurface.suggest.ticked': '{count, plural, zero {لا شيء محدّد} one {واحد محدّد} two {اثنان محدّدان} few {# محدّد} many {# محدّدًا} other {# محدّد}}',
   'resurface.suggest.save': 'احفظ المحدّد',
   'resurface.suggest.nothing': 'لم تحدّد شيئًا، فلم يُحفظ شيء.',
   'resurface.suggest.saved':

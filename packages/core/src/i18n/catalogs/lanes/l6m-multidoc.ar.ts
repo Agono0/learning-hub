@@ -46,7 +46,7 @@ export const ar: Record<string, string> = {
   'l6m.compare.previous': 'التغيير السابق',
   'l6m.compare.next': 'التغيير التالي',
   'l6m.compare.same': 'النصان متطابقان.',
-  'l6m.compare.count': '{count} تغييرات، عند {at}',
+  'l6m.compare.count': '{count, plural, zero {لا تغييرات} one {تغيير واحد} two {تغييران} few {# تغييرات} many {# تغييرًا} other {# تغيير}}، عند {at}',
   'l6m.compare.export': 'انسخ قائمة التغييرات',
   'l6m.compare.copied': 'قائمة التغييرات في الحافظة.',
   'l6m.copy.title': 'انسخ اقتباسًا بين المستندين',
@@ -59,6 +59,6 @@ export const ar: Record<string, string> = {
   'l6m.copy.insert': 'أدرج في المسودة',
   'l6m.copy.target': 'مسودتك',
   'l6m.copy.undo': 'تراجع عن آخر اقتباس',
-  'l6m.copy.copied': '{count} اقتباسات في المسودة',
+  'l6m.copy.copied': '{count, plural, zero {لا اقتباسات في المسودة} one {اقتباس واحد في المسودة} two {اقتباسان في المسودة} few {# اقتباسات في المسودة} many {# اقتباسًا في المسودة} other {# اقتباس في المسودة}}',
   'l6m.split.loading': 'جارٍ تحميل المستند…',
 }

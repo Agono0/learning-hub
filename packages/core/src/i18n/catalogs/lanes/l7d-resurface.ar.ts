@@ -8,6 +8,6 @@ export const ar: Record<string, string> = {
   'l7d.resurface.kept': 'محفوظ',
   'l7d.resurface.discarded': 'تم الاستبعاد، يمكنك التراجع',
   'l7d.resurface.suggestLabel': 'مقترح بقواعد بسيطة، لا بالذكاء الاصطناعي',
-  'l7d.resurface.suggestCount': '{n} مقترحًا',
-  'l7d.resurface.clozeCount': '{n} بطاقة جاهزة، و{m} مستبعدة لأن الإجابة لم تكن في النص',
+  'l7d.resurface.suggestCount': '{n, plural, zero {لا مقترحات} one {مقترح واحد} two {مقترحان} few {# مقترحات} many {# مقترحًا} other {# مقترح}}',
+  'l7d.resurface.clozeCount': '{n, plural, zero {لا بطاقات جاهزة} one {بطاقة واحدة جاهزة} two {بطاقتان جاهزتان} few {# بطاقات جاهزة} many {# بطاقةً جاهزة} other {# بطاقة جاهزة}}، و{m, plural, zero {لا شيء مستبعد} one {واحدة مستبعدة} two {اثنتان مستبعدتان} few {# مستبعدة} many {# مستبعدة} other {# مستبعدة}} لأن الإجابة لم تكن في النص',
 }
