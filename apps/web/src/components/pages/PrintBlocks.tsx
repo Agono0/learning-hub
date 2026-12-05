@@ -186,6 +186,18 @@ function BlockBody({ block, locale, place }: { block: Block; locale: string; pla
         </ul>
       )
     }
+    case 'card_embed': {
+      // A card reference by id (KNW-320): the block holds no card text of its own, and a printed
+      // sheet cannot resolve the id, so it prints the author's displayText and nothing else.
+      const displayText =
+        typeof block.props.displayText === 'string' ? block.props.displayText.trim() : ''
+      if (displayText === '') return null
+      return (
+        <p dir="auto" className="my-1 rounded border border-dashed border-neutral-400 p-1 text-sm">
+          {displayText}
+        </p>
+      )
+    }
     case 'counter': {
       // One number the person steps themselves, and its own label, on paper (DSG-13900..13904).
       const view = counterView(counterProps(block), locale)

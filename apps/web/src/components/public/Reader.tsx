@@ -404,6 +404,24 @@ export function ReaderBlocks({
             </ul>
           )
         }
+        if (block.type === 'card_embed') {
+          // A reference to a deck card by id (KNW-320). The block carries no card text of its own, and
+          // a public reader has no card store to resolve the id against, so it shows the author's
+          // displayText when they set one and nothing when they did not. Rendering the referenced
+          // card's front here would publish a workspace card to whoever holds the link.
+          const displayText =
+            typeof block.props.displayText === 'string' ? block.props.displayText.trim() : ''
+          if (displayText === '') return null
+          return (
+            <p
+              key={block.id}
+              dir="auto"
+              className="my-3 rounded-xl border border-neutral-300/70 p-3 text-sm dark:border-neutral-700/70"
+            >
+              {displayText}
+            </p>
+          )
+        }
         if (block.type === 'date') {
           // One day, drawn in the page's language; an empty date block shows nothing (DSG-14300).
           const day =
