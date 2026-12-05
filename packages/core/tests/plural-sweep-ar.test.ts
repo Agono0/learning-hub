@@ -390,6 +390,25 @@ describe('swept Arabic count messages', () => {
     expect(say('l11b.replace.ran', 2)).toBe('تم الاستبدال في بطاقتين')
     expect(say('studios.repr.cardsCount', 2)).toBe('بطاقتان')
     expect(say('l6b.nav.slot.marks', 3, { n: 4, kind: 'x' })).toBe('الموضع 4: 3 علامات، أغلبها x')
+  it('agrees the noun in the twelve messages that had reached main unbaselined', () => {
+    expect(say('online.hub.library.downloads', 2)).toBe('تنزيلان')
+    expect(say('online.hub.library.downloads', 11)).toBe('11 تنزيلًا')
+    expect(say('online.hub.library.downloads', 100)).toBe('100 تنزيل')
+    expect(say('l7.forms.responses.count.other', 1)).toBe('رد مكتمل واحد')
+    expect(say('l7.forms.responses.count.one', 1)).toBe('رد مكتمل واحد')
+    expect(say('l7.forms.responses.count.other', 2)).toBe('ردان مكتملان')
+    expect(say('l7.forms.responses.count.other', 11)).toBe('11 ردًّا مكتملًا')
+    expect(say('l7.forms.responses.count.other', 100)).toBe('100 رد مكتمل')
+    expect(say('l6.studyTimer.openFor.hours', 2)).toBe('ساعتان')
+    expect(say('l6.studyTimer.openFor.days', 11)).toBe('11 يومًا')
+    expect(say('l6.studyTimer.openFor.days', 100)).toBe('100 يوم')
+    expect(say('search.results.see-all', 2, { scope: 'س' })).toBe('عرض النتيجتين في س')
+    expect(say('search.results.see-all', 11, { scope: 'س' })).toBe('عرض كل 11 نتيجة في س')
+    expect(say('diagnostics.integrity.confirm.one', 11, { check: 'ف' })).toBe(
+      'يصلح هذا 11 صفًّا وجدها الفحص: ف. لا يمكن التراجع.',
+    )
+    expect(say('l7.review.setup.criterion.many', 2)).toBe('استدعاءان صحيحان متباعدان')
+    expect(say('designerPanels.widgets', 3)).toBe('3 عناصر')
   })
 
   it('agrees the noun in the l6 lanes', () => {
