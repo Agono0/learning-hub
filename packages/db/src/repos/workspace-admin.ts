@@ -459,8 +459,23 @@ export function memberWorkspaces(
     .all()
 }
 
-/** The member list (ADX-001): role, state, last activity DATE, pending invite, seat flag. */
-export function listMembers(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
+/**
+ * Every live workspace, newest last, for a screen that answers to the install owner rather than to a
+ * seat. `GET /api/me` falls back to this when the caller holds no seat: the owner's reach is
+ * install-wide, so their own seat list is empty and the account screen still has to name something.
+ */
+export function listWorkspacesForAdmin(
+  opts: { db?: LearningHubDB } = {},
+): { id: string; name: string }[] {
+  const db = opts.db ?? getDb()
+  return db
+    .select({ id: workspaces.id, name: workspaces.name })
+    .from(workspaces)
+    .orderBy(asc(workspaces.name))
+    .all()
+}
+
+/** The member list (ADX-001): role, state, last activity DATE, pending invite, seat flag. */export function listMembers(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
   const db = opts.db ?? getDb()
   const members = db
     .select()
