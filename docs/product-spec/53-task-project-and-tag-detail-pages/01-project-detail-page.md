@@ -37,7 +37,7 @@ Header: repo checked at commit 6324989 of `main`. Template: `../00-entry-templat
 - **Rules and edge cases:**
   1. Duplicate `POST /api/tasks-projects/{id}/duplicate` copies the project with its OPEN tasks only (done and won't-do stay behind); duplicating an archived project is a 400, restore it first.
   2. Archive `POST .../archive` is idempotent shelving that records `archivedAt`; Restore `POST .../restore` clears it. The footer shows exactly one of the two buttons, chosen from the loaded row's `archivedAt`.
-  3. Delete `DELETE /api/tasks-projects/{id}` applies SP semantics: the project's tasks move to the inbox, the row is removed, and time logs and history stay. On success the page navigates to `/tasks/projects`. The button's aria-label states the inbox consequence; there is no confirm dialog in the page itself.
+  3. Delete `DELETE /api/tasks-projects/{id}` applies SP semantics: the project's tasks move to the inbox, the row is removed, and time logs and history stay. On success the page navigates to `/tasks/projects`. The button opens a confirm dialog (title, the task count, the inbox consequence, "cannot be undone", Cancel focused first); only its Delete button sends the request. The aria-label also states the inbox consequence.
   4. All four mutations share the invalidate-then-error pattern of TDT-101 rule 7 with action-specific fallbacks ("Could not duplicate", "Could not archive", "Could not restore", "Could not delete the project").
   5. The task list fetches `parentId=any&includeDone=1` (flat, done included) and renders one row per task: a status Badge (`done` success, `won't do` danger, else `open` neutral), the title struck through when done, and the due date cut to its date part.
   6. The empty state points to the Tasks page and shows the `+{title}` add-bar syntax.
@@ -53,4 +53,4 @@ Header: repo checked at commit 6324989 of `main`. Template: `../00-entry-templat
 - **Test plan:** handler tests for duplicate-open-only and delete-to-inbox; component test for the footer toggle and navigation.
 - **Sources:** repo verified at 6324989: `apps/web/app/tasks/projects/detail/page.tsx`, `apps/web/src/server/handlers/tasks-projects/[id]/duplicate/route.ts`, `archive/route.ts`, `restore/route.ts`, `route.ts` (DELETE).
 - **Baseline:** [x] implemented: all four actions ship.
-- **Arabic and RTL:** task titles keep their own script; action labels are English literals.
+- **Arabic and RTL:** the action labels, the empty state, the bookmark type badges, the delete dialog and the saved, duplicated, archived and restored lines are catalog strings in both locales (keys `s4r.projects.*`, `s4l.tasks-detail.*`); task titles keep their own script. Tests: `apps/web/tests/dom/task-project-tag-detail.test.tsx`.

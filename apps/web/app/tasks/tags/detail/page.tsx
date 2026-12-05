@@ -17,6 +17,7 @@ import { workContextTotals } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, Skeleton, TextField } from '@/ui'
+import { ConfirmDialog } from '@/ui/ConfirmDialog'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { cx } from '@/ui/cx'
 import { writeFailureText } from '@/lib/write-failure'
@@ -76,6 +77,8 @@ function TagDetailPageInner() {
   const [today, setToday] = useState('')
   const [draft, setDraft] = useState<{ name: string; color: PaletteKey } | null>(null)
   const [pageError, setPageError] = useState<string | null>(null)
+  const [statusMsg, setStatusMsg] = useState<string | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
 
   useEffect(() => {
     setToday(new Date().toISOString().slice(0, 10))
@@ -115,7 +118,11 @@ function TagDetailPageInner() {
   const saveM = useMutation({
     mutationFn: () =>
       apiSend(`/api/tasks-tags/${tagId}`, 'PATCH', { name: draft?.name, color: draft?.color }),
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate()
+      setPageError(null)
+      setStatusMsg(t('s4l.tasks-detail.saved'))
+    },
     onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
@@ -123,9 +130,13 @@ function TagDetailPageInner() {
     mutationFn: () => apiSend(`/api/tasks-tags/${tagId}`, 'DELETE'),
     onSuccess: () => {
       invalidate()
+      setConfirmDelete(false)
       router.push('/tasks/tags')
     },
-    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
+    onError: (e) => {
+      setConfirmDelete(false)
+      setPageError(writeFailureText(e, 'failure.what.change'))
+    },
   })
 
   const tasks = useMemo(
@@ -140,8 +151,7 @@ function TagDetailPageInner() {
 
   const loading = tagQ.isLoading
   const failed = tagId > 0 && !tagQ.isLoading && tagQ.data === undefined && tagQ.error !== null
-  const missing =
-    tagId <= 0 || (!tagQ.isLoading && tagQ.data === undefined && tagQ.error === null)
+  const missing = tagId <= 0 || (!tagQ.isLoading && tagQ.data === undefined && tagQ.error === null)
 
   if (failed) {
     return (
@@ -227,7 +237,7 @@ function TagDetailPageInner() {
             <Button
               variant="danger"
               className="min-h-[44px]"
-              onClick={() => deleteM.mutate()}
+              onClick={() => setConfirmDelete(true)}
               aria-label={t('s4r.tags.02')}
             >
               <Trash2 className="size-4" aria-hidden />
@@ -265,11 +275,27 @@ function TagDetailPageInner() {
             </ul>
           )}
 
+          {statusMsg !== null && pageError === null && (
+            <p dir="auto" role="status" className="mt-4 text-sm text-body">
+              {statusMsg}
+            </p>
+          )}
           {pageError !== null && (
             <p dir="auto" role="alert" className="mt-4 text-sm text-danger-text">
               {pageError}
             </p>
           )}
+          <ConfirmDialog
+            open={confirmDelete}
+            title={t('s4l.tasks-detail.tagDeleteTitle')}
+            description={t('s4l.tasks-detail.tagDeleteBody', { n: tasks.length })}
+            confirmLabel={t('s4r.tags.05')}
+            cancelLabel={t('s4l.tasks-detail.cancel')}
+            destructive
+            pending={deleteM.isPending}
+            onConfirm={() => deleteM.mutate()}
+            onCancel={() => setConfirmDelete(false)}
+          />
         </>
       )}
     </div>

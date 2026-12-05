@@ -225,4 +225,17 @@ export const en: Record<string, string> = {
   's4l.tasks-detail.projectMissing': 'Project not found — it may have been deleted.',
   's4l.tasks-detail.backTags': 'Back to tags',
   's4l.tasks-detail.backProjects': 'Back to projects',
+  's4l.tasks-detail.cancel': 'Cancel',
+  's4l.tasks-detail.projectDeleteTitle': 'Delete this project?',
+  's4l.tasks-detail.projectDeleteBody':
+    'The project is removed. Its {n} tasks move to the inbox, and time logs and history stay. This cannot be undone.',
+  's4l.tasks-detail.tagDeleteTitle': 'Delete this tag?',
+  's4l.tasks-detail.tagDeleteBody':
+    'The tag is removed from its {n} tasks. The tasks themselves are not deleted. This cannot be undone.',
+  's4l.tasks-detail.projectEmptyLead': 'No tasks in this project yet. Add them from the',
+  's4l.tasks-detail.projectEmptyTail': 'with',
+  's4l.tasks-detail.saved': 'Saved.',
+  's4l.tasks-detail.duplicated': 'Project duplicated with its open tasks.',
+  's4l.tasks-detail.archived': 'Project archived.',
+  's4l.tasks-detail.restored': 'Project restored.',
 }
