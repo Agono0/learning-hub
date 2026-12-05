@@ -310,7 +310,7 @@ export function InteractiveMindmapStudio({
             <button
               type="button"
               onClick={() => setZoomLevel((z) => Math.min(2.0, z + 0.15))}
-              className="h-7 w-7 rounded-lg hover:bg-white/10 flex items-center justify-center font-bold"
+              className="h-7 w-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 rounded-lg hover:bg-white/10 flex items-center justify-center font-bold"
             >
               +
             </button>
@@ -320,7 +320,7 @@ export function InteractiveMindmapStudio({
             <button
               type="button"
               onClick={() => setZoomLevel((z) => Math.max(0.4, z - 0.15))}
-              className="h-7 w-7 rounded-lg hover:bg-white/10 flex items-center justify-center font-bold"
+              className="h-7 w-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 rounded-lg hover:bg-white/10 flex items-center justify-center font-bold"
             >
               -
             </button>
@@ -330,7 +330,7 @@ export function InteractiveMindmapStudio({
                 setZoomLevel(1.0)
                 setPanOffset({ x: 0, y: 0 })
               }}
-              className="px-2 h-7 rounded-lg hover:bg-white/10 text-11"
+              className="px-2 h-7 [@media(pointer:coarse)]:min-h-11 rounded-lg hover:bg-white/10 text-11"
             >
               Reset
             </button>

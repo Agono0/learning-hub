@@ -1394,13 +1394,15 @@ function FormatEditor({
         />
         {v.options.map((opt, i) => (
           <div key={i} className="flex items-center gap-2">
-            <input
-              type="radio"
-              name="mcq-correct"
-              checked={v.correctIndex === i}
-              onChange={() => patch('mcq', { ...v, correctIndex: i })}
-              title={t('l7.decks.field.correctAnswer')}
-            />
+            <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+              <input
+                type="radio"
+                name="mcq-correct"
+                checked={v.correctIndex === i}
+                onChange={() => patch('mcq', { ...v, correctIndex: i })}
+                title={t('l7.decks.field.correctAnswer')}
+              />
+            </label>
             <input
               className="input"
               placeholder={t('l7.decks.field.option', { letter: String.fromCharCode(65 + i) })}

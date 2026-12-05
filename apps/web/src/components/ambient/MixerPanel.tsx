@@ -383,10 +383,15 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                   }}
                   aria-pressed={channel.on}
                   aria-label={generator ? t(generator.nameKey) : channel.sound}
-                  className={`h-2.5 w-2.5 shrink-0 rounded-full transition-colors ${
-                    channel.on ? 'bg-emerald-500' : 'bg-neutral-300 dark:bg-neutral-600'
-                  }`}
-                />
+                  className={`grid h-6 w-6 shrink-0 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 place-items-center`}
+                >
+                  <span
+                    aria-hidden
+                    className={`block h-2.5 w-2.5 rounded-full transition-colors ${
+                      channel.on ? 'bg-emerald-500' : 'bg-neutral-300 dark:bg-neutral-600'
+                    }`}
+                  />
+                </button>
                 <span
                   className={`w-28 truncate text-xs ${channel.on ? 'text-neutral-800 dark:text-neutral-100' : 'text-faint'}`}
                   title={generator ? t(generator.descriptionKey) : undefined}
