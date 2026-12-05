@@ -23,7 +23,17 @@ function words(block: Block): string {
   return toPlainText(block.text)
 }
 
-function BlockBody({ block, locale, place }: { block: Block; locale: string; place: number }) {
+function BlockBody({
+  block,
+  locale,
+  place,
+  t,
+}: {
+  block: Block
+  locale: string
+  place: number
+  t: (key: string) => string
+}) {
   const text = words(block)
   const level =
     typeof block.props.level === 'number' ? Math.min(Math.max(block.props.level, 1), 6) : 1
@@ -186,6 +196,18 @@ function BlockBody({ block, locale, place }: { block: Block; locale: string; pla
         </ul>
       )
     }
+    case 'card_embed': {
+      // A card reference by id (KNW-320): the block holds no card text of its own, and a printed
+      // sheet cannot resolve the id, so it prints the author's displayText and nothing else.
+      const displayText =
+        typeof block.props.displayText === 'string' ? block.props.displayText.trim() : ''
+      if (displayText === '') return null
+      return (
+        <p dir="auto" className="my-1 rounded border border-dashed border-neutral-400 p-1 text-sm">
+          {displayText}
+        </p>
+      )
+    }
     case 'counter': {
       // One number the person steps themselves, and its own label, on paper (DSG-13900..13904).
       const view = counterView(counterProps(block), locale)
@@ -250,6 +272,18 @@ function BlockBody({ block, locale, place }: { block: Block; locale: string; pla
         </ul>
       )
     }
+    case 'card_embed': {
+      // The block holds no card text of its own (see the spec: it points at a card by id). The
+      // author's own words are the only thing this reading can show, so they win when they exist;
+      // when they do not, the reading says a card belongs here instead of printing nothing.
+      const shown =
+        typeof block.props.displayText === 'string' ? block.props.displayText.trim() : ''
+      return (
+        <p className="my-1 whitespace-pre-wrap" dir="auto">
+          {shown || t('publish.reader.cardEmbedMissing')}
+        </p>
+      )
+    }
     default:
       return (
         <p className="my-1 whitespace-pre-wrap" dir="auto">
@@ -259,7 +293,15 @@ function BlockBody({ block, locale, place }: { block: Block; locale: string; pla
   }
 }
 
-function SheetBlocks({ sheet, locale }: { sheet: readonly PrintSheetBlock[]; locale: string }) {
+function SheetBlocks({
+  sheet,
+  locale,
+  t,
+}: {
+  sheet: readonly PrintSheetBlock[]
+  locale: string
+  t: (key: string) => string
+}) {
   // A numbered item's number counts the run it belongs to, not the block's place among all its
   // siblings: a list that follows a paragraph starts at 1, the way it reads on the canvas.
   let run = 0
@@ -277,10 +319,10 @@ function SheetBlocks({ sheet, locale }: { sheet: readonly PrintSheetBlock[]; loc
           // A block up to the short line count is kept whole across a sheet break (DSG-9501.1).
           className={entry.short ? 'break-inside-avoid' : undefined}
         >
-          <BlockBody block={entry.block} locale={locale} place={places[index] ?? 0} />
+          <BlockBody block={entry.block} locale={locale} place={places[index] ?? 0} t={t} />
           {entry.children.length > 0 ? (
             <div className="ps-4">
-              <SheetBlocks sheet={entry.children} locale={locale} />
+              <SheetBlocks sheet={entry.children} locale={locale} t={t} />
             </div>
           ) : null}
         </div>
@@ -293,15 +335,18 @@ function SheetBlocks({ sheet, locale }: { sheet: readonly PrintSheetBlock[]; loc
 export function PrintBlocks({
   blocks,
   locale = 'en',
+  t,
 }: {
   blocks: readonly Block[]
   locale?: string
+  /** The page's own translator, passed down rather than built here: one translator per tree. */
+  t: (key: string) => string
 }) {
   const sheet = printSheetBlocks(blocks)
   if (sheet.length === 0) return null
   return (
     <div data-testid="print-blocks">
-      <SheetBlocks sheet={sheet} locale={locale} />
+      <SheetBlocks sheet={sheet} locale={locale} t={t} />
     </div>
   )
 }

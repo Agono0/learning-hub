@@ -20,6 +20,7 @@ import { ensureCatalog, isCatalogLoaded } from '@learning-hub/core/i18n/index'
 import { SETTINGS_CHANGED_EVENT, readStoredSetting } from '@/lib/settings-store'
 import { bootDirection, resolveDocumentLocale } from '@/lib/locale-init'
 import { announceCatalogsChanged } from '@/lib/use-app-translator'
+import { markStartup } from '@/lib/startup-timing'
 
 function applyDocumentLocale(): void {
   const locale = readStoredSetting<string>('language.locale')
@@ -44,6 +45,7 @@ async function loadStoredCatalog(): Promise<void> {
   const locale = readStoredSetting<string>('language.locale')
   if (isCatalogLoaded(locale)) return
   if (await ensureCatalog(locale)) {
+    markStartup('catalog.ready')
     // The version bump, not only the event: a screen whose every state re-reads the same stored
     // value bails out of the event's render, and its English strings would stay for good
     // (use-app-translator.ts).
@@ -54,7 +56,10 @@ async function loadStoredCatalog(): Promise<void> {
 // Module scope, not an effect: this runs when the initial client chunk is evaluated, before
 // hydration, so the Arabic chunk is already in flight by the time a screen renders. It never runs
 // on the server, where the locale is not known (it lives in localStorage, not a cookie).
-if (typeof window !== 'undefined') void loadStoredCatalog()
+if (typeof window !== 'undefined') {
+  markStartup('catalog.start')
+  void loadStoredCatalog()
+}
 
 export function LocaleBootstrap() {
   useEffect(() => {

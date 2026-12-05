@@ -7,7 +7,7 @@
  *   it idempotent and preserves purchased rows). Companion and decor purchases
  *   themselves reuse the existing `unlocked_items` JSON array — no new table.
  */
-import { DEFAULT_MARKET_CATALOG } from '@learning-hub/core/world'
+import { DEFAULT_MARKET_CATALOG } from '@learning-hub/core/world/catalog'
 import type { Migration } from './runner'
 
 export const companionDecor: Migration = {

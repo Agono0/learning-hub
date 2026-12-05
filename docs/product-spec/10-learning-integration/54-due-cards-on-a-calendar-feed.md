@@ -1,5 +1,7 @@
 # 10.54 Due cards on a calendar feed
 
+**Status:** reachable - `packages/core/src/ics.ts` exists and the import graph reaches it; `packages/core/tests/ics-parse.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `4802f0b1` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns seeing the study load in the learner's own calendar: a read-only feed of due counts per day. The ICS machinery is `packages/core/src/ics.ts` (exists, read in the tree); exam dates are `07-exam-prep-and-mock-exams.md` (XPR-001's family); the day boundary is TZP-001. The feed is a projection of state the app already has, never a second schedule.
 
 Read in the tree before writing:

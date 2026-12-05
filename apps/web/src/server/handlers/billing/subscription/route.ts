@@ -41,7 +41,7 @@ import {
 } from '@learning-hub/core/billing/subscription-row'
 import { pauseOffer } from '@learning-hub/core/billing/pause-subscription'
 import { subscriptionNotice } from '@learning-hub/core/billing/subscription-row'
-import { createTranslator } from '@learning-hub/core/i18n'
+import { createAppTranslator } from '@/lib/app-translator'
 import { evaluateDelivery } from '@learning-hub/core/notification-center'
 import {
   getNotificationPrefs,
@@ -256,14 +256,14 @@ export const POST = withRoute(async (req: Request) => {
   if (input.action === 'notify') {
     const notice = subscriptionNotice(row, now)
     if (notice === null) return Response.json({ ok: true, sent: null })
-    const t = createTranslator('en')
+    const { t } = createAppTranslator('en', 'latn')
     const prefs = getNotificationPrefs()
     // The ledger records the decision, which is what `/notifications` shows; the OS delivery itself
     // belongs to the client, exactly as the weekly digest run does it.
     logNotification({
       channel: 'billing_renewal',
-      title: t.t('s6l.billing.noticeTitle'),
-      body: t.t(notice.key, { date: notice.date }),
+      title: t('s6l.billing.noticeTitle'),
+      body: t(notice.key, { date: notice.date }),
       actionUrl: '/billing',
       // The daily cap counts OS deliveries already made today; the stored prefs carry that count,
       // the same field the platform reminder run reads.

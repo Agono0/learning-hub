@@ -11,7 +11,12 @@
  */
 import { MAX_ROW_LIMIT, rowLimit } from '../limits'
 import { asc, desc, sql } from 'drizzle-orm'
-import { categorizationEvaluationSchema, categorizationSubmissionSchema, type CategorizationEvaluation, type CategorizationSubmission } from '@learning-hub/core/prototype-exemplar/prototype-exemplar-engine'
+import {
+  categorizationEvaluationSchema,
+  categorizationSubmissionSchema,
+  type CategorizationEvaluation,
+  type CategorizationSubmission,
+} from '@learning-hub/core/prototype-exemplar/prototype-exemplar-engine'
 import { dayKey } from '@learning-hub/core/streaks'
 import { getDb, type LearningHubDB } from '../client'
 import { prototypeExemplarSessions } from '../schema'

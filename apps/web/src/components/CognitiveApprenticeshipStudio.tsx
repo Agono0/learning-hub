@@ -49,6 +49,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type StudioTab = 'traces' | 'articulation' | 'reflection' | 'deck'
 
@@ -69,6 +70,14 @@ interface DeckResponse {
 }
 
 export function CognitiveApprenticeshipStudio() {
+  const { t } = useAppTranslator()
+  const phaseLabel: Record<string, string> = {
+    orientation: t('s4m.chrome.phase.orientation'),
+    decomposition: t('s4m.chrome.phase.decomposition'),
+    execution: t('s4m.chrome.phase.execution'),
+    validation: t('s4m.chrome.phase.validation'),
+    backtracking: t('s4m.chrome.phase.backtracking'),
+  }
   const [selectedSuiteId, setSelectedSuiteId] = useState<string>('distributed_consensus_raft')
   const [activeTab, setActiveTab] = useState<StudioTab>('traces')
   const [currentStage, setCurrentStage] = useState<ApprenticeshipStage>('modeling')
@@ -480,7 +489,7 @@ export function CognitiveApprenticeshipStudio() {
 
           <div className="flex flex-wrap items-center gap-3 max-w-full">
             <label htmlFor="suite-select" className="text-xs font-medium text-tertiary">
-              Domain Modeling Suite:
+              {t('s4m.apprenticeship.03')}
             </label>
             <select
               id="suite-select"
@@ -623,8 +632,10 @@ export function CognitiveApprenticeshipStudio() {
                           : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-100/40 dark:bg-(--hub-panel-2)/40 text-tertiary hover:bg-white dark:hover:bg-(--hub-panel)'
                     }`}
                   >
-                    <span className="font-bold">Step {trace.stepNumber}</span>
-                    <span className="line-clamp-1">{trace.phase}</span>
+                    <span className="font-bold">
+                      {t('s4m.chrome.step', { n: trace.stepNumber })}
+                    </span>
+                    <span className="line-clamp-1">{phaseLabel[trace.phase] ?? trace.phase}</span>
                     {isObserved && (
                       <CheckCircle2 className="h-3.5 w-3.5 text-status-success-text shrink-0" />
                     )}
@@ -639,7 +650,8 @@ export function CognitiveApprenticeshipStudio() {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-ac-text dark:text-indigo-400 uppercase tracking-wider">
-                      Step {currentTrace.stepNumber} • {currentTrace.phase}
+                      {t('s4m.chrome.step', { n: currentTrace.stepNumber })} •{' '}
+                      {phaseLabel[currentTrace.phase] ?? currentTrace.phase}
                     </span>
                     {observedTraceIds.has(currentTrace.id) ? (
                       <Badge className="bg-emerald-500/10 text-status-success-text border-emerald-500/30 text-10">
@@ -756,7 +768,7 @@ export function CognitiveApprenticeshipStudio() {
                 <Brain className="h-4 w-4 text-ac-text dark:text-indigo-400" />
                 Collins-Brown Method 4: Articulation
               </span>
-              <p className="text-tertiary">
+              <p dir="auto" className="text-tertiary">
                 Verbalize and isolate the implicit heuristics witnessed during expert modeling.
                 Choosing the deep diagnostic rationale unlocks permanent tacit principles in your
                 mastery ledger.
@@ -872,7 +884,7 @@ export function CognitiveApprenticeshipStudio() {
                 <Compass className="h-4 w-4 text-ac-text dark:text-indigo-400" />
                 Collins-Brown Method 5: Reflection
               </span>
-              <p className="text-secondary">
+              <p dir="auto" className="text-secondary">
                 Compare your mental models directly against those of the expert. Notice the shift
                 from operational procedural execution to invariant structural reasoning.
               </p>
@@ -999,7 +1011,7 @@ export function CognitiveApprenticeshipStudio() {
                   <Layers className="h-4 w-4 text-ac-text dark:text-indigo-400" />
                   FSRS-6 Tacit Heuristic Flashcards ({exportedCards.length} Cards)
                 </h3>
-                <p className="text-xs text-secondary">
+                <p dir="auto" className="text-xs text-secondary">
                   Spaced repetition prompts engineered to consolidate expert tacit models into
                   durable long-term schemas.
                 </p>

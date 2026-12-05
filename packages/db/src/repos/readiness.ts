@@ -4,7 +4,12 @@
  */
 import { asc, eq, inArray } from 'drizzle-orm'
 import { buildReadinessReport, parseExamDate } from '@learning-hub/core/readiness/report'
-import { planBudget, rankReviewGains, reviewsNeededFor, type ReviewGain } from '@learning-hub/core/readiness/gap'
+import {
+  planBudget,
+  rankReviewGains,
+  reviewsNeededFor,
+  type ReviewGain,
+} from '@learning-hub/core/readiness/gap'
 import { type ReadinessReport, type ReviewPlan } from '@learning-hub/core/readiness/model'
 import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, examDates, skills } from '../schema'

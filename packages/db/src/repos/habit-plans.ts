@@ -8,8 +8,18 @@
  * when reading, and an entry for the same day wins over a legacy log.
  */
 import { and, asc, eq } from 'drizzle-orm'
-import { validateSchedule, validateTarget, type HabitSchedule, type HabitTarget, type WeekStart } from '@learning-hub/core/habits/schedule'
-import { type HabitContext, type HabitEntry, type HabitEntryState } from '@learning-hub/core/habits/streak'
+import {
+  validateSchedule,
+  validateTarget,
+  type HabitSchedule,
+  type HabitTarget,
+  type WeekStart,
+} from '@learning-hub/core/habits/schedule'
+import {
+  type HabitContext,
+  type HabitEntry,
+  type HabitEntryState,
+} from '@learning-hub/core/habits/streak'
 import { getDb, type LearningHubDB } from '../client'
 import { habitEntries, habitLogs, habitPlans } from '../schema'
 

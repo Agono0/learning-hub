@@ -16,7 +16,11 @@
  *    incoming sync payloads.
  */
 import { mergeStudyDay, type StudyDayRecord } from '@learning-hub/core/planner/day-ledger'
-import { parseFsrsWeights, rescheduleCardHistory, type FsrsOptimizerRevlog } from '@learning-hub/core/fsrs-optimizer'
+import {
+  parseFsrsWeights,
+  rescheduleCardHistory,
+  type FsrsOptimizerRevlog,
+} from '@learning-hub/core/fsrs-optimizer'
 import {
   KNOWN_TABLES,
   aiSettingsOverlay,

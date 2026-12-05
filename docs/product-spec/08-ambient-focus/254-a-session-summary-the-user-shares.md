@@ -1,5 +1,7 @@
 # 08.254 Ambient focus: a session summary the user shares with someone
 
+**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene the user shares with a household is AMB-22300, the timer is `packages/core/src/focus-timer.ts`, and the user's own record is read through `packages/db/src/repos/focus-extras.ts`.
 
 ### AMB-25400 A session summary the user shares with someone

@@ -1,5 +1,7 @@
 # 22.5 Retention, backups and account deletion
 
+**Status:** reachable - `apps/web/src/lib/telemetry.ts` exists and the import graph reaches it; `apps/web/tests/telemetry.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on REL-101..508. Nothing in the repo implements a backup, a retention job or a deletion job today; the schema in `packages/db/src/schema.ts` was read for the table names used here, and every entry states plainly what is not built. No paid service is assumed: storage is the app's own database and object store.
 
 ### REL-601 A retention schedule per kind of data

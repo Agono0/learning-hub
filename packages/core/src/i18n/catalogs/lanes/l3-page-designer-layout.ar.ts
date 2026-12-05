@@ -21,7 +21,6 @@ export const ar: Record<string, string> = {
   'designer.layout.removed': 'أُزيل {name} من لوحة اليوم.',
   'designer.layout.grip': 'نقل {name}',
   'designer.layout.remove': 'إزالة {name}',
-  'designer.layout.size': '{w} في {h}',
   'designer.layout.catalog': 'العناصر',
   'designer.layout.search': 'ابحث عن عنصر',
   'designer.layout.catalog.empty': 'كل العناصر موجودة في لوحة اليوم.',

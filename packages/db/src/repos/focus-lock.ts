@@ -6,8 +6,23 @@
  */
 import { rowLimit } from '../limits'
 import { and, desc, eq, gte, isNull, sql } from 'drizzle-orm'
-import { COOLDOWN_SECONDS, MAX_FOCUS_HARD_CAP_MINUTES, type MaxFocusSession, type MaxSessionPhase, type SessionUnlockReason } from '@learning-hub/core/focus-lock/session'
-import { DEFAULT_ALLOWED_DOMAINS, exitGate, normalizeDomain, normalizeExeName, type FocusAllowlistInput, type FocusLockStatus, type FocusSessionTier, type MaxFocusStartInput } from '@learning-hub/core/focus-lock/index'
+import {
+  COOLDOWN_SECONDS,
+  MAX_FOCUS_HARD_CAP_MINUTES,
+  type MaxFocusSession,
+  type MaxSessionPhase,
+  type SessionUnlockReason,
+} from '@learning-hub/core/focus-lock/session'
+import {
+  DEFAULT_ALLOWED_DOMAINS,
+  exitGate,
+  normalizeDomain,
+  normalizeExeName,
+  type FocusAllowlistInput,
+  type FocusLockStatus,
+  type FocusSessionTier,
+  type MaxFocusStartInput,
+} from '@learning-hub/core/focus-lock/index'
 import { XP_REWARDS } from '@learning-hub/core/xp'
 import { type FrictionTrigger } from '@learning-hub/core/types'
 import { updateStreakInTx } from '../review-service'

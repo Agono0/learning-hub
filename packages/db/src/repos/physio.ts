@@ -4,7 +4,16 @@
  */
 import { rowLimit } from '../limits'
 import { desc, eq, sql } from 'drizzle-orm'
-import { PHYSIO_FIELDS, PHYSIO_LIMITS, caffeineCutoffAdvice, exerciseNudge, sleepVsRetention, arousalReading, type PhysioField, type SleepRetentionDay } from '@learning-hub/core/physio'
+import {
+  PHYSIO_FIELDS,
+  PHYSIO_LIMITS,
+  caffeineCutoffAdvice,
+  exerciseNudge,
+  sleepVsRetention,
+  arousalReading,
+  type PhysioField,
+  type SleepRetentionDay,
+} from '@learning-hub/core/physio'
 import { dayKey } from '@learning-hub/core/streaks'
 import { getDb, type LearningHubDB } from '../client'
 import { physioLog } from '../schema'

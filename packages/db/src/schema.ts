@@ -15,8 +15,26 @@ import {
 } from 'drizzle-orm/sqlite-core'
 import { sql } from 'drizzle-orm'
 import type { Scene } from '@learning-hub/core/ambient/scene'
-import type { AIProvider, CardContent, CardFormat, Confidence, FrictionTrigger, HighlightTriage, IdeaLinkType, IdeaStage, NoteLinkType, PARStatus, QuestItem, SourceKind, XPSource } from '@learning-hub/core/types'
-import type { BinauralMode, HandsFreeGradeEvent, TmrEarcon } from '@learning-hub/core/circadian/index'
+import type {
+  AIProvider,
+  CardContent,
+  CardFormat,
+  Confidence,
+  FrictionTrigger,
+  HighlightTriage,
+  IdeaLinkType,
+  IdeaStage,
+  NoteLinkType,
+  PARStatus,
+  QuestItem,
+  SourceKind,
+  XPSource,
+} from '@learning-hub/core/types'
+import type {
+  BinauralMode,
+  HandsFreeGradeEvent,
+  TmrEarcon,
+} from '@learning-hub/core/circadian/index'
 import type { DebateTurn } from '@learning-hub/core/dialectic/index'
 import type { SpatialLocus } from '@learning-hub/core/spatial/types'
 import type { SyncMode } from '@learning-hub/core/local-sync/settings'
@@ -410,6 +428,9 @@ export const sources = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
     lastReadAt: text('last_read_at'),
+    // The workspace the source belongs to (migration 716). 'local' is the install's own workspace,
+    // the value the other workspace_id columns default to; no foreign key, as for those.
+    workspaceId: text('workspace_id').notNull().default('local'),
   },
   (t) => [index('sources_priority_idx').on(t.priority)],
 )
@@ -726,12 +747,51 @@ export const courses = table(
       .$type<'round' | 'floor' | 'ceil'>()
       .notNull()
       .default('round'),
+    /**
+     * The teaching system this course teaches with (`packages/core/src/teaching-systems`).
+     * Null = the app's own queue, which is what every course did before that layer existed.
+     */
+    teachingSystem: text('teaching_system'),
+    /** The course's own field overrides on top of its system, validated by `mergeTeachingConfig`. */
+    teachingConfig: text('teaching_config', { mode: 'json' }).$type<Record<string, unknown>>(),
     updatedAt: text('updated_at'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
   (t) => [index('courses_track_idx').on(t.trackId), uniqueIndex('courses_slug_idx').on(t.slug)],
+)
+
+/**
+ * One learner's teaching adaptations in one course (spec: the teaching-systems layer).
+ *
+ * The same record holds both halves of an adaptation, because a settings page with two places that
+ * change the same thing is how a setting ends up looking wired when it is not:
+ *
+ *   teaching      the field patch applied above the course's own choice (`TeachingConfigPatch`)
+ *   presentation  what the session shows rather than does: compact mode, the warm-up phase
+ *
+ * A row is the learner's own: written by the learner for themselves, never by a course owner on
+ * their behalf, and never read into a course view. Deleting it returns them to the course default.
+ */
+export const courseTeachingAdaptations = table(
+  'course_teaching_adaptations',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    userId: text('user_id').notNull(),
+    /** `{ teaching: TeachingConfigPatch, presentation: {...} }` — validated on write, never trusted. */
+    adaptations: text('adaptations', { mode: 'json' })
+      .$type<Record<string, unknown>>()
+      .notNull(),
+    /** The profile that produced it, for the learner's own "why" line. Never a diagnosis. */
+    label: text('label'),
+    updatedAt: text('updated_at').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('course_teaching_adaptations_user_idx').on(t.courseId, t.userId)],
 )
 
 /** Curriculum tree: units group lessons inside a course. */

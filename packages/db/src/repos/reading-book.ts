@@ -9,7 +9,12 @@
  * compares, which is how the later write wins across devices.
  */
 import { and, asc, eq } from 'drizzle-orm'
-import { DEFAULT_READER_SETTINGS, parseReaderSettings, serializeReaderSettings, type ReaderSettings } from '@learning-hub/core/reading/reader-settings'
+import {
+  DEFAULT_READER_SETTINGS,
+  parseReaderSettings,
+  serializeReaderSettings,
+  type ReaderSettings,
+} from '@learning-hub/core/reading/reader-settings'
 import { type BookSection } from '@learning-hub/core/reading/book-structure'
 import { getDb, type LearningHubDB } from '../client'
 import {

@@ -12,7 +12,17 @@
 import { readBoundedJson } from '../bounded-input'
 import { numFlag } from '../flags'
 import { type RegisteredCommand } from './registry'
-import { evaluatePlanQuality, generateIIFSRSCards, getCanonicalPlanTemplates, IfThenPlanSchema, instantiateTemplate, LALLY_MEDIAN_DAYS, LALLY_RANGE_DAYS, projectAutomaticity, type AdherenceDay } from '@learning-hub/core/implementation-intentions/ii-engine'
+import {
+  evaluatePlanQuality,
+  generateIIFSRSCards,
+  getCanonicalPlanTemplates,
+  IfThenPlanSchema,
+  instantiateTemplate,
+  LALLY_MEDIAN_DAYS,
+  LALLY_RANGE_DAYS,
+  projectAutomaticity,
+  type AdherenceDay,
+} from '@learning-hub/core/implementation-intentions/ii-engine'
 import { OBSTACLE_LIBRARY } from '@learning-hub/core/implementation-intentions/content'
 
 function parseFlag(args: string[], flag: string): string | undefined {

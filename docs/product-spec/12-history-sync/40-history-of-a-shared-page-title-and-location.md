@@ -1,5 +1,7 @@
 # 12.40 History of a shared page's title and location
 
+**Status:** reachable - `apps/web/src/server/handlers/pages/[id]/move/route.ts` exists and the import graph reaches it; `packages/core/tests/pages-audit-log.test.ts` imports it; not driven in a browser.
+
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `pageAuditLog` (`packages/db/src/schema.ts:5446`: workspaceId, pageId, actorId, action, detail, createdAt), `AuditAction` and `auditActionFor` (`packages/core/src/pages/audit.ts:6` and :20), `appendPageAudit` as called by the pages PATCH and DELETE handlers (`apps/web/src/server/handlers/pages/[id]/route.ts:50` and :64), `changeStoredPageTree` (`packages/db/src/repos/pages.ts:458`, kinds move, trash and restore, rebuilding the workspace link index each time) and its move route (`apps/web/src/server/handlers/pages/[id]/move/route.ts:14`), `pageSnapshots` (`packages/db/src/schema.ts:3599`), the link index (`linkIndexRows` and `linkIndexQuarantine`), HIS-029 (versions), HIS-300 to HIS-305 (page timeline), HIS-310 to HIS-315 (moving content), HIS-323 (link history), COL-260 (review dates). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A page's body has versions. Its title, its parent page and its workspace are stored as current values, so nobody can tell when a page was renamed, moved or why a link to it broke. These entries state the history kept for the page's own identity, separate from its content.

@@ -26,6 +26,12 @@ import {
 } from '@/lib/database-view-drafts'
 import { DatabaseViewSettings } from './DatabaseViewSettings'
 import { databaseRequest, queryDatabaseDraft, databaseViewPayload } from '@/lib/databases-api'
+import {
+  mergeDuplicateGroup,
+  mergeSummaryLines,
+  undoMerge,
+  type MergeResponse,
+} from './merge-flow'
 import { DatabaseTimeline } from './DatabaseTimeline'
 import { DatabaseChart } from './DatabaseChart'
 import { DatabaseFeed } from './DatabaseFeed'
@@ -72,6 +78,10 @@ export function DatabaseWorkspace() {
     [loading, setLoading] = useState(false),
     [busy, setBusy] = useState(false)
   const [mergeGroups, setMergeGroups] = useState<DuplicateGroup[] | null>(null)
+  /** The receipt of the last merge, while the server still honours its undo. */
+  const [mergeUndo, setMergeUndo] = useState<string | null>(null)
+  /** A merge the server answered with a plan again: nothing was written, the panel stays open. */
+  const [mergeNotApplied, setMergeNotApplied] = useState(false)
   const [propertyType, setPropertyType] = useState<PropertyType>('text'),
     [propertyName, setPropertyName] = useState('')
   const [draft, setDraft] = useState<ViewDraft | null>(null),
@@ -96,12 +106,12 @@ export function DatabaseWorkspace() {
       .then((r) => {
         if (alive) {
           setWorkspaces(r.workspaces)
-          setScope(
-            r.workspaces.find((w) => w.id === localStorage.getItem('databases-active-workspace'))
-              ?.id ??
-              r.workspaces[0]?.id ??
-              '',
-          )
+          // A stored workspace that no longer exists must not silently become the first
+          // one: every request on this page is scoped by this id. Leave the picker empty
+          // so the reader chooses, and only default when nothing was ever stored.
+          const stored = localStorage.getItem('databases-active-workspace')
+          const remembered = stored ? r.workspaces.find((w) => w.id === stored)?.id : undefined
+          setScope(remembered ?? (stored ? '' : (r.workspaces[0]?.id ?? '')))
         }
       })
       .catch((e) => {
@@ -144,6 +154,9 @@ export function DatabaseWorkspace() {
     let alive = true
     const n = ++sequence.current
     setLoading(true)
+    // A new load supersedes the previous one's verdict: without this, a failed load leaves its
+    // alert up while the retry is in flight, and a successful retry leaves it up for good.
+    setError('')
     databaseRequest<{ database: DatabaseState }>(`databases/${id}`, scope)
       .then(async ({ database: d }) => {
         // A reply without a views list is a refused load, not a database to draw.
@@ -196,22 +209,62 @@ export function DatabaseWorkspace() {
       setBusy(false)
     }
   }
-  /** Create a row, optionally already in a group (DBS-331); the title is asked first. */
+  /**
+   * Merge one duplicate group (DBS-469): the route only plans a merge until it gets the
+   * fingerprint its preview returned, so ask, show the preview's own record, then send it back.
+   */
   async function applyMerge(
     survivorId: string,
     absorbedIds: string[],
     picks: Record<string, string>,
   ) {
+    if (!id || !database) return
+    setBusy(true)
+    setError('')
+    setMergeNotApplied(false)
+    try {
+      const outcome = await mergeDuplicateGroup(
+        { survivorId, absorbedIds, picks },
+        (body) => databaseRequest<MergeResponse>(`databases/${id}/merge`, scope, 'POST', body),
+        (body, fingerprint) =>
+          databaseRequest<MergeResponse>(`databases/${id}/merge`, scope, 'POST', {
+            ...body,
+            fingerprint,
+          }),
+        (preview) =>
+          ask({
+            title: t('database.merge.title'),
+            description: mergeSummaryLines(preview.record, database).join(' · '),
+            confirmLabel: t('database.merge.apply'),
+            cancelLabel: t('database.merge.close'),
+          }),
+      )
+      if (outcome.status === 'declined') return
+      if (outcome.status === 'not_committed') {
+        // Nothing was written. Keep the panel open and say so, rather than closing over a merge
+        // that did not happen - the shape of the bug this branch is fixing.
+        setMergeNotApplied(true)
+        return
+      }
+      setMergeGroups(null)
+      setMergeUndo(outcome.result.undoToken)
+      setRevision((n) => n + 1)
+    } catch (failure) {
+      setError(writeFailureText(failure, 'that change'))
+    } finally {
+      setBusy(false)
+    }
+  }
+  /** Reverse the last merge while its receipt lives on the server. */
+  async function undoLastMerge(token: string) {
     if (!id) return
     setBusy(true)
     setError('')
     try {
-      await databaseRequest(`databases/${id}/merge`, scope, 'POST', {
-        survivorId,
-        absorbedIds,
-        picks,
-      })
-      setMergeGroups(null)
+      await undoMerge(token, (body) =>
+        databaseRequest(`databases/${id}/merge`, scope, 'POST', body),
+      )
+      setMergeUndo(null)
       setRevision((n) => n + 1)
     } catch (failure) {
       setError(writeFailureText(failure, 'that change'))
@@ -306,11 +359,25 @@ export function DatabaseWorkspace() {
         </p>
         <h1 className="mt-2 text-3xl font-semibold">{t('database.workspace.title')}</h1>
         <p className="mt-2 text-sm opacity-70">{t('database.workspace.subtitle')}</p>
+        {draft ? (
+          <p
+            role="status"
+            className="mt-2 inline-flex items-center rounded-full border border-amber-500/40 px-3 py-1 text-xs"
+          >
+            {t('database.views.modified')}
+          </p>
+        ) : null}
       </header>
       {error && (
-        <p role="alert" className="mb-4 rounded-lg border border-rose-400 p-3">
-          {error}
-        </p>
+        <div
+          role="alert"
+          className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-rose-400 p-3"
+        >
+          <span>{error}</span>
+          <button type="button" className={control} onClick={() => setRevision((r) => r + 1)}>
+            {t('s4.el.shared.loadFailure.tryAgain')}
+          </button>
+        </div>
       )}
       {loading &&
         (view === undefined || !['calendar', 'timeline', 'chart'].includes(view.layout)) && (
@@ -593,11 +660,27 @@ export function DatabaseWorkspace() {
               </span>
             </div>
           )}
+          {mergeUndo && (
+            <div
+              role="status"
+              className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-neutral-300 p-3 text-sm dark:border-neutral-600"
+            >
+              <button
+                type="button"
+                className={control}
+                disabled={busy}
+                onClick={() => void undoLastMerge(mergeUndo)}
+              >
+                {t('database.bulk.undo')}
+              </button>
+            </div>
+          )}
           {mergeGroups && database && (
             <DatabaseMergePanel
               state={database}
               groups={mergeGroups}
               busy={busy}
+              notApplied={mergeNotApplied}
               t={t}
               onClose={() => setMergeGroups(null)}
               onMerge={(survivorId, absorbedIds, picks) =>

@@ -96,7 +96,7 @@ export function AssignmentList({
 
 export function CourseAssignmentPanel({
   courseId,
-  locale = 'en',
+  locale,
 }: {
   courseId: number | null
   locale?: string

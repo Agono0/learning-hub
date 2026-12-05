@@ -19,6 +19,7 @@
  * shells that read the mode from the URL keep doing it.
  */
 import path from 'node:path'
+import { measureInPage } from './planner-probe.mjs'
 
 /** The eight shells `entry.tsx` writes, four panels in two languages. */
 const DIAGNOSTIC_SHELLS = [
@@ -177,6 +178,39 @@ const SCREEN_CHECK = (probe) => [
 ]
 
 export const PRESETS = {
+  /** The two presets below shoot with `themeMode: 'both'`: `app/layout.tsx:117` sets `data-theme="atelier"`
+   * unconditionally, so a frame without the attribute is a palette the app never paints. The older
+   * note in RUN.md that a light shot should drop it is stale. */
+  'online-hub': {
+    page: 'online-hub.html',
+    states: [
+      { label: 'rooms-en', query: 'lang=en&tab=rooms' },
+      { label: 'rooms-ar', query: 'lang=ar&tab=rooms' },
+      { label: 'library-ar', query: 'lang=ar&tab=library' },
+      { label: 'clans-ar', query: 'lang=ar&tab=guilds' },
+      { label: 'buddies-en', query: 'lang=en&tab=buddies' },
+    ],
+    widths: [{ width: 390, height: 900 }],
+    themes: ['light', 'dark'],
+    themeMode: 'both',
+    settle: 1400,
+    name: 'online-hub-{state}-{width}-{theme}.png',
+  },
+
+  'share-reader': {
+    page: 'share-reader.html',
+    states: [
+      { label: 'viewer', query: 'lang=en&role=viewer' },
+      { label: 'viewer-ar', query: 'lang=ar&role=viewer' },
+      { label: 'commenter', query: 'lang=en&role=commenter' },
+    ],
+    widths: [{ width: 390, height: 900 }],
+    themes: ['light', 'dark'],
+    themeMode: 'both',
+    settle: 600,
+    name: 'share-reader-{state}-{width}-{theme}.png',
+  },
+
   discussion: {
     page: 'discussion.html',
     states: [
@@ -607,6 +641,34 @@ export const PRESETS = {
         scrollW: document.documentElement.scrollWidth,
         clientW: document.documentElement.clientWidth,
       })),
+  },
+  // The main /settings page itself (every section on one route, unlike the /settings/* subroutes
+  // above), scrolled to Appearance: the GPU acceleration row in English and Arabic, at phone and
+  // desktop width. English and Arabic are separate states because ?lang= seeds the stored locale
+  // the way the app does. Not full-page: the point is the section a person lands on.
+  'settings-appearance': {
+    page: 'settings-main.html',
+    states: [
+      { label: 'en', query: 'lang=en&section=appearance.gpu-acceleration&center=1' },
+      { label: 'ar', query: 'lang=ar&section=appearance.gpu-acceleration&center=1' },
+      {
+        label: 'en-section',
+        query: 'lang=en&section=settings-appearance-lane',
+      },
+      {
+        label: 'ar-section',
+        query: 'lang=ar&section=settings-appearance-lane',
+      },
+    ],
+    widths: [
+      { width: 360, height: 900 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 900,
+    fullPage: false,
+    name: 'settings-appearance-{state}-{width}-{theme}.png',
   },
   // S39: seven /settings/* routes with populated stub answers (settings-states.html), English and
   // Arabic, and the same at reduced motion. Probe: unmatched API calls, Latin runs on the Arabic
@@ -1545,5 +1607,35 @@ export const PRESETS = {
     name: 'arena-3d/{state}-{width}-{theme}.png',
     probe: (page) => page.evaluate(SCREEN_PROBE_SOURCE),
     check: (probe) => SCREEN_CHECK(probe),
+  },
+
+  /**
+   * `/planner` and the three redesign directions drawn on top of it.
+   *
+   * The baseline state is the shipped page; `a`, `b` and `c` are prototypes composed from the same
+   * shipped cards and the same `/api/*` answers (`planner-fixtures.ts`), rendered at the width the
+   * redesign was argued at. The probe is the measurement the issue cites: how many surfaces compete,
+   * how many controls exist, where the first real control starts, how many type voices a reader
+   * meets above the fold, and how tall the page is.
+   */
+  planner: {
+    page: 'planner.html',
+    states: ['baseline', 'a', 'b', 'c'].flatMap((variant) =>
+      ['en', 'ar'].map((locale) => ({
+        label: `${variant}-${locale}`,
+        query: `variant=${variant}&locale=${locale}`,
+        vars: { variant, locale },
+      })),
+    ),
+    widths: [
+      { width: 390, height: 844 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 1400,
+    reducedMotion: true,
+    name: 'planner/planner-{state}-{width}-{theme}.png',
+    probe: (page) => page.evaluate(measureInPage),
   },
 }

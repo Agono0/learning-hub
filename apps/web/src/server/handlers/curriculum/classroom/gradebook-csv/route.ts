@@ -17,9 +17,16 @@ import {
 } from '@learning-hub/core/teaching/export'
 import { contentDisposition } from '@learning-hub/core/export'
 import { withRoute } from '@/lib/api'
-import { classroomStaff, cohortSnapshot, courseTitle, readCourseId } from '@/server/classroom'
+import {
+  classroomCaller,
+  classroomStaff,
+  cohortSnapshot,
+  courseTitle,
+  readCourseId,
+} from '@/server/classroom'
 
 export const GET = withRoute(async (req: Request) => {
+  await classroomCaller(req)
   const courseId = readCourseId(req)
   await classroomStaff(req, courseId, 'grade')
   const exportedAt = new Date()

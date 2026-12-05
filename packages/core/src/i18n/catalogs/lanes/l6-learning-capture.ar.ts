@@ -38,7 +38,8 @@ export const ar: Record<string, string> = {
   'l6.closeOut.error': 'تعذّر الحفظ. حاول مرة أخرى بعد قليل.',
   'l6.catchUp.title': 'تعويض الأيام الفائتة',
   'l6.catchUp.body': 'تأخرت {min} دقيقة من الدروس المخططة، من {days} أيام.',
-  'l6.catchUp.older': 'الأيام الأقدم من 14 يوماً مستبعدة. فهي تاريخ وليست عملاً.',
+  'l6.catchUp.older':
+    'الأيام الأقدم من {days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} مستبعدة. فهي تاريخ وليست عملًا.',
   'l6.catchUp.clearNow': 'بمعدل {min} دقيقة يومياً تنتهي في {date}.',
   'l6.catchUp.clearRaised': 'بمعدل {min} دقيقة يومياً تنتهي في {date}.',
   'l6.catchUp.noDate': 'لا يوجد يوم خلال سنة',
@@ -67,7 +68,8 @@ export const ar: Record<string, string> = {
   'l6.savedSearch.saveThis': 'احفظ هذا البحث',
   'l6.savedSearch.alreadySaved': 'محفوظ باسم {name}',
   'l6.savedSearch.nameLabel': 'اسم البحث المحفوظ',
-  'l6.savedSearch.namePlaceholder': 'الاسم، حتى 60 حرفاً',
+  'l6.savedSearch.namePlaceholder':
+    'الاسم، حتى {max, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}',
   'l6.savedSearch.save': 'حفظ',
   'l6.savedSearch.cancel': 'إلغاء',
   'l6.savedSearch.remove': 'إزالة البحث المحفوظ {name}',
@@ -81,7 +83,8 @@ export const ar: Record<string, string> = {
   'l6.savedSearch.errEmptyName': 'أعطِ البحث المحفوظ اسماً.',
   'l6.savedSearch.errNameLong': 'استخدم {max} حرفاً كحد أقصى للاسم.',
   'l6.savedSearch.errEmptyQuery': 'اكتب بحثاً أولاً.',
-  'l6.savedSearch.errQueryLong': 'هذا البحث أطول من أن يُحفظ (200 حرف كحد أقصى).',
+  'l6.savedSearch.errQueryLong':
+    'هذا البحث أطول من أن يُحفظ ({max, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}} كحد أقصى).',
   'l6.savedSearch.errDuplicate': 'لديك بحث محفوظ بهذا الاسم بالفعل.',
   'l6.savedSearch.errLimit': 'وصلت إلى الحد الأقصى للبحوث المحفوظة. أزل واحداً أولاً.',
   'l6.savedSearch.errStorage': 'تعذّر على هذا الجهاز حفظ التغيير. حاول مرة أخرى.',
@@ -89,7 +92,7 @@ export const ar: Record<string, string> = {
   'l6.pace.dayLength': 'طول اليوم {h} ساعة.',
   'l6.pace.title': 'الوتيرة حتى امتحانك',
   'l6.pace.capacity': 'الدقائق التي يمكنك الدراسة بها يومياً',
-  'l6.pace.capacityError': 'أدخل دقائق صحيحة من 0 إلى 1440.',
+  'l6.pace.capacityError': 'أدخل دقائق صحيحة من {min} إلى {max}.',
   'l6.pace.inDays':
     '{n, plural, zero {الامتحان اليوم} one {الامتحان بعد يوم واحد} two {الامتحان بعد يومين} few {الامتحان بعد # أيام} many {الامتحان بعد # يومًا} other {الامتحان بعد # يوم}}',
   'l6.pace.today': 'الامتحان اليوم',
@@ -121,18 +124,19 @@ export const ar: Record<string, string> = {
   'l6.deckOptions.ignoreCapHint': 'متوقف افتراضياً: تنتظر البطاقات الجديدة إلى الغد عند بلوغ الحد.',
   'l6.deckOptions.maxInterval': 'أطول فترة بين المراجعات (بالأيام)',
   'l6.deckOptions.maxIntervalHint':
-    'يحدد أقصى مدة لتأجيل البطاقة. 4 أيام على الأقل، أو اتركه فارغاً.',
+    'يحدد أقصى مدة لتأجيل البطاقة. {days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} على الأقل، أو اتركه فارغًا.',
   'l6.deckOptions.order': 'ترتيب البطاقات الجديدة',
   'l6.deckOptions.orderAdded': 'حسب ترتيب الإضافة',
   'l6.deckOptions.orderRandom': 'عشوائي',
   'l6.deckOptions.hold': 'تأجيل البطاقات الشقيقة (بالأيام)',
   'l6.deckOptions.holdHint':
-    'بعد رؤية بطاقة من ملاحظة، تنتظر شقيقاتها هذه المدة. القيمة 0 تعطّل الميزة.',
+    'بعد رؤية بطاقة من ملاحظة، تنتظر شقيقاتها هذه المدة. القيمة {off} تعطّل الميزة.',
   'l6.deckOptions.easyDays': 'أيام الراحة',
   'l6.deckOptions.easyDaysHint':
     'المراجعات التي تقع في هذه الأيام تنتقل إلى يوم عادي قريب متى أمكن.',
-  'l6.deckOptions.errCap': 'أدخل عدداً صحيحاً من 1 إلى 9999، أو اتركه فارغاً.',
-  'l6.deckOptions.errInterval': 'أدخل 4 أيام على الأقل، أو اتركه فارغاً.',
+  'l6.deckOptions.errCap': 'أدخل عددًا صحيحًا من {min} إلى {max}، أو اتركه فارغًا.',
+  'l6.deckOptions.errInterval':
+    'أدخل {days, plural, zero {صفر يوم} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} على الأقل، أو اتركه فارغًا.',
   'l6.deckOptions.errHold': 'أدخل عدداً صحيحاً من 0 إلى {max}.',
   'l6.deckOptions.errEasy': 'أبقِ يوماً واحداً على الأقل في الأسبوع عادياً.',
   'l6.deckOptions.saveFailed': 'تعذّر حفظ الخيارات. حاول مرة أخرى.',
@@ -219,8 +223,10 @@ export const ar: Record<string, string> = {
     '{n, plural, zero {لم يتم التراجع عن أي لقطة.} one {تم التراجع عن لقطة واحدة.} two {تم التراجع عن لقطتين.} few {تم التراجع عن # لقطات.} many {تم التراجع عن # لقطة.} other {تم التراجع عن # لقطة.}}',
   'l6.rules.undoEmpty': 'لا شيء للتراجع عنه.',
   'l6.rules.conflict': 'قاعدتان تنقلان إلى مقررين مختلفين وقد تطابقان اللقطة نفسها.',
-  'l6.rules.preview': 'معاينة على آخر 20 لقطة',
-  'l6.rules.previewNone': 'لا قاعدة تلمس آخر 20 لقطة.',
+  'l6.rules.preview':
+    'معاينة على آخر {count, plural, zero {صفر لقطة} one {لقطة واحدة} two {لقطتين} few {# لقطات} many {# لقطة} other {# لقطة}}',
+  'l6.rules.previewNone':
+    'لا قاعدة تلمس آخر {count, plural, zero {صفر لقطة} one {لقطة واحدة} two {لقطتين} few {# لقطات} many {# لقطة} other {# لقطة}}.',
   'l6.rules.previewHit':
     '{n, plural, zero {لا لقطات} one {لقطة واحدة} two {لقطتان} few {# لقطات} many {# لقطة} other {# لقطة}}',
   'l6.rules.stopOnFirst': 'توقف عند أول قاعدة مطابقة',
@@ -229,14 +235,17 @@ export const ar: Record<string, string> = {
   'l6.rules.loadError': 'تعذّر تحميل قواعدك.',
   'l6.rules.retry': 'حاول مجددًا',
   'l6.rules.errEmpty': 'أدخل قيمة.',
-  'l6.rules.errTooLong': 'اجعل القيم أقل من 200 حرف.',
+  'l6.rules.errTooLong':
+    'اجعل القيم أقل من {max, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}.',
   'l6.rules.errDuplicate': 'هذه القاعدة موجودة بالفعل.',
-  'l6.rules.errLimit': 'بلغت حد المئة قاعدة.',
+  'l6.rules.errLimit':
+    'بلغت حد {limit, plural, zero {صفر قاعدة} one {قاعدة واحدة} two {قاعدتين} few {# قواعد} many {# قاعدة} other {# قاعدة}}.',
   'l6.rules.errGeneric': 'تعذّر الحفظ. حاول مرة أخرى بعد قليل.',
   'l6.idle.sessionTitle': 'جلسة القراءة هذه',
   'l6.idle.summary': 'احتُسب {counted} دقيقة، وأُزيل {removed} دقيقة',
   'l6.idle.summaryNoRemoved': 'احتُسب {counted} دقيقة',
-  'l6.idle.autoEnded': 'انتهت هذه الجلسة تلقائيًا بعد 30 دقيقة دون إجابة.',
+  'l6.idle.autoEnded':
+    'انتهت هذه الجلسة تلقائيًا بعد {minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} دون إجابة.',
   'l6.ink.subtitleSynced':
     'اكتب أو ارسم بالقلم. تبقى الخطوط قابلة للتعديل وتُحفظ في قاعدة بياناتك لتظهر على كل أجهزتك المتزامنة.',
   'l6.ink.presets': 'إعدادات القلم',
@@ -340,7 +349,8 @@ export const ar: Record<string, string> = {
     'تم التراجع عن الاستيراد. {n, plural, zero {لم تُحذف أي بطاقة} one {حُذفت بطاقة واحدة} two {حُذفت بطاقتان} few {حُذفت # بطاقات} many {حُذفت # بطاقة} other {حُذفت # بطاقة}}.',
   'l6.importUndo.doneKept':
     'تم التراجع عن الاستيراد. {n, plural, zero {لم تُحذف أي بطاقة} one {حُذفت بطاقة واحدة} two {حُذفت بطاقتان} few {حُذفت # بطاقات} many {حُذفت # بطاقة} other {حُذفت # بطاقة}} وبقيت {k} في “Kept from import”.',
-  'l6.importUndo.errClosed': 'انتهت مهلة التراجع عن هذا الاستيراد (7 أيام).',
+  'l6.importUndo.errClosed':
+    'انتهت مهلة التراجع عن هذا الاستيراد ({days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}).',
   'l6.importUndo.errEdited': 'تغيّرت هذه المجموعة بعد الاستيراد، لذا لا يمكن التراجع عنه من هنا.',
   'l6.importUndo.errGone': 'هذه المجموعة لم تعد موجودة.',
   'l6.importUndo.errGeneric': 'تعذّر التراجع عن الاستيراد. حاول مرة أخرى بعد قليل.',
@@ -425,6 +435,7 @@ export const ar: Record<string, string> = {
     'اعمل على فترات تتخللها استراحات قصيرة. لا تُحسب الاستراحة من وقت الدراسة.',
   'l6.studyTimer.workField': 'دقائق العمل',
   'l6.studyTimer.breakField': 'دقائق الاستراحة',
+  'l6.studyTimer.breakHelp': 'يحدّد طول كل استراحة في هذه الجلسة. لا يُحفظ مع الجلسة.',
   'l6.studyTimer.start': 'ابدأ الجلسة',
   'l6.studyTimer.end': 'أنهِ الجلسة',
   'l6.studyTimer.skipBreak': 'تخطَّ الاستراحة',
@@ -449,6 +460,16 @@ export const ar: Record<string, string> = {
   'l6.studyTimer.minutes':
     '{n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'l6.studyTimer.edited': 'معدّلة',
+  'l6.studyTimer.stillOpen.title': 'هناك جلسة ما زالت مفتوحة',
+  'l6.studyTimer.stillOpen.body':
+    'فُتحت في {when} وما زالت مفتوحة منذ {duration}. لا مؤقت يعمل، لذا لا يُحتسب أي من هذا الوقت.',
+  'l6.studyTimer.stillOpen.endNote':
+    'إنهاؤها يسجّل الجلسة بدون دقائق عمل، لأن المؤقت ضاع.',
+  'l6.studyTimer.stillOpen.end': 'أنهِها الآن',
+  'l6.studyTimer.stillOpen.fresh': 'ابدأ من جديد من هنا',
+  'l6.studyTimer.openFor.minutes': '{n} دقيقة',
+  'l6.studyTimer.openFor.hours': '{n} ساعة',
+  'l6.studyTimer.openFor.days': '{n} يوم',
   // أتمتة صندوق الوارد: الوسوم التلقائية والحدود والمراجعة الأسبوعية (المواصفة 17.25)
   'l6.automation.title': 'أتمتة صندوق الوارد',
   'l6.automation.subtitle': 'الوسوم التلقائية وحدود اللقطات ومراجعتك الأسبوعية.',
@@ -879,6 +900,10 @@ export const ar: Record<string, string> = {
   'l6.rpage.surveyHint':
     'امسح المخطط البنيوي أولًا ليبني دماغك خطافات قبل الغوص في النص. انقر أي عنوان لتحويله إلى سؤال موجِّه.',
   'l6.rpage.surveyHeading': 'عنوان المسح',
+  'l6.rpage.guidingQuestion': 'كيف أو لماذا يعمل «{heading}»، وما خلاصته الأساسية؟',
+  'l6.rpage.addQuestion': 'أضف سؤالًا',
+  'l6.rpage.noQuestions': 'لا أسئلة موجِّهة بعد — أضف سؤالًا أعلاه أو استخدم «{add}» على {heading}',
+  'l6.rpage.cancel': 'إلغاء',
   'l6.rpage.answerQuestions': 'أجب عن أسئلتك الموجِّهة أثناء القراءة:',
   'l6.rpage.reciteHint':
     'ثبّت الاحتفاظ طويل المدى: حوّل أسئلة SQ3R المُجابة مباشرة إلى بطاقات FSRS-6 بنقرة واحدة.',
@@ -891,7 +916,7 @@ export const ar: Record<string, string> = {
   'l6.rpage.epubOr': 'EPUB أو مقال ويب أو نص يوتيوب أو ملاحظة Markdown.',
   'l6.rpage.webHint': 'ينزع التنقّل والإعلانات والسكربتات ويترك عناوين Markdown وفقرات نظيفة.',
   'l6.rpage.youtubeHint':
-    'يستورد مسارات الترجمة مجمّعة في مقاطع بدقيقة واحدة بطوابع زمنية جاهزة لـ SQ3R.',
+    'يستورد مسارات الترجمة مجمّعة في مقاطع مدتها {minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} بطوابع زمنية جاهزة لـ SQ3R.',
   'l6.rtools.back': 'العودة إلى القراءة',
   'l6.rtools.seeEmpty': 'اعرض الحالة الفارغة',
   'l6.rtools.seeContent': 'اعرضها بمحتوى',
@@ -913,8 +938,9 @@ export const ar: Record<string, string> = {
   // Entity-bearing reading copy (slice S15, READ-2).
   'l6.rpage.ambientTitle': 'دفتر المفردات المحيطة والتعرّض العَرَضي',
   'l6.rpage.ambientNote':
-    'قائم على المدخل المفهوم عند كراشن (1985) وأبحاث المفردات العَرَضية (Nation 2001، Webb 2007). الكلمات التي تُلقى طبيعيًا عبر 5+ جلسات متباعدة على ≥3 أيام مختلفة تكتسب ترسيخًا مفهوميًا عميقًا.',
-  'l6.rpage.threshold': 'الحد: ≥5 لقاءات على ≥3 أيام',
+    'قائم على المدخل المفهوم عند كراشن (1985) وأبحاث المفردات العَرَضية (Nation 2001، Webb 2007). الكلمات التي تُلقى طبيعيًا عبر {encounters, plural, zero {صفر جلسة متباعدة} one {جلسة واحدة متباعدة} two {جلستين متباعدتين} few {# جلسات متباعدة} many {# جلسة متباعدة} other {# جلسة متباعدة}} أو أكثر على ≥{days, plural, zero {صفر يوم مختلف} one {يوم واحد مختلف} two {يومين مختلفين} few {# أيام مختلفة} many {# يومًا مختلفًا} other {# يوم مختلف}} تكتسب ترسيخًا مفهوميًا عميقًا.',
+  'l6.rpage.threshold':
+    'الحد: ≥{encounters, plural, zero {صفر لقاء} one {لقاء واحد} two {لقاءين} few {# لقاءات} many {# لقاءً} other {# لقاء}} على ≥{days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'l6.rtools.inkTitle': 'مناطق الحبر، بترتيب القراءة',
   'l6.rtools.inkCaption':
     'ثلاث ضربات على الصفحة 4، مجمّعة في مناطق ومرتّبة وفق اتجاه الصفحة. الصفحات العربية تبدأ من الحافة اليمنى، فيكون الترتيب معكوسًا.',
@@ -946,7 +972,8 @@ export const ar: Record<string, string> = {
   'l6.rcopy.hlCopyBlocked': 'النسخ محظور في هذا المتصفح.',
   'l6.rcopy.hlCopied': 'تم نسخ العدد: {count}.',
   'l6.rcopy.hlSkippedLinked': 'المرتبط ببطاقة بالفعل: {count}.',
-  'l6.rcopy.hlSkippedCap': 'المستبعد: {count}. الحد الأقصى 50 مسودة لكل إجراء.',
+  'l6.rcopy.hlSkippedCap':
+    'المستبعد: {count}. الحد الأقصى {cap, plural, zero {صفر مسودة} one {مسودة واحدة} two {مسودتان} few {# مسودات} many {# مسودة} other {# مسودة}} لكل إجراء.',
   'l6.rcopy.hlDraftNote':
     'يصبح الاقتباس الوجه الخلفي. اختر مجموعة واكتب وجهًا أماميًا لكل بطاقة تريدها.',
   'l6.rcopy.srcCleanFail': 'تعذّر إكمال التنظيف.',
@@ -958,18 +985,18 @@ export const ar: Record<string, string> = {
   'l6.rcopy.srcPart': 'جزء من العنصر',
   'l6.rcopy.srcRemoveThem': 'أزِلها',
   'l6.rcopy.srcReview': 'راجِع ثم أزِل',
-  'l6.rpage.coverageOptimal': 'مثالي وفق كراشن i+1 (95–98%)',
-  'l6.rpage.coverageFrustration': 'إحباط (أقل من 95% - يُنصح بالشرح)',
-  'l6.rpage.coverageEffortless': 'سهل بلا جهد (أكثر من 98%)',
+  'l6.rpage.coverageOptimal': 'مثالي وفق كراشن i+1 ({low}–{high}%)',
+  'l6.rpage.coverageFrustration': 'إحباط (أقل من {max}% - يُنصح بالشرح)',
+  'l6.rpage.coverageEffortless': 'سهل بلا جهد (أكثر من {min}%)',
   'l6.rpage.coverageLabel': 'التغطية المعجمية:',
   'l6.rpage.coverageBand': '{percent}% ({band})',
   'l6.rpage.wordsYouKeepMeeting': 'كلمات تلقاها باستمرار ({count})',
   'l6.rpage.zoneOptimalNote':
-    'نطاق كراشن الأمثل i+1 (95–98% معروفة): القراءة تسير بسلاسة مع استنتاج الكلمات الجديدة من السياق.',
+    'نطاق كراشن الأمثل i+1 ({low}–{high}% معروفة): القراءة تسير بسلاسة مع استنتاج الكلمات الجديدة من السياق.',
   'l6.rpage.zoneFrustrationNote':
-    'نطاق الإحباط (أقل من 95% معروفة): كثافة المصطلحات الجديدة قد تعيق الفهم. جرّب مراجعة تعريفات الشرح.',
+    'نطاق الإحباط (أقل من {max}% معروفة): كثافة المصطلحات الجديدة قد تعيق الفهم. جرّب مراجعة تعريفات الشرح.',
   'l6.rpage.zoneEffortlessNote':
-    'نطاق الطلاقة (أكثر من 98% معروفة): قراءة موسّعة بلا جهد لتثبيت المفردات.',
+    'نطاق الطلاقة (أكثر من {min}% معروفة): قراءة موسّعة بلا جهد لتثبيت المفردات.',
   'l6.rtools.noInkHint': 'ارسم أو ظلّل في القارئ لتظهر المناطق هنا بترتيب القراءة.',
   'l6.rcopy.hlKept': 'التظليلات المحفوظة: {count}.',
   'l6.rcopy.hlDiscarded': 'التظليلات المتجاهَلة: {count}.',

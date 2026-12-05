@@ -1,5 +1,7 @@
 # 07.392 Design marketplace: how study coins are earned before they are spent
 
+**Status:** reachable - `apps/web/src/server/handlers/world/verify/focus/route.ts` exists and the import graph reaches it; `packages/db/tests/world-ledger-integrity.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The earning checks are `verifyReviewForCoins` and `verifyFocusSessionForCoins` in `packages/core/src/world/verification.ts`, called by `apps/web/src/server/handlers/world/verify/review/route.ts` and `.../verify/focus/route.ts`, which write ledger rows through `recordCoinTransaction`. What coins buy is MKT-38700.
 
 ### MKT-39200 A focus claim with no ceiling

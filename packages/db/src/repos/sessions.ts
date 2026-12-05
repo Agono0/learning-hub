@@ -9,7 +9,12 @@
  * task is deleted (rule 7).
  */
 import { and, asc, desc, eq, gte, isNull, lte, sql } from 'drizzle-orm'
-import { applySessionEdit, buildSessionRecord, type FocusSessionRecord, type SessionEdit } from '@learning-hub/core/focus/session-record'
+import {
+  applySessionEdit,
+  buildSessionRecord,
+  type FocusSessionRecord,
+  type SessionEdit,
+} from '@learning-hub/core/focus/session-record'
 import { checkRangeDelete } from '@learning-hub/core/focus/session-history'
 import { focusSessionRecords } from '../schema'
 import { getDb, type LearningHubDB } from '../client'

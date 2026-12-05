@@ -1,7 +1,7 @@
 export const ar: Record<string, string> = {
   'template.studio.title': 'منشئ القوالب',
   'template.studio.subtitle':
-    'صمّم صفحة دراسة مرة واحدة ثم أعد استخدامها. كل شيء يُحفظ على هذا الجهاز.',
+    'صمّم صفحة دراسة مرة واحدة ثم أعد استخدامها. تُحفظ المسودات والتثبيتات في مساحة عملك وتبقى على هذا الجهاز أيضًا.',
   'template.studio.new': 'قالب جديد',
   'template.studio.drafts': 'مسوداتك',
   'template.studio.open': 'فتح',
@@ -16,6 +16,8 @@ export const ar: Record<string, string> = {
   'template.studio.dropped':
     '{count, plural, zero {لم تُتخطَّ أي مسودة.} one {تم تخطي مسودة واحدة لأنها تالفة.} two {تم تخطي مسودتين لأنهما تالفتان.} few {تم تخطي # مسودات لأنها تالفة.} many {تم تخطي # مسودة لأنها تالفة.} other {تم تخطي # مسودة لأنها تالفة.}}',
   'template.studio.saveFailed': 'تعذّر الحفظ على هذا الجهاز. حرّر بعض المساحة وحاول مجددًا.',
+  'template.studio.serverSaveFailed': 'تعذّر حفظ هذه المسودة على الخادم. ما زالت على هذا الجهاز.',
+  'template.studio.serverDeleteFailed': 'تعذّر حذف هذه المسودة على الخادم. ما زالت موجودة.',
   'template.studio.updated': 'آخر تعديل {when}',
   'template.starter.blank': 'صفحة فارغة',
   'template.starter.blank.desc': 'صفحة فارغة لتبني عليها.',

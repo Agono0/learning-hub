@@ -33,6 +33,7 @@ import {
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface GktNodeData {
   id: string
@@ -98,6 +99,7 @@ function radiusOf(p: { mastery: number }): number {
 }
 
 export default function ConstellationPage() {
+  const { t } = useAppTranslator()
   const queryClient = useQueryClient()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const particlesRef = useRef<Map<string, Particle>>(new Map())
@@ -369,7 +371,7 @@ export default function ConstellationPage() {
     <div ref={pageRef} className="mx-auto max-w-5xl space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <PageHeader
-          title="Knowledge Constellation"
+          title={t('s4m.constellation.02')}
           subtitle="Your concepts and their prerequisites. Record how you did on a concept and the graph tells you which foundation to shore up first."
           icon={<Sparkles className="h-5 w-5" />}
         />
@@ -471,7 +473,9 @@ export default function ConstellationPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-1 text-tertiary">Nothing depends on this yet.</p>
+                <p dir="auto" className="mt-1 text-tertiary">
+                  Nothing depends on this yet.
+                </p>
               )}
             </div>
           </div>
@@ -505,13 +509,15 @@ export default function ConstellationPage() {
               </span>
             </Callout>
           ) : evaluate.isSuccess ? (
-            <p className="text-xs text-tertiary">Recorded — the graph has been updated.</p>
+            <p dir="auto" className="text-xs text-tertiary">
+              Recorded — the graph has been updated.
+            </p>
           ) : null}
         </Panel>
       ) : null}
 
       {nodes.length > 0 ? (
-        <Panel title="Concepts">
+        <Panel title={t('s4m.chrome.concepts')}>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
             {nodes.map((node) => {
               const b = band(node.masteryProb)
@@ -548,7 +554,7 @@ export default function ConstellationPage() {
         </Panel>
       ) : null}
 
-      <Panel title="Edit the graph">
+      <Panel title={t('s4m.chrome.editTheGraph')}>
         <form
           className="flex flex-col gap-2 sm:flex-row sm:items-end"
           onSubmit={(e) => {
@@ -557,11 +563,11 @@ export default function ConstellationPage() {
           }}
         >
           <TextField
-            label="New concept"
+            label={t('s4m.chrome.newConcept')}
             className="flex-1"
             value={newTitle}
             maxLength={200}
-            placeholder="e.g. Chain rule"
+            placeholder={t('s4m.chrome.placeholderChainRule')}
             onChange={(e) => setNewTitle(e.target.value)}
           />
           <Button
@@ -571,7 +577,7 @@ export default function ConstellationPage() {
             loading={addConcept.isPending}
             disabled={!newTitle.trim()}
           >
-            Add concept
+            {t('s4m.chrome.addConcept')}
           </Button>
         </form>
 
@@ -585,11 +591,11 @@ export default function ConstellationPage() {
             }}
           >
             <SelectField
-              label="Prerequisite"
+              label={t('s4m.chrome.prerequisite')}
               value={linkFrom}
               onChange={(e) => setLinkFrom(e.target.value)}
             >
-              <option value="">Choose…</option>
+              <option value="">{t('s4m.chrome.choose')}</option>
               {nodes.map((n) => (
                 <option key={n.id} value={n.id}>
                   {n.title}
@@ -597,11 +603,11 @@ export default function ConstellationPage() {
               ))}
             </SelectField>
             <SelectField
-              label="is needed for"
+              label={t('s4m.chrome.isNeededFor')}
               value={linkTo}
               onChange={(e) => setLinkTo(e.target.value)}
             >
-              <option value="">Choose…</option>
+              <option value="">{t('s4m.chrome.choose')}</option>
               {nodes
                 .filter((n) => n.id !== linkFrom)
                 .map((n) => (
@@ -616,12 +622,12 @@ export default function ConstellationPage() {
               loading={addLink.isPending}
               disabled={!linkFrom || !linkTo || linkFrom === linkTo}
             >
-              Link
+              {t('s4m.chrome.link')}
             </Button>
           </form>
         ) : null}
         {formError ? (
-          <Callout tone="danger" title="Graph edit rejected">
+          <Callout tone="danger" title={t('s4m.chrome.graphEditRejected')}>
             <Bidi>{formError}</Bidi>
           </Callout>
         ) : null}

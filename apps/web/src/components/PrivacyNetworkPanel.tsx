@@ -15,7 +15,7 @@ import { AudienceNote } from '@/components/settings/AudienceNote'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 
-export function PrivacyNetworkPanel({ locale = 'en' }: { locale?: string }) {
+export function PrivacyNetworkPanel({ locale }: { locale?: string }) {
   const { t } = useAppTranslator(locale)
   const raw = useStoredSetting<string>('privacy.network.blocked')
   const blocked = parseBlocked(raw)

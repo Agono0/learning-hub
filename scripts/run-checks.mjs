@@ -85,10 +85,16 @@ export const MEMBERS = [
   'check:perf',
   'check:plural',
   'check:plural:test',
+  'check:hooks',
+  'check:hooks:test',
   'check:route-handlers',
   'check:spec-map',
   'check:tooling',
   'check:translators',
+  // The gate's own test (scripts/check-translator-construction.test.mjs), which existed but nothing
+  // ran: a check with no test in the runner can stop checking, and this one's file was written
+  // without a script or a step pointing at it.
+  'check:translators:test',
   'check:unused',
   'check:wiring',
   'check:client-graph:test',

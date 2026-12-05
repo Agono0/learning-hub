@@ -11,7 +11,13 @@
  *   notes delete <id>
  */
 import { limitFlag } from '../flags'
-import { createNote, deleteNote, getNoteDetail, listNotes, updateNote } from '@learning-hub/db/repos/notes'
+import {
+  createNote,
+  deleteNote,
+  getNoteDetail,
+  listNotes,
+  updateNote,
+} from '@learning-hub/db/repos/notes'
 import { panel } from './ui'
 import type { RegisteredCommand } from './registry'
 

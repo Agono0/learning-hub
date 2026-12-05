@@ -109,7 +109,10 @@ utilities plus 112 unconditioned `text-indigo-300/400`.
   panes and the shapes. `.panel-solid` is the opaque escape hatch (nested cards, print, dense
   data). Fallbacks: no `backdrop-filter` → `--glass-bg-strong`; `prefers-reduced-transparency`
   → strong pane, no blur, no shapes; `forced-colors` → `Canvas`/`CanvasText`; e-ink and print →
-  opaque, no shapes.
+  opaque, no shapes; a touch device (`pointer: coarse`) keeps the frost only on a pane that hosts a
+  shape, without the `saturate` pass, and drops the backdrop blur everywhere else: a per-pane blur
+  re-runs on every scroll frame, and a pane over the flat ambient wash has nothing to frost. The
+  two shell bars keep theirs.
 - Decorative 3D shapes behind panes come from `components/ui/card-aura.tsx` (`CardAura`,
   `AuraSvg`, `AmbientAura`; glossy abstract 3D forms: ribbon, swirl, wave, twist, loop, liquid, blob, drop, crescent, capsule, cone, heart, cloud). They are `aria-hidden`,
   `pointer-events: none`, never animated, and clipped so they never cross a neighbour's text.

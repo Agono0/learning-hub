@@ -1,5 +1,7 @@
 # 06.341 Page designer: a page whose own blocks a reader opens one at a time
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page whose own sections the user folds is DSG-32100, the page's own outline is DSG-14500, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-34100 A page whose own blocks a reader opens one at a time

@@ -29,7 +29,7 @@ import {
   shouldOfferSeeAll,
 } from '@learning-hub/core/capture/global-search'
 import {
-  SCOPE_LABELS,
+  scopeLabel,
   beginSearch,
   finishSearch,
   failSearch,
@@ -40,7 +40,7 @@ import {
   type SearchPageState,
 } from '@/lib/scoped-search'
 import { staggerDelay } from '@/lib/motion'
-import { createTranslator } from '@learning-hub/core'
+import type { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { JournalSearchNotice } from '@/components/JournalSearchNotice'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -245,10 +245,7 @@ function SearchPageInner() {
           final state server-side and animates client-side only when motionOK()
           allows (reduced-motion / e-ink never see it). */}
       <MotionSurface id="search.page">
-        <PageHeader
-          title="Search Everything"
-          subtitle="Full-text search across all 17 knowledge surfaces plus your tasks — notes, cards, lessons, journal, quotes, reading, mind maps, canvases, palaces, goals, habits, captures and tutor chats."
-        />
+        <PageHeader title={t('search.page.title')} subtitle={t('search.page.subtitle')} />
       </MotionSurface>
 
       <JournalSearchNotice locale={locale} />
@@ -259,7 +256,7 @@ function SearchPageInner() {
             <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
             <input
               className="input input-icon-start"
-              placeholder="Search your entire library…"
+              placeholder={t('search.input.placeholder')}
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value)
@@ -270,11 +267,11 @@ function SearchPageInner() {
               }}
               autoFocus
               id="search-query-input"
-              aria-label="Search query"
+              aria-label={t('search.input.aria')}
             />
             {query && (
               <IconButton
-                label="Clear search"
+                label={t('search.input.clear')}
                 onClick={() => {
                   setQuery('')
                   setDebounced('')
@@ -364,7 +361,7 @@ function SearchPageInner() {
           <div className="mt-3 flex flex-col sm:flex-row gap-2">
             <input
               className="input flex-1"
-              placeholder="Or ask a question — “what did I write about forgetting names?”"
+              placeholder={t('search.ask.placeholder')}
               value={aiQuestion}
               onChange={(e) => {
                 setAiQuestion(e.target.value)
@@ -376,7 +373,7 @@ function SearchPageInner() {
               onKeyDown={(e) => {
                 if (e.key === 'Enter') void runNlSearch()
               }}
-              aria-label="Natural-language question"
+              aria-label={t('search.ask.aria')}
             />
             <button
               type="button"
@@ -385,7 +382,7 @@ function SearchPageInner() {
               className="btn shrink-0"
             >
               <Sparkles className="h-4 w-4" />
-              {nlLoading ? 'Planning…' : 'Ask'}
+              {nlLoading ? t('search.ask.planning') : t('search.ask.submit')}
             </button>
           </div>
 
@@ -396,26 +393,23 @@ function SearchPageInner() {
           )}
           {nlError && (
             <div className="mt-2">
-              <Callout tone="danger" title="Question planning failed">
+              <Callout tone="danger" title={t('search.nl.failed.title')}>
                 {nlError}
               </Callout>
             </div>
           )}
           {nl && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-tertiary">
-              <span>Ask planned keywords, not an answer or a complete merged result set.</span>
+              <span>{t('search.nl.note')}</span>
               {nl.usedAI ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-indigo-600/10 px-2 py-0.5 text-ac-text dark:text-indigo-300">
-                  <Sparkles className="h-3 w-3" /> AI plan:{' '}
+                  <Sparkles className="h-3 w-3" /> {t('search.nl.plan.ai')}{' '}
                   {nl.plan?.queries.map((q) => `“${q}”`).join(' · ')}
                 </span>
               ) : nl.needsSetup ? (
-                <span>Keyword search (add an AI provider in Settings for question planning)</span>
+                <span>{t('search.nl.needs-setup')}</span>
               ) : (
-                <span>
-                  Keyword plan only. Results below come from the first keyword query; choose a kind
-                  to search that collection.
-                </span>
+                <span>{t('search.nl.keyword-only')}</span>
               )}
             </div>
           )}
@@ -442,10 +436,10 @@ function SearchPageInner() {
           {mode === 'everything' && (
             <ChipPicker
               className="mt-3"
-              label="Search in"
+              label={t('search.scope.label')}
               items={SEARCH_SCOPES.map((scope) => ({
                 value: scope,
-                label: SCOPE_LABELS[scope] ?? scope,
+                label: scopeLabel(scope, t),
               }))}
               value={activeScope}
               onChange={(scope) => {
@@ -476,10 +470,10 @@ function SearchPageInner() {
       ) : (
         <>
           {debounced && searchError && (
-            <Callout tone="danger" title="Search failed">
+            <Callout tone="danger" title={t('search.failed.title')}>
               {searchError}{' '}
               <button type="button" className="underline" onClick={search.retry}>
-                Retry search
+                {t('search.failed.retry')}
               </button>
             </Callout>
           )}
@@ -510,7 +504,7 @@ function SearchPageInner() {
                         <section key={group} className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
                             <h3 className="text-xs font-medium uppercase tracking-wide text-faint">
-                              {SCOPE_LABELS[group]} {count ? `· ${count}` : ''}
+                              {scopeLabel(group, t)} {count ? `· ${count}` : ''}
                             </h3>
                             {count &&
                               count !== '0' &&
@@ -520,7 +514,10 @@ function SearchPageInner() {
                                   className="text-xs underline text-tertiary"
                                   onClick={() => setActiveScope(group)}
                                 >
-                                  See all {count} in {SCOPE_LABELS[group]}
+                                  {t('search.results.see-all', {
+                                    count,
+                                    scope: scopeLabel(group, t),
+                                  })}
                                 </button>
                               )}
                           </div>
@@ -581,7 +578,7 @@ function SearchPageInner() {
                 )}
                 {search.more && (
                   <button type="button" className="btn-secondary" onClick={search.loadMore}>
-                    Load more in {SCOPE_LABELS[activeScope] ?? activeScope}
+                    {t('search.results.load-more', { scope: scopeLabel(activeScope, t) })}
                   </button>
                 )}
               </div>
@@ -592,23 +589,24 @@ function SearchPageInner() {
                 <Skeleton className="h-16 w-full" />
               </div>
             ) : (
-              <EmptyState title="No matches" icon={<Search className="h-10 w-10 text-faint" />}>
+              <EmptyState
+                title={t('search.empty.none.title')}
+                icon={<Search className="h-10 w-10 text-faint" />}
+              >
                 <p>
-                  Nothing found in {searchScopeLabel(activeScope)} for “{debounced}”. Try fewer
-                  words, a synonym — or use Ask above to let the planner try several keyword angles.
+                  {t('search.empty.none.body', {
+                    scope: searchScopeLabel(activeScope),
+                    query: debounced,
+                  })}
                 </p>
               </EmptyState>
             )
           ) : (
             <EmptyState
-              title="Search your library"
+              title={t('search.empty.idle.title')}
               icon={<Search className="h-10 w-10 text-faint" />}
             >
-              <p>
-                Every note, card, lesson, highlight, idea, journal entry, quote, source, project,
-                mind map, canvas, palace, goal, habit, capture, SQ3R session and tutor chat — one
-                box.
-              </p>
+              <p>{t('search.empty.idle.body')}</p>
             </EmptyState>
           )}
         </>

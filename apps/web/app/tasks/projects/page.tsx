@@ -21,6 +21,7 @@ import { type TaskItem, workContextTotals } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { PALETTE, colorDot, type PaletteKey } from '@/lib/palette'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
@@ -42,23 +43,6 @@ interface ProjectsResponse {
 /** GET /api/tasks payload — full task rows (the list consumes the core model). */
 export interface TasksResponse {
   tasks: TaskItem[]
-}
-
-/** The palette the project color picker offers (same keys as tags/feeds). */
-const PALETTE = ['neutral', 'indigo', 'teal', 'amber', 'rose', 'lime'] as const
-type PaletteKey = (typeof PALETTE)[number]
-
-/** Dot class per palette key; unknown keys fall back to neutral. */
-function colorDot(color: string | null): string {
-  const map: Record<string, string> = {
-    neutral: 'bg-neutral-400',
-    indigo: 'bg-indigo-500',
-    teal: 'bg-teal-500',
-    amber: 'bg-amber-500',
-    rose: 'bg-rose-500',
-    lime: 'bg-lime-500',
-  }
-  return map[color ?? 'neutral'] ?? 'bg-neutral-400'
 }
 
 export default function ProjectsPage() {
@@ -276,7 +260,7 @@ export default function ProjectsPage() {
       </form>
 
       {loading ? (
-        <ul className="flex flex-col gap-2" aria-hidden>
+        <ul className="flex flex-col gap-2" aria-busy="true">
           {Array.from({ length: 3 }, (_, i) => (
             <li key={i}>
               <Skeleton className="h-24 w-full rounded-xl" />
@@ -291,10 +275,7 @@ export default function ProjectsPage() {
       ) : (
         <div className="flex flex-col gap-5">
           <div>
-            <SectionHeader
-              title={`Active (${activeSorted.filter((p) => !p.backlogFlag).length})`}
-              count={activeSorted.length}
-            />
+            <SectionHeader title="Active" count={activeSorted.length} />
             <ul className="mt-2 flex flex-col gap-2">{activeSorted.map((p) => projectCard(p))}</ul>
           </div>
           {archived.length > 0 && (

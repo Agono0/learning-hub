@@ -22,6 +22,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, PageHeader, Skeleton } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useConfirm } from '@/components/ui/use-confirm'
 import '../diagnostics-lane-catalogs'
 
 type CheckId =
@@ -107,6 +108,7 @@ export default function DataIntegrityPage() {
   const { t } = useAppTranslator(locale)
   const queryClient = useQueryClient()
   const [done, setDone] = useState<RepairResponse | null>(null)
+  const { ask, confirmDialog } = useConfirm()
 
   const report = useQuery({
     queryKey: ['diagnostics', 'data-integrity'],
@@ -126,6 +128,34 @@ export default function DataIntegrityPage() {
   const summary = report.data?.summary
   const checks = report.data?.report.checks ?? []
   const repairable = checks.filter((check) => check.mode === 'repair' && check.count > 0)
+
+  // The route takes `confirm: true` so a client cannot rewrite stored rows by accident. Sending it
+  // on the first click fills that guard in on the reader's behalf, so both entry points ask first.
+  const confirmRepair = (description: string) =>
+    ask({
+      title: t('diagnostics.integrity.confirm.title'),
+      description,
+      confirmLabel: t('diagnostics.integrity.confirm.action'),
+      cancelLabel: t('destructive.confirm.cancel'),
+      destructive: true,
+    })
+
+  const onRepairAll = async () => {
+    const ok = await confirmRepair(
+      t('diagnostics.integrity.confirm.all', { checks: repairable.length }),
+    )
+    if (ok) repair.mutate('all')
+  }
+
+  const onRepairCheck = async (check: ReportResponse['report']['checks'][number]) => {
+    const ok = await confirmRepair(
+      t('diagnostics.integrity.confirm.one', {
+        count: check.count,
+        check: t(`diagnostics.integrity.check.${CHECK_KEY[check.id]}.title`),
+      }),
+    )
+    if (ok) repair.mutate(check.id)
+  }
   const reasonText = (reason: string) =>
     t(`diagnostics.integrity.reason.${REASON_KEY[reason] ?? 'unknown'}`)
 
@@ -173,7 +203,7 @@ export default function DataIntegrityPage() {
           <div className="flex flex-wrap items-center gap-2">
             <Button
               className="max-w-full whitespace-normal! text-start"
-              onClick={() => repair.mutate('all')}
+              onClick={() => void onRepairAll()}
               disabled={repair.isPending || repairable.length === 0}
               data-testid="data-integrity-fix-all"
             >
@@ -220,7 +250,7 @@ export default function DataIntegrityPage() {
                     <Button
                       className="ms-auto max-w-full whitespace-normal! text-start"
                       variant="ghost"
-                      onClick={() => repair.mutate(check.id)}
+                      onClick={() => void onRepairCheck(check)}
                       disabled={repair.isPending}
                       data-testid={`data-integrity-fix-${check.id}`}
                     >
@@ -281,6 +311,8 @@ export default function DataIntegrityPage() {
           )}
         </>
       )}
+
+      {confirmDialog}
     </div>
   )
 }

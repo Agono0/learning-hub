@@ -129,7 +129,7 @@ export function FormResponses({
       setCopied(id)
     } catch {
       setCopied('')
-      setError('The link could not be copied')
+      setError(tr.t('l7.forms.responses.copyFailed'))
     }
   }
 
@@ -174,33 +174,39 @@ export function FormResponses({
   return (
     <section aria-labelledby="fr-title" className="space-y-3">
       <h2 id="fr-title" className="text-lg font-semibold">
-        Responses
+        {tr.t('l7.forms.responses.title')}
       </h2>
       {counts ? (
         <p className="text-sm text-tertiary">
-          {counts.complete} {counts.complete === 1 ? 'complete response' : 'complete responses'}
+          {tr.t(
+            counts.complete === 1
+              ? 'l7.forms.responses.count.one'
+              : 'l7.forms.responses.count.other',
+            { count: String(counts.complete) },
+          )}
           {counts.partial > 0
-            ? ` · ${counts.partial} single-question ${counts.partial === 1 ? 'answer' : 'answers'}, counted separately and left out of the completion rate`
+            ? ` · ${tr.t('l7.forms.responses.partial', { count: String(counts.partial) })}`
             : ''}
         </p>
       ) : null}
       <div className="flex flex-wrap items-end gap-3">
         <SelectField
-          label="Show"
+          label={tr.t('l7.forms.responses.show')}
           value={filter}
           onChange={(e) => setFilter(e.target.value as Filter)}
         >
-          <option value="all">All responses</option>
-          <option value="new">New</option>
-          <option value="read">Read</option>
-          <option value="archived">Archived</option>
+          <option value="all">{tr.t('l7.forms.responses.filter.all')}</option>
+          <option value="new">{tr.t('l7.forms.responses.filter.new')}</option>
+          <option value="read">{tr.t('l7.forms.responses.filter.read')}</option>
+          <option value="archived">{tr.t('l7.forms.responses.filter.archived')}</option>
         </SelectField>
         <a
           className="btn-secondary min-h-11 inline-flex items-center px-3"
           href={exportUrl}
           download
         >
-          Export CSV{filter === 'all' ? '' : ` (${filter})`}
+          {tr.t('l7.forms.responses.export')}
+          {filter === 'all' ? '' : ` (${tr.t(`l7.forms.responses.filter.${filter}`)})`}
         </a>
       </div>
       {error ? <Callout tone="danger">{error}</Callout> : null}
@@ -289,19 +295,19 @@ export function FormResponses({
         </section>
       ) : null}
       {linkedMissing ? <p className="text-sm">{tr.t('l7.forms.response.linked.gone')}</p> : null}
-      {loaded && rows.length === 0 ? <p>No responses here yet.</p> : null}
-      <ol className="space-y-2" aria-label="Responses">
+      {loaded && rows.length === 0 ? <p>{tr.t('l7.forms.responses.empty')}</p> : null}
+      <ol className="space-y-2" aria-label={tr.t('l7.forms.responses.title')}>
         {rows.map((r) => (
           <li key={r.id} className="panel space-y-2">
             <p className="flex flex-wrap items-center gap-2">
               <time dateTime={r.createdAt}>{formatMoment(r.createdAt, currentAppLocale())}</time>
               <Badge tone={r.status === 'new' ? 'accent' : 'neutral'}>{r.status}</Badge>
-              {r.partial ? <Badge tone="neutral">One question</Badge> : null}
+              {r.partial ? (
+                <Badge tone="neutral">{tr.t('l7.forms.responses.oneQuestion')}</Badge>
+              ) : null}
             </p>
             {r.partial ? (
-              <p className="text-sm text-tertiary">
-                Answered from a single-question embed: the other questions were not asked.
-              </p>
+              <p className="text-sm text-tertiary">{tr.t('l7.forms.responses.partial.note')}</p>
             ) : null}
             <dl className="space-y-1">
               {fields.map((f) => {
@@ -338,49 +344,46 @@ export function FormResponses({
               </Button>
               {r.status !== 'read' ? (
                 <Button variant="secondary" onClick={() => triage(r.id, 'read')}>
-                  Mark read
+                  {tr.t('l7.forms.responses.markRead')}
                 </Button>
               ) : (
                 <Button variant="secondary" onClick={() => triage(r.id, 'new')}>
-                  Mark new
+                  {tr.t('l7.forms.responses.markNew')}
                 </Button>
               )}
               {r.status !== 'archived' ? (
                 <Button variant="secondary" onClick={() => triage(r.id, 'archived')}>
-                  Archive
+                  {tr.t('l7.forms.responses.archive')}
                 </Button>
               ) : (
                 <Button variant="secondary" onClick={() => triage(r.id, 'read')}>
-                  Restore from archive
+                  {tr.t('l7.forms.responses.unarchive')}
                 </Button>
               )}
               {deleting === r.id ? (
                 <>
                   <Button variant="danger" onClick={() => remove(r.id)}>
-                    Delete for good
+                    {tr.t('l7.forms.responses.delete.confirm')}
                   </Button>
                   <Button variant="ghost" onClick={() => setDeleting(null)}>
-                    Cancel
+                    {tr.t('l7.forms.responses.cancel')}
                   </Button>
                 </>
               ) : (
                 <Button variant="ghost" onClick={() => setDeleting(r.id)}>
-                  Delete
+                  {tr.t('l7.forms.responses.delete')}
                 </Button>
               )}
             </div>
             {deleting === r.id ? (
-              <p className="text-sm">
-                Deleting removes this response and its database row. Archive keeps it out of the way
-                and can be undone.
-              </p>
+              <p className="text-sm">{tr.t('l7.forms.responses.delete.note')}</p>
             ) : null}
           </li>
         ))}
       </ol>
       {cursor ? (
         <Button variant="secondary" loading={busy} onClick={more}>
-          Load more
+          {tr.t('l7.forms.responses.more')}
         </Button>
       ) : null}
     </section>

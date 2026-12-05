@@ -136,6 +136,65 @@ export function phaseLengthMs(s: TimerState): number {
   return (s.longBreak ? s.settings.longBreakMinutes : s.settings.breakMinutes) * MIN
 }
 
+/**
+ * The most a lost timer may be fast-forwarded: one work interval plus the break that follows it.
+ * Past that, the elapsed time is not work anyone did, it is time the page was closed, and crediting
+ * it would put invented minutes into the day's total (and into anything that reads that total).
+ */
+export function resumeCapMs(settings: Partial<BreakSettings> = {}): number {
+  const s = normalizeSettings(settings)
+  return (s.workMinutes + s.breakMinutes) * MIN
+}
+
+export interface ResumeSeed {
+  /** True when the session was open for no more than one interval plus one break. */
+  resumable: boolean
+  /** Where to continue from, or null when the elapsed time is past the cap. */
+  state: TimerState | null
+  /** The elapsed time that was offered, clamped at zero. */
+  elapsedMs: number
+  /** The cap it was compared against. */
+  capMs: number
+}
+
+/**
+ * Rebuild the timer for a session that is still open on the server (a refresh, a closed tab).
+ *
+ * The elapsed time is seeded, not replayed: inside the work interval the timer continues in `work`
+ * with that much work counted; past it, the interval is counted once and the timer continues in the
+ * break that follows, which is what the state machine would have produced had it been running.
+ * Beyond `resumeCapMs` nothing is seeded, because the honest answer is that this session has no
+ * trustworthy duration, and the caller is expected to ask the person what to do with it.
+ */
+export function resumeStudyTimer(
+  settings: Partial<BreakSettings> = {},
+  elapsedMs: number,
+): ResumeSeed {
+  const state = initialTimer(settings)
+  const capMs = resumeCapMs(state.settings)
+  const elapsed = Math.max(0, Math.round(Number.isFinite(elapsedMs) ? elapsedMs : 0))
+  if (elapsed > capMs) return { resumable: false, state: null, elapsedMs: elapsed, capMs }
+  const workMs = state.settings.workMinutes * MIN
+  if (elapsed <= workMs) {
+    return { resumable: true, state: { ...state, phaseMs: elapsed, workMs: elapsed }, elapsedMs: elapsed, capMs }
+  }
+  // The interval ran out while the timer was lost: count it once, then continue in its break.
+  const intervalCount = state.intervalCount + 1
+  return {
+    resumable: true,
+    state: {
+      ...state,
+      phase: 'break',
+      longBreak: intervalCount % state.settings.longBreakEvery === 0,
+      phaseMs: elapsed - workMs,
+      workMs,
+      intervalCount,
+    },
+    elapsedMs: elapsed,
+    capMs,
+  }
+}
+
 /** Milliseconds left in the current phase, never negative. */
 export function remainingMs(s: TimerState): number {
   return Math.max(0, phaseLengthMs(s) - s.phaseMs)

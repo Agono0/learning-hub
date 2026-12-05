@@ -6,7 +6,11 @@
  * estimates, so the assumptions print under the numbers and ride along in
  * `--json`.
  */
-import { listReadinessExams, runReadiness, type ReadinessQuery } from '@learning-hub/db/repos/readiness'
+import {
+  listReadinessExams,
+  runReadiness,
+  type ReadinessQuery,
+} from '@learning-hub/db/repos/readiness'
 import { panel } from './ui'
 import type { RegisteredCommand } from './registry'
 

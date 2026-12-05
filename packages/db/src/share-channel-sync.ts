@@ -7,7 +7,14 @@
  * run the learner-state-preserving merge through the core SyncCoordinator.
  * Fetch is injected so runtimes without a global fetch can supply their own.
  */
-import { HttpChannelTransport, InMemoryChannelTransport, SyncCoordinator, TransportError, type HttpChannelTransportOptions, type SyncRecord } from '@learning-hub/core/share-channels/transport'
+import {
+  HttpChannelTransport,
+  InMemoryChannelTransport,
+  SyncCoordinator,
+  TransportError,
+  type HttpChannelTransportOptions,
+  type SyncRecord,
+} from '@learning-hub/core/share-channels/transport'
 import { isSubscriptionEnded } from '@learning-hub/core/share-channels/unsubscribe'
 import { type ChannelManifest } from '@learning-hub/core/share-channels/engine'
 

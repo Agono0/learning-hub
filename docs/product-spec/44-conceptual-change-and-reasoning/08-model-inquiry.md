@@ -1,5 +1,7 @@
 # 44.8 Model inquiry and Gedankenexperiment scoring (AS-BUILT)
 
+**Status:** reachable - `apps/web/app/api/model-inquiry/route.ts` exists and the import graph reaches it; `packages/core/tests/model-inquiry-engine.test.ts` imports it; not driven in a browser.
+
 Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template: `../00-entry-template.md`. Rules come from `apps/web/src/server/handlers/model-inquiry/route.ts`, `apps/web/app/api/model-inquiry/route.ts` and `packages/core/src/model-inquiry/model-inquiry-engine.ts`. Numbers marked "measured" come from running the engine in a scratch vitest file that was not kept in the repo. Existing contract entries PLAT-1491, DISC-693, PLAT-1404 and PLAT-1367 cover structure only.
 
 ### RSN-171 Keyword scoring of free text can be gamed

@@ -14,15 +14,53 @@ import { shareChannelFetch } from '../net/share-fetch'
 import { readBoundedJson } from '../bounded-input'
 import { numFlag } from '../flags'
 import { type RegisteredCommand } from './registry'
-import { applyAllPendingVersions, applyChannelUpdate, ChannelManifestSchema, canSubscribe, diffVersions, issueInviteToken, migrateV1Envelope, createChannel, hasPendingUpdate, publishUpdate, subscribeToChannel, verifyManifest } from '@learning-hub/core/share-channels/engine'
+import {
+  applyAllPendingVersions,
+  applyChannelUpdate,
+  ChannelManifestSchema,
+  canSubscribe,
+  diffVersions,
+  issueInviteToken,
+  migrateV1Envelope,
+  createChannel,
+  hasPendingUpdate,
+  publishUpdate,
+  subscribeToChannel,
+  verifyManifest,
+} from '@learning-hub/core/share-channels/engine'
 import { ChannelCollectionSchema } from '@learning-hub/core/share-channels/collections'
-import { DbChannelSyncStore, listChannelSubscriptions, listSyncRecords, refreshSubscriptionManifestView, setSubscriptionHost } from '@learning-hub/db/repos/share-channels'
+import {
+  DbChannelSyncStore,
+  listChannelSubscriptions,
+  listSyncRecords,
+  refreshSubscriptionManifestView,
+  setSubscriptionHost,
+} from '@learning-hub/db/repos/share-channels'
 import { syncSubscriptionOverHttp, syncAllSubscriptions } from '@learning-hub/db/share-channel-sync'
 import { importChannelDeck, importChannelCourse } from '@learning-hub/db/repos/share-channel-import'
-import { publishDeckAsChannel, publishCourseAsChannel } from '@learning-hub/db/repos/share-channel-publish'
-import { hostChannel, getHostedChannel, listHostedChannels, publishHostedChannelVersion, unhostChannel } from '@learning-hub/db/repos/share-channel-host'
-import { createChannelProposal, listChannelProposals, decideChannelProposal, resolveProposalId } from '@learning-hub/db/repos/share-channel-proposals'
-import { saveCollection, getCollection, listCollections, deleteCollection } from '@learning-hub/db/repos/share-channel-collections'
+import {
+  publishDeckAsChannel,
+  publishCourseAsChannel,
+} from '@learning-hub/db/repos/share-channel-publish'
+import {
+  hostChannel,
+  getHostedChannel,
+  listHostedChannels,
+  publishHostedChannelVersion,
+  unhostChannel,
+} from '@learning-hub/db/repos/share-channel-host'
+import {
+  createChannelProposal,
+  listChannelProposals,
+  decideChannelProposal,
+  resolveProposalId,
+} from '@learning-hub/db/repos/share-channel-proposals'
+import {
+  saveCollection,
+  getCollection,
+  listCollections,
+  deleteCollection,
+} from '@learning-hub/db/repos/share-channel-collections'
 
 function parseFlag(args: string[], flag: string): string | undefined {
   const idx = args.indexOf(flag)
