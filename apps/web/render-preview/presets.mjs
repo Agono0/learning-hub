@@ -1623,6 +1623,28 @@ export const PRESETS = {
         fullPage: false,
       },
     ],
+    // The requests this preset asserts (write-proofs.mjs): the delete's apply, the add's create, and
+    // the suspend preview the list state opens. check() below reads the same requests' bodies.
+    writes: [
+      {
+        state: 'delete',
+        method: 'POST',
+        path: '/api/cards/bulk',
+        where: (body) => body?.mode === 'apply' && body?.action?.action === 'delete',
+      },
+      {
+        state: 'add',
+        method: 'POST',
+        path: '/api/cards',
+        where: (body) => typeof body?.content?.basic?.front === 'string',
+      },
+      {
+        state: 'list',
+        method: 'POST',
+        path: '/api/cards/bulk',
+        where: (body) => body?.mode === 'preview' && body?.action?.action === 'suspend',
+      },
+    ],
     widths: [{ width: 390, height: 900 }],
     themes: ['light', 'dark'],
     themeMode: 'atelier',
