@@ -324,6 +324,8 @@ export interface ViewConfig {
   groupDateMode?: DateGroupMode
   /** Per-property aggregations shown in group headers, capped at 6 (DBS-147 rule 5). */
   groupAggregates?: { propertyId: string; aggregation: RollupAggregation }[]
+  /** Group keys the reader has collapsed, by `groupId()` (DBS-148). */
+  collapsedGroups?: string[]
   showNewProperties: boolean
   /** Place empty cells first instead of last in every sort (DBS-138 rule 4). */
   emptiesFirst?: boolean

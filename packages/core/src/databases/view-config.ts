@@ -181,6 +181,12 @@ export function loadViewConfig(
       ? (raw.groupDateMode as DateGroupMode)
       : 'day'
 
+  // Collapse state survives a reload (DBS-148). Anything that is not a string key is dropped
+  // rather than kept as a key no group can match.
+  const collapsedGroups = Array.isArray(raw.collapsedGroups)
+    ? [...new Set(raw.collapsedGroups.filter((key): key is string => typeof key === 'string'))]
+    : []
+
   const layout =
     typeof view.layout === 'string' && (VIEW_LAYOUTS as readonly string[]).includes(view.layout)
       ? (view.layout as ViewLayout)
@@ -195,6 +201,7 @@ export function loadViewConfig(
     sorts,
     groupBy,
     groupDateMode,
+    collapsedGroups,
     showNewProperties: raw.showNewProperties,
   }
   return { config, layout, repairs, reset: false, raw: undefined, extra }
