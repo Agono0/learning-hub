@@ -81,6 +81,12 @@ async function serve(entry, options = {}) {
     alias,
     external: options.external ?? [],
     define: { 'process.env.NODE_ENV': '"development"' },
+    // A page that reads `process.env.NEXT_PUBLIC_*` (the transport does) needs `process` to exist in
+    // the browser. The render-preview build has the same stub; without it the page throws
+    // "process is not defined" before React mounts and the run only shows a selector timeout.
+    banner: {
+      js: 'var process={env:{NODE_ENV:"development"},platform:"browser",version:"",cwd:function(){return "/"}};var global=globalThis;',
+    },
     logLevel: 'warning',
   })
   // The entry renders into #root; this page is the smallest thing that can host it.
@@ -141,14 +147,36 @@ try {
     const site = await serve(spec.entry, spec)
     const page = await browser.newPage({ viewport: spec.viewport ?? { width: 1000, height: 900 } })
     const consoleErrors = []
+    const consoleWarnings = []
     page.on('console', (m) => {
       if (m.type() === 'error') consoleErrors.push(m.text())
+      if (m.type() === 'warning') consoleWarnings.push(m.text())
     })
     page.on('pageerror', (e) => consoleErrors.push(String(e)))
+    page.on('requestfailed', (r) =>
+      consoleErrors.push(`request failed: ${r.url()} ${r.failure()?.errorText ?? ''}`),
+    )
 
     console.log(`\n${name}  (${spec.entry})`)
     await page.goto(site.url, { waitUntil: 'load' })
-    await page.waitForSelector('#root > *')
+    try {
+      await page.waitForSelector('#root > *')
+    } catch (error) {
+      // A bare timeout says nothing about why the page did not mount, and the run that produced it is
+      // the only one that can see the reason. Report the page errors, the failed requests and the DOM
+      // as it stood at the timeout instead of a stack trace about a selector.
+      const dom = await page
+        .evaluate(() => ({
+          root: document.getElementById('root')?.innerHTML ?? '(no #root)',
+          body: document.body?.innerHTML?.slice(0, 2000) ?? '',
+        }))
+        .catch(() => ({ root: '(evaluate failed)', body: '' }))
+      console.log('  FAIL  the page never mounted (#root has no children)')
+      for (const line of [...consoleErrors, ...consoleWarnings]) console.log(`          ${line}`)
+      console.log(`          #root: ${dom.root.slice(0, 1200)}`)
+      console.log(`          body: ${dom.body.slice(0, 1200)}`)
+      throw error
+    }
 
     for (const step of spec.steps) {
       const problems = []

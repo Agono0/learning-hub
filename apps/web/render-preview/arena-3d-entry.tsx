@@ -228,19 +228,101 @@ const nemesis = {
   ],
   redeemed: [],
 }
+/**
+ * Settlements the page has posted, newest first. A later history read includes them, so a proof can
+ * assert the run that was posted is the run the history shows instead of the fixture's canned
+ * `settlement` object. See docs/browser-render.md, "What a mutation proof must assert".
+ */
+type PostedRun = {
+  id: string
+  result: string
+  rounds: number
+  correct: number
+  accuracy: number
+  bestCombo: number
+  score: number
+  coins: number
+}
+const posted: PostedRun[] = []
+;(window as unknown as { __arena: unknown }).__arena = { runs: () => posted }
+
+/** Everything the settlement carries is derived from the posted exchanges, never from the fixture. */
+function settle(body: {
+  runId?: string
+  result?: string
+  bestCombo?: number
+  exchanges?: { cardId: number; grade: number }[]
+}): PostedRun | null {
+  const exchanges = body.exchanges
+  if (!Array.isArray(exchanges) || exchanges.length === 0) return null
+  const rounds = exchanges.length
+  const correct = exchanges.filter((e) => e.grade >= 3).length
+  const bestCombo = typeof body.bestCombo === 'number' ? body.bestCombo : 0
+  const score = correct * 180 + bestCombo * 20
+  return {
+    id: body.runId ?? `run-posted-${posted.length + 1}`,
+    result: body.result ?? (correct === rounds ? 'victory' : 'defeat'),
+    rounds,
+    correct,
+    accuracy: rounds === 0 ? 0 : correct / rounds,
+    bestCombo,
+    score,
+    coins: Math.round(score / 50),
+  }
+}
+
 const realFetch = window.fetch.bind(window)
 window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input)
   const method = (init?.method ?? 'GET').toUpperCase()
-  const json = (b: unknown) =>
+  const json = (b: unknown, status = 200) =>
     new Response(JSON.stringify(b), {
-      status: 200,
+      status,
       headers: { 'content-type': 'application/json' },
     })
-  if (url.includes('/api/arena/history')) return json(history)
+  if (url.includes('/api/arena/history')) {
+    // The history moves with what was posted: a run that never reached the stub cannot show up here.
+    if (posted.length === 0) return json(history)
+    const victories = posted.filter((r) => r.result === 'victory').length
+    const rounds = posted.reduce((n, r) => n + r.rounds, 0)
+    const correct = posted.reduce((n, r) => n + r.correct, 0)
+    const stats = {
+      ...history.stats,
+      runs: history.stats.runs + posted.length,
+      victories: history.stats.victories + victories,
+      defeats: history.stats.defeats + (posted.length - victories),
+      rounds: history.stats.rounds + rounds,
+      correct: history.stats.correct + correct,
+      accuracy: (history.stats.correct + correct) / (history.stats.rounds + rounds),
+      winRate: (history.stats.victories + victories) / (history.stats.runs + posted.length),
+      bestCombo: Math.max(history.stats.bestCombo, ...posted.map((r) => r.bestCombo)),
+      bestScore: Math.max(history.stats.bestScore, ...posted.map((r) => r.score)),
+      totalCoins: history.stats.totalCoins + posted.reduce((n, r) => n + r.coins, 0),
+    }
+    return json({ ...history, stats, posted })
+  }
   if (url.includes('/api/arena/progress')) return json(progress)
   if (url.includes('/api/arena/nemesis')) return json(nemesis)
-  if (url.includes('/api/arena') && method === 'POST') return json(settlement)
+  if (url.includes('/api/arena') && method === 'POST') {
+    const body = init?.body ? JSON.parse(String(init.body)) : null
+    const run = settle(body ?? {})
+    if (!run) return json({ ok: false, error: 'a settlement needs exchanges' }, 400)
+    posted.unshift(run)
+    return json({
+      ...settlement,
+      ok: true,
+      summary: {
+        ...settlement.summary,
+        result: run.result,
+        rounds: run.rounds,
+        correct: run.correct,
+        accuracy: run.accuracy,
+        bestCombo: run.bestCombo,
+        score: run.score,
+        coins: run.coins,
+      },
+    })
+  }
   if (url.includes('/api/arena?')) return json(session)
   if (url.includes('/api/decks'))
     return json({ decks: [{ id: 1, name: 'Biology 101', emoji: '🧬', due: 5 }] })
