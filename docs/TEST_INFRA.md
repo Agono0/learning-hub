@@ -116,6 +116,28 @@ Simulates realistic end-to-end user workflows:
 
 ---
 
+## Scan Tests: A Green Has to Be Able to Fail
+
+Some checks cannot exercise behaviour: the thing that goes wrong needs a database, a browser, or a
+render this checkout does not have. Those become **scan tests** - a source check that asserts a shape
+is present, or that a wrong shape is gone from a family of files. They are useful and this repository
+has several. They also fail in a way nothing else does: a scan that matches nothing passes.
+
+The rule: **run a new scan against the tree where the defect is present, and watch it fail.**
+
+Two ways a scan goes quiet, both seen in one night:
+
+- **The pattern is narrower than the code.** A scan for `apiGet(` misses `apiGet<Shape>(`, because the
+  transport helpers are generic. It found nothing, and "found nothing" read as "there is nothing".
+- **The scan and its pins disagree.** When a per-file pin fails and the scan beside it passes, the
+  scan is wrong. The pin is the redundant half, not the broken one. That asymmetry is the cheapest
+  signal there is that a scan's pattern does not describe the code.
+
+A scan is a claim that absence is meaningful, so it has to be checked where the thing is present. A
+green from a scan that has never been red is not evidence; it is a test that cannot fail.
+
+---
+
 ## Test Execution Commands
 
 ```bash
