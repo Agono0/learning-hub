@@ -161,7 +161,7 @@ export function ActionSurface({
             'mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full',
             lit
               ? 'bg-[color-mix(in_oklab,var(--ac-mid)_22%,transparent)] text-ac-text'
-              : 'bg-(--hub-panel-2) text-secondary',
+              : 'bg-neutral-100 text-secondary dark:bg-(--hub-panel-2)',
           )}
         >
           {lit ? <Check className="h-4 w-4" aria-hidden /> : facts.icon}
@@ -284,7 +284,7 @@ export function WeekStrip({ data }: { data: DashboardData }) {
           <Link
             key={s.label}
             href={s.href}
-            className="flex flex-1 flex-col rounded-xl px-2.5 py-2 transition-colors hover:bg-(--hub-panel-2)"
+            className="flex flex-1 flex-col rounded-xl px-2.5 py-2 transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
           >
             <span className="flex items-center gap-1 text-[11px] text-tertiary">
               {s.icon}
@@ -389,7 +389,7 @@ export function BlockEditRow({
 }) {
   const { c } = useDashCopy()
   return (
-    <div className="mb-1.5 flex flex-wrap items-center gap-1.5 rounded-lg bg-(--hub-panel-2) px-2 py-1.5">
+    <div className="mb-1.5 flex flex-wrap items-center gap-1.5 rounded-lg bg-neutral-100 px-2 py-1.5 dark:bg-(--hub-panel-2)">
       <GripVertical className="h-3.5 w-3.5 shrink-0 text-tertiary" aria-hidden />
       <span className="min-w-0 flex-1 truncate text-[11px] text-secondary">{label}</span>
       <button

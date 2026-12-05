@@ -49,7 +49,7 @@ function Stop({
           open
             ? 'border-[var(--ac-mid)] bg-[var(--ac-mid)] text-[var(--hub-bg)]'
             : done
-              ? 'border-[var(--hub-border-strong)] bg-(--hub-panel-2) text-status-success-text'
+              ? 'border-[var(--hub-border-strong)] bg-neutral-100 text-status-success-text dark:bg-(--hub-panel-2)'
               : 'border-(--hub-border-strong) bg-(--hub-bg) text-tertiary'
         }`}
       >
@@ -66,7 +66,7 @@ function Stop({
           type="button"
           onClick={onToggle}
           aria-expanded={open}
-          className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-(--hub-panel-2)"
+          className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
         >
           <span className="min-w-0 flex-1">
             {label && <span className="block text-[11px] font-medium text-tertiary">{label}</span>}

@@ -72,7 +72,7 @@ export function SystemSwitch({
                   className={`flex w-full items-start gap-2 rounded-lg px-2 py-2 text-left transition-colors ${
                     current
                       ? 'bg-[color-mix(in_oklab,var(--ac-mid)_14%,transparent)] ring-1 ring-[var(--ac-mid)]'
-                      : 'hover:bg-(--hub-panel-2)'
+                      : 'hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'
                   }`}
                 >
                   <span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center">

@@ -94,7 +94,7 @@ function DeckView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
                 className={`flex-1 rounded-full px-2 py-1.5 text-[11px] transition-colors ${
                   i === Math.min(index, actions.length - 1)
                     ? 'bg-[color-mix(in_oklab,var(--ac-mid)_18%,transparent)] font-medium text-ac-text ring-1 ring-[var(--ac-mid)]'
-                    : 'bg-(--hub-panel-2) text-tertiary hover:text-secondary'
+                    : 'bg-neutral-100 text-tertiary hover:text-secondary dark:bg-(--hub-panel-2)'
                 }`}
               >
                 {id === 'action-review'
