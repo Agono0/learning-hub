@@ -101,12 +101,14 @@ for (const state of states) {
           // Settings are stored as JSON: readStoredSetting parses the raw string.
           localStorage.setItem('language.locale', JSON.stringify(language))
           localStorage.setItem('language.numerals', JSON.stringify('auto'))
+          // The app always carries `data-theme` (`app/layout.tsx` sets it, default atelier), and
+          // `--ac-strong` is only declared inside a palette selector. Dropping the attribute for the
+          // light frame deleted the palette, so every primary button fell back to a literal indigo
+          // the app never paints. Both modes get the palette; only the `dark` class changes.
           document.addEventListener('DOMContentLoaded', () => {
             const el = document.documentElement
-            const dark = mode === 'dark'
-            el.classList.toggle('dark', dark)
-            if (dark) el.dataset.theme = 'atelier'
-            else delete el.dataset.theme
+            el.classList.toggle('dark', mode === 'dark')
+            el.dataset.theme = 'atelier'
           })
         },
         [lang, theme],
@@ -140,7 +142,17 @@ for (const state of states) {
             w: Math.round(r.width),
             text: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 28),
           }))
+        // Read the palette back rather than trusting the class string: `--ac-strong` lives only
+        // inside a palette selector, so a missing `data-theme` shows here as an empty value and an
+        // indigo button, not as a frame that looks plausible.
+        const rootStyle = getComputedStyle(doc)
+        const primary = [...document.querySelectorAll('button')].find((b) =>
+          String(b.className).includes('bg-(--ac-strong)'),
+        )
         return {
+          theme: doc.dataset.theme ?? null,
+          accent: rootStyle.getPropertyValue('--ac-strong').trim() || null,
+          accentPaint: primary ? getComputedStyle(primary).backgroundColor : null,
           overflow: doc.scrollWidth - doc.clientWidth,
           scrollWidth: doc.scrollWidth,
           height: doc.scrollHeight,
@@ -149,10 +161,14 @@ for (const state of states) {
           text: text.slice(0, 400),
           rawKeys: (text.match(/\b[a-z]+(\.[a-z0-9-]+){2,}\b/g) || []).slice(0, 6),
           latinOnArabic:
-            doc.lang === 'ar' ? (text.match(/[A-Za-z]{3,}(?:[ -][A-Za-z]{2,})*/g) || []).slice(0, 10) : [],
+            doc.lang === 'ar'
+              ? (text.match(/[A-Za-z]{3,}(?:[ -][A-Za-z]{2,})*/g) || []).slice(0, 10)
+              : [],
           overflowing: over,
           smallTargets: smallTargets.slice(0, 12),
-          fontsLoaded: [...document.fonts].filter((f) => f.family.includes('Plex')).map((f) => f.status),
+          fontsLoaded: [...document.fonts]
+            .filter((f) => f.family.includes('Plex'))
+            .map((f) => f.status),
         }
       })
 
@@ -161,12 +177,14 @@ for (const state of states) {
       const row = { state, lang, theme, width, file, errors: errors.slice(0, 4), ...numbers }
       rows.push(row)
       console.log(
-        `${state} ${lang} ${theme}: overflow=${numbers.overflow} h=${numbers.height} ` +
+        `${state} ${lang} ${theme}: theme=${numbers.theme} accent=${numbers.accent} ` +
+          `paint=${numbers.accentPaint} overflow=${numbers.overflow} h=${numbers.height} ` +
           `small=${numbers.smallTargets.length} rawKeys=${numbers.rawKeys.length} latin=${numbers.latinOnArabic.length}` +
           (errors.length ? ` errors=${errors.length}` : ''),
       )
       if (numbers.rawKeys.length) console.log('  rawKeys', JSON.stringify(numbers.rawKeys))
-      if (numbers.latinOnArabic.length) console.log('  latin', JSON.stringify(numbers.latinOnArabic))
+      if (numbers.latinOnArabic.length)
+        console.log('  latin', JSON.stringify(numbers.latinOnArabic))
       if (errors.length) console.log('  errors', JSON.stringify(errors.slice(0, 2)))
       await context.close()
     }

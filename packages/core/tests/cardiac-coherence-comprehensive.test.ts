@@ -39,7 +39,11 @@ describe('Cardiac Coherence & Autonomic Resonance Engine', () => {
       expect(emptyResult.coherenceTier).toBeNull()
       expect(emptyResult.autonomicState).toBeNull()
       expect(emptyResult.cognitiveReadinessScore).toBeNull()
-      expect(emptyResult.recommendation).toContain('establish an autonomic baseline')
+      // The sentence used to promise a baseline "from at least 5 pulse intervals or breath
+      // cycles". This page can never feed it: it paces breathing and counts taps, and no sensor
+      // is connected. It says that now.
+      expect(emptyResult.recommendation).toContain('no pulse-interval baseline can be built here')
+      expect(emptyResult.recommendation).not.toContain('establish an autonomic baseline')
 
       // One valid interval is still not a measurement: RMSSD needs two.
       const singleResult = noSignal(calculateHrvMetrics([820]))

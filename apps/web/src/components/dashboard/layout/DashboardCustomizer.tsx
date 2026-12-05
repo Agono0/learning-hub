@@ -7,8 +7,8 @@
  * "Save"; the draft is kept locally and offered back after a crash. Edit mode shows size cards instead of live
  * widgets so every cell lines up exactly while dragging.
  */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { GripVertical, Plus, Redo2, Undo2, Wand2, X } from 'lucide-react'
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { ChevronDown, GripVertical, Plus, Redo2, Undo2, Wand2, X } from 'lucide-react'
 import {
   addPlacement,
   applySlots,
@@ -78,6 +78,11 @@ export function DashboardCustomizer({
   const [held, setHeld] = useState<{ id: string; slots: Slot[] } | null>(null)
   const [announce, setAnnounce] = useState('')
   const [query, setQuery] = useState('')
+  // On a phone the catalog is a disclosure at the top of the editor instead of a column under the
+  // whole grid (#2243): one tap opens the widget list where the learner already is, instead of four
+  // screens of scrolling past every cell.
+  const [catalogOpen, setCatalogOpen] = useState(false)
+  const catalogId = useId()
   const [saving, setSaving] = useState(false)
   const [draft, setDraft] = useState<LayoutDoc | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -95,7 +100,15 @@ export function DashboardCustomizer({
   const initialRef = useRef(initial)
   useEffect(() => {
     const d = readDraft()
-    if (d && JSON.stringify(d) !== JSON.stringify(initialRef.current)) setDraft(d)
+    // A draft belongs to the dashboard it was written on. Offering another dashboard's draft here
+    // is how a reader arranging B ended up saving A's document over A.
+    if (
+      d &&
+      d.layoutId === initialRef.current.id &&
+      JSON.stringify(d.doc) !== JSON.stringify(initialRef.current)
+    ) {
+      setDraft(d.doc)
+    }
   }, [])
 
   const doc = session.present
@@ -195,8 +208,19 @@ export function DashboardCustomizer({
       (!placedWidgets.has(w.id) || hiddenIds.includes(w.id)) &&
       (!q || w.title.toLowerCase().includes(q)),
   )
+  // An Add that lands below the fold reads as an Add that did nothing: the widget appears wherever
+  // the first free slot is, which on a phone can be screens down from the catalog that added it.
+  // Bring it into view, and leave focus alone so the catalog stays where the reader left it.
+  function reveal(id: string) {
+    requestAnimationFrame(() => {
+      const cell = gridRef.current?.querySelector<HTMLElement>(`[data-cell="${id}"]`)
+      cell?.scrollIntoView?.({ block: 'center' })
+    })
+  }
+
   function addWidget(w: WidgetMeta) {
     const hidden = doc.items.find((p) => p.widget === w.id && p.hidden)
+    let target: string
     if (hidden) {
       const free = firstFreeSlot(
         layoutFor({ ...doc, items: visible }, bp),
@@ -209,10 +233,14 @@ export function DashboardCustomizer({
           p.id === hidden.id ? { ...p, hidden: false, pos: { ...p.pos, [bp]: free } } : p,
         ),
       })
+      target = hidden.id
     } else {
-      apply(addPlacement(doc, w.id, WIDGET_SIZE[w.span]))
+      const next = addPlacement(doc, w.id, WIDGET_SIZE[w.span])
+      apply(next)
+      target = next.items[next.items.length - 1].id
     }
     setAnnounce(t('designer.layout.added', { name: w.title }))
+    reveal(target)
   }
   function hideWidget(id: string) {
     apply({ ...doc, items: doc.items.map((p) => (p.id === id ? { ...p, hidden: true } : p)) })
@@ -220,6 +248,16 @@ export function DashboardCustomizer({
   }
 
   async function save() {
+    // Belt and braces beside the draft check: a document that is not the dashboard being edited is
+    // never posted, because the server would write it under its own id.
+    if (doc.id !== initialRef.current.id) {
+      toast({
+        tone: 'danger',
+        title: t('designer.layout.saveFailed'),
+        description: t('designer.layout.wrongDashboard'),
+      })
+      return
+    }
     setSaving(true)
     try {
       await onSave(doc)
@@ -336,6 +374,7 @@ export function DashboardCustomizer({
             return (
               <div
                 key={s.id}
+                data-cell={s.id}
                 tabIndex={0}
                 role="button"
                 aria-roledescription={t('designer.layout.roledesc')}
@@ -408,38 +447,56 @@ export function DashboardCustomizer({
           })}
         </div>
 
-        <aside className="panel space-y-3" aria-label={t('designer.layout.catalog')}>
-          <h2 className="text-sm font-semibold">{t('designer.layout.catalog')}</h2>
-          <TextField
-            label={t('designer.layout.search')}
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {catalog.length === 0 ? (
-            <p className="text-sm text-secondary">{t('designer.layout.catalog.empty')}</p>
-          ) : (
-            <ul className="space-y-1.5">
-              {catalog.map((w) => (
-                <li
-                  key={w.id}
-                  className="flex items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-sm"
-                >
-                  <span dir="auto" className="truncate">
-                    {w.title}
-                  </span>
-                  <Button
-                    variant="ghost"
-                    icon={<Plus size={14} aria-hidden />}
-                    onClick={() => addWidget(w)}
-                    aria-label={t('designer.layout.add', { name: w.title })}
+        <aside
+          className="panel order-first space-y-3 lg:order-none"
+          aria-label={t('designer.layout.catalog')}
+        >
+          <button
+            type="button"
+            className="flex w-full items-center justify-between gap-2 text-sm font-semibold lg:hidden"
+            aria-expanded={catalogOpen}
+            aria-controls={catalogId}
+            onClick={() => setCatalogOpen((open) => !open)}
+          >
+            <span>{t('designer.layout.catalog')}</span>
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 opacity-60 transition-transform ${catalogOpen ? 'rotate-180' : ''}`}
+              aria-hidden
+            />
+          </button>
+          <h2 className="hidden text-sm font-semibold lg:block">{t('designer.layout.catalog')}</h2>
+          <div id={catalogId} className={`space-y-3 ${catalogOpen ? 'block' : 'hidden'} lg:block`}>
+            <TextField
+              label={t('designer.layout.search')}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            {catalog.length === 0 ? (
+              <p className="text-sm text-secondary">{t('designer.layout.catalog.empty')}</p>
+            ) : (
+              <ul className="space-y-1.5">
+                {catalog.map((w) => (
+                  <li
+                    key={w.id}
+                    className="flex items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-sm"
                   >
-                    {t('designer.layout.addShort')}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
+                    <span dir="auto" className="truncate">
+                      {w.title}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      icon={<Plus size={14} aria-hidden />}
+                      onClick={() => addWidget(w)}
+                      aria-label={t('designer.layout.add', { name: w.title })}
+                    >
+                      {t('designer.layout.addShort')}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </aside>
       </div>
     </div>

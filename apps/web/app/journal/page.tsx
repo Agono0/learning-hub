@@ -216,7 +216,7 @@ function JournalPageInner() {
     },
     onError: (err) => {
       setSaveFailed(true)
-      setSavedMsg(writeFailureText(err, 'that change'))
+      setSavedMsg(writeFailureText(err, 'failure.what.change'))
       setTimeout(() => setSavedMsg(null), 5000)
     },
   })
@@ -399,7 +399,7 @@ function JournalPageInner() {
               // The composer showed the merged text before the write landed, so put it back and say why.
               setSmallWins(previous)
               setSaveFailed(true)
-              setSavedMsg(writeFailureText(err, 'your entry'))
+              setSavedMsg(writeFailureText(err, 'failure.what.entry'))
               setTimeout(() => setSavedMsg(null), 5000)
               // The composer says "saved" as soon as this resolves, so the failure has to reach it.
               throw err
@@ -417,7 +417,7 @@ function JournalPageInner() {
               })
             } catch (err) {
               setSaveFailed(true)
-              setSavedMsg(writeFailureText(err, 'that card'))
+              setSavedMsg(writeFailureText(err, 'failure.what.card'))
               setTimeout(() => setSavedMsg(null), 5000)
               throw err
             }
