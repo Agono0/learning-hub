@@ -253,6 +253,12 @@ export const ar: Record<string, string> = {
     'كل ملفات مساحة العمل هذه أنهت فحصها. تظهر الملفات الجديدة هنا حتى تنتهي.',
   'quarantine.error.title': 'لم تُحمَّل الملفات المحتجزة',
   'quarantine.error.body': 'لم يتغيّر شيء. جرّب مرة أخرى.',
+  'quarantine.error.action': 'لم يتغيّر هذا الملف',
+  'health.marks.unknown.retry': 'أعد تحميل العلامات',
+  'health.marks.unknown.title': 'لم تُحمَّل العلامات المقبولة سابقًا',
+  'health.marks.unknown.body':
+    'لا تستطيع الصفحة معرفة المجموعات التي قبلتها سابقًا، لذا لن تقبل مرة أخرى حتى تُحمَّل القائمة. أعد التحميل للمحاولة.',
+  'health.error.marks': 'لم تُحمَّل العلامات المقبولة. أعد التحميل قبل القبول.',
   'quarantine.error.retry': 'أعد المحاولة',
   'quarantine.error.load': 'لم تُحمَّل الملفات المحتجزة.',
   'quarantine.scope.note':
