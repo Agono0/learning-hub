@@ -39,7 +39,7 @@ export function FormFieldsEditor({
   properties,
   changed,
   publicId = null,
-  locale = 'en',
+  locale: requestedLocale,
 }: {
   formId: string
   properties: SnapshotProperty[]
@@ -49,7 +49,8 @@ export function FormFieldsEditor({
   /** The reader's locale for the catalog copy; English until the workspace is. */
   locale?: string
 }) {
-  const tr = useAppTranslator(locale)
+  const tr = useAppTranslator(requestedLocale)
+  const locale = tr.locale
   const [fields, setFields] = useState<EditorField[]>([])
   const [editing, setEditing] = useState<string | null>(null)
   const [removing, setRemoving] = useState<string | null>(null)

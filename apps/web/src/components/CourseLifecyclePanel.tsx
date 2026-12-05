@@ -118,7 +118,13 @@ export function lifecycleErrorKey(code: unknown): string {
 }
 
 /** The retired line a direct link shows, with the reason in words. */
-export function RetiredLine({ lifecycle, locale }: { lifecycle: Lifecycle; locale?: string }) {
+export function RetiredLine({
+  lifecycle,
+  locale,
+}: {
+  lifecycle: Lifecycle
+  locale?: string
+}) {
   const t = useAppTranslator(locale)
   if (lifecycle.retiredAt === null) return null
   return (
@@ -136,14 +142,15 @@ export function CourseLifecyclePanel({
   courseId,
   trackId = null,
   userId = null,
-  locale,
+  locale: requestedLocale,
 }: {
   courseId: number | null
   trackId?: number | null
   userId?: string | null
   locale?: string
 }) {
-  const t = useAppTranslator(locale)
+  const t = useAppTranslator(requestedLocale)
+  const locale = t.locale
   /**
    * Privileged course changes need a verified owner. This build has no account flow, so the server
    * refuses them (see the course-lifecycle route) and the panel offers none of them. Publishing a
@@ -341,7 +348,7 @@ export function CourseLifecyclePanel({
                         ))}
                       </select>
                     </label>
-                    <label className="field-grow space-y-1 text-xs text-faint">
+                    <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
                       {t.t('l9.life.note')}
                       <input
                         value={note}
@@ -390,7 +397,7 @@ export function CourseLifecyclePanel({
               {canManage ? (
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-end gap-2">
-                    <label className="field-grow space-y-1 text-xs text-faint">
+                    <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
                       {t.t('l9.life.slug')}
                       <input
                         value={slug}

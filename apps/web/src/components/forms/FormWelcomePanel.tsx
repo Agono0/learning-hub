@@ -29,7 +29,7 @@ export function FormWelcomePanel({
   formId,
   settings,
   saved,
-  locale = 'en',
+  locale: requestedLocale,
 }: {
   formId: string
   settings: Record<string, unknown>
@@ -37,7 +37,8 @@ export function FormWelcomePanel({
   /** The reader's locale for the copy; English until the workspace is. */
   locale?: string
 }) {
-  const tr = useAppTranslator(locale)
+  const tr = useAppTranslator(requestedLocale)
+  const locale = tr.locale
   const screen = readWelcomeScreen(settings)
   const [on, setOn] = useState(screen.enabled)
   const [title, setTitle] = useState(screen.title)
