@@ -179,11 +179,7 @@ export function ReviewHeatmap() {
     const el = scroller.current
     if (!el) return
     const rtl = getComputedStyle(el).direction === 'rtl'
-    const edges = stripEdges(
-      stripMode.current,
-      el.scrollLeft,
-      el.scrollWidth - el.clientWidth,
-    )
+    const edges = stripEdges(stripMode.current, el.scrollLeft, el.scrollWidth - el.clientWidth)
     const sides = stripFadeSides(rtl, edges)
     const hint = edges.hiddenOlder || edges.hiddenNewer
     // A scroll event fires every frame; keep the same object when nothing changed so the panel
