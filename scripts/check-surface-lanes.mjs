@@ -243,4 +243,7 @@ if (stale.length > 0) {
     `surface lanes: ${stale.length} baselined violation(s) are gone - run with --write-baseline to lower the ratchet.`,
   )
 }
-process.exit(fresh.length === 0 ? 0 : 1)
+// Manifest problems are not ratcheted: a manifest that names a lane with no catalog file, or an
+// eager lane, is wrong whatever the baseline says. They were collected above and never read.
+for (const problem of problems) console.log(`  PROBLEM ${problem}`)
+process.exit(fresh.length === 0 && problems.length === 0 ? 0 : 1)
