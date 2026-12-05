@@ -1,5 +1,5 @@
 'use client'
-import React, { useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import { Menu } from '@/ui/Menu'
 import { Modal } from '@/ui/Modal'
 import { Sheet } from '@/ui/Sheet'
@@ -15,17 +15,11 @@ export function OverlayAccessibilityFixture() {
     [disabled, setDisabled] = useState(false)
   const [bare, setBare] = useState(false),
     [hideFirst, setHideFirst] = useState(false)
-  // Menu re-runs its focus effect when `items` changes identity, so the list is rebuilt only when
-  // one of the toggles that shapes it changes, never on an unrelated re-render.
-  const actions = useMemo(
-    () =>
-      ['Alpha', 'Blocked', 'أَلْف / Arabic', 'Beta', 'Bravo'].map((label) => ({
-        label,
-        disabled: disabled || label === 'Blocked',
-        onSelect: () => setSelected(label.includes('Arabic') ? 'Arabic' : label),
-      })),
-    [disabled],
-  )
+  const actions = ['Alpha', 'Blocked', 'أَلْف / Arabic', 'Beta', 'Bravo'].map((label) => ({
+    label,
+    disabled: disabled || label === 'Blocked',
+    onSelect: () => setSelected(label.includes('Arabic') ? 'Arabic' : label),
+  }))
   return (
     <div className="mx-auto max-w-4xl space-y-5 p-4 pb-28" dir={direction}>
       <h1 className="text-2xl font-semibold">Overlay accessibility fixtures</h1>
