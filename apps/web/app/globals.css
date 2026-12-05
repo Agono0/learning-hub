@@ -960,17 +960,20 @@ html.theme-e-ink .panel-solid {
   }
   /* A label that fits stays on one line; a label that does not wraps inside the button instead of
      spilling out of its card. This rule used to be `white-space: nowrap`, which stops a squeezed
-     button from breaking its text — so a long label (a teacher's name in a Remove action, an
+     button from breaking its text - so a long label (a teacher's name in a Remove action, an
      "Install all 3 starter courses") drew past the card edge and took the page's horizontal scroll
      with it: measured at 390, a 32-character name put 20px of sideways scroll on /courses/course.
-     No `whitespace-normal` utility could override it, because this block is unlayered and unlayered
-     CSS beats every utility. `text-wrap: balance` keeps a wrapped label from breaking one word off
-     on its own line. */
-  .btn,
-  .btn-ghost,
-  .btn-secondary {
-    white-space: normal;
-    text-wrap: balance;
+     It sits in the components layer, where the button family lives, because unlayered CSS beats
+     every utility: no `whitespace-normal` could override it. `text-wrap: balance` keeps a wrapped
+     label from breaking one word off on its own line. */
+  @layer components {
+    .btn,
+    .btn-ghost,
+    .btn-secondary {
+      white-space: normal;
+      text-wrap: balance;
+      overflow-wrap: break-word;
+    }
   }
   .panel:has(> table),
   .panel:has(> div > table) {
