@@ -76,7 +76,7 @@ export function RegionNotes({
                   {title}
                 </a>
                 <button
-                  className="inline-flex items-center justify-center min-w-6 min-h-6 -mx-[6px] -my-[6px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:-mx-[16px] [@media(pointer:coarse)]:-my-[16px]"
+                  className="inline-flex items-center justify-center min-w-6 min-h-6 -my-[6px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:-my-[16px]"
                   type="button"
                   aria-label={t('l6.ink.regions.unlinkNote', { title })}
                   onClick={() => void state.unlinkNote(region.id, id)}

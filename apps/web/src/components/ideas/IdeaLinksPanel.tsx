@@ -102,7 +102,7 @@ export function IdeaLinksPanel(props: {
               </span>
               <button
                 type="button"
-                className="btn-ghost ms-auto p-0.5 inline-flex items-center justify-center min-w-6 min-h-6 -mx-[4px] -my-[4px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:-mx-[14px] [@media(pointer:coarse)]:-my-[14px]"
+                className="btn-ghost ms-auto p-0.5 inline-flex items-center justify-center min-w-6 min-h-6 -my-[4px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:my-0"
                 aria-label={tr('ideas.links.remove')}
                 onClick={() => onRemove(link.id)}
               >

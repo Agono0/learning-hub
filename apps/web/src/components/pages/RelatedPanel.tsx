@@ -262,7 +262,7 @@ export function RelatedPanel({
                               title={t('related.pin.remove')}
                               aria-label={t('related.pin.remove')}
                               onClick={() => void unpin(row)}
-                              className="rounded-md p-1 text-neutral-500 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 inline-flex items-center justify-center min-w-6 min-h-6 -mx-[1px] -my-[1px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:-mx-[11px] [@media(pointer:coarse)]:-my-[11px]"
+                              className="rounded-md p-1 text-neutral-500 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 inline-flex items-center justify-center min-w-6 min-h-6 -my-[1px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:-my-[11px]"
                             >
                               <PinOff className="h-3.5 w-3.5" aria-hidden />
                             </button>
@@ -272,7 +272,7 @@ export function RelatedPanel({
                               title={t('related.hide')}
                               aria-label={t('related.hide')}
                               onClick={() => void hide(row)}
-                              className="rounded-md p-1 text-neutral-500 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 inline-flex items-center justify-center min-w-6 min-h-6 -mx-[1px] -my-[1px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:-mx-[11px] [@media(pointer:coarse)]:-my-[11px]"
+                              className="rounded-md p-1 text-neutral-500 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 inline-flex items-center justify-center min-w-6 min-h-6 -my-[1px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:-my-[11px]"
                             >
                               <EyeOff className="h-3.5 w-3.5" aria-hidden />
                             </button>

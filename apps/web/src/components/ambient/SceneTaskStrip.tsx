@@ -228,7 +228,7 @@ export function SceneTaskStrip({ className = '' }: { className?: string }) {
               minHeight: SCENE_TASK_LIMITS.touchTargetPx,
               minWidth: SCENE_TASK_LIMITS.touchTargetPx,
             }}
-            className="flex items-center justify-center rounded-lg text-white/70 hover:bg-white/10 min-w-6 min-h-6 -mx-[4px] -my-[4px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:-mx-[14px] [@media(pointer:coarse)]:-my-[14px]"
+            className="flex items-center justify-center rounded-lg text-white/70 hover:bg-white/10 min-w-6 min-h-6 -my-[4px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:-my-[14px]"
           >
             <X className="h-4 w-4" aria-hidden />
           </button>
