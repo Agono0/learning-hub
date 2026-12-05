@@ -461,7 +461,6 @@ export default function TasksPage() {
           ))}
         </ul>
       ) : loadError !== null ? null : tasks.length === 0 ? (
-      ) : tasks.length === 0 ? (
         <EmptyState
           icon={<ListChecks className="size-8" aria-hidden />}
           title="Your list is empty"
