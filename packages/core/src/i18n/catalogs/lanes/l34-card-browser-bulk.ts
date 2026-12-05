@@ -28,10 +28,11 @@ export const en: Record<string, string> = {
   'cards.browser.emptyHint': 'Widen a filter, or pick another deck.',
   'cards.browser.failed': 'Could not load the cards.',
   'cards.browser.retry': 'Try again',
-  'cards.browser.total': '{n} cards match',
-  'cards.browser.totalFloor': 'At least {n} cards match. Narrow the filter to act on all of them.',
+  'cards.browser.total': '{n, plural, one {# card matches} other {# cards match}}',
+  'cards.browser.totalFloor':
+    'At least {n, plural, one {# card matches} other {# cards match}}. Narrow the filter to act on all of them.',
   'cards.browser.selected': '{n} selected',
-  'cards.browser.selectAll': 'Select all matching',
+  'cards.browser.selectAll': 'Select this page',
   'cards.browser.clearSelection': 'Clear selection',
   'cards.browser.selectRow': 'Select this card',
   'cards.browser.column.card': 'Card',
@@ -58,10 +59,14 @@ export const en: Record<string, string> = {
   'cards.browser.effect.remove-tags': 'Removes a tag. Nothing about scheduling changes.',
   'cards.browser.effect.delete':
     'Deletes the cards and their review history. This cannot be undone from here.',
-  'cards.browser.preview.title': 'This will change {n} cards',
-  'cards.browser.preview.unchanged': '{n} already look like that and will not be touched.',
-  'cards.browser.preview.skipped': '{n} cannot be changed.',
-  'cards.browser.preview.missing': '{n} no longer exist.',
+  'cards.browser.preview.title':
+    '{n, plural, one {This will change # card} other {This will change # cards}}',
+  'cards.browser.preview.unchanged':
+    '{n, plural, one {# already looks like that and will not be touched.} other {# already look like that and will not be touched.}}',
+  'cards.browser.preview.skipped':
+    '{n, plural, one {# cannot be changed.} other {# cannot be changed.}}',
+  'cards.browser.preview.missing':
+    '{n, plural, one {# no longer exists.} other {# no longer exist.}}',
   'cards.browser.pageSize': 'Cards per page',
   'cards.browser.pageSizeClamped':
     'You asked for {asked}; this page shows {showing}, which is the most one read returns.',
@@ -72,9 +77,9 @@ export const en: Record<string, string> = {
   'cards.browser.preview.confirm': 'Apply',
   'cards.browser.preview.cancel': 'Cancel',
   'cards.browser.preview.typeWord': 'Type {word} to confirm.',
-  'cards.browser.applied': 'Changed {n} cards.',
+  'cards.browser.applied': '{n, plural, one {Changed # card.} other {Changed # cards.}}',
   'cards.browser.undo': 'Undo',
-  'cards.browser.undone': 'Put {n} cards back.',
+  'cards.browser.undone': '{n, plural, one {Put # card back.} other {Put # cards back.}}',
   'cards.browser.undo.refused.reviewed-since':
     'A card here was reviewed after the change, so its new schedule would be lost. Undo refused.',
   'cards.browser.undo.refused.not-undoable':
@@ -82,9 +87,30 @@ export const en: Record<string, string> = {
   'cards.browser.undo.refused.nothing-to-undo':
     'That change touched no card, so there is nothing to undo.',
   'cards.browser.undo.skipped':
-    '{n} cards changed another way since, so they were left as they are.',
+    '{n, plural, one {# card changed another way since, so it was left as it is.} other {# cards changed another way since, so they were left as they are.}}',
   'cards.browser.buryDate': 'Bury until',
   'cards.browser.tagValue': 'Tag',
   'cards.browser.targetDeck': 'Deck',
+  'cards.browser.awaitFilter': 'No filter yet.',
+  'cards.browser.awaitFilterHint': 'Pick a deck, a state, a tag or a search above to list cards.',
+  'cards.browser.selectedHidden': '{n} of them are on another page.',
+  'cards.browser.selectionLimit': 'At most {n} cards can be selected at once.',
+  'cards.browser.bulkBar': 'Bulk actions for the selected cards',
+  'cards.browser.bulkScopeSelection':
+    '{n, plural, one {These actions run on the # card you selected.} other {These actions run on the # cards you selected.}}',
+  'cards.browser.bulkScopeFilter':
+    '{n, plural, one {These actions run on the # card this filter matches, not only the page you see.} other {These actions run on all # cards this filter matches, not only the page you see.}}',
+  'cards.browser.bulkScopeNone': 'Nothing matches yet, so there is nothing to act on.',
+  'cards.browser.addCard': 'Add a card',
+  'cards.browser.addCard.front': 'Front',
+  'cards.browser.addCard.back': 'Back',
+  'cards.browser.addCard.frontPlaceholder': 'The question or prompt',
+  'cards.browser.addCard.backPlaceholder': 'The answer',
+  'cards.browser.addCard.save': 'Add card',
+  'cards.browser.addCard.added': 'Card added.',
+  'cards.browser.addCard.failed': 'The card was not added.',
+  'cards.browser.addCard.noDeck':
+    'A card belongs to a deck. Create a deck first, then add the card here.',
+  'cards.browser.addCard.openDecks': 'Open decks',
   'cards.browser.actionFailed': 'The action did not run.',
 }
