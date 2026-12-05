@@ -1436,6 +1436,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
 
       <GuildInvitesPanel
         guildId={selectedGuildId}
+        locale={locale}
         alias={identity?.alias || 'Learner'}
         canManage={(guildDetailQuery.data?.members ?? []).some(
           (m) =>
@@ -1444,7 +1445,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
         )}
       />
 
-      <StudyBuddiesPanel alias={identity?.alias || 'Learner'} />
+      <StudyBuddiesPanel alias={identity?.alias || 'Learner'} locale={locale} />
 
       <GuildRolesPanel guildId={selectedGuildId} alias={identity?.alias || 'Learner'} />
 
