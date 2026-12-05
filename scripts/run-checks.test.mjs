@@ -46,6 +46,31 @@ test('firstLines drops blank lines and the bun echo line', () => {
   assert.deepEqual(firstLines('$ node x\n\nfirst\nsecond', 5), ['first', 'second'])
 })
 
+test('firstLines names the finding, not the runner that wrapped it', () => {
+  // The real shape from run 47523603733: the check printed its finding, then bun appended its own
+  // line. The filter kept only the bun line, so nine of the eleven failing checks named no finding.
+  const out =
+    'stray python: 2 file(s)\n  scripts/x.py\n  scripts/y.py\nerror: script "check:stray-python" exited with code 1\n'
+  assert.deepEqual(firstLines(out, 4), [
+    'stray python: 2 file(s)',
+    '  scripts/x.py',
+    '  scripts/y.py',
+  ])
+
+  // A step that printed nothing says so, instead of an empty list that reads as no reason at all.
+  assert.deepEqual(firstLines('error: script "check:x" exited with code 1\n', 4), [
+    '(the step printed nothing before it exited)',
+  ])
+
+  // A long report keeps its top and its end, where the list and the count live.
+  const long = Array.from({ length: 20 }, (_, i) => `line ${i + 1}`).join('\n')
+  const picked = firstLines(long, 8)
+  assert.equal(picked.length, 8)
+  assert.equal(picked[0], 'line 1')
+  assert.equal(picked.at(-1), 'line 20')
+  assert.match(picked.join(' '), /more lines/)
+})
+
 test('check:members is the runner, so the chain cannot come back', () => {
   assert.equal(pkg.scripts['check:members'], 'node scripts/run-checks.mjs')
 })

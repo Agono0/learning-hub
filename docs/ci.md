@@ -59,6 +59,21 @@ The `static` job also runs these checks that are cheap and catch drift:
   the real clock or `Math.random`.
 - `npm run check:tooling`: the unit tests for those scripts.
 
+## The static job reports every check
+
+`static` runs eight checks in one job: typecheck, lint, prettier, the
+`check:members` list, the render manifest, both route sweeps and the PR title.
+Until 2026-12-05 they ran as an ordinary step sequence, so the first red stopped
+the rest before they reported: one lint error on main hid prettier, the whole
+members list and both route sweeps, and each fix only uncovered the next one.
+
+Every check now runs even when an earlier one failed, and the job's last step
+prints one verdict per check into the step summary. The job still fails if any
+check failed; running the rest buys visibility, not a softer verdict. Two cases
+are red rather than quiet: a check that could not run because the install failed
+is reported `skipped`, never passed, and a run where no check ran at all fails
+that step instead of reporting an empty success.
+
 ## The gate
 
 `gate` ("Typecheck, lint, test, e2e, build") always runs. A job the planner
@@ -120,6 +135,13 @@ thing costs the next person the same hour.
 Main runs the same path-aware tests against the commit before the push. It does
 not build the apps and it does not trigger any release.
 
+Every push gets a run of its own. A main run is the record of that commit, so it
+is never cancelled and never replaces another push's run; the runs queue instead.
+On 2026-12-05 between 13:26 and 15:15 EET main tested one commit and silently
+discarded eight, because each merge replaced the one waiting behind the run in
+progress. That is the failure this rule exists to prevent, and it is why the
+group is keyed by the commit rather than by the ref.
+
 ## Releases
 
 - `native.yml` (Windows installer, Android APKs): version tag `v*` or manual run.
@@ -142,6 +164,10 @@ not build the apps and it does not trigger any release.
 ## Cost knobs
 
 - `UI_SHARDS` in `scripts/ci-changes.mjs` sets the Playwright shard count for a full run.
-- `concurrency` groups by ref and never cancels a push run: while merges stream in, a cancelled
-  main run meant nothing could say whether `main` was green. Manual runs get their own group so a
-  push cannot cancel them.
+- `concurrency` gives every push to main a group of its own, keyed by the commit it runs on, so no
+  main run can cancel another and every merge gets a run. Until 2026-12-05 the group was the ref
+  with `cancel-in-progress: false`, which reads as safe and is not: a group holds one running run
+  and one waiting run, so while a long main run held the slot every merge behind it replaced the
+  waiting one and was never tested. Main runs now queue, which is the correct cost - a completed
+  run late beats a cancelled run never. Pull requests keep one group per ref with
+  `cancel-in-progress`, and manual runs get their own group so a push cannot cancel them.
