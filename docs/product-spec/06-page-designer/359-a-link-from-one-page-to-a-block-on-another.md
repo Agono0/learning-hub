@@ -1,5 +1,7 @@
 # 06.359 Page designer: a link from one page to a block on another
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Links that point nowhere are DSG-32600, a heading a reader can link to is DSG-33600, and page data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-35900 A link from one page to a block on another

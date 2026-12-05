@@ -1,5 +1,7 @@
 # 49.05 Visual template builder: updates, change log and merge
 
+**Status:** reachable - `apps/web/app/shared/page.tsx` exists and the import graph reaches it; `packages/core/tests/share-channels-transport-limits.test.ts` imports it; not driven in a browser.
+
 Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-template.md`. This is the part of the request that matters most: when a creator publishes an update, everyone who installed the template gets it, with a change log, and nobody loses their own work. The merge rules extend the existing channel rules in `docs/share-channels.md` (learner state is never touched, fast-forward for unedited items, learner wins on conflict, publisher removals stay local, applying a version twice changes nothing). Everything below is our design.
 
 ### VTB-500 Version numbers and release levels

@@ -1,5 +1,7 @@
 # 15.36 Approving a plan change
 
+**Status:** reachable - `packages/core/src/billing/plan-requests.ts` exists and the import graph reaches it; `packages/core/tests/plan-requests.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `76314cea` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the two-key case: a member who needs a bigger plan asks, and the owner who pays decides, with the money facts stated before anyone commits. Plans and limits are `02-entitlements-and-plan-limits.md` (ENT-001); the upgrade flow is `03-upgrade-and-downgrade-flows.md`; billing is `07-billing-hygiene-and-support.md` (BIL-001, BIL-002); the billing contact is `16-billing-contact-and-tax-details.md`.
 
 Read in the tree before writing:

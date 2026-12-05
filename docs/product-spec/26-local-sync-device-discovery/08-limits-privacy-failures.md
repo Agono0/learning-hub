@@ -1,5 +1,7 @@
 # 26. Local sync: limits, privacy and failure fallbacks
 
+**Status:** reachable - `packages/core/src/local-sync/payload.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-payload-guard.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sources: `../research/local-discovery-sync-08.md` (verified and proposal parts marked), `../research/obsidian-inventory-05-sync.md` (comparison only), `packages/db/src/backup.ts` (existing code). Privacy rule from the lane brief: discovery never broadcasts personal data.
 
 ### LSYN-011 What local sync never moves

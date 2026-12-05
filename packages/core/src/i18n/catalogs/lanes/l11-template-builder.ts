@@ -6,7 +6,7 @@
 export const en: Record<string, string> = {
   'template.studio.title': 'Template builder',
   'template.studio.subtitle':
-    'Design a study page once, then reuse it. Everything saves on this device.',
+    'Design a study page once, then reuse it. Drafts and installs save to your workspace and are kept on this device too.',
   'template.studio.new': 'New template',
   'template.studio.drafts': 'Your drafts',
   'template.studio.open': 'Open',
@@ -22,6 +22,10 @@ export const en: Record<string, string> = {
   'template.studio.dropped':
     '{count, plural, one {# draft was skipped because it is damaged.} other {# drafts were skipped because they are damaged.}}',
   'template.studio.saveFailed': 'Could not save on this device. Free some space and try again.',
+  'template.studio.serverSaveFailed':
+    'Could not save this draft to the server. It is still on this device.',
+  'template.studio.serverDeleteFailed':
+    'Could not delete this draft on the server. It is still there.',
   'template.studio.updated': 'Edited {when}',
   'template.starter.blank': 'Blank page',
   'template.starter.blank.desc': 'An empty page to build on.',

@@ -12,6 +12,15 @@ import { PwaRegister } from './PwaRegister'
 import { QUERY_DEFAULTS } from '@/lib/query-policy'
 import { ReachabilityBanner } from './ReachabilityBanner'
 import { mirrorQueryResults } from '@/lib/query-cache-persist'
+import { markStartup } from '@/lib/startup-timing'
+
+/**
+ * Cold-start mark: this module is in the first client chunk the webview evaluates, so the
+ * timestamp is the end of "download + parse + execute the entry bundle" as the browser sees it.
+ * Module scope (not an effect) on purpose: an effect would land after hydration and measure the
+ * wrong thing.
+ */
+if (typeof window !== 'undefined') markStartup('client.eval')
 
 /** Per-render instantiation (SSR-safe), per TanStack docs. */
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -27,6 +36,21 @@ export function Providers({ children }: { children: React.ReactNode }) {
   // Successful results are mirrored into the read cache, so a reload on a dead network
   // can paint the last answer instead of a spinner. Pages opt in to showing it.
   useEffect(() => mirrorQueryResults(qc.getQueryCache()), [qc])
+
+  /**
+   * Cold-start marks for the first screen: when the dashboard aggregate arrived, and when
+   * hydration finished (this effect runs after the children's, so it is the end of the initial
+   * commit). Cheap subscriptions, first write wins — see lib/startup-timing.
+   */
+  useEffect(() => {
+    markStartup('hydrate')
+    return qc.getQueryCache().subscribe((event) => {
+      const key = event.query.queryKey[0]
+      if (key !== 'dashboard') return
+      if (event.query.state.status === 'success') markStartup('dashboard.data')
+      if (event.query.state.status === 'error') markStartup('dashboard.error')
+    })
+  }, [qc])
 
   return (
     <QueryClientProvider client={qc}>

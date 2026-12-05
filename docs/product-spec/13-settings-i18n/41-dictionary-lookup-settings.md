@@ -1,5 +1,7 @@
 # 13.41 Dictionary and lookup settings (detailed entries)
 
+**Status:** reachable - `packages/core/src/language.ts` exists and the import graph reaches it; `packages/core/tests/language.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (DIC block). Anchors: research file `arabic-dictionaries-inventory-08.md` (raw credit only; inventory of dictionary options), `packages/core/src/language.ts` (verified).
 
 ### DIC-001 Tap-to-define sources

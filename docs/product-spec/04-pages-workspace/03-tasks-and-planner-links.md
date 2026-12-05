@@ -1,5 +1,7 @@
 # 04.03 Tasks, reminders and planner links
 
+**Status:** reachable - `apps/web/src/lib/task-trash.ts` exists and the import graph reaches it; `apps/web/tests/task-trash-view.test.ts` imports it; not driven in a browser.
+
 Research: `../research/wonderspace-inventory-04-tasks.md` is thin and mostly proposed design, so the entries here are Learning HUB design decisions informed by how Notion databases and Obsidian task lists behave, and are written to be tested. The existing planner, Today and review code is the ground truth for what exists. `../research/todoist-inventory-04-admin-billing-security.md` is vendor claims, not an audit.
 
 ## What exists

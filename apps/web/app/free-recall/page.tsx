@@ -9,6 +9,7 @@ import React, { useState } from 'react'
 import { Brain } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
 import { handoffState, scoreBody, suggestedWaitLabel } from '@/lib/free-recall-round'
+import { passageFingerprint, readDraft, writeDraft } from '@/lib/free-recall-draft'
 import { canStartStudy, MIN_PASSAGE_LENGTH } from '@/lib/free-recall-passage'
 import { EmptyState, LoadFailure, PageHeader, Panel } from '@/ui'
 import type { EiFact } from '@learning-hub/core/elaborative-interrogation'
@@ -35,6 +36,14 @@ export default function FreeRecallPage() {
   const [result, setResult] = useState<ScoreResponse | null>(null)
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
+  // The route is stateless, so the draft lives on the device: the passage and the rounds it has been
+  // through come back on the next visit instead of the page starting over.
+  React.useEffect(() => {
+    const draft = readDraft()
+    if (!draft) return
+    setPassage(draft.passage)
+    setHistory(draft.history)
+  }, [])
   // A failed request keeps the error itself plus the retry that can fix it, never its message:
   // a non-JSON 5xx makes the transport build that message from the response body, so rendering
   // it printed a fragment of the server's error page as body text. LoadFailure classifies the
@@ -50,8 +59,10 @@ export default function FreeRecallPage() {
     setFailure(null)
     try {
       const r = await apiSend<ScoreResponse>(API, 'POST', scoreBody(passage, recall, history))
+      const nextHistory = [...history, r.report.recallScore]
       setResult(r)
-      setHistory((h) => [...h, r.report.recallScore])
+      setHistory(nextHistory)
+      writeDraft(passage, nextHistory)
       setPhase('result')
       setSent(false)
     } catch (e) {
@@ -104,13 +115,22 @@ export default function FreeRecallPage() {
             className="mt-2 w-full rounded border p-2 text-sm"
             rows={8}
             value={passage}
-            onChange={(e) => setPassage(e.target.value)}
+            onChange={(e) => {
+              const next = e.target.value
+              // A score belongs to the passage it was measured against: a different passage starts
+              // its round chain over.
+              if (passageFingerprint(next) !== passageFingerprint(passage)) setHistory([])
+              setPassage(next)
+            }}
           />
           <button
             type="button"
             className={`${btn} mt-2`}
             disabled={!canStartStudy(passage)}
-            onClick={() => setPhase('study')}
+            onClick={() => {
+              writeDraft(passage, history)
+              setPhase('study')
+            }}
           >
             Start studying
           </button>

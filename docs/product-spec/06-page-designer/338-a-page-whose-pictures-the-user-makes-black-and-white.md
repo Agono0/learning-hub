@@ -1,5 +1,7 @@
 # 06.338 Page designer: a page whose own pictures the user makes black and white
 
+**Status:** reachable - `packages/core/src/a11y.ts` exists and the import graph reaches it; `packages/core/tests/a11y-wcag.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A picture a reader opens larger is DSG-29400, a picture the user sets as the cover is DSG-31000, and the page's own style lives in `packages/core/src/design-tokens/index.ts`.
 
 ### DSG-33800 A page whose own pictures the user makes black and white

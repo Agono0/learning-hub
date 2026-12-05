@@ -1,5 +1,7 @@
 # 06.179 Page designer: a block with a footnote
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block that holds a quotation is DSG-13403 and a list of links is DSG-14000. Block text is stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-17900 A block with a footnote

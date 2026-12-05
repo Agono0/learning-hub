@@ -1,5 +1,7 @@
 # 08.213 Ambient focus: a scene the user hears in a car
 
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session that moves from a headset to a speaker is AMB-12300, a device with no speaker is AMB-17300, and the app's own volume is AMB-21200.
 
 ### AMB-21300 A scene the user hears in a car

@@ -1,5 +1,7 @@
 # 10.97 A leech that recovers
 
+**Status:** reachable - `packages/core/src/fsrs.ts` exists and the import graph reaches it; `packages/core/tests/fsrs-optimizer.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `4a94f6b0` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the way back: what happens to a card's leech mark when the card starts succeeding again. Leech detection and its actions are SCH-007's family (`02-scheduling-comparison.md`); the health panel that lists them is DKC-006's family (`06-decks-hierarchy-and-settings.md`).
 
 Read in the tree before writing:

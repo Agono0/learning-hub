@@ -1,5 +1,7 @@
 # Platform contracts: database services (cloud sync, mastery, review, seed, channel sync)
 
+**Status:** reachable - `packages/db/src/cloud-sync.ts` exists and the import graph reaches it; `packages/db/tests/cloud-sync-no-credentials.test.ts` imports it; not driven in a browser.
+
 Grounded in `packages/db/src/{cloud-sync.ts,mastery-service.ts,review-service.ts,seed.ts,starter-catalog.ts,share-channel-sync.ts}` (read this session).
 
 ### PLAT-1281 Cloud sync engine contract

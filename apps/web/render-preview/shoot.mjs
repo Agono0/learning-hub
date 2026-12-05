@@ -32,6 +32,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright'
 import { PRESETS } from './presets.mjs'
+import { lintPreset, readRecordedCalls, unbackedWrites } from './write-proofs.mjs'
 
 const here = import.meta.dirname
 
@@ -54,7 +55,6 @@ const DEFAULTS = {
 /** The probe every shot runs, before a preset's own: the numbers a person checks first. */
 function commonProbe() {
   const doc = document.documentElement
-  const style = getComputedStyle(doc)
   return {
     overflow: doc.scrollWidth - doc.clientWidth,
     doc: [doc.scrollWidth, doc.clientWidth],
@@ -65,12 +65,101 @@ function commonProbe() {
       rows: table.querySelectorAll('tbody tr').length,
       w: Math.round(table.getBoundingClientRect().width),
     })),
-    // What the palette actually resolved to. An empty string is an undefined token, which is how a
-    // mode with no palette block shows up.
-    hubBg: style.getPropertyValue('--hub-bg').trim(),
-    hubPanel: style.getPropertyValue('--hub-panel').trim(),
+    // Where the first panel is on the page, for the pixel sample. Null when the frame has none.
+    panelBox: (() => {
+      const panel = document.querySelector('.panel')
+      if (panel === null) return null
+      const rect = panel.getBoundingClientRect()
+      return {
+        x: rect.left + rect.width / 2 + window.scrollX,
+        y: rect.top + rect.height / 2 + window.scrollY,
+        visible:
+          rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight,
+      }
+    })(),
     text: (document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 200),
   }
+}
+
+/**
+ * What the frame's own pixels are, read back from the PNG this shot just wrote.
+ *
+ * `--hub-bg` is a token, not the frame. It resolves to the palette's hub value on `:root` in both
+ * modes, while a light frame paints `body` from the neutral ramp: atelier light is `rgb(253, 253,
+ * 251)` cream, and the token beside it still said `#181715`. A lane read that field as the frame's
+ * background, concluded the palette did not invert between modes, and was about to file it. The
+ * frame had inverted correctly; the printed line was describing a variable.
+ *
+ * So `bg` is the most common pixel of the picture and `panel` is the pixel at the centre of the
+ * first `.panel` box, both read through a canvas in the browser that took the shot, which keeps the
+ * runner free of an image-decoding dependency. A frame with no panel prints no panel value.
+ */
+async function sampleFrame(page, png, panelBox, fullPage) {
+  return page.evaluate(
+    async ({ dataUrl, box, whole }) => {
+      const image = new Image()
+      image.src = dataUrl
+      await image.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = image.width
+      canvas.height = image.height
+      const context = canvas.getContext('2d', { willReadFrequently: true })
+      context.drawImage(image, 0, 0)
+      const pixels = context.getImageData(0, 0, image.width, image.height).data
+      const hex = (r, g, b) =>
+        `#${[r, g, b].map((value) => value.toString(16).padStart(2, '0')).join('')}`
+      // The background is whatever most of the picture is, so count a coarse grid instead of every
+      // pixel: a full-page shot at deviceScaleFactor 2 can be tens of millions of them.
+      const counts = new Map()
+      const stepX = Math.max(1, Math.floor(image.width / 200))
+      const stepY = Math.max(1, Math.floor(image.height / 500))
+      for (let y = 0; y < image.height; y += stepY) {
+        for (let x = 0; x < image.width; x += stepX) {
+          const i = (y * image.width + x) * 4
+          const key = (pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2]
+          counts.set(key, (counts.get(key) ?? 0) + 1)
+        }
+      }
+      let background = 0
+      let seen = -1
+      for (const [key, count] of counts) {
+        if (count > seen) {
+          seen = count
+          background = key
+        }
+      }
+      const at = (x, y) => {
+        const i = (y * image.width + x) * 4
+        return hex(pixels[i], pixels[i + 1], pixels[i + 2])
+      }
+      // A viewport shot starts at the scroll position; a full-page shot starts at the document's
+      // origin. The box is in document coordinates, so a viewport shot has to come back to it.
+      const panel =
+        box === null || (!whole && !box.visible)
+          ? ''
+          : (() => {
+              const dpr = window.devicePixelRatio || 1
+              const x = Math.min(
+                image.width - 1,
+                Math.max(0, Math.round((box.x - (whole ? 0 : window.scrollX)) * dpr)),
+              )
+              const y = Math.min(
+                image.height - 1,
+                Math.max(0, Math.round((box.y - (whole ? 0 : window.scrollY)) * dpr)),
+              )
+              return at(x, y)
+            })()
+      return {
+        bg: hex((background >> 16) & 255, (background >> 8) & 255, background & 255),
+        panel,
+      }
+    },
+    {
+      dataUrl: `data:image/png;base64,${png.toString('base64')}`,
+      box: panelBox,
+      whole: Boolean(fullPage),
+    },
+  )
 }
 
 /**
@@ -102,8 +191,11 @@ function fill(template, values) {
   )
 }
 
-function queryFor(state, theme) {
-  const query = typeof state.query === 'function' ? state.query(state, theme) : state.query
+function queryFor(job, state, theme) {
+  // A state's own query wins; `--query` is the job's, and an ad-hoc `--page` shot has no state that
+  // carries one, so without this fallback the documented flag was silently dropped.
+  const own = typeof state.query === 'function' ? state.query(state, theme) : state.query
+  const query = own ?? job.query
   return query ? fill(query, { ...state.vars, theme, state: state.label }) : ''
 }
 
@@ -127,16 +219,71 @@ async function shootOne(browser, job, preset, state, size, theme) {
     ...(job.locale ? { locale: job.locale } : {}),
     ...(job.storageState ? { storageState: job.storageState } : {}),
   })
+  // A fixture that answers inside the page (`window.fetch = ...`, as support-fixtures.js does) never
+  // reaches the network, so the request listener below cannot see it. Wrap whatever gets assigned to
+  // window.fetch, and XMLHttpRequest, so the write is recorded before any stub answers it.
+  await context.addInitScript(() => {
+    const seen = (window.__wireCalls = [])
+    const note = (input, init) => {
+      const method = String(
+        init?.method || (typeof input === 'object' && input?.method) || 'GET',
+      ).toUpperCase()
+      if (method === 'GET' || method === 'HEAD') return
+      const raw = typeof input === 'string' ? input : (input?.url ?? String(input))
+      let path = raw
+      try {
+        path = new URL(raw, location.href).pathname
+      } catch {}
+      seen.push({ method, path })
+    }
+    let current = window.fetch
+    Object.defineProperty(window, 'fetch', {
+      configurable: true,
+      get: () => (input, init) => {
+        note(input, init)
+        return current.call(window, input, init)
+      },
+      set: (next) => {
+        current = next
+      },
+    })
+    const open = XMLHttpRequest.prototype.open
+    XMLHttpRequest.prototype.open = function (method, url, ...rest) {
+      note(String(url), { method })
+      return open.call(this, method, url, ...rest)
+    }
+  })
   const page = await context.newPage()
+  // Every non-GET request the browser itself sends, whatever the page records: a fixture that
+  // answers inside the page never reaches here (its own recorder covers it), but a page that really
+  // sends a write does, and a preset that declared nothing cannot hide it.
+  const wire = []
+  page.on('request', (request) => {
+    const method = request.method()
+    if (method === 'GET' || method === 'HEAD' || request.url().startsWith('data:')) return
+    let pathname = request.url()
+    try {
+      pathname = new URL(request.url()).pathname
+    } catch {}
+    wire.push({ method, path: pathname })
+  })
   page.setDefaultTimeout(job.timeout)
   const errors = []
+  // An uncaught exception is not console noise: the page broke while it was being driven. It is kept
+  // apart from the console chatter and turned into a failure below, so a run cannot report "clean"
+  // over a page that threw.
+  const pageErrors = []
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text().slice(0, 200))
   })
-  page.on('pageerror', (error) => errors.push('pageerror: ' + String(error).slice(0, 240)))
+  page.on('pageerror', (error) => {
+    const text = 'pageerror: ' + String(error).slice(0, 240)
+    errors.push(text)
+    pageErrors.push(text)
+  })
 
   const pagePath = state.page || job.page
-  const query = queryFor(state, theme)
+  const query = queryFor(job, state, theme)
   const url = job.base
     ? `${job.base.replace(/\/$/, '')}/${pagePath.replace(/^\//, '')}${query ? `?${query}` : ''}`
     : `file://${path.join(here, pagePath)}${query ? `?${query}` : ''}`
@@ -172,7 +319,12 @@ async function shootOne(browser, job, preset, state, size, theme) {
 
   const file = shotPath(job.name)
   fs.mkdirSync(path.dirname(file), { recursive: true })
-  await page.screenshot({ path: file, fullPage: job.fullPage })
+  // A state may ask for the viewport rather than the whole page: a fixed bar or a modal backdrop is
+  // painted at the viewport in a full-page capture, which puts it somewhere the person never sees it.
+  const fullPage = state.fullPage ?? job.fullPage
+  const png = await page.screenshot({ path: file, fullPage })
+  // The frame's own colours, read back from the picture the shot just produced.
+  const frame = await sampleFrame(page, png, probe.panelBox ?? null, fullPage)
 
   // A preset that has to click past its own subject (the exam's aids sheet) takes its extra shots and
   // reads its extra numbers after the main shot, so the main shot shows the screen on load.
@@ -187,27 +339,44 @@ async function shootOne(browser, job, preset, state, size, theme) {
       afterFailure = `afterShot: ${String(error).split('\n')[0]}`
     }
   }
+  // The requests the page sent, read before the page goes away: a write a preset claims is asserted
+  // against these (write-proofs.mjs), not against what the page drew.
+  const recorded = await page.evaluate(readRecordedCalls).catch(() => null)
+  wire.push(...((await page.evaluate(() => window.__wireCalls || []).catch(() => [])) || []))
   await context.close()
 
   const failures = []
+  if (pageErrors.length) failures.push(...pageErrors)
   if (afterFailure) failures.push(afterFailure)
+  failures.push(...unbackedWrites(preset, state.label, recorded, wire))
   if (probe.overflow > 1) failures.push(`sideways scroll: ${probe.overflow}px`)
   if (preset.check) failures.push(...((await preset.check(probe, ctx)) || []))
 
   const label = `${state.label || pagePath} ${width}px ${theme}`
   const table = probe.tables.length ? probe.tables.map((t) => `${t.w}px`).join('/') : '-'
+  probe.frameBg = frame.bg
+  probe.framePanel = frame.panel
   console.log(
     `${label}: overflow=${probe.overflow}px table=${table} ` +
-      `bg=${probe.hubBg || '(none)'} panel=${probe.hubPanel || '(none)'} ${path.basename(file)}`,
+      `bg=${frame.bg || '(none)'} panel=${frame.panel || '(none)'} ${path.basename(file)}`,
   )
   // The common fields are on the line above; everything else is the preset's own probe.
-  const printed = ['overflow', 'doc', 'docHeight', 'tables', 'hubBg', 'hubPanel', 'text']
+  const printed = [
+    'overflow',
+    'doc',
+    'docHeight',
+    'tables',
+    'frameBg',
+    'framePanel',
+    'panelBox',
+    'text',
+  ]
   const rest = Object.fromEntries(Object.entries(probe).filter(([key]) => !printed.includes(key)))
   if (Object.keys(rest).length) console.log(`  probe: ${JSON.stringify(rest)}`)
   if (errors.length) console.log(`  errors: ${JSON.stringify(errors.slice(0, 4))}`)
   for (const failure of failures) console.log(`  FAIL  ${failure}`)
 
-  return { label, file, probe, errors, failures }
+  return { label, file, probe, errors, pageErrors, failures }
 }
 
 async function runJob(job, preset = {}) {
@@ -250,6 +419,10 @@ async function runJob(job, preset = {}) {
 function presetJob(name, overrides = {}) {
   const preset = PRESETS[name]
   if (!preset) throw new Error(`unknown preset ${name}; see --list`)
+  // A preset that writes has to say which requests it asserts (write-proofs.mjs); one that does not
+  // is refused before it shoots anything, rather than passing on what the page drew.
+  const unasserted = lintPreset(name, preset)
+  if (unasserted.length) throw new Error(`write-proof rule: ${unasserted.join('; ')}`)
   const job = { ...DEFAULTS, ...preset, ...overrides, name0: name }
   job.states = (preset.states || DEFAULTS.states).map((state) =>
     typeof state === 'string' ? { label: state } : state,

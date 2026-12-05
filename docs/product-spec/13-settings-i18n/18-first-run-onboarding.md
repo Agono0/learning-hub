@@ -1,5 +1,7 @@
 # 13.18 First-run and onboarding settings (detailed entries)
 
+**Status:** reachable - `packages/db/src/backup.ts` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (FRO block). Anchors: `packages/db/src/starter-catalog.ts` (verified: `getStarterCourses`, `seedCuratedData` with `SeedCuratedReport`, `getStarterCatalogStatus` with `StarterCatalogStatus`, `installStarterPack` with `InstallStarterPackResult`, CURATED_QUOTES, DEFAULT_DISTRACTIONS, DEFAULT_MNEMONICS), `packages/db/src/seed.ts`.
 
 ### FRO-001 First-run language and direction choice
