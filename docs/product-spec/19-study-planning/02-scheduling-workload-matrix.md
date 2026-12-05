@@ -1,5 +1,7 @@
 # 19. Study planning: scheduling, auto-rescheduling, workload and matrix
 
+**Status:** reachable - `apps/web/app/planner/page.tsx` exists and the import graph reaches it; `apps/web/tests/sp-schedule-page-integration.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sources are research files (official help, docs only, nothing run). Vendor defaults and plan limits are not adopted. Builds on PLN-101..104 in `01-recurrence-natural-dates-deadlines.md`.
 
 ### PLN-110 Study-hours availability and auto-placement of study blocks

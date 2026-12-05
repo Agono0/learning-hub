@@ -71,7 +71,7 @@ const input =
 
 export function CourseGradebookPanel({
   courseId,
-  locale = 'en',
+  locale,
 }: {
   courseId: number | null
   locale?: string

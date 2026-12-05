@@ -131,6 +131,8 @@ import { importBatchesMigration } from './705-import-batches'
 import { pageAliasesMigration } from './711-page-aliases'
 import { linkCardTargetsMigration } from './712-link-card-targets'
 import { skillSubjectGraphMigration } from './713-skill-subject-graph'
+import { teachingSystemsMigration } from './715-teaching-systems'
+import { sourcesWorkspaceMigration } from './716-sources-workspace'
 import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -1002,6 +1004,11 @@ export const MIGRATIONS: readonly Migration[] = [
   linkCardTargetsMigration,
   // The subject skill graph the editor draws (spec 05.26 KNW-351). Number 713: three new tables, nothing existing changes.
   skillSubjectGraphMigration,
+  // Teaching systems per course (spec 20, LMS). Number 715, not 714: the coherence-priming lane
+  // registered 714 first, and the ids must stay strictly increasing for assertMigrationOrder.
+  teachingSystemsMigration,
+  // The workspace a reading source belongs to. Number 716: one defaulted column on `sources`.
+  sourcesWorkspaceMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

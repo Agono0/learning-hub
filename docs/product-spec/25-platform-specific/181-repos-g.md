@@ -1,5 +1,7 @@
 # Platform persistence: db repositories G (reminders, retention planner, retrieval, retrieval-forgetting, search)
 
+**Status:** reachable - `packages/db/src/repos/reminders.ts` exists and the import graph reaches it; `packages/db/tests/search-scoped.test.ts` imports it; not driven in a browser.
+
 Grounded in `packages/db/src/repos/{reminders,retention-planner,retrieval,retrieval-forgetting,search}.ts` (read this session).
 
 ### PLAT-1316 Reminders repository contract

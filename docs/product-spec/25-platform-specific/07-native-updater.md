@@ -1,5 +1,7 @@
 # 25. Platform-specific: native OTA updater
 
+**Status:** reachable - `apps/web/src/platform/update-progress.ts` exists and the import graph reaches it; `apps/web/tests/update-progress.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The updater is real code: `apps/native/src-tauri/src/update.rs` (channels, pointers, signed manifests, A/B slots, delta downloads, boot reconcile), webview side `apps/web/src/platform/updater.ts` and `update-progress.ts`, Android sideload in `sideload.ts` (PLAT-007). Existing code is cited per entry.
 
 ### PLAT-120 Update channels and pointer files

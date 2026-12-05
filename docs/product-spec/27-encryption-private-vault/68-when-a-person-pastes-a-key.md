@@ -1,5 +1,7 @@
 # 27.68 When a person pastes a key
 
+**Status:** reachable - `apps/web/src/lib/private-vault-controller.ts` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
+
 Recovery sometimes means typing key material by hand. These entries say what the vault accepts, what it checks, and what it refuses to do with pasted text.
 
 ### ENC-670 A pasted recovery key is checked before it is used

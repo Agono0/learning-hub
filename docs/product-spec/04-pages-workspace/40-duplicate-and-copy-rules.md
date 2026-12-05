@@ -1,5 +1,7 @@
 # 04.40 Duplicate and copy rules for pages
 
+**Status:** reachable - `packages/core/src/pages/duplicate.ts` exists and the import graph reaches it; `packages/core/tests/pages-duplicate.test.ts` imports it; not driven in a browser.
+
 Exact rules for what duplicating or copying a page does, item by item. PGS-005 gives the baseline; this file is the checkable list of what is copied, what is not and how names and links change.
 
 Research: `../research/notion-inventory-02-blocks.md` (duplicate behavior), `../research/appflowy-inventory-10-import-export.md` (copy as export), `../research/capacities-inventory-01-core-model.md` (object duplicates). Behavior sources only.

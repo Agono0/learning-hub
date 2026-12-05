@@ -20,6 +20,7 @@ import { Activity, RefreshCw } from 'lucide-react'
 import { Badge, Callout, Skeleton } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
 import dynamic from 'next/dynamic'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet } from '@/lib/transport'
 import { loadFailureText } from '@/lib/load-failure'
 
@@ -64,16 +65,25 @@ interface BatteryLike {
 }
 
 /** The battery reading, when this browser exposes it. Absent is "the platform did not say". */
-function useBattery(): { level: number | null; charging: boolean | null } {
+function useBattery(): {
+  level: number | null
+  charging: boolean | null
+  /** The read itself failed. A refusal is not a device without a battery. */
+  failed: unknown
+  retry: () => void
+} {
   const [reading, setReading] = useState<{ level: number | null; charging: boolean | null }>({
     level: null,
     charging: null,
   })
+  const [failed, setFailed] = useState<unknown>(null)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     const nav = navigator as Navigator & { getBattery?: () => Promise<BatteryLike> }
     if (typeof nav.getBattery !== 'function') return
     let live = true
+    setFailed(null)
     void nav
       .getBattery()
       .then((battery) => {
@@ -87,13 +97,17 @@ function useBattery(): { level: number | null; charging: boolean | null } {
         battery.addEventListener?.('levelchange', read)
         battery.addEventListener?.('chargingchange', read)
       })
-      .catch(() => setReading({ level: null, charging: null }))
+      .catch((e) => {
+        if (!live) return
+        setReading({ level: null, charging: null })
+        setFailed(e)
+      })
     return () => {
       live = false
     }
-  }, [])
+  }, [attempt])
 
-  return reading
+  return { ...reading, failed, retry: () => setAttempt((n) => n + 1) }
 }
 
 /** Whether the browser says it has a connection. The server answer decides the rest. */
@@ -189,6 +203,14 @@ export function PlatformRuntimeSurfacePanel() {
           <RefreshCw className="size-4" aria-hidden /> Refresh
         </Button>
       </header>
+
+      {battery.failed ? (
+        <LocalizedLoadFailure
+          error={battery.failed}
+          what="the battery reading"
+          onRetry={battery.retry}
+        />
+      ) : null}
 
       {report ? (
         <p className="flex items-center gap-2 text-xs text-tertiary">

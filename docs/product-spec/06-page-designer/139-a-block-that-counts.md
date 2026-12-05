@@ -1,5 +1,7 @@
 # 06.139 Page designer: a block that counts
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Block bodies are stored through `packages/db/src/repos/canvas.ts` and the block model is DSG-4000. The checklist block is DSG-9700 and a page's width is DSG-13500.
 
 ### DSG-13900 A counter block placed in a page

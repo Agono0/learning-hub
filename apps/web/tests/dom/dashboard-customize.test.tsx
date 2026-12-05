@@ -24,7 +24,8 @@ const DOC: LayoutDoc = layoutFromLegacyOrder(['stats', 'quote'], WIDGETS)
 const t = (key: string, params?: Record<string, string | number>) =>
   params ? `${key}|${JSON.stringify(params)}` : key
 
-function mount(onSave = vi.fn(async () => undefined)) {
+function mount(onSave = vi.fn(async (_doc: LayoutDoc) => undefined)) {
+
   const utils = render(
     <DashboardCustomizer
       initial={DOC}
@@ -79,7 +80,7 @@ describe('customize mode', () => {
     fireEvent.click(screen.getByRole('button', { name: 'designer.layout.save' }))
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1))
 
-    const saved = onSave.mock.calls[0]![0] as LayoutDoc
+    const saved = onSave.mock.calls[0]![0]
     expect(saved.items.find((item) => item.widget === 'stats')?.hidden).toBe(true)
     expect(saved.items.find((item) => item.widget === 'quote')?.hidden).toBeFalsy()
   })

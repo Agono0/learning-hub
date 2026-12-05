@@ -1,5 +1,7 @@
 # 16.98 Desirable difficulty ladder
 
+**Status:** reachable - `apps/web/app/generation/page.tsx` exists and the import graph reaches it; `packages/core/tests/desirable-difficulty-engine.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the storage and retrieval strength model, the answer scoring and the card export of the generation ladder. Outputs were observed by running copies of the engine, not the repo test runner. Observed defects: any Arabic answer to an Arabic target scores 1, the export tags old attempts with the current challenge, card ids collide within one millisecond, answer time counts from page load, and the export button on the generation page creates nothing.
 
 ### DDF-001 Storage and retrieval strength model: numbers as built

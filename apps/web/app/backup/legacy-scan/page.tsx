@@ -12,7 +12,16 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { LegacyScanPanel } from '@/components/backup/LegacyScanPanel'
 import type { LegacyScanLocale } from '@/components/backup/legacy-scan-strings'
 import { reportWriteFailure } from '@/lib/write-failure'
-import { MotionSurface } from '@/motion'
+import dynamic from 'next/dynamic'
+
+/**
+ * The entrance is loaded when the page is, not bundled into it. `MotionSurface` brings framer-motion
+ * (about 15 KB on this route); a backup page does not need the animation library to read. It still
+ * server-renders, and the entrance starts at opacity 0, so the one frame before the chunk arrives
+ * looks the same as the first frame of the entrance. Measured by scripts/check-route-bytes.mjs, which
+ * does not count a dynamic import as first-load.
+ */
+const MotionSurface = dynamic(() => import('@/motion/MotionSurface').then((m) => m.MotionSurface))
 
 export default function BackupLegacyScanPage() {
   const raw = useStoredSetting<string>('language.locale')
@@ -26,7 +35,7 @@ export default function BackupLegacyScanPage() {
       ),
   })
   const check = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that legacy scan'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.legacyScan'),
     mutationFn: async (f: File) => {
       const body: unknown = JSON.parse(await f.text())
       return apiSend<{ scan: LegacyScanResult }>('/api/backup/legacy-scan', 'POST', body)

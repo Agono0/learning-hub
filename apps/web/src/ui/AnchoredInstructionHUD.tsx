@@ -27,6 +27,7 @@ import {
   Activity,
   Sparkles,
 } from 'lucide-react'
+import './lane-catalogs/s54-hud-keys'
 
 export interface AnchoredInstructionHUDProps {
   evaluation: AnchoredEvaluation

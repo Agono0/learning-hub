@@ -8,8 +8,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { createTranslator } from '@learning-hub/core'
 
+// The glossary resolves its workspace through loadActiveWorkspaceId, which reads /api/workspaces;
+// only the terms read itself fails. `workspaces` is what the account can see.
+let workspaces: { id: string }[] = []
+
 vi.mock('@/lib/transport', () => ({
-  apiGet: vi.fn(async () => {
+  apiGet: vi.fn(async (path: string) => {
+    if (path === '/api/workspaces') return { workspaces }
     throw new Error('request failed: 503')
   }),
   apiSend: vi.fn(),
@@ -19,7 +24,10 @@ import { TermsGlossary } from '../../src/components/TermsGlossary'
 
 const en = createTranslator('en').t
 
-beforeEach(() => window.localStorage.clear())
+beforeEach(() => {
+  window.localStorage.clear()
+  workspaces = []
+})
 afterEach(cleanup)
 
 describe('TermsGlossary states', () => {
@@ -30,7 +38,7 @@ describe('TermsGlossary states', () => {
   })
 
   it('shows a load failure with a retry when the read fails', async () => {
-    window.localStorage.setItem('pages-active-workspace', 'ws-1')
+    workspaces = [{ id: 'ws-1' }]
     render(<TermsGlossary />)
     expect(await screen.findByRole('button', { name: /try again/i })).toBeTruthy()
     expect(screen.queryByText(en('terms.loading'))).toBeNull()

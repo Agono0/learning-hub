@@ -1,5 +1,7 @@
 # 10.57 A review session from a saved search
 
+**Status:** reachable - `packages/core/src/review/search-session.ts` exists and the import graph reaches it; `packages/core/tests/review-search-session.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `7566b517` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns starting a practice-style session from a saved search: the browser's filtered set becomes a session's queue. The saved search itself is CBR-004; the browser's filters are CBR-005; the review session and its grading are SES-001's family; practice without scheduling is `56-practising-a-card-without-changing-its-schedule.md` (PRC-001's family).
 
 Read in the tree before writing:
