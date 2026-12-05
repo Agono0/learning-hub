@@ -757,7 +757,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return teardown
   }, [isPublicForm, isPaper])
 
-  if (isPublicForm || isPaper) return <>{children}</>
+  if (isPublicForm || isPaper) {
+    // The WebView's GPU preference is a device setting, not shell chrome: a public form or a
+    // sheet on paper opened on its own still gets the stored choice. Renders nothing.
+    return (
+      <>
+        <GpuAccelerationApplier />
+        {children}
+      </>
+    )
+  }
 
   return (
     <LiveAnnouncerProvider>
