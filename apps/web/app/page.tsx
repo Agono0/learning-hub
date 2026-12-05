@@ -343,9 +343,9 @@ export default function DashboardPage() {
 
       <NextUpCard data={d} />
 
-      {customizing && layout.doc ? (
+      {customizing ? (
         <DashboardCustomizer
-          initial={layout.doc}
+          initial={layout.editable}
           widgets={widgets.map((w) => ({
             id: w.id,
             title: c(`dash.widget.${w.id}`, w.title),

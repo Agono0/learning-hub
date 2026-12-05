@@ -6,7 +6,7 @@
  * look suppressed, why, and how to rescue them. Data flows through
  * @/lib/transport only; nothing here changes a card or a schedule.
  */
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { ShieldAlert } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -49,26 +49,36 @@ export default function RetrievalForgettingPage() {
   // error page as body text. LoadFailure classifies the error and never echoes it.
   const [loadError, setLoadError] = useState<unknown>(null)
 
+  // Each load takes a generation; a response that is no longer the newest is dropped, so two quick
+  // filter changes cannot leave the report describing a different window than the control shows.
+  const generation = useRef(0)
+
   const load = useCallback(async () => {
+    const gen = ++generation.current
     setBusy(true)
     try {
-      setData(
-        await apiGet<AuditResponse>(API, {
-          windowDays,
-          deckId: deckId === '' ? undefined : deckId,
-        }),
-      )
+      const next = await apiGet<AuditResponse>(API, {
+        windowDays,
+        deckId: deckId === '' ? undefined : deckId,
+      })
+      if (gen !== generation.current) return
+      setData(next)
       setLoadError(null)
     } catch (e) {
+      if (gen !== generation.current) return
       setLoadError(e)
     } finally {
-      setBusy(false)
+      if (gen === generation.current) setBusy(false)
     }
   }, [windowDays, deckId])
 
   useEffect(() => {
     void load()
   }, [load])
+  // A saved note belongs to the window and deck it was written for.
+  useEffect(() => {
+    setSaved(false)
+  }, [windowDays, deckId])
   const loadDecks = useCallback(() => {
     setDecksFailed(false)
     apiGet<{ decks: { id: number; name: string }[] }>('/api/decks')
@@ -85,8 +95,11 @@ export default function RetrievalForgettingPage() {
     setError(null)
     try {
       await apiSend(API, 'POST', body)
+      // Every write reloads, so the saved-audits panel shows the row that was just written. A
+      // dismiss or restore changes the report, so the "saved" note stops describing it.
       if (body['action'] === 'save') setSaved(true)
-      else await load()
+      else setSaved(false)
+      await load()
     } catch (e) {
       // Fixed copy, never e.message: the transport builds that from the response body, which can
       // be a fragment of the server's HTML error page.
@@ -150,7 +163,7 @@ export default function RetrievalForgettingPage() {
           <button
             type="button"
             className={btn}
-            disabled={busy || !data}
+            disabled={busy || !data || saved}
             onClick={() =>
               void act({ action: 'save', windowDays, ...(deckId === '' ? {} : { deckId }) })
             }
