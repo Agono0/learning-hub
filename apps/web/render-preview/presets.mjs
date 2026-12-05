@@ -2093,6 +2093,7 @@ export const PRESETS = {
         problems.push(`the row scrolls sideways by ${probe.rowOverflow}px`)
       return problems
     },
+  },
 
   /**
    * `/planner` and the three redesign directions drawn on top of it.
