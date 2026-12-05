@@ -41,6 +41,36 @@ export const REQUIRED = {
   email: '100796146+Agono0@users.noreply.github.com',
 }
 
+/**
+ * What GitHub records as the committer when it squash-merges a pull request. A squashed commit on
+ * main has the owner as author and this as committer, so a range that holds one must not fail on it.
+ */
+export const GITHUB_COMMITTER = { name: 'GitHub', email: 'noreply@github.com' }
+
+/**
+ * Emails that belong to a sandbox or a placeholder, never to a person. Listed on purpose: the exact
+ * match against REQUIRED already refuses them today, but the day a second identity is accepted that
+ * match would stop catching them, and this list must not.
+ */
+export const PLACEHOLDER_EMAILS = [
+  'agent@instinct.com',
+  'agent@instinct.local',
+  'agent@instinct.invalid',
+  'noreply@instinct.invalid',
+]
+
+/** True for a listed placeholder, anything at instinct.invalid, and the agent@local family. */
+export function isPlaceholderEmail(email) {
+  const value = String(email ?? '')
+    .trim()
+    .toLowerCase()
+  return (
+    PLACEHOLDER_EMAILS.includes(value) ||
+    value.endsWith('@instinct.invalid') ||
+    /^agent@local(\.[a-z0-9.-]+)?$/.test(value)
+  )
+}
+
 /** The variables git reads before the config, per identity. */
 export const ENV_VARS = {
   author: ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL'],
@@ -58,10 +88,14 @@ export function identityProblem(identity) {
   const wrong = []
   if (identity.name !== REQUIRED.name) wrong.push({ field: 'user.name', set: identity.name })
   if (identity.email !== REQUIRED.email) wrong.push({ field: 'user.email', set: identity.email })
+  if (isPlaceholderEmail(identity.email)) {
+    wrong.push({ field: 'placeholder', set: identity.email })
+  }
   if (wrong.length === 0) return null
-  const lines = wrong.map(
-    (w) =>
-      `  ${w.field} is ${JSON.stringify(w.set ?? '')}, must be ${JSON.stringify(REQUIRED[w.field === 'user.name' ? 'name' : 'email'])}`,
+  const lines = wrong.map((w) =>
+    w.field === 'placeholder'
+      ? `  ${JSON.stringify(w.set)} is a placeholder address, never accepted on a commit`
+      : `  ${w.field} is ${JSON.stringify(w.set ?? '')}, must be ${JSON.stringify(REQUIRED[w.field === 'user.name' ? 'name' : 'email'])}`,
   )
   return [
     'This clone does not carry the repo commit identity, so a commit here would be authored by a name that does not exist.',
@@ -143,8 +177,37 @@ export function effectiveIdent(kind, cwd = process.cwd()) {
 }
 
 /**
- * Every commit in `range` whose author or committer is not the repo identity, or null when the
- * range cannot be read. An empty array means the range is clean, including an empty range.
+ * What is wrong with one commit already in a range, as a list of reasons (empty when it is fine).
+ * The author must be the owner's exact name and email pair. The committer must be that same pair or
+ * GitHub's own squash-merge committer. A placeholder email on either side is its own reason,
+ * checked on its own so it keeps failing if the accepted set ever grows.
+ */
+export function commitProblems(commit) {
+  const reasons = []
+  const same = (a, b) => a.name === b.name && a.email === b.email
+  for (const kind of ['author', 'committer']) {
+    if (isPlaceholderEmail(commit[kind].email)) {
+      reasons.push(`${kind} email ${JSON.stringify(commit[kind].email)} is a placeholder`)
+    }
+  }
+  if (!same(commit.author, REQUIRED)) reasons.push('author is not the owner')
+  if (!same(commit.committer, REQUIRED) && !same(commit.committer, GITHUB_COMMITTER)) {
+    reasons.push(
+      `committer is neither the owner nor "${GITHUB_COMMITTER.name} <${GITHUB_COMMITTER.email}>"`,
+    )
+  }
+  return reasons
+}
+
+/** How many commits `range` holds, or null when the range cannot be read. */
+export function commitsInRange(range, cwd = process.cwd()) {
+  const out = git(['rev-list', '--count', range, '--'], cwd)
+  return out === null ? null : Number(out)
+}
+
+/**
+ * Every commit in `range` that fails `commitProblems`, with its reasons, or null when the range
+ * cannot be read.
  */
 export function commitsWithWrongIdentity(range, cwd = process.cwd()) {
   const out = git(['log', '--format=%H%x09%an%x09%ae%x09%cn%x09%ce', range, '--'], cwd)
@@ -154,9 +217,10 @@ export function commitsWithWrongIdentity(range, cwd = process.cwd()) {
     .filter(Boolean)
     .map((line) => {
       const [sha, an, ae, cn, ce] = line.split('\t')
-      return { sha, author: { name: an, email: ae }, committer: { name: cn, email: ce } }
+      const commit = { sha, author: { name: an, email: ae }, committer: { name: cn, email: ce } }
+      return { ...commit, reasons: commitProblems(commit) }
     })
-    .filter((commit) => identityProblem(commit.author) || identityProblem(commit.committer))
+    .filter((commit) => commit.reasons.length > 0)
 }
 
 /**
@@ -184,34 +248,39 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       console.error('commit identity: --range needs a rev-list range, e.g. origin/main..HEAD')
       process.exit(1)
     }
+    const checked = commitsInRange(range)
     const wrong = commitsWithWrongIdentity(range)
     const merges = mergeCommitsIn(range)
-    if (wrong === null || merges === null) {
+    if (checked === null || wrong === null || merges === null) {
       console.error(
         `commit identity: cannot read the commits in ${range}. Fetch first (git fetch origin main), then retry.`,
       )
       process.exit(1)
     }
+    if (checked === 0) {
+      console.log(`commit identity: 0 commits checked in ${range}, so nothing was verified`)
+      process.exit(0)
+    }
     if (wrong.length === 0 && merges.length === 0) {
       console.log(
-        `commit identity: every commit in ${range} carries ${REQUIRED.name} <${REQUIRED.email}> and none is a merge commit`,
+        `commit identity: ${checked} commit(s) checked in ${range}: author is ${REQUIRED.name} <${REQUIRED.email}>, committer is that or ${GITHUB_COMMITTER.name} <${GITHUB_COMMITTER.email}>, no placeholder email, no merge commit`,
       )
       process.exit(0)
     }
     const report = []
     if (wrong.length > 0) {
       report.push(
-        `commit identity: ${wrong.length} commit(s) in ${range} carry an identity that is not ${REQUIRED.name} <${REQUIRED.email}>:`,
+        `commit identity: ${wrong.length} of ${checked} commit(s) in ${range} fail. Expected: author "${REQUIRED.name} <${REQUIRED.email}>", committer that or "${GITHUB_COMMITTER.name} <${GITHUB_COMMITTER.email}>", no placeholder email:`,
         ...wrong.map(
           (commit) =>
-            `  ${commit.sha.slice(0, 8)} author "${commit.author.name} <${commit.author.email}>", committer "${commit.committer.name} <${commit.committer.email}>", expected "${REQUIRED.name} <${REQUIRED.email}>" on both`,
+            `  ${commit.sha.slice(0, 8)} author "${commit.author.name} <${commit.author.email}>", committer "${commit.committer.name} <${commit.committer.email}>": ${commit.reasons.join('; ')}`,
         ),
         'These are already in the branch. Correcting them rewrites pushed history, so this check reports them and does not decide for you; the rule from here is one identity.',
       )
     }
     if (merges.length > 0) {
       report.push(
-        `commit identity: ${merges.length} merge commit(s) in ${range}. Merges into main are squash-only, and a merge commit carries its branch's identities into main unsquashed:`,
+        `commit identity: ${merges.length} merge commit(s) among the ${checked} checked in ${range}. Merges into main are squash-only, and a merge commit carries its branch's identities into main unsquashed:`,
         ...merges.map(
           (commit) =>
             `  ${commit.sha.slice(0, 8)} merge commit by "${commit.name} <${commit.email}>"`,
