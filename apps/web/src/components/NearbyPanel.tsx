@@ -458,7 +458,9 @@ export function SyncHistorySection({ t }: { t: Translate }) {
       ) : null}
       {confirming ? (
         <div className="flex flex-col gap-2 rounded-2xl border border-amber-400/30 bg-amber-400/5 p-3">
-          <p className="text-sm font-medium text-(--ac-text)">{t('nearby.historyStorage.clear.title')}</p>
+          <p className="text-sm font-medium text-(--ac-text)">
+            {t('nearby.historyStorage.clear.title')}
+          </p>
           <p className="text-xs text-secondary">
             {t('nearby.historyStorage.clear.body', {
               events: storage.events.count,
@@ -1522,7 +1524,9 @@ export function NearbyPanel({ locale }: { locale?: string }) {
 
       {activeSessions.length > 0 ? (
         <section className="flex flex-col gap-3" aria-label={t('nearby.session.active.title')}>
-          <h2 className="text-sm font-medium text-(--ac-text)">{t('nearby.session.active.title')}</h2>
+          <h2 className="text-sm font-medium text-(--ac-text)">
+            {t('nearby.session.active.title')}
+          </h2>
           {activeSessions.map((active) => (
             <SyncSessionCard
               key={active.id}

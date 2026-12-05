@@ -60,14 +60,14 @@ vi.mock('@/lib/transport', async (importOriginal) => {
       hosting: [],
       local: { totals: { tables: 0, rows: 0 } },
     })),
-  apiSend: vi.fn(async (_path: string, _method: string, body: { action?: string }) => {
-    if (body?.action === 'start') return { session }
-    if (body?.action === 'cancel') {
-      cancelCalls(body)
-      if (refuseCancel) throw new Error('the cancel did not reach the server')
-      return { ok: true }
-    }
-    return {}
+    apiSend: vi.fn(async (_path: string, _method: string, body: { action?: string }) => {
+      if (body?.action === 'start') return { session }
+      if (body?.action === 'cancel') {
+        cancelCalls(body)
+        if (refuseCancel) throw new Error('the cancel did not reach the server')
+        return { ok: true }
+      }
+      return {}
     }),
   }
 })
