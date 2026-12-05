@@ -612,6 +612,7 @@ export const NAV: NavGroup[] = [
       { href: '/settings/platform-runtime', label: 'Platform runtime', icon: ServerCog },
       { href: '/settings/operator', label: 'Operator console', icon: ServerCog },
       { href: '/settings/device', label: 'This device', icon: MonitorSmartphone },
+      { href: '/settings/windows', label: 'Platform windows', icon: MonitorSmartphone },
       { href: '/settings/residency', label: 'Data residency', icon: Globe2 },
       // The sub-processor list is public to every member, and until this entry existed nothing
       // in the app linked to it, so the page was unreachable however finished it was.

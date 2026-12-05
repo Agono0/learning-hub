@@ -192,6 +192,7 @@ export const ar: Record<string, string> = {
   'shell.nav.notes-paths': 'مسارات الملاحظات',
   'shell.nav.notes-transfer': 'نقل الملاحظات',
   'shell.nav.settings-device': 'هذا الجهاز',
+  'shell.nav.settings-windows': 'نوافذ المنصة',
   'diagnostics.hub.title': 'التشخيص',
   'diagnostics.common.measured': 'قيس {at} UTC',
   'diagnostics.common.at': 'عند {commit}',
