@@ -93,7 +93,7 @@ export function TeacherSubmissionList({
 export function CourseTeacherSubmissionsPanel({
   assignmentId,
   courseId,
-  locale = 'en',
+  locale,
 }: {
   assignmentId: number | null
   courseId: number | null

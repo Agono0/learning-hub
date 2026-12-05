@@ -56,7 +56,7 @@ export function ReportReceipt({ text, t }: { text: string; t: Translator }) {
 export function SubjectReportPanel({
   guildId,
   alias,
-  locale = 'en',
+  locale,
 }: {
   guildId: number | null
   alias: string
