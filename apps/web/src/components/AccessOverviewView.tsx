@@ -19,7 +19,7 @@
  *   state, with the way to ask for access again.
  */
 import { useCallback } from 'react'
-import { capabilityLabel } from '@learning-hub/core/access/overview'
+import { OVERVIEW_ITEM_CAP, capabilityLabel } from '@learning-hub/core/access/overview'
 import { Download, FolderOpen, ShieldCheck } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -120,6 +120,20 @@ export function AccessOverviewView({
       return translator.has(key) ? t(key) : capabilityLabel(id as never)
     },
     [t, translator],
+  )
+
+  // The lists are joined with the locale's own separator. A hardcoded Arabic comma showed up in
+  // English too, and a hardcoded cap would lie the day the server's cap changed.
+  const joinPowers = useCallback(
+    (ids: string[]) => {
+      const labels = ids.map((id) => powerLabel(id))
+      try {
+        return new Intl.ListFormat(locale, { style: 'long', type: 'unit' }).format(labels)
+      } catch {
+        return labels.join(', ')
+      }
+    },
+    [locale, powerLabel],
   )
 
   const rows = data?.rows ?? []
@@ -232,17 +246,14 @@ export function AccessOverviewView({
             {detail.powers.readOnly && (
               <p className="mt-2 text-sm text-faint">{t('access.overview.powers.readonly')}</p>
             )}
-            <p className="mt-2 text-sm text-faint">
+            <p className="mt-2 text-sm text-faint" data-testid="access-powers-cannot">
               {t('access.overview.powers.cannot', {
-                list: detail.powers.missing
-                  .slice(0, 3)
-                  .map((id) => powerLabel(id))
-                  .join('، '),
+                list: joinPowers(detail.powers.missing.slice(0, 3)),
               })}
             </p>
-            <p className="mt-1 text-sm text-faint">
+            <p className="mt-1 text-sm text-faint" data-testid="access-powers-owner">
               {t('access.overview.powers.owner', {
-                list: detail.powers.ownerExclusive.map((id) => powerLabel(id)).join('، '),
+                list: joinPowers(detail.powers.ownerExclusive),
               })}
             </p>
           </div>
@@ -306,8 +317,8 @@ export function AccessOverviewView({
             <Download aria-hidden className="h-4 w-4" />
             {t('access.overview.export.action')}
           </a>
-          <p className="text-sm text-faint">
-            {t('access.overview.export.warning', { cap: '200' })}
+          <p className="text-sm text-faint" data-testid="access-export-warning">
+            {t('access.overview.export.warning', { cap: String(OVERVIEW_ITEM_CAP) })}
           </p>
         </div>
       )}
