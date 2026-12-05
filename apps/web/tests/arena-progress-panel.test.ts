@@ -113,7 +113,11 @@ describe('tierLabel', () => {
 
   it('reads the next tier name through the lane in the caption', () => {
     const arCaption = rankCaption(
-      rank({ points: 60, tier: { key: 'squire', name: 'Squire', min: 60 }, next: { key: 'knight', name: 'Knight', min: 200 } }),
+      rank({
+        points: 60,
+        tier: { key: 'squire', name: 'Squire', min: 60 },
+        next: { key: 'knight', name: 'Knight', min: 200 },
+      }),
       arT,
     )
     expect(arCaption).toContain(ar['arena.progress.tier.knight']!)
