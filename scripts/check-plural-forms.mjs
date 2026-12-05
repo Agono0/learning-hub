@@ -77,7 +77,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         `plural: ${scanned} values scanned, ${Object.keys(current).length} findings, ${bad.length} new or changed`,
       )
       console.error(
-        'Select on the count with a plural block carrying all six Arabic categories, or allowlist the key with a reason.',
+        'Select on the count with a plural block carrying all six Arabic categories, or allowlist the key with a reason. How to write one: packages/core/src/i18n/catalogs/lanes/README.md',
       )
       process.exit(1)
     }
