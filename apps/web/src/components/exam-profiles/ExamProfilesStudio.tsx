@@ -59,6 +59,7 @@ import {
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { ExamSelfCheck } from './ExamSelfCheck'
 import { ExamContentPanel } from './ExamContentPanel'
+import { ExamResumeBanner } from './ExamResumeBanner'
 import './exam-profiles-lane-catalogs'
 
 /** A profile as the list returns it: its reference counts and whether it can be deleted. */
@@ -309,6 +310,7 @@ export function ExamProfilesStudio() {
           )
         }
       />
+      <ExamResumeBanner />
       {confirmDialog}
       {actionError && <Callout tone="warning">{actionError}</Callout>}
       {duplicated && <Callout tone="success">{duplicated}</Callout>}
