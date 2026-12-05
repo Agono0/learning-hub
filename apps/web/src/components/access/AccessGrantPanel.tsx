@@ -213,7 +213,16 @@ export function AccessGrantPanel() {
           description={t('grantPanel.noWorkspaceBody')}
         />
       ) : grants.isError || !grants.data ? (
-        <Callout tone="warning">{t('grantPanel.failed')}</Callout>
+        <div className="flex flex-wrap items-center gap-2" data-testid="grant-panel-failed">
+          <Callout tone="warning">{t('grantPanel.failed')}</Callout>
+          <Button
+            variant="secondary"
+            disabled={grants.isFetching}
+            onClick={() => void grants.refetch()}
+          >
+            {t('grantPanel.retry')}
+          </Button>
+        </div>
       ) : (
         <Panel
           title={t('grantPanel.workspace', { name: grants.data.workspaceName })}

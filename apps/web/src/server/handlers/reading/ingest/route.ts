@@ -57,7 +57,12 @@ const ingestSchema = z.discriminatedUnion('mode', [
     mode: z.literal('markdown'),
     title: z.string().trim().min(1).max(300),
     content: z.string().trim().min(1),
-    url: z.string().trim().max(500).optional(),
+    url: z
+      .string()
+      .trim()
+      .max(500)
+      .refine((u) => /^https?:\/\//i.test(u), 'only http(s) URLs are allowed')
+      .optional(),
     priority: z.number().int().min(0).max(100).optional(),
   }),
 ])

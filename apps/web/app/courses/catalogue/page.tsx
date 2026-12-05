@@ -63,8 +63,9 @@ const catalogueResponseSchema = z.object({
 function Catalogue() {
   const router = useRouter()
   const params = useSearchParams()
-  const lang = params.get('lang') === 'ar' ? 'ar' : 'en'
-  const t = useAppTranslator(lang)
+  const langParam = params.get('lang')
+  // `?lang=` is an explicit override only; otherwise the reader's stored locale applies.
+  const t = useAppTranslator(langParam === 'ar' || langParam === 'en' ? langParam : undefined)
   const filters = useMemo(
     () => ({
       level: (params.get('level') as CourseLevel | null) ?? undefined,
@@ -209,7 +210,7 @@ function Catalogue() {
         ) : (
           <>
             <p className="text-sm text-secondary" data-testid="catalogue-count">
-              {t.t('l9.catalogue.count', { count: String(data.count) })}
+              {t.t('l9.catalogue.count', { count: data.count })}
             </p>
             <ol className="space-y-2" data-testid="catalogue-rows">
               {data.rows.map((row) => (

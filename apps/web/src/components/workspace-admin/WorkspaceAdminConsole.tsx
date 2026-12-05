@@ -17,7 +17,16 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Building2 } from 'lucide-react'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import type { MemberListEntry } from '@learning-hub/core/workspace'
-import { PageHeader, Button, Callout, SelectField, Skeleton, Tabs, EmptyState } from '@/ui'
+import {
+  PageHeader,
+  Button,
+  Callout,
+  SelectField,
+  Skeleton,
+  Tabs,
+  EmptyState,
+  TextField,
+} from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { ADMIN_TABS, type AdminTabKey, memberName } from '@/lib/workspace-admin-controller'
@@ -61,6 +70,10 @@ export function WorkspaceAdminConsole() {
   const [workspacesFailed, setWorkspacesFailed] = useState(false)
   const [workspaceId, setWorkspaceId] = useState('')
   const [renaming, setRenaming] = useState(false)
+  // The rename control is a field on the page, not `window.prompt`: a native dialog carries the
+  // browser's words in the browser's language, cannot show the refusal beside the field, and can be
+  // suppressed entirely, after which the button would silently do nothing.
+  const [renameValue, setRenameValue] = useState<string | null>(null)
   const [identityNotice, setIdentityNotice] = useState<string | null>(null)
   const [identityRefused, setIdentityRefused] = useState(false)
   const [members, setMembers] = useState<MemberListEntry[] | null>(null)
@@ -106,6 +119,38 @@ export function WorkspaceAdminConsole() {
   }, [loadMembers])
 
   const workspace = workspaces?.find((w) => w.id === workspaceId) ?? null
+
+  const submitRename = async (value: string) => {
+    if (!workspace) return
+    const name = value.trim()
+    if (name === '' || name === workspace.name) {
+      setRenameValue(null)
+      return
+    }
+    setRenaming(true)
+    setIdentityNotice(null)
+    setIdentityRefused(false)
+    try {
+      const body = await apiSend<{ workspace?: { name: string; slug: string } }>(
+        `/api/admin/workspace/identity?workspaceId=${encodeURIComponent(workspace.id)}`,
+        'PATCH',
+        { name },
+      )
+      const renamed = body.workspace?.name ?? name
+      setWorkspaces((list) =>
+        list ? list.map((w) => (w.id === workspace.id ? { ...w, name: renamed } : w)) : list,
+      )
+      setIdentityNotice(t('l7.admin.identity.renamed', { name: renamed }))
+      setRenameValue(null)
+    } catch {
+      // The refusal sits next to the field: a caller without settings.workspace is told which
+      // permission the change needs rather than left to guess, and the field keeps the name.
+      setIdentityRefused(true)
+      setIdentityNotice(t('l7.admin.identity.refused'))
+    } finally {
+      setRenaming(false)
+    }
+  }
   const self = useMemo(
     () => (members ?? []).find((m) => m.id === selfMemberId) ?? null,
     [members, selfMemberId],
@@ -198,34 +243,12 @@ export function WorkspaceAdminConsole() {
         <Button
           variant="ghost"
           disabled={!workspace || renaming}
+          data-testid="admin-rename-open"
           onClick={() => {
             if (!workspace) return
-            const name = window.prompt(t('l7.admin.identity.name.label'), workspace.name)
-            if (!name || name === workspace.name) return
-            setRenaming(true)
             setIdentityNotice(null)
             setIdentityRefused(false)
-            void apiSend<{ workspace?: { name: string; slug: string } }>(
-              `/api/admin/workspace/identity?workspaceId=${encodeURIComponent(workspace.id)}`,
-              'PATCH',
-              { name },
-            )
-              .then((body) => {
-                const renamed = body.workspace?.name ?? name
-                setWorkspaces((list) =>
-                  list
-                    ? list.map((w) => (w.id === workspace.id ? { ...w, name: renamed } : w))
-                    : list,
-                )
-                setIdentityNotice(t('l7.admin.identity.renamed', { name: renamed }))
-              })
-              .catch(() => {
-                // The refusal sits next to the control: a caller without settings.workspace is
-                // told which permission the change needs rather than left to guess.
-                setIdentityRefused(true)
-                setIdentityNotice(t('l7.admin.identity.refused'))
-              })
-              .finally(() => setRenaming(false))
+            setRenameValue(workspace.name)
           }}
         >
           {t('l7.admin.identity.rename')}
@@ -239,6 +262,30 @@ export function WorkspaceAdminConsole() {
           </span>
         )}
       </div>
+
+      {renameValue !== null && (
+        <form
+          className="flex flex-wrap items-end gap-2"
+          data-testid="admin-rename"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void submitRename(renameValue)
+          }}
+        >
+          <TextField
+            label={t('l7.admin.identity.name.label')}
+            value={renameValue}
+            autoFocus
+            onChange={(e) => setRenameValue(e.target.value)}
+          />
+          <Button type="submit" disabled={renaming || renameValue.trim() === ''}>
+            {t('l7.admin.identity.rename.save')}
+          </Button>
+          <Button variant="ghost" type="button" onClick={() => setRenameValue(null)}>
+            {t('l7.admin.identity.rename.cancel')}
+          </Button>
+        </form>
+      )}
 
       {membersFailed && <Callout tone="danger">{t('l7.admin.common.error')}</Callout>}
 

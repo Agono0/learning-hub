@@ -29,7 +29,6 @@ import { startVimKeys } from '@/lib/vim-keys'
 import {
   DEFAULT_COLLAPSED_GROUPS,
   NAV,
-  expandActiveGroup,
   PRIMARY_NAV_ITEMS,
   isActive,
   navGroupLabel,
@@ -237,13 +236,11 @@ function Sidebar({ pathname }: { pathname: string | null }) {
     }
   }, [settingsData?.settings?.sidebarCollapsedGroups])
 
-  // A collapsed group that holds the active route expands. Without this a screen can be reachable
-  // in the nav and still invisible, which is how the admin console sat inside "Create & Analyze"
-  // unseen. It only runs when the route changes, so a group a person collapses by hand stays
-  // collapsed until they navigate.
-  useEffect(() => {
-    setCollapsed((cur) => expandActiveGroup(cur, pathname))
-  }, [pathname])
+  // A collapsed group that holds the active route is expanded at render time, never by editing the
+  // persisted list. `isGroupCollapsed` below and `groupOpen` in BranchedNav both read
+  // `!collapsed.includes(group) || hasActive`, so the group holding the active route opens on its
+  // own. The effect that used to run here removed the group from `collapsed`, which left it open for
+  // the rest of the session once the route moved on (#3028).
 
   const toggleGroup = (group: string) => {
     setCollapsed((prev) => {
@@ -374,13 +371,11 @@ function Rail({ pathname }: { pathname: string | null }) {
     }
   }, [])
 
-  // A collapsed group that holds the active route expands. Without this a screen can be reachable
-  // in the nav and still invisible, which is how the admin console sat inside "Create & Analyze"
-  // unseen. It only runs when the route changes, so a group a person collapses by hand stays
-  // collapsed until they navigate.
-  useEffect(() => {
-    setCollapsed((cur) => expandActiveGroup(cur, pathname))
-  }, [pathname])
+  // A collapsed group that holds the active route is expanded at render time, never by editing the
+  // persisted list. `isGroupCollapsed` below and `groupOpen` in BranchedNav both read
+  // `!collapsed.includes(group) || hasActive`, so the group holding the active route opens on its
+  // own. The effect that used to run here removed the group from `collapsed`, which left it open for
+  // the rest of the session once the route moved on (#3028).
 
   const toggleGroup = (group: string) => {
     setCollapsed((prev) => {
