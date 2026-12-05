@@ -10,6 +10,7 @@
  * never overwrite each other.
  */
 import { mkdirSync } from 'node:fs'
+import { expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
 export const SHOT_DIR = 'ui-screenshots'
@@ -69,6 +70,28 @@ export async function applyLook(page: Page, look: Look) {
     if (l.rtl) document.documentElement.dir = 'rtl'
   }, look)
   await page.waitForTimeout(300)
+}
+
+/**
+ * The copy the app's error boundary renders. A page that hits it shows this card and nothing else,
+ * and the card fits the viewport, so a layout-only assertion is green on a page that never rendered.
+ */
+export const BOUNDARY_TEXT = 'Something unexpected happened'
+
+/**
+ * Call after the page has loaded and before the screenshot: the studio rendered its own content
+ * rather than the error boundary. Three checks, in the order a reader would make them:
+ *
+ * 1. The boundary card is not on the page. This is the one that would have caught #2080, where every
+ *    studio route rendered the boundary and the layout spec passed 16 of 16.
+ * 2. No untranslated i18n key is rendered. A missing catalog entry prints the key, so this catches a
+ *    page that rendered but with no words.
+ * 3. The main region carries text. The boundary check alone would pass on a blank page.
+ */
+export async function expectStudioRendered(page: Page) {
+  await expect(page.getByText(BOUNDARY_TEXT)).toHaveCount(0)
+  await expect(page.locator('body')).not.toContainText(/\b[a-z][a-z0-9]*\.[a-z][a-z0-9-]*\.\d{2}\b/)
+  await expect(page.locator('main')).toContainText(/\S/)
 }
 
 /** True when nothing pushes the page wider than the viewport. */

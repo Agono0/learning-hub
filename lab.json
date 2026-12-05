@@ -1,0 +1,35 @@
+[
+  {
+    "id": 13306355925,
+    "node_id": "LA_kwDOVuur-M8AAAADGR7g1Q",
+    "url": "https://api.github.com/repos/Agono0/learning-hub/labels/type/fix",
+    "name": "type/fix",
+    "color": "1D76DB",
+    "default": false,
+    "description": "PR type: fix",
+    "archived_at": null,
+    "archived_by": null
+  },
+  {
+    "id": 13306356260,
+    "node_id": "LA_kwDOVuur-M8AAAADGR7iJA",
+    "url": "https://api.github.com/repos/Agono0/learning-hub/labels/area/web",
+    "name": "area/web",
+    "color": "0E8A16",
+    "default": false,
+    "description": "Touches the web area",
+    "archived_at": null,
+    "archived_by": null
+  },
+  {
+    "id": 13348922891,
+    "node_id": "LA_kwDOVuur-M8AAAADG6hmCw",
+    "url": "https://api.github.com/repos/Agono0/learning-hub/labels/platform/web",
+    "name": "platform/web",
+    "color": "ededed",
+    "default": false,
+    "description": null,
+    "archived_at": null,
+    "archived_by": null
+  }
+]
