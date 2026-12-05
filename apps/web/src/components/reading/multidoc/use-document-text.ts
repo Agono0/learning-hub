@@ -15,26 +15,29 @@ import { apiGet } from '@/lib/transport'
 export interface DocumentText {
   text: string
   loading: boolean
+  /** The load failed. A caller must say so rather than render the empty text as the document. */
+  error: boolean
 }
 
 export function useDocumentText(documentId: string | null): DocumentText {
-  const [state, setState] = useState<DocumentText>({ text: '', loading: false })
+  const [state, setState] = useState<DocumentText>({ text: '', loading: false, error: false })
 
   useEffect(() => {
     if (documentId === null || documentId === '') {
-      setState({ text: '', loading: false })
+      setState({ text: '', loading: false, error: false })
       return
     }
     let live = true
-    setState({ text: '', loading: true })
+    setState({ text: '', loading: true, error: false })
     apiGet<{ source?: { content?: string | null } }>(`/api/reading/${documentId}`)
       .then((result) => {
         if (!live) return
-        setState({ text: result.source?.content ?? '', loading: false })
+        setState({ text: result.source?.content ?? '', loading: false, error: false })
       })
       .catch(() => {
         if (!live) return
-        setState({ text: '', loading: false })
+        // A refused or failed read is not an empty document: the pane has to say which it is.
+        setState({ text: '', loading: false, error: true })
       })
     return () => {
       live = false
