@@ -176,6 +176,9 @@ export const en: Record<string, string> = {
   's4l.weekly.rangeShort': 'Your last 7 local days',
   's4l.weekly.loading': 'Loading your week…',
   's4l.weekly.passed': '{n} passed',
+  's4l.weekly.pasteLabel': 'The reply you got back',
+  's4l.weekly.validateHint':
+    'Checks the reply and uses it for this week. Nothing changes if it does not fit.',
   's4l.weekly.mature': '{n} mature reviews · target 90%',
   's4l.weekly.streak': 'best {best} · {freezes} freeze(s)',
   's4l.weekly.atRisk': ' · at risk today!',

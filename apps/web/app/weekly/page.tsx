@@ -196,13 +196,13 @@ export default function WeeklyPage() {
             k: 'reviews' as const,
             label: t('s4l.weekly.07'),
             value: m?.totals.reviews ?? '—',
-            sub: t('s4l.weekly.passed', { n: m?.totals.correct ?? 0 }),
+            sub: m ? t('s4l.weekly.passed', { n: m.totals.correct }) : '',
           },
           {
             k: 'retention' as const,
             label: t('s4l.weekly.08'),
             value: m?.trueRetention.pct != null ? `${m.trueRetention.pct}%` : '—',
-            sub: t('s4l.weekly.mature', { n: m?.trueRetention.total ?? 0 }),
+            sub: m ? t('s4l.weekly.mature', { n: m.trueRetention.total }) : '',
           },
           {
             k: 'focus' as const,
@@ -443,7 +443,11 @@ export default function WeeklyPage() {
                 {t('s4l.weekly.29')} <code>{s.envelope.schema}</code>
               </p>
             )}
+            <label className="text-xs font-medium text-faint" htmlFor="weekly-pasted-reply">
+              {t('s4l.weekly.pasteLabel')}
+            </label>
             <textarea
+              id="weekly-pasted-reply"
               className="input min-h-20 text-xs"
               placeholder={t('s4l.weekly.06')}
               value={pasted}
@@ -458,9 +462,7 @@ export default function WeeklyPage() {
                 <ClipboardPaste className="h-3.5 w-3.5" />{' '}
                 {validate.isPending ? t('s4n.weekly.validating') : t('s4n.weekly.validate')}
               </button>
-              <span className="text-xs text-tertiary">
-                POSTs <code>{'{ feature: "coach", result }'}</code> to /api/ai/transport
-              </span>
+              <span className="text-xs text-tertiary">{t('s4l.weekly.validateHint')}</span>
             </div>
           </div>
         )}

@@ -232,3 +232,15 @@ section 6 (`87e025b6`).
 above (entry `s5-rv5a-search-entry.tsx`, outfile `render-preview/s5-rv5a-search-bundle.js`, which is not
 committed), then `node render-preview/shoot-s5-rv5a.cjs`. It writes 360 and 1280 shots in both themes and
 both languages to /downloads, clicks a hit, and exits non-zero on a raw key, a page error or overflow.
+
+## Stubbing a page's own reads, and why the obvious way fails
+
+`pages-entry.tsx` installs its own `window.fetch` stub at module scope. A stub you inject before the
+document loads is therefore replaced, silently, by the harness's own: the page renders the 404 failure
+path when you meant to photograph a loaded state, and the frame looks plausible enough that you draw the
+wrong conclusion from it. Two renders were spent learning this.
+
+To photograph a state that needs data, override `window.fetch` **after** the page mounts, then trigger
+the read the way a person would - type into the field, press the control - and wait for the settle.
+`page.evaluate` with a `Response` payload is enough; the harness's other stubs keep answering everything
+else.
