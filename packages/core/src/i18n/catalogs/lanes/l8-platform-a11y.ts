@@ -450,10 +450,6 @@ export const en: Record<string, string> = {
   'notes.paths.virtual':
     'No note has this path itself; it is a place derived from the notes below it.',
   'notes.paths.empty': 'Nothing here yet',
-  'notes.paths.noNotesYet': 'No notes yet',
-  'notes.paths.noNotesHint': 'Create a note and it will show up here, grouped by its path.',
-  'notes.paths.createNote': 'Create a note',
-  'notes.paths.previewOf': 'Preview for the note "{page}"',
   'notes.paths.deeper': '{count} deeper notes',
   'notes.paths.linkTitle': 'A link to a note',
   'notes.paths.targetLabel': 'Note title to link to',
@@ -466,7 +462,86 @@ export const en: Record<string, string> = {
   'notes.paths.custom.empty': 'Link text cannot be empty.',
   'notes.paths.renameLabel': 'New name or path',
   'notes.paths.renameOk': 'This note would become {path}',
+  'exam.sim.title': 'Mock Exam Simulator',
+  'exam.sim.subtitle': 'Timed mock exams with delayed blind grading.',
   'exam.sim.loading': 'Loading exam simulator',
   'exam.sim.remaining': 'Remaining time',
   'exam.sim.questions': 'Exam questions',
+  'exam.sim.error.title': "Couldn't load the exam simulator",
+  'exam.sim.error.body': 'The request failed. Check your connection and retry.',
+  'exam.sim.error.retry': 'Try again',
+  'exam.sim.setup.title': 'Adaptive Exam Simulator (CAT 3PL)',
+  'exam.sim.setup.subtitle':
+    'Simulate real test pressure with Item Response Theory adaptive routing and successive relearning remediation.',
+  'exam.sim.setup.toClassic': 'Classic Timed Setup',
+  'exam.sim.setup.toStudio': 'Adaptive CAT Studio',
+  'exam.sim.setup.effectTitle': 'Delayed Feedback Testing Effect (Butler & Roediger 2008)',
+  'exam.sim.setup.effectBody':
+    'Instant feedback during an exam short-circuits critical calibration. This simulator grades your entire test only AFTER submission, mirroring real examination conditions for maximum retention.',
+  'exam.sim.setup.deck': 'Select Subject / Deck',
+  'exam.sim.setup.allDecks': 'All Available Decks',
+  'exam.sim.setup.count': 'Question Count',
+  'exam.sim.setup.time': 'Time Limit',
+  'exam.sim.setup.begin': 'Begin Timed Exam',
+  'exam.sim.setup.count.quick':
+    '{count, plural, one {# Question (Quick Check)} other {# Questions (Quick Check)}}',
+  'exam.sim.setup.count.standard':
+    '{count, plural, one {# Question (Standard)} other {# Questions (Standard)}}',
+  'exam.sim.setup.count.deep':
+    '{count, plural, one {# Question (In-depth)} other {# Questions (In-depth)}}',
+  'exam.sim.setup.count.full':
+    '{count, plural, one {# Question (Full Paper)} other {# Questions (Full Paper)}}',
+  'exam.sim.pace.base':
+    '{seconds, plural, one {About # second per question.} other {About # seconds per question.}}',
+  'exam.sim.pace.tight': 'That is tight for written answers.',
+  'exam.sim.pace.loose': 'Plenty of time; a shorter limit would feel more like the real exam.',
+  'exam.sim.sitting.mode': 'Exam Mode',
+  'exam.sim.timer.warning':
+    '{minutes, plural, one {# minute remaining or less} other {# minutes remaining or less}}',
+  'exam.sim.confirm.title': 'Submit with unanswered questions?',
+  'exam.sim.confirm.body':
+    '{count, plural, one {You still have # unanswered question. Unanswered questions are graded as incorrect.} other {You still have # unanswered questions. Unanswered questions are graded as incorrect.}}',
+  'exam.sim.palette.item': '{position}, {state}',
+  'exam.sim.palette.itemFlagged': '{position}, {state}, {flagged}',
+  'exam.sim.bloom.badge': 'Bloom Level: {level}',
+  'exam.sim.bloom.remember': 'Remember',
+  'exam.sim.bloom.understand': 'Understand',
+  'exam.sim.bloom.apply': 'Apply',
+  'exam.sim.answer.placeholder': 'Type your exam answer here...',
+  'exam.sim.answeredOf': '{answered} of {outOf} answered',
+  'exam.sim.score.title': 'Exam Score & Remediation',
+  'exam.sim.score.subtitle': 'Delayed evaluation report and automated card generation.',
+  'exam.sim.score.notGraded': 'Not graded',
+  'exam.sim.score.notGradedBody': 'This sitting had no questions, so there is no score to show.',
+  'exam.sim.misses.title': 'Turn Misses into Spaced Repetition Cards',
+  'exam.sim.misses.found':
+    '{count, plural, one {# missed question identified. Reinforce it in your daily review.} other {# missed questions identified. Reinforce them in your daily review.}}',
+  'exam.sim.misses.voiceDrill': 'Socratic Voice Drill',
+  'exam.sim.misses.added': 'Added to Decks',
+  'exam.sim.misses.add':
+    '{count, plural, one {Add # Miss to Review} other {Add # Misses to Review}}',
+  'exam.sim.deck.title': 'Where should the new cards go?',
+  'exam.sim.deck.body':
+    'These misses come from more than one deck. Pick the deck the new cards go into. The original cards stay where they are.',
+  'exam.sim.deck.cancel': 'Cancel',
+  'exam.sim.deck.count': '{count, plural, one {# missed question} other {# missed questions}}',
+  'exam.sim.review.title': 'Question Review (Delayed Feedback)',
+  'exam.sim.review.q': 'Q{index}',
+  'exam.sim.review.seeReference': 'See reference',
+  'exam.sim.review.drill': 'Drill with Socratic Voice Tutor',
+  'exam.sim.toast.noCards': 'No cards available',
+  'exam.sim.toast.noCardsBody': 'The selected deck has no active flashcards to test.',
+  'exam.sim.toast.short':
+    'Short paper: {have} of {asked, plural, one {# question} other {# questions}}',
+  'exam.sim.toast.shortBody': 'That is all the active cards the selected deck has.',
+  'exam.sim.toast.assembleFailed': 'Failed to assemble exam',
+  'exam.sim.toast.submittedBody': 'Your score: {score}%. Delayed feedback is ready to review.',
+  'exam.sim.toast.gradingFailed': 'Grading failed',
+  'exam.sim.toast.cardsAdded': 'Cards added to review',
+  'exam.sim.toast.cardsAddedBody':
+    '{count, plural, one {Created # new flashcard from your misses in {deck}.} other {Created # new flashcards from your misses in {deck}.}}',
+  'exam.sim.toast.chooseDeck': 'Choose a deck first',
+  'exam.sim.toast.remedial': 'Remedial Cards Enqueued',
+  'exam.sim.toast.remedialBody':
+    '{count, plural, one {Added # successive relearning card to your spaced repetition deck.} other {Added # successive relearning cards to your spaced repetition deck.}}',
 }

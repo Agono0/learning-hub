@@ -443,10 +443,6 @@ export const ar: Record<string, string> = {
   'notes.paths.up': 'مستوى واحد أعلى',
   'notes.paths.virtual': 'لا ملاحظة تحمل هذا المسار بنفسه؛ هو موضع مشتق من الملاحظات تحته.',
   'notes.paths.empty': 'لا شيء هنا بعد',
-  'notes.paths.noNotesYet': 'لا توجد ملاحظات بعد',
-  'notes.paths.noNotesHint': 'أنشئ ملاحظة وستظهر هنا مرتبة حسب مسارها.',
-  'notes.paths.createNote': 'أنشئ ملاحظة',
-  'notes.paths.previewOf': 'معاينة للملاحظة "{page}"',
   'notes.paths.deeper': '{count} ملاحظة أعمق',
   'notes.paths.linkTitle': 'رابط إلى ملاحظة',
   'notes.paths.targetLabel': 'عنوان الملاحظة المرتبطة',
@@ -459,7 +455,87 @@ export const ar: Record<string, string> = {
   'notes.paths.custom.empty': 'لا يكون نص الرابط فارغا.',
   'notes.paths.renameLabel': 'اسم أو مسار جديد',
   'notes.paths.renameOk': 'تصبح هذه الملاحظة {path}',
+  'exam.sim.title': 'محاكي الاختبار التجريبي',
+  'exam.sim.subtitle': 'اختبارات تجريبية بوقت محدد وتصحيح مؤجل دون كشف الإجابات.',
   'exam.sim.loading': 'جارٍ تحميل محاكي الاختبار',
   'exam.sim.remaining': 'الوقت المتبقي',
   'exam.sim.questions': 'أسئلة الاختبار',
+  'exam.sim.error.title': 'تعذّر تحميل محاكي الاختبار',
+  'exam.sim.error.body': 'فشل الطلب. تحقق من اتصالك وحاول مرة أخرى.',
+  'exam.sim.error.retry': 'حاول مرة أخرى',
+  'exam.sim.setup.title': 'محاكي الاختبار التكيّفي (CAT 3PL)',
+  'exam.sim.setup.subtitle':
+    'حاكِ ضغط الاختبار الحقيقي بمسار تكيّفي قائم على نظرية استجابة الفقرة ومعالجة بالتعلّم المتتابع.',
+  'exam.sim.setup.toClassic': 'الإعداد الزمني الكلاسيكي',
+  'exam.sim.setup.toStudio': 'استوديو CAT التكيّفي',
+  'exam.sim.setup.effectTitle': 'أثر الاختبار بالتغذية الراجعة المؤجلة (Butler و Roediger 2008)',
+  'exam.sim.setup.effectBody':
+    'التغذية الراجعة الفورية أثناء الاختبار تُضعف المعايرة الذاتية. يصحّح هذا المحاكي اختبارك كاملًا بعد التسليم فقط، كما في ظروف الاختبار الحقيقية، لأعلى احتفاظ.',
+  'exam.sim.setup.deck': 'اختر المادة / المجموعة',
+  'exam.sim.setup.allDecks': 'كل المجموعات المتاحة',
+  'exam.sim.setup.count': 'عدد الأسئلة',
+  'exam.sim.setup.time': 'الحد الزمني',
+  'exam.sim.setup.begin': 'ابدأ الاختبار الموقوت',
+  'exam.sim.setup.count.quick':
+    '{count, plural, zero {لا أسئلة (فحص سريع)} one {سؤال واحد (فحص سريع)} two {سؤالان (فحص سريع)} few {# أسئلة (فحص سريع)} many {# سؤالًا (فحص سريع)} other {# سؤال (فحص سريع)}}',
+  'exam.sim.setup.count.standard':
+    '{count, plural, zero {لا أسئلة (قياسي)} one {سؤال واحد (قياسي)} two {سؤالان (قياسي)} few {# أسئلة (قياسي)} many {# سؤالًا (قياسي)} other {# سؤال (قياسي)}}',
+  'exam.sim.setup.count.deep':
+    '{count, plural, zero {لا أسئلة (معمّق)} one {سؤال واحد (معمّق)} two {سؤالان (معمّق)} few {# أسئلة (معمّق)} many {# سؤالًا (معمّق)} other {# سؤال (معمّق)}}',
+  'exam.sim.setup.count.full':
+    '{count, plural, zero {لا أسئلة (ورقة كاملة)} one {سؤال واحد (ورقة كاملة)} two {سؤالان (ورقة كاملة)} few {# أسئلة (ورقة كاملة)} many {# سؤالًا (ورقة كاملة)} other {# سؤال (ورقة كاملة)}}',
+  'exam.sim.pace.base':
+    '{seconds, plural, zero {لا ثوانٍ لكل سؤال.} one {نحو ثانية واحدة لكل سؤال.} two {نحو ثانيتين لكل سؤال.} few {نحو # ثوانٍ لكل سؤال.} many {نحو # ثانية لكل سؤال.} other {نحو # ثانية لكل سؤال.}}',
+  'exam.sim.pace.tight': 'هذا ضيق للإجابات الكتابية.',
+  'exam.sim.pace.loose': 'الوقت وفير؛ حد أقصر يقرّبك من الاختبار الحقيقي.',
+  'exam.sim.sitting.mode': 'وضع الاختبار',
+  'exam.sim.timer.warning':
+    '{minutes, plural, zero {لا دقائق متبقية} one {المتبقي دقيقة واحدة أو أقل} two {المتبقي دقيقتان أو أقل} few {المتبقي # دقائق أو أقل} many {المتبقي # دقيقة أو أقل} other {المتبقي # دقيقة أو أقل}}',
+  'exam.sim.confirm.title': 'تسليم الورقة مع أسئلة بلا إجابة؟',
+  'exam.sim.confirm.body':
+    '{count, plural, zero {لا أسئلة بلا إجابة.} one {بقي سؤال واحد بلا إجابة. تُحتسب الأسئلة التي بلا إجابة خاطئة.} two {بقي سؤالان بلا إجابة. تُحتسب الأسئلة التي بلا إجابة خاطئة.} few {بقيت # أسئلة بلا إجابة. تُحتسب الأسئلة التي بلا إجابة خاطئة.} many {بقي # سؤالًا بلا إجابة. تُحتسب الأسئلة التي بلا إجابة خاطئة.} other {بقي # سؤال بلا إجابة. تُحتسب الأسئلة التي بلا إجابة خاطئة.}}',
+  'exam.sim.palette.item': '{position}، {state}',
+  'exam.sim.palette.itemFlagged': '{position}، {state}، {flagged}',
+  'exam.sim.bloom.badge': 'مستوى بلوم: {level}',
+  'exam.sim.bloom.remember': 'التذكّر',
+  'exam.sim.bloom.understand': 'الفهم',
+  'exam.sim.bloom.apply': 'التطبيق',
+  'exam.sim.answer.placeholder': 'اكتب إجابتك هنا...',
+  'exam.sim.answeredOf': '{answered} من {outOf} تمت الإجابة عنها',
+  'exam.sim.score.title': 'درجة الاختبار والمعالجة',
+  'exam.sim.score.subtitle': 'تقرير التقييم المؤجل وإنشاء البطاقات تلقائيًا.',
+  'exam.sim.score.notGraded': 'لم يُقيَّم',
+  'exam.sim.score.notGradedBody': 'لم تكن في هذه الجلسة أسئلة، فلا درجة لعرضها.',
+  'exam.sim.misses.title': 'حوّل الأخطاء إلى بطاقات تكرار متباعد',
+  'exam.sim.misses.found':
+    '{count, plural, zero {لا أسئلة مفقودة.} one {حُدّد سؤال واحد أخطأت فيه. ثبّته في مراجعتك اليومية.} two {حُدّد سؤالان أخطأت فيهما. ثبّتهما في مراجعتك اليومية.} few {حُدّدت # أسئلة أخطأت فيها. ثبّتها في مراجعتك اليومية.} many {حُدّد # سؤالًا أخطأت فيها. ثبّتها في مراجعتك اليومية.} other {حُدّد # سؤال أخطأت فيها. ثبّتها في مراجعتك اليومية.}}',
+  'exam.sim.misses.voiceDrill': 'تدريب صوتي سقراطي',
+  'exam.sim.misses.added': 'أُضيفت إلى المجموعات',
+  'exam.sim.misses.add':
+    '{count, plural, zero {لا أخطاء لإضافتها} one {أضف خطأ واحدًا إلى المراجعة} two {أضف خطأين إلى المراجعة} few {أضف # أخطاء إلى المراجعة} many {أضف # خطأً إلى المراجعة} other {أضف # خطأ إلى المراجعة}}',
+  'exam.sim.deck.title': 'إلى أين تذهب البطاقات الجديدة؟',
+  'exam.sim.deck.body':
+    'هذه الأخطاء من أكثر من مجموعة. اختر المجموعة التي تُضاف إليها البطاقات الجديدة. تبقى البطاقات الأصلية في مكانها.',
+  'exam.sim.deck.cancel': 'إلغاء',
+  'exam.sim.deck.count':
+    '{count, plural, zero {لا أسئلة مفقودة} one {سؤال واحد مفقود} two {سؤالان مفقودان} few {# أسئلة مفقودة} many {# سؤالًا مفقودًا} other {# سؤال مفقود}}',
+  'exam.sim.review.title': 'مراجعة الأسئلة (تغذية راجعة مؤجلة)',
+  'exam.sim.review.q': 'السؤال {index}',
+  'exam.sim.review.seeReference': 'راجع المرجع',
+  'exam.sim.review.drill': 'تدرّب مع المعلّم الصوتي السقراطي',
+  'exam.sim.toast.noCards': 'لا توجد بطاقات متاحة',
+  'exam.sim.toast.noCardsBody': 'لا توجد بطاقات نشطة في المجموعة المحددة للاختبار.',
+  'exam.sim.toast.short':
+    'ورقة قصيرة: {have} من {asked, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}',
+  'exam.sim.toast.shortBody': 'هذا كل ما في المجموعة المحددة من بطاقات نشطة.',
+  'exam.sim.toast.assembleFailed': 'تعذّر إعداد الاختبار',
+  'exam.sim.toast.submittedBody': 'درجتك: {score}%. التغذية الراجعة المؤجلة جاهزة للمراجعة.',
+  'exam.sim.toast.gradingFailed': 'تعذّر التصحيح',
+  'exam.sim.toast.cardsAdded': 'أُضيفت البطاقات إلى المراجعة',
+  'exam.sim.toast.cardsAddedBody':
+    '{count, plural, zero {لم تُنشأ أي بطاقة من أخطائك في {deck}.} one {أُنشئت بطاقة واحدة من أخطائك في {deck}.} two {أُنشئت بطاقتان من أخطائك في {deck}.} few {أُنشئت # بطاقات من أخطائك في {deck}.} many {أُنشئت # بطاقة من أخطائك في {deck}.} other {أُنشئت # بطاقة من أخطائك في {deck}.}}',
+  'exam.sim.toast.chooseDeck': 'اختر مجموعة أولًا',
+  'exam.sim.toast.remedial': 'أُدرجت بطاقات المعالجة',
+  'exam.sim.toast.remedialBody':
+    '{count, plural, zero {لم تُضف أي بطاقة تعلّم متتابع إلى مجموعة التكرار المتباعد.} one {أُضيفت بطاقة تعلّم متتابع واحدة إلى مجموعة التكرار المتباعد.} two {أُضيفت بطاقتا تعلّم متتابع إلى مجموعة التكرار المتباعد.} few {أُضيفت # بطاقات تعلّم متتابع إلى مجموعة التكرار المتباعد.} many {أُضيفت # بطاقة تعلّم متتابع إلى مجموعة التكرار المتباعد.} other {أُضيفت # بطاقة تعلّم متتابع إلى مجموعة التكرار المتباعد.}}',
 }
