@@ -51,7 +51,7 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
   readQuery(req, query)
   await readJson(req, body)
   return pageAction(() => {
-    const workspaceId = pageScope(req, 'content.read')
+    const workspaceId = pageScope(req, 'content.edit')
     return Response.json({
       ok: true,
       ...dismissPageChangeBanner({ pageId: id, workspaceId, principalId: principal.actorId }),

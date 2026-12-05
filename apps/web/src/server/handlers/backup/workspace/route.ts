@@ -84,7 +84,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req, 'content.read')
+  const workspaceId = pageScope(req, 'content.edit')
   const input = await readJson(req, body)
   const bytes = Uint8Array.from(Buffer.from(input.archive, 'base64'))
   if (input.action === 'restore') {

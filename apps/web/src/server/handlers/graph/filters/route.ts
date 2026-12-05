@@ -26,7 +26,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  pageScope(req, 'content.read')
+  pageScope(req, 'content.edit')
   const body = await readJson(req, bodySchema)
   try {
     const filter = saveGraphFilter({

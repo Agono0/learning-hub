@@ -24,5 +24,5 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
 export const POST = withRoute(async (req: Request, ctx: Context) => {
   identify(req)
   const { id } = await ctx.params
-  return historyAction(() => Response.json(applyStoredPageRetention(id, pageScope(req, 'content.read'))))
+  return historyAction(() => Response.json(applyStoredPageRetention(id, pageScope(req, 'content.edit'))))
 })

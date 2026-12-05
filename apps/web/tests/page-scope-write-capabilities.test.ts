@@ -1,0 +1,121 @@
+/**
+ * A route that writes workspace-shared data asks for a write capability.
+ *
+ * `pageScope` used to default its capability to `content.read`, so a write route that passed nothing
+ * let a viewer seat write. These are the two shapes that argument has to cover:
+ *
+ * - a whole route that is a workspace write (`templates` save, `graph/filters`), where the capability
+ *   is the route's own and does not depend on the request;
+ * - a route that writes either the caller's own row or a shared one depending on the body
+ *   (`graph/presets` with `scope: 'workspace'`), where the capability has to follow the body. Both
+ *   directions are asserted, because a fix that refuses both would pass a one-directional test and
+ *   break a learner's own presets.
+ *
+ * The refusal a seat check gives is the neutral 404 (`pageUnavailable`, PRM-085), not a 403.
+ */
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeAll, expect, it } from 'vitest'
+import { addPageWorkspaceMember, issueMemberSession } from '@learning-hub/db'
+import { ownerHeaders } from './helpers/principal'
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-scope-write-')), 'db.sqlite')
+
+let H: {
+  workspaces: typeof import('@/server/handlers/workspaces/route')
+  templates: typeof import('@/server/handlers/templates/route')
+  presets: typeof import('@/server/handlers/graph/presets/route')
+  filters: typeof import('@/server/handlers/graph/filters/route')
+}
+
+beforeAll(async () => {
+  H = {
+    workspaces: await import('@/server/handlers/workspaces/route'),
+    templates: await import('@/server/handlers/templates/route'),
+    presets: await import('@/server/handlers/graph/presets/route'),
+    filters: await import('@/server/handlers/graph/filters/route'),
+  }
+})
+
+const ownerReq = (path: string, method = 'GET', body?: unknown) =>
+  new Request(`http://localhost/api/${path}`, {
+    method,
+    headers: {
+      ...ownerHeaders(),
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+
+const memberReq = (token: string, path: string, method = 'GET', body?: unknown) =>
+  new Request(`http://localhost/api/${path}`, {
+    method,
+    headers: {
+      cookie: `lh_session=${encodeURIComponent(token)}`,
+      host: 'localhost',
+      'sec-fetch-site': 'same-origin',
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+
+async function seats() {
+  const { workspace } = await (
+    await H.workspaces.POST(ownerReq('workspaces', 'POST', { action: 'create', name: 'Writes' }))
+  ).json()
+  const workspaceId = workspace.id as string
+  addPageWorkspaceMember({ workspaceId, principalId: 'actor-view', role: 'viewer' })
+  addPageWorkspaceMember({ workspaceId, principalId: 'actor-edit', role: 'editor' })
+  return {
+    workspaceId,
+    viewer: issueMemberSession({ workspaceId, principalId: 'actor-view' }).token,
+    editor: issueMemberSession({ workspaceId, principalId: 'actor-edit' }).token,
+  }
+}
+
+it('a viewer seat cannot save a workspace template; an editor can', async () => {
+  const { workspaceId, viewer, editor } = await seats()
+  const body = { action: 'save', title: 't', body: 'x' }
+  expect(
+    (await H.templates.POST(memberReq(viewer, `templates?workspaceId=${workspaceId}`, 'POST', body)))
+      .status,
+  ).toBe(404)
+  expect(
+    (await H.templates.POST(memberReq(editor, `templates?workspaceId=${workspaceId}`, 'POST', body)))
+      .status,
+  ).toBe(201)
+})
+
+it('a viewer seat cannot create a shared graph filter; an editor can', async () => {
+  const { workspaceId, viewer, editor } = await seats()
+  const body = { name: 'f', filter: {} }
+  const viewerRes = await H.filters.POST(
+    memberReq(viewer, `graph/filters?workspaceId=${workspaceId}`, 'POST', body),
+  )
+  expect(viewerRes.status).toBe(404)
+  const editorRes = await H.filters.POST(
+    memberReq(editor, `graph/filters?workspaceId=${workspaceId}`, 'POST', body),
+  )
+  expect([200, 201]).toContain(editorRes.status)
+})
+
+it('a viewer keeps personal graph presets and loses workspace ones', async () => {
+  const { workspaceId, viewer, editor } = await seats()
+  const path = `graph/presets?workspaceId=${workspaceId}`
+
+  const personal = await H.presets.POST(
+    memberReq(viewer, path, 'POST', { name: 'mine', filter: {}, scope: 'personal' }),
+  )
+  expect(personal.status).toBe(201)
+
+  const shared = await H.presets.POST(
+    memberReq(viewer, path, 'POST', { name: 'shared', filter: {}, scope: 'workspace' }),
+  )
+  expect(shared.status).toBe(404)
+
+  const editorShared = await H.presets.POST(
+    memberReq(editor, path, 'POST', { name: 'shared-editor', filter: {}, scope: 'workspace' }),
+  )
+  expect(editorShared.status).toBe(201)
+})

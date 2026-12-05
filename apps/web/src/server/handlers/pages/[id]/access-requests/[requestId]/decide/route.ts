@@ -21,7 +21,7 @@ const bodySchema = z
 export const POST = withRoute(async (req: Request, ctx: Context) => {
   const principal = requirePrincipal(req, { allowMember: true })
   const { id: pageId, requestId } = await ctx.params
-  pageScope(req, 'content.read')
+  pageScope(req, 'sharing.invite')
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
     const request = getAccessRequest(requestId)

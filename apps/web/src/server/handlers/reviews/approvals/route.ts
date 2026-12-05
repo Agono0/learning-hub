@@ -51,7 +51,7 @@ const decideSchema = z
 export const POST = withRoute(async (req: Request) => {
   // A reviewer may be a member, not only the owner: their seat and their access to the page decide.
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req, 'content.read')
+  const workspaceId = pageScope(req, 'content.edit')
   const input = await readJson(req, decideSchema)
   requirePageAccess(principal, workspaceId, input.pageId)
   const page = await pageAction(() => scopedPage(input.pageId, workspaceId))

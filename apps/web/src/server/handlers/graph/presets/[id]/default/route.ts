@@ -16,7 +16,7 @@ const bodySchema = z.object({ kind: z.enum(['graph', 'local']), on: z.boolean() 
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req, 'content.read')
+  const workspaceId = pageScope(req, 'content.edit')
   const id = await routeId(ctx)
   const body = await readJson(req, bodySchema)
   try {

@@ -34,8 +34,10 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req, 'content.read')
   const body = await readJson(req, bodySchema)
+  // A preset is the caller's own unless it says `workspace`, and a shared one is a write on data
+  // the whole workspace reads. The body decides the capability, so it is read before the scope.
+  const workspaceId = pageScope(req, body.scope === 'workspace' ? 'content.edit' : 'content.read')
   try {
     const preset = createGraphPreset({
       workspaceId,
