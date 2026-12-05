@@ -2860,7 +2860,7 @@ question; because the column to scope by does not exist, this is not a check mis
 check.** It proves the caller holds a seat in their own workspace and says nothing about the resource named in
 the request. It appears twice in the app, on the two raid routes above, and it reads exactly like the check a
 new route would copy. The idiom that works is the one `threads/[id]/resolve` uses: resolve the resource first,
-then require a seat in *its* workspace (`findCommentThreadAnywhere(id)`, then
+then require a seat in _its_ workspace (`findCommentThreadAnywhere(id)`, then
 `requireWorkspaceMember(principal, existing.workspaceId)`, `threads/[id]/resolve/route.ts:8-13`).
 
 **One level down, the same question has the same answer.** The 45 member routes that name a resource call 67
