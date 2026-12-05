@@ -45,6 +45,7 @@ import { ar as ar_a16_support_surface } from './a16-support-surface.ar'
 import { ar as ar_a16_time_limits } from './a16-time-limits.ar'
 import { ar as ar_a16_watched_folders } from './a16-watched-folders.ar'
 import { ar as ar_a16b_cognitive_forms } from './a16b-cognitive-forms.ar'
+import { ar as ar_a17_route_planner } from './a17-route-planner.ar'
 import { ar as ar_a17_shell_mobile } from './a17-shell-mobile.ar'
 import { ar as ar_a18_footnotes } from './a18-footnotes.ar'
 import { ar as ar_a18_fragments } from './a18-fragments.ar'
@@ -336,6 +337,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a16_time_limits,
   ar_a16_watched_folders,
   ar_a16b_cognitive_forms,
+  ar_a17_route_planner,
   ar_a17_shell_mobile,
   ar_a18_footnotes,
   ar_a18_fragments,

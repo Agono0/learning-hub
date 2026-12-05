@@ -47,6 +47,7 @@ import { en as en_a16_support_surface } from './a16-support-surface'
 import { en as en_a16_time_limits } from './a16-time-limits'
 import { en as en_a16_watched_folders } from './a16-watched-folders'
 import { en as en_a16b_cognitive_forms } from './a16b-cognitive-forms'
+import { en as en_a17_route_planner } from './a17-route-planner'
 import { en as en_a17_shell_mobile } from './a17-shell-mobile'
 import { en as en_a18_footnotes } from './a18-footnotes'
 import { en as en_a18_fragments } from './a18-fragments'
@@ -336,6 +337,7 @@ import { ar as ar_a16_support_surface } from './a16-support-surface.ar'
 import { ar as ar_a16_time_limits } from './a16-time-limits.ar'
 import { ar as ar_a16_watched_folders } from './a16-watched-folders.ar'
 import { ar as ar_a16b_cognitive_forms } from './a16b-cognitive-forms.ar'
+import { ar as ar_a17_route_planner } from './a17-route-planner.ar'
 import { ar as ar_a17_shell_mobile } from './a17-shell-mobile.ar'
 import { ar as ar_a18_footnotes } from './a18-footnotes.ar'
 import { ar as ar_a18_fragments } from './a18-fragments.ar'
@@ -636,6 +638,7 @@ export const LANE_FILES: Record<
   'a16-time-limits': { en: en_a16_time_limits, ar: ar_a16_time_limits },
   'a16-watched-folders': { en: en_a16_watched_folders, ar: ar_a16_watched_folders },
   'a16b-cognitive-forms': { en: en_a16b_cognitive_forms, ar: ar_a16b_cognitive_forms },
+  'a17-route-planner': { en: en_a17_route_planner, ar: ar_a17_route_planner },
   'a17-shell-mobile': { en: en_a17_shell_mobile, ar: ar_a17_shell_mobile },
   'a18-footnotes': { en: en_a18_footnotes, ar: ar_a18_footnotes },
   'a18-fragments': { en: en_a18_fragments, ar: ar_a18_fragments },

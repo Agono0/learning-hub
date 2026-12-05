@@ -46,6 +46,7 @@ import { en as en_a16_support_surface } from './a16-support-surface'
 import { en as en_a16_time_limits } from './a16-time-limits'
 import { en as en_a16_watched_folders } from './a16-watched-folders'
 import { en as en_a16b_cognitive_forms } from './a16b-cognitive-forms'
+import { en as en_a17_route_planner } from './a17-route-planner'
 import { en as en_a17_shell_mobile } from './a17-shell-mobile'
 import { en as en_a18_footnotes } from './a18-footnotes'
 import { en as en_a18_fragments } from './a18-fragments'
@@ -337,6 +338,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a16_time_limits,
   en_a16_watched_folders,
   en_a16b_cognitive_forms,
+  en_a17_route_planner,
   en_a17_shell_mobile,
   en_a18_footnotes,
   en_a18_fragments,

@@ -15,6 +15,7 @@ import { LoadFailure, PageHeader } from '@/ui'
 import { staggerDelay } from '@/lib/motion'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './planner-lane-catalogs'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import {
   AlertDialog,
