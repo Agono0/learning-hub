@@ -9,6 +9,7 @@
  * (rule 8).
  */
 import React, { useState } from 'react'
+import { formatAppNumber } from '@/lib/format'
 import './graph-lane-catalogs'
 
 export interface GrowthPointRow {
@@ -31,13 +32,13 @@ const W = 560
 const H = 160
 const PAD = 24
 
-function path(points: GrowthPointRow[], pick: (p: GrowthPointRow) => number): string {
+function path(points: GrowthPointRow[], pick: (p: GrowthPointRow) => number, max: number): string {
   if (points.length === 0) return ''
-  const max = Math.max(1, ...points.map(pick))
+  const scale = Math.max(1, max)
   return points
     .map((p, i) => {
       const x = PAD + (i / Math.max(1, points.length - 1)) * (W - 2 * PAD)
-      const y = H - PAD - (pick(p) / max) * (H - 2 * PAD)
+      const y = H - PAD - (pick(p) / scale) * (H - 2 * PAD)
       return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`
     })
     .join(' ')
@@ -45,6 +46,10 @@ function path(points: GrowthPointRow[], pick: (p: GrowthPointRow) => number): st
 
 export function GrowthStats({ t, points, onExportCsv }: GrowthStatsProps) {
   const [table, setTable] = useState(false)
+  // One scale for both series. Each line used to be normalised to its own maximum, so the two
+  // crossed wherever their shapes happened to and the picture claimed a comparison the numbers
+  // did not make.
+  const max = Math.max(1, ...points.map((p) => Math.max(p.links, p.pages)))
   return (
     <section
       aria-label={t('graph.stats.title')}
@@ -88,10 +93,10 @@ export function GrowthStats({ t, points, onExportCsv }: GrowthStatsProps) {
                   {p.month}
                   {p.incomplete ? ` ${t('graph.stats.incomplete-mark')}` : ''}
                 </td>
-                <td className="text-end">{p.pages}</td>
-                <td className="text-end">{p.links}</td>
-                <td className="text-end">{p.avgLinksPerPage}</td>
-                <td className="text-end">{p.linksAddedThisWeek}</td>
+                <td className="text-end">{formatAppNumber(p.pages)}</td>
+                <td className="text-end">{formatAppNumber(p.links)}</td>
+                <td className="text-end">{formatAppNumber(p.avgLinksPerPage)}</td>
+                <td className="text-end">{formatAppNumber(p.linksAddedThisWeek)}</td>
               </tr>
             ))}
           </tbody>
@@ -104,19 +109,18 @@ export function GrowthStats({ t, points, onExportCsv }: GrowthStatsProps) {
           aria-label={t('graph.stats.title')}
         >
           <path
-            d={path(points, (p) => p.links)}
+            d={path(points, (p) => p.links, max)}
             fill="none"
             stroke="var(--ac-text)"
             strokeWidth={2}
           />
           <path
-            d={path(points, (p) => p.pages)}
+            d={path(points, (p) => p.pages, max)}
             fill="none"
             stroke="var(--status-success-text)"
             strokeWidth={2}
           />
           {points.map((p, i) => {
-            const max = Math.max(1, ...points.map((q) => q.links))
             const x = PAD + (i / Math.max(1, points.length - 1)) * (W - 2 * PAD)
             const y = H - PAD - (p.links / max) * (H - 2 * PAD)
             // Incomplete points draw hollow (rule 4).
@@ -129,7 +133,7 @@ export function GrowthStats({ t, points, onExportCsv }: GrowthStatsProps) {
                 fill={p.incomplete ? 'none' : 'var(--ac-text)'}
                 stroke="var(--ac-text)"
               >
-                <title>{`${p.month}: ${p.links}`}</title>
+                <title>{`${p.month}: ${formatAppNumber(p.links)}`}</title>
               </circle>
             )
           })}
