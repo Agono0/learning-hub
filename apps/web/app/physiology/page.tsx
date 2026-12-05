@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Activity, BedDouble, Coffee, Dumbbell, Gauge, Sun, Wind } from 'lucide-react'
@@ -70,6 +70,13 @@ export default function PhysiologyPage() {
   const qc = useQueryClient()
   const router = useRouter()
   const [activeView, setActiveView] = useState<'circadian' | 'coherence' | 'log'>('circadian')
+  // Deep link from Focus Time (`/physiology?view=coherence`): the pre-study pacer used to be
+  // three taps deep behind a collapsed sidebar group. Read after mount so the server render and
+  // the first client render still agree.
+  useEffect(() => {
+    const view = new URLSearchParams(window.location.search).get('view')
+    if (view === 'coherence' || view === 'log') setActiveView(view)
+  }, [])
   // The studio is the page's own surface; the HUD's "open studio" action scrolls to it.
   const studioRef = useRef<HTMLDivElement | null>(null)
 

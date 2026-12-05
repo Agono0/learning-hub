@@ -266,6 +266,7 @@ import { en as en_s57_hud_keys } from './s57-hud-keys'
 import { en as en_s58_hud_states } from './s58-hud-states'
 import { en as en_s5ink_layers } from './s5ink-layers'
 import { en as en_s60_metrics } from './s60-metrics'
+import { en as en_s61_coherence_studio } from './s61-coherence-studio'
 import { en as en_s6a_settings } from './s6a-settings'
 import { en as en_s6ad_library_copy } from './s6ad-library-copy'
 import { en as en_s6aj_home_links } from './s6aj-home-links'
@@ -556,6 +557,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_s58_hud_states,
   en_s5ink_layers,
   en_s60_metrics,
+  en_s61_coherence_studio,
   en_s6a_settings,
   en_s6ad_library_copy,
   en_s6aj_home_links,
