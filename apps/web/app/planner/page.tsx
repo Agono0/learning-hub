@@ -322,7 +322,11 @@ export default function PlannerPage() {
       </MotionSurface>
 
       {isError && (
-        <LoadFailure error={error} what={t('planner.failure.what')} onRetry={() => void refetch()} />
+        <LoadFailure
+          error={error}
+          what={t('planner.failure.what')}
+          onRetry={() => void refetch()}
+        />
       )}
 
       {/* The one thing this page is opened for: the next block, three measured numbers and one
