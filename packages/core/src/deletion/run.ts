@@ -41,7 +41,29 @@ export interface DeletionStore {
     readonly at: string
     readonly counts: Readonly<Record<string, number>>
   }): void
+  /**
+   * Rows this account is named in on someone else's object: a plan share it accepted, an invite it
+   * answered. Those rows carry no personal key column, so no registry line can reach them, and the
+   * store has to revoke them by name before the delete loop runs. Called first, inside the same
+   * transaction, so the share answers not-found rather than briefly outliving its owner.
+   *
+   * Optional because a store may not have any such rows to revoke yet; when it is absent the run
+   * records nothing for this and says so in the counts.
+   */
+  revokeAccount?(accountId: string): {
+    readonly sharesWithdrawn: number
+    readonly invitesVoided: number
+  }
 }
+
+/**
+ * The two counts a revocation reports, under their own names in the audit row. They are deliberately
+ * not registry table names: a registry over personal key columns cannot see a row that keys on
+ * someone else's object, so counting them as if they were a table would be a lie about what the
+ * registry covers.
+ */
+export const REVOKED_SHARES_KEY = 'plan_shares_withdrawn'
+export const REVOKED_INVITES_KEY = 'plan_invites_voided'
 
 export interface AccountRunInput {
   readonly requestId: string
@@ -58,6 +80,8 @@ export interface AccountRunInput {
 export interface AccountRunCounts {
   readonly deleted: Readonly<Record<string, number>>
   readonly anonymised: Readonly<Record<string, number>>
+  /** What the store revoked on other people's objects, or null when the store has no such step. */
+  readonly revoked: { readonly sharesWithdrawn: number; readonly invitesVoided: number } | null
 }
 
 export type AccountRunOutcome =
@@ -85,6 +109,11 @@ export function runAccount(input: AccountRunInput, store: DeletionStore): Accoun
     const result = store.inTransaction((): { counts: AccountRunCounts; remaining: string[] } => {
       const deleted: Record<string, number> = {}
       const anonymised: Record<string, number> = {}
+      // First, before anything is deleted: a share or an invite that names this account lives on
+      // someone else's object and has no personal key column, so the delete loop cannot see it. It
+      // is revoked by name here, inside the transaction, so it stops resolving at the same moment
+      // the account's own rows go rather than a moment later.
+      const revoked = store.revokeAccount?.(input.accountId) ?? null
       for (const line of input.plan.deletes) {
         deleted[line.table] = store.deleteRows(line.table, line.key, input.accountId)
       }
@@ -104,8 +133,17 @@ export function runAccount(input: AccountRunInput, store: DeletionStore): Accoun
       if (remaining.length > 0) {
         throw new Error(`rows remain after the delete: ${remaining.join(', ')}`)
       }
-      store.writeAuditRow({ accountRef: input.anonymisedAs, at: input.now, counts: deleted })
-      return { counts: { deleted, anonymised }, remaining }
+      const auditCounts: Record<string, number> = { ...deleted }
+      if (revoked) {
+        auditCounts[REVOKED_SHARES_KEY] = revoked.sharesWithdrawn
+        auditCounts[REVOKED_INVITES_KEY] = revoked.invitesVoided
+      }
+      store.writeAuditRow({
+        accountRef: input.anonymisedAs,
+        at: input.now,
+        counts: auditCounts,
+      })
+      return { counts: { deleted, anonymised, revoked }, remaining }
     })
 
     const keptTables = new Set(
@@ -196,6 +234,12 @@ export function runDue(
       for (const [table, count] of Object.entries(outcome.counts.anonymised)) {
         counts[table] = (counts[table] ?? 0) + count
       }
+      if (outcome.counts.revoked) {
+        counts[REVOKED_SHARES_KEY] =
+          (counts[REVOKED_SHARES_KEY] ?? 0) + outcome.counts.revoked.sharesWithdrawn
+        counts[REVOKED_INVITES_KEY] =
+          (counts[REVOKED_INVITES_KEY] ?? 0) + outcome.counts.revoked.invitesVoided
+      }
     } else {
       failed += 1
     }
@@ -211,7 +255,15 @@ export function runRecordCounts(
   counts: Readonly<Record<string, number>>,
 ): Readonly<Record<string, number>> {
   const tables = planTables(plan)
-  return Object.fromEntries(tables.map((table) => [table, counts[table] ?? 0]))
+  const record: Record<string, number> = Object.fromEntries(
+    tables.map((table) => [table, counts[table] ?? 0]),
+  )
+  // The two revocation counts are not registry tables, but a deletion that revoked eleven shares
+  // has to say eleven, so they travel with the record under their own names.
+  for (const key of [REVOKED_SHARES_KEY, REVOKED_INVITES_KEY]) {
+    if (counts[key] !== undefined) record[key] = counts[key] as number
+  }
+  return record
 }
 
 /** Rule 3: a run record is counts and a time. This is the shape, and the store enforces it. */

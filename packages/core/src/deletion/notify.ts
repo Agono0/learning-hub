@@ -25,7 +25,11 @@ export interface DeletionNotice {
 
 /**
  * One notice in, nothing promised out. A host may return a promise; a synchronous sender is fine.
- * Returning a rejected promise is how a sender reports a failure, and it never stops a run.
+ *
+ * The contract is the one thing a notifier must get right: **throw when the notice did not reach
+ * anyone**. Returning normally means delivered, because a reminder that was claimed and quietly
+ * dropped is a reminder the person never gets, and the sweep only knows to put the claim back if the
+ * sender says so. A sender that throws never stops a run; it only stops the claim from being spent.
  */
 export type DeletionNotifier = (notice: DeletionNotice) => Promise<unknown> | unknown
 

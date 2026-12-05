@@ -57,8 +57,9 @@ async function realTransport(
 }
 
 /**
- * A notifier the deletion sweep can hand a notice to. Returns the delivery result so a caller can
- * count what landed; an unconfigured host reports zero sent rather than pretending to send.
+ * A notifier the deletion sweep can hand a notice to. It throws when nothing was delivered, which is
+ * the sweep's signal to put the reminder claim back and try again next hour; returning normally means
+ * at least one device received it.
  */
 export function createDeletionPushNotifier(
   opts: { transport?: PushTransport; env?: Record<string, string | undefined> } = {},
@@ -66,12 +67,22 @@ export function createDeletionPushNotifier(
   const env = opts.env ?? process.env
   return async (notice) => {
     const transport = opts.transport ?? (await realTransport(env))
-    if (!transport) return { sent: 0, pruned: 0 }
-    return deliverPush({
+    // A host with no VAPID pair cannot deliver, and saying so is what puts the reminder claim back
+    // for the next sweep instead of spending it on a send that never happened.
+    if (!transport) throw new Error('push is not configured on this host: no VAPID pair')
+    const result = await deliverPush({
       subscriptions: transport.subscriptions(),
       payload: { title: notice.title, body: notice.body, url: notice.url, tag: notice.tag },
       send: transport.send,
       prune: transport.prune,
     })
+    if (result.sent === 0) {
+      throw new Error(
+        result.pruned > 0
+          ? 'every stored push subscription is gone'
+          : 'no push subscription accepted the notice',
+      )
+    }
+    return result
   }
 }

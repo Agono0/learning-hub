@@ -320,8 +320,16 @@ export function resolveDeletionPause(
     .run()
 }
 
-function sqliteStore(db: LearningHubDB, backupGeneration: string): DeletionStore {
+function sqliteStore(
+  db: LearningHubDB,
+  backupGeneration: string,
+  revokeAccount?: DeletionStore['revokeAccount'],
+): DeletionStore {
   return {
+    // Rows this account is named in on someone else's object have no personal key column, so no
+    // registry line can reach them; the caller supplies the revocation and it runs first, inside
+    // the account's transaction. Absent, the run records nothing for it.
+    ...(revokeAccount ? { revokeAccount } : {}),
     inTransaction<T>(fn: () => T): T {
       return db.$client.transaction(fn)()
     },
@@ -371,14 +379,19 @@ export interface DeletionRunSummary extends RunSummary {
  *
  * The claim happens before the caller can send anything: `reminders_sent` goes up in the same
  * statement that selects the row, so a second sweep, in another process or on another host, cannot
- * send the same reminder twice. A reminder that was claimed and then failed to send is not retried,
- * which is the deliberate trade: one missed reminder is better than two for a message that says the
- * deletion is about to happen.
+ * send the same reminder twice. The claim is not final: the row comes back with `release`, which
+ * undoes one claim, and the sweep calls it when the reminder did not reach a device. Claiming after a
+ * successful send instead would reopen the double-send window between two sweeps, which for this
+ * message is worse than a retry.
  */
 export function deletionRemindersDue(
   input: { readonly now: string; readonly limit?: number },
   opts: { db?: LearningHubDB } = {},
-): readonly { readonly id: string; readonly scheduledFor: string }[] {
+): readonly {
+  readonly id: string
+  readonly scheduledFor: string
+  readonly release: () => void
+}[] {
   const db = opts.db ?? getDb()
   const candidates = db
     .select()
@@ -398,7 +411,18 @@ export function deletionRemindersDue(
       .where(eq(deletionRequests.id, request.id))
       .run()
   }
-  return due.map((request) => ({ id: request.id, scheduledFor: request.scheduledFor }))
+  return due.map((request) => ({
+    id: request.id,
+    scheduledFor: request.scheduledFor,
+    // Undo one claim, not the whole count: with two sweeps in flight a release must not hand the
+    // other sweep's claim back too, or the reminder could be sent twice.
+    release: () => {
+      db.update(deletionRequests)
+        .set({ remindersSent: sql`max(0, ${deletionRequests.remindersSent} - 1)` })
+        .where(eq(deletionRequests.id, request.id))
+        .run()
+    },
+  }))
 }
 
 export function runDueDeletions(
@@ -408,6 +432,12 @@ export function runDueDeletions(
     readonly aliasFor?: (accountId: string) => string
     readonly registry?: readonly RegistryEntry[]
     readonly limit?: number
+    /**
+     * Revocation for rows that key on someone else's object (a plan share, an invite): they carry no
+     * personal column, so the inventory cannot list them and the caller has to supply the step. It
+     * runs first, inside each account's transaction.
+     */
+    readonly revokeAccount?: DeletionStore['revokeAccount']
   },
   opts: { db?: LearningHubDB } = {},
 ): DeletionRunSummary {
@@ -451,7 +481,7 @@ export function runDueDeletions(
     })
   }
 
-  const store = sqliteStore(db, backupGeneration)
+  const store = sqliteStore(db, backupGeneration, input.revokeAccount)
   const summary = runDue(runnable, store, {
     now: input.now,
     registry,
