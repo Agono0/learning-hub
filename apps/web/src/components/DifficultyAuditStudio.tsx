@@ -10,6 +10,7 @@
  * important input. Tabs: technique log, mix breakdown, scheduling audits,
  * substitution plan.
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useMemo, useState } from 'react'
 import {
   BookOpen,
@@ -285,7 +286,7 @@ export function DifficultyAuditStudio({
                         {s.utility} · {s.utilityScore}
                       </span>
                       <span className="font-mono font-bold text-white">
-                        {s.minutes} min · {Math.round(s.share * 100)}%
+                        {s.minutes} min · {formatAppPercent(s.share)}
                       </span>
                     </span>
                   </div>

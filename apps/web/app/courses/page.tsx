@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { CourseLanguageFilter } from '@/components/CourseLanguageFilter'
 import { type Translator } from '@learning-hub/core/i18n/index'
@@ -109,7 +110,7 @@ function CourseCard({ course, t }: { course: CatalogCourse; t: Translator }) {
       </div>
       <ProgressRing
         value={course.progress.fraction}
-        label={`${course.title}: ${Math.round(course.progress.fraction * 100)}% complete`}
+        label={`${course.title}: ${formatAppPercent(course.progress.fraction)} complete`}
       />
     </Link>
   )

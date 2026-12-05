@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 
 /**
@@ -133,7 +134,7 @@ function Exam() {
         >
           <PageHeader
             title="Final exam"
-            subtitle={`${data.exercises.length} questions · pass with ${Math.round(data.passScore * 100)}%${data.bestScore !== null ? ` · your best so far: ${Math.round(data.bestScore * 100)}%` : ''}`}
+            subtitle={`${data.exercises.length} questions · pass with ${formatAppPercent(data.passScore)}${data.bestScore !== null ? ` · your best so far: ${formatAppPercent(data.bestScore)}` : ''}`}
             icon={
               data.minutes ? (
                 <Clock
@@ -158,7 +159,7 @@ function Exam() {
               ) : (
                 <>
                   <CountUp value={Math.round(result.score * 100)} />% —{' '}
-                  {Math.round(result.passScore * 100)}% needed
+                  {formatAppPercent(result.passScore)} needed
                 </>
               )
             }

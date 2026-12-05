@@ -11,6 +11,7 @@
  * - after answering, a "why?" prompt invites elaborative interrogation
  *   (Pressley et al. 1987) before moving on.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useState } from 'react'
 import { CheckCircle2, CircleDashed, Lightbulb, XCircle } from 'lucide-react'
 import type { Exercise, GradeResult } from '@learning-hub/core/practice'
@@ -199,7 +200,7 @@ export function ExercisePractice({
               : result?.correct
                 ? 'Correct'
                 : result && result.score > 0
-                  ? `Partly right (${Math.round(result.score * 100)}%)`
+                  ? `Partly right (${formatAppPercent(result.score)})`
                   : 'Not yet'}
             {response.review ? (
               <span className="ms-auto text-xs font-normal text-tertiary">

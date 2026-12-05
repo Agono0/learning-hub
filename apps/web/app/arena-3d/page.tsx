@@ -16,6 +16,7 @@
  * law). The guardian's HP bar is the session queue rendered as progress —
  * the arena never invents a separate economy.
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import dynamic from 'next/dynamic'
@@ -952,13 +953,13 @@ export default function Arena3DPage() {
             <div>
               <p className="text-xs text-faint">{tr('arena.record.winRate')}</p>
               <p className="mt-0.5 text-base font-semibold" data-testid="record-winrate">
-                {Math.round(record.stats.winRate * 100)}%
+                {formatAppPercent(record.stats.winRate)}
               </p>
             </div>
             <div>
               <p className="text-xs text-faint">{tr('arena.record.accuracy')}</p>
               <p className="mt-0.5 text-base font-semibold" data-testid="record-accuracy">
-                {Math.round(record.stats.accuracy * 100)}%
+                {formatAppPercent(record.stats.accuracy)}
               </p>
             </div>
             <div>

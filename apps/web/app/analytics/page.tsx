@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 
 import { useQuery } from '@tanstack/react-query'
@@ -90,7 +91,7 @@ interface AnalyticsResponse {
 }
 
 function pct(x: number | null): string {
-  return x == null ? '—' : `${Math.round(x * 100)}%`
+  return x == null ? '—' : `${formatAppPercent(x)}`
 }
 
 type T = ReturnType<typeof useAppTranslator>['t']
@@ -398,7 +399,7 @@ export default function AnalyticsPage() {
                         fontSize="8"
                         className="font-mono"
                       >
-                        {Math.round(c.actual * 100)}%
+                        {formatAppPercent(c.actual)}
                       </text>
                     </g>
                   )

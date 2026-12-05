@@ -14,6 +14,7 @@
  * (`capability_missing`); the page says so in words rather than showing an
  * empty board.
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
@@ -53,7 +54,7 @@ export interface ItemsResponse {
 }
 
 const pct = (fraction: number | null): string =>
-  fraction === null || !Number.isFinite(fraction) ? '—' : `${Math.round(fraction * 100)}%`
+  fraction === null || !Number.isFinite(fraction) ? '—' : `${formatAppPercent(fraction)}`
 
 const examName = (p: { nameEn: string; nameAr: string }, arabic: boolean): string =>
   (arabic ? p.nameAr : p.nameEn) || p.nameEn || p.nameAr

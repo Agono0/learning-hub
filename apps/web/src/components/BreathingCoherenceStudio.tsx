@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Activity,
@@ -430,7 +431,7 @@ export function BreathingCoherenceStudio({
               {t('s61.coherence.stat.elapsed')}
             </span>
             <p className="text-lg font-bold text-status-success-text">
-              {Math.round(totalProgress * 100)}%
+              {formatAppPercent(totalProgress)}
             </p>
             <p className="text-10 text-slate-400">
               {isCompleted

@@ -9,6 +9,7 @@
  * from keys, in English and Arabic, and the root carries the interface direction so layout mirrors. Layout
  * classes are logical (start, end, ms, me), never left or right.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Dumbbell } from 'lucide-react'
 import {
@@ -61,7 +62,7 @@ function toInt(value: string, fallback: number): number {
 }
 
 function percent(value: number): string {
-  return `${Math.round(value * 100)}%`
+  return `${formatAppPercent(value)}`
 }
 
 export function PracticeStudio() {

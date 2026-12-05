@@ -16,6 +16,7 @@
  * the note properties route, and the page delete and its undo to `DELETE /api/pages/:id` and
  * `POST /api/pages/:id/restore`.
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MotionSurface } from '@/motion'
 import * as pageRules from '@learning-hub/core/pages/index'
@@ -490,7 +491,7 @@ export function PageCanvas() {
             >
               <span
                 className="block h-full bg-amber-500"
-                style={{ width: `${Math.round(undoLeft * 100)}%` }}
+                style={{ width: `${formatAppPercent(undoLeft)}` }}
               />
             </span>
             {canUndo ? (

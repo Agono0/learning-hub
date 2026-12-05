@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 
 /**
@@ -258,7 +259,7 @@ function Course() {
             <ProgressRing
               value={course.progress.fraction}
               size={64}
-              label={`${course.title}: ${Math.round(course.progress.fraction * 100)}% complete`}
+              label={`${course.title}: ${formatAppPercent(course.progress.fraction)} complete`}
             />
             <div className="min-w-0 flex-1 space-y-1">
               <div className="text-sm">
@@ -458,11 +459,11 @@ function Course() {
             >
               <p className="text-sm text-tertiary">
                 {exam.questions} questions{exam.minutes ? ` · ~${exam.minutes} min` : ''} · pass
-                with {Math.round(exam.passScore * 100)}%
+                with {formatAppPercent(exam.passScore)}
               </p>
               {exam.bestScore !== null && (
                 <p className="text-sm">
-                  Best score: <strong>{Math.round(exam.bestScore * 100)}%</strong> ({exam.attempts}{' '}
+                  Best score: <strong>{formatAppPercent(exam.bestScore)}</strong> ({exam.attempts}{' '}
                   attempt{exam.attempts === 1 ? '' : 's'})
                 </p>
               )}

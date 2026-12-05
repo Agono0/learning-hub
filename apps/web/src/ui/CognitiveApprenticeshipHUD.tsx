@@ -6,6 +6,7 @@
  * and Legitimate Peripheral Participation trajectory (Lave & Wenger, 1991).
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import {
   type ApprenticeshipMetrics,
@@ -123,14 +124,14 @@ export function CognitiveApprenticeshipHUD({
             <Brain className="h-3.5 w-3.5 text-ac-text dark:text-indigo-400" />
             <span className="text-tertiary">{t('s54.apprenticeship.tacit-extraction')}</span>
             <span className="font-bold text-strong">
-              {Math.round(metrics.tacitExtractionRate * 100)}%
+              {formatAppPercent(metrics.tacitExtractionRate)}
             </span>
           </div>
 
           <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1.5">
             <Layers className="h-3.5 w-3.5 text-blue-500" />
             <span className="text-tertiary">{t('s54.apprenticeship.fading-index')}</span>
-            <span className="font-bold text-strong">{Math.round(metrics.fadingIndex * 100)}%</span>
+            <span className="font-bold text-strong">{formatAppPercent(metrics.fadingIndex)}</span>
           </div>
 
           <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1.5">

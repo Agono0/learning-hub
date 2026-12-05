@@ -8,6 +8,7 @@
 
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import {
   type DualProcessSessionMetrics,
@@ -135,7 +136,7 @@ export function DualProcessHUD({
                 Reflective Mind Index
               </span>
               <span className="text-xs font-bold text-strong">
-                {(metrics.reflectiveMindIndex * 100).toFixed(0)}%
+                {formatAppPercent(metrics.reflectiveMindIndex)}
               </span>
             </div>
             <ProgressBar value={metrics.reflectiveMindIndex} />
@@ -152,7 +153,7 @@ export function DualProcessHUD({
                 Cognitive Decoupling
               </span>
               <span className="text-xs font-bold text-strong">
-                {(metrics.cognitiveDecouplingScore * 100).toFixed(0)}%
+                {formatAppPercent(metrics.cognitiveDecouplingScore)}
               </span>
             </div>
             <ProgressBar value={metrics.cognitiveDecouplingScore} />
@@ -181,7 +182,7 @@ export function DualProcessHUD({
                     : 'text-status-success-text dark:text-status-success-text'
                 }`}
               >
-                {(metrics.biasVulnerabilityScore * 100).toFixed(0)}%
+                {formatAppPercent(metrics.biasVulnerabilityScore)}
               </span>
             </div>
             <ProgressBar value={metrics.biasVulnerabilityScore} />

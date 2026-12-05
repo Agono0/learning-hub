@@ -9,6 +9,7 @@
  * - Pre-exam expressive writing & mock checkpoint (Ramirez & Beilock 2011)
  * - Workload balancing based on real course progress and exam proximity
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useState } from 'react'
 import {
   AlertTriangle,
@@ -398,12 +399,12 @@ export function StudyPlannerMatrix({
                 </div>
                 <div className="flex items-center justify-between text-tertiary font-mono text-11">
                   <span>Workload: ~{c.estHours}h</span>
-                  <span>{Math.round(c.progressFraction * 100)}% done</span>
+                  <span>{formatAppPercent(c.progressFraction)} done</span>
                 </div>
                 <div className="w-full bg-neutral-200 dark:bg-neutral-800 rounded-full h-1.5 overflow-hidden">
                   <div
                     className="bg-indigo-600 h-1.5 rounded-full transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
-                    style={{ width: `${Math.round(c.progressFraction * 100)}%` }}
+                    style={{ width: `${formatAppPercent(c.progressFraction)}` }}
                   />
                 </div>
               </div>

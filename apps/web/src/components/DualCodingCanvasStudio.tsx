@@ -9,6 +9,7 @@
  * Provides a responsive vector/sketch canvas, automatic Paivio retention boost
  * calculation (P = 1 - (1 - Rv)(1 - Rimg)), diagram presets, and 1-click card export.
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -552,7 +553,7 @@ export function DualCodingCanvasStudio({
             {t('s4m.dualcodingcanvas.16')}
           </span>
           <div className="text-lg font-mono font-bold text-neutral-900 dark:text-neutral-100">
-            {Math.round(analysis.verbalRetention * 100)}%
+            {formatAppPercent(analysis.verbalRetention)}
           </div>
           <span dir="auto" className="text-11 text-tertiary">
             {t('s4m.dualcodingcanvas.17')}
@@ -564,7 +565,7 @@ export function DualCodingCanvasStudio({
             {t('s4m.dualcodingcanvas.18')}
           </span>
           <div className="text-lg font-mono font-bold text-status-success-text dark:text-status-success-text">
-            {Math.round(analysis.compositeRetention * 100)}%
+            {formatAppPercent(analysis.compositeRetention)}
           </div>
           <span dir="auto" className="text-11 text-tertiary">
             {t('s4m.dualcodingcanvas.19')}

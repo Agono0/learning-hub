@@ -10,6 +10,7 @@
  * - Alexander Renkl (2002) Schema Inversion & Boundary Counterfactual Testing.
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import {
   ExplanationEvaluationTelemetry,
@@ -206,7 +207,7 @@ export function SelfExplanationHUD({
             <div className="flex items-center justify-between text-11 text-tertiary mb-1">
               <span>{t('s57.selfexplanationhud.24')}</span>
               <span className="font-mono font-semibold text-strong">
-                {telemetry ? `${Math.round(telemetry.mechanisticKeywordCoverage * 100)}%` : '0%'}
+                {telemetry ? `${formatAppPercent(telemetry.mechanisticKeywordCoverage)}` : '0%'}
               </span>
             </div>
             <ProgressBar value={telemetry ? telemetry.mechanisticKeywordCoverage : 0} />

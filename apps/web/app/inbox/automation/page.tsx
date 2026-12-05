@@ -14,6 +14,7 @@
  *
  * Each section has its own loading, error and empty state, so one failed read never hides the rest.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ListPlus, Trash2 } from 'lucide-react'
@@ -259,7 +260,7 @@ export default function InboxAutomationPage() {
                     {/* Logical start edge: the bar fills from the reading side in RTL too. */}
                     <div
                       className={`h-full rounded-full ${fillClass(m.level)}`}
-                      style={{ width: `${Math.round(m.fraction * 100)}%` }}
+                      style={{ width: `${formatAppPercent(m.fraction)}` }}
                     />
                   </div>
                 </div>

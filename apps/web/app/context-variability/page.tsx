@@ -5,6 +5,7 @@
  * place or time of day changes, and prepare for the place you must perform in.
  * Observational: the page says so. Data flows through @/lib/transport only.
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useEffect, useState } from 'react'
 import { MapPin } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -27,7 +28,7 @@ interface Response {
   goals: CtxGoal[]
 }
 
-const pct = (n: number | null) => (n === null ? 'n/a' : `${Math.round(n * 100)}%`)
+const pct = (n: number | null) => (n === null ? 'n/a' : `${formatAppPercent(n)}`)
 
 function RateTable({ title, rows }: { title: string; rows: GroupRate[] }) {
   return (
@@ -153,8 +154,8 @@ export default function ContextVariabilityPage() {
             <p className="text-sm font-medium">{data.report.headline}</p>
             <p className="text-xs text-neutral-500">
               {data.audit.reviews} reviews in {data.audit.windowDays} days,{' '}
-              {Math.round(data.audit.attributedShare * 100)}% inside a logged session, context
-              spread {Math.round(data.audit.diversity * 100)}%.
+              {formatAppPercent(data.audit.attributedShare)} inside a logged session, context
+              spread {formatAppPercent(data.audit.diversity)}.
             </p>
             <ul className="mt-2 list-disc ps-5 text-sm">
               {data.report.advice.map((a) => (
@@ -209,7 +210,7 @@ export default function ContextVariabilityPage() {
               <ul className="mt-2 space-y-1 text-sm">
                 {data.audit.boundCards.map((c) => (
                   <li key={c.cardId}>
-                    Card #{c.cardId}: {Math.round(c.topShare * 100)}% of {c.reviews} reviews in{' '}
+                    Card #{c.cardId}: {formatAppPercent(c.topShare)} of {c.reviews} reviews in{' '}
                     {c.home.replace('|', ' / ')}. {c.suggestion.why}
                   </li>
                 ))}

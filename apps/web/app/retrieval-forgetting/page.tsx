@@ -6,6 +6,7 @@
  * look suppressed, why, and how to rescue them. Data flows through
  * @/lib/transport only; nothing here changes a card or a schedule.
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useEffect, useState } from 'react'
 import type { ZodType } from 'zod'
 import { ShieldAlert } from 'lucide-react'
@@ -219,7 +220,7 @@ export default function RetrievalForgettingPage() {
             <p className="text-sm font-medium">{data.report.headline}</p>
             <p className="text-xs text-neutral-500">
               {data.audit.scanned} cards scanned, {data.audit.clustered} in competing groups, mean
-              risk {Math.round(data.audit.meanRisk * 100)}%.
+              risk {formatAppPercent(data.audit.meanRisk)}.
             </p>
             {data.audit.truncatedScope ? (
               <p role="status" className="mt-2 text-sm text-status-warning-text">
@@ -254,7 +255,7 @@ export default function RetrievalForgettingPage() {
                         <span
                           className={`me-2 rounded px-1.5 py-0.5 text-xs ${BAND_STYLE[r.band] ?? ''}`}
                         >
-                          {r.band} {Math.round(r.risk * 100)}%
+                          {r.band} {formatAppPercent(r.risk)}
                         </span>
                         {cardText.get(r.cardId)?.cue ?? `Card ${r.cardId}`}
                       </div>
@@ -297,14 +298,14 @@ export default function RetrievalForgettingPage() {
                     <p className="text-sm font-medium">
                       {cl.sharedCue.join(' ') || 'Shared cue'}{' '}
                       <span className="text-xs font-normal text-neutral-500">
-                        balance {Math.round(cl.balance * 100)}%
+                        balance {formatAppPercent(cl.balance)}
                       </span>
                     </p>
                     <ul className="mt-1 space-y-1">
                       {cl.members.map((m) => (
                         <li key={m.cardId} className="flex items-center gap-2 text-xs">
                           <span className={`rounded px-1.5 py-0.5 ${BAND_STYLE[m.band] ?? ''}`}>
-                            {Math.round(m.risk * 100)}%
+                            {formatAppPercent(m.risk)}
                           </span>
                           <span className="flex-1">{m.cue}</span>
                           <span className="text-neutral-500">{m.successes} recent</span>
@@ -334,7 +335,7 @@ export default function RetrievalForgettingPage() {
                 {data.history.map((h) => (
                   <li key={h.id}>
                     {h.createdAt.slice(0, 10)}: {h.atRisk} high, {h.watch} watch, mean{' '}
-                    {Math.round(h.meanRisk * 100)}%
+                    {formatAppPercent(h.meanRisk)}
                   </li>
                 ))}
               </ul>

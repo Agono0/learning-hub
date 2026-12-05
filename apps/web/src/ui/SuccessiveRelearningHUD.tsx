@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import { Badge } from './Feedback'
 import { ProgressBar } from './Progress'
@@ -139,7 +140,7 @@ export function SuccessiveRelearningHUD({
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">{t('s57.successiverelearninghud.19')}</span>
             <span className="font-bold text-status-success-text dark:text-status-success-text text-sm">
-              {Math.round(estimatedRetention * 100)}%
+              {formatAppPercent(estimatedRetention)}
             </span>
           </div>
           <ProgressBar value={estimatedRetention} />
