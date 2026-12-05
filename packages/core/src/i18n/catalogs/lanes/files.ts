@@ -267,6 +267,7 @@ import { en as en_s57_hud_keys } from './s57-hud-keys'
 import { en as en_s58_hud_states } from './s58-hud-states'
 import { en as en_s5ink_layers } from './s5ink-layers'
 import { en as en_s60_metrics } from './s60-metrics'
+import { en as en_s61_coherence_studio } from './s61-coherence-studio'
 import { en as en_s6a_settings } from './s6a-settings'
 import { en as en_s6ad_library_copy } from './s6ad-library-copy'
 import { en as en_s6aj_home_links } from './s6aj-home-links'
@@ -555,6 +556,7 @@ import { ar as ar_s57_hud_keys } from './s57-hud-keys.ar'
 import { ar as ar_s58_hud_states } from './s58-hud-states.ar'
 import { ar as ar_s5ink_layers } from './s5ink-layers.ar'
 import { ar as ar_s60_metrics } from './s60-metrics.ar'
+import { ar as ar_s61_coherence_studio } from './s61-coherence-studio.ar'
 import { ar as ar_s6a_settings } from './s6a-settings.ar'
 import { ar as ar_s6ad_library_copy } from './s6ad-library-copy.ar'
 import { ar as ar_s6aj_home_links } from './s6aj-home-links.ar'
@@ -854,6 +856,7 @@ export const LANE_FILES: Record<
   's58-hud-states': { en: en_s58_hud_states, ar: ar_s58_hud_states },
   's5ink-layers': { en: en_s5ink_layers, ar: ar_s5ink_layers },
   's60-metrics': { en: en_s60_metrics, ar: ar_s60_metrics },
+  's61-coherence-studio': { en: en_s61_coherence_studio, ar: ar_s61_coherence_studio },
   's6a-settings': { en: en_s6a_settings, ar: ar_s6a_settings },
   's6ad-library-copy': { en: en_s6ad_library_copy, ar: ar_s6ad_library_copy },
   's6aj-home-links': { en: en_s6aj_home_links, ar: ar_s6aj_home_links },
