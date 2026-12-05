@@ -27,10 +27,6 @@
  * Exit 0 when every identity matches. Exit 1 otherwise, printing what git would write, what is
  * required, which source set it, and the command that fixes that source. There is no off switch:
  * an identity this repo does not use is refused whatever the environment says.
- *
- * The address is compared by account, not by string: GitHub's id-prefixed noreply form
- * (`100796146+Agono0@users.noreply.github.com`) names the same account as the bare form, so both are
- * accepted for the required account and neither is accepted for another one.
  */
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -50,27 +46,13 @@ export const ENV_VARS = {
 const IDENT_VAR = { author: 'GIT_AUTHOR_IDENT', committer: 'GIT_COMMITTER_IDENT' }
 
 /**
- * The account a GitHub noreply address names, without its numeric id prefix.
- *
- * GitHub stamps a commit it attributes with `100796146+Agono0@users.noreply.github.com`, and accepts
- * the bare `Agono0@users.noreply.github.com` for the same account, so the two are one identity and
- * the prefix says nothing about who wrote the commit. Comparing the raw strings refused a commit
- * GitHub credits correctly: the id-prefixed form is what `main`'s own history carries.
- */
-export function noreplyAccount(email) {
-  return String(email ?? '').replace(/^\d+\+/, '')
-}
-
-/**
  * The problem with one identity, or null when it is the one this repo commits as.
  * Pure, so the test drives it with values instead of a git config.
  */
 export function identityProblem(identity) {
   const wrong = []
   if (identity.name !== REQUIRED.name) wrong.push({ field: 'user.name', set: identity.name })
-  if (noreplyAccount(identity.email) !== REQUIRED.email) {
-    wrong.push({ field: 'user.email', set: identity.email })
-  }
+  if (identity.email !== REQUIRED.email) wrong.push({ field: 'user.email', set: identity.email })
   if (wrong.length === 0) return null
   const lines = wrong.map(
     (w) =>
