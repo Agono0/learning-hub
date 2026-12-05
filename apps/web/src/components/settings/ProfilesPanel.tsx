@@ -94,7 +94,10 @@ export function ProfilesPanel() {
     let changed = 0
     for (const [id, value] of Object.entries(next)) {
       if (!SETTINGS_REGISTRY.has(id) || sameValue(current[id] as SettingValue, value)) continue
-      if (writeStoredSetting(id, value)) changed += 1
+      // Quietly, for the same reason the group reset on this page writes quietly: the line below
+      // says what the Apply did, once, with the count. The shell announces a write at a time, so a
+      // profile of twenty settings would otherwise be twenty sentences around this one.
+      if (writeStoredSetting(id, value, { quiet: true })) changed += 1
     }
     setError('')
     setStatus(t('s6a.profiles.applied', { name: profile.name, count: changed }))
