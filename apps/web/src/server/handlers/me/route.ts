@@ -9,11 +9,11 @@
 import { z } from 'zod'
 import {
   changePrincipalEmail,
+  listAuditableWorkspaces,
   listPrincipals,
-  listWorkspacesForAdmin,
   memberWorkspaces,
   setMemberHandle,
-  workspaceName,
+  workspaceForAdmin,
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
@@ -50,11 +50,14 @@ export const GET = withRoute(async (req: Request) => {
   const memberships = seats.length
     ? seats.map((seat) => ({
         workspaceId: seat.workspaceId,
-        name: workspaceName(seat.workspaceId),
+        name: workspaceForAdmin(seat.workspaceId)?.name ?? '',
         role: seat.role,
       }))
     : principal.isOwner
-      ? listWorkspacesForAdmin().map((row) => ({
+      ? listAuditableWorkspaces({
+          actorId: principal.actorId,
+          isOwner: principal.isOwner,
+        }).map((row) => ({
           workspaceId: row.id,
           name: row.name,
           role: 'owner',
