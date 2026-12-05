@@ -37,6 +37,7 @@ import {
 } from '@learning-hub/core/deletion/registry'
 import { DELETION_INVENTORY } from '../deletion-inventory'
 import { getDb, type LearningHubDB } from '../client'
+import { ownerHandle, revokePlanAccessForDeletedAccount } from './plan-shares'
 import {
   deletionAudit,
   deletionPauses,
@@ -334,6 +335,23 @@ function sqliteStore(db: LearningHubDB, backupGeneration: string): DeletionStore
         .prepare(`DELETE FROM ${quote(table)} WHERE ${quote(key)} = ?`)
         .run(accountId)
       return Number(result.changes ?? 0)
+    },
+    revokeAccess(accountId) {
+      // PLN-236: the shares this account owns are withdrawn with the reason `owner_deleted` before
+      // the delete loop removes their rows, and the invites it accepted on someone else's share are
+      // voided. The second half is the one no delete scoped to this account could ever reach: the
+      // row lives on the other person's share, and it names a handle rather than an account.
+      // The handle is what an accepted invite was matched on, and an install with no paired owner
+      // has none: the share half still runs, the accepted-invite half has nothing to match. Asking
+      // for the handle must not fail the account's whole transaction, or a deletion of an account
+      // with no owner row would be charged as a failure.
+      let handle: string | null = null
+      try {
+        handle = ownerHandle({ db })
+      } catch {
+        handle = null
+      }
+      return revokePlanAccessForDeletedAccount({ actorId: accountId, handle }, { db })
     },
     anonymiseRows(table, _key, accountId, anonymisedAs) {
       const key = checkedTable(table)

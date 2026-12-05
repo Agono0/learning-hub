@@ -35,6 +35,19 @@ export interface DeletionStore {
   deleteRows(table: string, key: string, accountId: string): number
   /** Rule 3 of REL-1902: rewrite the key, keep the row and everything it counts. */
   anonymiseRows(table: string, key: string, accountId: string, anonymisedAs: string): number
+  /**
+   * Access the account's own columns never mention, revoked inside the same transaction (PLN-236).
+   *
+   * A plan invite is the case this exists for: the row names a share and a handle, never a person,
+   * so a registry over personal columns cannot see it and nothing can count or delete it. The row
+   * that grants the deleted account access lives on someone else's share, so no delete scoped to
+   * this account will ever reach it. Optional, so a store with no sharing model need not answer.
+   * Idempotent: a retried run reports zero.
+   */
+  revokeAccess?(accountId: string): {
+    readonly sharesWithdrawn: number
+    readonly invitesVoided: number
+  }
   /** Rule 6: one row per account, holding the date and the counts and no identifier. */
   writeAuditRow(row: {
     readonly accountRef: string
@@ -85,6 +98,12 @@ export function runAccount(input: AccountRunInput, store: DeletionStore): Accoun
     const result = store.inTransaction((): { counts: AccountRunCounts; remaining: string[] } => {
       const deleted: Record<string, number> = {}
       const anonymised: Record<string, number> = {}
+      // Before the rows go: the access the account holds through someone else's row is revoked
+      // first, so the audit row records it and a failure rolls it back with everything else.
+      const revoked = store.revokeAccess?.(input.accountId) ?? {
+        sharesWithdrawn: 0,
+        invitesVoided: 0,
+      }
       for (const line of input.plan.deletes) {
         deleted[line.table] = store.deleteRows(line.table, line.key, input.accountId)
       }
@@ -104,7 +123,13 @@ export function runAccount(input: AccountRunInput, store: DeletionStore): Accoun
       if (remaining.length > 0) {
         throw new Error(`rows remain after the delete: ${remaining.join(', ')}`)
       }
-      store.writeAuditRow({ accountRef: input.anonymisedAs, at: input.now, counts: deleted })
+      // The audit row is the record of what the run did, including the revocations a table count
+      // cannot express. The keys are named for what they count, not for a table, and they are only
+      // present when something was revoked, so a run with no shares records exactly what it deleted.
+      const counts: Record<string, number> = { ...deleted }
+      if (revoked.sharesWithdrawn > 0) counts.plan_shares_withdrawn = revoked.sharesWithdrawn
+      if (revoked.invitesVoided > 0) counts.plan_share_invites_voided = revoked.invitesVoided
+      store.writeAuditRow({ accountRef: input.anonymisedAs, at: input.now, counts })
       return { counts: { deleted, anonymised }, remaining }
     })
 
