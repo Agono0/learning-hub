@@ -196,7 +196,9 @@ function StarterRow({
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border)">
-      <div className="flex min-w-0 flex-1 items-start gap-3">
+      {/* A zero basis inside a wrapping row never wraps the row; it squeezes the text instead,
+          which broke a starter's name over three lines at 390. Give the block a real basis. */}
+      <div className="flex min-w-0 flex-[1_1_12rem] items-start gap-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigo-600/10 text-xl">
           {sc.emoji}
         </span>
