@@ -134,6 +134,10 @@ if (layoutName) {
   }
 }
 
+/** Agenda kinds hidden for the rest of the agenda day, in the order they were hidden. */
+const skipped = new Set<string>()
+;(window as unknown as { __dashboard: unknown }).__dashboard = { skipped: () => [...skipped] }
+
 function layoutsApi(url: string, init?: RequestInit): unknown {
   const method = (init?.method ?? 'GET').toUpperCase()
   if (method === 'POST') {
@@ -156,8 +160,20 @@ function layoutsApi(url: string, init?: RequestInit): unknown {
 }
 
 function payload(url: string, init?: RequestInit): unknown {
-  if (url.includes('/api/dashboard/agenda-skip')) return { ok: true }
-  if (url.includes('/api/dashboard')) return DASHBOARD
+  if (url.includes('/api/dashboard/agenda-skip')) {
+    // Hiding a soft agenda row is a write with a visible effect: the kinds that were skipped leave
+    // the agenda the next dashboard read returns, and a DELETE puts one back. Answering { ok: true }
+    // let a proof show the request was sent and nothing about whether the row went away.
+    const method = (init?.method ?? 'POST').toUpperCase()
+    const body = init?.body ? (JSON.parse(String(init.body)) as { kind?: string }) : {}
+    const kind = body.kind
+    if (!kind) return { ok: false, error: 'agenda-skip needs a kind' }
+    if (method === 'DELETE') skipped.delete(kind)
+    else skipped.add(kind)
+    return { ok: true, skipped: [...skipped] }
+  }
+  if (url.includes('/api/dashboard'))
+    return { ...DASHBOARD, agenda: DASHBOARD.agenda.filter((row) => !skipped.has(row.kind)) }
   if (url.includes('/api/hud/quick-review')) return QUICK_REVIEW
   if (url.includes('/api/layouts')) return layoutsApi(url, init)
   if (url.includes('/api/plugins/contributions')) return { dashboardWidgets: [] }
