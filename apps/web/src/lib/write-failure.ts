@@ -77,6 +77,22 @@ export function writeFailureText(err: unknown, what: string): string {
 }
 
 /**
+ * What to say when a read did not land.
+ *
+ * A failed load is not a failed save. Reporting a load failure through the write helper tells the
+ * person their change did not save when nothing was changed, which is alarming, specific and
+ * false. This owns the read-specific framing; `classifyError` still owns the recovery sentence.
+ *
+ * @param what the thing that could not be loaded, in their words ("page", "print view")
+ */
+export function loadFailureText(err: unknown, what: string): string {
+  const classified = classifyError(err, {
+    online: typeof navigator === 'undefined' ? true : navigator.onLine,
+  })
+  return `Couldn't load ${what}. Nothing was changed. ${classified.recovery}`
+}
+
+/**
  * The recovery sentence alone, for a surface that names the action itself ("the invoice could not
  * be downloaded") and only needs what to do next. Never the error's own message.
  */

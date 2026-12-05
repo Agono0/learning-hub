@@ -74,7 +74,7 @@ import { keepInView, useBlockArrows } from './use-block-arrows'
 import { useAddBlockShortcut } from './use-add-block-shortcut'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../pages-lane-catalogs'
-import { writeFailureText } from '@/lib/write-failure'
+import { loadFailureText, writeFailureText } from '@/lib/write-failure'
 
 const btn = 'min-h-9 rounded-lg border border-neutral-300 px-2 py-1 text-sm dark:border-neutral-600'
 const DEFAULT_WIDTH = 720
@@ -131,7 +131,7 @@ export function PageDesigner() {
         setPages(live)
         setPageId((current) => current || (live[0]?.id ?? ''))
       })
-      .catch((e) => setError(writeFailureText(e, 'that design change')))
+      .catch((e) => setError(loadFailureText(e, 'the page')))
   }, [workspaceId])
 
   useEffect(() => {
@@ -149,7 +149,7 @@ export function PageDesigner() {
         setBlocks(tree)
         setLoaded(true)
       })
-      .catch((e) => alive && setError(writeFailureText(e, 'that design change')))
+      .catch((e) => alive && setError(loadFailureText(e, 'the page')))
     return () => {
       alive = false
     }
