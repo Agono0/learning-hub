@@ -182,6 +182,7 @@ export const ar: Record<string, string> = {
   'roles.error.none': 'أبقِ قدرة واحدة على الأقل، وإلا لم يفعل الدور شيئًا.',
   'roles.error.server': 'لم يُحفظ الدور. تحقق أن العضو يدير الأدوار، ثم جرّب مرة أخرى.',
   'roles.error.load': 'لم تُحمَّل الأدوار.',
+  'roles.error.retry': 'أعد المحاولة',
   'roles.nav': 'الأدوار',
   'sessions.title': 'الجلسات المسجّلة',
   'sessions.subtitle': 'كل جهاز مسجّل الدخول إلى هذا الحساب، وآخر استخدام له، وما يمكن إنهاؤه منه.',

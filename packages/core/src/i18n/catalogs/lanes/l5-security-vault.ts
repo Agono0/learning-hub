@@ -197,6 +197,7 @@ export const en: Record<string, string> = {
   'roles.error.server':
     'The role was not saved. Check that the member can manage roles, then try again.',
   'roles.error.load': 'The roles did not load.',
+  'roles.error.retry': 'Try again',
   'roles.nav': 'Roles',
   'sessions.title': 'Signed-in sessions',
   'sessions.subtitle':
