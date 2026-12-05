@@ -124,7 +124,11 @@ export function WordsPanel({
   const [target, setTarget] = useState('ar')
   const [translated, setTranslated] = useState('')
   const [translateError, setTranslateError] = useState<string | null>(null)
-  const [copyNotice, setCopyNotice] = useState<{ ok: boolean; text: string } | null>(null)
+  const [notice, setNotice] = useState<{
+    ok: boolean
+    kind: 'copy' | 'export'
+    text: string
+  } | null>(null)
   const [text, setText] = useState('')
   const [voices, setVoices] = useState<{ lang: string }[]>([])
   const rate = useRef(1)
@@ -299,10 +303,24 @@ export function WordsPanel({
   const copy = async (value: string) => {
     try {
       await navigator.clipboard.writeText(value)
-      setCopyNotice({ ok: true, text: t('l6d.words.copied') })
+      setNotice({ ok: true, kind: 'copy', text: t('l6d.words.copied') })
     } catch {
-      setCopyNotice({ ok: false, text: t('l6d.words.copyFailed') })
+      setNotice({ ok: false, kind: 'copy', text: t('l6d.words.copyFailed') })
     }
+  }
+
+  /**
+   * The four export buttons write a file. Each hands the string the core already builds to
+   * `download`, and the same notice says whether the browser took it: an export that quietly
+   * produces nothing is the defect this panel just stopped doing for copies.
+   */
+  const exportFile = (name: string, body: string, type: string) => {
+    const ok = download(name, body, type)
+    setNotice({
+      ok,
+      kind: 'export',
+      text: ok ? t('l6d.words.exported', { name }) : t('l6d.words.exportFailed'),
+    })
   }
 
   const markWordKnown = (value: string) => {
@@ -315,13 +333,16 @@ export function WordsPanel({
     <Panel className={className} title={t('l6d.words.title')} data-testid="words-panel">
       <p className="text-xs text-tertiary">{t('l6d.words.hint')}</p>
 
-      {copyNotice !== null ? (
+      {notice !== null ? (
         <p
           className="text-xs text-tertiary"
           role="status"
-          data-copy-notice={copyNotice.ok ? 'copied' : 'failed'}
+          data-copy-notice={notice.kind === 'copy' ? (notice.ok ? 'copied' : 'failed') : undefined}
+          data-export-notice={
+            notice.kind === 'export' ? (notice.ok ? 'exported' : 'failed') : undefined
+          }
         >
-          {copyNotice.text}
+          {notice.text}
         </p>
       ) : null}
 
@@ -471,7 +492,9 @@ export function WordsPanel({
             size="sm"
             variant="secondary"
             disabled={vocab.length === 0}
-            onClick={() => void copy(exportVocabCsv(vocab))}
+            onClick={() =>
+              exportFile('reading-vocab.csv', exportVocabCsv(vocab), 'text/csv;charset=utf-8')
+            }
           >
             {t('l6d.words.exportCsv')}
           </Button>
@@ -574,7 +597,17 @@ export function WordsPanel({
             })}
         </ul>
         {notes.length > 0 ? (
-          <Button size="sm" variant="ghost" onClick={() => void copy(exportWordNotes(text, notes))}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() =>
+              exportFile(
+                'reading-word-notes.md',
+                exportWordNotes(text, notes),
+                'text/markdown;charset=utf-8',
+              )
+            }
+          >
             {t('l6d.words.exportNotes')}
           </Button>
         ) : null}
@@ -654,10 +687,26 @@ export function WordsPanel({
         </ul>
         {glossary.length > 0 ? (
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="ghost" onClick={() => void copy(glossaryCsv(glossary))}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() =>
+                exportFile('reading-glossary.csv', glossaryCsv(glossary), 'text/csv;charset=utf-8')
+              }
+            >
               {t('l6d.words.glossaryCsv')}
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => void copy(glossaryMarkdown(glossary))}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() =>
+                exportFile(
+                  'reading-glossary.md',
+                  glossaryMarkdown(glossary),
+                  'text/markdown;charset=utf-8',
+                )
+              }
+            >
               {t('l6d.words.glossaryMd')}
             </Button>
             <Button
@@ -693,6 +742,26 @@ function readSelection(): Selection | null {
   before.setEnd(range.startContainer, range.startOffset)
   const start = before.toString().replace(/\s+/g, ' ').length
   return { text: raw, start, end: start + raw.length }
+}
+
+/**
+ * Writes one file and says whether the browser took it. The shape is the one the other reading
+ * panels already use for their exports (`ProgressPanel`, `LibraryProgressPanel`), with the failure
+ * returned instead of thrown so the caller can say it.
+ */
+function download(name: string, body: string, type: string): boolean {
+  try {
+    const blob = new Blob([body], { type })
+    const url = URL.createObjectURL(blob)
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = name
+    anchor.click()
+    URL.revokeObjectURL(url)
+    return true
+  } catch {
+    return false
+  }
 }
 
 function sentenceAround(text: string, position: number): string {
