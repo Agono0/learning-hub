@@ -125,3 +125,21 @@ describe('a key holding a scope with no capture ability', () => {
     await refused(await review.GET(narrow('/api/capture/review')))
   })
 })
+
+describe('a key arranging tags: rename is reversible, merge and remove are not', () => {
+  const act = (action: unknown) =>
+    organizeTags.POST(keyed('/api/capture/organize/tags', 'POST', { action }))
+
+  it('admits a rename', async () => {
+    const res = await act({ kind: 'rename', from: 'old', to: 'new' })
+    expect(res.status).not.toBe(403)
+  })
+
+  it('refuses a merge', async () => {
+    await refused(await act({ kind: 'merge', sources: ['a', 'b'], into: 'c' }))
+  })
+
+  it('refuses a remove', async () => {
+    await refused(await act({ kind: 'remove', tag: 'a' }))
+  })
+})
