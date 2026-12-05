@@ -236,9 +236,28 @@ export function cancelDeletionRequest(
 }
 
 /**
- * REL-1908 rule 2: what a run can read about an account before it deletes anything. Two of the
- * three pause cases are readable here; course ownership is not, because `courses` has no owner
- * column (see `packages/core/src/deletion/pauses.ts`).
+ * Courses this account owns, that have enrolled learners and no co-author. A co-author is another
+ * account with a row in the course's authoring log. Only courses with a recorded owner can match: a
+ * course made before `owner_actor_id` has NULL there and is never counted (nothing guesses an owner).
+ * A retired course is not counted, since it takes no new learners.
+ */
+function coursesPausing(db: LearningHubDB, accountId: string): number {
+  const row = db.$client
+    .prepare(
+      `SELECT count(*) AS n FROM courses c
+       WHERE c.owner_actor_id = ? AND c.retired_at IS NULL
+         AND EXISTS (SELECT 1 FROM enrollments e WHERE e.course_id = c.id)
+         AND NOT EXISTS (
+           SELECT 1 FROM authoring_log a WHERE a.course_id = c.id AND a.actor_id <> c.owner_actor_id)`,
+    )
+    .get(accountId) as { n: number }
+  return row.n
+}
+
+/**
+ * REL-1908 rule 2: what a run can read about an account before it deletes anything. All three pause
+ * cases are readable; course ownership only for courses with `owner_actor_id` set (see
+ * `packages/core/src/deletion/pauses.ts`).
  */
 export function accountHoldings(
   input: { readonly accountId: string; readonly alias: string },
@@ -279,7 +298,7 @@ export function accountHoldings(
     )
     .all()
   return {
-    coursesWithLearnersNoCoAuthor: 0,
+    coursesWithLearnersNoCoAuthor: coursesPausing(db, input.accountId),
     groupsLedWithoutCoLeader,
     sharedPlansCopied: copied.length,
   }
