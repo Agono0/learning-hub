@@ -333,8 +333,7 @@ export const ar: Record<string, string> = {
   's4m.contrastingcases.04': 'دوّن التناقضات التي لاحظتها بين الخصائص السطحية والسلوك الحقيقي...',
   's4m.contrastingcases.05': 'التهيؤ للتعلم المستقبلي (PFL)',
   's4m.contrastingcases.prefill.metric': 'قاعدتي المخترعة',
-  's4m.contrastingcases.prefill.formula':
-    'اقسم الكتلة على الحجم لترى مدى تراصّ كل وحدة من الفراغ.',
+  's4m.contrastingcases.prefill.formula': 'اقسم الكتلة على الحجم لترى مدى تراصّ كل وحدة من الفراغ.',
   's4m.contrastingcases.prefill.notes':
     'مقارنة الطرفين النقيضين تُظهر أن الأجسام الثقيلة كقطع البلوط الكبيرة قد تطفو إذا شغلت حجمًا كافيًا، بينما يغرق الرصاص الصغير فورًا.',
   's4m.contrastingcases.06': '١. الحالات المتباينة والتمييز',
