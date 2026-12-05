@@ -42,7 +42,12 @@ const ICON = 'h-4 w-4 text-neutral-500 dark:text-neutral-400'
 const BODY_TEXT = 'text-neutral-600 dark:text-neutral-300'
 const FIELD_TEXT = 'font-mono text-neutral-700 dark:text-neutral-300'
 
-export function VaultMetadataNote({ locale = 'en' }: { locale?: string }) {
+/**
+ * `locale` is optional on purpose: the page renders this component with no prop, and
+ * `useAppTranslator` reads the reader's stored language when it is given undefined. Defaulting the
+ * prop to 'en' here pinned the whole note to English for an Arabic reader, whatever their setting.
+ */
+export function VaultMetadataNote({ locale }: { locale?: string }) {
   const { t } = useAppTranslator(locale)
   const [body, setBody] = useState<PolicyBody | null>(null)
   const [failed, setFailed] = useState(false)
