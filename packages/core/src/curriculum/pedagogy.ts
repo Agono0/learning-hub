@@ -457,7 +457,7 @@ export function publicMockExam(exam: MockExam): PublicMockExam {
   return {
     ...exam,
     questions: exam.questions.map((question) => {
-      const copy = { ...question } as MockQuestion & { answers?: string[]; correctIndex?: number }
+      const copy: Partial<MockQuestion> = { ...question }
       delete copy.answers
       delete copy.correctIndex
       return copy as PublicMockQuestion
