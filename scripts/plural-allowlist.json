@@ -181,5 +181,7 @@
   "vault.erase.log.checked": "a bare tally after a verb (\"checked {n}\") with no noun",
   "vault.shred.proof.ciphertextStep": "a count that follows a colon after a label; no counted noun after the number",
   "vault.shred.proof.keyStep": "a count that follows a colon after a label; no counted noun after the number",
-  "vaultitems.csv.column": "an index label (\"Column {n}: name\"); no noun agrees with it"
+  "vaultitems.csv.column": "an index label (\"Column {n}: name\"); no noun agrees with it",
+  "pln.mx.block": "an ordinal identifier (\"Block #3\"): the number names which block, it does not count blocks, so no Arabic noun agrees with it",
+  "pln.mx.blockMeta": "an ordinal identifier (\"Block #3\") beside a counted duration; the duration is pluralised, the block number names which block"
 }
