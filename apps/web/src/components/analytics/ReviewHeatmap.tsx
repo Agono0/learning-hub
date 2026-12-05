@@ -179,11 +179,7 @@ export function ReviewHeatmap() {
     const el = scroller.current
     if (!el) return
     const rtl = getComputedStyle(el).direction === 'rtl'
-    const edges = stripEdges(
-      stripMode.current,
-      el.scrollLeft,
-      el.scrollWidth - el.clientWidth,
-    )
+    const edges = stripEdges(stripMode.current, el.scrollLeft, el.scrollWidth - el.clientWidth)
     const sides = stripFadeSides(rtl, edges)
     const hint = edges.hiddenOlder || edges.hiddenNewer
     // A scroll event fires every frame; keep the same object when nothing changed so the panel
@@ -194,6 +190,15 @@ export function ReviewHeatmap() {
         : { left: sides.left, right: sides.right, hint },
     )
   }, [])
+
+  /**
+   * What a screen reader hears for one day in the month and week grids: the date and the count.
+   * A future day has no count yet, so it is read as its date alone.
+   */
+  const cellLabel = (cell: ReviewHeatmapCell) =>
+    cell.future
+      ? shapeDay(cell.day)
+      : t('s4.el.rh.cell', { date: shapeDay(cell.day), count: cell.value })
 
   // Open the year grid at its newest end, whichever side that is in this direction. Scrolled all
   // the way, not just until the newest cell is visible: the last month's label is centred on that
@@ -281,7 +286,12 @@ export function ReviewHeatmap() {
         <Skeleton className="h-24 w-full" />
       ) : (
         <>
-          <div role="img" aria-label={t(ariaKey, { from: q.data.from, to: q.data.to })}>
+          {/* The year grid is one picture. Month and week hold a real list of days, so they are a
+              group whose cells stay reachable to assistive technology. */}
+          <div
+            role={range === 'year' ? 'img' : 'group'}
+            aria-label={t(ariaKey, { from: q.data.from, to: q.data.to })}
+          >
             {grid.range === 'year' ? (
               <div className="flex items-start gap-1.5">
                 <div className="flex w-8 shrink-0 flex-col" style={{ paddingTop: MONTH_AXIS }}>
@@ -394,10 +404,13 @@ export function ReviewHeatmap() {
                       )}
                       style={shadeStyle(cell.level)}
                     >
-                      {fmt.number(Number(dayOfMonth(cell.day)), {
-                        minimumIntegerDigits: 2,
-                        useGrouping: false,
-                      })}
+                      <span aria-hidden>
+                        {fmt.number(Number(dayOfMonth(cell.day)), {
+                          minimumIntegerDigits: 2,
+                          useGrouping: false,
+                        })}
+                      </span>
+                      <span className="sr-only">{cellLabel(cell)}</span>
                     </div>
                   ))}
                 </div>
@@ -425,18 +438,21 @@ export function ReviewHeatmap() {
                     )}
                     style={shadeStyle(cell.level)}
                   >
-                    <span className="text-xs leading-none text-tertiary">
-                      {weekdayName(cell.row)}
+                    <span aria-hidden className="flex flex-col items-center gap-0.5">
+                      <span className="text-xs leading-none text-tertiary">
+                        {weekdayName(cell.row)}
+                      </span>
+                      <span className="text-xs leading-none text-tertiary tabular-nums">
+                        {fmt.number(Number(dayOfMonth(cell.day)), {
+                          minimumIntegerDigits: 2,
+                          useGrouping: false,
+                        })}
+                      </span>
+                      <span className="text-sm font-semibold leading-tight text-strong tabular-nums">
+                        {cell.future ? '·' : t('s4.el.rh.count', { count: cell.value })}
+                      </span>
                     </span>
-                    <span className="text-xs leading-none text-tertiary tabular-nums">
-                      {fmt.number(Number(dayOfMonth(cell.day)), {
-                        minimumIntegerDigits: 2,
-                        useGrouping: false,
-                      })}
-                    </span>
-                    <span className="text-sm font-semibold leading-tight text-strong tabular-nums">
-                      {cell.future ? '·' : t('s4.el.rh.count', { count: cell.value })}
-                    </span>
+                    <span className="sr-only">{cellLabel(cell)}</span>
                   </div>
                 ))}
               </div>
