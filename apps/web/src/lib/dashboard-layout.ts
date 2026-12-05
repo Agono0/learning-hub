@@ -226,7 +226,7 @@ export function useDashboardLayout(
       setLayouts(await listLayouts().catch(() => [] as LayoutSummaryRow[]))
       return res.doc
     },
-    [active, layouts, listLayouts],
+    [active, layouts, listLayouts, loadOne],
   )
 
   const reset = useCallback(async () => {

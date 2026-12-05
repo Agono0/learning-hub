@@ -127,6 +127,30 @@ function loadState(): FocusTimerState {
   }
 }
 
+/**
+ * The settlement for one block, a function of its arguments only, so it lives at module scope. Inside
+ * the provider it was rebuilt on every render, which meant the callback that calls it could not name
+ * it as a dependency without changing identity on every render too.
+ */
+async function settleSession(
+  from: FocusTimerState,
+  completed: boolean,
+  at: Date = from.endsAt ? new Date(from.endsAt) : new Date(),
+  actualOverride?: number,
+): Promise<FocusSettlement> {
+  const actualMinutes =
+    actualOverride ??
+    Math.max(0, Math.round((from.plannedMinutes * 60 - remainingSeconds(from, at)) / 60))
+  // A settlement that cannot reach the server is queued, not dropped: these minutes are
+  // the only record of a block the person actually sat through.
+  return settleFocusSession({
+    sessionId: from.serverSessionId ?? null,
+    actualMinutes,
+    completed,
+    leaks: from.leaks,
+  })
+}
+
 export function GlobalTimerProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<FocusTimerState>(idleTimerState)
   const [, setTick] = useState(0) // 1Hz re-render for the clock
