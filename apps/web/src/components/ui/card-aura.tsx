@@ -1,7 +1,8 @@
 'use client'
 
-import { useId, useMemo, type CSSProperties, type ReactNode } from 'react'
+import { useId, useMemo, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
+import { ambientShapesHidden, subscribeAmbientShapes } from '@/motion/use-ambient-shapes'
 import { cn } from './lib'
 
 /**
@@ -314,6 +315,10 @@ function clearOf(a: FieldShape, b: FieldShape): boolean {
 export function ShapeField() {
   const pathname = usePathname() ?? '/'
   const shapes = useMemo(() => scatterShapes(pathname), [pathname])
+  // A page with nothing for the shapes to sit behind withdraws the field, and it is then absent
+  // from the document rather than hidden in it (see `use-ambient-shapes`).
+  const hidden = useSyncExternalStore(subscribeAmbientShapes, ambientShapesHidden, () => false)
+  if (hidden) return null
   return (
     <div className="shape-field" aria-hidden="true" data-testid="shape-field">
       {shapes.map((item, i) => (

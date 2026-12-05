@@ -17,6 +17,7 @@ import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { SitesWorkspace } from '@/components/sites/SitesWorkspace'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import { useHideAmbientShapes } from '@/motion/use-ambient-shapes'
 import './sites-lane-catalogs'
 
 /** What the workspace lookup settled on: still running, failed, no workspace, or an id. */
@@ -50,12 +51,13 @@ export default function SitesPage() {
   }, [attempt])
 
   const retry = useCallback(() => setAttempt((count) => count + 1), [])
-  // Nothing to read here yet, so the page-level scatter stays quiet (see globals.css).
-  const emptyPage = lookup.kind !== 'ready'
+  // Until the lookup settles on a workspace there is nothing for the shapes to sit behind, so the
+  // field is withdrawn rather than left floating over the one message the page has.
+  useHideAmbientShapes('sites.page', lookup.kind !== 'ready')
 
   return (
     <MotionSurface id="sites.page" as="div" className="space-y-5 pb-8">
-      <div dir={dir} className="space-y-5" data-empty-page={emptyPage ? '' : undefined}>
+      <div dir={dir} className="space-y-5">
         <PageHeader
           title={t('l7.sites.page.title')}
           subtitle={t('l7.sites.page.subtitle')}

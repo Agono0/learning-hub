@@ -12,6 +12,7 @@ import { Plus } from 'lucide-react'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { switchingToViewWarns } from '@learning-hub/core/sites'
 import { Badge, Button, Callout, SelectField, Sheet, TextField, Toggle } from '@/ui'
+import { useHideAmbientShapes } from '@/motion/use-ambient-shapes'
 import { SiteNavPanel } from './SiteNavPanel'
 import { SiteReviewQueue } from './SiteReviewQueue'
 import {
@@ -59,6 +60,10 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
   }, [workspaceId])
   useEffect(load, [load])
 
+  // An empty list has no rows for the shapes to sit behind, so the field is withdrawn entirely
+  // rather than hidden: the row that stands in for the list is the only thing on the page.
+  useHideAmbientShapes('sites.list', list !== null && list.length === 0)
+
   const refresh = (site: SiteView) => {
     setOpen(site)
     setPendingView(false)
@@ -79,7 +84,6 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
       // pb-28 (112px) clears the floating add action when the list is scrolled to its end: the
       // button is 56px tall and sits 20px off the bottom, so it owns the last 76px of the window.
       className="space-y-4 pb-28"
-      data-empty-page={list !== null && list.length === 0 ? '' : undefined}
     >
       {error && <Callout tone="danger">{t('l7.common.error')}</Callout>}
       {list === null && !error && <p className="text-sm text-tertiary">{t('l7.common.loading')}</p>}
