@@ -79,7 +79,7 @@ async function addNote(over: Partial<typeof notes.$inferInsert>): Promise<number
 
 const titles = (kind: 'source' | 'note') =>
   listUntestedMaterial({ workspaceId: WS, limit: 50, db: db })
-    .filter((r) => r.kind === kind)
+    .items.filter((r) => r.kind === kind)
     .map((r) => r.title)
 
 describe('listUntestedMaterial — the zero-card filter', () => {
@@ -129,7 +129,7 @@ describe('listUntestedMaterial — the zero-card filter', () => {
 
 describe('listUntestedMaterial — ranking, excerpt, cap', () => {
   it('orders most-recently-opened first (sources by lastReadAt, notes by updatedAt)', async () => {
-    const listed = listUntestedMaterial({ workspaceId: WS, limit: 50, db: db })
+    const listed = listUntestedMaterial({ workspaceId: WS, limit: 50, db: db }).items
     const recencyOf = (r: { lastOpenedAt: string | null }) =>
       r.lastOpenedAt == null ? -1 : Date.parse(r.lastOpenedAt)
     for (let i = 1; i < listed.length; i++) {
@@ -142,14 +142,14 @@ describe('listUntestedMaterial — ranking, excerpt, cap', () => {
       content: 'fresh',
       lastReadAt: '2030-01-01T00:00:00.000Z',
     })
-    expect(listUntestedMaterial({ workspaceId: WS, limit: 50, db: db })[0]!.title).toBe(
+    expect(listUntestedMaterial({ workspaceId: WS, limit: 50, db: db }).items[0]!.title).toBe(
       'Opened just now',
     )
   })
 
   it('carries a trimmed excerpt and the deep link for each surface', async () => {
     const noteId = await addNote({ title: 'Excerpt note', content: '  line one\nline two  \n' })
-    const item = listUntestedMaterial({ workspaceId: WS, limit: 50, db: db }).find(
+    const item = listUntestedMaterial({ workspaceId: WS, limit: 50, db: db }).items.find(
       (r) => r.id === noteId && r.kind === 'note',
     )
     expect(item).toBeDefined()
@@ -157,7 +157,7 @@ describe('listUntestedMaterial — ranking, excerpt, cap', () => {
     expect(item!.href).toBe('/notes')
     expect(item!.lastOpenedAt).toBeTypeOf('string')
 
-    const sourceItem = listUntestedMaterial({ workspaceId: WS, limit: 50, db: db }).find(
+    const sourceItem = listUntestedMaterial({ workspaceId: WS, limit: 50, db: db }).items.find(
       (r) => r.kind === 'source',
     )
     expect(sourceItem!.href).toBe('/reading')
@@ -168,10 +168,32 @@ describe('listUntestedMaterial — ranking, excerpt, cap', () => {
     for (let i = 0; i < 25 - seeded; i++) {
       await addNote({ title: `Bulk note ${i}`, content: `bulk ${i}` })
     }
-    expect(listUntestedMaterial({ workspaceId: WS, limit: 50, db: db }).length).toBeGreaterThan(20)
-    expect(listUntestedMaterial({ workspaceId: WS, limit: 20, db: db })).toHaveLength(20)
-    expect(listUntestedMaterial({ workspaceId: WS, limit: 3, db: db })).toHaveLength(3)
+    expect(
+      listUntestedMaterial({ workspaceId: WS, limit: 50, db: db }).items.length,
+    ).toBeGreaterThan(20)
+    expect(listUntestedMaterial({ workspaceId: WS, limit: 20, db: db }).items).toHaveLength(20)
+    expect(listUntestedMaterial({ workspaceId: WS, limit: 3, db: db }).items).toHaveLength(3)
     // no-arg call uses the process-wide db (setDb above) and the default cap
-    expect(listUntestedMaterial({ workspaceId: WS })).toHaveLength(20)
+    expect(listUntestedMaterial({ workspaceId: WS }).items).toHaveLength(20)
+  })
+})
+
+describe('listUntestedMaterial — the notes half is the install workspace only', () => {
+  it('lists notes for the install workspace and excludes them for a tenant, saying so', async () => {
+    const tenant = 'ws-notes-half'
+    await addSource({ title: 'tenant read', workspaceId: tenant })
+    // Notes have no workspace column: this one belongs to the install, not to the tenant.
+    await addNote({ title: 'install note for notes-half' })
+
+    const own = listUntestedMaterial({ workspaceId: WS, db })
+    expect(own.notesExcluded).toBe(false)
+    expect(
+      own.items.some((i) => i.kind === 'note' && i.title === 'install note for notes-half'),
+    ).toBe(true)
+
+    const scoped = listUntestedMaterial({ workspaceId: tenant, db })
+    expect(scoped.notesExcluded).toBe(true)
+    // The tenant sees its own read, and none of the install's notes.
+    expect(scoped.items.map((i) => i.title)).toEqual(['tenant read'])
   })
 })

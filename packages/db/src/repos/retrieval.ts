@@ -51,7 +51,7 @@ export function listUntestedMaterial(opts: {
   workspaceId: string
   limit?: number
   db?: LearningHubDB
-}): UntestedMaterialItem[] {
+}): { items: UntestedMaterialItem[]; notesExcluded: boolean } {
   const db = opts.db ?? getDb()
   const limit = opts.limit ?? 20
   // Notes have no workspace column of their own: a note belongs to the install, so the notes half
@@ -100,7 +100,7 @@ export function listUntestedMaterial(opts: {
   `)
 
   const ranked = rankUntestedMaterial(rows, limit)
-  return ranked.map((r) => ({
+  const items = ranked.map((r) => ({
     kind: r.kind,
     id: r.id,
     // A blank title would fail the boundary schema (min 1) and take the whole panel down.
@@ -109,4 +109,6 @@ export function listUntestedMaterial(opts: {
     excerpt: (r.excerpt ?? '').trim().slice(0, EXCERPT_CHARS),
     href: hrefFor(r.kind),
   }))
+
+  return { items, notesExcluded: !includeNotes }
 }
