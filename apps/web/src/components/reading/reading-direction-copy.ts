@@ -1,3 +1,5 @@
+import { formatNumber } from '@learning-hub/core/i18n/index'
+
 /**
  * Copy for the three reading directions under review (`/reading?direction=a|b|c`).
  *
@@ -171,11 +173,19 @@ export const RESURFACE_DIRECTION_COPY = {
 export function directionCopy(
   table: { en: Record<string, string>; ar: Record<string, string> },
   lang: DirectionLang,
+  numerals?: string | null,
 ) {
   const dict = table[lang] ?? table.en
+  const locale = lang === 'ar' ? 'ar' : 'en'
   return (key: string, params?: Record<string, string | number>) => {
     const raw = dict[key] ?? table.en[key] ?? key
     if (!params) return raw
-    return raw.replace(/\{(\w+)\}/g, (_, name: string) => String(params[name] ?? `{${name}}`))
+    return raw.replace(/\{(\w+)\}/g, (_, name: string) => {
+      const value = params[name]
+      if (value === undefined) return `{${name}}`
+      // A count is a number on screen like any other, so it takes its digits from the stored
+      // `language.numerals` preference instead of always arriving in Latin.
+      return typeof value === 'number' ? formatNumber(value, locale, undefined, numerals) : String(value)
+    })
   }
 }

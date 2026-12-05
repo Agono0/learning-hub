@@ -22,7 +22,8 @@ import { BookOpen, ChevronDown, ListChecks, Plus, Sparkles, ArrowRight } from 'l
 import { Button, PageHeader, ProgressBar, Tabs } from '@/ui'
 // The barrel does not re-export Markdown on purpose (src/ui/index.ts:119); it is imported directly.
 import { Markdown } from '@/ui/Markdown'
-import { formatPercent } from '@learning-hub/core/i18n/index'
+import { formatPercent, withNumberingSystem } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
 import { READING_DIRECTION_COPY, directionCopy, type DirectionLang } from './reading-direction-copy'
 
@@ -64,14 +65,39 @@ function kindLabel(kind: string, t: (key: string) => string): string {
   return label === key ? kind : label
 }
 
-const pct = (value: number, lang: DirectionLang) =>
-  formatPercent(Math.max(0, Math.min(100, value)) / 100, lang === 'ar' ? 'ar' : 'en', { fractionDigits: 0 })
+/**
+ * A percentage on this page takes its digits from the stored `language.numerals` preference, like
+ * every other number in the app, so a reader who chose Arabic-Indic digits reads ٤١٪ rather than a
+ * Latin 41% inside Arabic. Unset ('auto') renders Latin, which is the app's shipped default.
+ */
+const pct = (value: number, lang: DirectionLang, numerals: string | null) => {
+  const formatted = formatPercent(
+    Math.max(0, Math.min(100, value)) / 100,
+    lang === 'ar' ? 'ar' : 'en',
+    { fractionDigits: 0 },
+    numerals,
+  )
+  // A number and its sign are one unit. With Latin digits inside Arabic the bidi algorithm lifts
+  // the % out of the number and sets it at the start of the line, so the label reads "% 41" with
+  // the sign on the wrong side of the word; the unit is isolated as one left-to-right run, the same
+  // rule the app applies to a number in Arabic text (`exam-rules/numerals.ts` isolateNumbers).
+  // Arabic-Indic digits carry their own mark and already stay together, so they are left as they are.
+  return lang === 'ar' && numerals !== 'arab' ? `\u2066${formatted}\u2069` : formatted
+}
 
-function lastOpened(value: string | null | undefined, never: string, lang: DirectionLang): string {
+function lastOpened(
+  value: string | null | undefined,
+  never: string,
+  lang: DirectionLang,
+  numerals: string | null,
+): string {
   if (!value) return never
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return never
-  return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', {
+  // The day number is a number too: it takes the stored digits, through the same numbering-system
+  // extension every core formatter uses. The month stays short and the year stays off, so a shelf
+  // row reads "1 Dec" rather than a date that has to wrap.
+  return new Intl.DateTimeFormat(withNumberingSystem(lang === 'ar' ? 'ar-EG' : 'en-GB', numerals), {
     day: 'numeric',
     month: 'short',
   }).format(date)
@@ -89,6 +115,7 @@ function ShelfList({
   onAddSource,
   c,
   lang,
+  numerals,
   t,
 }: {
   sources: DirectionSource[]
@@ -97,6 +124,7 @@ function ShelfList({
   onAddSource: () => void
   c: (key: string, params?: Record<string, string | number>) => string
   lang: DirectionLang
+  numerals: string | null
   t: (key: string) => string
 }) {
   return (
@@ -129,19 +157,19 @@ function ShelfList({
                   <span dir="auto" className="min-w-0 truncate text-sm font-medium text-body">
                     {source.title}
                   </span>
-                  <span className="shrink-0 text-xs text-tertiary">{pct(source.position, lang)}</span>
+                  <span className="shrink-0 text-xs text-tertiary">{pct(source.position, lang, numerals)}</span>
                 </div>
                 <div className="mt-1.5">
                   <ProgressBar
                     percent={source.position}
-                    label={c('a.progress', { percent: pct(source.position, lang) })}
+                    label={c('a.progress', { percent: pct(source.position, lang, numerals) })}
                     className="h-1"
                   />
                 </div>
                 <div className="mt-1 flex items-center justify-between gap-2 text-xs text-tertiary">
                   <span>{kindLabel(source.kind, t)}</span>
                   <span>
-                    {c('c.lastOpened')}: {lastOpened(source.lastReadAt, c('c.never'), lang)}
+                    {c('c.lastOpened')}: {lastOpened(source.lastReadAt, c('c.never'), lang, numerals)}
                   </span>
                 </div>
               </button>
@@ -155,7 +183,8 @@ function ShelfList({
 
 export function ReadingDirections(props: ReadingDirectionsProps) {
   const { variant, lang, sources, detail, onSelect, onContinue, onAddSource, t } = props
-  const c = directionCopy(READING_DIRECTION_COPY, lang)
+  const numerals = useStoredSetting<string>('language.numerals')
+  const c = directionCopy(READING_DIRECTION_COPY, lang, numerals)
   const [shelfOpen, setShelfOpen] = useState(false)
   // Direction A opens the study modes from the action row; a permanent strip above the passage
   // would compete with the passage for the top of the page, which is the thing A must not do.
@@ -203,13 +232,13 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
                 {source.title}
               </h2>
               <span className="text-xs text-tertiary">
-                {c('a.progress', { percent: pct(source.position, lang) })}
+                {c('a.progress', { percent: pct(source.position, lang, numerals) })}
               </span>
             </div>
             <div className="mt-2">
               <ProgressBar
                 percent={source.position}
-                label={c('a.progress', { percent: pct(source.position, lang) })}
+                label={c('a.progress', { percent: pct(source.position, lang, numerals) })}
                 className="h-1"
               />
             </div>
@@ -282,6 +311,7 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
               onAddSource={onAddSource}
               c={c}
               lang={lang}
+              numerals={numerals}
               t={t}
             />
           </div>
@@ -336,13 +366,13 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
                 {detail.source.title}
               </h2>
               <span className="shrink-0 text-xs text-tertiary">
-                {c('a.progress', { percent: pct(detail.source.position, lang) })}
+                {c('a.progress', { percent: pct(detail.source.position, lang, numerals) })}
               </span>
             </div>
             <div className="mt-2">
               <ProgressBar
                 percent={detail.source.position}
-                label={c('a.progress', { percent: pct(detail.source.position, lang) })}
+                label={c('a.progress', { percent: pct(detail.source.position, lang, numerals) })}
                 className="h-1"
               />
             </div>
@@ -389,7 +419,7 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
                     <span dir="auto" className="truncate">
                       {source.title}
                     </span>
-                    <span className="shrink-0 text-tertiary">{pct(source.position, lang)}</span>
+                    <span className="shrink-0 text-tertiary">{pct(source.position, lang, numerals)}</span>
                   </button>
                 </li>
               )
@@ -431,13 +461,13 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
               {recent.title}
             </h2>
             <span className="text-xs text-tertiary">
-              {c('a.progress', { percent: pct(recent.position, lang) })}
+              {c('a.progress', { percent: pct(recent.position, lang, numerals) })}
             </span>
           </div>
           <div className="mt-2">
             <ProgressBar
               percent={recent.position}
-              label={c('a.progress', { percent: pct(recent.position, lang) })}
+              label={c('a.progress', { percent: pct(recent.position, lang, numerals) })}
               className="h-1"
             />
           </div>
@@ -455,6 +485,7 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
         onAddSource={onAddSource}
         c={c}
         lang={lang}
+        numerals={numerals}
         t={t}
       />
 
