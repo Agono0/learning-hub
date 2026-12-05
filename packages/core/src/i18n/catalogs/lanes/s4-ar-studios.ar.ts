@@ -918,7 +918,7 @@ export const ar: Record<string, string> = {
   's4m.inquirystudio.36': 'عدّل افتراضًا ثانويًا مع إبقاء الفرضية الأساسية كما هي.',
   's4m.inquirystudio.37': 'إعادة تفسير البيانات',
   's4m.inquirystudio.38': 'برّر الملاحظة على أنها تدعم فكرتك الأصلية.',
-  's4m.inquirystudio.39': 'التعليق مؤقتًا',
+  's4m.inquirystudio.39': 'التعليق المؤقت',
   's4m.inquirystudio.40': 'أقرّ بالتناقض لكن أجّل مراجعة النموذج.',
   's4m.inquirystudio.41': 'استبعاد النطاق',
   's4m.inquirystudio.42': 'ادّعِ أن هذه الملاحظة تقع خارج حدود النظرية.',
