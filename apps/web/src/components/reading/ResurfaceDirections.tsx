@@ -10,7 +10,7 @@
  * records (when it was last kept, or that this is the first time it is shown).
  */
 import React, { useState } from 'react'
-import { Check, Plus, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { Button, PageHeader, Tabs } from '@/ui'
 import { MotionSurface } from '@/motion'
 import {
@@ -64,7 +64,7 @@ function QueueMarks({ total, decided, label }: { total: number; decided: number;
       {Array.from({ length: Math.max(total, 1) }, (_, index) => (
         <span
           key={index}
-          className={`h-1.5 rounded-full transition-[width,background-color] duration-200 ${
+          className={`h-1.5 rounded-full transition-[width,background-color] duration-(--duration-base) ${
             index < decided
               ? 'w-1.5 bg-ac-text/60'
               : index === decided
