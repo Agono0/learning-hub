@@ -1031,7 +1031,7 @@ export const en: Record<string, string> = {
   'settings.appearance.contrastMarks.summaryShared':
     'Every theme misses {level} on the same things: {areas}. That is a palette decision, not a theme-by-theme one.',
   'settings.appearance.contrastMarks.summaryMixed':
-    'Some themes miss {level} on {count} checks between them. The details are below.',
+    'Some themes miss {level} on {count, plural, zero {no checks} one {# check} two {# checks} few {# checks} many {# checks} other {# checks}} between them. The details are below.',
   'settings.appearance.contrastMarks.details': 'See which checks, and by how much',
   'settings.appearance.contrastMarks.heading': 'Themes at this level',
   'settings.appearance.contrastMarks.passes': 'Meets {level}',
@@ -1385,8 +1385,10 @@ export const en: Record<string, string> = {
   'pagesWs.trash': 'Move to trash',
   'pagesWs.moveUnder': 'Move under page',
   'pagesWs.movePage': 'Move page',
-  'pagesWs.trashCount': 'Trash ({count})',
-  'pagesWs.backlinks': 'Backlinks ({count})',
+  'pagesWs.trashCount':
+    'Trash ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
+  'pagesWs.backlinks':
+    'Backlinks ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
   'pagesWs.snapshot': 'Read-only snapshot. Changes in Notes do not update this copy.',
   'pagesWs.bodyError': '{error}. Metadata is still available.',
   'pagesWs.noBacklinks': 'No incoming page references.',
@@ -1422,7 +1424,8 @@ export const en: Record<string, string> = {
   'pagesWs.snapDesc': 'Originals stay in Notes.',
   'pagesWs.snapConfirm': 'Create snapshots',
   'pagesWs.wsName': 'Workspace name',
-  'pagesWs.snapCreated': 'Created {count} note snapshots. Notes remains authoritative.',
+  'pagesWs.snapCreated':
+    'Created {count, plural, zero {no} one {#} two {#} few {#} many {#} other {#}} note snapshots. Notes remains authoritative.',
   'designer.selection.lockedStayed': 'A locked block stayed.',
   'designer.code.label': 'Code',
   'designer.code.copy': 'Copy this code',
@@ -1554,8 +1557,10 @@ export const en: Record<string, string> = {
   'rooms.code.label': 'Room code',
   'rooms.code.copy': 'Copy room code',
   'rooms.leave': 'Leave room',
-  'rooms.participants': 'Active participants ({count})',
-  'rooms.participants.cards': '{count} cards',
+  'rooms.participants':
+    'Active participants ({count, plural, zero {no one} one {# person} two {# people} few {# people} many {# people} other {# people}})',
+  'rooms.participants.cards':
+    '{count, plural, zero {no cards} one {# card} two {# cards} few {# cards} many {# cards} other {# cards}}',
   'rooms.chat.title': 'Room chat and motivations',
   'rooms.guild.totalXp': '{xp} Total XP',
   'rooms.guild.memberXp': '{xp} XP',
@@ -1678,8 +1683,10 @@ export const en: Record<string, string> = {
   'settings.scheduler.reviewTarget': 'Daily review target',
   'settings.scheduler.reviewTargetHint':
     'The Today review ring fills to this many reviews. Default 20.',
-  'settings.scheduler.format.min': '{count} min',
-  'settings.scheduler.format.reviews': '{count} reviews',
+  'settings.scheduler.format.min':
+    '{count, plural, zero {0 min} one {# min} two {# min} few {# min} many {# min} other {# min}}',
+  'settings.scheduler.format.reviews':
+    '{count, plural, zero {no reviews} one {# review} two {# reviews} few {# reviews} many {# reviews} other {# reviews}}',
   'settings.appearance.heading': 'Appearance',
   'settings.appearance.theme': 'Theme',
   'settings.appearance.themeHint': 'Dark, Light, or follow your OS color scheme automatically.',
@@ -1718,14 +1725,16 @@ export const en: Record<string, string> = {
     ' Existing reviewed cards will be rescheduled from the revlog history.',
   'settings.fsrs.resetDialog.cancel': 'Keep my weights',
   'settings.fsrs.msg.reset': 'Reset to FSRS-6 defaults{suffix}.',
-  'settings.fsrs.msg.rescheduled': ' ({count} cards rescheduled)',
+  'settings.fsrs.msg.rescheduled':
+    ' ({count, plural, zero {no cards} one {# card} two {# cards} few {# cards} many {# cards} other {# cards}} rescheduled)',
   'settings.fsrs.msg.saved': 'Saved 21 custom weights{suffix}.',
   'settings.fsrs.msg.need':
     'Need at least {min} spaced transitions to personalize weights (currently {current}).',
   'settings.fsrs.msg.alreadyOptimal':
     'Default FSRS-6 weights already match or beat personalized fit on your current history.',
   'settings.fsrs.msg.personalized': 'Personalized 21 FSRS-6 weights{suffix}.',
-  'settings.fsrs.msg.personalizedRescheduled': ' and rescheduled {count} cards',
+  'settings.fsrs.msg.personalizedRescheduled':
+    ' and rescheduled {count, plural, zero {no cards} one {# card} two {# cards} few {# cards} many {# cards} other {# cards}}',
   'settings.fsrs.msg.failed': 'FSRS parameter update failed',
   'settings.reminders.heading': 'Reminders & Push Notifications',
   'settings.reminders.openCenter': 'Open Notification Center for per-channel control',
@@ -1743,7 +1752,8 @@ export const en: Record<string, string> = {
   'settings.reminders.kind.streak_saver': 'Streak saver (evening warning)',
   'settings.reminders.kind.break_reminder': 'Focus break (after 50m work)',
   'settings.reminders.kind.curriculum_nudge': 'Curriculum nudge (2+ days dormant)',
-  'settings.reminders.format.perDay': '{count} / day',
+  'settings.reminders.format.perDay':
+    '{count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}} / day',
   'settings.reminders.test.send': 'Send test notification',
   'settings.reminders.test.sending': 'Sending test notification…',
   'settings.reminders.test.title': 'Learning HUB Reminder',
@@ -1847,7 +1857,8 @@ export const en: Record<string, string> = {
   'settings.anki.test.unreachable': 'Could not reach AnkiConnect on 127.0.0.1:8765.',
   'settings.anki.test.loopbackUnreachable':
     'AnkiConnect loopback unreachable. Ensure Anki is running with AnkiConnect add-on (2055492159).',
-  'settings.anki.mapped': '{count} mapped cards synchronized',
+  'settings.anki.mapped':
+    '{count, plural, zero {none} one {# card} two {# cards} few {# cards} many {# cards} other {# cards}} mapped cards synchronized',
   'settings.world.heading': '3D Forest of Focus & Timers',
   'settings.world.badge': 'Three.js Low-Poly',
   'settings.world.intro':
@@ -2006,7 +2017,8 @@ export const en: Record<string, string> = {
   'dash.loop.cardsDue': '{count, plural, one {# card due} other {# cards due}}',
   'dash.loop.allClearRing': 'All clear — no cards due right now',
   'dash.loop.reviewsToday': 'Reviews today',
-  'dash.loop.pastTarget': '{count} reviews today, past the target of {target}',
+  'dash.loop.pastTarget':
+    '{count, plural, zero {no reviews} one {# review} two {# reviews} few {# reviews} many {# reviews} other {# reviews}} today, past the target of {target}',
   'dash.loop.ofTarget': '{count} of {target} reviews today',
   'dash.focusBadge.planned': 'Focus running · {minutes} min',
   'dash.focusBadge.overrun': 'Focus running · overrun',
@@ -2125,7 +2137,8 @@ export const en: Record<string, string> = {
   'dash.glimpse.overdue': 'Overdue',
   'dash.glimpse.overdueLower': 'overdue',
   'dash.glimpse.today': 'today',
-  'dash.glimpse.plus7': '+{days}d',
+  'dash.glimpse.plus7':
+    '+{days, plural, zero {no days} one {#d} two {#d} few {#d} many {#d} other {#d}}',
   'dash.quick.title': '{seconds}-second review',
   'dash.quick.graded':
     '{count, plural, zero {none graded} one {# graded} two {# graded} few {# graded} many {# graded} other {# graded}}',
