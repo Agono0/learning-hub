@@ -262,6 +262,10 @@ const SWEPT = [
   'collab.presence.tabs',
   'collab.search.export.left-out',
   'collab.search.export.too-many',
+  's4l.audio-commute.graded',
+  's4l.audio-commute.scheduled',
+  's4l.audio-commute.gradeFailed',
+  's4l.audio-commute.tmrQueued',
 ]
 
 const arabic = (key: string): string => {
@@ -409,5 +413,27 @@ describe('swept Arabic count messages', () => {
     )
     expect(say('collab.presence.tabs', 2)).toBe('علامتا تبويب')
     expect(say('collab.search.export.too-many', 2)).toContain('على صفين')
+  })
+  it('agrees the noun in the s4l audio-commute studio', () => {
+    expect(say('s4l.audio-commute.graded', 1)).toBe('قُيّمت بطاقة واحدة دون استخدام يديك.')
+    expect(say('s4l.audio-commute.graded', 2)).toBe('قُيّمت بطاقتان دون استخدام يديك.')
+    expect(say('s4l.audio-commute.graded', 11)).toBe('قُيّمت 11 بطاقةً دون استخدام يديك.')
+    expect(say('s4l.audio-commute.graded', 100)).toBe('قُيّمت 100 بطاقة دون استخدام يديك.')
+    expect(say('s4l.audio-commute.scheduled', 2)).toBe('جُدولت بطاقتان وفق FSRS')
+    expect(say('s4l.audio-commute.scheduled', 11)).toBe('جُدولت 11 بطاقةً وفق FSRS')
+    expect(say('s4l.audio-commute.scheduled', 100)).toBe('جُدولت 100 بطاقة وفق FSRS')
+    expect(say('s4l.audio-commute.gradeFailed', 2)).toBe(
+      'تعذّرت جدولة بطاقتين (ربما حُذفت البطاقتان؟)',
+    )
+    expect(say('s4l.audio-commute.gradeFailed', 11)).toBe(
+      'تعذّرت جدولة 11 بطاقةً (ربما حُذفت البطاقة؟)',
+    )
+    expect(say('s4l.audio-commute.gradeFailed', 100)).toBe(
+      'تعذّرت جدولة 100 بطاقة (ربما حُذفت البطاقة؟)',
+    )
+    expect(say('s4l.audio-commute.tmrQueued', 1)).toBe(
+      'أُضيفت بطاقة واحدة إلى إعادة النوم الليلة',
+    )
+    expect(say('s4l.audio-commute.tmrQueued', 100)).toBe('أُضيفت 100 بطاقة إلى إعادة النوم الليلة')
   })
 })

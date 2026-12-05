@@ -178,10 +178,14 @@ export const ar: Record<string, string> = {
   's4l.audio-commute.resume': 'متابعة',
   's4l.audio-commute.beatsHint':
     'اختياري. استخدم سماعات الرأس: الإيقاعات الثنائية تحتاج قناتين منفصلتين لليمين واليسار.',
-  's4l.audio-commute.graded': 'قيّمت {count} بطاقة دون استخدام يديك.',
-  's4l.audio-commute.scheduled': 'جُدولت {count} وفق FSRS',
-  's4l.audio-commute.gradeFailed': 'تعذّرت جدولة {count} (ربما حُذفت البطاقة؟)',
-  's4l.audio-commute.tmrQueued': 'أُضيفت {count} إلى إعادة النوم الليلة',
+  's4l.audio-commute.graded':
+    '{count, plural, zero {لم تُقيَّم أي بطاقة دون استخدام يديك.} one {قُيّمت بطاقة واحدة دون استخدام يديك.} two {قُيّمت بطاقتان دون استخدام يديك.} few {قُيّمت # بطاقات دون استخدام يديك.} many {قُيّمت # بطاقةً دون استخدام يديك.} other {قُيّمت # بطاقة دون استخدام يديك.}}',
+  's4l.audio-commute.scheduled':
+    '{count, plural, zero {لم تُجدول أي بطاقة وفق FSRS} one {جُدولت بطاقة واحدة وفق FSRS} two {جُدولت بطاقتان وفق FSRS} few {جُدولت # بطاقات وفق FSRS} many {جُدولت # بطاقةً وفق FSRS} other {جُدولت # بطاقة وفق FSRS}}',
+  's4l.audio-commute.gradeFailed':
+    '{count, plural, zero {لم تتعذّر جدولة أي بطاقة (ربما حُذفت البطاقة؟)} one {تعذّرت جدولة بطاقة واحدة (ربما حُذفت البطاقة؟)} two {تعذّرت جدولة بطاقتين (ربما حُذفت البطاقتان؟)} few {تعذّرت جدولة # بطاقات (ربما حُذفت البطاقات؟)} many {تعذّرت جدولة # بطاقةً (ربما حُذفت البطاقة؟)} other {تعذّرت جدولة # بطاقة (ربما حُذفت البطاقة؟)}}',
+  's4l.audio-commute.tmrQueued':
+    '{count, plural, zero {لم تُضف أي بطاقة إلى إعادة النوم الليلة} one {أُضيفت بطاقة واحدة إلى إعادة النوم الليلة} two {أُضيفت بطاقتان إلى إعادة النوم الليلة} few {أُضيفت # بطاقات إلى إعادة النوم الليلة} many {أُضيفت # بطاقةً إلى إعادة النوم الليلة} other {أُضيفت # بطاقة إلى إعادة النوم الليلة}}',
   's4l.audio-commute.warnings': 'تنبيهات إدارية: {list}',
   's4l.weekly.range': 'من {start} إلى {end} · آخر 7 أيام محلية',
   's4l.weekly.rangeShort': 'آخر 7 أيام محلية',
