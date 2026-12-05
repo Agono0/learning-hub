@@ -26,6 +26,7 @@ import {
   TrendingDown,
   TrendingUp,
 } from 'lucide-react'
+import './lane-catalogs/s54-hud-keys'
 
 export interface CognitiveLoadFlowHUDProps {
   evaluation: ComprehensiveCognitiveLoadEvaluation
