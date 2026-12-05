@@ -1,7 +1,7 @@
 // Run: node --test scripts/ci-changes.test.mjs
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { UI_SHARDS, plan } from './ci-changes.mjs'
+import { UI_SHARDS, plan, releasePlan } from './ci-changes.mjs'
 
 const W = [
   {
@@ -220,4 +220,91 @@ test('mixed dev and production specs preserve the production selection', () => {
   assert.equal(r.a11y_dev, 'true')
   assert.equal(r.ui_specs, 'tests/ui/review.spec.ts')
   assert.equal(r.ui_mode, 'specs')
+})
+
+// release-ci.yml's job gates. One line per job, from the same classification, so a release run
+// skips only what the changed paths cannot reach.
+const release = (files, extra = {}) =>
+  releasePlan(files, { workspaces: W, exists: () => true, ...extra })
+const RELEASE_JOBS = [
+  'static',
+  'lint',
+  'checks',
+  'unit',
+  'dom',
+  'e2e',
+  'build',
+  'export',
+  'render',
+  'ui',
+  'ui_dev_share',
+  'prod_checks',
+  'route_sweep',
+  'ui_dev_a11y',
+]
+
+test('release plan: docs only runs no job at all', () => {
+  const r = release(['docs/ci-notes.md'])
+  assert.equal(r.scope, 'affected')
+  for (const job of RELEASE_JOBS) assert.equal(r[job], 'false', job)
+})
+
+test('release plan: a lockfile, the workflow, the planner or no base runs every job', () => {
+  for (const [files, extra] of [
+    [['bun.lock'], {}],
+    [['.github/workflows/release-ci.yml'], {}],
+    [['scripts/ci-changes.mjs'], {}],
+    [[], { full: true }],
+  ]) {
+    const r = release(files, extra)
+    assert.equal(r.scope, 'full', files.join(',') || 'no base')
+    for (const job of RELEASE_JOBS) assert.equal(r[job], 'true', `${job} for ${files.join(',')}`)
+  }
+})
+
+test('release plan: native shell only builds the export, never the browser suites', () => {
+  const r = release(['apps/native/src-tauri/src/focus.rs'])
+  assert.equal(r.export, 'true')
+  for (const job of ['ui', 'build', 'render', 'route_sweep', 'dom', 'e2e', 'prod_checks']) {
+    assert.equal(r[job], 'false', job)
+  }
+})
+
+test('release plan: web UI code runs every job that looks at the web app', () => {
+  const r = release(['apps/web/src/ui/Menu.tsx'])
+  for (const job of RELEASE_JOBS) assert.equal(r[job], 'true', job)
+})
+
+test('release plan: one changed spec runs one shard and skips the dev-only lanes', () => {
+  const r = release(['apps/web/tests/ui/notes-guard.spec.ts'])
+  assert.equal(r.ui, 'true')
+  assert.equal(r.ui_mode, 'specs')
+  assert.equal(r.build, 'true')
+  for (const job of ['ui_dev_share', 'prod_checks', 'render', 'route_sweep', 'ui_dev_a11y']) {
+    assert.equal(r[job], 'false', job)
+  }
+})
+
+test('release plan: a cli change runs the e2e suite, not the browser suites', () => {
+  const r = release(['apps/cli/src/index.ts'])
+  assert.equal(r.e2e, 'true')
+  for (const job of ['ui', 'build', 'render', 'prod_checks']) assert.equal(r[job], 'false', job)
+})
+
+test('release plan: export-only turns off every job but the export guard', () => {
+  // What a push to main asks for (release-ci.yml, `on.push` -> the plan job's --export-only). The
+  // trigger's `paths:` filter already said the change can reach the static export, so the export
+  // job is the only one worth a runner. A second 'true' here means a main push quietly became a
+  // release run again.
+  const r = release(['apps/web/src/ui/Menu.tsx'], { exportOnly: true })
+  assert.equal(r.export, 'true')
+  assert.equal(r.scope, 'export-only')
+  assert.equal(r.ui_mode, 'none')
+  for (const job of RELEASE_JOBS.filter((j) => j !== 'export')) assert.equal(r[job], 'false', job)
+})
+
+test('release plan: export-only does not depend on what changed', () => {
+  for (const files of [[], ['docs/readme.md'], ['apps/web/src/ui/Menu.tsx']]) {
+    assert.equal(release(files, { exportOnly: true }).export, 'true')
+  }
 })

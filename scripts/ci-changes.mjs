@@ -10,6 +10,7 @@
  *   node scripts/ci-changes.mjs --base <sha> [--head <ref>] [--github-output]
  *   node scripts/ci-changes.mjs --base <sha> --list lint|format|specs
  *   node scripts/ci-changes.mjs --full            (no usable base: run everything)
+ *   node scripts/ci-changes.mjs --release --export-only   (a push to main: the export job alone)
  *
  * Safety rules (a wrong "skip" is worse than a slow run):
  *   - an unknown top-level file, a lockfile, a root config, or this planner and
@@ -205,6 +206,7 @@ export function plan(files, opts = {}) {
 
   return {
     a11y_dev: String(a11yDev),
+    web_affected: String(webAffected),
     docs_only: String(!code),
     code: String(code),
     full: String(full),
@@ -224,6 +226,75 @@ export function plan(files, opts = {}) {
     native_bundle: String(nativeBundle),
     render: String(render),
   }
+}
+
+/**
+ * The release pipeline's job gates, from the same classification as the push/PR planner above.
+ *
+ * release-ci.yml runs every job it has on a tag; on a manual dispatch it asks this function which
+ * jobs the branch's own diff can affect. The mapping is one line per job and is meant to be read
+ * against the job list in release-ci.yml:
+ *
+ *   job           runs when
+ *   static        any non-docs change (typecheck)
+ *   lint          any non-docs change (eslint + prettier, cached by file content)
+ *   checks        any non-docs change (the repo-check runner)
+ *   unit          a workspace with a test script is affected, or full
+ *   dom           the web app or a package it depends on is affected (happy-dom suite)
+ *   e2e           the e2e tier is affected, or a spawned workspace (cli, mcp, server, worker) moved
+ *   build         a browser suite will consume the production build
+ *   export        the web app, its dependencies or the native shell moved
+ *   render        apps/web/app or apps/web/src moved (the route sweep and pixel baselines)
+ *   ui            the browser suite runs in full or one-spec mode
+ *   ui_dev_share  a full browser run (the share wizard needs dev mode, not the production build)
+ *   prod_checks   a full browser run (production visual pass + pinned-fetch smoke)
+ *   route_sweep   the same paths as render
+ *   ui_dev_a11y   a full run, or a change under the a11y fixtures / UI source they exercise
+ *
+ * The safe default is the same as the planner's: a lockfile, a root config, an unknown root file,
+ * this script, release-ci.yml itself, or no usable base runs every job. A wrong skip is worse than
+ * a slow run, and this function is the only place a release run decides to skip anything.
+ *
+ * @param {string[]} files changed files, repo-relative, forward slashes
+ * @param {{workspaces?: ReturnType<typeof readWorkspaces>, full?: boolean, exists?: (f: string) => boolean}} [opts]
+ */
+export function releasePlan(files, opts = {}) {
+  // This workflow and the setup action every job uses are part of the pipeline's own definition,
+  // so a change to either one runs every job. (ci.yml keeps its own narrower rule for its own
+  // file: see isFullTrigger.)
+  const selfChanged = [...new Set(files)].some(
+    (f) => f === '.github/workflows/release-ci.yml' || f.startsWith('.github/actions/'),
+  )
+  const base = plan(files, selfChanged ? { ...opts, full: true } : opts)
+  const yes = (v) => String(v === true || v === 'true')
+  const full = base.full === 'true'
+  const uiFull = base.ui_mode === 'full'
+  const out = {
+    scope: full ? 'full' : 'affected',
+    static: yes(base.code),
+    lint: yes(base.code),
+    checks: yes(base.code),
+    unit: yes(base.unit),
+    dom: yes(base.web_affected),
+    e2e: yes(base.e2e_mode !== 'none'),
+    build: yes(base.build),
+    export: yes(base.native_bundle),
+    render: yes(base.render),
+    ui: yes(base.ui_mode !== 'none'),
+    ui_dev_share: yes(uiFull),
+    prod_checks: yes(uiFull),
+    route_sweep: yes(base.render),
+    ui_dev_a11y: yes(base.a11y_dev),
+    ui_mode: base.ui_mode,
+  }
+  if (!opts.exportOnly) return out
+  // A push to main exists for one reason: prove that the static export still builds from this tree
+  // and still ships no raw translation keys. The trigger's `paths:` filter is the gate that says a
+  // changed file can reach the export (release-ci.yml, `on.push.paths`), so `export` is the only
+  // job that has to run; every other job here belongs to a release. If this ever returns a second
+  // 'true', a main push has quietly turned back into a release run.
+  const off = Object.fromEntries(Object.keys(out).map((k) => [k, 'false']))
+  return { ...off, scope: 'export-only', export: 'true', ui_mode: 'none' }
 }
 
 const LINTABLE = /\.(?:[cm]?[jt]sx?)$/
@@ -247,6 +318,8 @@ function parseArgs(argv) {
     else if (a === '--list') args.list = argv[++i]
     else if (a === '--full') args.full = true
     else if (a === '--github-output') args.githubOutput = true
+    else if (a === '--release') args.release = true
+    else if (a === '--export-only') args.exportOnly = true
     else throw new Error(`unknown argument: ${a}`)
   }
   return args
@@ -254,6 +327,19 @@ function parseArgs(argv) {
 
 function main() {
   const args = parseArgs(process.argv.slice(2))
+
+  if (args.exportOnly) {
+    // No diff and no base: `paths:` on the push trigger has already decided this run can reach the
+    // export, so there is nothing to work out. Prints the same shape as a normal plan.
+    const result = releasePlan([], { exportOnly: true })
+    const lines = Object.entries(result).map(([k, v]) => `${k}=${v}`)
+    for (const l of lines) console.log(l)
+    if (args.githubOutput && process.env.GITHUB_OUTPUT) {
+      appendFileSync(process.env.GITHUB_OUTPUT, `${lines.join('\n')}\n`)
+    }
+    return
+  }
+
   let files = []
   let full = Boolean(args.full)
   const base = args.base
@@ -278,7 +364,7 @@ function main() {
     return
   }
 
-  const result = plan(files, { full })
+  const result = args.release ? releasePlan(files, { full }) : plan(files, { full })
   const lines = Object.entries(result).map(([k, v]) => `${k}=${v}`)
   console.log(`files changed: ${files.length}${full ? ' (full run)' : ''}`)
   for (const l of lines) console.log(l)
