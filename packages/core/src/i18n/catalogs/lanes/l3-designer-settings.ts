@@ -2061,6 +2061,7 @@ export const en: Record<string, string> = {
   'dash.widget.timer': 'Focus timer',
   'dash.widget.open-loops': 'Open loops',
   'dash.widget.quote': 'Daily quote',
+  'dash.widget.recent-pinned': 'Recent and pinned',
   'dash.widget.agenda': "Today's agenda",
   'dash.widget.timeline': 'Activity',
   'dash.widget.insights': 'Insights',
