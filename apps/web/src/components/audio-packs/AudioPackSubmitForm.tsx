@@ -10,6 +10,7 @@
  * the submit route already enforce; nothing is invented here.
  */
 import { useState } from 'react'
+import './audio-packs-lane-catalogs'
 
 export interface PackSubmissionBody {
   manifest: unknown

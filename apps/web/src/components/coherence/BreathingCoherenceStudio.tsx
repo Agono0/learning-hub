@@ -22,12 +22,13 @@ import {
   evaluateBreathCycle,
   type BreathingProtocol,
 } from '@learning-hub/core/coherence'
-import { hapticLight, hapticMedium } from '../platform/haptics'
-import { getSharedAudioContext } from '../lib/audio-graph'
-import { cx } from '../ui/cx'
+import { hapticLight, hapticMedium } from '../../platform/haptics'
+import { getSharedAudioContext } from '../../lib/audio-graph'
+import { cx } from '../../ui/cx'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/ui/lane-catalogs/s61-coherence-studio'
+import './coherence-lane-catalogs'
 
 export interface BreathingCoherenceStudioProps {
   onNavigateToReview?: () => void

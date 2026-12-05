@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
 import { Button } from '@/ui'
-import { BreathingCoherenceStudio } from '@/components/BreathingCoherenceStudio'
+import { BreathingCoherenceStudio } from '@/components/coherence/BreathingCoherenceStudio'
 
 function Host() {
   const [open, setOpen] = useState(true)
