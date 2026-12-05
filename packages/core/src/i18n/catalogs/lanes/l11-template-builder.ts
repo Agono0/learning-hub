@@ -22,6 +22,10 @@ export const en: Record<string, string> = {
   'template.studio.dropped':
     '{count, plural, one {# draft was skipped because it is damaged.} other {# drafts were skipped because they are damaged.}}',
   'template.studio.saveFailed': 'Could not save on this device. Free some space and try again.',
+  'template.studio.serverSaveFailed':
+    'Could not save this draft to the server. It is still on this device.',
+  'template.studio.serverDeleteFailed':
+    'Could not delete this draft on the server. It is still there.',
   'template.studio.updated': 'Edited {when}',
   'template.starter.blank': 'Blank page',
   'template.starter.blank.desc': 'An empty page to build on.',
