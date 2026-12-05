@@ -219,6 +219,40 @@ async function shootOne(browser, job, preset, state, size, theme) {
     ...(job.locale ? { locale: job.locale } : {}),
     ...(job.storageState ? { storageState: job.storageState } : {}),
   })
+  // A fixture that answers inside the page (`window.fetch = ...`, as support-fixtures.js does) never
+  // reaches the network, so the request listener below cannot see it. Wrap whatever gets assigned to
+  // window.fetch, and XMLHttpRequest, so the write is recorded before any stub answers it.
+  await context.addInitScript(() => {
+    const seen = (window.__wireCalls = [])
+    const note = (input, init) => {
+      const method = String(
+        init?.method || (typeof input === 'object' && input?.method) || 'GET',
+      ).toUpperCase()
+      if (method === 'GET' || method === 'HEAD') return
+      const raw = typeof input === 'string' ? input : (input?.url ?? String(input))
+      let path = raw
+      try {
+        path = new URL(raw, location.href).pathname
+      } catch {}
+      seen.push({ method, path })
+    }
+    let current = window.fetch
+    Object.defineProperty(window, 'fetch', {
+      configurable: true,
+      get: () => (input, init) => {
+        note(input, init)
+        return current.call(window, input, init)
+      },
+      set: (next) => {
+        current = next
+      },
+    })
+    const open = XMLHttpRequest.prototype.open
+    XMLHttpRequest.prototype.open = function (method, url, ...rest) {
+      note(String(url), { method })
+      return open.call(this, method, url, ...rest)
+    }
+  })
   const page = await context.newPage()
   // Every non-GET request the browser itself sends, whatever the page records: a fixture that
   // answers inside the page never reaches here (its own recorder covers it), but a page that really
@@ -308,6 +342,7 @@ async function shootOne(browser, job, preset, state, size, theme) {
   // The requests the page sent, read before the page goes away: a write a preset claims is asserted
   // against these (write-proofs.mjs), not against what the page drew.
   const recorded = await page.evaluate(readRecordedCalls).catch(() => null)
+  wire.push(...((await page.evaluate(() => window.__wireCalls || []).catch(() => [])) || []))
   await context.close()
 
   const failures = []
