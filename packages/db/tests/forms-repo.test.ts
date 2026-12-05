@@ -281,28 +281,31 @@ describe('the inbox (FRS-002)', () => {
 })
 
 describe('drafts (FFM-004)', () => {
-  it('saves, resumes, expires and deletes a draft', () => {
+  it('issues a token, then resumes, expires and deletes that draft', () => {
     const form = makeForm()
-    saveFormDraft(form.id, 'draft-token', { p1: 'half' }, 30, db)
+    const token = saveFormDraft(form.id, { p1: 'half' }, 30, db) ?? ''
+    expect(token).not.toBe('')
     const now = new Date().toISOString()
-    expect(getFormDraft('draft-token', now, db)?.answers).toEqual({ p1: 'half' })
+    expect(getFormDraft(token, now, db)?.answers).toEqual({ p1: 'half' })
     const future = new Date(Date.now() + 31 * 24 * 3600 * 1000).toISOString()
-    expect(getFormDraft('draft-token', future, db)).toBeNull()
-    deleteFormDraft('draft-token', db)
-    expect(getFormDraft('draft-token', now, db)).toBeNull()
+    expect(getFormDraft(token, future, db)).toBeNull()
+    deleteFormDraft(token, db)
+    expect(getFormDraft(token, now, db)).toBeNull()
   })
 })
 
-describe('draft token binding (#3518)', () => {
-  it('refuses a token that already belongs to another form and leaves its answers alone', () => {
-    const a = makeForm()
-    const b = makeForm()
-    expect(saveFormDraft(a.id, 'shared-draft-token', { p1: 'a' }, 30, db)).toBe(true)
-    expect(saveFormDraft(b.id, 'shared-draft-token', { p1: 'b' }, 30, db)).toBe(false)
-    const row = getFormDraft('shared-draft-token', new Date().toISOString(), db)
-    expect(row?.formId).toBe(a.id)
-    expect(row?.answers).toEqual({ p1: 'a' })
-    expect(saveFormDraft(a.id, 'shared-draft-token', { p1: 'a2' }, 30, db)).toBe(true)
+describe('draft token issuance (#3518)', () => {
+  it('issues a fresh token per save and keeps each draft on its own answers', () => {
+    const form = makeForm()
+    const first = saveFormDraft(form.id, { p1: 'a' }, 30, db) ?? ''
+    const second = saveFormDraft(form.id, { p1: 'b' }, 30, db) ?? ''
+    expect(first).not.toBe('')
+    expect(second).not.toBe('')
+    expect(second).not.toBe(first)
+    const now = new Date().toISOString()
+    expect(getFormDraft(first, now, db)?.formId).toBe(form.id)
+    expect(getFormDraft(first, now, db)?.answers).toEqual({ p1: 'a' })
+    expect(getFormDraft(second, now, db)?.answers).toEqual({ p1: 'b' })
   })
 })
 

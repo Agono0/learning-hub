@@ -725,29 +725,37 @@ export function deleteSubmission(id: string, db: LearningHubDB = getDb()): void 
 
 // ─── Drafts (FFM-004) ───────────────────────────────────────────────────────
 
-/** Save a draft (rule 5): kept 30 days (`proposal`), identified by a hashed
- * token; the answers never live in the browser token (rule 4). */
+/** A draft token: 192 bits from the platform CSPRNG in base64url, prefixed so
+ * a value seen in a log is recognisable as a draft token and nothing else. */
+function newDraftToken(): string {
+  return `fdt.${randomBytes(24).toString('base64url')}`
+}
+
+/** Save a draft (rule 5): the server issues the token, so a caller can neither
+ * choose one nor name a form it was not issued for (#3518), and the answers
+ * never live in the token (rule 4). The draft is kept 30 days (`proposal`) and
+ * only the token's hash is stored. Returns the raw token once, for the
+ * response; null only when no fresh token could be issued without colliding
+ * with a stored hash, which is never the caller's fault. */
 export function saveFormDraft(
   formId: string,
-  token: string,
   answers: Record<string, unknown>,
   retentionDays: number,
   db: LearningHubDB = getDb(),
-): boolean {
-  const tokenHash = hashSecret(token)
-  const existing = db.select().from(formDrafts).where(eq(formDrafts.tokenHash, tokenHash)).get()
-  // A token belongs to the form it first saved for (#3518 item 3): the same
-  // token sent for another form must not rewrite this form's answers.
-  if (existing && existing.formId !== formId) return false
+): string | null {
   const expiresAt = new Date(Date.now() + retentionDays * 24 * 3600 * 1000).toISOString()
-  if (existing) {
-    db.update(formDrafts).set({ answers, expiresAt }).where(eq(formDrafts.id, existing.id)).run()
-    return true
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const token = newDraftToken()
+    const tokenHash = hashSecret(token)
+    // A collision must never rewrite another draft: issue a new token instead.
+    const existing = db.select().from(formDrafts).where(eq(formDrafts.tokenHash, tokenHash)).get()
+    if (existing) continue
+    db.insert(formDrafts)
+      .values({ id: newId('fd'), formId, tokenHash, answers, createdAt: nowIso(), expiresAt })
+      .run()
+    return token
   }
-  db.insert(formDrafts)
-    .values({ id: newId('fd'), formId, tokenHash, answers, createdAt: nowIso(), expiresAt })
-    .run()
-  return true
+  return null
 }
 
 export function getFormDraft(token: string, now: string, db: LearningHubDB = getDb()) {
