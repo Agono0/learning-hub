@@ -1,6 +1,6 @@
 # 08.260 Ambient focus: a session the user runs with a friend on the phone
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A call that takes the audio is AMB-8200, a session in a shared office is AMB-25600, and the audio engine is `apps/web/src/lib/audio-engine.ts`.
 

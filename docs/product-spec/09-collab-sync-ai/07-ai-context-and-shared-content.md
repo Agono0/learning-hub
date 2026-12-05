@@ -1,6 +1,6 @@
 # 09.07 AI context over shared content
 
-**Status:** done - wired and working; evidence: `packages/core/src/ai/json.ts`, `packages/core/tests/extract-json-linear.test.ts`
+**Status:** reachable - `packages/core/src/ai/json.ts` exists and the import graph reaches it; `packages/core/tests/extract-json-linear.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `packages/core/src/ai/port.ts` (`AIClient`, `ChatMessage`, `AIClientFactory`), `registry.ts` (`registerAIProvider`, `getAIClient` returning null, `DEFAULT_MODELS`, `defaultModelFor`), `transport.ts` (`ENVELOPE_VERSION = 1`, `AIEnvelope`, `buildAIEnvelope`), `settings.ts` (`getAISettingsFromDb` reading the single `user_settings` row, corrupt `aiHeaders` treated as unset), `manual.ts` (`MANUAL_MODES`, `assertEveryFeatureHasManualMode`) and `prompts.ts` (`SOCRATIC_SYSTEM`, `TUTOR_SUMMARY_SYSTEM`, `NL_SEARCH_SYSTEM`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

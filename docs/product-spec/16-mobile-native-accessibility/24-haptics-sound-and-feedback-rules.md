@@ -1,6 +1,6 @@
 # 16.24 Haptics, sound and feedback rules
 
-**Status:** done - wired and working; evidence: `apps/web/src/platform/haptic-patterns.ts`, `apps/web/tests/haptic-patterns.test.ts`
+**Status:** reachable - `apps/web/src/platform/haptic-patterns.ts` exists and the import graph reaches it; `apps/web/tests/haptic-patterns.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover haptics, sound, calm progress feedback, errors, loading and notification feedback. Core accessibility is 16.1.
 

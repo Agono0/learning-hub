@@ -1,6 +1,6 @@
 # 20.7 Learner onboarding and placement
 
-**Status:** done - wired and working; evidence: `apps/web/app/api/onboarding/tips/route.ts`, `packages/core/tests/courses-enrollment.test.ts`
+**Status:** reachable - `apps/web/app/api/onboarding/tips/route.ts` exists and the import graph reaches it; `packages/core/tests/courses-enrollment.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-020..077 and PLN-101..187. The course tree is `courses` (`packages/db/src/schema.ts` line 355), `units` (383), `lessons` (about 400) and `courseProjectStages` (526). Onboarding does not exist in the repo; every entry states what is missing. The rule across this file is that onboarding asks only for what it uses immediately and says what it will do with each answer.
 

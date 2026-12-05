@@ -1,6 +1,6 @@
 # 18.73 Peer instruction studio
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/PeerInstructionStudio.tsx`, `packages/core/tests/conceptest-engine.test.ts`
+**Status:** reachable - `apps/web/src/components/PeerInstructionStudio.tsx` exists and the import graph reaches it; `packages/core/tests/conceptest-engine.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the peer instruction studio, read from `PeerInstructionStudio.tsx` and the ConcepTest engine. Test files exist by name. Research names in comments are claims and are unverified. By reading, not run: the studio feeds fixed class numbers, so the gain and band do not reflect the learner, and the export button makes a false sync claim.
 

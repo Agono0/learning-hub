@@ -1,6 +1,6 @@
 # 12.46 Sync of read and unread state
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/notifications/log/route.ts`, `packages/db/tests/context-variability-sync.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/notifications/log/route.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `notificationLog` (`packages/db/src/schema.ts:1713`: channel, title, body, actionUrl, decision, createdAt, and no read column), `groupReadPositions` (`:6321`: guildId, reader, lastReadMessageId, lastReadAt), the notification log route (`apps/web/src/server/handlers/notifications/log/route.ts`, which says in its header that the ledger is append-only with no update or delete path, and pages with `queryLimit(url.searchParams, 50, 200)`), `packages/db/src/sync.ts` (merge rules), COL-029 (comment inbox and filters), COL-093 (notification log retention and paging), HIS-451 (two devices change the same setting). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

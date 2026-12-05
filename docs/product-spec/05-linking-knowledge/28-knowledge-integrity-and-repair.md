@@ -1,6 +1,6 @@
 # 05.28 Knowledge integrity and repair
 
-**Status:** done - wired and working; evidence: `packages/core/src/links/integrity.ts`, `packages/core/tests/integrity.test.ts`
+**Status:** reachable - `packages/core/src/links/integrity.ts` exists and the import graph reaches it; `packages/core/tests/integrity.test.ts` imports it; not driven in a browser.
 
 Keeping the link index, the stored links and the page text in agreement: rebuild, verify, repair, and report. KNW-120 to 128 own the index pipeline. This file owns the integrity checks and the repair tools a person or an admin can run.
 

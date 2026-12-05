@@ -1,6 +1,6 @@
 # 12.13 History of study progress
 
-**Status:** done - wired and working; evidence: `packages/db/src/schema.ts`, `packages/db/tests/context-variability-sync.test.ts`
+**Status:** reachable - `packages/db/src/schema.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (`decks` with `desiredRetention`, `delayedFeedback` and an optional 21-parameter FSRS-6 weight vector; card and review rows referenced from `noteBullets.cardId`), and HIS-041 (cards and review history merge by union). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

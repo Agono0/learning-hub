@@ -1,6 +1,6 @@
 # Platform: reminder plan, review pipeline, search, social routes
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/reminders/plan/route.ts`, `apps/web/tests/cognitive-expansion-routes.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/reminders/plan/route.ts` exists and the import graph reaches it; `apps/web/tests/cognitive-expansion-routes.test.ts` imports it; not driven in a browser.
 
 Grounded in `apps/web/src/server/handlers/{reminders/plan,review,search,social/guilds,social/leaderboard}/route.ts` (read this session).
 

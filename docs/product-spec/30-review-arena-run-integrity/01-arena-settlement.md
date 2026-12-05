@@ -1,6 +1,6 @@
 # 30.01 Arena settlement
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/arena/route.ts`, `packages/db/tests/arena-settlement.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/arena/route.ts` exists and the import graph reaches it; `packages/db/tests/arena-settlement.test.ts` imports it; not driven in a browser.
 
 FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
 

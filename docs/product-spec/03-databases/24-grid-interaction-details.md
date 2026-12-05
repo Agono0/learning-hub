@@ -1,6 +1,6 @@
 # 03.24 Grid interaction details (full template entries)
 
-**Status:** done - wired and working; evidence: `packages/core/src/design-tokens.ts`, `packages/core/tests/design-tokens-harness.test.ts`
+**Status:** reachable - `packages/core/src/design-tokens.ts` exists and the import graph reaches it; `packages/core/tests/design-tokens-harness.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/airtable-inventory-01-views-automations-interfaces.md` (grid concepts), `../research/appflowy-inventory-02-databases-views.md` (grid behaviors, verified where cited).
 

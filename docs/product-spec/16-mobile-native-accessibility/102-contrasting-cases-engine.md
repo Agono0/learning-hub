@@ -1,6 +1,6 @@
 # 16.102 Contrasting cases engine
 
-**Status:** done - wired and working; evidence: `packages/core/src/contrasting/content.ts`, `packages/core/tests/contrasting-engine.test.ts`
+**Status:** reachable - `packages/core/src/contrasting/content.ts` exists and the import graph reaches it; `packages/core/tests/contrasting-engine.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the dimension score, the invented rule score and the review cards of the contrasting cases engine. Outputs were observed by running copies of the engine and its five content sets, not the repo test runner. Observed defects: repeated picks inflate the score, filler text earns full formula credit, an empty submission scores 15 with readiness 50, the ranking direction is hidden, the correct transfer option is first in every set, and card ids repeat per set.
 

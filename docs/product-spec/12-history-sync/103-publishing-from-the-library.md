@@ -1,6 +1,6 @@
 # 12.103 Publishing from the library
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/share-channel-publish.ts`, `packages/db/tests/share-channel-publish.test.ts`
+**Status:** reachable - `packages/db/src/repos/share-channel-publish.ts` exists and the import graph reaches it; `packages/db/tests/share-channel-publish.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab by reading packages/db/src/repos/share-channel-publish.ts in full. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

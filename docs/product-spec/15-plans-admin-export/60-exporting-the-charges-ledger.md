@@ -1,6 +1,6 @@
 # 15.60 Exporting the charges ledger
 
-**Status:** done - wired and working; evidence: `packages/core/src/billing/ledger-export.ts`, `packages/core/tests/billing-ledger-export.test.ts`
+**Status:** reachable - `packages/core/src/billing/ledger-export.ts` exists and the import graph reaches it; `packages/core/tests/billing-ledger-export.test.ts` imports it; not driven in a browser.
 
 Header: repo read at branch head `1476745b` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the money timeline as data: every charge, refund and credit in one export, for the owner whose bookkeeping wants rows, not documents. Invoice documents are BIL-001's family and `54-downloading-all-invoices-at-once.md` (BIX-001's family); the member-list export is `42-exporting-the-member-list.md` (MEX-001's family); export jobs are XAR-003's family.
 

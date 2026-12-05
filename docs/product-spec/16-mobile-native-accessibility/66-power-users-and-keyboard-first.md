@@ -1,6 +1,6 @@
 # 16.66 Keyboard first workflows
 
-**Status:** done - wired and working; evidence: `packages/core/src/keyfirst/flows.ts`, `packages/core/tests/flows.test.ts`
+**Status:** reachable - `packages/core/src/keyfirst/flows.ts` exists and the import graph reaches it; `packages/core/tests/flows.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover heavy keyboard use: navigation, selection and bulk work without a pointer. Core accessibility is 16.1.
 

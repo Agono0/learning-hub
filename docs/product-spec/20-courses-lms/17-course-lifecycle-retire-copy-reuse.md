@@ -1,6 +1,6 @@
 # 20.17 A course that ends: retiring, copying and reusing
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/authority.ts`, `packages/core/tests/courses-lifecycle.test.ts`
+**Status:** reachable - `apps/web/src/server/authority.ts` exists and the import graph reaches it; `packages/core/tests/courses-lifecycle.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-101..175. Grounded in `packages/db/src/schema.ts` (`courses` at line 355 with `slug` as the upsert key and `courses_slug_idx` unique at line 378, `units` at line 383 with `units_course_idx`, `courseExamAttempts` at line 551, `certificates` at line 569 with a unique index on course and learner and a JSON snapshot), in the discovery and enrolment entries in this folder (LMS-150..157), and in the completion and certificate entries (LMS-120..135). The repo has no archive column on `courses`, no copy or duplicate path for a course, and no bulk delete; those absences are stated as findings rather than papered over. The habit table's `archived` flag at line 637 is a different table and is not a precedent this file leans on.
 

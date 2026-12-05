@@ -1,6 +1,6 @@
 # 12.45 History of tags
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/tags.ts`, `packages/db/tests/tags.test.ts`
+**Status:** reachable - `packages/db/src/repos/tags.ts` exists and the import graph reaches it; `packages/db/tests/tags.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `tags` (`packages/db/src/schema.ts:7701`: nameNormalized, displayName, color, description, parentId, createdAt, updatedAt, deletedAt, unique index on the normalised name), `tagLinks` (`:7731`: tagId, targetKind, targetId, createdAt, updatedAt, deletedAt, unique over live rows), the tag repo (`packages/db/src/repos/tags.ts`: `createTag` at :117, `rewriteTagUsages` at :167, `renameTag` at :302, `mergeTags` at :361 with its returned `undo`, `deleteTag` at :405, `getTagView` at :445), the event stream `hubEvents` (`packages/db/src/schema.ts:5225`) and `appendEvent` (`packages/db/src/repos/webhooks.ts:420`), COL-550 to COL-555 (shared tags), HIS-460 (rename as a recorded event), HIS-203 (retention). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

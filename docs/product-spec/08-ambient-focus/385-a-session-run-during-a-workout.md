@@ -1,6 +1,6 @@
 # 08.385 Ambient focus: a session run during a workout
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session whose progress the user sees on a watch is AMB-37400, a session that thins out on a low battery is AMB-36700, and session time lives in `packages/core/src/focus-timer.ts`.
 

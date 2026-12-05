@@ -1,6 +1,6 @@
 # 38.04 No-causation language
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/InsightsSection.tsx`, `packages/core/tests/learning-insights.test.ts`
+**Status:** reachable - `apps/web/src/components/InsightsSection.tsx` exists and the import graph reaches it; `packages/core/tests/learning-insights.test.ts` imports it; not driven in a browser.
 
 Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. This file owns the rule that an insight never says one habit makes another outcome happen. The sentence templates themselves are 38.05.
 

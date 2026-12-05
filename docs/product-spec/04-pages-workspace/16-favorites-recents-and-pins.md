@@ -1,6 +1,6 @@
 # 04.16 Favorites, recents and pins
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/AppShell.tsx`, `packages/core/tests/switch-rank.test.ts`
+**Status:** reachable - `apps/web/src/components/AppShell.tsx` exists and the import graph reaches it; `packages/core/tests/switch-rank.test.ts` imports it; not driven in a browser.
 
 Short lists that bring a person back to pages: favorites, recents, pinned pages in a space, and the quick switch list. PGS-085 owns the navigation model and PGS-087 history; this file owns the list rules, limits, ordering and cleanup.
 

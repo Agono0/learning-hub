@@ -1,6 +1,6 @@
 # Speech language, search kinds, and device-local stores
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/channel-subscriptions-storage.ts`, `apps/web/tests/channel-subscriptions-storage.test.ts`
+**Status:** reachable - `apps/web/src/lib/channel-subscriptions-storage.ts` exists and the import graph reaches it; `apps/web/tests/channel-subscriptions-storage.test.ts` imports it; not driven in a browser.
 
 Grounded in `apps/web/src/lib/{speech-text,search-kinds,task-trash,recent-searches,channel-subscriptions-storage}.ts` (read this session).
 

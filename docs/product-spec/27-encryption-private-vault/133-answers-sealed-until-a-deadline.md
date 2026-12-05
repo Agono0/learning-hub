@@ -1,6 +1,6 @@
 # 27.133 Answers sealed until a deadline
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/storage.ts`, `apps/web/tests/storage.test.ts`
+**Status:** reachable - `apps/web/src/server/storage.ts` exists and the import graph reaches it; `apps/web/tests/storage.test.ts` imports it; not driven in a browser.
 
 A learner may hand in an answer that no one can read until a time. These entries say how a seal works and what it proves.
 

@@ -1,6 +1,6 @@
 # Core contracts: anki export and connect (formats, protocol, sync modes)
 
-**Status:** done - wired and working; evidence: `packages/core/src/anki-connect/index.ts`, `packages/core/tests/anki-export-math.test.ts`
+**Status:** reachable - `packages/core/src/anki-connect/index.ts` exists and the import graph reaches it; `packages/core/tests/anki-export-math.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/core/src/anki-export.ts` and `packages/core/src/anki-connect/index.ts` (read this session).
 

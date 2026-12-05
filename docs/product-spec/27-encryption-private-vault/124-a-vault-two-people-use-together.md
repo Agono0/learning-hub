@@ -1,6 +1,6 @@
 # 27.124 A vault two people use together
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/admin/members/remove/route.ts`, `packages/core/tests/tasks-time-tracking.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/admin/members/remove/route.ts` exists and the import graph reaches it; `packages/core/tests/tasks-time-tracking.test.ts` imports it; not driven in a browser.
 
 Two people may share one vault, such as a couple. These entries say how keys and rights work for two.
 

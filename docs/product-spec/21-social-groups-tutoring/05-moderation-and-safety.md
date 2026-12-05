@@ -1,6 +1,6 @@
 # 21.5 Moderation, blocking and enforcement
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/authority.ts`, `packages/core/tests/moderation-reports.test.ts`
+**Status:** reachable - `apps/web/src/server/authority.ts` exists and the import graph reaches it; `packages/core/tests/moderation-reports.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Prefix `SOC`, range 5xx. The app has one word-list filter (`filterContentSafety` in `packages/core/src/online/index.ts`) and no report queue, no block model and no moderator role. Everything here is new. The moderation rules are stated as our own decisions, not as any platform's policy.
 

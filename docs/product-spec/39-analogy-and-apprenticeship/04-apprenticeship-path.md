@@ -1,6 +1,6 @@
 # 39-04 Apprenticeship path
 
-**Status:** done - wired and working; evidence: `apps/web/app/apprenticeship/page.tsx`, `packages/core/tests/cognitive-apprenticeship-engine.test.ts`
+**Status:** reachable - `apps/web/app/apprenticeship/page.tsx` exists and the import graph reaches it; `packages/core/tests/cognitive-apprenticeship-engine.test.ts` imports it; not driven in a browser.
 
 Scope: the six-stage cognitive apprenticeship path in `packages/core/src/apprenticeship/cognitive-apprenticeship-engine.ts` (content in `packages/core/src/apprenticeship/content.ts`, barrel `packages/core/src/apprenticeship/index.ts`). Entry IDs APT-401 to APT-404. Verified against branch `docs/product-spec-1`.
 

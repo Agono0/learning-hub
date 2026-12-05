@@ -1,6 +1,6 @@
 # 29.04 Prototype distance and category fuzziness
 
-**Status:** done - wired and working; evidence: `packages/core/src/categorization/category-fuzziness.ts`, `packages/core/tests/category-fuzziness.test.ts`
+**Status:** reachable - `packages/core/src/categorization/category-fuzziness.ts` exists and the import graph reaches it; `packages/core/tests/category-fuzziness.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit e248f30 of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in `packages/core/src/categorization/prototype-distance.ts` and `packages/core/src/categorization/category-fuzziness.ts`, with the engine's own prototype vector and probability functions named where an entry rests on them.
 

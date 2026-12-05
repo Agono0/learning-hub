@@ -1,6 +1,6 @@
 # 06.08 Page designer: first run, empty states and recovery
 
-**Status:** done - wired and working; evidence: `apps/web/app/page.tsx`, `packages/core/tests/designer-levels.test.ts`
+**Status:** reachable - `apps/web/app/page.tsx` exists and the import graph reaches it; `packages/core/tests/designer-levels.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/page.tsx` (Today dashboard), `apps/web/src/ui/index.ts` (EmptyState and Skeleton components) and `apps/web/src/components/dashboard/widgets.tsx`. Entries below are our design unless a Sources line says otherwise.
 

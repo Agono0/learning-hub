@@ -1,6 +1,6 @@
 # 27.17 Metadata leakage and padding
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/sync-batcher.ts`, `apps/web/tests/sync-batcher.test.ts`
+**Status:** reachable - `apps/web/src/lib/sync-batcher.ts` exists and the import graph reaches it; `apps/web/tests/sync-batcher.test.ts` imports it; not driven in a browser.
 
 Encryption hides content. These entries deal with what the ciphertext itself still tells an observer, and how much of it the app removes.
 

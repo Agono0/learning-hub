@@ -1,6 +1,6 @@
 # 26. Cloud sync: Smart Merge engine as implemented
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/sync-meta.ts`, `packages/db/tests/context-variability-sync.test.ts`
+**Status:** reachable - `packages/db/src/repos/sync-meta.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries document the shipped multi-device merge engine `mergeBackup` in `packages/db/src/sync.ts` (1,252 lines), which every cloud sync pull (DISC-348) runs. Local sync merges in this folder reuse the same engine rather than a second implementation.
 

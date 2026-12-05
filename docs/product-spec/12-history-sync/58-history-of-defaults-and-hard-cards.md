@@ -1,6 +1,6 @@
 # 12.58 History of study defaults and hard card counts
 
-**Status:** done - wired and working; evidence: `apps/web/app/settings/sections/StudyDefaultsSection.tsx`, `packages/core/tests/doctor.test.ts`
+**Status:** reachable - `apps/web/app/settings/sections/StudyDefaultsSection.tsx` exists and the import graph reaches it; `packages/core/tests/doctor.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `decks` (`packages/db/src/schema.ts:112`, with `desiredRetention` at `:120` and `maxReviewsPerDay` at `:132`), the global default on `user_settings` (`:1515`), the settings surface `StudyDefaultsSection` (`apps/web/app/settings/sections/StudyDefaultsSection.tsx:92`), the derived hard-card count in `packages/core/src/doctor.ts` (`LEECH_LAPSE_THRESHOLD` at `:85`, health score at `:110`-`:125`), the absence of any aggregate table in `schema.ts`, and the sync lists (`packages/db/src/sync.ts:81`-`:82`, `:99`-`:127`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States what is recorded and how COL-810 defaults and COL-820 aggregates sync.
 

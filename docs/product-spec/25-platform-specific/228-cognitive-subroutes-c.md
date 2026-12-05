@@ -1,6 +1,6 @@
 # Platform: cognitive sub-routes C and curriculum root (pretesting, invariance, TMR, conceptual change, curriculum)
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/cognitive/pretesting/route.ts`, `apps/web/tests/conceptual-change-route.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/cognitive/pretesting/route.ts` exists and the import graph reaches it; `apps/web/tests/conceptual-change-route.test.ts` imports it; not driven in a browser.
 
 Grounded in `apps/web/src/server/handlers/{cognitive/pretesting,cognitive/structural-invariance,cognitive/tmr,conceptual-change,curriculum}/route.ts` (read this session).
 

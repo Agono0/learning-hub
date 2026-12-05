@@ -1,6 +1,6 @@
 # 02.12 Heading and list editing details (full template entries)
 
-**Status:** done - wired and working; evidence: `apps/web/app/notes/page.tsx`, `packages/core/tests/designer-divider.test.ts`
+**Status:** reachable - `apps/web/app/notes/page.tsx` exists and the import graph reaches it; `packages/core/tests/designer-divider.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/obsidian-inventory-11-editing-syntax.md` (list and heading Markdown forms, verified), `../research/notion-inventory-02-blocks.md` (block type behaviors, verified where cited).
 

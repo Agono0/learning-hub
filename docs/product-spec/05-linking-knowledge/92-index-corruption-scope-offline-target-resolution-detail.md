@@ -1,6 +1,6 @@
 # 05.92 State and error detail for index corruption recovery, index scope and access, offline index and target resolution
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/search.ts`, `packages/db/tests/search-scoped.test.ts`
+**Status:** reachable - `packages/db/src/repos/search.ts` exists and the import graph reaches it; `packages/db/tests/search-scoped.test.ts` imports it; not driven in a browser.
 
 Per state and per error detail that deepens KNW-244, KNW-245, KNW-246 and KNW-247. Where this file and a parent differ, this file governs and the parent is the summary.
 

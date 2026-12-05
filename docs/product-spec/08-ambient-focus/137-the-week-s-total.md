@@ -1,6 +1,6 @@
 # 08.137 Ambient focus: the week's total
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/dashboard/widgets.tsx`, `packages/core/tests/habits.test.ts`
+**Status:** reachable - `apps/web/src/components/dashboard/widgets.tsx` exists and the import graph reaches it; `packages/core/tests/habits.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The session record is AMB-9100 and the month view is AMB-13000. Habits are counted in `packages/core/src/habits.ts` and the widget grid is `apps/web/src/components/dashboard/widgets.tsx`.
 

@@ -1,6 +1,6 @@
 # 08.276 Ambient focus: a note the user writes during a session
 
-**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The journal beside the record is AMB-16000, the list of the user's notes is AMB-16100, and notes live in `packages/db/src/repos/focus-extras.ts`.
 

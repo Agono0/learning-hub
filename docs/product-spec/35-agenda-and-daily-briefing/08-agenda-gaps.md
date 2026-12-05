@@ -1,6 +1,6 @@
 # 35-08 Agenda gaps
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/dashboard/NextUpCard.tsx`, `packages/core/tests/agenda.test.ts`
+**Status:** reachable - `apps/web/src/components/dashboard/NextUpCard.tsx` exists and the import graph reaches it; `packages/core/tests/agenda.test.ts` imports it; not driven in a browser.
 
 Two themes are not built and do not fit the earlier files: learner control over rows, and the language of the rows. The agenda area is otherwise small, so no further entries are written.
 

@@ -1,6 +1,6 @@
 # 05.22 Graph filters and presets
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/graph/Display.tsx`, `packages/core/tests/knowledge-graph-filter.test.ts`
+**Status:** reachable - `apps/web/src/components/graph/Display.tsx` exists and the import graph reaches it; `packages/core/tests/knowledge-graph-filter.test.ts` imports it; not driven in a browser.
 
 Saved ways of looking at the link graph: filter sets, groups, colors, depth, and how a preset is saved and shared. KNW-040 to 052 own the graph view and KNW-100 the graph algorithms; this file owns the filter model and preset lifecycle.
 

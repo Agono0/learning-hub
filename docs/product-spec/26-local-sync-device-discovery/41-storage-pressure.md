@@ -1,6 +1,6 @@
 # 26. Local sync: storage pressure
 
-**Status:** done - wired and working; evidence: `packages/core/src/local-sync/attachments.ts`, `packages/core/tests/local-sync-session.test.ts`
+**Status:** reachable - `packages/core/src/local-sync/attachments.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-session.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per storage failure mode. Storage locations live in folder 25, 11-storage-locations; web quotas in folder 25, 36-web-storage-limits. These entries cover what sync does when disk space runs out.
 

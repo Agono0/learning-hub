@@ -1,6 +1,6 @@
 # 27.136 Calendar entries kept private
 
-**Status:** done - wired and working; evidence: `packages/core/src/reminders/schedule.ts`, `packages/core/tests/reminder-schedule.test.ts`
+**Status:** reachable - `packages/core/src/reminders/schedule.ts` exists and the import graph reaches it; `packages/core/tests/reminder-schedule.test.ts` imports it; not driven in a browser.
 
 A calendar entry can reveal where a person is. These entries say how private entries are stored and shown.
 

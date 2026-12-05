@@ -1,6 +1,6 @@
 # 05.36 Footnotes and references in pages
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/pages/editor/renderers/FootnoteBlock.tsx`, `packages/core/tests/blocks-footnotes.test.ts`
+**Status:** reachable - `apps/web/src/components/pages/editor/renderers/FootnoteBlock.tsx` exists and the import graph reaches it; `packages/core/tests/blocks-footnotes.test.ts` imports it; not driven in a browser.
 
 Footnotes, endnotes and inline references inside a page, apart from source citations (KNW-430). Covers syntax, numbering, placement, hover, and export.
 

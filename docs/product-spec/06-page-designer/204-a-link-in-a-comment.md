@@ -1,6 +1,6 @@
 # 06.204 Page designer: a link in a comment
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A comment a user resolves is DSG-18000, a link to a deleted page is DSG-17100, and the access states are DSG-4200.
 

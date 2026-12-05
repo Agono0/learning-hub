@@ -1,6 +1,6 @@
 # 12.38 Restoring a backup into a new account
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/backup/route.ts`, `packages/core/tests/comments-anchor-remap.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/backup/route.ts` exists and the import graph reaches it; `packages/core/tests/comments-anchor-remap.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `BackupFile` (`packages/db/src/backup.ts:29`), `backupAll` (:213), `inspectBackup` (:260), `restoreAll` (:313), `WholeBackupManifest` (`packages/db/src/backup-manifest.ts:31`), `IDENTIFYING_KEYS` and `findIdentifiers` (`packages/db/src/backup-file.ts:45` and :56, with ENC-050 rule 3 in its header), `mergeBackup` (`packages/db/src/sync.ts:725`) and the device-local table list at :233-240, `mergeBackupLogged` and `MergeReport` (`packages/db/src/sync-report.ts:214` and :14), the restore route (`apps/web/src/server/handlers/backup/route.ts`), HIS-050 (a backup contains everything needed to rebuild), HIS-051 (backup file version and restore chain), HIS-053 (restore preview), HIS-075 (first sync or restore is a one-way choice). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

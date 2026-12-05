@@ -1,6 +1,6 @@
 # 15.62 Pausing a subscription
 
-**Status:** done - wired and working; evidence: `packages/core/src/billing/pause.ts`, `packages/core/tests/workspace-policy-and-pause.test.ts`
+**Status:** reachable - `packages/core/src/billing/pause.ts` exists and the import graph reaches it; `packages/core/tests/workspace-policy-and-pause.test.ts` imports it; not driven in a browser.
 
 Header: repo read at branch head `420ecfe8` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the middle state of a subscription: not cancelled, not charging - a pause for the season the workspace is away. Cancellation is `61-cancelling-the-subscription.md` (CNL-001's family); a failed payment never locks data (BIL-004); the provider's capabilities bound what is possible and are marked where uncertain.
 

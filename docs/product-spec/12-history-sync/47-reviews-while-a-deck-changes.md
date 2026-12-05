@@ -1,6 +1,6 @@
 # 12.47 Reviews made while a deck changes
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/backup/route.ts`, `packages/core/tests/share-channels-transport-limits.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/backup/route.ts` exists and the import graph reaches it; `packages/core/tests/share-channels-transport-limits.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `revlog` (`packages/db/src/schema.ts:254`: epoch-ms id, cardId with no foreign key, rating, pre-review state, elapsed and scheduled days, timeMs, confidence, retrievability, reviewedAt) and `revlogUndos` (`:276`), `cards` (`:196`), `cardContentVersions` (`:179`), `sharedDecks` / `sharedDeckCopies` / `sharedDeckLog` (`:5807`, `:5829`, `:5844`) with `studySharedDeck` and `pushShareUpdate` (`packages/db/src/repos/shared-decks.ts:131` and :178), `syncStatus` (`:4983`), the merge path (`packages/db/src/sync.ts:725` `mergeBackup`, `packages/db/src/sync-report.ts:214` `mergeBackupLogged`), `restoreAll` (`packages/db/src/backup.ts:313`) and the backup route (`apps/web/src/server/handlers/backup/route.ts:86`), HIS-190 to HIS-195 (study progress history), HIS-500 to HIS-505 (card edit record), HIS-034 (sync and conflicts). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

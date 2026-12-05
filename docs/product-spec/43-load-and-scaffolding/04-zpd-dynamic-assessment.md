@@ -1,6 +1,6 @@
 # 43-04 Dynamic assessment (ZPD) route
 
-**Status:** done - wired and working; evidence: `apps/web/app/zpd/page.tsx`, `packages/core/tests/zpd-engine.test.ts`
+**Status:** reachable - `apps/web/app/zpd/page.tsx` exists and the import graph reaches it; `packages/core/tests/zpd-engine.test.ts` imports it; not driven in a browser.
 
 ### CLO-107 ZPD route defaults and learning-potential metrics as built
 

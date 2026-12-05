@@ -1,6 +1,6 @@
 # Device & Sync Spec Entries - Core Modules T
 
-**Status:** done - wired and working; evidence: `packages/core/src/skills/index.ts`, `packages/core/tests/socratic-ladder.test.ts`
+**Status:** reachable - `packages/core/src/skills/index.ts` exists and the import graph reaches it; `packages/core/tests/socratic-ladder.test.ts` imports it; not driven in a browser.
 
 Device-sync lane entries for local-sync and device-discovery concerns. Batch 145, file 2 of 3: five core modules, S range continued. Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 

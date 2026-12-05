@@ -1,6 +1,6 @@
 # 26. Local sync: Wi-Fi Direct transport (Android)
 
-**Status:** done - wired and working; evidence: `apps/web/src/platform/permissions.ts`, `packages/core/tests/local-sync-session.test.ts`
+**Status:** reachable - `apps/web/src/platform/permissions.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-session.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/local-discovery-sync-08.md` section 6 (Android Wi-Fi Direct page, CC-BY, retrieved 2026-11-29; summarized). Wi-Fi Direct is the high-bandwidth transport for large first-sync payloads between two Android devices, where LAN is unavailable. No code exists today; all entries are new design over documented platform behavior.
 

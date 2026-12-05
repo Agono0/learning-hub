@@ -1,6 +1,6 @@
 # 18.47 Footnotes and references in the reader
 
-**Status:** done - wired and working; evidence: `packages/core/src/footnotes/endnotes.ts`, `packages/core/tests/footnotes-endnotes.test.ts`
+**Status:** reachable - `packages/core/src/footnotes/endnotes.ts` exists and the import graph reaches it; `packages/core/tests/footnotes-endnotes.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover footnotes, endnotes and cross references in documents. Core reading is 18.4.
 

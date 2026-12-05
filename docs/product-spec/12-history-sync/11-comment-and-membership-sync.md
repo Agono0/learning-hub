@@ -1,6 +1,6 @@
 # 12.11 Syncing comments and membership
 
-**Status:** done - wired and working; evidence: `packages/core/src/comments/anchor.ts`, `packages/core/tests/comments-anchor.test.ts`
+**Status:** reachable - `packages/core/src/comments/anchor.ts` exists and the import graph reaches it; `packages/core/tests/comments-anchor.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (no comment or membership tables; `online_inbox` and `online_prefs` hold online state today), `packages/db/src/sync.ts` (whole-snapshot merge, no per-row conflict handling) and `packages/core/src/share-channels/engine.ts` (learner state protected, channel content replaced where undiverged). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

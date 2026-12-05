@@ -1,6 +1,6 @@
 # 07.385 Design marketplace: a marketplace item that is a plugin
 
-**Status:** done - wired and working; evidence: `packages/core/src/plugin-loader.ts`, `packages/core/tests/plugin-loader.test.ts`
+**Status:** reachable - `packages/core/src/plugin-loader.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A buyer's own library is MKT-31000, an item installed twice on one device is 07.179, and the plugin contract lives in `packages/core/src/plugin.ts` and `packages/core/src/plugin-loader.ts`.
 

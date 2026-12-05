@@ -1,6 +1,6 @@
 # 10.8 Courses, skill mastery and certificates
 
-**Status:** done - wired and working; evidence: `apps/web/app/courses/page.tsx`, `packages/core/tests/bkt.test.ts`
+**Status:** reachable - `apps/web/app/courses/page.tsx` exists and the import graph reaches it; `packages/core/tests/bkt.test.ts` imports it; not driven in a browser.
 
 Header: repo read at branch head `9fac79ef` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the course tree, the skill graph behind it, the mastery model, lesson progress, course pacing and certificates. Curriculum authoring and the LHCF document are in `09-curriculum-authoring.md`. Exam dates and prep are in `07-exam-prep-and-mock-exams.md`.
 

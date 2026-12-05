@@ -1,6 +1,6 @@
 # 08.380 Ambient focus: a session beside a colleague talking
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene that masks noise from outside is AMB-36800, a session the user runs in a library is AMB-35500, and sound output lives in `apps/web/src/lib/audio-engine.ts`.
 

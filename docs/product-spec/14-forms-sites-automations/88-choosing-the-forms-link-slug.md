@@ -1,6 +1,6 @@
 # 14.88 Choosing the form's link slug
 
-**Status:** done - wired and working; evidence: `packages/core/src/forms/publish.ts`, `packages/core/tests/forms-publish.test.ts`
+**Status:** reachable - `packages/core/src/forms/publish.ts` exists and the import graph reaches it; `packages/core/tests/forms-publish.test.ts` imports it; not driven in a browser.
 
 Header: repo read at branch head `ddb9e9af` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the human-readable tail of a form's public link: choosing it, changing it, and what happens to the old one. Public links are FRS-004's family; QR codes are the QR family's (22 in this folder); sites' slugs are 04's family.
 

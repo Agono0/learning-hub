@@ -1,6 +1,6 @@
 # 27.66 Exporting a vault when the person asks for their data
 
-**Status:** done - wired and working; evidence: `packages/core/src/vault/export.ts`, `packages/db/tests/l7-export-bundles.test.ts`
+**Status:** reachable - `packages/core/src/vault/export.ts` exists and the import graph reaches it; `packages/db/tests/l7-export-bundles.test.ts` imports it; not driven in a browser.
 
 A person can ask for a copy of their data. These entries say how that works when the content is encrypted and the service cannot read it.
 

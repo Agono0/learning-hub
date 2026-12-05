@@ -1,6 +1,6 @@
 # 12.108 Settings merge
 
-**Status:** done - wired and working; evidence: `packages/db/src/backup.ts`, `packages/db/tests/backup-checksum.test.ts`
+**Status:** reachable - `packages/db/src/backup.ts` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab by reading the user_settings block of mergeBackup and aiSettingsOverlay. Streak merge rules are in HIS-890 to HIS-895 and are not repeated here.
 

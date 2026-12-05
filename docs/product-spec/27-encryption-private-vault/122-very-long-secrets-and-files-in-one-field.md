@@ -1,6 +1,6 @@
 # 27.122 Very long secrets and files in one field
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/private-vault-controller.ts`, `apps/web/tests/private-vault-controller.test.ts`
+**Status:** reachable - `apps/web/src/lib/private-vault-controller.ts` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
 
 A long text such as a key file or a seed phrase list needs care. These entries say how long values are stored and shown.
 

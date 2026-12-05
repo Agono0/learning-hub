@@ -1,6 +1,6 @@
 # 11.53 Aggregates that cannot identify a person
 
-**Status:** done - wired and working; evidence: `packages/core/src/review.ts`, `packages/core/tests/review.test.ts`
+**Status:** reachable - `packages/core/src/review.ts` exists and the import graph reaches it; `packages/core/tests/review.test.ts` imports it; not driven in a browser.
 
 A count is data. These entries keep dashboards and reports from becoming a way to see one person's activity.
 

@@ -1,6 +1,6 @@
 # 16.95 Permission hooks and nudge
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/PermissionNudge.tsx`, `packages/core/tests/permissions.test.ts`
+**Status:** reachable - `apps/web/src/components/PermissionNudge.tsx` exists and the import graph reaches it; `packages/core/tests/permissions.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the permission catalog, the ask rules and the snapshot hooks, read from the core permissions module, `use-permissions.ts` and the nudge. Test files exist by name. By reading, not run: manual permissions can never count as granted, and 'later' behaves like 'never'. The cited research is unverified.
 

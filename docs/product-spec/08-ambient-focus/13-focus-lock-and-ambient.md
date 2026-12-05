@@ -1,6 +1,6 @@
 # 08.13 Ambient focus: focus lock on the ambient screen
 
-**Status:** done - wired and working; evidence: `apps/web/app/focus/page.tsx`, `packages/core/tests/focus-lock-ambient-exit.test.ts`
+**Status:** reachable - `apps/web/app/focus/page.tsx` exists and the import graph reaches it; `packages/core/tests/focus-lock-ambient-exit.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-lock/battery.ts`, `apps/web/app/focus/page.tsx`, `apps/web/src/components/focus/SoundscapeBar.tsx` and `apps/worker/src/study-room.ts`. Focus lock is opt in everywhere in this file; nothing here blocks the user from leaving on their own terms. Everything below is our design unless a Sources line says otherwise.
 

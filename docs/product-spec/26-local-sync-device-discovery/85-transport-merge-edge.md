@@ -1,6 +1,6 @@
 # 26. Local sync: transport and merge deep edge cases
 
-**Status:** done - wired and working; evidence: `packages/core/src/local-sync/power.ts`, `packages/core/tests/local-sync-power-thermal.test.ts`
+**Status:** reachable - `packages/core/src/local-sync/power.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-power-thermal.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per transport-merge failure mode. Basics live in 07-sync-transport-merge (LSYN-001..016); these entries cover session lifecycle corners, TLS specifics, dedupe boundaries and the never-move list.
 

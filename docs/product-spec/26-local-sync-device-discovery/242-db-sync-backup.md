@@ -1,6 +1,6 @@
 # Device sync: db sync and backup engines (smart merge, cloud sync, push, backup, paths)
 
-**Status:** done - wired and working; evidence: `packages/db/src/backup.ts`, `packages/db/tests/backup-checksum.test.ts`
+**Status:** reachable - `packages/db/src/backup.ts` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/db/src/{sync.ts,cloud-sync.ts,push.ts,backup.ts,paths.ts}` (read this session).
 

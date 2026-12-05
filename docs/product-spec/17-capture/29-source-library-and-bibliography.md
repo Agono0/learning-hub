@@ -1,6 +1,6 @@
 # 17.29 Source library and bibliography
 
-**Status:** done - wired and working; evidence: `packages/core/src/capture/sources.ts`, `packages/core/tests/capture-sources.test.ts`
+**Status:** reachable - `packages/core/src/capture/sources.ts` exists and the import graph reaches it; `packages/core/tests/capture-sources.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the source library, notes, bibliography export, quote bank, status, links and import. Core capture is 17.1 to 17.16.
 

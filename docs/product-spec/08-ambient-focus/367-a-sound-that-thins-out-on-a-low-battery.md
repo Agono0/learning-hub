@@ -1,6 +1,6 @@
 # 08.367 Ambient focus: a sound that thins out on a low battery
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session run while the phone charges is AMB-35700, the sound's own volume is AMB-33000, and the sound engine lives in `apps/web/src/lib/audio-engine.ts`.
 

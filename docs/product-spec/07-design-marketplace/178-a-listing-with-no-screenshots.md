@@ -1,6 +1,6 @@
 # 07.178 Design marketplace: a listing with no screenshots
 
-**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Removing a screenshot is MKT-8700 and opening a screenshot is MKT-8400. Pictures are declared in `packages/core/src/plugin.ts`.
 

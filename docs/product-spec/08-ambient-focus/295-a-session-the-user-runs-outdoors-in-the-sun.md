@@ -1,6 +1,6 @@
 # 08.295 Ambient focus: a session the user runs outdoors in the sun
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene the user plays while walking is AMB-28000, the device going to sleep during a session is AMB-5900, and the audio engine is `apps/web/src/lib/audio-engine.ts`.
 

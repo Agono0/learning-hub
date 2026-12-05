@@ -1,6 +1,6 @@
 # 31.10 Goals and precommitment contracts
 
-**Status:** done - wired and working; evidence: `apps/web/app/motivation/page.tsx`, `packages/db/tests/natural-key-goals-commitments.test.ts`
+**Status:** reachable - `apps/web/app/motivation/page.tsx` exists and the import graph reaches it; `packages/db/tests/natural-key-goals-commitments.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in the `goals`, `goals_quotes`, `ifthen_plans` and `commitments` tables in `packages/db/src/schema.ts`, `packages/db/src/repos/goals.ts` (296 lines), `packages/db/src/repos/commitments.ts` (204 lines), `apps/web/src/server/handlers/commitments/route.ts` (82 lines) and `apps/web/app/motivation/page.tsx` (738 lines).
 

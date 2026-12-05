@@ -1,6 +1,6 @@
 # 08.262 Ambient focus: a timer the user sets from a message
 
-**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The timer is `packages/core/src/focus-timer.ts`, a session started from a home screen shortcut is AMB-23200, and a session on a plane is AMB-24700.
 

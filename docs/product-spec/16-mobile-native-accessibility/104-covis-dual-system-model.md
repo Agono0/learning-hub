@@ -1,6 +1,6 @@
 # 16.104 Dual system category model
 
-**Status:** done - wired and working; evidence: `packages/core/src/categorization/covis-dual-system.ts`, `packages/core/tests/covis-dual-system.test.ts`
+**Status:** reachable - `packages/core/src/categorization/covis-dual-system.ts` exists and the import graph reaches it; `packages/core/tests/covis-dual-system.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the rule pool and rule evaluator, the procedural learner and the session report of the dual system module. Outputs were observed by running a copy of the module on fixed streams, not the repo test runner. Observed defects: the session changes the caller's rule pool, an empty pool throws, 3 categories break the rule side, wrong answers push the correct centroid away so the procedural side learns below chance, and a report with no participant choices still states findings about a participant.
 

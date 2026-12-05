@@ -1,6 +1,6 @@
 # 09.152 Stored channel subscriptions
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/share-channels.ts`, `packages/db/tests/share-channels-repo.test.ts`
+**Status:** reachable - `packages/db/src/repos/share-channels.ts` exists and the import graph reaches it; `packages/db/tests/share-channels-repo.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab by reading packages/db/src/repos/share-channels.ts (rowToSubscription, saveSubscription, listChannelSubscriptions, setSubscriptionHost, refreshSubscriptionManifestView). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

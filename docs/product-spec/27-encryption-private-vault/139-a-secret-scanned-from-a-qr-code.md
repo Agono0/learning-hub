@@ -1,6 +1,6 @@
 # 27.139 A secret scanned from a QR code
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/stt-client.ts`, `apps/web/tests/stt-client.test.ts`
+**Status:** reachable - `apps/web/src/lib/stt-client.ts` exists and the import graph reaches it; `apps/web/tests/stt-client.test.ts` imports it; not driven in a browser.
 
 A setup code on a screen or a page can be scanned by the camera. These entries say how a scanned secret is read, stored and kept from leaking.
 

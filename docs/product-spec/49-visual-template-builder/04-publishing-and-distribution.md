@@ -1,6 +1,6 @@
 # 49.04 Visual template builder: publishing and distribution
 
-**Status:** done - wired and working; evidence: `apps/web/app/shared/page.tsx`, `apps/web/tests/share-channels-manifest-route.test.ts`
+**Status:** reachable - `apps/web/app/shared/page.tsx` exists and the import graph reaches it; `apps/web/tests/share-channels-manifest-route.test.ts` imports it; not driven in a browser.
 
 Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-template.md`. Everything below is our design unless a Sources line says otherwise. The base is the existing shared material channel system (`docs/share-channels.md`, lh-share/v2), read in full for this folder. Its code in `packages/core/src/share-channels/engine.ts` declares a content type enum with `deck` and `course` (verified at the checked tip); a template is a third type. Channels already give: a signed manifest with checksums, versions, `link` or `invite` visibility, invite tokens (`lh2.` plus a 128-bit truncated HMAC), conditional fetches, merge that keeps learner state, hosting on a peer instance, subscription pull requests, analytics and collections. We reuse all of that and add what a visual template needs.
 

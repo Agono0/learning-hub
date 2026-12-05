@@ -1,6 +1,6 @@
 # Platform persistence: db repositories D (exposure, focus extras, focus lock, FSRS, GKT)
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/exposure.ts`, `packages/db/tests/fsrs-repo.test.ts`
+**Status:** reachable - `packages/db/src/repos/exposure.ts` exists and the import graph reaches it; `packages/db/tests/fsrs-repo.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/db/src/repos/{exposure,focus-extras,focus-lock,fsrs,gkt}.ts` (read this session).
 

@@ -1,6 +1,6 @@
 # Device sync: final handler routes and the outbound network port
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/bounded-fetch.ts`, `apps/web/tests/bounded-fetch-address-classes.test.ts`
+**Status:** reachable - `apps/web/src/server/bounded-fetch.ts` exists and the import graph reaches it; `apps/web/tests/bounded-fetch-address-classes.test.ts` imports it; not driven in a browser.
 
 Grounded in `apps/web/src/server/handlers/{curriculum/stages/[id],social/leaderboard/sync,social/seasons}/route.ts` and `apps/web/src/server/{net.ts,bounded-fetch.ts}` (read this session).
 

@@ -1,6 +1,6 @@
 # 03.37 Conditional formatting details (full template entries)
 
-**Status:** done - wired and working; evidence: `packages/core/src/design-tokens.ts`, `packages/core/tests/design-tokens-harness.test.ts`
+**Status:** reachable - `packages/core/src/design-tokens.ts` exists and the import graph reaches it; `packages/core/tests/design-tokens-harness.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 48995ae. Repo anchor: `packages/core/src/design-tokens.ts` (verified). Template: `../00-entry-template.md`. Research: `../research/airtable-inventory-01-views-automations-interfaces.md` (record coloring by conditions, ideas), `../research/appflowy-inventory-02-databases-views.md` (view configuration concepts, ideas).
 

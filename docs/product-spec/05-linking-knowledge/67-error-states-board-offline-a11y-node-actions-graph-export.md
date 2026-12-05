@@ -1,6 +1,6 @@
 # 05.67 Error and state detail for board offline, board accessibility, node actions and graph export
 
-**Status:** done - wired and working; evidence: `packages/db/src/sync.ts`, `packages/db/tests/context-variability-sync.test.ts`
+**Status:** reachable - `packages/db/src/sync.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
 
 Per state and per error detail that deepens KNW-078, KNW-079, KNW-088 and KNW-091. Where this file and a parent differ, this file governs and the parent is the summary.
 

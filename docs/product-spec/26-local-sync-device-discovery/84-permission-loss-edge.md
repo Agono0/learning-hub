@@ -1,6 +1,6 @@
 # 26. Local sync: permission loss edge cases
 
-**Status:** done - wired and working; evidence: `packages/core/src/local-sync/power.ts`, `packages/core/tests/local-sync-power-thermal.test.ts`
+**Status:** reachable - `packages/core/src/local-sync/power.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-power-thermal.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per permission-loss failure mode. Basics live in 45-permission-loss (DISC-110..113, LSYN-111..114); these entries cover revocation timing, partial function modes, re-grant flows and layered losses.
 

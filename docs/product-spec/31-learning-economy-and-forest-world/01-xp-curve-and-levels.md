@@ -1,6 +1,6 @@
 # 31.01 XP curve and levels
 
-**Status:** done - wired and working; evidence: `packages/core/src/motivation.ts`, `packages/core/tests/elo-xp-journal.test.ts`
+**Status:** reachable - `packages/core/src/motivation.ts` exists and the import graph reaches it; `packages/core/tests/elo-xp-journal.test.ts` imports it; not driven in a browser.
 
 FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
 

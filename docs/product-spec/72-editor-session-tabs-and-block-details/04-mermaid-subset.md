@@ -1,6 +1,6 @@
 # 72.4 The mermaid subset (AS BUILT)
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/pages/editor/renderers/MermaidBlock.tsx`, `packages/core/tests/blocks-mermaid-lite.test.ts`
+**Status:** reachable - `apps/web/src/components/pages/editor/renderers/MermaidBlock.tsx` exists and the import graph reaches it; `packages/core/tests/blocks-mermaid-lite.test.ts` imports it; not driven in a browser.
 
 Header: read at `origin/main` `16a06ea13e61649d8dfd4b29c2e7480225160483`. Files: `packages/core/src/blocks/mermaid-lite.ts` (472 lines), `apps/web/src/components/pages/editor/renderers/MermaidBlock.tsx` (246). Nothing was run.
 

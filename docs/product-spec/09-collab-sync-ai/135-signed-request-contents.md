@@ -1,6 +1,6 @@
 # 09.135 Signed request contents
 
-**Status:** done - wired and working; evidence: `packages/core/src/identity-crypto.ts`, `packages/core/tests/identity-crypto.test.ts`
+**Status:** reachable - `packages/core/src/identity-crypto.ts` exists and the import graph reaches it; `packages/core/tests/identity-crypto.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab by reading packages/core/src/identity-crypto.ts (requestSigningPayload, digestHex, identityChallenge, key functions). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

@@ -1,6 +1,6 @@
 # 02.18 Page and paragraph details (full template entries)
 
-**Status:** done - wired and working; evidence: `apps/web/app/notes/page.tsx`, `packages/core/tests/designer-code.test.ts`
+**Status:** reachable - `apps/web/app/notes/page.tsx` exists and the import graph reaches it; `packages/core/tests/designer-code.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/notion-inventory-02-blocks.md` (page concepts, verified where cited), `../research/obsidian-inventory-11-editing-syntax.md` (code fence and syntax details, verified where cited).
 

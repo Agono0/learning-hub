@@ -1,6 +1,6 @@
 # 09.08 Attachments on shared content
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/tasks-attachments/[id]/route.ts`, `apps/web/tests/tasks-readonly-routes-safety.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/tasks-attachments/[id]/route.ts` exists and the import graph reaches it; `apps/web/tests/tasks-readonly-routes-safety.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (`task_attachments`: `id`, `taskId`, `type` one of `file`, `url`, `command`, `value`, `title`, `createdAt`) and `apps/web/src/server/handlers/tasks-attachments/[id]/route.ts` (`DELETE` only, `400` for an invalid id, `404` when the row is missing). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

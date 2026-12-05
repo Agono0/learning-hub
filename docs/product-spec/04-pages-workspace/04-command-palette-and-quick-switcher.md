@@ -1,6 +1,6 @@
 # 04.04 Command palette and quick switcher
 
-**Status:** done - wired and working; evidence: `apps/web/app/search/page.tsx`, `apps/web/tests/dom/search-page-marks.test.tsx`
+**Status:** reachable - `apps/web/app/search/page.tsx` exists and the import graph reaches it; `apps/web/tests/dom/search-page-marks.test.tsx` imports it; not driven in a browser.
 
 The command palette is the fastest way to reach anything: a page, a saved action, or a search result. This file specifies its modes, its ranking, its keyboard model and its states. Workspace search itself is PGS-040 and PGS-041; this file specifies the surface that calls it.
 

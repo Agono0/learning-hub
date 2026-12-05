@@ -1,6 +1,6 @@
 # 06.345 Page designer: a block the user marks so a reader notices
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block's appearance is DSG-28200, a block's own colours are DSG-32200, and block data lives in `packages/db/src/repos/canvas.ts`.
 

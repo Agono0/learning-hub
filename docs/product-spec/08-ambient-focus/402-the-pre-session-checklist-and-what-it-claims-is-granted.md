@@ -1,6 +1,6 @@
 # 08.402 Ambient focus: the pre-session checklist and what it claims is granted
 
-**Status:** done - wired and working; evidence: `apps/web/app/focus/page.tsx`, `packages/core/tests/focus-lock-tiers.test.ts`
+**Status:** reachable - `apps/web/app/focus/page.tsx` exists and the import graph reaches it; `packages/core/tests/focus-lock-tiers.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The checklist is `MaxFocusPrecheck` in `apps/web/src/components/MaxFocusPrecheck.tsx`, mounted at `apps/web/app/focus/page.tsx` line 1158, with the tiers in `packages/core/src/focus-lock/tiers.ts` (`tierChecklist`, `bestAvailableTier`, `TIER_REQUIREMENTS`) and the allowlist preview built in the page at lines 639 to 660. The allowlist presets are AMB-39400, the exit gate is AMB-39500, and the extension's own state is AMB-39900.
 

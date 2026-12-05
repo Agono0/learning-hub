@@ -1,6 +1,6 @@
 # 37.01 Site blocking: lock model and domain list
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/focus/allowlists/route.ts`, `packages/core/tests/focus-lock.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/focus/allowlists/route.ts` exists and the import graph reaches it; `packages/core/tests/focus-lock.test.ts` imports it; not driven in a browser.
 
 FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
 

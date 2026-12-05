@@ -1,6 +1,6 @@
 # 08.187 Ambient focus: the app's notifications turned off
 
-**Status:** done - wired and working; evidence: `packages/core/src/habits.ts`, `packages/core/tests/habits.test.ts`
+**Status:** reachable - `packages/core/src/habits.ts` exists and the import graph reaches it; `packages/core/tests/habits.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A reminder that arrives while a session runs is AMB-16500 and a reminder the user turns off is AMB-18400. Habits are held in `packages/core/src/habits.ts`.
 

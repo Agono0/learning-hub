@@ -1,6 +1,6 @@
 # 18.19 Handwriting math and shape recognition
 
-**Status:** done - wired and working; evidence: `apps/web/src/ui/InkPad.tsx`, `packages/core/tests/ink-shapes.test.ts`
+**Status:** reachable - `apps/web/src/ui/InkPad.tsx` exists and the import graph reaches it; `packages/core/tests/ink-shapes.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover what happens when a user writes an equation, a diagram or a shape on a page: how it is recognized, what it becomes, and how the result stays tied to the original strokes. Ink capture and tools are 18.1 and 18.8; document OCR is 18.15. Verified anchor: `apps/web/src/ui/InkPad.tsx` stores strokes with color, width and points and no structure beyond that. Research: `research/audit-learning-ink.md` (verified), `research/notability-inventory-01-ink-audio-math.md` (verified).
 

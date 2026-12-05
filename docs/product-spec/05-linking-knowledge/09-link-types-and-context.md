@@ -1,6 +1,6 @@
 # 05.09 Link types, context and link targets
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/blocks/[id]/route.ts`, `packages/core/tests/link-inverse.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/blocks/[id]/route.ts` exists and the import graph reaches it; `packages/core/tests/link-inverse.test.ts` imports it; not driven in a browser.
 
 What a link can mean and what it can point at. KNW-001 owns the link index, KNW-002 the backlinks panel, KNW-004 rename safety, KNW-120 the embed block and KNW-162 link suggestions. This file specifies the link vocabulary, the context note every link can carry, the target forms (page, block, heading, alias), and what happens when a target moves or disappears.
 

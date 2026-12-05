@@ -1,6 +1,6 @@
 # 16.92 Dynamic assessment studio
 
-**Status:** done - wired and working; evidence: `apps/web/app/zpd/page.tsx`, `packages/core/tests/zpd-engine.test.ts`
+**Status:** reachable - `apps/web/app/zpd/page.tsx` exists and the import graph reaches it; `packages/core/tests/zpd-engine.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the /zpd studio, read from `DynamicAssessmentStudio.tsx`, the ZPD engine in core and the page. One test file exists by name for the studio and API. Research names in code comments are claims and are unverified. By reading, not run: the export button makes a false sync claim.
 

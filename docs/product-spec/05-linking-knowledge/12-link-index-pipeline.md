@@ -1,6 +1,6 @@
 # 05.12 Link index pipeline
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/notes/[id]/route.ts`, `packages/core/tests/notes.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/notes/[id]/route.ts` exists and the import graph reaches it; `packages/core/tests/notes.test.ts` imports it; not driven in a browser.
 
 How the link index is built, kept current, bounded, repaired and observed. KNW-001 owns what the index means, KNW-160 the reports over it, KNW-209 the graph computation cache. This file owns the pipeline itself: build, incremental update, storage, staleness, corruption, scope, offline behavior, scheduling and diagnostics.
 

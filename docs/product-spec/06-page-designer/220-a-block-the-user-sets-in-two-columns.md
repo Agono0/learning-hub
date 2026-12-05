@@ -1,6 +1,6 @@
 # 06.220 Page designer: a block the user sets in two columns
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A table block is DSG-10400, a block the user indents is DSG-21400, and a block's settings live in `packages/db/src/repos/canvas.ts`.
 

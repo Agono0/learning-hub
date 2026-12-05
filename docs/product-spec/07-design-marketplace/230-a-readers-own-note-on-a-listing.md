@@ -1,6 +1,6 @@
 # 07.230 Design marketplace: a reader's own note on a listing
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/query-keys.ts`, `packages/core/tests/plugin-loader.test.ts`
+**Status:** reachable - `apps/web/src/lib/query-keys.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A saved item is MKT-19200, a review is MKT-17600, and a listing's own record is described in `packages/core/src/plugin.ts`.
 

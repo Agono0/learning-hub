@@ -1,6 +1,6 @@
 # 36.4 Unfinished lessons and stale work
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/dashboard/route.ts`, `packages/core/tests/notifications.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/dashboard/route.ts` exists and the import graph reaches it; `packages/core/tests/notifications.test.ts` imports it; not driven in a browser.
 
 Header: derived from `packages/core/src/notifications.ts` and the `inProgress` query in `apps/web/src/server/handlers/dashboard/route.ts` on branch docs/product-spec-1.
 

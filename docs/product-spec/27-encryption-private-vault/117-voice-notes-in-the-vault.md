@@ -1,6 +1,6 @@
 # 27.117 Voice notes in the vault
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/stt-client.ts`, `apps/web/tests/stt-client.test.ts`
+**Status:** reachable - `apps/web/src/lib/stt-client.ts` exists and the import graph reaches it; `apps/web/tests/stt-client.test.ts` imports it; not driven in a browser.
 
 A recording holds a voice and often a place. These entries say how a recording is kept.
 

@@ -1,6 +1,6 @@
 # 02.07 Block settings and states reference (full template entries)
 
-**Status:** done - wired and working; evidence: `packages/core/src/blocks/flashcard.ts`, `packages/core/tests/cards.test.ts`
+**Status:** reachable - `packages/core/src/blocks/flashcard.ts` exists and the import graph reaches it; `packages/core/tests/cards.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/notion-inventory-02-blocks.md` (block type catalog, verified), `../research/appflowy-inventory-01-editor-blocks.md` (block types, idea only).
 

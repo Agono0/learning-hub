@@ -1,6 +1,6 @@
 # 32.1 SCAMPER lenses
 
-**Status:** done - wired and working; evidence: `apps/web/app/ideas/page.tsx`, `packages/core/tests/ideas.test.ts`
+**Status:** reachable - `apps/web/app/ideas/page.tsx` exists and the import graph reaches it; `packages/core/tests/ideas.test.ts` imports it; not driven in a browser.
 
 FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
 

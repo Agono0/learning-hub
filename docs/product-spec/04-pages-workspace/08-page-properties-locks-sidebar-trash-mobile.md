@@ -1,6 +1,6 @@
 # 04.08 Page properties, locks, sidebar, trash and the mobile tree
 
-**Status:** done - wired and working; evidence: `apps/web/app/settings/page.tsx`, `apps/web/tests/settings-page-anchors.test.ts`
+**Status:** reachable - `apps/web/app/settings/page.tsx` exists and the import graph reaches it; `apps/web/tests/settings-page-anchors.test.ts` imports it; not driven in a browser.
 
 Five surfaces of the page lane that the earlier files named but did not specify: the property panel in depth, the lock and permission UI, sidebar customization, what trash does to links and parents, and the page tree on a phone. PGS-010 owns the property panel entry, PGS-009 the lock entry, PGS-002 the tree and sidebar, PGS-004 trash, PGS-086 sidebar sections and PGS-012 accessibility checks. This file adds the rules those entries leave open and never repeats their text.
 

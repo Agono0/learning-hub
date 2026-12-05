@@ -1,6 +1,6 @@
 # 12.72 History low storage
 
-**Status:** done - wired and working; evidence: `apps/web/public/sw.js`, `packages/db/tests/context-variability-sync.test.ts`
+**Status:** reachable - `apps/web/public/sw.js` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against apps/web/public/sw.js and packages/db/src/sync.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. Changes are never dropped silently.
 

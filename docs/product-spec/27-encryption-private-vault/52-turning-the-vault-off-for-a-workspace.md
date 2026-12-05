@@ -1,6 +1,6 @@
 # 27.52 Turning the vault off for a workspace
 
-**Status:** done - wired and working; evidence: `packages/core/src/private-vault/access-log.ts`, `packages/core/tests/vault-logs-limits.test.ts`
+**Status:** reachable - `packages/core/src/private-vault/access-log.ts` exists and the import graph reaches it; `packages/core/tests/vault-logs-limits.test.ts` imports it; not driven in a browser.
 
 A workspace can stop using the vault. These entries say what that means for the content already encrypted, who can do it, and what remains protected afterwards.
 

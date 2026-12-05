@@ -1,6 +1,6 @@
 # 06.254 Page designer: a page handed to a reviewer who cannot edit
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page a guest reads is DSG-21503, comments are DSG-18000, and a page's own record is stored through `packages/db/src/repos/canvas.ts`.
 

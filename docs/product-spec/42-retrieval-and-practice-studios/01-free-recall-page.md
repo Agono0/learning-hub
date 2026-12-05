@@ -1,6 +1,6 @@
 # 42.1 Free Recall page
 
-**Status:** done - wired and working; evidence: `apps/web/app/free-recall/page.tsx`, `apps/web/tests/free-recall-passage-gate.test.ts`
+**Status:** reachable - `apps/web/app/free-recall/page.tsx` exists and the import graph reaches it; `apps/web/tests/free-recall-passage-gate.test.ts` imports it; not driven in a browser.
 
 FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
 

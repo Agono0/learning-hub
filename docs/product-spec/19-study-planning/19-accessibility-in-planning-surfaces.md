@@ -1,6 +1,6 @@
 # 19.19 Accessibility in the planning and review surfaces
 
-**Status:** done - wired and working; evidence: `packages/core/src/a11y/wcag.ts`, `packages/core/tests/a11y-wcag.test.ts`
+**Status:** reachable - `packages/core/src/a11y/wcag.ts` exists and the import graph reaches it; `packages/core/tests/a11y-wcag.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-270..277. Grounded in `packages/core/src/a11y/wcag.ts` (`CONTRAST_THRESHOLDS`, `checkWcagContrast`, `getWcagConformance`, `isTargetSizeCompliant` with the `'learning-hub'` 44px standard, `createRovingTabindexState`, `moveRovingIndex`, `handleRovingKey`, `createAnnouncerQueue` with a 1500ms default dedupe window, `enqueueAnnouncement`, `dequeueAnnouncement`, `createFlashcardA11yState`, `flipCardA11y`, `getFlashcardA11yAttributes`, `validateAriaAttributes`) and in `packages/core/src/focus-lock/tiers.ts` for the permission tiers named in PLN-283. The repo has the a11y primitives and one test file, `packages/core/tests/a11y-wcag.test.ts`; it has no accessibility statement page, no third-party audit, and no automated contrast check in the CI gate. The counts of `aria-*` attributes in the web app are real (222 `aria-label`, 31 `aria-live`, 21 `prefers-reduced-motion`), but a count is not conformance and this file does not treat it as one.
 

@@ -1,6 +1,6 @@
 # 05.23 Graph history and time lapse
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/graph/GrowthStats.tsx`, `packages/core/tests/knowledge-graph-events.test.ts`
+**Status:** reachable - `apps/web/src/components/graph/GrowthStats.tsx` exists and the import graph reaches it; `packages/core/tests/knowledge-graph-events.test.ts` imports it; not driven in a browser.
 
 Replaying how the link graph grew: stored snapshots, a time slider, growth statistics and honest limits. It reads stored link times and weekly snapshots; it does not guess the past.
 

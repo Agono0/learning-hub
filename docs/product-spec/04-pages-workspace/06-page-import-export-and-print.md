@@ -1,6 +1,6 @@
 # 04.06 Page import, export and print
 
-**Status:** done - wired and working; evidence: `apps/web/app/api/import/route.ts`, `packages/core/tests/export-markdown-path-hang.test.ts`
+**Status:** reachable - `apps/web/app/api/import/route.ts` exists and the import graph reaches it; `packages/core/tests/export-markdown-path-hang.test.ts` imports it; not driven in a browser.
 
 Getting content in and out: importing Markdown, HTML and office documents into pages, exporting a page or a subtree as Markdown, HTML or PDF, and printing. Workspace level backup is PGS-032 and deck import is the existing Anki route; this file covers page level flows.
 

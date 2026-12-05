@@ -1,6 +1,6 @@
 # 05.02 Canvas boards: nodes, edges, tools and states
 
-**Status:** done - wired and working; evidence: `apps/web/app/api/canvas/[id]/route.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `apps/web/app/api/canvas/[id]/route.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 A canvas board is a spatial page where cards sit at coordinates and edges connect them. This file specifies the board itself: the node types, the edge model, the tools that act on them, and the states each one shows. KNW-020 specifies the open file format and import and export. This file specifies behavior inside the editor, so an implementing agent can build the board without asking what a group does when it is resized.
 

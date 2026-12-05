@@ -1,6 +1,6 @@
 # 17.9 Conversion fidelity
 
-**Status:** done - wired and working; evidence: `apps/web/app/inbox/page.tsx`, `packages/core/tests/convert-fidelity.test.ts`
+**Status:** reachable - `apps/web/app/inbox/page.tsx` exists and the import graph reaches it; `packages/core/tests/convert-fidelity.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how faithfully a captured page, EPUB chapter or pasted fragment becomes our own stored text, what is lost today, and how the loss is reported instead of hidden. The current converter is `htmlFragmentToMarkdown` in `packages/core/src/ingest.ts` (verified): it maps h1 to h4, pre, code, blockquote and li to Markdown, turns br and block ends into newlines, strips every remaining tag, decodes entities and collapses blank lines. Everything the tag strip removes is lost silently today, which is what this section fixes.
 

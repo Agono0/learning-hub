@@ -1,6 +1,6 @@
 # 07.358 Design marketplace: a listing the publisher moves to another category
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. How a search finds a listing is MKT-28900, an update a publisher pushes is MKT-31900, and listing data lives in `packages/db/src/repos/canvas.ts`.
 

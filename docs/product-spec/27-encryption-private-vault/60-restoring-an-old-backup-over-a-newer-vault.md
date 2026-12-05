@@ -1,6 +1,6 @@
 # 27.60 Restoring an old backup over a newer vault
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/backup/BackupInspectionPanel.tsx`, `apps/web/tests/backup-inspection-state.test.ts`
+**Status:** reachable - `apps/web/src/components/backup/BackupInspectionPanel.tsx` exists and the import graph reaches it; `apps/web/tests/backup-inspection-state.test.ts` imports it; not driven in a browser.
 
 A person can restore a backup that is older than what is on their devices. These entries say what the vault does with the gap, and what it refuses.
 

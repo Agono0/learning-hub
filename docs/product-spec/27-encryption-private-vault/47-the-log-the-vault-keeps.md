@@ -1,6 +1,6 @@
 # 27.47 The log the vault keeps on the device
 
-**Status:** done - wired and working; evidence: `packages/core/src/support/case-attachments.ts`, `packages/core/tests/support-case-attachments.test.ts`
+**Status:** reachable - `packages/core/src/support/case-attachments.ts` exists and the import graph reaches it; `packages/core/tests/support-case-attachments.test.ts` imports it; not driven in a browser.
 
 A vault needs to be diagnosable without becoming a transcript. These entries set what the local log holds, for how long, and who can read it.
 

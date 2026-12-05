@@ -1,6 +1,6 @@
 # 21.15 Safeguarding in tutoring and peer help
 
-**Status:** done - wired and working; evidence: `packages/core/src/leagues/plausibility.ts`, `packages/core/tests/tutoring-limits.test.ts`
+**Status:** reachable - `packages/core/src/leagues/plausibility.ts` exists and the import graph reaches it; `packages/core/tests/tutoring-limits.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on SOC-401..408 and SOC-1101..1108. Grounded in what the repo does and does not have: there is no age, birth date or guardian column anywhere in `packages/db/src/schema.ts`, no safeguarding module in `packages/core/src`, and the tutoring surfaces carry no price and no payout (SOC-401, SOC-1103, SOC-1104). The plausibility module in `packages/core/src/leagues/plausibility.ts` is advisory only and states that it cannot control whether a human answered unaided, which is the honest limit this file repeats. Safeguarding here is design work with no code behind it, and every entry marks that.
 

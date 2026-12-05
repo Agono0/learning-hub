@@ -1,6 +1,6 @@
 # 22.19 The local database: size, growth and what fills a phone
 
-**Status:** done - wired and working; evidence: `packages/core/src/diagnostics/size.ts`, `packages/core/tests/diagnostics-size.test.ts`
+**Status:** reachable - `packages/core/src/diagnostics/size.ts` exists and the import graph reaches it; `packages/core/tests/diagnostics-size.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on REL-601..605 (retention and backups), REL-1001..1008 and REL-2001..2008. Grounded in `packages/db/src/limits.ts` (`MAX_ROW_LIMIT` of 10,000 and `rowLimit`, which exists because SQLite treats `LIMIT -1` as no limit), `packages/db/src/backup.ts` (a plain-JSON envelope `{ version, exportedAt, tables }` holding every schema table, restored inside one transaction), `packages/db/src/schema.ts` for the append-only event tables named in the backup comment (`revlog`, `xp_events`, `elo_events`), the 39 migration files, and the full-text table `fts_search`. The repo has no size measurement, no vacuum step and no growth budget; those absences are stated here as findings rather than filled with a number.
 

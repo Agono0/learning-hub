@@ -1,6 +1,6 @@
 # 16.4 Performance budgets and measurement
 
-**Status:** done - wired and working; evidence: `apps/web/public/sw.js`, `packages/core/tests/perf-budgets.test.ts`
+**Status:** reachable - `apps/web/public/sw.js` exists and the import graph reaches it; `packages/core/tests/perf-budgets.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/gap7-platform-accessibility-performance.md` section 3 (small platform deltas, official pages, nothing measured). Every number in this file is our own proposal unless it names a measured value from our own CI. No competitor number is adopted.
 

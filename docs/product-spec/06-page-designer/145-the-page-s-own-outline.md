@@ -1,6 +1,6 @@
 # 06.145 Page designer: the page's own outline
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block's own heading is DSG-10700 and navigation inside a page is DSG-1600. Blocks are stored through `packages/db/src/repos/canvas.ts`.
 

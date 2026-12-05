@@ -1,6 +1,6 @@
 # 59.1 Tasks metrics handler
 
-**Status:** done - wired and working; evidence: `apps/web/app/metrics/page.tsx`, `apps/web/tests/malformed-input-routes.test.ts`
+**Status:** reachable - `apps/web/app/metrics/page.tsx` exists and the import graph reaches it; `apps/web/tests/malformed-input-routes.test.ts` imports it; not driven in a browser.
 
 FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
 

@@ -1,6 +1,6 @@
 # Database repositories: reminders, images, search, notes, tasks
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/images.ts`, `packages/db/tests/search-scoped.test.ts`
+**Status:** reachable - `packages/db/src/repos/images.ts` exists and the import graph reaches it; `packages/db/tests/search-scoped.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/db/src/repos/{reminders,images,search,notes,tasks}.ts` (headers and interfaces read this session).
 

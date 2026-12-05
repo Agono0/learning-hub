@@ -1,6 +1,6 @@
 # 06.275 Page designer: a page whose own blocks the user stars
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page whose blocks the user marks as reviewed is DSG-24100, the blocks a user used recently are DSG-8900, and blocks live in `packages/db/src/repos/canvas.ts`.
 

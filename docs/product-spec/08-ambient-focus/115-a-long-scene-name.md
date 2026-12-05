@@ -1,6 +1,6 @@
 # 08.115 Ambient focus: a scene's name that runs long
 
-**Status:** done - wired and working; evidence: `packages/core/src/ambient/scene-catalog.ts`, `packages/core/tests/ambient-scene-catalog.test.ts`
+**Status:** reachable - `packages/core/src/ambient/scene-catalog.ts` exists and the import graph reaches it; `packages/core/tests/ambient-scene-catalog.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts` and `apps/web/src/components/SoundscapeBar.tsx`. The scene list on a phone is AMB-10300; a scene's volume is AMB-9600.
 

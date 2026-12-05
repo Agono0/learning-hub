@@ -1,6 +1,6 @@
 # On-device speech, embeddings, and calendar feed contracts
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `apps/web/tests/stt-client.test.ts`
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `apps/web/tests/stt-client.test.ts` imports it; not driven in a browser.
 
 Grounded in `apps/web/src/lib/{speech,audio-engine,stt-client,embeddings-client,calendar-feeds}.ts` (read this session).
 

@@ -1,6 +1,6 @@
 # 12.21 Storage growth over time
 
-**Status:** done - wired and working; evidence: `apps/web/app/settings/storage/page.tsx`, `apps/web/tests/storage-pressure-ui.test.ts`
+**Status:** reachable - `apps/web/app/settings/storage/page.tsx` exists and the import graph reaches it; `apps/web/tests/storage-pressure-ui.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (no storage history table; `storage_samples`, `storage_events`, a storage handler route and any growth projection appear nowhere in `packages` or `apps`), the device-side pressure machinery (`packages/core/src/pages/storage-pressure.ts`: `storagePressure` with `STORAGE_WARN_RATIO` 0.8 and `STORAGE_ERROR_RATIO` 0.95, polled every 10 minutes, and `storageByCategory` over pages, attachments, previews and queue; `packages/core/src/platform-storage/quota.ts`: `assessQuota` with `QUOTA_SHED_RATIO` 0.8, `QUOTA_NOTICE_RATIO` 0.95 and a 0.9 safety margin), HIS-074 (storage use and purge), HIS-202 (storage pressure and retention), HIS-203 (retention and export), HIS-060 (bounded list queries), HIS-245 (attachment objects and refcounts), COL-242 (quotas per workspace). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

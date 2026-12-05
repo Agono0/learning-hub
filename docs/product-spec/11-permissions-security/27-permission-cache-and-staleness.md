@@ -1,6 +1,6 @@
 # 11.27 Cached permission decisions and how stale they may be
 
-**Status:** done - wired and working; evidence: `packages/core/src/permissions/cache.ts`, `packages/core/tests/permissions-cache.test.ts`
+**Status:** reachable - `packages/core/src/permissions/cache.ts` exists and the import graph reaches it; `packages/core/tests/permissions-cache.test.ts` imports it; not driven in a browser.
 
 Every screen and every request needs a permission answer, and asking the database each time is too slow. These entries cover what may be cached, for how long, and what happens when a cached answer is older than the change it should reflect.
 

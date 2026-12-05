@@ -1,6 +1,6 @@
 # 02.01 Block model
 
-**Status:** done - wired and working; evidence: `apps/web/app/notes/page.tsx`, `apps/web/tests/task-trash-view.test.ts`
+**Status:** reachable - `apps/web/app/notes/page.tsx` exists and the import graph reaches it; `apps/web/tests/task-trash-view.test.ts` imports it; not driven in a browser.
 
 The block model is the base of the workspace. Every page, note, dashboard section and database row body is a tree of blocks. If this file is wrong everything after it is rework, so it is specific about storage, ids, ordering and migration.
 

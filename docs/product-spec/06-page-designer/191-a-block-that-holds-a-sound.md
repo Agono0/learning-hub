@@ -1,6 +1,6 @@
 # 06.191 Page designer: a block that holds a sound
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The list of block kinds is DSG-8800 and a block that holds a video is DSG-18500. Blocks are stored through `packages/db/src/repos/canvas.ts`.
 

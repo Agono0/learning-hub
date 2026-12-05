@@ -1,6 +1,6 @@
 # 06.222 Page designer: a page the user reads on a very wide screen
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page's own width lives in `apps/web/app/globals.css`, a wide table on a narrow sheet is DSG-17701, and a block the user centres is DSG-21600.
 

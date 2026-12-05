@@ -1,6 +1,6 @@
 # 27.74 Pairing a second device
 
-**Status:** done - wired and working; evidence: `packages/core/src/identity-crypto.ts`, `packages/core/tests/identity-crypto.test.ts`
+**Status:** reachable - `packages/core/src/identity-crypto.ts` exists and the import graph reaches it; `packages/core/tests/identity-crypto.test.ts` imports it; not driven in a browser.
 
 A new device has no key. These entries say how it gets one, what the person confirms on the old device, and what pairing does not give.
 

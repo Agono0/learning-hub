@@ -1,6 +1,6 @@
 # 27.53 Where the key lives in a browser tab
 
-**Status:** done - wired and working; evidence: `apps/web/public/sw.js`, `apps/web/tests/hotkey-store.test.ts`
+**Status:** reachable - `apps/web/public/sw.js` exists and the import graph reaches it; `apps/web/tests/hotkey-store.test.ts` imports it; not driven in a browser.
 
 The web client has no secure enclave and no native process. These entries say where the vault key sits in a browser and what the tab does when it reloads, sleeps, or is duplicated.
 

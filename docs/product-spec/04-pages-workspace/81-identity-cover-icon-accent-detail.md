@@ -1,6 +1,6 @@
 # 04.81 State and error detail for cover layout, icon picker, image sources and accent color
 
-**Status:** done - wired and working; evidence: `packages/core/src/pages/accent.ts`, `packages/core/tests/designer-page-accent.test.ts`
+**Status:** reachable - `packages/core/src/pages/accent.ts` exists and the import graph reaches it; `packages/core/tests/designer-page-accent.test.ts` imports it; not driven in a browser.
 
 Per state and per error detail that deepens PGS-181, PGS-182, PGS-183 and PGS-184. Where this file and a parent differ, this file governs and the parent is the summary.
 

@@ -1,6 +1,6 @@
 # 06.253 Page designer: a block the user frames with another
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block that shows another page's block is DSG-20100, a block the user moves is DSG-24000, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 

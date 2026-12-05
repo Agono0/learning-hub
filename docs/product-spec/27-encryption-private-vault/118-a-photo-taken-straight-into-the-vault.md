@@ -1,6 +1,6 @@
 # 27.118 A photo taken straight into the vault
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/stt-client.ts`, `apps/web/tests/stt-client.test.ts`
+**Status:** reachable - `apps/web/src/lib/stt-client.ts` exists and the import graph reaches it; `apps/web/tests/stt-client.test.ts` imports it; not driven in a browser.
 
 A photo taken for the vault should not pass through the camera roll. These entries say how it is kept out.
 

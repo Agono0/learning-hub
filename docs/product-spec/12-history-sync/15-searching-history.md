@@ -1,6 +1,6 @@
 # 12.15 Searching and filtering history
 
-**Status:** done - wired and working; evidence: `packages/core/src/ai/prompts.ts`, `packages/core/tests/history-list-view.test.ts`
+**Status:** reachable - `packages/core/src/ai/prompts.ts` exists and the import graph reaches it; `packages/core/tests/history-list-view.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `packages/db/src/migrations/035-task-fts.ts` (task full-text search exists), `packages/core/src/ai/prompts.ts` (`NL_SEARCH_SYSTEM` plans keyword queries for the personal library) and HIS-029 (activity log) and HIS-140 (page history). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

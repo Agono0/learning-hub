@@ -1,6 +1,6 @@
 # 38.07 Insight suppression and trust
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/InsightsSection.tsx`, `packages/core/tests/learning-insights.test.ts`
+**Status:** reachable - `apps/web/src/components/InsightsSection.tsx` exists and the import graph reaches it; `packages/core/tests/learning-insights.test.ts` imports it; not driven in a browser.
 
 Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. This file owns which insights are promoted, which are tucked away, and what a learner sees when the report cannot be trusted. Wording is 38.04 and 38.05.
 

@@ -1,6 +1,6 @@
 # 12.17 Recovery and integrity
 
-**Status:** done - wired and working; evidence: `apps/web/app/api/recovery/deletions/route.ts`, `packages/core/tests/designer-date.test.ts`
+**Status:** reachable - `apps/web/app/api/recovery/deletions/route.ts` exists and the import graph reaches it; `packages/core/tests/designer-date.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `packages/db/src/index.ts` (fresh databases built from `schema.ts`, then versioned migrations), `packages/db/src/migrations/runner.ts` (one transaction per run, `schema_migrations`) and HIS-046 (integrity checks and repair) and HIS-131 (a migration that fails). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

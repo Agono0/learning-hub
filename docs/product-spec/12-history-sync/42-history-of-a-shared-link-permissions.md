@@ -1,6 +1,6 @@
 # 12.42 History of a shared link's permissions
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/graph/presets/[id]/scope/route.ts`, `packages/core/tests/pages-audit-log.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/graph/presets/[id]/scope/route.ts` exists and the import graph reaches it; `packages/core/tests/pages-audit-log.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `pagePermissionSettings` (`packages/db/src/schema.ts:4681`: `inheritPermissions`, `linkState`, `linkLevel`, `linkAddress`, `updatedAt`), `pageShareGrants` (`:4706`: pageId, principalId, level, createdAt, primary key over page and principal), `pageAuditLog` (`:5446`) and the `AuditAction` union with `auditActionFor` (`packages/core/src/pages/audit.ts:6` and :20), the grants route (`apps/web/src/server/handlers/pages/[id]/grants/route.ts`, which calls `setPageGrant` and `removePageGrant` and writes no audit row) and the only writer of the `share` action (`apps/web/src/server/handlers/graph/presets/[id]/scope/route.ts:29`, about graph presets), `packages/core/src/share-channels/{engine,collections}.ts`, HIS-320 to HIS-325 (link history), COL-220 to COL-225 (sharing outside the workspace), COL-034 (invite link security). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

@@ -1,6 +1,6 @@
 # 27.101 Logs that must not hold secrets
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/LogRedactionAudit.tsx`, `apps/web/tests/api-helpers.test.ts`
+**Status:** reachable - `apps/web/src/components/LogRedactionAudit.tsx` exists and the import graph reaches it; `apps/web/tests/api-helpers.test.ts` imports it; not driven in a browser.
 
 The product keeps logs. These entries say what a log may contain and how a secret is kept out of it.
 

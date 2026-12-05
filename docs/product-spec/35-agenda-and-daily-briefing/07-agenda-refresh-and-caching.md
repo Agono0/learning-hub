@@ -1,6 +1,6 @@
 # 35-07 Agenda refresh and caching
 
-**Status:** done - wired and working; evidence: `apps/web/app/page.tsx`, `apps/web/tests/api-helpers.test.ts`
+**Status:** reachable - `apps/web/app/page.tsx` exists and the import graph reaches it; `apps/web/tests/api-helpers.test.ts` imports it; not driven in a browser.
 
 ### AGD-112 Polling, focus refresh and invalidation
 

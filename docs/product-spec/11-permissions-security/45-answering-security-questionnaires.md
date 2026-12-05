@@ -1,6 +1,6 @@
 # 11.45 Answering security questionnaires
 
-**Status:** done - wired and working; evidence: `packages/core/src/permissions/index.ts`, `packages/core/tests/sync-crypto.test.ts`
+**Status:** reachable - `packages/core/src/permissions/index.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
 
 Buyers ask the same questions before they trust a workspace. These entries define what the product can state as fact, and how that evidence is produced without hand writing it each time.
 

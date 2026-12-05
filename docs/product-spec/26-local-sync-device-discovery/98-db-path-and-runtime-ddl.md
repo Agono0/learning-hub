@@ -1,6 +1,6 @@
 # Database path resolution and runtime DDL
 
-**Status:** done - wired and working; evidence: `packages/db/src/index.ts`, `packages/db/tests/link-index-resolution.test.ts`
+**Status:** reachable - `packages/db/src/index.ts` exists and the import graph reaches it; `packages/db/tests/link-index-resolution.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/db/src/paths.ts`, `packages/db/src/schema-ddl.ts`, and `packages/db/src/transaction.ts` (all read in full this session).
 

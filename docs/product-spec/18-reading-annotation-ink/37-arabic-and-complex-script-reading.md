@@ -1,6 +1,6 @@
 # 18.37 Arabic and complex script reading
 
-**Status:** done - wired and working; evidence: `packages/core/src/reading/arabic-fonts.ts`, `packages/core/tests/arabic-fonts.test.ts`
+**Status:** reachable - `packages/core/src/reading/arabic-fonts.ts` exists and the import graph reaches it; `packages/core/tests/arabic-fonts.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover shaping and bidi, RTL selection, diacritics, fonts, mixed language, RTL ink pages and dates. Core RTL work is 16.5.
 

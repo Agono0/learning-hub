@@ -1,6 +1,6 @@
 # 03.02 Property types
 
-**Status:** done - wired and working; evidence: `packages/core/src/events.ts`, `packages/core/tests/events.test.ts`
+**Status:** reachable - `packages/core/src/events.ts` exists and the import graph reaches it; `packages/core/tests/events.test.ts` imports it; not driven in a browser.
 
 Each property type has a value shape, a config shape, an editor, a filter condition set, a sort rule, and an export form. The registry mirrors the block registry (BLK-003): one registration object per type.
 

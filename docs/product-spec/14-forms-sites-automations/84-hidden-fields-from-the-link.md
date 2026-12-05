@@ -1,6 +1,6 @@
 # 14.84 Hidden fields from the link
 
-**Status:** done - wired and working; evidence: `packages/core/src/forms/hidden-fields.ts`, `packages/core/tests/forms-hidden-fields.test.ts`
+**Status:** reachable - `packages/core/src/forms/hidden-fields.ts` exists and the import graph reaches it; `packages/core/tests/forms-hidden-fields.test.ts` imports it; not driven in a browser.
 
 Header: repo read at branch head `ddb9e9af` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns tracking context that arrives with the link: named URL parameters that land in the response without the respondent seeing a field. Prefill of visible fields is FFM-004's family; the response record is FRS-001's family; analytics is 09's family.
 

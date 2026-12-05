@@ -1,6 +1,6 @@
 # 06.343 Page designer: a table whose own heading stays while a reader scrolls
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A table the user sorts by one column is DSG-28600, a table whose header repeats on printed sheets is DSG-30500, and block data lives in `packages/db/src/repos/canvas.ts`.
 

@@ -1,6 +1,6 @@
 # 05.57 Link counters on notes
 
-**Status:** done - wired and working; evidence: `packages/core/src/knowledge/counts.ts`, `packages/core/tests/link-counts.test.ts`
+**Status:** reachable - `packages/core/src/knowledge/counts.ts` exists and the import graph reaches it; `packages/core/tests/link-counts.test.ts` imports it; not driven in a browser.
 
 Small counts of incoming and outgoing links shown in lists and headers.
 

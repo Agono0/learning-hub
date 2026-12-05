@@ -1,6 +1,6 @@
 # 11.6 Device permissions
 
-**Status:** done - wired and working; evidence: `apps/web/app/permissions/page.tsx`, `packages/core/tests/permissions-catalog.test.ts`
+**Status:** reachable - `apps/web/app/permissions/page.tsx` exists and the import graph reaches it; `packages/core/tests/permissions-catalog.test.ts` imports it; not driven in a browser.
 
 The catalog in `packages/core/src/permissions/index.ts` is the only place that says why the app asks for a device capability. It defines `PERMISSION_IDS` (`notifications`, `push`, `exact_alarms`, `battery_optimization`), the statuses `granted`, `denied`, `undetermined`, `manual`, `unsupported`, the decisions `ask_now`, `later`, `never`, a three day prompt throttle (`PROMPT_THROTTLE_MS`), and the helpers `nextPermissionToAsk`, `permissionReadiness`, `mergeSnapshot` and `parsePermissionPrefs`. The UI is `apps/web/src/components/PermissionCenter.tsx` with `apps/web/src/components/PermissionNudge.tsx`, bound through `apps/web/src/lib/use-permissions.ts` and `apps/web/src/platform/permissions.ts`, with the page at `apps/web/app/permissions/page.tsx` and tests in `apps/web/tests/permission-center.test.ts`.
 

@@ -1,6 +1,6 @@
 # 27.73 A person who forgot the password but has a passkey
 
-**Status:** done - wired and working; evidence: `packages/core/src/auth/step-up.ts`, `packages/core/tests/auth-step-up.test.ts`
+**Status:** reachable - `packages/core/src/auth/step-up.ts` exists and the import graph reaches it; `packages/core/tests/auth-step-up.test.ts` imports it; not driven in a browser.
 
 A passkey can open a vault that a password no longer can. These entries say how that path works and what it does not restore.
 

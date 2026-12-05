@@ -1,6 +1,6 @@
 # 20.47 Reciprocal teaching engine
 
-**Status:** done - wired and working; evidence: `packages/core/src/reciprocal-teaching/reciprocal-engine.ts`, `packages/core/tests/reciprocal-engine.test.ts`
+**Status:** reachable - `packages/core/src/reciprocal-teaching/reciprocal-engine.ts` exists and the import graph reaches it; `packages/core/tests/reciprocal-engine.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Grounded in `packages/core/src/reciprocal-teaching/reciprocal-engine.ts` (733 lines): lines 1 to 600 were read; the peer turn text builder and the deck generator at lines 600 to 733 were not read. The word lists and passages in `content.ts` (509 lines) were not read. Tests were not run. Findings: scores come from keyword counts and word counts, so they measure wording and not understanding; connector matching is by substring; a clarifier turn counts as a successful repair when its elaboration score reaches 60 even with no misconception named; the empty session fixes scores at 10; band cut points and weights are fixed numbers with no source here beyond the cited papers. Scores here must never be shown as a mark for a person.
 

@@ -1,6 +1,6 @@
 # Core contracts: db repositories H (visual, workload, world, XP)
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/visual.ts`, `packages/db/tests/world-ledger-integrity.test.ts`
+**Status:** reachable - `packages/db/src/repos/visual.ts` exists and the import graph reaches it; `packages/db/tests/world-ledger-integrity.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/db/src/repos/{visual,workload,world,xp}.ts` (read this session).
 

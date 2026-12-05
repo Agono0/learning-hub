@@ -1,6 +1,6 @@
 # 46.04 Hands-free commute audio
 
-**Status:** done - wired and working; evidence: `apps/web/app/audio-commute/page.tsx`, `apps/web/tests/speech-command.test.ts`
+**Status:** reachable - `apps/web/app/audio-commute/page.tsx` exists and the import graph reaches it; `apps/web/tests/speech-command.test.ts` imports it; not driven in a browser.
 
 Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `../00-entry-template.md`. This file owns `/audio-commute`: the due-card cue feed, the silent recall pause, the hands-free grading inputs, binaural beats and the digest script route. Audio playback settings are 13.46 and TMR is 46.03.
 

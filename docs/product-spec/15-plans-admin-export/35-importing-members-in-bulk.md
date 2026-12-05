@@ -1,6 +1,6 @@
 # 15.35 Importing members in bulk
 
-**Status:** done - wired and working; evidence: `packages/core/src/admin/member-import.ts`, `packages/core/tests/admin-member-import.test.ts`
+**Status:** reachable - `packages/core/src/admin/member-import.ts` exists and the import graph reaches it; `packages/core/tests/admin-member-import.test.ts` imports it; not driven in a browser.
 
 Header: repo read at branch head `d3508459` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owned by no one until now: inviting many members at once from a spreadsheet, with a dry run, per-row results and honest handling of the rows that fail. Invitations are `14-invitations-and-joining.md` (INV-001 to INV-004); roles are ADX-002; seats are ENT-004.
 

@@ -1,6 +1,6 @@
 # 09.156 Web handler for channels
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/share-channels/route.ts`, `apps/web/tests/share-channels-manifest-route.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/share-channels/route.ts` exists and the import graph reaches it; `apps/web/tests/share-channels-manifest-route.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab by reading apps/web/src/server/handlers/share-channels/route.ts in full. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

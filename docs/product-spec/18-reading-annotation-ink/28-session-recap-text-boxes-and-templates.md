@@ -1,6 +1,6 @@
 # 18.28 Session recap, text boxes and templates
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/reading/[id]/route.ts`, `apps/web/tests/reading-route-shims.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/reading/[id]/route.ts` exists and the import graph reaches it; `apps/web/tests/reading-route-shims.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover recaps, next steps, color sets, text boxes, stamps, page templates and merge. Core annotation is 18.3.
 

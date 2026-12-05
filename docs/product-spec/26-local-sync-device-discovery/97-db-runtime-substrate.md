@@ -1,6 +1,6 @@
 # 26. Sync storage: database runtime substrate as implemented
 
-**Status:** done - wired and working; evidence: `packages/db/src/index.ts`, `packages/db/tests/link-index-resolution.test.ts`
+**Status:** reachable - `packages/db/src/index.ts` exists and the import graph reaches it; `packages/db/tests/link-index-resolution.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries document the database runtime every sync guarantee in this folder stands on: connection pragmas, idempotent schema setup, views, the migration runner and the row-limit guard. Every baseline below was read in code.
 

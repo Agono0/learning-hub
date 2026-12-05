@@ -1,6 +1,6 @@
 # 07.155 Design marketplace: the same design twice on one page
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Two designs on one page are MKT-10300 and installing into a page with blocks is MKT-9300. Page items are written through `packages/db/src/repos/online.ts`.
 

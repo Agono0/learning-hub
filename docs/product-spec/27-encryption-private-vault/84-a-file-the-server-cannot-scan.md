@@ -1,6 +1,6 @@
 # 27.84 A file the server cannot scan
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/PrivateVaultStudio.tsx`, `packages/core/tests/capture-import-limits.test.ts`
+**Status:** reachable - `apps/web/src/components/PrivateVaultStudio.tsx` exists and the import graph reaches it; `packages/core/tests/capture-import-limits.test.ts` imports it; not driven in a browser.
 
 End to end encryption means the store holds bytes it cannot read. These entries say what scanning can and cannot do, and what the product tells people instead.
 

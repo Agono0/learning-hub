@@ -1,6 +1,6 @@
 # 07.398 Design marketplace: the world page load, the ticker and a heartbeat count frozen at start
 
-**Status:** done - wired and working; evidence: `apps/web/app/world/page.tsx`, `packages/db/tests/world-ledger-integrity.test.ts`
+**Status:** reachable - `apps/web/app/world/page.tsx` exists and the import graph reaches it; `packages/db/tests/world-ledger-integrity.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The page is `apps/web/app/world/page.tsx`: the load effect, the ticker effect and `handleSessionComplete`. The state route is `apps/web/src/server/handlers/world/state/route.ts` (20 lines) with `getUserAvatar`, `getWorldSettings`, `getForestPlots` and `getCoinBalance` in `packages/db/src/repos/world.ts`. The focus check is `verifyFocusSessionForCoins` in `packages/core/src/world/verification.ts`. The claim body, the species and the fifty tree view are in `394-the-forest-timer-that-plants-a-tree-when-it-ends.md` (MKT-39400 to MKT-39404) and are not repeated here. The route contract line is in the 25 lane (`224-world-routes.md`). Every claim below is a reading of the code and was not run.
 

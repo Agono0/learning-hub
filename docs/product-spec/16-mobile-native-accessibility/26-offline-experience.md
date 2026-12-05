@@ -1,6 +1,6 @@
 # 16.26 Offline experience
 
-**Status:** done - wired and working; evidence: `apps/web/public/sw.js`, `packages/core/tests/queue-drain.test.ts`
+**Status:** reachable - `apps/web/public/sw.js` exists and the import graph reaches it; `packages/core/tests/queue-drain.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover offline status, pins, queue, storage, data saver, time and sessions. Core mobile is 16.2.
 

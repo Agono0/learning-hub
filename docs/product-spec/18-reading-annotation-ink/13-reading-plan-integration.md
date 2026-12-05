@@ -1,6 +1,6 @@
 # 18.13 Reading plan integration with study planning
 
-**Status:** done - wired and working; evidence: `packages/core/src/reading.ts`, `packages/core/tests/reading-extractor.test.ts`
+**Status:** reachable - `packages/core/src/reading.ts` exists and the import graph reaches it; `packages/core/tests/reading-extractor.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how a reading source becomes something planned, scheduled and counted in area 19, and how what the user read feeds review. Area 19 owns the planner itself; this file owns only the reading side of the contract and the ids it hands over. Verified anchors: `nextFragment(source, wordsPerDay = 800)` and `resurfaceHighlights` in `packages/core/src/reading.ts`, `buildStudyPlan` with `PlanCourse` and `PlanBlock` in `packages/core/src/study-plan.ts`.
 

@@ -1,6 +1,6 @@
 # Platform contracts: permissions hooks and studio handlers
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/use-permissions.ts`, `apps/web/tests/conceptual-change-route.test.ts`
+**Status:** reachable - `apps/web/src/lib/use-permissions.ts` exists and the import graph reaches it; `apps/web/tests/conceptual-change-route.test.ts` imports it; not driven in a browser.
 
 Grounded in `apps/web/src/lib/use-permissions.ts` and `apps/web/src/server/handlers/{tasks-attachments,conceptual-change,knowledge-space,productive-failure}/route.ts` (read this session).
 

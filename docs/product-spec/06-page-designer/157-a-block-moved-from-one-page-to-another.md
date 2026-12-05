@@ -1,6 +1,6 @@
 # 06.157 Page designer: a block moved from one page to another
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Copying a block to another page is DSG-9400 and undoing an edit across two pages is DSG-13700. Blocks are written through `packages/db/src/repos/canvas.ts`.
 

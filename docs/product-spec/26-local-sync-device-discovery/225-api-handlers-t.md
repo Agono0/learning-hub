@@ -1,6 +1,6 @@
 # Device sync: API handlers T (tasks finish day, tasks metrics, tasks planner, tasks projects, tasks reminders)
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/tasks-finish-day/route.ts`, `apps/web/tests/malformed-input-routes.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/tasks-finish-day/route.ts` exists and the import graph reaches it; `apps/web/tests/malformed-input-routes.test.ts` imports it; not driven in a browser.
 
 Grounded in `apps/web/src/server/handlers/{tasks-finish-day/route.ts,tasks-metrics/route.ts,tasks-planner/route.ts,tasks-projects/[id]/route.ts,tasks-reminders/[id]/route.ts}` (read this session).
 

@@ -1,6 +1,6 @@
 # 19.55 Skills engine
 
-**Status:** done - wired and working; evidence: `packages/core/src/skills/skills-engine.ts`, `packages/core/tests/skills-engine-edges.test.ts`
+**Status:** reachable - `packages/core/src/skills/skills-engine.ts` exists and the import graph reaches it; `packages/core/tests/skills-engine-edges.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Grounded in `packages/core/src/skills/skills-engine.ts` (911 lines): the schemas at lines 1 to 123 and the functions at lines 500 to 911 were read; the canonical skills catalog at lines 124 to 499 was not read beyond the header comment. Tests were not run and no caller was read. Findings: the run is a canned simulation, not an analysis; scores are fixed numbers except one; an unknown skill name silently runs grill-me; the audit checks 4 rules but its text says all 18; the interpolator builds a regular expression from a key without escaping; render and parse do not round trip. This engine reads as a developer workflow tool, so each entry says what a learner-facing use would need, and the owner should decide whether it belongs in the product.
 

@@ -1,6 +1,6 @@
 # 41.02 Sleep hours and sleep quality
 
-**Status:** done - wired and working; evidence: `apps/web/app/physiology/page.tsx`, `packages/core/tests/physio.test.ts`
+**Status:** reachable - `apps/web/app/physiology/page.tsx` exists and the import graph reaches it; `packages/core/tests/physio.test.ts` imports it; not driven in a browser.
 
 Boundary: this file owns what is stored and accepted for the two sleep columns. Folder 38 (LSI) owns the sleep-versus-retention correlation maths and consumes these values; neither restates the other. Related: PLN-254 in `19-study-planning/16-session-review-and-journal.md`.
 

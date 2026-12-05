@@ -1,6 +1,6 @@
 # 10.85 A deck's default note type
 
-**Status:** done - wired and working; evidence: `packages/core/src/cards.ts`, `packages/core/tests/cards.test.ts`
+**Status:** reachable - `packages/core/src/cards.ts` exists and the import graph reaches it; `packages/core/tests/cards.test.ts` imports it; not driven in a browser.
 
 Header: repo read at branch head `54342bd4` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns which note type new cards in a deck take when nothing says otherwise. Note types are 18's family; adding cards is CRD-001's family; deck settings are DKC-002's family.
 

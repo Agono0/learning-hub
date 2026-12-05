@@ -1,6 +1,6 @@
 # 11.7 Threat notes for sharing and imports
 
-**Status:** done - wired and working; evidence: `apps/web/app/settings/security/page.tsx`, `apps/web/tests/local-log.test.ts`
+**Status:** reachable - `apps/web/app/settings/security/page.tsx` exists and the import graph reaches it; `apps/web/tests/local-log.test.ts` imports it; not driven in a browser.
 
 Every input that crosses a trust boundary is treated as hostile: a share envelope from a stranger, a channel manifest from a host we do not control, an imported HTML file, a pasted link. Paths checked at branch head `472d86fa`.
 

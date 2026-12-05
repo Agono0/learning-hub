@@ -1,6 +1,6 @@
 # 12.12 History of imports and exports
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/export/route.ts`, `packages/db/tests/context-variability-sync.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/export/route.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 2a364163 against `packages/db/src/schema.ts` (`import_jobs` :3052, `import_mappings` :3084, `imported_objects` :3108, `database_import_runs` :4354, `database_export_audit` :4385, `export_bundles` :5146, `export_schedules` :5166, `export_schedule_runs` :5184), `packages/core/src/import/`, `apps/web/src/server/handlers/import/` and `apps/web/src/server/handlers/export/`. The earlier pass at 37105ab recorded no import or export tables; that is corrected below. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

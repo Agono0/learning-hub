@@ -1,6 +1,6 @@
 # 12.19 Trash in a shared workspace
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/pages/[id]/route.ts`, `packages/db/tests/deletion-log.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/pages/[id]/route.ts` exists and the import graph reaches it; `packages/db/tests/deletion-log.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (`deletedAt` on the page table only), HIS-001 (trash for every deletable object type), HIS-004 (retention window), HIS-005 (emptying the trash), HIS-081 (restoring a container restores its contents), COL-031 (roles and permission matrix), COL-210 (owner, editor and contributor). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

@@ -1,6 +1,6 @@
 # 08.289 Ambient focus: a session the user runs while waiting for an appointment
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session the user ends with a spoken word is AMB-26900, a session the user pauses with the phone's own button is AMB-27000, and the timer is `packages/core/src/focus-timer.ts`.
 

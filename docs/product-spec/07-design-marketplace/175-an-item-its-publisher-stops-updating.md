@@ -1,6 +1,6 @@
 # 07.175 Design marketplace: an item its publisher stops updating
 
-**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Seeing that an update exists is MKT-7400 and the publisher record is MKT-4700. Item state is read through `packages/core/src/plugin.ts`.
 

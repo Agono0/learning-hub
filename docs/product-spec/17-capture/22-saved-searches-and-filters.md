@@ -1,6 +1,6 @@
 # 17.22 Saved searches and filters
 
-**Status:** done - wired and working; evidence: `apps/web/app/search/page.tsx`, `apps/web/tests/dom/search-page-marks.test.tsx`
+**Status:** reachable - `apps/web/app/search/page.tsx` exists and the import graph reaches it; `apps/web/tests/dom/search-page-marks.test.tsx` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover saved searches, filter syntax, sort, history, snippets, global scope and performance. Core capture is 17.1 to 17.16.
 

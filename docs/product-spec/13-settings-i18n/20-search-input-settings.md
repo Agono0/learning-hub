@@ -1,6 +1,6 @@
 # 13.20 Search and input settings (detailed entries)
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/speech-text.ts`, `apps/web/tests/speech-text.test.ts`
+**Status:** reachable - `apps/web/src/lib/speech-text.ts` exists and the import graph reaches it; `apps/web/tests/speech-text.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (SRC and KBD blocks). Anchors: `apps/web/src/lib/speech-text.ts` (verified: `normalizeForMatch` handles Arabic diacritics and tatweel for matching), `packages/core/src/language.ts` (verified: `chunkDigits`, `checkOneT`), notification-center and review modules for input flows.
 

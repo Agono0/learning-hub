@@ -1,6 +1,6 @@
 # 08.201 Ambient focus: a session while the user walks
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-graph.ts`, `packages/core/tests/focus-timer.test.ts`
+**Status:** reachable - `apps/web/src/lib/audio-graph.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The session's clock is `packages/core/src/focus-timer.ts`, the scene's layers are `packages/core/src/focus-soundscape.ts`, and the session's record is stored through `packages/db/src/repos/focus-extras.ts`.
 

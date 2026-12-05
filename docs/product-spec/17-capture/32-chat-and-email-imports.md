@@ -1,6 +1,6 @@
 # 17.32 Chat and email imports
 
-**Status:** done - wired and working; evidence: `packages/core/src/streaks.ts`, `packages/core/tests/streaks-zone.test.ts`
+**Status:** reachable - `packages/core/src/streaks.ts` exists and the import graph reaches it; `packages/core/tests/streaks-zone.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover chat exports, privacy, message picking, links, email files, voice imports and dates. Core capture is 17.1 to 17.16.
 

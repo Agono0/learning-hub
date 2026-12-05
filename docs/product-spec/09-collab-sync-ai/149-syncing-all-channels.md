@@ -1,6 +1,6 @@
 # 09.149 Syncing all channels
 
-**Status:** done - wired and working; evidence: `packages/core/src/share-channels/transport.ts`, `packages/core/tests/share-channels-transport-limits.test.ts`
+**Status:** reachable - `packages/core/src/share-channels/transport.ts` exists and the import graph reaches it; `packages/core/tests/share-channels-transport-limits.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab by reading SyncCoordinator.syncAll and InMemoryChannelSyncStore in packages/core/src/share-channels/transport.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

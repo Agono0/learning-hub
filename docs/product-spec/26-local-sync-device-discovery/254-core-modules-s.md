@@ -1,6 +1,6 @@
 # Device & Sync Spec Entries - Core Modules S
 
-**Status:** done - wired and working; evidence: `packages/core/src/scaffolding/index.ts`, `packages/core/tests/sentence-mining.test.ts`
+**Status:** reachable - `packages/core/src/scaffolding/index.ts` exists and the import graph reaches it; `packages/core/tests/sentence-mining.test.ts` imports it; not driven in a browser.
 
 Device-sync lane entries for local-sync and device-discovery concerns. Batch 145, file 1 of 3: five core modules, S range. Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 

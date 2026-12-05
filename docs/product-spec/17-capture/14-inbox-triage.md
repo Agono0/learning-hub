@@ -1,6 +1,6 @@
 # 17.14 Inbox triage and review
 
-**Status:** done - wired and working; evidence: `apps/web/app/inbox/page.tsx`, `packages/core/tests/inbox-empty.test.ts`
+**Status:** reachable - `apps/web/app/inbox/page.tsx` exists and the import graph reaches it; `packages/core/tests/inbox-empty.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover what happens to an item after it lands: how the inbox is read, how items are accepted, merged, deferred or discarded, and how the inbox reaches zero without losing anything. Capture itself is 17.1 to 17.6 and the queue is 17.8. Verified anchor: `packages/core/src/reading.ts` holds the triage pattern used for highlights (states 0 new, 1 kept, 2 discarded), which this file follows for capture items so the two behave the same way. Research: `research/gap5-templates-clipping-capture-v2.md` (verified), `research/evernote-inventory-01-notes.md` (verified).
 

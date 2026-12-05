@@ -1,6 +1,6 @@
 # 61 The page editor surface (as built, with the remaining gaps)
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/pages/PageTabs.tsx`, `packages/core/tests/live-preview.test.ts`
+**Status:** reachable - `apps/web/src/components/pages/PageTabs.tsx` exists and the import graph reaches it; `packages/core/tests/live-preview.test.ts` imports it; not driven in a browser.
 
 FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
 

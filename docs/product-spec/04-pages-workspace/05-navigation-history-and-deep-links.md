@@ -1,6 +1,6 @@
 # 04.05 Navigation, breadcrumbs, history and deep links
 
-**Status:** done - wired and working; evidence: `apps/web/app/not-found.tsx`, `apps/web/tests/branched-nav.test.ts`
+**Status:** reachable - `apps/web/app/not-found.tsx` exists and the import graph reaches it; `apps/web/tests/branched-nav.test.ts` imports it; not driven in a browser.
 
 How a person moves around the workspace: the sidebar and its responsive shells, the breadcrumb path, back and forward, session restore, and links that open a specific page from outside the app. The page tree itself is PGS-002; this file specifies the navigation around it.
 

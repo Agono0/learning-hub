@@ -1,6 +1,6 @@
 # 10.83 A note on a tag
 
-**Status:** done - wired and working; evidence: `packages/core/src/cards.ts`, `packages/core/tests/cards.test.ts`
+**Status:** reachable - `packages/core/src/cards.ts` exists and the import graph reaches it; `packages/core/tests/cards.test.ts` imports it; not driven in a browser.
 
 Header: repo read at branch head `54342bd4` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns a short free-text note attached to a tag itself: why the tag exists and how it is used. The deck note is DDN-001's family; tags are `cards.tags`' family; the tag list is the browser's (17) family.
 

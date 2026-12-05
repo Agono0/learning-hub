@@ -1,6 +1,6 @@
 # 27.137 Highlights and notes on a document in the vault
 
-**Status:** done - wired and working; evidence: `packages/core/src/reading/ink-rtl.ts`, `packages/core/tests/ink-rtl.test.ts`
+**Status:** reachable - `packages/core/src/reading/ink-rtl.ts` exists and the import graph reaches it; `packages/core/tests/ink-rtl.test.ts` imports it; not driven in a browser.
 
 A person may mark up a private document. These entries say how marks are stored and shared.
 

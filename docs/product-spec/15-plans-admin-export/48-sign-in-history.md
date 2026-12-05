@@ -1,6 +1,6 @@
 # 15.48 Sign-in history
 
-**Status:** done - wired and working; evidence: `packages/core/src/account/signin-history.ts`, `packages/core/tests/account-signin-history.test.ts`
+**Status:** reachable - `packages/core/src/account/signin-history.ts` exists and the import graph reaches it; `packages/core/tests/account-signin-history.test.ts` imports it; not driven in a browser.
 
 Header: repo read at branch head `4802f0b1` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the past tense of access: a member's own sign-in history, and what an owner can see for their workspace's members. Active sessions and remote sign-out are `26-member-sessions-and-devices.md` (that file owns the present tense); audit is PRM-040; suspension is `19-suspension-and-legal-hold.md` (SUS entries).
 

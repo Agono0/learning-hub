@@ -1,6 +1,6 @@
 # 39-06 Studio boundary, hub transport and rewards
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/AnalogicalTransferStudio.tsx`, `packages/core/tests/elo-xp-journal.test.ts`
+**Status:** reachable - `apps/web/src/components/AnalogicalTransferStudio.tsx` exists and the import graph reaches it; `packages/core/tests/elo-xp-journal.test.ts` imports it; not driven in a browser.
 
 Scope: where the apprenticeship and analogy studios stop and the hub starts: what the browser holds, what `/api/apprenticeship` computes, what it trusts, and which studio actions earn nothing. Source files: `apps/web/src/server/handlers/apprenticeship/route.ts`, `apps/web/src/components/CognitiveApprenticeshipStudio.tsx`, `apps/web/src/components/AnalogicalTransferStudio.tsx`, `packages/core/src/xp.ts`, `packages/db/src/repos/xp.ts`, `apps/web/src/server/handlers/dialectic/arena/route.ts`. Entry IDs APT-601 to APT-603. Verified against branch `docs/product-spec-1`.
 

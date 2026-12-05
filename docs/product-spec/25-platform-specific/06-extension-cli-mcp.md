@@ -1,6 +1,6 @@
 # 25. Platform-specific: browser extension, CLI and MCP
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/share-channels.ts`, `packages/db/tests/share-channels-repo.test.ts`
+**Status:** reachable - `packages/db/src/repos/share-channels.ts` exists and the import graph reaches it; `packages/db/tests/share-channels-repo.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Three non-app surfaces ship real functionality: the Chrome MV3 extension (`apps/extension`), the CLI (`apps/cli`), and the MCP server (`apps/mcp`). Existing code is cited per entry.
 

@@ -1,6 +1,6 @@
 # 06.188 Page designer: an address typed by hand
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Opening a page from a link is DSG-1604 and an address that belongs to no page is DSG-11100. Addresses are read through `packages/db/src/repos/canvas.ts`.
 

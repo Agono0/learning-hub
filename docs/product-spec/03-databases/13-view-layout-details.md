@@ -1,6 +1,6 @@
 # 03.13 View layout details (full template entries)
 
-**Status:** done - wired and working; evidence: `packages/core/src/databases/chart.ts`, `packages/core/tests/database-chart.test.ts`
+**Status:** reachable - `packages/core/src/databases/chart.ts` exists and the import graph reaches it; `packages/core/tests/database-chart.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/notion-inventory-01-databases.md` (view layouts, verified), `../research/appflowy-inventory-02-databases-views.md` and `appflowy-inventory-03-boards.md`, `appflowy-inventory-04-calendars.md` (verified where cited), `../research/airtable-inventory-01-views-automations-interfaces.md` (view concepts).
 

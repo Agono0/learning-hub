@@ -1,6 +1,6 @@
 # 09.05 Live rooms and collaboration reuse
 
-**Status:** done - wired and working; evidence: `apps/web/app/collaborative/page.tsx`, `packages/core/tests/identity-crypto.test.ts`
+**Status:** reachable - `apps/web/app/collaborative/page.tsx` exists and the import graph reaches it; `packages/core/tests/identity-crypto.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `apps/worker/src/study-room.ts`, `apps/worker/src/validation.ts` (`ROOM_MAX_PARTICIPANTS = 50`, `WS_MAX_MESSAGE_CHARS = 4096`), `apps/worker/src/signed-request.ts`, `packages/core/src/identity-crypto.ts` (`JOIN_ASSERTION_MAX_TTL_MS`) and `packages/core/src/online/index.ts` (`filterContentSafety`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

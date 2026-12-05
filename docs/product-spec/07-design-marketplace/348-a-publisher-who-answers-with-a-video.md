@@ -1,6 +1,6 @@
 # 07.348 Design marketplace: a publisher who answers with a video
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A publisher who answers with a picture is MKT-30600, a publisher who corrects an earlier answer is MKT-31400, and listing data lives in `packages/db/src/repos/canvas.ts`.
 

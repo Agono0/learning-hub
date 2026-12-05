@@ -1,6 +1,6 @@
 # 08.336 Ambient focus: a session while do not disturb is on
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The app's own sounds and silent mode are AMB-4700, a session the user hears with the screen off is AMB-32100, and the audio engine lives in `apps/web/src/lib/audio-engine.ts`.
 

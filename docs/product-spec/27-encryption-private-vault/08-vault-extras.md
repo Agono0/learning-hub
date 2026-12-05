@@ -1,6 +1,6 @@
 # 27.8 Vault extras: codes, files, import
 
-**Status:** done - wired and working; evidence: `apps/web/app/settings/storage/page.tsx`, `apps/web/tests/storage.test.ts`
+**Status:** reachable - `apps/web/app/settings/storage/page.tsx` exists and the import graph reaches it; `apps/web/tests/storage.test.ts` imports it; not driven in a browser.
 
 These entries extend the vault from 27.4 with the item types a learner actually needs, and with the import path that most people use first, which is a CSV from a password manager.
 

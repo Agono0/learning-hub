@@ -1,6 +1,6 @@
 # Platform Spec Entries - Core Modules T
 
-**Status:** done - wired and working; evidence: `packages/core/src/productive-failure/index.ts`, `packages/core/tests/quotes-context-cap.test.ts`
+**Status:** reachable - `packages/core/src/productive-failure/index.ts` exists and the import graph reaches it; `packages/core/tests/quotes-context-cap.test.ts` imports it; not driven in a browser.
 
 Platform-specific entries for the platform-specific lane. Batch 144, file 2 of 3: five core modules, P-R range continued. Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 

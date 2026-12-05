@@ -1,6 +1,6 @@
 # Device & Sync Spec Entries - DB Repositories J
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/quotes.ts`, `packages/db/tests/quotes-source-rotation.test.ts`
+**Status:** reachable - `packages/db/src/repos/quotes.ts` exists and the import graph reaches it; `packages/db/tests/quotes-source-rotation.test.ts` imports it; not driven in a browser.
 
 Device-sync lane entries for local-sync and device-discovery concerns. Batch 149, file 2 of 3: packages/db repositories (quotes, readiness, reading, reminders, retention-planner). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 

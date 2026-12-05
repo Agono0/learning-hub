@@ -1,6 +1,6 @@
 # Platform Spec Entries - Server B
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/api.ts`, `apps/web/tests/api-helpers.test.ts`
+**Status:** reachable - `apps/web/src/lib/api.ts` exists and the import graph reaches it; `apps/web/tests/api-helpers.test.ts` imports it; not driven in a browser.
 
 Platform-specific entries for the platform-specific lane. Batch 160, file 3 of 3: server HTTP helpers, push, composition root, and the route-module split pattern. Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 

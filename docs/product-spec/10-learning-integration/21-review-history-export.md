@@ -1,6 +1,6 @@
 # 10.21 Exporting review history
 
-**Status:** done - wired and working; evidence: `packages/db/src/backup.ts`, `packages/db/tests/backup-checksum.test.ts`
+**Status:** reachable - `packages/db/src/backup.ts` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
 
 Header: repo read at branch head `6c6a4772` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the learner's own review history as an export: what a history file contains, what it deliberately leaves out, and how it stays readable after the app changes. The deck export is `06-decks-hierarchy-and-settings.md` (DKC-007); the workspace export and its job are `../15-plans-admin-export/05-export-and-archive.md` (XAR-001 and after); the import side and its no-fabrication rule are `13-anki-import.md` (IMP-007, STC-001).
 

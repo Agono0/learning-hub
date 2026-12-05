@@ -1,6 +1,6 @@
 # Appendix: the restore default and what it overrides
 
-**Status:** done - wired and working; evidence: `packages/db/src/backup-file.ts`, `packages/db/tests/backup-file.test.ts`
+**Status:** reachable - `packages/db/src/backup-file.ts` exists and the import graph reaches it; `packages/db/tests/backup-file.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

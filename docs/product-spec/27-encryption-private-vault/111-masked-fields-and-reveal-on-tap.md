@@ -1,6 +1,6 @@
 # 27.111 Masked fields and reveal on tap
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/PrivateVaultStudio.tsx`, `apps/web/tests/private-vault-controller.test.ts`
+**Status:** reachable - `apps/web/src/components/PrivateVaultStudio.tsx` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
 
 Some fields hold a number the screen should not show all the time. These entries say how masking works and where it stops.
 

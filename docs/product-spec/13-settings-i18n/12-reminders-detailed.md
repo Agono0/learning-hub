@@ -1,6 +1,6 @@
 # 13.12 Reminders engine (detailed entries)
 
-**Status:** done - wired and working; evidence: `apps/web/src/platform/reminders.ts`, `packages/core/tests/reminder-schedule.test.ts`
+**Status:** reachable - `apps/web/src/platform/reminders.ts` exists and the import graph reaches it; `packages/core/tests/reminder-schedule.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upgrades the short RMD entries from `02-notifications-reminders-calendar-sync.md`. Anchors verified in `packages/core/src/reminders/index.ts`: `REMINDER_KINDS` (7 kinds), `reminderSettingsSchema` (enabled, quietStart and quietEnd HH:MM 24-hour regex, dailyCap int 1..10 default 3, allowedKinds), `ReminderCandidate` (kind, title, body, actionUrl, priority), `UserFacts`, `isQuietHours`, `extractTimeHHMM`, `planReminders`. RMD-010 and RMD-011 are already full entries in `03-notifications-detailed.md`.
 

@@ -1,6 +1,6 @@
 # 27.28 How big a vault may get
 
-**Status:** done - wired and working; evidence: `packages/core/src/local-sync/chunks.ts`, `packages/core/tests/local-sync-chunks.test.ts`
+**Status:** reachable - `packages/core/src/local-sync/chunks.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-chunks.test.ts` imports it; not driven in a browser.
 
 Every encrypted structure has a size at which it stops being practical. These entries set the caps, what happens at the edge, and how the vault behaves when it is large.
 

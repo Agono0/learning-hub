@@ -1,6 +1,6 @@
 # 04.14 Reading modes and page display
 
-**Status:** done - wired and working; evidence: `apps/web/app/settings/page.tsx`, `apps/web/tests/settings-page-anchors.test.ts`
+**Status:** reachable - `apps/web/app/settings/page.tsx` exists and the import graph reaches it; `apps/web/tests/settings-page-anchors.test.ts` imports it; not driven in a browser.
 
 How a page looks when it is read rather than edited: reading mode, width, type size, spacing, the sticky header, and the memory of where a person stopped. PGS-011 owns the outline, PGS-052 the table of contents, PGS-085 the navigation model and PGS-109 the print layout. This file owns the display surface between them.
 

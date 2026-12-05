@@ -1,6 +1,6 @@
 # 07.120 Design marketplace: a design that uses another design
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/plugins.ts`, `packages/core/tests/plugin-loader.test.ts`
+**Status:** reachable - `apps/web/src/lib/plugins.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The plugin contract is `packages/core/src/plugin.ts` and loading is `apps/web/src/lib/plugins.ts`. An install is MKT-4000, the installed list is MKT-10700 and a load failure is MKT-11600.
 

@@ -1,6 +1,6 @@
 # 41.04 Caffeine cutoff hour and arousal rating
 
-**Status:** done - wired and working; evidence: `apps/web/app/physiology/page.tsx`, `packages/core/tests/physio.test.ts`
+**Status:** reachable - `apps/web/app/physiology/page.tsx` exists and the import graph reaches it; `packages/core/tests/physio.test.ts` imports it; not driven in a browser.
 
 Boundary: this file owns the two columns as stored data. Folder 38 (LSI) owns correlation maths; it does not read either column today (PHY-114). Related owned entries: PLN-297 in `docs/product-spec/19-study-planning/21-when-you-study-best.md` (heading at line 89), PLN-254 in `docs/product-spec/19-study-planning/16-session-review-and-journal.md` (heading at line 117).
 

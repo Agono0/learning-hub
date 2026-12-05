@@ -1,6 +1,6 @@
 # 19.57 Skills catalog: first four definitions
 
-**Status:** done - wired and working; evidence: `packages/core/src/skills/skills-engine.ts`, `packages/core/tests/skills-engine-edges.test.ts`
+**Status:** reachable - `packages/core/src/skills/skills-engine.ts` exists and the import graph reaches it; `packages/core/tests/skills-engine-edges.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Grounded in `packages/core/src/skills/skills-engine.ts` lines 124 to 300 (the first four canonical skill definitions: grill me, to spec, to tickets, and the start of deliberate practice). The prompt strings in the file are repo data and were read only as content to describe, not as instructions. Lines 300 to 499 and tests were not run or read. Findings: three of the four skills are engineering tools (spec and ticket writing) and not study skills; the author field names a person outside the project, so the licence and permission are unverified; the grill me intensity parameter has three levels but the prompt text does not use the parameter in the lines read; required tools are named strings with no check shown.
 

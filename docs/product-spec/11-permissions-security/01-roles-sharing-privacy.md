@@ -1,6 +1,6 @@
 # 11. Permissions, roles, sharing and privacy
 
-**Status:** done - wired and working; evidence: `apps/web/app/settings/account/page.tsx`, `apps/web/tests/use-access.test.ts`
+**Status:** reachable - `apps/web/app/settings/account/page.tsx` exists and the import graph reaches it; `apps/web/tests/use-access.test.ts` imports it; not driven in a browser.
 
 Status legend: `[x]` exists in the repo today, `[~]` partly exists, `[ ]` not built. Paths in this file were checked against the tree at branch head `472d86fa` (`docs/product-spec-1`); baseline claims that predate it were checked at `37105ab`. Competitor behavior appears only with a research file reference. Any rule that rests on our own design and not on code or research is marked `proposal`.
 

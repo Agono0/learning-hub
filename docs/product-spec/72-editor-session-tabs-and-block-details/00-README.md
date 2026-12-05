@@ -1,6 +1,6 @@
 # 72 Editor sessions, page tabs and block details (as built)
 
-**Status:** done - wired and working; evidence: `apps/web/app/notes/page.tsx`, `apps/web/tests/page-tabs.test.ts`
+**Status:** reachable - `apps/web/app/notes/page.tsx` exists and the import graph reaches it; `apps/web/tests/page-tabs.test.ts` imports it; not driven in a browser.
 
 FINAL: Batch 1 final. As-built docs with code-read grounding; unverified notes remain as stated.
 

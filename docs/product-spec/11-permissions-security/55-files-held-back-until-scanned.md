@@ -1,6 +1,6 @@
 # 11.55 Files held back until they are scanned
 
-**Status:** done - wired and working; evidence: `packages/core/src/security/quarantine.ts`, `packages/core/tests/security-quarantine.test.ts`
+**Status:** reachable - `packages/core/src/security/quarantine.ts` exists and the import graph reaches it; `packages/core/tests/security-quarantine.test.ts` imports it; not driven in a browser.
 
 An upload is not readable the moment it lands. These entries say what the quarantine is, who can touch a held file, and what happens when a scan fails.
 

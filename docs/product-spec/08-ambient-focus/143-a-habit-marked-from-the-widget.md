@@ -1,6 +1,6 @@
 # 08.143 Ambient focus: a habit marked from the widget
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/dashboard/widgets.tsx`, `packages/core/tests/habits.test.ts`
+**Status:** reachable - `apps/web/src/components/dashboard/widgets.tsx` exists and the import graph reaches it; `packages/core/tests/habits.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Habits and their counts live in `packages/core/src/habits.ts` and a habit's mark is AMB-11300. The widget grid is `apps/web/src/components/dashboard/widgets.tsx` and a session from the widget is AMB-12800.
 

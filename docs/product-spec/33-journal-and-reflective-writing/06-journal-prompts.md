@@ -1,6 +1,6 @@
 # 33.06 Journal prompts and structured reflection
 
-**Status:** done - wired and working; evidence: `apps/web/app/journal/page.tsx`, `apps/web/tests/routes-smoke.test.ts`
+**Status:** reachable - `apps/web/app/journal/page.tsx` exists and the import graph reaches it; `apps/web/tests/routes-smoke.test.ts` imports it; not driven in a browser.
 
 Header: code read on branch docs/product-spec-1 (head 001cacf429b46026bbbd65e1d39731d27d6fb31a). Template: `../00-entry-template.md`. Prefix JRA. Grounded in `REFLECTION_PROMPTS` and `weeklyPrompts` in `packages/core/src/journal.ts`, `manualReflection` in `apps/web/src/server/handlers/journal/ai/route.ts`, and the frameworks in `packages/core/src/journal/metacognition.ts` used by `apps/web/src/components/MetacognitiveJournalStudio.tsx`. Prompt settings, templates and reminders are owned by NTE-002 in `../13-settings-i18n/42-notes-journal-settings.md`, JRN-001 and JRN-003 in `../13-settings-i18n/76-journal-settings-depth.md`, and AMB-905 in `../08-ambient-focus/08-session-records-and-stats.md`. This file describes the prompts the code ships.
 

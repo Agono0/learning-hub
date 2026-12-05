@@ -1,6 +1,6 @@
 # 15.22 Workspace restore points
 
-**Status:** done - wired and working; evidence: `packages/core/src/admin/restore.ts`, `packages/core/tests/admin-restore.test.ts`
+**Status:** reachable - `packages/core/src/admin/restore.ts` exists and the import graph reaches it; `packages/core/tests/admin-restore.test.ts` imports it; not driven in a browser.
 
 Header: repo read at branch head `1dcc051d` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the point-in-time restore of a workspace: an automatic snapshot the workspace can roll back to, and the explicit restore action with its stated blast radius. Workspace export is `05-export-and-archive.md` (XAR-001); backup and restore of a whole database is `12-history-sync/04-backup-and-restore.md` (HIS-050, HIS-052); the archive's audit entry is `19-audit-log.md` (PRM-040).
 

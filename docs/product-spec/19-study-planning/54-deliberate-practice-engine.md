@@ -1,6 +1,6 @@
 # 19.54 Deliberate practice engine
 
-**Status:** done - wired and working; evidence: `packages/core/src/deliberate/deliberate-practice-engine.ts`, `packages/core/tests/deliberate-practice-engine.test.ts`
+**Status:** reachable - `packages/core/src/deliberate/deliberate-practice-engine.ts` exists and the import graph reaches it; `packages/core/tests/deliberate-practice-engine.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Grounded in `packages/core/src/deliberate/deliberate-practice-engine.ts` (929 lines): the types, severity table, the function section and the session class at lines 1 to 160 and 636 to 929 were read; the three suite content blocks at lines 159 to 634 were skimmed only for their first drill. Tests were not run and no caller was read. Findings: the session never uses its tier to pick drills; the deficit rep counts every answer because every drill has a deficit text; repaired status is global across all cards; the base stability argument is unused; a tie in error classes goes to the first class listed; the grade cut points are fixed numbers; the three suites are expert topics (lock free code, numerical stability, clinical reasoning) with no review by a subject expert noted.
 

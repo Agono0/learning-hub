@@ -1,6 +1,6 @@
 # 09.179 Same item across devices, more areas
 
-**Status:** done - wired and working; evidence: `packages/db/src/sync.ts`, `packages/db/tests/context-variability-sync.test.ts`
+**Status:** reachable - `packages/db/src/sync.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab by reading computeRecordNaturalKey in packages/db/src/sync.ts in full.
 

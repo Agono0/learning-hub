@@ -1,6 +1,6 @@
 # 09.44 A shared workspace on a second device
 
-**Status:** done - wired and working; evidence: `packages/db/src/schema.ts`, `packages/db/tests/context-variability-sync.test.ts`
+**Status:** reachable - `packages/db/src/schema.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBackup`, `sha:` blob identity), `packages/db/src/schema.ts` (`user_settings`, `deletedAt` on pages), COL-094 (push subscription lifecycle), COL-095 (which device receives a push), HIS-034 (sync and conflicts), HIS-450 (member settings sync). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

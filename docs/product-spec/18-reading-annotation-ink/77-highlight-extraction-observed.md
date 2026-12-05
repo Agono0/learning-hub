@@ -1,6 +1,6 @@
 # 18.77 Highlight extraction, resurfacing and fragments observed
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/reading/highlights/route.ts`, `apps/web/tests/reading-route-shims.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/reading/highlights/route.ts` exists and the import graph reaches it; `apps/web/tests/reading-route-shims.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries record observed edge behavior of the highlight extractor, the resurface weight and the daily fragment in reading.ts, by running a copy of the real code. Observed defects: substring cues, split on titles, Arabic returns nothing, duplicates kept, NaN weights and sizes, a finished source returns an empty fragment.
 

@@ -1,6 +1,6 @@
 # 27.22 What the vault never stores
 
-**Status:** done - wired and working; evidence: `apps/web/public/sw.js`, `packages/db/tests/vault-keys-repo.test.ts`
+**Status:** reachable - `apps/web/public/sw.js` exists and the import graph reaches it; `packages/db/tests/vault-keys-repo.test.ts` imports it; not driven in a browser.
 
 The shortest way to keep a secret is not to keep it. These entries list what the vault and its service refuse to hold, with the reason for each refusal.
 

@@ -1,6 +1,6 @@
 # 07.393 Design marketplace: the 3D world settings and the choices nothing reads
 
-**Status:** done - wired and working; evidence: `apps/web/app/settings/page.tsx`, `apps/web/tests/settings-page-anchors.test.ts`
+**Status:** reachable - `apps/web/app/settings/page.tsx` exists and the import graph reaches it; `apps/web/tests/settings-page-anchors.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The settings panel is `WorldSettingsSection` in `apps/web/app/settings/page.tsx` (line 1832), the route is `apps/web/src/server/handlers/world/settings/route.ts`, the store is `getWorldSettings` and `updateWorldSettings` in `packages/db/src/repos/world.ts`, and the readers are `apps/web/app/world/page.tsx` and `apps/web/src/ui/WorldCanvas.tsx`. The reader's general marketplace settings are MKT-15800.
 

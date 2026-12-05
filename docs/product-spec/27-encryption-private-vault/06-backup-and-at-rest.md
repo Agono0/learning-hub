@@ -1,6 +1,6 @@
 # 27.6 Backup and at-rest storage
 
-**Status:** done - wired and working; evidence: `apps/web/app/settings/storage/page.tsx`, `packages/core/tests/crypto-sync.test.ts`
+**Status:** reachable - `apps/web/app/settings/storage/page.tsx` exists and the import graph reaches it; `packages/core/tests/crypto-sync.test.ts` imports it; not driven in a browser.
 
 Backup is implemented in `packages/db/src/backup.ts`: `BACKUP_VERSION = 1`, `backupFileSchema`, `DEVICE_LOCAL_TABLES`, `KNOWN_TABLES`, `foreignKeyParents`, `topologicalOrder`, `backupAll`, `restoreAll` and `normalizeBackupValue`. The entries here fix the rules that keep a restore from importing someone else's device state.
 

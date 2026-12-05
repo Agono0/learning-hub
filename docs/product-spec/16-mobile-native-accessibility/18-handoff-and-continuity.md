@@ -1,6 +1,6 @@
 # 16.18 Handoff and continuity between devices
 
-**Status:** done - wired and working; evidence: `packages/core/src/crypto-sync.ts`, `packages/core/tests/crypto-sync.test.ts`
+**Status:** reachable - `packages/core/src/crypto-sync.ts` exists and the import graph reaches it; `packages/core/tests/crypto-sync.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover moving from one device to another without losing the place: continuing a reading position, carrying a capture draft, and picking up a review session. Cross device sync mechanics live in folder 26; this file is the user-facing handoff. Verified anchors: `packages/db/src/sync.ts` and `packages/core/src/crypto-sync.ts` exist, so the transport is settled and this file is about what travels. Research: `research/obsidian-inventory-17-mobile.md` (verified), `research/gap7-platform-accessibility-performance.md` (verified).
 

@@ -1,6 +1,6 @@
 # Platform contracts: database package (backup, merge, limits, transactions, paths, DDL)
 
-**Status:** done - wired and working; evidence: `packages/db/src/backup.ts`, `packages/db/tests/backup-checksum.test.ts`
+**Status:** reachable - `packages/db/src/backup.ts` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/db/src/{backup.ts,sync.ts,limits.ts,transaction.ts,paths.ts,schema-ddl.ts}` (read this session).
 

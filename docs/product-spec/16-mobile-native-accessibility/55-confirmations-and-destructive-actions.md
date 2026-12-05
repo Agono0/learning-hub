@@ -1,6 +1,6 @@
 # 16.55 Confirmations and destructive actions
 
-**Status:** done - wired and working; evidence: `packages/core/src/destructive/bulk.ts`, `packages/core/tests/bulk.test.ts`
+**Status:** reachable - `packages/core/src/destructive/bulk.ts` exists and the import graph reaches it; `packages/core/tests/bulk.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how destructive actions ask, warn and recover accessibly. Core accessibility is 16.1.
 

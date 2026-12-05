@@ -1,6 +1,6 @@
 # 35-04 Agenda time windows
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/dashboard/NextUpCard.tsx`, `packages/core/tests/agenda.test.ts`
+**Status:** reachable - `apps/web/src/components/dashboard/NextUpCard.tsx` exists and the import graph reaches it; `packages/core/tests/agenda.test.ts` imports it; not driven in a browser.
 
 ### AGD-107 The agenda day is a UTC day
 

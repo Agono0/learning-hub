@@ -1,6 +1,6 @@
 # 05.51 Link text and display options
 
-**Status:** done - wired and working; evidence: `packages/core/src/knowledge/link-display.ts`, `packages/core/tests/link-display.test.ts`
+**Status:** reachable - `packages/core/src/knowledge/link-display.ts` exists and the import graph reaches it; `packages/core/tests/link-display.test.ts` imports it; not driven in a browser.
 
 How a link looks in text: title, alias, custom text, or card.
 

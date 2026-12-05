@@ -1,6 +1,6 @@
 # 12.20 Conflict records and the resolution log
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/SyncDiagnosticsPanel.tsx`, `packages/db/tests/backup-checksum.test.ts`
+**Status:** reachable - `apps/web/src/components/SyncDiagnosticsPanel.tsx` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBackup`, blob identity by `sha:`), HIS-030 (what the sync model does today), HIS-031 (target merge model decision), HIS-040 (conflicts are shown, never dropped), HIS-123 (divergence and the conflict record), HIS-037 (sync error states and recovery), HIS-029 (activity log). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

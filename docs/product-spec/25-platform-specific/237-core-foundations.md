@@ -1,6 +1,6 @@
 # Platform: core foundations (cards utilities, math, event bus, errors, domain types)
 
-**Status:** done - wired and working; evidence: `packages/core/src/cards.ts`, `packages/core/tests/cards.test.ts`
+**Status:** reachable - `packages/core/src/cards.ts` exists and the import graph reaches it; `packages/core/tests/cards.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/core/src/{cards.ts,math.ts,events.ts,errors.ts,types.ts}` (read this session).
 

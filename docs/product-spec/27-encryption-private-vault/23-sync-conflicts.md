@@ -1,6 +1,6 @@
 # 27.23 Sync conflicts
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/vault/files/[id]/route.ts`, `packages/core/tests/design-systems-export-meta.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/vault/files/[id]/route.ts` exists and the import graph reaches it; `packages/core/tests/design-systems-export-meta.test.ts` imports it; not driven in a browser.
 
 Two devices and one key means two writers. These entries fix how the vault decides what wins, and what it refuses to merge.
 

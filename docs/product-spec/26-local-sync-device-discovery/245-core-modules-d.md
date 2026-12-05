@@ -1,6 +1,6 @@
 # Device sync: core modules D (circadian, cognitive load, crypto, curriculum barrel, categorization)
 
-**Status:** done - wired and working; evidence: `packages/core/src/circadian/index.ts`, `packages/core/tests/crypto-sync.test.ts`
+**Status:** reachable - `packages/core/src/circadian/index.ts` exists and the import graph reaches it; `packages/core/tests/crypto-sync.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/core/src/{circadian/index.ts,cognitive-load/index.ts,crypto-sync.ts,curriculum.ts,categorization/index.ts}` (read this session).
 

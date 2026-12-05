@@ -1,6 +1,6 @@
 # 13. Settings, language, RTL, Arabic and calendars
 
-**Status:** done - wired and working; evidence: `apps/web/app/settings/page.tsx`, `apps/web/tests/settings-page-anchors.test.ts`
+**Status:** reachable - `apps/web/app/settings/page.tsx` exists and the import graph reaches it; `apps/web/tests/settings-page-anchors.test.ts` imports it; not driven in a browser.
 
 Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built, `[unverified]` not backed by research. Our users write Arabic, so RTL and Arabic text handling are product requirements, not polish.
 

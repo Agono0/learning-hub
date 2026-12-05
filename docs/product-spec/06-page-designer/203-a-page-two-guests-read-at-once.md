@@ -1,6 +1,6 @@
 # 06.203 Page designer: a page two guests read at once
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/query-keys.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `apps/web/src/lib/query-keys.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Guest access is DSG-4200 and an expired guest link is DSG-18100. Block state is stored through `packages/db/src/repos/canvas.ts`.
 

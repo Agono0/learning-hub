@@ -1,6 +1,6 @@
 # 08.269 Ambient focus: a session the user ends with a spoken word
 
-**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene started with a spoken command is AMB-22500, a call takes the audio is AMB-8200, and the session state lives in `packages/core/src/focus-timer.ts`.
 

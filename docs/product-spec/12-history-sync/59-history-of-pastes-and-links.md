@@ -1,6 +1,6 @@
 # 12.59 History of pastes and links
 
-**Status:** done - wired and working; evidence: `apps/web/public/sw.js`, `packages/db/tests/context-variability-sync.test.ts`
+**Status:** reachable - `apps/web/public/sw.js` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `pageAuditLog` (`packages/db/src/schema.ts:5446`), `workspacePageLinks` (`:3665`), `pageSnapshots` (`:3599`) with the retention policy in `packages/core/src/history/retention.ts`, the counter tables that do exist (`simpleCounters` `:2619`, `simpleCounterLogs` `:2633`, `taskViews` `:2664`), and the service worker (`apps/web/public/sw.js:4`-`:10`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States what is recorded and how COL-830 pastes and COL-840 links behave across sync.
 

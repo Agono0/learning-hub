@@ -1,6 +1,6 @@
 # 12.25 Moving content between workspaces
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/pages/[id]/move/route.ts`, `packages/core/tests/pages-audit-log.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/pages/[id]/move/route.ts` exists and the import graph reaches it; `packages/core/tests/pages-audit-log.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (`note_links` with `fromNoteId`, `toNoteId`, `type` defaulting to `related`, `context`, `createdAt`; notes with a single owner), HIS-001 (trash), HIS-021 (view, compare and restore a version), HIS-081 (restoring a container restores its contents), COL-183 (transferring ownership), COL-214 (ownership when a member is removed). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

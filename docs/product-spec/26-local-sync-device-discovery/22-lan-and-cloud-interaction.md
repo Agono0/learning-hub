@@ -1,6 +1,6 @@
 # 26. Local sync: interaction with cloud sync
 
-**Status:** done - wired and working; evidence: `packages/db/src/cloud-sync.ts`, `packages/db/tests/cloud-sync-no-credentials.test.ts`
+**Status:** reachable - `packages/db/src/cloud-sync.ts` exists and the import graph reaches it; `packages/db/tests/cloud-sync-no-credentials.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per interaction rule between the local sync in this folder and the existing cloud sync (`packages/db/src/cloud-sync.ts`, read at baseline).
 

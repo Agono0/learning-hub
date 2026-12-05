@@ -1,6 +1,6 @@
 # 35-06 Agenda empty and overflow states
 
-**Status:** done - wired and working; evidence: `apps/web/app/page.tsx`, `packages/core/tests/agenda.test.ts`
+**Status:** reachable - `apps/web/app/page.tsx` exists and the import graph reaches it; `packages/core/tests/agenda.test.ts` imports it; not driven in a browser.
 
 ### AGD-110 Empty agenda means done, and the screen says so
 

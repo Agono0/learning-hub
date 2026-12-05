@@ -1,6 +1,6 @@
 # 26. Local sync: device migration and replacement
 
-**Status:** done - wired and working; evidence: `packages/core/src/local-sync/first-sync.ts`, `packages/core/tests/local-sync-pairing-qr.test.ts`
+**Status:** reachable - `packages/core/src/local-sync/first-sync.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-pairing-qr.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per migration failure mode. Pairing trust rules live in 06-pairing-trust; device records live in the sync-state store. These entries cover moving to a new device, revoking the old one, and every way that goes wrong.
 

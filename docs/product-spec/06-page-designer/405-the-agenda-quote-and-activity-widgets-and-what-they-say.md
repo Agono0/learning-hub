@@ -1,6 +1,6 @@
 # 06.405 Page designer: the agenda, quote and activity widgets and what they say
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/dashboard/widgets.tsx`, `packages/core/tests/agenda.test.ts`
+**Status:** reachable - `apps/web/src/components/dashboard/widgets.tsx` exists and the import graph reaches it; `packages/core/tests/agenda.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The widgets are `AgendaWidget`, `QuoteWidget`, `ActivityTimelineWidget` and `InsightsWidget` in `apps/web/src/components/dashboard/widgets.tsx`. The agenda rules are `packages/core/src/agenda.ts` and the facts are gathered in `apps/web/src/server/handlers/dashboard/route.ts`. The timeline route is `apps/web/src/server/handlers/timeline/route.ts`. The review, exam and unfinished-lesson widgets are `403-the-review-loop-widget-and-its-two-rings.md` and `404-the-pick-up-where-you-left-off-widget-and-its-exam-rows.md`. This file covers the four widgets that remain. All claims are a reading of the code and nothing was run.
 

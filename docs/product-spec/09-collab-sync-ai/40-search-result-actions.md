@@ -1,6 +1,6 @@
 # 09.40 Acting on a search result in a shared workspace
 
-**Status:** done - wired and working; evidence: `packages/core/src/ai/search-context.ts`, `packages/core/tests/search-context.test.ts`
+**Status:** reachable - `packages/core/src/ai/search-context.ts` exists and the import graph reaches it; `packages/core/tests/search-context.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `packages/core/src/share-channels/engine.ts` (per-item content cap, version cap), COL-120 to COL-125 (what shared search covers, permission filtering, index freshness, snippets, in-page search, results the learner cannot act on), COL-051 (export formats), COL-072 (scheduled exports). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

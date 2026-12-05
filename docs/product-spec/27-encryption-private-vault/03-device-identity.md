@@ -1,6 +1,6 @@
 # 27.3 Device identity
 
-**Status:** done - wired and working; evidence: `apps/web/app/settings/security/page.tsx`, `apps/web/tests/malformed-input-routes.test.ts`
+**Status:** reachable - `apps/web/app/settings/security/page.tsx` exists and the import graph reaches it; `apps/web/tests/malformed-input-routes.test.ts` imports it; not driven in a browser.
 
 A device identity is an ECDSA P-256 key pair generated on the device. The private key never leaves it, and the public key is what peers and the server verify. The helpers are in `packages/core/src/identity-crypto.ts` and the storage row is `online_identity` in `packages/db/src/schema.ts`.
 

@@ -1,6 +1,6 @@
 # 05.49 Merge notes
 
-**Status:** done - wired and working; evidence: `packages/core/src/knowledge/merge.ts`, `packages/core/tests/merge.test.ts`
+**Status:** reachable - `packages/core/src/knowledge/merge.ts` exists and the import graph reaches it; `packages/core/tests/merge.test.ts` imports it; not driven in a browser.
 
 Combining two notes into one without losing links. Rename refactoring is 05.15; this file owns merge.
 

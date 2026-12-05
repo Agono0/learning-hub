@@ -1,6 +1,6 @@
 # 08.40 Ambient focus: pack updates and version pinning
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/pack-updates-withdrawal.test.ts`
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/pack-updates-withdrawal.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts`, `plugin-loader.ts` and `apps/web/src/lib/audio-engine.ts`. Everything below is our design unless a Sources line says otherwise.
 

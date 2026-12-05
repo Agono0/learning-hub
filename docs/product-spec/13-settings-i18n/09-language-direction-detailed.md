@@ -1,6 +1,6 @@
 # 13.9 Language and direction (detailed entries)
 
-**Status:** done - wired and working; evidence: `packages/core/src/i18n/direction-rules.ts`, `packages/core/tests/direction-rules.test.ts`
+**Status:** reachable - `packages/core/src/i18n/direction-rules.ts` exists and the import graph reaches it; `packages/core/tests/direction-rules.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upgrades the short LAN entries from `01-settings-rtl-arabic-calendars.md`. Research: `../research/cldr-arabic-numbers-dates-bidi-04.md` (numbering systems, locale fallback, bidi), `../research/icu-cldr-plurals-inventory-l10n-03.md` (plural contracts), `../research/gap3-rtl-arabic-locale.md` (corpus: Notion block direction controls, Obsidian 1.6 RTL mechanics, Anki per-field direction; all docs only).
 

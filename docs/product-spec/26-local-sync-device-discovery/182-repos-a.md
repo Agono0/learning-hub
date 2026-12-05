@@ -1,6 +1,6 @@
 # Core contracts: db repositories A (arena, audio, canvas, cards, circadian)
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/arena.ts`, `packages/db/tests/arena-settlement.test.ts`
+**Status:** reachable - `packages/db/src/repos/arena.ts` exists and the import graph reaches it; `packages/db/tests/arena-settlement.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/db/src/repos/{arena,audio,canvas,cards,circadian}.ts` (read this session).
 

@@ -1,6 +1,6 @@
 # Database repositories: exam prep, circadian, commitments, dialectic, GKT
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/circadian.ts`, `packages/db/tests/natural-key-goals-commitments.test.ts`
+**Status:** reachable - `packages/db/src/repos/circadian.ts` exists and the import graph reaches it; `packages/db/tests/natural-key-goals-commitments.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/db/src/repos/{exam-prep,circadian,commitments,dialectic,gkt}.ts` (headers and interfaces read this session).
 

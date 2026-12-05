@@ -1,6 +1,6 @@
 # 06.140 Page designer: a block that holds a list of links
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A link inside a block's text is DSG-10600 and the block model is DSG-4000. Blocks are stored through `packages/db/src/repos/canvas.ts` and the block kind picker is DSG-10800.
 

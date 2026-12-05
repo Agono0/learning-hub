@@ -1,6 +1,6 @@
 # 05.34 Note ids, hub pages and maps of content
 
-**Status:** done - wired and working; evidence: `packages/core/src/pages/hub-starters/index.ts`, `packages/core/tests/hub-starters.test.ts`
+**Status:** reachable - `packages/core/src/pages/hub-starters/index.ts` exists and the import graph reaches it; `packages/core/tests/hub-starters.test.ts` imports it; not driven in a browser.
 
 Stable ids for notes and hub pages that gather links on a topic. Aliases and titles name pages (KNW-290); this file owns optional numbered ids and the hub page pattern, including hub pages that build part of their list automatically.
 

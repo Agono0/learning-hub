@@ -1,6 +1,6 @@
 # 27.10 Capture and screen protection
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/PrivateVaultStudio.tsx`, `apps/web/tests/private-vault-controller.test.ts`
+**Status:** reachable - `apps/web/src/components/PrivateVaultStudio.tsx` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
 
 An unlocked secret on a screen can be photographed. These entries set what the app blocks, what it hides, and what it admits it cannot stop.
 

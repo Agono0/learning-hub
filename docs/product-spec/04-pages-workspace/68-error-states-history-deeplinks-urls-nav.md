@@ -1,6 +1,6 @@
 # 04.68 Error and state detail for navigation history, deep links, page URLs and the navigation model
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/nav.ts`, `apps/web/tests/branched-nav.test.ts`
+**Status:** reachable - `apps/web/src/components/nav.ts` exists and the import graph reaches it; `apps/web/tests/branched-nav.test.ts` imports it; not driven in a browser.
 
 Per state and per error detail that deepens PGS-081, PGS-083, PGS-084 and PGS-085. Where this file and a parent differ, this file governs and the parent is the summary.
 

@@ -1,6 +1,6 @@
 # 18.42 Page flow and reading layout
 
-**Status:** done - wired and working; evidence: `packages/core/src/reading/auto-scroll.ts`, `packages/core/tests/auto-scroll.test.ts`
+**Status:** reachable - `packages/core/src/reading/auto-scroll.ts` exists and the import graph reaches it; `packages/core/tests/auto-scroll.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover scroll and page modes, tap zones, scrubber, auto scroll, margins, markers, full screen and keep awake. Core reading is 18.4.
 

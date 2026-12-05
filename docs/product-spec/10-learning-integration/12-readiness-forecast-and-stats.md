@@ -1,6 +1,6 @@
 # 10.12 Exam readiness, forecast and study stats
 
-**Status:** done - wired and working; evidence: `packages/core/src/readiness/aggregate.ts`, `packages/core/tests/readiness-forecast.test.ts`
+**Status:** reachable - `packages/core/src/readiness/aggregate.ts` exists and the import graph reaches it; `packages/core/tests/readiness-forecast.test.ts` imports it; not driven in a browser.
 
 Header: repo read at branch head `6fb53068` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the prediction surface: what "ready" means, the forecast to an exam date, the review budget that closes the gap, the confidence label on the number, and the study stats a learner sees. Exam preparation and mock exams are `07-exam-prep-and-mock-exams.md`; courses and mastery are `08-courses-and-mastery.md`.
 

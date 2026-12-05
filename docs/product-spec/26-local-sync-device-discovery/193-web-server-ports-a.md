@@ -1,6 +1,6 @@
 # Core contracts: web server ports A (net port, online signing, image storage, event engines)
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/engine/index.ts`, `apps/web/tests/net-bridge.test.ts`
+**Status:** reachable - `apps/web/src/server/engine/index.ts` exists and the import graph reaches it; `apps/web/tests/net-bridge.test.ts` imports it; not driven in a browser.
 
 Grounded in `apps/web/src/server/{net,online-signing,storage,engine/index}.ts` (read this session).
 

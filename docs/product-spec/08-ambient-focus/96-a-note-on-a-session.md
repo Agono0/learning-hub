@@ -1,6 +1,6 @@
 # 08.96 Ambient focus: a note on a session
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/focus/FocusLifecycle.tsx`, `packages/core/tests/session-notes.test.ts`
+**Status:** reachable - `apps/web/src/components/focus/FocusLifecycle.tsx` exists and the import graph reaches it; `packages/core/tests/session-notes.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus/session-record.ts`, `packages/core/src/focus/session-notes.ts`, `apps/web/src/components/focus/SessionNotes.tsx` and `apps/web/src/server/handlers/session-notes/route.ts`. Corrected 2026-12-02: every baseline here denied that a note exists, and a note is built end to end; each now names what is there. The record view is AMB-9100; the session itself is AMB-2000.
 

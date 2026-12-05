@@ -1,6 +1,6 @@
 # 09.01 Collaboration core: merge model, presence, live editing
 
-**Status:** done - wired and working; evidence: `apps/web/app/collaborative/page.tsx`, `packages/core/tests/collab-errors.test.ts`
+**Status:** reachable - `apps/web/app/collaborative/page.tsx` exists and the import graph reaches it; `packages/core/tests/collab-errors.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `packages/core/src/collaborative/`, `packages/db/src/sync.ts`, `packages/db/src/schema.ts` (`online_prefs`, `online_inbox`), `packages/core/src/identity-crypto.ts`, `apps/worker/src/study-room.ts` and `apps/web/app/collaborative/page.tsx`. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

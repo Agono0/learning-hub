@@ -1,6 +1,6 @@
 # 08.305 Ambient focus: the phone's own alarm at the same minute as the timer
 
-**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A timer alarm the user silences before it rings is AMB-25800, a session whose end the user cannot hear is AMB-26300, and the timer lives in `packages/core/src/focus-timer.ts`.
 

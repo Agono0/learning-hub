@@ -1,6 +1,6 @@
 # 09.21 Collaboration limits and quotas
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/notifications/log/route.ts`, `packages/core/tests/share-channels-bounded-body.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/notifications/log/route.ts` exists and the import graph reaches it; `packages/core/tests/share-channels-bounded-body.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `packages/core/src/share-channels/bounded-body.ts` (`MAX_ITEM_CONTENT_BYTES = 1 MiB`, `MAX_VERSIONS_PER_MANIFEST = 200`, `MAX_ITEMS_PER_VERSION = 10_000`, `MAX_CONTENT_DEPTH = 32`, `MAX_CONTENT_NODES = 100_000`), `packages/core/src/share-channels/engine.ts` (per-version `checksum`, cumulative size cap across versions), `apps/worker/src/validation.ts` (`ROOM_MAX_PARTICIPANTS = 50`, `WS_MAX_MESSAGE_CHARS = 4096`), `apps/worker/src/study-room.ts` (`MAX_REMEMBERED_JTIS = 1000`), `apps/web/src/server/handlers/notifications/log/route.ts` (`queryLimit(url.searchParams, 50, 200)`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

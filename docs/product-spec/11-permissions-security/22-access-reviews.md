@@ -1,6 +1,6 @@
 # 11.22 Access reviews
 
-**Status:** done - wired and working; evidence: `packages/core/src/review.ts`, `packages/core/tests/review.test.ts`
+**Status:** reachable - `packages/core/src/review.ts` exists and the import graph reaches it; `packages/core/tests/review.test.ts` imports it; not driven in a browser.
 
 Someone has to look at who has access, on a schedule, and write down what they decided. These entries define that cycle so it produces evidence rather than a meeting.
 

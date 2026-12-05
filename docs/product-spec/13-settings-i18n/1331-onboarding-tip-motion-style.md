@@ -1,6 +1,6 @@
 # 13.1331 Onboarding tip motion style (detailed entries)
 
-**Status:** done - wired and working; evidence: `apps/web/app/settings/sections/OnboardingTipsSection.tsx`, `packages/core/tests/tips-prefs.test.ts`
+**Status:** reachable - `apps/web/app/settings/sections/OnboardingTipsSection.tsx` exists and the import graph reaches it; `packages/core/tests/tips-prefs.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit bc3ab5a8. Template: `../00-entry-template.md`. Entry ids: KLX-001+.
 

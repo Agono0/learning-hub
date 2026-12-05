@@ -1,6 +1,6 @@
 # 05.41 Graph path finder
 
-**Status:** done - wired and working; evidence: `packages/core/src/knowledge-graph/path-alt.ts`, `packages/core/tests/path-alt.test.ts`
+**Status:** reachable - `packages/core/src/knowledge-graph/path-alt.ts` exists and the import graph reaches it; `packages/core/tests/path-alt.test.ts` imports it; not driven in a browser.
 
 A tool that shows the shortest chain of links between two notes. Traversal code lives in `packages/core/src/knowledge-graph/traversal.ts`; this file owns the user rules.
 

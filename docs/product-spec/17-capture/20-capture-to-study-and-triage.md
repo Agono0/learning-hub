@@ -1,6 +1,6 @@
 # 17.20 Capture to study and triage
 
-**Status:** done - wired and working; evidence: `packages/core/src/capture/triage.ts`, `packages/core/tests/capture-triage.test.ts`
+**Status:** reachable - `packages/core/src/capture/triage.ts` exists and the import graph reaches it; `packages/core/tests/capture-triage.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover turning captures into study items, triage, relations, reminders and templates. Core capture is 17.1 to 17.16.
 

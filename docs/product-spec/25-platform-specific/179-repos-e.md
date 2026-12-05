@@ -1,6 +1,6 @@
 # Platform persistence: db repositories E (goals, guilds, habits, ideas, images)
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/goals.ts`, `packages/db/tests/natural-key-goals-commitments.test.ts`
+**Status:** reachable - `packages/db/src/repos/goals.ts` exists and the import graph reaches it; `packages/db/tests/natural-key-goals-commitments.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/db/src/repos/{goals,guilds,habits,ideas,images}.ts` (read this session).
 

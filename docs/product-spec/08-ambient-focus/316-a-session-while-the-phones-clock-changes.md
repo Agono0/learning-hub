@@ -1,6 +1,6 @@
 # 08.316 Ambient focus: a session while the phone's clock changes
 
-**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene the user keeps for one hour of the day is AMB-27300, a timer the user sets from a message is AMB-26200, and the timer lives in `packages/core/src/focus-timer.ts`.
 

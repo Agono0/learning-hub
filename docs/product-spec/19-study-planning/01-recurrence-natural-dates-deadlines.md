@@ -1,6 +1,6 @@
 # 19. Study planning: recurrence, natural-language dates, deadlines and estimates
 
-**Status:** done - wired and working; evidence: `apps/web/app/planner/page.tsx`, `apps/web/tests/sp-schedule-page-integration.test.ts`
+**Status:** reachable - `apps/web/app/planner/page.tsx` exists and the import graph reaches it; `apps/web/tests/sp-schedule-page-integration.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/todoist-inventory-01-task-workflow-recurrence.md` (official help, nothing tested, Arabic unknown, plan gates dated). Competitor behavior is cited only to that file. The repo already has a large task module, so most entries here compare and extend instead of starting fresh.
 

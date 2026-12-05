@@ -1,6 +1,6 @@
 # 10.4 Review session and card state
 
-**Status:** done - wired and working; evidence: `apps/web/app/review/page.tsx`, `apps/web/tests/cognitive-expansion-routes.test.ts`
+**Status:** reachable - `apps/web/app/review/page.tsx` exists and the import graph reaches it; `apps/web/tests/cognitive-expansion-routes.test.ts` imports it; not driven in a browser.
 
 Header: repo read at branch head `9fac79ef` (`docs/product-spec-1`); baseline marks refer to that tree. Template: `../00-entry-template.md`. This file owns what happens inside a review session and what may change on a card between sessions. Scheduling parameters live in `02-scheduling-comparison.md`, import in `03-import-tts-card-stats.md`, and exam pacing in area 19 (`PLN-120` and after). Every number quoted as a repo value was read in the tree; every other number is marked `proposal`.
 

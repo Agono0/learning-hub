@@ -1,6 +1,6 @@
 # 07.268 Design marketplace: an item whose own publisher asks readers to try a new version
 
-**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An update available for an installed item is MKT-7400, a listing a publisher keeps as a draft is MKT-20900, and item files live in `packages/core/src/plugin.ts`.
 

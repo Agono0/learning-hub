@@ -1,6 +1,6 @@
 # 16.82 Page titles and focus notifications
 
-**Status:** done - wired and working; evidence: `apps/web/app/layout.tsx`, `packages/core/tests/tasks-work-context.test.ts`
+**Status:** reachable - `apps/web/app/layout.tsx` exists and the import graph reaches it; `packages/core/tests/tasks-work-context.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover page titles (WCAG 2.4.2), the tracked tab title and Max Focus notifications, grounded in `apps/web/app/layout.tsx`, `apps/web/src/lib/use-tracked-title.ts`, `packages/core/src/tasks/work-context.ts` and `apps/web/src/lib/use-max-focus-notifier.tsx` (read).
 

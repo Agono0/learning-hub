@@ -1,6 +1,6 @@
 # 04.40 Duplicate and copy rules for pages
 
-**Status:** done - wired and working; evidence: `packages/core/src/pages/duplicate.ts`, `packages/core/tests/pages-duplicate.test.ts`
+**Status:** reachable - `packages/core/src/pages/duplicate.ts` exists and the import graph reaches it; `packages/core/tests/pages-duplicate.test.ts` imports it; not driven in a browser.
 
 Exact rules for what duplicating or copying a page does, item by item. PGS-005 gives the baseline; this file is the checkable list of what is copied, what is not and how names and links change.
 

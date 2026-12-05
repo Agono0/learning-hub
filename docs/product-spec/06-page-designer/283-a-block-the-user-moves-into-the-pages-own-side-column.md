@@ -1,6 +1,6 @@
 # 06.283 Page designer: a block the user moves into the page's own side column
 
-**Status:** done - wired and working; evidence: `packages/core/src/a11y.ts`, `packages/core/tests/a11y-wcag.test.ts`
+**Status:** reachable - `packages/core/src/a11y.ts` exists and the import graph reaches it; `packages/core/tests/a11y-wcag.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block the user sets in two columns is DSG-22000, responsive rules and widget constraints are DSG-7700, and layout lives in `apps/web/app/globals.css`.
 

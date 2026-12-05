@@ -1,6 +1,6 @@
 # 38.01 Insight inputs
 
-**Status:** done - wired and working; evidence: `apps/web/app/api/insights/route.ts`, `packages/core/tests/learning-insights.test.ts`
+**Status:** reachable - `apps/web/app/api/insights/route.ts` exists and the import graph reaches it; `packages/core/tests/learning-insights.test.ts` imports it; not driven in a browser.
 
 FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
 

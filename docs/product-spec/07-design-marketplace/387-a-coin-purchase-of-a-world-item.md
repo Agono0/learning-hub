@@ -1,6 +1,6 @@
 # 07.387 Design marketplace: a coin purchase of a world item
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/world/market/route.ts`, `apps/web/tests/world-market-route-errors.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/world/market/route.ts` exists and the import graph reaches it; `apps/web/tests/world-market-route-errors.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The coin market sells avatar items for study coins, through `purchaseMarketItem` in `packages/db/src/repos/world.ts` and `apps/web/src/server/handlers/world/market/route.ts`. A reader's receipt is MKT-34500, and the ledger balance check is `recordCoinTransactionInTx`.
 

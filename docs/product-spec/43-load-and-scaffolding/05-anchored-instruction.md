@@ -1,6 +1,6 @@
 # 43-05 Anchored instruction route
 
-**Status:** done - wired and working; evidence: `apps/web/app/anchored/page.tsx`, `packages/core/tests/anchored-engine.test.ts`
+**Status:** reachable - `apps/web/app/anchored/page.tsx` exists and the import graph reaches it; `packages/core/tests/anchored-engine.test.ts` imports it; not driven in a browser.
 
 ### CLO-108 AS-BUILT: an empty anchored POST scores as a correct solution
 

@@ -1,6 +1,6 @@
 # 05.17 Unlinked mentions and orphan pages
 
-**Status:** done - wired and working; evidence: `packages/core/src/links/dead-ends.ts`, `packages/core/tests/dead-ends.test.ts`
+**Status:** reachable - `packages/core/src/links/dead-ends.ts` exists and the import graph reaches it; `packages/core/tests/dead-ends.test.ts` imports it; not driven in a browser.
 
 Finding text that names a page without linking to it, and pages that nothing links to. KNW-060 to 094 own backlink analytics and suggestions at the index level; this file owns the unlinked mention scan, the link-it action, and the orphan and dead end lists with exact definitions.
 

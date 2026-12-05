@@ -1,6 +1,6 @@
 # 11.12 Denials, throttles and abuse signals
 
-**Status:** done - wired and working; evidence: `packages/core/src/crypto-sync.ts`, `packages/core/tests/crypto-sync.test.ts`
+**Status:** reachable - `packages/core/src/crypto-sync.ts` exists and the import graph reaches it; `packages/core/tests/crypto-sync.test.ts` imports it; not driven in a browser.
 
 A denial is a response. These entries cover how often a caller may try, what it gets back, and how the workspace finds out that someone is trying.
 

@@ -1,6 +1,6 @@
 # 27.7 Recovery, re-encryption and rotation
 
-**Status:** done - wired and working; evidence: `apps/web/app/settings/account/page.tsx`, `apps/web/tests/bounded-fetch-address-classes.test.ts`
+**Status:** reachable - `apps/web/app/settings/account/page.tsx` exists and the import graph reaches it; `apps/web/tests/bounded-fetch-address-classes.test.ts` imports it; not driven in a browser.
 
 Keys get lost, devices get replaced and defaults change. These entries say what happens then, and what is honestly unrecoverable.
 

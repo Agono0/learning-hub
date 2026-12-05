@@ -1,6 +1,6 @@
 # 16.87 Prompt transport panel
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/TransportPanel.tsx`, `apps/web/tests/transport-coalescing.test.ts`
+**Status:** reachable - `apps/web/src/components/TransportPanel.tsx` exists and the import graph reaches it; `apps/web/tests/transport-coalescing.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the copy and paste AI panel, read from `apps/web/src/components/TransportPanel.tsx`, `packages/core/src/ai/transport.ts`, the transport route and `apps/web/src/lib/transport.ts`. The validation error defect in TRP-002 comes from reading the code and was not run.
 

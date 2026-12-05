@@ -1,6 +1,6 @@
 # 12.63 Tombstones and their lifetime
 
-**Status:** done - wired and working; evidence: `packages/db/src/schema.ts`, `packages/db/tests/context-variability-sync.test.ts`
+**Status:** reachable - `packages/db/src/schema.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBackup`) and `packages/db/src/schema.ts`. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. A deletion must be remembered long enough that a device returning from offline does not bring the item back.
 

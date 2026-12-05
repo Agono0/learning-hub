@@ -1,6 +1,6 @@
 # 39-02 Analogy content and generation
 
-**Status:** done - wired and working; evidence: `apps/web/app/analogy/page.tsx`, `packages/core/tests/structure-mapping-engine.test.ts`
+**Status:** reachable - `apps/web/app/analogy/page.tsx` exists and the import graph reaches it; `packages/core/tests/structure-mapping-engine.test.ts` imports it; not driven in a browser.
 
 Scope: where analogy content comes from and how it leaves the studio. The code in `packages/core/src/analogy/structure-mapping-engine.ts` does not generate analogies; it ships a hand-written bank and exports review cards from evaluated attempts. Entry IDs APT-201 to APT-203. Verified against branch `docs/product-spec-1`.
 

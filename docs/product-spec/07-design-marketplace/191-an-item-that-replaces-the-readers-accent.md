@@ -1,6 +1,6 @@
 # 07.191 Design marketplace: an item that replaces the reader's accent colour
 
-**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/core/tests/plugin-loader.test.ts`
+**Status:** reachable - `packages/core/src/design-tokens/index.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The app's colours come from `packages/core/src/design-tokens/index.ts`, and an installed item's own colours are loaded by `packages/core/src/plugin-loader.ts`.
 

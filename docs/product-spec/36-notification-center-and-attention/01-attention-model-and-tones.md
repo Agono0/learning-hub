@@ -1,6 +1,6 @@
 # 36.1 Attention model and tones
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/AppShell.tsx`, `packages/core/tests/agenda.test.ts`
+**Status:** reachable - `apps/web/src/components/AppShell.tsx` exists and the import graph reaches it; `packages/core/tests/agenda.test.ts` imports it; not driven in a browser.
 
 FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
 

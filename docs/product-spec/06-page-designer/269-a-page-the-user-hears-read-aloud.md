@@ -1,6 +1,6 @@
 # 06.269 Page designer: a page the user hears read aloud
 
-**Status:** done - wired and working; evidence: `packages/core/src/a11y.ts`, `packages/core/tests/a11y-wcag.test.ts`
+**Status:** reachable - `packages/core/src/a11y.ts` exists and the import graph reaches it; `packages/core/tests/a11y-wcag.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The accessibility check panel is DSG-11600, reading order and the block list is DSG-6200, and the phone's own reading voice is outside the app.
 

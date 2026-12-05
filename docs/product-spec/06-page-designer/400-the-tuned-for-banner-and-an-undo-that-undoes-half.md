@@ -1,6 +1,6 @@
 # 06.400 Page designer: the tuned for banner and an undo that undoes half
 
-**Status:** done - wired and working; evidence: `apps/web/app/page.tsx`, `apps/web/tests/settings-page-anchors.test.ts`
+**Status:** reachable - `apps/web/app/page.tsx` exists and the import graph reaches it; `apps/web/tests/settings-page-anchors.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The banner is `ProfileTunedBanner` in `apps/web/src/components/dashboard/ProfileTunedBanner.tsx`, shown at the top of the home page `apps/web/app/page.tsx`. Its record is written by `applyPreset` in `apps/web/app/settings/page.tsx` (line 1226) and by `apps/web/src/components/OnboardingWizard.tsx`, and the knob logic is `applyProfile`, `describeChanges` and `knobsToRecord` in `packages/core/src/learner-profile`. Widget layout in general is DSG-100 and its neighbours.
 

@@ -1,6 +1,6 @@
 # 08.146 Ambient focus: the length the next session starts with
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/dashboard/widgets.tsx`, `packages/core/tests/habits.test.ts`
+**Status:** reachable - `apps/web/src/components/dashboard/widgets.tsx` exists and the import graph reaches it; `packages/core/tests/habits.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A length is set on the rule in AMB-9200 and written on the rule in AMB-14000. The session's record is AMB-9100.
 

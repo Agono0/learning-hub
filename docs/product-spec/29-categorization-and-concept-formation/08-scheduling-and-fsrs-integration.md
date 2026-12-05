@@ -1,6 +1,6 @@
 # 29.08 Scheduling and review integration
 
-**Status:** done - wired and working; evidence: `packages/core/src/categorization/categorization-fsrs.ts`, `packages/core/tests/categorization-fsrs.test.ts`
+**Status:** reachable - `packages/core/src/categorization/categorization-fsrs.ts` exists and the import graph reaches it; `packages/core/tests/categorization-fsrs.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit e248f30 of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in `packages/core/src/prototype-exemplar/study-plan.ts`, the engine's deck synthesis and `packages/core/src/categorization/categorization-fsrs.ts`.
 

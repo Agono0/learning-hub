@@ -1,6 +1,6 @@
 # Transport retry, host guard, device identity, and live socket contracts
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/device.ts`, `apps/web/tests/device.test.ts`
+**Status:** reachable - `apps/web/src/lib/device.ts` exists and the import graph reaches it; `apps/web/tests/device.test.ts` imports it; not driven in a browser.
 
 Grounded in `apps/web/src/lib/{transport-retry,host-guard,device,online-socket}.ts` (read this session).
 

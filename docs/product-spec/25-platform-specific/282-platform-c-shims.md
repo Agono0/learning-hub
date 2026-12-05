@@ -1,6 +1,6 @@
 # Platform Spec Entries - Platform C and Shims
 
-**Status:** done - wired and working; evidence: `apps/web/src/platform/shims/better-sqlite3.ts`, `apps/web/tests/update-progress.test.ts`
+**Status:** reachable - `apps/web/src/platform/shims/better-sqlite3.ts` exists and the import graph reaches it; `apps/web/tests/update-progress.test.ts` imports it; not driven in a browser.
 
 Platform-specific entries for the platform-specific lane. Batch 164, file 3 of 3: update progress bridge, then the Tauri-target shims directory. Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 

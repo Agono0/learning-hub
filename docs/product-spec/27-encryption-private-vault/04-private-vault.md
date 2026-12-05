@@ -1,6 +1,6 @@
 # 27.4 The private vault
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/VaultActivity.tsx`, `apps/web/tests/private-vault-controller.test.ts`
+**Status:** reachable - `apps/web/src/components/VaultActivity.tsx` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
 
 The vault stores secrets the learner needs for study: exam portal logins, a school account, recovery codes, a card for a paid course, an identity number. It is a local store, encrypted per item, unlocked by the app lock secret. No vault exists in the repo today; `packages/core/src/focus-lock/pin.ts` provides the PIN record this folder builds on.
 

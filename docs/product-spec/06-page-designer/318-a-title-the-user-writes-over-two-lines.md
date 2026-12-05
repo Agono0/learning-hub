@@ -1,6 +1,6 @@
 # 06.318 Page designer: a title the user writes over two lines
 
-**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/core/src/design-tokens/index.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page whose title the user leaves empty is DSG-27400, a page that follows the phone's larger font is DSG-28000, and block data lives in `packages/db/src/repos/canvas.ts`.
 

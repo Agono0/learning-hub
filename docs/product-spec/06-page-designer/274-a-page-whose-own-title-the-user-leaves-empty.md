@@ -1,6 +1,6 @@
 # 06.274 Page designer: a page whose own title the user leaves empty
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Two pages with the same name is DSG-23900, the page list grouped is DSG-20200, and page titles live in `packages/db/src/repos/canvas.ts`.
 

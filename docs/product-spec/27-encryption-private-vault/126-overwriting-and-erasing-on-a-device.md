@@ -1,6 +1,6 @@
 # 27.126 Overwriting and erasing on a device
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/private-vault-controller.ts`, `apps/web/tests/private-vault-controller.test.ts`
+**Status:** reachable - `apps/web/src/lib/private-vault-controller.ts` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
 
 Deleting a secret should leave as little behind as the platform allows. These entries say what is done and what is not.
 

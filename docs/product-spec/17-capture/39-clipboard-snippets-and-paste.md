@@ -1,6 +1,6 @@
 # 17.39 Clipboard, snippets and paste
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/tasks/AddTaskBar.tsx`, `apps/web/tests/reading-route-shims.test.ts`
+**Status:** reachable - `apps/web/src/components/tasks/AddTaskBar.tsx` exists and the import graph reaches it; `apps/web/tests/reading-route-shims.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover local clipboard history, paste capture, snippets, paste rules, copy as citation, drag in and clipboard tests. Core capture is 17.1 to 17.16.
 

@@ -1,6 +1,6 @@
 # 47.1 Debate Arena page
 
-**Status:** done - wired and working; evidence: `apps/web/app/debate/page.tsx`, `apps/web/tests/debate-page.test.ts`
+**Status:** reachable - `apps/web/app/debate/page.tsx` exists and the import graph reaches it; `apps/web/tests/debate-page.test.ts` imports it; not driven in a browser.
 
 FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
 

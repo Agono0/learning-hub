@@ -1,6 +1,6 @@
 # 27.82 Splitting a secret into shares
 
-**Status:** done - wired and working; evidence: `packages/core/src/groups/invites.ts`, `packages/core/tests/groups-invites.test.ts`
+**Status:** reachable - `packages/core/src/groups/invites.ts` exists and the import graph reaches it; `packages/core/tests/groups-invites.test.ts` imports it; not driven in a browser.
 
 Some secrets are too important for one person to hold. These entries say how the vault splits one and what it will not do with the pieces.
 

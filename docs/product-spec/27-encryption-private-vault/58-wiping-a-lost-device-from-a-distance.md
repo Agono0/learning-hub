@@ -1,6 +1,6 @@
 # 27.58 Wiping a lost device from a distance
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/PrivateVaultStudio.tsx`, `apps/web/tests/private-vault-controller.test.ts`
+**Status:** reachable - `apps/web/src/components/PrivateVaultStudio.tsx` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
 
 A person can ask the product to wipe a device they no longer hold. These entries say what the wipe reaches, what it cannot, and how the product knows it happened.
 

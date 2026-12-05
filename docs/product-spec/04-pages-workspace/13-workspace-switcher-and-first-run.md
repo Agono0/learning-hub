@@ -1,6 +1,6 @@
 # 04.13 Workspace switcher and first run
 
-**Status:** done - wired and working; evidence: `apps/web/app/api/import/route.ts`, `apps/web/tests/settings-page-anchors.test.ts`
+**Status:** reachable - `apps/web/app/api/import/route.ts` exists and the import graph reaches it; `apps/web/tests/settings-page-anchors.test.ts` imports it; not driven in a browser.
 
 Moving between workspaces and starting in one for the first time. PGS-007 owns the workspace entity, PGS-120 the settings surface, PGS-130 the danger actions and PGS-034 the settings store. This file specifies the switcher, the first run flow, the empty states and the starter content. Roles and access control belong to the permissions lane and are only referenced here.
 

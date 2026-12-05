@@ -1,6 +1,6 @@
 # 07.194 Design marketplace: a shared link that still works after a rename
 
-**Status:** done - wired and working; evidence: `packages/core/src/plugin-loader.ts`, `packages/core/tests/plugin-loader.test.ts`
+**Status:** reachable - `packages/core/src/plugin-loader.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing is held in `packages/core/src/plugin.ts`, a rename is MKT-11700, and sharing an item page is MKT-8600.
 

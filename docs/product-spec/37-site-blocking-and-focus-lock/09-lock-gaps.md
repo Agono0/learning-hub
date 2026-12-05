@@ -1,6 +1,6 @@
 # 37.09 Lock gaps found in the code
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/focus/max/exit/route.ts`, `packages/core/tests/focus-lock.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/focus/max/exit/route.ts` exists and the import graph reaches it; `packages/core/tests/focus-lock.test.ts` imports it; not driven in a browser.
 
 Repo read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. Each entry is a defect or limit seen in the shipped code, written so someone can fix it and test the fix. Honest limits already documented by the repo are in `docs/LIMITATIONS.md` and are not repeated.
 

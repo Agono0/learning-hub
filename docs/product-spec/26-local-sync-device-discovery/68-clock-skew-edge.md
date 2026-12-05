@@ -1,6 +1,6 @@
 # 26. Local sync: clock skew edge cases
 
-**Status:** done - wired and working; evidence: `packages/core/src/local-sync/trust.ts`, `packages/core/tests/local-sync-trust.test.ts`
+**Status:** reachable - `packages/core/src/local-sync/trust.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-trust.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per clock-skew failure mode. Basics live in 39-clock-skew (DISC-090..092, LSYN-084..088); these entries cover skew sources, drift during sync, certificate edge cases and user messaging.
 

@@ -1,6 +1,6 @@
 # 15.33 Offboarding an organization
 
-**Status:** done - wired and working; evidence: `packages/core/src/admin/offboarding.ts`, `packages/core/tests/admin-offboarding.test.ts`
+**Status:** reachable - `packages/core/src/admin/offboarding.ts` exists and the import graph reaches it; `packages/core/tests/admin-offboarding.test.ts` imports it; not driven in a browser.
 
 Header: repo read at branch head `d3508459` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns closing a whole organization's account: the ordered run of export, settle and delete across every workspace, with a stated record of what happened. Workspace deletion is ADX-006; export is `05-export-and-archive.md` (XAR-001); billing closure is `07-billing-hygiene-and-support.md` (BIL entries); retention is `08-retention-and-data-lifecycle.md` (RET-001); member data is `17-member-data-requests.md` (DGL-001).
 

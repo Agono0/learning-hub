@@ -1,6 +1,6 @@
 # 35-05 Agenda and planner boundary
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/calendar/route.ts`, `packages/core/tests/agenda.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/calendar/route.ts` exists and the import graph reaches it; `packages/core/tests/agenda.test.ts` imports it; not driven in a browser.
 
 ### AGD-109 The briefing feed does not read planner state
 

@@ -1,6 +1,6 @@
 # 06.250 Page designer: a page whose own background the user sets
 
-**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/core/src/design-tokens/index.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Design tokens live in `packages/core/src/design-tokens/index.ts`, contrast is DSG-19102, and a page's blocks are stored through `packages/db/src/repos/canvas.ts`.
 

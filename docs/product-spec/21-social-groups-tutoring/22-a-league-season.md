@@ -1,6 +1,6 @@
 # 21.22 A league season, and what it does not rank
 
-**Status:** done - wired and working; evidence: `packages/core/src/guilds/index.ts`, `packages/core/tests/elo-xp-journal.test.ts`
+**Status:** reachable - `packages/core/src/guilds/index.ts` exists and the import graph reaches it; `packages/core/tests/elo-xp-journal.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on SOC-1401..1408 (events without a ranking of people), SOC-1801..1808 (roles) and SOC-2001..2008 (duels). Grounded in `packages/db/src/schema.ts` (`seasonalProgress` with `seasonId` defaulting to `season-1`, `seasonXp`, `tier`, `claimedRewards` as a JSON array and `seasonal_progress_season_idx`; the archived-season comment at line 1011 describing one row per completed season with the final table; `guilds.totalXp` and `guilds_total_xp_idx`; `guildMembers.xpContributed`), `packages/core/src/guilds/index.ts` (milestones 0/1000/3500/8000/16000/30000 and bonuses 0/2/5/8/12/15%), and `packages/core/src/xp.ts` (`xpForLevel`, `levelFromXp` with a maximum of 50, `XP_REWARDS`). A season is a time box for effort, not a competition, and this file keeps that line in every entry. Nothing here awards money or a purchasable item.
 

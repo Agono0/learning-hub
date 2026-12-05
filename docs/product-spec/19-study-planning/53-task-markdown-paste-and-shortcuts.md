@@ -1,6 +1,6 @@
 # 19.53 Task markdown paste and shortcuts
 
-**Status:** done - wired and working; evidence: `packages/core/src/tasks/markdown.ts`, `packages/core/tests/markdown-paste.test.ts`
+**Status:** reachable - `packages/core/src/tasks/markdown.ts` exists and the import graph reaches it; `packages/core/tests/markdown-paste.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Grounded in `packages/core/src/tasks/markdown.ts` (170 lines, fully read) and `packages/core/src/tasks/shortcuts.ts` (149 lines, fully read). Tests were not run. The paste UI wiring (S3-87) and the settings persistence were not read. Findings: a bare `- [x]` line with no text is dropped; the paste cap breaks the loop rather than reporting truncation; the flatten branch can promote a line to a top-level draft when the subtask cap is hit; `comboFromEvent` has a redundant ternary; `detectConflicts` lists each conflicting id once per combo.
 

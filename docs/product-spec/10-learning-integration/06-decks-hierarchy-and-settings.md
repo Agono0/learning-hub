@@ -1,6 +1,6 @@
 # 10.6 Decks, hierarchy and deck settings
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/decks/route.ts`, `apps/web/tests/cognitive-expansion-routes.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/decks/route.ts` exists and the import graph reaches it; `apps/web/tests/cognitive-expansion-routes.test.ts` imports it; not driven in a browser.
 
 Header: repo read at branch head `9fac79ef` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the container a card lives in: the deck row, its settings, its lifecycle and the ways a deck travels. Card content is in `05-card-formats-and-authoring.md`, scheduling parameters in `02-scheduling-comparison.md`, session flow in `04-review-session-and-card-state.md`.
 

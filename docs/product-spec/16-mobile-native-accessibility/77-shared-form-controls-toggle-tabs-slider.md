@@ -1,6 +1,6 @@
 # 16.77 Shared form controls: toggle, tabs, slider, reduced motion
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/control-a11y.ts`, `apps/web/tests/control-a11y.test.ts`
+**Status:** reachable - `apps/web/src/lib/control-a11y.ts` exists and the import graph reaches it; `apps/web/tests/control-a11y.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries record how the shared web controls behave today and what is missing, grounded in `apps/web/src/ui/Toggle.tsx`, `Tabs.tsx`, `Slider.tsx` and `apps/web/src/lib/useReducedMotion.ts` (all read in full). Core accessibility is 16.1.
 

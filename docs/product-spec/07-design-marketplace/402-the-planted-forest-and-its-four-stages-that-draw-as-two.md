@@ -1,6 +1,6 @@
 # 07.402 Design marketplace: the planted forest and its four stages that draw as two
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/three/LowPolyTree.ts`, `packages/db/tests/world-ledger-integrity.test.ts`
+**Status:** reachable - `apps/web/src/lib/three/LowPolyTree.ts` exists and the import graph reaches it; `packages/db/tests/world-ledger-integrity.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The tree model is `createLowPolyTree` in `apps/web/src/lib/three/LowPolyTree.ts` (219 lines). The forest is `setPlantedPlots` in `apps/web/src/lib/three/SceneManager.ts` (line 331), fed from `apps/web/src/ui/WorldCanvas.tsx`. The growth curve is `calculateTreeGrowth` in `packages/core/src/world/procedural.ts`. The plot rows are in `packages/db/src/repos/world.ts` and `apps/web/src/server/handlers/world/plots/route.ts`. The same tree as a timer is `400-the-five-timer-themes-and-a-tree-that-is-rebuilt-thirty-times.md`, the planting call is MKT-39800 in `398-the-world-page-load-the-ticker-and-a-heartbeat-count-frozen-at-start.md`, and the island is `401-the-floating-island-terrain-its-heights-and-a-mushroom-in-the-pond.md`. The companion model (397) and the wind clock (396) are not repeated. All claims are a reading of the code and nothing was run.
 

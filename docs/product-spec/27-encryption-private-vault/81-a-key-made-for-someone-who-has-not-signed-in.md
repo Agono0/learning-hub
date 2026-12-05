@@ -1,6 +1,6 @@
 # 27.81 A key made for someone who has not signed in
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/invites/accept/route.ts`, `packages/core/tests/groups-invites.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/invites/accept/route.ts` exists and the import graph reaches it; `packages/core/tests/groups-invites.test.ts` imports it; not driven in a browser.
 
 An invite has to hand over something before the person arrives. These entries say how a key reaches an invitee and what it cannot do before they sign in.
 

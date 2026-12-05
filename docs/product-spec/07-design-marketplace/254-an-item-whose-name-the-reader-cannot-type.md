@@ -1,6 +1,6 @@
 # 07.254 Design marketplace: an item whose own name the reader cannot type
 
-**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The name a search result shows is MKT-19900, an item the publisher renames is MKT-24000, and the plugin surface is `packages/core/src/plugin.ts`.
 

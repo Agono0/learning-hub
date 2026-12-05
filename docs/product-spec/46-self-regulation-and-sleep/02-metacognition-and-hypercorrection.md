@@ -1,6 +1,6 @@
 # 46.02 Metacognition, calibration and hypercorrection
 
-**Status:** done - wired and working; evidence: `apps/web/app/api/cognitive/metacognition/route.ts`, `packages/core/tests/hypercorrection-engine.test.ts`
+**Status:** reachable - `apps/web/app/api/cognitive/metacognition/route.ts` exists and the import graph reaches it; `packages/core/tests/hypercorrection-engine.test.ts` imports it; not driven in a browser.
 
 Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `../00-entry-template.md`. This file owns the confidence calibration profile built from the review log, the hypercorrection (confident miss) logic and the `/metacognition` studio. Review forecast calibration (Brier of forecasts) is 19.30 and the route contract inventory is PLAT-1546 in 25/227; neither is repeated here.
 

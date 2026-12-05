@@ -1,6 +1,6 @@
 # 12.109 Failed requests and history
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/transport.ts`, `apps/web/tests/transport-coalescing.test.ts`
+**Status:** reachable - `apps/web/src/lib/transport.ts` exists and the import graph reaches it; `apps/web/tests/transport-coalescing.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab by reading the transport, the error taxonomy and the retry wrapper.
 

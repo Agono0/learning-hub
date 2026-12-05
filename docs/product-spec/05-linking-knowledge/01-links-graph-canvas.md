@@ -1,6 +1,6 @@
 # 05.01 Linking and knowledge
 
-**Status:** done - wired and working; evidence: `apps/web/app/canvas/page.tsx`, `apps/web/tests/dom/search-page-marks.test.tsx`
+**Status:** reachable - `apps/web/app/canvas/page.tsx` exists and the import graph reaches it; `apps/web/tests/dom/search-page-marks.test.tsx` imports it; not driven in a browser.
 
 The Obsidian side of the spec: notes that link to each other, a graph, a canvas, properties, daily notes, search operators and a plain files escape hatch. Source for this area is Obsidian's public help and developer documentation (https://help.obsidian.md, https://docs.obsidian.md) and the open JSON Canvas format (https://jsoncanvas.org), as recorded in the research files cited per entry. Obsidian is closed source, so entries describe behavior only, written fresh for Learning HUB.
 

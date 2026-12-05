@@ -1,6 +1,6 @@
 # Network bridge, handler registry, and plugin bootstrap contracts
 
-**Status:** done - wired and working; evidence: `apps/web/src/hub/handlers-registry.ts`, `apps/web/tests/net-bridge.test.ts`
+**Status:** reachable - `apps/web/src/hub/handlers-registry.ts` exists and the import graph reaches it; `apps/web/tests/net-bridge.test.ts` imports it; not driven in a browser.
 
 Grounded in `apps/web/src/hub/net-bridge.ts`, `apps/web/src/lib/net-host.ts`, `apps/web/src/hub/handlers-registry.ts`, and `apps/web/src/lib/plugins.ts` (read this session).
 

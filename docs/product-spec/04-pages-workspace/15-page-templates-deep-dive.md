@@ -1,6 +1,6 @@
 # 04.15 Page templates deep dive
 
-**Status:** done - wired and working; evidence: `apps/web/app/api/pages/[id]/apply-template/route.ts`, `packages/core/tests/template-tokens.test.ts`
+**Status:** reachable - `apps/web/app/api/pages/[id]/apply-template/route.ts` exists and the import graph reaches it; `packages/core/tests/template-tokens.test.ts` imports it; not driven in a browser.
 
 Templates for pages as a lifecycle: making one from a page, placeholders that fill on use, where templates live, how a template applies to a new page versus an existing one, and how a template is retired. PGS-054 and PGS-130 own the basic template list and the workspace template settings. This file owns the placeholder language, apply modes, template versions and the picker.
 

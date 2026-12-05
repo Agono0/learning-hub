@@ -1,6 +1,6 @@
 # 45.01 Memory palace: list, loci builder and walk-through
 
-**Status:** done - wired and working; evidence: `apps/web/app/palace/page.tsx`, `packages/core/tests/memory.test.ts`
+**Status:** reachable - `apps/web/app/palace/page.tsx` exists and the import graph reaches it; `packages/core/tests/memory.test.ts` imports it; not driven in a browser.
 
 FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
 

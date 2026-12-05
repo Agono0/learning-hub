@@ -1,6 +1,6 @@
 # 27.43 Using the vault without sight or with limited movement
 
-**Status:** done - wired and working; evidence: `apps/web/playwright.a11y-dev.config.ts`, `apps/web/tests/private-vault-controller.test.ts`
+**Status:** reachable - `apps/web/playwright.a11y-dev.config.ts` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
 
 A lock screen is the hardest screen to make accessible, and it is the one a person must pass to reach anything. These entries set the rules for the vault's own surfaces.
 

@@ -1,6 +1,6 @@
 # 08.141 Ambient focus: a scene the user hides from the list
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/ambient/SceneSwitcher.tsx`, `packages/core/tests/ambient-scene-hidden.test.ts`
+**Status:** reachable - `apps/web/src/components/ambient/SceneSwitcher.tsx` exists and the import graph reaches it; `packages/core/tests/ambient-scene-hidden.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Scenes come from `SOUNDSCAPE_CATALOG` in `packages/core/src/focus-soundscape.ts` and the list's order is AMB-13300. A session's scene is AMB-12002.
 

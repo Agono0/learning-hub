@@ -1,6 +1,6 @@
 # 12.07 Local data migration
 
-**Status:** done - wired and working; evidence: `apps/web/public/sw.js`, `packages/db/tests/link-index-resolution.test.ts`
+**Status:** reachable - `apps/web/public/sw.js` exists and the import graph reaches it; `packages/db/tests/link-index-resolution.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `packages/db/src/migrations/runner.ts` (idempotent steps, `schema_migrations` record, ordered ids, one transaction, `MigrationReport`), `packages/db/src/migrations/index.ts` (ids 001 to 037 present), `packages/db/src/index.ts` (fresh databases created from `schema.ts`, then versioned migrations for existing ones) and `apps/web/src/hub/schema-ddl.ts` (runtime DDL in the webview). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

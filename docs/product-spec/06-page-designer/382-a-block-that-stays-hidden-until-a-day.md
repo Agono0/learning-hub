@@ -1,6 +1,6 @@
 # 06.382 Page designer: a block that stays hidden until a day
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page shared for a fixed number of days is DSG-31300, a page a reader reaches by a short address is DSG-36400, and page blocks live in `packages/db/src/repos/canvas.ts`.
 

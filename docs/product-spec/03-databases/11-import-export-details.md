@@ -1,6 +1,6 @@
 # 03.11 Database import and export details (full template entries)
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/databases/import/route.ts`, `packages/core/tests/database-csv-export-grouped.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/databases/import/route.ts` exists and the import graph reaches it; `packages/core/tests/database-csv-export-grouped.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/appflowy-inventory-10-import-export.md` (AppFlowy import/export, verified where marked), `../research/capacities-inventory-06-import-export.md` (comparison).
 

@@ -1,6 +1,6 @@
 # Db test contracts: channel analytics, RIF sync, cognitive expansion repos
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/share-channels.ts`, `packages/db/tests/share-channels-repo.test.ts`
+**Status:** reachable - `packages/db/src/repos/share-channels.ts` exists and the import graph reaches it; `packages/db/tests/share-channels-repo.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/db/tests/{share-channel-analytics,retrieval-forgetting-sync,cognitive-expansion-repos}.test.ts` (read this session).
 

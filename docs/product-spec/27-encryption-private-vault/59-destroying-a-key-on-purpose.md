@@ -1,6 +1,6 @@
 # 27.59 Destroying a key on purpose
 
-**Status:** done - wired and working; evidence: `packages/core/src/private-vault/shred.ts`, `apps/web/tests/vault-shred-api.test.ts`
+**Status:** reachable - `packages/core/src/private-vault/shred.ts` exists and the import graph reaches it; `apps/web/tests/vault-shred-api.test.ts` imports it; not driven in a browser.
 
 Sometimes the fastest way to make content unreadable is to destroy its key. These entries say when that is allowed, what it proves, and where it fails.
 

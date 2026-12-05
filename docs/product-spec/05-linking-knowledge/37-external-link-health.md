@@ -1,6 +1,6 @@
 # 05.37 External link health
 
-**Status:** done - wired and working; evidence: `packages/core/src/links/external-check.ts`, `packages/core/tests/external-check.test.ts`
+**Status:** reachable - `packages/core/src/links/external-check.ts` exists and the import graph reaches it; `packages/core/tests/external-check.test.ts` imports it; not driven in a browser.
 
 Links that leave the workspace go stale. This file defines how the app checks them, shows their state, and keeps a local copy as a safety net, all without sending page text anywhere. It covers web addresses only; internal links are KNW-294 and KNW-420.
 

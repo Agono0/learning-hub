@@ -1,6 +1,6 @@
 # 19.21 When the app thinks you study best, and why it will not act on a guess
 
-**Status:** done - wired and working; evidence: `packages/core/src/circadian/alertness.ts`, `packages/core/tests/circadian-alertness.test.ts`
+**Status:** reachable - `packages/core/src/circadian/alertness.ts` exists and the import graph reaches it; `packages/core/tests/circadian-alertness.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-240..247 (goals and motivation) and PLN-270..277 (time zones). Grounded in `packages/core/src/circadian/alertness.ts` (the `Chronotype` union of `morning_lark`, `intermediate` and `night_owl`, `HourlyAlertnessPoint`, `CognitiveWindows`, `CircadianSimulationResult`, `CaffeineDose`, `simulateCircadianAlertness` and `simulateCaffeineDecay`) and `packages/core/src/circadian/index.ts` (the TMR earcon generator and `calculateAudioRecallPauseMs`). The model is a simulation from stated inputs, not a measurement of a person, and this file keeps that distinction in every entry. Nothing here gives medical advice, and no entry reads or asks for a health condition.
 

@@ -1,6 +1,6 @@
 # 02.11 Paste source handling details (full template entries)
 
-**Status:** done - wired and working; evidence: `packages/core/src/blocks/paste.ts`, `packages/core/tests/paste.test.ts`
+**Status:** reachable - `packages/core/src/blocks/paste.ts` exists and the import graph reaches it; `packages/core/tests/paste.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/notion-inventory-02-blocks.md` (paste behaviors verified where cited), `../research/obsidian-inventory-11-editing-syntax.md` (Markdown forms).
 

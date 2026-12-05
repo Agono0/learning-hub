@@ -1,6 +1,6 @@
 # 17.47 Capture backup and export
 
-**Status:** done - wired and working; evidence: `packages/db/src/sync.ts`, `packages/db/tests/context-variability-sync.test.ts`
+**Status:** reachable - `packages/db/src/sync.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover exporting and backing up captures in open formats. No paid services. Core capture is 17.1 to 17.16.
 

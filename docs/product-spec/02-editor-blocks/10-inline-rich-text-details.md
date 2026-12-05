@@ -1,6 +1,6 @@
 # 02.10 Inline rich text details (full template entries)
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/search-kinds.ts`, `packages/core/tests/blocks-footnotes.test.ts`
+**Status:** reachable - `apps/web/src/lib/search-kinds.ts` exists and the import graph reaches it; `packages/core/tests/blocks-footnotes.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/obsidian-inventory-11-editing-syntax.md` (inline syntax, verified), `../research/notion-inventory-02-blocks.md` (rich text structure and mentions, sections 5 and 7, verified).
 

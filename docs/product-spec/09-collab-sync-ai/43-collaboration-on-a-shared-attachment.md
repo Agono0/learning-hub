@@ -1,6 +1,6 @@
 # 09.43 Working together on a shared attachment
 
-**Status:** done - wired and working; evidence: `packages/db/src/schema.ts`, `packages/db/tests/context-variability-sync.test.ts`
+**Status:** reachable - `packages/db/src/schema.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (`taskAttachments` with type, value, title, created_at), `packages/db/src/sync.ts` (`sha:` blob identity in `mergeBackup`), COL-110 to COL-117 (attachment model, upload limits, who can open, preview, replacing, deleting, offline, export), HIS-242 (attachment metadata sync). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

@@ -1,6 +1,6 @@
 # 05.06 Mind maps, constellation and knowledge space
 
-**Status:** done - wired and working; evidence: `apps/web/app/api/knowledge-space/route.ts`, `apps/web/tests/routes-smoke.test.ts`
+**Status:** reachable - `apps/web/app/api/knowledge-space/route.ts` exists and the import graph reaches it; `apps/web/tests/routes-smoke.test.ts` imports it; not driven in a browser.
 
 Three learning surfaces that draw relations: a mind map built from a Markdown outline, a constellation that traces mastery over a prerequisite graph, and a knowledge space studio built on knowledge space theory. Canvas boards are 05.02 and the note graph is 05.03.
 

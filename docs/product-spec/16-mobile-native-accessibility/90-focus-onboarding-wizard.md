@@ -1,6 +1,6 @@
 # 16.90 Focus onboarding wizard
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/DetoxWizard.tsx`, `apps/web/tests/detox-status.test.ts`
+**Status:** reachable - `apps/web/src/components/DetoxWizard.tsx` exists and the import graph reaches it; `apps/web/tests/detox-status.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the dopamine detox checklist on the settings page, read from `DetoxWizard.tsx` and the onboarding detox route. No test file was found by name. Claims about attention and behavior in code text are unverified.
 

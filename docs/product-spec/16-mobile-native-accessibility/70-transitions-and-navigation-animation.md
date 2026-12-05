@@ -1,6 +1,6 @@
 # 16.70 Transitions and navigation animation
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/motion.tsx`, `packages/core/tests/catalog.test.ts`
+**Status:** reachable - `apps/web/src/lib/motion.tsx` exists and the import graph reaches it; `packages/core/tests/catalog.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover screen transitions and motion rules with a reduced motion path. Core accessibility is 16.1.
 

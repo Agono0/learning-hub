@@ -1,6 +1,6 @@
 # 15.56 A workspace's icon and display name
 
-**Status:** done - wired and working; evidence: `packages/core/src/workspaces/identity.ts`, `packages/core/tests/workspace-identity.test.ts`
+**Status:** reachable - `packages/core/src/workspaces/identity.ts` exists and the import graph reaches it; `packages/core/tests/workspace-identity.test.ts` imports it; not driven in a browser.
 
 Header: repo read at branch head `14c057e9` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the smallest piece of workspace identity: the icon and display name members see in pickers, invites and mails. Workspace creation is `12-workspace-creation-and-defaults.md` (WCR-001's family); the slug is WCR-002; invitations are `14-invitations-and-joining.md` (INV-001's family); site branding is a different surface owned by SIT-004's family in folder 14.
 

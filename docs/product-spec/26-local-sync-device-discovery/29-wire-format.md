@@ -1,6 +1,6 @@
 # 26. Local sync: wire format details
 
-**Status:** done - wired and working; evidence: `packages/core/src/local-sync/chunks.ts`, `packages/core/tests/local-sync-chunks.test.ts`
+**Status:** reachable - `packages/core/src/local-sync/chunks.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-chunks.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per wire-format concern. Chunk validation is LSYN-008; these entries define the encoding itself.
 

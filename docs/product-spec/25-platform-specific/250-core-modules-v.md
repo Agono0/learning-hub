@@ -1,6 +1,6 @@
 # Platform Spec Entries - Core Modules V
 
-**Status:** done - wired and working; evidence: `packages/core/src/threshold/index.ts`, `packages/core/tests/weakness-v2.test.ts`
+**Status:** reachable - `packages/core/src/threshold/index.ts` exists and the import graph reaches it; `packages/core/tests/weakness-v2.test.ts` imports it; not driven in a browser.
 
 Platform-specific entries for the platform-specific lane. Batch 146, file 1 of 3: five entries closing the packages/core module vein (threshold, tmr, update, visual, weakness). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 

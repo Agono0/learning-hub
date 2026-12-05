@@ -1,6 +1,6 @@
 # 04.11 Page identity: cover, icon, color, description and badges
 
-**Status:** done - wired and working; evidence: `apps/web/app/api/import/route.ts`, `apps/web/tests/branched-nav.test.ts`
+**Status:** reachable - `apps/web/app/api/import/route.ts` exists and the import graph reaches it; `apps/web/tests/branched-nav.test.ts` imports it; not driven in a browser.
 
 The parts of a page that make it recognizable before anyone reads it. PGS-001 owns the page entity and PGS-010 the property panel; this file owns the cover, the icon, the accent color, the description line, the badge row and how that identity shows up in the tree, in a share preview and in an export.
 

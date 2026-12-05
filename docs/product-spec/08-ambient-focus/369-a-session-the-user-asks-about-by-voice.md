@@ -1,6 +1,6 @@
 # 08.369 Ambient focus: a session the user asks about by voice
 
-**Status:** done - wired and working; evidence: `packages/core/src/focus-timer.ts`, `packages/core/tests/focus-timer.test.ts`
+**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session whose end notice is spoken is AMB-34200, the notice's own language is AMB-35400, and timer state lives in `packages/core/src/focus-timer.ts`.
 

@@ -1,6 +1,6 @@
 # 06.312 Page designer: a table the user splits in two
 
-**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/core/src/design-tokens/index.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A table sorted by one column is DSG-28600, a table whose header repeats across sheets is DSG-30500, and block data lives in `packages/db/src/repos/canvas.ts`.
 

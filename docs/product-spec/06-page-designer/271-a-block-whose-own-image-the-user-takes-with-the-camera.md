@@ -1,6 +1,6 @@
 # 06.271 Page designer: a block whose own image the user takes with the camera
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Several pictures in one block is DSG-17200, the check before sharing is DSG-4500, and picture files live in `packages/db/src/repos/images.ts`.
 

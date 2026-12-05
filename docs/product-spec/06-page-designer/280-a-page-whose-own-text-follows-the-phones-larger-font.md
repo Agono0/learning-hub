@@ -1,6 +1,6 @@
 # 06.280 Page designer: a page whose own text follows the phone's larger font
 
-**Status:** done - wired and working; evidence: `packages/core/src/design-tokens/index.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/core/src/design-tokens/index.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page viewed at a larger zoom is DSG-11400, keeping a block's text readable is DSG-9300, and page styles come from `packages/core/src/design-tokens/index.ts`.
 

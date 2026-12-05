@@ -1,6 +1,6 @@
 # 05.07 Backlink analytics, link suggestions and unlinked mentions
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/links/health/route.ts`, `packages/core/tests/link-stats.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/links/health/route.ts` exists and the import graph reaches it; `packages/core/tests/link-stats.test.ts` imports it; not driven in a browser.
 
 The reading side of linking: what the link index can tell a user about their own vault, how the app proposes links the user did not make, and how a mention that is plain text becomes a link. KNW-001 owns the link index, KNW-002 the backlinks panel, KNW-004 rename safety, KNW-080 the graph data contract and KNW-087 orphans and unresolved targets. This file specifies the reports, the suggestion pipeline and the mention workflow without restating those entries.
 

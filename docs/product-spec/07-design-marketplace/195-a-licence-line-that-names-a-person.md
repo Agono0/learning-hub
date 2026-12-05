@@ -1,6 +1,6 @@
 # 07.195 Design marketplace: a licence line that names a person
 
-**Status:** done - wired and working; evidence: `packages/core/src/plugin-loader.ts`, `packages/core/tests/plugin-loader.test.ts`
+**Status:** reachable - `packages/core/src/plugin-loader.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing is held in `packages/core/src/plugin.ts` and the licence line a reader sees is MKT-9100. A licence the reader accepts before installing is MKT-16200.
 

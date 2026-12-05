@@ -1,6 +1,6 @@
 # 18.15 Text layer and search for scanned documents
 
-**Status:** done - wired and working; evidence: `packages/core/src/ocr/consent.ts`, `packages/core/tests/ocr-consent.test.ts`
+**Status:** reachable - `packages/core/src/ocr/consent.ts` exists and the import graph reaches it; `packages/core/tests/ocr-consent.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover documents that are images of pages: how we tell, how we make them searchable on request, and how the resulting text is kept honest. Verified baseline: no text extraction or OCR module exists in `packages/core/src` today, so every entry here is `[ ]` except where it reuses the anchoring model in `packages/core/src/anchored/`.
 As built (S8): `packages/core/src/pdf/text-state.ts` holds the state reading of TLR-001, and the reader says a scan is a

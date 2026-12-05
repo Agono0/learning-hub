@@ -1,6 +1,6 @@
 # 27.96 A file held in the vault
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/reading/route.ts`, `apps/web/tests/reading-route-shims.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/reading/route.ts` exists and the import graph reaches it; `apps/web/tests/reading-route-shims.test.ts` imports it; not driven in a browser.
 
 A vault holds a document, not only text. These entries say how a file is protected and what a download means.
 

@@ -1,6 +1,6 @@
 # Platform contracts: database services (cloud sync, mastery, review, seed, channel sync)
 
-**Status:** done - wired and working; evidence: `packages/db/src/cloud-sync.ts`, `packages/db/tests/cloud-sync-no-credentials.test.ts`
+**Status:** reachable - `packages/db/src/cloud-sync.ts` exists and the import graph reaches it; `packages/db/tests/cloud-sync-no-credentials.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/db/src/{cloud-sync.ts,mastery-service.ts,review-service.ts,seed.ts,starter-catalog.ts,share-channel-sync.ts}` (read this session).
 

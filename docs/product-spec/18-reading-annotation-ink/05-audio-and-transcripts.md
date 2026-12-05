@@ -1,6 +1,6 @@
 # 18.5 Audio, transcripts and spoken review
 
-**Status:** done - wired and working; evidence: `apps/web/app/audio-commute/page.tsx`, `apps/web/tests/audio-routes-principal.test.ts`
+**Status:** reachable - `apps/web/app/audio-commute/page.tsx` exists and the import graph reaches it; `apps/web/tests/audio-routes-principal.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `packages/core/src/audio/index.ts` holds `speechEngineSchema`, `normalizeSpeechText`, `levenshteinDistance`, `phoneticSimplify`, `evaluateSpokenAnswer`, `resampleTo16k` and `generateAudioDigestScript` (verified). These entries extend that module. Research: `../research/onenote-inventory-01-ink-audio-search-ocr.md` (audio notes, docs only) and `../research/notability-inventory-01-ink-audio-math.md` (docs only).
 

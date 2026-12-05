@@ -1,6 +1,6 @@
 # 41.01 The physio_log row: shape and per-date identity
 
-**Status:** done - wired and working; evidence: `apps/web/app/physiology/page.tsx`, `packages/db/tests/physio-canvas-repo.test.ts`
+**Status:** reachable - `apps/web/app/physiology/page.tsx` exists and the import graph reaches it; `packages/db/tests/physio-canvas-repo.test.ts` imports it; not driven in a browser.
 
 FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
 

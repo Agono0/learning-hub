@@ -1,6 +1,6 @@
 # 08.17 Ambient focus: long sessions and overtime
 
-**Status:** done - wired and working; evidence: `apps/web/app/focus/page.tsx`, `packages/core/tests/focus-day-boundary.test.ts`
+**Status:** reachable - `apps/web/app/focus/page.tsx` exists and the import graph reaches it; `packages/core/tests/focus-day-boundary.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus/page.tsx`, `packages/core/src/focus-soundscape.ts`, `apps/web/app/planner/page.tsx` and the session records described in AMB-900. Everything below is our design unless a Sources line says otherwise.
 

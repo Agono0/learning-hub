@@ -1,6 +1,6 @@
 # 12.97 Stored subscriptions in the browser
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/ChannelUpdatesBanner.tsx`, `apps/web/tests/channel-subscriptions-storage.test.ts`
+**Status:** reachable - `apps/web/src/components/ChannelUpdatesBanner.tsx` exists and the import graph reaches it; `apps/web/tests/channel-subscriptions-storage.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab by reading apps/web/src/lib/channel-subscriptions-storage.ts and ChannelUpdatesBanner.tsx in full. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

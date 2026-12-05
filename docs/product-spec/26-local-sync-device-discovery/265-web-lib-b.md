@@ -1,6 +1,6 @@
 # Device & Sync Spec Entries - Web Lib B
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/device.ts`, `apps/web/tests/device.test.ts`
+**Status:** reachable - `apps/web/src/lib/device.ts` exists and the import graph reaches it; `apps/web/tests/device.test.ts` imports it; not driven in a browser.
 
 Device-sync lane entries for local-sync and device-discovery concerns. Batch 151, file 3 of 3: apps/web/src/lib modules in this lane's scope (device, host-guard, net-host, online-socket, updates). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 

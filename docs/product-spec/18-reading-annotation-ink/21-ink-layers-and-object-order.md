@@ -1,6 +1,6 @@
 # 18.21 Ink layers, object order and selection
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/ink/InkLayerPanel.tsx`, `packages/core/tests/ink-layers.test.ts`
+**Status:** reachable - `apps/web/src/components/ink/InkLayerPanel.tsx` exists and the import graph reaches it; `packages/core/tests/ink-layers.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how things stack on an ink page: ink, typed text, images, highlights and the page template, and how the user selects and arranges them. Strokes are 18.1, notebooks 18.18, rendering 18.20. Verified anchor: `apps/web/src/ui/InkPad.tsx` keeps a flat stroke history with no layers and no selection.
 As built (S8): the reader page has the fixed stack of LYR-001 in `packages/core/src/ink/layers.ts`, drawn as six

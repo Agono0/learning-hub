@@ -1,6 +1,6 @@
 # 12.08 History on shared content
 
-**Status:** done - wired and working; evidence: `packages/db/src/schema.ts`, `packages/db/tests/context-variability-sync.test.ts`
+**Status:** reachable - `packages/db/src/schema.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (`notes` with `updatedAt` and no version table, `noteBullets` with `position`, `noteLinks`), `packages/db/src/sync.ts` (whole-snapshot `mergeBackup`) and `packages/core/src/collaborative/` (a CSCL turn engine with `TransactiveAct`, `CollaborativeRole` and question stems, not an editor transport). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

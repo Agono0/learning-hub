@@ -1,6 +1,6 @@
 # 18.16 Reading shelf and collections
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/reading/route.ts`, `apps/web/tests/reading-route-shims.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/reading/route.ts` exists and the import graph reaches it; `apps/web/tests/reading-route-shims.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the library side of reading: what the shelf shows, how documents are grouped, how reading state is expressed and filtered, and how a shelf survives a lot of documents. Reading inside a document is folder 18.4, and the plan side is 18.13. Verified anchors: `packages/core/src/reading.ts` (reading positions and highlight rows), `packages/core/src/anchored/` (annotation counts). Research: `research/obsidian-inventory-17-mobile.md` (verified).
 

@@ -1,6 +1,6 @@
 # 05.44 Link hover previews
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/preview-cache.ts`, `packages/core/tests/link-preview.test.ts`
+**Status:** reachable - `apps/web/src/lib/preview-cache.ts` exists and the import graph reaches it; `packages/core/tests/link-preview.test.ts` imports it; not driven in a browser.
 
 Preview cards when hovering or long pressing a link to a note.
 

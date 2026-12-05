@@ -1,6 +1,6 @@
 # 27.24 The life of a device
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/devices/pairing/route.ts`, `packages/core/tests/auth-member-sessions.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/devices/pairing/route.ts` exists and the import graph reaches it; `packages/core/tests/auth-member-sessions.test.ts` imports it; not driven in a browser.
 
 A device ends in one of several ways, and the vault behaves differently in each. These entries cover uninstall, operating system backups, wipes and the old phone in a drawer.
 

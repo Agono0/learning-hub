@@ -1,6 +1,6 @@
 # Platform: core learning engines (streaks, sessions, retrieval coverage, mnemonics, linter)
 
-**Status:** done - wired and working; evidence: `packages/core/src/linter.ts`, `packages/core/tests/linter.test.ts`
+**Status:** reachable - `packages/core/src/linter.ts` exists and the import graph reaches it; `packages/core/tests/linter.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/core/src/{streaks.ts,review.ts,retrieval.ts,memory.ts,linter.ts}` (read this session).
 

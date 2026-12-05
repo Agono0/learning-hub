@@ -1,6 +1,6 @@
 # 18.63 Pen hints and handwriting aids
 
-**Status:** done - wired and working; evidence: `apps/web/src/ui/InkPad.tsx`, `packages/core/tests/search.test.ts`
+**Status:** reachable - `apps/web/src/ui/InkPad.tsx` exists and the import graph reaches it; `packages/core/tests/search.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover pen settings, hover, shape help and handwriting search. Core reading is 18.4.
 

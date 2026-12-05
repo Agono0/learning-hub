@@ -1,6 +1,6 @@
 # 17.76 Markdown paste parser observed behavior
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/tasks/AddTaskBar.tsx`, `packages/core/tests/markdown-paste.test.ts`
+**Status:** reachable - `apps/web/src/components/tasks/AddTaskBar.tsx` exists and the import graph reaches it; `packages/core/tests/markdown-paste.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries record observed behavior of the markdown paste parser (markdown.ts, run as a copy) and the task bar paste path (read). Observed defects: the cap drops the last task's subtasks, subtask overflow is promoted to top level, non list lines become tasks, other bullet and Arabic numbering markers are ignored, an unclosed fence hides the rest, and by reading the pasted subtasks lose their parent and the checked state.
 

@@ -1,6 +1,6 @@
 # 08.232 Ambient focus: a scene the user starts from a home screen shortcut
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/audio-engine.ts`, `packages/core/tests/focus-timer.test.ts`
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene is AMB-10600, a scene started by a spoken command is AMB-22500, and scenes are stored through `packages/db/src/repos/audio.ts`.
 

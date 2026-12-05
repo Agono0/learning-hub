@@ -1,6 +1,6 @@
 # 20.19 A message to a whole course
 
-**Status:** done - wired and working; evidence: `packages/core/src/courses/announcements.ts`, `packages/core/tests/courses-exams-announcements.test.ts`
+**Status:** reachable - `packages/core/src/courses/announcements.ts` exists and the import graph reaches it; `packages/core/tests/courses-exams-announcements.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-100..107 (course discussion), LMS-060..067 (publishing) and LMS-114 (teacher notifications). Grounded in `packages/core/src/notification-center/index.ts` (the 12 channel ids, 4 categories, the 6 `DELIVERY_DECISIONS` with their reasons, `DND_PRESETS` of one hour, three hours and until tomorrow morning, `nextDndUntil`, `dndRemainingMs`, `localDayBoundsIso`, and the `notificationLogEntrySchema` bounds of 200 characters for a title and 500 for a body), `packages/core/src/reminders/index.ts` (`isQuietHours`), and `packages/core/src/permissions/index.ts` (the notification permission ids). There is no announcement table in the repo; this file is new work and says so. An announcement is not the course discussion: the discussion is LMS-100..107 and stays where it is.
 

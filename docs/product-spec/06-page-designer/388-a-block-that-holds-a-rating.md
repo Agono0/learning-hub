@@ -1,6 +1,6 @@
 # 06.388 Page designer: a block that holds a rating
 
-**Status:** done - wired and working; evidence: `packages/core/src/a11y.ts`, `packages/core/tests/a11y-wcag.test.ts`
+**Status:** reachable - `packages/core/src/a11y.ts` exists and the import graph reaches it; `packages/core/tests/a11y-wcag.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block that counts is DSG-13900, a block that holds a date is DSG-14300, and page blocks live in `packages/db/src/repos/canvas.ts`.
 

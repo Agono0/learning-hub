@@ -1,6 +1,6 @@
 # 39-03 Analogy quality and failure modes
 
-**Status:** done - wired and working; evidence: `apps/web/app/analogy/page.tsx`, `packages/core/tests/structure-mapping-engine.test.ts`
+**Status:** reachable - `apps/web/app/analogy/page.tsx` exists and the import graph reaches it; `packages/core/tests/structure-mapping-engine.test.ts` imports it; not driven in a browser.
 
 Scope: where the analogy engine and its studio can mislead a learner or award a score the learner did not earn. Every entry is checked against `packages/core/src/analogy/structure-mapping-engine.ts` and `apps/web/src/components/AnalogicalTransferStudio.tsx`. Entry IDs APT-301 to APT-306. Verified against branch `docs/product-spec-1`.
 

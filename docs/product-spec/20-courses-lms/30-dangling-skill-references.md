@@ -1,6 +1,6 @@
 # 20.30 Dangling skill references
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/course-authoring/CourseAuthoringStudio.tsx`, `packages/core/tests/curriculum-dangling-fixes.test.ts`
+**Status:** reachable - `apps/web/src/components/course-authoring/CourseAuthoringStudio.tsx` exists and the import graph reaches it; `packages/core/tests/curriculum-dangling-fixes.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Grounded in `packages/core/src/curriculum/authoring/dangling.ts` (35 lines, read in full): `danglingSkillRefs(course)` lists, as sentences, a skill that requires an unknown skill, a lesson that uses an unknown skill and a project that uses an unknown skill; `newDanglingRefs(before, after)` returns those present after and not before. The header explains that `validateLhcf` repairs these silently (it adds a placeholder skill and drops an unknown prerequisite), which is right for a rough import and wrong after a refactor or merge, so these helpers look at the draft before validation so the caller can refuse. Both functions read a plain draft and change nothing.
 

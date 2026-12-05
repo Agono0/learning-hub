@@ -1,6 +1,6 @@
 # 11.31 Sessions and proving it is still you
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/sessions/route.ts`, `packages/core/tests/auth-region-challenge.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/sessions/route.ts` exists and the import graph reaches it; `packages/core/tests/auth-region-challenge.test.ts` imports it; not driven in a browser.
 
 A signed-in session is the unit every permission check starts from. These entries set how long it lasts, when the product asks for proof again, and how a person can end one.
 

@@ -1,6 +1,6 @@
 # 13.45 Statistics and insights settings (detailed entries)
 
-**Status:** done - wired and working; evidence: `packages/core/src/insights.ts`, `packages/core/tests/learning-insights.test.ts`
+**Status:** reachable - `packages/core/src/insights.ts` exists and the import graph reaches it; `packages/core/tests/learning-insights.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (INS block). Anchors: `packages/core/src/insights.ts` and `packages/core/src/metrics.ts` (verified to exist), weekly report rows (verified in `weekly.ts`).
 

@@ -1,6 +1,6 @@
 # 27.108 Changing the passphrase
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/PrivateVaultStudio.tsx`, `apps/web/tests/private-vault-controller.test.ts`
+**Status:** reachable - `apps/web/src/components/PrivateVaultStudio.tsx` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
 
 A new passphrase must re wrap the keys safely. These entries say how it is done without losing the vault.
 

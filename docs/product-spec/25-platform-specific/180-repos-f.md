@@ -1,6 +1,6 @@
 # Platform persistence: db repositories F (repos index, interference, journal, knowledge graph, remote league links)
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/index.ts`, `packages/db/tests/journal-written-days.test.ts`
+**Status:** reachable - `packages/db/src/repos/index.ts` exists and the import graph reaches it; `packages/db/tests/journal-written-days.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/db/src/repos/{index,interference,journal,knowledge-graph,league-remote}.ts` (read this session).
 

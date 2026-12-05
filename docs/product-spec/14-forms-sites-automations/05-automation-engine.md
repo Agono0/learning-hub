@@ -1,6 +1,6 @@
 # 14.5 The automation engine
 
-**Status:** done - wired and working; evidence: `apps/web/app/automations/page.tsx`, `packages/core/tests/events.test.ts`
+**Status:** reachable - `apps/web/app/automations/page.tsx` exists and the import graph reaches it; `packages/core/tests/events.test.ts` imports it; not driven in a browser.
 
 Header: repo read at branch head `9fac79ef` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the engine that runs rules of the form "when this happens, if these conditions hold, do these things": the model, the run-as principal, triggers, conditions, ordering, retries, loop protection, dry runs, history and quotas. Actions and templates are in `14-automation-actions-and-templates.md` (AUA-001 to AUA-003); outgoing webhooks are in `06-webhooks-and-events.md`; API keys and versioning are in `07-public-api-and-keys.md`.
 

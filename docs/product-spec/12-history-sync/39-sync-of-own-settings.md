@@ -1,6 +1,6 @@
 # 12.39 Syncing a member's own settings
 
-**Status:** done - wired and working; evidence: `apps/web/app/api/sync/route.ts`, `packages/db/tests/cloud-sync-no-credentials.test.ts`
+**Status:** reachable - `apps/web/app/api/sync/route.ts` exists and the import graph reaches it; `packages/db/tests/cloud-sync-no-credentials.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `userSettings` (`packages/db/src/schema.ts:1507`, a singleton row keyed `default`), the `user_settings` special case in `packages/db/src/sync.ts:896-921` and its device-local secret note at :14-15, the settings handlers `apps/web/src/server/handlers/settings/route.ts` (`settings.read` at :119, `settings.write` at :135 and :195), the settings history handler `apps/web/src/server/handlers/settings/history/route.ts` (which is workspace page-history retention, not member settings), COL-130 (two layers of settings), COL-135 (changing a workspace setting and sync), HIS-034 (sync and conflicts), HIS-220 (every workspace setting change is recorded). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

@@ -1,6 +1,6 @@
 # 45.05 Dual coding: analysis API, prompt heuristic, studio and card export
 
-**Status:** done - wired and working; evidence: `apps/web/app/api/cognitive/dual-coding/route.ts`, `packages/core/tests/dual-coding-engine.test.ts`
+**Status:** reachable - `apps/web/app/api/cognitive/dual-coding/route.ts` exists and the import graph reaches it; `packages/core/tests/dual-coding-engine.test.ts` imports it; not driven in a browser.
 
 Repo read on branch `docs/product-spec-1`, code read at `main` 3f6964447995e8a7b70dfbe5e2dd07ff91421b29. Template: `../00-entry-template.md`. Dual coding means holding a fact both as words and as an image. The idea of attaching a second representation to a card is in 10-learning-integration/16-explanation-and-representation.md (ELB-004). This file records what the shipped code does, and marks every difference as AS-BUILT. Numbers marked "by calculation" were worked out from the code, not run.
 

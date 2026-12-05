@@ -1,6 +1,6 @@
 # 36.3 Exam and streak risk notifications
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/dashboard/route.ts`, `packages/core/tests/notifications.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/dashboard/route.ts` exists and the import graph reaches it; `packages/core/tests/notifications.test.ts` imports it; not driven in a browser.
 
 Header: derived from `packages/core/src/notifications.ts` and the exam and streak mapping in `apps/web/src/server/handlers/dashboard/route.ts` on branch docs/product-spec-1. The day-count arithmetic itself is covered by the agenda folder (folder 35) and is only pointed to here.
 

@@ -1,6 +1,6 @@
 # Database repositories: elaboration, exposure, interference, knowledge graph, readiness
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/elaborative-interrogation.ts`, `packages/db/tests/readiness-repo.test.ts`
+**Status:** reachable - `packages/db/src/repos/elaborative-interrogation.ts` exists and the import graph reaches it; `packages/db/tests/readiness-repo.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/db/src/repos/{elaborative-interrogation,exposure,interference,knowledge-graph,readiness}.ts` (headers and interfaces read this session).
 

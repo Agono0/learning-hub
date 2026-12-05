@@ -1,6 +1,6 @@
 # 36.2 Due reviews notifications
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/AppShell.tsx`, `packages/core/tests/notifications.test.ts`
+**Status:** reachable - `apps/web/src/components/AppShell.tsx` exists and the import graph reaches it; `packages/core/tests/notifications.test.ts` imports it; not driven in a browser.
 
 Header: derived from `packages/core/src/notifications.ts` and `apps/web/src/components/NotificationBell.tsx` on branch docs/product-spec-1. Boundary: reminder scheduling belongs to the reminders folder, delivery policy to folder 13.
 

@@ -1,6 +1,6 @@
 # 22.13 Support tooling and access review
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/telemetry.ts`, `apps/web/tests/telemetry.test.ts`
+**Status:** reachable - `apps/web/src/lib/telemetry.ts` exists and the import graph reaches it; `apps/web/tests/telemetry.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on REL-101..108 and REL-501..508. Grounded in `apps/web/src/lib/telemetry.ts` (`CrashReportPayload`, `sanitizeString`, `sanitizeContext`, 60 second dedupe), `apps/worker/src/telemetry.ts`, the doctor surface in `packages/core/src/doctor.ts` (`LEECH_LAPSE_THRESHOLD` 8, `diagnoseDeck`, `applyDoctorAction`), and the incident entries REL-501..508 in this folder. There is no support inbox, no ticket table and no admin console in the repo; every entry below says which part is new. Support never sees a password, never reads a card, and never acts on an account without a recorded reason.
 

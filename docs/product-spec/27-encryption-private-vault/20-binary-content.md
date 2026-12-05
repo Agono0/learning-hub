@@ -1,6 +1,6 @@
 # 27.20 Binary content in the vault
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/PrivateVaultStudio.tsx`, `apps/web/tests/storage.test.ts`
+**Status:** reachable - `apps/web/src/components/PrivateVaultStudio.tsx` exists and the import graph reaches it; `apps/web/tests/storage.test.ts` imports it; not driven in a browser.
 
 Screenshots, scans and documents are the most common vault content after passwords. These entries cover previews, derived data and the processing that must stay local.
 

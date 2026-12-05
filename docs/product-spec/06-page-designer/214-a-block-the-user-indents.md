@@ -1,6 +1,6 @@
 # 06.214 Page designer: a block the user indents
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block dragged to a new place is DSG-14900, a block's own settings live in `packages/db/src/repos/canvas.ts`, and a split block is DSG-14803.
 

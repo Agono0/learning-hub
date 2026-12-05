@@ -1,6 +1,6 @@
 # 05.04 Embeds and transclusion
 
-**Status:** done - wired and working; evidence: `packages/core/src/embeds/cycle.ts`, `packages/core/tests/embeds-cycle.test.ts`
+**Status:** reachable - `packages/core/src/embeds/cycle.ts` exists and the import graph reaches it; `packages/core/tests/embeds-cycle.test.ts` imports it; not driven in a browser.
 
 An embed shows another page, section, block, view or file inside the current page, live and read only, with an action to edit at the source. This file specifies the embed surface in detail. KNW-005 states that transclusion exists and shares one implementation with the synced block (BLK-061); this file specifies the cases that surface has to handle.
 

@@ -1,6 +1,6 @@
 # 11.5 Privacy defaults
 
-**Status:** done - wired and working; evidence: `apps/web/app/settings/account/page.tsx`, `packages/core/tests/share-channels-host-policy-translated.test.ts`
+**Status:** reachable - `apps/web/app/settings/account/page.tsx` exists and the import graph reaches it; `packages/core/tests/share-channels-host-policy-translated.test.ts` imports it; not driven in a browser.
 
 These entries state what leaves the device, what leaves the workspace and what a person can turn off. They assume the local-first rules in 12 and the backup rules in 27. Paths checked at branch head `472d86fa`.
 

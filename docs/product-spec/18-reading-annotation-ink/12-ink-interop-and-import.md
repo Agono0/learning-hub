@@ -1,6 +1,6 @@
 # 18.12 Ink interop and import from other tools
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/import/route.ts`, `packages/core/tests/notes-markdown-roundtrip.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/import/route.ts` exists and the import graph reaches it; `packages/core/tests/notes-markdown-roundtrip.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover getting ink and pages out in formats other tools read, and getting documents in from outside without losing anchors, annotations or the user's own words. The intake policy is deliberately narrow: open formats only, and a format we cannot read is refused with a reason rather than half imported. Research: `research/audit-learning-ink.md` (verified). The Goodnotes, Notability and OneNote inventories are quarantined and are not used as sources here; nothing in this file describes or adopts their behavior.
 

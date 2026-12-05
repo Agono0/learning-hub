@@ -1,6 +1,6 @@
 # 17.11 Extension site access and permissions
 
-**Status:** done - wired and working; evidence: `packages/core/src/capture/access/audit.ts`, `apps/extension/tests/capability-audit-doc.test.ts`
+**Status:** reachable - `packages/core/src/capture/access/audit.ts` exists and the import graph reaches it; `apps/extension/tests/capability-audit-doc.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover what the browser extension may touch, how that is granted, and how the user can see and revoke it. Verified anchor: `apps/extension/src/manifest.json` asks for `declarativeNetRequest`, `declarativeNetRequestWithHostAccess`, `storage`, `alarms`, `tabs`, `contextMenus`, `webNavigation`, and host permissions for `http://127.0.0.1/*`, `http://localhost/*` and `<all_urls>`, with no optional permissions and no keyboard commands declared. That breadth is the starting problem these entries fix. Research: `research/obsidian-inventory-14-web-clipper.md` (verified), `research/gap5-templates-clipping-capture-v2.md` (verified).
 

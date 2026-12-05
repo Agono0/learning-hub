@@ -1,6 +1,6 @@
 # 29.07 Multidimensional scaling and category maps
 
-**Status:** done - wired and working; evidence: `packages/core/src/categorization/multidimensional-scaling.ts`, `packages/core/tests/multidimensional-scaling.test.ts`
+**Status:** reachable - `packages/core/src/categorization/multidimensional-scaling.ts` exists and the import graph reaches it; `packages/core/tests/multidimensional-scaling.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit e248f30 of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in `packages/core/src/categorization/multidimensional-scaling.ts` and the categorization barrel that exports it.
 

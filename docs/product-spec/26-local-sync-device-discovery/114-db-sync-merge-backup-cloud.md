@@ -1,6 +1,6 @@
 # Database sync core: smart merge, backup envelope, cloud engine and channel sync
 
-**Status:** done - wired and working; evidence: `packages/db/src/backup.ts`, `packages/db/tests/backup-checksum.test.ts`
+**Status:** reachable - `packages/db/src/backup.ts` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/db/src/{sync,backup,cloud-sync,share-channel-sync}.ts` (headers and bodies read this session).
 

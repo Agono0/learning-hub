@@ -1,6 +1,6 @@
 # 16.6 Accessible content, Arabic and RTL behavior in the shell
 
-**Status:** done - wired and working; evidence: `apps/web/app/layout.tsx`, `packages/core/tests/commands-registry.test.ts`
+**Status:** reachable - `apps/web/app/layout.tsx` exists and the import graph reaches it; `packages/core/tests/commands-registry.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/gap3-rtl-arabic-locale.md` and `../research/cldr-arabic-numbers-dates-bidi-04.md` are the lane 13 sources; this file covers only the shell and accessibility side and defers locale policy to area 13. `apps/web/app/layout.tsx` hardcodes `lang="en"` today, which is the starting point for ARS-001.
 

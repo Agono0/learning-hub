@@ -1,6 +1,6 @@
 # 09.16 Performance and scale in shared surfaces
 
-**Status:** done - wired and working; evidence: `packages/core/src/share-channels/bounded-body.ts`, `packages/core/tests/share-channels-bounded-body.test.ts`
+**Status:** reachable - `packages/core/src/share-channels/bounded-body.ts` exists and the import graph reaches it; `packages/core/tests/share-channels-bounded-body.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `apps/worker/src/validation.ts` (`ROOM_MAX_PARTICIPANTS = 50`, `WS_MAX_MESSAGE_CHARS = 4096`), `packages/core/src/share-channels/bounded-body.ts` (`MAX_ITEMS_PER_VERSION`, `MAX_ITEM_CONTENT_BYTES`) and COL-013 (collaboration rate limits and backpressure). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

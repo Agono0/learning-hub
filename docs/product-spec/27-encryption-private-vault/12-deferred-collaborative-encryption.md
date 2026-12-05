@@ -1,6 +1,6 @@
 # 27.12 Deferred collaborative encryption
 
-**Status:** done - wired and working; evidence: `packages/core/src/access/audit-view.ts`, `packages/core/tests/vault-search.test.ts`
+**Status:** reachable - `packages/core/src/access/audit-view.ts` exists and the import graph reaches it; `packages/core/tests/vault-search.test.ts` imports it; not driven in a browser.
 
 Everything here is out of release 1. The entries exist so that a later build inherits the decisions instead of re-litigating them, and so that no entry elsewhere promises something this file rules out.
 

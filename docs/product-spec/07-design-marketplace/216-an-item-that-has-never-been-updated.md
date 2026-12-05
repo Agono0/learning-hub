@@ -1,6 +1,6 @@
 # 07.216 Design marketplace: an item that has never been updated
 
-**Status:** done - wired and working; evidence: `packages/core/src/plugin.ts`, `packages/core/tests/plugin-loader.test.ts`
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item built for a later app version is MKT-11000, the version line is MKT-11003, and an item's own record is described in `packages/core/src/plugin.ts`.
 

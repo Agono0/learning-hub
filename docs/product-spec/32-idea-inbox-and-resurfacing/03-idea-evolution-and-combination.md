@@ -1,6 +1,6 @@
 # 32.3 Idea evolution and combination
 
-**Status:** done - wired and working; evidence: `apps/web/src/components/ideas/IdeaLinksPanel.tsx`, `packages/core/tests/ideas.test.ts`
+**Status:** reachable - `apps/web/src/components/ideas/IdeaLinksPanel.tsx` exists and the import graph reaches it; `packages/core/tests/ideas.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 57ec4eb of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in `packages/core/src/ideas.ts` (evolveIdeas, manualHybrid), `packages/db/src/repos/ideas.ts` (createHybridIdea, createIdeaLink), `apps/web/src/server/handlers/ideas/evolve/route.ts`, and `apps/mcp/src/tools/ideas.ts`.
 

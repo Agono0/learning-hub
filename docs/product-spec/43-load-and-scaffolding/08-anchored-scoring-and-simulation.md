@@ -1,6 +1,6 @@
 # 43-08 Anchored instruction scoring, simulation and deck
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/anchored/route.ts`, `packages/core/tests/anchored-engine.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/anchored/route.ts` exists and the import graph reaches it; `packages/core/tests/anchored-engine.test.ts` imports it; not driven in a browser.
 
 Existing coverage: DISC-609, DISC-949 and PLAT-1077 state the engine, route and studio contracts. CLO-108 covers the route's synthetic default answer. This file covers the scoring rules and the two other actions as built.
 

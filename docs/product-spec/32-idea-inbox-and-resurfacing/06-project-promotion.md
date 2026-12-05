@@ -1,6 +1,6 @@
 # 32.6 Project promotion
 
-**Status:** done - wired and working; evidence: `apps/web/app/ideas/page.tsx`, `packages/core/tests/ideas.test.ts`
+**Status:** reachable - `apps/web/app/ideas/page.tsx` exists and the import graph reaches it; `packages/core/tests/ideas.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 57ec4eb of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in `packages/core/src/ideas.ts` (promoteToProject), `packages/db/src/repos/ideas.ts` (updateIdea promote path), `packages/db/src/schema.ts` (projects table), and `apps/web/app/ideas/page.tsx`.
 

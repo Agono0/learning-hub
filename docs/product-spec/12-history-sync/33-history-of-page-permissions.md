@@ -1,6 +1,6 @@
 # 12.33 History of who could read a page
 
-**Status:** done - wired and working; evidence: `packages/db/src/backup.ts`, `packages/db/tests/backup-checksum.test.ts`
+**Status:** reachable - `packages/db/src/backup.ts` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against the page permission store: `page_permission_settings` (`packages/db/src/schema.ts:4681`: inheritPermissions, linkState, linkLevel, linkAddress) and `page_share_grants` (`:4706`: one level per person per page), the functions in `packages/db/src/repos/page-permissions.ts` (`getPagePermissionSettings` at :28, `setPageInheritance` at :82, `setPageLinkAccess` at :90, `rotatePageLink` at :110, `listPageGrants` at :132, `getPageGrant` at :147, `setPageGrant` at :166, `removePageGrant` at :189), the access-request repo (`packages/db/src/repos/access-requests.ts`), `exportStoredVault` (`packages/db/src/repos/vault.ts:425`), COL-031 (roles and permission matrix), COL-032 (guest access), COL-211 (a member's private layer), HIS-152 (membership entries), HIS-220 (every workspace setting change is recorded). Correction to the earlier header: it said there is no per-page audience table. There are two, and what is missing is the record of how they changed. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

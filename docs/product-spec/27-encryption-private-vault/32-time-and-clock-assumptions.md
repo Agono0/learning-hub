@@ -1,6 +1,6 @@
 # 27.32 Clocks, expiry and ordering
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/format.ts`, `packages/core/tests/sync-crypto.test.ts`
+**Status:** reachable - `apps/web/src/lib/format.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
 
 Every device has its own clock and some of them are wrong. These entries set which times the vault trusts, which it only records, and how ordering survives a clock that jumps.
 

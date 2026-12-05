@@ -1,6 +1,6 @@
 # Platform: occlusion cards and cognitive sub-routes A
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/cards/occlusion/route.ts`, `apps/web/tests/malformed-input-routes.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/cards/occlusion/route.ts` exists and the import graph reaches it; `apps/web/tests/malformed-input-routes.test.ts` imports it; not driven in a browser.
 
 Grounded in `apps/web/src/server/handlers/{cards/occlusion,cognitive/dual-coding,cognitive/feynman-eval,cognitive/flow-state,cognitive/generation}/route.ts` (read this session).
 

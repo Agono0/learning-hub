@@ -1,6 +1,6 @@
 # 27.2 Cryptographic primitives and how we use them
 
-**Status:** done - wired and working; evidence: `apps/web/app/settings/security/page.tsx`, `packages/core/tests/crypto-random.test.ts`
+**Status:** reachable - `apps/web/app/settings/security/page.tsx` exists and the import graph reaches it; `packages/core/tests/crypto-random.test.ts` imports it; not driven in a browser.
 
 Everything in this file already exists in `packages/core/src/crypto-sync.ts` and `packages/core/src/identity-crypto.ts` except where a baseline line says otherwise. The entries here fix the rules that keep those helpers safe as more features call them.
 

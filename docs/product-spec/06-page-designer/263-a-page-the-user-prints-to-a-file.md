@@ -1,6 +1,6 @@
 # 06.263 Page designer: a page the user prints to a file
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. One print layout rule per page is DSG-2800, a printed page is DSG-20104, and pages are read through `packages/db/src/repos/canvas.ts`.
 

@@ -1,6 +1,6 @@
 # Device & Sync Spec Entries - DB Repositories D
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/difficulty-audit.ts`, `packages/db/tests/exam-prep-cram.test.ts`
+**Status:** reachable - `packages/db/src/repos/difficulty-audit.ts` exists and the import graph reaches it; `packages/db/tests/exam-prep-cram.test.ts` imports it; not driven in a browser.
 
 Device-sync lane entries for local-sync and device-discovery concerns. Batch 147, file 2 of 3: packages/db repositories (difficulty-audit, elaborative-interrogation, exam-prep, exposure, focus-extras). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 

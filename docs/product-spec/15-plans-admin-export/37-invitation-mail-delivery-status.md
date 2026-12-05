@@ -1,6 +1,6 @@
 # 15.37 Invitation mail delivery status
 
-**Status:** done - wired and working; evidence: `packages/core/src/admin/invite-mail.ts`, `packages/core/tests/admin-invite-mail.test.ts`
+**Status:** reachable - `packages/core/src/admin/invite-mail.ts` exists and the import graph reaches it; `packages/core/tests/admin-invite-mail.test.ts` imports it; not driven in a browser.
 
 Header: repo read at branch head `76314cea` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the awkward minute after inviting someone: did the mail land, and what to do when it did not. Invitations are `14-invitations-and-joining.md` (INV-001); resending is INV-002's family; the member list is ADX-001.
 

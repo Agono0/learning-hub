@@ -1,6 +1,6 @@
 # 16.109 Focus friction gate
 
-**Status:** done - wired and working; evidence: `apps/web/app/focus/page.tsx`, `packages/core/tests/focus.test.ts`
+**Status:** reachable - `apps/web/app/focus/page.tsx` exists and the import graph reaches it; `packages/core/tests/focus.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the focus gate state machine, how the focus page runs it, and the small helpers for finish time, leaks and presets. Core outputs were observed by running a copy of the module, not the repo test runner; the page was read. Observed defects: dead ends in the gate, 0.4 minutes and Infinity accepted, NaN text in the finish line, no day marker, a timer rebuilt each tick, and a tick after abort that can throw.
 

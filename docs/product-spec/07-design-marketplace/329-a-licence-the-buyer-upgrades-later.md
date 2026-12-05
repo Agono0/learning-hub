@@ -1,6 +1,6 @@
 # 07.329 Design marketplace: a licence the buyer upgrades later
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing's own licence is MKT-27800, a listing's own price is MKT-25600, and listing data lives in `packages/db/src/repos/canvas.ts`.
 

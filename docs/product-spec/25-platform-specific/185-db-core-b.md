@@ -1,6 +1,6 @@
 # Platform persistence: db core B (runtime DDL, seed, starter catalog, channel sync helper, schema)
 
-**Status:** done - wired and working; evidence: `packages/db/src/schema-ddl.ts`, `packages/db/tests/schema-ddl-partial-index.test.ts`
+**Status:** reachable - `packages/db/src/schema-ddl.ts` exists and the import graph reaches it; `packages/db/tests/schema-ddl-partial-index.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/db/src/{schema-ddl,seed,starter-catalog,share-channel-sync,schema}.ts` (read this session).
 

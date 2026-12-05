@@ -1,6 +1,6 @@
 # 17.75 Quotes: daily and milestone
 
-**Status:** done - wired and working; evidence: `apps/web/src/server/handlers/quotes/route.ts`, `packages/core/tests/math.test.ts`
+**Status:** reachable - `apps/web/src/server/handlers/quotes/route.ts` exists and the import graph reaches it; `packages/core/tests/math.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the quote of the day, the milestone quote pick and the quote library routes. Core outputs were observed by running a copy of the module, not the repo test runner; the db layer and routes were read. Observed defects: the daily quote changes when a quote is added, the day is a UTC day, a milestone kind always shows one quote, and the list total ignores filters.
 

@@ -1,6 +1,6 @@
 # Board views, query keys, strict query params and remote league web helpers
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/board-views.ts`, `apps/web/tests/query-params.test.ts`
+**Status:** reachable - `apps/web/src/lib/board-views.ts` exists and the import graph reaches it; `apps/web/tests/query-params.test.ts` imports it; not driven in a browser.
 
 Grounded in `apps/web/src/lib/{board-views,query-keys,query-params,remote-roster,remote-leagues-actions}.ts` (headers and bodies read this session).
 

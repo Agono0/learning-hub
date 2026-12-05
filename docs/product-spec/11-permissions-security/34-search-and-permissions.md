@@ -1,6 +1,6 @@
 # 11.34 Search inside a permission boundary
 
-**Status:** done - wired and working; evidence: `packages/core/src/permissions/index.ts`, `packages/core/tests/search-snippet.test.ts`
+**Status:** reachable - `packages/core/src/permissions/index.ts` exists and the import graph reaches it; `packages/core/tests/search-snippet.test.ts` imports it; not driven in a browser.
 
 Search is where a permission bug becomes visible as a leaked title. These entries set what the search layer may return, count and suggest.
 

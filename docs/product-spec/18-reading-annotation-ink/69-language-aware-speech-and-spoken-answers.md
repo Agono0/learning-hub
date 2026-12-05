@@ -1,6 +1,6 @@
 # 18.69 Language aware speech and spoken answers
 
-**Status:** done - wired and working; evidence: `apps/web/src/lib/cue-sequencer.ts`, `apps/web/tests/speech-text.test.ts`
+**Status:** reachable - `apps/web/src/lib/cue-sequencer.ts` exists and the import graph reaches it; `apps/web/tests/speech-text.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover voice language detection, spoken answer scoring and cue playback, grounded in `apps/web/src/lib/speech-text.ts` and `apps/web/tests/speech-text.test.ts` (read). Core reading is 18.4.
 

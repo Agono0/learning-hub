@@ -1,6 +1,6 @@
 # 02.31 Utility blocks details (full template entries)
 
-**Status:** done - wired and working; evidence: `packages/core/src/design-tokens.ts`, `packages/core/tests/design-tokens-harness.test.ts`
+**Status:** reachable - `packages/core/src/design-tokens.ts` exists and the import graph reaches it; `packages/core/tests/design-tokens-harness.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 0599f25. Template: `../00-entry-template.md`. Research: `../research/notion-inventory-02-blocks.md` (divider and spacing concepts, ideas), `../research/appflowy-inventory-01-editor-blocks.md` (three divider insertion paths, verified concept), `../research/obsidian-inventory-11-editing-syntax.md` (thematic break syntax, ideas).
 

@@ -1,6 +1,6 @@
 # 06.261 Page designer: a page two people work on at the same time
 
-**Status:** done - wired and working; evidence: `packages/db/src/repos/canvas.ts`, `packages/db/tests/canvas-views.test.ts`
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page opened in two windows is DSG-17500, comments are DSG-18000, and pages are stored through `packages/db/src/repos/canvas.ts`.
 

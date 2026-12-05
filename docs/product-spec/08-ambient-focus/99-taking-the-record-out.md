@@ -1,6 +1,6 @@
 # 08.99 Ambient focus: taking the record out
 
-**Status:** done - wired and working; evidence: `apps/web/app/focus/page.tsx`, `packages/core/tests/focus-session-record.test.ts`
+**Status:** reachable - `apps/web/app/focus/page.tsx` exists and the import graph reaches it; `packages/core/tests/focus-session-record.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus/session-record.ts`, `packages/core/src/focus/session-history.ts`, `packages/core/src/habits.ts` and `apps/web/src/components/focus/SessionHistory.tsx`. Corrected 2026-12-02: three baselines denied that any export exists and one named a store that is not the record's, so each now names what is there. The record view is AMB-9100; notes on sessions are AMB-9500.
 

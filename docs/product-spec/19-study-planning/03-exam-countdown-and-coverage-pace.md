@@ -1,6 +1,6 @@
 # 19.3 Exam countdown, coverage pace and readiness-gated review planning
 
-**Status:** done - wired and working; evidence: `apps/web/app/exam-sim/page.tsx`, `packages/core/tests/exam-prep-drift.test.ts`
+**Status:** reachable - `apps/web/app/exam-sim/page.tsx` exists and the import graph reaches it; `packages/core/tests/exam-prep-drift.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-101..114. Every constant quoted as a repo value was read in the tree; every other number is marked `proposal`. Research is cited per entry from `../research/` and nothing was fetched for this file.
 

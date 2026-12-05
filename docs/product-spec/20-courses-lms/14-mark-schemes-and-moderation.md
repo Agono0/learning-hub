@@ -1,6 +1,6 @@
 # 20.14 Mark schemes, scales and moderating marks
 
-**Status:** done - wired and working; evidence: `packages/core/src/grading/completion.ts`, `packages/core/tests/grading-completion.test.ts`
+**Status:** reachable - `packages/core/src/grading/completion.ts` exists and the import graph reaches it; `packages/core/tests/grading-completion.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-001..008 and LMS-050..057. Grounded in the assessment entries in folder 20: LMS-004 (grading with rubric and marking-guide forms), LMS-005 (marking workflow and grade release), LMS-008 (gradebook categories, weights and periods) and LMS-054 (exporting grades and submissions). The repo has no gradebook table and no mark column today, so every mark model here is new and is marked as such. Nothing in this file computes a predicted grade or compares learners.
 

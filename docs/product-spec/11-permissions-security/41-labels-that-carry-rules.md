@@ -1,6 +1,6 @@
 # 11.41 Labels that carry rules
 
-**Status:** done - wired and working; evidence: `packages/core/src/review.ts`, `packages/core/tests/review.test.ts`
+**Status:** reachable - `packages/core/src/review.ts` exists and the import graph reaches it; `packages/core/tests/review.test.ts` imports it; not driven in a browser.
 
 A label is the one place a person states how sensitive something is, and the product turns that statement into rules. These entries keep labels useful without letting them become decoration.
 

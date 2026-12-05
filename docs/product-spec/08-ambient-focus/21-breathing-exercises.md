@@ -1,6 +1,6 @@
 # 08.21 Ambient focus: breathing and grounding breaks
 
-**Status:** done - wired and working; evidence: `apps/web/app/focus/page.tsx`, `packages/core/tests/ambient-breathing.test.ts`
+**Status:** reachable - `apps/web/app/focus/page.tsx` exists and the import graph reaches it; `packages/core/tests/ambient-breathing.test.ts` imports it; not driven in a browser.
 
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus/page.tsx`, `apps/web/src/lib/audio-engine.ts`, `apps/web/src/lib/speech.ts` and `packages/core/src/circadian` (dimming helpers). Everything below is our design unless a Sources line says otherwise. Nothing in this file is medical advice; the exercises are a short break feature with stated limits.
 

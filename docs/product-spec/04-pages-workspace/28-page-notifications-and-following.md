@@ -1,6 +1,6 @@
 # 04.28 Page notifications and following
 
-**Status:** done - wired and working; evidence: `packages/core/src/tasks/mentions.ts`, `packages/core/tests/tasks-mentions.test.ts`
+**Status:** reachable - `packages/core/src/tasks/mentions.ts` exists and the import graph reaches it; `packages/core/tests/tasks-mentions.test.ts` imports it; not driven in a browser.
 
 How a person is told about a page: following, what triggers a notice, batching, quiet hours and the inbox. Delivery channels are lane 13 and lane 09; this file owns page level rules.
 

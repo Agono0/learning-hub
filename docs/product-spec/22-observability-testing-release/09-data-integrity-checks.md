@@ -1,6 +1,6 @@
 # 22.9 Data integrity checks
 
-**Status:** done - wired and working; evidence: `packages/core/src/integrity/backfill-check.ts`, `packages/core/tests/integrity-counts.test.ts`
+**Status:** reachable - `packages/core/src/integrity/backfill-check.ts` exists and the import graph reaches it; `packages/core/tests/integrity-counts.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on REL-601..908 and REL-101. Table names are read from `packages/db/src/schema.ts` (`tracks` 338, `courses` 355, `units` 383, `lessons` about 400, `examDates` 490, `courseProjectStages` 526, `courseExamAttempts` 551, `certificates` 569). No integrity job exists in the repo. Every entry here states what is missing, and each check is written so it can fail loudly instead of being a report nobody reads.
 

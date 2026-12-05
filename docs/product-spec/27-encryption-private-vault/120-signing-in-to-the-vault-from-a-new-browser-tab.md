@@ -1,6 +1,6 @@
 # 27.120 Signing in to the vault from a new browser tab
 
-**Status:** done - wired and working; evidence: `apps/web/next.config.ts`, `apps/web/tests/private-vault-controller.test.ts`
+**Status:** reachable - `apps/web/next.config.ts` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
 
 A vault opened in a second tab raises questions of keys held twice. These entries say how tabs share or do not share a key.
 

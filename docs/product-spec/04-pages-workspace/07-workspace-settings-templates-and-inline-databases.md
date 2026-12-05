@@ -1,6 +1,6 @@
 # 04.07 Workspace settings, templates and databases inside pages
 
-**Status:** done - wired and working; evidence: `apps/web/app/settings/page.tsx`, `apps/web/tests/settings-page-anchors.test.ts`
+**Status:** reachable - `apps/web/app/settings/page.tsx` exists and the import graph reaches it; `apps/web/tests/settings-page-anchors.test.ts` imports it; not driven in a browser.
 
 Three page lane surfaces that touch other lanes: the workspace settings page, the template system beyond the creation flow, and the rules for a database that lives inside a page. PGS-007 defines workspaces, PGS-006 defines template creation, PGS-010 defines page properties, and PGS-034 defines the settings store. This file specifies the screens and the placement rules so the page lane is complete without taking over the databases lane.
 

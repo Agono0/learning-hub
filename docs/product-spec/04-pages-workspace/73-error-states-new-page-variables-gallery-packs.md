@@ -1,6 +1,6 @@
 # 04.73 Error and state detail for new page rules, template variables, template gallery and template packs
 
-**Status:** done - wired and working; evidence: `packages/core/src/templates/variables.ts`, `packages/core/tests/template-variables.test.ts`
+**Status:** reachable - `packages/core/src/templates/variables.ts` exists and the import graph reaches it; `packages/core/tests/template-variables.test.ts` imports it; not driven in a browser.
 
 Per state and per error detail that deepens PGS-122, PGS-123, PGS-124 and PGS-125. Where this file and a parent differ, this file governs and the parent is the summary.
 

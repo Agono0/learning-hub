@@ -1,6 +1,6 @@
 # 27.30 A key that belongs to a workspace
 
-**Status:** done - wired and working; evidence: `packages/core/src/identity-crypto.ts`, `packages/core/tests/identity-crypto.test.ts`
+**Status:** reachable - `packages/core/src/identity-crypto.ts` exists and the import graph reaches it; `packages/core/tests/identity-crypto.test.ts` imports it; not driven in a browser.
 
 A workspace vault key is shared by several people who do not fully trust each other's devices. These entries cover how the key is established, how custody changes, and what the service is allowed to know about it.
 

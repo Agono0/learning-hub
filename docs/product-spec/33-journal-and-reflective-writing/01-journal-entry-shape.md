@@ -1,6 +1,6 @@
 # 33.01 Journal entry shape
 
-**Status:** done - wired and working; evidence: `apps/web/app/journal/page.tsx`, `apps/web/tests/routes-smoke.test.ts`
+**Status:** reachable - `apps/web/app/journal/page.tsx` exists and the import graph reaches it; `apps/web/tests/routes-smoke.test.ts` imports it; not driven in a browser.
 
 FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
 

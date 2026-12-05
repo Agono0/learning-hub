@@ -1,6 +1,6 @@
 # 05.55 Heading links and section anchors
 
-**Status:** done - wired and working; evidence: `packages/core/src/knowledge/anchors.ts`, `packages/core/tests/anchors.test.ts`
+**Status:** reachable - `packages/core/src/knowledge/anchors.ts` exists and the import graph reaches it; `packages/core/tests/anchors.test.ts` imports it; not driven in a browser.
 
 Links to a heading inside a note.
 

@@ -1,6 +1,6 @@
 # 27.15 Support without keys
 
-**Status:** done - wired and working; evidence: `apps/web/app/vault-health/page.tsx`, `packages/core/tests/support-log-scrub.test.ts`
+**Status:** reachable - `apps/web/app/vault-health/page.tsx` exists and the import graph reaches it; `packages/core/tests/support-log-scrub.test.ts` imports it; not driven in a browser.
 
 Support helps people with encrypted data every day. These entries define what support can see, what it must never ask for, and how a guided recovery works when nobody can read the data.
 

@@ -1,6 +1,6 @@
 # 04.12 Search experience in detail
 
-**Status:** done - wired and working; evidence: `apps/web/app/search/page.tsx`, `apps/web/tests/dom/search-page-marks.test.tsx`
+**Status:** reachable - `apps/web/app/search/page.tsx` exists and the import graph reaches it; `apps/web/tests/dom/search-page-marks.test.tsx` imports it; not driven in a browser.
 
 The search surface a person actually uses: typing, filtering, reading results, refining, and what happens when the answer is not there. PGS-040 owns the search contract across kinds, PGS-041 the operator grammar and saved searches, PGS-042 search with meaning, and PGS-060 the command palette. This file specifies the result page and the query experience around them.
 

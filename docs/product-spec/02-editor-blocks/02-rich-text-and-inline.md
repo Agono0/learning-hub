@@ -1,6 +1,6 @@
 # 02.02 Rich text and inline content
 
-**Status:** done - wired and working; evidence: `apps/web/app/notes/page.tsx`, `packages/core/tests/notes.test.ts`
+**Status:** reachable - `apps/web/app/notes/page.tsx` exists and the import graph reaches it; `packages/core/tests/notes.test.ts` imports it; not driven in a browser.
 
 Text inside a block is an array of runs. Marks (bold, link, mention) are attributes on runs, never nested HTML. Inline objects (mentions, dates, equations) are runs with a `ref` instead of plain text.
 

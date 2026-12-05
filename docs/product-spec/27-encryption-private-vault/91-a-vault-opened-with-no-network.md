@@ -1,6 +1,6 @@
 # 27.91 A vault opened with no network
 
-**Status:** done - wired and working; evidence: `packages/core/src/local-sync/chunks.ts`, `packages/core/tests/local-sync-chunks.test.ts`
+**Status:** reachable - `packages/core/src/local-sync/chunks.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-chunks.test.ts` imports it; not driven in a browser.
 
 A person opens the vault on a plane. These entries say what works offline and what waits.
 

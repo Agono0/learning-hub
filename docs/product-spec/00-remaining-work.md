@@ -1,16 +1,16 @@
 # Remaining work in the product spec
 
-This document is the queue behind the status marks. **Every unfinished page appears here exactly once, and every page carrying a `**Status:** done` line is exactly a page this census proved wired and working: a page is marked or queued, never both and never neither.** The pages proven wired and working now carry that line under their H1, and what is left is below, grouped by the spec's own sections. The census that produced both is part of this change, `scripts/spec-status-census.py`, and the reproduce section at the end says how to re-run it, so the numbers below can be checked rather than taken on trust.
+This document is the queue behind the status marks. **Every unfinished page appears here exactly once, and every page carrying a `**Status:** reachable` line is exactly a page the census could trace through the import graph: a page is marked or queued, never both and never neither.** A mark records what a script established at `925a9e955` - the module a page names exists, the import graph reaches it, and a test that names it imports it - and it does not claim the page was driven, seen working, or checked by a person. What is left is below, grouped by the spec's own sections. The census that produced both is part of this change, `scripts/spec-status-census.py`, and the reproduce section at the end says how to re-run it, so the numbers below can be checked rather than taken on trust.
 
 ## The state, in numbers
 
-**1,425 of the 3,229 checkable pages are unfinished, 44.1%. 1,804 are done, 55.9%. The other 2,593 promise nothing checkable either way.**
+**1,425 of the 3,229 checkable pages are unfinished, 44.1%. 1,804 are reachable, 55.9%. The other 2,593 promise nothing checkable either way.**
 
 `docs/product-spec` holds 6,139 markdown pages at `925a9e955`. 317 of them promise nothing to build and are not classified: 234 under `research/`, 74 across the fifteen `*-as-built` directories, and 9 root planning files. That leaves a promise corpus of **5,822 pages**.
 
 | class | pages | share | meaning |
 | --- | --- | --- | --- |
-| done | 1,804 | 31.0% | the page names a module that exists, that module is reachable, and a test whose own name names it imports it |
+| reachable | 1,804 | 31.0% | the page names a module that exists, the import graph reaches it, and a test whose own name names it imports it. Not driven, not observed working |
 | unproven | 1,033 | 17.7% | module exists and is reachable; the only test that touches it does not name it |
 | unwired | 15 | 0.3% | the module exists and nothing in the tree reaches it |
 | absent | 377 | 6.5% | every implementation path the page names is missing |
@@ -18,10 +18,10 @@ This document is the queue behind the status marks. **Every unfinished page appe
 
 Two denominators, because they answer different questions.
 
-- **Of the 3,229 checkable pages** - the ones that name a module, a test or both - **1,804 are done (55.9%) and 1,425 are unfinished (44.1%)**: 1,033 unproven, 15 unwired, 377 absent. This is the honest answer to "how much of the promised work is unfinished", because every page in it can be checked.
-- **Of all 5,822 promise pages**, 1,804 are done (31.0%), 1,425 are unfinished (24.5%), and the remaining 2,593 (44.5%) specify nothing that can be checked either way.
+- **Of the 3,229 checkable pages** - the ones that name a module, a test or both - **1,804 are reachable (55.9%) and 1,425 are unfinished (44.1%)**: 1,033 unproven, 15 unwired, 377 absent. This is the honest answer to "how much of the promised work is unfinished", because every page in it can be checked.
+- **Of all 5,822 promise pages**, 1,804 are reachable (31.0%), 1,425 are unfinished (24.5%), and the remaining 2,593 (44.5%) specify nothing that can be checked either way.
 
-The bar is strict on purpose. If "proven" were relaxed to "some test imports the module, whatever the test is called", done becomes 2,476 and unfinished on the checkable set becomes 753. This document uses the strict bar, because the point of the mark is that nobody has to check it again.
+The bar is strict on purpose. If the test condition were relaxed to "some test imports the module, whatever the test is called", reachable becomes 2,476 and unfinished on the checkable set becomes 753. This document uses the strict bar, because the point of the mark is that nobody has to re-derive what the import graph already shows - and nobody should read it as more than that.
 
 ## The register
 
@@ -29,15 +29,17 @@ One issue per route is the rule, and it is not being met everywhere. Across the 
 
 Three double-counted routes out of 274, as of that same count, is small, and it is still worth fixing before anything is counted from the register, because a route counted twice reads as twice the work.
 
-## How a page earned its mark
+## What a mark means
 
-A page is marked `done` only when all three hold at `925a9e955`:
+A page carries a mark only when all three hold at `925a9e955`:
 
 1. it cites an implementation path under `apps/` or `packages/` and that path exists;
 2. that module is reachable: something in the tree imports it, or it is an app-router entry point (`page`, `layout`, `route`, `template`, `error`, `not-found`, `loading`);
 3. a test file whose own name names the module imports it.
 
-Reachability counts both alias imports (`@/...`, `@learning-hub/...`) and relative imports resolved against the importing file, and it counts a module reached through a package barrel. The check does not read the test to see whether it asserts the right thing, so `done` means "wired and covered by a test that names it", not "verified end to end".
+Reachability counts both alias imports (`@/...`, `@learning-hub/...`) and relative imports resolved against the importing file, and it counts a module reached through a package barrel. The check does not read the test to see whether it asserts the right thing, so a mark means "the import graph reaches this module and a test that names it imports it", not "the page was driven" and not "it works".
+
+**How many of the marks were driven: none.** All 1,804 come from the census script reading the tree. Zero of them were driven by a person or by a browser, and zero were observed working. The method is the import graph and the test file name; that is the whole claim.
 
 ## The queue, section by section
 
@@ -45,7 +47,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 08-ambient-focus
 
-413 pages: 180 done, 179 unproven, 1 unwired, 26 absent, 27 unspecified. **206 unfinished.**
+413 pages: 180 reachable, 179 unproven, 1 unwired, 26 absent, 27 unspecified. **206 unfinished.**
 
 **Absent (26).** The page names a module that does not exist, so the work is to build it.
 
@@ -90,7 +92,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 07-design-marketplace
 
-405 pages: 268 done, 132 unproven, 0 unwired, 0 absent, 5 unspecified. **132 unfinished.**
+405 pages: 268 reachable, 132 unproven, 0 unwired, 0 absent, 5 unspecified. **132 unfinished.**
 
 **Unproven (132).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -111,7 +113,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 09-collab-sync-ai
 
-186 pages: 38 done, 96 unproven, 3 unwired, 31 absent, 18 unspecified. **130 unfinished.**
+186 pages: 38 reachable, 96 unproven, 3 unwired, 31 absent, 18 unspecified. **130 unfinished.**
 
 **Absent (31).** The page names a module that does not exist, so the work is to build it.
 
@@ -185,7 +187,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 11-permissions-security
 
-142 pages: 23 done, 54 unproven, 0 unwired, 64 absent, 1 unspecified. **118 unfinished.**
+142 pages: 23 reachable, 54 unproven, 0 unwired, 64 absent, 1 unspecified. **118 unfinished.**
 
 **Absent (64).** The page names a module that does not exist, so the work is to build it.
 
@@ -267,7 +269,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 26-local-sync-device-discovery
 
-307 pages: 116 done, 68 unproven, 1 unwired, 22 absent, 100 unspecified. **91 unfinished.**
+307 pages: 116 reachable, 68 unproven, 1 unwired, 22 absent, 100 unspecified. **91 unfinished.**
 
 **Absent (22).** The page names a module that does not exist, so the work is to build it.
 
@@ -370,7 +372,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 04-pages-workspace
 
-110 pages: 35 done, 24 unproven, 1 unwired, 48 absent, 2 unspecified. **73 unfinished.**
+110 pages: 35 reachable, 24 unproven, 1 unwired, 48 absent, 2 unspecified. **73 unfinished.**
 
 **Absent (48).** The page names a module that does not exist, so the work is to build it.
 
@@ -450,7 +452,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 25-platform-specific
 
-304 pages: 71 done, 64 unproven, 4 unwired, 2 absent, 163 unspecified. **70 unfinished.**
+304 pages: 71 reachable, 64 unproven, 4 unwired, 2 absent, 163 unspecified. **70 unfinished.**
 
 **Absent (2).** The page names a module that does not exist, so the work is to build it.
 
@@ -532,7 +534,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 14-forms-sites-automations
 
-131 pages: 14 done, 37 unproven, 0 unwired, 32 absent, 48 unspecified. **69 unfinished.**
+131 pages: 14 reachable, 37 unproven, 0 unwired, 32 absent, 48 unspecified. **69 unfinished.**
 
 **Absent (32).** The page names a module that does not exist, so the work is to build it.
 
@@ -582,7 +584,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 06-page-designer
 
-411 pages: 264 done, 63 unproven, 2 unwired, 0 absent, 82 unspecified. **65 unfinished.**
+411 pages: 264 reachable, 63 unproven, 2 unwired, 0 absent, 82 unspecified. **65 unfinished.**
 
 **Unwired (2).** The module exists and nothing reaches it: the work is a caller, a route or a button.
 
@@ -613,7 +615,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 05-linking-knowledge
 
-93 pages: 32 done, 18 unproven, 0 unwired, 41 absent, 2 unspecified. **59 unfinished.**
+93 pages: 32 reachable, 18 unproven, 0 unwired, 41 absent, 2 unspecified. **59 unfinished.**
 
 **Absent (41).** The page names a module that does not exist, so the work is to build it.
 
@@ -676,7 +678,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 10-learning-integration
 
-111 pages: 34 done, 34 unproven, 0 unwired, 19 absent, 24 unspecified. **53 unfinished.**
+111 pages: 34 reachable, 34 unproven, 0 unwired, 19 absent, 24 unspecified. **53 unfinished.**
 
 **Absent (19).** The page names a module that does not exist, so the work is to build it.
 
@@ -716,7 +718,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 21-social-groups-tutoring
 
-63 pages: 16 done, 44 unproven, 0 unwired, 0 absent, 3 unspecified. **44 unfinished.**
+63 pages: 16 reachable, 44 unproven, 0 unwired, 0 absent, 3 unspecified. **44 unfinished.**
 
 **Unproven (44).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -751,7 +753,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 16-mobile-native-accessibility
 
-117 pages: 77 done, 17 unproven, 1 unwired, 20 absent, 2 unspecified. **38 unfinished.**
+117 pages: 77 reachable, 17 unproven, 1 unwired, 20 absent, 2 unspecified. **38 unfinished.**
 
 **Absent (20).** The page names a module that does not exist, so the work is to build it.
 
@@ -802,7 +804,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 15-plans-admin-export
 
-108 pages: 44 done, 16 unproven, 0 unwired, 21 absent, 27 unspecified. **37 unfinished.**
+108 pages: 44 reachable, 16 unproven, 0 unwired, 21 absent, 27 unspecified. **37 unfinished.**
 
 **Absent (21).** The page names a module that does not exist, so the work is to build it.
 
@@ -844,7 +846,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 17-capture
 
-77 pages: 44 done, 13 unproven, 1 unwired, 17 absent, 2 unspecified. **31 unfinished.**
+77 pages: 44 reachable, 13 unproven, 1 unwired, 17 absent, 2 unspecified. **31 unfinished.**
 
 **Absent (17).** The page names a module that does not exist, so the work is to build it.
 
@@ -890,7 +892,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 27-encryption-private-vault
 
-141 pages: 114 done, 25 unproven, 0 unwired, 1 absent, 1 unspecified. **26 unfinished.**
+141 pages: 114 reachable, 25 unproven, 0 unwired, 1 absent, 1 unspecified. **26 unfinished.**
 
 **Absent (1).** The page names a module that does not exist, so the work is to build it.
 
@@ -926,7 +928,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 20-courses-lms
 
-54 pages: 26 done, 25 unproven, 0 unwired, 0 absent, 3 unspecified. **25 unfinished.**
+54 pages: 26 reachable, 25 unproven, 0 unwired, 0 absent, 3 unspecified. **25 unfinished.**
 
 **Unproven (25).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -954,7 +956,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 19-study-planning
 
-65 pages: 36 done, 24 unproven, 0 unwired, 0 absent, 5 unspecified. **24 unfinished.**
+65 pages: 36 reachable, 24 unproven, 0 unwired, 0 absent, 5 unspecified. **24 unfinished.**
 
 **Unproven (24).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -982,7 +984,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 03-databases
 
-41 pages: 12 done, 12 unproven, 0 unwired, 9 absent, 8 unspecified. **21 unfinished.**
+41 pages: 12 reachable, 12 unproven, 0 unwired, 9 absent, 8 unspecified. **21 unfinished.**
 
 **Absent (9).** The page names a module that does not exist, so the work is to build it.
 
@@ -1014,7 +1016,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 12-history-sync
 
-113 pages: 87 done, 16 unproven, 0 unwired, 2 absent, 8 unspecified. **18 unfinished.**
+113 pages: 87 reachable, 16 unproven, 0 unwired, 2 absent, 8 unspecified. **18 unfinished.**
 
 **Absent (2).** The page names a module that does not exist, so the work is to build it.
 
@@ -1042,7 +1044,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 18-reading-annotation-ink
 
-78 pages: 60 done, 7 unproven, 0 unwired, 10 absent, 1 unspecified. **17 unfinished.**
+78 pages: 60 reachable, 7 unproven, 0 unwired, 10 absent, 1 unspecified. **17 unfinished.**
 
 **Absent (10).** The page names a module that does not exist, so the work is to build it.
 
@@ -1067,7 +1069,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 02-editor-blocks
 
-35 pages: 15 done, 6 unproven, 0 unwired, 10 absent, 4 unspecified. **16 unfinished.**
+35 pages: 15 reachable, 6 unproven, 0 unwired, 10 absent, 4 unspecified. **16 unfinished.**
 
 **Absent (10).** The page names a module that does not exist, so the work is to build it.
 
@@ -1095,7 +1097,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 13-settings-i18n
 
-1956 pages: 35 done, 9 unproven, 0 unwired, 0 absent, 1912 unspecified. **9 unfinished.**
+1956 pages: 35 reachable, 9 unproven, 0 unwired, 0 absent, 1912 unspecified. **9 unfinished.**
 
 **Unproven (9).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -1112,7 +1114,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 22-observability-testing-release
 
-64 pages: 23 done, 7 unproven, 1 unwired, 1 absent, 32 unspecified. **9 unfinished.**
+64 pages: 23 reachable, 7 unproven, 1 unwired, 1 absent, 32 unspecified. **9 unfinished.**
 
 **Absent (1).** The page names a module that does not exist, so the work is to build it.
 
@@ -1134,7 +1136,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 28-dialectic-argumentation
 
-11 pages: 3 done, 7 unproven, 0 unwired, 0 absent, 1 unspecified. **7 unfinished.**
+11 pages: 3 reachable, 7 unproven, 0 unwired, 0 absent, 1 unspecified. **7 unfinished.**
 
 **Unproven (7).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -1148,7 +1150,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 24-arabic-regional-exams
 
-100 pages: 10 done, 5 unproven, 0 unwired, 1 absent, 84 unspecified. **6 unfinished.**
+100 pages: 10 reachable, 5 unproven, 0 unwired, 1 absent, 84 unspecified. **6 unfinished.**
 
 **Absent (1).** The page names a module that does not exist, so the work is to build it.
 
@@ -1166,7 +1168,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 31-learning-economy-and-forest-world
 
-10 pages: 6 done, 4 unproven, 0 unwired, 0 absent, 0 unspecified. **4 unfinished.**
+10 pages: 6 reachable, 4 unproven, 0 unwired, 0 absent, 0 unspecified. **4 unfinished.**
 
 **Unproven (4).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -1177,7 +1179,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 37-site-blocking-and-focus-lock
 
-9 pages: 4 done, 4 unproven, 0 unwired, 0 absent, 1 unspecified. **4 unfinished.**
+9 pages: 4 reachable, 4 unproven, 0 unwired, 0 absent, 1 unspecified. **4 unfinished.**
 
 **Unproven (4).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -1189,7 +1191,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 29-categorization-and-concept-formation
 
-9 pages: 6 done, 2 unproven, 0 unwired, 0 absent, 1 unspecified. **2 unfinished.**
+9 pages: 6 reachable, 2 unproven, 0 unwired, 0 absent, 1 unspecified. **2 unfinished.**
 
 **Unproven (2).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -1200,7 +1202,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 30-review-arena-run-integrity
 
-4 pages: 2 done, 2 unproven, 0 unwired, 0 absent, 0 unspecified. **2 unfinished.**
+4 pages: 2 reachable, 2 unproven, 0 unwired, 0 absent, 0 unspecified. **2 unfinished.**
 
 **Unproven (2).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -1209,7 +1211,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 43-load-and-scaffolding
 
-8 pages: 6 done, 2 unproven, 0 unwired, 0 absent, 0 unspecified. **2 unfinished.**
+8 pages: 6 reachable, 2 unproven, 0 unwired, 0 absent, 0 unspecified. **2 unfinished.**
 
 **Unproven (2).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -1218,7 +1220,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 48-practice-design-and-feedback
 
-3 pages: 1 done, 2 unproven, 0 unwired, 0 absent, 0 unspecified. **2 unfinished.**
+3 pages: 1 reachable, 2 unproven, 0 unwired, 0 absent, 0 unspecified. **2 unfinished.**
 
 **Unproven (2).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -1227,7 +1229,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 49-visual-template-builder
 
-9 pages: 5 done, 2 unproven, 0 unwired, 0 absent, 2 unspecified. **2 unfinished.**
+9 pages: 5 reachable, 2 unproven, 0 unwired, 0 absent, 2 unspecified. **2 unfinished.**
 
 **Unproven (2).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -1238,7 +1240,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 53-task-project-and-tag-detail-pages
 
-2 pages: 0 done, 2 unproven, 0 unwired, 0 absent, 0 unspecified. **2 unfinished.**
+2 pages: 0 reachable, 2 unproven, 0 unwired, 0 absent, 0 unspecified. **2 unfinished.**
 
 **Unproven (2).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -1247,7 +1249,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 56-dialogic-studio-handlers
 
-2 pages: 0 done, 2 unproven, 0 unwired, 0 absent, 0 unspecified. **2 unfinished.**
+2 pages: 0 reachable, 2 unproven, 0 unwired, 0 absent, 0 unspecified. **2 unfinished.**
 
 **Unproven (2).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -1256,7 +1258,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 58-deliberate-and-system-dynamics-handlers
 
-2 pages: 0 done, 2 unproven, 0 unwired, 0 absent, 0 unspecified. **2 unfinished.**
+2 pages: 0 reachable, 2 unproven, 0 unwired, 0 absent, 0 unspecified. **2 unfinished.**
 
 **Unproven (2).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -1265,7 +1267,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 23-brainstorm-original-ideas
 
-25 pages: 0 done, 1 unproven, 0 unwired, 0 absent, 24 unspecified. **1 unfinished.**
+25 pages: 0 reachable, 1 unproven, 0 unwired, 0 absent, 24 unspecified. **1 unfinished.**
 
 **Unproven (1).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -1275,7 +1277,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 47-debate-and-arena-experiences
 
-2 pages: 1 done, 1 unproven, 0 unwired, 0 absent, 0 unspecified. **1 unfinished.**
+2 pages: 1 reachable, 1 unproven, 0 unwired, 0 absent, 0 unspecified. **1 unfinished.**
 
 **Unproven (1).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -1283,7 +1285,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 51-course-creation-and-import-page
 
-1 pages: 0 done, 1 unproven, 0 unwired, 0 absent, 0 unspecified. **1 unfinished.**
+1 pages: 0 reachable, 1 unproven, 0 unwired, 0 absent, 0 unspecified. **1 unfinished.**
 
 **Unproven (1).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -1291,7 +1293,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 52-share-link-recipient-pages
 
-2 pages: 1 done, 1 unproven, 0 unwired, 0 absent, 0 unspecified. **1 unfinished.**
+2 pages: 1 reachable, 1 unproven, 0 unwired, 0 absent, 0 unspecified. **1 unfinished.**
 
 **Unproven (1).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -1299,7 +1301,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 57-productive-failure-handler
 
-1 pages: 0 done, 1 unproven, 0 unwired, 0 absent, 0 unspecified. **1 unfinished.**
+1 pages: 0 reachable, 1 unproven, 0 unwired, 0 absent, 0 unspecified. **1 unfinished.**
 
 **Unproven (1).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -1307,7 +1309,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 71-practice-and-readiness-handlers
 
-2 pages: 1 done, 1 unproven, 0 unwired, 0 absent, 0 unspecified. **1 unfinished.**
+2 pages: 1 reachable, 1 unproven, 0 unwired, 0 absent, 0 unspecified. **1 unfinished.**
 
 **Unproven (1).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -1315,7 +1317,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 72-editor-session-tabs-and-block-details
 
-6 pages: 5 done, 1 unproven, 0 unwired, 0 absent, 0 unspecified. **1 unfinished.**
+6 pages: 5 reachable, 1 unproven, 0 unwired, 0 absent, 0 unspecified. **1 unfinished.**
 
 **Unproven (1).** Reachable, with only a test that does not name it: the work is a test that does.
 
@@ -1323,59 +1325,59 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 32-idea-inbox-and-resurfacing
 
-8 pages, none unfinished: 8 done, 0 unspecified. Nothing to pick up here.
+8 pages, none unfinished: 8 reachable, 0 unspecified. Nothing to pick up here.
 
 ### 33-journal-and-reflective-writing
 
-8 pages, none unfinished: 8 done, 0 unspecified. Nothing to pick up here.
+8 pages, none unfinished: 8 reachable, 0 unspecified. Nothing to pick up here.
 
 ### 34-quotes-and-motivational-library
 
-6 pages, none unfinished: 6 done, 0 unspecified. Nothing to pick up here.
+6 pages, none unfinished: 6 reachable, 0 unspecified. Nothing to pick up here.
 
 ### 35-agenda-and-daily-briefing
 
-8 pages, none unfinished: 8 done, 0 unspecified. Nothing to pick up here.
+8 pages, none unfinished: 8 reachable, 0 unspecified. Nothing to pick up here.
 
 ### 36-notification-center-and-attention
 
-7 pages, none unfinished: 7 done, 0 unspecified. Nothing to pick up here.
+7 pages, none unfinished: 7 reachable, 0 unspecified. Nothing to pick up here.
 
 ### 38-learning-insights-and-correlations
 
-8 pages, none unfinished: 8 done, 0 unspecified. Nothing to pick up here.
+8 pages, none unfinished: 8 reachable, 0 unspecified. Nothing to pick up here.
 
 ### 39-analogy-and-apprenticeship
 
-8 pages, none unfinished: 8 done, 0 unspecified. Nothing to pick up here.
+8 pages, none unfinished: 8 reachable, 0 unspecified. Nothing to pick up here.
 
 ### 41-physiology-and-body-metrics
 
-6 pages, none unfinished: 6 done, 0 unspecified. Nothing to pick up here.
+6 pages, none unfinished: 6 reachable, 0 unspecified. Nothing to pick up here.
 
 ### 42-retrieval-and-practice-studios
 
-3 pages, none unfinished: 3 done, 0 unspecified. Nothing to pick up here.
+3 pages, none unfinished: 3 reachable, 0 unspecified. Nothing to pick up here.
 
 ### 44-conceptual-change-and-reasoning
 
-9 pages, none unfinished: 9 done, 0 unspecified. Nothing to pick up here.
+9 pages, none unfinished: 9 reachable, 0 unspecified. Nothing to pick up here.
 
 ### 45-spatial-and-representation
 
-7 pages, none unfinished: 7 done, 0 unspecified. Nothing to pick up here.
+7 pages, none unfinished: 7 reachable, 0 unspecified. Nothing to pick up here.
 
 ### 46-self-regulation-and-sleep
 
-7 pages, none unfinished: 7 done, 0 unspecified. Nothing to pick up here.
+7 pages, none unfinished: 7 reachable, 0 unspecified. Nothing to pick up here.
 
 ### 59-tasks-metrics-handler
 
-1 pages, none unfinished: 1 done, 0 unspecified. Nothing to pick up here.
+1 pages, none unfinished: 1 reachable, 0 unspecified. Nothing to pick up here.
 
 ### 61-page-editor-and-links
 
-3 pages, none unfinished: 3 done, 0 unspecified. Nothing to pick up here.
+3 pages, none unfinished: 3 reachable, 0 unspecified. Nothing to pick up here.
 
 ## How to reproduce these numbers
 

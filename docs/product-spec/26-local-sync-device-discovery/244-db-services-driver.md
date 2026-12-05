@@ -1,6 +1,6 @@
 # Device sync: db services and wasm driver (mastery, review, channel sync, starter catalog, sqlite-wasm shim)
 
-**Status:** done - wired and working; evidence: `packages/db/src/driver/sqlite-wasm.ts`, `packages/db/tests/sqlite-wasm-driver.test.ts`
+**Status:** reachable - `packages/db/src/driver/sqlite-wasm.ts` exists and the import graph reaches it; `packages/db/tests/sqlite-wasm-driver.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/db/src/{mastery-service.ts,review-service.ts,share-channel-sync.ts,starter-catalog.ts,driver/sqlite-wasm.ts}` (read this session).
 

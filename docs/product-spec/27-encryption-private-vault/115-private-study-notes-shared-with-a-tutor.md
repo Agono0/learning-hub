@@ -1,6 +1,6 @@
 # 27.115 Private study notes shared with a tutor
 
-**Status:** done - wired and working; evidence: `packages/core/src/private-vault/key-ring.ts`, `packages/core/tests/sync-crypto.test.ts`
+**Status:** reachable - `packages/core/src/private-vault/key-ring.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
 
 A learner may keep private notes and show some to a tutor. These entries say how a note moves from private to shared.
 

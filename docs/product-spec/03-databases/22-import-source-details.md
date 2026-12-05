@@ -1,6 +1,6 @@
 # 03.22 Import source and export surface details (full template entries)
 
-**Status:** done - wired and working; evidence: `packages/core/src/databases/import-markdown.ts`, `packages/core/tests/database-import-notion-guards.test.ts`
+**Status:** reachable - `packages/core/src/databases/import-markdown.ts` exists and the import graph reaches it; `packages/core/tests/database-import-notion-guards.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/appflowy-inventory-10-import-export.md` (import source concepts, verified where cited), `../research/capacities-inventory-06-import-export.md` (import concepts), `../research/notion-inventory-01-databases.md` (CSV import exists as a concept).
 

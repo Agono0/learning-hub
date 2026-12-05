@@ -1,6 +1,6 @@
 # 12.93 History of bounded downloads
 
-**Status:** done - wired and working; evidence: `packages/core/src/share-channels/bounded-body.ts`, `packages/core/tests/share-channels-bounded-body.test.ts`
+**Status:** reachable - `packages/core/src/share-channels/bounded-body.ts` exists and the import graph reaches it; `packages/core/tests/share-channels-bounded-body.test.ts` imports it; not driven in a browser.
 
 Repo facts checked at commit 37105ab by reading packages/core/src/share-channels/bounded-body.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 

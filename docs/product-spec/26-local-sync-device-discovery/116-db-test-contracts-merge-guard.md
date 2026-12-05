@@ -1,6 +1,6 @@
 # Database test-encoded contracts: merge stability, tombstones, rules guard and transactions
 
-**Status:** done - wired and working; evidence: `packages/db/src/mastery-service.ts`, `packages/db/tests/mastery-service.test.ts`
+**Status:** reachable - `packages/db/src/mastery-service.ts` exists and the import graph reaches it; `packages/db/tests/mastery-service.test.ts` imports it; not driven in a browser.
 
 Grounded in `packages/db/tests/{sync-rename-stability,sync-no-natural-key-tables,sync-delete-tombstones,rules-guard,transaction}.test.ts` (headers and bodies read this session).
 
