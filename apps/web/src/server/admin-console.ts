@@ -10,6 +10,7 @@ import {
   createInvite,
   getDb,
   NoSeatError,
+  RateLimitedError,
   ValidationError,
   listCustomRoles,
   listMembers,
@@ -231,12 +232,16 @@ export function sendImportInvite(input: {
         ok: false,
         invitationId: null,
         link: null,
-        // Only a refusal written for a person is passed on. Any other error is an internal
-        // message (a constraint name, a driver text) and must not reach the admin's screen.
+        // A code, never the error's own text: that is English, and for a seat refusal it begins
+        // with a machine code. The screen words each code in the reader's language.
         reason:
-          error instanceof ValidationError || error instanceof NoSeatError
-            ? error.message
-            : 'refused',
+          error instanceof NoSeatError
+            ? 'no_seat'
+            : error instanceof RateLimitedError
+              ? 'rate_limited'
+              : error instanceof ValidationError
+                ? 'invalid'
+                : 'refused',
       }
     }
   }

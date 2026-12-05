@@ -548,4 +548,6 @@ export const ar: Record<string, string> = {
   's4.el.platformServer.unit.ms': '{ms} م.ث',
   's4.el.platformServer.reason.type-mismatch': 'نوع الحدث غير مشترك فيه',
   's4.el.platformServer.reason.rejected-by-filter': 'رفضه المرشح الخاص به',
+  's4.el.probe.push.reason.prune': 'خدمة الدفع تقول إن نقطة الاتصال هذه لم تعد موجودة',
+  's4.el.probe.push.reason.keep': 'فشل قد يزول، فيبقى الاشتراك',
 }

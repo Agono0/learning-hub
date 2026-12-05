@@ -898,4 +898,9 @@ export const ar: Record<string, string> = {
   'l7.upload.plan.unavailable': 'لا يستقبل هذا النموذج ملفات في الوقت الحالي.',
   'l7.forms.list.state.hint':
     'يظهر وضع كل نموذج بجانبه، فلا يبدو النموذج المغلق أو المؤرشف مفتوحًا.',
+  'l7.admin.danger.reason.owner': 'المالك وحده يستطيع حذف مساحة العمل.',
+  'l7.admin.danger.reason.scheduled': 'يوجد حذف مجدول بالفعل. ألغه أولًا أو انتظر وقت التأكيد.',
+  'l7.admin.danger.reason.typeName': 'اكتب اسم مساحة العمل كما هو تمامًا للمتابعة.',
+  'l7.admin.danger.reason.hasContent': 'لمساحة العمل هذه محتوى أو سجل. استخدم الحذف المجدول بمهلته بدلًا من ذلك.',
+  'l7.admin.danger.reason.generic': 'هذا الحذف غير متاح الآن.',
 }

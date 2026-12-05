@@ -47,6 +47,23 @@ interface DeleteStateResponse {
   }
 }
 
+/**
+ * The delete checks in core refuse with a fixed English sentence. A known one is read from the
+ * catalog by its text; an unknown one gets a generic line instead of the sentence.
+ */
+const DANGER_REASON_KEYS: Record<string, string> = {
+  'only an owner can delete the workspace': 'l7.admin.danger.reason.owner',
+  'a delete is already scheduled; cancel it first or wait for confirmation time':
+    'l7.admin.danger.reason.scheduled',
+  'type the workspace name exactly to schedule its deletion': 'l7.admin.danger.reason.typeName',
+  'type the workspace name exactly to delete it': 'l7.admin.danger.reason.typeName',
+  'this workspace has content or history; use the scheduled delete with its grace period instead (danger zone)':
+    'l7.admin.danger.reason.hasContent',
+}
+function dangerReasonText(reason: string, t: PanelProps['t']): string {
+  return t(DANGER_REASON_KEYS[reason] ?? 'l7.admin.danger.reason.generic')
+}
+
 export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload }: PanelProps) {
   const self = members.find((m) => m.id === selfMemberId) ?? null
   const [state, setState] = useState<DeleteStateResponse | null>(null)
@@ -294,7 +311,7 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
                 hint={t('l7.admin.danger.delete.typedHint', { name: workspace?.name ?? '' })}
               />
               {typed.length > 0 && scheduleCheck.reason && (
-                <Callout tone="warning">{scheduleCheck.reason}</Callout>
+                <Callout tone="warning">{dangerReasonText(scheduleCheck.reason, t)}</Callout>
               )}
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -343,7 +360,7 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
                 })}
               </p>
               {typed.length > 0 && emptyProblem && (
-                <p className="text-xs text-tertiary">{emptyProblem}</p>
+                <p className="text-xs text-tertiary">{dangerReasonText(emptyProblem, t)}</p>
               )}
             </>
           )}

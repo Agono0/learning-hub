@@ -139,4 +139,7 @@ export const en: Record<string, string> = {
   'admin.runtime.seed.refused': 'A seed would be refused on this target.',
   'admin.runtime.unavailable': 'Not read: the database state could not be loaded.',
   'admin.import.failedRefused': 'could not be invited',
+  'admin.import.failed.noSeat': 'no free seat: ask an owner to raise the limit',
+  'admin.import.failed.rateLimited': 'too many invites just now: try again later',
+  'admin.import.failed.invalid': 'the invite was refused (already a member, already pending or not allowed)',
 }

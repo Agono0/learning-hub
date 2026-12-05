@@ -553,4 +553,6 @@ export const en: Record<string, string> = {
   's4.el.platformServer.unit.ms': '{ms} ms',
   's4.el.platformServer.reason.type-mismatch': 'event type not subscribed',
   's4.el.platformServer.reason.rejected-by-filter': 'rejected by its filter',
+  's4.el.probe.push.reason.prune': 'the push service says this endpoint no longer exists',
+  's4.el.probe.push.reason.keep': 'a failure that may pass, so the subscription stays',
 }
