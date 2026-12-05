@@ -15,6 +15,30 @@ deployment: the app is the server. Workspaces, members, roles and per-workspace 
 people who share a hub, and a second device can pair with the first, but the owner of the database is
 the person sitting at it.
 
+## See it
+
+The default palette is **Atelier**: a warm cream canvas, a clay-coral accent and a display face for
+headings, with a matching dark mode. Six more palettes live in `apps/web/src/lib/palettes.ts` (Calm,
+Forest, Ocean, Sunset, Blossom, Midnight) and are picked under Settings. The shots below come from a
+production build through `scripts/readme-shots.mjs`.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/dashboard-light.png" alt="Dashboard, light"><br><b>Dashboard</b></td>
+    <td width="50%"><img src="docs/assets/screenshots/dashboard-dark.png" alt="Dashboard, dark"><br><b>Dark mode</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/review-light.png" alt="Review"><br><b>Review</b></td>
+    <td width="50%"><img src="docs/assets/screenshots/courses-light.png" alt="Courses"><br><b>Courses</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/decks-light.png" alt="Decks and cards"><br><b>Decks and cards</b></td>
+    <td width="50%" align="center"><img src="docs/assets/screenshots/dashboard-phone.png" alt="Dashboard on a phone" height="420"><br><b>Phone</b></td>
+  </tr>
+</table>
+
+More screens (focus, notes, settings, the extension) are in [`docs/assets/screenshots/`](docs/assets/screenshots/).
+
 ## What it does today
 
 The navigation model in `apps/web/src/components/nav.ts` is the honest list of surfaces: 159 entries in
@@ -217,6 +241,16 @@ Three traps, all recorded in `docs/working-on-this-repo.md` and `docs/verifying-
 | `docs/api-server.md`           | Headless REST server and webhooks.                             |
 | `docs/working-on-this-repo.md` | The commands that work today and the files that bite.          |
 | `CONTRIBUTING.md`              | Setup, standards, the pull request path.                       |
+
+## Contributing
+
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for the standards (strict TypeScript, zod at every boundary,
+JSDoc on exports, transactional writes) and [`AGENTS.md`](AGENTS.md) for the operating rules. Branches
+and pull requests only: one logical change per commit, Conventional Commits (commitlint-enforced), and a
+pull request body that says what you ran and what you did not.
+
+Every commit is authored as `Abdelrhman Mohamed <100796146+Agono0@users.noreply.github.com>`;
+`scripts/check-commit-identity.mjs` runs in the hooks and refuses anything else.
 
 ## Licence
 
