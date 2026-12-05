@@ -64,11 +64,12 @@ import {
   reconcileResurface,
   type ResurfaceState as Saved,
 } from '@learning-hub/core/study-sync/resurface-state'
-import { Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { Button, Callout, PageHeader, Skeleton } from '@/ui'
 import { MotionSurface } from '@/motion'
 import { SyncStatusLine } from '@/components/study-sync/SyncStatusLine'
 import { useSurfaceSync } from '@/lib/use-surface-sync'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useStoredSetting } from '@/lib/settings-store'
 import './resurface-lane-catalogs'
 
 /** The key this screen kept its state under before it was saved to the server. */
@@ -118,6 +119,8 @@ const WRAP_LABEL = 'max-w-full whitespace-normal! text-start'
 
 export default function ResurfacePage() {
   const { t } = useAppTranslator()
+  // Only for formatting the date a row records; the copy itself comes from the translator.
+  const locale = useStoredSetting<string>('language.locale') ?? 'en'
   const { state, status, hydrated, update, retry } = useSurfaceSync<Saved>(SYNC)
   const [draft, setDraft] = useState('')
   const [offer, setOffer] = useState<UndoOffer | null>(null)
@@ -239,6 +242,8 @@ export default function ResurfacePage() {
   const field =
     'rounded-lg border border-neutral-300 bg-transparent px-2 py-1 text-sm dark:border-(--hub-border)'
   const why = current ? explain(currentRow ?? {}, new Date()) : null
+  const lastKeptDate = currentRow?.lastReviewedAt ? new Date(currentRow.lastReviewedAt) : null
+  const lastKept = lastKeptDate && !Number.isNaN(lastKeptDate.getTime()) ? lastKeptDate : null
 
   return (
     <MotionSurface
@@ -308,7 +313,18 @@ export default function ResurfacePage() {
           )}
 
           {!current ? (
-            <EmptyState title={t('l7d.resurface.empty')} description={t('resurface.empty.body')} />
+            /* The queue keeps its shape when it is empty: a card, a count of zero and the line
+               that says how the queue fills, so a new reader can see what is coming. */
+            <section className="panel rounded-xl p-4" aria-labelledby="queue-empty-title">
+              <h2
+                id="queue-empty-title"
+                className="text-xs font-semibold uppercase tracking-wide text-tertiary"
+              >
+                {t('resurface.queue.empty.heading')}
+              </h2>
+              <p className="mt-2 text-sm text-secondary">{t('resurface.empty.body')}</p>
+              <p className="mt-1 text-11 text-tertiary">{t('resurface.empty.structure')}</p>
+            </section>
           ) : (
             <section className="panel rounded-xl p-4" aria-labelledby="item-title">
               <h2
@@ -320,12 +336,22 @@ export default function ResurfacePage() {
               <blockquote className="mt-2 border-s-2 border-neutral-300 ps-3 text-base text-strong dark:border-(--hub-border)">
                 {excerptCut(current.text)}
               </blockquote>
+              {/* No strength figure: a row that has never been reviewed carries the default
+                  `initialStrength()`, which is not a measurement. The line reports what the row
+                  does record — when it was last kept, or that this is its first showing. */}
               <p className="mt-1 text-11 text-tertiary">
-                {t('resurface.item.line', {
-                  left: queue.items.length,
-                  strength: (currentRow?.strength ?? 0).toFixed(2),
-                  seconds: Math.round(SEEN_MIN_MS / 1000),
-                })}
+                {lastKept
+                  ? t('resurface.item.line.kept', {
+                      left: queue.items.length,
+                      date: new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+                        dateStyle: 'medium',
+                      }).format(lastKept),
+                      seconds: Math.round(SEEN_MIN_MS / 1000),
+                    })
+                  : t('resurface.item.line.first', {
+                      left: queue.items.length,
+                      seconds: Math.round(SEEN_MIN_MS / 1000),
+                    })}
               </p>
 
               <div className="mt-3 flex flex-wrap gap-2">

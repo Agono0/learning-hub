@@ -87,8 +87,13 @@ export const en: Record<string, string> = {
   'resurface.empty.body':
     'Add an excerpt, or come back tomorrow: each item is shown once a day at most.',
   'resurface.item.heading': 'Today’s item: {why}',
-  'resurface.item.line':
-    '{left} left today, strength {strength}, counts as seen after {seconds}s on screen',
+  'resurface.item.line.first':
+    '{left} left today · first time shown · counts as seen after {seconds}s on screen',
+  'resurface.item.line.kept':
+    '{left} left today · last kept {date} · counts as seen after {seconds}s on screen',
+  'resurface.queue.empty.heading': 'Today’s queue: 0 left',
+  'resurface.empty.structure':
+    'The queue is built once a day from the excerpts you kept while reading.',
   'resurface.keep': 'Keep',
   'resurface.discard': 'Discard',
   'resurface.suggest.label': '{label}: {count}',

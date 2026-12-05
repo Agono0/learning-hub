@@ -77,8 +77,13 @@ export const ar: Record<string, string> = {
   'resurface.undo.expired': 'انتهت مهلة التراجع، ويبقى المقتطف مستبعدًا.',
   'resurface.empty.body': 'أضف مقتطفًا، أو عُد غدًا: يظهر كل عنصر مرة واحدة في اليوم على الأكثر.',
   'resurface.item.heading': 'عنصر اليوم: {why}',
-  'resurface.item.line':
-    'تبقّى {left} اليوم، القوة {strength}، يُحسب كمرئي بعد {seconds} ثوانٍ على الشاشة',
+  'resurface.item.line.first':
+    'تبقّى {left} اليوم · أول مرة يُعرض · يُحسب كمرئي بعد {seconds} ثوانٍ على الشاشة',
+  'resurface.item.line.kept':
+    'تبقّى {left} اليوم · آخر احتفاظ {date} · يُحسب كمرئي بعد {seconds} ثوانٍ على الشاشة',
+  'resurface.queue.empty.heading': 'قائمة اليوم: تبقّى ٠',
+  'resurface.empty.structure':
+    'تُبنى القائمة مرة واحدة يوميًا من المقتطفات التي احتفظت بها أثناء القراءة.',
   'resurface.keep': 'احتفظ',
   'resurface.discard': 'استبعد',
   'resurface.suggest.label': '{label}: {count}',
