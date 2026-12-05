@@ -2849,6 +2849,27 @@ code: it lists `auth/step-up` and `auth/session-region` as public by design, and
 `requirePrincipal(req)` on every method (`auth/step-up/route.ts:37`, `:45`). It now carries a supersession
 header; the count inside it should be re-derived before anyone quotes it.
 
+**`GET /api/raids/[id]` and `GET /api/raids/[id]/result` answer any member of any workspace, and there is no
+column to scope them by.** Their only check is a seat in the caller's own workspace, and `party_raids` carries
+no tenant: id, event id, state, target, ends at, timestamps (`packages/db/src/schema.ts:7845-7858`), with
+`getPartyRaid(id)` selecting by id alone (`packages/db/src/repos/party-raids.ts:95`). The payload is a target, a
+total and a member count, never a ranked list. Whether raids are meant to be install-global is a design
+question; because the column to scope by does not exist, this is not a check missing from the handler.
+
+**A trap worth naming: `requireWorkspaceMember(principal, principal.workspaceId ?? '')` is not a scoping
+check.** It proves the caller holds a seat in their own workspace and says nothing about the resource named in
+the request. It appears twice in the app, on the two raid routes above, and it reads exactly like the check a
+new route would copy. The idiom that works is the one `threads/[id]/resolve` uses: resolve the resource first,
+then require a seat in *its* workspace (`findCommentThreadAnywhere(id)`, then
+`requireWorkspaceMember(principal, existing.workspaceId)`, `threads/[id]/resolve/route.ts:8-13`).
+
+**One level down, the same question has the same answer.** The 45 member routes that name a resource call 67
+repo and core functions that take a workspace, owner or principal argument. Each of those uses it as a query
+predicate, as a comparison against the row, or as a value written into the row, so a handler that resolves
+correctly is not undone in the query. The one exception filters by id and state alone
+(`decidePageSuggestion`, `packages/db/src/repos/page-suggestions.ts`), and it is safe because its handler
+resolves the suggestion from the already-scoped page's own list before calling it.
+
 ## What this map does not prove
 
 - It does not prove a guard is correct, only that it is present and is the deciding call. A route can call
