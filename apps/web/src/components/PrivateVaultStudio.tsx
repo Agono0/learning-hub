@@ -50,7 +50,6 @@ import './shared-lane-catalogs'
 import { VaultCsvImport } from './VaultCsvImport'
 import { VaultExpiryField } from './VaultExpiryField'
 import { VaultTotpCode } from './VaultTotpCode'
-import { useVaultItemsT } from './vault-items-copy'
 import type { Expiry } from '@learning-hub/core/vault-items/lifecycle'
 
 const IDLE_CHOICES = [30_000, 60_000, 120_000, 300_000, 900_000, 1_800_000]
@@ -601,7 +600,7 @@ function Editor({
   const [title, setTitle] = useState(item?.title ?? '')
   const [body, setBody] = useState(item?.body ?? '')
   const [expiry, setExpiry] = useState<Expiry | null>(item?.expiry ?? null)
-  const vi = useVaultItemsT()
+  const vi = useAppTranslator()
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const [busy, setBusy] = useState(false)

@@ -8,13 +8,20 @@
  */
 import { expiryDialogLines, type Expiry } from '@learning-hub/core/vault-items/lifecycle'
 import { SelectField } from '@/ui'
-import { useVaultItemsT } from './vault-items-copy'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
 type Choice = 'never' | 'd1' | 'd7' | 'd30' | 'afterOpen'
 
 const CHOICES: readonly Choice[] = ['never', 'd1', 'd7', 'd30', 'afterOpen']
+
+/**
+ * The choices whose label carries a day count. The sentence around it is fixed words in both
+ * languages; only the number goes through the translator, so it follows the reader's numerals.
+ */
+const DAYS: Partial<Record<Choice, number>> = { d7: 7, d30: 30 }
 
 /** The choice a stored expiry reads as. A timed expiry that was set by another path reads as the closest day count. */
 export function choiceOf(expiry: Expiry | null | undefined, nowMs: number): Choice {
@@ -48,7 +55,7 @@ export function VaultExpiryField({
   /** A timed choice is stored as the moment it was chosen plus the span, never recomputed on save. */
   onChange: (expiry: Expiry | null) => void
 }) {
-  const { t } = useVaultItemsT()
+  const { t } = useAppTranslator()
   const choice = choiceOf(value, Date.now())
   return (
     <div className="space-y-2" data-testid="pv-expiry">
@@ -59,7 +66,10 @@ export function VaultExpiryField({
       >
         {CHOICES.map((c) => (
           <option key={c} value={c}>
-            {t(`vaultitems.expiry.${c === 'afterOpen' ? 'afterOpen' : c}`)}
+            {t(
+              `vaultitems.expiry.${c === 'afterOpen' ? 'afterOpen' : c}`,
+              DAYS[c] === undefined ? undefined : { days: DAYS[c] },
+            )}
           </option>
         ))}
       </SelectField>

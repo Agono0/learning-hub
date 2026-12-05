@@ -239,6 +239,8 @@ import { en as en_pro_guest_reader } from './pro-guest-reader'
 import { en as en_quotes_library } from './quotes-library'
 import { en as en_relation_edges_S6_X } from './relation-edges-S6-X'
 import { en as en_relations_S6_X } from './relations-S6-X'
+import { en as en_release_readiness } from './release-readiness'
+import { en as en_reliability_panel } from './reliability-panel'
 import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
 import { en as en_s39_settings_states } from './s39-settings-states'
@@ -284,6 +286,7 @@ import { en as en_t5_platform_edges } from './t5-platform-edges'
 import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
 import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
+import { en as en_vault_items } from './vault-items'
 import { en as en_vlt_epoch } from './vlt-epoch'
 import { en as en_w2_diagnostics_space } from './w2-diagnostics-space'
 import { en as en_wiring_S6_AE } from './wiring-S6-AE'
@@ -521,6 +524,8 @@ import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
 import { ar as ar_relation_edges_S6_X } from './relation-edges-S6-X.ar'
 import { ar as ar_relations_S6_X } from './relations-S6-X.ar'
+import { ar as ar_release_readiness } from './release-readiness.ar'
+import { ar as ar_reliability_panel } from './reliability-panel.ar'
 import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
 import { ar as ar_s39_settings_states } from './s39-settings-states.ar'
@@ -566,6 +571,7 @@ import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
 import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
 import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
+import { ar as ar_vault_items } from './vault-items.ar'
 import { ar as ar_vlt_epoch } from './vlt-epoch.ar'
 import { ar as ar_w2_diagnostics_space } from './w2-diagnostics-space.ar'
 import { ar as ar_wiring_S6_AE } from './wiring-S6-AE.ar'
@@ -814,6 +820,8 @@ export const LANE_FILES: Record<
   'quotes-library': { en: en_quotes_library, ar: ar_quotes_library },
   'relation-edges-S6-X': { en: en_relation_edges_S6_X, ar: ar_relation_edges_S6_X },
   'relations-S6-X': { en: en_relations_S6_X, ar: ar_relations_S6_X },
+  'release-readiness': { en: en_release_readiness, ar: ar_release_readiness },
+  'reliability-panel': { en: en_reliability_panel, ar: ar_reliability_panel },
   'remedial-panel': { en: en_remedial_panel, ar: ar_remedial_panel },
   'rfg-retrieval-page': { en: en_rfg_retrieval_page, ar: ar_rfg_retrieval_page },
   's39-settings-states': { en: en_s39_settings_states, ar: ar_s39_settings_states },
@@ -859,6 +867,7 @@ export const LANE_FILES: Record<
   't7-ambient-resurface': { en: en_t7_ambient_resurface, ar: ar_t7_ambient_resurface },
   'transport-panel': { en: en_transport_panel, ar: ar_transport_panel },
   'tutor-page': { en: en_tutor_page, ar: ar_tutor_page },
+  'vault-items': { en: en_vault_items, ar: ar_vault_items },
   'vlt-epoch': { en: en_vlt_epoch, ar: ar_vlt_epoch },
   'w2-diagnostics-space': { en: en_w2_diagnostics_space, ar: ar_w2_diagnostics_space },
   'wiring-S6-AE': { en: en_wiring_S6_AE, ar: ar_wiring_S6_AE },

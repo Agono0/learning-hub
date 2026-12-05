@@ -22,10 +22,14 @@ import type {
 const { SOURCE_FILE_NOTICE, TARGET_FIELDS, parseCsv, planImport, proposeMapping } = csvImport
 import type { PrivateVaultController } from '@/lib/private-vault-controller'
 import { Button, SelectField } from '@/ui'
-import { useVaultItemsT } from './vault-items-copy'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 /** Body lines of one imported row. The password is a line of its own, as the editor stores it. */
-export function bodyOf(item: PlannedItem, label: (f: 'username' | 'password' | 'url') => string): string {
+export function bodyOf(
+  item: PlannedItem,
+  label: (f: 'username' | 'password' | 'url') => string,
+): string {
   const f = item.fields
   const lines: string[] = []
   for (const k of ['username', 'password', 'url'] as const) {
@@ -42,7 +46,7 @@ export function VaultCsvImport({
   ctl: PrivateVaultController
   onImported: () => void
 }) {
-  const { t } = useVaultItemsT()
+  const { t } = useAppTranslator()
   const [rows, setRows] = useState<string[][] | null>(null)
   const [mapping, setMapping] = useState<ColumnMapping>({})
   const [result, setResult] = useState<{ done: number; stopped: boolean } | null>(null)
@@ -155,7 +159,11 @@ export function VaultCsvImport({
       )}
       {result && (
         <div aria-live="polite" className="space-y-1 text-sm">
-          <p>{t(result.stopped ? 'vaultitems.csv.stopped' : 'vaultitems.csv.done', { n: result.done })}</p>
+          <p>
+            {t(result.stopped ? 'vaultitems.csv.stopped' : 'vaultitems.csv.done', {
+              n: result.done,
+            })}
+          </p>
           {SOURCE_FILE_NOTICE && <p className="text-tertiary">{t('vaultitems.csv.sourceFile')}</p>}
         </div>
       )}

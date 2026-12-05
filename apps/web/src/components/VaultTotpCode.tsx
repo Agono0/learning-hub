@@ -21,7 +21,8 @@ import {
   totpCode,
   type TotpParams,
 } from '@learning-hub/core/vault-items/totp'
-import { useVaultItemsT } from './vault-items-copy'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 const SETUP_LINE = /^\s*totp\s*[:=]\s*(.+?)\s*$/im
 const OTPAUTH_LINE = /(otpauth:\/\/totp\/\S+)/i
@@ -39,14 +40,17 @@ export function totpSetupOf(
 }
 
 export function VaultTotpCode({ body }: { body: string }) {
-  const { t } = useVaultItemsT()
+  const { t } = useAppTranslator()
   const setup = useMemo(() => totpSetupOf(body), [body])
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
     if (setup === null || setup === 'invalid') return
     // Wake at the step boundary, not on a ticking interval, so the shown code is never stale.
-    const wait = Math.min(1000, Math.max(50, nextBoundaryMs(Date.now(), setup.params.periodSeconds) - Date.now()))
+    const wait = Math.min(
+      1000,
+      Math.max(50, nextBoundaryMs(Date.now(), setup.params.periodSeconds) - Date.now()),
+    )
     const timer = window.setTimeout(() => setNow(Date.now()), wait)
     return () => window.clearTimeout(timer)
   }, [setup, now])

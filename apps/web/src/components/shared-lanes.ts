@@ -59,6 +59,8 @@ export const SHARED_COMPONENT_LANES = [
   "l9c-tutor-counter",
   "l9d-tutor-lifecycle",
   "onboarding-tips-S6-G",
+  "release-readiness",
+  "reliability-panel",
   "remedial-panel",
   "s39-settings-states",
   "s4-ar-studios",
@@ -75,5 +77,6 @@ export const SHARED_COMPONENT_LANES = [
   "s6l-billing-snapshot",
   "t7-ambient-resurface",
   "transport-panel",
+  "vault-items",
   "wiring-S6-AE",
 ] as const;
