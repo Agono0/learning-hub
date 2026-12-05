@@ -105,7 +105,10 @@ test('loadLanes pairs every lane with its English and its Arabic map', async () 
   const oneSided = lanes.filter(
     (l) => Object.keys(l.en).length === 0 || Object.keys(l.ar).length === 0,
   )
-  assert.deepEqual(oneSided.map((l) => l.file), [])
+  assert.deepEqual(
+    oneSided.map((l) => l.file),
+    [],
+  )
   // The id is the English file's name, which is what the baseline is keyed on.
   assert.ok(lanes.every((l) => l.file.endsWith('.ts') && !l.file.endsWith('.ar.ts')))
   // And the pairing is what makes the scan read values at all.
@@ -126,7 +129,10 @@ test('a planted untranslated value makes the check exit non-zero', async () => {
 test('a planted hardcoded quantity makes the check exit non-zero', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'arabic-lanes-'))
   writeFileSync(join(dir, 'demo.ts'), 'export const en = { "demo.hold": "Held for 30 days" }\n')
-  writeFileSync(join(dir, 'demo.ar.ts'), 'export const ar = { "demo.hold": "محفوظ لمدة 30 يومًا" }\n')
+  writeFileSync(
+    join(dir, 'demo.ar.ts'),
+    'export const ar = { "demo.hold": "محفوظ لمدة 30 يومًا" }\n',
+  )
   const lanes = await loadLanes(dir)
   assert.equal(await runCheck({ lanes, baseline: {}, log: () => {} }), 1)
 })
@@ -160,8 +166,5 @@ test('a plural branch is text, not a placeholder', () => {
     [],
   )
   // And a real missing placeholder is still found.
-  assert.equal(
-    scanValue('k', 'Held for {days} days', 'محفوظ لمدة أيام')[0].rule,
-    'literal-digit',
-  )
+  assert.equal(scanValue('k', 'Held for {days} days', 'محفوظ لمدة أيام')[0].rule, 'literal-digit')
 })

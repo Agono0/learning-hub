@@ -345,7 +345,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const lanes = await loadLanes()
     const values = lanes.reduce((n, l) => n + Object.keys(l.ar).length, 0)
     if (values === 0) {
-      console.error('arabic: read 0 Arabic values from the lane catalogs, so this check proves nothing.')
+      console.error(
+        'arabic: read 0 Arabic values from the lane catalogs, so this check proves nothing.',
+      )
       process.exit(1)
     }
     if ((await runCheck({ lanes, baseline })) === 1) {
