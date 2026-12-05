@@ -1034,6 +1034,11 @@ export const ar: Record<string, string> = {
   'settings.appearance.increasedContrast.option.system': 'اتباع الجهاز',
   'settings.appearance.increasedContrast.option.on': 'مرتفع',
   'settings.appearance.increasedContrast.option.off': 'عادي',
+  'settings.appearance.gpuAcceleration.label': 'تسريع وحدة الرسوميات (تمرير أكثر سلاسة)',
+  'settings.appearance.gpuAcceleration.description':
+    'في تطبيق أندرويد فقط. يُبقي عرض الويب على وحدة الرسوميات ويجسّد البلاطات مسبقًا وهو خارج الشاشة، فتبدأ الصفحة الطويلة بالتمرير دون توقف لإعادة الرسم. إيقافه ينقله إلى الرسم بالبرمجيات، وهو أبطأ. يسري فورًا.',
+  'settings.appearance.gpuAcceleration.failed':
+    'لم يقبل الجهاز التغيير. الاختيار محفوظ وسيُعاد تطبيقه في المرة التالية التي يُفتح فيها التطبيق.',
   'settings.appearance.landingPage.label': 'افتح التطبيق على',
   'settings.appearance.landingPage.description':
     'يسري في المرة التالية التي يُفتح فيها التطبيق. الإشعار الذي تنقر عليه يفتح صفحته دائمًا.',
