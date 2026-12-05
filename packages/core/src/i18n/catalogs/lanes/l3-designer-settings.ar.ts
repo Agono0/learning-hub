@@ -1915,7 +1915,8 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا بطاقات مستحقة} one {بطاقة واحدة مستحقة} two {بطاقتان مستحقتان} few {# بطاقات مستحقة} many {# بطاقة مستحقة} other {# بطاقة مستحقة}}',
   'dash.loop.allClearRing': 'كل شيء جاهز، لا بطاقات مستحقة الآن',
   'dash.loop.reviewsToday': 'مراجعات اليوم',
-  'dash.loop.pastTarget': '{count} مراجعة اليوم، تجاوزت الهدف وهو {target}',
+  'dash.loop.pastTarget':
+    '{count, plural, zero {لا مراجعات اليوم، والهدف {target}} one {مراجعة واحدة اليوم، تجاوزت الهدف وهو {target}} two {مراجعتان اليوم، تجاوزتا الهدف وهو {target}} few {# مراجعات اليوم، تجاوزت الهدف وهو {target}} many {# مراجعةً اليوم، تجاوزت الهدف وهو {target}} other {# مراجعة اليوم، تجاوزت الهدف وهو {target}}}',
   'dash.loop.ofTarget': '{count} من {target} مراجعة اليوم',
   'dash.focusBadge.planned': 'التركيز جارٍ · {minutes} د',
   'dash.focusBadge.overrun': 'التركيز جارٍ · تجاوز الوقت',
@@ -2034,7 +2035,8 @@ export const ar: Record<string, string> = {
   'dash.glimpse.today': 'اليوم',
   'dash.glimpse.plus7': '+{days} أيام',
   'dash.quick.title': 'مراجعة في {seconds} ثانية',
-  'dash.quick.graded': 'تم تقييم {count}',
+  'dash.quick.graded':
+    '{count, plural, zero {لم تُقيَّم أي بطاقة} one {تم تقييم بطاقة واحدة} two {تم تقييم بطاقتين} few {تم تقييم # بطاقات} many {تم تقييم # بطاقةً} other {تم تقييم # بطاقة}}',
   'dash.quick.error': 'تعذّر تحميل البطاقات المستحقة.',
   'dash.quick.allDone': 'انتهيت من هذه الدقيقة. عُد بعد جلستك القادمة.',
   'dash.quick.clear': 'لا شيء مستحق، والقائمة فارغة. عُد بعد جلستك القادمة.',

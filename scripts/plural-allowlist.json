@@ -147,5 +147,11 @@
   "collab.search.toolbar.rows": "a count that follows a colon after a label; no counted noun in the sentence",
   "s4m.chrome.step": "position in a sequence: Step {n}; the number is the step's position, not a quantity of anything",
   "s4m.chrome.analogN": "position in a sequence: Analog {n} of a set of named domains; the number labels the entry and no counted noun agrees with it",
-  "planner.day.blocksCountOne": "only rendered when the count is exactly 1: the call site picks this key for the singular, so no other category reaches it"
+  "planner.day.blocksCountOne": "only rendered when the count is exactly 1: the call site picks this key for the singular, so no other category reaches it",
+  "billing.usage.automation.enabled": "a fraction of a cap: {count} of {cap} automation rules; the counted noun is definite and the numbers are a ratio",
+  "dash.loop.ofTarget": "a fraction of a target: {count} of {target} reviews; no noun agrees with either number",
+  "dash.quick.position": "position in a sequence: card {position} of {total}",
+  "dash.time.hourAgo": "an abbreviated duration (\"{count}h ago\"); the abbreviation does not inflect and a span of time belongs to the durations branch",
+  "dash.time.minAgo": "an abbreviated duration (\"{count}m ago\"); the abbreviation does not inflect and a span of time belongs to the durations branch",
+  "dash.timeline.showAll": "a count in parentheses after a label (\"Show all ({count})\"); no counted noun"
 }

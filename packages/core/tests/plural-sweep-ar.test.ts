@@ -256,6 +256,14 @@ const SWEPT = [
   'planner.day.energyNeeds',
   'planner.day.energyUnplaced',
   'planner.day.windowDeferred',
+  'billing.count.due',
+  'billing.count.invoices',
+  'billing.count.overdue',
+  'billing.count.paid',
+  'billing.usage.automation.dropped',
+  'billing.usage.automation.enabled.uncapped',
+  'dash.loop.pastTarget',
+  'dash.quick.graded',
 ]
 
 const arabic = (key: string): string => {
@@ -403,5 +411,38 @@ describe('swept Arabic count messages', () => {
     expect(say('planner.day.windowDeferred', 2)).toBe('انتقل عنصران إلى 7')
     expect(say('planner.day.windowDeferred', 11)).toBe('انتقل 11 عنصرًا إلى 7')
     expect(say('planner.day.windowDeferred', 100)).toBe('انتقل 100 عنصر إلى 7')
+  })
+  it('agrees the noun in the billing and dash lanes', () => {
+    expect(say('billing.count.invoices', 0)).toBe('لا فواتير')
+    expect(say('billing.count.invoices', 2)).toBe('فاتورتان')
+    expect(say('billing.count.invoices', 11)).toBe('11 فاتورةً')
+    expect(say('billing.count.invoices', 100)).toBe('100 فاتورة')
+    expect(say('billing.count.due', 0)).toBe('لا فواتير مستحقة')
+    expect(say('billing.count.due', 2)).toBe('فاتورتان مستحقتان')
+    expect(say('billing.count.due', 11)).toBe('11 فاتورةً مستحقة')
+    expect(say('billing.count.due', 100)).toBe('100 فاتورة مستحقة')
+    expect(say('billing.count.overdue', 2)).toBe('فاتورتان متأخرتان')
+    expect(say('billing.count.overdue', 100)).toBe('100 فاتورة متأخرة')
+    expect(say('billing.count.paid', 2)).toBe('فاتورتان مدفوعتان')
+    expect(say('billing.count.paid', 11)).toBe('11 فاتورةً مدفوعة')
+    expect(say('billing.usage.automation.dropped', 0)).toBe(
+      'لم يُحتجز أي تشغيل هذا الشهر لأن حد التشغيل قد بلغ.',
+    )
+    expect(say('billing.usage.automation.dropped', 2)).toBe(
+      'تم احتجاز تشغيلين هذا الشهر لأن حد التشغيل قد بلغ.',
+    )
+    expect(say('billing.usage.automation.dropped', 11)).toBe(
+      'تم احتجاز 11 تشغيلًا هذا الشهر لأن حد التشغيل قد بلغ.',
+    )
+    expect(say('billing.usage.automation.enabled.uncapped', 0)).toBe('لا قواعد أتمتة مفعّلة')
+    expect(say('billing.usage.automation.enabled.uncapped', 2)).toBe('قاعدتا أتمتة مفعّلتان')
+    expect(say('billing.usage.automation.enabled.uncapped', 11)).toBe('11 قاعدةَ أتمتةٍ مفعّلة')
+    expect(say('dash.loop.pastTarget', 0)).toBe('لا مراجعات اليوم، والهدف 7')
+    expect(say('dash.loop.pastTarget', 2)).toBe('مراجعتان اليوم، تجاوزتا الهدف وهو 7')
+    expect(say('dash.loop.pastTarget', 11)).toBe('11 مراجعةً اليوم، تجاوزت الهدف وهو 7')
+    expect(say('dash.quick.graded', 0)).toBe('لم تُقيَّم أي بطاقة')
+    expect(say('dash.quick.graded', 2)).toBe('تم تقييم بطاقتين')
+    expect(say('dash.quick.graded', 11)).toBe('تم تقييم 11 بطاقةً')
+    expect(say('dash.quick.graded', 100)).toBe('تم تقييم 100 بطاقة')
   })
 })
