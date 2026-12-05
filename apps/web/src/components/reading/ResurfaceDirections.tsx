@@ -160,8 +160,8 @@ export function ResurfaceDirections(props: ResurfaceDirectionsProps) {
         ) : (
           <div className="panel p-4">
             <QueueMarks total={0} decided={0} label={c('a.queueShape')} />
-            <h2 className="mt-3 text-base font-semibold text-strong">{c('a.emptyTitle')}</h2>
-            <p className="mt-1 text-sm text-secondary">{c('a.emptyBody')}</p>
+            <h2 className="mt-3 text-base font-semibold text-strong">{c('c.emptyTitle')}</h2>
+            <p className="mt-1 text-sm text-secondary">{c('c.emptyBody')}</p>
           </div>
         )}
 
