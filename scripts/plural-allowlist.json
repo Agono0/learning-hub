@@ -84,5 +84,20 @@
   "s54.apprenticeship.readiness": "a fraction or position (\"x of y\"); no noun agrees with the number",
   "s54.cps.cycle": "an index label (\"Cycle #{n}\"); no noun agrees with it",
   "s54.loadflow.match": "a percentage score; no counted noun",
-  "vaultitems.csv.column": "an index label (\"Column {n}: name\"); no noun agrees with it"
+  "vaultitems.csv.column": "an index label (\"Column {n}: name\"); no noun agrees with it",
+  "exam.a11y.question.position": "a fraction or position (\"x of y\"); no noun agrees with the number",
+  "exam.sitting.question": "a fraction or position (\"x of y\"); no noun agrees with the number",
+  "exam.oral.grading.summary": "a fraction or position (\"x of y\"); no noun agrees with the number",
+  "exam.review.summary": "a fraction or position (\"x of y\"); no noun agrees with the number",
+  "exam.items.suppressed": "a fraction (\"{count} of {min}\") inside a sentence about too few sittings; the number is a position against a minimum",
+  "exam.integrity.notice.recording": "a count that follows a colon after a label; no counted noun in the sentence",
+  "exam.review.practiceCapped": "already selects on {limit} and {count}; {total} is the denominator of \"first x of total\", a fraction",
+  "diagnostics.common.showingFirst": "a fraction or position (\"x of y\"); no noun agrees with the number",
+  "diagnostics.rebuild-progress": "a fraction or position (\"x of y\"); no noun agrees with the number",
+  "diagnostics.resolution-alias": "a count that follows a colon after a label; no counted noun in the sentence",
+  "diagnostics.resolution-block-id": "a count that follows a colon after a label; no counted noun in the sentence",
+  "diagnostics.resolution-heading-id": "a count that follows a colon after a label; no counted noun in the sentence",
+  "diagnostics.resolution-none": "a count that follows a colon after a label; no counted noun in the sentence",
+  "diagnostics.resolution-page-id": "a count that follows a colon after a label; no counted noun in the sentence",
+  "diagnostics.resolution-title": "a count that follows a colon after a label; no counted noun in the sentence"
 }

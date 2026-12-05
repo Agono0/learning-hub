@@ -160,6 +160,31 @@ const SWEPT = [
   'vaultitems.csv.confirm',
   'vaultitems.csv.done',
   'vaultitems.csv.stopped',
+  'exam.content.import.done',
+  'exam.content.import.doneProfile',
+  'exam.content.resume.recovered',
+  'exam.dates.daysLeft',
+  'exam.dates.passed',
+  'exam.dispute.regradedBody',
+  'exam.error.section_minutes_not_total',
+  'exam.error.section_minutes_over_total',
+  'exam.history.sittings',
+  'exam.history.total',
+  'exam.profiles.questions',
+  'exam.result.late',
+  'exam.sitting.flagged',
+  'diagnostics.capacity.contract.values',
+  'diagnostics.corruption-count',
+  'diagnostics.corruption-count-mismatch',
+  'diagnostics.corruption-duplicate-row',
+  'diagnostics.corruption-foreign-key',
+  'diagnostics.corruption-unknown-page',
+  'diagnostics.estimate.prune',
+  'diagnostics.estimate.rebuild',
+  'diagnostics.pruned',
+  'diagnostics.quarantine',
+  'diagnostics.table.caption',
+
 ]
 
 const arabic = (key: string): string => {
@@ -231,5 +256,16 @@ describe('swept Arabic count messages', () => {
     expect(say('s54.loadflow.headroom', 2)).toBe('متسع كتلتين')
     expect(say('vaultitems.csv.done', 1)).toBe('تم استيراد عنصر واحد.')
     expect(say('vaultitems.csv.done', 100)).toBe('تم استيراد 100 عنصر.')
+  })
+  it('agrees the noun in the exam and diagnostics lanes', () => {
+    expect(say('exam.profiles.questions', 2)).toBe('سؤالان')
+    expect(say('exam.profiles.questions', 11)).toBe('11 سؤالًا')
+    expect(say('exam.dates.daysLeft', 2)).toBe('تبقى يومان')
+    expect(say('exam.dates.passed', 2)).toBe('منذ يومين')
+    expect(say('exam.result.late', 2)).toBe('وصلت إجابتان بعد النهاية ولم تُحتسبا.')
+    expect(say('diagnostics.pruned', 3)).toBe('أزيلت 3 صفوف')
+    expect(say('diagnostics.pruned', 11)).toBe('أزيل 11 صفًا')
+    expect(say('diagnostics.corruption-foreign-key', 2)).toBe('صفان يفشلان في مفتاح خارجي')
+    expect(say('diagnostics.estimate.rebuild', 2)).toBe('يبني صفحتين')
   })
 })
