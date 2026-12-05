@@ -34,7 +34,9 @@ import {
 } from '../src/multimodal'
 import { validateCardContent } from '../src/cards'
 import { cardAnswerText, cardFrontText } from '../src/linter'
-import { debateTurnSchema } from '@learning-hub/core/dialectic/dialectic.schema'
+import { debateTurnSchema } from '../src/dialectic/dialectic.schema'
+
+
 
 // ─── circadian ──────────────────────────────────────────────────────────────
 

@@ -10,18 +10,8 @@ import { useStoredSetting } from '@/lib/settings-store'
  */
 
 import React, { useEffect, useMemo, useState } from 'react'
-import {
-  CALIBRATED_REPRESENTATIONAL_PROBLEMS,
-  CANONICAL_MODALITY_CATALOG,
-  type CrossModalMappingChallenge,
-  type RepresentationModality,
-  type RepresentationalProblem,
-  type RepresentationalSessionMetrics,
-  calculateCrossModalCoherenceScore,
-  calculateRepresentationalCoordinationGap,
-  calculateRepresentationalFluencyIndex,
-  generateFSRSTranslationDeck,
-} from '@learning-hub/core/representation'
+import { type CrossModalMappingChallenge, type RepresentationModality, type RepresentationalProblem, type RepresentationalSessionMetrics, calculateCrossModalCoherenceScore, calculateRepresentationalCoordinationGap, calculateRepresentationalFluencyIndex } from '@learning-hub/core/representation'
+
 import { Badge, Button, Panel, RepresentationalFluencyHUD } from '@/ui'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { apiSend } from '@/lib/transport'
@@ -30,6 +20,7 @@ import { ArrowRight, Check, ChevronRight, Copy, Lightbulb, X } from 'lucide-reac
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { CALIBRATED_REPRESENTATIONAL_PROBLEMS, CANONICAL_MODALITY_CATALOG, generateFSRSTranslationDeck } from '@learning-hub/core/representation/representational-fluency-engine.schema'
 
 type StudioView = 'multimodal_explorer' | 'translation_crucible' | 'fsrs_deck'
 

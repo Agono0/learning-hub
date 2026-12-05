@@ -19,21 +19,12 @@ import {
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Panel } from '@/ui'
 import { SuccessiveRelearningHUD } from '@/ui/SuccessiveRelearningHUD'
-import {
-  CALIBRATED_SUCCESSIVE_SUITES,
-  type RelearningAuditReport,
-  type RelearningItem,
-  type RelearningPlan,
-  advancePlanToNextSession,
-  computeQueueState,
-  createRelearningItem,
-  generateRelearningAudit,
-  recordItemTrial,
-  relearningPlanSchema,
-  synthesizeFSRSDeckCards,
-} from '@learning-hub/core/successive-relearning'
+import { CALIBRATED_SUCCESSIVE_SUITES, type RelearningAuditReport, type RelearningItem, type RelearningPlan } from '@learning-hub/core/successive-relearning'
+
 import { MotionSurface } from '@/motion'
 import { writeFailureText } from '@/lib/write-failure'
+import { advancePlanToNextSession, computeQueueState, createRelearningItem, generateRelearningAudit, recordItemTrial, relearningPlanSchema, synthesizeFSRSDeckCards } from '@learning-hub/core/successive-relearning/successive-relearning-engine.schema'
+
 
 type TabMode = 'recall' | 'curve' | 'attrition' | 'deck'
 
