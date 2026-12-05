@@ -137,6 +137,8 @@ export default function DashboardPage() {
   // closes rather than letting the next save land on whichever dashboard just became active
   // (#2996). The draft stays with its own dashboard and is offered when that one is reopened.
   React.useEffect(() => {
+    // `layout.activeId` is the trigger: a dashboard switch closes the editor.
+    void layout.activeId
     setCustomizing(false)
   }, [layout.activeId])
 

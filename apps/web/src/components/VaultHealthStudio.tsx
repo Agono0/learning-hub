@@ -78,6 +78,8 @@ export function VaultHealthStudio() {
   const reloadMarks = useCallback(() => setMarksAttempt((n) => n + 1), [])
 
   useEffect(() => {
+    // `marksAttempt` is the retry trigger: the retry control bumps it to run this effect again.
+    void marksAttempt
     if (!workspaceId) return
     let alive = true
     apiGet<{ marks?: Mark[] }>('/api/vault/health/marks', { workspaceId })
@@ -161,7 +163,7 @@ export function VaultHealthStudio() {
         setError('health.error.mark')
       }
     },
-    [workspaceId],
+    [marksUnknown, workspaceId],
   )
 
   const counts = summary(report)

@@ -916,6 +916,8 @@ function PlayerProfilePanel({
   const [achievementsAttempt, setAchievementsAttempt] = useState(0)
 
   useEffect(() => {
+    // `achievementsAttempt` is the retry trigger: the retry control bumps it to run this effect again.
+    void achievementsAttempt
     setProfile(null)
     setAchievements([])
     setError(null)

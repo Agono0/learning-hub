@@ -191,7 +191,8 @@ export function useDashboardLayout(
       live = false
     }
     // Loaded once: later reorders go through the layout itself, not through the legacy order.
-  }, [])
+    // Both loaders are stable (useCallback with no dependencies), so listing them does not re-run it.
+  }, [listLayouts, loadOne])
 
   const doc = active ? withMissingWidgets(active.doc, widgets) : null
   const editable = editingDoc(active, widgets, order)
@@ -221,7 +222,7 @@ export function useDashboardLayout(
       setLayouts(await listLayouts().catch(() => [] as LayoutSummaryRow[]))
       return res.doc
     },
-    [active, layouts, listLayouts],
+    [active, layouts, listLayouts, loadOne],
   )
 
   const reset = useCallback(async () => {

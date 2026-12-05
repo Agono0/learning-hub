@@ -50,6 +50,8 @@ export default function HighlightTriagePage() {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // `attempt` is the retry trigger: the retry control bumps it to run this effect again.
+    void attempt
     let alive = true
     setLoading(true)
     void (async () => {
@@ -106,6 +108,8 @@ export default function HighlightTriagePage() {
   // The effect, not the request's `finally`, is what applies it: `decide` closes over the
   // queue and the index, and those only change on the next render.
   useEffect(() => {
+    // `settled` is the trigger: it is bumped when the save in flight finishes.
+    void settled
     if (busy.current) return
     const next = pending.current
     if (next === null) return

@@ -60,6 +60,8 @@ function Catalogue() {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // `attempt` is the retry trigger: the Try again button bumps it to run this load again.
+    void attempt
     let alive = true
     setStatus('loading')
     const query: Record<string, string> = {}
