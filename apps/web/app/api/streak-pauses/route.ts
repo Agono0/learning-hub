@@ -1,1 +1,1 @@
-export { GET, POST, DELETE } from '@/server/handlers/streak-pauses/route'
+export { GET, POST, DELETE, PUT } from '@/server/handlers/streak-pauses/route'
