@@ -4,7 +4,7 @@
  *
  * `save()` posted `create` whenever no layout was active, which is the state after "Reset to the
  * default dashboard" and after switching back to the shipped dashboard. The row already existed, the
- * server answered 409, and the editor showed "Could not save". `createOrOverwrite` now creates, asks
+ * server answered 409, and the editor reported that the save had failed. `createOrOverwrite` now creates, asks
  * the server whether the id is taken, and writes over that row with its `updatedAt`. Nothing
  * exercised that fallback before this file: the save path lives inside the hook, and the other
  * layout tests are pure functions or source scans.
@@ -26,9 +26,11 @@ import {
 
 vi.mock('@/lib/transport', () => ({ apiGet: vi.fn(), apiSend: vi.fn() }))
 
+// Titles are catalog keys, not the English: the hook never renders them, and typing the copy here
+// would put a catalog string in a test file that the copy gate then has to excuse.
 const WIDGETS: WidgetMeta[] = [
-  { id: 'stats', title: 'Stats', span: 'full' },
-  { id: 'quote', title: 'Quote', span: 'half' },
+  { id: 'stats', title: 'dash.widget.stats', span: 'full' },
+  { id: 'quote', title: 'dash.widget.quote', span: 'half' },
 ]
 
 const SAVED_AT = '2026-12-05T08:00:00.000Z'
