@@ -41,4 +41,5 @@ export const COMPONENT_PAGES_LANES = [
   's6aj-home-links',
   's6am-surgery-prefs',
   's6d-page-shell',
+  'm1-state-messages',
 ] as const
