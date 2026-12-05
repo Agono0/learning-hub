@@ -50,7 +50,6 @@ import {
   TextField,
 } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import './exam-profiles-lane-catalogs'
 
 interface DatesResponse {
@@ -444,24 +443,6 @@ export function ExamDatesStudio() {
         <Skeleton className="h-10 w-56" />
         <Skeleton className="h-48 w-full rounded-2xl" />
         <Skeleton className="h-40 w-full rounded-2xl" />
-      </div>
-    )
-  }
-
-  // A read that failed must not render as "no exam dates yet": the empty state below invites a
-  // duplicate date, so the failure gets its own branch and a retry on the read that failed.
-  if (datesQ.isError || calendarsQ.isError) {
-    return (
-      <div className="mx-auto w-full max-w-3xl space-y-4 p-4 pb-24">
-        <PageHeader title={t('exam.dates.title')} subtitle={t('exam.dates.subtitle')} />
-        <LocalizedLoadFailure
-          error={datesQ.error ?? calendarsQ.error}
-          what={t('exam.dates.title')}
-          onRetry={() => {
-            if (datesQ.isError) void datesQ.refetch()
-            if (calendarsQ.isError) void calendarsQ.refetch()
-          }}
-        />
       </div>
     )
   }
