@@ -76,13 +76,11 @@ describe('revoking what a deleted account holds on other people\'s objects', () 
     const summary = run('u-gone')
     expect(summary.completed).toBe(1)
 
+    // Plan shares and plan-share invites belong to #3763's step: this one must leave them alone.
     const inv = Object.fromEntries(q('SELECT id, state, recipient_handle, accepted_by FROM plan_share_invites').map((r) => [r.id, r]))
-    expect(inv['pi-gone']).toMatchObject({ state: 'revoked', accepted_by: null, recipient_handle: 'deleted' })
-    expect(inv['pi-own']?.state).toBe('revoked')
+    expect(inv['pi-gone']).toMatchObject({ state: 'accepted', accepted_by: 'Gone' })
+    expect(inv['pi-own']?.state).toBe('pending')
     expect(inv['pi-stay']).toMatchObject({ state: 'accepted', accepted_by: 'stay' })
-
-    const shares = Object.fromEntries(q('SELECT id, revoked_reason FROM plan_shares').map((r) => [r.id, r]))
-    expect(shares['ps-friend']?.revoked_reason).toBeNull()
 
     const members = Object.fromEntries(q('SELECT id, state, email, handle, actor_id, display_name FROM workspace_members').map((r) => [r.id, r]))
     expect(members['m-gone']).toMatchObject({ state: 'deleted', handle: null, actor_id: null, display_name: 'Deleted member' })
@@ -95,11 +93,11 @@ describe('revoking what a deleted account holds on other people\'s objects', () 
     expect(wi['wi-issued']?.revoked_at).not.toBeNull()
     expect(wi['wi-other']).toMatchObject({ email: 'friend@example.com', revoked_at: null })
 
-    expect(summary.counts.plan_shares_withdrawn).toBe(1)
+    expect(summary.counts.plan_shares_withdrawn).toBe(0)
     expect(summary.counts.workspace_memberships_removed).toBe(1)
     expect(summary.counts.presence_rows_removed).toBe(1)
     expect(summary.counts.buddy_pairings_ended).toBe(0)
-    expect(summary.counts.plan_invites_voided).toBeGreaterThanOrEqual(3)
+    expect(summary.counts.plan_invites_voided).toBe(3)
   })
 
   it('revokes by id and drops presence for the member rows of the account', () => {

@@ -3,11 +3,12 @@
  * REL-1904; issue #3793).
  *
  * The deletion registry reaches a row through `user_id`, `owner_id` or `account_id`. A workspace
- * membership, a workspace invite and a plan-share invite name a person by address or handle on an
+ * membership and a workspace invite name a person by address or handle on an
  * object that belongs to somebody else, so the delete loop never sees them: the account is gone and
  * the door it was let in by still opens. This is the step `DeletionStore.revokeAccount` runs first,
- * inside the account's transaction, for the three tables `deletion-orphans.ts` marks
- * `needs-revocation`.
+ * inside the account's transaction, for the workspace tables, presence rows and buddy pairings that
+ * `deletion-orphans.ts` marks `needs-revocation`. The plan-share half (a plan share the account owns,
+ * and a plan-share invite it accepted on someone else's plan) is #3763's step, not this file's.
  *
  * The link from an account to its handles and addresses is `workspace_members.actor_id`. No member
  * row for the account means no handle or address to match, and nothing on someone else's object is
@@ -65,48 +66,9 @@ export function revokeAccountAccess(
   }
   let invitesVoided = 0
 
-  // 1. Shares the account owns stop resolving now, with the reason the share model already has.
-  const withdrawn = c
-    .prepare(
-      `UPDATE plan_shares SET revoked_at = ?, revoked_reason = 'owner_deleted'
-       WHERE owner_id = ? AND revoked_at IS NULL`,
-    )
-    .run(now.ms, accountId)
-  const sharesWithdrawn = Number(withdrawn.changes ?? 0)
-  // Their invites go with them: no live invite may point at a withdrawn share.
-  invitesVoided += Number(
-    c
-      .prepare(
-        `UPDATE plan_share_invites SET state = 'revoked'
-         WHERE state IN ('pending','accepted')
-           AND share_id IN (SELECT id FROM plan_shares WHERE owner_id = ?)`,
-      )
-      .run(accountId).changes ?? 0,
-  )
-
-  // 2. Invites on a friend's plan that this account was named in or accepted: the door closes and
-  //    the row stops naming the person.
-  if (handles.size > 0) {
-    const rows = c
-      .prepare(
-        `SELECT id, recipient_handle, accepted_by FROM plan_share_invites
-         WHERE state IN ('pending','accepted')`,
-      )
-      .all() as { id: string; recipient_handle: string; accepted_by: string | null }[]
-    const voidInvite = c.prepare(
-      `UPDATE plan_share_invites
-       SET state = 'revoked', accepted_by = NULL, recipient_handle = 'deleted'
-       WHERE id = ?`,
-    )
-    for (const row of rows) {
-      const named = [row.recipient_handle, row.accepted_by].some(
-        (h) => h !== null && handles.has(normalizeHandle(h)),
-      )
-      if (named) invitesVoided += Number(voidInvite.run(row.id).changes ?? 0)
-    }
-  }
-
-  // 3. Workspace invites: ones the account accepted or was sent, and ones it issued and nobody used.
+  // Plan shares and plan-share invites are not revoked here: #3763 (PLN-236) owns that step, with its
+  // own tests and its own hook on the run. This function covers the workspace tables and the rest.
+  // 1. Workspace invites: ones the account accepted or was sent, and ones it issued and nobody used.
   // \`accepted_by\` is whatever string the accepting client sent (1 to 320 characters), so it can be an
   // address, a name or an id. It is matched against all the identifiers this account is known by;
   // the invite's own \`email\` column is what actually ties an accepted invite to a member row.
@@ -143,7 +105,7 @@ export function revokeAccountAccess(
   )
   for (const who of issuedBy) invitesVoided += Number(issued.run(now.iso, who).changes ?? 0)
 
-  // 4. Memberships: the row stays (history keeps its id), the person and the session link go.
+  // 2. Memberships: the row stays (history keeps its id), the person and the session link go.
   let membershipsRemoved = 0
   const remove = c.prepare(
     `UPDATE workspace_members
@@ -158,12 +120,12 @@ export function revokeAccountAccess(
     )
   }
 
-  // 5. Presence rows key on the member row's id, so they are reached through the memberships above.
+  // 3. Presence rows key on the member row's id, so they are reached through the memberships above.
   let presenceRowsRemoved = 0
   const dropPresence = c.prepare('DELETE FROM page_workspace_presence WHERE member_id = ?')
   for (const id of memberIds) presenceRowsRemoved += Number(dropPresence.run(id).changes ?? 0)
 
-  // 6. Buddy pairings name both people by alias. The owner's side is replaced and the pairing ends,
+  // 4. Buddy pairings name both people by alias. The owner's side is replaced and the pairing ends,
   //    so the other person is not left paired with a name that no longer exists.
   let buddyPairingsEnded = 0
   if (ownerAlias !== null) {
@@ -186,5 +148,5 @@ export function revokeAccountAccess(
     }
   }
 
-  return { sharesWithdrawn, invitesVoided, membershipsRemoved, buddyPairingsEnded, presenceRowsRemoved }
+  return { sharesWithdrawn: 0, invitesVoided, membershipsRemoved, buddyPairingsEnded, presenceRowsRemoved }
 }
