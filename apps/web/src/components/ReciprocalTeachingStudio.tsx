@@ -340,9 +340,7 @@ export function ReciprocalTeachingStudio() {
 
               {/* Key Mechanisms Checklist */}
               <div className="space-y-2">
-                <div className="text-xs font-medium text-strong">
-                  {t('s4m.reciprocal.03')}
-                </div>
+                <div className="text-xs font-medium text-strong">{t('s4m.reciprocal.03')}</div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {currentPassage.keyMechanisms.map((mech, i) => (
                     <div
@@ -366,9 +364,7 @@ export function ReciprocalTeachingStudio() {
                   <Users className="h-4 w-4 text-(--hub-primary,#2563eb)" />
                   {t('s4m.reciprocal.04')}
                 </h4>
-                <p className="text-xs text-secondary mt-1">
-                  {t('s4m.reciprocal.05')}
-                </p>
+                <p className="text-xs text-secondary mt-1">{t('s4m.reciprocal.05')}</p>
               </div>
 
               <div className="space-y-2.5">
@@ -416,9 +412,7 @@ export function ReciprocalTeachingStudio() {
                 <Lightbulb className="h-4 w-4 text-(--hub-primary,#2563eb)" />
                 {t('s4m.reciprocal.07')}
               </h3>
-              <p className="text-xs text-secondary mt-1">
-                {t('s4m.reciprocal.08')}
-              </p>
+              <p className="text-xs text-secondary mt-1">{t('s4m.reciprocal.08')}</p>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -464,9 +458,7 @@ export function ReciprocalTeachingStudio() {
                 <Wrench className="h-4 w-4 text-status-success-text" />
                 {t('s4m.reciprocal.10')}
               </h4>
-              <p className="text-xs text-secondary mt-1">
-                {t('s4m.reciprocal.11')}
-              </p>
+              <p className="text-xs text-secondary mt-1">{t('s4m.reciprocal.11')}</p>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -515,9 +507,7 @@ export function ReciprocalTeachingStudio() {
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div className="flex items-center gap-2">
                 <MessageSquare className="h-4 w-4 text-(--hub-primary,#2563eb)" />
-                <h3 className="text-sm font-semibold text-strong">
-                  {t('s4m.reciprocal.13')}
-                </h3>
+                <h3 className="text-sm font-semibold text-strong">{t('s4m.reciprocal.13')}</h3>
               </div>
               <div className="flex items-center gap-1.5">
                 <Button
@@ -593,7 +583,9 @@ export function ReciprocalTeachingStudio() {
             <div className="space-y-3 border-t border-neutral-200 dark:border-(--hub-border) pt-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs text-secondary font-medium">{t('s4m.reciprocal.16')}</span>
+                  <span className="text-xs text-secondary font-medium">
+                    {t('s4m.reciprocal.16')}
+                  </span>
                   <div className="flex items-center gap-1">
                     {(['questioner', 'clarifier', 'summarizer', 'predictor'] as const).map((r) => (
                       <button
@@ -632,7 +624,9 @@ export function ReciprocalTeachingStudio() {
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="text-11 text-secondary">
-                  {t('s4m.reciprocal.18')} <kbd className="rounded border px-1">Ctrl+Enter</kbd> {t('s4m.reciprocal.19')}                </div>
+                  {t('s4m.reciprocal.18')} <kbd className="rounded border px-1">Ctrl+Enter</kbd>{' '}
+                  {t('s4m.reciprocal.19')}{' '}
+                </div>
 
                 <div className="flex items-center gap-2">
                   <Button
@@ -718,12 +712,8 @@ export function ReciprocalTeachingStudio() {
             ) : (
               <div className="rounded-lg border border-dashed border-neutral-300 dark:border-neutral-700 p-8 text-center space-y-3">
                 <Layers className="h-8 w-8 text-secondary mx-auto" />
-                <div className="text-sm font-semibold text-strong">
-                  {t('s4m.reciprocal.23')}
-                </div>
-                <p className="text-xs text-secondary max-w-md mx-auto">
-                  {t('s4m.reciprocal.24')}
-                </p>
+                <div className="text-sm font-semibold text-strong">{t('s4m.reciprocal.23')}</div>
+                <p className="text-xs text-secondary max-w-md mx-auto">{t('s4m.reciprocal.24')}</p>
                 <Button
                   variant="primary"
                   onClick={handleGenerateDeck}

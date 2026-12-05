@@ -937,10 +937,12 @@ export const en: Record<string, string> = {
   's4m.reciprocal.05': 'Rotate across all 4 roles to maximize the Strategy Balance Score (RSBS).',
   's4m.reciprocal.06': 'Proceed to Dialogue Arena',
   's4m.reciprocal.07': 'Alison King (1990, 1999) Guided Thought-Provoking Stems',
-  's4m.reciprocal.08': 'Select a stem to preload into your dialogic response workbench. These stems scaffold Constructive and Interactive cognitive engagement.',
+  's4m.reciprocal.08':
+    'Select a stem to preload into your dialogic response workbench. These stems scaffold Constructive and Interactive cognitive engagement.',
   's4m.reciprocal.09': 'Adopt Stem into Dialogue',
   's4m.reciprocal.10': 'Target Misconceptions (Metacognitive Repair)',
-  's4m.reciprocal.11': 'Addressing these misconceptions increases your Metacognitive Repair Ratio (MRR).',
+  's4m.reciprocal.11':
+    'Addressing these misconceptions increases your Metacognitive Repair Ratio (MRR).',
   's4m.reciprocal.12': 'Clarify in Dialogue',
   's4m.reciprocal.13': 'Socratic Reciprocal Dialogue Arena',
   's4m.reciprocal.14': 'Prompt Peer Response',
@@ -953,7 +955,8 @@ export const en: Record<string, string> = {
   's4m.reciprocal.21': 'Send Turn',
   's4m.reciprocal.22': 'Calibrated FSRS-6 Spaced Repetition Deck',
   's4m.reciprocal.23': 'No Calibrated Cards Generated Yet',
-  's4m.reciprocal.24': 'Engage in the reciprocal dialogue across Questioner, Clarifier, Summarizer, and Predictor roles, then click below to generate your FSRS-6 review deck.',
+  's4m.reciprocal.24':
+    'Engage in the reciprocal dialogue across Questioner, Clarifier, Summarizer, and Predictor roles, then click below to generate your FSRS-6 review deck.',
   's4m.reciprocal.25': 'Generate FSRS Deck Now',
   's4m.reciprocal.26': 'Reciprocal Teaching Phases',
   's4m.reciprocal.27': 'Select Text Passage',
