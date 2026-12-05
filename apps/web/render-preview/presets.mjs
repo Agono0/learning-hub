@@ -1556,7 +1556,12 @@ export const PRESETS = {
     legacy: null,
     page: 'cards.html',
     states: [
-      { label: 'empty', query: 'state=empty', widths: [{ width: 390, height: 900 }] },
+      {
+        label: 'empty',
+        query: 'state=empty',
+        widths: [{ width: 390, height: 900 }],
+        fullPage: false,
+      },
       {
         label: 'list',
         query: 'state=list',
@@ -1564,8 +1569,24 @@ export const PRESETS = {
           { width: 390, height: 900 },
           { width: 1280, height: 900 },
         ],
+        // The selection bar is fixed to the bottom of the viewport; a full-page capture would paint it
+        // at the top of a 2000px image, in a place no one ever sees it.
+        fullPage: false,
       },
-      { label: 'add', query: 'state=add', widths: [{ width: 390, height: 900 }] },
+      {
+        // A filter with nothing selected: the state the add button's own position has to survive.
+        label: 'plain',
+        query: 'state=list',
+        widths: [{ width: 390, height: 900 }],
+        fullPage: false,
+      },
+      {
+        label: 'add',
+        query: 'state=add',
+        widths: [{ width: 390, height: 900 }],
+        // The sheet's backdrop is fixed and inset-0, so the same rule applies: shoot the viewport.
+        fullPage: false,
+      },
     ],
     widths: [{ width: 390, height: 900 }],
     themes: ['light', 'dark'],
@@ -1584,12 +1605,18 @@ export const PRESETS = {
         await page.getByRole('checkbox', { name: 'Select this card' }).first().check()
         const bar = page.getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
         await bar.waitFor()
+        // The bar enters with a fade; a shot taken the instant it mounts catches it half transparent
+        // and reads as a bar with the list showing through it.
+        await page.waitForTimeout(500)
         probe.bulkBar = (await bar.innerText()).replace(/\s+/g, ' ')
       }
       if (ctx.state.label === 'add') {
         await page.getByRole('button', { name: 'Add a card' }).first().click()
         const sheet = page.getByRole('dialog')
         await sheet.waitFor()
+        // Same for the sheet and its backdrop: both animate in, and the scrim is only the scrim at
+        // full opacity.
+        await page.waitForTimeout(500)
         await page
           .getByPlaceholder('The question or prompt')
           .fill('What does the mitochondrion make?')

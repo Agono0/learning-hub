@@ -284,7 +284,13 @@ export function CardBrowser() {
   /** The seven bulk actions in one place: the bar runs them on the selection, the row on the filter. */
   function bulkActions(disabled: boolean) {
     return (
-      <div className="flex flex-wrap items-center gap-2">
+      // A fieldset disables every control inside it, including the three pickers that take no
+      // `disabled` prop of their own; passing the flag to the three plain buttons left Bury, Move and
+      // the two tag pickers looking live with nothing to act on.
+      <fieldset
+        disabled={disabled}
+        className={`m-0 flex flex-wrap items-center gap-2 border-0 p-0 ${disabled ? 'opacity-50' : ''}`}
+      >
         <button className="btn" disabled={disabled} onClick={() => choose({ action: 'suspend' })}>
           {t('cards.browser.action.suspend')}
         </button>
@@ -311,7 +317,7 @@ export function CardBrowser() {
         <button className="btn" disabled={disabled} onClick={() => choose({ action: 'delete' })}>
           {t('cards.browser.action.delete')}
         </button>
-      </div>
+      </fieldset>
     )
   }
 
@@ -357,9 +363,9 @@ export function CardBrowser() {
   }, [draft])
 
   return (
-    // The bottom padding is the floating button's room: the last row and the last control stay
-    // reachable instead of sitting under it.
-    <div className="space-y-4 pb-24">
+    // The bottom padding is the fixed bars' room: with a selection the bar is pinned to the bottom of
+    // the viewport, and the last row has to stay reachable above it rather than under it.
+    <div className={`space-y-4 ${selection.ids.length > 0 ? 'pb-80' : 'pb-24'}`}>
       <PageHeader title={t('cards.browser.title')} subtitle={t('cards.browser.subtitle')} />
 
       <div className="panel flex flex-wrap items-end gap-3">
@@ -482,38 +488,51 @@ export function CardBrowser() {
             {t('cards.browser.pageSizeClamped', { asked: pageSize, showing: page.data.pageSize })}
           </span>
         )}
-        <span>{t('cards.browser.selected', { n: selection.ids.length })}</span>
+        {selection.ids.length > 0 && (
+          <span>{t('cards.browser.selected', { n: selection.ids.length })}</span>
+        )}
         {hiddenSelected > 0 && (
           <span>{t('cards.browser.selectedHidden', { n: hiddenSelected })}</span>
         )}
         <button className="btn-ghost" disabled={rows.length === 0} onClick={() => selectPage()}>
           {t('cards.browser.selectAll')}
         </button>
-        <button
-          className="btn-ghost"
-          disabled={selection.ids.length === 0}
-          onClick={() => setSelection({ ids: [], anchor: null })}
-        >
-          {t('cards.browser.clearSelection')}
-        </button>
+        {selection.ids.length > 0 && (
+          <button className="btn-ghost" onClick={() => setSelection({ ids: [], anchor: null })}>
+            {t('cards.browser.clearSelection')}
+          </button>
+        )}
       </div>
 
       {/* The bulk bar: it appears when cards are selected and acts on that selection. With nothing
           selected the same controls sit under the list and act on the filter, the other scope this
           page has always had (CBR-003 rule 3), and the line above them names which one is in force. */}
       {selection.ids.length > 0 && (
-        <MotionSurface id="cards.bulk-bar">
-          <section
-            role="toolbar"
-            aria-label={t('cards.browser.bulkBar')}
-            className="panel-elevated space-y-3"
-          >
-            <p className="font-medium">
-              {t('cards.browser.bulkScopeSelection', { n: selection.ids.length })}
-            </p>
-            {bulkActions(false)}
-          </section>
-        </MotionSurface>
+        <div
+          className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-3xl"
+          // The page's `space-y-4` gives every child a 16px block margin, which pushed a fixed bar 16px
+          // off the bottom edge and left a strip of the list showing under it.
+          style={{ marginBottom: 0 }}
+        >
+          <MotionSurface id="cards.bulk-bar">
+            {/* Pinned to the bottom of the viewport, not laid into the flow: a bar that shoves the list
+              it acts on down the screen costs more than it gives. Two things had to move for that to
+              work. `panel-elevated` declares `position: relative`, which beats the `fixed` utility, so
+              the glass look is spelled out here instead; and the `fixed` class lives on the motion
+              wrapper, because a transform on an ancestor makes it the containing block for a fixed
+              child, which parked the bar halfway down the page. */}
+            <section
+              role="toolbar"
+              aria-label={t('cards.browser.bulkBar')}
+              className="space-y-2 rounded-t-2xl border border-neutral-200/80 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-12px_28px_-18px_rgba(0,0,0,0.35)] dark:border-(--hub-border) dark:bg-(--hub-panel)"
+            >
+              <p className="font-medium">
+                {t('cards.browser.bulkScopeSelection', { n: selection.ids.length })}
+              </p>
+              {bulkActions(false)}
+            </section>
+          </MotionSurface>
+        </div>
       )}
 
       {/* At phone width the row stacks instead of a table that scrolls sideways inside its own
@@ -627,14 +646,15 @@ export function CardBrowser() {
         </table>
       </div>
 
-      {selection.ids.length === 0 && (
+      {/* The filter scope only exists when the filter matched something. Rendering it over an empty
+          list put two empty messages on one screen, and the "nothing matches" line next to the
+          "pick a filter" line, which cannot both be true. */}
+      {selection.ids.length === 0 && rows.length > 0 && (
         <section className="space-y-2">
           <p className="text-sm">
-            {(page.data?.total ?? 0) > 0
-              ? t('cards.browser.bulkScopeFilter', { n: page.data?.total ?? 0 })
-              : t('cards.browser.bulkScopeNone')}
+            {t('cards.browser.bulkScopeFilter', { n: page.data?.total ?? 0 })}
           </p>
-          {bulkActions((page.data?.total ?? 0) === 0)}
+          {bulkActions(false)}
         </section>
       )}
 
@@ -729,19 +749,30 @@ export function CardBrowser() {
         </button>
       </div>
 
-      {/* Add a card: a floating action button, the pattern he named for adding something on a
-          phone. It sits above the tab bar so it never covers the last row of the list. */}
-      <Button
-        aria-label={t('cards.browser.addCard')}
-        onClick={() => {
-          setAddIssues([])
-          setNewDeckId((current) => current ?? deckId ?? decks.data?.decks[0]?.id ?? null)
-          setAdding(true)
-        }}
-        className="fixed bottom-20 end-4 z-40 size-14 rounded-full p-0 shadow-lg md:bottom-6"
-      >
-        <Plus className="size-6" aria-hidden />
-      </Button>
+      {/* Add a card, on the phone pattern he named: a round action button. It sits in its own bottom
+          rail rather than floating over the page, so it never straddles a panel's edge, and it is
+          absent in the two states that already carry an in-panel add button and when the selection bar
+          owns the bottom of the screen. */}
+      {rows.length > 0 && selection.ids.length === 0 && (
+        <div
+          className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-3xl border-t border-neutral-200/70 bg-neutral-50/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur dark:border-(--hub-border) dark:bg-(--hub-bg)/95"
+          style={{ marginBottom: 0 }}
+        >
+          <div className="flex justify-end">
+            <Button
+              aria-label={t('cards.browser.addCard')}
+              onClick={() => {
+                setAddIssues([])
+                setNewDeckId((current) => current ?? deckId ?? decks.data?.decks[0]?.id ?? null)
+                setAdding(true)
+              }}
+              className="size-14 rounded-full p-0 shadow-lg"
+            >
+              <Plus className="size-6" aria-hidden />
+            </Button>
+          </div>
+        </div>
+      )}
 
       <Sheet
         open={adding}
