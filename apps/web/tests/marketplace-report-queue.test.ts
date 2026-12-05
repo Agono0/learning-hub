@@ -339,7 +339,8 @@ describe('the review queue panel', () => {
     const classesFor = (label: string) =>
       new RegExp(`<button[^>]*class="([^"]*)"[^>]*>\\s*${label}<`).exec(html)?.[1] ?? ''
     // The most destructive action is the one that looks destructive...
-    expect(classesFor('Takedown')).toContain('bg-rose-600')
+    // The shared Button's danger variant, not a raw rose fill: the alias block owns the colour.
+    expect(classesFor('Takedown')).toContain('btn-danger')
     // ...and the common one is not the only filled button on the row.
     expect(classesFor('Hide')).toContain('btn-secondary')
     expect(classesFor('Restore')).toContain('btn-secondary')
