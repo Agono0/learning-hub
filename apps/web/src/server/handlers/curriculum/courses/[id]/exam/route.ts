@@ -28,6 +28,7 @@ import {
 import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
+import { seedFrom, shuffledIndices } from '@/ui/exercises/shuffle'
 import { notFound, routeId, type IdContext } from '../../../_shared'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -75,10 +76,46 @@ function examOf(courseId: number) {
  */
 const ANSWER_KEYS = ['answer', 'answers', 'solution', 'modelAnswer', 'why', 'explanation'] as const
 
-export function publicExercise(exercise: Exercise): Exercise {
+export function publicExercise(exercise: Exercise, key?: string): Exercise {
   const copy = { ...(exercise as unknown as Record<string, unknown>) }
-  for (const key of ANSWER_KEYS) delete copy[key]
+  for (const k of ANSWER_KEYS) delete copy[k]
+  // Three formats carry their key in a field that is not called `answer` (#2769):
+  //  - cloze: the blanks sit in the text as `{{answer}}`, so each one is sent empty;
+  //  - ordering: `items` is stored in the correct order, so it is sent shuffled;
+  //  - parsons: `lines` is the program in order and `distractors` names the wrong lines, so the
+  //    two are merged and shuffled into one pool.
+  if (exercise.type === 'cloze') {
+    copy.text = exercise.text.replace(/\{\{[^{}]+\}\}/g, '{{_}}')
+  } else if (exercise.type === 'ordering') {
+    const perm = orderingPermutation(exercise.items.length, key)
+    copy.items = perm.map((i) => exercise.items[i])
+  } else if (exercise.type === 'parsons') {
+    const pool = [...exercise.lines, ...(exercise.distractors ?? [])]
+    copy.lines = shuffledIndices(pool.length, seedFrom(`parsons:${key ?? ''}`)).map((i) => pool[i])
+    delete copy.distractors
+  }
   return copy as unknown as Exercise
+}
+
+/**
+ * The order an ordering exercise is sent in: `sent[j]` is stored item `perm[j]`. It is a pure
+ * function of the question's place in the exam, so POST rebuilds the same permutation to turn the
+ * learner's positions back into stored positions.
+ */
+export function orderingPermutation(count: number, key?: string): number[] {
+  return shuffledIndices(count, seedFrom(`ordering:${key ?? ''}`))
+}
+
+/** The learner's answer to an ordering question, with sent positions turned back into stored ones. */
+export function unshuffleAnswer(exercise: Exercise, answer: unknown, key?: string): unknown {
+  if (exercise.type !== 'ordering') return answer
+  const order = (answer as { order?: unknown } | null)?.order
+  if (!Array.isArray(order)) return answer
+  const perm = orderingPermutation(exercise.items.length, key)
+  return {
+    ...(answer as object),
+    order: order.map((v) => (Number.isInteger(v) ? (perm[v as number] ?? -1) : -1)),
+  }
 }
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
@@ -88,7 +125,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   if (!id || !exam) return notFound('exam')
   const overview = getCourseOverview(id, actorId)
   return Response.json({
-    exercises: exam.exercises.map(publicExercise),
+    exercises: exam.exercises.map((exercise, i) => publicExercise(exercise, `${id}:${i}`)),
     passScore: effectivePassMark(id, exam.passScore) ?? exam.passScore,
     minutes: exam.minutes ?? null,
     bestScore: overview?.exam?.bestScore ?? null,
@@ -117,7 +154,9 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
       { status: 409 },
     )
   }
-  const graded = exam.exercises.map((exercise, i) => gradeExercise(exercise, answers[i]))
+  const graded = exam.exercises.map((exercise, i) =>
+    gradeExercise(exercise, unshuffleAnswer(exercise, answers[i], `${id}:${i}`)),
+  )
   const passScore = effectivePassMark(id, exam.passScore) ?? exam.passScore
   const { score, passed } = recordExamAttempt(
     id,
