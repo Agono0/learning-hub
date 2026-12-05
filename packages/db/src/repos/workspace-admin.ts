@@ -1644,7 +1644,11 @@ export function acceptInvite(
   input: {
     token: string
     signedInEmail: string | null
-    acceptedBy: string
+    /**
+     * Ignored. Older clients still send a free string here (the shipped screen sent 'self'); who
+     * accepted is now what the server knows: the verified account and the member row (#3934).
+     */
+    acceptedBy?: string
     /** The account accepting the invite. The seat is bound to it so a session can speak for it. */
     actorId?: string | null
   },
@@ -1778,14 +1782,25 @@ export function acceptInvite(
         })
         .run()
     }
+    // Who accepted is written from what the server holds, never from the request: the verified
+    // account (or the one the returning seat already had), the member row, and the address the
+    // invite was issued to, which is the address that member row carries.
+    const acceptedActorId = input.actorId ?? previous?.actorId ?? null
     tx.update(workspaceInvites)
-      .set({ acceptedAt: now, acceptedBy: input.acceptedBy })
+      .set({
+        acceptedAt: now,
+        acceptedBy: invite.email,
+        acceptedByActorId: acceptedActorId,
+        acceptedMemberId: memberId,
+        acceptedBySource: 'verified',
+      })
       .where(eq(workspaceInvites.id, invite.id))
       .run()
+    const auditActor = acceptedActorId ?? memberId
     bumpAccess(tx, invite.workspaceId)
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: invite.workspaceId,
-      actor: input.acceptedBy,
+      actor: auditActor,
       action: 'invite.accepted',
       target: invite.id,
       newValue: { memberId, role: invite.role, outcome: decision.outcome },
@@ -1793,7 +1808,7 @@ export function acceptInvite(
     })
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: invite.workspaceId,
-      actor: input.acceptedBy,
+      actor: auditActor,
       action: 'member.joined',
       target: memberId,
       newValue: { role: invite.role, via: 'invite' },
