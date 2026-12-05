@@ -1331,7 +1331,13 @@ export function FocusLifecycle({
     // The legacy running panel owns the clock; this bar adds the
     // lifecycle actions (break, discard) next to it.
     return (
-      <div className="flex flex-wrap items-center justify-center gap-2">
+      // The bar carries a test id: the browser spec drives break, discard and notes from here, and
+      // the class that used to find it (`border-rose-300` on the discard button) was a raw status
+      // colour the token migration replaced. A hook that names the bar cannot drift with a palette.
+      <div
+        data-testid="focus-running-bar"
+        className="flex flex-wrap items-center justify-center gap-2"
+      >
         {windowNote && (
           <p className="w-full text-center text-xs text-tertiary" role="status">
             {t('focBlockStart.outsideWindow')}
