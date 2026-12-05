@@ -322,3 +322,20 @@ it('library governance refuses to record answers in another workspace', async ()
   )
   expect(res.status).toBe(403)
 })
+
+it('the owner is not the cross-tenant case: their own session may name an id with no row', async () => {
+  // The seat stops a pinned caller crossing a boundary. The owner's session holds the install, so
+  // an id a lane names with content behind it but no `workspaces` row is still the owner's own; the
+  // owner's key is pinned all the same and is refused below.
+  const index = await import('@/server/handlers/automation-index/route')
+  const own = await index.GET(
+    new Request('http://localhost/api/automation-index?workspaceId=ws-seat-unseated', {
+      headers: ownerHeaders(),
+    }),
+  )
+  expect(own.status).toBe(200)
+  expect((await own.json()).rules).toEqual([])
+
+  const keyed = await index.GET(get('/api/automation-index?workspaceId=ws-seat-unseated'))
+  expect(keyed.status).toBe(403)
+})
