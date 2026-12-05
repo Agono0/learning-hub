@@ -3,7 +3,7 @@
   "assets": [
     {
       "path": "apps/native/icon.svg",
-      "hash": "66872347eab1c5a1724de03be5e013bff5f98322b5d020fc69aa242cdd55d108",
+      "hash": "35a3d9a5a3b6c1a3ce36e76ca415eb2ca3b38b8b58c5af37c970cc91b4a12058",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -13,7 +13,7 @@
     },
     {
       "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
-      "hash": "6effcaeba7fe1ed174982c2dd706b29d6903a462a96c172c7d71171ee44c5291",
+      "hash": "320e552422179b81dae014ee6cc00561bd6e7455767b28f5518b8862a8c7987c",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -23,7 +23,7 @@
     },
     {
       "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png",
-      "hash": "02a5a9f4266e85ca80b881462549a4ea3aaecbb1e09bdd68d299db3aa9219c8f",
+      "hash": "7a9ae0632bfe5b28a1e6e9a7b38982fef62be07c95de46c26bd4f901ac6b9753",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -32,17 +32,8 @@
       "originCommit": "e6ce2d65e"
     },
     {
-      "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-hdpi/ic_launcher_monochrome.png",
-      "hash": "caec3ba7335b154551a1b2b1748d4b84ec65bebccd1c40b1de4b935484aabaa7",
-      "kind": "icon",
-      "licence": "UNREVIEWED",
-      "author": "UNREVIEWED",
-      "source": "UNREVIEWED",
-      "addedAt": "2026-12-05"
-    },
-    {
       "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png",
-      "hash": "513af261f01a5dd89ae8eca927b59da90e51b7e80879c3dd0192e70312fd2fcd",
+      "hash": "320e552422179b81dae014ee6cc00561bd6e7455767b28f5518b8862a8c7987c",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -52,7 +43,7 @@
     },
     {
       "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-mdpi/ic_launcher.png",
-      "hash": "429a92855c2e3f9287586e22cea7ebdeec4d0001935736e5188667dc26cc2b86",
+      "hash": "75322a261ba38a23a25647af0d1298f204f3b3fafd317b8122a1b9a1f38284ff",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -62,7 +53,7 @@
     },
     {
       "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png",
-      "hash": "cca1df1fa84d1666aa29c4be413381fe88c678bed684965c22bd9ddc9a38aacb",
+      "hash": "2425d59d27578f75ca97d31d9ae8385898badce3d6a1774bfc2f0fd191dc12c7",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -71,17 +62,8 @@
       "originCommit": "e6ce2d65e"
     },
     {
-      "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-mdpi/ic_launcher_monochrome.png",
-      "hash": "f2ca5c35a975326e93e9f27c939ae53c80111d7d2933c97217e681ebf7e92505",
-      "kind": "icon",
-      "licence": "UNREVIEWED",
-      "author": "UNREVIEWED",
-      "source": "UNREVIEWED",
-      "addedAt": "2026-12-05"
-    },
-    {
       "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png",
-      "hash": "708072a334a25db13e7b3752ec33a523755308d7ad56d3c322c8aaa9d93cc46c",
+      "hash": "75322a261ba38a23a25647af0d1298f204f3b3fafd317b8122a1b9a1f38284ff",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -91,7 +73,7 @@
     },
     {
       "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png",
-      "hash": "8d9b264658ac2087a619c01b486de7eb29382a765231d42a720b02f89d125202",
+      "hash": "44e5c3dc1dfb392f65e3dbcc9b986d30f10dd95b57e306657e56281b572fa684",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -101,7 +83,7 @@
     },
     {
       "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png",
-      "hash": "8b20c65b6f0f0fe15a2560c9abef3f8f7b11b03cafa9242dad22ef5c0557dc3a",
+      "hash": "b1d19b8b78d0ed6903dd35b7640afba29b4cf02f3780e0d1cd46d9ebcbc93695",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -110,17 +92,8 @@
       "originCommit": "e6ce2d65e"
     },
     {
-      "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xhdpi/ic_launcher_monochrome.png",
-      "hash": "484a512fe6709380a2a3d32a5268fc6813e0c64d786804e2a7ed84d9e1891ed4",
-      "kind": "icon",
-      "licence": "UNREVIEWED",
-      "author": "UNREVIEWED",
-      "source": "UNREVIEWED",
-      "addedAt": "2026-12-05"
-    },
-    {
       "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png",
-      "hash": "43485c83472f1963ca7065a0d1c3a2e05b4a5225aebddc3f5dd9d389960752c9",
+      "hash": "44e5c3dc1dfb392f65e3dbcc9b986d30f10dd95b57e306657e56281b572fa684",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -130,7 +103,7 @@
     },
     {
       "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
-      "hash": "fe259cecadfff4e0b63cc24368349d10e5d488d49ae4d8fc8f87eefd999e61ef",
+      "hash": "0b250fc4451dfd1e5a41128234d93225726a2984448b0b966af25677b167d8de",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -140,7 +113,7 @@
     },
     {
       "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png",
-      "hash": "3cdf02f050db858dda3fb78c149ece6ff65942cdfb88971136b8eae01122c4c2",
+      "hash": "ab9397c9827aef4b3a1f1f917fc722d54abcf26488880c8bf9c724d1e59ab905",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -149,17 +122,8 @@
       "originCommit": "e6ce2d65e"
     },
     {
-      "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_monochrome.png",
-      "hash": "dc4c74922e56b0b646d7284c0be5b4be030bcf1a1d02876e0e779447b4cd492b",
-      "kind": "icon",
-      "licence": "UNREVIEWED",
-      "author": "UNREVIEWED",
-      "source": "UNREVIEWED",
-      "addedAt": "2026-12-05"
-    },
-    {
       "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png",
-      "hash": "58e98e1a638161aeff87f9d9046103e1bba628b0e26f7b598dee83ea00852d36",
+      "hash": "0b250fc4451dfd1e5a41128234d93225726a2984448b0b966af25677b167d8de",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -169,7 +133,7 @@
     },
     {
       "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
-      "hash": "d47a4d3200c7bbe462f7a6f081e499dcaf71ecadc22b237a6d0b9e25e80d80d0",
+      "hash": "dae1ff05b101efea50e4b622fe6a3af8ba8f761162fa7c4fd864adc7cb39eeac",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -179,7 +143,7 @@
     },
     {
       "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png",
-      "hash": "ceb37baecee9f2b5929f7e495e22914054332e0c395f731089952f0d3bc3392b",
+      "hash": "27cf0cdbc78bec8b9a14eaedb084c541a3c191fe5db89766e831fbfd21ce955d",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -188,17 +152,8 @@
       "originCommit": "e6ce2d65e"
     },
     {
-      "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_monochrome.png",
-      "hash": "b9d64a360c923ec912a9bb5b14f8fc0fd818ca3a47bdb396d0e5c93b76856c5a",
-      "kind": "icon",
-      "licence": "UNREVIEWED",
-      "author": "UNREVIEWED",
-      "source": "UNREVIEWED",
-      "addedAt": "2026-12-05"
-    },
-    {
       "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png",
-      "hash": "44c49e720cf631bb66628e3f00dc0b5880e969078ccd22ee87580849ea901345",
+      "hash": "dae1ff05b101efea50e4b622fe6a3af8ba8f761162fa7c4fd864adc7cb39eeac",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -208,7 +163,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/128x128.png",
-      "hash": "7421d3f8a8e8855496fbc00b9bd022ef23a880c185f485073a49035ccfed6112",
+      "hash": "5982742084b8b6373d35a7da2bdf9dacc67f73352ca390f01c024fb787e4ba95",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -218,7 +173,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/128x128@2x.png",
-      "hash": "00f5db21a547ac15bb87f32764bbab72c450545ebfdc74e95fb6203272479463",
+      "hash": "01e1fc2cd780755597e45215ede146e214be0930cc37a0372b20955882ff109e",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -228,7 +183,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/32x32.png",
-      "hash": "f631083ded804a7abc803cc55b373199fa4eeff79a0d71697558e564f83ea550",
+      "hash": "5e5e1b270029cf23dcedab9e5798cc364ad661c1640b5bc9e670046194afd938",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -238,7 +193,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/64x64.png",
-      "hash": "b89956e499f20f8700de26ae2a8aacd1d5ff7a6be971e403bdd33450905d0567",
+      "hash": "21a75c666b1eee20bca0d01d0e57c189f8a65c467ff25661bc182b1fd20cb514",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -248,7 +203,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/Square107x107Logo.png",
-      "hash": "98a4d3a831742eef43e74aad4b1205ef51574ba8e0b4afbf21bc82cba2c983b2",
+      "hash": "b03b1fde45048fae7b5c9e6a4a68a067d62fdab3d0be3610b56b0c338ccc5ca3",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -258,7 +213,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/Square142x142Logo.png",
-      "hash": "d4123d154d4ac2c4e0a12ad3af985d76b0605680cc1a9313c54d43fbe4b7452a",
+      "hash": "6f26f20e486e1108f626fb1cf72535ad82d838b00905d1fbc7550733e071b7c7",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -268,7 +223,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/Square150x150Logo.png",
-      "hash": "fb8fc2577551f7f57877395fda533d1fab678ddffb4388502eab85b2166e86f8",
+      "hash": "2d12ca84d97d26ebd333bbe5952e6b99846c0950f0b623a1f46e4a492157f9fe",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -278,7 +233,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/Square284x284Logo.png",
-      "hash": "fad5d4d10bc60f66a98e84a7dc908813d490abbba4a488241a8183b345357bf4",
+      "hash": "1dbf8fe395e49ed92719399cfe5d4a67e67d28957c14498dd6c66d1dc7ba21c2",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -288,7 +243,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/Square30x30Logo.png",
-      "hash": "367c232ad425918f84e7695ec29fe3d6cb617c6986937b800be31ea2bb66a0d6",
+      "hash": "6da0a88c3dc9c2009a8150d2e06415b7db2bde625b130993d31ca73580f54bad",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -298,7 +253,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/Square310x310Logo.png",
-      "hash": "7f05d9a384d2037f65e4ada608d1ff1fd71eea1d9d082d2939541928afb716f9",
+      "hash": "745efb6d0a7fa9ab836774b8f7d4635189e756be5723ed65717425e2613b796a",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -308,7 +263,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/Square44x44Logo.png",
-      "hash": "09e0388a8f2bda7f6af85d23a1a397fa8b5651007cc297edd880f3d6a2d1177b",
+      "hash": "fb4c3e2c036f07a48a4b9e7698cbbf1de30e11ba0f419103efd585b9642c01c5",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -318,7 +273,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/Square71x71Logo.png",
-      "hash": "11d3993a4a910d2abfaec0c0c043e79af0fc46e71995f124678211226991e084",
+      "hash": "9ceb56d48edeccceadce595976cca605393f2346052aa43e7dd7317eb97d0922",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -328,7 +283,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/Square89x89Logo.png",
-      "hash": "3b58a124fa359f2343bf759e8503e6a0ae0b648fc1730df04b2726c111348a4f",
+      "hash": "08fc0a0b0fdd3dc516a89663d8a1e4b34fe0cb2818656b53d0915163a97dbe7a",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -338,7 +293,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/StoreLogo.png",
-      "hash": "f59785aa3011494f9c6081ff53dd3140091c84ce87019531f795fa710b32ad61",
+      "hash": "c3ea0cae1016d7b44d3c62c46589305ab832460565910a7e116aa66de8c9b683",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -348,7 +303,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/android/mipmap-hdpi/ic_launcher.png",
-      "hash": "6effcaeba7fe1ed174982c2dd706b29d6903a462a96c172c7d71171ee44c5291",
+      "hash": "ae9a585de685bb40da11d8fd76abfacdd5d61ed32b8a0b2332b25e87c10f1975",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -358,7 +313,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/android/mipmap-hdpi/ic_launcher_foreground.png",
-      "hash": "02a5a9f4266e85ca80b881462549a4ea3aaecbb1e09bdd68d299db3aa9219c8f",
+      "hash": "5f6c89c9d4ae5ce6f84edc5adff2937f0c289ae91ddb007b75b4c05b5a847786",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -367,17 +322,8 @@
       "originCommit": "e6ce2d65e"
     },
     {
-      "path": "apps/native/src-tauri/icons/android/mipmap-hdpi/ic_launcher_monochrome.png",
-      "hash": "caec3ba7335b154551a1b2b1748d4b84ec65bebccd1c40b1de4b935484aabaa7",
-      "kind": "icon",
-      "licence": "UNREVIEWED",
-      "author": "UNREVIEWED",
-      "source": "UNREVIEWED",
-      "addedAt": "2026-12-05"
-    },
-    {
       "path": "apps/native/src-tauri/icons/android/mipmap-hdpi/ic_launcher_round.png",
-      "hash": "513af261f01a5dd89ae8eca927b59da90e51b7e80879c3dd0192e70312fd2fcd",
+      "hash": "760cd9d41c432c7bffd776d8fbdbaf71a700a3a8e80addba081d26a40da7e275",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -387,7 +333,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/android/mipmap-mdpi/ic_launcher.png",
-      "hash": "429a92855c2e3f9287586e22cea7ebdeec4d0001935736e5188667dc26cc2b86",
+      "hash": "0d127468eee2ab544bab2e3ce3e21748442b97ef7391d17cc6f7fab8a13c5125",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -397,7 +343,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/android/mipmap-mdpi/ic_launcher_foreground.png",
-      "hash": "cca1df1fa84d1666aa29c4be413381fe88c678bed684965c22bd9ddc9a38aacb",
+      "hash": "076404131ecb3bd3f9c34ca5f52f7f3193d1c5e55a446ee6f337f86c5fac8ebb",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -406,17 +352,8 @@
       "originCommit": "e6ce2d65e"
     },
     {
-      "path": "apps/native/src-tauri/icons/android/mipmap-mdpi/ic_launcher_monochrome.png",
-      "hash": "f2ca5c35a975326e93e9f27c939ae53c80111d7d2933c97217e681ebf7e92505",
-      "kind": "icon",
-      "licence": "UNREVIEWED",
-      "author": "UNREVIEWED",
-      "source": "UNREVIEWED",
-      "addedAt": "2026-12-05"
-    },
-    {
       "path": "apps/native/src-tauri/icons/android/mipmap-mdpi/ic_launcher_round.png",
-      "hash": "708072a334a25db13e7b3752ec33a523755308d7ad56d3c322c8aaa9d93cc46c",
+      "hash": "8ed7f5622ff2e2fca65e8ea9204c29a34f8081e1569481902a6a2e5bc375040c",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -426,7 +363,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/android/mipmap-xhdpi/ic_launcher.png",
-      "hash": "8d9b264658ac2087a619c01b486de7eb29382a765231d42a720b02f89d125202",
+      "hash": "6141f18f6dec4eb37d60c25b716af611439199feeea322f1ded72673e17f8499",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -436,7 +373,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/android/mipmap-xhdpi/ic_launcher_foreground.png",
-      "hash": "8b20c65b6f0f0fe15a2560c9abef3f8f7b11b03cafa9242dad22ef5c0557dc3a",
+      "hash": "df05ebba375ed4cf82f92f96c3f64b7b7439fbcd04a83d49d0c5ed5b5740bb53",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -445,17 +382,8 @@
       "originCommit": "e6ce2d65e"
     },
     {
-      "path": "apps/native/src-tauri/icons/android/mipmap-xhdpi/ic_launcher_monochrome.png",
-      "hash": "484a512fe6709380a2a3d32a5268fc6813e0c64d786804e2a7ed84d9e1891ed4",
-      "kind": "icon",
-      "licence": "UNREVIEWED",
-      "author": "UNREVIEWED",
-      "source": "UNREVIEWED",
-      "addedAt": "2026-12-05"
-    },
-    {
       "path": "apps/native/src-tauri/icons/android/mipmap-xhdpi/ic_launcher_round.png",
-      "hash": "43485c83472f1963ca7065a0d1c3a2e05b4a5225aebddc3f5dd9d389960752c9",
+      "hash": "19e66c7cf586173edb57d7feb0dcaf15388729aeb5076963621e7b39edfb71b0",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -465,7 +393,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/android/mipmap-xxhdpi/ic_launcher.png",
-      "hash": "fe259cecadfff4e0b63cc24368349d10e5d488d49ae4d8fc8f87eefd999e61ef",
+      "hash": "e071c3c6b7e548e008ef5e38713f7445130e43936d30e9f832444b5a370d92f0",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -475,7 +403,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_foreground.png",
-      "hash": "3cdf02f050db858dda3fb78c149ece6ff65942cdfb88971136b8eae01122c4c2",
+      "hash": "e5a0104b7ae8334664f42020c8ed6e42cb0b655f8c353371c455f882bc36504a",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -484,17 +412,8 @@
       "originCommit": "e6ce2d65e"
     },
     {
-      "path": "apps/native/src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_monochrome.png",
-      "hash": "dc4c74922e56b0b646d7284c0be5b4be030bcf1a1d02876e0e779447b4cd492b",
-      "kind": "icon",
-      "licence": "UNREVIEWED",
-      "author": "UNREVIEWED",
-      "source": "UNREVIEWED",
-      "addedAt": "2026-12-05"
-    },
-    {
       "path": "apps/native/src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_round.png",
-      "hash": "58e98e1a638161aeff87f9d9046103e1bba628b0e26f7b598dee83ea00852d36",
+      "hash": "0a84ac8201a09ca076113029c46404526046685107dbd4150f665cc946cdbf71",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -504,7 +423,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher.png",
-      "hash": "d47a4d3200c7bbe462f7a6f081e499dcaf71ecadc22b237a6d0b9e25e80d80d0",
+      "hash": "8c34fe12eada2fa2c28947b9f7adcf98a48ef70cc67462bca84d14f34cce4e36",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -514,7 +433,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_foreground.png",
-      "hash": "ceb37baecee9f2b5929f7e495e22914054332e0c395f731089952f0d3bc3392b",
+      "hash": "93b2476728313fa601aab8b418e797266cccdd5af1b40fc48d73cbec2f25312d",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -523,17 +442,8 @@
       "originCommit": "e6ce2d65e"
     },
     {
-      "path": "apps/native/src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_monochrome.png",
-      "hash": "b9d64a360c923ec912a9bb5b14f8fc0fd818ca3a47bdb396d0e5c93b76856c5a",
-      "kind": "icon",
-      "licence": "UNREVIEWED",
-      "author": "UNREVIEWED",
-      "source": "UNREVIEWED",
-      "addedAt": "2026-12-05"
-    },
-    {
       "path": "apps/native/src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_round.png",
-      "hash": "44c49e720cf631bb66628e3f00dc0b5880e969078ccd22ee87580849ea901345",
+      "hash": "a09ca4935a812bbe6391525c97f0b7819322093c04f157383c15030aa9125434",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -543,7 +453,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/icon.icns",
-      "hash": "8ea8d7bea3ced65abad67d7e2ae84b9dd42d279fdfb8da4cc58197181b25d3d0",
+      "hash": "cd88645948d9bb591d13b8f2f88afd164e47690e0feef5afd7e6f2cd1be31f39",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -553,7 +463,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/icon.ico",
-      "hash": "367fe37fb52bb621a9800cfc66dfc50eb2a9d91179ba7a386abe26eb869ae5bd",
+      "hash": "cc1e1e322554e5012b9a9bc6ccc009b85a18d6dd255b7a3ef2c8a0e1f552c28e",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -563,7 +473,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/icon.png",
-      "hash": "3c477eb4877f284f1714064ee5a3ba866e8b9a7f8151186f67f433d680f0f26c",
+      "hash": "3f845eab69069db5131983a367e648892d8706b45877da437a71c5757e8035fc",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -573,7 +483,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/ios/AppIcon-20x20@1x.png",
-      "hash": "b029c55f6feff2f64339d07a6cebf640df2a4e085df555302efa5770dffa88a1",
+      "hash": "3d99da984ff947aec7a09ca1a9b85cbc8bc78eb28029a3cd59d236e54f8d281b",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -583,7 +493,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/ios/AppIcon-20x20@2x-1.png",
-      "hash": "c8853f532672aaf2a33b6c56847c5901c5192e2205b6f6efde6f7bcbb0d84b04",
+      "hash": "0dc1e9450eda304e65fcf160c8a036803a65ad8202955120b0b5d55606962eb9",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -593,7 +503,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/ios/AppIcon-20x20@2x.png",
-      "hash": "c8853f532672aaf2a33b6c56847c5901c5192e2205b6f6efde6f7bcbb0d84b04",
+      "hash": "0dc1e9450eda304e65fcf160c8a036803a65ad8202955120b0b5d55606962eb9",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -603,7 +513,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/ios/AppIcon-20x20@3x.png",
-      "hash": "4507ebcf787f18692f499f10ad41e0a8c7c4c24ab86742646c1e86b776ebe205",
+      "hash": "51dbf0018130d638da72257c522c9939c2cdee7fe160e83ac8abb423c8f880fb",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -613,7 +523,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/ios/AppIcon-29x29@1x.png",
-      "hash": "f667628fd908f6782fcee33383afcd145428fd75e9968e807b8ec013d7c3e01a",
+      "hash": "7c6381259cdfec2d3caecec1044082da18c9a1edff7e19de5872086147e1f1fe",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -623,7 +533,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/ios/AppIcon-29x29@2x-1.png",
-      "hash": "90d875fe66d503a12b236071fe211306a140ba38bf6005b9f5c0fb7b20a79b11",
+      "hash": "a31656bb54ab2d85416cab395b4479f4cd575b2f5b83d471d1ed4d41f2fe03db",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -633,7 +543,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/ios/AppIcon-29x29@2x.png",
-      "hash": "90d875fe66d503a12b236071fe211306a140ba38bf6005b9f5c0fb7b20a79b11",
+      "hash": "a31656bb54ab2d85416cab395b4479f4cd575b2f5b83d471d1ed4d41f2fe03db",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -643,7 +553,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/ios/AppIcon-29x29@3x.png",
-      "hash": "d9c51a0c4a2b597013747a701a5e637d04d011b26d31001c8e747f48223ff17b",
+      "hash": "519ba563c90391b8b53e8e1c1b38d7f318a0c049aa1c41409ad3c51328a274e0",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -653,7 +563,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/ios/AppIcon-40x40@1x.png",
-      "hash": "c8853f532672aaf2a33b6c56847c5901c5192e2205b6f6efde6f7bcbb0d84b04",
+      "hash": "0dc1e9450eda304e65fcf160c8a036803a65ad8202955120b0b5d55606962eb9",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -663,7 +573,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/ios/AppIcon-40x40@2x-1.png",
-      "hash": "674961bc8f77ac8bd39cde60168d25da1203893d24de11aeea188f676faab41f",
+      "hash": "8aee6ae6a21a9daf11be930289ae35c21e1cf73e213f48d58130e8244eef29ce",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -673,7 +583,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/ios/AppIcon-40x40@2x.png",
-      "hash": "674961bc8f77ac8bd39cde60168d25da1203893d24de11aeea188f676faab41f",
+      "hash": "8aee6ae6a21a9daf11be930289ae35c21e1cf73e213f48d58130e8244eef29ce",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -683,7 +593,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/ios/AppIcon-40x40@3x.png",
-      "hash": "0c872fd403fd258af6b2899100c1a7b55a1e467725342cebc3224998609040db",
+      "hash": "eb7c3179d82aa57d8e002d4efdf7373afd8d12cd3661d041821c1b816bea2ce5",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -693,7 +603,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/ios/AppIcon-512@2x.png",
-      "hash": "dcf6538576ada0632000b05b71fe543454c3e0b757f2c862f35fdbc07a9fe4ff",
+      "hash": "ece05d287a65498a343d70d9d55f37d6045ba29d1401d249672c6b0557e5f3fc",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -703,7 +613,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/ios/AppIcon-60x60@2x.png",
-      "hash": "0c872fd403fd258af6b2899100c1a7b55a1e467725342cebc3224998609040db",
+      "hash": "eb7c3179d82aa57d8e002d4efdf7373afd8d12cd3661d041821c1b816bea2ce5",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -713,7 +623,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/ios/AppIcon-60x60@3x.png",
-      "hash": "e5c0d87d17e17f63fb9f1118f4ff1f2d8cbe1a956c8321f6686c79fcb324217f",
+      "hash": "644084c2ed73a997224a62609f46a17ba1dfd6f6e83a7f49759af87773d99bcd",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -723,7 +633,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/ios/AppIcon-76x76@1x.png",
-      "hash": "59f94a7e9f9a192cb17304aa76de18bc738cc726d1170ef6591d40e3055b34f1",
+      "hash": "71f1bf79bc5402dd946b861fc3400199e64f522b5ee7a436a28c3be89a7c568f",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -733,7 +643,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/ios/AppIcon-76x76@2x.png",
-      "hash": "dbef327422ef17e1c2f65195e76c906d571826474e103cc8946af09432d03088",
+      "hash": "2354db36c7974615ae42a2540c11bcdba56d770443c91f3e87e1aa06709bc117",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -743,7 +653,7 @@
     },
     {
       "path": "apps/native/src-tauri/icons/ios/AppIcon-83.5x83.5@2x.png",
-      "hash": "ef85df0e302139ece3a1fce9a76098c79efc136e49651eec9a22d18a5a0b4fc5",
+      "hash": "e60e3332b37695767c0b32dacd0372ec2d7d66d930227c30df74895a86bf98a1",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -753,7 +663,7 @@
     },
     {
       "path": "apps/web/public/apple-touch-icon.png",
-      "hash": "e5c0d87d17e17f63fb9f1118f4ff1f2d8cbe1a956c8321f6686c79fcb324217f",
+      "hash": "c497667091a8e9f8a15c577976cd34ffede776e2bec6523c2721b9b8cf3df70d",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -763,7 +673,7 @@
     },
     {
       "path": "apps/web/public/icon-192.png",
-      "hash": "13ab2dc58af2e6a1682947735d866302267ca19939a408ad79989958bf15c47e",
+      "hash": "e4a38f5b75d2358048b57adc3371c0c4406d2ec30d8104f2139c99e656078bf8",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -773,7 +683,7 @@
     },
     {
       "path": "apps/web/public/icon-32.png",
-      "hash": "f631083ded804a7abc803cc55b373199fa4eeff79a0d71697558e564f83ea550",
+      "hash": "5c8091765823b700f62edbbb4aa964e3b58341d6b3ce80b007a48a821012be2a",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -783,7 +693,7 @@
     },
     {
       "path": "apps/web/public/icon-512.png",
-      "hash": "524852bd108fef3b1f3e25eaedb2b792b117fbb271958c3411507dc0e3197d51",
+      "hash": "2eaa357e55adbff513cd5b03b1429f500327a558b146d3b84af76197227ae829",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -793,7 +703,7 @@
     },
     {
       "path": "apps/web/public/icon.svg",
-      "hash": "8709df6d4ff663059f9389ae46910e62ea25c8db9794bc77732baad598679802",
+      "hash": "c896ea841365f001ba2db2e446f4107272df856dbc22c656c1ec8f56a0e9de77",
       "kind": "icon",
       "licence": "original",
       "author": "Learning Hub project",
@@ -802,7 +712,7 @@
       "originCommit": "8373bef47"
     }
   ],
-  "noticesEntryCount": 1023,
+  "noticesEntryCount": 994,
   "notices": [
     {
       "name": "@axe-core/playwright",
