@@ -21,7 +21,10 @@ const bodySchema = z
 export const POST = withRoute(async (req: Request, ctx: Context) => {
   const principal = requirePrincipal(req, { allowMember: true })
   const { id: pageId, requestId } = await ctx.params
-  pageScope(req)
+  // LH-AUTH: deciding writes a direct share row on the page, so it takes the capability that governs
+  // granting access (the list route asks the same), not a read. A viewer holds `content.read` and
+  // could otherwise approve their own request at any level.
+  pageScope(req, 'sharing.invite')
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
     const request = getAccessRequest(requestId)
