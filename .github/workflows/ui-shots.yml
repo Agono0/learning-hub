@@ -9,16 +9,29 @@
 # result, the dates studio or the packs screen existed anywhere. The specs in tests/ui that these
 # runs drive are the ones that produce them.
 #
-# Triggered by hand, and on a push to a section or slice branch, so the shots for a branch exist as
-# soon as the branch does.
+# Triggered by hand, on a push to main, on a push to a section or slice branch, and on a pull request
+# that touches what the specs drive. main and pull_request were missing until #1458: the shards were
+# reported red on main while this file listened only to section and slice branches, so nothing ever
+# ran there - and the workflow itself was disabled on top of that. A check nobody can reach reports
+# nothing, and "unmeasurable" is not "green".
 name: UI shots
 
 on:
   workflow_dispatch:
   push:
     branches:
+      - main
       - 'feat/section-*'
       - 'slice/**'
+  # A pull request runs it only when it touches what the specs drive, so the shots stay evidence
+  # rather than a 60-minute tax on every pull request.
+  pull_request:
+    paths:
+      - 'apps/web/src/**'
+      - 'apps/web/tests/ui/**'
+      - 'apps/web/playwright.shots.config.ts'
+      - 'packages/core/src/**'
+      - '.github/workflows/ui-shots.yml'
 
 permissions:
   contents: read
