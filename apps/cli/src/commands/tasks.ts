@@ -8,15 +8,9 @@
  *   tasks reopen <id>
  *   tasks track <id> <minutes>
  */
-import { TaskDomainError, createTaskInputSchema, taskPrioritySchema } from '@learning-hub/core'
-import {
-  completeTaskItem,
-  createTaskItem,
-  getTaskItem,
-  listTaskItems,
-  reopenTaskItem,
-  trackTaskTime,
-} from '@learning-hub/db'
+import { TaskDomainError, taskPrioritySchema } from '@learning-hub/core/tasks/shared'
+import { createTaskInputSchema } from '@learning-hub/core/tasks/index'
+import { completeTaskItem, createTaskItem, getTaskItem, listTaskItems, reopenTaskItem, trackTaskTime } from '@learning-hub/db/repos/tasks'
 import { panel } from './ui'
 import type { RegisteredCommand } from './registry'
 import { FlagError } from '@learning-hub/core/platform-cli-flags/index'

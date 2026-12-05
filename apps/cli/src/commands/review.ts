@@ -6,8 +6,9 @@
  */
 import { createInterface } from 'node:readline/promises'
 import { stdin, stdout } from 'node:process'
-import { dueQueue, executeReview } from '@learning-hub/db'
-import { type Grade } from '@learning-hub/core'
+import { dueQueue } from '@learning-hub/db/repos/fsrs'
+import { executeReview } from '@learning-hub/db/review-service'
+import { type Grade } from '@learning-hub/core/types'
 import { bar, panel, renderCard } from './ui'
 import type { RegisteredCommand } from './registry'
 

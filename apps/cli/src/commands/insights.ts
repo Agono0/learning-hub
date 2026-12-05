@@ -5,8 +5,8 @@
  * (repos/insights) and `computeLearningInsights` (core), so the numbers and the
  * sentences here are the ones the app shows, not a second implementation.
  */
-import { computeLearningInsights, insightReportLines } from '@learning-hub/core'
-import { loadInsightInput } from '@learning-hub/db'
+import { computeLearningInsights, insightReportLines } from '@learning-hub/core/insights'
+import { loadInsightInput } from '@learning-hub/db/repos/insights'
 import { numFlag } from '../flags'
 import { panel } from './ui'
 import type { RegisteredCommand } from './registry'

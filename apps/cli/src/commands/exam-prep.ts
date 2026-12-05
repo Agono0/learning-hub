@@ -5,7 +5,7 @@
  * exam_prep_plan tool (repos/exam-prep.runExamPrep). The assumptions print
  * under the numbers and ride along in `--json`.
  */
-import { runExamPrep, type ExamPrepQuery } from '@learning-hub/db'
+import { runExamPrep, type ExamPrepQuery } from '@learning-hub/db/repos/exam-prep'
 import { panel } from './ui'
 import type { RegisteredCommand } from './registry'
 

@@ -4,7 +4,7 @@
  * Built-in command groups live in ./commands/*.ts and are concatenated in
  * ../index.ts next to the plugin contributions.
  */
-import type { CliCommandContribution } from '@learning-hub/core'
+import type { CliCommandContribution } from '@learning-hub/core/plugin'
 
 /** One dispatchable command: a built-in or a plugin's CliCommandContribution. */
 export interface RegisteredCommand extends CliCommandContribution {

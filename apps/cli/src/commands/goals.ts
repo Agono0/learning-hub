@@ -11,16 +11,7 @@
  *                   | plan pause <planId> | plan resume <planId> | plan delete <planId>
  */
 import { limitFlag, optNumFlag } from '../flags'
-import {
-  createGoal,
-  createIfThenPlan,
-  deleteGoal,
-  deleteIfThenPlan,
-  listGoals,
-  listIfThenPlans,
-  updateGoal,
-  updateIfThenPlan,
-} from '@learning-hub/db'
+import { createGoal, createIfThenPlan, deleteGoal, deleteIfThenPlan, listGoals, listIfThenPlans, updateGoal, updateIfThenPlan } from '@learning-hub/db/repos/goals'
 import { panel } from './ui'
 import type { RegisteredCommand } from './registry'
 

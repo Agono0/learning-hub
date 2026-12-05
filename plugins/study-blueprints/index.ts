@@ -12,7 +12,7 @@
  * installed in the browser on /blueprints (browser storage); the two are not
  * synced. Bad files are skipped with a log line and never stop the host.
  */
-import { definePlugin } from '@learning-hub/core'
+import { definePlugin } from '@learning-hub/core/plugin'
 import { bootBlueprints } from '../../packages/core/src/blueprint'
 import { createNodeBlueprintSource } from './node-source'
 

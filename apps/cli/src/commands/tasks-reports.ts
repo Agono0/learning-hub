@@ -9,15 +9,8 @@
  *
  * Usage errors exit 2, unknown ids exit 1.
  */
-import {
-  createTaskViewRow,
-  deleteTaskViewRow,
-  finishDay,
-  listMetricDays,
-  listTaskViews,
-  upsertMetricDay,
-  worklogRollup,
-} from '@learning-hub/db'
+import { createTaskViewRow, deleteTaskViewRow, listMetricDays, listTaskViews, upsertMetricDay } from '@learning-hub/db/repos/tasks'
+import { finishDay, worklogRollup } from '@learning-hub/db/repos/tasks-rollups'
 import { panel } from './ui'
 import type { RegisteredCommand } from './registry'
 

@@ -2,7 +2,7 @@
  * `capture` CLI command — quick-capture an idea into the inbox via the
  * shared ideas repository (repos/ideas).
  */
-import { createIdea } from '@learning-hub/db'
+import { createIdea } from '@learning-hub/db/repos/ideas'
 import { exit } from 'node:process'
 import type { RegisteredCommand } from './registry'
 
