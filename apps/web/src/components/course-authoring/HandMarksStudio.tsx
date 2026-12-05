@@ -114,6 +114,11 @@ export function HandMarksStudio({
       <header>
         <h1 className="text-2xl font-bold">{t.t('a14.hand.title')}</h1>
         <p className="mt-1 max-w-prose text-sm opacity-80">{t.t('a14.hand.intro')}</p>
+        {/* The marks are browser-local by design (LMS-295/297/300). Until now the page never said so,
+            and an author who marked a syllabus on a laptop had no way to know the work stays there. */}
+        <p className="mt-1 max-w-prose text-sm opacity-80" data-testid="hand-local">
+          {t.t('a14.hand.local')}
+        </p>
       </header>
       {(view.kind === 'loading' || !ready) && view.kind === 'loading' && (
         <div data-testid="hand-loading" role="status" aria-live="polite" className="space-y-2">
