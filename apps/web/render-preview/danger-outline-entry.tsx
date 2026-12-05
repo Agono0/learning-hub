@@ -15,11 +15,6 @@ function App() {
   return (
     <main className="min-h-screen p-4">
       <h1 className="text-lg font-semibold">Danger, unfilled</h1>
-      <p className="mt-1 mb-4 text-xs text-secondary">
-        data-theme {document.documentElement.getAttribute('data-theme') ?? '(none)'} ·
-        dark {String(document.documentElement.classList.contains('dark'))}
-      </p>
-
       <section className="panel mb-4 space-y-3">
         <h2 className="text-sm font-semibold">Course</h2>
         <p className="text-xs text-secondary">Course file (JSON, YAML or Markdown)</p>
