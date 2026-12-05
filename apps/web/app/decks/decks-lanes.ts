@@ -14,6 +14,7 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const APP_DECKS_LANES = [
+  'failure-what',
   'l11b-card-replace',
   'l11b-deck-pause',
   'l11b-print',

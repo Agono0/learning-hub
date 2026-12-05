@@ -18,7 +18,7 @@ import { CheckCircle2, Headphones, Mic, Pause, Play, RotateCcw, Volume2 } from '
 import { getBinauralFrequencies, type BinauralMode } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { partialRoundBody } from '@/lib/commute-round'
-import { AudioCommuteStudio } from '@/components/AudioCommuteStudio'
+import { AudioCommuteStudio } from '@/components/audio-commute/AudioCommuteStudio'
 import { Button, Callout, EmptyState, PageHeader, Panel, SelectField, Skeleton } from '@/ui'
 import { AudioDigestCard } from '@/components/AudioDigestCard'
 import { staggerDelay } from '@/lib/motion'
@@ -334,7 +334,12 @@ export default function AudioCommutePage() {
     const durationSeconds = sessionStartRef.current
       ? (Date.now() - sessionStartRef.current) / 1000
       : 0
-    const body = partialRoundBody(inputsRef.current, sentCountRef.current, durationSeconds, binauralMode)
+    const body = partialRoundBody(
+      inputsRef.current,
+      sentCountRef.current,
+      durationSeconds,
+      binauralMode,
+    )
     if (!body) return
     flushingRef.current = true
     sentCountRef.current = inputsRef.current.length

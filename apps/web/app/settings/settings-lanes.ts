@@ -23,6 +23,7 @@ export const APP_SETTINGS_LANES = [
   'c4-focus-scene',
   'cognitive-prefs-S6-U',
   'editor-mixed-S6-V',
+  'failure-what',
   'l11b-calendar-feed',
   'l12-asset-credits',
   'l12-device-discovery',

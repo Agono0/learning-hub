@@ -42,9 +42,16 @@ import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/
 import { en as en_s6aj_home_links } from '@learning-hub/core/i18n/catalogs/lanes/s6aj-home-links'
 import { en as en_s6am_surgery_prefs } from '@learning-hub/core/i18n/catalogs/lanes/s6am-surgery-prefs'
 import { en as en_s6d_page_shell } from '@learning-hub/core/i18n/catalogs/lanes/s6d-page-shell'
+import { en as en_c3_page_canvas } from '@learning-hub/core/i18n/catalogs/lanes/c3-page-canvas'
 
 registerLaneCatalogs({
+  'a4-external-links': en_a4_external_links,
+  'a4-heading-anchors': en_a4_heading_anchors,
+  'a4-link-relations': en_a4_link_relations,
   'a4-links-mentions': en_a4_links_mentions,
+  'c3-page-canvas': en_c3_page_canvas,
+  'editor-prefs-S6-C': en_editor_prefs_S6_C,
+  'history-company-S6-X': en_history_company_S6_X,
   'l1-editor-databases': en_l1_editor_databases,
   'l11-share-reader': en_l11_share_reader,
   'l11b-print': en_l11b_print,
@@ -57,15 +64,10 @@ registerLaneCatalogs({
   'l4c-collab': en_l4c_collab,
   'l4d-p10-collab': en_l4d_p10_collab,
   'l5-security-vault': en_l5_security_vault,
-  'a4-external-links': en_a4_external_links,
-  'a4-heading-anchors': en_a4_heading_anchors,
-  'a4-link-relations': en_a4_link_relations,
-  'editor-prefs-S6-C': en_editor_prefs_S6_C,
-  'history-company-S6-X': en_history_company_S6_X,
   'relation-edges-S6-X': en_relation_edges_S6_X,
   'relations-S6-X': en_relations_S6_X,
+  's4-english-leftovers': en_s4_english_leftovers,
   's6aj-home-links': en_s6aj_home_links,
   's6am-surgery-prefs': en_s6am_surgery_prefs,
-  's4-english-leftovers': en_s4_english_leftovers,
   's6d-page-shell': en_s6d_page_shell,
 })

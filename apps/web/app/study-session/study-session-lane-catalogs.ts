@@ -1,21 +1,12 @@
 /**
- * Static lane catalogs for the study-session surface: the English lanes its manifest
- * (`./study-session-lanes`, `APP_STUDY_SESSION_LANES`) names, imported here so they are in this
- * surface's own module graph instead of arriving after paint.
+ * Static lane catalogs for the study-session surface: the review-flow lane its manifest
+ * (`./study-session-lanes`, `APP_STUDY_SESSION_LANES`) names and `/study-session` paints.
  *
- * Every file under this surface that renders catalog words imports this module, so the
- * lanes are merged into `CATALOGS.en` (`registerLaneCatalogs`,
- * packages/core/src/i18n/catalogs/registry.ts) before the surface renders, on the server
- * and on the client: the served HTML and the first paint carry words, not keys. The
- * per-route cost stays this surface's own lanes - no shared module imports every lane -
- * and `registerLaneCatalogs` marks each lane loaded, so a later `ensureLanes` for the
- * same lane resolves without fetching a chunk this graph already carries. Arabic keeps
- * its own path: the `ar` chunk lands after mount (`LocaleBootstrap`) and the surface
- * re-resolves against it, exactly as it does for a lane that arrives late.
- *
- * The imports below mirror the manifest's list one for one; a manifest edit that is not
- * matched here leaves that lane's keys showing as keys on this surface, which is exactly the
- * defect this module exists to remove.
+ * The surface splits its registrations by route, because the two lanes differ by an order of
+ * magnitude: `l6-learning-capture` is 58 KB of words and only `/study-session/timer` renders any of
+ * it, so it registers in `./study-session-timer-lane-catalogs` and the session list does not pay
+ * for it. This module carries `l7-review-flow`, which is what `/study-session` paints on first
+ * paint.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l7_review_flow } from '@learning-hub/core/i18n/catalogs/lanes/l7-review-flow'
