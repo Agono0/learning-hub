@@ -82,8 +82,19 @@ export function AdminHealthPanel({ locale = 'en' }: { locale?: string }) {
   if (workspace.isPending || health.isPending) return <Pending dir={dir} />
   if (workspace.isError || health.isError || !health.data)
     return (
-      <div dir={dir}>
-        <Callout tone="warning">{t('admin.health.refused')}</Callout>
+      <div dir={dir} className="space-y-2">
+        {/* A failed read is not a refusal: a 500 or a timeout is not the summary saying this person
+            may not see it. State what could not be read and offer the read again. */}
+        <Callout tone="warning">{t('admin.health.unreadable')}</Callout>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            void workspace.refetch()
+            void health.refetch()
+          }}
+        >
+          {t('admin.health.retry')}
+        </Button>
       </div>
     )
 
