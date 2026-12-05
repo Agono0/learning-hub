@@ -131,4 +131,5 @@ export const ar: Record<string, string> = {
   'admin.runtime.seed.allowed': 'سيعمل البذر على هذا الهدف.',
   'admin.runtime.seed.refused': 'سيُرفض البذر على هذا الهدف.',
   'admin.runtime.unavailable': 'لم يُقرأ: تعذّر تحميل حالة قاعدة البيانات.',
+  'admin.import.failedRefused': 'تعذرت دعوته',
 }

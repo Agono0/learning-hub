@@ -2089,4 +2089,6 @@ export const ar: Record<string, string> = {
     'تذكير واحد لكل تجديد، ورسالتان لكل تجربة، وإشعار واحد لكل إيقاف.',
   'notifications.channel.billing_renewal.offConsequence':
     'لن تعرف بموعد التحصيل إلا من سجلاتك أنت.',
+  'diagnostics.duplicates.unchecked.reason.acceptedAnswer': 'لا يوجد جدول يحمل إجابة لكل سؤال: كل عنصر يحتفظ بإجابته داخل مستند تمرينه',
+  'diagnostics.duplicates.unchecked.reason.unknown': 'المخطط لا يستطيع التعبير عن هذه القاعدة، فلا يوجد استعلام لها',
 }

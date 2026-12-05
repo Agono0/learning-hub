@@ -12,6 +12,7 @@ import { staggerDelay } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { loadFailureText } from '@/lib/load-failure'
 
 /** Response of GET /api/review/stats (append-only revlog aggregates). */
 interface ReviewStatsResponse {
@@ -161,7 +162,7 @@ export default function AnalyticsPage() {
         />
         <Callout tone="danger" title={t('s4.el.analytics.loadError.title')}>
           <div className="mt-1 flex items-center gap-3">
-            <span>{(q.error as Error).message}</span>
+            <span>{loadFailureText(q.error, 'failure.what.analytics')}</span>
             <Button variant="secondary" onClick={() => void q.refetch()}>
               {t('s4.el.shared.loadFailure.tryAgain')}
             </Button>

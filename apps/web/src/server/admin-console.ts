@@ -9,6 +9,8 @@ import { eq } from 'drizzle-orm'
 import {
   createInvite,
   getDb,
+  NoSeatError,
+  ValidationError,
   listCustomRoles,
   listMembers,
   listWorkspaceInvites,
@@ -229,7 +231,12 @@ export function sendImportInvite(input: {
         ok: false,
         invitationId: null,
         link: null,
-        reason: error instanceof Error ? error.message : 'refused',
+        // Only a refusal written for a person is passed on. Any other error is an internal
+        // message (a constraint name, a driver text) and must not reach the admin's screen.
+        reason:
+          error instanceof ValidationError || error instanceof NoSeatError
+            ? error.message
+            : 'refused',
       }
     }
   }

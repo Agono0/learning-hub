@@ -551,4 +551,6 @@ export const en: Record<string, string> = {
   's4.el.platformServer.redactionRule':
     'Every fragment the secret list names is replaced with {token}',
   's4.el.platformServer.unit.ms': '{ms} ms',
+  's4.el.platformServer.reason.type-mismatch': 'event type not subscribed',
+  's4.el.platformServer.reason.rejected-by-filter': 'rejected by its filter',
 }

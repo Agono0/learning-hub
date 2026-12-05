@@ -498,7 +498,8 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
               <ul className="list-disc space-y-1 ps-5 text-sm">
                 {committed.failed.map((row) => (
                   <li key={row.address}>
-                    {row.address} — {row.reason}
+                    {row.address} —{' '}
+                    {row.reason === 'refused' ? t('admin.import.failedRefused') : row.reason}
                   </li>
                 ))}
               </ul>

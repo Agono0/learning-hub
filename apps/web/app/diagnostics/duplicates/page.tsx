@@ -63,6 +63,15 @@ const SET_COPY: Record<string, { title: string; body: string }> = {
   },
 }
 
+/**
+ * The server states why a set could not be checked as one English sentence. The key is the stable
+ * part, so the reason is read from the catalog by key and an unknown key gets a generic line, never
+ * the server's sentence.
+ */
+const UNCHECKED_REASON: Record<string, string> = {
+  'accepted-answer-per-question': 'diagnostics.duplicates.unchecked.reason.acceptedAnswer',
+}
+
 export default function DuplicatesPage() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
@@ -176,7 +185,7 @@ export default function DuplicatesPage() {
             <ul className="flex flex-col gap-1 text-xs text-secondary">
               {report.data.unchecked.map((entry) => (
                 <li key={entry.key}>
-                  <span className="font-mono text-tertiary">{entry.key}</span> — {entry.reason}
+                  <span className="font-mono text-tertiary">{entry.key}</span> — {t(UNCHECKED_REASON[entry.key] ?? 'diagnostics.duplicates.unchecked.reason.unknown')}
                 </li>
               ))}
               {report.data.uncheckedIndexes.map((index) => (

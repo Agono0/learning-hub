@@ -546,4 +546,6 @@ export const ar: Record<string, string> = {
   's4.el.platformServer.reason.cross-origin-write': 'كتابة من مصدر آخر',
   's4.el.platformServer.redactionRule': 'يُستبدل كل جزء تذكره قائمة الأسرار بـ{token}',
   's4.el.platformServer.unit.ms': '{ms} م.ث',
+  's4.el.platformServer.reason.type-mismatch': 'نوع الحدث غير مشترك فيه',
+  's4.el.platformServer.reason.rejected-by-filter': 'رفضه المرشح الخاص به',
 }
