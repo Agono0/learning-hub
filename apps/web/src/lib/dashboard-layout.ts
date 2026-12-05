@@ -74,17 +74,30 @@ async function createOrOverwrite(
   }
 }
 
-export function readDraft(): LayoutDoc | null {
+export interface Draft {
+  /** The dashboard this draft belongs to. A draft is not a document, it is a document plus whose it is. */
+  layoutId: string
+  doc: LayoutDoc
+}
+
+export function readDraft(): Draft | null {
   try {
     const raw = window.localStorage.getItem(DRAFT_KEY)
-    return raw ? (JSON.parse(raw) as LayoutDoc) : null
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as { layoutId?: string; doc?: LayoutDoc } & Partial<LayoutDoc>
+    if (parsed && typeof parsed === 'object' && parsed.doc && parsed.doc.id) {
+      return { layoutId: parsed.layoutId ?? parsed.doc.id, doc: parsed.doc }
+    }
+    // Drafts written before the id was stored were a bare document, and its own id says whose it is.
+    const legacy = parsed as LayoutDoc
+    return legacy && legacy.id ? { layoutId: legacy.id, doc: legacy } : null
   } catch {
     return null
   }
 }
 export function writeDraft(doc: LayoutDoc | null): void {
   try {
-    if (doc) window.localStorage.setItem(DRAFT_KEY, JSON.stringify(doc))
+    if (doc) window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ layoutId: doc.id, doc }))
     else window.localStorage.removeItem(DRAFT_KEY)
   } catch {
     /* private mode: the draft is a convenience only */
@@ -185,8 +198,13 @@ export function useDashboardLayout(
 
   const save = useCallback(
     async (next: LayoutDoc): Promise<LayoutDoc> => {
-      const prev = active?.updatedAt ?? null
-      const targetId = active?.id ?? DASHBOARD_LAYOUT_ID
+      // The write lands on the document the editor is holding, never on whichever dashboard happens
+      // to be active when Save is pressed (#2996): a switch mid-edit used to retarget the save and
+      // write the open document over the dashboard that had just become active.
+      const targetId = next.id ?? active?.id ?? DASHBOARD_LAYOUT_ID
+      const prev =
+        layouts.find((l) => l.id === targetId)?.updatedAt ??
+        (active?.id === targetId ? active.updatedAt : null)
       const body = { ...next, id: targetId }
       const res = prev
         ? await apiSend<{ doc: LayoutDoc; updatedAt: string }>('/api/layouts', 'POST', {
@@ -203,7 +221,7 @@ export function useDashboardLayout(
       setLayouts(await listLayouts().catch(() => [] as LayoutSummaryRow[]))
       return res.doc
     },
-    [active, listLayouts],
+    [active, layouts, listLayouts],
   )
 
   const reset = useCallback(async () => {

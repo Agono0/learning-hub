@@ -74,10 +74,7 @@ function commonProbe() {
         x: rect.left + rect.width / 2 + window.scrollX,
         y: rect.top + rect.height / 2 + window.scrollY,
         visible:
-          rect.width > 0 &&
-          rect.height > 0 &&
-          rect.bottom > 0 &&
-          rect.top < window.innerHeight,
+          rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight,
       }
     })(),
     text: (document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 200),
@@ -157,7 +154,11 @@ async function sampleFrame(page, png, panelBox, fullPage) {
         panel,
       }
     },
-    { dataUrl: `data:image/png;base64,${png.toString('base64')}`, box: panelBox, whole: Boolean(fullPage) },
+    {
+      dataUrl: `data:image/png;base64,${png.toString('base64')}`,
+      box: panelBox,
+      whole: Boolean(fullPage),
+    },
   )
 }
 
@@ -218,13 +219,68 @@ async function shootOne(browser, job, preset, state, size, theme) {
     ...(job.locale ? { locale: job.locale } : {}),
     ...(job.storageState ? { storageState: job.storageState } : {}),
   })
+  // A fixture that answers inside the page (`window.fetch = ...`, as support-fixtures.js does) never
+  // reaches the network, so the request listener below cannot see it. Wrap whatever gets assigned to
+  // window.fetch, and XMLHttpRequest, so the write is recorded before any stub answers it.
+  await context.addInitScript(() => {
+    const seen = (window.__wireCalls = [])
+    const note = (input, init) => {
+      const method = String(
+        init?.method || (typeof input === 'object' && input?.method) || 'GET',
+      ).toUpperCase()
+      if (method === 'GET' || method === 'HEAD') return
+      const raw = typeof input === 'string' ? input : (input?.url ?? String(input))
+      let path = raw
+      try {
+        path = new URL(raw, location.href).pathname
+      } catch {}
+      seen.push({ method, path })
+    }
+    let current = window.fetch
+    Object.defineProperty(window, 'fetch', {
+      configurable: true,
+      get: () => (input, init) => {
+        note(input, init)
+        return current.call(window, input, init)
+      },
+      set: (next) => {
+        current = next
+      },
+    })
+    const open = XMLHttpRequest.prototype.open
+    XMLHttpRequest.prototype.open = function (method, url, ...rest) {
+      note(String(url), { method })
+      return open.call(this, method, url, ...rest)
+    }
+  })
   const page = await context.newPage()
+  // Every non-GET request the browser itself sends, whatever the page records: a fixture that
+  // answers inside the page never reaches here (its own recorder covers it), but a page that really
+  // sends a write does, and a preset that declared nothing cannot hide it.
+  const wire = []
+  page.on('request', (request) => {
+    const method = request.method()
+    if (method === 'GET' || method === 'HEAD' || request.url().startsWith('data:')) return
+    let pathname = request.url()
+    try {
+      pathname = new URL(request.url()).pathname
+    } catch {}
+    wire.push({ method, path: pathname })
+  })
   page.setDefaultTimeout(job.timeout)
   const errors = []
+  // An uncaught exception is not console noise: the page broke while it was being driven. It is kept
+  // apart from the console chatter and turned into a failure below, so a run cannot report "clean"
+  // over a page that threw.
+  const pageErrors = []
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text().slice(0, 200))
   })
-  page.on('pageerror', (error) => errors.push('pageerror: ' + String(error).slice(0, 240)))
+  page.on('pageerror', (error) => {
+    const text = 'pageerror: ' + String(error).slice(0, 240)
+    errors.push(text)
+    pageErrors.push(text)
+  })
 
   const pagePath = state.page || job.page
   const query = queryFor(job, state, theme)
@@ -263,9 +319,12 @@ async function shootOne(browser, job, preset, state, size, theme) {
 
   const file = shotPath(job.name)
   fs.mkdirSync(path.dirname(file), { recursive: true })
-  const png = await page.screenshot({ path: file, fullPage: job.fullPage })
+  // A state may ask for the viewport rather than the whole page: a fixed bar or a modal backdrop is
+  // painted at the viewport in a full-page capture, which puts it somewhere the person never sees it.
+  const fullPage = state.fullPage ?? job.fullPage
+  const png = await page.screenshot({ path: file, fullPage })
   // The frame's own colours, read back from the picture the shot just produced.
-  const frame = await sampleFrame(page, png, probe.panelBox ?? null, job.fullPage)
+  const frame = await sampleFrame(page, png, probe.panelBox ?? null, fullPage)
 
   // A preset that has to click past its own subject (the exam's aids sheet) takes its extra shots and
   // reads its extra numbers after the main shot, so the main shot shows the screen on load.
@@ -283,11 +342,13 @@ async function shootOne(browser, job, preset, state, size, theme) {
   // The requests the page sent, read before the page goes away: a write a preset claims is asserted
   // against these (write-proofs.mjs), not against what the page drew.
   const recorded = await page.evaluate(readRecordedCalls).catch(() => null)
+  wire.push(...((await page.evaluate(() => window.__wireCalls || []).catch(() => [])) || []))
   await context.close()
 
   const failures = []
+  if (pageErrors.length) failures.push(...pageErrors)
   if (afterFailure) failures.push(afterFailure)
-  failures.push(...unbackedWrites(preset, state.label, recorded))
+  failures.push(...unbackedWrites(preset, state.label, recorded, wire))
   if (probe.overflow > 1) failures.push(`sideways scroll: ${probe.overflow}px`)
   if (preset.check) failures.push(...((await preset.check(probe, ctx)) || []))
 
@@ -315,7 +376,7 @@ async function shootOne(browser, job, preset, state, size, theme) {
   if (errors.length) console.log(`  errors: ${JSON.stringify(errors.slice(0, 4))}`)
   for (const failure of failures) console.log(`  FAIL  ${failure}`)
 
-  return { label, file, probe, errors, failures }
+  return { label, file, probe, errors, pageErrors, failures }
 }
 
 async function runJob(job, preset = {}) {
@@ -403,7 +464,9 @@ export function portTable() {
   }))
   const width = Math.max(...rows.map((row) => row.legacy.length), 6)
   const proofWidth = Math.max(...rows.map((row) => row.proof.length))
-  return rows.map((row) => `  ${row.proof.padEnd(proofWidth)}  ${row.legacy.padEnd(width)}  ${row.command}`).join('\n')
+  return rows
+    .map((row) => `  ${row.proof.padEnd(proofWidth)}  ${row.legacy.padEnd(width)}  ${row.command}`)
+    .join('\n')
 }
 
 export async function main(argv) {
