@@ -954,6 +954,15 @@ export default function FocusPage() {
             >
               {tShared('focPhone.draft.immersive')}
             </Link>
+            {/* The pacer that lowers arousal before study (spec 46) used to be reachable only
+                through the sidebar's collapsed Discipline group, then a tab. Same row, same
+                pattern as the scene link. */}
+            <Link
+              href="/physiology?view=coherence"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs [@media(pointer:coarse)]:min-h-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+            >
+              {tShared('focPhone.draft.pacer')}
+            </Link>
           </div>
 
           {/* Session lifecycle (AMB-2700/2701/2500/1600/1601/2706):
