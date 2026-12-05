@@ -322,6 +322,17 @@ const SWEPT = [
   'permission.center.readiness.partial',
   'permission.center.readiness.pending',
   'permission.center.readiness.progress',
+  'a11y.panel.total',
+  'a11y.summary.many',
+  'comments.bulk.confirm',
+  'comments.inbox.comments',
+  'comments.inbox.unread',
+  'insights.health.more',
+  'nearby.devices.lastResult',
+  'nearby.history.done',
+  'nearby.pair.mismatch',
+  'nearby.sync.resumed',
+  's39.pw.fail.min-length',
 ]
 
 const arabic = (key: string): string => {
@@ -1120,5 +1131,75 @@ describe('swept Arabic duration messages', () => {
     expect(say('permission.center.readiness.progress', 3)).toBe('مُنح 7 من 3 أذونات')
     expect(say('permission.center.readiness.progress', 11)).toBe('مُنح 7 من 11 إذنًا')
     expect(say('permission.center.readiness.progress', 100)).toBe('مُنح 7 من 100 إذن')
+  })
+
+
+  it('agrees the noun in the sync, collab, insights and settings-state lanes', () => {
+    expect(say('a11y.panel.total', 0)).toBe('لا ملاحظات')
+    expect(say('a11y.panel.total', 1)).toBe('ملاحظة واحدة')
+    expect(say('a11y.panel.total', 2)).toBe('ملاحظتان')
+    expect(say('a11y.panel.total', 3)).toBe('3 ملاحظات')
+    expect(say('a11y.panel.total', 11)).toBe('11 ملاحظةً')
+    expect(say('a11y.panel.total', 100)).toBe('100 ملاحظة')
+    expect(say('a11y.summary.many', 0)).toBe('لم يتغيّر أي إعداد. يمكنك التراجع لثوانٍ.')
+    expect(say('a11y.summary.many', 1)).toBe('تغيّر إعداد واحد. يمكنك التراجع لثوانٍ.')
+    expect(say('a11y.summary.many', 2)).toBe('تغيّر إعدادان. يمكنك التراجع لثوانٍ.')
+    expect(say('a11y.summary.many', 3)).toBe('تغيّرت 3 إعدادات. يمكنك التراجع لثوانٍ.')
+    expect(say('a11y.summary.many', 11)).toBe('تغيّر 11 إعدادًا. يمكنك التراجع لثوانٍ.')
+    expect(say('a11y.summary.many', 100)).toBe('تغيّر 100 إعداد. يمكنك التراجع لثوانٍ.')
+    expect(say('comments.bulk.confirm', 0)).toBe('لا سلاسل لحلها')
+    expect(say('comments.bulk.confirm', 1)).toBe('هل تريد حل سلسلة واحدة؟')
+    expect(say('comments.bulk.confirm', 2)).toBe('هل تريد حل سلسلتين؟')
+    expect(say('comments.bulk.confirm', 3)).toBe('هل تريد حل 3 سلاسل؟')
+    expect(say('comments.bulk.confirm', 11)).toBe('هل تريد حل 11 سلسلةً؟')
+    expect(say('comments.bulk.confirm', 100)).toBe('هل تريد حل 100 سلسلة؟')
+    expect(say('comments.inbox.comments', 0)).toBe('لا تعليقات')
+    expect(say('comments.inbox.comments', 1)).toBe('تعليق واحد')
+    expect(say('comments.inbox.comments', 2)).toBe('تعليقان')
+    expect(say('comments.inbox.comments', 3)).toBe('3 تعليقات')
+    expect(say('comments.inbox.comments', 11)).toBe('11 تعليقًا')
+    expect(say('comments.inbox.comments', 100)).toBe('100 تعليق')
+    expect(say('comments.inbox.unread', 0)).toBe('لا تعليقات غير مقروءة')
+    expect(say('comments.inbox.unread', 1)).toBe('تعليق واحد غير مقروء')
+    expect(say('comments.inbox.unread', 2)).toBe('تعليقان غير مقروءان')
+    expect(say('comments.inbox.unread', 3)).toBe('3 تعليقات غير مقروءة')
+    expect(say('comments.inbox.unread', 11)).toBe('11 تعليقًا غير مقروء')
+    expect(say('comments.inbox.unread', 100)).toBe('100 تعليق غير مقروء')
+    expect(say('insights.health.more', 0)).toBe('لا مزيد غير معروض')
+    expect(say('insights.health.more', 1)).toBe('ملاحظة أخرى غير معروضة')
+    expect(say('insights.health.more', 2)).toBe('ملاحظتان أخريان غير معروضتان')
+    expect(say('insights.health.more', 3)).toBe('3 ملاحظات أخرى غير معروضة')
+    expect(say('insights.health.more', 11)).toBe('11 ملاحظةً أخرى غير معروضة')
+    expect(say('insights.health.more', 100)).toBe('100 ملاحظة أخرى غير معروضة')
+    expect(say('nearby.devices.lastResult', 0)).toBe('لا تغييرات في آخر مزامنة')
+    expect(say('nearby.devices.lastResult', 1)).toBe('تغيير واحد في آخر مزامنة')
+    expect(say('nearby.devices.lastResult', 2)).toBe('تغييران في آخر مزامنة')
+    expect(say('nearby.devices.lastResult', 3)).toBe('3 تغييرات في آخر مزامنة')
+    expect(say('nearby.devices.lastResult', 11)).toBe('11 تغييرًا في آخر مزامنة')
+    expect(say('nearby.devices.lastResult', 100)).toBe('100 تغيير في آخر مزامنة')
+    expect(say('nearby.history.done', 0)).toBe('لا تغييرات')
+    expect(say('nearby.history.done', 1)).toBe('تغيير واحد')
+    expect(say('nearby.history.done', 2)).toBe('تغييران')
+    expect(say('nearby.history.done', 3)).toBe('3 تغييرات')
+    expect(say('nearby.history.done', 11)).toBe('11 تغييرًا')
+    expect(say('nearby.history.done', 100)).toBe('100 تغيير')
+    expect(say('nearby.pair.mismatch', 0)).toBe('الرمز غير صحيح. لم تبقَ محاولات')
+    expect(say('nearby.pair.mismatch', 1)).toBe('الرمز غير صحيح. بقيت محاولة واحدة')
+    expect(say('nearby.pair.mismatch', 2)).toBe('الرمز غير صحيح. بقيت محاولتان')
+    expect(say('nearby.pair.mismatch', 3)).toBe('الرمز غير صحيح. بقيت 3 محاولات')
+    expect(say('nearby.pair.mismatch', 11)).toBe('الرمز غير صحيح. بقي 11 محاولةً')
+    expect(say('nearby.pair.mismatch', 100)).toBe('الرمز غير صحيح. بقي 100 محاولة')
+    expect(say('nearby.sync.resumed', 0)).toBe('أُكملت من حيث توقفت: لا أجزاء معاد استخدامها، 7 مضاف، 7 محدّث.')
+    expect(say('nearby.sync.resumed', 1)).toBe('أُكملت من حيث توقفت: جزء واحد معاد استخدامه، 7 مضاف، 7 محدّث.')
+    expect(say('nearby.sync.resumed', 2)).toBe('أُكملت من حيث توقفت: جزءان معاد استخدامهما، 7 مضاف، 7 محدّث.')
+    expect(say('nearby.sync.resumed', 3)).toBe('أُكملت من حيث توقفت: 3 أجزاء معاد استخدامها، 7 مضاف، 7 محدّث.')
+    expect(say('nearby.sync.resumed', 11)).toBe('أُكملت من حيث توقفت: 11 جزءًا معاد استخدامه، 7 مضاف، 7 محدّث.')
+    expect(say('nearby.sync.resumed', 100)).toBe('أُكملت من حيث توقفت: 100 جزء معاد استخدامه، 7 مضاف، 7 محدّث.')
+    expect(say('s39.pw.fail.min-length', 0)).toBe('استخدم 0 حرف على الأقل.')
+    expect(say('s39.pw.fail.min-length', 1)).toBe('استخدم حرفًا واحدًا على الأقل.')
+    expect(say('s39.pw.fail.min-length', 2)).toBe('استخدم حرفين على الأقل.')
+    expect(say('s39.pw.fail.min-length', 3)).toBe('استخدم 3 أحرف على الأقل.')
+    expect(say('s39.pw.fail.min-length', 11)).toBe('استخدم 11 حرفًا على الأقل.')
+    expect(say('s39.pw.fail.min-length', 100)).toBe('استخدم 100 حرف على الأقل.')
   })
 })

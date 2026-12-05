@@ -19,7 +19,7 @@ export const ar: Record<string, string> = {
   'a11y.follow.off': 'مضبوط هنا، ولا يتبع النظام',
   'a11y.follow.systemChanged': 'تغيّر إعداد النظام، وهذا الإعداد يتبعه.',
   'a11y.summary.one': 'تغيّر إعداد واحد. يمكنك التراجع لثوانٍ.',
-  'a11y.summary.many': 'تغيّرت {count} إعدادات. يمكنك التراجع لثوانٍ.',
+  'a11y.summary.many': '{count, plural, zero {لم يتغيّر أي إعداد} one {تغيّر إعداد واحد} two {تغيّر إعدادان} few {تغيّرت # إعدادات} many {تغيّر # إعدادًا} other {تغيّر # إعداد}}. يمكنك التراجع لثوانٍ.',
   'a11y.summary.undo': 'تراجع',
   'a11y.summary.expired': 'انتهت مدة التراجع.',
 }

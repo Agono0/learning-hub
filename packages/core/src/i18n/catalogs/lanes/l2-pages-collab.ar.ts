@@ -450,7 +450,7 @@ export const ar: Record<string, string> = {
   'a11y.panel.title': 'فحوص الوصول',
   'a11y.panel.hint': 'إرشادية فقط. لا شيء هنا يمنع الحفظ.',
   'a11y.panel.clean': 'لا مشكلات وصول في هذه الصفحة.',
-  'a11y.panel.total': '{count} ملاحظة',
+  'a11y.panel.total': '{count, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتان} few {# ملاحظات} many {# ملاحظةً} other {# ملاحظة}}',
   'a11y.panel.truncated': 'تُعرض أول {shown} من {total}.',
   'a11y.panel.jump': 'انتقل إلى السطر {line}',
   'a11y.rule.image-alt': 'صورة بلا نص بديل',
