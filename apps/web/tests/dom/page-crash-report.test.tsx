@@ -22,6 +22,7 @@ vi.mock('@/motion', async (importOriginal) => {
 })
 
 import ErrorPage from '../../app/error'
+import { GlobalErrorBoundary } from '@/components/GlobalErrorBoundary'
 import GlobalError from '../../app/global-error'
 import { dismissPendingCrash, pendingCrash } from '@/lib/telemetry'
 
@@ -62,5 +63,40 @@ describe('a page crash', () => {
     render(<GlobalError error={new Error('the root layout crashed')} reset={() => {}} />)
 
     await waitFor(() => expect(pendingCrash()?.input.component).toBe('app/global-error'))
+  })
+})
+
+describe('the shell boundary fallback', () => {
+  const LEAK = 'LEAKED_INTERNAL_MARKER_42'
+
+  it('shows a fixed sentence and never the thrown message', () => {
+    setMode('off')
+    function Boom(): React.ReactElement {
+      throw new Error(`${LEAK} cannot read properties of undefined (reading 'length')`)
+    }
+    render(
+      <GlobalErrorBoundary>
+        <Boom />
+      </GlobalErrorBoundary>,
+    )
+
+    expect(screen.getByText(/This view could not be displayed/i)).toBeTruthy()
+    expect(document.body.textContent).not.toContain(LEAK)
+    expect(document.body.textContent).not.toContain('Cannot read properties of undefined')
+  })
+
+  it('shows the crash id when the error carries one', () => {
+    setMode('off')
+    const withDigest = Object.assign(new Error('a shell crash'), { digest: 'digest-abc123' })
+    function BoomWithDigest(): React.ReactElement {
+      throw withDigest
+    }
+    render(
+      <GlobalErrorBoundary>
+        <BoomWithDigest />
+      </GlobalErrorBoundary>,
+    )
+
+    expect(screen.getByText(/digest-abc123/)).toBeTruthy()
   })
 })
