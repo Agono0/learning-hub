@@ -81,6 +81,7 @@
   "l6b.notes.background": "the number follows \"عدد الملاحظات\" (\"the number of notes\") as a figure; no noun agrees with it",
   "l7.forms.list.count": "fraction \"Showing {shown} of {total}\", no counted noun",
   "l7.forms.rating.summary.point": "the count follows a colon after a rating value; no noun agrees with it",
+  "l7.review.dueCount": "an adjective for a suppressed non-human plural (\"{count} مستحق\"); the noun it agrees with is not in the sentence, so there is nothing for the count to change",
   "l9.lifecycle.history": "two bare tallies after verbs (\"Stopped 3, 2 declined\"), no counted noun",
   "l9.outline.module.done": "fraction of a whole, \"{done} of {total} done\": no noun agrees with either number",
   "l9.outline.progresspage.module.counts": "fraction plus a percentage, no counted noun",
