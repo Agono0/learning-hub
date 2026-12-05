@@ -151,7 +151,7 @@ Sub-features:
 
 Source: Notion (simple table), Obsidian (Markdown tables), AppFlowy (Simple Table 2.0: cells hold lists, images, quotes, callouts, code; draggable rows and columns; header row and column toggles; distribute columns; resize; table to page, verified)
 Priority: P1 Effort: L Depends on: BLK-001, BLK-034
-Existing code: `components/tasks/TaskSummaryTable.tsx` is a fixed task table, not reusable here.
+Existing code: `TableEditor` (`apps/web/src/components/pages/editor/renderers/TableEditor.tsx`), `packages/core/src/blocks/table-edit.ts`, the pure grid in `table.ts`. Baseline: the live preview edits a Markdown table in place; the block-model `table` type (cells in props) is separate and has no editor UI here. Header row and column toggles, column resize, selection, paste and mobile are not built.
 Summary: A grid block, separate from databases (DBS area). Cells are containers of child blocks. Good for small tables in a note. A "Convert to database" action upgrades it (DBS-090).
 Data model: `table.props = { headerRow: boolean, headerCol: boolean, colWidths: number[], align: ('start'|'center'|'end')[] }`; children are `table_row` blocks, whose children are `table_cell` blocks, whose children are content blocks.
 UX: drag handles on rows and columns, insert at hover points, Tab moves between cells and adds a row at the end, arrow keys move between cells at text boundaries. Pasted spreadsheet data fills cells.
@@ -163,12 +163,12 @@ Acceptance:
 - Keyboard-only users can create a 3 by 3 table and fill it without the mouse.
   Sub-features:
 - [ ] BLK-048.1 Table, row and cell block types.
-- [ ] BLK-048.2 Row and column insert, delete, move and duplicate.
+- [~] BLK-048.2 Row and column insert, delete, move and duplicate.
 - [ ] BLK-048.3 Column resize and distribute evenly, fit to page width.
 - [ ] BLK-048.4 Header row and column toggles.
 - [ ] BLK-048.5 Paste TSV and Markdown table.
 - [ ] BLK-048.6 Mobile: long-press resize and a `+` toolbar to add content to a cell.
-- [ ] BLK-048.7 Markdown import and export (GFM), with a lossy-cell warning when a cell holds block content GFM cannot express.
+- [~] BLK-048.7 Markdown import and export (GFM), with a lossy-cell warning when a cell holds block content GFM cannot express.
 
 ### BLK-049 [ ] Page break, spacer and placeholder blocks
 

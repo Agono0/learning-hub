@@ -31,6 +31,7 @@ export * from './columns'
 export * from './bookmark'
 export * from './date-line'
 export * from './media'
+export * from './table-edit'
 
 function buildDefaultRegistry(): BlockRegistry {
   const registry = createRegistry()

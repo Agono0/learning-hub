@@ -11,6 +11,7 @@ import { FootnoteBlock } from './FootnoteBlock'
 import { MathBlock } from './MathBlock'
 import { MediaBlock } from './MediaBlock'
 import { MermaidBlock } from './MermaidBlock'
+import { TableEditor } from './TableEditor'
 import { ToggleBlock } from './ToggleBlock'
 
 export const editorRenderers: BlockRenderers = {
@@ -23,6 +24,7 @@ export const editorRenderers: BlockRenderers = {
   bookmark: BookmarkBlock,
   date: EditorDateBlock,
   media: MediaBlock,
+  table: TableEditor,
 }
 
-export { BookmarkBlock, CalloutBlock, ColumnsBlock, EditorDateBlock, FootnoteBlock, MathBlock, MediaBlock, MermaidBlock, ToggleBlock }
+export { BookmarkBlock, CalloutBlock, ColumnsBlock, EditorDateBlock, FootnoteBlock, MathBlock, MediaBlock, MermaidBlock, TableEditor, ToggleBlock }

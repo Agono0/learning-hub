@@ -207,7 +207,7 @@ export interface SegmentViewProps {
 export function SegmentView(p: SegmentViewProps) {
   const { segment: s, dir } = p
   const base = 'min-h-[1.6em] whitespace-pre-wrap break-words'
-  const plugged = (kind: 'callout' | 'math' | 'footnote' | 'mermaid' | 'toggle' | 'columns' | 'bookmark' | 'date' | 'media', meta: BlockMeta) => {
+  const plugged = (kind: 'callout' | 'math' | 'footnote' | 'mermaid' | 'toggle' | 'columns' | 'bookmark' | 'date' | 'media' | 'table', meta: BlockMeta) => {
     const R = p.renderers?.[kind]
     return R ? (
       <R
@@ -394,6 +394,10 @@ export function SegmentView(p: SegmentViewProps) {
     case 'table': {
       const table = parseTable(s.text)
       if (!table) return <div className={base}>{s.text}</div>
+      if (!p.readOnly) {
+        const editable = plugged('table', { kind: 'table' })
+        if (editable) return editable
+      }
       const cellClass = 'border border-neutral-300 px-2 py-1 align-top dark:border-neutral-600'
       const alignClass = (a: (typeof table.align)[number]) =>
         a === 'center'

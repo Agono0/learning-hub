@@ -270,3 +270,49 @@ describe('MediaBlock', () => {
     expect(render({ ...base, mediaKind: 'audio', src: 'assets/a.mp3' })).toMatch(/<audio[^>]*controls/)
   })
 })
+
+describe('TableEditor', () => {
+  const TABLE = ['| Name | Count |', '| :--- | ---: |', '| apples | 3 |'].join('\n')
+  const html = () =>
+    renderToStaticMarkup(
+      React.createElement(editorRenderers.table!, {
+        source: TABLE,
+        dir: 'ltr',
+        meta: { kind: 'table' },
+        activate: noop,
+        readOnly: false,
+        setSource: noop,
+      }),
+    )
+
+  it('draws one labelled field per cell with the right alignment', () => {
+    const out = html()
+    expect((out.match(/<input/g) ?? []).length).toBe(4)
+    expect(out).toContain('aria-label="Row 1, column 1"')
+    expect(out).toContain('aria-label="Row 2, column 2"')
+    expect(out).toContain('value="apples"')
+    expect(out).toContain('text-end')
+  })
+
+  it('offers the structural actions and disables deleting the header row', () => {
+    const out = html()
+    expect(out).toContain('Add row below')
+    expect(out).toContain('Add column after')
+    expect(out).toContain('Change column alignment')
+    expect(out).toMatch(/<button[^>]*disabled=""[^>]*>Delete this row/)
+  })
+
+  it('draws nothing when the source is not a table', () => {
+    const out = renderToStaticMarkup(
+      React.createElement(editorRenderers.table!, {
+        source: 'plain',
+        dir: 'ltr',
+        meta: { kind: 'table' },
+        activate: noop,
+        readOnly: false,
+        setSource: noop,
+      }),
+    )
+    expect(out).toBe('')
+  })
+})
