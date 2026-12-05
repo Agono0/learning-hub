@@ -183,7 +183,9 @@ async function shootOne(browser, job, preset, state, size, theme) {
 
   const file = shotPath(job.name)
   fs.mkdirSync(path.dirname(file), { recursive: true })
-  await page.screenshot({ path: file, fullPage: job.fullPage })
+  // A state may ask for the viewport rather than the whole page: a fixed bar or a modal backdrop is
+  // painted at the viewport in a full-page capture, which puts it somewhere the person never sees it.
+  await page.screenshot({ path: file, fullPage: state.fullPage ?? job.fullPage })
 
   // A preset that has to click past its own subject (the exam's aids sheet) takes its extra shots and
   // reads its extra numbers after the main shot, so the main shot shows the screen on load.

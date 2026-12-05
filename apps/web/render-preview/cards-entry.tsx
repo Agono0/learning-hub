@@ -101,7 +101,24 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   const method = (init?.method ?? 'GET').toUpperCase()
   if (url.startsWith('/api/decks')) return json({ decks })
   if (url.startsWith('/api/cards/browser')) return json(browserPage)
-  if (url.startsWith('/api/cards/bulk')) return json(bulkPreview)
+  if (url.startsWith('/api/cards/bulk')) {
+    // Delete is the destructive path, so the fixture answers it the way the server does: the count
+    // first, and a typed word before anything is removed.
+    const asked = init?.body ? String(init.body) : ''
+    if (asked.includes('delete'))
+      return json({
+        ...bulkPreview,
+        preview: {
+          ...bulkPreview.preview,
+          action: 'delete',
+          total: 2,
+          willChange: 2,
+          needsTypedConfirm: true,
+          undoable: true,
+        },
+      })
+    return json(bulkPreview)
+  }
   if (url === '/api/cards' && method === 'POST')
     return json({ ok: true, card: { id: 901, deckId: 1 }, lint: [] })
   return realFetch(input as RequestInfo, init)
