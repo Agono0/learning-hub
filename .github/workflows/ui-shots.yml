@@ -65,8 +65,15 @@ jobs:
         with:
           bun-version: 1.4.5
 
+      # `npm ci` never got past install tonight: onnxruntime-node's postinstall (`node
+      # ./script/install`) downloads a platform binary and timed out with `AggregateError
+      # [ETIMEDOUT]` (job 145758542403), so the job failed 25 times out of 25 and uploaded nothing -
+      # not the shots, not even the Playwright report. ci.yml installs from the same lockfile with
+      # `bun install --frozen-lockfile` and runs the same `bun run` scripts, and Bun does not run
+      # dependency postinstall scripts, so the download that fails is never attempted. Same
+      # lockfile, same install, no postinstall.
       - name: Install dependencies
-        run: npm ci --prefer-offline --no-audit --no-fund
+        run: bun install --frozen-lockfile
 
       # A fresh clone has no data/learning-hub.db and the UI test server clones it per run.
       - name: Create database schema + seed
