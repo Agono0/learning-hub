@@ -59,6 +59,22 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     return json({ assignments: [{ taskId: 3, sectionId: 1 }] })
   if (url.includes('/api/tasks-sections'))
     return json({ sections: [{ id: 1, name: 'Morning', sortOrder: 0 }] })
+  if (/\/api\/tasks-reminders/.test(url))
+    return json({
+      reminders: [
+        {
+          id: 1,
+          taskId: 1,
+          type: 'relative',
+          remindAt: null,
+          offsetMs: -1_800_000,
+          exactAlarm: true,
+        },
+      ],
+    })
+  if (/\/api\/tasks\/1\/attachments/.test(url)) return json({ attachments: [] })
+  if (/\/api\/tasks\/1(\?|$)/.test(url))
+    return json({ task: { ...tasks[0], notes: null, dueWithTime: false } })
   if (url.includes('/api/tasks/archive'))
     return json({
       tasks: [
