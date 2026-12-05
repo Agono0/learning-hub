@@ -4,7 +4,7 @@
  * registered by the section orchestra in the generated `./ar-lanes` (see SHARED-EDITS-S6-AN.md).
  */
 export const ar: Record<string, string> = {
-  'placementCheck.meta': '{count} أسئلة، نحو {minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتين}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}}',
+  'placementCheck.meta': '{count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}، نحو {minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتين}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}}',
   'placementCheck.skipNote': 'التجاوز يبدأ المقرر من درسه الأول. لا يُحفظ شيء عند التجاوز.',
   'placementCheck.multiHint': 'اختر كل إجابة تنطبق.',
   'placementCheck.true': 'صحيح',
@@ -12,7 +12,7 @@ export const ar: Record<string, string> = {
   'placementCheck.submit': 'اعرف من أين تبدأ',
   'placementCheck.submitting': 'جارٍ تحديد موضعك…',
   'placementCheck.answerOne': 'أجب عن سؤال واحد على الأقل قبل الإنهاء.',
-  'placementCheck.result.count': '{right} من {total} صحيحة',
+  'placementCheck.result.count': '{total, plural, zero {لم يُجب عن أي سؤال.} one {{right} من سؤال واحد صحيح.} two {{right} من سؤالين صحيحين.} few {{right} من # أسئلة صحيحة.} many {{right} من # سؤالًا صحيحًا.} other {{right} من # سؤال صحيح.}}',
   'placementCheck.result.byUnit': 'حسب الوحدة',
   'placementCheck.result.unitLine': '{unit}: {right} من {asked}',
   'placementCheck.note.rough':

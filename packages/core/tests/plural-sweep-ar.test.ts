@@ -352,6 +352,19 @@ const SWEPT = [
   't5.edges.fact.rows',
   't5.edges.find.count',
   't5.edges.find.idle',
+  'l6m.compare.count',
+  'l6m.copy.copied',
+  'l6x.ahead.tooMany',
+  'l6x.excerpts.counts',
+  'l7a.prompts.review',
+  'l7a.prompts.tidy',
+  'l7d.resurface.clozeCount',
+  'l7d.resurface.suggestCount',
+  'placementCheck.meta',
+  'placementCheck.result.count',
+  'resurface.suggest.label',
+  'resurface.suggest.ticked',
+  's5ink.ink.heavy',
 ]
 
 const arabic = (key: string): string => {
@@ -1338,5 +1351,87 @@ describe('swept Arabic duration messages', () => {
     expect(say('t5.edges.find.idle', 3)).toBe('3 صفوف في التقرير')
     expect(say('t5.edges.find.idle', 11)).toBe('11 صفًا في التقرير')
     expect(say('t5.edges.find.idle', 100)).toBe('100 صف في التقرير')
+  })
+
+
+  it('agrees the noun in the study, capture and resurface lanes', () => {
+    expect(say('l6m.compare.count', 0)).toBe('لا تغييرات، عند 7')
+    expect(say('l6m.compare.count', 1)).toBe('تغيير واحد، عند 7')
+    expect(say('l6m.compare.count', 2)).toBe('تغييران، عند 7')
+    expect(say('l6m.compare.count', 3)).toBe('3 تغييرات، عند 7')
+    expect(say('l6m.compare.count', 11)).toBe('11 تغييرًا، عند 7')
+    expect(say('l6m.compare.count', 100)).toBe('100 تغيير، عند 7')
+    expect(say('l6m.copy.copied', 0)).toBe('لا اقتباسات في المسودة')
+    expect(say('l6m.copy.copied', 1)).toBe('اقتباس واحد في المسودة')
+    expect(say('l6m.copy.copied', 2)).toBe('اقتباسان في المسودة')
+    expect(say('l6m.copy.copied', 3)).toBe('3 اقتباسات في المسودة')
+    expect(say('l6m.copy.copied', 11)).toBe('11 اقتباسًا في المسودة')
+    expect(say('l6m.copy.copied', 100)).toBe('100 اقتباس في المسودة')
+    expect(say('l6x.ahead.tooMany', 0)).toBe('هذه الأيام لا تحمل أي بطاقة. ضيّق عدد الأيام للبدء.')
+    expect(say('l6x.ahead.tooMany', 1)).toBe('هذه الأيام تحمل بطاقة واحدة، أكثر من جلسة واحدة. ضيّق عدد الأيام للبدء.')
+    expect(say('l6x.ahead.tooMany', 2)).toBe('هذه الأيام تحمل بطاقتين، أكثر من جلسة واحدة. ضيّق عدد الأيام للبدء.')
+    expect(say('l6x.ahead.tooMany', 3)).toBe('هذه الأيام تحمل 3 بطاقات، أكثر من جلسة واحدة. ضيّق عدد الأيام للبدء.')
+    expect(say('l6x.ahead.tooMany', 11)).toBe('هذه الأيام تحمل 11 بطاقةً، أكثر من جلسة واحدة. ضيّق عدد الأيام للبدء.')
+    expect(say('l6x.ahead.tooMany', 100)).toBe('هذه الأيام تحمل 100 بطاقة، أكثر من جلسة واحدة. ضيّق عدد الأيام للبدء.')
+    expect(say('l6x.excerpts.counts', 0)).toBe('لا اقتباسات')
+    expect(say('l6x.excerpts.counts', 1)).toBe('اقتباس واحد')
+    expect(say('l6x.excerpts.counts', 2)).toBe('اقتباسان')
+    expect(say('l6x.excerpts.counts', 3)).toBe('3 اقتباسات')
+    expect(say('l6x.excerpts.counts', 11)).toBe('11 اقتباسًا')
+    expect(say('l6x.excerpts.counts', 100)).toBe('100 اقتباس')
+    expect(say('l7a.prompts.review', 0)).toBe('لا عناصر جاهزة للمراجعة.')
+    expect(say('l7a.prompts.review', 1)).toBe('عنصر واحد جاهز للمراجعة.')
+    expect(say('l7a.prompts.review', 2)).toBe('عنصران جاهزان للمراجعة.')
+    expect(say('l7a.prompts.review', 3)).toBe('3 عناصر جاهزة للمراجعة.')
+    expect(say('l7a.prompts.review', 11)).toBe('11 عنصرًا جاهزًا للمراجعة.')
+    expect(say('l7a.prompts.review', 100)).toBe('100 عنصر جاهز للمراجعة.')
+    expect(say('l7a.prompts.tidy', 0)).toBe('لا تظليلات قصيرة متجاورة.')
+    expect(say('l7a.prompts.tidy', 1)).toBe('تظليل قصير واحد. أدمجه؟')
+    expect(say('l7a.prompts.tidy', 2)).toBe('تظليلان قصيران متجاوران. أدمجهما؟')
+    expect(say('l7a.prompts.tidy', 3)).toBe('3 تظليلات قصيرة متجاورة. أدمجها؟')
+    expect(say('l7a.prompts.tidy', 11)).toBe('11 تظليلًا قصيرًا متجاورًا. أدمجها؟')
+    expect(say('l7a.prompts.tidy', 100)).toBe('100 تظليل قصير متجاور. أدمجها؟')
+    expect(say('l7d.resurface.clozeCount', 0)).toBe('لا بطاقات جاهزة، و7 مستبعدة لأن الإجابة لم تكن في النص')
+    expect(say('l7d.resurface.clozeCount', 1)).toBe('بطاقة واحدة جاهزة، و7 مستبعدة لأن الإجابة لم تكن في النص')
+    expect(say('l7d.resurface.clozeCount', 2)).toBe('بطاقتان جاهزتان، و7 مستبعدة لأن الإجابة لم تكن في النص')
+    expect(say('l7d.resurface.clozeCount', 3)).toBe('3 بطاقات جاهزة، و7 مستبعدة لأن الإجابة لم تكن في النص')
+    expect(say('l7d.resurface.clozeCount', 11)).toBe('11 بطاقةً جاهزة، و7 مستبعدة لأن الإجابة لم تكن في النص')
+    expect(say('l7d.resurface.clozeCount', 100)).toBe('100 بطاقة جاهزة، و7 مستبعدة لأن الإجابة لم تكن في النص')
+    expect(say('l7d.resurface.suggestCount', 0)).toBe('لا مقترحات')
+    expect(say('l7d.resurface.suggestCount', 1)).toBe('مقترح واحد')
+    expect(say('l7d.resurface.suggestCount', 2)).toBe('مقترحان')
+    expect(say('l7d.resurface.suggestCount', 3)).toBe('3 مقترحات')
+    expect(say('l7d.resurface.suggestCount', 11)).toBe('11 مقترحًا')
+    expect(say('l7d.resurface.suggestCount', 100)).toBe('100 مقترح')
+    expect(say('placementCheck.meta', 0)).toBe('لا أسئلة، نحو 7 دقائق')
+    expect(say('placementCheck.meta', 1)).toBe('سؤال واحد، نحو 7 دقائق')
+    expect(say('placementCheck.meta', 2)).toBe('سؤالان، نحو 7 دقائق')
+    expect(say('placementCheck.meta', 3)).toBe('3 أسئلة، نحو 7 دقائق')
+    expect(say('placementCheck.meta', 11)).toBe('11 سؤالًا، نحو 7 دقائق')
+    expect(say('placementCheck.meta', 100)).toBe('100 سؤال، نحو 7 دقائق')
+    expect(say('placementCheck.result.count', 0)).toBe('لم يُجب عن أي سؤال.')
+    expect(say('placementCheck.result.count', 1)).toBe('7 من سؤال واحد صحيح.')
+    expect(say('placementCheck.result.count', 2)).toBe('7 من سؤالين صحيحين.')
+    expect(say('placementCheck.result.count', 3)).toBe('7 من 3 أسئلة صحيحة.')
+    expect(say('placementCheck.result.count', 11)).toBe('7 من 11 سؤالًا صحيحًا.')
+    expect(say('placementCheck.result.count', 100)).toBe('7 من 100 سؤال صحيح.')
+    expect(say('resurface.suggest.label', 0)).toBe('7: لا شيء')
+    expect(say('resurface.suggest.label', 1)).toBe('7: واحد')
+    expect(say('resurface.suggest.label', 2)).toBe('7: اثنان')
+    expect(say('resurface.suggest.label', 3)).toBe('7: 3')
+    expect(say('resurface.suggest.label', 11)).toBe('7: 11')
+    expect(say('resurface.suggest.label', 100)).toBe('7: 100')
+    expect(say('resurface.suggest.ticked', 0)).toBe('لا شيء محدّد')
+    expect(say('resurface.suggest.ticked', 1)).toBe('واحد محدّد')
+    expect(say('resurface.suggest.ticked', 2)).toBe('اثنان محدّدان')
+    expect(say('resurface.suggest.ticked', 3)).toBe('3 محدّد')
+    expect(say('resurface.suggest.ticked', 11)).toBe('11 محدّدًا')
+    expect(say('resurface.suggest.ticked', 100)).toBe('100 محدّد')
+    expect(say('s5ink.ink.heavy', 0)).toBe('لا تحتوي الصفحة على أي خط. يُعرض الحبر هنا كصورة لتبقى الصفحة سريعة.')
+    expect(say('s5ink.ink.heavy', 1)).toBe('تحتوي الصفحة على خط واحد. يُعرض الحبر هنا كصورة لتبقى الصفحة سريعة.')
+    expect(say('s5ink.ink.heavy', 2)).toBe('تحتوي الصفحة على خطين. يُعرض الحبر هنا كصورة لتبقى الصفحة سريعة.')
+    expect(say('s5ink.ink.heavy', 3)).toBe('تحتوي الصفحة على 3 خطوط. يُعرض الحبر هنا كصورة لتبقى الصفحة سريعة.')
+    expect(say('s5ink.ink.heavy', 11)).toBe('تحتوي الصفحة على 11 خطًا. يُعرض الحبر هنا كصورة لتبقى الصفحة سريعة.')
+    expect(say('s5ink.ink.heavy', 100)).toBe('تحتوي الصفحة على 100 خط. يُعرض الحبر هنا كصورة لتبقى الصفحة سريعة.')
   })
 })

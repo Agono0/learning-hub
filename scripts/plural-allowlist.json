@@ -274,5 +274,12 @@
   "a11.weakness.tab.leeches": "the count sits in parentheses after a tab label (\"Leech Decomposer ({count})\"); no counted noun in the sentence",
   "a11.weakness.tab.pairs": "the count sits in parentheses after a tab label (\"Confusion Pairs ({count})\"); no counted noun in the sentence",
   "note-graph.alt.alternate": "a numbered label (\"Alternate {n}\"); the number names which alternate route, it does not count routes",
-  "notifications.dismissed.show": "the count sits in parentheses after a button label (\"Show dismissed ({n})\"); no counted noun in the sentence"
+  "notifications.dismissed.show": "the count sits in parentheses after a button label (\"Show dismissed ({n})\"); no counted noun in the sentence",
+  "s5ink.layers.count": "the value is a bare number with no noun at all; the layer count is rendered beside its own label",
+  "tutorChat.ladder.hint": "a rung label (\"{n} · Hint\"); the number names which step of the ladder, it does not count hints",
+  "tutorChat.ladder.nudge": "a rung label (\"{n} · Nudge me\"); the number names the step, not a count of nudges",
+  "tutorChat.ladder.solution": "a rung label (\"{n} · Reveal solution\"); the number names the step, not a count of solutions",
+  "tutorChat.ladder.workedExample": "a rung label (\"{n} · Worked example\"); the number names the step, not a count of examples",
+  "caporg.tagConfirmRemove": "the count sits in a sentence that also carries a literal # before a tag name (#{tag}); in this renderer a bare # inside a plural block is the number placeholder, so a block here would print the count into the tag label. Needs the sentence rebuilt or the hash escaped, which is a copy change",
+  "caporg.tagConfirmRename": "the count sits in a sentence that also carries two literal # signs before tag names (#{from}, #{to}); a bare # inside a plural block is the number placeholder in this renderer, so a block here would print the count into the tag labels. Needs the sentence rebuilt or the hashes escaped, which is a copy change"
 }
