@@ -91,6 +91,7 @@ export const SHARED_COMPONENT_LANES = [
   't7-ambient-resurface',
   'tch-teaching',
   'transport-panel',
+  'vault-archive-S27',
   'vault-items',
   'wiring-S6-AE',
 ] as const

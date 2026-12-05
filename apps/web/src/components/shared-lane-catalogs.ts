@@ -84,6 +84,7 @@ import { en as en_wiring_S6_AE } from '@learning-hub/core/i18n/catalogs/lanes/wi
 import { en as en_release_readiness } from '@learning-hub/core/i18n/catalogs/lanes/release-readiness'
 import { en as en_reliability_panel } from '@learning-hub/core/i18n/catalogs/lanes/reliability-panel'
 import { en as en_tch_teaching } from '@learning-hub/core/i18n/catalogs/lanes/tch-teaching'
+import { en as en_vault_archive_S27 } from '@learning-hub/core/i18n/catalogs/lanes/vault-archive-S27'
 import { en as en_vault_items } from '@learning-hub/core/i18n/catalogs/lanes/vault-items'
 import { en as en_a11_metacognition } from '@learning-hub/core/i18n/catalogs/lanes/a11-metacognition'
 import { en as en_a11_weakness_history } from '@learning-hub/core/i18n/catalogs/lanes/a11-weakness-history'
@@ -165,6 +166,7 @@ registerLaneCatalogs({
   'release-readiness': en_release_readiness,
   'reliability-panel': en_reliability_panel,
   'tch-teaching': en_tch_teaching,
+  'vault-archive-S27': en_vault_archive_S27,
   'vault-items': en_vault_items,
   'a11-metacognition': en_a11_metacognition,
   'a11-weakness-history': en_a11_weakness_history,

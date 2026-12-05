@@ -294,6 +294,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'tch-teaching': () => import('./tch-teaching'),
   'transport-panel': () => import('./transport-panel'),
   'tutor-page': () => import('./tutor-page'),
+  'vault-archive-S27': () => import('./vault-archive-S27'),
   'vault-items': () => import('./vault-items'),
   'vlt-epoch': () => import('./vlt-epoch'),
   'w2-diagnostics-space': () => import('./w2-diagnostics-space'),

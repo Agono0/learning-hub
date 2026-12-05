@@ -47,6 +47,7 @@ import { revealFailureMessageKey, vaultEpochReporter } from '@/lib/vault-epoch-r
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { VaultArchivePanel } from './VaultArchivePanel'
 import { VaultCsvImport } from './VaultCsvImport'
 import { VaultExpiryField } from './VaultExpiryField'
 import { VaultTotpCode } from './VaultTotpCode'
@@ -1019,6 +1020,7 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
         <p className="text-xs text-tertiary">{t('privatevault.mark.hint')}</p>
       </section>
       <VaultCsvImport ctl={ctl} onImported={() => force((n) => n + 1)} />
+      <VaultArchivePanel ctl={ctl} onImported={() => force((n) => n + 1)} />
       <VaultActivity ctl={ctl} t={t} />
     </section>
   )
