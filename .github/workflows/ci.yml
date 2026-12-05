@@ -101,6 +101,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
+      empty: ${{ steps.plan.outputs.empty }}
+      changed_count: ${{ steps.plan.outputs.changed_count }}
       code: ${{ steps.plan.outputs.code }}
       full: ${{ steps.plan.outputs.full }}
       typecheck_workspaces: ${{ steps.plan.outputs.typecheck_workspaces }}
@@ -127,7 +129,7 @@ jobs:
           fetch-depth: 0
 
       - name: Planner unit test
-        run: node --test scripts/ci-changes.test.mjs scripts/check-render-manifest.test.mjs
+        run: node --test scripts/ci-changes.test.mjs scripts/ci-gate.test.mjs scripts/check-render-manifest.test.mjs
       - run: node --test scripts/commitlint-config.test.mjs
 
       - name: Pause the jobs Ag paused
@@ -143,6 +145,30 @@ jobs:
             node scripts/ci-changes.mjs --base "$CI_BASE" --github-output
           else
             node scripts/ci-changes.mjs --full --github-output
+          fi
+
+      # A plan with zero changed files verified nothing: every path-gated job skips and only the
+      # title check runs. Until 2026-12-05 that still produced a green gate, and three PR runs were
+      # read as passing while their unit and DOM jobs had skipped and their new tests never ran.
+      # The gate now skips instead of passing; this step makes the reason visible in the run.
+      - name: Say what this run planned
+        if: always()
+        env:
+          EMPTY: ${{ steps.plan.outputs.empty }}
+          CHANGED: ${{ steps.plan.outputs.changed_count }}
+        run: |
+          if [ "$EMPTY" = "true" ]; then
+            {
+              echo "### This run verified nothing"
+              echo
+              echo "The plan resolved to **zero changed files**, so every path-gated job skipped. The"
+              echo "gate is skipped rather than passed: nothing here is evidence that the code is sound."
+              echo "A title or body edit is the usual cause - it re-validates the squash title only."
+            } | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "::warning title=Nothing verified::The plan resolved to zero changed files; the gate is skipped, not passed"
+          else
+            echo "### This run planned a diff: ${CHANGED:-unknown} changed file(s)" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "::notice title=Planned a diff::${CHANGED:-unknown} changed file(s) - this run's gate is a verdict"
           fi
 
   static:
@@ -364,10 +390,18 @@ jobs:
 
   gate:
     name: Typecheck, lint, repo checks, unit and DOM tests
-    if: always()
+    # Skipped - not passed - when the plan verified nothing. A skipped required check is not a
+    # success, so nothing downstream can read an empty run as a green PR. The decision itself lives
+    # in scripts/ci-gate.mjs, which is unit-tested against exactly this case.
+    if: always() && needs.changes.outputs.empty != 'true'
     needs: [changes, static, unit, dom]
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+
       # This job's name lists what a full run covers. A skipped job counts as a pass below, so a green
       # gate can mean "only the typecheck-class steps ran". Say which jobs ran and which were skipped,
       # in the run summary and as a warning, so a green result is never read as more than it is.
@@ -376,9 +410,12 @@ jobs:
         env:
           RESULTS: ${{ toJSON(needs) }}
           FULL_CI: ${{ needs.changes.outputs.full_ci }}
+          CHANGED: ${{ needs.changes.outputs.changed_count }}
         run: |
           {
             echo "### What this gate covered"
+            echo
+            echo "Planned against **${CHANGED:-unknown} changed file(s)** - this run planned a diff, so this gate is a verdict."
             if [ "$FULL_CI" != "true" ]; then
               echo "**Paused: LH_CI_TYPE_CHECK_ONLY is on. Unit, DOM, e2e, build and UI jobs did not run. A green gate means the typecheck-class steps and repo checks passed, nothing more.**"
               echo "::warning title=Gate is partial::LH_CI_TYPE_CHECK_ONLY is on, so unit, dom, e2e, build and UI jobs were skipped"
@@ -392,14 +429,5 @@ jobs:
       - name: Require every job that ran to succeed
         env:
           RESULTS: ${{ toJSON(needs) }}
-        run: |
-          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
-          if [ "$(echo "$RESULTS" | jq -r '.changes.result')" != "success" ]; then
-            echo "Planner did not succeed: nothing can be trusted as skipped"
-            exit 1
-          fi
-          bad=$(echo "$RESULTS" | jq -r '
-            to_entries[]
-            | select(.value.result == "failure" or .value.result == "cancelled")
-            | .key')
-          if [ -n "$bad" ]; then echo "Not successful: $bad"; exit 1; fi
+          EMPTY: ${{ needs.changes.outputs.empty }}
+        run: node scripts/ci-gate.mjs
