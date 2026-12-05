@@ -169,4 +169,6 @@ export const en: Record<string, string> = {
   'cls.ltype.video': 'Video',
   'cls.ltype.project': 'Project',
   'cls.ltype.review': 'Review',
+  'cls.course.tools': 'Course tools',
+  'cls.course.toolsHint': 'Settings, checks and changes for whoever runs this course.',
 }
