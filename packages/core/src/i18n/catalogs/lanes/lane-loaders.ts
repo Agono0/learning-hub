@@ -56,6 +56,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'a18-outline': () => import('./a18-outline'),
   'a18-quotes': () => import('./a18-quotes'),
   'a18-resume': () => import('./a18-resume'),
+  'a18-route-motivation': () => import('./a18-route-motivation'),
   'a18b-sw-update': () => import('./a18b-sw-update'),
   'a28-notes-transfer': () => import('./a28-notes-transfer'),
   'a3-pages-workspace': () => import('./a3-pages-workspace'),

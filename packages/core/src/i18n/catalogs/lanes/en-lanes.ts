@@ -53,6 +53,7 @@ import { en as en_a18_install_affordance } from './a18-install-affordance'
 import { en as en_a18_outline } from './a18-outline'
 import { en as en_a18_quotes } from './a18-quotes'
 import { en as en_a18_resume } from './a18-resume'
+import { en as en_a18_route_motivation } from './a18-route-motivation'
 import { en as en_a18b_sw_update } from './a18b-sw-update'
 import { en as en_a28_notes_transfer } from './a28-notes-transfer'
 import { en as en_a3_pages_workspace } from './a3-pages-workspace'
@@ -344,6 +345,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a18_outline,
   en_a18_quotes,
   en_a18_resume,
+  en_a18_route_motivation,
   en_a18b_sw_update,
   en_a28_notes_transfer,
   en_a3_pages_workspace,
