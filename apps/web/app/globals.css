@@ -1405,6 +1405,13 @@ body:has([data-empty-page]) .shape-field {
   display: block;
   opacity: 0.8;
 }
+/* Dark panes are the same tint over a dark surface, so a shape's own colour comes through nearly
+   unchanged: one that passes under a card read as a brown stain rather than as depth behind it.
+   The field keeps its positions and still passes under panes; it is just quieter in dark, the same
+   way it is already quieter on a narrow screen. */
+.dark .shape-field__item {
+  opacity: 0.3;
+}
 .shape-field__item svg,
 .card-aura svg {
   width: 100%;
