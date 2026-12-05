@@ -54,8 +54,10 @@ export function InstallSheet({
   }, [])
   const canInstall = level !== 'view' && status !== 'duplicate'
 
-  // A panel in the studio's own page flow, not an overlay: it covers nothing and nothing moves
-  // focus into it, so it is a labelled section and does not claim the page behind it is gone.
+  // A panel in the studio's own page flow, not an overlay: it covers nothing, so it is a labelled
+  // section and does not claim the page behind it is gone. It does take focus itself once on mount
+  // (the `tabIndex={-1}` below and the effect above), which is a convenience for the person who just
+  // asked for it - not a trap, and not a modality claim.
   return (
     <section
       ref={sheetRef}
