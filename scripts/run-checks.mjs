@@ -100,11 +100,16 @@ export const MEMBERS = [
   'check:perf',
   'check:plural',
   'check:plural:test',
+  'check:plural-args:test',
   'check:hooks',
   'check:hooks:test',
   'check:route-handlers',
   'check:spec-map',
   'check:tooling',
+  // The CI planner and the changed-file helper each shipped a test that nothing ran. Both pass in
+  // under two seconds together, so they are members rather than a stated exception.
+  'ci:changes:test',
+  'verify:changed:test',
   'check:translators',
   // The gate's own test (scripts/check-translator-construction.test.mjs), which existed but nothing
   // ran: a check with no test in the runner can stop checking, and this one's file was written
