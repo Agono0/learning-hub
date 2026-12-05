@@ -8,6 +8,11 @@
  * server hears about a session twice: when it starts (POST /api/study-sessions) and when it ends
  * (POST /api/study-sessions/[id]/end with the tracked work minutes, never break time).
  *
+ * A session that is still open on the server is picked back up on mount: a refresh, a closed tab or
+ * a killed app used to leave the row open with no timer on screen, so the page offered a second
+ * start on top of the first. The elapsed time is seeded up to one interval plus one break; past
+ * that the page stops guessing and asks, because the alternative is crediting hours nobody studied.
+ *
  * The presets (work minutes, break minutes) are kept in this component and sent with the start. A
  * work interval cannot be skipped, a break can. Leaving the tab pauses the timer and coming back
  * resumes it (rule 7). The list below shows today's sessions with the total and the corrected
@@ -22,9 +27,11 @@ import {
   DEFAULT_BREAK_SETTINGS,
   initialTimer,
   remainingMs,
+  resumeStudyTimer,
   stepTimer,
   type TimerState,
 } from '@learning-hub/core/session-timer/breaks'
+import { formatDate, formatTime } from '@learning-hub/core/i18n'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
@@ -71,6 +78,10 @@ function clock(ms: number): string {
 
 export default function StudyTimerPage() {
   const locale = useStoredSetting<string>('language.locale')
+  // Dates here go through the core formatters with the stored numeral preference, never through
+  // `toLocaleString()` with no locale: that reads the device, which on an Arabic phone prints
+  // Arabic-Indic digits on a screen whose every other number is Latin.
+  const numerals = useStoredSetting<string>('language.numerals')
   const { t, dir } = useAppTranslator(locale)
   const qc = useQueryClient()
 
@@ -79,6 +90,14 @@ export default function StudyTimerPage() {
   const [timer, setTimer] = useState<TimerState | null>(null)
   const [sessionId, setSessionId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // A session left open on the server for longer than a timer may be trusted: the page shows it and
+  // offers to end it rather than fast-forwarding it.
+  const [openSession, setOpenSession] = useState<{
+    id: string
+    startedAt: string
+    elapsedMs: number
+  } | null>(null)
+  const resumeChecked = useRef(false)
   const lastTick = useRef<number>(0)
 
   const range = useMemo(() => todayRange(), [])
@@ -87,6 +106,25 @@ export default function StudyTimerPage() {
     queryFn: () =>
       apiGet<SessionsResponse>(
         `/api/study-sessions?from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}`,
+      ),
+  })
+
+  // A session can be left open for days, and the today query above would never see it. This one
+  // looks back a week for anything still open, so the still-open panel is reachable in the case it
+  // exists for, not only for a session opened earlier today.
+  const openRange = useMemo(() => {
+    const from = new Date()
+    from.setDate(from.getDate() - 7)
+    from.setHours(0, 0, 0, 0)
+    const to = new Date()
+    to.setDate(to.getDate() + 1)
+    return { from: from.toISOString(), to: to.toISOString() }
+  }, [])
+  const openQuery = useQuery({
+    queryKey: ['study-sessions', 'open', openRange.from],
+    queryFn: () =>
+      apiGet<SessionsResponse>(
+        `/api/study-sessions?from=${encodeURIComponent(openRange.from)}&to=${encodeURIComponent(openRange.to)}`,
       ),
   })
 
@@ -156,8 +194,74 @@ export default function StudyTimerPage() {
     return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [running])
 
+  // The row on the server is the truth. Pick an open session back up instead of showing the start
+  // form, so a refresh cannot leave one session open and start a second one on top of it.
+  useEffect(() => {
+    if (resumeChecked.current || timer !== null || sessionId !== null) return
+    const rows = openQuery.data?.sessions
+    if (!rows) return
+    const open = rows.find((s) => s.endedAt === null)
+    if (!open) return
+    resumeChecked.current = true
+    const elapsedMs = Date.now() - new Date(open.startedAt).getTime()
+    const seed = resumeStudyTimer(
+      {
+        workMinutes: clamp(Number(work), BREAK_LIMITS.minWork, BREAK_LIMITS.maxWork),
+        breakMinutes: clamp(Number(brk), BREAK_LIMITS.minBreak, BREAK_LIMITS.maxBreak),
+      },
+      elapsedMs,
+    )
+    if (seed.resumable && seed.state) {
+      lastTick.current = Date.now()
+      setSessionId(open.id)
+      setTimer(seed.state)
+      return
+    }
+    setOpenSession({ id: open.id, startedAt: open.startedAt, elapsedMs: seed.elapsedMs })
+  }, [openQuery.data, timer, sessionId, work, brk])
+
+  // Ending a session the page never ran: no work minutes, because there is no timer to have counted
+  // any. It closes the row so the day's list and the next start are honest about it.
+  const closeOpen = useMutation({
+    mutationFn: (input: { id: string; thenStart: boolean }) =>
+      apiSend(`/api/study-sessions/${input.id}/end`, 'POST', {
+        workMinutes: 0,
+        cardsDone: 0,
+        intervalCount: 0,
+      }),
+    onSuccess: (_r, input) => {
+      setOpenSession(null)
+      setSessionId(null)
+      setError(null)
+      void qc.invalidateQueries({ queryKey: ['study-sessions'] })
+      if (input.thenStart) start.mutate()
+    },
+    onError: () => setError(t('l6.studyTimer.errEnd')),
+  })
+
   const sessions = sessionsQuery.data
   const paused = timer?.pausedPhase != null
+
+  /**
+   * When the session was opened: a clock time when that was today, a date and a clock time when it
+   * was not, because "opened at 05:45 and open for 3 days" reads as a contradiction.
+   */
+  const startedWhen = (iso: string) => {
+    const at = new Date(iso)
+    const sameDay = at.toDateString() === new Date().toDateString()
+    const clock = formatTime(at, locale, { hour: '2-digit', minute: '2-digit' }, numerals)
+    if (sameDay) return clock
+    return `${formatDate(at, locale, { month: 'short', day: 'numeric' }, numerals)} ${clock}`
+  }
+
+  /** How long a session has been open, in the coarsest unit that still reads true. */
+  const openFor = (ms: number) => {
+    const minutes = Math.max(1, Math.round(ms / 60_000))
+    if (minutes < 60) return t('l6.studyTimer.openFor.minutes', { n: minutes })
+    const hours = Math.round(minutes / 60)
+    if (hours < 48) return t('l6.studyTimer.openFor.hours', { n: hours })
+    return t('l6.studyTimer.openFor.days', { n: Math.round(hours / 24) })
+  }
 
   return (
     <MotionSurface id="study.timer" as="div" className="mx-auto max-w-2xl space-y-4 p-4">
@@ -166,7 +270,35 @@ export default function StudyTimerPage() {
 
         {error && <Callout tone="danger">{error}</Callout>}
 
-        {timer === null ? (
+        {openSession ? (
+          <section data-testid="open-session" className={`space-y-3 p-4 ${GLASS}`}>
+            <p className="text-sm font-semibold">{t('l6.studyTimer.stillOpen.title')}</p>
+            <p className="text-sm text-secondary">
+              {t('l6.studyTimer.stillOpen.body', {
+                when: startedWhen(openSession.startedAt),
+                duration: openFor(openSession.elapsedMs),
+              })}
+            </p>
+            <p className="text-xs text-tertiary">{t('l6.studyTimer.stillOpen.endNote')}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                disabled={closeOpen.isPending}
+                onClick={() => closeOpen.mutate({ id: openSession.id, thenStart: false })}
+              >
+                <Square className="h-4 w-4" aria-hidden /> {t('l6.studyTimer.stillOpen.end')}
+              </Button>
+              <Button
+                variant="ghost"
+                type="button"
+                disabled={closeOpen.isPending}
+                onClick={() => closeOpen.mutate({ id: openSession.id, thenStart: true })}
+              >
+                <Play className="h-4 w-4" aria-hidden /> {t('l6.studyTimer.stillOpen.fresh')}
+              </Button>
+            </div>
+          </section>
+        ) : timer === null ? (
           <form
             className={`space-y-3 p-4 ${GLASS}`}
             onSubmit={(e) => {
@@ -184,8 +316,13 @@ export default function StudyTimerPage() {
                 value={work}
                 onChange={(e) => setWork(e.target.value)}
               />
+              {/* The field is not dead weight: it sets the length of every break the timer runs.
+                  What it does not do is travel with the session — `study_sessions` has no break
+                  column — so the finished row cannot say what rhythm it was run at. Saying that
+                  here is the honest interim, until the record carries it (#2698). */}
               <TextField
                 label={t('l6.studyTimer.breakField')}
+                hint={t('l6.studyTimer.breakHelp')}
                 type="number"
                 inputMode="numeric"
                 min={BREAK_LIMITS.minBreak}

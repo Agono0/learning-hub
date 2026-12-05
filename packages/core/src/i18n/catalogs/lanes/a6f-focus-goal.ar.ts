@@ -25,6 +25,8 @@ export const ar: Record<string, string> = {
   'focusGoal.weekMissed': 'فائت',
   'focusGoal.weekToday': 'اليوم',
   'focusGoal.formHeading': 'هدفك',
+  'focusGoal.consequence': 'كل جلسة تركيز تُقاس بهذه الدقائق، والتقدم أعلاه هو هذا القياس.',
+  'focusGoal.deviceNote': 'الهدف محفوظ على هذا الجهاز وحده. لكل جهاز هدفه، وقد يختلف الاثنان.',
   'focusGoal.fieldDaily': 'دقائق التركيز في اليوم',
   'focusGoal.fieldBlock': 'طول الكتلة بالدقائق',
   'focusGoal.fieldRestDays': 'أيام الراحة',

@@ -3,6 +3,8 @@
  * REL-2104), written by the wiring lane for #2087. Both locales, and nowhere else.
  */
 export const ar: Record<string, string> = {
+  'diagnostics.space.unmeasured':
+    'لم يُقس تفصيل المساحة في هذه الجولة، فلا يوجد ما يُعرض هنا. بقية الصفحة تعمل كما هي.',
   'diagnostics.space.title': 'أين تذهب المساحة',
   'diagnostics.space.file': 'ملف قاعدة البيانات: {size}. صفحات حرة بداخله: {free}.',
   'diagnostics.space.shrinkNote': 'حذف الصفوف يحرر صفحات داخل الملف لكنه لا يصغّر الملف.',

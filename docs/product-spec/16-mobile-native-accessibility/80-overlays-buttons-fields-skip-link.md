@@ -1,5 +1,7 @@
 # 16.80 Overlays, buttons, fields and the skip link
 
+**Status:** reachable - `apps/web/src/components/AppShell.tsx` exists and the import graph reaches it; `packages/core/tests/a11y-wcag.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover shared UI pieces in `apps/web/src/ui` (Sheet, Menu, Button, IconButton, Field, SkipLink), read in full, with the gaps found. See 16.76 and 16.77 for other shared pieces.
 
 ### SHT-001 Sheet and Menu behavior

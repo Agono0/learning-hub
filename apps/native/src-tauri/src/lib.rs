@@ -8,6 +8,9 @@
 
 mod focus;
 mod discovery;
+// GPU acceleration for the Android WebView (Settings → Appearance): the two
+// per-view levers that are real at runtime, plus the Kotlin plugin behind them.
+mod gpu;
 mod idle;
 mod lan_listen;
 mod loopback_http;
@@ -209,6 +212,7 @@ pub fn run() {
             widget::widget_save_config,
             widget::widget_publish,
             widget::widget_request_pin,
+            gpu::gpu_android_apply,
         ])
         .plugin(
             tauri_plugin_log::Builder::new()
@@ -286,6 +290,10 @@ pub fn run() {
     // its commands answer with a clean error there (docs/native/widgets.md).
     #[cfg(target_os = "android")]
     let builder = builder.plugin(widget::widget_android_plugin());
+    // GPU acceleration for the WebView (Settings → Appearance): registers the
+    // Kotlin `GpuAccelerationPlugin` (offscreen pre-rasterisation + layer type).
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(gpu::gpu_acceleration_plugin());
 
     // Desktop: one running instance (focus it on relaunch) + remembered window geometry.
     #[cfg(desktop)]

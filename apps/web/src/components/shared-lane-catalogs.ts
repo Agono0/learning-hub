@@ -84,6 +84,7 @@ import { en as en_wiring_S6_AE } from '@learning-hub/core/i18n/catalogs/lanes/wi
 import { en as en_wgt_home_widgets } from '@learning-hub/core/i18n/catalogs/lanes/wgt-home-widgets'
 import { en as en_release_readiness } from '@learning-hub/core/i18n/catalogs/lanes/release-readiness'
 import { en as en_reliability_panel } from '@learning-hub/core/i18n/catalogs/lanes/reliability-panel'
+import { en as en_tch_teaching } from '@learning-hub/core/i18n/catalogs/lanes/tch-teaching'
 import { en as en_vault_items } from '@learning-hub/core/i18n/catalogs/lanes/vault-items'
 
 registerLaneCatalogs({
@@ -152,6 +153,7 @@ registerLaneCatalogs({
   'wiring-S6-AE': en_wiring_S6_AE,
   'release-readiness': en_release_readiness,
   'reliability-panel': en_reliability_panel,
+  'tch-teaching': en_tch_teaching,
   'vault-items': en_vault_items,
   'wgt-home-widgets': en_wgt_home_widgets,
 })

@@ -73,4 +73,19 @@ export const en: Record<string, string> = {
   'ambient.state.lowBattery': 'The battery is low and this session may end.',
   'ambient.screen.more': 'More',
   'ambient.screen.secondsHidden': 'Seconds hidden',
+  // The one focus session as this screen shows it (spec 08 file 193): the screen runs the block
+  // the Focus Time page started instead of counting a timer of its own.
+  'ambient.screen.session.none': 'No focus session is running.',
+  'ambient.screen.session.start': 'Start a {minutes} min session',
+  'ambient.screen.session.startShort': 'Start a session',
+  'ambient.screen.session.started': 'Session started',
+  'ambient.screen.session.remaining': 'Time left in this session',
+  'ambient.screen.session.extend': 'Extend session',
+  'ambient.screen.session.extendBy': '+{minutes} min',
+  'ambient.screen.session.extended': 'Session extended by {minutes} minutes',
+  'ambient.screen.session.extendRefused': 'Not extended: {reason}',
+  'ambient.screen.session.end': 'End session',
+  'ambient.screen.session.endConfirm': 'End it now?',
+  'ambient.screen.session.ended': 'Session ended',
+  'ambient.screen.session.break': 'Break',
 }

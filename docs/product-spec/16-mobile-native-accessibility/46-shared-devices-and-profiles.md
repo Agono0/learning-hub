@@ -1,5 +1,7 @@
 # 16.46 Shared devices and profiles
 
+**Status:** reachable - `packages/core/src/i18n/catalogs/lanes/a16-shared-device.ts` exists and the import graph reaches it; `packages/core/tests/guest.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover profiles on one device, guest mode, public computers, wipe, managed settings and session security. Core privacy is 16.28.
 
 ### PRO-001 Profiles on a shared device

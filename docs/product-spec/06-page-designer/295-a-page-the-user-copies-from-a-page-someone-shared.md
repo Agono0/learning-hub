@@ -1,5 +1,7 @@
 # 06.295 Page designer: a page the user copies from a page someone shared
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page handed to a reviewer who cannot edit is DSG-25400, copying blocks between pages is DSG-8100, and page data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-29500 A page the user copies from a page someone shared

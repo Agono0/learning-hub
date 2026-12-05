@@ -9,7 +9,10 @@
  * with no payoff; the payoff is that the 830th cannot be added.
  *
  * The check is diff-scoped on purpose. A whole-repo run reports 829 findings, which is noise, and a
- * gate that is noise gets muted within a day. So this only looks at test files this branch changed.
+ * gate that is noise gets muted within a day. So this only looks at the lines this branch added, in
+ * the test files it changed. Scanning a whole changed file reports every literal it already had, so
+ * a one-character edit to a legacy test would collect its file's whole backlog and the gate would be
+ * wrong about which branch introduced what.
  *
  * Three limits, because the next person will assume it covers more:
  * - Inline component copy is invisible. This only sees strings that match a catalog entry.
@@ -74,12 +77,16 @@ export function literalsIn(src) {
   return out
 }
 
-export function changedTestFiles(base, root = REPO) {
-  const out = execFileSync(
+/**
+ * The lines this branch added, per changed test file: `{ 'packages/core/tests/x.test.ts': Set([12,13]) }`.
+ * A modified line counts as added, which is what a changed assertion is.
+ */
+export function changedTestLines(base, root = REPO) {
+  const diff = execFileSync(
     'git',
     [
       'diff',
-      '--name-only',
+      '--unified=0',
       '--diff-filter=AM',
       `${base}...HEAD`,
       '--',
@@ -88,19 +95,38 @@ export function changedTestFiles(base, root = REPO) {
     ],
     { cwd: root, encoding: 'utf8' },
   )
+  const out = new Map()
+  let file = null
+  for (const line of diff.split('\n')) {
+    if (line.startsWith('+++ b/')) {
+      const path = line.slice('+++ b/'.length).trim()
+      file = TEST_FILE.test(path) ? path : null
+      if (file && !out.has(file)) out.set(file, new Set())
+      continue
+    }
+    if (!file) continue
+    const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/.exec(line)
+    if (!hunk) continue
+    const start = Number(hunk[1])
+    const count = hunk[2] === undefined ? 1 : Number(hunk[2])
+    for (let i = 0; i < count; i += 1) out.get(file).add(start + i)
+  }
   return out
-    .split('\n')
-    .map((s) => s.trim())
-    .filter((s) => s && TEST_FILE.test(s))
+}
+
+/** The changed test files, for the log line and for callers that do not need the line sets. */
+export function changedTestFiles(base, root = REPO) {
+  return [...changedTestLines(base, root).keys()]
 }
 
 /**
  * Findings for one file's source: literals that are live catalog strings and are not in the
  * baseline under this exact site.
  */
-export function newFindings(file, src, catalogs, baseline) {
+export function newFindings(file, src, catalogs, baseline, lines) {
   const found = []
   for (const { line, text } of literalsIn(src)) {
+    if (lines && !lines.has(line)) continue
     const key = catalogs.get(text)
     if (key === undefined) continue
     if (`${file}:${line}|${text}` in baseline) continue
@@ -140,7 +166,8 @@ async function main(argv) {
   const quiet = argv.includes('--quiet')
   const catalogs = catalogStrings()
   const baseline = JSON.parse(readFileSync(BASELINE_PATH, 'utf8'))
-  const files = changedTestFiles(base)
+  const changed = changedTestLines(base)
+  const files = [...changed.keys()]
 
   if (!quiet) {
     console.log(
@@ -149,7 +176,7 @@ async function main(argv) {
   }
 
   const findings = files.flatMap((f) =>
-    newFindings(f, readFileSync(join(REPO, f), 'utf8'), catalogs, baseline),
+    newFindings(f, readFileSync(join(REPO, f), 'utf8'), catalogs, baseline, changed.get(f)),
   )
   for (const f of findings) {
     console.log(`${f.file}:${f.line}: "${f.text}" is the catalog string for ${f.key} - import it`)

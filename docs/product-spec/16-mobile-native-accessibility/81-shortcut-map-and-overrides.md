@@ -1,5 +1,7 @@
 # 16.81 Shortcut map and overrides
 
+**Status:** reachable - `apps/web/src/components/settings/ShortcutsSection.tsx` exists and the import graph reaches it; `packages/core/tests/tasks-shortcuts.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the task shortcut map and its per device overrides, grounded in `packages/core/src/tasks/shortcuts.ts`, `packages/core/tests/tasks-shortcuts.test.ts` and `apps/web/src/lib/shortcut-overrides.ts` (read). Global actions are 16.62.
 
 ### SCO-001 Shortcut grammar and defaults

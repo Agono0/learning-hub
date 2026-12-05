@@ -1,5 +1,7 @@
 # Device sync: API handlers C (canvas, cards, causal, cognitive difficulty audit, cognitive load)
 
+**Status:** reachable - `apps/web/src/server/handlers/canvas/route.ts` exists and the import graph reaches it; `apps/web/tests/causal-route-actions.test.ts` imports it; not driven in a browser.
+
 Grounded in `apps/web/src/server/handlers/{canvas/route.ts,cards/route.ts,causal/route.ts,cognitive/difficulty-audit/route.ts,cognitive-load/route.ts}` (read this session).
 
 ### DISC-956 Canvas route contract
