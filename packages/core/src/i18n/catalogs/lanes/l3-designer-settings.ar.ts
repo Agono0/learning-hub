@@ -490,6 +490,7 @@ export const ar: Record<string, string> = {
   'shell.nav.settings-sub-processors': 'المعالجون الفرعيون',
   'shell.nav.settings-developer': 'أدوات المطوّرين',
   'shell.nav.settings-residency': 'موقع تخزين البيانات',
+  'shell.nav.settings-browser': 'دعم المتصفح',
   'shell.nav.settings-log-redaction': 'محتوى السجلات',
   'shell.nav.settings-vault-metadata': 'بيانات الخزنة الوصفية',
   'shell.nav.settings-capture': 'إعدادات الالتقاط',
