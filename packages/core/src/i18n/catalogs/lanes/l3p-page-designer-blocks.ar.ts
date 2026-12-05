@@ -15,6 +15,7 @@ export const ar: Record<string, string> = {
   'designer.kind.image': 'صورة',
   'designer.kind.table': 'جدول',
   'designer.kind.flashcard': 'بطاقات تعليمية',
+  'designer.kind.card_embed': 'بطاقة مرجعية',
   'designer.kind.counter': 'عدّاد',
   'designer.kind.steps': 'خطوات',
   'designer.kind.date': 'تاريخ',

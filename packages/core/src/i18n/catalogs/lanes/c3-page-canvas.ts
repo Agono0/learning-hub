@@ -86,5 +86,6 @@ export const en: Record<string, string> = {
   'pageCanvas.type.steps': 'Steps',
   'pageCanvas.type.date': 'Date',
   'pageCanvas.type.links': 'Link list',
+  'pageCanvas.type.card_embed': 'Card',
   'publish.reader.widget': 'This part of the page is not shown to visitors.',
 }

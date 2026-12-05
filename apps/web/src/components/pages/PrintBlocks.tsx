@@ -202,6 +202,16 @@ function BlockBody({ block, locale, place }: { block: Block; locale: string; pla
         </p>
       )
     }
+    case 'card_embed': {
+      // The author's own words for the reference; the card's front never reaches paper (KNW-320).
+      const text = typeof block.props.displayText === 'string' ? block.props.displayText.trim() : ''
+      if (text === '') return null
+      return (
+        <p className="my-1 text-sm opacity-80" dir="auto">
+          {text}
+        </p>
+      )
+    }
     case 'date': {
       // One day in the page's language, no time of day (DSG-14300); an empty block prints nothing.
       const day = typeof block.props.day === 'string' ? formatDay(block.props.day, locale) : null
