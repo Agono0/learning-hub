@@ -85,7 +85,6 @@ export interface AccessOverviewViewProps {
   locale: string
   data: OverviewPayload | null
   failed: boolean
-  loading?: boolean
   forMember: string | null
   selected: string | null
   manageOnly: boolean
@@ -105,7 +104,6 @@ export function AccessOverviewView({
   locale,
   data,
   failed,
-  loading = false,
   forMember,
   selected,
   manageOnly,
@@ -124,10 +122,6 @@ export function AccessOverviewView({
 
   const rows = data?.rows ?? []
   const detail = data?.detail ?? null
-  // The ring follows the detail that is actually rendered, not the row that was just pressed: while
-  // a switch is in flight the two differ, and a ring on the new row would claim a panel it is not
-  // showing.
-  const shownWorkspaceId = detail?.workspaceId ?? selected
   const empty = data !== null && rows.length === 0
 
   return (
@@ -170,7 +164,7 @@ export function AccessOverviewView({
         <section className="mt-4 space-y-3" aria-label={t('access.overview.rows.label')}>
           {rows.map((row) => {
             const roleKey = row.role ? ROLE_KEYS[row.role] : null
-            const active = row.workspaceId === shownWorkspaceId
+            const active = row.workspaceId === selected
             return (
               <article
                 key={row.workspaceId}
@@ -207,18 +201,8 @@ export function AccessOverviewView({
         </section>
       )}
 
-      {loading && data && (
-        <p className="mt-4 text-sm text-faint" role="status" data-testid="access-overview-busy">
-          {t('access.overview.loading')}
-        </p>
-      )}
-
       {detail && (
-        <section
-          className="mt-6 space-y-4"
-          aria-busy={loading}
-          aria-label={t('access.overview.powers.heading')}
-        >
+        <section className="mt-6 space-y-4" aria-label={t('access.overview.powers.heading')}>
           <div className="glass rounded-3xl p-4 sm:p-5">
             <h2 className="flex items-center gap-2 text-base font-medium">
               <ShieldCheck aria-hidden className="h-4 w-4" />
