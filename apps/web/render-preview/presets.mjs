@@ -1729,17 +1729,21 @@ export const PRESETS = {
         await page.screenshot({ path: ctx.shotPath('cards/ticked-row-{width}-{theme}.png') })
       }
       if (ctx.state.label === 'delete') {
-        await page.getByRole('checkbox', { name: 'Select this card' }).nth(0).check()
-        await page.getByRole('checkbox', { name: 'Select this card' }).nth(1).check()
-        await page
-          .getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
-          .getByRole('button', { name: 'Delete', exact: true })
-          .click()
-        await page.getByText('This will change 2 cards', { exact: true }).waitFor()
-        await page.waitForTimeout(500)
-        probe.deleteConfirm = (
-          await page.getByRole('toolbar', { name: 'Bulk actions for the selected cards' }).innerText()
-        ).replace(/\s+/g, ' ')
+        // `interact` opens this confirm, and the bar swaps its action buttons for the confirm panel
+        // when a draft is open, so the Delete button this block used to click a second time is no
+        // longer in the DOM: that click timed out at both widths in run 47496960777. Open the confirm
+        // only when it is not already open, so the block is right whichever half ran first.
+        const bar = page.getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
+        const confirmPanel = bar.locator('section[aria-live="polite"]')
+        if ((await confirmPanel.count()) === 0) {
+          await page.getByRole('checkbox', { name: 'Select this card' }).nth(0).check()
+          await page.getByRole('checkbox', { name: 'Select this card' }).nth(1).check()
+          await bar.getByRole('button', { name: 'Delete', exact: true }).click()
+        }
+        // The confirm arrives from a mutation, so wait on its own sentence rather than on the box,
+        // which is there a render before the preview data is.
+        await confirmPanel.getByText('This will change 2 cards', { exact: true }).waitFor()
+        probe.deleteConfirm = (await bar.innerText()).replace(/\s+/g, ' ')
       }
       if (ctx.state.label === 'add') {
         await page.getByRole('dialog').getByRole('button', { name: 'Add card' }).click()
