@@ -187,7 +187,7 @@ export function useInkRegions(opts: {
     void (async () => {
       try {
         const body = await apiGet<{ regions: Region[] }>(url, { page: pageNo })
-        if (alive) apply(body.regions)
+        if (alive) apply(Array.isArray(body.regions) ? body.regions : [])
       } catch {
         if (alive) setError(t('l6.ink.regions.loadError'))
       } finally {
