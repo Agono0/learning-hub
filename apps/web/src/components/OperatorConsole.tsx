@@ -89,7 +89,7 @@ export function OperatorConsole() {
     return () => {
       live = false
     }
-  }, [])
+  }, [t])
 
   const load = useCallback(async (id: string) => {
     if (!id) return
@@ -103,7 +103,7 @@ export function OperatorConsole() {
 
   useEffect(() => {
     load(workspaceId).catch(() => setError(t('m1.operator.workspaceUnreadable')))
-  }, [workspaceId, load])
+  }, [workspaceId, load, t])
 
   const row = list?.rows.find((candidate) => candidate.name === selected)
   const canRun =

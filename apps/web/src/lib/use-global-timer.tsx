@@ -255,24 +255,27 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
     }
   }
 
-  const settleSession = async (
-    from: FocusTimerState,
-    completed: boolean,
-    at: Date = from.endsAt ? new Date(from.endsAt) : new Date(),
-    actualOverride?: number,
-  ): Promise<FocusSettlement> => {
-    const actualMinutes =
-      actualOverride ??
-      Math.max(0, Math.round((from.plannedMinutes * 60 - remainingSeconds(from, at)) / 60))
-    // A settlement that cannot reach the server is queued, not dropped: these minutes are
-    // the only record of a block the person actually sat through.
-    return settleFocusSession({
-      sessionId: from.serverSessionId ?? null,
-      actualMinutes,
-      completed,
-      leaks: from.leaks,
-    })
-  }
+  const settleSession = useCallback(
+    async (
+      from: FocusTimerState,
+      completed: boolean,
+      at: Date = from.endsAt ? new Date(from.endsAt) : new Date(),
+      actualOverride?: number,
+    ): Promise<FocusSettlement> => {
+      const actualMinutes =
+        actualOverride ??
+        Math.max(0, Math.round((from.plannedMinutes * 60 - remainingSeconds(from, at)) / 60))
+      // A settlement that cannot reach the server is queued, not dropped: these minutes are
+      // the only record of a block the person actually sat through.
+      return settleFocusSession({
+        sessionId: from.serverSessionId ?? null,
+        actualMinutes,
+        completed,
+        leaks: from.leaks,
+      })
+    },
+    [],
+  )
 
   const notify = async (
     event: string,
@@ -437,10 +440,7 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
       void queryClient.invalidateQueries({ queryKey: ['focus'] })
       void queryClient.invalidateQueries({ queryKey: queryKeys.focus })
     },
-    // settleSession is recreated every render; the refs it reads are current. No lint directive
-    // here: this config does not define `react-hooks/exhaustive-deps`, so a disable comment would
-    // suppress nothing and the unused-directive check fails on it.
-    [queryClient, toast],
+    [queryClient, toast, settleSession],
   )
 
   /**
