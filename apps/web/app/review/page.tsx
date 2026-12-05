@@ -93,7 +93,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { GenerationPracticeModal } from '@/components/GenerationPracticeModal'
-import { BreathingCoherenceStudio } from '@/components/BreathingCoherenceStudio'
+import { BreathingCoherenceStudio } from '@/components/coherence/BreathingCoherenceStudio'
 import { Wind } from 'lucide-react'
 import { WorkloadBalancerModal } from '@/components/WorkloadBalancerModal'
 import {

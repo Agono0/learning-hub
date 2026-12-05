@@ -28,6 +28,7 @@ import {
   type RefusalLine,
   type SubmitDetail,
 } from '@/components/audio-packs/refusals'
+import './audio-packs-lane-catalogs'
 
 /**
  * The lanes this page paints, registered in the page's own module graph: the prerender renders the
