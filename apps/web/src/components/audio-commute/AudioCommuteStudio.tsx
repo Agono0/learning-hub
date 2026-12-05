@@ -3,12 +3,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Car, Headphones, Mic, MicOff, Play, SkipForward, Square } from 'lucide-react'
 import { IconButton } from '@/ui'
-import { hapticLight, hapticWarning } from '../platform/haptics'
-import { cx } from '../ui/cx'
+import { hapticLight, hapticWarning } from '../../platform/haptics'
+import { cx } from '../../ui/cx'
 import { parseSpeechCommand } from '@/lib/speech-command'
 import { detectSpeechLang, spokenMatchPercent } from '@/lib/speech-text'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './audio-commute-lane-catalogs'
 
 interface SpeechRecognitionResultItem {
   transcript: string

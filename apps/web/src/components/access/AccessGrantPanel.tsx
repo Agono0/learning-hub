@@ -17,6 +17,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_s6ad_library_copy } from '@learning-hub/core/i18n/catalogs/lanes/s6ad-library-copy'
+import './access-lane-catalogs'
 
 /**
  * The lanes this page paints, registered in the page's own module graph: the prerender renders the
