@@ -177,6 +177,7 @@ export interface AppearanceInput {
   paragraphSpacing?: unknown
   hyphenation?: unknown
   minTextFloorPx?: unknown
+  imageDimming?: unknown
 }
 
 export interface RootState {
@@ -211,6 +212,7 @@ export const ROOT_PROPERTIES = [
   '--lh-para-spacing',
   '--lh-hyphens',
   '--lh-min-font-size',
+  '--lh-image-dim',
 ] as const
 
 export function resolveRootState(input: AppearanceInput, os: OsPreferences): RootState {
@@ -241,6 +243,10 @@ export function resolveRootState(input: AppearanceInput, os: OsPreferences): Roo
       // Reading typography: the values the study rows write, resolved in one place so the applier
       // writes them and a reset clears them (`ROOT_PROPERTIES`).
       ...resolveTypography(input),
+      // Reading images in a dark theme: a bright photo on a dark page is the one thing a reader
+      // asks to turn down. 'off' is 1, so a fresh install paints the image as it is.
+      '--lh-image-dim':
+        input.imageDimming === 'strong' ? '0.7' : input.imageDimming === 'soft' ? '0.85' : '1',
     },
   }
 }

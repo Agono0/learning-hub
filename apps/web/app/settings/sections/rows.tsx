@@ -37,6 +37,9 @@ export function WholeNumberRow({
 }) {
   const def = SETTINGS_REGISTRY.get(id) as SettingDef
   const value = useStoredSetting<number>(id)
+  // Which keypad a number field asks for (settings > appearance). Whole numbers ask for the
+  // numeric pad unless the person said their numbers carry decimals.
+  const keypad = useStoredSetting<string>('appearance.numeric-keypad-type')
   const fmt = (n: number) => formatNumber(n, locale, { useGrouping: false })
   const [text, setText] = useState(fmt(value))
   const [bad, setBad] = useState(false)
@@ -56,7 +59,7 @@ export function WholeNumberRow({
     <RowFrame id={id} label={t(def.labelKey)} hint={t(def.descriptionKey)}>
       <input
         id={id}
-        inputMode="numeric"
+        inputMode={keypad === 'decimal' ? 'decimal' : 'numeric'}
         dir="ltr"
         value={text}
         aria-invalid={bad}
