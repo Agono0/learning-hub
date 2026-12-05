@@ -187,6 +187,11 @@ export function FocusGoalCard() {
       {state === 'ready' && week && <FocusGoalWeek week={week} t={t} nf={nf} locale={locale} />}
 
       <Panel title={t('focusGoal.formHeading')}>
+        {/* Two things the card never said: what the number is measured against, and where it is
+            kept. The progress above is server-side and the goal is device-local, so a reader who
+            set it on one device and opened another had no way to know why they differed (#2712). */}
+        <p className="text-xs text-tertiary">{t('focusGoal.consequence')}</p>
+        <p className="text-xs text-tertiary">{t('focusGoal.deviceNote')}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block space-y-1">
             <span className="label">{t('focusGoal.fieldDaily')}</span>
