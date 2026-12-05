@@ -194,4 +194,71 @@ export const en: Record<string, string> = {
   'capture.i18n.structure.empty': '(empty)',
   'capture.i18n.structure.orphan':
     'The default for topic points at an option that no longer exists, so it is cleared before the next row is created.',
+  'capture.i18n.templates.title': 'Capture templates',
+  'capture.i18n.templates.gallery': 'Gallery',
+  'capture.i18n.templates.needsPaid': ' · needs a paid pack',
+  'capture.i18n.templates.install': 'Install',
+  'capture.i18n.templates.reinstall': 'Reinstall',
+  'capture.i18n.templates.update': 'Update',
+  'capture.i18n.templates.updateBody': 'Update (body changed)',
+  'capture.i18n.templates.remove': 'Remove',
+  'capture.i18n.templates.statusPaid': '{name} needs a paid pack, so it was not installed.',
+  'capture.i18n.templates.statusUnknownVar':
+    '{name} uses a variable this app does not know, so it was not installed.',
+  'capture.i18n.templates.installed':
+    '{name} installed as a copy; a later gallery change will not reach it.',
+  'capture.i18n.templates.updated': 'Updated to the gallery version.',
+  'capture.i18n.templates.stays': 'The installed copy stays as it was.',
+  'capture.i18n.templates.removedItems': 'Removed, and the items it made were removed too.',
+  'capture.i18n.templates.removedKeep': 'Removed. Items already made from it are untouched.',
+  'capture.i18n.templates.write': 'Write a template',
+  'capture.i18n.templates.name': 'Name',
+  'capture.i18n.templates.bodyLabel': 'Body',
+  'capture.i18n.templates.variables':
+    'Variables: {list}. An unknown one stays visible instead of turning blank.',
+  'capture.i18n.templates.unknown':
+    'Unknown {count, plural, one {variable} other {variables}}: {list}.',
+  'capture.i18n.templates.unknownAt': '{name} at {index}',
+  'capture.i18n.templates.preview': 'preview',
+  'capture.i18n.templates.previewFresh': 'Preview is up to date.',
+  'capture.i18n.templates.previewWait': 'Next preview in {ms} ms.',
+  'capture.i18n.templates.direction': 'Content direction: {direction} {source}',
+  'capture.i18n.templates.dirRtl': 'rtl',
+  'capture.i18n.templates.dirLtr': 'ltr',
+  'capture.i18n.templates.overridden': '(overridden)',
+  'capture.i18n.templates.fromInterface': '(interface)',
+  'capture.i18n.templates.previewStops':
+    'The preview stops at {count, plural, one {# character} other {# characters}}; the template itself is not cut.',
+  'capture.i18n.templates.apply': 'Apply it to a capture',
+  'capture.i18n.templates.destination': 'Destination',
+  'capture.i18n.templates.destInbox': 'inbox',
+  'capture.i18n.templates.destDeck': 'deck',
+  'capture.i18n.templates.destCourse': 'course',
+  'capture.i18n.templates.offered':
+    '{count, plural, one {# template} other {# templates}} can be applied to {destination}.',
+  'capture.i18n.templates.offeredPre':
+    '{count, plural, one {# template} other {# templates}} can be applied to {destination}, and {name} is preselected from last time.',
+  'capture.i18n.templates.titleLabel': 'Title',
+  'capture.i18n.templates.titleHint':
+    'A field you typed keeps its value; a template only fills what is empty.',
+  'capture.i18n.templates.saveBlocked': 'The save is blocked until {list} has a value.',
+  'capture.i18n.templates.missingAtCapture':
+    'Missing at capture time: {list} — the item will carry that note.',
+  'capture.i18n.templates.applyBtn': 'Apply template',
+  'capture.i18n.templates.applied': 'Template applied to the capture.',
+  'capture.i18n.templates.move': 'Move it between workspaces',
+  'capture.i18n.templates.export': 'Export as a file',
+  'capture.i18n.templates.import': 'Import a file',
+  'capture.i18n.templates.exported':
+    'Exported. The file names its schema and carries nothing about you.',
+  'capture.i18n.templates.tooBig': 'That file is over {kb} KB, so it was refused.',
+  'capture.i18n.templates.badVersion':
+    'The file is version {found}; this app reads version {expected}.',
+  'capture.i18n.templates.imported':
+    'Imported {name}: {mapped, plural, one {# property} other {# properties}} mapped, {unmapped, plural, one {# property} other {# properties}} could not be mapped.',
+  'capture.i18n.templates.collision':
+    ' A template called {name} exists; rename to {renamed} or replace it.',
+  'capture.i18n.templates.badFile': 'That file is not a template file this app can read.',
+  'capture.i18n.templates.lastImported':
+    'Last imported: {name}, schema {schema}, version {version}.',
 }
