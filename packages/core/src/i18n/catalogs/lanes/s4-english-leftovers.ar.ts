@@ -475,7 +475,7 @@ export const ar: Record<string, string> = {
   's4.el.failure.recovery.offline':
     'نعرض ما جرى تحميله سابقًا. أعد الاتصال ثم أعد المحاولة، فلم يضِع شيء.',
   's4.el.failure.recovery.server':
-    'انتظر قليلًا ثم أعد المحاولة. إن استمر الفشل فعادةً يزول من تلقاء نفسه خلال دقائق.',
+    'انتظر قليلًا ثم أعد المحاولة. إن استمر الفشل فأعد المحاولة بعد بضع دقائق.',
   's4.el.failure.recovery.not_found': 'ارجع وحدّث القائمة، فقد يكون الرابط قديمًا.',
   's4.el.failure.recovery.validation': 'راجع الحقول المحدَّدة ثم أعد المحاولة.',
   's4.el.failure.recovery.unauthorized': 'سجّل الدخول من جديد ثم تابع من حيث توقفت.',
