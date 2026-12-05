@@ -37,8 +37,11 @@ export async function mergeDuplicateGroup(
   confirm: MergeConfirm,
 ): Promise<MergeCommitted | null> {
   const preview = await send(input)
+  if (preview.committed) return preview
   if (!(await confirm(preview))) return null
-  return preview as unknown as MergeCommitted
+  const committed = await send({ ...input, fingerprint: preview.fingerprint })
+  if (!committed.committed) throw new Error('merge_not_committed')
+  return committed
 }
 
 /** The preview's own record as the lines a confirm summary shows: what goes, and what is kept. */
