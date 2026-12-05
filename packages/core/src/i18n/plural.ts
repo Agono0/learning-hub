@@ -194,7 +194,11 @@ function render(
           : formatNumber(
               value,
               locale,
-              { ...numberOptions, minimumFractionDigits: decimals, maximumFractionDigits: decimals },
+              {
+                ...numberOptions,
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals,
+              },
               numerals,
             ),
       )

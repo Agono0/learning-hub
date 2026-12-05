@@ -76,10 +76,7 @@ function Preview() {
               {t.t(preview.estHours == null ? 'l9.preview.facts.noHours' : 'l9.preview.facts', {
                 level: preview.level ?? t.t('l9.preview.level.none'),
                 language: preview.language ?? t.t('l9.preview.language.none'),
-                hours:
-                  preview.estHours == null
-                    ? t.t('l9.preview.hours.none')
-                    : preview.estHours,
+                hours: preview.estHours == null ? t.t('l9.preview.hours.none') : preview.estHours,
               })}
             </p>
           </header>

@@ -4,8 +4,7 @@
  * must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'capture.storage.value':
-    '{used, number} {usedUnit} of {total, number} {totalUnit} used',
+  'capture.storage.value': '{used, number} {usedUnit} of {total, number} {totalUnit} used',
   'capture.storage.unit.b': 'B',
   'capture.storage.unit.kb': 'KB',
   'capture.storage.unit.mb': 'MB',

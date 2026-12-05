@@ -342,7 +342,8 @@ export const en: Record<string, string> = {
   's4m.contrastingcases.04':
     'Document discrepancies you noticed between surface properties and true behavior...',
   's4m.anchored.deck.builtLocally': 'Built on this device. The server did not calibrate this deck.',
-  's4m.argumentation.deck.builtLocally': 'Built on this device. The server did not calibrate this deck.',
+  's4m.argumentation.deck.builtLocally':
+    'Built on this device. The server did not calibrate this deck.',
   's4m.contrastingcases.05': 'PFL Preparation for Future Learning',
   's4m.contrastingcases.06': '1. Contrasting Cases & Discrimination',
   's4m.contrastingcases.07': '2. Invent Metric / Rule',
@@ -846,7 +847,8 @@ export const en: Record<string, string> = {
   's4m.anchored.18': 'Your Operational Ruling:',
   's4m.anchored.19': 'Mathematical & Constraint Justification:',
   's4m.anchored.20': 'Calibrated Situated Review Cards',
-  's4m.anchored.21': 'Click "Generate Calibrated FSRS-6 Review Deck" above to generate situated transfer flashcards scaled by your IKRS score.',
+  's4m.anchored.21':
+    'Click "Generate Calibrated FSRS-6 Review Deck" above to generate situated transfer flashcards scaled by your IKRS score.',
   's4m.anchored.22': 'Anchored Instruction Studio Tabs',
   's4m.anchored.23': 'e.g. approve_mission, delay_departure, reroute_to_depot',
   's4m.anchored.24': 'Articulate how extracted parameters prove constraint satisfaction...',
