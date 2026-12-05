@@ -7,11 +7,14 @@ export const ar: Record<string, string> = {
   'l9.counter.empty': 'لا طلبات معلّقة.',
   'l9.counter.start': 'البدء الجديد',
   'l9.counter.minutes': 'المدة',
-  'l9.counter.minutesValue': '{n} دقيقة',
+  'l9.counter.minutesValue':
+    '{n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'l9.counter.send': 'اقترح هذا الوقت',
   'l9.counter.accept': 'قبول وقتهم',
-  'l9.counter.theirs': 'اقتراحهم: {when}، {n} دقيقة.',
-  'l9.counter.mine': 'اقتراحك: {when}، {n} دقيقة. بانتظار الرد.',
+  'l9.counter.theirs':
+    'اقتراحهم: {when}، {n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}.',
+  'l9.counter.mine':
+    'اقتراحك: {when}، {n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}. بانتظار الرد.',
   'l9.counter.sent': 'أُرسل الاقتراح.',
   'l9.counter.ended': 'أُرسل الاقتراح. كان الثاني على التوالي فانتهى الطلب.',
   'l9.counter.accepted': 'قُبل الوقت. حُجزت الجلسة.',
@@ -31,5 +34,5 @@ export const ar: Record<string, string> = {
   'l9.statement.safeguarding':
     'لا يستطيع التطبيق جعل الجلسة آمنة. استخدم زر الإبلاغ داخل الجلسة إذا حدث ما يقلق.',
   'l9.statement.paused':
-    'الطلبات الجديدة متوقفة حتى {until}. ثلاث جلسات فائتة خلال 90 يوماً توقفها 14 يوماً. فاتتك {count}. الإلغاء في الوقت لا يُحسب فوات.',
+    'الطلبات الجديدة متوقفة حتى {until}. ثلاث جلسات فائتة خلال 90 يوماً توقفها 14 يوماً. {count, plural, zero {لم تفتك أي جلسة.} one {فاتتك جلسة واحدة.} two {فاتتك جلستان.} few {فاتتك # جلسات.} many {فاتتك # جلسة.} other {فاتتك # جلسة.}} الإلغاء في الوقت لا يُحسب فوات.',
 }

@@ -13,7 +13,7 @@ import {
   type CollectionError,
   type ThemeCollection,
 } from '@learning-hub/core/online/collection'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { themeCollections } from '../schema'
 
 export type CollectionRepoError =

@@ -198,15 +198,62 @@ export const deviceStorageEnv: StorageEnv = {
 function createHeldStore(rows: OutboxRowBackend, env: StorageEnv = deviceStorageEnv) {
   const held = new Map<string, HeldCapture>()
   const freed = new Map<string, number>()
+  const listeners = new Set<() => void>()
+  let hydrated: Promise<void> | null = null
+
+  function notify(): void {
+    for (const listener of listeners) {
+      try {
+        listener()
+      } catch {
+        // A listener that throws is the surface's problem, not the store's.
+      }
+    }
+  }
+
+  /**
+   * Loads the held rows this device kept from an earlier page (CAP-1). Runs once, on the first use
+   * of the store. A backend that cannot keep them (the localStorage fallback, and the plain-object
+   * backend the tests drive) leaves the list empty, which is the honest answer: the row was held
+   * because that storage refused it.
+   */
+  function hydrate(): Promise<void> {
+    if (hydrated !== null) return hydrated
+    hydrated = (async () => {
+      if (rows.listHeld === undefined) return
+      try {
+        const kept = await rows.listHeld()
+        for (const row of kept) {
+          held.set(row.clientId, {
+            item: row.item,
+            state: row.state,
+            textKept: row.textKept,
+            neededBytes: row.neededBytes,
+            availableBytes: row.availableBytes,
+            freedBytes: row.freedBytes,
+          })
+        }
+        if (kept.length > 0) notify()
+      } catch {
+        // A held row that cannot be read is not a reason to fail the page.
+      }
+    })()
+    return hydrated
+  }
 
   function hold(item: OutboxItem, neededBytes: number, availableBytes: number, freedBytes: number) {
-    held.set(item.clientId, {
+    const record: HeldCapture = {
       item,
       ...blockedState(),
       neededBytes,
       availableBytes,
       freedBytes,
-    })
+    }
+    held.set(item.clientId, record)
+    // The row outlives the page: the device keeps it, so a reload still says held, not saved.
+    const keeping = rows.putHeld?.({ clientId: item.clientId, ...record })
+    if (keeping !== undefined) void keeping.catch(() => {})
+    notify()
   }
 
   async function put(item: OutboxItem): Promise<void> {
@@ -237,8 +284,11 @@ function createHeldStore(rows: OutboxRowBackend, env: StorageEnv = deviceStorage
     const written = await rows.put(row)
     const landed = written && (await rows.list()).some((i) => i.clientId === row.clientId)
     if (landed) {
-      held.delete(row.clientId)
+      const wasHeld = held.delete(row.clientId)
       if (freedBytes > 0) freed.set(row.clientId, freedBytes)
+      const dropped = rows.removeHeld?.(row.clientId)
+      if (dropped !== undefined) void dropped.catch(() => {})
+      if (wasHeld) notify()
       return
     }
     hold(row, neededBytes, free ?? 0, freedBytes)
@@ -259,6 +309,9 @@ function createHeldStore(rows: OutboxRowBackend, env: StorageEnv = deviceStorage
     return !held.has(clientId)
   }
 
+  // The kept rows load at once, so a page that opens the queue panel has them by the first read.
+  void hydrate()
+
   return {
     async list(): Promise<OutboxItem[]> {
       return rows.list()
@@ -268,10 +321,22 @@ function createHeldStore(rows: OutboxRowBackend, env: StorageEnv = deviceStorage
       await rows.remove(clientId)
       held.delete(clientId)
       freed.delete(clientId)
+      const dropped = rows.removeHeld?.(clientId)
+      if (dropped !== undefined) void dropped.catch(() => {})
+      notify()
     },
-    /** Items the device refused to store, kept so the text is not lost while the page is open. */
+    /** Items the device refused to store: the page says held, not saved, while these exist. */
     held(): HeldCapture[] {
       return [...held.values()]
+    },
+    /** Resolves once the held rows kept from an earlier page are loaded. */
+    whenHeldReady: hydrate,
+    /** Told when the held list changes, including when the kept rows arrive after a reload. */
+    onHeldChange(listener: () => void): () => void {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
     },
     isHeld(clientId: string): boolean {
       return held.has(clientId)
@@ -283,6 +348,8 @@ function createHeldStore(rows: OutboxRowBackend, env: StorageEnv = deviceStorage
     retryHeld,
     /** The automatic retry: every held row whose device is above the floor. Returns rows stored. */
     async retryAllHeld(): Promise<number> {
+      // A row kept from an earlier page is retried in this pass too, not only the ones held now.
+      await hydrate()
       let n = 0
       for (const id of [...held.keys()]) if (await retryHeld(id)) n += 1
       return n

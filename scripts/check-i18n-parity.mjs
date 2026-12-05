@@ -210,6 +210,30 @@ if (fixedFromBaseline > 0) {
   )
 }
 
+// A sentence ends in one full stop. A screen that appends its own "." after
+// interpolating a message that already ends in one ships a double stop, and two
+// screens did exactly that before this check existed (settings platform-runtime,
+// and the saved-source line). The catalogs are the only place it can be caught
+// once, so it is caught here rather than in each screen's test.
+const doubleStopFiles = []
+// walk() above deliberately skips the catalogs, so the catalog tree needs its own
+// listing. Without this the check below read no files and passed by doing nothing.
+const listCatalogs = (dir) => {
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name)
+    if (statSync(full).isDirectory()) listCatalogs(full)
+    else if (full.endsWith('.ts')) doubleStopFiles.push(full)
+  }
+}
+listCatalogs(join(root, 'packages/core/src/i18n/catalogs'))
+for (const file of doubleStopFiles) {
+  if (!file.endsWith('.ts')) continue
+  const src = readFileSync(file, 'utf8')
+  for (const m of src.matchAll(/(['"`])([^'"`\n]*[^.'"`\n])\.\.\1/g)) {
+    errors.push(`copy ends in two full stops: ...${m[2].slice(-40)} (${relative(root, file)})`)
+  }
+}
+
 const elapsed = ((Date.now() - started) / 1000).toFixed(1)
 for (const w of warnings.slice(0, 5)) console.warn(`warn: ${w}`)
 if (warnings.length > 5) console.warn(`warn: ${warnings.length - 5} more unused keys not shown`)

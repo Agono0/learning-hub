@@ -24,7 +24,7 @@ import {
   type AuditRow,
   type Viewer,
 } from '@learning-hub/core/access/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { workspaceAuditLog, workspaces } from '../schema'
 import {

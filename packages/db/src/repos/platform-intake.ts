@@ -6,7 +6,7 @@
  * interrupted import resume per file. The rules live in `@learning-hub/core/platform-intake`.
  */
 import { asc, desc, eq, isNull, lt, sql } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   importManifests,
   platformIntakeLog,

@@ -23,7 +23,7 @@ import {
   logContextSession,
   runContextAuditDb,
   startContextSession,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/context-variability'
 import type { RegisteredCommand } from './registry'
 
 const USAGE =

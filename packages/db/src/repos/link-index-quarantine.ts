@@ -8,7 +8,7 @@ import {
   type CorruptionKind,
   type QuarantineRow,
 } from '@learning-hub/core/link-index/recovery'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { linkIndexQuarantine } from '../schema'
 
 export interface QuarantineRecord {

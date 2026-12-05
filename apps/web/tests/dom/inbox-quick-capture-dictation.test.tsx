@@ -21,6 +21,17 @@ const apiGet = vi.fn(async (path: string) => {
   if (path.startsWith('/api/capture/inbox-deferred-next')) return { items: [] }
   if (path.startsWith('/api/decks')) return { decks: [] }
   if (path.startsWith('/api/capture/usage')) return { usage: { today: 0 } }
+  // The page also mounts the snapshot retention panel, whose route always answers with a view.
+  if (path.startsWith('/api/snapshots'))
+    return {
+      workspaceId: 'w-1',
+      setting: { keepSource: false, updatedAt: '2026-12-01T00:00:00.000Z', updatedBy: null },
+      defaultKeepSource: false,
+      explainerKey: 's6l.snapshot.settingExplainer',
+      retentionDays: 30,
+      items: [],
+      totalBytes: 0,
+    }
   return {}
 })
 const apiSend = vi.fn(async () => ({ ok: true }))

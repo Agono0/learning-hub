@@ -13,7 +13,7 @@
  *   recorded beside it for diagnosis only (PLN-275). A device offset never moves a day.
  */
 import { and, asc, eq, gte, isNotNull, isNull, lte, sql } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { withTransaction } from '../transaction'
 import { focusSessionRecords, plannedBlocks, type PlannedBlockRow } from '../schema'
 

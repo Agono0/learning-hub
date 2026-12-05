@@ -26,9 +26,9 @@
     "dist"
   ],
   "scripts": {
-    "build": "npm run build --workspace @learning-hub/core && npm run build --workspace @learning-hub/db && npm run clean && tsc -p tsconfig.build.json && node scripts/ensure-shebang.mjs",
+    "build": "bun run --filter @learning-hub/core build && bun run --filter @learning-hub/db build && bun run clean && tsc -p tsconfig.build.json && node scripts/ensure-shebang.mjs",
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "node ../../scripts/tsc-native.mjs -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
   "dependencies": {

@@ -2,7 +2,7 @@
  * Learning HUB, live editing switch (migration 394, spec 09 COL-001). Off unless a row says on.
  */
 import { eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { collabFlags } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: number }

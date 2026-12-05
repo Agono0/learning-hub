@@ -3,7 +3,8 @@
  * panels, progress bars, and the card renderer used by review sessions.
  * Moved verbatim from the former monolithic src/index.ts.
  */
-import { clozeSegments, type CardContent } from '@learning-hub/core'
+import { clozeSegments } from '@learning-hub/core/cards'
+import { type CardContent } from '@learning-hub/core/types'
 
 /** Render one card as a terminal prompt/reveal pair (mirrors the web review page). */
 export function renderCard(type: string, content: CardContent): { prompt: string; reveal: string } {

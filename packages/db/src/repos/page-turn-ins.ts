@@ -5,7 +5,7 @@
  * a fresh turn in is a new attempt.
  */
 import { and, asc, desc, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pageTurnIns } from '../schema'
 import type { CreditShare, FrozenCopy } from '@learning-hub/core/assignments/index'
 

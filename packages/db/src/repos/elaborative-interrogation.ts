@@ -23,7 +23,7 @@ import {
   type EiSummary,
   type PromptStyle,
 } from '@learning-hub/core/elaborative-interrogation'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { eiAttempts, eiFacts, eiFactStates } from '../schema'
 import { withTransaction, type Transaction } from '../transaction'
 

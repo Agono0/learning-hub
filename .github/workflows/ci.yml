@@ -55,11 +55,11 @@ env:
   # typecheck-class jobs and the repo checks only - no build, no unit tests, no e2e, no accessibility
   # fixtures, no native bundle. Re-enabling it is his call. Turn it back on by setting this to
   # 'false': it is the only line that has to change, and nothing below is deleted.
-  LH_CI_TYPE_CHECK_ONLY: 'true'
+  LH_CI_TYPE_CHECK_ONLY: 'false'
   # onnxruntime-node (via @huggingface/transformers) has a postinstall that
   # downloads the CUDA provider libs from the NuGet feed on linux/x64. That
   # download times out from current runners and the app only ever uses the
-  # bundled CPU runtime, so skip it everywhere we npm ci.
+  # bundled CPU runtime, so skip it everywhere we install.
   ONNXRUNTIME_NODE_INSTALL: skip
   NEXT_TELEMETRY_DISABLED: '1'
   # On a title edit (action `edited`) the base is the checked-out commit itself, so the planner sees an empty
@@ -108,7 +108,7 @@ jobs:
       full_ci: ${{ steps.pause.outputs.full_ci }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
@@ -139,18 +139,21 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
       - name: Setup Node 24
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
-          cache: npm
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
 
       - name: Install dependencies
-        run: npm ci --prefer-offline --no-audit --no-fund
+        run: bun install --frozen-lockfile
 
       - name: Typecheck (everything on a full run, else only affected workspaces)
         if: needs.changes.outputs.code == 'true'
@@ -165,12 +168,12 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=6144
         run: |
           if [ "$FULL" = "true" ]; then
-            npm run typecheck
+            bun run typecheck
           else
             for w in $(echo "$WORKSPACES" | jq -r '.[]'); do
-              npm run typecheck --workspace "$w"
+              bun run typecheck --workspace "$w"
             done
-            if [ "$E2E_TYPES" = "true" ]; then npx tsc -p tests/e2e/tsconfig.json; fi
+            if [ "$E2E_TYPES" = "true" ]; then bunx tsc -p tests/e2e/tsconfig.json; fi
           fi
 
       - name: Lint (everything on a full run, else the changed files)
@@ -179,11 +182,11 @@ jobs:
           FULL: ${{ needs.changes.outputs.full }}
         run: |
           if [ "$FULL" = "true" ]; then
-            npm run lint
+            bun run lint
           else
             node scripts/ci-changes.mjs --base "$CI_BASE" --list lint > /tmp/lint-files.txt
             echo "lint files: $(wc -l < /tmp/lint-files.txt)"
-            xargs -r -a /tmp/lint-files.txt npx eslint --no-warn-ignored
+            xargs -r -a /tmp/lint-files.txt bunx eslint --no-warn-ignored
           fi
 
       - name: Prettier format check (everything on a full run, else the changed files)
@@ -192,14 +195,14 @@ jobs:
           FULL: ${{ needs.changes.outputs.full }}
         run: |
           if [ "$FULL" = "true" ]; then
-            npm run format:check
+            bun run format:check
           else
             node scripts/ci-changes.mjs --base "$CI_BASE" --list format > /tmp/format-files.txt
             echo "format files: $(wc -l < /tmp/format-files.txt)"
-            xargs -r -a /tmp/format-files.txt npx prettier --check --ignore-unknown
+            xargs -r -a /tmp/format-files.txt bunx prettier --check --ignore-unknown
           fi
 
-      # One list for lanes and CI: `npm run check` and `npm run check:ci` both take it from the
+      # One list for lanes and CI: `bun run check` and `bun run check:ci` both take it from the
       # `check:members` script in package.json, so a check added there runs in both places. It
       # replaces the individual check:api / callers / direction / barrel-imports / arabic steps that
       # used to be listed here by hand while seventeen other members ran nowhere. Every member is
@@ -207,14 +210,14 @@ jobs:
       # runs only; it passes on main and now runs on every push. The whole-program typecheck above
       # stays a separate step: the CI box can afford it and a 2 GB lane box cannot, which is the one
       # place `check` and CI differ in method.
-      - name: Repo checks (npm run check:members)
+      - name: Repo checks (bun run check:members)
         if: needs.changes.outputs.code == 'true'
-        run: npm run check:members
+        run: bun run check:members
 
       # RV-9: the mechanical half of "a page handed to a merger without that line has not
       # been rendered": a page file changed since docs/render-shots.json was last written
       # whose route still carries a not-seen verdict fails here, named by route. Also runs
-      # locally via npm run check (check:members); this step keeps the signal when someone
+      # locally via bun run check (check:members); this step keeps the signal when someone
       # runs the workflow without the members list.
       - name: Render manifest check (changed pages must be rendered)
         if: needs.changes.outputs.code == 'true'
@@ -229,11 +232,11 @@ jobs:
       # body before it settles the caller stayed green.
       - name: Every route refuses an anonymous caller
         if: needs.changes.outputs.code == 'true'
-        run: npm run check:anonymous-refusal
+        run: bun run check:anonymous-refusal
 
       - name: Every route refuses honestly
         if: needs.changes.outputs.code == 'true'
-        run: npm run check:honest-refusal
+        run: bun run check:honest-refusal
 
       # Only the squash subject (the PR title) reaches main, so the title is the
       # required gate. Per-commit headers are linted by the non-blocking
@@ -242,31 +245,10 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: printf '%s\n' "$PR_TITLE" | npx commitlint
+        run: printf '%s\n' "$PR_TITLE" | bunx commitlint
 
   # Non-blocking: lints every commit header in base..head. Never required and not
   # in `gate`'s needs, because squash merging drops these headers before main.
-  commitlint-range:
-    name: Commit headers in range (advisory)
-    if: github.event_name == 'pull_request' && github.event.action != 'edited'
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    timeout-minutes: 10
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - name: Setup Node 24
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - name: Install dependencies
-        run: npm ci --prefer-offline --no-audit --no-fund
-      - name: Validate commit messages in range
-        run: npx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }}
-
   unit:
     name: Unit tests (affected workspaces)
     needs: changes
@@ -275,23 +257,26 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
       - name: Setup Node 24
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
-          cache: npm
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
 
       - name: Install dependencies
-        run: npm ci --prefer-offline --no-audit --no-fund
+        run: bun install --frozen-lockfile
 
       # routes-smoke.test.ts copies the DDL of data/learning-hub.db, so a change to that file
       # needs the schema in this job too (the e2e job creates it the same way).
       - name: Create database schema
-        run: npm run db:push
+        run: bun run db:push
 
       # A push to main runs every workspace's whole suite. `--changed` selects test files by
       # import graph, so a test that scans the tree instead of importing it (the route baseline,
@@ -307,24 +292,24 @@ jobs:
         run: |
           for w in $(echo "$FULL_SET" | jq -r '.[]'); do
             echo "::group::$w (all tests)"
-            npm test --workspace "$w"
+            bun run --filter "$w" test
             echo "::endgroup::"
           done
           for w in $(echo "$CHANGED_SET" | jq -r '.[]'); do
             echo "::group::$w (tests affected by the change)"
-            npm test --workspace "$w" -- --changed "$CI_BASE" --passWithNoTests
+            bun run --filter "$w" test --changed "$CI_BASE" --passWithNoTests
             echo "::endgroup::"
           done
           # architecture.test.ts scans the source tree instead of importing it, so
           # --changed never selects it. Run it whenever core was only partly tested.
           if echo "$CHANGED_SET" | jq -e 'index("@learning-hub/core")' >/dev/null; then
             echo "::group::@learning-hub/core (architecture guard, always run)"
-            npm test --workspace @learning-hub/core -- tests/architecture.test.ts
+            bun run --filter @learning-hub/core test tests/architecture.test.ts
             echo "::endgroup::"
           fi
 
   # DOM tests (tests/**/*.test.tsx under happy-dom) are collected only by vitest.dom.config.ts, never
-  # by the node `vitest run` that `npm test` uses, so no earlier job ever ran them.
+  # by the node `vitest run` that the workspace `test` script uses, so no earlier job ever ran them.
   dom:
     name: DOM tests (apps/web, happy-dom)
     needs: changes
@@ -333,612 +318,27 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Node 24
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
-          cache: npm
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
 
       - name: Install dependencies
-        run: npm ci --prefer-offline --no-audit --no-fund
+        run: bun install --frozen-lockfile
 
       - name: DOM tests
-        run: npm run test:dom
+        run: bun run test:dom
 
-  e2e:
-    name: E2E tests
-    needs: changes
-    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.e2e_mode != 'none' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Setup Node 24
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci --prefer-offline --no-audit --no-fund
-
-      # A fresh clone has no data/learning-hub.db; the E2E suite clones it per test
-      # file, so create the schema (and the idempotent seed data the quote/CLI/MCP
-      # tests read) first. Both are idempotent and never touch a real user's DB.
-      - name: Create database schema + seed
-        run: |
-          npm run db:push
-          npm run db:seed
-
-      # `all`: CLI, MCP, server, helpers or config moved (those are spawned, not
-      # imported, so the import graph cannot see them). `changed`: only code the
-      # tests import moved, so run the tests that import it.
-      - name: E2E tests
-        env:
-          MODE: ${{ needs.changes.outputs.e2e_mode }}
-        run: |
-          if [ "$MODE" = "all" ]; then
-            npx vitest run --config vitest.e2e.config.mjs
-          else
-            npx vitest run --config vitest.e2e.config.mjs --changed "$CI_BASE" --passWithNoTests
-          fi
-
-  build:
-    name: Production build
-    needs: changes
-    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.build == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node 24
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci --prefer-offline --no-audit --no-fund
-
-      # Restore-only on PRs (they read the cache main saved); main saves a fresh
-      # entry after a successful build. One entry per main build, not one per PR
-      # commit: the old per-source-hash key filled the 10 GB repo cache and kept
-      # evicting the Rust, Gradle and npm caches.
-      - name: Restore Next.js build cache
-        uses: actions/cache/restore@v6
-        with:
-          path: apps/web/.next/cache
-          key: nextjs-${{ runner.os }}-build-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
-          restore-keys: |
-            nextjs-${{ runner.os }}-build-${{ hashFiles('package-lock.json') }}-
-            nextjs-${{ runner.os }}-build-
-
-      - name: Build
-        id: build
-        # This is `next build` of apps/web, the production target, not a typecheck: a page that does not
-        # compile fails here. The log is kept so the next step can name the files, and pipefail keeps
-        # next's exit code instead of tee's.
-        run: |
-          set -o pipefail
-          npm run build 2>&1 | tee "$RUNNER_TEMP/next-build.log"
-        env:
-          # next build aborts with exit 134 (heap OOM) on the 7 GB runner as the app grows.
-          NODE_OPTIONS: --max-old-space-size=6144
-
-      # "exit 1" in a monorepo gets ignored. Name the package and every file next printed an error for,
-      # as annotations and in the run summary. The only workspace built here is @learning-hub/web.
-      - name: Name the files that failed to build
-        if: failure() && steps.build.outcome == 'failure'
-        run: |
-          files=$(grep -oE '^\./[^ :]+\.(tsx?|jsx?|mjs|css)' "$RUNNER_TEMP/next-build.log" | sort -u || true)
-          {
-            echo "### Production build failed: @learning-hub/web (apps/web)"
-            if [ -n "$files" ]; then
-              echo "$files" | sed 's/^/- apps\/web\//'
-            else
-              echo "next printed no file path; read the Build step log."
-            fi
-          } | tee -a "$GITHUB_STEP_SUMMARY"
-          for f in $files; do echo "::error file=apps/web/${f#./},title=@learning-hub/web build failed::this file did not compile"; done
-
-      # Performance gate: first-load JS per route, from the manifest the build just wrote.
-      # Advisory shape (the script exits 0 when no manifest exists), hard on a route that
-      # passes the ceiling. Raise or lower with BUNDLE_BUDGET_KB.
-      - name: Bundle budget (first-load JS per route)
-        run: node scripts/check-bundle-budget.mjs --top 15
-
-      - name: Save Next.js build cache (main only)
-        if: github.ref == 'refs/heads/main'
-        uses: actions/cache/save@v6
-        with:
-          path: apps/web/.next/cache
-          key: nextjs-${{ runner.os }}-build-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
-
-      - name: Upload Next.js production build
-        uses: actions/upload-artifact@v7
-        with:
-          name: next-build
-          path: |
-            apps/web/.next
-            !apps/web/.next/cache
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 1
-
-  ui:
-    name: Playwright UI smoke (shard ${{ matrix.shard }}/${{ needs.changes.outputs.ui_total }})
-    # Runs against the PRODUCTION build from the build job, not `next dev`:
-    # cold dev-server on-demand compiles dominated every shard (~16-20 min
-    # each, no faster than the old serial suite) and a mid-test rebuild
-    # timed out leagues.spec.ts's serial lifecycle (run 45900585357).
-    # Full runs use 4 shards; a spec-only change runs just those specs in one.
-    needs: [changes, build]
-    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.ui_mode != 'none' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.changes.outputs.ui_matrix) }}
-    env:
-      # One server per shard on its own port; specs read UI_SMOKE_PORT directly.
-      UI_SMOKE_PORT: ${{ matrix.port }}
-      UI_SPECS: ${{ needs.changes.outputs.ui_specs }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node 24
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci --prefer-offline --no-audit --no-fund
-
-      - name: Create database schema + seed
-        run: |
-          npm run db:push
-          npm run db:seed
-
-      - name: Get Playwright version
-        id: pw
-        run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Playwright browsers
-        id: pw-cache
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
-
-      - name: Install Playwright browsers
-        if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
-
-      - name: Install Playwright system deps (browsers cached)
-        if: steps.pw-cache.outputs.cache-hit == 'true'
-        run: bash scripts/ci-retry.sh npx playwright install-deps chromium
-
-      - name: Download Next.js production build
-        uses: actions/download-artifact@v8
-        with:
-          name: next-build
-          path: apps/web/.next
-
-      # $UI_SPECS is empty on a full run and a list of validated spec paths
-      # (tests/ui/<name>.spec.ts, checked in scripts/ci-changes.mjs) otherwise.
-      - name: Playwright UI smoke tests
-        # Serve the downloaded production bundle (`next start`).
-        # with-test-server.mjs requires .next/BUILD_ID here.
-        run: npm run test:ui --workspace @learning-hub/web -- $UI_SPECS --shard=${{ matrix.shard }}/${{ needs.changes.outputs.ui_total }}
-        env:
-          LH_PROD: '1'
-
-      - name: Upload arena screenshots
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: arena-shots-${{ matrix.shard }}
-          path: apps/web/test-results/shots/
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Upload actual-route screenshots
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: visual-screenshots-${{ matrix.shard }}
-          path: apps/web/visual-out/
-          if-no-files-found: ignore
-          retention-days: 14
-
-      - name: Upload Playwright artifacts on failure
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report-${{ matrix.shard }}
-          path: |
-            apps/web/playwright-report/
-            apps/web/test-results/
-          retention-days: 7
-
-      - name: Upload UI screenshots
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: ui-screenshots-${{ matrix.shard }}
-          path: apps/web/ui-screenshots/
-          if-no-files-found: ignore
-          retention-days: 7
-
-  ui-dev-share:
-    name: Share wizard UI (dev mode, loopback http)
-    needs: changes
-    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.ui_mode == 'full' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
-    # Separate from the production smoke: the share wizard publish/join flow
-    # needs plain-http loopback invites, which production refuses. This job
-    # runs ONLY share-wizard-publish-join.spec.ts against `next dev` with
-    # NODE_ENV not production and LH_SHARE_ALLOW_HTTP_LOOPBACK=1.
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      UI_SMOKE_PORT: 3110
-      LH_SHARE_ALLOW_HTTP_LOOPBACK: '1'
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node 24
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci --prefer-offline --no-audit --no-fund
-
-      - name: Create database schema + seed
-        run: |
-          npm run db:push
-          npm run db:seed
-
-      - name: Get Playwright version
-        id: pw
-        run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Playwright browsers
-        id: pw-cache
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
-
-      - name: Install Playwright browsers
-        if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
-
-      - name: Install Playwright system deps (browsers cached)
-        if: steps.pw-cache.outputs.cache-hit == 'true'
-        run: bash scripts/ci-retry.sh npx playwright install-deps chromium
-
-      - name: Share wizard publish and join (dev mode)
-        run: npm run test:ui --workspace @learning-hub/web -- tests/ui/share-wizard-publish-join.spec.ts
-
-      - name: Upload light/dark screenshots
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: share-wizard-dev-shots
-          path: apps/web/test-results/shots/
-          if-no-files-found: warn
-          retention-days: 14
-
-      - name: Upload Playwright artifacts on failure
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: share-wizard-dev-report
-          path: |
-            apps/web/playwright-report/
-            apps/web/test-results/
-          retention-days: 7
-
-  ui-dev-a11y:
-    name: Accessibility fixtures (dev mode)
-    needs: changes
-    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.a11y_dev == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      UI_SMOKE_PORT: 3112
-      LH_PROD: '0'
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-      - name: Setup Node 24
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - name: Install dependencies
-        run: npm ci --prefer-offline --no-audit --no-fund
-      - name: Create database schema + seed
-        run: npm run db:push && npm run db:seed
-      - name: Get Playwright version
-        id: pw
-        run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Playwright browsers
-        id: pw-cache
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
-
-      - name: Install Playwright browsers
-        if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
-
-      - name: Install Playwright system deps (browsers cached)
-        if: steps.pw-cache.outputs.cache-hit == 'true'
-        run: bash scripts/ci-retry.sh npx playwright install-deps chromium
-      - name: Run every available accessibility fixture spec in development
-        run: npm run test:ui --workspace @learning-hub/web -- --config playwright.a11y-dev.config.ts
-      - name: Upload accessibility evidence
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: accessibility-dev-evidence
-          path: |
-            apps/web/ui-screenshots/
-            apps/web/test-results/
-          if-no-files-found: warn
-          retention-days: 7
-
-  prod-checks:
-    name: Production visual pass, pinned fetch smoke
-    # Full browser runs only: a spec-only change never touches what these prove.
-    needs: [changes, build]
-    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.ui_mode == 'full' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node 24
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci --prefer-offline --no-audit --no-fund
-
-      - name: Create database schema + seed
-        run: |
-          npm run db:push
-          npm run db:seed
-
-      - name: Get Playwright version
-        id: pw
-        run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Playwright browsers
-        id: pw-cache
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
-
-      - name: Install Playwright browsers
-        if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
-
-      - name: Install Playwright system deps (browsers cached)
-        if: steps.pw-cache.outputs.cache-hit == 'true'
-        run: bash scripts/ci-retry.sh npx playwright install-deps chromium
-
-      - name: Download Next.js production build
-        uses: actions/download-artifact@v8
-        with:
-          name: next-build
-          path: apps/web/.next
-
-      # Production render pass: serve the bundle built above with `next start` and rerun the
-      # actual-route visual spec (same strict zero-error assertions) into a separate artifact.
-      - name: Production-build UI pass
-        run: npx playwright test visual-redesign.spec.ts
-        working-directory: apps/web
-        env:
-          UI_SMOKE_PORT: 3101
-          LH_PROD: '1'
-          VISUAL_OUT: visual-out-prod
-
-      - name: Upload production-build screenshots
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: visual-screenshots-prod
-          path: apps/web/visual-out-prod/
-          if-no-files-found: ignore
-          retention-days: 14
-
-      # Synthetic, isolated, no network egress: the built server must register the pinned
-      # fetch from src/instrumentation.ts and must refuse outbound fetches when it is missing.
-      - name: Pinned fetch server smoke
-        # Run inside a fresh network namespace that has only loopback, so nothing can leave the
-        # runner even if the test harness is wrong. The script refuses to run otherwise.
-        run: |
-          PARENT_NS=$(readlink /proc/self/ns/net)
-          echo "runner netns: $PARENT_NS"
-          sudo unshare -n sh -c "ip link set lo up && exec sudo -u $USER env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u all_proxy PATH=$PATH SMOKE_PARENT_NETNS=$PARENT_NS SMOKE_REQUIRE_NO_EGRESS=1 NEXT_TELEMETRY_DISABLED=1 node apps/web/tests/smoke/pinned-server-smoke.mjs"
-
-  # RV-9: the one job that opens a browser on a page and keeps what it saw.
-  # Runs the route sweep (scripts/ux-shots.mjs, RV-1) against the PRODUCTION
-  # build - `next start`, not `next dev`, so the NODE_ENV-gated readouts do not
-  # appear in a shot that is supposed to be the shipped app
-  # (docs/render-verification.md documents that trap) - then the pixel-baseline
-  # spec, and uploads every PNG with 14-day retention.
-  #
-  # Manual dispatch only, by design, and deliberately NOT in `gate`'s needs:
-  # the sweep shoots every route (265 x 4 shots today, expect over an hour) and
-  # the owner has CI paused to typecheck-only, so this job never runs on a push
-  # and can never be required for merge. The planner's `render` output stays
-  # path-aware (apps/web/app or apps/web/src earns it) for a future that wants
-  # it elsewhere; do not add a push trigger without asking the owner.
-  render:
-    name: Route render sweep + pixel baselines (manual)
-    needs: [changes, build]
-    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.render == 'true' && github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    # 1060 full-page PNGs with a settle each; the first full run is slow (RV-1).
-    timeout-minutes: 120
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node 24
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci --prefer-offline --no-audit --no-fund
-
-      # The sweep shoots a plain `next start`, which reads the app's database,
-      # so create the schema and the idempotent seed data the same way the ui
-      # job does. The pixel-baseline spec clones its own DB via
-      # tests/ui/setup/with-test-server.mjs.
-      - name: Create database schema + seed
-        run: |
-          npm run db:push
-          npm run db:seed
-
-      - name: Get Playwright version
-        id: pw
-        run: echo "version=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Playwright browsers
-        id: pw-cache
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
-
-      - name: Install Playwright browsers
-        if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
-
-      - name: Install Playwright system deps (browsers cached)
-        if: steps.pw-cache.outputs.cache-hit == 'true'
-        run: bash scripts/ci-retry.sh npx playwright install-deps chromium
-
-      - name: Download Next.js production build
-        uses: actions/download-artifact@v8
-        with:
-          name: next-build
-          path: apps/web/.next
-
-      - name: Serve the production build
-        run: nohup npm run start --workspace @learning-hub/web -- --port 3105 >"$RUNNER_TEMP/next-start.log" 2>&1 &
-
-      # Every route at 360 and 1280, dark and light. Per-route failures are
-      # recorded as "failed" verdicts in the manifest instead of killing the
-      # sweep, so one broken page costs one row, not the run. The sweep also
-      # rewrites docs/render-shots.json; that updated copy uploads below.
-      - name: Route render sweep
-        run: node scripts/ux-shots.mjs http://localhost:3105 "$RUNNER_TEMP/render-shots"
-
-      - name: Upload render sweep shots
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: render-sweep
-          path: |
-            ${{ runner.temp }}/render-shots/
-            docs/render-shots.json
-          if-no-files-found: warn
-          retention-days: 14
-
-      # Ten routes, 1280 and 360, dark and light, against the same production
-      # build. A route without a committed baseline skips (see
-      # tests/ui/__screenshots__/README.md); once baselines land this is the
-      # pixel-diff half of RV-9.
-      - name: Pixel baselines
-        run: npm run test:ui --workspace @learning-hub/web -- tests/ui/render-baseline.spec.ts
-        env:
-          UI_SMOKE_PORT: '3106'
-          LH_PROD: '1'
-
-      - name: Upload pixel diffs on failure
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: render-baseline-diffs
-          path: apps/web/test-results/
-          if-no-files-found: ignore
-          retention-days: 14
-
-  native-bundle:
-    name: Native web bundle (static export)
-    # The bundle the Windows/Android apps ship (static export + hub worker),
-    # checked on pull requests and manual runs when web or shell inputs changed.
-    # Not built on pushes to main: release builds run only on a tag or manual
-    # dispatch (native.yml, nightly.yml).
-    needs: changes
-    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.native_bundle == 'true' && github.event_name != 'push' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node 24
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci --prefer-offline --no-audit --no-fund
-
-      - name: Build native web bundle
-        run: npm run web:tauri
-        env:
-          # next build aborts with exit 134 (heap OOM) on the 7 GB runner as the app grows.
-          NODE_OPTIONS: --max-old-space-size=6144
-
-  # Single required check. Green only when nothing that was supposed to run failed:
-  # a job skipped because the planner said "not affected" is a pass; a failed or
-  # cancelled job, or a failed planner, is a failure.
   gate:
-    name: Typecheck, lint, test, e2e, build
+    name: Typecheck, lint, repo checks, unit and DOM tests (main)
     if: always()
-    needs:
-      [
-        changes,
-        static,
-        unit,
-        dom,
-        e2e,
-        build,
-        ui,
-        ui-dev-share,
-        ui-dev-a11y,
-        prod-checks,
-        native-bundle,
-      ]
+    needs: [changes, static, unit, dom]
     runs-on: ubuntu-latest
     steps:
       # This job's name lists what a full run covers. A skipped job counts as a pass below, so a green

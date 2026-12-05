@@ -20,6 +20,8 @@ import { SEARCH_KIND_LABELS } from '@/lib/search-kinds'
 import { Marked, matchCountLabel, type SearchMarkRange } from '@/components/SearchMarks'
 import { SavedSearchesPanel } from '@/components/SavedSearchesPanel'
 import { LibrarySearch } from '@/components/search/LibrarySearch'
+import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
+import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 import {
   SCOPE_KINDS,
   SEARCH_SCOPES,
@@ -38,10 +40,11 @@ import {
   type SearchPageState,
 } from '@/lib/scoped-search'
 import { staggerDelay } from '@/lib/motion'
-import { createTranslator } from '@learning-hub/core'
+import type { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { JournalSearchNotice } from '@/components/JournalSearchNotice'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { localizedRecovery } from '@/lib/localized-failure'
 import { MotionSurface, MotionItem } from '@/motion'
 
 interface SearchHit {
@@ -195,6 +198,8 @@ function SearchPageInner() {
   const [nl, setNl] = useState<NlSearchResponse | null>(null)
   const [nlLoading, setNlLoading] = useState(false)
   const [nlError, setNlError] = useState<string | null>(null)
+  // A refused AI request (plan limit) is its own named state, not "Question planning failed".
+  const [nlLimit, setNlLimit] = useState<unknown>(null)
 
   // Debounce the plain FTS query
   useEffect(() => {
@@ -214,6 +219,7 @@ function SearchPageInner() {
     const request = ++nlRequest.current
     setNlLoading(true)
     setNlError(null)
+    setNlLimit(null)
     try {
       const res = await apiSend<NlSearchResponse>('/api/search/nl', 'POST', { question })
       if (request !== nlRequest.current) return
@@ -224,8 +230,10 @@ function SearchPageInner() {
         setDebounced(res.plan.queries[0])
       }
     } catch (err) {
-      if (request === nlRequest.current)
-        setNlError((err as Error).message || 'Search planning failed')
+      if (request === nlRequest.current) {
+        if (planLimitRefusal(err)) setNlLimit(err)
+        else setNlError(localizedRecovery(err, t))
+      }
     } finally {
       if (request === nlRequest.current) setNlLoading(false)
     }
@@ -381,6 +389,11 @@ function SearchPageInner() {
             </button>
           </div>
 
+          {nlLimit !== null && (
+            <div className="mt-2">
+              <PlanLimitNotice error={nlLimit} />
+            </div>
+          )}
           {nlError && (
             <div className="mt-2">
               <Callout tone="danger" title="Question planning failed">
@@ -605,6 +618,8 @@ function SearchPageInner() {
 }
 
 function useSearch(q: string, kind: string) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
   const key = searchKey(q, kind)
   const [state, setState] = useState<SearchPageState>({
     key: '',
@@ -625,9 +640,7 @@ function useSearch(q: string, kind: string) {
         setState((old) => finishSearch(old, key, response, offset))
     } catch (error) {
       if (sequence.current === id && currentKey.current === key)
-        setState((old) =>
-          failSearch(old, key, error instanceof Error ? error.message : 'Search failed'),
-        )
+        setState((old) => failSearch(old, key, localizedRecovery(error, t)))
     }
   }
   useEffect(() => {

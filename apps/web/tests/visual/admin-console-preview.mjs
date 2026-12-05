@@ -135,7 +135,7 @@ function panel(cat, locale, sec) {
     'admin.import.copyHint',
     null,
     locale,
-  )} <bdi dir="ltr">sam@example.com</bdi></span><code class="mono block" dir="ltr">/invite/2f8c1a9e4b</code></li></ul>`
+  )} <bdi dir="ltr">sam@example.com</bdi></span><code class="mono block" dir="ltr">/invite/detail?token=2f8c1a9e4b</code></li></ul>`
 
   return `<div class="panel">
     <p class="hint">${t(cat, 'admin.intro', null, locale)}</p>

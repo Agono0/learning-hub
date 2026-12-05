@@ -45,12 +45,15 @@ describe('in-page find is mounted, not only tested', () => {
 
   it('every find key the bar renders exists in both catalogs', () => {
     const sources = read(BAR) + read(PANEL)
-    const catalog = read('../../packages/core/src/i18n/catalogs/lanes/l4c-page-find.ts')
+    const lanes = '../../packages/core/src/i18n/catalogs/lanes/'
+    const english = read(`${lanes}l4c-page-find.ts`)
+    const arabic = read(`${lanes}l4c-page-find.ar.ts`)
     const used = new Set([...sources.matchAll(/'(collab\.find\.[a-zA-Z]+)'/g)].map((m) => m[1]))
     expect(used.size).toBeGreaterThan(4)
+    // The Arabic half lives in its own file, so each key is counted once per catalog.
     for (const key of used) {
-      const occurrences = catalog.split(`'${key}'`).length - 1
-      expect(occurrences, `${key} must be in the English and the Arabic catalog`).toBe(2)
+      expect(english.split(`'${key}'`).length - 1, `${key} in the English catalog`).toBe(1)
+      expect(arabic.split(`'${key}'`).length - 1, `${key} in the Arabic catalog`).toBe(1)
     }
   })
 })

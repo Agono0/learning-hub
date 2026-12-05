@@ -13,7 +13,7 @@ import {
   type DatabaseState,
   type PropertyType,
 } from '@learning-hub/core/databases/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { databaseProperties, databaseValues, dbPropertyConversions } from '../schema'
 import { withTransaction } from '../transaction'
 import { assertDatabaseEditable, assertStructureOpen, getStoredDatabase } from './databases'

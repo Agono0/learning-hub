@@ -6,7 +6,7 @@
  * journal text out while it is false.
  */
 import { eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { journalPrivacy } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: Date }

@@ -42,7 +42,8 @@ permissions:
 # by the next push, so the tree that lands is the tree that gets checked.
 concurrency:
   group: native-check-${{ github.ref }}
-  cancel-in-progress: false
+  # true: a wedged run must not hold the group (see release-ci.yml)
+  cancel-in-progress: true
 
 jobs:
   rust-tests:

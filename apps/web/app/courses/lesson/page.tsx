@@ -34,6 +34,8 @@ import { ContentBlock, ContentText } from '@/components/ContentText'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useStoredSetting } from '@/lib/settings-store'
+import { LessonDiscussion } from './LessonDiscussion'
 import { MotionSurface } from '@/motion'
 
 type Content = NonNullable<LessonView['lesson']['content']>
@@ -184,6 +186,7 @@ function PracticeSection({
 function Lesson() {
   const id = useIdParam()
   const qc = useQueryClient()
+  const locale = useStoredSetting<string>('language.locale')
   useLessonStart(id)
   const [reflections, setReflections] = useState<string[]>([])
   const [answered, setAnswered] = useState(0)
@@ -297,9 +300,9 @@ function Lesson() {
                 Priming Pretest (Pretesting Effect)
               </h2>
               <p className="mt-0.5 text-xs text-faint">
-                Attempting to answer before study boosts retention (d &approx; 0.30; Richland &amp;
-                Kornell 2009) by opening curiosity gaps. Pretest guesses NEVER affect your Elo
-                rating or mastery scores!
+                Attempting to answer before study boosts retention (d ≈ 0.30; Richland &amp; Kornell
+                2009) by opening curiosity gaps. Pretest guesses NEVER affect your Elo rating or
+                mastery scores!
               </p>
             </div>
             {pretestOpen ? (
@@ -469,6 +472,10 @@ function Lesson() {
           )}
         </div>
       </Panel>
+
+      {/* Questions under the lesson (spec 20.9): the panel reads the threads the server lets this
+          viewer read, and every action is checked again there. */}
+      <LessonDiscussion courseId={course.id} lessonId={lesson.id} locale={locale} />
     </div>
   )
 }

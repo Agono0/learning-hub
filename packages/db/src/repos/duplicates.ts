@@ -22,8 +22,8 @@
  * Read only. There is no repair: which certificate is the real one is a decision, not a delete.
  */
 import { sql } from 'drizzle-orm'
-import { integrityDuplicates } from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import * as integrityDuplicates from '@learning-hub/core/integrity/duplicates'
+import { getDb, type LearningHubDB } from '../client'
 
 /** The most groups one set reports, so a run stays a step rather than a sweep (REL-1004 rule 2). */
 export const DUPLICATE_GROUP_LIMIT = 200

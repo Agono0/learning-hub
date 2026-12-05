@@ -12,8 +12,8 @@
  * Nothing here decides access. It reports what the store holds; the refusal itself happens where
  * content is opened (`readableAtEpoch`), not on this screen.
  *
- * The page's other component owns the `<main>` element, so this section sits in the same column
- * directly after it rather than claiming a second one.
+ * Nothing here claims a main landmark: the app shell owns the page's single main element, so this
+ * section sits in the same column rather than opening a second one.
  */
 import { useCallback, useEffect, useState } from 'react'
 import { Badge, Callout, EmptyState, Skeleton } from '@/ui'
@@ -94,11 +94,7 @@ export function VaultEpochSection({ locale }: { locale?: string }) {
   }
 
   return (
-    <section
-      data-testid="vault-epoch"
-      className="mx-auto w-full max-w-3xl px-6 pb-6"
-      aria-labelledby="vault-epoch-h"
-    >
+    <section data-testid="vault-epoch" className="w-full pt-6" aria-labelledby="vault-epoch-h">
       <div className="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5 backdrop-blur dark:border-(--hub-border) dark:bg-(--hub-panel)/40">
         <h2
           id="vault-epoch-h"

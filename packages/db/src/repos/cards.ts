@@ -10,7 +10,7 @@
  */
 import { rowLimit } from '../limits'
 import { and, asc, desc, eq, sql, type SQL } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, revlog } from '../schema'
 import { withTransaction } from '../transaction'
 

@@ -15,6 +15,11 @@
  */
 import { z } from 'zod'
 import {
+  ceilingReport,
+  validateCeiling,
+  type PlannedDay,
+} from '@learning-hub/core/study-plan-rules/pace'
+import {
   appendHistory,
   blocksToItems,
   entryToRow,
@@ -53,6 +58,11 @@ export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   if (body.lastDay < body.today) throw new ApiError(400, 'The last day cannot be before today')
+  // PLN-184: the ceiling is the learner's own and is never raised above the model cap.
+  const ceiling = { items: body.ceilingItems, minutes: null }
+  const ceilingOk = validateCeiling(ceiling)
+  if (!ceilingOk.ok)
+    throw new ApiError(400, 'That daily ceiling is not allowed', undefined, ceilingOk.error)
   if (body.action === 'refuse') return Response.json({ ok: true, action: 'refuse', changed: false })
 
   const readTo = planDayAdd(body.lastDay, READ_PAST_DAYS)
@@ -86,6 +96,8 @@ export const POST = withRoute(async (req: Request) => {
       preview,
       fingerprint,
       itemCount: items.length,
+      // Days already at or over the ceiling before anything moves. Nothing is deleted for being over.
+      ceiling: ceilingReport(plannedDays(stored, body.today, body.lastDay), ceiling),
     })
   }
 
@@ -137,3 +149,16 @@ export const POST = withRoute(async (req: Request) => {
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = { public: false, scope: 'workspace-member' } as const
+
+/** Planned blocks from `from` to `to` as one row per day, for the ceiling report. */
+function plannedDays(blocks: readonly PlanStoredBlock[], from: string, to: string): PlannedDay[] {
+  const byDay = new Map<string, PlannedDay>()
+  for (const b of blocks) {
+    if (b.date < from || b.date > to) continue
+    const day = byDay.get(b.date) ?? { day: b.date, items: 0, minutes: 0 }
+    day.items += 1
+    day.minutes += b.minutes
+    byDay.set(b.date, day)
+  }
+  return [...byDay.values()].sort((a, b) => a.day.localeCompare(b.day))
+}

@@ -20,7 +20,7 @@ import {
   type CardBulkRequest,
   type UndoPlan,
 } from '@learning-hub/core/browser/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { MAX_ROW_LIMIT, rowLimit } from '../limits'
 import { cards } from '../schema'
 import { computeRecordNaturalKey, recordDeletionTombstone } from '../sync'

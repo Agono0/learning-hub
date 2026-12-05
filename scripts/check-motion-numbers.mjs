@@ -12,10 +12,15 @@
  * rows are a ratchet, not a licence: a file with MORE hits than its row fails (new debt), and a row
  * whose file has FEWER hits, or none, fails as stale. Fix the file, then delete or lower its row.
  * Do not add a row to get a green run.
+ *
+ * Only files git carries are read (`./lib/source-files.mjs`): the stylesheets the render harness
+ * compiles are git-ignored build output whose numbers come from the sources this scan already
+ * reads, and they exist only where someone ran the build.
  */
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { sourceFileFilter } from './lib/source-files.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const EXTS = /\.(tsx|ts|css)$/
@@ -118,12 +123,13 @@ export function countText(text) {
 /** Hits per `file|rule` under the given directories. */
 export function scan(dirs = [join(root, 'apps', 'web'), join(root, 'packages')]) {
   const out = {}
+  const include = sourceFileFilter(root)
   const walk = (d) => {
     for (const e of readdirSync(d, { withFileTypes: true })) {
       if (SKIP.has(e.name)) continue
       const p = join(d, e.name)
       if (e.isDirectory()) walk(p)
-      else if (EXTS.test(e.name)) {
+      else if (EXTS.test(e.name) && include(p)) {
         const counts = countText(readFileSync(p, 'utf8'))
         const rel = relative(root, p).split('\\').join('/')
         for (const [rule, n] of Object.entries(counts)) out[`${rel}|${rule}`] = n

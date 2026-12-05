@@ -16,6 +16,8 @@ const read = (path: string) => readFileSync(join(WEB, path), 'utf8')
 const STUDIO = 'src/components/PrivateVaultStudio.tsx'
 const DIALOG = 'src/components/RecoveryKeyDialog.tsx'
 const CATALOG = '../../packages/core/src/i18n/catalogs/lanes/l5-security-vault.ts'
+/** The Arabic half of the same lane, which lives in its own file since the lane catalogs split. */
+const CATALOG_AR = '../../packages/core/src/i18n/catalogs/lanes/l5-security-vault.ar.ts'
 
 describe('the recovery key is mounted on the vault screen', () => {
   it('the studio imports the dialog and renders it with the one-shot key', () => {
@@ -48,8 +50,9 @@ describe('the recovery key is mounted on the vault screen', () => {
     expect(line).toMatch(/does not bring the vault back/)
     expect(line).toMatch(/device is lost/)
     expect(line).toMatch(/this device only/)
-    // Both locales carry it.
-    expect(catalog.split("'privatevault.recovery.limit'").length - 1).toBe(2)
+    // Both locales carry it: English in this file, Arabic in the lane's .ar.ts sibling.
+    const both = read(CATALOG) + read(CATALOG_AR)
+    expect(both.split("'privatevault.recovery.limit'").length - 1).toBe(2)
   })
 
   it('the lost-key copy says what happens, and does not send anyone to a control that is not there', () => {
@@ -63,7 +66,7 @@ describe('the recovery key is mounted on the vault screen', () => {
 
   it('every recovery key the screen renders exists in both catalogs', () => {
     const sources = read(STUDIO) + read(DIALOG)
-    const catalog = read(CATALOG)
+    const catalog = read(CATALOG) + read(CATALOG_AR)
     const used = new Set(
       [...sources.matchAll(/'(privatevault\.recovery\.[a-zA-Z]+)'/g)].map((m) => m[1]),
     )

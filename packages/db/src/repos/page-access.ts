@@ -20,7 +20,7 @@ import {
 } from '@learning-hub/core/access/effective-role'
 import { grantRoleForLevel } from '@learning-hub/core/access/grant-role'
 import type { BuiltinRole } from '@learning-hub/core/workspace/capabilities'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pageShareGrants, workspacePageAliases, workspacePages } from '../schema'
 import { getOwnerActorId } from './owner-auth'
 import { pageWorkspaceRoleFor } from './page-workspace-members'

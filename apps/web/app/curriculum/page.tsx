@@ -17,11 +17,16 @@ import type { MockExam } from '@learning-hub/core/curriculum'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { RemedialPanel } from '@/components/RemedialPanel'
 import { apiGet, apiSend } from '@/lib/transport'
+import Link from 'next/link'
+import { useStoredSetting } from '@/lib/settings-store'
+import { skillGraphLocale, skillGraphText } from '@/lib/skill-graph-copy'
 import { PageHeader, Skeleton, useToast } from '@/ui'
 import { MotionSurface } from '@/motion'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
+import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
+import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 
 interface Lesson {
   id: number
@@ -136,7 +141,10 @@ export default function CurriculumPage() {
   })
 
   const [courseId, setCourseId] = useState<number | null>(null)
+  const storedLocale = useStoredSetting<string>('language.locale')
   const [genOpen, setGenOpen] = useState(false)
+  // A refused AI request (plan limit) is its own named state in the generator, not a toast.
+  const [genLimit, setGenLimit] = useState<unknown>(null)
   const [genTopic, setGenTopic] = useState('')
   const [genPdfId, setGenPdfId] = useState<number | ''>('')
   const [genDepth, setGenDepth] = useState('standard')
@@ -176,13 +184,21 @@ export default function CurriculumPage() {
       return body as { courseId: number }
     },
     onSuccess: (r) => {
+      setGenLimit(null)
       void qc.invalidateQueries({ queryKey: ['curriculum'] })
       void qc.invalidateQueries({ queryKey: ['skills'] })
       setGenOpen(false)
       setCourseId(r.courseId)
       toast({ title: 'Course generated', tone: 'success' })
     },
-    onError: (e: Error) => toast({ title: writeFailureText(e, 'that change'), tone: 'danger' }),
+    onError: (e: Error) => {
+      if (planLimitRefusal(e)) {
+        setGenLimit(e)
+        return
+      }
+      setGenLimit(null)
+      toast({ title: writeFailureText(e, 'that change'), tone: 'danger' })
+    },
   })
 
   // Manual (non-AI) course creation — { manual: GeneratedCourse } on the same
@@ -352,9 +368,14 @@ export default function CurriculumPage() {
           title="Curriculum"
           subtitle="Backward-designed courses, a gated skill DAG, and exam mode."
           actions={
-            <button className="btn" onClick={() => setGenOpen(true)}>
-              <Wand2 className="h-4 w-4" /> Generate course
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link href="/skill-graph" className="btn">
+                {skillGraphText(skillGraphLocale(storedLocale), 'title')}
+              </Link>
+              <button className="btn" onClick={() => setGenOpen(true)}>
+                <Wand2 className="h-4 w-4" /> Generate course
+              </button>
+            </div>
           }
         />
       </MotionSurface>
@@ -369,6 +390,7 @@ export default function CurriculumPage() {
         // Mounts when the learner opens the generator — ClayIn gives it a
         // one-shot rise per open (client-state mount; never in SSR output).
         <MotionSurface id="curriculum.page" className="panel space-y-3">
+          {genLimit !== null && <PlanLimitNotice error={genLimit} />}
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">
               {manualBuild ? 'Manual curriculum builder (no AI)' : 'AI course generation'}

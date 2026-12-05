@@ -16,7 +16,7 @@ import {
   type ReportReason,
   type ReportResolution,
 } from '@learning-hub/core/groups'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { guildMembers, guildReports, guilds } from '../schema'
 
 export type GuildReportError =

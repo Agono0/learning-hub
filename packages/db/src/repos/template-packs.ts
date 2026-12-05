@@ -14,7 +14,7 @@
  * was added for it because the install surface already exists there.
  */
 import { and, asc, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { templatePackItems, templatePacks, type TemplatePackRow } from '../schema'
 import type { Transaction } from '../transaction'
 

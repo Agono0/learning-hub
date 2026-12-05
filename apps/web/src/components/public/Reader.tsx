@@ -14,6 +14,7 @@
 import React from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
+import { motionOK } from '@/lib/motion'
 import { GuestBanner, GuestEndedNotice } from './GuestBanner'
 import { GUEST_THEME_KEY, useGuestSession } from './use-guest-session'
 import { Equation } from '@/ui/Equation'
@@ -779,7 +780,11 @@ export function PublicReader({
               t={t}
               onJump={(blockId) => {
                 const target = document.getElementById(blockId)
-                if (target) target.scrollIntoView({ block: 'center', behavior: 'smooth' })
+                if (target)
+                  target.scrollIntoView({
+                    block: 'center',
+                    behavior: motionOK() ? 'smooth' : 'auto',
+                  })
               }}
               onClose={() => setFinding(false)}
             />

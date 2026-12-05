@@ -17,7 +17,7 @@ import {
   type FollowupState,
   type TutorFollowupView,
 } from '@learning-hub/core/tutoring'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { sessionFollowups, sessionNotes, tutorSessions } from '../schema'
 
 export type NoteError = { code: 'not_found' } | { code: 'not_party' } | FollowupError

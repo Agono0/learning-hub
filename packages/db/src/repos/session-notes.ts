@@ -9,16 +9,16 @@
  * derives anything from the text beyond the user's own search (AMB-2606).
  */
 import { and, desc, eq, isNull } from 'drizzle-orm'
+import { NOTE_MAX_CHARS } from '@learning-hub/core/focus/notes/note-capture'
 import {
-  NOTE_MAX_CHARS,
   buildSessionNote,
   noteMatches,
   validateSubject,
   type NoteSubject,
   type SessionNoteInput,
-} from '@learning-hub/core'
+} from '@learning-hub/core/focus/session-notes'
 import { focusSessionNotes } from '../schema'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 
 export type SessionNoteRow = typeof focusSessionNotes.$inferSelect
 

@@ -39,7 +39,8 @@ export const ar: Record<string, string> = {
   'capture.ext.popup.checking': 'حُفظ. جارٍ فحص الاتصال…',
   'capture.ext.popup.sendThem': 'أرسلها',
   'capture.ext.popup.staleOne': 'مقتطف محفوظ واحد أقدم من 90 يومًا وينتظر. أرسله؟',
-  'capture.ext.popup.staleMany': '{count} مقتطفات محفوظة أقدم من 90 يومًا وتنتظر. أرسلها؟',
+  'capture.ext.popup.staleMany':
+    '{count, plural, zero {لا مقتطفات محفوظة أقدم من 90 يومًا. أرسلها؟} one {مقتطف محفوظ واحد أقدم من 90 يومًا وينتظر. أرسله؟} two {مقتطفان محفوظان أقدم من 90 يومًا وينتظران. أرسلهما؟} few {# مقتطفات محفوظة أقدم من 90 يومًا وتنتظر. أرسلها؟} many {# مقتطفًا محفوظًا أقدم من 90 يومًا وينتظر. أرسله؟} other {# مقتطف محفوظ أقدم من 90 يومًا وينتظر. أرسله؟}}',
   'capture.ext.popup.staleQueued': 'ستُرسل في المزامنة القادمة.',
   'capture.ext.popup.disconnected': 'تم الفصل. أُزيل رمز الاقتران من هذا المتصفح.',
   'capture.ext.popup.notSaved': 'لم يُحفظ.',
@@ -88,7 +89,8 @@ export const ar: Record<string, string> = {
     'لم يمنح المتصفح صلاحية الوصول إلى كل المواقع. لم يتغيّر شيء.',
   'capture.ext.options.sites': 'المواقع المسموح بها',
   'capture.ext.options.noSites': 'لا مواقع مسموح بها بعد. احفظ صفحة واسمح بموقعها لإضافته هنا.',
-  'capture.ext.options.clips': '{count} مقتطفات',
+  'capture.ext.options.clips':
+    '{count, plural, zero {# مقتطفات} one {مقتطف واحد} two {مقتطفان} few {# مقتطفات} many {# مقتطفًا} other {# مقتطف}}',
   'capture.ext.options.clipsOne': 'مقتطف واحد',
   'capture.ext.options.lastClip': 'آخر مقتطف {date}',
   'capture.ext.options.noClip': 'لا مقتطفات بعد',
@@ -96,7 +98,8 @@ export const ar: Record<string, string> = {
   'capture.ext.options.removeAll': 'إزالة الكل',
   'capture.ext.options.removeAllNote':
     'إزالة الكل تحفظ عنوان التطبيق. العناصر المحفوظة لا تُحذف أبدًا.',
-  'capture.ext.options.removedAll': 'أُزيل {count} موقعًا.',
+  'capture.ext.options.removedAll':
+    '{count, plural, zero {لم يُزل أي موقع.} one {أُزيل موقع واحد.} two {أُزيل موقعان.} few {أُزيلت # مواقع.} many {أُزيل # موقعًا.} other {أُزيل # موقع.}}',
   'capture.ext.options.shortcut': 'اختصار لوحة المفاتيح لحفظ الصفحة',
   'capture.ext.options.shortcutNew': 'اختصار جديد',
   'capture.ext.options.shortcutCheck': 'تحقق من الاختصار',

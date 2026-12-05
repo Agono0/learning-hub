@@ -21,7 +21,7 @@ import {
   type ItemEditDecision,
   type ReachLine,
 } from '@learning-hub/core/courses'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { withTransaction, type Transaction } from '../transaction'
 import {
   courseExamAttempts,

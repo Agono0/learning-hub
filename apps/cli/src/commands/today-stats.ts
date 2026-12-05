@@ -3,17 +3,18 @@
  * panel. Both read the shared stats repos (repos/stats, repos/quests,
  * repos/quotes, repos/focus-lock) — one definition for every host.
  */
-import { dayKey, levelFromXp, levelProgress } from '@learning-hub/core'
+import { dayKey } from '@learning-hub/core/streaks'
+import { levelFromXp, levelProgress } from '@learning-hub/core/xp'
 import {
   dailyReviewsSeries,
-  getDailyQuest,
   getDueCardCount,
-  getRandomQuote,
   getStreakRow,
   getTrueRetention,
   getXpTotals,
-  sumFocusMinutes,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/stats'
+import { getDailyQuest } from '@learning-hub/db/repos/quests'
+import { getRandomQuote } from '@learning-hub/db/repos/quotes'
+import { sumFocusMinutes } from '@learning-hub/db/repos/focus-lock'
 import { bar, panel } from './ui'
 import type { RegisteredCommand } from './registry'
 

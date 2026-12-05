@@ -15,8 +15,8 @@ import {
   tutorTopicKey,
   type TutorSessionState,
   type TutorSessionTurn,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+} from '@learning-hub/core/tutor-practice/session-record'
+import { getDb, type LearningHubDB } from '../client'
 import { tutorPracticeSessions, type TutorPracticeSessionRow } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: Date; id?: string }

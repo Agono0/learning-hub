@@ -22,9 +22,11 @@
  * The chunks are emitted next to the entry (`public/hub/chunks/…`), so a relative `import()`
  * inside `/hub/worker.js` resolves on the same origin in both targets that serve `public/`.
  */
+import { readFile } from 'node:fs/promises'
 import { resolve, relative, sep } from 'node:path'
 import { build } from 'esbuild'
-import { HUB_WORKER_ENTRY, HUB_WORKER_OUT, hubWorkerAliasPlugin } from './hub-worker-aliases.mjs'
+import { lazyRegistryPlugin } from './hub-worker-lazy-registry.mjs'
+import { HUB_WORKER_ENTRY, hubWorkerAliasPlugin } from './hub-worker-aliases.mjs'
 
 /**
  * Bundle apps/web/src/hub/worker.ts for a browser worker.
@@ -33,7 +35,9 @@ import { HUB_WORKER_ENTRY, HUB_WORKER_OUT, hubWorkerAliasPlugin } from './hub-wo
  *   entry: {path: string, contents: Uint8Array, bytes: number},
  *   bytes: number,
  *   chunkBytes: number,
- *   modules: number
+ *   modules: number,
+ *   bootBytes: number,
+ *   bootFiles: number
  * }>}
  *   `entry` is the file the worker is constructed from; `outputs` is the entry plus every chunk it
  *   can load lazily. `bytes` is the entry alone (what a visitor downloads to boot the worker);
@@ -41,10 +45,25 @@ import { HUB_WORKER_ENTRY, HUB_WORKER_OUT, hubWorkerAliasPlugin } from './hub-wo
  * @throws when the graph reaches a Node built-in that is not aliased, or imports a name the shim
  *         does not export — the two failures that used to surface as a dead `next build`.
  */
-export async function bundleHubWorker(root) {
+export async function bundleHubWorker(
+  root,
+  { entry: entryFile = HUB_WORKER_ENTRY, lazyRegistry = true, entryName = 'worker' } = {},
+) {
   const outdir = resolve(root, 'apps/web/public/hub')
+  const shared = {
+    bundle: true,
+    platform: 'browser',
+    format: 'esm',
+    define: { 'process.env.NODE_ENV': '"production"' },
+    loader: { '.ts': 'ts', '.tsx': 'tsx', '.mjs': 'js' },
+    tsconfig: resolve(root, 'apps/web/tsconfig.json'),
+    logLevel: 'silent',
+  }
+  const lazy = lazyRegistry
+    ? await lazyRegistryPlugin(root, readFile, { ...shared, plugins: [hubWorkerAliasPlugin(root)] })
+    : undefined
   const result = await build({
-    entryPoints: [resolve(root, HUB_WORKER_ENTRY)],
+    entryPoints: [resolve(root, entryFile)],
     /**
      * A browser worker has no `process`, and handler modules read `process.env.X` for build-time
      * values (`LH_APP_VERSION`, `LH_UPDATE_CHANNEL`, `NEXT_PUBLIC_*`, an admin route's db path).
@@ -61,13 +80,13 @@ export async function bundleHubWorker(root) {
     bundle: true,
     write: false,
     outdir,
-    entryNames: 'worker',
+    entryNames: entryName,
     chunkNames: 'chunks/[name]-[hash]',
     assetNames: 'chunks/[name]-[hash]',
     splitting: true,
     platform: 'browser',
     format: 'esm',
-    plugins: [hubWorkerAliasPlugin(root)],
+    plugins: [hubWorkerAliasPlugin(root), ...(lazyRegistry ? [lazy] : [])],
     define: { 'process.env.NODE_ENV': '"production"' },
     loader: { '.ts': 'ts', '.tsx': 'tsx', '.mjs': 'js' },
     tsconfig: resolve(root, 'apps/web/tsconfig.json'),
@@ -80,13 +99,29 @@ export async function bundleHubWorker(root) {
     contents: file.contents,
     bytes: file.contents.length,
   }))
-  const entry = outputs.find((file) => file.path === HUB_WORKER_OUT)
-  if (!entry) throw new Error(`[hub-worker] the bundle has no ${HUB_WORKER_OUT}`)
+  const entry = outputs.find((file) => file.path === `apps/web/public/hub/${entryName}.js`)
+  if (!entry) throw new Error(`[hub-worker] the bundle has no ${entryName}.js`)
+  // Boot closure: the entry plus every chunk reachable through static imports. That is what the
+  // worker must download and evaluate before it can answer anything; dynamic imports are not in it.
+  const sizes = new Map(outputs.map((file) => [file.path, file.bytes]))
+  const seen = new Set()
+  const queue = [entry.path]
+  while (queue.length > 0) {
+    const path = queue.pop()
+    if (seen.has(path) || !sizes.has(path)) continue
+    seen.add(path)
+    for (const imp of result.metafile.outputs[path]?.imports ?? []) {
+      if (imp.kind === 'import-statement') queue.push(imp.path)
+    }
+  }
   return {
     outputs,
     entry,
+    bootBytes: [...seen].reduce((sum, path) => sum + sizes.get(path), 0),
+    bootFiles: seen.size,
     bytes: entry.bytes,
     chunkBytes: outputs.reduce((sum, file) => sum + file.bytes, 0) - entry.bytes,
     modules: Object.keys(result.metafile.inputs).length,
+    metafile: result.metafile,
   }
 }

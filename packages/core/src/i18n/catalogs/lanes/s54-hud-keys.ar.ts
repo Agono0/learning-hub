@@ -181,7 +181,8 @@ export const ar: Record<string, string> = {
   's54.loadflow.quadrant-critical': 'تخبّط معرفي حرج',
   's54.loadflow.cli': 'مؤشر الحمل المعرفي',
   's54.loadflow.wm-chunk': 'حمل كتل الذاكرة العاملة',
-  's54.loadflow.capacity': '/ {n} كتلة',
+  's54.loadflow.capacity':
+    '/ {n, plural, zero {# كتل} one {كتلة واحدة} two {كتلتان} few {# كتل} many {# كتلة} other {# كتلة}}',
   's54.loadflow.wm-chunk-label': 'حمل كتل الذاكرة العاملة',
   's54.loadflow.paas': 'كفاءة بااس ثنائية الأبعاد',
   's54.loadflow.e-score': 'درجة E',
@@ -189,12 +190,15 @@ export const ar: Record<string, string> = {
   's54.loadflow.match': '({n}% تطابق)',
   's54.loadflow.flow-coherence': 'تماسك قناة التدفق',
   's54.loadflow.tripartite': 'تفكيك الحمل الثلاثي عند سويلر (حد كوان لأربع كتل)',
-  's54.loadflow.overload': 'حمل زائد (-{n} كتلة)',
-  's54.loadflow.headroom': 'متسع {n} كتلة',
+  's54.loadflow.overload':
+    'حمل زائد (-{n, plural, zero {# كتل} one {كتلة واحدة} two {كتلتين} few {# كتل} many {# كتلة} other {# كتلة}})',
+  's54.loadflow.headroom':
+    'متسع {n, plural, zero {# كتل} one {كتلة واحدة} two {كتلتين} few {# كتل} many {# كتلة} other {# كتلة}}',
   's54.loadflow.intrinsic': 'الحمل الجوهري (تفاعل العناصر):',
   's54.loadflow.extraneous': 'الاحتكاك الدخيل (التنسيق/الضجيج):',
   's54.loadflow.germane': 'الجهد المثمر (تجريد المخططات):',
-  's54.loadflow.chunks': '{n} كتلة',
+  's54.loadflow.chunks':
+    '{n, plural, zero {# كتل} one {كتلة واحدة} two {كتلتان} few {# كتل} many {# كتلة} other {# كتلة}}',
   's54.loadflow.fsrs': 'معايرة FSRS-6 للتكرار المتباعد الديناميكي',
   's54.loadflow.intervention-none': 'التدخل: لا شيء',
   's54.loadflow.intervention-worked': 'التدخل: مثال محلول',
@@ -265,22 +269,26 @@ export const ar: Record<string, string> = {
   's54.concept-inspector.bottleneck': 'عنق زجاجة في المنهج',
   's54.concept-inspector.bkt': 'تمكّن BKT',
   's54.concept-inspector.fsrs': 'ثبات FSRS',
-  's54.concept-inspector.prereqs': '{n} من المتطلبات السابقة غير متمكّن',
+  's54.concept-inspector.prereqs':
+    '{n, plural, zero {لا متطلبات سابقة أساسية غير متمكَّنة} one {متطلب سابق أساسي واحد غير متمكَّن} two {متطلبان سابقان أساسيان غير متمكَّنين} few {# متطلبات سابقة أساسية غير متمكَّنة} many {# متطلبًا سابقًا أساسيًا غير متمكَّن} other {# متطلب سابق أساسي غير متمكَّن}}',
   's54.concept-inspector.prereqs-desc':
     'سيتعثر التقدم في هذا المفهوم حتى تُعزّز أسس المتطلبات السابقة.',
   's54.concept-inspector.lapses': 'النسيانات:',
   's54.concept-inspector.stability': 'الثبات:',
   's54.concept-inspector.dependents': 'التابعون:',
-  's54.concept-inspector.dependents-count': '{n} مفهوم',
+  's54.concept-inspector.dependents-count':
+    '{n, plural, zero {# مفاهيم} one {مفهوم واحد} two {مفهومان} few {# مفاهيم} many {# مفهومًا} other {# مفهوم}}',
   's54.concept-inspector.trail': 'مسار التعلم',
   's54.concept-inspector.drill': 'تدريب موجّه',
 
   's54.concept-schema.engine': 'مخطط أوزوبل-نوفاك القضوي',
   's54.concept-schema.anomaly-one': 'شذوذ تصوري واحد',
-  's54.concept-schema.anomaly-many': '{n} شذوذ تصوري',
+  's54.concept-schema.anomaly-many':
+    '{n, plural, zero {لا حالات شذوذ تصوري} one {حالة شذوذ تصوري واحدة} two {حالتا شذوذ تصوري} few {# حالات شذوذ تصوري} many {# حالة شذوذ تصوري} other {# حالة شذوذ تصوري}}',
   's54.concept-schema.sound': 'مخطط سليم علميًا',
   's54.concept-schema.pvs': 'صحة القضايا (PVS)',
-  's54.concept-schema.props': '({n} قضية)',
+  's54.concept-schema.props':
+    '({n, plural, zero {# قضايا} one {قضية واحدة} two {قضيتان} few {# قضايا} many {# قضية} other {# قضية}})',
   's54.concept-schema.csd': 'تركيب الروابط المتقاطعة (CSD)',
   's54.concept-schema.lateral': 'جانبي',
   's54.concept-schema.leap': 'قفزة مخطط إبداعية',

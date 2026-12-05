@@ -69,8 +69,8 @@ import {
   rematchLeagueDuel,
   seedLeagueTournamentFromStandings,
   submitDuelAnswers,
-} from '@learning-hub/db'
-import { DIVISION_ORDER, type DivisionTier } from '@learning-hub/core'
+} from '@learning-hub/db/repos/leagues'
+import { DIVISION_ORDER, type DivisionTier } from '@learning-hub/core/leagues/engine'
 import { existsSync, writeFileSync } from 'node:fs'
 import { readBoundedText } from '../bounded-input'
 import { numFlag, optNumFlag } from '../flags'

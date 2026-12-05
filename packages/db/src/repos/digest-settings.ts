@@ -4,7 +4,7 @@
  * decide what a digest carries live in `@learning-hub/core/notification-center/digest`.
  */
 import { eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { digestSettings } from '../schema'
 
 export type DigestFrequencyRow = 'hourly' | 'daily'

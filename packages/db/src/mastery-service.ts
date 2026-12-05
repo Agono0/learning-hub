@@ -20,7 +20,8 @@
  *   separately-tested behavior change — never a side effect of refactoring.
  */
 import { eq } from 'drizzle-orm'
-import { applyReviewToMastery, eloUpdate } from '@learning-hub/core'
+import { applyReviewToMastery } from '@learning-hub/core/curriculum/pedagogy'
+import { eloUpdate } from '@learning-hub/core/elo'
 import { mastery, eloEvents } from './schema'
 import type { Transaction } from './transaction'
 

@@ -25,22 +25,28 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CATALOGS } from '../packages/core/src/i18n/index.ts'
+import { ar as arabicCatalog } from '../packages/core/src/i18n/catalogs/ar.ts'
 import { collectFindings, pluralisedCount, pluralisedCounts, regressions } from './plural-rules.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
+// CATALOGS.ar is empty until a locale registers itself: the app loads Arabic on demand. This check
+// used to read it as is, saw no message at all ("0 keys, N baseline entries no longer found") and
+// passed while guarding nothing. Read the whole Arabic catalog, base and every lane, the way
+// scripts/check-i18n-parity.mjs does.
+const ALL_AR = arabicCatalog
+
 const BASELINE = join(root, 'scripts', 'plural-baseline.json')
 const ALLOWLIST = join(root, 'scripts', 'plural-allowlist.json')
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const current = collectFindings(CATALOGS.ar)
+  const current = collectFindings(ALL_AR)
   const allowlist = existsSync(ALLOWLIST) ? JSON.parse(readFileSync(ALLOWLIST, 'utf8')) : {}
   const ids = Object.keys(current).filter((id) => !(id in allowlist))
   if (process.argv.includes('--update')) {
     const sorted = Object.fromEntries(ids.sort().map((id) => [id, current[id]]))
     writeFileSync(BASELINE, JSON.stringify(sorted, null, 2) + '\n')
     console.log(
-      `plural baseline written: ${ids.length} findings (${pluralisedCount(CATALOGS.ar)} messages already pluralised, ${Object.keys(allowlist).length} allowlisted)`,
+      `plural baseline written: ${ids.length} findings (${pluralisedCount(ALL_AR)} messages already pluralised, ${Object.keys(allowlist).length} allowlisted)`,
     )
   } else {
     const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
@@ -55,8 +61,19 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       )
       process.exit(1)
     }
+    // A baseline entry whose key no longer exists in any Arabic catalog means the check is blind to
+    // it (or the key was removed and the entry is stale). Either way the ratchet must not pass quietly.
+    const missing = Object.keys(baseline).filter((id) => !(id in ALL_AR))
+    if (missing.length) {
+      for (const id of missing)
+        console.error(`plural: baseline entry ${id} is not in any Arabic catalog`)
+      console.error(
+        'Remove stale baseline entries by hand (never --update), or fix what the check loads.',
+      )
+      process.exit(1)
+    }
     const fixed = Object.keys(baseline).filter((id) => !(id in current)).length
-    const { keys: pluralKeys, blocks: pluralBlocks } = pluralisedCounts(CATALOGS.ar)
+    const { keys: pluralKeys, blocks: pluralBlocks } = pluralisedCounts(ALL_AR)
     console.log(
       `plural: ok (${pluralKeys} keys, ${pluralBlocks} blocks pluralised, ${ids.length} baselined, ${Object.keys(allowlist).length} allowlisted, ${fixed} baseline entries no longer found, none new or changed)`,
     )

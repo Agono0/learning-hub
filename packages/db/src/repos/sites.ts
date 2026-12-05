@@ -40,7 +40,7 @@ import {
   type SiteTreeRow,
   SiteError,
 } from '@learning-hub/core/sites'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   databases,
   pageAuditLog,

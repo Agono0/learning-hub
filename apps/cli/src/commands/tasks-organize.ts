@@ -9,7 +9,7 @@
  *
  * Usage errors exit 2, unknown ids and duplicate names exit 1.
  */
-import { TaskDomainError } from '@learning-hub/core'
+import { TaskDomainError } from '@learning-hub/core/tasks/shared'
 import {
   archiveTaskProjectRow,
   createCounterRow,
@@ -29,7 +29,7 @@ import {
   setTaskItemSection,
   setTaskItemTags,
   updateCounterRow,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/tasks'
 import { panel } from './ui'
 import type { RegisteredCommand } from './registry'
 

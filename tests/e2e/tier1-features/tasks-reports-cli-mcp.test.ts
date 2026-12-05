@@ -1,7 +1,20 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { runCli } from '../helpers/cli-runner'
 import { McpTestClient } from '../helpers/mcp-client'
 import { getActiveDbPath } from '../helpers/setup'
+
+/**
+ * The budget for every test in this file, because every one of them drives a child process.
+ *
+ * runCli spawns "node <tsx> apps/cli/src/index.ts" per call, so each assertion pays a full process
+ * start: tsx transforms the module graph (the core barrel plus the CLI's 40 command modules) and
+ * the command then opens the SQLite file. Measured on a quiet machine that start is ~2.4s, and the
+ * commands themselves answer in tens of milliseconds, so the worklog test's 12 calls need ~29s.
+ * That is inside vitest's 30s default by a hair here and over it on a slower CI runner, which is
+ * exactly where this file timed out at 30s (29.5s and 31.1s in two consecutive runs on the same
+ * tree). The budget covers the process starts, not a slow answer.
+ */
+vi.setConfig({ testTimeout: 120_000 })
 
 interface Res {
   ok?: boolean

@@ -23,7 +23,7 @@ import {
   type RunResult,
 } from '@learning-hub/core/automations'
 import { randomUUID } from 'node:crypto'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   automationRunDrops,
   automationDateFires,

@@ -22,22 +22,16 @@
 import {
   LeagueRemoteInputError,
   enqueueLeagueMutation,
-  fetchRemoteState,
-  syncRemoteLeague,
   getRemoteLink,
   linkRemoteLeague,
   listRemoteLinks,
   loadLeagueQueue,
-} from '@learning-hub/db'
-import {
-  SyncQueueFullError,
-  describeRosterLines,
-  digestInviteCode,
-  generateInviteCode,
-  parseMutationArgs,
-  parseRemoteRoster,
-  summarizeQueue,
-} from '@learning-hub/core'
+} from '@learning-hub/db/repos/league-remote'
+import { fetchRemoteState, syncRemoteLeague } from '@learning-hub/db/repos/league-remote-sync'
+import { SyncQueueFullError, summarizeQueue } from '@learning-hub/core/leagues/sync-queue'
+import { describeRosterLines, parseRemoteRoster } from '@learning-hub/core/leagues/remote-roster'
+import { digestInviteCode, generateInviteCode } from '@learning-hub/core/leagues/invites'
+import { parseMutationArgs } from '@learning-hub/core/leagues/mutation-args'
 import { panel } from './ui'
 import type { RegisteredCommand } from './registry'
 

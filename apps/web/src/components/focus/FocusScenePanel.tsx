@@ -205,7 +205,7 @@ export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) 
           </p>
         )}
         {scene.room.shows && (
-          <span className="absolute end-2 top-2 rounded bg-black/40 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-slate-200">
+          <span className="absolute end-2 top-2 rounded bg-black/40 px-1.5 py-0.5 text-10 uppercase tracking-wide text-slate-200">
             {t('c4.scene.room.label')}
           </span>
         )}
@@ -245,7 +245,7 @@ export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) 
             </button>
           ))}
         </div>
-        <p className="text-[11px] text-tertiary">{t('c4.scene.clock.notTimer')}</p>
+        <p className="text-11 text-tertiary">{t('c4.scene.clock.notTimer')}</p>
       </div>
 
       {/* Dimming: off by default, two rates, a floor, a restore window, and a pin. */}
@@ -276,7 +276,7 @@ export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) 
             {t('c4.scene.dim.pin')}
           </label>
         </div>
-        <p className="text-[11px] text-tertiary">
+        <p className="text-11 text-tertiary">
           {t('c4.scene.dim.floor', { floor: formatAppNumber(Math.round(DIM_FLOOR * 100)) })}{' '}
           {t('c4.scene.dim.restored', { seconds: formatAppNumber(RESTORE_SECONDS) })}
         </p>
@@ -296,10 +296,10 @@ export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) 
           />
         </label>
         {!scene.sceneNameAllowed && (
-          <p className="text-[11px] text-status-warning-text">{t('c4.scene.name.refused')}</p>
+          <p className="text-11 text-status-warning-text">{t('c4.scene.name.refused')}</p>
         )}
         {scene.sceneNameAllowed && scene.copyWarnings.length > 0 && (
-          <p className="text-[11px] text-status-warning-text">
+          <p className="text-11 text-status-warning-text">
             {t('c4.scene.name.prohibited', { phrases: scene.copyWarnings.join(', ') })}
           </p>
         )}
@@ -340,7 +340,7 @@ export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) 
       </div>
 
       {/* The room clock: the host's time or nothing, and never a participant's. */}
-      <p className="text-[11px] text-tertiary">
+      <p className="text-11 text-tertiary">
         {scene.room.shows ? t('c4.scene.room.host') : t('c4.scene.room.off')}
       </p>
 
@@ -364,30 +364,30 @@ export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) 
                 </button>
               ))}
             </div>
-            <p className="text-[11px] text-tertiary">
+            <p className="text-11 text-tertiary">
               {t('c4.scene.extend.planned', {
                 minutes: formatAppNumber(plannedNow ?? session.plannedMinutes),
               })}
             </p>
             {extensions.length > 0 && (
-              <p className="text-[11px] text-tertiary">
+              <p className="text-11 text-tertiary">
                 {t('c4.scene.extend.list', { list: extensionList(extensions).join(', ') })}
               </p>
             )}
-            <p className="text-[11px] text-tertiary">
+            <p className="text-11 text-tertiary">
               {t('c4.scene.extend.max', {
                 count: formatAppNumber(MAX_EXTENSIONS),
                 minutes: formatAppNumber(MAX_TOTAL_MINUTES),
               })}
             </p>
             {refusal !== null && (
-              <p className="text-[11px] text-status-warning-text">
+              <p className="text-11 text-status-warning-text">
                 {t('c4.scene.extend.refused', { reason: refusal })}
               </p>
             )}
           </>
         ) : (
-          <p className="text-[11px] text-tertiary">{t('c4.scene.extend.idle')}</p>
+          <p className="text-11 text-tertiary">{t('c4.scene.extend.idle')}</p>
         )}
       </div>
 
@@ -395,7 +395,7 @@ export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) 
       {crossedMidnight(split) && (
         <div className="space-y-1">
           <p className="text-xs font-medium text-secondary">{t('c4.scene.daySplit.title')}</p>
-          <ul className="text-[11px] text-tertiary">
+          <ul className="text-11 text-tertiary">
             {split.map((slice) => (
               <li key={slice.day}>
                 {t('c4.scene.daySplit.line', {

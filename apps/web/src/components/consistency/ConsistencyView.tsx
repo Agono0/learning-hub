@@ -144,7 +144,7 @@ function Calendar({
           </p>
           <div className="grid grid-cols-7 gap-1 text-center">
             {[1, 2, 3, 4, 5, 6, 7].map((wd) => (
-              <span key={wd} className="text-[10px] text-faint" aria-hidden="true">
+              <span key={wd} className="text-10 text-faint" aria-hidden="true">
                 {t(`consistency.weekday.${wd}`)}
               </span>
             ))}
@@ -162,7 +162,7 @@ function Calendar({
                 })}
                 data-mark={day.mark}
                 data-date={day.date}
-                className={`grid aspect-square place-items-center rounded-[3px] text-[10px] tabular-nums ${MARK_CLASS[day.mark]}`}
+                className={`grid aspect-square place-items-center rounded-[3px] text-10 tabular-nums ${MARK_CLASS[day.mark]}`}
               >
                 {dayNumber(day.date)}
               </span>
@@ -177,9 +177,9 @@ function Calendar({
 function Legend({ t }: { t: T }) {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-      <span className="text-[11px] font-semibold text-tertiary">{t('consistency.legend')}</span>
+      <span className="text-11 font-semibold text-tertiary">{t('consistency.legend')}</span>
       {MARK_ORDER.map((mark) => (
-        <span key={mark} className="flex items-center gap-1.5 text-[11px] text-tertiary">
+        <span key={mark} className="flex items-center gap-1.5 text-11 text-tertiary">
           <span className={`h-3 w-3 rounded-[3px] ${MARK_CLASS[mark]}`} aria-hidden="true" />
           {t(`consistency.mark.${mark}`)}
         </span>

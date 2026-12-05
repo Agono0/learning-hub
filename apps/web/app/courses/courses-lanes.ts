@@ -13,4 +13,8 @@
  * `apps/web/tests/surface-lane-manifests.test.ts` holds the other direction: a lane named here that
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
-export const APP_COURSES_LANES = ['l9-courses-social'] as const
+export const APP_COURSES_LANES = [
+  'l9-courses-social',
+  'lms-discussion',
+  's6j-product-areas',
+] as const

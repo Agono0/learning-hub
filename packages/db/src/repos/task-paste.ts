@@ -11,7 +11,9 @@
  * A line made only of syntax words has no title and makes no task. Checked boxes make open tasks
  * unless `keepDone` is set, because a paste never silently checks work off (the page asks).
  */
-import { normalizeTagName, parseShortSyntax, type MarkdownTaskDraft } from '@learning-hub/core'
+import { normalizeTagName } from '@learning-hub/core/tasks/tags'
+import { parseShortSyntax } from '@learning-hub/core/tasks/short-syntax'
+import { type MarkdownTaskDraft } from '@learning-hub/core/tasks/markdown'
 import { withTransaction } from '../transaction'
 import {
   completeTaskItem,

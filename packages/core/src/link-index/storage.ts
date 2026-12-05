@@ -8,7 +8,7 @@ import type { ResolvedKind } from './resolve'
  */
 
 /** How a link target was typed. Resolution order is KNW-247's job. */
-export type TargetKind = 'page' | 'block' | 'heading' | 'alias'
+export type TargetKind = 'page' | 'block' | 'heading' | 'alias' | 'card'
 
 export type LinkType = 'link' | 'embed' | 'mention'
 

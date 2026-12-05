@@ -11,8 +11,9 @@
  * semantics (ADR 0004) — never hand-write that clause again.
  */
 import { and, asc, eq, lte, sql } from 'drizzle-orm'
-import { dayKey, forecastNext30Days } from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import { dayKey } from '@learning-hub/core/streaks'
+import { forecastNext30Days } from '@learning-hub/core/fsrs'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, streaks, xpEvents } from '../schema'
 
 /** Options every function here accepts (tests may inject a database handle). */

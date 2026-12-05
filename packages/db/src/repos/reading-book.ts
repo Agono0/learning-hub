@@ -13,10 +13,10 @@ import {
   DEFAULT_READER_SETTINGS,
   parseReaderSettings,
   serializeReaderSettings,
-  type BookSection,
   type ReaderSettings,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+} from '@learning-hub/core/reading/reader-settings'
+import { type BookSection } from '@learning-hub/core/reading/book-structure'
+import { getDb, type LearningHubDB } from '../client'
 import {
   readingBookChapters,
   readingBookPages,

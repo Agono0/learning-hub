@@ -3,7 +3,7 @@
  * chimes (procedural, no assets). Contributes the `pomodoro` CLI command.
  * (The web app has its own 3D timers; this one is for the terminal host.)
  */
-import { definePlugin } from '@learning-hub/core'
+import { definePlugin } from '@learning-hub/core/plugin'
 
 function chime(kind: 'start' | 'break' | 'done'): void {
   const freq = kind === 'start' ? 660 : kind === 'break' ? 440 : 880

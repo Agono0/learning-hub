@@ -20,7 +20,7 @@ import {
   type PartyRaidRecord,
   type RaidError,
 } from '@learning-hub/core/community'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { eventResults, partyRaids } from '../schema'
 
 export type RaidRepoError =

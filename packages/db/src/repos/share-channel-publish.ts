@@ -6,18 +6,20 @@
  */
 import {
   courseLessonsToChannelItems,
-  createChannel,
   deckCardsToChannelItems,
   diffPublishableItems,
+  type PublishableCard,
+  type PublishableLesson,
+} from '@learning-hub/core/share-channels/publish'
+import {
+  createChannel,
   publishUpdate,
   type ChannelManifest,
   type ChannelVisibility,
-  type PublishableCard,
-  type PublishableLesson,
-} from '@learning-hub/core'
+} from '@learning-hub/core/share-channels/engine'
 import { eq } from 'drizzle-orm'
 
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { cards } from '../schema'
 import { exportCurriculum } from './curriculum'
 

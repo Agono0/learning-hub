@@ -4,7 +4,7 @@
  */
 import { asc, eq } from 'drizzle-orm'
 import type { AttachmentRow, DocumentRow, HighlightRow } from '@learning-hub/core/search/unified'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { highlights, pageSearchIndex, sitePages, sources } from '../schema'
 import { listStoredPages } from './pages'
 

@@ -22,6 +22,8 @@ import {
 } from '@learning-hub/core'
 import { Badge, Button, Skeleton, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { createPause } from '@learning-hub/core/settings/streak-pause'
+import { pauseRejectionText, type PauseRejectionKey } from './pause-precheck-copy'
 import { reportWriteFailure } from '@/lib/write-failure'
 import '../settings-lane-catalogs'
 
@@ -66,6 +68,7 @@ export function PausesPanel({
   const [start, setStart] = useState('')
   const [end, setEnd] = useState('')
   const [problem, setProblem] = useState<string | null>(null)
+  const [precheck, setPrecheck] = useState<string | null>(null)
 
   const add = useMutation({
     mutationFn: () =>
@@ -135,7 +138,22 @@ export function PausesPanel({
         className="flex flex-wrap items-end gap-3"
         onSubmit={(e) => {
           e.preventDefault()
-          if (start) add.mutate()
+          if (!start) return
+          // Same rules the server applies, checked first so the message names the problem. `today`
+          // is the start day itself: the past-day rule belongs to the server, which knows the
+          // learner's day start hour.
+          const check = createPause(
+            { id: 'new', start, end: end || start, origin: 'user' },
+            start,
+            pauses.map((p) => ({ id: String(p.id), start: p.startDate, end: p.endDate })),
+          )
+          if (!check.ok) {
+            setProblem(null)
+            setPrecheck(pauseRejectionText(check.reason as PauseRejectionKey, currentAppLocale()))
+            return
+          }
+          setPrecheck(null)
+          add.mutate()
         }}
       >
         <TextField
@@ -157,6 +175,11 @@ export function PausesPanel({
           {t('settings.calendar.pauses.add')}
         </Button>
       </form>
+      {precheck ? (
+        <p role="alert" className="text-sm text-danger-text">
+          {precheck}
+        </p>
+      ) : null}
       {problemText ? (
         <p role="alert" className="text-sm text-danger-text">
           {problemText}

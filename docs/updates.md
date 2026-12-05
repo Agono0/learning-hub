@@ -148,13 +148,18 @@ ratio ≤ 0.4.
 
 ## Slots & the webview origin (O1-04)
 
-The active slot is served over a custom URI scheme (`lhslot`) registered in
-`apps/native/src-tauri/src/lib.rs::serve_slot_protocol`: files come from
-`<app_data_dir>/updates/slots/<active>/` (resolved by
-`update::lookup_in_active_slot`), and anything the slot does not have falls
-back to the bundled `.next-tauri` export via Tauri's asset resolver — so a
-fresh install (no pointer file, slot A implied) serves bundled bytes and
-behaves exactly like today.
+The active slot is served through `apps/native/src-tauri/src/lib.rs::serve_slot_protocol`,
+registered for BOTH the `tauri` scheme (the one the webview actually uses) and `lhslot` (kept
+for older shells). Files come from `<app_data_dir>/updates/slots/<active>/` (resolved by
+`update::lookup_in_active_slot`). The two cases behave differently on purpose:
+
+- **No complete active slot** (first run, no pointer file, slot A implied, or a slot whose
+  manifest never landed): every lookup misses and the bundled `.next-tauri` export serves
+  through Tauri's asset resolver — a fresh install behaves exactly like a plain app.
+- **A complete active slot** (the slot manifest is present; both fill paths write it last):
+  the slot IS the current export, so a lookup miss means this build deleted the file and
+  the seam answers **404** instead of resurrecting the old copy from the bundle. Falling
+  back here would bring back pages and chunks the new build deliberately removed.
 
 Two properties that matter for reviewers:
 
@@ -162,14 +167,70 @@ Two properties that matter for reviewers:
   (`"main"`), not by origin, and a registered custom scheme is treated as an
   app origin — IPC permissions survive a slot switch unchanged
   (`capabilities/*.json`).
-- **The webview origin changes between bundled and slot serving.**
-  `tauri://localhost` (bundled) and `lhslot://localhost` / `https://
-lhslot.localhost` (slot) are different origins, which relocates the
-  webview's OPFS/localStorage scope — including the sqlite-wasm database.
-  This is flagged for the lead (rule 10 adjacency): either the hub worker's
-  storage path must be origin-independent, or a first-boot migration must
-  copy OPFS data before the first slot promotion. Tracked here until O1-05's
-  boot-confirm flow lands.
+- **The webview origin does not move when a slot takes over.** Because the protocol is
+  registered under the `tauri` scheme, the origin stays `tauri://localhost` (or
+  `http://tauri.localhost` on Windows/Android with `useHttpsScheme=false`) whether the
+  bytes come from the slot or the bundle, so OPFS/localStorage — including the sqlite-wasm
+  database — keep their scope. `lhslot://localhost` / `https://lhslot.localhost` still
+  resolve for shells built before that override, and those shells DO relocate the origin.
+  Device verification of the `tauri` override is still open (see "Client wiring" above).
+
+## Slot ownership — an app update drops the payload (O1-31)
+
+**The bug this closes.** An APK install or an installer run replaces the shell and the
+`.next-tauri` export bundled inside it, but the OS keeps app data across that update. So
+`<app_data_dir>/updates/slots/` survives it — and because the serving seam prefers a
+complete slot over the bundled export, a payload downloaded by the _previous_ app version
+kept shadowing the bundle the user had just installed. Symptom: install the new APK over
+an older one and the app still renders the old build (fresh install looks correct, because
+there is no app data to inherit).
+
+**The rule.** A payload is only served by the app version that staged it. Every promote
+writes `<app_data_dir>/updates/slot-owner.json`:
+
+```json
+{
+  "shellVersion": "0.1.261205",
+  "bundleVersion": "0.1.261205",
+  "bundleFingerprint": "<sha256 of the bundled index.html>"
+}
+```
+
+- `shellVersion` — `tauri.conf.json` `version`, which CI bakes per build.
+- `bundleVersion` — `version` from the bundled `version.json` (stamped per build by
+  `scripts/tauri-web.mjs`).
+- `bundleFingerprint` — sha256 of the bundled `index.html`, the export's entry point, which
+  names every content-hashed chunk. It catches a changed bundle even when `version.json`
+  is absent (a local `tauri build` without `LH_APP_VERSION`).
+
+Both halves are read through the asset resolver, never from a slot: the stamp describes
+what _this_ build shipped. At boot, `reconcile_slot_owner` (`update.rs`, called from the
+setup hook in `lib.rs` **before** `boot_reconcile`) compares the stamp with the running
+build and, on any difference, clears `slots/`, the pointer and the stamp, so the webview
+falls back to the bundled export for that launch. The boot counter then starts from a
+clean pointer, so a discarded payload can never be "rolled back" into.
+
+**Payloads that predate the stamp.** A payload with no `slot-owner.json` is discarded too.
+That is not a guess: this check only exists in builds newer than such a payload, so the
+payload was staged by an older shell — exactly the install-over-an-old-version case — or
+the download never reached a promote. It is also what lets an affected device heal itself:
+installing the next APK drops the stale payload on first boot, no uninstall needed. Devices
+that never install a build containing this check keep their payload and see no change.
+
+**Not a crash path.** Every failure is logged and falls through to the bundled export:
+`active_slot_is_complete` is false once the pointer is gone, so `serve_slot_protocol`
+serves the APK's own assets. Downloaded APKs (`android-update-*.apk`) and patch zips are
+left on disk — they are never served, and an install the user already started may still
+hold the APK open.
+
+**Version skew it also removes.** While a stale payload served, `getInstalledVersion()`
+(`apps/web/src/lib/updates.ts`) reported the _slot's_ version, not the installed shell's, so
+the updater kept offering an update the app could not visibly take, and `pickPatch` matched
+patches against a version the device was not actually running. The payload also carries its
+own build-time gates — `LH_UPDATE_CHANNEL` decides `SELF_UPDATE_ENABLED` in the web bundle
+(O1-12) — so a sideload payload running on a Play shell would re-enable self-update the
+store build is supposed to switch off. After this check the running payload and the shell
+are always from the same build.
 
 ## Android signing — keystore persistence (O1-22)
 

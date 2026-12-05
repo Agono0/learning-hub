@@ -23,7 +23,7 @@ import {
   type AttemptRun,
   type ExtensionReason,
 } from '@learning-hub/core/courses'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { accommodationReviews, accommodations, attemptRuns } from '../schema'
 
 export interface AccommodationFailure {

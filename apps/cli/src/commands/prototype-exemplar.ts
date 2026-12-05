@@ -17,18 +17,20 @@
 import { readBoundedJson } from '../bounded-input'
 import { numFlag } from '../flags'
 import { type RegisteredCommand } from './registry'
+import { CANONICAL_CATEGORIZATION_SETS } from '@learning-hub/core/prototype-exemplar/content'
 import {
-  CANONICAL_CATEGORIZATION_SETS,
   categorizationSubmissionSchema,
   evaluateCategorizationSession,
   findCategorySet,
   generateCategorizationDeck,
-  planCategorizationStudy,
   planDiscriminatingBlock,
-  studyPlanSessionSchema,
   type CategorizationEvaluation,
+} from '@learning-hub/core/prototype-exemplar/prototype-exemplar-engine'
+import {
+  planCategorizationStudy,
+  studyPlanSessionSchema,
   type StudyPlan,
-} from '@learning-hub/core'
+} from '@learning-hub/core/prototype-exemplar/study-plan'
 
 function parseFlag(args: string[], flag: string): string | undefined {
   const idx = args.indexOf(flag)

@@ -24,7 +24,8 @@ export const ar: Record<string, string> = {
   'marketplace.license.all-rights': 'جميع الحقوق محفوظة',
   'marketplace.chips.label': 'المرشحات المفعّلة',
   'marketplace.chips.remove': 'إزالة المرشح {filter}',
-  'marketplace.results.count': '{count} نتيجة، مرتبة حسب {sort}',
+  'marketplace.results.count':
+    '{count, plural, zero {لا نتائج} one {نتيجة واحدة مرتبة حسب {sort}} two {نتيجتان مرتبتان حسب {sort}} few {# نتائج مرتبة حسب {sort}} many {# نتيجة مرتبة حسب {sort}} other {# نتيجة مرتبة حسب {sort}}}',
   'marketplace.empty.title': 'لا توجد نتائج مطابقة',
   'marketplace.empty.filters': 'المرشحات المفعّلة: {filters}.',
   'marketplace.empty.none': 'الفهرس فارغ.',
@@ -68,7 +69,8 @@ export const ar: Record<string, string> = {
   'marketplace.preview.direction': 'الاتجاه',
   'marketplace.preview.digits': 'الأرقام',
   'marketplace.preview.card': 'بطاقة دراسة',
-  'marketplace.preview.body': '{n} بطاقة مستحقة اليوم.',
+  'marketplace.preview.body':
+    '{n, plural, zero {لا بطاقات مستحقة اليوم.} one {بطاقة واحدة مستحقة اليوم.} two {بطاقتان مستحقتان اليوم.} few {# بطاقات مستحقة اليوم.} many {# بطاقة مستحقة اليوم.} other {# بطاقة مستحقة اليوم.}}',
   'marketplace.preview.primary': 'ابدأ المراجعة',
   'marketplace.preview.secondary': 'لاحقًا',
   'marketplace.action.install': 'تثبيت',
@@ -213,13 +215,16 @@ export const ar: Record<string, string> = {
   'marketplace.takedown.other': 'سياسة أخرى',
   'marketplace.queue.title': 'قائمة المراجعة',
   'marketplace.queue.intro':
-    'إبلاغات تنتظر قرارًا. {n} مبلّغين مستقلين سبق أن تفاعلوا يخفون العنصر تلقائيًا.',
+    'إبلاغات تنتظر قرارًا. يُخفى العنصر تلقائيًا عند {n, plural, zero {إبلاغ # مبلّغين مستقلين سبق أن تفاعلوا} one {إبلاغ مبلّغ مستقل واحد سبق أن تفاعل} two {إبلاغ مبلّغَين مستقلَّين سبق أن تفاعلا} few {إبلاغ # مبلّغين مستقلين سبق أن تفاعلوا} many {إبلاغ # مبلّغًا مستقلًا سبق أن تفاعلوا} other {إبلاغ # مبلّغ مستقل سبق أن تفاعلوا}}.',
   'marketplace.queue.empty': 'لا إبلاغات في الانتظار.',
-  'marketplace.queue.reports': '{n} إبلاغ',
+  'marketplace.queue.reports':
+    '{n, plural, zero {# إبلاغات} one {إبلاغ واحد} two {إبلاغان} few {# إبلاغات} many {# إبلاغًا} other {# إبلاغ}}',
   'marketplace.queue.reportsOne': 'إبلاغ واحد',
   'marketplace.queue.engaged': '{used} من {limit} متفاعلًا',
-  'marketplace.queue.age': 'الأقدم {n} يومًا',
-  'marketplace.queue.ageOne': 'الأقدم {n} يوم',
+  'marketplace.queue.age':
+    'الأقدم {n, plural, zero {# أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
+  'marketplace.queue.ageOne':
+    'الأقدم {n, plural, zero {# أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   'marketplace.queue.hidden': 'أُخفي تلقائيًا بسبب حد الإبلاغات من المتفاعلين.',
   'marketplace.queue.undecided': 'لم يُسجَّل قرار بعد.',
   'marketplace.queue.lastDecision': 'آخر قرار: {action} بواسطة {reviewer}.',
@@ -231,11 +236,12 @@ export const ar: Record<string, string> = {
   'marketplace.queue.action.takedown': 'إنزال',
   'marketplace.queue.takedown.reason': 'سبب الإنزال',
   'marketplace.queue.takedown.note': 'ملاحظة للسجل',
-  'marketplace.queue.takedown.noteHint': 'الإنزال يحتاج {n} حرفًا على الأقل.',
+  'marketplace.queue.takedown.noteHint':
+    'الإنزال يحتاج {n, plural, zero {# أحرف} one {حرفًا واحدًا} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}} على الأقل.',
   'marketplace.queue.takedown.send': 'سجّل الإنزال',
   'marketplace.queue.takedown.confirmTitle': 'إنزال هذا العنصر؟',
   'marketplace.queue.takedown.confirmBody':
-    'يزول العنصر من السوق بمجرد تسجيلك. يُسجَّل سببك وملاحظتك، ويُبلَّغ المؤلف بالسبب ويمكنه الاعتراض مرة واحدة خلال {n} يومًا.',
+    'يزول العنصر من السوق بمجرد تسجيلك. يُسجَّل سببك وملاحظتك، ويُبلَّغ المؤلف بالسبب ويمكنه الاعتراض مرة واحدة خلال {n, plural, zero {# أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'marketplace.queue.takedown.cancel': 'إلغاء',
   'design.publishFailed': 'تعذّر النشر',
   'design.preview.title': 'قبل النشر',

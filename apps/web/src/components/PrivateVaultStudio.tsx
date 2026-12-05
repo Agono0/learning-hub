@@ -47,6 +47,10 @@ import { revealFailureMessageKey, vaultEpochReporter } from '@/lib/vault-epoch-r
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { VaultCsvImport } from './VaultCsvImport'
+import { VaultExpiryField } from './VaultExpiryField'
+import { VaultTotpCode } from './VaultTotpCode'
+import type { Expiry } from '@learning-hub/core/vault-items/lifecycle'
 
 const IDLE_CHOICES = [30_000, 60_000, 120_000, 300_000, 900_000, 1_800_000]
 const BACKGROUND_CHOICES = [0, 15_000, 60_000, 300_000]
@@ -595,6 +599,8 @@ function Editor({
 }) {
   const [title, setTitle] = useState(item?.title ?? '')
   const [body, setBody] = useState(item?.body ?? '')
+  const [expiry, setExpiry] = useState<Expiry | null>(item?.expiry ?? null)
+  const vi = useAppTranslator()
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -617,6 +623,7 @@ function Editor({
     if (r.ok) {
       setTitle(r.item.title)
       setBody(r.item.body)
+      setExpiry(r.item.expiry ?? null)
       setRevealedAt(Date.now())
       setRevealed(true)
       return
@@ -643,6 +650,14 @@ function Editor({
     }
   }, [ctl, hide, id])
 
+  // Leaving the editor closes the item: a read-once item opened here is deleted now (ENC-075).
+  useEffect(
+    () => () => {
+      if (id) void ctl.closeItem(id)
+    },
+    [ctl, id],
+  )
+
   const copy = async () => {
     if (!id) return
     const r = await getSecretClipboard().copy(id, body)
@@ -660,7 +675,7 @@ function Editor({
     setBusy(true)
     setError(null)
     setSaved(false)
-    const r = await ctl.save({ id, title, body })
+    const r = await ctl.save({ id, title, body, expiry })
     setBusy(false)
     if (r.ok) {
       setId(r.item.id)
@@ -674,7 +689,11 @@ function Editor({
       not_found: 'privatevault.error.notFound',
       locked: 'privatevault.error.locked',
     }
-    setError(t(map[r.error] ?? 'privatevault.error.locked'))
+    const own: Record<string, string> = {
+      expiry_in_past: 'vaultitems.expiry.past',
+      expiry_bad_date: 'vaultitems.expiry.badDate',
+    }
+    setError(own[r.error] ? vi.t(own[r.error]) : t(map[r.error] ?? 'privatevault.error.locked'))
   }
 
   return (
@@ -757,6 +776,16 @@ function Editor({
             </p>
           )}
         </div>
+      )}
+      {revealed && <VaultTotpCode body={body} />}
+      {revealed && (
+        <VaultExpiryField
+          value={expiry}
+          onChange={(next) => {
+            setExpiry(next)
+            setSaved(false)
+          }}
+        />
       )}
       <div aria-live="polite" className="min-h-5 space-y-1 text-sm text-secondary">
         <div data-testid="pv-saved">{saved ? t('privatevault.editor.saved') : ''}</div>
@@ -989,6 +1018,7 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
         )}
         <p className="text-xs text-tertiary">{t('privatevault.mark.hint')}</p>
       </section>
+      <VaultCsvImport ctl={ctl} onImported={() => force((n) => n + 1)} />
       <VaultActivity ctl={ctl} t={t} />
     </section>
   )

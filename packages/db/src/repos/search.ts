@@ -16,7 +16,7 @@ import {
   parseMarkedSnippet,
   type SnippetRange,
 } from '@learning-hub/core/search/snippet'
-import type { LearningHubDB } from '../index'
+import type { LearningHubDB } from '../client'
 
 export type SearchKind =
   | 'note'

@@ -23,6 +23,7 @@ export const LIB_HELPER_LANES = [
   'are-board',
   'are-disputes',
   'cap-capture-organize',
+  'interference-page',
   'l10c-studios',
   'l11b-consistency',
   'l15-security-settings',

@@ -8,8 +8,8 @@ import {
   type PlannerCard,
   type PlannerInput,
   type PlannerReview,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+} from '@learning-hub/core/retention-planner/model'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, revlog, userSettings } from '../schema'
 
 /** Most revlog rows ever read for timing and calibration. */

@@ -1,5 +1,6 @@
 'use client'
 
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useState } from 'react'
 import {
   CANONICAL_COLLABORATIVE_SCENARIOS,
@@ -33,6 +34,12 @@ import { MotionSurface } from '@/motion'
 import { MathText } from '@/ui/MathText'
 
 export function CollaborativeScriptsStudio() {
+  const { t } = useAppTranslator()
+  const diffLabel: Record<string, string> = {
+    introductory: t('s4m.chrome.difficulty.introductory'),
+    intermediate: t('s4m.chrome.difficulty.intermediate'),
+    advanced: t('s4m.chrome.difficulty.advanced'),
+  }
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>(
     CANONICAL_COLLABORATIVE_SCENARIOS[0]!.id,
   )
@@ -213,21 +220,19 @@ export function CollaborativeScriptsStudio() {
               <span className="px-2 py-0.5 rounded text-11 font-semibold bg-indigo-500/15 text-indigo-800 dark:text-indigo-300 border border-indigo-500/30">
                 King (1997, 1999) · Weinberger &amp; Fischer (2006) · Berkowitz &amp; Gibbs (1983)
               </span>
-              <span className="text-xs text-tertiary">CSCL Collaborative Scripts Studio</span>
+              <span className="text-xs text-tertiary">{t('s4m.collaborative.02')}</span>
             </div>
-            <h1 className="text-xl font-bold text-strong mt-1">
-              Collaborative Scripts &amp; Transactive Discourse Studio
-            </h1>
+            <h1 className="text-xl font-bold text-strong mt-1">{t('s4m.collaborative.01')}</h1>
           </div>
 
           <div className="flex items-center gap-2">
             <Button onClick={handleEvaluateDiscourse} disabled={evaluating} variant="secondary">
-              {evaluating ? 'Analyzing Discourse...' : 'Analyze Discourse Telemetry'}
+              {evaluating ? t('s4m.collaborative.04') : t('s4m.collaborative.03')}
             </Button>
           </div>
         </div>
 
-        <p className="text-xs text-secondary leading-relaxed">
+        <p dir="auto" className="text-xs text-secondary leading-relaxed">
           Unscripted collaboration frequently degrades into superficial consensus or parallel
           individualism. This studio implements an external CSCL script structured across 4 phases:
           individual cognitive formulation, transactive reciprocal dialogue using Alison King
@@ -250,7 +255,9 @@ export function CollaborativeScriptsStudio() {
               }`}
             >
               <div className="flex items-center justify-between text-11 font-medium text-tertiary">
-                <span className="uppercase">{scenario.difficulty}</span>
+                <span className="uppercase">
+                  {diffLabel[scenario.difficulty] ?? scenario.difficulty}
+                </span>
                 <span>{scenario.invariantsForSynthesis.length} Invariants</span>
               </div>
               <h3 className="text-xs font-bold text-strong mt-1 line-clamp-2">{scenario.title}</h3>
@@ -275,7 +282,7 @@ export function CollaborativeScriptsStudio() {
           }`}
         >
           <Users className="h-3.5 w-3.5 text-ac-text" />
-          Phase 1: Individual Framing
+          {t('s4m.collaborative.05')}
         </button>
 
         <button
@@ -287,7 +294,7 @@ export function CollaborativeScriptsStudio() {
           }`}
         >
           <MessageSquare className="h-3.5 w-3.5 text-ac-text" />
-          Phase 2: Transactive Dialogue
+          {t('s4m.collaborative.06')}
         </button>
 
         <button
@@ -299,7 +306,7 @@ export function CollaborativeScriptsStudio() {
           }`}
         >
           <GitMerge className="h-3.5 w-3.5 text-ac-text" />
-          Phase 3: Joint Invariant Synthesis
+          {t('s4m.collaborative.07')}
         </button>
 
         <button
@@ -311,7 +318,7 @@ export function CollaborativeScriptsStudio() {
           }`}
         >
           <Sparkles className="h-3.5 w-3.5 text-ac-text" />
-          Phase 4: Far Transfer &amp; FSRS Deck
+          {t('s4m.collaborative.08')}
         </button>
       </div>
 
@@ -355,7 +362,7 @@ export function CollaborativeScriptsStudio() {
             <h3 className="text-xs font-semibold uppercase tracking-wider text-tertiary">
               Your Initial Individual Position (Pre-Collaboration Anchor)
             </h3>
-            <p className="text-xs text-secondary">
+            <p dir="auto" className="text-xs text-secondary">
               Formulate your initial hypothesis before entering peer discourse. Individual framing
               prevents premature conformity and provides the cognitive anchor for transactive
               critique.
@@ -371,7 +378,7 @@ export function CollaborativeScriptsStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('dialogue')} variant="primary">
-                Next: Enter Transactive Dialogue{' '}
+                {t('s4m.collaborative.09')}{' '}
                 <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>
@@ -455,17 +462,27 @@ export function CollaborativeScriptsStudio() {
             {/* Message Input & Speech Act Selector */}
             <div className="space-y-2 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
               <div className="flex flex-wrap items-center gap-2 max-w-full">
-                <span className="text-11 font-medium text-tertiary">Tag Transactive Act:</span>
+                <span className="text-11 font-medium text-tertiary">
+                  {t('s4m.chrome.tagTransactiveAct')}
+                </span>
                 <select
                   value={selectedSpeechAct}
                   onChange={(e) => setSelectedSpeechAct(e.target.value as TransactiveAct)}
                   className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface px-2 py-1 text-xs text-strong"
                 >
-                  <option value="transactive_critique">Transactive Critique</option>
-                  <option value="transactive_extension">Transactive Extension</option>
-                  <option value="transactive_synthesis">Transactive Synthesis</option>
-                  <option value="transactive_justification">Transactive Justification</option>
-                  <option value="non_transactive">Non-Transactive Parallel</option>
+                  <option value="transactive_critique">
+                    {t('s4m.chrome.transactiveCritique')}
+                  </option>
+                  <option value="transactive_extension">
+                    {t('s4m.chrome.transactiveExtension')}
+                  </option>
+                  <option value="transactive_synthesis">
+                    {t('s4m.chrome.transactiveSynthesis')}
+                  </option>
+                  <option value="transactive_justification">
+                    {t('s4m.chrome.transactiveJustification')}
+                  </option>
+                  <option value="non_transactive">{t('s4m.chrome.nonTransactiveParallel')}</option>
                 </select>
               </div>
 
@@ -506,7 +523,7 @@ export function CollaborativeScriptsStudio() {
               <GitMerge className="h-4 w-4 text-ac-text" />
               Dialectical Invariant Reconciliation
             </h3>
-            <p className="text-xs text-secondary leading-relaxed">
+            <p dir="auto" className="text-xs text-secondary leading-relaxed">
               Synthesize an overarching conceptual model that explains how both competing mechanisms
               operate without contradiction. Inspect the target invariants below for theoretical
               inspiration.
@@ -559,7 +576,7 @@ export function CollaborativeScriptsStudio() {
               <Sparkles className="h-4 w-4 text-ac-text" />
               Individual Far Transfer &amp; Internalization
             </h3>
-            <p className="text-xs text-secondary leading-relaxed">
+            <p dir="auto" className="text-xs text-secondary leading-relaxed">
               Internalization Verification (Vygotsky 1978): Demonstrate that the collaborative
               interaction has transitioned into your internal cognitive schema by applying the
               synthesized invariant to a novel domain.
@@ -569,7 +586,7 @@ export function CollaborativeScriptsStudio() {
               <span className="font-semibold text-strong">
                 Transfer Prompt: Novel Domain Generalization
               </span>
-              <p className="text-secondary">
+              <p dir="auto" className="text-secondary">
                 How does the reconciled principle from &quot;{activeScenario.title}&quot; govern an
                 analogous complex adaptive system under severe disturbance or edge scale?
               </p>
@@ -611,7 +628,7 @@ export function CollaborativeScriptsStudio() {
                   <FileCheck className="h-4 w-4 text-ac-text" />
                   Calibrated FSRS-6 Collaborative Dialectic Deck
                 </h4>
-                <p className="text-xs text-secondary">
+                <p dir="auto" className="text-xs text-secondary">
                   Generates spaced repetition cards with stability parameters scaled by the
                   Collaborative Epistemic Index (CEI).
                 </p>

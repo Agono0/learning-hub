@@ -2315,3 +2315,39 @@ import * as readerDocSearchRoute from '../server/handlers/reader/documents/[id]/
 import * as readerDocTextLayersRoute from '../server/handlers/reader/documents/[id]/text-layers/route'
 add('reader/documents/[id]/search', readerDocSearchRoute)
 add('reader/documents/[id]/text-layers', readerDocTextLayersRoute)
+import * as settingsStorageSizeRoute from '../server/handlers/settings/storage-size/route'
+add('settings/storage-size', settingsStorageSizeRoute)
+import * as readingTrashRoute from '../server/handlers/reading/trash/route'
+add('reading/trash', readingTrashRoute)
+
+// L6: classroom staff routes, per-question exam analysis, home-screen widget snapshot.
+import * as l6ClassroomOverviewRoute from '../server/handlers/curriculum/classroom/overview/route'
+import * as l6ClassroomQueueRoute from '../server/handlers/curriculum/classroom/queue/route'
+import * as l6ClassroomGradebookCsvRoute from '../server/handlers/curriculum/classroom/gradebook-csv/route'
+import * as l6ClassroomLearnerRoute from '../server/handlers/curriculum/classroom/learner/route'
+import * as l6ClassroomGuardianPreviewRoute from '../server/handlers/curriculum/classroom/guardian-preview/route'
+import * as l6ExamQuestionAnalysisRoute from '../server/handlers/exam-attempts/question-analysis/route'
+import * as l6WidgetsSnapshotRoute from '../server/handlers/widgets/snapshot/route'
+add('curriculum/classroom/overview', l6ClassroomOverviewRoute)
+add('curriculum/classroom/queue', l6ClassroomQueueRoute)
+add('curriculum/classroom/gradebook-csv', l6ClassroomGradebookCsvRoute)
+add('curriculum/classroom/learner', l6ClassroomLearnerRoute)
+add('curriculum/classroom/guardian-preview', l6ClassroomGuardianPreviewRoute)
+add('exam-attempts/question-analysis', l6ExamQuestionAnalysisRoute)
+add('widgets/snapshot', l6WidgetsSnapshotRoute)
+
+// KNW-282: a page's other names, edited from the page itself.
+import * as pagesIdAliasesRoute from '../server/handlers/pages/[id]/aliases/route'
+add('pages/[id]/aliases', pagesIdAliasesRoute)
+
+// KNW-351: the subject skill graph the editor draws.
+import * as skillGraphRoute from '../server/handlers/skill-graph/route'
+add('skill-graph', skillGraphRoute)
+
+// LMS-100 to LMS-103: lesson discussion, its moderator queue and its search.
+import * as curriculumDiscussion from '../server/handlers/curriculum/discussion/route'
+import * as curriculumDiscussionModerate from '../server/handlers/curriculum/discussion/moderate/route'
+import * as curriculumDiscussionSearch from '../server/handlers/curriculum/discussion/search/route'
+add('curriculum/discussion', curriculumDiscussion)
+add('curriculum/discussion/moderate', curriculumDiscussionModerate)
+add('curriculum/discussion/search', curriculumDiscussionSearch)

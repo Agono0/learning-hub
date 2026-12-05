@@ -5,7 +5,7 @@
 import { grantRoleForLevel, type GrantRole } from '@learning-hub/core/access/grant-role'
 import { decideInheritedGrant, PageGrantRefused } from '@learning-hub/core/access/inheritance'
 import { and, asc, desc, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { getOwnerActorId } from './owner-auth'
 import {
   pageGrantChanges,

@@ -26,7 +26,10 @@ describe('ranking the library', () => {
       { id: 2, title: 'fractions and decimals', priority: 1 },
     ]
     expect(rankLibraryTitles(rows, 'fractions decimals')).toHaveLength(2)
-    expect(rankLibraryTitles(rows, 'fractions and')[0]).toEqual({ id: 2, score: LIBRARY_SCORE.prefix })
+    expect(rankLibraryTitles(rows, 'fractions and')[0]).toEqual({
+      id: 2,
+      score: LIBRARY_SCORE.prefix,
+    })
   })
   it('lists a source once, with its best score', () => {
     const twice = [...titles, { id: 2, title: 'Fractions again', priority: 10 }]

@@ -11,6 +11,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { GraphHistory } from '../src/components/graph/GraphHistory'
+import { stripBidi } from './helpers/bidi'
 
 const RANGE = { from: Date.UTC(2025, 0, 1), to: Date.UTC(2026, 0, 1) }
 
@@ -40,14 +41,16 @@ const withNodes = (n: number): Snapshot => ({
 })
 
 const html = (locale: string, at: Snapshot) =>
-  renderToStaticMarkup(
-    React.createElement(GraphHistory, {
-      t: createTranslator(locale).t,
-      locale,
-      initialRange: RANGE,
-      initialAt: at,
-    }),
-  ).replace(/<!-- -->/g, '')
+  stripBidi(
+    renderToStaticMarkup(
+      React.createElement(GraphHistory, {
+        t: createTranslator(locale).t,
+        locale,
+        initialRange: RANGE,
+        initialAt: at,
+      }),
+    ).replace(/<!-- -->/g, ''),
+  )
 
 describe('GraphHistory empty state', () => {
   it('explains a space with no pages instead of drawing nothing', () => {

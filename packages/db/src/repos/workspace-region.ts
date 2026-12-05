@@ -5,7 +5,7 @@
  */
 import { eq } from 'drizzle-orm'
 import { itemRegion, legacyAssignment, type RegionCode } from '@learning-hub/core/regions/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pageWorkspaces, workspaces } from '../schema'
 
 export function readWorkspaceRegion(

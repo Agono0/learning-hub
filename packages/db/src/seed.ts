@@ -9,9 +9,9 @@
  * popular-but-loose ("commonly attributed"), the context field says so — the
  * app never presents a loose attribution as a documented one.
  */
-import { db } from './index'
+import { db } from './client'
 import { achievements, distractionApps, mnemonicTables, quotes, userSettings } from './schema'
-import { ACHIEVEMENTS } from '@learning-hub/core'
+import { ACHIEVEMENTS } from '@learning-hub/core/motivation'
 import { ARABIC_CURATED_QUOTES, DEFAULT_MNEMONICS } from './starter-catalog'
 import { computeRecordNaturalKey } from './sync'
 import { listTombstones } from './repos/sync-meta'

@@ -3,7 +3,7 @@
  */
 import { rowLimit } from '../limits'
 import { desc, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { cognitiveTelemetryEvents } from '../schema'
 
 export function recordCognitiveTelemetryEvent(

@@ -17,7 +17,7 @@ import {
   type TeachingRole,
   type TeachingRow,
 } from '@learning-hub/core/courses'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { courseTeacherAudit, courseTeachers, courses } from '../schema'
 
 function rowOf(row: typeof courseTeachers.$inferSelect): TeachingRow {

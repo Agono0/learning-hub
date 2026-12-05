@@ -12,7 +12,7 @@ import {
   markTrashedTargets,
   relationEdges,
 } from '@learning-hub/core/knowledge-graph/relation-sync'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pageRelationEdges, workspacePages } from '../schema'
 
 export const PINNED_PROPERTY = 'pinned'

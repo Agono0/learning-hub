@@ -35,13 +35,13 @@
  * stream-open/stream-chunk/stream-end messages instead of buffered.
  */
 /// <reference lib="webworker" />
-import { getRawDb, initDb } from '@learning-hub/db'
-import { initSqliteWasm } from '@learning-hub/db/src/driver/sqlite-wasm'
+import { getRawDb, initDb } from '@learning-hub/db/client'
+import { initSqliteWasm } from '@learning-hub/db/driver/sqlite-wasm'
 import { matchRoute } from './handlers-registry'
 import type { HubFromWorker, HubInitMessage, HubRequestMessage, HubToWorker } from './protocol'
 import { ensureCatalog } from '@learning-hub/core/i18n/catalogs/registry'
 import { ensurePluginsLoaded } from '@/lib/plugins'
-import { setNetworkFetch } from '@learning-hub/ai-adapters'
+import { setNetworkFetch } from '@learning-hub/ai-adapters/src/network'
 import { setRemoteFetch } from '../server/net'
 import { createBridgedFetch, type NetBridge } from './net-bridge'
 import { createLanRelay, type LanRelay } from './lan-relay'
@@ -79,8 +79,21 @@ interface WasmModuleWithPool {
  * `ready-error` and keeps the worker alive for diagnostics.
  */
 /** Boots the backend; resolves whether storage is persistent (OPFS pool active). */
-async function boot(msg: HubInitMessage): Promise<{ persistent: boolean }> {
+async function boot(
+  msg: HubInitMessage,
+): Promise<{ persistent: boolean; timings: Record<string, number> }> {
   const dbPath = msg.dbPath || '/learning-hub.db'
+  // Cold-start breakdown: each number is a duration from the previous checkpoint, measured where
+  // the work happens. `total` is worker script start → ready.
+  const started = performance.now()
+  const timings: Record<string, number> = {}
+  const since = () => performance.now()
+  let last = started
+  const lap = (name: string, from = last) => {
+    const now = since()
+    timings[name] = Math.round((now - from) * 10) / 10
+    last = now
+  }
 
   // 0. AI provider traffic → main thread → tauri-plugin-http (no webview CORS).
   if (msg.nativeNet) {
@@ -96,6 +109,7 @@ async function boot(msg: HubInitMessage): Promise<{ persistent: boolean }> {
     setLanBridgeFactory((handle) => relay.createBridge(handle))
   }
   const vfs = msg.vfs || 'opfs-sahpool'
+  lap('modules')
 
   // 1. Install the OPFS pool VFS and make it the DEFAULT (see file comment).
   let poolActive = false
@@ -103,12 +117,14 @@ async function boot(msg: HubInitMessage): Promise<{ persistent: boolean }> {
     Awaited<ReturnType<NonNullable<WasmModuleWithPool['installOpfsSAHPoolVfs']>>> | undefined
   try {
     const sqlite3 = (await initSqliteWasm()) as unknown as WasmModuleWithPool
+    lap('wasm')
     const install = sqlite3.installOpfsSAHPoolVfs as
       WasmModuleWithPool['installOpfsSAHPoolVfs'] | undefined
     const hasOpfs =
       typeof navigator !== 'undefined' && typeof navigator.storage?.getDirectory === 'function'
     if (typeof install === 'function' && hasOpfs) {
       pool = await install.call(sqlite3, { name: vfs })
+      lap('opfs')
       const pVfs = sqlite3.capi.sqlite3_vfs_find(pool.vfsName)
       if (pVfs) sqlite3.capi.sqlite3_vfs_register(pVfs, 1)
       poolActive = true
@@ -131,6 +147,7 @@ async function boot(msg: HubInitMessage): Promise<{ persistent: boolean }> {
   // 2. Open through the standard initDb path: it creates missing tables from
   //    schema.ts, runs migrations, then indexes + views (packages/db).
   await initDb({ driver: 'sqlite-wasm', path: dbPath })
+  lap('db')
 
   // 3. Bundled plugins (none yet — the loader scans a plugins/ dir that does
   //    not exist inside a worker; any failure is non-fatal).
@@ -139,6 +156,7 @@ async function boot(msg: HubInitMessage): Promise<{ persistent: boolean }> {
   } catch (err) {
     console.warn('[hub-worker] plugin bootstrap skipped:', err)
   }
+  lap('plugins')
 
   // An Arabic device gets Arabic handler messages, which resolve their keys against the live
   // catalog synchronously. The catalog is a chunk of its own (`import('./ar')` inside
@@ -149,7 +167,8 @@ async function boot(msg: HubInitMessage): Promise<{ persistent: boolean }> {
   if (deviceLocale.startsWith('ar')) void ensureCatalog('ar')
 
   ready = true
-  return { persistent: poolActive }
+  timings.total = Math.round((since() - started) * 10) / 10
+  return { persistent: poolActive, timings }
 }
 
 /** Rebuild the handler-facing Request from a protocol message. */
@@ -275,7 +294,7 @@ ctx.addEventListener('message', (event) => {
   const msg = event.data
   if (msg?.type === 'init') {
     boot(msg)
-      .then(({ persistent }) => ctx.postMessage({ type: 'ready', persistent }))
+      .then(({ persistent, timings }) => ctx.postMessage({ type: 'ready', persistent, timings }))
       .catch((err) =>
         ctx.postMessage({
           type: 'ready-error',

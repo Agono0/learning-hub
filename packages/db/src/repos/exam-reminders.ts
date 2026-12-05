@@ -25,7 +25,7 @@ import {
   type PlannedReminder,
   type StoredReminder,
 } from '@learning-hub/core/exam-dates'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { examDateReminderSettings, examDateReminders } from '../schema'
 

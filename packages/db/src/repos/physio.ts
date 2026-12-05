@@ -8,14 +8,14 @@ import {
   PHYSIO_FIELDS,
   PHYSIO_LIMITS,
   caffeineCutoffAdvice,
-  dayKey,
   exerciseNudge,
   sleepVsRetention,
   arousalReading,
   type PhysioField,
   type SleepRetentionDay,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+} from '@learning-hub/core/physio'
+import { dayKey } from '@learning-hub/core/streaks'
+import { getDb, type LearningHubDB } from '../client'
 import { physioLog } from '../schema'
 import { pendingTombstone } from '../sync'
 import { withTransaction } from '../transaction'

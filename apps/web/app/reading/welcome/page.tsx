@@ -14,7 +14,7 @@ import '../reading-lane-catalogs'
 export default function ReadingWelcomePage() {
   const { t } = useReadingTranslator()
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-4 p-4">
+    <div className="mx-auto w-full max-w-3xl space-y-4 p-4">
       <Link
         href="/reading"
         className="inline-flex min-h-11 items-center gap-1 text-sm text-tertiary"
@@ -24,6 +24,6 @@ export default function ReadingWelcomePage() {
       </Link>
       <PageHeader title={t('wlc.title')} subtitle={t('wlc.description')} />
       <ReadingWelcome />
-    </main>
+    </div>
   )
 }

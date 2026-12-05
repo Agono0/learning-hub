@@ -27,8 +27,14 @@ vi.mock('@/lib/transport', async (importOriginal) => {
   return { ...original, apiGet: stub.get, apiSend: stub.send }
 })
 vi.mock('@/lib/use-app-translator', () => ({
-  useAppTranslator: () => (key: string, params?: Record<string, unknown>) =>
-    params && Object.keys(params).length > 0 ? `${key} ${JSON.stringify(params)}` : key,
+  // The hook returns a Translator: the screen destructures `t` off it, so a bare
+  // function here made every render throw "t is not a function".
+  useAppTranslator: () => ({
+    locale: 'en',
+    dir: 'ltr',
+    t: (key: string, params?: Record<string, unknown>) =>
+      params && Object.keys(params).length > 0 ? `${key} ${JSON.stringify(params)}` : key,
+  }),
 }))
 vi.mock('@/lib/pack-store', () => ({
   readInstalledPacks: () => [{ id: 'rain-pack', version: 1 }],

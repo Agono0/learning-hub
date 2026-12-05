@@ -21,6 +21,7 @@ import { fetchSender } from './delivery-sender'
 import { CATALOG_EVENTS, type ActionExecutor } from '@learning-hub/core/automations'
 import {
   createStoredExecutor,
+  resolveEventWorkspace,
   workspaceRunQuota,
   dispatchEvent,
   exportBundlesRepo,
@@ -33,12 +34,15 @@ import {
 } from '@learning-hub/db'
 
 /**
- * The workspace id the single-user server stores local data under. Bus events carry no workspace,
- * so this is a precondition, not a default: every bus event belongs to it, and the dispatch below
- * passes `singleWorkspace` so an enabled event rule in any other workspace fails loudly (logged
- * here) instead of silently never firing. Request-path dispatches carry their real workspace.
+ * The workspace an automation event belongs to comes from the event, never from a constant (A5).
+ * `resolveEventWorkspace` reads it out of the payload where the payload names a row that has one: a
+ * webhook event names its endpoint, and the endpoint carries its workspace. The personal study
+ * events (a card graded, a goal completed) name no workspace at all, because cards, decks, goals and
+ * habits have no workspace column in this tree, so those answer with the install's own workspace.
+ *
+ * The same value goes in as `singleWorkspace`, so an enabled event rule stored in another workspace
+ * still fails loudly (logged here) instead of silently never firing.
  */
-const LOCAL_WORKSPACE = 'local'
 
 /**
  * The actions this host can carry out: `wait`, `add_tag` and `send_notification`, from the
@@ -68,15 +72,17 @@ export function setupAutomations(
       eventBus.on(type, (payload: HubEventMap[typeof type]) => {
         const data = payload as unknown as Record<string, unknown>
         const sourceId = `${type}:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`
-        void publishEvent({ workspaceId: LOCAL_WORKSPACE, type, data }, { send }).catch((e) =>
+        // The event names the workspace it happened in; the install answers for the personal events.
+        const { workspaceId } = resolveEventWorkspace(data)
+        void publishEvent({ workspaceId, type, data }, { send }).catch((e) =>
           console.error(
             '[automations] webhook publish failed:',
             e instanceof Error ? e.message : e,
           ),
         )
         void dispatchEvent(
-          { type, workspaceId: LOCAL_WORKSPACE, sourceId, payload: data },
-          { executor, runQuota: workspaceRunQuota, singleWorkspace: LOCAL_WORKSPACE },
+          { type, workspaceId, sourceId, payload: data },
+          { executor, runQuota: workspaceRunQuota, singleWorkspace: workspaceId },
         ).catch((e) =>
           console.error('[automations] dispatch failed:', e instanceof Error ? e.message : e),
         )

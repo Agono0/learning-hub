@@ -16,7 +16,7 @@ import {
   restoreRifCard,
   runRifAudit,
   saveRifAudit,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/retrieval-forgetting'
 import type { RegisteredCommand } from './registry'
 
 const USAGE =

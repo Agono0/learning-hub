@@ -26,6 +26,7 @@ import {
   useToast,
 } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { localizedFailureText } from '@/lib/localized-failure'
 
 type SourceKind = 'web' | 'book' | 'article' | 'document'
 interface Source {
@@ -99,7 +100,8 @@ export default function SourcesPage() {
   const dupeIds = new Set(duplicates.flatMap((g) => g.ids))
 
   const refresh = () => sourcesRead.reload()
-  const fail = (e: unknown) => setError(e instanceof Error ? e.message : t('capsrc.error'))
+  const fail = (e: unknown) =>
+    setError(localizedFailureText('write', e, t('s4.el.failure.what.change'), t))
 
   const payload = () => ({
     kind: form.kind,

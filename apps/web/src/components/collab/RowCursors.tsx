@@ -3,7 +3,7 @@ import React from 'react'
 import { clampLabel, initialsOf, labelFits } from '@learning-hub/core/collab-presence'
 import type { Translate } from './PresenceStack'
 import type { RemoteCursor } from './useRemoteCursors'
-import { MotionSurface } from '@/motion'
+import { MotionSurface, isRtlDocument } from '@/motion'
 import { cursorViews } from '@learning-hub/core/editor/index'
 
 /**
@@ -30,8 +30,7 @@ export function RowCursors({
 }) {
   const others = cursors.filter((c) => c.userId !== self)
   if (others.length === 0) return null
-  const uiDirection =
-    typeof document !== 'undefined' && document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'
+  const uiDirection = isRtlDocument() ? 'rtl' : 'ltr'
   const views = cursorViews(others, text, nowMs, uiDirection)
   return (
     <MotionSurface id="collab.row-cursors" as="div" className="contents">

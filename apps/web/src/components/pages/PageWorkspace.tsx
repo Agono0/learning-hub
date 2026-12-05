@@ -50,12 +50,14 @@ import { StoragePressurePanel } from './StoragePressurePanel'
 import { PageSlugPanel } from './PageSlugPanel'
 import { WorkspaceHomePanel } from './WorkspaceHomePanel'
 import { DeadEndsPanel } from './DeadEndsPanel'
+import { EmbedTreePanel } from './EmbedTreePanel'
 import { ExternalLinksPanel } from './ExternalLinksPanel'
 import { HeadingAnchorsPanel } from './HeadingAnchorsPanel'
 import { HumanIdPanel } from './HumanIdPanel'
 import { HomeCustomizePanel } from './HomeCustomizePanel'
 import { AuditLogPanel } from './AuditLogPanel'
 import { LinkTypesPanel } from './LinkTypesPanel'
+import { PageAliasesSection } from './PageAliasesSection'
 import { TemplateGalleryPanel } from './TemplateGallery'
 import { NewPageStarterPicker } from './NewPageStarterPicker'
 import { NewPageSettingsPanel } from './NewPageSettingsPanel'
@@ -117,6 +119,7 @@ import { RecentsList } from './RecentsList'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
 import { requireWorkspace } from '@learning-hub/core/workspaces'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { localizedFailureText } from '@/lib/localized-failure'
 import { Skeleton } from '@/ui/Feedback'
 
 /**
@@ -489,7 +492,7 @@ export function PageWorkspace() {
         }
       })
       .catch((e) => {
-        if (current) setError(String(e.message))
+        if (current) setError(localizedFailureText('load', e, tr('s4.el.failure.what.this'), tr))
       })
     return () => {
       current = false
@@ -515,7 +518,7 @@ export function PageWorkspace() {
         }
       })
       .catch((e) => {
-        if (current) setError(e.message)
+        if (current) setError(localizedFailureText('load', e, tr('s4.el.failure.what.this'), tr))
       })
     return () => {
       current = false
@@ -542,7 +545,7 @@ export function PageWorkspace() {
         }
       })
       .catch((e) => {
-        if (current) setError(e.message)
+        if (current) setError(localizedFailureText('load', e, tr('s4.el.failure.what.this'), tr))
       })
     return () => {
       current = false
@@ -598,7 +601,7 @@ export function PageWorkspace() {
     try {
       await fn()
     } catch (e) {
-      setError(e instanceof Error ? e.message : tr('pagesWs.failed'))
+      setError(localizedFailureText('write', e, tr('s4.el.failure.what.change'), tr))
     } finally {
       setBusy(false)
     }
@@ -1670,6 +1673,7 @@ export function PageWorkspace() {
                     pageId={detail.page.id}
                     t={(key, params) => translator.t(key, params)}
                   />
+                  <EmbedTreePanel workspaceId={workspaceId} pageId={detail.page.id} />
                   <HeadingAnchorsPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
@@ -1718,6 +1722,11 @@ export function PageWorkspace() {
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
                     t={(key, params) => translator.t(key, params)}
+                  />
+                  <PageAliasesSection
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    canEdit={!readOnly}
                   />
                   <NewPageSettingsPanel
                     workspaceId={workspaceId}

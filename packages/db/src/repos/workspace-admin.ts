@@ -59,7 +59,7 @@ import { countSeats, type SeatSubject } from '@learning-hub/core/plans'
 import { limitsForPlan } from '@learning-hub/core/workspace'
 import { checkGrantCeiling } from '@learning-hub/core/access/index'
 import { sha256Hex } from '@learning-hub/core/crypto-sync'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   RateLimitedError,
   assertInviteSeat,

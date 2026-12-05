@@ -12,7 +12,7 @@ import {
   type RememberedColumn,
 } from '@learning-hub/core/databases/index'
 import type { DatabaseState } from '@learning-hub/core/databases/types'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { databaseImportMappings } from '../schema'
 import { getStoredDatabase } from './databases'
 

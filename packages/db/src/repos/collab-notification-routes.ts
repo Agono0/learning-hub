@@ -20,7 +20,7 @@ import {
   type RouteOverride,
 } from '@learning-hub/core/collab-notifications'
 import { notificationLog, notificationRoutes } from '../schema'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 
 export interface ContentRoute {
   readonly contentKind: string

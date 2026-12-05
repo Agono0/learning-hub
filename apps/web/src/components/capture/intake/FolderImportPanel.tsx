@@ -151,7 +151,9 @@ export function FolderImportPanel({ onCaptured }: { onCaptured?: () => void }) {
               </span>
             )}
             {status === 'failed' && (
-              <span className="text-sm text-danger-text">{t('capture.quick.failed')}</span>
+              <span role="alert" className="text-sm text-danger-text">
+                {t('capture.quick.failed')}
+              </span>
             )}
           </div>
         </div>

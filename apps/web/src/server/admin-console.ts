@@ -221,7 +221,7 @@ export function sendImportInvite(input: {
       return {
         ok: true,
         invitationId: created.inviteId,
-        link: `/invite/${created.token}`,
+        link: `/invite/detail?token=${created.token}`,
         reason: '',
       }
     } catch (error) {

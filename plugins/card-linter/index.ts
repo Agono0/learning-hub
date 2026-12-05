@@ -10,9 +10,9 @@
  * different ways, and only one of them matched what `lintCard` takes. Findings name the rule with
  * `ruleId`, which is the field `LintResult` carries.
  */
-import { definePlugin } from '@learning-hub/core'
-import { lintCard, type LintCardInput, type LintResult } from '@learning-hub/core'
-import type { McpToolContribution } from '@learning-hub/core'
+import { definePlugin } from '@learning-hub/core/plugin'
+import { lintCard, type LintCardInput, type LintResult } from '@learning-hub/core/linter'
+import type { McpToolContribution } from '@learning-hub/core/plugin'
 import { z } from 'zod'
 
 const argsSchema = z.object({

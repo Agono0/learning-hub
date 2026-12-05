@@ -84,14 +84,14 @@ const SERVER_ONLY = [
 /**
  * How many routes may sit in the baseline's `accepted` map at once.
  *
- * Two, for one documented, temporary reason: two routes carry the same catalog tail, reached through
- * createTranslator into the full catalog set, and both come off when the i18n split lands. An
- * accepted map that grows is a re-baseline with extra steps: each entry is a route nobody has to
- * fix. So the cap is a limit and not a suggestion - a third entry fails with or without a stated
- * reason, and `acceptedCapReason` in the baseline records why the cap sits where it does rather than
- * lifting it. The count prints on every run so nobody has to open the file to know where it stands.
+ * Zero. The two entries that held it at two (/courses/course/progress and /notes/graph/history)
+ * carried the catalog tail and were to come off when the i18n split landed; the split has landed
+ * (the registry loads English core, the active locale and each surface's own lanes), so they are
+ * gone. An accepted map that grows is a re-baseline with extra steps: each entry is a route nobody
+ * has to fix. A route that needs a waiver again is a decision to raise this constant in the same
+ * PR, with the reason beside it, not a line added to the baseline. The count prints on every run.
  */
-export const ACCEPTED_CAP = 2
+export const ACCEPTED_CAP = 0
 
 /** Route path a page file serves, with route groups removed and dynamic segments kept. */
 export function routePathOf(pageFile, appDir = APP) {
@@ -239,16 +239,22 @@ function previousBaselineRoutes() {
 export function regressions(
   rows,
   baseline,
-  { pct = 2, kb = 8, newRouteKb = null, accepted = baseline.accepted ?? {} } = {},
+  {
+    pct = 2,
+    kb = 8,
+    newRouteKb = null,
+    accepted = baseline.accepted ?? {},
+    cap = ACCEPTED_CAP,
+  } = {},
 ) {
   const failures = []
   const acceptedNames = Object.keys(accepted)
-  if (acceptedNames.length > ACCEPTED_CAP) {
+  if (acceptedNames.length > cap) {
     failures.push({
       route: acceptedNames.join(', '),
       kind: 'accepted-cap-exceeded',
       count: acceptedNames.length,
-      limit: ACCEPTED_CAP,
+      limit: cap,
     })
   }
   const sorted = rows.map((row) => row.bytes).sort((a, b) => a - b)

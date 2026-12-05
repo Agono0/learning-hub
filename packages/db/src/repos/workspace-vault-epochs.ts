@@ -28,7 +28,7 @@ import {
   type ContentEpochCount,
   type EpochBumpReason,
 } from '@learning-hub/core/private-vault/vault-epoch'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   workspaceKeyWraps,
   workspaceVaultEpochs,

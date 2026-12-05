@@ -13,7 +13,7 @@ import {
   isValidCode,
   normalizeCode,
 } from '@learning-hub/core/online/room-code'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { roomCodeAttempts, roomCodes } from '../schema'
 
 export type RoomCodeError =

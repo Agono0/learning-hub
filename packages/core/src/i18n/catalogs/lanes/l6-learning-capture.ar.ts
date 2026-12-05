@@ -90,16 +90,19 @@ export const ar: Record<string, string> = {
   'l6.pace.title': 'الوتيرة حتى امتحانك',
   'l6.pace.capacity': 'الدقائق التي يمكنك الدراسة بها يومياً',
   'l6.pace.capacityError': 'أدخل دقائق صحيحة من 0 إلى 1440.',
-  'l6.pace.inDays': 'الامتحان بعد {n} يوم',
+  'l6.pace.inDays':
+    '{n, plural, zero {الامتحان اليوم} one {الامتحان بعد يوم واحد} two {الامتحان بعد يومين} few {الامتحان بعد # أيام} many {الامتحان بعد # يومًا} other {الامتحان بعد # يوم}}',
   'l6.pace.today': 'الامتحان اليوم',
-  'l6.pace.past': 'كان الامتحان قبل {n} يوم',
+  'l6.pace.past':
+    '{n, plural, zero {كان الامتحان اليوم} one {كان الامتحان قبل يوم واحد} two {كان الامتحان قبل يومين} few {كان الامتحان قبل # أيام} many {كان الامتحان قبل # يومًا} other {كان الامتحان قبل # يوم}}',
   'l6.pace.noExam': 'لا يوجد امتحان قادم لهذه المادة. أضف تاريخ امتحان لعرض الوتيرة.',
   'l6.pace.reviewOnly': 'اكتملت كل الدروس. تبقّت المراجعة فقط.',
   'l6.pace.noDays': 'تبقّى {min} دقيقة من الدروس ولا توجد أيام دراسة قبل الامتحان.',
   'l6.pace.perDay': '{min} دقيقة لكل يوم دراسة على مدى {days} يوم.',
   'l6.pace.fits': 'هذا يناسب طاقتك اليومية.',
   'l6.pace.over': 'هذا يزيد {min} دقيقة يومياً ({pct}%) عن طاقتك.',
-  'l6.pace.estimated': 'تم تقدير {n} دروس من وسيط المادة.',
+  'l6.pace.estimated':
+    '{n, plural, zero {لم تُقدَّر أي دروس من وسيط المادة.} one {تم تقدير درس واحد من وسيط المادة.} two {تم تقدير درسين من وسيط المادة.} few {تم تقدير # دروس من وسيط المادة.} many {تم تقدير # درسًا من وسيط المادة.} other {تم تقدير # درس من وسيط المادة.}}',
   'l6.pace.error': 'تعذّر تحميل الوتيرة.',
   'l6.pace.retry': 'حاول مرة أخرى',
   'l6.reviewCap.title': 'تم بلوغ الحد اليومي',
@@ -194,7 +197,8 @@ export const ar: Record<string, string> = {
   'l6.ink.larger': 'أكبر',
   'l6.ink.smaller': 'أصغر',
   'l6.ink.delete': 'حذف',
-  'l6.ink.selected': '{n} محدد',
+  'l6.ink.selected':
+    '{n, plural, zero {لا شيء محدد} one {عنصر واحد محدد} two {عنصران محددان} few {# عناصر محددة} many {# عنصرًا محددًا} other {# عنصر محدد}}',
   'l6.rules.title': 'قواعد صندوق الوارد',
   'l6.rules.subtitle': 'رتّب اللقطات الجديدة تلقائيًا. شرط واحد وفعل واحد.',
   'l6.rules.empty': 'لا توجد قواعد بعد. أضف واحدة بالأسفل.',
@@ -211,12 +215,14 @@ export const ar: Record<string, string> = {
   'l6.rules.add': 'أضف القاعدة',
   'l6.rules.delete': 'احذف هذه القاعدة',
   'l6.rules.undo': 'تراجع عن آخر تشغيل',
-  'l6.rules.undoDone': 'تم التراجع عن {n} لقطة.',
+  'l6.rules.undoDone':
+    '{n, plural, zero {لم يتم التراجع عن أي لقطة.} one {تم التراجع عن لقطة واحدة.} two {تم التراجع عن لقطتين.} few {تم التراجع عن # لقطات.} many {تم التراجع عن # لقطة.} other {تم التراجع عن # لقطة.}}',
   'l6.rules.undoEmpty': 'لا شيء للتراجع عنه.',
   'l6.rules.conflict': 'قاعدتان تنقلان إلى مقررين مختلفين وقد تطابقان اللقطة نفسها.',
   'l6.rules.preview': 'معاينة على آخر 20 لقطة',
   'l6.rules.previewNone': 'لا قاعدة تلمس آخر 20 لقطة.',
-  'l6.rules.previewHit': '{n} لقطة',
+  'l6.rules.previewHit':
+    '{n, plural, zero {لا لقطات} one {لقطة واحدة} two {لقطتان} few {# لقطات} many {# لقطة} other {# لقطة}}',
   'l6.rules.stopOnFirst': 'توقف عند أول قاعدة مطابقة',
   'l6.rules.enabled': 'القاعدة مفعّلة',
   'l6.rules.loading': 'جارٍ تحميل قواعدك…',
@@ -274,7 +280,8 @@ export const ar: Record<string, string> = {
   'l6.reader.noText': 'لا صفحات لهذا المستند بعد.',
   'l6.reader.imageOnly': 'لا طبقة نص في هذه الصفحة، فلا شيء لتحديده. يمكن قراءتها كصورة.',
   'l6.reader.unreliable': 'خرج نص هذه الصفحة مشوّشًا، وقد يحدد التحديد كلمات خاطئة.',
-  'l6.reader.selected': 'حُدّد {count} حرفًا',
+  'l6.reader.selected':
+    '{count, plural, zero {لم يُحدَّد أي حرف} one {حُدّد حرف واحد} two {حُدّد حرفان} few {حُدّدت # أحرف} many {حُدّد # حرفًا} other {حُدّد # حرف}}',
   'l6.reader.highlight': 'تظليل',
   'l6.reader.color.yellow': 'أصفر',
   'l6.reader.color.green': 'أخضر',
@@ -320,7 +327,8 @@ export const ar: Record<string, string> = {
     'آخر استيراد: {name}، {n, plural, zero {بدون بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}}.',
   'l6.importUndo.button': 'تراجع عن الاستيراد',
   'l6.importUndo.confirmTitle': 'التراجع عن هذا الاستيراد؟',
-  'l6.importUndo.confirm': 'هل تحذف المجموعة {name} وبطاقاتها وعددها {n}؟',
+  'l6.importUndo.confirm':
+    '{n, plural, zero {هل تحذف المجموعة {name}؟ لا بطاقات فيها.} one {هل تحذف المجموعة {name} وبطاقتها الوحيدة؟} two {هل تحذف المجموعة {name} وبطاقتيها؟} few {هل تحذف المجموعة {name} وبطاقاتها الـ #؟} many {هل تحذف المجموعة {name} وبطاقاتها الـ #؟} other {هل تحذف المجموعة {name} وبطاقاتها الـ #؟}}',
   'l6.importUndo.reviewed': '{r} من هذه البطاقات لها سجل مراجعة.',
   'l6.importUndo.keep': 'احتفظ بالبطاقات التي روجعت',
   'l6.importUndo.keepHint': 'تنتقل البطاقات التي روجعت إلى مجموعة اسمها “Kept from import”.',
@@ -339,8 +347,10 @@ export const ar: Record<string, string> = {
   'l6.importUndo.loadError': 'تعذّر فحص هذا الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.retry': 'حاول مجددًا',
   'l6.outline.empty': 'لا يحتوي هذا المستند على فهرس لعرضه.',
-  'l6.outline.notes': '{n} ملاحظة',
-  'l6.outline.searchCount': '{n} نتيجة',
+  'l6.outline.notes':
+    '{n, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتان} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}}',
+  'l6.outline.searchCount':
+    '{n, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}',
   'l6.outline.jumped': 'انتقلت إلى {title}',
   'l6.outline.atStart': 'هذا أول قسم.',
   'l6.outline.atEnd': 'هذا آخر قسم.',
@@ -400,7 +410,8 @@ export const ar: Record<string, string> = {
     '{n, plural, zero {لن تُستورد أي بطاقة} one {سيُستورد بطاقة واحدة} two {سيُستورد بطاقتان} few {سيُستورد # بطاقات} many {سيُستورد # بطاقة} other {سيُستورد # بطاقة}}.',
   'l6.importPreview.willReject':
     '{n, plural, zero {لن تُخطّى أي بطاقة} one {ستُخطّى بطاقة واحدة} two {ستُخطّى بطاقتان} few {ستُخطّى # بطاقات} many {ستُخطّى # بطاقة} other {ستُخطّى # بطاقة}} لأنها لا تجتاز التحقق.',
-  'l6.importPreview.willSkipModels': '{n} من أنواع الملاحظات غير مدعومة: {names}.',
+  'l6.importPreview.willSkipModels':
+    '{n, plural, zero {لا أنواع ملاحظات غير مدعومة: {names}.} one {نوع ملاحظات واحد غير مدعوم: {names}.} two {نوعا ملاحظات غير مدعومين: {names}.} few {# أنواع ملاحظات غير مدعومة: {names}.} many {# نوعًا من الملاحظات غير مدعوم: {names}.} other {# نوع من الملاحظات غير مدعوم: {names}.}}',
   'l6.importPreview.newDeck': 'ستُنشأ مجموعة جديدة: {name}',
   'l6.importPreview.samples': 'أول البطاقات في الملف',
   'l6.importPreview.noSamples': 'لا يوجد في هذا الملف ما يمكن استيراده.',
@@ -422,7 +433,8 @@ export const ar: Record<string, string> = {
   'l6.studyTimer.longBreak': 'استراحة طويلة',
   'l6.studyTimer.breakWaits': 'تبدأ الاستراحة بعد هذه البطاقة',
   'l6.studyTimer.paused': 'متوقف أثناء غيابك',
-  'l6.studyTimer.intervals': 'اكتملت {n} فترات',
+  'l6.studyTimer.intervals':
+    '{n, plural, zero {لم تكتمل أي فترة} one {اكتملت فترة واحدة} two {اكتملت فترتان} few {اكتملت # فترات} many {اكتملت # فترة} other {اكتملت # فترة}}',
   'l6.studyTimer.errStart': 'تعذّر بدء الجلسة. حاول مجددًا.',
   'l6.studyTimer.errEnd': 'تعذّر إنهاء الجلسة. حاول مجددًا.',
   'l6.studyTimer.todayTitle': 'اليوم',
@@ -430,9 +442,12 @@ export const ar: Record<string, string> = {
   'l6.studyTimer.loading': 'جارٍ التحميل…',
   'l6.studyTimer.loadError': 'تعذّر تحميل جلسات اليوم.',
   'l6.studyTimer.retry': 'حاول مجددًا',
-  'l6.studyTimer.total': 'درست {n} دقيقة اليوم.',
-  'l6.studyTimer.corrected': 'تشمل جلسات مصحّحة: {n} دقيقة.',
-  'l6.studyTimer.minutes': '{n} دقيقة',
+  'l6.studyTimer.total':
+    '{n, plural, zero {لم تدرس اليوم بعد.} one {درست دقيقة واحدة اليوم.} two {درست دقيقتين اليوم.} few {درست # دقائق اليوم.} many {درست # دقيقة اليوم.} other {درست # دقيقة اليوم.}}',
+  'l6.studyTimer.corrected':
+    'تشمل جلسات مصحّحة: {n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}.',
+  'l6.studyTimer.minutes':
+    '{n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'l6.studyTimer.edited': 'معدّلة',
   // أتمتة صندوق الوارد: الوسوم التلقائية والحدود والمراجعة الأسبوعية (المواصفة 17.25)
   'l6.automation.title': 'أتمتة صندوق الوارد',
@@ -484,9 +499,11 @@ export const ar: Record<string, string> = {
   'l6.epub.preflight.hint': 'يُقرأ على هذا الجهاز قبل رفع أي شيء.',
   'l6.epub.preflight.pick': 'اختر ملفًا',
   'l6.epub.preflight.extracting': 'جارٍ الاستخراج…',
-  'l6.epub.preflight.chapters': '{count} فصلًا، بترتيب الكتاب نفسه',
+  'l6.epub.preflight.chapters':
+    '{count, plural, zero {لا فصول، بترتيب الكتاب نفسه} one {فصل واحد، بترتيب الكتاب نفسه} two {فصلان، بترتيب الكتاب نفسه} few {# فصول، بترتيب الكتاب نفسه} many {# فصلًا، بترتيب الكتاب نفسه} other {# فصل، بترتيب الكتاب نفسه}}',
   'l6.epub.preflight.images': '{inside} صورة داخل الكتاب، و{external} تشير إلى خارجه',
-  'l6.epub.preflight.scripts': '{count} ملفات برمجية لن تُشغَّل',
+  'l6.epub.preflight.scripts':
+    '{count, plural, zero {لا ملفات برمجية ستُشغَّل} one {ملف برمجي واحد لن يُشغَّل} two {ملفان برمجيان لن يُشغَّلا} few {# ملفات برمجية لن تُشغَّل} many {# ملفًا برمجيًا لن تُشغَّل} other {# ملف برمجي لن تُشغَّل}}',
   'l6.epub.preflight.import': 'استورد هذا الكتاب',
   'l6.arabicFonts.notoNaskh': 'نوتو نسخ العربية',
   'l6.arabicFonts.amiri': 'أميري',
@@ -498,7 +515,8 @@ export const ar: Record<string, string> = {
   'l6.arabicFonts.downloadTooBig': 'حجم هذا الخط يتجاوز حد التنزيل.',
   'l6.arabicFonts.cacheFull': 'لا توجد مساحة لخط آخر. أزل خطًا لا تستخدمه.',
   'l6.footnotes.empty': 'الحاشية {label} بلا نص.',
-  'l6.footnotes.missing': '{count} حواشٍ بلا علامة في النص.',
+  'l6.footnotes.missing':
+    '{count, plural, zero {لا حواشٍ بلا علامة في النص.} one {حاشية واحدة بلا علامة في النص.} two {حاشيتان بلا علامة في النص.} few {# حواشٍ بلا علامة في النص.} many {# حاشية بلا علامة في النص.} other {# حاشية بلا علامة في النص.}}',
   'l6.footnotes.brokenLink': 'هذا المرجع يشير إلى {href}، وهو غير موجود في هذا المستند.',
   'l6.footnotes.hit': 'حاشية {number}',
   'l6.practice.title': 'تدريب',
@@ -539,9 +557,10 @@ export const ar: Record<string, string> = {
   'l6.searchSession.size.label': 'بطاقات هذه الجلسة ({cap} كحد أقصى)',
   'l6.searchSession.size.tooHigh': 'الجلسة تحمل {cap} بطاقة كحد أقصى. أنقص العدد.',
   'l6.searchSession.size.hint': 'يمكنك إنقاصه لهذه الجلسة فقط.',
-  'l6.searchSession.count': '{n} بطاقة في هذه الجلسة',
+  'l6.searchSession.count':
+    '{n, plural, zero {لا بطاقات في هذه الجلسة} one {بطاقة واحدة في هذه الجلسة} two {بطاقتان في هذه الجلسة} few {# بطاقات في هذه الجلسة} many {# بطاقة في هذه الجلسة} other {# بطاقة في هذه الجلسة}}',
   'l6.searchSession.excluded.count':
-    '{n} مستبعدة من الاحتساب: {suspended} موقوفة، {buried} مدفونة، {retired} متقاعدة.',
+    '{n, plural, zero {لا بطاقات مستبعدة من الاحتساب} one {بطاقة واحدة مستبعدة من الاحتساب} two {بطاقتان مستبعدتان من الاحتساب} few {# بطاقات مستبعدة من الاحتساب} many {# بطاقة مستبعدة من الاحتساب} other {# بطاقة مستبعدة من الاحتساب}}: {suspended} موقوفة، {buried} مدفونة، {retired} متقاعدة.',
   'l6.searchSession.note.count': 'يُنفَّذ البحث الآن، فهذه البطاقات المطابقة اليوم.',
   'l6.searchSession.note.practice': 'التدريب يشمل البطاقات الموقوفة والمدفونة، ولا يحفظ شيئًا.',
   'l6.searchSession.empty.title': 'لا بطاقات تطابق هذا البحث',
@@ -558,7 +577,8 @@ export const ar: Record<string, string> = {
   'l6.reader.notBook': 'هذا المصدر ليس كتابًا. استورد ملف EPUB لقراءته هنا.',
   'l6.reader.backToLibrary': 'رجوع إلى مكتبة القراءة',
   'l6.reader.openAsBook': 'افتح ككتاب',
-  'l6.reader.chapterCount': '{count} فصلًا',
+  'l6.reader.chapterCount':
+    '{count, plural, zero {لا فصول} one {فصل واحد} two {فصلان} few {# فصول} many {# فصلًا} other {# فصل}}',
   'l6.reader.contents': 'المحتويات',
   'l6.reader.settings': 'إعدادات القارئ',
   'l6.reader.tools': 'أدوات القراءة',
@@ -613,7 +633,8 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}',
   'l6.reader.search.truncated': 'تظهر أولى النتائج',
   'l6.importRejections.title': 'لماذا لم تُستورد البطاقات',
-  'l6.importRejections.more': 'و{n} أخرى غير معروضة',
+  'l6.importRejections.more':
+    '{n, plural, zero {ولا شيء غير معروض} one {وعنصر آخر غير معروض} two {وعنصران آخران غير معروضين} few {و# عناصر أخرى غير معروضة} many {و# عنصرًا آخر غير معروض} other {و# عنصر آخر غير معروض}}',
   'l6.cleanup.duplicate': 'مكررة',
   'l6.cleanup.empty': 'ملاحظات فارغة',
   'l6.cleanup.unanchored': 'علامات فقدت موضعها',
@@ -690,7 +711,8 @@ export const ar: Record<string, string> = {
   'l6.guest.start': 'اقرأ كضيف',
   'l6.guest.signOut': 'اخرج من جلسة الضيف',
   'l6.chunks.gap': 'الصفحات {from} إلى {to} ليست في أي جزء.',
-  'l6.chunks.overdue': '{count} أجزاء تجاوزت موعدها، أقدمها من {dayKey}.',
+  'l6.chunks.overdue':
+    '{count, plural, zero {لا أجزاء تجاوزت موعدها.} one {جزء واحد تجاوز موعده، وهو من {dayKey}.} two {جزءان تجاوزا موعدهما، أقدمهما من {dayKey}.} few {# أجزاء تجاوزت موعدها، أقدمها من {dayKey}.} many {# جزءًا تجاوزت موعدها، أقدمها من {dayKey}.} other {# جزء تجاوزت موعدها، أقدمها من {dayKey}.}}',
   'l6.chunks.reminder': 'جزء قراءة مستحق في {dayKey}',
   'l6.chunks.summaryPrompt': 'سطر واحد عن {name}',
   'l6.chunks.summaryPlaceholder': 'ما بقي معك من هذا الجزء؟',
@@ -785,7 +807,8 @@ export const ar: Record<string, string> = {
 
   // Reading shelf, reader tools and highlight panels (slice S15).
   'l6.rpage.title': 'المكتبة',
-  'l6.rpage.subtitle': 'ملفات PDF وEPUB ومقالات الويب ونصوص يوتيوب وMarkdown، قراءة تزايدية أو SQ3R موجّه.',
+  'l6.rpage.subtitle':
+    'ملفات PDF وEPUB ومقالات الويب ونصوص يوتيوب وMarkdown، قراءة تزايدية أو SQ3R موجّه.',
   'l6.rpage.dismiss': 'تجاهل',
   'l6.rpage.workflowMode': 'نمط سير القراءة',
   'l6.rpage.deleteSource': 'حذف المصدر',
@@ -798,10 +821,12 @@ export const ar: Record<string, string> = {
   'l6.rpage.recitePlaceholder': 'لخّص من الذاكرة الآليات الأساسية والأمثلة والروابط…',
   'l6.rpage.urlPlaceholder': 'https://example.com/essay',
   'l6.rpage.youtubeUrlPlaceholder': 'https://www.youtube.com/watch?v=...',
-  'l6.rpage.pastePlaceholder': '# عنوان الفصل\n\nالصق الملاحظات أو مقتطفات الكتب أو تفريغ المحاضرات هنا…',
+  'l6.rpage.pastePlaceholder':
+    '# عنوان الفصل\n\nالصق الملاحظات أو مقتطفات الكتب أو تفريغ المحاضرات هنا…',
   'l6.rpage.incidentalVocab': 'مفردات عَرَضية (كراشن i+1)',
   'l6.rpage.glossInText': '{count} في النص',
-  'l6.rpage.glossTruncated': 'بُني من أول {count} بطاقة، فالكلمة التي تقع بطاقتها بعد هذا الحد لا تُعرض.',
+  'l6.rpage.glossTruncated':
+    '{count, plural, zero {لم تُبنَ من أي بطاقة، فالكلمة التي تقع بطاقتها بعد هذا الحد لا تُعرض.} one {بُني من أول بطاقة واحدة، فالكلمة التي تقع بطاقتها بعد هذا الحد لا تُعرض.} two {بُني من أول بطاقتين، فالكلمة التي تقع بطاقتها بعد هذا الحد لا تُعرض.} few {بُني من أول # بطاقات، فالكلمة التي تقع بطاقتها بعد هذا الحد لا تُعرض.} many {بُني من أول # بطاقة، فالكلمة التي تقع بطاقتها بعد هذا الحد لا تُعرض.} other {بُني من أول # بطاقة، فالكلمة التي تقع بطاقتها بعد هذا الحد لا تُعرض.}}',
   'l6.rpage.readyToMint': 'جاهزة للإنشاء',
   'l6.rpage.needsAnswer': 'تحتاج جوابًا',
   'l6.rpage.highlightsOfSource': 'تظليلات هذا المصدر',
@@ -844,16 +869,19 @@ export const ar: Record<string, string> = {
   'l6.device.storageLocal': 'كل ما في هذه الشاشة محفوظ في تخزين هذا المتصفح على هذا الجهاز فقط.',
   'l6.device.storageNone': 'هذا المتصفح لا يوفّر تخزينًا على الجهاز، فلا يُحفظ شيء في هذه الشاشة.',
   'l6.device.reset': 'إعادة تعيين بيانات القراءة',
-  'l6.device.confirm': 'هل تريد إعادة تعيين كل قوائم القراءة والألسنة والتفضيلات على هذا الجهاز؟ لا يمكن التراجع عن ذلك.',
+  'l6.device.confirm':
+    'هل تريد إعادة تعيين كل قوائم القراءة والألسنة والتفضيلات على هذا الجهاز؟ لا يمكن التراجع عن ذلك.',
   'l6.device.confirmAction': 'إعادة التعيين',
   'l6.device.cancel': 'إلغاء',
 
   // Reading body copy (slice S15, READ-2).
   'l6.rpage.markSeen': 'تحديد كمقروء',
-  'l6.rpage.surveyHint': 'امسح المخطط البنيوي أولًا ليبني دماغك خطافات قبل الغوص في النص. انقر أي عنوان لتحويله إلى سؤال موجِّه.',
+  'l6.rpage.surveyHint':
+    'امسح المخطط البنيوي أولًا ليبني دماغك خطافات قبل الغوص في النص. انقر أي عنوان لتحويله إلى سؤال موجِّه.',
   'l6.rpage.surveyHeading': 'عنوان المسح',
   'l6.rpage.answerQuestions': 'أجب عن أسئلتك الموجِّهة أثناء القراءة:',
-  'l6.rpage.reciteHint': 'ثبّت الاحتفاظ طويل المدى: حوّل أسئلة SQ3R المُجابة مباشرة إلى بطاقات FSRS-6 بنقرة واحدة.',
+  'l6.rpage.reciteHint':
+    'ثبّت الاحتفاظ طويل المدى: حوّل أسئلة SQ3R المُجابة مباشرة إلى بطاقات FSRS-6 بنقرة واحدة.',
   'l6.rpage.mineCards': 'استخرج بطاقات من ملخّص التسميع',
   'l6.rpage.lexicalCoverage': 'التغطية المعجمية للنص المقروء حاليًا',
   'l6.rpage.noEncounters': 'لا لقاءات مفردات مسجّلة بعد. ابدأ القراءة لبناء سجلّ تعرّضك المحيط!',
@@ -862,7 +890,8 @@ export const ar: Record<string, string> = {
   'l6.rpage.allHighlights': 'كل التظليلات',
   'l6.rpage.epubOr': 'EPUB أو مقال ويب أو نص يوتيوب أو ملاحظة Markdown.',
   'l6.rpage.webHint': 'ينزع التنقّل والإعلانات والسكربتات ويترك عناوين Markdown وفقرات نظيفة.',
-  'l6.rpage.youtubeHint': 'يستورد مسارات الترجمة مجمّعة في مقاطع بدقيقة واحدة بطوابع زمنية جاهزة لـ SQ3R.',
+  'l6.rpage.youtubeHint':
+    'يستورد مسارات الترجمة مجمّعة في مقاطع بدقيقة واحدة بطوابع زمنية جاهزة لـ SQ3R.',
   'l6.rtools.back': 'العودة إلى القراءة',
   'l6.rtools.seeEmpty': 'اعرض الحالة الفارغة',
   'l6.rtools.seeContent': 'اعرضها بمحتوى',
@@ -871,20 +900,24 @@ export const ar: Record<string, string> = {
   'l6.rlib.statusLabel': 'حالة القراءة',
   'l6.rlib.clearFilters': 'امسح المرشّحات',
   'l6.rlib.refreshFromStart': 'أعد التحميل من البداية',
-  'l6.rlib.searchOnlyNote': 'البحث في العناوين فقط. قد تتغيّر الصفحات حين تتغيّر المصادر أو الأولويات. إعادة التحميل تبدأ القائمة من جديد.',
+  'l6.rlib.searchOnlyNote':
+    'البحث في العناوين فقط. قد تتغيّر الصفحات حين تتغيّر المصادر أو الأولويات. إعادة التحميل تبدأ القائمة من جديد.',
   'l6.rlib.outsideNote': 'المصدر المختار خارج النتائج المحمّلة. لم يتغيّر اختيارك للقراءة.',
   'l6.rlib.retry': 'أعد تحميل المكتبة',
   'l6.rlib.openAsBook': 'افتحه ككتاب',
-  'l6.resurface.intro': 'تظليلات قليلة من قراءتك، الأقوى أولًا. أبقِ ما ما زال يقول لك شيئًا، ودع الباقي.',
+  'l6.resurface.intro':
+    'تظليلات قليلة من قراءتك، الأقوى أولًا. أبقِ ما ما زال يقول لك شيئًا، ودع الباقي.',
   'l6.resurface.keep': 'ما زال يستحق',
   'l6.resurface.drop': 'اتركه',
 
   // Entity-bearing reading copy (slice S15, READ-2).
   'l6.rpage.ambientTitle': 'دفتر المفردات المحيطة والتعرّض العَرَضي',
-  'l6.rpage.ambientNote': 'قائم على المدخل المفهوم عند كراشن (1985) وأبحاث المفردات العَرَضية (Nation 2001، Webb 2007). الكلمات التي تُلقى طبيعيًا عبر 5+ جلسات متباعدة على ≥3 أيام مختلفة تكتسب ترسيخًا مفهوميًا عميقًا.',
+  'l6.rpage.ambientNote':
+    'قائم على المدخل المفهوم عند كراشن (1985) وأبحاث المفردات العَرَضية (Nation 2001، Webb 2007). الكلمات التي تُلقى طبيعيًا عبر 5+ جلسات متباعدة على ≥3 أيام مختلفة تكتسب ترسيخًا مفهوميًا عميقًا.',
   'l6.rpage.threshold': 'الحد: ≥5 لقاءات على ≥3 أيام',
   'l6.rtools.inkTitle': 'مناطق الحبر، بترتيب القراءة',
-  'l6.rtools.inkCaption': 'ثلاث ضربات على الصفحة 4، مجمّعة في مناطق ومرتّبة وفق اتجاه الصفحة. الصفحات العربية تبدأ من الحافة اليمنى، فيكون الترتيب معكوسًا.',
+  'l6.rtools.inkCaption':
+    'ثلاث ضربات على الصفحة 4، مجمّعة في مناطق ومرتّبة وفق اتجاه الصفحة. الصفحات العربية تبدأ من الحافة اليمنى، فيكون الترتيب معكوسًا.',
 
   // RV-5b: copy that was built inside expressions.
   'l6.rcopy.libAllKinds': 'كل الأنواع',
@@ -914,7 +947,8 @@ export const ar: Record<string, string> = {
   'l6.rcopy.hlCopied': 'تم نسخ العدد: {count}.',
   'l6.rcopy.hlSkippedLinked': 'المرتبط ببطاقة بالفعل: {count}.',
   'l6.rcopy.hlSkippedCap': 'المستبعد: {count}. الحد الأقصى 50 مسودة لكل إجراء.',
-  'l6.rcopy.hlDraftNote': 'يصبح الاقتباس الوجه الخلفي. اختر مجموعة واكتب وجهًا أماميًا لكل بطاقة تريدها.',
+  'l6.rcopy.hlDraftNote':
+    'يصبح الاقتباس الوجه الخلفي. اختر مجموعة واكتب وجهًا أماميًا لكل بطاقة تريدها.',
   'l6.rcopy.srcCleanFail': 'تعذّر إكمال التنظيف.',
   'l6.rcopy.srcDeletedDetach':
     '{title} في سلة المحذوفات. البطاقات التي احتفظت بها ما زالت لك، واستعادته تربطها بها من جديد.',
@@ -958,14 +992,16 @@ export const ar: Record<string, string> = {
   'l6.data.category.cachedImages': 'الصور المخزّنة مؤقتًا',
   'l6.rcopy.srcStores': 'ما يخزّنه هذا العنصر',
   'l6.rcopy.srcNothingStored': 'لا شيء مخزّن',
-  'l6.rcopy.srcFieldCount': '{count} حقول مخزّنة',
+  'l6.rcopy.srcFieldCount':
+    '{count, plural, zero {لا حقول مخزّنة} one {حقل مخزّن واحد} two {حقلان مخزّنان} few {# حقول مخزّنة} many {# حقلًا مخزّنًا} other {# حقل مخزّن}}',
   'l6.rcopy.srcEmpty': 'فارغ',
   'l6.rcopy.srcSizeKb': '{size} ك.ب',
   'l6.rcopy.srcMarks': 'علامات هذا المستند',
   'l6.rcopy.srcFeedsReview': 'العلامات التي تغذّي المراجعة لا تظهر أبدًا في القائمة.',
   'l6.rcopy.srcDeleteHeading': 'حذف هذا العنصر',
   'l6.rcopy.srcDeleteTitle': 'حذف {title}',
-  'l6.rcopy.srcDeleteIntro': 'جاء من هذا العنصر {annotations} تعليقات و{cards} بطاقات و{notes} ملاحظات. اختر لكل منها:',
+  'l6.rcopy.srcDeleteIntro':
+    'جاء من هذا العنصر {annotations} تعليقات و{cards} بطاقات و{notes} ملاحظات. اختر لكل منها:',
   'l6.rcopy.srcKind.annotations': 'التعليقات',
   'l6.rcopy.srcKind.cards': 'البطاقات',
   'l6.rcopy.srcKind.notes': 'الملاحظات',

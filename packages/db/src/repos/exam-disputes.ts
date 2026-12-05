@@ -31,7 +31,7 @@ import {
   type PaperScore,
   type QuestionFlag,
 } from '@learning-hub/core/exam-profiles'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   examAttempts,
   examAttemptLog,

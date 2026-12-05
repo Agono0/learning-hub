@@ -7,7 +7,7 @@
  */
 import { and, eq, gte, lt, sql } from 'drizzle-orm'
 import { cards, decks, revlog, revlogUndos } from '../schema'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 
 export interface GoalWindow {
   dayStartIso: string

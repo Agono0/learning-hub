@@ -54,7 +54,7 @@ for (const locale of ['en', 'ar'] as const) {
         },
         [locale, theme],
       )
-      await page.goto(`/invite/${inviteToken}`)
+      await page.goto(`/invite/detail?token=${inviteToken}`)
       await expect(page.getByTestId('invite-state-acceptable')).toBeVisible({ timeout: 30_000 })
       await expect(
         page.getByRole('button', { name: locale === 'en' ? 'Accept invite' : 'قبول الدعوة' }),

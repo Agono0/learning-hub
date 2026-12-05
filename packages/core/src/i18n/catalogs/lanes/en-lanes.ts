@@ -113,6 +113,7 @@ import { en as en_fpf_forms_prefill } from './fpf-forms-prefill'
 import { en as en_history_cap_S6_X } from './history-cap-S6-X'
 import { en as en_history_company_S6_X } from './history-company-S6-X'
 import { en as en_insights_method } from './insights-method'
+import { en as en_interference_page } from './interference-page'
 import { en as en_l1_editor_databases } from './l1-editor-databases'
 import { en as en_l10a_arena_economy } from './l10a-arena-economy'
 import { en as en_l10b_inbox_insights } from './l10b-inbox-insights'
@@ -228,6 +229,7 @@ import { en as en_l9_courses_social } from './l9-courses-social'
 import { en as en_l9b_tutor_attendance } from './l9b-tutor-attendance'
 import { en as en_l9c_tutor_counter } from './l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle'
+import { en as en_lms_discussion } from './lms-discussion'
 import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
@@ -236,6 +238,8 @@ import { en as en_pro_guest_reader } from './pro-guest-reader'
 import { en as en_quotes_library } from './quotes-library'
 import { en as en_relation_edges_S6_X } from './relation-edges-S6-X'
 import { en as en_relations_S6_X } from './relations-S6-X'
+import { en as en_release_readiness } from './release-readiness'
+import { en as en_reliability_panel } from './reliability-panel'
 import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
 import { en as en_s39_settings_states } from './s39-settings-states'
@@ -281,7 +285,9 @@ import { en as en_t5_platform_edges } from './t5-platform-edges'
 import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
 import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
+import { en as en_vault_items } from './vault-items'
 import { en as en_vlt_epoch } from './vlt-epoch'
+import { en as en_w2_diagnostics_space } from './w2-diagnostics-space'
 import { en as en_wiring_S6_AE } from './wiring-S6-AE'
 
 export const LANE_EN_MAPS: readonly Record<string, string>[] = [
@@ -394,6 +400,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_history_cap_S6_X,
   en_history_company_S6_X,
   en_insights_method,
+  en_interference_page,
   en_l1_editor_databases,
   en_l10a_arena_economy,
   en_l10b_inbox_insights,
@@ -509,6 +516,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l9b_tutor_attendance,
   en_l9c_tutor_counter,
   en_l9d_tutor_lifecycle,
+  en_lms_discussion,
   en_onboarding_tips_S6_G,
   en_p1_designer_panels,
   en_p2_page_building,
@@ -517,6 +525,8 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_quotes_library,
   en_relation_edges_S6_X,
   en_relations_S6_X,
+  en_release_readiness,
+  en_reliability_panel,
   en_remedial_panel,
   en_rfg_retrieval_page,
   en_s39_settings_states,
@@ -562,6 +572,8 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_t7_ambient_resurface,
   en_transport_panel,
   en_tutor_page,
+  en_vault_items,
   en_vlt_epoch,
+  en_w2_diagnostics_space,
   en_wiring_S6_AE,
 ]

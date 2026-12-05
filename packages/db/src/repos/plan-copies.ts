@@ -16,7 +16,7 @@ import {
   resolveShareRequest,
   type CopiedPlan,
 } from '@learning-hub/core/share/plan-view'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { planCopies, planShareInvites, planShares } from '../schema'
 import { buildPlanSnapshot } from './plan-shares'
 

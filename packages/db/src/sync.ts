@@ -15,13 +15,12 @@
  *    `user_settings.ai_headers`, the `online_identity` key pair) never leave the device and are never wiped by
  *    incoming sync payloads.
  */
+import { mergeStudyDay, type StudyDayRecord } from '@learning-hub/core/planner/day-ledger'
 import {
-  mergeStudyDay,
-  type StudyDayRecord,
   parseFsrsWeights,
   rescheduleCardHistory,
   type FsrsOptimizerRevlog,
-} from '@learning-hub/core'
+} from '@learning-hub/core/fsrs-optimizer'
 import {
   KNOWN_TABLES,
   aiSettingsOverlay,
@@ -32,7 +31,7 @@ import {
   topologicalOrder,
   assertBackupChecksum,
 } from './backup'
-import { getRawDb, type LearningHubDB, type RawSqliteHandle } from './index'
+import { getRawDb, type LearningHubDB, type RawSqliteHandle } from './client'
 import { ValidationError } from './review-service'
 import type { Transaction } from './transaction'
 import { recordDeletionTombstone } from './repos/sync-meta'

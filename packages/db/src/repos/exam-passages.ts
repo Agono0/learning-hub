@@ -19,7 +19,7 @@ import {
   type ExamPassage,
   type ExamPassageDraft,
 } from '@learning-hub/core/exam-corpus'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { examAttempts, examPassages, examProfileVersions } from '../schema'
 

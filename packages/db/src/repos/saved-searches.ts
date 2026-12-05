@@ -17,7 +17,7 @@ import {
   renameSavedSearch as coreRename,
   type SavedSearchError,
 } from '@learning-hub/core/capture/saved-search'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { savedSearches, type SavedSearchRow } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: Date }

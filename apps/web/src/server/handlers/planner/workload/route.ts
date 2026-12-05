@@ -10,6 +10,12 @@
 import { z } from 'zod'
 import { dayWorkload, isValidZone, weekTotals, planWeekStart, planDayAdd } from '@learning-hub/core'
 import { listPlannedBlocks, listTimeLogs } from '@learning-hub/db'
+import { pace } from '@learning-hub/core/study-plan-rules'
+import {
+  LOOKAHEAD_DAYS,
+  overcommitOffer,
+  type DayLoad,
+} from '@learning-hub/core/study-plan-rules/session-breaks'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 
@@ -49,10 +55,58 @@ export const GET = withRoute(async (req: Request) => {
       .map((l) => ({ startedAt: l.startedAt as string, minutes: l.sessionMs / 60_000 }))
     week = weekTotals(sessions, q.day, q.weekStart, q.zone)
   }
+  // PLN-181: seven days ending on `day`, planned minutes against tracked minutes. The plan has no
+  // done flag on a block, so the unit here is minutes and the response says so. Two misses in a row
+  // under half the target, with a gap, is "behind"; fewer than five planned days says there is not
+  // enough data rather than guessing.
+  const windowStart = planDayAdd(q.day, -6)
+  const plannedByDay = new Map<string, number>()
+  for (const b of listPlannedBlocks({ from: windowStart, to: q.day })) {
+    plannedByDay.set(b.date, (plannedByDay.get(b.date) ?? 0) + b.minutes)
+  }
+  const trackedByDay = new Map<string, number>()
+  for (const l of listTimeLogs({ from: windowStart, to: q.day })) {
+    if (!l.day) continue
+    trackedByDay.set(l.day, (trackedByDay.get(l.day) ?? 0) + l.sessionMs / 60_000)
+  }
+  const last7: pace.DayResult[] = Array.from({ length: 7 }, (_, i) => {
+    const key = planDayAdd(windowStart, i)
+    return {
+      day: key,
+      target: plannedByDay.get(key) ?? 0,
+      done: Math.round(trackedByDay.get(key) ?? 0),
+    }
+  })
+  // PLN-111: a full day never decides for the person. When the day is over its available minutes
+  // the answer carries the next day that has room, assuming the same study time on every later day,
+  // and both choices (move the work, or schedule it anyway outside hours). It is a preview of the
+  // offer: nothing is moved or stored here.
+  let overcommit = null
+  if (day.overcommitted) {
+    const firstAhead = planDayAdd(q.day, 1)
+    const ahead = new Map<string, number>()
+    for (const b of listPlannedBlocks({
+      from: firstAhead,
+      to: planDayAdd(q.day, LOOKAHEAD_DAYS),
+    })) {
+      ahead.set(b.date, (ahead.get(b.date) ?? 0) + b.minutes)
+    }
+    const days: DayLoad[] = Array.from({ length: LOOKAHEAD_DAYS }, (_, i) => {
+      const key = planDayAdd(firstAhead, i)
+      return { day: key, freeMinutes: Math.max(0, q.availableMinutes - (ahead.get(key) ?? 0)) }
+    })
+    overcommit = {
+      needMinutes: day.overByMinutes,
+      assumption: 'same-available-minutes-every-day',
+      offer: overcommitOffer(days, day.overByMinutes),
+    }
+  }
   return Response.json({
     ok: true,
     day: { ...day, blockCount: blocks.length, trackedSessions: logs.length },
     week,
+    overcommit,
+    slippage: { unit: 'minutes', ...pace.slippage(last7) },
   })
 })
 

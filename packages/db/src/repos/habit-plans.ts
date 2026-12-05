@@ -11,14 +11,16 @@ import { and, asc, eq } from 'drizzle-orm'
 import {
   validateSchedule,
   validateTarget,
-  type HabitContext,
-  type HabitEntry,
-  type HabitEntryState,
   type HabitSchedule,
   type HabitTarget,
   type WeekStart,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+} from '@learning-hub/core/habits/schedule'
+import {
+  type HabitContext,
+  type HabitEntry,
+  type HabitEntryState,
+} from '@learning-hub/core/habits/streak'
+import { getDb, type LearningHubDB } from '../client'
 import { habitEntries, habitLogs, habitPlans } from '../schema'
 
 export type HabitPlanRow = typeof habitPlans.$inferSelect

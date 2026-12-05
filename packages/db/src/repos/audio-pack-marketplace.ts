@@ -23,7 +23,7 @@ import {
 } from '@learning-hub/core/audio/marketplace/index'
 import type { ChangeRefusal } from '@learning-hub/core/audio/pack-updates/change-rules'
 import type { WithdrawalState } from '@learning-hub/core/audio/pack-updates/withdrawal'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   audioPackListings,
   audioPackVersions,

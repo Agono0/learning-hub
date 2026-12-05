@@ -96,21 +96,31 @@ const STATES = ['chosen', 'fresh']
           })
 
           if (Math.abs(ratio - expected) > 0.06)
-            fail(`${lang}/${width}/${scheme}/${state}: reading text is ${ratio.toFixed(2)} of its parent, expected ${expected}`)
+            fail(
+              `${lang}/${width}/${scheme}/${state}: reading text is ${ratio.toFixed(2)} of its parent, expected ${expected}`,
+            )
           if (measured.scrollWidth > measured.innerWidth + 1)
-            fail(`${lang}/${width}/${scheme}/${state}: page scrolls sideways (${measured.scrollWidth} > ${measured.innerWidth})`)
+            fail(
+              `${lang}/${width}/${scheme}/${state}: page scrolls sideways (${measured.scrollWidth} > ${measured.innerWidth})`,
+            )
           if (state === 'chosen' && measured.readingContrast !== 'high')
             fail(`${lang}/${width}/${scheme}: chosen high contrast did not reach the reading root`)
           if (state === 'chosen' && measured.readingMotion !== 'reduce')
             fail(`${lang}/${width}/${scheme}: chosen reduced motion did not reach the reading root`)
           if (state === 'chosen' && measured.appContrast !== 'more')
-            fail(`${lang}/${width}/${scheme}: the choice did not write through to appearance.increased-contrast`)
+            fail(
+              `${lang}/${width}/${scheme}: the choice did not write through to appearance.increased-contrast`,
+            )
           if (state === 'chosen' && measured.appFontScale !== 'xlarge')
-            fail(`${lang}/${width}/${scheme}: the choice did not write through to appearance.font-scale`)
+            fail(
+              `${lang}/${width}/${scheme}: the choice did not write through to appearance.font-scale`,
+            )
           if (state === 'fresh' && measured.appContrast === 'more')
             fail(`${lang}/${width}/${scheme}: an unseen choice wrote an app setting`)
           if (measured.dark !== (scheme === 'dark'))
-            fail(`${lang}/${width}/${scheme}/${state}: theme did not follow the system (dark=${measured.dark})`)
+            fail(
+              `${lang}/${width}/${scheme}/${state}: theme did not follow the system (dark=${measured.dark})`,
+            )
 
           const name = `wlc-${lang}-${width}-${scheme}-${state}.png`
           await page.screenshot({ path: path.join(outDir, name), fullPage: true })

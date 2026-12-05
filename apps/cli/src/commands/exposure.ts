@@ -2,7 +2,7 @@
  * `exposure` CLI command — the ambient vocabulary ledger (Krashen i+1) over
  * the shared exposure repo.
  */
-import { getWordExposureSummaries } from '@learning-hub/db'
+import { getWordExposureSummaries } from '@learning-hub/db/repos/exposure'
 import { panel } from './ui'
 import type { RegisteredCommand } from './registry'
 

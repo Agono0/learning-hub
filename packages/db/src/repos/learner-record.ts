@@ -15,7 +15,7 @@ import {
   type RetentionConfig,
   type RetentionState,
 } from '@learning-hub/core/courses'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { listTeachingRoster } from './course-teachers'
 import {
   assignments,

@@ -239,7 +239,7 @@ export function StartSearchSessionSheet({
               {t('l6.searchSession.excluded.body')}
             </EmptyState>
           ) : error ? (
-            <p className="text-sm text-rose-600 dark:text-rose-400">
+            <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
               {t('l6.searchSession.error')}
             </p>
           ) : plan ? (

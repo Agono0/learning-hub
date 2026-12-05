@@ -8,14 +8,16 @@
 import { and, asc, eq, isNull } from 'drizzle-orm'
 import {
   checkFeedUrl,
-  checkNewPause,
   MAX_FEEDS,
   redactFeedUrl,
   type FeedUrlProblem,
+} from '@learning-hub/core/time-prefs/feeds'
+import {
+  checkNewPause,
   type PauseProblem,
   type StreakPause,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+} from '@learning-hub/core/time-prefs/pause'
+import { getDb, type LearningHubDB } from '../client'
 import { calendarFeeds, streakPauses } from '../schema'
 
 type Opts = { db?: LearningHubDB }

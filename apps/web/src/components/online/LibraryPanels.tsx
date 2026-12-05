@@ -227,7 +227,7 @@ export function LibraryRating({
         </span>
       </span>
       <span className="flex items-center gap-1">
-        <span className="text-[11px] uppercase tracking-wide">Your rating</span>
+        <span className="text-11 uppercase tracking-wide">Your rating</span>
         {[1, 2, 3, 4, 5].map((value) => (
           <button
             key={value}

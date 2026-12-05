@@ -4,7 +4,7 @@
  * keeps the same color across sessions and a name change replaces the old one.
  */
 import { and, asc, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pageWorkspacePresence } from '../schema'
 import type { MemberPresenceRow } from '@learning-hub/core/presence/index'
 

@@ -17,7 +17,7 @@
  */
 import { clearedTodayCount } from '@learning-hub/core/capture/inbox-empty'
 import { desc, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, quickCaptures } from '../schema'
 import { withTransaction } from '../transaction'
 import { createNote } from './notes'
@@ -43,6 +43,8 @@ export interface InboxItem {
   sourceUrl: string | null
   sourceTitle: string | null
   tags: string[]
+  /** Capture organize: the slash path the item is filed under, null while unfiled. A mailed item that came in on an alias carries the alias destination's deck name here (WFD-007 rule 2). */
+  folder: string | null
   createdAt: string
   /** Effective state: a deferred item whose date has come reads as `new`. */
   state: CaptureState
@@ -110,6 +112,7 @@ function toItem(row: CaptureRow, today: string): InboxItem {
     sourceUrl: row.sourceUrl,
     sourceTitle: row.sourceTitle,
     tags: row.tags ?? [],
+    folder: row.folder ?? null,
     createdAt: row.createdAt,
     state: STATE_NAME[effectiveState(row, today)] ?? 'new',
     deferredUntil: row.triageState === 2 ? row.deferredUntil : null,

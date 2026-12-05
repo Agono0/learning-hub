@@ -11,7 +11,7 @@ import type { ResurfaceFilterContext } from '@learning-hub/core/knowledge/resurf
 import { RESURFACE_STATUS_KEY } from '@learning-hub/core/knowledge/resurface-filter'
 import { PAGE_ARCHIVE_KEY } from '@learning-hub/core/pages/archive'
 import type { ResurfaceNoteAnswer } from '@learning-hub/core/study-sync/resurface-notes-state'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { noteTagIndex, workspacePageLinks, workspacePages } from '../schema'
 
 /** A candidate plus what the filters read (KNW-552). */

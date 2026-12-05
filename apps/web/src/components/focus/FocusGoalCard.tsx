@@ -444,11 +444,11 @@ function WeekCell({
       aria-label={aria}
       title={aria}
     >
-      <div className="text-[10px] uppercase tracking-wide text-tertiary">{label}</div>
+      <div className="text-10 uppercase tracking-wide text-tertiary">{label}</div>
       <div className="text-xs font-semibold">
         {day.restDay ? '·' : day.isFuture ? '' : nf.format(day.focusedMinutes)}
       </div>
-      <div className="text-[10px] text-tertiary">
+      <div className="text-10 text-tertiary">
         {day.restDay
           ? t('focusGoal.weekRest')
           : day.isFuture

@@ -18,7 +18,8 @@ export const ar: Record<string, string> = {
   'capture.a11y.alt.fromSource': 'النص البديل من الصفحة.',
   'capture.a11y.alt.acceptedSuggestion': 'نص بديل مقترح، وافقت عليه.',
   'capture.a11y.alt.missing': 'لا يوجد نص بديل. أضف واحدًا لتكون الصورة مقروءة.',
-  'capture.a11y.sheet.shareTarget': '{name}، {count} عناصر تمت مشاركتها.',
+  'capture.a11y.sheet.shareTarget':
+    '{name}، {count, plural, zero {لا عناصر تمت مشاركتها} one {عنصر واحد تمت مشاركته} two {عنصران تمت مشاركتهما} few {# عناصر تمت مشاركتها} many {# عنصرًا تمت مشاركتها} other {# عنصر تمت مشاركتها}}.',
   'capture.a11y.sheet.destination': 'الحفظ في {folder}. بداخلها {inside} مجلدات.',
   'capture.a11y.sheet.camera': 'التقط صورة بالكاميرا.',
   'capture.a11y.sheet.cameraReason':

@@ -11,7 +11,7 @@
  * the migration that created them, instead of inventing its own rewrite. A column that is part of
  * a UNIQUE key with the owner's id already present is reported as a conflict and left alone.
  */
-import { getDb, type LearningHubDB } from './index'
+import { getDb, type LearningHubDB } from './client'
 import { getOwnerActorId } from './repos/owner-auth'
 
 export interface LegacyActorColumn {

@@ -62,8 +62,8 @@ const KNOWN_ENGLISH_LITERALS_ON_READING: string[] = [
   EN_ALL['l6x.kind.pdf']!,
   EN_ALL['l6x.kind.epub']!,
   EN_ALL['l6u.export.markdown']!,
-  '⁨PDF⁩ · ⁨62⁩% · الأولوية ⁨2⁩ · ⁨قيد القراءة⁩',
-  '⁨EPUB⁩ · ⁨18⁩% · الأولوية ⁨1⁩ · ⁨غير مقروء⁩',
+  '⁨PDF⁩ · ⁨62%⁩ · الأولوية ⁨2⁩ · ⁨قيد القراءة⁩',
+  '⁨EPUB⁩ · ⁨18%⁩ · الأولوية ⁨1⁩ · ⁨غير مقروء⁩',
   '⁨The River and Its Delta⁩، لا تظليلات، حُذف في ⁨⁩، يمكن استعادته حتى ⁨⁩',
   '⁨Notes on Attention⁩، لا تظليلات، حُذف في ⁨⁩، يمكن استعادته حتى ⁨⁩',
   '⁨Two Columns, One Page⁩، لا تظليلات، حُذف في ⁨⁩، يمكن استعادته حتى ⁨⁩',
@@ -136,7 +136,9 @@ describe('reading routes follow the page language', () => {
     const arKeys = ['l6d.studio.back', 'l6d.studio.title', 'l6d.studio.description']
     // The studio lane has no Arabic file: report which of its chrome keys have an Arabic value.
     const missing = arKeys.filter((k) => !CATALOGS.ar[k])
-    await waitFor(() => expect(container.querySelector('main')).not.toBeNull())
+    await waitFor(() =>
+      expect(container.querySelector('[data-testid="reading-sub-nav"]')).not.toBeNull(),
+    )
     expect(missing, 'studio chrome keys with no Arabic value').toEqual([])
     const texts = leafTexts(container)
     expect(texts.some((t) => t === CATALOGS.ar['l6d.studio.title'])).toBe(true)
@@ -146,7 +148,9 @@ describe('reading routes follow the page language', () => {
   it('/reading/studio: no English catalog copy is left, and the Latin text still there is pinned', async () => {
     const Page = (await import('../../app/reading/studio/page')).default
     const { container } = wrap(Page)
-    await waitFor(() => expect(container.querySelector('main')).not.toBeNull())
+    await waitFor(() =>
+      expect(container.querySelector('[data-testid="reading-sub-nav"]')).not.toBeNull(),
+    )
     const texts = leafTexts(container)
     // "English" is the option label for the English language, written in its own language on purpose
     // (AnnotationsPanel.tsx and WordsPanel.tsx, `<option value="en">`).

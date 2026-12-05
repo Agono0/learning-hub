@@ -290,7 +290,6 @@ export function VectorInkPad({
   useEffect(() => {
     if (hasPresets) applyPreset(mountPreset.current)
     // Mount only: later picks come from the strip.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // The parent loads presets after the first render; follow them, keeping the active one when it survives.
@@ -306,7 +305,6 @@ export function VectorInkPad({
     const keep = next.find((p) => p.id === activeId)
     applyPreset(keep ?? next[0]!)
     // Only the incoming list matters here; the active id is read as it was when the list arrived.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [presetsProp, applyPreset])
 
   const changePresets = (next: InkPreset[], changed: InkPreset | null) => {

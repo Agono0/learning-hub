@@ -11,7 +11,7 @@
  * Recording is best-effort: a failed log write never fails the delete itself.
  */
 import { randomUUID } from 'node:crypto'
-import { getRawDb, type RawSqliteHandle } from './index'
+import { getRawDb, type RawSqliteHandle } from './client'
 
 /** The retention window in days (HIS-073 rule 2, matches trash retention). */
 export const DELETION_LOG_WINDOW_DAYS = 30

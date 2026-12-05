@@ -46,7 +46,7 @@ export function SharedCoursePanel({
   t,
 }: SharedCoursePanelProps) {
   return (
-    <main className="mx-auto max-w-2xl p-6">
+    <div className="mx-auto max-w-2xl p-6">
       <h1 className="text-2xl font-semibold">{preview.title}</h1>
       {preview.subtitle ? <p className="mt-1 opacity-80">{preview.subtitle}</p> : null}
       <p className="mt-2 text-sm opacity-70">
@@ -91,6 +91,6 @@ export function SharedCoursePanel({
           {access.needsInvite ? t.t('l9.shared.needsInvite') : t.t('l9.shared.needsAccount')}
         </p>
       )}
-    </main>
+    </div>
   )
 }

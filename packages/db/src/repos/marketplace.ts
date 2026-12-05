@@ -20,7 +20,7 @@ import {
 } from '@learning-hub/core/marketplace'
 import { isBuiltinDesignId, type DesignSystem } from '@learning-hub/core/design-systems'
 import type { QuotaState } from '@learning-hub/core/online/quota'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { designVersions, marketplaceInstalls, marketplaceListings } from '../schema'
 import { withTransaction, type Transaction } from '../transaction'
 import {

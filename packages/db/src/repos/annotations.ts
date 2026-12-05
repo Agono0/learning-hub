@@ -1,6 +1,6 @@
 import { and, eq, inArray } from 'drizzle-orm'
-import type { AnnotationRecord } from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import type { AnnotationRecord } from '@learning-hub/core/annotations/types'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, highlights, sources } from '../schema'
 import { withTransaction } from '../transaction'
 

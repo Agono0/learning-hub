@@ -21,8 +21,8 @@ import {
   rankUntestedMaterial,
   type UntestedKind,
   type UntestedMaterialRow,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+} from '@learning-hub/core/retrieval'
+import { getDb, type LearningHubDB } from '../client'
 
 /** One panel row: the ranked core facts plus the mining excerpt and deep link. */
 export interface UntestedMaterialItem extends UntestedMaterialRow {

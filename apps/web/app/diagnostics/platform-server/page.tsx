@@ -202,7 +202,9 @@ export default function PlatformServerDiagnosticsPage({ locale }: { locale?: str
         <p className="text-sm text-tertiary">{t('s4.el.platformServer.pending')}</p>
       ) : null}
       {report.isError ? (
-        <p className="text-sm text-danger">{t('s4.el.platformServer.error')}</p>
+        <p role="alert" className="text-sm text-danger">
+          {t('s4.el.platformServer.error')}
+        </p>
       ) : null}
 
       {data ? (

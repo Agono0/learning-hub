@@ -4,6 +4,7 @@
  */
 import { and, asc, eq, inArray } from 'drizzle-orm'
 import { INDEX_VERSION } from '@learning-hub/core/link-index/state'
+import type { ResolvedKind } from '@learning-hub/core/link-index/resolve'
 import {
   buildSummary,
   finishBuild,
@@ -17,7 +18,7 @@ import {
   type BuildSummary,
 } from '@learning-hub/core/link-index/index'
 import type { Page, PageAlias } from '@learning-hub/core/pages/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { readStoredPageBlocks } from './page-body'
 import { linkIndexRows, linkIndexState, workspacePageAliases, workspacePages } from '../schema'
 
@@ -25,7 +26,7 @@ export interface LinkIndexRecord {
   id: string
   workspaceId: string
   pageId: string
-  targetKind: 'page' | 'block' | 'heading' | 'alias'
+  targetKind: 'page' | 'block' | 'heading' | 'alias' | 'card'
   targetId: string
   linkType: 'link' | 'embed' | 'mention'
   context: string
@@ -33,7 +34,7 @@ export interface LinkIndexRecord {
   line: number
   contentHash: string
   /** Which step of the fixed resolution order matched; null on rows written before KNW-247. */
-  resolvedKind?: 'page-id' | 'block-id' | 'heading-id' | 'alias' | 'title' | 'none' | null
+  resolvedKind?: ResolvedKind | null
   /** The text the person typed, so a rename can be explained without re-parsing the body. */
   typedTarget?: string | null
 }
@@ -106,9 +107,9 @@ export function listPageLinkRows(
     }))
 }
 
-/** Rows that point at a target, which is what a backlink list reads. */
+/** Rows that point at a target, which is what a backlink list reads. A card surface passes kind "card" so a page id can never match a card id. */
 export function listBacklinkRows(
-  input: { workspaceId: string; targetId: string },
+  input: { workspaceId: string; targetId: string; kind?: LinkIndexRecord['targetKind'] },
   opts: { db?: LearningHubDB } = {},
 ): LinkIndexRecord[] {
   const db = opts.db ?? getDb()
@@ -119,6 +120,7 @@ export function listBacklinkRows(
       and(
         eq(linkIndexRows.workspaceId, input.workspaceId),
         eq(linkIndexRows.targetId, input.targetId),
+        ...(input.kind ? [eq(linkIndexRows.targetKind, input.kind)] : []),
       ),
     )
     .orderBy(asc(linkIndexRows.pageId))

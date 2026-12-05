@@ -21,7 +21,7 @@ import {
   type OneTimeHeader,
   type ReadLimit,
 } from '@learning-hub/core/private-vault/one-time'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { oneTimeSecrets, type OneTimeSecretRow } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: Date }

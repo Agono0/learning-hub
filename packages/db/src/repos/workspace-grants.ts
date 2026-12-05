@@ -9,7 +9,7 @@
  */
 import { and, asc, eq, isNull } from 'drizzle-orm'
 import { grantState, type GrantState } from '@learning-hub/core/access/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pageShareGrants, pageWorkspaces, workspacePages } from '../schema'
 
 export interface WorkspaceGrantRow {

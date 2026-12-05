@@ -6,7 +6,7 @@
  */
 import { and, asc, eq } from 'drizzle-orm'
 import type { PlanItem, PlanState } from '@learning-hub/core/pages/learning-path'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pageLearningPlanItems, pageLearningPlans } from '../schema'
 import { withTransaction } from '../transaction'
 

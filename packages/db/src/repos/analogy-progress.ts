@@ -1,5 +1,5 @@
 import { desc, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { analogyProgress } from '../schema'
 
 /**

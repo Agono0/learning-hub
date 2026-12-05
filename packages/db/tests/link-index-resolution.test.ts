@@ -57,6 +57,24 @@ describe('resolution columns', () => {
   })
 })
 
+describe('backlinks by kind', () => {
+  it('keeps a card id and a page id with the same text apart when a kind is given', async () => {
+    const { workspaceId } = await setup()
+    const { replacePageLinkRows, listBacklinkRows } = await import('../src/repos/link-index')
+    replacePageLinkRows({
+      workspaceId,
+      pageId: 'page-1',
+      rows: [
+        row({ id: 'r-card', targetKind: 'card', targetId: '12', resolvedKind: 'card-id' }),
+        row({ id: 'r-page', targetKind: 'page', targetId: '12' }),
+      ],
+    })
+    expect(listBacklinkRows({ workspaceId, targetId: '12' })).toHaveLength(2)
+    const cards = listBacklinkRows({ workspaceId, targetId: '12', kind: 'card' })
+    expect(cards.map((r) => r.id)).toEqual(['r-card'])
+  })
+})
+
 describe('migration 158', () => {
   it('adds both columns once and is idempotent', () => {
     const raw = new Database(':memory:')

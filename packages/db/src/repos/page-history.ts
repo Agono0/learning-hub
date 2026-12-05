@@ -50,7 +50,7 @@ import {
 } from '@learning-hub/core/history/index'
 import { countsForVersion, type StoredChangeCounts } from '@learning-hub/core/pages/change-digest'
 import { eventBus } from '@learning-hub/core/events'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   historyPurges,
   historyRestores,

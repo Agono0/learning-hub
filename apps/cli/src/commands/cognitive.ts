@@ -7,44 +7,54 @@
  */
 import { limitFlag, numFlag } from '../flags'
 import { type RegisteredCommand } from './registry'
+import { auditDesirableDifficulty } from '@learning-hub/core/difficulty-audit/index'
+import { buildPretestQuestion, pretestRelatedness } from '@learning-hub/core/pretesting/index'
+import { CALIBRATED_ANALOGICAL_SUITES } from '@learning-hub/core/analogy/structure-mapping-engine'
+import { CALIBRATED_APPRENTICESHIP_SUITES } from '@learning-hub/core/apprenticeship/content'
 import {
-  auditDesirableDifficulty,
-  buildPretestQuestion,
-  CALIBRATED_ANALOGICAL_SUITES,
-  CALIBRATED_APPRENTICESHIP_SUITES,
   calculateFadingIndex,
   calculateTacitExtractionRate,
   determineParticipationLevel,
   type ApprenticeshipStage,
-  CALIBRATED_FLEXIBILITY_SUITES,
-  CALIBRATED_INTERACTIVITY_SUITES,
-  CALIBRATED_EQUILIBRIUM_SUITES,
-  evaluateReflectiveEquilibrium,
+} from '@learning-hub/core/apprenticeship/cognitive-apprenticeship-engine'
+import { CALIBRATED_FLEXIBILITY_SUITES } from '@learning-hub/core/flexibility/content'
+import { CALIBRATED_INTERACTIVITY_SUITES } from '@learning-hub/core/interactivity/content'
+import { CALIBRATED_EQUILIBRIUM_SUITES } from '@learning-hub/core/equilibrium/content'
+import { evaluateReflectiveEquilibrium } from '@learning-hub/core/equilibrium/reflective-equilibrium-engine'
+import {
   analyzeElementInteractivity,
   calculateInstructionalEfficiency,
+} from '@learning-hub/core/interactivity/element-interactivity-engine'
+import {
   CALIBRATED_INVARIANCE_CATEGORIES,
   CALIBRATED_INVARIANCE_PROBLEMS,
+} from '@learning-hub/core/interleaving/content'
+import {
   computeCategoryContrastMatrix,
   computeSequenceMetrics,
   exportFSRSInterleavingDeck,
   generateContrastSchedule,
-  createGenerationLadder,
-  evaluateFeynmanExplanation,
-  judgmentOfLearningFromRevlogRows,
-  pretestRelatedness,
-  evaluateGenerationTrial,
-  evaluateHypercorrection,
-  evaluateMetacognitiveProfile,
-  generationTierEnum,
-  prioritizeRelearningQueue,
-  type GenerationTier,
-} from '@learning-hub/core'
+} from '@learning-hub/core/interleaving/structural-invariance-engine'
 import {
-  deriveMeasuredBehavior,
+  createGenerationLadder,
+  evaluateGenerationTrial,
+} from '@learning-hub/core/generation/index'
+import { evaluateFeynmanExplanation } from '@learning-hub/core/feynman/index'
+import {
+  judgmentOfLearningFromRevlogRows,
+  evaluateMetacognitiveProfile,
+} from '@learning-hub/core/metacognition/index'
+import {
+  evaluateHypercorrection,
+  prioritizeRelearningQueue,
+} from '@learning-hub/core/metacognition/correction-crucible'
+import { generationTierEnum, type GenerationTier } from '@learning-hub/core/generation/shared'
+import { deriveMeasuredBehavior } from '@learning-hub/db/repos/difficulty-audit'
+import {
   getRevlogTrialRows,
-  listCardsByStability,
   reconstructCorrectionTrials,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/cognitive-trials'
+import { listCardsByStability } from '@learning-hub/db/repos/cards'
 
 function parseFlag(args: string[], flag: string): string | undefined {
   const idx = args.indexOf(flag)

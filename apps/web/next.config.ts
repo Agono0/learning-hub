@@ -62,6 +62,37 @@ export const securityHeaders = [
   { key: 'Permissions-Policy', value: 'geolocation=(), payment=(), usb=()' },
 ]
 
+/**
+ * Old address shapes, kept alive on the web target.
+ *
+ * Three screens used to live at a dynamic segment: /invite/<token>, /courses/shared/<token> and
+ * /community/raid/<id>. A static export cannot pre-render a segment whose value only exists at
+ * runtime, so each moved to a flat route that reads its value from the query (the convention in
+ * src/lib/use-id-param.ts). These rules keep every link already handed out working.
+ *
+ * Web only: a static export has no server, so Next warns that custom routes "will not
+ * automatically work with output: export" and the rules would do nothing there. The
+ * `(?!detail(?:/|$))` guard stops a rule from catching its own destination: without it
+ * /courses/shared/detail matches /courses/shared/:token and redirects to itself.
+ */
+const legacyRouteRedirects = [
+  {
+    source: '/invite/:token((?!detail(?:/|$))[^/]+)',
+    destination: '/invite/detail?token=:token',
+    permanent: false,
+  },
+  {
+    source: '/courses/shared/:token((?!detail(?:/|$))[^/]+)',
+    destination: '/courses/shared/detail?token=:token',
+    permanent: false,
+  },
+  {
+    source: '/community/raid/:id((?!detail(?:/|$))[^/]+)',
+    destination: '/community/raid/detail?id=:id',
+    permanent: false,
+  },
+]
+
 const nextConfig: NextConfig = {
   // Do not advertise the framework version on every response.
   poweredByHeader: false,
@@ -101,7 +132,17 @@ const nextConfig: NextConfig = {
             { source: '/:path*', headers: securityHeaders },
             // API responses carry personal study data: never store them in a shared cache.
             { source: '/api/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
+            // The hub worker loader is the one fixed URL: revalidate it on every start so it names
+            // the current build. Everything under /hub/<stamp>/ is immutable (scripts/lib/hub-worker-stamp.mjs).
+            { source: '/hub/worker.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
+            {
+              source: '/hub/:stamp([0-9a-f]{12})/:path*',
+              headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+            },
           ]
+        },
+        async redirects() {
+          return legacyRouteRedirects
         },
       }),
   ...(isTauri

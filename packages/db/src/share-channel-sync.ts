@@ -9,14 +9,14 @@
  */
 import {
   HttpChannelTransport,
-  isSubscriptionEnded,
   InMemoryChannelTransport,
   SyncCoordinator,
   TransportError,
-  type ChannelManifest,
   type HttpChannelTransportOptions,
   type SyncRecord,
-} from '@learning-hub/core'
+} from '@learning-hub/core/share-channels/transport'
+import { isSubscriptionEnded } from '@learning-hub/core/share-channels/unsubscribe'
+import { type ChannelManifest } from '@learning-hub/core/share-channels/engine'
 
 import type { FetchLike } from './cloud-sync'
 import type { DbChannelSyncStore } from './repos/share-channels'

@@ -20,7 +20,7 @@ import {
   listIfThenPlans,
   updateGoal,
   updateIfThenPlan,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/goals'
 import { panel } from './ui'
 import type { RegisteredCommand } from './registry'
 

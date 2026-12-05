@@ -24,11 +24,10 @@ import {
   generateFeedbackFSRSCards,
   getCanonicalFeedbackScenarios,
   gradeScenarioResponse,
-  listMisconceptionTags,
-  SHUTE_GUIDELINES,
   suggestFeedbackTiming,
   type FeedbackStatement,
-} from '@learning-hub/core'
+} from '@learning-hub/core/feedback-studio/feedback-engine'
+import { listMisconceptionTags, SHUTE_GUIDELINES } from '@learning-hub/core/feedback-studio/content'
 
 function parseFlag(args: string[], flag: string): string | undefined {
   const idx = args.indexOf(flag)

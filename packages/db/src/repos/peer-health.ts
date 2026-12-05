@@ -14,7 +14,7 @@
  * cannot make a peer look worse than this device's own experience of it.
  */
 import { and, desc, eq, isNull } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { syncSessions, trustedPeers } from '../schema'
 
 type Opts = { db?: LearningHubDB }

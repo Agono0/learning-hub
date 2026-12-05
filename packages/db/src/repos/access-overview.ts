@@ -29,7 +29,7 @@ import {
   type WorkspaceState,
 } from '@learning-hub/core/access/overview'
 import { isBuiltinRole, type BuiltinRole } from '@learning-hub/core/workspace'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   pageShareGrants,
   pageWorkspaceMembers,

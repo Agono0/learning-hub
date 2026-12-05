@@ -10,10 +10,10 @@ export default function AdminConsoleSettingsPage() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6">
+    <div className="flex w-full flex-col gap-6">
       <PageHeader title={t('admin.title')} subtitle={t('admin.intro')} />
       <AdminConsolePanel locale={locale} />
       <AdminRuntimePanel locale={locale} />
-    </main>
+    </div>
   )
 }

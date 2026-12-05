@@ -12,12 +12,11 @@
 import {
   createTaskViewRow,
   deleteTaskViewRow,
-  finishDay,
   listMetricDays,
   listTaskViews,
   upsertMetricDay,
-  worklogRollup,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/tasks'
+import { finishDay, worklogRollup } from '@learning-hub/db/repos/tasks-rollups'
 import { panel } from './ui'
 import type { RegisteredCommand } from './registry'
 

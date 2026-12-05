@@ -267,7 +267,8 @@ export const ar: Record<string, string> = {
   'diagnostics.capacity.contract.notRecorded': 'ما لا يُسجَّل',
   'diagnostics.capacity.contract.kept':
     '{days, plural, zero {غير محفوظ} one {يوم واحد} two {يومين} few {# أيام} many {# يوما} other {# يوم}}',
-  'diagnostics.capacity.contract.values': '{count} قيمة',
+  'diagnostics.capacity.contract.values':
+    '{count, plural, zero {# قيم} one {قيمة واحدة} two {قيمتان} few {# قيم} many {# قيمة} other {# قيمة}}',
   'diagnostics.capacity.contract.source.configuration': 'يضبطه هذا التطبيق',
   'diagnostics.capacity.contract.source.platform': 'من المنصة',
   'diagnostics.capacity.contract.source.personHistory': 'من سجل الشخص نفسه',

@@ -7,7 +7,7 @@
  */
 import { and, asc, eq, isNull } from 'drizzle-orm'
 import { allocateSlug } from '@learning-hub/core/pages/slug'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pageSlugs, workspacePages } from '../schema'
 
 export interface StoredSlug {

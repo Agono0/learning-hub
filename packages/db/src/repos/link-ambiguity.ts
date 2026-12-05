@@ -13,7 +13,7 @@ import {
 } from '@learning-hub/core/links/ambiguous'
 import { PageError, type Page } from '@learning-hub/core/pages/index'
 import type { StoredBlock } from '@learning-hub/core/history/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { workspacePageAliases, workspacePageBodies, workspacePages } from '../schema'
 import { assertStoredWorkspace } from './workspaces'
 import { invalidatePageBlocks, readPageBlocks } from './blocks'

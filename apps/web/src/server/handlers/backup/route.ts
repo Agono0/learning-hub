@@ -90,7 +90,7 @@ export function createBackupPost(maxBytes: number) {
     // A Full Replace deletes everything first: keep a copy the learner can put back.
     let safety
     try {
-      safety = takeSafety('replace')
+      safety = await takeSafety('replace')
     } catch (err) {
       if (err instanceof SafetyRefusal)
         throw new ApiError(409, `${err.message}; nothing was changed`)

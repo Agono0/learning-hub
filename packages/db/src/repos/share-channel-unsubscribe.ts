@@ -24,8 +24,8 @@ import {
   isSubscriptionEnded,
   undoWindowOpen,
   type UnsubscribeOutcome,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+} from '@learning-hub/core/share-channels/unsubscribe'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, revlog, shareChannelSubscriptions } from '../schema'
 
 type Db = LearningHubDB

@@ -19,6 +19,7 @@ import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppFormatters } from '@/lib/format'
 import { ReloadPendingBadge } from '@/components/settings/ReloadPendingBadge'
 import { AudienceNote } from '@/components/settings/AudienceNote'
+import { BrowserLanguageHint } from '@/components/settings/BrowserLanguageHint'
 import { createAppTranslator } from '@/lib/app-translator'
 import '../settings-lane-catalogs'
 
@@ -95,6 +96,7 @@ export function LanguageSection() {
         onChange={(next) => writeStoredSetting('language.locale', next)}
         t={t}
       />
+      <BrowserLanguageHint />
       <EnumRow
         id="language-calendar"
         labelKey="settings.language.calendar.label"

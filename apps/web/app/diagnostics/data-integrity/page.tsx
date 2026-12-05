@@ -172,6 +172,7 @@ export default function DataIntegrityPage() {
 
           <div className="flex flex-wrap items-center gap-2">
             <Button
+              className="max-w-full whitespace-normal! text-start"
               onClick={() => repair.mutate('all')}
               disabled={repair.isPending || repairable.length === 0}
               data-testid="data-integrity-fix-all"
@@ -183,6 +184,7 @@ export default function DataIntegrityPage() {
             </Button>
             <Button
               variant="ghost"
+              className="max-w-full whitespace-normal! text-start"
               onClick={() => void report.refetch()}
               disabled={report.isFetching}
               data-testid="data-integrity-recheck"
@@ -216,7 +218,7 @@ export default function DataIntegrityPage() {
                   )}
                   {check.mode === 'repair' && check.count > 0 && (
                     <Button
-                      className="ms-auto"
+                      className="ms-auto max-w-full whitespace-normal! text-start"
                       variant="ghost"
                       onClick={() => repair.mutate(check.id)}
                       disabled={repair.isPending}
@@ -259,7 +261,7 @@ export default function DataIntegrityPage() {
               <ul className="flex flex-col gap-1 rounded-2xl border border-neutral-200 p-2 text-xs dark:border-(--hub-border)">
                 {done.outcomes.map((outcome) => (
                   <li key={outcome.check} className="flex flex-wrap items-baseline gap-2">
-                    <span className="font-mono text-[11px] text-strong">{outcome.check}</span>
+                    <span className="font-mono text-11 text-strong">{outcome.check}</span>
                     <span className="text-secondary">
                       {outcome.refused === 'report-only'
                         ? t('diagnostics.integrity.outcome.reportOnly')

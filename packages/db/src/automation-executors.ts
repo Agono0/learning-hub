@@ -36,7 +36,7 @@ import {
 import { PageError } from '@learning-hub/core/pages/index'
 import { isValidTag, normalizeTag, tagsFromProperty } from '@learning-hub/core/note-system/index'
 import type { ActionExecutor, ActionResult, ExecContext } from '@learning-hub/core/automations'
-import { getDb, type LearningHubDB } from './index'
+import { getDb, type LearningHubDB } from './client'
 import { createStoredPage, getStoredPage, updateStoredPage } from './repos/pages'
 import { getStoredDatabase } from './repos/databases'
 import {

@@ -3,17 +3,15 @@
  * needs. No writes. The forecast itself is pure and lives in core.
  */
 import { asc, eq, inArray } from 'drizzle-orm'
+import { buildReadinessReport, parseExamDate } from '@learning-hub/core/readiness/report'
 import {
-  buildReadinessReport,
-  parseExamDate,
   planBudget,
   rankReviewGains,
   reviewsNeededFor,
-  type ReadinessReport,
   type ReviewGain,
-  type ReviewPlan,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+} from '@learning-hub/core/readiness/gap'
+import { type ReadinessReport, type ReviewPlan } from '@learning-hub/core/readiness/model'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, examDates, skills } from '../schema'
 
 /** The columns of `cards` the forecast reads, shaped like core's ReadinessCard. */

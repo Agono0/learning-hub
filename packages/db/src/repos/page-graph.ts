@@ -12,7 +12,7 @@ import {
   type PageLink,
 } from '@learning-hub/core/pages/index'
 import type { StoredBlock } from '@learning-hub/core/history/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   workspacePages,
   workspacePageAliases,

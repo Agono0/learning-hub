@@ -102,8 +102,11 @@ function fill(template, values) {
   )
 }
 
-function queryFor(state, theme) {
-  const query = typeof state.query === 'function' ? state.query(state, theme) : state.query
+function queryFor(job, state, theme) {
+  // A state's own query wins; `--query` is the job's, and an ad-hoc `--page` shot has no state that
+  // carries one, so without this fallback the documented flag was silently dropped.
+  const own = typeof state.query === 'function' ? state.query(state, theme) : state.query
+  const query = own ?? job.query
   return query ? fill(query, { ...state.vars, theme, state: state.label }) : ''
 }
 
@@ -136,7 +139,7 @@ async function shootOne(browser, job, preset, state, size, theme) {
   page.on('pageerror', (error) => errors.push('pageerror: ' + String(error).slice(0, 240)))
 
   const pagePath = state.page || job.page
-  const query = queryFor(state, theme)
+  const query = queryFor(job, state, theme)
   const url = job.base
     ? `${job.base.replace(/\/$/, '')}/${pagePath.replace(/^\//, '')}${query ? `?${query}` : ''}`
     : `file://${path.join(here, pagePath)}${query ? `?${query}` : ''}`

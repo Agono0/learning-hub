@@ -25,7 +25,7 @@ import {
 import { canDeleteCourse, deleteGuard } from '@learning-hub/core/courses'
 import { diffCourseItems } from '@learning-hub/core/authoring/item-diff'
 import { courseRecords } from './lifecycle'
-import type { LearningHubDB } from '../index'
+import type { LearningHubDB } from '../client'
 import {
   authoringLog,
   cards,

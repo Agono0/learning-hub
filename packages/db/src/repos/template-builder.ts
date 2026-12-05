@@ -13,7 +13,7 @@ import {
   type MergeConflict,
   type MergeResult,
 } from '@learning-hub/core/template-package'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   templateDrafts,
   templateInstallUpdates,

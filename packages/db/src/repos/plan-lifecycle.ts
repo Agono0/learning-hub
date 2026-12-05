@@ -35,7 +35,7 @@ import {
   resetThresholds,
   type LimitWarning,
 } from '@learning-hub/core/usage'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import {
   limitChanges,

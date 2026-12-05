@@ -202,8 +202,8 @@ export function PlatformRuntimeSurfacePanel() {
 
       {reportError ? (
         <Callout tone="danger">
-          The runtime report could not be read: {reportError}. The rules below are unchanged; this
-          is the request failing, not a capability being absent.
+          The runtime report could not be read: {reportError} The rules below are unchanged; this is
+          the request failing, not a capability being absent.
         </Callout>
       ) : null}
 

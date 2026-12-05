@@ -12,13 +12,20 @@ describe('Reading library ranked search', () => {
       ['Zebra', 1],
       ['Zebra crossing', 50],
     ] as const)
-      db.insert(sources).values({ title, content: 'x', priority, status: 'queued', kind: 'paste' }).run()
+      db.insert(sources)
+        .values({ title, content: 'x', priority, status: 'queued', kind: 'paste' })
+        .run()
     const all = listSourceLibrary({ db, query: 'zebra' }).sources.map((source) => source.title)
     expect(all).toEqual(['Zebra', 'Zebra crossing', 'Notes on Zebra'])
     const first = listSourceLibrary({ db, query: 'zebra', limit: 2 })
     expect(first.sources.map((source) => source.title)).toEqual(['Zebra', 'Zebra crossing'])
     expect(first.hasMore).toBe(true)
-    const second = listSourceLibrary({ db, query: 'zebra', limit: 2, offset: first.nextOffset ?? 0 })
+    const second = listSourceLibrary({
+      db,
+      query: 'zebra',
+      limit: 2,
+      offset: first.nextOffset ?? 0,
+    })
     expect(second.sources.map((source) => source.title)).toEqual(['Notes on Zebra'])
     expect(second.hasMore).toBe(false)
   })

@@ -20,10 +20,10 @@ import {
   instantiateTemplate,
   LALLY_MEDIAN_DAYS,
   LALLY_RANGE_DAYS,
-  OBSTACLE_LIBRARY,
   projectAutomaticity,
   type AdherenceDay,
-} from '@learning-hub/core'
+} from '@learning-hub/core/implementation-intentions/ii-engine'
+import { OBSTACLE_LIBRARY } from '@learning-hub/core/implementation-intentions/content'
 
 function parseFlag(args: string[], flag: string): string | undefined {
   const idx = args.indexOf(flag)

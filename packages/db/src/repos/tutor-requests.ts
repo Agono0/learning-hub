@@ -13,7 +13,7 @@ import {
   validDeclineReason,
   type DeclineReason,
 } from '@learning-hub/core/tutoring'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { tutorRequests } from '../schema'
 import { openRequestsFull, requestPauseFor, weeklyCapReached } from './tutor-attendance'
 import { isBlockedByTutor } from './tutor-lifecycle'

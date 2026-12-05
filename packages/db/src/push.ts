@@ -7,7 +7,8 @@
  * SQLite views (`v_true_retention`, `v_daily_reviews`, `v_xp_daily`) or FTS5
  * virtual tables (`fts_search`) already exist in the database.
  */
-import { getRawDb, resolveDbPath } from './index'
+import { getRawDb } from './client'
+import { resolveDbPath } from './paths'
 
 const sqlite = getRawDb()
 const tables = sqlite

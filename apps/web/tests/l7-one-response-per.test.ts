@@ -10,7 +10,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -58,7 +58,7 @@ async function publishForm(mode: 'off' | 'account' | 'email', dbSuffix: string) 
         post({
           databaseId: `db-${dbSuffix}`,
           workspaceId: `ws-${dbSuffix}`,
-          ownerId: `u-${dbSuffix}`,
+          ownerId: ownerActorId(),
           title: 'Signup',
           properties,
         }),
@@ -70,7 +70,9 @@ async function publishForm(mode: 'off' | 'account' | 'email', dbSuffix: string) 
   // panel's save until that panel carries it.
   H.db.setOneResponsePer(formId, mode)
   const published = await (
-    await H.publish.POST(Req(url(`/api/forms/${formId}/publish`), post({ actorId: 'u-x' })))
+    await H.publish.POST(
+      Req(url(`/api/forms/${formId}/publish`), post({ actorId: ownerActorId() })),
+    )
   ).json()
   return { formId, publicId: published.publicId as string }
 }

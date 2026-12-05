@@ -18,7 +18,7 @@ export default function AboutPage() {
   const { t, dir } = useAppTranslator(locale)
   return (
     <div dir={dir}>
-      <div className="mx-auto max-w-2xl px-4 pt-4 sm:px-6">
+      <div className="w-full">
         <Link href="/settings" className="text-sm text-ac-text underline">
           {t('about.back')}
         </Link>

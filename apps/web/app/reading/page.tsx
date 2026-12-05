@@ -59,6 +59,8 @@ import { loadCachedRead, type CachedReadState } from '@/lib/offline-reads'
 import { StaleDataNotice } from '@/components/ui/stale-data-notice'
 import { Badge, Button, PageHeader, Sheet, Slider, Tabs } from '@/ui'
 import { Markdown } from '@/ui/Markdown'
+import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
+import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 import { queryKeys } from '@/lib/query-keys'
 import { ReadingLibraryPanel } from '@/components/reading/ReadingLibraryPanel'
 import { LibraryProgressPanel } from '@/components/reading/LibraryProgressPanel'
@@ -396,6 +398,8 @@ export default function ReadingPage() {
   const [selected, setSelected] = useState('')
   const [triageQueue, setTriageQueue] = useState<Highlight[]>([])
   const [ghostResult, setGhostResult] = useState<string | null>(null)
+  // A refused AI request (plan limit) is shown as its own named state, not as a warning line.
+  const [ghostLimit, setGhostLimit] = useState<unknown>(null)
   const [mineText, setMineText] = useState<string | null>(null)
 
   const invalidate = () => {
@@ -636,8 +640,19 @@ export default function ReadingPage() {
       if (!body.ok) throw new Error(body.error ?? 'failed')
       return body.summary!
     },
-    onSuccess: (r) => setGhostResult(r),
-    onError: (e) => setGhostResult(`⚠ ${e.message}`),
+    onSuccess: (r) => {
+      setGhostLimit(null)
+      setGhostResult(r)
+    },
+    onError: (e) => {
+      if (planLimitRefusal(e)) {
+        setGhostLimit(e)
+        setGhostResult(null)
+      } else {
+        setGhostLimit(null)
+        setGhostResult(`⚠ ${e.message}`)
+      }
+    },
   })
 
   const markStepDone = (step: Sq3rStep) => {
@@ -979,6 +994,11 @@ export default function ReadingPage() {
                         </Button>
                       ))}
                     </div>
+                    {ghostLimit !== null && (
+                      <div className="mt-2">
+                        <PlanLimitNotice error={ghostLimit} />
+                      </div>
+                    )}
                     {ghostResult && (
                       <div className="mt-2 rounded-lg bg-neutral-100 p-2 text-xs whitespace-pre-wrap dark:bg-(--hub-panel-2)">
                         {ghostResult}

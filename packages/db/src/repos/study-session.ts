@@ -12,12 +12,12 @@ import { count, inArray } from 'drizzle-orm'
 import {
   decayFromWeights,
   parseStudySessionFilter,
-  selectStudySession,
   STUDY_SESSION_LIMITS,
   type SessionSelection,
   type StudySessionFilter,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+} from '@learning-hub/core/study-session/model'
+import { selectStudySession } from '@learning-hub/core/study-session/select'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, userSettings } from '../schema'
 import { cardLabel } from './exam-prep'
 

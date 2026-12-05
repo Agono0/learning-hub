@@ -54,7 +54,7 @@ export function NoteRegionsPanel({ noteId, t }: { noteId: number; t: Translate }
         <Link2 className="h-3 w-3" aria-hidden /> {t('l6.note.regions.title')}
       </h3>
       {failed && (
-        <p role="alert" className="text-xs text-rose-500">
+        <p role="alert" className="text-xs text-danger-text">
           {t('l6.note.regions.error')}
         </p>
       )}

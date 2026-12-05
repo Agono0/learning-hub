@@ -11,9 +11,15 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { drillLogBody } from '@/lib/interference-drill'
 import { EmptyState, LoadFailure, PageHeader, Panel } from '@/ui'
 import type { Drill, InfAudit, InfReport, PairReport } from '@learning-hub/core/interference'
-import { evidenceLine, PAIR_KIND_LABEL, similarityLabel } from '@/lib/interference-pair-copy'
-
-const pct = (n: number): string => `${Math.round(n * 100)}%`
+import {
+  evidenceLine,
+  pairKindLabel,
+  serverText,
+  similarityLabel,
+} from '@/lib/interference-pair-copy'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import '../shell-lane-catalogs'
 
 const API = '/api/interference'
 
@@ -37,6 +43,8 @@ const BAND_CLASS: Record<PairReport['band'], string> = {
 }
 
 export default function InterferencePage() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t, dir } = useAppTranslator(locale)
   const [data, setData] = useState<Response | null>(null)
   const [drill, setDrill] = useState<Drill | null>(null)
   const [step, setStep] = useState(0)
@@ -70,7 +78,7 @@ export default function InterferencePage() {
     } catch (e) {
       // Fixed copy, never e.message: the transport builds that from the response body, which can
       // be a fragment of the server's HTML error page.
-      setError('The action could not be saved. Try again.')
+      setError(t('interference.saveFailed'))
       return null
     } finally {
       setBusy(false)
@@ -107,13 +115,14 @@ export default function InterferencePage() {
   const btn = 'rounded border px-2 py-1 text-xs disabled:opacity-50'
 
   return (
-    <div className="space-y-4">
-      <PageHeader
-        title="Interference & Lookalikes"
-        subtitle="Cards that look alike compete when you try to recall them. Find them, then make them distinct."
-      />
+    <div className="space-y-4" dir={dir}>
+      <PageHeader title={t('interference.title')} subtitle={t('interference.subtitle')} />
       {loadError ? (
-        <LoadFailure error={loadError} what="the interference audit" onRetry={() => void load()} />
+        <LoadFailure
+          error={loadError}
+          what={t('interference.loadWhat')}
+          onRetry={() => void load()}
+        />
       ) : null}
       {error ? (
         <p dir="auto" role="alert" className="text-sm text-rose-600">
@@ -124,7 +133,7 @@ export default function InterferencePage() {
       {drill ? (
         <Panel>
           <h2 className="text-sm font-semibold">
-            Drill, item {step + 1} of {drill.items.length}
+            {t('interference.drill.heading', { step: step + 1, total: drill.items.length })}
           </h2>
           <p className="mt-2 text-sm">{drill.items[step]?.prompt}</p>
           {revealed ? (
@@ -137,7 +146,7 @@ export default function InterferencePage() {
                   disabled={busy}
                   onClick={() => void answer(true)}
                 >
-                  I had it
+                  {t('interference.drill.hadIt')}
                 </button>
                 <button
                   type="button"
@@ -145,13 +154,13 @@ export default function InterferencePage() {
                   disabled={busy}
                   onClick={() => void answer(false)}
                 >
-                  I mixed it up
+                  {t('interference.drill.mixedUp')}
                 </button>
               </div>
             </>
           ) : (
             <button type="button" className={`${btn} mt-2`} onClick={() => setRevealed(true)}>
-              Show answer
+              {t('interference.drill.show')}
             </button>
           )}
           <p className="mt-3 text-xs text-neutral-500">{drill.contrast}</p>
@@ -161,26 +170,27 @@ export default function InterferencePage() {
       {data ? (
         <div aria-live="polite" className="space-y-4">
           <Panel>
-            <p className="text-sm font-medium">{data.report.headline}</p>
+            <p className="text-sm font-medium">{serverText(data.report.headline, t)}</p>
             <p className="text-xs text-neutral-500">
-              {data.audit.scanned} cards compared, {data.audit.dismissed} pair(s) dismissed,{' '}
-              {data.audit.confirmed} confirmed.
+              {t('interference.summary.scanned', { n: data.audit.scanned })}{' '}
+              {t('interference.summary.dismissed', { n: data.audit.dismissed })}{' '}
+              {t('interference.summary.confirmed', { n: data.audit.confirmed })}
             </p>
             <ul className="mt-2 list-disc ps-5 text-sm">
               {data.report.advice.map((a) => (
-                <li key={a}>{a}</li>
+                <li key={a}>{serverText(a, t)}</li>
               ))}
             </ul>
             <ul className="mt-2 list-disc ps-5 text-xs text-neutral-500">
               {data.report.caveats.map((c) => (
-                <li key={c}>{c}</li>
+                <li key={c}>{serverText(c, t)}</li>
               ))}
             </ul>
           </Panel>
 
           {data.audit.pairs.length === 0 ? (
-            <EmptyState icon={<Copy aria-hidden />} title="No lookalike pairs">
-              No two usable cards are close enough in wording to be flagged.
+            <EmptyState icon={<Copy aria-hidden />} title={t('interference.empty.title')}>
+              {t('interference.empty.body')}
             </EmptyState>
           ) : (
             <ul className="space-y-3">
@@ -188,22 +198,34 @@ export default function InterferencePage() {
                 <li key={`${p.a}:${p.b}`}>
                   <Panel>
                     <p className="text-sm font-medium">
-                      Cards #{p.a} and #{p.b}: {PAIR_KIND_LABEL[p.kind]}{' '}
+                      {t('interference.pair.heading', {
+                        a: p.a,
+                        b: p.b,
+                        kind: pairKindLabel(p.kind, t),
+                      })}{' '}
                       <span className={BAND_CLASS[p.band]}>
-                        ({p.band}, {Math.round(p.severity * 100)}%)
+                        {t('interference.pair.band', {
+                          band: t(`interference.band.${p.band}`),
+                          severity: similarityLabel(p.severity, t),
+                        })}
                       </span>
                       {p.status ? (
-                        <span className="ms-1 text-xs text-neutral-500">[{p.status}]</span>
+                        <span className="ms-1 text-xs text-neutral-500">
+                          [{t(`interference.status.${p.status}`)}]
+                        </span>
                       ) : null}
                     </p>
                     <p className="text-xs text-neutral-500">
-                      Question similarity {similarityLabel(p.cueSimilarity)}, answer similarity{' '}
-                      {similarityLabel(p.targetSimilarity)}. {evidenceLine(p.evidence)}
+                      {t('interference.pair.similarity', {
+                        cue: similarityLabel(p.cueSimilarity, t),
+                        target: similarityLabel(p.targetSimilarity, t),
+                        evidence: evidenceLine(p.evidence, t),
+                      })}
                     </p>
-                    <p className="mt-1 text-sm">{p.advice.headline}</p>
+                    <p className="mt-1 text-sm">{serverText(p.advice.headline, t)}</p>
                     <ul className="list-disc ps-5 text-xs">
                       {p.advice.steps.map((s) => (
-                        <li key={s}>{s}</li>
+                        <li key={s}>{serverText(s, t)}</li>
                       ))}
                     </ul>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -214,7 +236,7 @@ export default function InterferencePage() {
                           disabled={busy}
                           onClick={() => void startDrill(p)}
                         >
-                          Drill this pair
+                          {t('interference.pair.drill')}
                         </button>
                       ) : null}
                       <button
@@ -223,7 +245,7 @@ export default function InterferencePage() {
                         disabled={busy}
                         onClick={() => void decide(p, 'confirm')}
                       >
-                        I do confuse these
+                        {t('interference.pair.confirm')}
                       </button>
                       <button
                         type="button"
@@ -231,7 +253,7 @@ export default function InterferencePage() {
                         disabled={busy}
                         onClick={() => void decide(p, 'dismiss')}
                       >
-                        Not a problem
+                        {t('interference.pair.dismiss')}
                       </button>
                       {p.status ? (
                         <button
@@ -240,7 +262,7 @@ export default function InterferencePage() {
                           disabled={busy}
                           onClick={() => void decide(p, 'clear')}
                         >
-                          Undo choice
+                          {t('interference.pair.clear')}
                         </button>
                       ) : null}
                     </div>
@@ -252,12 +274,20 @@ export default function InterferencePage() {
 
           {data.drills.length > 0 ? (
             <Panel>
-              <h2 className="text-sm font-semibold">Drills in the last 30 days</h2>
+              <h2 className="text-sm font-semibold">
+                {t('interference.drills.heading', { days: 30 })}
+              </h2>
               <ul className="mt-1 text-xs text-neutral-600">
                 {data.drills.map((d) => (
                   <li key={`${d.a}:${d.b}`}>
-                    #{d.a} and #{d.b}: {d.correct} of {d.total} right ({pct(d.accuracy)}) over{' '}
-                    {d.days} day(s)
+                    {t('interference.drills.row', {
+                      a: d.a,
+                      b: d.b,
+                      correct: d.correct,
+                      total: d.total,
+                      accuracy: similarityLabel(d.accuracy, t),
+                      days: d.days,
+                    })}
                   </li>
                 ))}
               </ul>
@@ -265,7 +295,7 @@ export default function InterferencePage() {
           ) : null}
         </div>
       ) : (
-        <p className="text-sm text-neutral-500">Loading…</p>
+        <p className="text-sm text-neutral-500">{t('interference.loading')}</p>
       )}
     </div>
   )

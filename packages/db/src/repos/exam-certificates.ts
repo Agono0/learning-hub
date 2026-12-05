@@ -20,7 +20,7 @@ import {
   type IssueRefusal,
   type RevocationClass,
 } from '@learning-hub/core/exam-profiles'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   examAttempts,
   examCertificates,

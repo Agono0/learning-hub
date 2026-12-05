@@ -14,41 +14,51 @@ import {
   awardPoints,
   closeRound,
   createLeague,
-  createTournament,
   DIVISION_ORDER,
-  decideDuel,
   divisionStandings,
-  duelEloUpdate,
-  isDuelComplete,
   joinLeague,
   leagueLeader,
-  openMatches,
-  recordMatchResult,
-  buildDuelPromptsFromCards,
   type DivisionTier,
-  type Duel,
   type League,
   type LeagueEvent,
-  type Tournament,
   isRoundDue,
   roundEndsAt,
   isSeasonComplete,
   closeSeason,
+} from '@learning-hub/core/leagues/engine'
+import {
+  createTournament,
+  openMatches,
+  recordMatchResult,
+  type Tournament,
+} from '@learning-hub/core/leagues/tournaments'
+import {
+  decideDuel,
+  duelEloUpdate,
+  isDuelComplete,
+  buildDuelPromptsFromCards,
+  type Duel,
+  scoreDuelSide,
+} from '@learning-hub/core/leagues/duels'
+import {
   createLeagueTransfer,
   parseLeagueTransfer,
   type LeagueTransfer,
   type LeagueTransferPayload,
-  scoreDuelSide,
+} from '@learning-hub/core/leagues/transfer'
+import {
   summarizeHeadToHead,
-  newlyEarnedAchievements,
-  getLeagueAchievement,
-  type LeagueAchievementContext,
   headToHeadLeader,
   headToHeadEloGap,
   type HeadToHeadEncounter,
   type HeadToHeadSummary,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+} from '@learning-hub/core/leagues/headtohead'
+import {
+  newlyEarnedAchievements,
+  getLeagueAchievement,
+  type LeagueAchievementContext,
+} from '@learning-hub/core/leagues/achievements'
+import { getDb, type LearningHubDB } from '../client'
 import type { Transaction } from '../transaction'
 import {
   cards as cardsTable,

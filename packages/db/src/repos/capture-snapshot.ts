@@ -22,7 +22,7 @@ import {
   snapshotRecord,
   type SnapshotSetting,
 } from '@learning-hub/core/convert/snapshot-retention'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { captureSnapshotPurges, captureSnapshotSettings, captureSourceSnapshots } from '../schema'
 import { withTransaction } from '../transaction'
 

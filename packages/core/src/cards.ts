@@ -487,9 +487,9 @@ export function pickCardPrompt(card: { type?: string; content: CardContent; reps
  * Short front-text preview of any card (weakness lists, lint panels, search
  * results). Markdown markers stripped; truncated to ~90 chars.
  */
-export function cardPreviewText(type: string, content: unknown): string | null {
+export function cardPreviewText(type: string, content: unknown, max = 90): string | null {
   const c = (content ?? {}) as Record<string, unknown>
-  const clean = (s: string | undefined) => s?.replace(/[#*`>]/g, '').slice(0, 90) ?? null
+  const clean = (s: string | undefined) => s?.replace(/[#*`>]/g, '').slice(0, max) ?? null
   if (type === 'exercise') {
     const ex = c.exercise as { prompt?: string } | undefined
     return clean(ex?.prompt)

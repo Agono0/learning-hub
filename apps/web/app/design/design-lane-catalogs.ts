@@ -19,7 +19,9 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l3_design_marketplace } from '@learning-hub/core/i18n/catalogs/lanes/l3-design-marketplace'
+import { en as en_p1_designer_panels } from '@learning-hub/core/i18n/catalogs/lanes/p1-designer-panels'
 
 registerLaneCatalogs({
   'l3-design-marketplace': en_l3_design_marketplace,
+  'p1-designer-panels': en_p1_designer_panels,
 })

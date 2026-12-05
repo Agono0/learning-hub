@@ -29,7 +29,7 @@ export default function OutboundDiagnosticsPage() {
   })
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6" dir={dir}>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6" dir={dir}>
       <PageHeader title={t('outbound.title')} subtitle={t('outbound.intro')} />
       {query.isPending ? (
         <Skeleton className="h-24 w-full" />
@@ -73,6 +73,6 @@ export default function OutboundDiagnosticsPage() {
           </section>
         </>
       )}
-    </main>
+    </div>
   )
 }

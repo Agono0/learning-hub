@@ -128,6 +128,10 @@ import { capturePrivateContextMigration } from './640-capture-private-context'
 import { captureProvenanceMigration } from './641-capture-provenance'
 import { dropApiTokensMigration } from './642-drop-api-tokens'
 import { importBatchesMigration } from './705-import-batches'
+import { pageAliasesMigration } from './711-page-aliases'
+import { linkCardTargetsMigration } from './712-link-card-targets'
+import { skillSubjectGraphMigration } from './713-skill-subject-graph'
+import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -987,6 +991,17 @@ export const MIGRATIONS: readonly Migration[] = [
   readingChapterDepthMigration,
   // One row per task import (spec 19.08). Number 705.
   importBatchesMigration,
+  // Course discussion: questions, answers, removals, appeals, reports and the search index
+  // (spec 20.9, LMS-100 to LMS-103). Number 710, the number the link lane released.
+  courseDiscussionMigration,
+  // Page aliases a person writes (KNW-282, spec 05.15). Number 711: the normalized form of every
+  // alias, so a clash is decided on the rule the link resolver matches on. Additive, backfilled.
+  pageAliasesMigration,
+  // Card references in the link index (KNW-320, spec 05.13). Number 712: the read by (kind, id) that
+  // a card's own surface uses to say which pages reference it. Additive, no row rewritten.
+  linkCardTargetsMigration,
+  // The subject skill graph the editor draws (spec 05.26 KNW-351). Number 713: three new tables, nothing existing changes.
+  skillSubjectGraphMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

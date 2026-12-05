@@ -471,6 +471,7 @@ export const en: Record<string, string> = {
   'diagnostics.resolution-alias': 'By alias: {count}',
   'diagnostics.resolution-title': 'By title: {count}',
   'diagnostics.resolution-none': 'Unresolved: {count}',
+  'diagnostics.resolution-card-id': 'By card id: {count}',
   'diagnostics.repair': 'Repairs this rebuild reported',
   'diagnostics.repair-alias-removed':
     'The alias {alias} no longer exists, so a link to it is unresolved.',

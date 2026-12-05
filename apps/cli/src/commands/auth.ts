@@ -10,12 +10,12 @@
  * hash is stored. They paste it into the pairing screen. Nothing adopts an existing actor unless
  * `--adopt-actor` / `adopt-legacy --from` names it.
  */
+import { adoptLegacyActor } from '@learning-hub/db/legacy-actors'
 import {
-  adoptLegacyActor,
   getOwnerActorId,
   issueDevicePairing,
   issuePairing,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/owner-auth'
 import { exit } from 'node:process'
 import type { RegisteredCommand } from './registry'
 

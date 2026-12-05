@@ -6,7 +6,8 @@
  * (rule 6). Delete is soft so the sync engine can propagate it.
  */
 import { and, asc, eq, isNull } from 'drizzle-orm'
-import { getDb, canvasViews, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
+import { canvasViews } from '../schema'
 
 export const CANVAS_VIEW_CAP = 20
 export const CANVAS_VIEW_NAME_MAX = 40

@@ -233,7 +233,7 @@ export function ConversionReport({
       {source !== null ? (
         <pre
           dir="auto"
-          className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-md bg-neutral-100 p-2 text-[11px] text-secondary dark:bg-(--hub-panel-2)"
+          className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded-md bg-neutral-100 p-2 text-11 text-secondary dark:bg-(--hub-panel-2)"
           data-testid="snapshot-source"
         >
           {source}

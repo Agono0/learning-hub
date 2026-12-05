@@ -41,10 +41,10 @@ import {
   submitControl,
   tashkeelView,
   timerView,
-  examRules,
   type ExamAid,
   type TashkeelMode,
 } from '@learning-hub/core'
+import * as examRules from '@learning-hub/core/exam-rules'
 import type { ExamAnswerRecord, PaperScore } from '@learning-hub/core/exam-profiles'
 import { plainMathText } from '@learning-hub/core/notation'
 import { leaveFromTimestamps, oralSurfaceState } from '@learning-hub/core/exam-profiles'

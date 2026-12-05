@@ -6,7 +6,7 @@
  */
 import { withTransaction } from '../transaction'
 import { getPagePermissionSettings, setPageLinkAccess } from './page-permissions'
-import type { LearningHubDB } from '../index'
+import type { LearningHubDB } from '../client'
 
 export interface BulkLinkChange {
   pageId: string

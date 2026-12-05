@@ -23,9 +23,11 @@
  *     can never raise the count it is refused by;
  *   - a retry reuses its row, and a dry run stores nothing.
  *
- * Workspace of an event. The bus events carry no workspace, so the server is single-workspace by
- * design: `LOCAL_WORKSPACE` in the runtime is a documented precondition, and it passes
- * `singleWorkspace` so an enabled event rule stored under any other workspace fails the dispatch
+ * Workspace of an event. The bus events carry no workspace themselves, so it comes from the event:
+ * `resolveEventWorkspace` (repos/event-workspace) reads it from the row the payload names, since a
+ * webhook endpoint carries its workspace, and answers with the install's own workspace for the
+ * personal events that name nothing workspace-scoped. The runtime passes that value as
+ * `singleWorkspace`, so an enabled event rule stored under any other workspace fails the dispatch
  * loudly rather than never firing. Without that option a rule outside the event's workspace is
  * skipped, which is what the request paths (form submit, inbound hook) rely on.
  */
@@ -54,7 +56,7 @@ import {
   planBackfill,
   type BackfillSource,
 } from '@learning-hub/core/automations'
-import { getDb, type LearningHubDB } from './index'
+import { getDb, type LearningHubDB } from './client'
 import { formSubmissions, type AutomationRuleRow } from './schema'
 import { getForm } from './repos/forms'
 import { asc, eq, sql } from 'drizzle-orm'

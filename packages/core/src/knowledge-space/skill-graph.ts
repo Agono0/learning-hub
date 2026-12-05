@@ -99,6 +99,22 @@ export function addEdge(input: {
   return { ok: true, redundant: reaches(own, input.from, input.to) }
 }
 
+/** True when adding from -> to would close a loop: `to` already leads back to `from`. A prerequisite graph is a DAG. */
+export function wouldCycle(edges: readonly SkillEdge[], from: string, to: string): boolean {
+  return reaches(edges, to, from)
+}
+
+/** The edges that skip a level: another path from the same start to the same end already exists. Flagged, never removed. */
+export function redundantEdges(edges: readonly SkillEdge[]): SkillEdge[] {
+  return edges.filter((e) =>
+    reaches(
+      edges.filter((o) => o !== e),
+      e.from,
+      e.to,
+    ),
+  )
+}
+
 export type DeletePlan =
   { action: 'reconnect'; edges: SkillEdge[] } | { action: 'remove'; edges: SkillEdge[] }
 

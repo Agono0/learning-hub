@@ -22,24 +22,36 @@ import {
   CANONICAL_SKILLS,
   executeSkillSimulation,
   auditCodeAgainstAgentsRules,
+} from '@learning-hub/core/skills/skills-engine'
+import {
   calculateEbbinghausSavings,
   predictRetentionAtDays,
   calibrateFSRSStability,
   calibrateFSRSDifficulty,
+} from '@learning-hub/core/successive-relearning/successive-relearning-engine'
+import {
   calculateSRLMaturityIndex,
   evaluateSRLMaturityTier,
   calculateGoalAttainmentScale,
   CALIBRATED_SRL_CHALLENGES,
+} from '@learning-hub/core/srl/self-regulated-learning-engine'
+import {
   buildEpistemicDiscourseModel,
   bridgeEpistemicToCurriculum,
+} from '@learning-hub/core/epistemic/ena-engine'
+import {
   createStandardEducationSCM,
   evaluateCounterfactual,
   checkDSeparation,
   evaluateBackdoorAdmissibility,
+} from '@learning-hub/core/causal/counterfactual-engine'
+import {
   getStandardThresholdConcepts,
   evaluateLiminalTrajectory,
   bridgeThresholdToCurriculum,
   computeThresholdSignificanceIndex,
+} from '@learning-hub/core/threshold/threshold-engine'
+import {
   ZpdEvaluationInputSchema,
   ZpdPromptInputSchema,
   calculateZpdMetrics,
@@ -47,48 +59,68 @@ import {
   getZpdScenarioById,
   getGraduatedPromptAtTier,
   generateFSRSZpdDeck,
+} from '@learning-hub/core/dynamic-assessment/zpd-engine'
+import {
   getCanonicalPFScenarios,
   getPFScenarioById,
   calculatePFMetrics,
   evaluateStudentRepresentation,
   generatePFFSRSCards,
+} from '@learning-hub/core/productive-failure/pf-engine'
+import {
   getCanonicalConcepTestSuites,
   getConcepTestSuiteById,
   calculatePIMetrics,
   generatePIFSRSCards,
+} from '@learning-hub/core/peer-instruction/conceptest-engine'
+import {
   getCanonicalInquiryLabs,
   getInquiryLabById,
   runInquiryTrial,
   calculateInquiryMetrics,
   generateInquiryFSRSCards,
-  CANONICAL_TEXT_PASSAGES,
+} from '@learning-hub/core/inquiry/inquiry-engine'
+import { CANONICAL_TEXT_PASSAGES } from '@learning-hub/core/reciprocal-teaching/content'
+import {
   evaluateReciprocalSession,
   generatePeerDialogicTurn,
   generateReciprocalFSRSDeck,
-  CANONICAL_SCIENTIFIC_DEBATES,
+} from '@learning-hub/core/reciprocal-teaching/reciprocal-engine'
+import { CANONICAL_SCIENTIFIC_DEBATES } from '@learning-hub/core/argumentation/content'
+import {
   evaluateCERArgument,
   generateAdversarialCounterArgument,
   generateCERFSRSDeck,
   type CERArgumentSubmission,
-  CANONICAL_MACROCONTEXT_CASES,
+} from '@learning-hub/core/argumentation/cer-engine'
+import { CANONICAL_MACROCONTEXT_CASES } from '@learning-hub/core/anchored/content'
+import {
   evaluateAnchoredSolution,
   simulateAnchoredSensitivity,
   generateAnchoredFSRSDeck,
   type LearnerSolutionSubmission,
-  CANONICAL_CONTRASTING_SETS,
+} from '@learning-hub/core/anchored/anchored-engine'
+import { CANONICAL_CONTRASTING_SETS } from '@learning-hub/core/contrasting/content'
+import {
   evaluateContrastingAttempt,
   generateContrastingFSRSDeck,
   type InventedMetricSubmission,
-  CANONICAL_COLLABORATIVE_SCENARIOS,
+} from '@learning-hub/core/contrasting/contrasting-engine'
+import { CANONICAL_COLLABORATIVE_SCENARIOS } from '@learning-hub/core/collaborative/content'
+import {
   evaluateCollaborativeDiscourse,
   generateCollaborativePeerTurn,
   generateCollaborativeFSRSDeck,
   type DiscourseSubmission,
-  CANONICAL_SYSTEM_DYNAMICS_SCENARIOS,
+} from '@learning-hub/core/collaborative/collaborative-engine'
+import { CANONICAL_SYSTEM_DYNAMICS_SCENARIOS } from '@learning-hub/core/system-dynamics/content'
+import {
   evaluateLearnerModel,
   generateSystemDynamicsFSRSDeck,
   runEulerSimulation,
   type LearnerModelHypothesis,
+} from '@learning-hub/core/system-dynamics/system-dynamics-engine'
+import {
   listGedankenScenarios,
   getGedankenScenario,
   perturbExtremeCase,
@@ -96,19 +128,23 @@ import {
   evaluateInquirySession,
   generateModelInquiryFsrsDeck,
   type InquirySessionInput,
-  getCanonicalKnowledgeSpaces,
+} from '@learning-hub/core/model-inquiry/model-inquiry-engine'
+import { getCanonicalKnowledgeSpaces } from '@learning-hub/core/knowledge-space/canonical-spaces'
+import {
   initializeMarkovianSession,
   updateBeliefPosterior,
-  computeFringes,
-  generateKSTCalibratedDeck,
-  verifyWellGradedStructure,
+} from '@learning-hub/core/knowledge-space/markov-engine'
+import { computeFringes } from '@learning-hub/core/knowledge-space/structure'
+import { generateKSTCalibratedDeck } from '@learning-hub/core/knowledge-space/fsrs-integration'
+import { verifyWellGradedStructure } from '@learning-hub/core/knowledge-space/well-graded'
+import {
   listMicroWorldScenarios,
   getMicroWorldScenario,
   simulateMicroWorldStep,
   evaluateCPSSession,
   generateCPSFSRSDeck,
   type MicroWorldState,
-} from '@learning-hub/core'
+} from '@learning-hub/core/complex-problem-solving/complex-problem-solving-engine'
 
 function parseFlag(args: string[], flag: string): string | undefined {
   const idx = args.indexOf(flag)

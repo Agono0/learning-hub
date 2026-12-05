@@ -22,7 +22,7 @@ import {
   type SubscriptionRow,
   type SubscriptionState,
 } from '@learning-hub/core/billing/subscription-row'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { workspaceSubscriptions } from '../schema'
 
 type Row = typeof workspaceSubscriptions.$inferSelect

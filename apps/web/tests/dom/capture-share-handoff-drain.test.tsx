@@ -144,8 +144,12 @@ describe('/capture/share - the handoff container drains on load', () => {
       [...entries].sort((a, b) => a.savedAt - b.savedAt).map((e) => `handoff-${e.id}`),
     )
     await waitFor(() => expect(cleared).toBe(1))
-    expect(JSON.parse(window.localStorage.getItem('lh.share.handoff.v1') ?? '{}').entries).toEqual(
-      [],
+    // clearAll writes the empty pointer list only once the clear transaction completes (the fake
+    // completes it 5 ms after the request runs), so the pointer is awaited, not read at once.
+    await waitFor(() =>
+      expect(
+        JSON.parse(window.localStorage.getItem('lh.share.handoff.v1') ?? '{}').entries,
+      ).toEqual([]),
     )
     expect(await screen.findByText(/10 shares recovered/)).toBeTruthy()
     expect(screen.getByText(/1 more share was refused by the container limit/)).toBeTruthy()

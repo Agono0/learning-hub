@@ -3,9 +3,10 @@
  * and memory palaces (loci ordering, room layouts, and card attachments).
  */
 import { asc, eq, max } from 'drizzle-orm'
-import { palaceWalkOrder } from '@learning-hub/core'
+import { palaceWalkOrder } from '@learning-hub/core/memory'
 import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
-import { getDb, withTransaction, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
+import { withTransaction } from '../transaction'
 import { mnemonicTables, palaceItems, palaces } from '../schema'
 
 export type MnemonicTableRow = typeof mnemonicTables.$inferSelect

@@ -7,7 +7,7 @@ import {
   rollbackStatus,
   type RollbackStatus,
 } from '@learning-hub/core/databases/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { withTransaction } from '../transaction'
 import { databaseImportRuns, databaseExportAudit, databaseProperties } from '../schema'
 import { changeStoredProperty, getStoredDatabase } from './databases'

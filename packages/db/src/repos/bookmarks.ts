@@ -21,7 +21,7 @@
  * they can be verified, so nothing unverifiable is ever stored.
  */
 import { and, asc, eq, isNull } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { bookmarkGroups, bookmarks, type BookmarkGroupRow, type BookmarkRow } from '../schema'
 import { listStoredPages } from './pages'
 import { getTag } from './tags'

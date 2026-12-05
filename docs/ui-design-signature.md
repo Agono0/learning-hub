@@ -109,7 +109,10 @@ utilities plus 112 unconditioned `text-indigo-300/400`.
   panes and the shapes. `.panel-solid` is the opaque escape hatch (nested cards, print, dense
   data). Fallbacks: no `backdrop-filter` → `--glass-bg-strong`; `prefers-reduced-transparency`
   → strong pane, no blur, no shapes; `forced-colors` → `Canvas`/`CanvasText`; e-ink and print →
-  opaque, no shapes.
+  opaque, no shapes; a touch device (`pointer: coarse`) keeps the tint, hairline, lit edge, shadow
+  and shapes but drops the pane's backdrop blur, because a per-pane blur re-runs on every scroll
+  frame and a dashboard of panes cannot hold 60fps on a phone. The shape behind a pane then reads
+  crisp through the tint instead of frosted inside the pane box. The two shell bars keep theirs.
 - Decorative 3D shapes behind panes come from `components/ui/card-aura.tsx` (`CardAura`,
   `AuraSvg`, `AmbientAura`; glossy abstract 3D forms: ribbon, swirl, wave, twist, loop, liquid, blob, drop, crescent, capsule, cone, heart, cloud). They are `aria-hidden`,
   `pointer-events: none`, never animated, and clipped so they never cross a neighbour's text.
@@ -155,6 +158,24 @@ Raw hex in class strings/inline styles · raw non-palette color utilities ·
 `transition: all` in new code · undefined animation classes · hover-only affordances
 (`opacity-0 group-hover:`) for touch-reachable actions · new animation dependencies without
 a written justification against §6.7.
+
+### 3.7 Text decoration clears the glyphs
+
+Arabic letters hang lower than Latin ones. A plain `underline` lands inside the descenders of
+ج ح خ ر ز ش ص ض ع غ ق ن ي, and on a 2x render it reads as a second line of text sitting on the
+first rather than as an underline. It is invisible in English and obvious in Arabic.
+
+House style for a text-link action, in either language:
+
+- `underline decoration-1 underline-offset-4`, never a bare `underline`.
+- Line-through on Arabic needs the same clearance and more; a strike crosses the marks that
+  carry the word. Check it in the Arabic render before shipping it.
+- The same clearance applies to `focus-visible` outlines on Arabic text links.
+
+Found on the lesson discussion panel (LMS-100), where the row actions under each answer are
+underlined text links: at 1280 the line sat on the descenders and a reviewer read the row as
+two labels overlapping. Compare the Arabic and English renders of any new link style; the
+English one cannot show this defect.
 
 ## 4. Component law
 

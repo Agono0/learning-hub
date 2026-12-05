@@ -10,7 +10,7 @@
  */
 import { desc } from 'drizzle-orm'
 import type { LhcfCourse } from '@learning-hub/core/curriculum'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { withTransaction } from '../transaction'
 import { importCurriculum, type CurriculumImportReport } from './curriculum'
 import { courseImports, type CourseImportRow } from '../schema'

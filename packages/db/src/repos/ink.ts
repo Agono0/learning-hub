@@ -9,7 +9,7 @@
 import { and, asc, desc, eq, gt, isNotNull, isNull, max, sql } from 'drizzle-orm'
 import { MAX_PAGE_STROKES } from '@learning-hub/core/ink/page'
 import type { InkPreset } from '@learning-hub/core/ink/presets'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { inkPages, inkPresets, inkStrokes, type InkPageRow, type InkPresetRow } from '../schema'
 import { withTransaction } from '../transaction'
 

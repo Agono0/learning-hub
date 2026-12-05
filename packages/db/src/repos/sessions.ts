@@ -12,12 +12,12 @@ import { and, asc, desc, eq, gte, isNull, lte, sql } from 'drizzle-orm'
 import {
   applySessionEdit,
   buildSessionRecord,
-  checkRangeDelete,
   type FocusSessionRecord,
   type SessionEdit,
-} from '@learning-hub/core'
+} from '@learning-hub/core/focus/session-record'
+import { checkRangeDelete } from '@learning-hub/core/focus/session-history'
 import { focusSessionRecords } from '../schema'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 
 export type SessionRecordRow = typeof focusSessionRecords.$inferSelect
 

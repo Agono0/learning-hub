@@ -5,7 +5,7 @@
  * appended and never edited. A repeated op key on a page is ignored, so sending a batch twice is safe.
  */
 import { and, asc, eq, gt, max } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { collabOps, type CollabOpRow } from '../schema'
 import { withTransaction } from '../transaction'
 

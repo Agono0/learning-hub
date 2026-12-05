@@ -25,7 +25,8 @@ export const ar: Record<string, string> = {
   'exam.profiles.presets.use': 'استخدم هذا',
   'exam.profile.presetDisclaimer':
     'هذه نقاط بداية قابلة للتعديل وليست صيغ امتحانات رسمية. تحقق من القواعد المنشورة الحالية لجهة امتحانك قبل الاعتماد على الأرقام.',
-  'exam.profiles.questions': '{count} سؤالا',
+  'exam.profiles.questions':
+    '{count, plural, zero {# أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}',
   'exam.profiles.minutes': '{minutes} دقيقة',
   'exam.profiles.sections':
     '{count, plural, zero {لا أقسام} one {قسم واحد} two {قسمان} few {# أقسام} many {# قسمًا} other {# قسم}}',
@@ -101,7 +102,8 @@ export const ar: Record<string, string> = {
   'exam.sitting.timeLeft': 'الوقت المتبقي',
   'exam.sitting.expired': 'انتهى الوقت. تم تسليم ورقتك.',
   'exam.sitting.answered': '{answered} تمت الإجابة',
-  'exam.sitting.flagged': '{count} معلّمة',
+  'exam.sitting.flagged':
+    '{count, plural, zero {لا أسئلة معلّمة} one {سؤال واحد معلّم} two {سؤالان معلّمان} few {# أسئلة معلّمة} many {# سؤالًا معلّمًا} other {# سؤال معلّم}}',
   'exam.sitting.saveFailed': 'لم تُحفظ هذه الإجابة. حاول مرة أخرى.',
   'exam.sitting.saving': 'جارٍ الحفظ…',
   'exam.sitting.saved': 'محفوظة',
@@ -138,7 +140,8 @@ export const ar: Record<string, string> = {
   'exam.result.failed': 'أقل من درجة النجاح',
   'exam.result.noPassRule': 'هذه الورقة بلا درجة نجاح.',
   'exam.result.perSection': 'لكل قسم',
-  'exam.result.late': '{count} إجابات وصلت بعد النهاية ولم تُحتسب.',
+  'exam.result.late':
+    '{count, plural, zero {لم تصل أي إجابة بعد النهاية.} one {وصلت إجابة واحدة بعد النهاية ولم تُحتسب.} two {وصلت إجابتان بعد النهاية ولم تُحتسبا.} few {# إجابات وصلت بعد النهاية ولم تُحتسب.} many {# إجابة وصلت بعد النهاية ولم تُحتسب.} other {# إجابة وصلت بعد النهاية ولم تُحتسب.}}',
   'exam.result.again': 'اجلس مرة أخرى',
   'exam.result.back': 'رجوع إلى الأوراق',
   'exam.dates.title': 'مواعيد الامتحانات',
@@ -161,10 +164,12 @@ export const ar: Record<string, string> = {
   'exam.dates.field.notes': 'ملاحظات',
   'exam.dates.field.weight': 'وزن الخطة',
   'exam.dates.field.weightHint': 'حصة هذا الامتحان من خطة مذاكرة مشتركة مقارنة بغيره.',
-  'exam.dates.daysLeft': 'تبقى {count} أيام',
+  'exam.dates.daysLeft':
+    '{count, plural, zero {لم يتبقَّ أي يوم} one {تبقى يوم واحد} two {تبقى يومان} few {تبقى # أيام} many {تبقى # يومًا} other {تبقى # يوم}}',
   'exam.dates.dayLeft': 'تبقى يوم واحد',
   'exam.dates.today': 'اليوم',
-  'exam.dates.passed': 'منذ {count} أيام',
+  'exam.dates.passed':
+    '{count, plural, zero {اليوم} one {منذ يوم واحد} two {منذ يومين} few {منذ # أيام} many {منذ # يومًا} other {منذ # يوم}}',
   'exam.dates.history': 'السجل',
   'exam.dates.deleteConfirm': 'حذف موعد الامتحان هذا؟ ستُفصل أي خطة تحضير مرتبطة به.',
   'exam.dates.timed': 'الساعة {time}',
@@ -230,9 +235,10 @@ export const ar: Record<string, string> = {
   'exam.error.section_mix_weight_invalid': 'يجب أن تكون الأوزان صفرا أو أكثر.',
   'exam.error.section_minutes_invalid': 'وقت القسم يجب أن يكون عددا صحيحا من الدقائق.',
   'exam.error.section_minutes_over_total':
-    'لا يمكن أن يتجاوز وقت القسم وقت الورقة ({total} دقيقة).',
+    'لا يمكن أن يتجاوز وقت القسم وقت الورقة ({total, plural, zero {# دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}).',
   'exam.error.timing_total_invalid': 'يجب أن تستغرق الورقة بين {min} و{max} دقيقة.',
-  'exam.error.section_minutes_not_total': 'أوقات الأقسام تجمع {sum} دقيقة بينما الورقة {total}.',
+  'exam.error.section_minutes_not_total':
+    'أوقات الأقسام تجمع {sum, plural, zero {# دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} بينما تستغرق الورقة {total, plural, zero {# دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.',
   'exam.error.points_invalid': 'الدرجات لكل سؤال يجب أن تكون أكبر من صفر.',
   'exam.error.negative_invalid': 'الخصم يجب أن يكون من صفر إلى أقل من 1.',
   'exam.error.weight_section_unknown': 'وزن يشير إلى قسم غير موجود ({id}).',
@@ -263,10 +269,12 @@ export const ar: Record<string, string> = {
   'exam.history.showMap': 'عرض كخريطة',
   'exam.history.day': 'اليوم',
   'exam.history.count': 'الجلسات',
-  'exam.history.sittings': '{count} جلسات',
+  'exam.history.sittings':
+    '{count, plural, zero {# جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}}',
   'exam.history.examDay': 'يوم اختبار',
   'exam.history.scale': 'تتدرج الألوان عند {a} و{b} و{c} و{d} جلسات في اليوم.',
-  'exam.history.total': '{count} جلسات في هذه الفترة',
+  'exam.history.total':
+    '{count, plural, zero {# جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}} في هذه الفترة',
   'exam.history.filter': 'تصفية الأحداث',
   'exam.history.noneForFilter': 'لا أحداث من هذا النوع.',
   'exam.history.kind.all': 'الكل',

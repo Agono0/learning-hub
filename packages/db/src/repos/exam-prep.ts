@@ -4,14 +4,11 @@
  * writes a review, a schedule or a card.
  */
 import { and, desc, inArray, sql } from 'drizzle-orm'
-import {
-  parseExamDate,
-  planCramPrep,
-  planExamPrep,
-  type CramTiming,
-  type PrepPlan,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import { parseExamDate } from '@learning-hub/core/readiness/report'
+import { planCramPrep, type CramTiming } from '@learning-hub/core/exam-prep/cram'
+import { planExamPrep } from '@learning-hub/core/exam-prep/plan'
+import { type PrepPlan } from '@learning-hub/core/exam-prep/model'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, revlog } from '../schema'
 import { getReadinessExam, loadReadinessInputs } from './readiness'
 

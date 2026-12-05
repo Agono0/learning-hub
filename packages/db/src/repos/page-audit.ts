@@ -4,7 +4,7 @@
  */
 import { and, desc, eq, lt } from 'drizzle-orm'
 import type { AuditAction } from '@learning-hub/core/pages/audit'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pageAuditLog } from '../schema'
 
 export interface AuditEntry {

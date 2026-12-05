@@ -19,7 +19,9 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_cap_capture_organize } from '@learning-hub/core/i18n/catalogs/lanes/cap-capture-organize'
+import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 
 registerLaneCatalogs({
   'cap-capture-organize': en_cap_capture_organize,
+  's4-english-leftovers': en_s4_english_leftovers,
 })

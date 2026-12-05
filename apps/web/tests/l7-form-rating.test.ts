@@ -9,7 +9,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -70,7 +70,7 @@ async function makeRatingForm(scale: number) {
       post({
         databaseId: 'db-rating',
         workspaceId: 'ws-rating',
-        ownerId: 'u-rating',
+        ownerId: ownerActorId(),
         title: 'Feedback',
         properties,
       }),
@@ -99,7 +99,9 @@ async function makeRatingForm(scale: number) {
   )
   expect(edited.status).toBe(200)
   const published = await readJson(
-    await H.publish.POST(Req(url(`/api/forms/${form.id}/publish`), post({ actorId: 'u-rating' }))),
+    await H.publish.POST(
+      Req(url(`/api/forms/${form.id}/publish`), post({ actorId: ownerActorId() })),
+    ),
   )
   return {
     formId: form.id as string,

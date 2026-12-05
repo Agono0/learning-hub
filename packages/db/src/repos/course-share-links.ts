@@ -13,7 +13,7 @@ import {
   type SharedLinkAccess,
   type SharedLinkError,
 } from '@learning-hub/core/course-path/shared'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { courseShareLinks } from '../schema'
 
 function toLink(row: typeof courseShareLinks.$inferSelect): SharedCourseLink {

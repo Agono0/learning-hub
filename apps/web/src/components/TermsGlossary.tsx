@@ -108,8 +108,11 @@ export function TermsGlossary() {
   const [lookup, setLookup] = useState<LookupAnswer | null>(null)
   const [busy, setBusy] = useState(false)
 
+  const [workspaceChecked, setWorkspaceChecked] = useState(false)
+
   useEffect(() => {
     setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY))
+    setWorkspaceChecked(true)
   }, [])
 
   const filtered = Boolean(text || documentId || courseId || tag)
@@ -307,6 +310,16 @@ export function TermsGlossary() {
 
   const rows = data?.terms ?? []
   const knownTerms = useMemo(() => rows.map(asTerm), [rows])
+
+  // No workspace selected: say so. load() returns before it clears `loading` in that case, so
+  // without this the skeleton would stay up for good.
+  if (workspaceChecked && !workspaceId) {
+    return (
+      <Callout tone="info" title={t('s4.terms.no-workspace')}>
+        <p className="text-sm">{t('s4.terms.no-workspace.hint')}</p>
+      </Callout>
+    )
+  }
 
   if (loading && !data) {
     return (

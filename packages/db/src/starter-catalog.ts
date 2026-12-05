@@ -7,9 +7,9 @@
  * tables, distraction defaults, achievements, and 3 complete LHCF starter
  * courses with zero CLI required.
  */
-import { ACHIEVEMENTS } from '@learning-hub/core'
+import { ACHIEVEMENTS } from '@learning-hub/core/motivation'
 import { validateLhcf, type LhcfCourse, type LhcfCourseInput } from '@learning-hub/core/curriculum'
-import { getDb, type LearningHubDB } from './index'
+import { getDb, type LearningHubDB } from './client'
 import { importCurriculum, type CurriculumImportReport } from './repos/curriculum'
 import {
   achievements,

@@ -10,9 +10,9 @@
  * (`{ type, content, tags }`) rather than passed through as `{ front, back }`, which is the shape
  * `formatAnkiTxt` reads.
  */
-import { definePlugin } from '@learning-hub/core'
-import { formatAnkiTxt, type DeckExportInput } from '@learning-hub/core'
-import type { McpToolContribution } from '@learning-hub/core'
+import { definePlugin } from '@learning-hub/core/plugin'
+import { formatAnkiTxt, type DeckExportInput } from '@learning-hub/core/anki-export'
+import type { McpToolContribution } from '@learning-hub/core/plugin'
 import { z } from 'zod'
 
 const cardSchema = z.object({

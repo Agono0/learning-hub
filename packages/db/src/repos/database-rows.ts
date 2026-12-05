@@ -13,7 +13,7 @@ import {
   dbAssert,
   type CellValue,
 } from '@learning-hub/core/databases/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { databaseRows, databaseValues, dbAutoCounters } from '../schema'
 import { withTransaction } from '../transaction'
 import { createStoredPage, updateStoredPage, changeStoredPageTree } from './pages'

@@ -87,7 +87,7 @@ export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
   const ready = confirmWord !== '' && word.trim().toLowerCase() === confirmWord && !busy
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+    <div className="flex w-full flex-col gap-6">
       <MotionSurface id="settings.form" className="flex flex-col gap-6">
         <PageHeader
           title={t('vault.erase.title')}
@@ -118,7 +118,9 @@ export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
             <p className="mt-3 text-sm text-tertiary">{t('vault.erase.done', { n: removed })}</p>
           ) : null}
           {eraseFailed ? (
-            <p className="mt-3 text-sm text-danger-text">{t('vault.erase.failed')}</p>
+            <p role="alert" className="mt-3 text-sm text-danger-text">
+              {t('vault.erase.failed')}
+            </p>
           ) : null}
         </section>
 
@@ -174,6 +176,6 @@ export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
           )}
         </section>
       </MotionSurface>
-    </main>
+    </div>
   )
 }

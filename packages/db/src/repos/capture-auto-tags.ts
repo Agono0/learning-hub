@@ -15,7 +15,7 @@ import {
   type AutoTagPattern,
   type PatternError,
 } from '@learning-hub/core/capture/auto-tags'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { captureAutoTagPatterns, quickCaptures, type CaptureAutoTagPatternRow } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: Date }

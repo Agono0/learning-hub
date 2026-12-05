@@ -58,9 +58,11 @@ export const ar: Record<string, string> = {
   's57.interleavinghud.07': 'إنتروبيا الفئات',
   's57.interleavinghud.08': 'متوسط تأخر الفئة',
   's57.interleavinghud.09': 'تحيّز السطح',
-  's57.interleavinghud.10': '{count} محاولة',
+  's57.interleavinghud.10':
+    '{count, plural, zero {# محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}',
   's57.interleavinghud.11': 'الحجب {value}',
-  's57.interleavinghud.12': '{count} انتقال',
+  's57.interleavinghud.12':
+    '{count, plural, zero {# انتقالات} one {انتقال واحد} two {انتقالان} few {# انتقالات} many {# انتقالًا} other {# انتقال}}',
   's57.interleavinghud.13': 'متوسط {value} ث',
   's57.interleavinghud.14': 'لا توجد بيانات توقيت',
   's57.interleavinghud.15': 'التدريب يبدو صعبًا عند {value}%، وهذا هو المقصود. التدريب المخلوط ',
@@ -534,5 +536,6 @@ export const ar: Record<string, string> = {
   's57.toulminhud.27': 'نقض',
   's57.toulminhud.28': 'مُتحقَّق',
   's57.toulminhud.29': 'تحدَّ العنصر',
-  's57.toulminhud.30': '{count} ثغرة جدلية مكتشفة',
+  's57.toulminhud.30':
+    '{count, plural, zero {لا ثغرات جدلية مكتشفة} one {ثغرة جدلية واحدة مكتشفة} two {ثغرتان جدليتان مكتشفتان} few {# ثغرات جدلية مكتشفة} many {# ثغرة جدلية مكتشفة} other {# ثغرة جدلية مكتشفة}}',
 }

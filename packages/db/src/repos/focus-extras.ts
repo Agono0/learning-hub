@@ -4,7 +4,8 @@
  */
 import { asc, desc, eq } from 'drizzle-orm'
 import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
-import { getDb, withTransaction, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
+import { withTransaction } from '../transaction'
 import { distractionApps, routines, routineSteps } from '../schema'
 
 export type DistractionAppRow = typeof distractionApps.$inferSelect

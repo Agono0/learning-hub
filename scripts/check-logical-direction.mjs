@@ -9,15 +9,21 @@
  * What it cannot tell apart: a utility from a string literal (except the two direction names, `left-to-right`
  * and `right-to-left`, which are not counted). The patterns match any `left-` or
  * `right-` token, so an i18n key such as 'collab.search.export.left-out' and the membership reason
- * 'left-workspace' count exactly like `ml-2` does. Two files in the baseline are there only for
- * their strings. That matters when a run goes red: `--update` records those strings as if they were
+ * 'left-workspace' count exactly like `ml-2` does. Three files in the baseline are there only for
+ * their strings, `diagnostics/DirectionAuditPanel.tsx` among them: that panel's placeholder text
+ * shows the reader physical utilities to paste, so those tokens are its subject, not its layout.
+ * That matters when a run goes red: `--update` records those strings as if they were
  * utilities, so regenerating the baseline to get a green run silences real utilities in the same
  * sweep. Fix the utilities, then lower the baseline, and do not read a green ratchet as proof that
  * a file has no physical classes.
+ *
+ * Only files git carries are read (`./lib/source-files.mjs`): the stylesheets the render harness
+ * compiles are git-ignored build output, and they exist only where someone ran the build.
  */
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
 import { join, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { sourceFileFilter } from './lib/source-files.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const BASELINE = join(root, 'scripts', 'logical-direction-baseline.json')
@@ -41,12 +47,13 @@ export function stripComments(text) {
 /** Per-file physical-direction counts, keyed by repo-relative path. */
 export function countPhysical(dir = join(root, 'apps', 'web')) {
   const out = {}
+  const include = sourceFileFilter(root)
   const walk = (d) => {
     for (const e of readdirSync(d, { withFileTypes: true })) {
       if (SKIP.has(e.name)) continue
       const p = join(d, e.name)
       if (e.isDirectory()) walk(p)
-      else if (EXTS.test(e.name)) {
+      else if (EXTS.test(e.name) && include(p)) {
         const text = stripComments(readFileSync(p, 'utf8'))
         const n = PATTERNS.reduce((a, re) => a + (text.match(re)?.length ?? 0), 0)
         if (n > 0) out[relative(root, p).split('\\').join('/')] = n

@@ -7,9 +7,12 @@
  * them. Invite-only channels are authorized against the host's hashed
  * allowlist before any content or conditional handling happens.
  */
-import { serveChannelManifest, type ManifestServeResult } from '@learning-hub/core'
+import {
+  serveChannelManifest,
+  type ManifestServeResult,
+} from '@learning-hub/core/share-channels/serve'
 
-import { isChannelClosed } from '@learning-hub/core'
+import { isChannelClosed } from '@learning-hub/core/share-channels/close'
 import { recordHostSubscriber } from './repos/share-channel-audience'
 import { getHostedChannel } from './repos/share-channel-host'
 import { hasActiveInvite } from './repos/share-channel-invites'

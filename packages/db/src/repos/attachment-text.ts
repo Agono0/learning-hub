@@ -21,7 +21,7 @@ import {
 } from '@learning-hub/core/search/attachment-text'
 import { findFileEmbeds } from '@learning-hub/core/vault/embeds'
 import { FILE_SRC_SCHEME } from '@learning-hub/core/vault/types'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { readPageBlocks } from './blocks'
 import { pageMarkdown } from './note-tag-index'
 import { listWorkspaceFiles, readWorkspaceFile, type StoredFile } from './vault'

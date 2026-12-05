@@ -19,7 +19,7 @@ import {
   type PriceFacts,
 } from '@learning-hub/core/billing/plan-requests'
 import { roleCan } from '@learning-hub/core/workspace'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { planChangeRequests, workspaceAuditLog, workspaceMembers, workspaces } from '../schema'
 

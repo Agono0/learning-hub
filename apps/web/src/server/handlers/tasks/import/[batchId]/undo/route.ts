@@ -38,7 +38,10 @@ export const POST = withRoute(async (req: Request, ctx: BatchContext) => {
   const kept = new Set(result.tasks.map((t) => t.id))
   const removed = before.filter((t) => !kept.has(t.id))
   const cleared = before.filter(
-    (t) => kept.has(t.id) && t.minutes !== null && result.tasks.find((n) => n.id === t.id)?.minutes === null,
+    (t) =>
+      kept.has(t.id) &&
+      t.minutes !== null &&
+      result.tasks.find((n) => n.id === t.id)?.minutes === null,
   )
 
   withTransaction(() => {

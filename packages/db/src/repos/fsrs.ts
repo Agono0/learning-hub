@@ -3,8 +3,8 @@
  * repository — shared across Web handlers, MCP tools, CLI, and headless server.
  */
 import { and, desc, eq, inArray, lte, notInArray, sql } from 'drizzle-orm'
+import { buildSession, type SessionMode } from '@learning-hub/core/review'
 import {
-  buildSession,
   evaluateFsrsWeights,
   optimizeFsrsWeights,
   parseFsrsWeights,
@@ -12,9 +12,8 @@ import {
   type FsrsEvaluation,
   type FsrsOptimizationResult,
   type FsrsOptimizerRevlog,
-  type SessionMode,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+} from '@learning-hub/core/fsrs-optimizer'
+import { getDb, type LearningHubDB } from '../client'
 import { CardNotFoundError, ValidationError } from '../review-service'
 import { cards, decks, revlog, revlogUndos, userSettings } from '../schema'
 import { pausedDeckIds } from './deck-pause'

@@ -37,6 +37,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { VaultAtRestPanel } from '@/components/VaultAtRestPanel'
+import { StorageSizePanel } from '@/components/settings/StorageSizePanel'
 import { disableAtRest, enableAtRest, readAtRestState, resumeAtRest } from '@/lib/vault-at-rest'
 import '../settings-lane-catalogs'
 
@@ -181,7 +182,7 @@ export default function StorageSettingsPage() {
   const summary = packStorageSummary(list)
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4 p-6">
+    <div className="w-full space-y-4">
       {atRest.data && (
         <VaultAtRestPanel
           mode={atRest.data.mode}
@@ -203,6 +204,7 @@ export default function StorageSettingsPage() {
           {t('vaultkeys.atrest.resume')}
         </Button>
       )}
+      <StorageSizePanel />
       <SectionHeader title={t('settings.packs.title')} />
       <p className="text-sm text-tertiary">
         {t('settings.packs.totalUsed')}: {formatBytes(summary.totalBytes, locale)}

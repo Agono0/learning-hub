@@ -4,9 +4,9 @@
  * Implements precommitment devices (Ariely & Wertenbroch 2002; Bryan et al. 2010).
  */
 import { and, desc, eq, gte, lt, sql } from 'drizzle-orm'
-import { dayKey } from '@learning-hub/core'
+import { dayKey } from '@learning-hub/core/streaks'
 import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { commitments, focusSessions, lessons } from '../schema'
 
 export type CommitmentRow = typeof commitments.$inferSelect

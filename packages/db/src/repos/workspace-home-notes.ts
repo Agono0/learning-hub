@@ -5,16 +5,13 @@
  */
 import { eq } from 'drizzle-orm'
 import type { WorkspaceNote } from '@learning-hub/core/pages/home-layout'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { workspaceHomeNotes } from '../schema'
 
 type Opts = { db?: LearningHubDB }
 
 /** The workspace's current note, or null. */
-export function getWorkspaceHomeNote(
-  workspaceId: string,
-  opts: Opts = {},
-): WorkspaceNote | null {
+export function getWorkspaceHomeNote(workspaceId: string, opts: Opts = {}): WorkspaceNote | null {
   const db = opts.db ?? getDb()
   const row = db
     .select()
@@ -34,7 +31,10 @@ export function getWorkspaceHomeNote(
 }
 
 /** Replace the workspace's note. A new id means a dismissal of the old note does not hide this one. */
-export function setWorkspaceHomeNote(note: WorkspaceNote & { workspaceId: string }, opts: Opts = {}): void {
+export function setWorkspaceHomeNote(
+  note: WorkspaceNote & { workspaceId: string },
+  opts: Opts = {},
+): void {
   const db = opts.db ?? getDb()
   db.insert(workspaceHomeNotes)
     .values({

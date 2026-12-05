@@ -27,7 +27,7 @@ import {
   scoreEnactmentSession,
   STUDIO_PHASE_ORDER,
   validateFadingLadder,
-} from '@learning-hub/core'
+} from '@learning-hub/core/embodied-learning/engine'
 import { z } from 'zod'
 
 function parseFlag(args: string[], flag: string): string | undefined {

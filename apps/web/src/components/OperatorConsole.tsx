@@ -132,7 +132,7 @@ export function OperatorConsole() {
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6">
+    <section className="flex w-full flex-col gap-6">
       <header className="flex flex-col gap-2">
         <h1 className="text-xl font-semibold">{t('s6f.operator.title')}</h1>
         <p className="text-sm opacity-80">{t('s6f.operator.intro')}</p>
@@ -272,7 +272,11 @@ export function OperatorConsole() {
         </>
       ) : null}
 
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="text-sm text-danger-text">
+          {error}
+        </p>
+      ) : null}
 
       <section className="flex flex-col gap-2">
         <h2 className="text-base font-semibold">{t('s6f.operator.audit.title')}</h2>

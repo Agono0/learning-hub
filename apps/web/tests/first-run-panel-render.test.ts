@@ -13,11 +13,12 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { startHerePlan } from '@learning-hub/core/first-run/start-here'
 import { StartHerePanel } from '@/components/FirstRunChecklist'
+import { stripBidi } from './helpers/bidi'
 
 const midFlight = startHerePlan({ decks: 1, cards: 3, reviews: 0, focusSessions: 0, courses: 0 })
 
 const render = (plan = midFlight, locale: string | null = 'en') =>
-  renderToStaticMarkup(createElement(StartHerePanel, { plan, locale }))
+  stripBidi(renderToStaticMarkup(createElement(StartHerePanel, { plan, locale })))
 
 describe('StartHerePanel', () => {
   it('renders the list with the next step marked for assistive tech', () => {
@@ -68,8 +69,12 @@ describe('StartHerePanel', () => {
     expect(render(three, 'ar')).toContain('3 خطوات من 5')
     // A done step drops its body, so the many form is checked on the template itself.
     const { t } = createTranslator('ar')
-    expect(t('firstRun.step.cards.body', { have: 11, target: 10 })).toContain('11 من 10 بطاقات')
-    expect(t('firstRun.step.cards.body', { have: 1, target: 10 })).toContain('1 من 10 بطاقات')
+    expect(stripBidi(t('firstRun.step.cards.body', { have: 11, target: 10 }))).toContain(
+      '11 من 10 بطاقات',
+    )
+    expect(stripBidi(t('firstRun.step.cards.body', { have: 1, target: 10 }))).toContain(
+      '1 من 10 بطاقات',
+    )
     for (const plan of [one, two, three]) {
       expect(render(plan, 'ar')).not.toMatch(/\{[a-zA-Z]/)
       expect(render(plan, 'en')).not.toMatch(/\{[a-zA-Z]/)

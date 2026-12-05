@@ -16,8 +16,8 @@ import {
   type AtRestJobKind,
   type AtRestMode,
   type AtRestParams,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+} from '@learning-hub/core/private-vault/at-rest'
+import { getDb, type LearningHubDB } from '../client'
 import { vaultAtRestLog, vaultSecuritySettings, type VaultAtRestLogRow } from '../schema'
 import { getSecuritySettings, updateSecuritySettings } from './vault-keys'
 

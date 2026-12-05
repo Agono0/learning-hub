@@ -10,8 +10,11 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { z } from 'zod'
 import {
+  INVALID_BODY_CODE,
   INVALID_BODY_MESSAGE,
+  INVALID_JSON_CODE,
   INVALID_JSON_MESSAGE,
+  INVALID_QUERY_CODE,
   INVALID_QUERY_MESSAGE,
   MAX_BODY_BYTES,
   PAYLOAD_TOO_LARGE_MESSAGE,
@@ -27,12 +30,15 @@ import {
 export class ApiError extends Error {
   status: number
   detail?: unknown
+  /** The machine code the wire body carries, e.g. `invalid_body`; omitted when the refusal has none. */
+  code?: string
 
-  constructor(status: number, message: string, detail?: unknown) {
+  constructor(status: number, message: string, detail?: unknown, code?: string) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.detail = detail
+    this.code = code
   }
 }
 
@@ -43,14 +49,15 @@ export function sendJson(res: ServerResponse, status: number, body: unknown): vo
   res.end(JSON.stringify(body))
 }
 
-/** JSON error response with the consistent `{ error, detail? }` envelope shape. */
+/** JSON error response with the consistent `{ error, detail?, code? }` envelope shape. */
 export function jsonError(
   res: ServerResponse,
   status: number,
   message: string,
   detail?: unknown,
+  code?: string,
 ): void {
-  sendJson(res, status, errorEnvelope(message, detail))
+  sendJson(res, status, errorEnvelope(message, detail, code))
 }
 
 /**
@@ -83,11 +90,16 @@ export async function readJson<T>(
   try {
     raw = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
   } catch {
-    throw new ApiError(400, INVALID_JSON_MESSAGE)
+    throw new ApiError(400, INVALID_JSON_MESSAGE, undefined, INVALID_JSON_CODE)
   }
   const parsed = schema.safeParse(raw)
   if (!parsed.success) {
-    throw new ApiError(400, INVALID_BODY_MESSAGE, issueDetail(parsed.error.issues))
+    throw new ApiError(
+      400,
+      INVALID_BODY_MESSAGE,
+      issueDetail(parsed.error.issues),
+      INVALID_BODY_CODE,
+    )
   }
   return parsed.data
 }
@@ -100,7 +112,12 @@ export function readQuery<T>(url: URL, schema: z.ZodType<T>): T {
   const raw = Object.fromEntries(url.searchParams.entries())
   const parsed = schema.safeParse(raw)
   if (!parsed.success) {
-    throw new ApiError(400, INVALID_QUERY_MESSAGE, issueDetail(parsed.error.issues))
+    throw new ApiError(
+      400,
+      INVALID_QUERY_MESSAGE,
+      issueDetail(parsed.error.issues),
+      INVALID_QUERY_CODE,
+    )
   }
   return parsed.data
 }
@@ -118,5 +135,5 @@ export function readQuery<T>(url: URL, schema: z.ZodType<T>): T {
 export function sendError(res: ServerResponse, err: unknown): void {
   const mapped = mapError(err)
   if (mapped.sanitized) console.error('[server] unhandled route error:', err)
-  jsonError(res, mapped.status, mapped.message, mapped.detail)
+  jsonError(res, mapped.status, mapped.message, mapped.detail, mapped.code)
 }

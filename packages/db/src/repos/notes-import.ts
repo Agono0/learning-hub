@@ -22,13 +22,12 @@ import {
   isNoteStatus,
   isSupertagKey,
   parseBullets,
-  planRepeatImport,
   wikilinkParse,
-  type PARStatus,
-  type RepeatImportChoice,
   type SupertagKey,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+} from '@learning-hub/core/notes'
+import { planRepeatImport, type RepeatImportChoice } from '@learning-hub/core/import/identity'
+import { type PARStatus } from '@learning-hub/core/types'
+import { getDb, type LearningHubDB } from '../client'
 import {
   importJobs,
   importMappings,

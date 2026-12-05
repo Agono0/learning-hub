@@ -26,6 +26,8 @@ import { defaultTitle, saveFragment } from '@learning-hub/core/fragments/save'
 import { Button } from '@/ui/Button'
 import { EmptyState } from '@/ui/Feedback'
 import { PageHeader } from '@/ui/PageHeader'
+import { ReadingSubNav } from '@/components/reading/ReadingSubNav'
+import { useReadingTranslator } from '@/components/reading/reading-locale'
 
 const PASSAGE =
   'Rivers carry sediment[1] downstream and build deltas where they meet the sea.[2] The delta is the record of everything the river dropped on the way.'
@@ -86,6 +88,7 @@ function useEmptyState(): boolean {
 }
 
 export default function ReaderToolsPage() {
+  const { t } = useReadingTranslator()
   const empty = useEmptyState()
 
   const regions = useMemo(() => {
@@ -147,14 +150,15 @@ export default function ReaderToolsPage() {
   const counts = useMemo(() => libraryCounts(fragments), [fragments])
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+      <ReadingSubNav current="/reading/tools" />
       <PageHeader
         title="Reader tools"
         subtitle="What the reading core actually does: ink regions in reading order, footnotes and quotes taken from the passage, and the fragment library."
         actions={
           <Link href="/reading">
             <Button variant="secondary">
-              Back to Reading
+              {t('l6.rtools.back')}
               <ArrowRight className="ms-2 size-4 rtl:-scale-x-100" aria-hidden />
             </Button>
           </Link>
@@ -163,18 +167,18 @@ export default function ReaderToolsPage() {
 
       <p className="mt-2 text-sm text-tertiary">
         <Link href="/reading/tools?state=empty" className="underline">
-          See the empty state
+          {t('l6.rtools.seeEmpty')}
         </Link>{' '}
         ·{' '}
         <Link href="/reading/tools" className="underline">
-          See it with content
+          {t('l6.rtools.seeContent')}
         </Link>
       </p>
 
       {/* Ink regions */}
       <section className="mt-8 rounded-xl border border-neutral-200 dark:border-hub-border bg-white dark:bg-hub-panel p-5">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
-          <Highlighter className="size-5" aria-hidden /> Ink regions, in reading order
+          <Highlighter className="size-5" aria-hidden /> {t('l6.rtools.inkTitle')}
         </h2>
         <p className="mt-1 text-sm text-tertiary">
           Three strokes on page 4, grouped into regions and ordered for the page direction. Arabic
@@ -291,6 +295,6 @@ export default function ReaderToolsPage() {
           </ul>
         )}
       </section>
-    </main>
+    </div>
   )
 }

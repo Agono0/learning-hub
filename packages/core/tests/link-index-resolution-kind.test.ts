@@ -128,4 +128,13 @@ describe('resolution counts', () => {
     expect(counts.none).toBe(1)
     expect(counts.title).toBe(0)
   })
+
+  it('counts a card embed row under card-id instead of leaving it undefined', () => {
+    const counts = resolutionCounts([
+      { id: 'a', resolvedKind: 'card-id', typedTarget: null },
+      { id: 'b', resolvedKind: 'card-id', typedTarget: null },
+    ])
+    expect(counts['card-id']).toBe(2)
+    expect(counts.none).toBe(0)
+  })
 })

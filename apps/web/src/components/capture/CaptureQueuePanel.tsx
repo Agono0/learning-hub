@@ -96,6 +96,10 @@ export function CaptureQueuePanel() {
     void refresh()
   }, [refresh])
 
+  // A held row kept from an earlier page arrives after the first paint (CAP-1), so the panel says
+  // held as soon as the device hands it over instead of waiting for the next visit.
+  useEffect(() => localOutboxStore.onHeldChange(() => setHeld(localOutboxStore.held())), [])
+
   /**
    * Retries a per-item or selected set through `retrySelection`, so the fifty cap and its refused
    * count are the rule module's, not the screen's. A retried row goes back to waiting with a fresh

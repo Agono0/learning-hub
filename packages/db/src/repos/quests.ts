@@ -6,13 +6,13 @@ import { and, eq, gte, lt, lte, sql } from 'drizzle-orm'
 import {
   ACHIEVEMENTS,
   achievementProgress,
-  dayKey,
   generateDailyQuests,
   unlockedAchievementKeys,
   type AchievementStats,
-  type QuestItem,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+} from '@learning-hub/core/motivation'
+import { dayKey } from '@learning-hub/core/streaks'
+import { type QuestItem } from '@learning-hub/core/types'
+import { getDb, type LearningHubDB } from '../client'
 import {
   arenaRuns,
   achievements,

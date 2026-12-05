@@ -18,6 +18,7 @@ export const COMPONENT_AMBIENT_LANES = [
   'a6-scene-tasks',
   'l11c-ambient-presets',
   'l3-designer-settings',
+  'l6-mix-layering-S6-N',
   'l6v-ambient-prefs',
   'l8d-platform',
   't7-ambient-resurface',

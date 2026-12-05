@@ -114,6 +114,7 @@ import { en as en_fpf_forms_prefill } from './fpf-forms-prefill'
 import { en as en_history_cap_S6_X } from './history-cap-S6-X'
 import { en as en_history_company_S6_X } from './history-company-S6-X'
 import { en as en_insights_method } from './insights-method'
+import { en as en_interference_page } from './interference-page'
 import { en as en_l1_editor_databases } from './l1-editor-databases'
 import { en as en_l10a_arena_economy } from './l10a-arena-economy'
 import { en as en_l10b_inbox_insights } from './l10b-inbox-insights'
@@ -229,6 +230,7 @@ import { en as en_l9_courses_social } from './l9-courses-social'
 import { en as en_l9b_tutor_attendance } from './l9b-tutor-attendance'
 import { en as en_l9c_tutor_counter } from './l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle'
+import { en as en_lms_discussion } from './lms-discussion'
 import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
@@ -237,6 +239,8 @@ import { en as en_pro_guest_reader } from './pro-guest-reader'
 import { en as en_quotes_library } from './quotes-library'
 import { en as en_relation_edges_S6_X } from './relation-edges-S6-X'
 import { en as en_relations_S6_X } from './relations-S6-X'
+import { en as en_release_readiness } from './release-readiness'
+import { en as en_reliability_panel } from './reliability-panel'
 import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
 import { en as en_s39_settings_states } from './s39-settings-states'
@@ -282,7 +286,9 @@ import { en as en_t5_platform_edges } from './t5-platform-edges'
 import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
 import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
+import { en as en_vault_items } from './vault-items'
 import { en as en_vlt_epoch } from './vlt-epoch'
+import { en as en_w2_diagnostics_space } from './w2-diagnostics-space'
 import { en as en_wiring_S6_AE } from './wiring-S6-AE'
 import { ar as ar_a11_calibration_panel } from './a11-calibration-panel.ar'
 import { ar as ar_a11_metacognition } from './a11-metacognition.ar'
@@ -393,6 +399,7 @@ import { ar as ar_fpf_forms_prefill } from './fpf-forms-prefill.ar'
 import { ar as ar_history_cap_S6_X } from './history-cap-S6-X.ar'
 import { ar as ar_history_company_S6_X } from './history-company-S6-X.ar'
 import { ar as ar_insights_method } from './insights-method.ar'
+import { ar as ar_interference_page } from './interference-page.ar'
 import { ar as ar_l1_editor_databases } from './l1-editor-databases.ar'
 import { ar as ar_l10a_arena_economy } from './l10a-arena-economy.ar'
 import { ar as ar_l10b_inbox_insights } from './l10b-inbox-insights.ar'
@@ -508,6 +515,7 @@ import { ar as ar_l9_courses_social } from './l9-courses-social.ar'
 import { ar as ar_l9b_tutor_attendance } from './l9b-tutor-attendance.ar'
 import { ar as ar_l9c_tutor_counter } from './l9c-tutor-counter.ar'
 import { ar as ar_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle.ar'
+import { ar as ar_lms_discussion } from './lms-discussion.ar'
 import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
 import { ar as ar_p2_page_building } from './p2-page-building.ar'
@@ -516,6 +524,8 @@ import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
 import { ar as ar_relation_edges_S6_X } from './relation-edges-S6-X.ar'
 import { ar as ar_relations_S6_X } from './relations-S6-X.ar'
+import { ar as ar_release_readiness } from './release-readiness.ar'
+import { ar as ar_reliability_panel } from './reliability-panel.ar'
 import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
 import { ar as ar_s39_settings_states } from './s39-settings-states.ar'
@@ -561,7 +571,9 @@ import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
 import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
 import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
+import { ar as ar_vault_items } from './vault-items.ar'
 import { ar as ar_vlt_epoch } from './vlt-epoch.ar'
+import { ar as ar_w2_diagnostics_space } from './w2-diagnostics-space.ar'
 import { ar as ar_wiring_S6_AE } from './wiring-S6-AE.ar'
 
 export const LANE_FILES: Record<
@@ -683,6 +695,7 @@ export const LANE_FILES: Record<
   'history-cap-S6-X': { en: en_history_cap_S6_X, ar: ar_history_cap_S6_X },
   'history-company-S6-X': { en: en_history_company_S6_X, ar: ar_history_company_S6_X },
   'insights-method': { en: en_insights_method, ar: ar_insights_method },
+  'interference-page': { en: en_interference_page, ar: ar_interference_page },
   'l1-editor-databases': { en: en_l1_editor_databases, ar: ar_l1_editor_databases },
   'l10a-arena-economy': { en: en_l10a_arena_economy, ar: ar_l10a_arena_economy },
   'l10b-inbox-insights': { en: en_l10b_inbox_insights, ar: ar_l10b_inbox_insights },
@@ -798,6 +811,7 @@ export const LANE_FILES: Record<
   'l9b-tutor-attendance': { en: en_l9b_tutor_attendance, ar: ar_l9b_tutor_attendance },
   'l9c-tutor-counter': { en: en_l9c_tutor_counter, ar: ar_l9c_tutor_counter },
   'l9d-tutor-lifecycle': { en: en_l9d_tutor_lifecycle, ar: ar_l9d_tutor_lifecycle },
+  'lms-discussion': { en: en_lms_discussion, ar: ar_lms_discussion },
   'onboarding-tips-S6-G': { en: en_onboarding_tips_S6_G, ar: ar_onboarding_tips_S6_G },
   'p1-designer-panels': { en: en_p1_designer_panels, ar: ar_p1_designer_panels },
   'p2-page-building': { en: en_p2_page_building, ar: ar_p2_page_building },
@@ -806,6 +820,8 @@ export const LANE_FILES: Record<
   'quotes-library': { en: en_quotes_library, ar: ar_quotes_library },
   'relation-edges-S6-X': { en: en_relation_edges_S6_X, ar: ar_relation_edges_S6_X },
   'relations-S6-X': { en: en_relations_S6_X, ar: ar_relations_S6_X },
+  'release-readiness': { en: en_release_readiness, ar: ar_release_readiness },
+  'reliability-panel': { en: en_reliability_panel, ar: ar_reliability_panel },
   'remedial-panel': { en: en_remedial_panel, ar: ar_remedial_panel },
   'rfg-retrieval-page': { en: en_rfg_retrieval_page, ar: ar_rfg_retrieval_page },
   's39-settings-states': { en: en_s39_settings_states, ar: ar_s39_settings_states },
@@ -851,6 +867,8 @@ export const LANE_FILES: Record<
   't7-ambient-resurface': { en: en_t7_ambient_resurface, ar: ar_t7_ambient_resurface },
   'transport-panel': { en: en_transport_panel, ar: ar_transport_panel },
   'tutor-page': { en: en_tutor_page, ar: ar_tutor_page },
+  'vault-items': { en: en_vault_items, ar: ar_vault_items },
   'vlt-epoch': { en: en_vlt_epoch, ar: ar_vlt_epoch },
+  'w2-diagnostics-space': { en: en_w2_diagnostics_space, ar: ar_w2_diagnostics_space },
   'wiring-S6-AE': { en: en_wiring_S6_AE, ar: ar_wiring_S6_AE },
 }

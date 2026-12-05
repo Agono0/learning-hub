@@ -2,7 +2,7 @@
  * Mental rotation attempts (spec 45, SPR-301). Append only; the studio shows the newest 50.
  */
 import { desc } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { spatialAttempts, type SpatialAttemptRow } from '../schema'
 
 /** The studio's history cap. Older rows stay in the table. */

@@ -18,7 +18,7 @@ import {
   type TermFilter,
   type TermInput,
 } from '@learning-hub/core/terms/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, terms } from '../schema'
 import { withTransaction } from '../transaction'
 

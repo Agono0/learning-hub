@@ -4,7 +4,7 @@
  */
 import { and, eq } from 'drizzle-orm'
 import type { LimitState, WarningLedgerEntry } from '@learning-hub/core/admin/limit-warnings'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { limitWarningLedger } from '../schema'
 
 type Opts = { db?: LearningHubDB }

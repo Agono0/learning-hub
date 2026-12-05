@@ -12,7 +12,7 @@ import {
   type AuditResult,
   type CompletionRule,
 } from '@learning-hub/core/courses'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   certificateAuditLog,
   completionAudits,

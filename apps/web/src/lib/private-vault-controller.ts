@@ -51,6 +51,13 @@ import {
   readableAtEpoch,
   type EpochReadDecision,
 } from '@learning-hub/core/private-vault/vault-epoch'
+import {
+  deleteOnClose,
+  sweepOnUnlock,
+  validateExpiry,
+  type Expiry,
+} from '@learning-hub/core/vault-items/lifecycle'
+import { validateItem } from '@learning-hub/core/vault-items/item-validation'
 
 export const VAULT_STORAGE_KEY = 'lh.private-vault.v1'
 /** Shortest accepted passphrase (our proposal; the derivation cost does the rest). */
@@ -102,6 +109,12 @@ export interface VaultItem {
   title: string
   body: string
   updatedAt: number
+  /**
+   * When the item deletes itself (ENC-075): at a time, checked at the next unlock, or after it has
+   * been opened and closed once. Null or absent means it never expires. It travels inside the sealed
+   * item, so the server never sees it.
+   */
+  expiry?: Expiry | null
 }
 
 export type VaultStatus = 'none' | 'locked' | 'unlocked'
@@ -118,7 +131,17 @@ export type UnlockResult =
 
 export type ItemResult =
   | { ok: true; item: VaultItem }
-  | { ok: false; error: 'locked' | 'title_empty' | 'too_long' | 'too_many' | 'not_found' }
+  | {
+      ok: false
+      error:
+        | 'locked'
+        | 'title_empty'
+        | 'too_long'
+        | 'too_many'
+        | 'not_found'
+        | 'expiry_in_past'
+        | 'expiry_bad_date'
+    }
 
 /**
  * What the controller tells the server when the vault unlocks (ENC-294). It answers the epoch in force
@@ -315,6 +338,7 @@ export class PrivateVaultController {
     this.touch()
     this.emit()
     await this.reportEpoch()
+    await this.sweepExpired()
     return { ok: true, notice: ok.notice }
   }
 
@@ -358,6 +382,7 @@ export class PrivateVaultController {
     this.touch()
     this.emit()
     await this.reportEpoch()
+    await this.sweepExpired()
     return { ok: true, notice: ok.notice }
   }
 
@@ -400,6 +425,9 @@ export class PrivateVaultController {
 
   lock(reason: LockReason = 'manual') {
     if (!this.key) return
+    // Locking closes whatever was open: a read-once item opened in this session goes now, while the
+    // key can still delete it (ENC-075).
+    for (const id of [...this.opened.keys()]) this.closeItem(id)
     this.log('lock')
     this.key = null
     this.lastLockReason = reason
@@ -458,11 +486,12 @@ export class PrivateVaultController {
       stored.epoch ?? FIRST_EPOCH,
     )
     if (!decision.allowed) return { ok: false, error: decision.code }
-    let plain: { title: string; body: string }
+    let plain: { title: string; body: string; expiry?: Expiry | null }
     try {
       plain = JSON.parse(await openItem(key, v.vaultId, id, stored.sealed)) as {
         title: string
         body: string
+        expiry?: Expiry | null
       }
     } catch {
       return { ok: false, error: 'not_found' }
@@ -470,9 +499,17 @@ export class PrivateVaultController {
     // A lock during the await drops the value instead of rendering it.
     if (this.key !== key) return { ok: false, error: 'locked' }
     this.log('reveal', { itemId: id })
+    // A read-once item is gone when it is closed, not when it opens, so opening only records it.
+    this.opened.set(id, plain.expiry ?? null)
     return {
       ok: true,
-      item: { id, title: plain.title, body: plain.body, updatedAt: stored.updatedAt },
+      item: {
+        id,
+        title: plain.title,
+        body: plain.body,
+        updatedAt: stored.updatedAt,
+        expiry: plain.expiry ?? null,
+      },
     }
   }
 
@@ -487,8 +524,15 @@ export class PrivateVaultController {
         const plain = JSON.parse(await openItem(this.key, v.vaultId, id, it.sealed)) as {
           title: string
           body: string
+          expiry?: Expiry | null
         }
-        out.push({ id, title: plain.title, body: plain.body, updatedAt: it.updatedAt })
+        out.push({
+          id,
+          title: plain.title,
+          body: plain.body,
+          updatedAt: it.updatedAt,
+          expiry: plain.expiry ?? null,
+        })
       } catch {
         // One damaged item must not hide the rest; it is skipped here and counted by the screen.
       }
@@ -505,13 +549,38 @@ export class PrivateVaultController {
     return Object.keys(v.items).length - this.epochBlockedCount() - (await this.list()).length
   }
 
-  async save(input: { id?: string; title: string; body: string }): Promise<ItemResult> {
+  async save(input: {
+    id?: string
+    title: string
+    body: string
+    expiry?: Expiry | null
+  }): Promise<ItemResult> {
     const v = this.read()
     if (!this.key || !v) return { ok: false, error: 'locked' }
     const title = input.title.trim()
     if (title === '') return { ok: false, error: 'title_empty' }
     if (title.length > MAX_TITLE_LENGTH || input.body.length > MAX_BODY_LENGTH) {
       return { ok: false, error: 'too_long' }
+    }
+    // The item rules run before encryption, so an invalid item never produces a blob (ENC-034). The
+    // errors name the field, never the value.
+    const rules = validateItem('note', { title })
+    if (!rules.ok) {
+      return {
+        ok: false,
+        error: rules.errors.some((e) => e.code === 'too_long') ? 'too_long' : 'title_empty',
+      }
+    }
+    const expiry = input.expiry ?? null
+    if (expiry !== null) {
+      // A past date is refused so an item is not deleted the moment it is saved (ENC-075).
+      const checked = validateExpiry(expiry, this.deps.now())
+      if (!checked.ok) {
+        return {
+          ok: false,
+          error: checked.error === 'in_the_past' ? 'expiry_in_past' : 'expiry_bad_date',
+        }
+      }
     }
     const id = input.id ?? this.deps.newId()
     if (input.id && !v.items[input.id]) return { ok: false, error: 'not_found' }
@@ -522,7 +591,7 @@ export class PrivateVaultController {
       this.key,
       v.vaultId,
       id,
-      JSON.stringify({ title, body: input.body }),
+      JSON.stringify({ title, body: input.body, expiry }),
     )
     const updatedAt = this.deps.now()
     this.write({
@@ -532,7 +601,36 @@ export class PrivateVaultController {
     this.log(input.id ? 'item_updated' : 'item_created', { itemId: id })
     this.touch()
     this.emit()
-    return { ok: true, item: { id, title, body: input.body, updatedAt } }
+    return { ok: true, item: { id, title, body: input.body, updatedAt, expiry } }
+  }
+
+  /** Items opened in this unlocked session, with the expiry each carried when it was opened. */
+  private readonly opened = new Map<string, Expiry | null>()
+
+  /**
+   * The person closed an item they had opened (ENC-075). A read-once item is deleted now, through
+   * the same delete path as any item, so no trash copy remains. Returns true when it was deleted.
+   */
+  closeItem(id: string): boolean {
+    const expiry = this.opened.get(id)
+    this.opened.delete(id)
+    if (expiry === undefined) return false
+    return deleteOnClose({ id, expiry, closedAfterOpen: true }) ? this.remove(id) : false
+  }
+
+  /**
+   * Run at unlock: items whose time has passed are deleted through the normal delete path and leave
+   * the list at the same moment (ENC-075). Read-once items wait for close. Returns how many went.
+   */
+  async sweepExpired(): Promise<number> {
+    const items = await this.list()
+    const sweep = sweepOnUnlock(
+      items.map((i) => ({ id: i.id, expiry: i.expiry ?? null })),
+      this.deps.now(),
+    )
+    let removed = 0
+    for (const id of sweep.delete) if (this.remove(id)) removed += 1
+    return removed
   }
 
   remove(id: string): boolean {

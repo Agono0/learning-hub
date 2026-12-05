@@ -30,6 +30,13 @@ import { en as en_l5_security_vault } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_l8_platform_a11y } from '@learning-hub/core/i18n/catalogs/lanes/l8-platform-a11y'
 import { en as en_l8d_platform } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform'
 import { en as en_vlt_epoch } from '@learning-hub/core/i18n/catalogs/lanes/vlt-epoch'
+import { en as en_a16_discover } from '@learning-hub/core/i18n/catalogs/lanes/a16-discover'
+import { en as en_cognitive_prefs_S6_U } from '@learning-hub/core/i18n/catalogs/lanes/cognitive-prefs-S6-U'
+import { en as en_onboarding_tips_S6_G } from '@learning-hub/core/i18n/catalogs/lanes/onboarding-tips-S6-G'
+import { en as en_s39_settings_states } from '@learning-hub/core/i18n/catalogs/lanes/s39-settings-states'
+import { en as en_s56_tokens_removal } from '@learning-hub/core/i18n/catalogs/lanes/s56-tokens-removal'
+import { en as en_s6a_settings } from '@learning-hub/core/i18n/catalogs/lanes/s6a-settings'
+import { en as en_wiring_S6_AE } from '@learning-hub/core/i18n/catalogs/lanes/wiring-S6-AE'
 
 registerLaneCatalogs({
   'a16-shared-device': en_a16_shared_device,
@@ -44,4 +51,11 @@ registerLaneCatalogs({
   'l8-platform-a11y': en_l8_platform_a11y,
   'l8d-platform': en_l8d_platform,
   'vlt-epoch': en_vlt_epoch,
+  'a16-discover': en_a16_discover,
+  'cognitive-prefs-S6-U': en_cognitive_prefs_S6_U,
+  'onboarding-tips-S6-G': en_onboarding_tips_S6_G,
+  's39-settings-states': en_s39_settings_states,
+  's56-tokens-removal': en_s56_tokens_removal,
+  's6a-settings': en_s6a_settings,
+  'wiring-S6-AE': en_wiring_S6_AE,
 })

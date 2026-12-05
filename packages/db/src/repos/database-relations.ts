@@ -13,7 +13,7 @@ import {
   reverseRelations,
   type CellValue,
 } from '@learning-hub/core/databases/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { getStoredDatabase } from './databases'
 import { updateStoredDatabaseCell } from './database-rows'
 

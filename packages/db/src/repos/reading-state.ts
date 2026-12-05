@@ -16,7 +16,7 @@ import {
   type PdfWord,
   type TextLayerState,
 } from '@learning-hub/core/pdf/text'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pdfOutline, pdfPages, readingBookmarks, readingPositions } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: Date }

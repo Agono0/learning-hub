@@ -95,6 +95,9 @@ function clientChildOf(page) {
   return child ? { ...child, file: path.join(path.dirname(page), child.file) } : null
 }
 
+// The real layout mounts LocaleBootstrap, which loads the stored locale's catalog chunk. Without
+// it the sweep renders every page in English under an Arabic state: CATALOGS.ar stays empty and the
+// fallback chain answers with English, with no raw key to give it away.
 function writeEntry(page, slug) {
   const child = clientChildOf(page)
   const rel = path.relative(gen, child ? child.file : page).replace(/\\/g, '/')
@@ -104,8 +107,10 @@ function writeEntry(page, slug) {
   const src = `import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { LocaleBootstrap } from '../../../src/components/LocaleBootstrap'
 ${importLine}
 
+${state && state.lang === 'ar' ? "import { ar as __ar } from '@learning-hub/core/i18n/catalogs/ar'\nimport { registerCatalog as __reg } from '@learning-hub/core/i18n/catalogs/registry'\n__reg('ar', __ar)\n" : ''}
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
 })
@@ -114,7 +119,10 @@ const el = document.getElementById('root') as HTMLElement
 try {
   createRoot(el).render(
     <QueryClientProvider client={client}>
-      <Page />
+      <>
+        <LocaleBootstrap />
+        <Page />
+      </>
     </QueryClientProvider>,
   )
 } catch (e) {
@@ -132,6 +140,17 @@ try {
  * an empty state is not a render of the feature. `--seed-storage=<json file>` seeds localStorage from
  * a plain `{key: stringValue}` object before the bundle loads.
  */
+function apiScript(slug) {
+  // Per-page API fixtures: `seeds/<slug>.api.json` maps a request path to the reply its route
+  // would give. The stub transport already reads `globalThis.__sweepFixtures`; this publishes it,
+  // so a data-driven page can be rendered with its real blocks instead of an empty answer.
+  const auto = path.join(__dirname, 'seeds', `${slug}.api.json`)
+  if (!fs.existsSync(auto)) return ''
+  const api = JSON.parse(fs.readFileSync(auto, 'utf8'))
+  const payload = JSON.stringify(api).replace(/</g, '\\u003c')
+  return `    <script>window.__sweepFixtures = ${payload}</script>\n`
+}
+
 function seedScript(slug) {
   // `--seed-storage=<file>` wins; otherwise `seeds/<slug>.json` seeds its own page, so a baseline
   // run needs no per-page flags.
@@ -173,13 +192,13 @@ function batteryScript() {
 
 function writeHtml(slug, theme, params) {
   const html = `<!doctype html>
-<html lang="en" dir="ltr" class="${theme === 'dark' ? 'dark' : ''}">
+<html lang="${(state && state.lang) || 'en'}" dir="${(state && state.dir) || 'ltr'}" class="${theme === 'dark' ? 'dark' : ''}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${slug} ${theme}</title>
     <link rel="stylesheet" href="../../panel-sweep.css" />
-${seedScript(slug)}    <script>
+${seedScript(slug)}${apiScript(slug)}    <script>
       window.__SWEEP_PARAMS__ = ${JSON.stringify(params || {}).replace(/</g, '\\u003c')}
       window.__sweepFail = ${JSON.stringify((state && state.fail) || [])}
 ${batteryScript()}
@@ -259,7 +278,7 @@ async function shoot(browser, slug, params) {
     [1280, 900],
     [360, 800],
   ]) {
-    for (const theme of ['light', 'dark']) {
+    for (const theme of (state && state.themes) || ['light', 'dark']) {
       const key = `${width}x${height}-${theme}`
       let context = contexts.get(key)
       if (!context) {
@@ -285,7 +304,7 @@ async function shoot(browser, slug, params) {
       try {
         const query = args.query ? String(args.query) : ''
         await page.goto(`file://${html}${query}`, { waitUntil: 'load' })
-        await page.waitForTimeout(400)
+        await page.waitForTimeout(Number(args.settle) || 400)
         probe = await page.evaluate(() => {
           const root = document.getElementById('root')
           const text = (document.body.innerText || '').trim()
@@ -300,7 +319,70 @@ async function shoot(browser, slug, params) {
             textHead: text.slice(0, 120).replace(/\s+/g, ' '),
             bg: cs.backgroundColor,
             fg: cs.color,
-            rawKeys: (text.match(/\b[a-z][a-zA-Z0-9]*\.[a-zA-Z0-9_.]{3,}/g) || []).slice(0, 5),
+            rawKeys: (text.match(/\b[a-z][a-zA-Z0-9]*\.[a-zA-Z0-9_.-]{3,}/g) || []).slice(0, 60),
+            // Every text node that still shows an ASCII digit. Under a state that asks for
+            // Arabic-Indic digits (language.numerals=arab) each of these is a surface that
+            // bypasses the numeral preference. The element hint says where it came from.
+            latinDigits: (() => {
+              const out = []
+              const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+              while (walker.nextNode() && out.length < 80) {
+                const node = walker.currentNode
+                const raw = node.nodeValue || ''
+                if (!/[0-9]/.test(raw)) continue
+                const shown = raw.trim().replace(/\s+/g, ' ')
+                if (!shown) continue
+                const el = node.parentElement
+                const tag = el ? el.tagName.toLowerCase() : '?'
+                const cls =
+                  el && typeof el.className === 'string' ? el.className.split(/\s+/)[0] : ''
+                out.push(`${tag}${cls ? '.' + cls : ''}: ${shown.slice(0, 48)}`)
+              }
+              return out
+            })(),
+            // The same class, one or two words long: a page title, a button, a column header. The
+            // long-run probe above needs three words, so "Knowledge Constellation" slipped past it
+            // while it sat in English on an Arabic screen. Chrome tags only, so a stray brand name
+            // inside a paragraph is not reported.
+            latinShort: (() => {
+              const chrome = new Set([
+                'H1',
+                'H2',
+                'H3',
+                'H4',
+                'BUTTON',
+                'LABEL',
+                'TH',
+                'SUMMARY',
+                'LEGEND',
+              ])
+              const out = []
+              const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+              while (walker.nextNode() && out.length < 80) {
+                const node = walker.currentNode
+                const shown = (node.nodeValue || '').trim().replace(/\s+/g, ' ')
+                if (shown.length < 4 || shown.length > 60) continue
+                if (/[\u0600-\u06FF]/.test(shown)) continue
+                if (!/[A-Za-z]{2,}/.test(shown)) continue
+                if (!/^[A-Za-z][A-Za-z0-9 ,.'"()\-:;/!?%&+=]*$/.test(shown)) continue
+                const words = shown.split(' ').filter((w) => /[A-Za-z]{2,}/.test(w))
+                if (words.length > 2) continue
+                const el = node.parentElement
+                if (!el) continue
+                // A section label is often a styled div or span, not a heading element: it is
+                // caught here when the whole string is capitals ("GENTNER SYSTEMATICITY").
+                const caps =
+                  (/^[A-Z0-9 &'.\-]+$/.test(shown) && shown.length >= 6) ||
+                  getComputedStyle(el).textTransform === 'uppercase'
+                if (
+                  !chrome.has(el.tagName) &&
+                  !(caps && (el.tagName === 'DIV' || el.tagName === 'SPAN'))
+                )
+                  continue
+                out.push(`${el.tagName.toLowerCase()}: ${shown.slice(0, 48)}`)
+              }
+              return out
+            })(),
             overflow: wide,
             docScrollWidth: document.documentElement.scrollWidth,
             docClientWidth: document.documentElement.clientWidth,

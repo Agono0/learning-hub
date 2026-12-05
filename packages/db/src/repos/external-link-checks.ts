@@ -5,7 +5,7 @@
  */
 import { and, desc, eq, gte, inArray } from 'drizzle-orm'
 import type { LinkState, RateTicket } from '@learning-hub/core/links/external-check'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { externalLinkChecks } from '../schema'
 
 type Opts = { db?: LearningHubDB }
@@ -31,7 +31,10 @@ export function getExternalLinkChecks(
     .select()
     .from(externalLinkChecks)
     .where(
-      and(eq(externalLinkChecks.workspaceId, workspaceId), inArray(externalLinkChecks.url, [...urls])),
+      and(
+        eq(externalLinkChecks.workspaceId, workspaceId),
+        inArray(externalLinkChecks.url, [...urls]),
+      ),
     )
     .all()
   for (const row of rows)

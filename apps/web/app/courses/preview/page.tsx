@@ -48,7 +48,7 @@ function Preview() {
   }, [slug])
 
   return (
-    <main className="mx-auto max-w-3xl space-y-4 p-6" dir={t.dir}>
+    <div className="mx-auto max-w-3xl space-y-4 p-6" dir={t.dir}>
       {status === 'loading' ? (
         <p className="text-sm text-tertiary" data-testid="preview-loading">
           {t.t('l9.preview.loading')}
@@ -145,7 +145,7 @@ function Preview() {
           </div>
         </article>
       ) : null}
-    </main>
+    </div>
   )
 }
 

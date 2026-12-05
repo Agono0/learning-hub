@@ -24,7 +24,7 @@ import {
   type DatabaseView,
   type TransferDoc,
 } from '@learning-hub/core/databases/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { readStoredPageBlocks } from './page-body'
 import { withTransaction } from '../transaction'
 import {

@@ -39,7 +39,6 @@ import {
   INVALID_QUERY_MESSAGE,
 } from '@learning-hub/core/platform-server/http'
 
-
 /**
  * Timezone offset in `Date#getTimezoneOffset()` semantics — the client sends
  * `new Date().getTimezoneOffset()`: minutes to ADD to local time to get UTC

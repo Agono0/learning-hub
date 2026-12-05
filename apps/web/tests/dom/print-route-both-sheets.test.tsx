@@ -122,7 +122,7 @@ const pageSheets = () =>
 const pageReady = () => waitFor(() => expect(pageSheets()).toHaveLength(1), { timeout: 15000 })
 const switchLinks = () =>
   Array.from(
-    document.querySelectorAll('[data-testid="print-sheet-switch"] a'),
+    document.querySelectorAll('[data-testid="print-sheet-switch"] a[data-print-sheet-kind]'),
   ) as HTMLAnchorElement[]
 
 describe('the print route draws both sheets', () => {
@@ -213,6 +213,8 @@ describe('the switch between the two sheets', () => {
       t.t('l11b.print.menu'),
       t.t('vault.print.title'),
     ])
+    // The way out of the frame-free sheet sits in the same row, and is not one of the two sheets.
+    expect(screen.getByTestId('print-back').textContent).toBe(t.t('l11b.print.back'))
   })
 
   it('marks the sheet being printed and links to the other without its parameters', async () => {

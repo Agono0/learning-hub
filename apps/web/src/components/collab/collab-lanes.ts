@@ -17,4 +17,5 @@ export const COMPONENT_COLLAB_LANES = [
   'l4c-collab',
   'l4c-collab-editing',
   'l4c-collab-status',
+  'l6-ink-S6-H',
 ] as const

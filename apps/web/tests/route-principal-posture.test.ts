@@ -24,6 +24,24 @@ const ESTABLISHES = [
   /from '@\/server\/authority'/,
   /\brequirePrincipal\(/,
   /\bresolvePrincipal\(/,
+  // The study surfaces (chunks, resurface) ask through requireLearner, which is requirePrincipal
+  // with the member seat allowed and the study-state capability checked. The helper was always a
+  // real principal check; this list simply did not name its module, so three guarded routes read
+  // as unguarded.
+  /from '@\/server\/study-state'/,
+  // requireWorkspaceOwner is a call, not an import worth trusting: pages/route exports a dozen
+  // helpers and only this one resolves the caller, so the call itself is the evidence.
+  /\brequireWorkspaceOwner\(/,
+  // The exam surfaces (22 routes) go through examRequest, which awaits requirePrincipal and hands
+  // back the principal and its workspace; the classroom surfaces (5 routes) go through
+  // classroomStaff, which resolves the course actor and then refuses a caller who is not staff.
+  // examRequest is the call those 22 routes make; the module path alone misses the ones that import
+  // it as './_shared'.
+  /\bexamRequest\(/,
+  /from '@\/server\/classroom'/,
+  // databaseScope is requirePrincipal plus requireWorkspaceMember, and it is the call every database
+  // route makes first. databaseAction is not evidence: it only maps DatabaseError to an ApiError.
+  /\bdatabaseScope\(/,
 ]
 
 function walk(dir: string, out: string[] = []): string[] {

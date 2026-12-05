@@ -12,7 +12,7 @@
  * - `pruneSyncSessions` drops records past the retention window.
  */
 import { desc, eq, lt } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { syncSessions, type SyncSessionRow } from '../schema'
 
 type Opts = { db?: LearningHubDB }

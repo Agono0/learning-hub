@@ -18,6 +18,7 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_a16_capture_accessibility } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-accessibility'
 import { en as en_a16_capture_quick } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-quick'
 import { en as en_a16_capture_scan } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-scan'
 import { en as en_a16_capture_settings } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-settings'
@@ -26,8 +27,16 @@ import { en as en_a16_capture_templates } from '@learning-hub/core/i18n/catalogs
 import { en as en_a16_conversion_fidelity } from '@learning-hub/core/i18n/catalogs/lanes/a16-conversion-fidelity'
 import { en as en_c1_capture_intake } from '@learning-hub/core/i18n/catalogs/lanes/c1-capture-intake'
 import { en as en_l6c_capture_surfaces } from '@learning-hub/core/i18n/catalogs/lanes/l6c-capture-surfaces'
+import { en as en_a16_capture_routing } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-routing'
+import { en as en_cap_consent } from '@learning-hub/core/i18n/catalogs/lanes/cap-consent'
+import { en as en_cap_i18n } from '@learning-hub/core/i18n/catalogs/lanes/cap-i18n'
+import { en as en_cap_provenance } from '@learning-hub/core/i18n/catalogs/lanes/cap-provenance'
+import { en as en_cap_settings } from '@learning-hub/core/i18n/catalogs/lanes/cap-settings'
+import { en as en_l6_capture_triage_S6 } from '@learning-hub/core/i18n/catalogs/lanes/l6-capture-triage-S6'
+import { en as en_a16_capture_ocr } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-ocr'
 
 registerLaneCatalogs({
+  'a16-capture-accessibility': en_a16_capture_accessibility,
   'a16-capture-quick': en_a16_capture_quick,
   'a16-capture-scan': en_a16_capture_scan,
   'a16-capture-settings': en_a16_capture_settings,
@@ -36,4 +45,11 @@ registerLaneCatalogs({
   'a16-conversion-fidelity': en_a16_conversion_fidelity,
   'c1-capture-intake': en_c1_capture_intake,
   'l6c-capture-surfaces': en_l6c_capture_surfaces,
+  'a16-capture-routing': en_a16_capture_routing,
+  'cap-consent': en_cap_consent,
+  'cap-i18n': en_cap_i18n,
+  'cap-provenance': en_cap_provenance,
+  'cap-settings': en_cap_settings,
+  'l6-capture-triage-S6': en_l6_capture_triage_S6,
+  'a16-capture-ocr': en_a16_capture_ocr,
 })

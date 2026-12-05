@@ -11,8 +11,8 @@
  * are extended by the integrator).
  */
 import { asc, eq } from 'drizzle-orm'
-import { normalizeSyncMode, type SyncMode } from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import { normalizeSyncMode, type SyncMode } from '@learning-hub/core/local-sync/settings'
+import { getDb, type LearningHubDB } from '../client'
 import { trustedPeers, type TrustedPeerRow } from '../schema'
 
 /** Every trusted peer, active and revoked, ordered by display name (TrustStore.list). */

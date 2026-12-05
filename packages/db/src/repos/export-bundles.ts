@@ -21,7 +21,7 @@ import {
   toSchedule,
   type ExportScheduleSpec,
 } from '@learning-hub/core/admin-export'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   exportBundles,
   exportScheduleRuns,

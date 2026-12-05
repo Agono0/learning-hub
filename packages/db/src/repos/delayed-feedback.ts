@@ -8,8 +8,8 @@
  * handlers and pages never inline it.
  */
 import { sql } from 'drizzle-orm'
-import type { CardContent, CardFormat } from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import type { CardContent, CardFormat } from '@learning-hub/core/types'
+import { getDb, type LearningHubDB } from '../client'
 
 /**
  * Corrections window: blind grades older than 24h are stale — the learner

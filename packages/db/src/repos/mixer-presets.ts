@@ -8,12 +8,12 @@
  * works in every scene.
  */
 import { asc, eq } from 'drizzle-orm'
-import type { MixerChannel } from '@learning-hub/core'
+import type { MixerChannel } from '@learning-hub/core/audio/mixer'
 // MixerPresetRow comes from schema.ts rather than being redeclared here: two
 // `export *` of the same name from './schema' and './repos' is a TS2308
 // ambiguity in the package index.
 import { mixerPresets, type MixerPresetRow } from '../schema'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 
 /** Name limits for a saved preset; short enough to read in the sound bar menu. */
 export const MIXER_PRESET_NAME_MAX = 60

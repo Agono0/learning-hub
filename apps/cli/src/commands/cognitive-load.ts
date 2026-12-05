@@ -26,7 +26,7 @@ import {
   CALIBRATED_COGNITIVE_LOAD_SCENARIOS,
   evaluateComprehensiveCognitiveLoad,
   type ComprehensiveCognitiveLoadEvaluation,
-} from '@learning-hub/core'
+} from '@learning-hub/core/cognitive-load/intrinsic-load-engine'
 
 /** Cowan (2001) working-memory chunk capacity — the engine's decomposition bound. */
 const COWAN_CAPACITY_LIMIT_CHUNKS = 4.0

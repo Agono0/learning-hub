@@ -147,13 +147,24 @@ export default tseslint.config(
     },
   },
   // The disk half of the pre-restore safety copies. It is in the hub worker's graph (the backup
-  // routes are in the registry), and every fs call in it sits inside the try/catch whose failure
-  // is the refusal a person sees ("could not write a safety copy; nothing was changed") — on a
-  // webview with no disk the shim throws into that catch, which is the designed answer, not a
-  // device crash. A dynamic import cannot replace the static one: the helpers are synchronous and
-  // so are their callers, and `listSafety` answers [] through the same catch.
+  // routes are in the registry). The node:fs / node:path imports are the server's store only; in the
+  // webview the same module picks an OPFS-backed store when navigator.storage.getDirectory exists, and
+  // never calls these. They stay static: a dynamic import would make the store's setup async for no
+  // gain, and the webview shim only throws if a node call is made, which that branch never does.
   {
     files: ['apps/web/src/server/handlers/backup/safety-store.ts'],
+    rules: { 'no-restricted-imports': 'off' },
+  },
+  // The capacity console's free-space figure (`freeBytesOnDisk`, spec 22.19). `statfsSync` measures
+  // the volume the database file sits on, which has no webview equivalent, so it cannot be replaced
+  // by an injected port or a browser call. The route is in the hub worker's graph
+  // (`diagnostics/capacity` is in handlers-registry.ts), and #2135 added the shim export that lets
+  // the worker bundle at all: the shim refuses loudly only if it is EXECUTED, freeBytesOnDisk()
+  // catches that and returns null, and the console renders null as "could not be measured". The
+  // import stays static because making it a dynamic one would make spaceView() async for a figure
+  // the console already treats as optional. Same shape of exemption as safety-store.ts above.
+  {
+    files: ['apps/web/src/server/handlers/diagnostics/capacity/space-view.ts'],
     rules: { 'no-restricted-imports': 'off' },
   },
   // AGENTS.md rule 1: No raw fetch in UI code.

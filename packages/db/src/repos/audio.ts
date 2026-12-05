@@ -5,9 +5,10 @@
  */
 import { rowLimit } from '../limits'
 import { and, asc, desc, eq, lte } from 'drizzle-orm'
-import { cardAnswerText, cardFrontText, type CardContent } from '@learning-hub/core'
+import { cardAnswerText, cardFrontText } from '@learning-hub/core/linter'
+import { type CardContent } from '@learning-hub/core/types'
 import { audioSessions, cards, decks } from '../schema'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 
 export function recordAudioSession(
   session: {

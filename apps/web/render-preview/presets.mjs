@@ -65,7 +65,7 @@ function settingsPopulated(extra) {
     states: SETTINGS_POPULATED_ROUTES.flatMap((route) =>
       ['en', 'ar'].map((lang) => ({
         label: `${route}-${lang}`,
-        query: `route=${route}&lang=${lang}`,
+        query: `route=${route}&lang=${lang}&pathname=/settings/${route}`,
       })),
     ),
     widths: [
@@ -177,6 +177,58 @@ const SCREEN_CHECK = (probe) => [
 ]
 
 export const PRESETS = {
+  discussion: {
+    page: 'discussion.html',
+    states: [
+      { label: 'learner', query: 'as=learner&lang=en' },
+      { label: 'learner-ar', query: 'as=learner&lang=ar' },
+      { label: 'teacher', query: 'as=teacher&lang=en' },
+      { label: 'teacher-ar', query: 'as=teacher&lang=ar' },
+      { label: 'empty', query: 'as=empty&lang=en' },
+    ],
+    widths: [
+      { width: 360, height: 900 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 900,
+    name: 'discussion-{state}-{width}-{theme}.png',
+    probe: (page) =>
+      page.evaluate(() => {
+        const panel = document.querySelector('[data-testid="lesson-discussion"]')
+        const text = panel?.textContent || ''
+        const box = (el) => el.getBoundingClientRect()
+        const small = [...(panel?.querySelectorAll('button,input,select,textarea') || [])]
+          .filter((el) => box(el).width > 0 && (box(el).height < 44 || box(el).width < 44))
+          .map(
+            (el) =>
+              `${el.tagName.toLowerCase()}:${(el.textContent || '').trim().slice(0, 20)}:${Math.round(box(el).width)}x${Math.round(box(el).height)}`,
+          )
+        const overflowing = [...(panel?.querySelectorAll('*') || [])]
+          .filter(
+            (el) =>
+              el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'visible',
+          )
+          .slice(0, 6)
+          .map((el) => (el.textContent || '').trim().slice(0, 30))
+        return {
+          lang: document.documentElement.lang,
+          dir: document.documentElement.dir,
+          chars: text.length,
+          rawKeys: [...new Set(text.match(/\blmsd\.[a-z0-9.-]+/g) || [])].slice(0, 10),
+          latinOnArabic:
+            document.documentElement.lang === 'ar'
+              ? [...new Set(text.match(/\b[A-Za-z]{4,}\b/g) || [])].slice(0, 20)
+              : [],
+          small: small.slice(0, 8),
+          overflowing,
+          moderator: Boolean(document.querySelector('[data-testid="discussion-moderator"]')),
+          overflowX: document.documentElement.scrollWidth > window.innerWidth,
+        }
+      }),
+  },
+
   diagnostics: {
     legacy: 'shoot.cjs',
     page: 'diagnostics-platform-server-en.html',

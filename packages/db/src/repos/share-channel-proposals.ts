@@ -6,9 +6,9 @@ import {
   type ChannelProposal,
   type ChannelProposalStatus,
   type ProposalOperation,
-} from '@learning-hub/core'
+} from '@learning-hub/core/share-channels/proposals'
 import { channelProposals } from '../schema'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { getHostedChannel, publishHostedChannelVersion } from './share-channel-host'
 
 type Db = LearningHubDB

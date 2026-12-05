@@ -60,7 +60,7 @@ export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: R
   }
 
   return (
-    <main className="mx-auto max-w-2xl p-6">
+    <div className="mx-auto max-w-2xl p-6">
       <h1 className="text-2xl font-semibold">{t.t('l9.raid.title')}</h1>
       <p className="mt-1 text-sm opacity-70">
         {t.t('l9.raid.places', {
@@ -149,6 +149,6 @@ export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: R
           {t.t('l9.raid.leave')}
         </button>
       ) : null}
-    </main>
+    </div>
   )
 }

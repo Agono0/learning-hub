@@ -15,7 +15,7 @@ import {
   type PreviousVersion,
   type ReactionToggle,
 } from '@learning-hub/core/comments/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { commentComments, commentReactions, commentReports, commentThreads } from '../schema'
 
 export interface ModerateCommentRow {

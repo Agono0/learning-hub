@@ -6,7 +6,7 @@ import { PlatformFailurePanel } from '@/components/PlatformFailurePanel'
  */
 export default function PlatformFailuresSettingsPage() {
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+    <div className="flex w-full flex-col gap-6">
       <PlatformFailurePanel />
     </div>
   )

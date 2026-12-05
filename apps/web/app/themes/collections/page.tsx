@@ -81,7 +81,7 @@ function Collections() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl p-6">
+    <div className="mx-auto max-w-2xl p-6">
       <h1 className="text-2xl font-semibold">{t.t('l9.collections.title')}</h1>
       {status === 'loading' ? (
         <p className="mt-4">{t.t('l9.collections.loading')}</p>
@@ -142,7 +142,7 @@ function Collections() {
           />
         </>
       )}
-    </main>
+    </div>
   )
 }
 

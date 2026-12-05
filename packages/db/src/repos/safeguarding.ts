@@ -14,7 +14,7 @@ import {
   type TutorCheck,
   type TutorStanding,
 } from '@learning-hub/core/safeguarding'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { guardianLinks, safeguardingReports, tutorChecks } from '../schema'
 
 function isCheck(value: string): value is TutorCheck {

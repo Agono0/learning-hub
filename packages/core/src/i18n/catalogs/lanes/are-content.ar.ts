@@ -32,8 +32,10 @@ export const ar: Record<string, string> = {
   'exam.content.import.status.duplicate': 'موجود',
   'exam.content.import.status.invalid': 'لا يصلح',
   'exam.content.import.status.unsupported': 'غير مدعوم',
-  'exam.content.import.done': 'تم استيراد {count} سؤالًا.',
-  'exam.content.import.doneProfile': 'تم استيراد الورقة مع {count} سؤالًا.',
+  'exam.content.import.done':
+    'تم استيراد {count, plural, zero {# أسئلة} one {سؤال واحد} two {سؤالين} few {# أسئلة} many {# سؤالًا} other {# سؤال}}.',
+  'exam.content.import.doneProfile':
+    'تم استيراد الورقة مع {count, plural, zero {# أسئلة} one {سؤال واحد} two {سؤالين} few {# أسئلة} many {# سؤالًا} other {# سؤال}}.',
   'exam.content.import.stale': 'تغيّر الملف أو الورقة منذ المعاينة. عاين الملف من جديد.',
   'exam.content.import.failed': 'تعذّر الاستيراد. لم يُحفظ شيء.',
   'exam.content.import.unreadable': 'تعذّرت قراءة هذا الملف.',
@@ -67,7 +69,8 @@ export const ar: Record<string, string> = {
   'exam.content.drill.none': 'لا توجد جلسة للتدرّب منها بعد.',
   'exam.content.resume.rule':
     'إذا حفظ هذا الجهاز والخادم إجابتين مختلفتين، تفوز الإجابة التي عُدّلت أكثر. وعند التعادل تفوز الأحدث حفظًا، ثم نسخة الخادم.',
-  'exam.content.resume.recovered': 'تم استرجاع {count} إجابة كانت محفوظة على هذا الجهاز فقط.',
+  'exam.content.resume.recovered':
+    '{count, plural, zero {لم تُسترجع أي إجابة كانت محفوظة على هذا الجهاز فقط.} one {تم استرجاع إجابة واحدة كانت محفوظة على هذا الجهاز فقط.} two {تم استرجاع إجابتين كانتا محفوظتين على هذا الجهاز فقط.} few {تم استرجاع # إجابات كانت محفوظة على هذا الجهاز فقط.} many {تم استرجاع # إجابة كانت محفوظة على هذا الجهاز فقط.} other {تم استرجاع # إجابة كانت محفوظة على هذا الجهاز فقط.}}',
   'exam.profile.import.row.invalid_card': 'تعذّرت قراءة البطاقة: {errors}',
   'exam.profile.import.row.unsupported_format': 'بطاقات من نوع {format} لا تصير أسئلة اختبار.',
   'exam.profile.import.row.duplicate': 'هذا السؤال موجود في الورقة.',

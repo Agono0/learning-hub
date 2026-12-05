@@ -177,11 +177,18 @@ function stringSpans(source: string, base = 0): Span[] {
     }
     if (ch === "'" || ch === '"') {
       const quote = ch
+      // A JSX attribute value (`className="a b\n c"`) may legally span lines, and a long class
+      // list usually does. So may a quoted list someone pastes on its own, or after `(`, `,`, `:`
+      // or `[`. A quote that follows a word is prose (an apostrophe), where a newline still ends
+      // it, so a stray apostrophe cannot swallow the lines after it.
+      let before = i - 1
+      while (before >= 0 && /[ \t\r\n]/.test(source[before] as string)) before--
+      const multiline = before < 0 || '=(,:['.includes(source[before] as string)
       let j = i + 1
       while (j < source.length) {
         if (source[j] === '\\') j += 2
         else if (source[j] === quote) break
-        else if (source[j] === '\n') break
+        else if (source[j] === '\n' && !multiline) break
         else j++
       }
       push(i + 1, j)
@@ -239,7 +246,12 @@ function positionOf(source: string, index: number): { line: number; column: numb
 /** Every physical-direction utility in a source file, with line and column. */
 export function auditSource(source: string): DirectionFinding[] {
   const findings: DirectionFinding[] = []
-  for (const span of stringSpans(source)) {
+  const spans = stringSpans(source)
+  // A pasted class list has no string literal to find, so the text is audited as
+  // it stands: the direction page's whole input is a class list.
+  if (!spans.length && source.trim() !== '')
+    spans.push({ start: 0, end: source.length, text: source })
+  for (const span of spans) {
     const re = /\S+/g
     let m: RegExpExecArray | null
     while ((m = re.exec(span.text))) {

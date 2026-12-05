@@ -125,7 +125,7 @@ export function AccessOverviewView({
   const empty = data !== null && rows.length === 0
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-6">
+    <div className="mx-auto w-full max-w-5xl px-4 py-6">
       <PageHeader
         title={forMember ? t('access.overview.admin.heading') : t('access.overview.title')}
         subtitle={t('access.overview.subtitle')}
@@ -321,6 +321,6 @@ export function AccessOverviewView({
           })}
         </p>
       )}
-    </main>
+    </div>
   )
 }

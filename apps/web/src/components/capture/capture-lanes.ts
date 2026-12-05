@@ -26,5 +26,6 @@ export const COMPONENT_CAPTURE_LANES = [
   'cap-i18n',
   'cap-provenance',
   'cap-settings',
+  'l6-capture-triage-S6',
   'l6c-capture-surfaces',
 ] as const

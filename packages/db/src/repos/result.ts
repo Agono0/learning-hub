@@ -13,7 +13,7 @@ import {
   type LearnerResult,
   type ResultCriterion,
 } from '@learning-hub/core/grading'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { assignments, submissions } from '../schema'
 import { changesOf, releasedFeedbackOf } from './grading'
 import { markView, scaleView } from './marks'

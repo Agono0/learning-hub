@@ -112,6 +112,7 @@ import { ar as ar_fpf_forms_prefill } from './fpf-forms-prefill.ar'
 import { ar as ar_history_cap_S6_X } from './history-cap-S6-X.ar'
 import { ar as ar_history_company_S6_X } from './history-company-S6-X.ar'
 import { ar as ar_insights_method } from './insights-method.ar'
+import { ar as ar_interference_page } from './interference-page.ar'
 import { ar as ar_l1_editor_databases } from './l1-editor-databases.ar'
 import { ar as ar_l10a_arena_economy } from './l10a-arena-economy.ar'
 import { ar as ar_l10b_inbox_insights } from './l10b-inbox-insights.ar'
@@ -227,6 +228,7 @@ import { ar as ar_l9_courses_social } from './l9-courses-social.ar'
 import { ar as ar_l9b_tutor_attendance } from './l9b-tutor-attendance.ar'
 import { ar as ar_l9c_tutor_counter } from './l9c-tutor-counter.ar'
 import { ar as ar_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle.ar'
+import { ar as ar_lms_discussion } from './lms-discussion.ar'
 import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
 import { ar as ar_p2_page_building } from './p2-page-building.ar'
@@ -235,6 +237,8 @@ import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
 import { ar as ar_relation_edges_S6_X } from './relation-edges-S6-X.ar'
 import { ar as ar_relations_S6_X } from './relations-S6-X.ar'
+import { ar as ar_release_readiness } from './release-readiness.ar'
+import { ar as ar_reliability_panel } from './reliability-panel.ar'
 import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
 import { ar as ar_s39_settings_states } from './s39-settings-states.ar'
@@ -280,7 +284,9 @@ import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
 import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
 import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
+import { ar as ar_vault_items } from './vault-items.ar'
 import { ar as ar_vlt_epoch } from './vlt-epoch.ar'
+import { ar as ar_w2_diagnostics_space } from './w2-diagnostics-space.ar'
 import { ar as ar_wiring_S6_AE } from './wiring-S6-AE.ar'
 
 export const LANE_AR_MAPS: readonly Record<string, string>[] = [
@@ -393,6 +399,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_history_cap_S6_X,
   ar_history_company_S6_X,
   ar_insights_method,
+  ar_interference_page,
   ar_l1_editor_databases,
   ar_l10a_arena_economy,
   ar_l10b_inbox_insights,
@@ -508,6 +515,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l9b_tutor_attendance,
   ar_l9c_tutor_counter,
   ar_l9d_tutor_lifecycle,
+  ar_lms_discussion,
   ar_onboarding_tips_S6_G,
   ar_p1_designer_panels,
   ar_p2_page_building,
@@ -516,6 +524,8 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_quotes_library,
   ar_relation_edges_S6_X,
   ar_relations_S6_X,
+  ar_release_readiness,
+  ar_reliability_panel,
   ar_remedial_panel,
   ar_rfg_retrieval_page,
   ar_s39_settings_states,
@@ -561,6 +571,8 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_t7_ambient_resurface,
   ar_transport_panel,
   ar_tutor_page,
+  ar_vault_items,
   ar_vlt_epoch,
+  ar_w2_diagnostics_space,
   ar_wiring_S6_AE,
 ]

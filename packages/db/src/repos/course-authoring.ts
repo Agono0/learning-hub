@@ -31,7 +31,7 @@ import {
   type ItemReport,
   type ReportState,
 } from '@learning-hub/core/courses/item-report'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   courseChangelogEntries,
   courseFeedbackIssues,

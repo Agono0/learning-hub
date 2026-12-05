@@ -21,4 +21,6 @@ export const COMPONENT_SEARCH_LANES = [
   'l4c-search-links',
   'l4c-search-results',
   'l4c-search-share',
+  'l6-learning-capture',
+  's6b-search-library',
 ] as const

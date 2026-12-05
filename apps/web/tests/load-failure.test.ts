@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { inboxEmptyState } from '@learning-hub/core/capture/inbox-empty'
-import { loadFailureNotice } from '../src/lib/load-failure'
+import { loadFailureNotice, loadFailureText } from '../src/lib/load-failure'
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8')
 
@@ -149,5 +149,24 @@ describe('a failed load is not an empty page', () => {
     expect(errorBranch).toBeGreaterThan(0)
     expect(emptyBranch).toBeGreaterThan(0)
     expect(errorBranch).toBeLessThan(emptyBranch)
+  })
+})
+
+describe('a failure sentence ends in exactly one period', () => {
+  it('the shared sentence already carries its own full stop', () => {
+    const text = loadFailureText(Object.assign(new Error('boom'), { status: 500 }), 'this')
+    expect(text.endsWith('.')).toBe(true)
+    expect(text).not.toContain('..')
+  })
+
+  it('no screen adds a second period after the sentence it interpolates', () => {
+    // `{someError}.` is the doubled period: the sentence already ends in one, so the screen must
+    // start its follow-up clause with a space and no full stop of its own.
+    for (const file of [
+      '../src/components/PlatformRuntimeSurfacePanel.tsx',
+      '../src/components/PlatformOutboxSection.tsx',
+    ]) {
+      expect(read(file), file).not.toMatch(/\{[A-Za-z]*[Ee]rror\}\./)
+    }
   })
 })

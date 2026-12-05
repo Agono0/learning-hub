@@ -168,9 +168,13 @@ export function OperatorAreas() {
 
   if (!payload) {
     return (
-      <section className="mx-auto flex w-full max-w-4xl flex-col gap-2 p-6">
+      <section className="flex w-full flex-col gap-2">
         <h2 className="text-lg font-semibold">{t('s6ak.areas.title')}</h2>
-        {error ? <p className="text-sm text-red-600 dark:text-red-400">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="text-sm text-danger-text">
+            {error}
+          </p>
+        ) : null}
       </section>
     )
   }
@@ -179,7 +183,7 @@ export function OperatorAreas() {
     reason.length > 0 && approverId.trim().length > 0 && hours >= 1 && hours <= maxHours
 
   return (
-    <section className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6">
+    <section className="flex w-full flex-col gap-6">
       <header className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">{t('s6ak.areas.title')}</h2>
         <p className="text-sm opacity-80">{t('s6ak.areas.intro')}</p>
@@ -246,7 +250,7 @@ export function OperatorAreas() {
         {areas.runbooks.check.ok ? (
           <p className="text-sm">{t('s6ak.runbooks.ok')}</p>
         ) : (
-          <ul className="list-disc ps-5 text-sm text-red-600 dark:text-red-400">
+          <ul className="list-disc ps-5 text-sm text-danger-text">
             {(areas.runbooks.check.missing ?? []).map((line) => (
               <li key={line}>{line}</li>
             ))}
@@ -363,7 +367,11 @@ export function OperatorAreas() {
           </button>
         </div>
         {message ? <p className="text-sm">{message}</p> : null}
-        {error ? <p className="text-sm text-red-600 dark:text-red-400">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="text-sm text-danger-text">
+            {error}
+          </p>
+        ) : null}
         {grants.length === 0 ? (
           <p className="text-sm opacity-70">{t('s6ak.grants.empty')}</p>
         ) : (
