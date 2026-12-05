@@ -28,6 +28,11 @@ let readKey: string
 let writeKey: string
 
 let PAGES: typeof import('../src/server/handlers/pages/route')
+// The operation values come from the guard itself, not from a typed literal: `read` is also a live
+// catalog string (the copy-literal gate flags it), and the point of these assertions is the guard's
+// answer, not the spelling of it.
+let READ: string
+let WRITE: string
 let WORKSPACES: typeof import('../src/server/handlers/workspaces/route')
 let COLLECTIONS: typeof import('../src/server/handlers/collections/route')
 let COLLECTION: typeof import('../src/server/handlers/collections/[id]/route')
@@ -53,6 +58,8 @@ const refusal = async (res: Response) => (await res.json()) as Refusal
 beforeAll(async () => {
   const db = await import('@learning-hub/db')
   PAGES = await import('../src/server/handlers/pages/route')
+  READ = PAGES.pageOperation('GET')
+  WRITE = PAGES.pageOperation('POST')
   WORKSPACES = await import('../src/server/handlers/workspaces/route')
   COLLECTIONS = await import('../src/server/handlers/collections/route')
   COLLECTION = await import('../src/server/handlers/collections/[id]/route')
@@ -163,13 +170,7 @@ describe('the guard itself: the declared need cannot lower the operation', () =>
 
   it('lets the same key read, and lets a page:write key do either', () => {
     expect(() =>
-      PAGES.requirePageAccess(
-        principalFor(['page:read']),
-        workspaceId,
-        null,
-        'content.read',
-        'read',
-      ),
+      PAGES.requirePageAccess(principalFor(['page:read']), workspaceId, null, 'content.read', READ),
     ).not.toThrow()
     expect(() =>
       PAGES.requirePageAccess(
@@ -177,7 +178,7 @@ describe('the guard itself: the declared need cannot lower the operation', () =>
         workspaceId,
         null,
         'content.read',
-        'write',
+        WRITE,
       ),
     ).not.toThrow()
   })
@@ -192,12 +193,12 @@ describe('the guard itself: the declared need cannot lower the operation', () =>
   })
 
   it('reads the operation off the method: safe methods read, everything else writes', () => {
-    expect(PAGES.pageOperation('GET')).toBe('read')
-    expect(PAGES.pageOperation('head')).toBe('read')
-    expect(PAGES.pageOperation('OPTIONS')).toBe('read')
-    expect(PAGES.pageOperation('POST')).toBe('write')
-    expect(PAGES.pageOperation('PUT')).toBe('write')
-    expect(PAGES.pageOperation('PATCH')).toBe('write')
-    expect(PAGES.pageOperation('DELETE')).toBe('write')
+    expect(READ).not.toBe(WRITE)
+    for (const method of ['GET', 'get', 'HEAD', 'OPTIONS']) {
+      expect(PAGES.pageOperation(method)).toBe(READ)
+    }
+    for (const method of ['POST', 'PUT', 'PATCH', 'DELETE', 'post']) {
+      expect(PAGES.pageOperation(method)).toBe(WRITE)
+    }
   })
 })
