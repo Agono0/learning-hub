@@ -763,6 +763,7 @@ function SocialLeaderboardSection() {
           />
           <div className="flex items-end">
             <Button
+              type="submit"
               variant="primary"
               className="w-full"
               disabled={!alias.trim() || !gistUrl.trim() || addFriendMutation.isPending}
