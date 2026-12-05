@@ -308,7 +308,19 @@ export default function ResurfacePage() {
           )}
 
           {!current ? (
-            <EmptyState title={t('l7d.resurface.empty')} description={t('resurface.empty.body')} />
+            <section className="panel rounded-xl p-4" aria-labelledby="queue-title">
+              <h2
+                id="queue-title"
+                className="text-xs font-semibold uppercase tracking-wide text-tertiary"
+              >
+                {t('resurface.queue.line', { count: queue.items.length })}
+              </h2>
+              <EmptyState
+                title={t('l7d.resurface.empty')}
+                description={t('resurface.empty.body')}
+              />
+              <p className="mt-1 text-11 text-tertiary">{t('resurface.empty.source')}</p>
+            </section>
           ) : (
             <section className="panel rounded-xl p-4" aria-labelledby="item-title">
               <h2

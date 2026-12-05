@@ -6,6 +6,7 @@
 export const en: Record<string, string> = {
   'shell.nav.home': 'Dashboard',
   'shell.nav.review': 'Review',
+  'shell.nav.review-ahead': 'Review ahead',
   'shell.nav.courses': 'Courses',
   'shell.nav.reading': 'Reading',
   'shell.nav.chunks': 'Chunks',

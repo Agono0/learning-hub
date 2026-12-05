@@ -1,6 +1,7 @@
 export const ar: Record<string, string> = {
   'shell.nav.home': 'لوحة التحكم',
   'shell.nav.review': 'المراجعة',
+  'shell.nav.review-ahead': 'المراجعة المبكرة',
   'shell.nav.courses': 'المقررات',
   'shell.nav.reading': 'القراءة',
   'shell.nav.chunks': 'مقاطع القراءة',
