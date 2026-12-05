@@ -350,6 +350,7 @@ export const ar: Record<string, string> = {
     'يمسح هذا {cards} من مؤشرات البطاقات و{bullets} من مؤشرات النقاط. تبقى الملاحظات والبطاقات، ويذهب المؤشر وحده، ولا يمكن التراجع.',
   'diagnostics.links.confirm.action': 'امسح المؤشرات',
   'diagnostics.links.fix': 'امسح الروابط الميتة',
+  'diagnostics.links.recordMore': 'و{count} غيرها',
   'diagnostics.links.fixing': 'جار المسح',
   'diagnostics.links.recheck': 'افحص مرة أخرى',
   'diagnostics.links.fixed': 'ما فعله الإصلاح',
