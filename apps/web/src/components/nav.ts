@@ -532,6 +532,8 @@ export const NAV: NavGroup[] = [
       // Filed with the discovery screens rather than the create/analyze tools. Both groups collapse,
       // so this is about where a maintainer looks for it, not about reaching it in one click.
       { href: '/diagnostics', label: 'Diagnostics', icon: FileWarning, shortLabel: 'Diag' },
+      // The reliability screen (error budgets, outage rules, nightly runs) was reachable only by typing its path.
+      { href: '/diagnostics/reliability', label: 'Reliability', icon: HeartPulse },
     ],
   },
   {
