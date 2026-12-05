@@ -68,6 +68,10 @@ export const MEMBERS = [
   'check:numbers',
   'check:plural-args',
   'check:arabic',
+  // The gate's own test, which existed since the check did and was run by nothing - which is how a
+  // check that read 582 single-locale files and found nothing kept passing. It runs under tsx
+  // because it loads the lane modules themselves, not a fixture.
+  'check:arabic:test',
   'check:client-graph',
   'check:shim-exports',
   'check:touch-targets',

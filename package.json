@@ -107,6 +107,7 @@
     "check:translators": "node scripts/check-translator-construction.mjs",
     "check:translators:test": "node --test scripts/check-translator-construction.test.mjs",
     "check:arabic": "tsx scripts/check-arabic-quality.mjs",
+    "check:arabic:test": "tsx --test scripts/check-arabic-quality.test.mjs",
     "measure:tanwin": "tsx scripts/measure-arabic-tanwin.mjs",
     "test:ux-shots": "node --test scripts/ux-shots.test.mjs",
     "test:vendor-sqlite-wasm": "node --test scripts/vendor-sqlite-wasm.test.mjs",
