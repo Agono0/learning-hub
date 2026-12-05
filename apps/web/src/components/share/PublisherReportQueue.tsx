@@ -138,21 +138,20 @@ export function PublisherReportQueue({ channelId }: PublisherReportQueueProps) {
           <span className="text-xs text-secondary" data-testid="report-queue-range">
             {t('l11b.report.queue.range', { from: first, to: last, total: page.total })}
           </span>
+          {/* Each control is drawn only when it goes somewhere. A disabled ghost button in this
+              kit renders at the same weight as an enabled one (rendered and measured), so an inert
+              "Previous" would read as a live link on the first page. */}
           <span className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              disabled={!hasPrev}
-              onClick={() => setOffset(Math.max(0, page.offset - step))}
-            >
-              {t('l11b.report.queue.prev')}
-            </Button>
-            <Button
-              variant="ghost"
-              disabled={!hasNext}
-              onClick={() => setOffset(page.offset + step)}
-            >
-              {t('l11b.report.queue.next')}
-            </Button>
+            {hasPrev && (
+              <Button variant="ghost" onClick={() => setOffset(Math.max(0, page.offset - step))}>
+                {t('l11b.report.queue.prev')}
+              </Button>
+            )}
+            {hasNext && (
+              <Button variant="ghost" onClick={() => setOffset(page.offset + step)}>
+                {t('l11b.report.queue.next')}
+              </Button>
+            )}
           </span>
         </div>
       )}

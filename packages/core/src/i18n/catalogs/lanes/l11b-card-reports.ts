@@ -31,7 +31,7 @@ export const en: Record<string, string> = {
   'l11b.report.queue.empty': 'No open reports on this deck.',
   'l11b.report.queue.count': '{count, plural, =0 {No reports} one {# report} other {# reports}}',
   'l11b.report.queue.total':
-    '{total, plural, =0 {No open reports on this channel} one {# open report on this channel} other {# open reports on this channel}}',
+    '{total, plural, =0 {No open reports on this deck} one {# open report on this deck} other {# open reports on this deck}}',
   'l11b.report.queue.range': 'Showing cards {from}\u2013{to} of {total}',
   'l11b.report.queue.prev': 'Previous',
   'l11b.report.queue.next': 'Next',
