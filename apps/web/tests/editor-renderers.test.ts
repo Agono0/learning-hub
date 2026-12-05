@@ -30,6 +30,38 @@ describe('CalloutBlock', () => {
     expect(html).toContain('<strong>bold</strong>')
   })
 
+  it('a "-" fold starts closed: header and toggle, no body, aria-expanded false', () => {
+    const html = render({
+      kind: 'callout',
+      calloutKind: 'tip',
+      title: 'Hidden',
+      body: 'secret body',
+      fold: '-',
+    })
+    expect(html).toContain('Hidden')
+    expect(html).not.toContain('secret body')
+    expect(html).toContain('aria-expanded="false"')
+    expect(html).toContain('Expand callout')
+  })
+
+  it('a "+" fold starts open with the body shown and a collapse toggle', () => {
+    const html = render({
+      kind: 'callout',
+      calloutKind: 'tip',
+      title: 'Shown',
+      body: 'visible body',
+      fold: '+',
+    })
+    expect(html).toContain('visible body')
+    expect(html).toContain('aria-expanded="true"')
+    expect(html).toContain('Collapse callout')
+  })
+
+  it('a callout with no fold marker has no toggle', () => {
+    const html = render({ kind: 'callout', calloutKind: 'tip', title: '', body: 'x' })
+    expect(html).not.toContain('aria-expanded')
+  })
+
   it('falls back to note for an unknown kind', () => {
     const html = render({ kind: 'callout', calloutKind: 'abstract', title: '', body: 'x' })
     expect(html).toContain('Note')
