@@ -192,7 +192,7 @@ export function TagPane() {
           />
           <span className="text-sm text-strong">{tag.name}</span>
           <span className="text-xs text-tertiary">
-            {t('tags.count', { count: String(tag.count ?? 0) })}
+            {t('tags.count', { count: tag.count ?? 0 })}
           </span>
         </button>
         <Button
@@ -315,7 +315,7 @@ export function TagPane() {
       {selected && view ? (
         <section className="rounded-lg border border-border p-3" aria-label={t('tags.view.usages')}>
           <h2 className="mb-2 text-sm font-medium text-strong">
-            {selected.name} — {t('tags.view.total', { total: String(view.total) })}
+            {selected.name} — {t('tags.view.total', { total: view.total })}
           </h2>
           <ul className="flex flex-col gap-1">
             {view.items.map((item) => (

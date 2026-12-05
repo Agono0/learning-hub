@@ -336,6 +336,61 @@ const SWEPT = [
   'vault.files.orphansButton',
   'vault.files.orphansTitle',
   'vault.import.unresolved',
+  // batch 1 of the count transform: the vault and security lane (l5-security-vault).
+  'privatevault.field.passphraseHint',
+  'privatevault.error.short',
+  'privatevault.unlock.notice',
+  'privatevault.settings.seconds',
+  'privatevault.settings.minutes',
+  'audit.count',
+  'roles.role.capCount',
+  'sessions.warn.minutes',
+  'sessions.endAll.confirm',
+  'sessions.endAll.done',
+  'sessions.capped',
+  'quarantine.row.transitions',
+  'quarantine.stuck',
+  'stepup.state.allowed',
+  'stepup.attempts',
+  'health.count.reused',
+  'health.count.weak',
+  'health.count.old',
+  'tokens.field.expiryOption',
+  'tokens.expiry.days',
+  'tokens.used.minutes',
+  'tokens.used.hours',
+  'tokens.used.days',
+  // batch 2 of the count transform: the pages, graph, comments and collections lane (l2-pages-graph).
+  'comments.bulk.confirm',
+  'share.inheritance.restore.confirm',
+  'guest.badge',
+  'canvas.minimap.summary',
+  'tags.count',
+  'tags.view.total',
+  'workflow.review.overdue',
+  'workflow.freshness.days',
+  'workflow.freshness.outdated',
+  'collections.count',
+  'collections.hidden',
+  'collections.removed',
+  'duplicate.done',
+  // batch 3 of the count transform: the collaboration, metrics and path lane (l2-pages-collab).
+  'synthesis.count',
+  'synthesis.pair',
+  'path.steps',
+  'path.mastered',
+  'path.plan-count',
+  'sync.clear-warning',
+  'metrics.pages',
+  'metrics.components',
+  'metrics.topic-row',
+  'metrics.pairs',
+  'metrics.singletons',
+  'metrics.bridge-row',
+  'report.pair',
+  'index.build.progress',
+  'backup.workspace.restored',
+  'a11y.panel.total',
 ]
 
 const arabic = (key: string): string => {
@@ -537,6 +592,64 @@ describe('swept Arabic count messages', () => {
     expect(say('collab.presence.tabs', 2)).toBe('علامتا تبويب')
     expect(say('collab.search.export.too-many', 2)).toContain('على صفين')
   })
+  it('agrees the noun in the vault and security lane', () => {
+    expect(say('privatevault.settings.minutes', 2)).toBe('دقيقتان')
+    expect(say('privatevault.settings.minutes', 11)).toBe('11 دقيقة')
+    expect(say('privatevault.settings.minutes', 100)).toBe('100 دقيقة')
+    expect(say('privatevault.settings.seconds', 3)).toBe('3 ثوانٍ')
+    expect(say('privatevault.error.short', 2)).toBe('استخدم حرفين على الأقل.')
+    expect(say('privatevault.error.short', 11)).toBe('استخدم 11 حرفًا على الأقل.')
+    expect(say('audit.count', 2)).toBe('حدثان')
+    expect(say('audit.count', 11)).toBe('11 حدثًا')
+    expect(say('audit.count', 100)).toBe('100 حدث')
+    expect(say('roles.role.capCount', 3)).toBe('3 قدرات')
+    expect(say('sessions.endAll.done', 2)).toBe('أُنهيت جلستان.')
+    expect(say('sessions.capped', 11)).toBe('تُعرض أحدث 11 جلسة، ولا تُعرض الأقدم.')
+    expect(say('quarantine.stuck', 11)).toBe(
+      '11 ملفًا ينتظر أطول مما يسمح به الطابور. لم يُشغَّل فحصه.',
+    )
+    expect(say('stepup.attempts', 2)).toBe('بقيت محاولتان قبل أن يُقفل هذا الإجراء.')
+    expect(say('health.count.reused', 3)).toBe('3 مكرّرة')
+    expect(say('health.count.old', 11)).toBe('11 قديمًا')
+    expect(say('tokens.field.expiryOption', 2)).toBe('يومان')
+    expect(say('tokens.expiry.days', 0)).toBe('انتهت المدة')
+    expect(say('tokens.used.minutes', 0)).toBe('استُخدم الآن')
+  })
+
+  it('agrees the noun in the pages, graph and collections lane', () => {
+    expect(say('comments.bulk.confirm', 2)).toBe('هل تريد حل سلسلتين؟')
+    expect(say('comments.bulk.confirm', 11)).toBe('هل تريد حل 11 سلسلة؟')
+    expect(say('share.inheritance.restore.confirm', 3)).toBe(
+      'هل تريد استعادة الوراثة وتغيير 3 صفوف؟',
+    )
+    expect(say('guest.badge', 3)).toBe('ضيف، 3 صفحات')
+    expect(say('canvas.minimap.summary', 2)).toBe('عنصران عند 7٪')
+    expect(say('tags.count', 2)).toBe('استخدامان')
+    expect(say('tags.count', 100)).toBe('100 استخدام')
+    expect(say('workflow.review.overdue', 2)).toBe('كان الاستحقاق 7، متأخرة بيومين.')
+    expect(say('workflow.freshness.days', 11)).toBe('11 يومًا')
+    expect(say('workflow.freshness.outdated', 3)).toBe('تجاوزت موعد مراجعتها بـ 3 أيام.')
+    expect(say('collections.count', 2)).toBe('ملاحظتان')
+    expect(say('collections.hidden', 11)).toBe('11 ملاحظة لا يمكنك قراءتها')
+    expect(say('collections.removed', 0)).toBe('لا ملاحظات محذوفة')
+    expect(say('duplicate.done', 2)).toBe('تم تكرار صفحتين.')
+  })
+
+  it('agrees the noun in the collaboration, metrics and path lane', () => {
+    expect(say('path.steps', 2)).toBe('خطوتان')
+    expect(say('path.steps', 11)).toBe('11 خطوة')
+    expect(say('metrics.pairs', 3)).toBe('3 أزواج')
+    expect(say('metrics.pairs', 11)).toBe('11 زوجًا')
+    expect(say('metrics.components', 2)).toBe('مجموعتان منفصلتان')
+    expect(say('metrics.singletons', 2)).toBe('صفحتان وحدهما')
+    expect(say('report.pair', 2)).toBe('7 و7 يشتركان في جارين')
+    expect(say('a11y.panel.total', 2)).toBe('ملاحظتان')
+    expect(say('backup.workspace.restored', 0)).toBe('لم تُستعد أي صفحة.')
+    expect(say('index.build.progress', 2)).toBe('7 من صفحتين')
+    expect(say('sync.clear-warning', 11)).toBe('مسح بيانات الموقع الآن يفقد 11 تعديلًا لم يُرسل.')
+    expect(say('synthesis.count', 2)).toBe('زوجان يشتركان في جيران دون رابط')
+  })
+
   it('agrees the noun in the s4l audio-commute studio', () => {
     expect(say('s4l.audio-commute.graded', 1)).toBe('قُيّمت بطاقة واحدة دون استخدام يديك.')
     expect(say('s4l.audio-commute.graded', 2)).toBe('قُيّمت بطاقتان دون استخدام يديك.')
@@ -554,9 +667,7 @@ describe('swept Arabic count messages', () => {
     expect(say('s4l.audio-commute.gradeFailed', 100)).toBe(
       'تعذّرت جدولة 100 بطاقة (ربما حُذفت البطاقة؟)',
     )
-    expect(say('s4l.audio-commute.tmrQueued', 1)).toBe(
-      'أُضيفت بطاقة واحدة إلى إعادة النوم الليلة',
-    )
+    expect(say('s4l.audio-commute.tmrQueued', 1)).toBe('أُضيفت بطاقة واحدة إلى إعادة النوم الليلة')
     expect(say('s4l.audio-commute.tmrQueued', 100)).toBe('أُضيفت 100 بطاقة إلى إعادة النوم الليلة')
   })
 })
