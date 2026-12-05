@@ -23,12 +23,14 @@ const body = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  // The schedule carries the destination, a path on the server, so reading it is a settings read.
+  const workspaceId = pageScope(req, 'settings.workspace')
   return Response.json({ schedule: getBackupSchedule(workspaceId) })
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  // Changing when, where and how many backups are kept is a workspace setting.
+  const workspaceId = pageScope(req, 'settings.workspace')
   const input = await readJson(req, body)
   if (input.keep !== undefined) {
     const keep = validateKeep(input.keep)

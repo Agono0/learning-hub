@@ -25,7 +25,9 @@ import {
 const bodySchema = z.object({ source: z.string() }).strict()
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  // The source is a path on the server and the plan reads it, so this both probes the filesystem
+  // and discloses the contents of whatever backup it is pointed at.
+  const workspaceId = pageScope(req, 'settings.workspace')
   const { source } = await readJson(req, bodySchema)
   const { readFile } = await nodeFs()
   const nodePath = await loadPath()
