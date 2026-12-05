@@ -100,6 +100,37 @@ export function CardiacCoherenceHUD({
 
   const StateIcon = autonomicLabels.icon
 
+  /**
+   * With no intervals and no override there is nothing to read. `calculateHrvMetrics` answers a
+   * placeholder baseline for an empty stream, and rendering that as a gauge would put a made-up
+   * heart rate on screen — so the HUD says it has no signal instead of showing numbers.
+   */
+  const hasSignal =
+    metricsOverride?.coherenceRatio !== undefined ||
+    interBeatIntervals.filter((v) => Number.isFinite(v)).length >= 2
+  if (!hasSignal) {
+    return (
+      <MotionSurface
+        id="hud.cardiac-coherence"
+        className={cx(
+          'relative overflow-hidden rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/80 dark:bg-slate-900/80 p-5 shadow-xl backdrop-blur-md',
+          className,
+        )}
+      >
+        <div className="flex items-center gap-3">
+          <Heart className="h-5 w-5 text-tertiary" aria-hidden />
+          <div>
+            <p className="text-sm font-semibold text-strong">No heart-rate signal</p>
+            <p className="text-xs text-tertiary">
+              This panel needs a real pulse source (a sensor or a tap series). Nothing here is
+              estimated from breathing, so nothing is shown.
+            </p>
+          </div>
+        </div>
+      </MotionSurface>
+    )
+  }
+
   // SVG circular arc parameters (radius 36, circumference ~226.2)
   const radius = 36
   const circumference = 2 * Math.PI * radius

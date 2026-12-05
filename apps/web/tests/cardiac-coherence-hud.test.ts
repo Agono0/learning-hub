@@ -32,6 +32,15 @@ describe('CardiacCoherenceHUD Component', () => {
     expect(html).toContain('Cognitive Readiness Score:')
   })
 
+  it('says it has no signal instead of showing a placeholder reading', () => {
+    // With no intervals the engine answers a placeholder baseline; rendering that as a gauge
+    // would put a heart rate on screen that nothing observed.
+    const html = renderToString(React.createElement(CardiacCoherenceHUD, {}))
+    expect(html).toContain('No heart-rate signal')
+    expect(html).not.toContain('BPM:')
+    expect(html).not.toContain('Cognitive Readiness Score:')
+  })
+
   it('renders studio button action when onOpenStudio is provided', () => {
     const html = renderToString(
       React.createElement(CardiacCoherenceHUD, {

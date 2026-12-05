@@ -206,7 +206,7 @@ export default function PhysiologyPage() {
       <PageHeader
         icon={<Activity className="h-6 w-6 text-indigo-400" />}
         title="Physiology & Autonomic Resonance"
-        subtitle="Cardiac coherence, 0.1 Hz baroreflex breathing, sleep, and physiological readiness."
+        subtitle="Paced breathing at 0.1 Hz, sleep, and the physiology you log yourself."
       />
 
       {/* A log that failed to load is not an empty log: every panel below would read
