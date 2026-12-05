@@ -12,6 +12,9 @@
  *   writes: [{ state: 'delete', method: 'POST', path: '/api/cards/bulk',
  *              where: (body) => body.mode === 'apply' && body.action?.action === 'delete' }]
  *
+ * A write the preset means to be REFUSED says `expectStatus: 400`; it then passes only when the
+ * request was sent and answered with exactly that status.
+ *
  * shoot.mjs reads the fixture's recorded calls after the shot and fails the run when a declared
  * write was never sent, was refused (status 400 or above), or did not match `where`. A preset that
  * reads only the UI says `readOnly: true`, which states it makes no write claim and which `lint`
@@ -59,30 +62,67 @@ export function lintPreset(name, preset) {
     )
   if (declared && preset.readOnly === true)
     problems.push(`${name}: declares both \`writes\` and \`readOnly\``)
+  // `readOnly: true` says the preset makes no write claim, so the same scan that demands `writes`
+  // must refuse it when the source presses a write control or claims a write. Without this it is a
+  // bypass: set it, and a preset that deletes things passes with nothing asserted.
+  if (preset.readOnly === true && (presses.length || claims.length))
+    problems.push(
+      `${name}: is marked \`readOnly: true\` but presses a write control (${presses.length}) or claims a write (${claims.length}). ` +
+        'Declare the `writes` it asserts instead.',
+    )
   for (const w of preset.writes || []) {
     if (!w.method || !w.path) problems.push(`${name}: a \`writes\` entry needs a method and a path`)
   }
   return problems
 }
 
-/** The declared writes that the recorded calls do not back, for the state being shot. */
+/** Does a recorded call satisfy a declared write? */
+function matches(w, c) {
+  return c.method === w.method && c.path === w.path && (!w.where || w.where(c.body))
+}
+
+/**
+ * What the recorded calls fail to back for the state being shot, three ways:
+ *  - declared but never sent: no recorded call matches the declared write;
+ *  - declared and sent, but refused: every matching call came back 400 or above, which is not a write
+ *    that happened;
+ *  - sent but undeclared: a non-GET call this state made that no declared write covers, so a write
+ *    happened that the preset never said it asserts.
+ * The undeclared check runs for any preset that declares `writes` or `readOnly: true`; a `readOnly`
+ * preset that sends any non-GET request fails here too.
+ */
 export function unbackedWrites(preset, state, calls) {
   const failures = []
-  for (const w of preset.writes || []) {
-    if (w.state && w.state !== state) continue
+  const declared = (preset.writes || []).filter((w) => !w.state || w.state === state)
+  for (const w of declared) {
     if (calls === null) {
       failures.push(
         `write ${w.method} ${w.path}: the page records no requests (expose window.__harnessCalls), so this write cannot be asserted`,
       )
       continue
     }
-    const sent = calls.filter(
-      (c) => c.method === w.method && c.path === w.path && (!w.where || w.where(c.body)),
-    )
+    const sent = calls.filter((c) => matches(w, c))
     if (sent.length === 0)
       failures.push(`write ${w.method} ${w.path}: no matching request was sent (${calls.length} recorded)`)
-    else if (!sent.some((c) => c.status === undefined || c.status < 400))
+    else if (w.expectStatus !== undefined) {
+      // A refusal the preset means to provoke: the request must have been sent AND answered with
+      // exactly this status, so a refusal that never came (or came as another status) fails.
+      if (!sent.some((c) => c.status === w.expectStatus))
+        failures.push(
+          `write ${w.method} ${w.path}: expected status ${w.expectStatus}, got ${sent.map((c) => c.status)}`,
+        )
+    } else if (!sent.some((c) => c.status === undefined || c.status < 400))
       failures.push(`write ${w.method} ${w.path}: every matching request was refused (${sent.map((c) => c.status)})`)
+  }
+  const checked = (preset.writes && preset.writes.length > 0) || preset.readOnly === true
+  if (checked && calls !== null) {
+    for (const c of calls) {
+      if (c.method === 'GET') continue
+      if (!declared.some((w) => matches(w, c)))
+        failures.push(
+          `write ${c.method} ${c.path} was sent (status ${c.status}) but no \`writes\` entry declares it for state "${state}"`,
+        )
+    }
   }
   return failures
 }
