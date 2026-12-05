@@ -63,6 +63,13 @@ const ROWS: Row[] = [
   },
   { type: 'code', text: 'const cups = 2', props: { language: 'ts' }, shows: 'const cups = 2' },
   { type: 'divider', text: '', shows: '<hr', structural: true },
+  {
+    type: 'card_embed',
+    text: '',
+    props: { cardId: 'card_fixture', displayText: 'Cell membrane card' },
+    shows: 'Cell membrane card',
+    structural: true,
+  },
   { type: 'equation', text: '', props: { tex: 'E = mc^2' }, shows: 'E = mc^2', structural: true },
   {
     type: 'image',
@@ -156,12 +163,13 @@ function build(rows: Row[]): Block[] {
 const READER_STRINGS: Record<string, string> = {
   'publish.reader.copyHeading': 'Copy a link to this heading',
   'publish.reader.widget': 'This part of the page is not shown to visitors.',
+  'publish.reader.cardEmbedMissing': 'Card embed (card not loaded)',
 }
 const t = (key: string) => READER_STRINGS[key] ?? key
 
 /** What `/pages/print` puts on paper. */
 function printed(blocks: readonly Block[]): string {
-  return renderToStaticMarkup(h(PrintBlocks, { blocks, locale: 'en' }))
+  return renderToStaticMarkup(h(PrintBlocks, { blocks, locale: 'en', t }))
 }
 
 /** What `/p/<token>` shows a visitor, through the same shaping the route uses. */
@@ -184,6 +192,27 @@ function visitor(blocks: readonly Block[]): string {
     h(ReaderBlocks, { blocks: view.blocks, address: `/p/${TOKEN}`, t, locale: 'en' }),
   )
 }
+
+describe('a card embed reads on paper and to a visitor', () => {
+  // The block points at a card by id and holds no text of its own, so both readings used to print
+  // nothing at all for it: a reader saw a gap and could not tell whether the author wrote nothing
+  // there or the renderer dropped it.
+  const missing = READER_STRINGS['publish.reader.cardEmbedMissing']
+
+  it("prints the author's own words when they exist", () => {
+    const blocks = build([
+      { type: 'card_embed', text: '', props: { cardId: 'card_fixture', displayText: 'Cell membrane card' }, shows: '' },
+    ])
+    expect(printed(blocks)).toContain('Cell membrane card')
+    expect(visitor(blocks)).toContain('Cell membrane card')
+  })
+
+  it('names the block when the card is not loaded and the author wrote nothing', () => {
+    const blocks = build([{ type: 'card_embed', text: '', props: { cardId: 'card_fixture' }, shows: '' }])
+    expect(printed(blocks)).toContain(missing)
+    expect(visitor(blocks)).toContain(missing)
+  })
+})
 
 describe('one page, three readings', () => {
   it('has a fixture row for every kind the registry carries', () => {
