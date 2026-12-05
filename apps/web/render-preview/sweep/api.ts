@@ -114,7 +114,15 @@ const server = createServer(async (req, res) => {
       headers.set('sec-fetch-site', 'same-origin')
     }
     const init: RequestInit = { method: req.method, headers }
-    if (req.method !== 'GET' && req.method !== 'HEAD') init.body = await readBody(req)
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      // A Node Buffer is a Uint8Array view; RequestInit wants a BodyInit, and the view's
+      // backing store is not narrow enough for the DOM types, so hand it the bytes themselves.
+      const body = await readBody(req)
+      init.body = body.buffer.slice(
+        body.byteOffset,
+        body.byteOffset + body.byteLength,
+      ) as ArrayBuffer
+    }
     const request = new Request(ORIGIN + url.pathname + url.search, init)
     const out: Response = await handler(request, { params: Promise.resolve(hit.params) })
     const outHeaders: Record<string, string | string[]> = {}
