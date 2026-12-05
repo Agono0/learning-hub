@@ -71,6 +71,8 @@ export const en: Record<string, string> = {
   'cards.browser.preview.missing':
     '{n, plural, one {# no longer exists.} other {# no longer exist.}}',
   'cards.browser.pageSize': 'Cards per page',
+  'cards.browser.page.prev': 'Previous page',
+  'cards.browser.page.next': 'Next page',
   'cards.browser.pageSizeClamped':
     'You asked for {asked}; this page shows {showing}, which is the most one read returns.',
   'cards.browser.preview.coverage':

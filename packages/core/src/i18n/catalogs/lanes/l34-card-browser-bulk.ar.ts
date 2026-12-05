@@ -64,6 +64,8 @@ export const ar: Record<string, string> = {
   'cards.browser.preview.missing':
     '{n, plural, zero {لا بطاقات لم تعد موجودة} one {بطاقة واحدة لم تعد موجودة} two {بطاقتان لم تعودا موجودتين} few {# بطاقات لم تعد موجودة} many {# بطاقة لم تعد موجودة} other {# بطاقة لم تعد موجودة}}',
   'cards.browser.pageSize': 'البطاقات في الصفحة',
+  'cards.browser.page.prev': 'الصفحة السابقة',
+  'cards.browser.page.next': 'الصفحة التالية',
   'cards.browser.pageSizeClamped':
     'طلبت {asked}؛ تعرض هذه الصفحة {showing}، وهو أقصى ما تعيده قراءة واحدة.',
   'cards.browser.preview.coverage':

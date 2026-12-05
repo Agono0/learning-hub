@@ -200,6 +200,16 @@ export function CardBrowser() {
   )
 
   const rows = page.data?.cards ?? []
+  // The server clamps a page size it will not serve and echoes the one it used, so paging follows
+  // the page that actually came back rather than the number the reader typed (#2796).
+  const pageStep = page.data?.pageSize ?? pageSize
+  // A floor total is a lower bound, so the end is only known when the answer is exact, or when a
+  // page came back short.
+  const hasNextPage = page.data
+    ? page.data.totalIsFloor
+      ? rows.length >= pageStep
+      : page.data.total > offset + pageStep
+    : false
   const visible = rows.map((row) => String(row.id))
   /** Selected cards that are not on this page, so a selection is never silently bigger than it looks. */
   const hiddenSelected = hiddenSelectedCount(selection.ids, visible)
@@ -795,15 +805,17 @@ export function CardBrowser() {
       <div className="flex gap-2">
         <button
           className="btn-ghost"
+          aria-label={t('cards.browser.page.prev')}
           disabled={offset === 0}
-          onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+          onClick={() => setOffset(Math.max(0, offset - pageStep))}
         >
           ‹
         </button>
         <button
           className="btn-ghost"
-          disabled={(page.data?.total ?? 0) <= offset + PAGE_SIZE}
-          onClick={() => setOffset(offset + PAGE_SIZE)}
+          aria-label={t('cards.browser.page.next')}
+          disabled={!hasNextPage}
+          onClick={() => setOffset(offset + pageStep)}
         >
           ›
         </button>
