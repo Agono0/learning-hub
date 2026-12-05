@@ -30,7 +30,6 @@
     "apps/web/src/components/forms/FormResponses.tsx|l7.forms.responses.partial|count",
     "apps/web/src/components/marketplace/MarketplaceDetail.tsx|marketplace.preview.body|n",
     "apps/web/src/components/planner/CloseDaySheet.tsx|planner.day.closeDeferred|count",
-    "apps/web/src/components/planner/CloseDaySheet.tsx|planner.day.closeFlagged|count",
     "apps/web/src/components/planner/CloseDaySheet.tsx|planner.day.closeReplanDone|count",
     "apps/web/src/components/planner/DayBanners.tsx|planner.day.conflictBanner|count",
     "apps/web/src/components/planner/DayBanners.tsx|planner.day.conflictUnresolved|count",
