@@ -29,7 +29,8 @@ import {
   pfiText,
   RATINGS_PENDING_TEXT,
 } from '@/lib/pf-studio'
-import { Badge, Button, Panel, ProductiveFailureHUD, Tabs } from '@/ui'
+import { ProductiveFailureHUD } from '@/ui/ProductiveFailureHUD'
+import { Badge, Button, Panel, Tabs } from '@/ui'
 import {
   AlertTriangle,
   ArrowRight,

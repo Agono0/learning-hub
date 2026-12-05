@@ -25,7 +25,8 @@ import {
   type InquiryTrialResult,
   runInquiryTrial,
 } from '@learning-hub/core/inquiry'
-import { Badge, Button, InquiryHUD, Panel, Tabs } from '@/ui'
+import { InquiryHUD } from '@/ui/InquiryHUD'
+import { Badge, Button, Panel, Tabs } from '@/ui'
 import {
   AlertTriangle,
   ArrowRight,
