@@ -60,8 +60,8 @@ export function SafetyCopiesPanel(props: SafetyCopiesPanelProps) {
                       {snap.reason === 'replace' ? s.reasonReplace : s.reasonUndo}
                     </p>
                     <p className="text-xs text-secondary">
-                      {fill(s[age.unit]!, age.n)} ·{' '}
-                      {fill(s.size, Math.max(1, Math.round(snap.bytes / 1024)))}
+                      {fill(s[age.unit]!, age.n, props.locale)} ·{' '}
+                      {fill(s.size, Math.max(1, Math.round(snap.bytes / 1024)), props.locale)}
                     </p>
                   </div>
                   {!open ? (

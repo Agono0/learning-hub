@@ -1,4 +1,14 @@
-/** Words for the safety copies screen. Local to the screen so no shared catalog file changes. */
+/**
+ * Words for the safety copies screen. Local to the screen so no shared catalog file changes.
+ *
+ * A number goes in as a number, through the app's own count formatter, so a thousand copies reads
+ * "1,000" and a value that is not finite reads as a dash. These are the screen's own strings rather
+ * than catalog entries, so the translator's param path - which would also isolate the number in an
+ * Arabic sentence - is not available here; this is the same rule applied by hand, and moving the
+ * table into a catalog is what would buy the isolation.
+ */
+import { formatCount } from '@/lib/count-format'
+
 export type SafetyLocale = 'en' | 'ar'
 
 export const SAFETY_STRINGS: Record<SafetyLocale, Record<string, string>> = {
@@ -46,6 +56,6 @@ export const SAFETY_STRINGS: Record<SafetyLocale, Record<string, string>> = {
   },
 }
 
-export function fill(template: string, n: number): string {
-  return template.replace('{n}', String(n))
+export function fill(template: string, n: number, locale: SafetyLocale): string {
+  return template.replace('{n}', formatCount(locale, n))
 }
