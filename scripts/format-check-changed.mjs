@@ -120,7 +120,7 @@ function main() {
     if (candidates.length === 0) {
       if (unreadableDirt(res.out)) {
         console.error(
-          "format: prettier reported style issues but named no file this gate could read, so it cannot say what is dirty",
+          'format: prettier reported style issues but named no file this gate could read, so it cannot say what is dirty',
         )
         process.exit(2)
       }
@@ -137,7 +137,7 @@ function main() {
     if (candidates.length === 0) {
       if (unreadableDirt(res.out)) {
         console.error(
-          "format: prettier reported style issues but named no file this gate could read, so it cannot say what is dirty",
+          'format: prettier reported style issues but named no file this gate could read, so it cannot say what is dirty',
         )
         process.exit(2)
       }
@@ -154,8 +154,10 @@ function main() {
     if (verdict === 'already-dirty') inherited.push(path)
   }
 
-  for (const p of inherited) console.log(`format: ${p} was already dirty at ${base.slice(0, 9)}, not this change`)
-  for (const p of made) console.error(`format: ${p} is dirty and was not dirty at ${base.slice(0, 9)}`)
+  for (const p of inherited)
+    console.log(`format: ${p} was already dirty at ${base.slice(0, 9)}, not this change`)
+  for (const p of made)
+    console.error(`format: ${p} is dirty and was not dirty at ${base.slice(0, 9)}`)
 
   if (made.length > 0) {
     console.error(`format: ${made.length} file(s) made dirty by this change`)

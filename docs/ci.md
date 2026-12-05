@@ -81,6 +81,38 @@ skipped counts as passed. A failed or cancelled job, or a failed planner, fails
 the gate. It is safe to make it the single required status check. Main has no
 branch protection today, so nothing is required yet.
 
+## Prove a gate fails on the thing it exists to catch
+
+A gate is proven by the artifact it actually produces: the job log, the step summary, the check's
+own output. Not by a green run, and not by a reproduction of the artifact that someone typed by
+hand. For every gate, write down the defect it exists to catch, then point at the run where it
+caught that defect.
+
+Three gates were green while blind on 2026-12-05, and each was found by reading the artifact rather
+than the verdict:
+
+1. **The reporter kept a line by its shape and dropped the finding.** `check:members` reported
+   eleven FAILs on main and named a finding for two, because the filter matched bun's own
+   `error: script ... exited with code 1` wrapper first and discarded the line that said what was
+   wrong. The nine silent findings had been in the output all along (#3348).
+2. **The format gate parsed nothing.** Prettier colours the word `warn` when it writes to a
+   terminal, so the log carries `[` ESC[33m `warn` ESC[39m `] apps/web/package.json`. The parser
+   matched only the plain `[warn] ` shape, found no files, and printed `format: 1 file(s) clean`
+   directly under a line saying a file was dirty (run 47527619135). Both paths were blind: the
+   changed-files path on a pull request, and the `--all` path on a push, which would have called
+   every tracked file clean while 128 were dirty (#3308).
+3. **The untranslated sweep only knows one shape.** `scripts/check-arabic-quality.mjs` reports an
+   Arabic value as untranslated when it has no Arabic letters and carries a Latin word. A value
+   that is untranslated and made of digits, punctuation or another script matches nothing, so the
+   rule cannot see it.
+
+The pattern is the same in all three: the gate could not see what it was gating, and the verdict
+stayed green. So a gate's own test is a case that must fail, read back from the artifact; and a
+gate that meets output it cannot parse must fail and say so, never report that there was nothing to
+check. `scripts/format-check-changed.mjs` exits 2 when prettier reports issues and names no file it
+can read, and `scripts/format-check-changed.test.mjs` pins the coloured line exactly as the log
+produced it.
+
 ## Reading a failed job
 
 A failed job's log is behind a redirect, and the obvious way to read it fails

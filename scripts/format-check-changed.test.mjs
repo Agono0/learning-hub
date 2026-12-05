@@ -19,12 +19,18 @@ test('the plain shape still parses', () => {
 })
 
 test('the summary line is never read as a file', () => {
-  assert.deepEqual(dirtyFrom('[\u001b[33mwarn\u001b[39m] Code style issues found in the above file.\n'), [])
+  assert.deepEqual(
+    dirtyFrom('[\u001b[33mwarn\u001b[39m] Code style issues found in the above file.\n'),
+    [],
+  )
 })
 
 test('style issues with no readable path are unreadable, so the gate cannot pass', () => {
   assert.equal(unreadableDirt(coloured), true)
-  assert.equal(unreadableDirt('Checking formatting...\nAll matched files use Prettier code style!\n'), false)
+  assert.equal(
+    unreadableDirt('Checking formatting...\nAll matched files use Prettier code style!\n'),
+    false,
+  )
 })
 
 test('a missing flag reads as absent, not as the first argument', () => {
