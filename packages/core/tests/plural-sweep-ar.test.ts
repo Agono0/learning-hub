@@ -122,6 +122,44 @@ const SWEPT = [
   'capture.share.handoff.dropped',
   'capture.share.waiting',
   'capture.template.previewCut',
+  's4n.commute.doneBody',
+  's4n.dyn.cycle',
+  's4n.dyn.s0',
+  's4n.dyn.synced',
+  's4n.tasks.count',
+  's4n.tasks.openN',
+  's4n.weekly.lapses',
+  's4n.workload.avg',
+  's4n.workload.forecastTitle',
+  's4n.workload.pending',
+  's4n.workload.perDay',
+  's4n.workload.range',
+  's4n.workload.resched2',
+
+  's4q.cards',
+  's4q.cc.calibrated',
+  's4q.cf.themes',
+  's4q.cf.traps',
+  's4q.chars',
+  's4q.dd.halfLife',
+  's4q.deckN',
+  's4q.eq.predictions',
+  's4q.eq.triads',
+  's4q.eq.unresolved',
+  's4q.exportCards',
+  's4q.initS',
+  's4q.nodes',
+  's54.concept-inspector.dependents-count',
+  's54.concept-inspector.prereqs',
+  's54.concept-schema.anomaly-many',
+  's54.concept-schema.props',
+  's54.loadflow.capacity',
+  's54.loadflow.chunks',
+  's54.loadflow.headroom',
+  's54.loadflow.overload',
+  'vaultitems.csv.confirm',
+  'vaultitems.csv.done',
+  'vaultitems.csv.stopped',
 ]
 
 const arabic = (key: string): string => {
@@ -181,5 +219,17 @@ describe('swept Arabic count messages', () => {
     expect(say('caporg.archiveDone', 2)).toBe('تمت أرشفة لقطتين. لم يُحذف شيء.')
     expect(say('capture.mail.held', 2)).toBe('رسالتان محتجزتان.')
     expect(say('capture.files.skipped', 11)).toBe('تم تخطي 11 ملفًا.')
+  })
+  it('agrees the noun in the s4n, s4q, s54 and vault import lanes', () => {
+    expect(say('s4n.tasks.count', 2)).toBe('مهمتان')
+    expect(say('s4n.tasks.count', 11)).toBe('11 مهمة')
+    expect(say('s4n.workload.forecastTitle', 2)).toBe('توقعات يومين')
+    expect(say('s4n.workload.forecastTitle', 100)).toBe('توقعات 100 يوم')
+    expect(say('s4q.chars', 3)).toBe('3 أحرف')
+    expect(say('s4q.chars', 11)).toBe('11 حرفًا')
+    expect(say('s4q.exportCards', 2)).toBe('تصدير بطاقتين إلى نظام المراجعة')
+    expect(say('s54.loadflow.headroom', 2)).toBe('متسع كتلتين')
+    expect(say('vaultitems.csv.done', 1)).toBe('تم استيراد عنصر واحد.')
+    expect(say('vaultitems.csv.done', 100)).toBe('تم استيراد 100 عنصر.')
   })
 })
