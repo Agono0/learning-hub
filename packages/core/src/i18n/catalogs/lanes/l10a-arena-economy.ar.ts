@@ -6,10 +6,12 @@ export const ar: Record<string, string> = {
   'arena.setup.chooseGroundHelp':
     'اختر مجموعات لهذه الجولة، أو اتركها كلها دون اختيار لتتبارز عبر كل البطاقات المستحقة. الطابور هو طابور المراجعة المعتاد، الأضعف أولًا، والساحة لا تغيّر ما هو مستحق.',
   'arena.setup.decksAria': 'مجموعات الساحة',
-  'arena.setup.deckDue': '{count, plural, zero {لا بطاقات مستحقة} one {بطاقة واحدة مستحقة} two {بطاقتان مستحقتان} few {# بطاقات مستحقة} many {# بطاقة مستحقة} other {# بطاقة مستحقة}}',
+  'arena.setup.deckDue':
+    '{count, plural, zero {لا بطاقات مستحقة} one {بطاقة واحدة مستحقة} two {بطاقتان مستحقتان} few {# بطاقات مستحقة} many {# بطاقة مستحقة} other {# بطاقة مستحقة}}',
   'arena.setup.runLength': 'طول الجولة',
   'arena.setup.challengesPerRun': 'عدد التحديات في الجولة',
-  'arena.setup.challengeCount': '{count, plural, zero {# تحديات} one {تحدٍّ واحد} two {تحديان} few {# تحديات} many {# تحديًا} other {# تحدٍّ}}',
+  'arena.setup.challengeCount':
+    '{count, plural, zero {# تحديات} one {تحدٍّ واحد} two {تحديان} few {# تحديات} many {# تحديًا} other {# تحدٍّ}}',
   'arena.setup.enter': 'ادخل الساحة',
   'arena.setup.entering': 'جارٍ الدخول…',
   'arena.setup.gradesNote': 'تُسجَّل التقييمات في سجل المراجعة نفسه كأي جلسة عادية.',
@@ -20,11 +22,13 @@ export const ar: Record<string, string> = {
   'arena.bestiary.help':
     'يتبدّل الحرّاس مع كل جولة. الجولات الطويلة (١٥ تحديًا أو أكثر) تحوّل أيًّا منهم إلى زعيم بثلاث مراحل.',
   'arena.bestiary.notFaced': 'لم تواجهه بعد.',
-  'arena.bestiary.runs': '{count, plural, zero {# جولات} one {جولة واحدة} two {جولتان} few {# جولات} many {# جولة} other {# جولة}}',
+  'arena.bestiary.runs':
+    '{count, plural, zero {# جولات} one {جولة واحدة} two {جولتان} few {# جولات} many {# جولة} other {# جولة}}',
   'arena.bestiary.win': '{percent}% فوز',
   'arena.bestiary.best': 'أفضل {score}',
   'arena.bestiary.combo': 'تسلسل ×{count}',
-  'arena.bestiary.bossWins': '{count, plural, zero {لا انتصارات على زعماء} one {انتصار واحد على زعيم} two {انتصاران على زعيم} few {# انتصارات على زعيم} many {# انتصارًا على زعيم} other {# انتصار على زعيم}}',
+  'arena.bestiary.bossWins':
+    '{count, plural, zero {لا انتصارات على زعماء} one {انتصار واحد على زعيم} two {انتصاران على زعيم} few {# انتصارات على زعيم} many {# انتصارًا على زعيم} other {# انتصار على زعيم}}',
   'arena.record.title': 'سجلك',
   'arena.record.runs': 'الجولات',
   'arena.record.winRate': 'نسبة الفوز',
@@ -39,7 +43,8 @@ export const ar: Record<string, string> = {
   'arena.record.insightDown':
     'انخفضت الدقة {percent}% في جولاتك الخمس الأخيرة — قد يفيدك تدريب مركّز.',
   'arena.record.byDeck': 'حسب المجموعة',
-  'arena.record.deckRuns': '{count, plural, zero {# جولات} one {جولة واحدة} two {جولتان} few {# جولات} many {# جولة} other {# جولة}}',
+  'arena.record.deckRuns':
+    '{count, plural, zero {# جولات} one {جولة واحدة} two {جولتان} few {# جولات} many {# جولة} other {# جولة}}',
   'arena.record.deckWin': '{percent}% فوز',
   'arena.record.deckAcc': '{percent}% دقة',
   'arena.record.deckCombo': 'تسلسل ×{count}',
@@ -96,8 +101,10 @@ export const ar: Record<string, string> = {
   'arena.settlement.failed': 'فشلت التسوية',
   'arena.settlement.failedBody':
     'لم تكتمل التسوية. إن كانت هذه الجولة قد سُوّيت سابقًا فدرجاتك محفوظة، وإلا فلم تُجدول أي بطاقة ويمكنك إعادة المحاولة من الساحة.',
-  'arena.settlement.badgesOne': '{count, plural, zero {لا شارات مفتوحة} one {شارة واحدة مفتوحة} two {شارتان مفتوحتان} few {# شارات مفتوحة} many {# شارة مفتوحة} other {# شارة مفتوحة}}',
-  'arena.settlement.badgesMany': '{count, plural, zero {لا شارات مفتوحة} one {شارة واحدة مفتوحة} two {شارتان مفتوحتان} few {# شارات مفتوحة} many {# شارة مفتوحة} other {# شارة مفتوحة}}',
+  'arena.settlement.badgesOne':
+    '{count, plural, zero {لا شارات مفتوحة} one {شارة واحدة مفتوحة} two {شارتان مفتوحتان} few {# شارات مفتوحة} many {# شارة مفتوحة} other {# شارة مفتوحة}}',
+  'arena.settlement.badgesMany':
+    '{count, plural, zero {لا شارات مفتوحة} one {شارة واحدة مفتوحة} two {شارتان مفتوحتان} few {# شارات مفتوحة} many {# شارة مفتوحة} other {# شارة مفتوحة}}',
   'arena.settlement.score': 'النقاط',
   'arena.settlement.bestCombo': 'أفضل تتابع',
   'arena.settlement.comboValue': '×{count}',
@@ -183,7 +190,8 @@ export const ar: Record<string, string> = {
   'arena.progress.longest': 'الأطول {count}',
   'arena.progress.activeDays':
     '{count, plural, zero {لا أيام نشطة} one {يوم نشط واحد} two {يومان نشطان} few {# أيام نشطة} many {# يومًا نشطًا} other {# يوم نشط}} خلال آخر {window} يومًا',
-  'arena.progress.heatmapAria': 'نشاط الساحة خلال آخر {count, plural, zero {# أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
+  'arena.progress.heatmapAria':
+    'نشاط الساحة خلال آخر {count, plural, zero {# أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'arena.progress.cell':
     '{date}: {count, plural, zero {لا جولات} one {جولة واحدة} two {جولتان} few {# جولات} many {# جولة} other {# جولة}}',
   'arena.progress.footnote': 'سلّم تدريب شخصي من الإجابات الصحيحة. ليس ترتيبًا تنافسيًا.',

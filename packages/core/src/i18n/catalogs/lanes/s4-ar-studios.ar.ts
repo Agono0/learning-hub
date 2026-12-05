@@ -377,16 +377,21 @@ export const ar: Record<string, string> = {
   's4n.workload.wd.4': 'الخميس',
   's4n.workload.wd.5': 'الجمعة',
   's4n.workload.wd.6': 'السبت',
-  's4n.workload.forecastTitle': 'توقعات {n, plural, zero {# أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
-  's4n.workload.avg': 'بمتوسط ~{n, plural, zero {# مراجعات} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعة} other {# مراجعة}} يوميًا',
+  's4n.workload.forecastTitle':
+    'توقعات {n, plural, zero {# أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
+  's4n.workload.avg':
+    'بمتوسط ~{n, plural, zero {# مراجعات} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعة} other {# مراجعة}} يوميًا',
   's4n.workload.on': 'في {day}',
   's4n.workload.none': 'لا شيء',
   's4n.workload.overdue': 'المتأخرات',
   's4n.workload.urgent': 'يحتاج انتباهًا عاجلًا',
   's4n.workload.zeroOverdue': 'لا بطاقات متأخرة',
-  's4n.workload.perDay': '{n, plural, zero {# بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} يوميًا',
-  's4n.workload.range': '{n, plural, zero {# أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
-  's4n.workload.pending': '{n, plural, zero {لا بطاقات معلّقة} one {بطاقة واحدة معلّقة} two {بطاقتان معلّقتان} few {# بطاقات معلّقة} many {# بطاقة معلّقة} other {# بطاقة معلّقة}}',
+  's4n.workload.perDay':
+    '{n, plural, zero {# بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} يوميًا',
+  's4n.workload.range':
+    '{n, plural, zero {# أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
+  's4n.workload.pending':
+    '{n, plural, zero {لا بطاقات معلّقة} one {بطاقة واحدة معلّقة} two {بطاقتان معلّقتان} few {# بطاقات معلّقة} many {# بطاقة معلّقة} other {# بطاقة معلّقة}}',
   's4n.workload.resched': 'جارٍ إعادة الجدولة...',
   's4n.workload.reschedGo': 'أعد جدولة المتأخرات برفق',
   's4n.workload.smoothing': 'جارٍ تلطيف القفزات...',
@@ -596,8 +601,10 @@ export const ar: Record<string, string> = {
   's4r.projects.22': 'حذف',
   's4r.projects.23': 'صفحة المهام',
   's4n.tasks.today': '{n} د اليوم',
-  's4n.tasks.count': '{n, plural, zero {لا مهام} one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمة} other {# مهمة}}',
-  's4n.tasks.openN': '{n, plural, zero {لا مهام مفتوحة} one {مهمة واحدة مفتوحة} two {مهمتان مفتوحتان} few {# مهام مفتوحة} many {# مهمة مفتوحة} other {# مهمة مفتوحة}}',
+  's4n.tasks.count':
+    '{n, plural, zero {لا مهام} one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمة} other {# مهمة}}',
+  's4n.tasks.openN':
+    '{n, plural, zero {لا مهام مفتوحة} one {مهمة واحدة مفتوحة} two {مهمتان مفتوحتان} few {# مهام مفتوحة} many {# مهمة مفتوحة} other {# مهمة مفتوحة}}',
   's4n.tasks.openTasks': 'المهام المفتوحة ({n})',
   's4n.tasks.color': 'اللون {name}',
   's4n.tasks.done': 'منجزة',
@@ -611,10 +618,12 @@ export const ar: Record<string, string> = {
   's4n.color.amber': 'كهرماني',
   's4n.color.rose': 'وردي',
   's4n.color.lime': 'ليموني',
-  's4n.weekly.lapses': '{n, plural, zero {لا إخفاقات} one {إخفاق واحد} two {إخفاقان} few {# إخفاقات} many {# إخفاقًا} other {# إخفاق}} · صعوبة {d}',
+  's4n.weekly.lapses':
+    '{n, plural, zero {لا إخفاقات} one {إخفاق واحد} two {إخفاقان} few {# إخفاقات} many {# إخفاقًا} other {# إخفاق}} · صعوبة {d}',
   's4n.weekly.d3': '+٣ أيام',
   's4n.weekly.d6': '+٦ أيام',
-  's4n.workload.resched2': 'تُعاد جدولة المتأخرات خلال نحو {n, plural, zero {# أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
+  's4n.workload.resched2':
+    'تُعاد جدولة المتأخرات خلال نحو {n, plural, zero {# أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   's4n.workload.optimal': 'حمل مثالي (<{n})',
   's4n.workload.over': 'قفزة فوق السعة (>{n})',
   's4n.workload.target': 'الحد المستهدف: {n} يوميًا',
@@ -645,7 +654,8 @@ export const ar: Record<string, string> = {
   's4n.dyn.hintN': 'اكشف التلميح التالي (المستوى {i})',
   's4n.dyn.cascade': 'سلسلة السقالات بالوساطة ({n} نشطة):',
   's4n.dyn.load': 'الحمل المعرفي: {n}/10',
-  's4n.dyn.cycle': 'اكتملت دورة الوساطة. {n, plural, zero {لم يُقيَّم أي تلميح} one {قُيّم تلميح واحد} two {قُيّم تلميحان} few {قُيّمت # تلميحات} many {قُيّم # تلميحًا} other {قُيّم # تلميح}}.',
+  's4n.dyn.cycle':
+    'اكتملت دورة الوساطة. {n, plural, zero {لم يُقيَّم أي تلميح} one {قُيّم تلميح واحد} two {قُيّم تلميحان} few {قُيّمت # تلميحات} many {قُيّم # تلميحًا} other {قُيّم # تلميح}}.',
   's4n.dyn.adlL': 'ADL: {n}٪',
   's4n.dyn.pdlL': 'PDL: {n}٪',
   's4n.dyn.overload': 'الحمل الزائد: ~{n}٪',
@@ -656,7 +666,8 @@ export const ar: Record<string, string> = {
   's4n.dyn.far': 'نقل بعيد (تماثل بين المجالات)',
   's4n.dyn.synced':
     'تمت مزامنة {n, plural, zero {# بطاقات مراجعة} one {بطاقة مراجعة واحدة} two {بطاقتي مراجعة} few {# بطاقات مراجعة} many {# بطاقة مراجعة} other {# بطاقة مراجعة}} مع قائمة ذاكرة FSRS-6 النشطة. عُوِّرت فواصل الثبات الابتدائية بحسب القابلية المعرفية للتعديل.',
-  's4n.dyn.s0': 'S₀: {n, plural, zero {# أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
+  's4n.dyn.s0':
+    'S₀: {n, plural, zero {# أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   's4n.dyn.hints': '{p} ({n}/5 تلميحات)',
   's4n.dyn.frustration': 'أفق الإحباط: ~{n}٪',
   's4q.lit.considered_judgments_c': 'الأحكام المدروسة (C)',
@@ -725,9 +736,11 @@ export const ar: Record<string, string> = {
   's4q.lit.reconciliation_in_progress': 'المواءمة جارية',
   's4q.lit.productive_impasse_primed': 'مأزق مثمر مهيَّأ',
   's4q.lit.exploration_phase': 'مرحلة الاستكشاف',
-  's4q.eq.unresolved': '{n, plural, zero {لا تناقضات غير محلولة} one {تناقض واحد غير محلول} two {تناقضان غير محلولين} few {# تناقضات غير محلولة} many {# تناقضًا غير محلول} other {# تناقض غير محلول}}',
+  's4q.eq.unresolved':
+    '{n, plural, zero {لا تناقضات غير محلولة} one {تناقض واحد غير محلول} two {تناقضان غير محلولين} few {# تناقضات غير محلولة} many {# تناقضًا غير محلول} other {# تناقض غير محلول}}',
   's4q.eq.score': 'الدرجة: {n} (0=مثالي)',
-  's4q.dd.halfLife': 'نصف العمر: {n, plural, zero {# ساعات} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}',
+  's4q.dd.halfLife':
+    'نصف العمر: {n, plural, zero {# ساعات} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}',
   's4q.dd.access': 'الإتاحة: {v}',
   's4q.dd.friction': 'الاحتكاك: {v}',
   's4q.dd.activeTier': 'النشط: المستوى {n}',
@@ -736,14 +749,20 @@ export const ar: Record<string, string> = {
   's4q.cc.distract': 'المشتتات السطحية المرصودة ({n})',
   's4q.cf.coverage': '{h}/6 قبعات · {l}/4 عدسات',
   's4q.gm.title': 'مصفوفة أثر التوليد: {c}',
-  's4q.eq.triads': '{n, plural, zero {# ثلاثيات} one {ثلاثية واحدة} two {ثلاثيتان} few {# ثلاثيات} many {# ثلاثية} other {# ثلاثية}}',
-  's4q.eq.predictions': '{n, plural, zero {# تنبؤات} one {تنبؤ واحد} two {تنبؤان} few {# تنبؤات} many {# تنبؤًا} other {# تنبؤ}}',
-  's4q.cards': '{n, plural, zero {# بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
+  's4q.eq.triads':
+    '{n, plural, zero {# ثلاثيات} one {ثلاثية واحدة} two {ثلاثيتان} few {# ثلاثيات} many {# ثلاثية} other {# ثلاثية}}',
+  's4q.eq.predictions':
+    '{n, plural, zero {# تنبؤات} one {تنبؤ واحد} two {تنبؤان} few {# تنبؤات} many {# تنبؤًا} other {# تنبؤ}}',
+  's4q.cards':
+    '{n, plural, zero {# بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   's4q.stabMult': 'مُضاعِف الثبات {n}x',
-  's4q.exportCards': 'تصدير {n, plural, zero {# بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}} إلى نظام المراجعة',
+  's4q.exportCards':
+    'تصدير {n, plural, zero {# بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}} إلى نظام المراجعة',
   's4q.eq.credence': 'درجة الثقة: {n}٪',
-  's4q.cf.themes': '{n, plural, zero {# موضوعات} one {موضوع واحد} two {موضوعان} few {# موضوعات} many {# موضوعًا} other {# موضوع}}',
-  's4q.cf.traps': '{n, plural, zero {# فخاخ} one {فخ واحد} two {فخان} few {# فخاخ} many {# فخًّا} other {# فخ}}',
+  's4q.cf.themes':
+    '{n, plural, zero {# موضوعات} one {موضوع واحد} two {موضوعان} few {# موضوعات} many {# موضوعًا} other {# موضوع}}',
+  's4q.cf.traps':
+    '{n, plural, zero {# فخاخ} one {فخ واحد} two {فخان} few {# فخاخ} many {# فخًّا} other {# فخ}}',
   's4q.cf.lensBadge': 'العدسة: {l}',
   's4q.cf.pdi': 'مساهمة PDI: +{n}',
   's4q.hat.white_hat': 'القبعة البيضاء',
@@ -760,14 +779,19 @@ export const ar: Record<string, string> = {
   's4q.cc.far': 'انتقل إلى تحدي النقل البعيد',
   's4q.cc.tab3': '٣. وقت الإخبار',
   's4q.dd.deck': 'حزمة FSRS ({n})',
-  's4q.chars': '{n, plural, zero {# أحرف} one {حرف واحد} two {حرفان} few {# أحرف} many {# حرفًا} other {# حرف}}',
-  's4q.cc.calibrated': '{n, plural, zero {لم تُنشأ أي بطاقة معايَرة} one {أُنشئت بطاقة معايَرة واحدة} two {أُنشئت بطاقتان معايَرتان} few {أُنشئت # بطاقات معايَرة} many {أُنشئت # بطاقة معايَرة} other {أُنشئت # بطاقة معايَرة}}',
-  's4q.nodes': '{n, plural, zero {# عقد} one {عقدة واحدة} two {عقدتان} few {# عقد} many {# عقدة} other {# عقدة}}',
+  's4q.chars':
+    '{n, plural, zero {# أحرف} one {حرف واحد} two {حرفان} few {# أحرف} many {# حرفًا} other {# حرف}}',
+  's4q.cc.calibrated':
+    '{n, plural, zero {لم تُنشأ أي بطاقة معايَرة} one {أُنشئت بطاقة معايَرة واحدة} two {أُنشئت بطاقتان معايَرتان} few {أُنشئت # بطاقات معايَرة} many {أُنشئت # بطاقة معايَرة} other {أُنشئت # بطاقة معايَرة}}',
+  's4q.nodes':
+    '{n, plural, zero {# عقد} one {عقدة واحدة} two {عقدتان} few {# عقد} many {# عقدة} other {# عقدة}}',
   's4q.stab': 'ثبات {n}x',
   's4q.cf.crisscross': 'تغطية التقاطع: {n}٪',
-  's4q.deckN': '{p} ({n, plural, zero {# بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
+  's4q.deckN':
+    '{p} ({n, plural, zero {# بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
   's4q.sd': 'S: {s} يوم | D: {d}',
-  's4q.initS': 'S الابتدائي: {n, plural, zero {# أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
+  's4q.initS':
+    'S الابتدائي: {n, plural, zero {# أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   's4q.dd.q1': '(SS مرتفع / RS منخفض)',
   's4q.dd.q2': '(SS مرتفع / RS مرتفع)',
   's4q.dd.q3': '(SS منخفض / RS منخفض)',
