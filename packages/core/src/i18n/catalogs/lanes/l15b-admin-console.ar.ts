@@ -130,5 +130,8 @@ export const ar: Record<string, string> = {
   'admin.runtime.none': 'لا شيء',
   'admin.runtime.seed.allowed': 'سيعمل البذر على هذا الهدف.',
   'admin.runtime.seed.refused': 'سيُرفض البذر على هذا الهدف.',
+  'admin.runtime.seed.refusedEnvironment': 'الخادم يعمل في وضع الإنتاج، لذا يُرفض البذر هنا.',
+  'admin.runtime.seed.refusedDatabase': 'مسار قاعدة البيانات يشير إلى هدف إنتاجي، لذا يُرفض البذر هنا.',
+  'admin.runtime.seed.override': 'للسماح بالبذر على هذا الهدف، عيّن هذا المتغير:',
   'admin.runtime.unavailable': 'لم يُقرأ: تعذّر تحميل حالة قاعدة البيانات.',
 }
