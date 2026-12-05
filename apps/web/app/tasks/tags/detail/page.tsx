@@ -55,7 +55,14 @@ export default function TagDetailPage() {
   // Static export cannot pre-render [id] segments — query params + Suspense
   // (house pattern: courses/course?id=). useSearchParams requires the boundary.
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={
+        <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4" aria-busy="true">
+          <Skeleton className="h-10 w-full rounded-lg" />
+          <Skeleton className="mt-3 h-14 w-full rounded-lg" />
+        </div>
+      }
+    >
       <TagDetailPageInner />
     </Suspense>
   )
@@ -109,7 +116,7 @@ function TagDetailPageInner() {
     mutationFn: () =>
       apiSend(`/api/tasks-tags/${tagId}`, 'PATCH', { name: draft?.name, color: draft?.color }),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const deleteM = useMutation({
@@ -118,7 +125,7 @@ function TagDetailPageInner() {
       invalidate()
       router.push('/tasks/tags')
     },
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const tasks = useMemo(
@@ -164,7 +171,7 @@ function TagDetailPageInner() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
       {loading || draft === null ? (
-        <div className="flex flex-col gap-3" aria-hidden>
+        <div className="flex flex-col gap-3" aria-busy="true">
           <Skeleton className="h-10 w-full rounded-lg" />
           <Skeleton className="h-14 w-full rounded-xl" />
         </div>

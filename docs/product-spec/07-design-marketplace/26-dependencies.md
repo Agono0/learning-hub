@@ -1,5 +1,7 @@
 # 07.26 Design marketplace: item dependencies
 
+**Status:** reachable - `apps/web/src/lib/plugins.ts` exists and the import graph reaches it; `packages/core/tests/courses-submissions.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/plugin.ts`, `plugin-loader.ts` and `apps/web/src/lib/plugins.ts`. Corrected 2026-12-02: MKT-2504's two budgets are recorded as unbuilt after a grep of the code for the figure and for any dependency size limit; the number stands and only the mechanism is missing. Everything below is our design unless a Sources line says otherwise.
 
 ### MKT-2500 Declaring what an item needs

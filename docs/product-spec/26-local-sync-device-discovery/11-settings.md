@@ -1,5 +1,7 @@
 # 26. Local sync: settings entries
 
+**Status:** reachable - `packages/core/src/discovery/index.ts` exists and the import graph reaches it; `packages/core/tests/discovery-naming.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per user-facing setting for discovery and local sync. Each names its default, storage, validation and error behavior. Storage is the `user_settings` JSON column (`unknown`: confirm shape in `packages/db/src/schema.ts`; no new migration if it fits the existing JSON, else migration 040 or later).
 
 ### LSYN-021 Setting: discovery enabled

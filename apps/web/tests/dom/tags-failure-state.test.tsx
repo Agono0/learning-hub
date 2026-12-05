@@ -32,24 +32,24 @@ function renderPage() {
 describe('/tasks/tags when the tags request fails', () => {
   it('says the tags could not be loaded', async () => {
     renderPage()
-    expect(await screen.findByText('Tags could not be loaded.')).toBeTruthy()
+    expect(await screen.findByText('Tags could not be loaded — try again.')).toBeTruthy()
   })
 
   it('does not claim the person has no tags', async () => {
     renderPage()
-    await screen.findByText('Tags could not be loaded.')
+    await screen.findByText('Tags could not be loaded — try again.')
     expect(screen.queryByText('No tags yet')).toBeNull()
   })
 
   it('offers the retry its copy promises', async () => {
     renderPage()
-    await screen.findByText('Tags could not be loaded.')
+    await screen.findByText('Tags could not be loaded — try again.')
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy()
   })
 
   it('never prints the error message itself', async () => {
     renderPage()
-    await screen.findByText('Tags could not be loaded.')
+    await screen.findByText('Tags could not be loaded — try again.')
     await waitFor(() => expect(document.body.textContent ?? '').not.toContain('boom'))
   })
 })

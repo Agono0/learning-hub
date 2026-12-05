@@ -13,9 +13,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award } from 'lucide-react'
 import { curriculumApi, curriculumKeys } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
-import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton,
-  LoadFailure,
-} from '@/ui'
+import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton, LoadFailure } from '@/ui'
 import { staggerDelay } from '@/lib/motion'
 import { PartyPopper } from 'lucide-react'
 import { reportWriteFailure } from '@/lib/write-failure'
@@ -48,7 +46,7 @@ function Certificate() {
     enabled: id !== null,
   })
   const claim = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your certificate'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.certificate'),
     mutationFn: () => curriculumApi.issueCertificate(id!),
     onSuccess: () => qc.invalidateQueries({ queryKey: curriculumKeys.all }),
   })
@@ -79,8 +77,7 @@ function Certificate() {
         <Skeleton className="h-64 w-full" />
       </div>
     )
-  if (error)
-    return <LoadFailure error={error} what="this course" onRetry={() => void refetch()} />
+  if (error) return <LoadFailure error={error} what="this course" onRetry={() => void refetch()} />
   if (!data) return <Callout tone="danger">Course not found</Callout>
 
   const issued = data.issued ?? claim.data?.issued ?? null

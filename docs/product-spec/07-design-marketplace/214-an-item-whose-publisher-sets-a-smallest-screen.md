@@ -1,5 +1,7 @@
 # 07.214 Design marketplace: an item whose publisher sets a smallest screen
 
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item a reader cannot install in their region is MKT-19200, a design built for a later app version is MKT-11000, and an item's record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-21400 An item whose publisher sets a smallest screen

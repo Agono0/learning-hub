@@ -1,5 +1,7 @@
 # 06.282 Page designer: a page whose own style the user takes from another page
 
+**Status:** reachable - `packages/core/src/design-tokens/index.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Giving one block's settings to another is DSG-8600, page style and covers are DSG-21900, and styles come from `packages/core/src/design-tokens/index.ts`.
 
 ### DSG-28200 A page whose own style the user takes from another page

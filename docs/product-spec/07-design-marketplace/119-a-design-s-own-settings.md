@@ -1,5 +1,7 @@
 # 07.119 Design marketplace: a design's own settings
 
+**Status:** reachable - `apps/web/src/lib/plugins.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The plugin contract is `packages/core/src/plugin.ts` and loading is `apps/web/src/lib/plugins.ts`. An install is MKT-4000 and the installed list is MKT-10700.
 
 ### MKT-11900 A design with settings of its own

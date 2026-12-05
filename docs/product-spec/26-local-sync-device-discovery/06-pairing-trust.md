@@ -1,5 +1,7 @@
 # 26. Local sync: pairing, trust and revocation
 
+**Status:** reachable - `packages/core/src/local-sync/pairing-qr.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-pairing-qr.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pairing has no existing implementation and no direct research source beyond the proposal in `../research/local-discovery-sync-08.md` section 12 and the permission models in its sections 5 to 8. Entries here are our design; every number is marked `proposal`. Security uses the existing envelope in `packages/core/src/sync-crypto.ts` (existing). No homemade primitives (LANES.md rule for the encryption lane applies here).
 
 ### DISC-031 Pairing model: explicit, human-confirmed, per device pair

@@ -1,5 +1,7 @@
 # 06.299 Page designer: a page the user takes back from readers
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page whose own guest link the user copies again is DSG-26800, a page locked against changes is DSG-22500, and page data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-29900 A page the user takes back from readers
