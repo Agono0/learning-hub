@@ -9,6 +9,7 @@
  * a sheet of paper does not know what you have finished, and a stale copy would read as current.
  */
 import React, { Suspense, useEffect, useState } from 'react'
+import { countParam } from '@/lib/count-format'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import type { CourseOutline, OutlineFinding, OutlineProgress } from '@learning-hub/core/courses'
@@ -95,9 +96,9 @@ function PrintableSyllabus() {
             </h1>
             <p className="text-sm text-tertiary" data-testid="syllabus-counts">
               {t.t('l9.outline.print.counts', {
-                modules: String(data.outline.moduleCount),
-                lessons: String(data.outline.lessonCount),
-                minutes: String(data.outline.estMinutes),
+                modules: countParam(data.outline.moduleCount),
+                lessons: countParam(data.outline.lessonCount),
+                minutes: countParam(data.outline.estMinutes),
               })}
             </p>
             <p className="text-xs text-tertiary print:hidden">{t.t('l9.outline.print.hint')}</p>

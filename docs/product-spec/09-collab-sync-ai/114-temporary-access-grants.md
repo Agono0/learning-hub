@@ -1,5 +1,7 @@
 # 09.114 Temporary access grants
 
+**Status:** reachable - `packages/core/src/access/expiry-notice.ts` exists and the import graph reaches it; `packages/core/tests/expiry-notice-null.test.ts` imports it; not driven in a browser.
+
 Repo facts checked at commit 37105ab against COL-031 and COL-032. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. The server clock decides when a grant ends.
 
 ### COL-1170 Temporary access grant

@@ -9,7 +9,7 @@
 import { z } from 'zod'
 import { getDefaultOnlineServer, getOnlineIdentity } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'
 import { makeJoinAssertion } from '@/server/online-signing'
 
@@ -35,7 +35,9 @@ const roomInfoSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
+  // A member reads with a seat in the workspace they joined; the owner already has one everywhere.
+  if (!principal.isOwner) requireWorkspaceMember(principal, principal.workspaceId ?? '')
   const url = new URL(req.url)
   const code = url.searchParams.get('code')?.toUpperCase()
   const server = getDefaultOnlineServer()

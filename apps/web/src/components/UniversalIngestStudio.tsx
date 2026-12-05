@@ -19,7 +19,7 @@ import {
   Video,
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import {
   Badge,
   Button,
@@ -364,9 +364,7 @@ export function UniversalIngestStudio() {
 
           {ingestMutation.isError ? (
             <Callout tone="danger" title="Ingestion Failed">
-              {ingestMutation.error instanceof Error
-                ? ingestMutation.error.message
-                : 'Unable to parse provided input.'}
+              {writeFailureText(ingestMutation.error, 'this material')}
             </Callout>
           ) : null}
         </div>
@@ -454,9 +452,7 @@ export function UniversalIngestStudio() {
 
             {saveMutation.isError ? (
               <Callout tone="danger" title="Save Failed">
-                {saveMutation.error instanceof Error
-                  ? saveMutation.error.message
-                  : 'Failed to save cards.'}
+                {writeFailureText(saveMutation.error, 'these cards')}
               </Callout>
             ) : null}
 

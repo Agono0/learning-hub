@@ -14,7 +14,7 @@ import { Download, Search, Trash2 } from 'lucide-react'
 import { formatDate, formatTime } from '@learning-hub/core/i18n/index'
 import { daysLeft, sortByDeletedDesc } from '@learning-hub/core/trash/retention'
 import { useStoredSetting } from '@/lib/settings-store'
-import { apiGet } from '@/lib/transport'
+import { apiDownload, apiGet } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../settings-lane-catalogs'
@@ -44,6 +44,23 @@ export default function DeletionLogPage() {
   })
 
   const exportHref = `/api/recovery/deletions?format=csv${search ? `&q=${encodeURIComponent(search)}` : ''}`
+  const [exportState, setExportState] = useState<'idle' | 'busy' | 'failed'>('idle')
+
+  // The CSV is fetched and saved, not navigated to. `window.location.assign(exportHref)` replaced
+  // the page with the server's JSON error body whenever the export failed (an expired session, a
+  // 500), losing the search and the scroll position and saying nothing; a success only stayed put
+  // because the response carried `Content-Disposition`. `apiDownload` fetches the bytes and hands
+  // them to a file save, so a failure stays on this screen and is reported here.
+  async function exportCsv() {
+    setExportState('busy')
+    try {
+      // null means the native save dialog was dismissed: not an error, nothing written.
+      await apiDownload(exportHref, 'deletion-log.csv')
+      setExportState('idle')
+    } catch {
+      setExportState('failed')
+    }
+  }
 
   // HIS-004: newest first, and every restorable row states the days it has left. The log stores the
   // deletion as milliseconds; the retention rules read the ISO stamp HIS-001 stores, so each row
@@ -83,14 +100,20 @@ export default function DeletionLogPage() {
             </Button>
             <Button
               variant="ghost"
-              onClick={() => {
-                window.location.assign(exportHref)
-              }}
+              onClick={exportCsv}
+              aria-busy={exportState === 'busy'}
+              disabled={exportState === 'busy'}
             >
               <Download className="h-4 w-4" /> {t('deletions.export')}
             </Button>
           </div>
         </form>
+
+        {exportState === 'failed' ? (
+          <Callout tone="danger" title={t('deletions.export.failed')}>
+            {t('deletions.export.failed.body')}
+          </Callout>
+        ) : null}
 
         {deletionsQuery.isPending ? (
           <div className="space-y-2" aria-busy="true">
@@ -101,6 +124,13 @@ export default function DeletionLogPage() {
         ) : deletionsQuery.isError ? (
           <Callout tone="danger" title={t('deletions.error.title')}>
             {t('deletions.error.body')}
+          </Callout>
+        ) : deletionsQuery.data.ok === false ? (
+          // The payload's own `ok` is the server's answer about the read. Branching on the row
+          // count first made a refused read render "Nothing deleted", which is a false statement
+          // about the reader's data.
+          <Callout tone="danger" title={t('deletions.refused.title')}>
+            {t('deletions.refused.body')}
           </Callout>
         ) : deletionsQuery.data.deletions.length === 0 ? (
           <EmptyState icon={<Trash2 className="h-8 w-8" />} title={t('deletions.empty.title')}>

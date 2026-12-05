@@ -1,5 +1,7 @@
 # 19.31 Fresh start moments
 
+**Status:** reachable - `packages/core/src/freshStart.ts` exists and the import graph reaches it; `packages/core/tests/freshStart.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Grounded in `packages/core/src/freshStart.ts` (83 lines, read in full): `nextFreshStart(from)` at line 40 returns the next of three landmarks (new year, new month, new week with Monday as the week start), today counted when today is the landmark, as `{date, label}`; `streakBrokeWithinDays(lastActiveDate, today, withinDays = 7)` at line 71 is true only when the gap is 2 to 7 days. The header says the nudge is calm, one line, no guilt and no push notification, and day buckets are UTC to match `dayKey`. A finding: UTC buckets differ from Cairo local days (UTC+2 or +3), so near midnight the landmark can be a day off. This file states how the nudge is used in planning.
 
 ### PLN-362 Naming the next landmark

@@ -1,5 +1,7 @@
 # 26. Local sync: scale and edge networks
 
+**Status:** reachable - `packages/core/src/discovery/network-state.ts` exists and the import graph reaches it; `packages/core/tests/discovery-browse-responder.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per scale or edge-network concern.
 
 ### LSYN-062 First sync of a large library

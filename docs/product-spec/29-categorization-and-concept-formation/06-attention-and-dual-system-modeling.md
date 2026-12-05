@@ -1,5 +1,7 @@
 # 29.06 Attention and dual-system modelling
 
+**Status:** reachable - `packages/core/src/categorization/covis-dual-system.ts` exists and the import graph reaches it; `packages/core/tests/covis-dual-system.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit e248f30 of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in `packages/core/src/categorization/gcm-attention.ts` and `packages/core/src/categorization/covis-dual-system.ts`, with the engine's distance and similarity functions named where an entry rests on them.
 
 ### CAT-601 Attention weights re-weight the distance between an item and an exemplar

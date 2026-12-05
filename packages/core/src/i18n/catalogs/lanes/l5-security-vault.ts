@@ -197,6 +197,7 @@ export const en: Record<string, string> = {
   'roles.error.server':
     'The role was not saved. Check that the member can manage roles, then try again.',
   'roles.error.load': 'The roles did not load.',
+  'roles.error.retry': 'Try again',
   'roles.nav': 'Roles',
   'sessions.title': 'Signed-in sessions',
   'sessions.subtitle':
@@ -221,6 +222,13 @@ export const en: Record<string, string> = {
   'sessions.field.staySignedIn': 'Stay signed in on this device',
   'sessions.warn.minutes': 'This session ends in {n} minutes unless it is used.',
   'sessions.end.action': 'End session',
+  'sessions.end.confirmTitle': 'End this session?',
+  'sessions.end.confirm':
+    '{device} is signed out on its next request. Nothing here can undo it; signing in again is how it comes back.',
+  'sessions.end.confirmAction': 'End it',
+  'sessions.end.cancel': 'Keep it',
+  'sessions.authority.note':
+    'Who may end a session is decided by the server, not by this screen.',
   'sessions.endAll.action': 'End other sessions ({n})',
   'sessions.endAll.confirmTitle': 'End the other sessions?',
   'sessions.endAll.confirm':
@@ -273,6 +281,12 @@ export const en: Record<string, string> = {
     'Every file in this workspace has finished its check. New uploads appear here until they do.',
   'quarantine.error.title': 'The held files did not load',
   'quarantine.error.body': 'Nothing changed. Try again.',
+  'quarantine.error.action': 'That file was not changed',
+  'health.marks.unknown.retry': 'Load the marks again',
+  'health.marks.unknown.title': 'What was already accepted did not load',
+  'health.marks.unknown.body':
+    'The page cannot tell which groups you accepted before, so it will not accept again until the list loads. Reload to try.',
+  'health.error.marks': 'The accepted marks did not load. Reload before accepting.',
   'quarantine.error.retry': 'Try again',
   'quarantine.error.load': 'The held files did not load.',
   'quarantine.scope.note':
@@ -313,6 +327,8 @@ export const en: Record<string, string> = {
   'stepup.error.code': 'That did not match. Try again.',
   'stepup.error.session': 'Paste the session id first.',
   'stepup.error.server': 'The proof was not recorded. Try again.',
+  'stepup.unavailable':
+    'Proving it is you is not available in this build yet, so nothing was recorded and no attempt was counted.',
   'stepup.error.load': 'The proof state did not load.',
   'stepup.error.title': 'Nothing loaded',
   'stepup.error.body': 'The list of actions could not be read. Nothing changed.',
@@ -362,6 +378,8 @@ export const en: Record<string, string> = {
   'region.policy':
     'The region is kept {days} days and then dropped. An unanswered check waits {minutes} minutes.',
   'region.answer.me': 'It was me',
+  'region.answer.closed':
+    'This check is no longer waiting for an answer, so there is nothing to press here.',
   'region.answer.notMe': 'Not me',
   'region.answer.kept': 'Confirmed. The session continues from here.',
   'region.answer.ended': 'The session ends now, and it is marked suspicious.',
@@ -641,6 +659,9 @@ export const en: Record<string, string> = {
   'telemetry.nav': 'Telemetry',
   'telemetry.error.title': 'The policy could not be read',
   'telemetry.error.body': 'Try again in a moment. Nothing was sent anywhere in the meantime.',
+  'residency.noWorkspace.title': 'No workspace on this device yet',
+  'residency.noWorkspace.body':
+    'Data residency is chosen when a workspace is created. Create one to choose where its content lives.',
   'residency.error.title': 'The region could not be read',
   'residency.error.body': 'Try again in a moment. Nothing about the workspace changed.',
   'residency.create.open': 'New workspace',

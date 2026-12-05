@@ -1,5 +1,7 @@
 # 06.407 Page designer: the Today widget registry, the reorder buttons only plugins get and id clashes
 
+**Status:** reachable - `apps/web/app/page.tsx` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The registry is `BUILT_IN_WIDGETS`, `PluginWidget` and `useDashboardWidgets` in `apps/web/src/components/dashboard/widgets.tsx` (lines 788 to 960). The page that lays the widgets out is `apps/web/app/page.tsx` (the `move` function at line 100, the row builder at line 164 and the grid at line 255). The plugin contribution type is `DashboardWidgetContribution` in `packages/core/src/plugin.ts`, and the contributions route is `apps/web/src/server/handlers/plugins/contributions/route.ts`. The catalog and bindings design (including the stored order key) is `06-widget-catalog-and-bindings.md`, and the widgets themselves are `403` to `406` in this folder. This file covers how the registry behaves today. All claims are a reading of the code and nothing was run.
 
 ### DSG-40700 Reorder buttons that exist only for plugin widgets

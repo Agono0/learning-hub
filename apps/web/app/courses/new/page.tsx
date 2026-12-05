@@ -55,7 +55,7 @@ function PromptBuilder() {
   const [prompt, setPrompt] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const build = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your course'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.course'),
     mutationFn: () => curriculumApi.prompt(form),
     onSuccess: setPrompt,
   })
@@ -168,7 +168,6 @@ function PromptBuilder() {
         >
           Build my prompt
         </Button>
-        {build.error && <Callout tone="danger">{build.error.message}</Callout>}
       </form>
 
       {prompt && (
@@ -309,7 +308,6 @@ function CheckedPreview({
       >
         {checked.preview.updatesExisting ? 'Update course' : 'Import course'}
       </Button>
-      {doImport.error && <Callout tone="danger">{doImport.error.message}</Callout>}
     </div>
   )
 }
@@ -324,12 +322,12 @@ function ImportPanel({ step }: { step?: number }) {
   const [checked, setChecked] = useState<ImportResponse | null>(null)
 
   const check = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your course'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.course'),
     mutationFn: () => curriculumApi.importText({ text, filename, dryRun: true }),
     onSuccess: setChecked,
   })
   const doImport = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your course'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.course'),
     mutationFn: () => curriculumApi.importText({ text, filename }),
     onSuccess: (r) => {
       void qc.invalidateQueries({ queryKey: curriculumKeys.all })
@@ -399,7 +397,6 @@ function ImportPanel({ step }: { step?: number }) {
           }}
         />
       </div>
-      {check.error && <Callout tone="danger">{check.error.message}</Callout>}
 
       {checked && !checked.ok && (
         <Callout

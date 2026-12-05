@@ -1,5 +1,7 @@
 # 16.16 Camera, microphone, photos and notification permission on device
 
+**Status:** reachable - `packages/core/src/capture/voice.ts` exists and the import graph reaches it; `packages/core/tests/capture-voice.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the four operating system permissions the capture and reminder features need, how they are asked for, what happens when they are denied, and how a denial is recovered without a reinstall. Verified anchors: `apps/native/src-tauri/capabilities/default.json` grants `dialog`, `fs:allow-write-file`, `notification:default`, `log:default` and `http:default`, with no camera or microphone plugin, and `packages/core/src/permissions/index.ts` holds our own permission catalog (four ids, five statuses, three decisions, a three day prompt throttle) which these entries extend rather than duplicate. Research: `research/gap7-platform-accessibility-performance.md` (verified), `research/android-platform-07.md` (verified, provisional).
 
 ### DVP-001 The four device permissions and their reasons
