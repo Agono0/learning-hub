@@ -20,5 +20,5 @@ export const ar: Record<string, string> = {
   'l11b.unsub.again': 'تابع هذه المجموعة مرة أخرى',
   'l11b.unsub.undo': 'تراجع',
   'l11b.unsub.undone': 'عادت البطاقات، مع جدولتها.',
-  'l11b.unsub.undoClosed': 'انتهت مهلة التراجع ({seconds} ثانية). ذهبت البطاقات.',
+  'l11b.unsub.undoClosed': 'انتهت مهلة التراجع ({seconds, plural, zero {# ثانية}, one {ثانية واحدة}, two {ثانيتان}, few {# ثوانٍ}, many {# ثانيةً}, other {# ثانية}}). ذهبت البطاقات.',
 }

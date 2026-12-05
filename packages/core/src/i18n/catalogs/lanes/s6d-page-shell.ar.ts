@@ -38,7 +38,7 @@ export const ar: Record<string, string> = {
   's6d.bulk.done':
     '{count, plural, zero {لم يُنفَّذ الإجراء على أي صفحة.} one {تم تنفيذ الإجراء على صفحة واحدة.} two {تم تنفيذ الإجراء على صفحتين.} few {تم تنفيذ الإجراء على # صفحات.} many {تم تنفيذ الإجراء على # صفحة.} other {تم تنفيذ الإجراء على # صفحة.}}',
   's6d.bulk.undo': 'تراجع',
-  's6d.bulk.undoWindow': 'التراجع متاح {minutes} دقيقة',
+  's6d.bulk.undoWindow': 'التراجع متاح {minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتان}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}}',
   's6d.bulk.none': 'حدّد صفحات لتنفّذ عليها إجراءً واحدًا',
   's6d.bulk.failed': 'فشل الإجراء الجماعي.',
 

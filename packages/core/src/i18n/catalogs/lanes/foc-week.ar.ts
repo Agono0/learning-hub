@@ -20,7 +20,7 @@ export const ar: Record<string, string> = {
   'focWeek.suggest.morning': 'انقل أثقل جلساتك إلى الصباح، حيث تكون تقييماتك الأعلى.',
   'focWeek.suggest.evening': 'انقل أثقل جلساتك إلى المساء، حيث تكون تقييماتك الأعلى.',
   'focWeek.suggest.shorter':
-    'قسّم الجلسات التي تبلغ {minutes} دقيقة إلى جلستين أقصر بينهما استراحة.',
+    'قسّم الجلسات التي تبلغ {minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتين}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}} إلى جلستين أقصر بينهما استراحة.',
   'focWeek.suggest.longer': 'أطِل أقصر جلساتك قليلاً ليصير الوقت المجموع ذا قيمة.',
   'focWeek.suggest.steady':
     'أبقِ الأيام نفسها الأسبوع القادم. كان الأسبوع متوازناً ولا شيء يحتاج إلى نقل.',
@@ -39,7 +39,7 @@ export const ar: Record<string, string> = {
   'focWeek.pvd.planned': 'المخطَّط',
   'focWeek.pvd.focused': 'التركيز',
   'focWeek.pvd.blocks': 'فترات منجزة',
-  'focWeek.pvd.minutes': '{minutes} دقيقة',
-  'focWeek.pvd.unplanned': 'تشمل {minutes} دقيقة لم تكن ضمن أي فترة في الخطة.',
+  'focWeek.pvd.minutes': '{minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتان}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}}',
+  'focWeek.pvd.unplanned': 'تشمل {minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتين}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}} لم تكن ضمن أي فترة في الخطة.',
   'focWeek.pvd.loadFailed': 'أسبوع المخطَّط والمنجَز',
 }

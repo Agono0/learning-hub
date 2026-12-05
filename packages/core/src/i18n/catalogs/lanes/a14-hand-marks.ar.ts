@@ -74,10 +74,10 @@ export const ar: Record<string, string> = {
   'a14.hand.plan.fromContent': 'الوقت متخمّن من المحتوى',
   'a14.hand.plan.farOff': 'وقت المؤلف بعيد عن حجم المحتوى',
   'a14.hand.plan.unplaced':
-    '{minutes} دقيقة مش داخلة في الأيام دي. زوّد أيام أو دقايق، ومفيش حاجة اتقصّت.',
+    '{minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتين}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}} مش داخلة في الأيام دي. زوّد أيام أو دقايق، ومفيش حاجة اتقصّت.',
   'a14.hand.plan.summary':
     '{placed} دقيقة موزّعة على {days, plural, zero {صفر أيام} one {يوم} two {يومين} few {# أيام} many {# يوم} other {# يوم}}.',
-  'a14.hand.plan.blockMinutes': '{minutes} دقيقة',
+  'a14.hand.plan.blockMinutes': '{minutes, plural, zero {# دقيقة}, one {دقيقة واحدة}, two {دقيقتان}, few {# دقائق}, many {# دقيقةً}, other {# دقيقة}}',
   'a14.hand.plan.done': 'الدروس المخلّصة (معرّفات بينها فاصلة)',
   'a14.hand.merge.title': 'قبل الدمج: تقدّم المتعلمين',
   'a14.hand.merge.hint':

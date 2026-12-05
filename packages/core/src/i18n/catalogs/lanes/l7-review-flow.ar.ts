@@ -55,7 +55,7 @@ export const ar: Record<string, string> = {
   'l7.review.summary.blindGraded':
     '{count} اتقيّموا من غير ما يشوفوا — التصحيحات هتظهر في الجلسة الجاية.',
   'l7.review.summary.speedSprint':
-    'سباق التمرين السريع: {cards} كارت · دقة {accuracy}% في {secs} ثانية',
+    'سباق التمرين السريع: {cards} كارت · دقة {accuracy}% في {secs, plural, zero {# ثانية}, one {ثانية واحدة}, two {ثانيتين}, few {# ثوانٍ}, many {# ثانيةً}, other {# ثانية}}',
   'l7.review.summary.newSession': 'جلسة جديدة',
   'l7.review.summary.workloadForecast': 'العبء والتوقعات',
   'l7.review.dashboard': 'الرئيسية',
