@@ -8,7 +8,8 @@ import {
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
-import { tags } from './54-capture-inbox-rules-l6-spec-17-25-rls-001-00'
+import type { CardFormat, NoteLinkType, PARStatus } from '@learning-hub/core/types'
+import type { CardContent, Confidence } from '@learning-hub/core/types'
 
 // ─── Content ────────────────────────────────────────────────────────────────
 
