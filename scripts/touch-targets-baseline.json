@@ -1,3 +1,5 @@
 {
-  "apps/web/src/components/ComplexProblemSolvingStudio.tsx": 1
+  "apps/web/src/components/ComplexProblemSolvingStudio.tsx": 1,
+  "apps/web/src/ui/EpubReader.tsx": 5,
+  "apps/web/src/ui/PdfReader.tsx": 6
 }

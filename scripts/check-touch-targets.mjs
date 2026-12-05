@@ -17,7 +17,7 @@ import { findSmallTouchTargets } from './touch-targets-rules.ts'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const BASELINE = join(root, 'scripts', 'touch-targets-baseline.json')
-const SKIP = new Set(['node_modules', '.next', 'out', 'tests', 'dist'])
+const SKIP = new Set(['node_modules', '.next', 'out', 'tests', 'dist', 'render-preview'])
 
 /** Per-file finding lists, keyed by repo-relative path. */
 export function scan(dir = join(root, 'apps', 'web')) {

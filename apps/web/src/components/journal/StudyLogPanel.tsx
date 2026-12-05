@@ -258,7 +258,7 @@ export function StudyLogPanel() {
                   <td className="py-1.5 text-end">
                     <button
                       type="button"
-                      className="btn-ghost p-1"
+                      className="btn-ghost p-1 inline-flex items-center justify-center min-w-6 min-h-6 -mx-[1px] -my-[1px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:-mx-[11px] [@media(pointer:coarse)]:-my-[11px]"
                       aria-label="edit rating"
                       onClick={() => setEditingId(editingId === s.id ? null : s.id)}
                     >
@@ -266,7 +266,7 @@ export function StudyLogPanel() {
                     </button>
                     <button
                       type="button"
-                      className="btn-ghost p-1 text-status-warning-text"
+                      className="btn-ghost p-1 text-status-warning-text inline-flex items-center justify-center min-w-6 min-h-6 -mx-[1px] -my-[1px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:-mx-[11px] [@media(pointer:coarse)]:-my-[11px]"
                       aria-label="delete session"
                       onClick={() => remove.mutate(s.id)}
                     >

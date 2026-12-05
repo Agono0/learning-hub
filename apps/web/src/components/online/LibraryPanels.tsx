@@ -259,7 +259,7 @@ export function LibraryRating({
             }
             disabled={rate.isPending || !installed}
             onClick={() => rate.mutate(value)}
-            className="rounded p-0.5 text-tertiary disabled:opacity-40"
+            className="rounded p-0.5 text-tertiary disabled:opacity-40 inline-flex items-center justify-center min-w-6 min-h-6 -mx-[3px] -my-[3px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:-mx-[13px] [@media(pointer:coarse)]:-my-[13px]"
           >
             <Star className="h-3.5 w-3.5" />
           </button>

@@ -80,7 +80,7 @@ export function NoteRegionsPanel({ noteId, t }: { noteId: number; t: Translate }
             </span>
             <button
               type="button"
-              className="ms-auto shrink-0 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+              className="ms-auto shrink-0 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 inline-flex items-center justify-center min-w-6 min-h-6 -mx-[6px] -my-[6px] [@media(pointer:coarse)]:-mx-[16px] [@media(pointer:coarse)]:-my-[16px]"
               aria-label={t('l6.note.regions.unlink', { label: r.label })}
               onClick={() => void unlink(r)}
             >
