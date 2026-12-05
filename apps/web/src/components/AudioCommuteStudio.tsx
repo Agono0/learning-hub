@@ -5,7 +5,9 @@ import { Car, Headphones, Mic, MicOff, Play, SkipForward, Square } from 'lucide-
 import { IconButton } from '@/ui'
 import { hapticLight, hapticWarning } from '../platform/haptics'
 import { cx } from '../ui/cx'
+import { dictationLang } from '@learning-hub/core/capture/dictation'
 import { parseSpeechCommand } from '@/lib/speech-command'
+import { useStoredSetting } from '@/lib/settings-store'
 import { detectSpeechLang, spokenMatchPercent } from '@/lib/speech-text'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -68,6 +70,7 @@ export function AudioCommuteStudio({
   className,
 }: AudioCommuteStudioProps) {
   const { t } = useAppTranslator()
+  const locale = useStoredSetting<string>('language.locale')
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isRevealed, setIsRevealed] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
@@ -131,7 +134,9 @@ export function AudioCommuteStudio({
       const recognition = new SpeechRecognition()
       recognition.continuous = true
       recognition.interimResults = true
-      recognition.lang = 'en-US'
+      // Hands-free answering is spoken in the interface language, so the recogniser follows it
+      // (dictationLang), not a pinned 'en-US' that heard Arabic as English.
+      recognition.lang = dictationLang(locale, typeof navigator === 'undefined' ? 'en' : navigator.language)
 
       recognition.onresult = (event: SpeechRecognitionEventLike) => {
         let currentText = ''
@@ -187,7 +192,7 @@ export function AudioCommuteStudio({
     } catch {
       setIsListening(false)
     }
-  }, [isListening])
+  }, [isListening, locale])
 
   const stopListening = useCallback(() => {
     if (recognitionRef.current) {

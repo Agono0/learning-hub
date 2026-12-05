@@ -4,7 +4,9 @@
  * Provides hands-free audio playback, microphone speech recognition,
  * screen wake-lock, and audio feedback beeps.
  */
+import { dictationLang } from '@learning-hub/core/capture/dictation'
 import { getMasterGain, getSharedAudioContext } from './audio-graph'
+import { readStoredSetting } from './settings-store'
 import { detectSpeechLang } from './speech-text'
 
 export interface SpeechSynthesisOptions {
@@ -77,7 +79,15 @@ function speechRecognizerCtor(): SpeechRecognizerCtor | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null
 }
 
-export function listenForSpeech(timeoutMs = 6000): Promise<string> {
+/**
+ * Opens the microphone and resolves with what was heard, or '' on silence, timeout or no engine.
+ *
+ * The recogniser language follows the interface language, the same way the capture box's dictation
+ * does (`dictationLang`): a voice-tutor answer or a review card spoken in Arabic has to be heard as
+ * Arabic. It was pinned to 'en-US' here, so an Arabic learner's spoken answer came back as English
+ * nonsense and was graded against words they never said.
+ */
+export function listenForSpeech(timeoutMs = 6000, uiLocale?: string): Promise<string> {
   return new Promise((resolve) => {
     if (typeof window === 'undefined') {
       resolve('')
@@ -93,7 +103,13 @@ export function listenForSpeech(timeoutMs = 6000): Promise<string> {
 
     try {
       const recognition = new SpeechRecognition()
-      recognition.lang = 'en-US'
+      // Read at every listen rather than once: the learner can switch the interface language
+      // between attempts, and the recogniser has to follow the language they will now speak.
+      const locale = uiLocale ?? (readStoredSetting<string>('language.locale') as string)
+      recognition.lang = dictationLang(
+        locale,
+        typeof navigator === 'undefined' ? 'en' : navigator.language,
+      )
       recognition.continuous = false
       recognition.interimResults = false
 
