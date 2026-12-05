@@ -43,6 +43,23 @@ describe('shipped presets', () => {
     })
   }
 
+  // The loop above supplies a pool made from the preset's own sections, so it can only ever
+  // prove that a preset is internally consistent. This one supplies the pool a learner actually
+  // has: every studio in this app writes `type: 'basic'` cards (the composer, dual-coding, Feynman,
+  // interleaving and skills studios all insert it) and `db:seed` creates no cards at all. Before
+  // #3088 four of the five presets refused that pool with `mix_empties_pool`, so no offline pack
+  // could be downloaded from a deck built here.
+  for (const preset of EXAM_PROFILE_PRESETS) {
+    it(`builds from a deck of the cards this app writes: ${preset.id}`, () => {
+      const pool: ExamPoolCard[] = Array.from({ length: 60 }, (_, i) => card(i + 1, 'basic'))
+      const paper = buildPaper(preset.config, pool, { seed: 1, sourceCount: 1, smallPool: 'scale' })
+      expect(paper.sections.length).toBe(preset.config.sections.length)
+      for (const section of paper.sections) {
+        expect(section.questions.length).toBeGreaterThan(0)
+      }
+    })
+  }
+
   it('offers no preset that asks for credit per part', () => {
     for (const preset of EXAM_PROFILE_PRESETS) {
       expect(preset.config.scoring.partialCredit).toBe('none')
