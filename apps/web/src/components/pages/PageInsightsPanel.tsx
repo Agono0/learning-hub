@@ -208,7 +208,7 @@ export function PageInsightsPanel({
                   )}
                   {r.more > 0 ? (
                     <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                      {t('insights.health.more', { count: num(r.more) })}
+                      {t('insights.health.more', { count: r.more })}
                     </p>
                   ) : null}
                 </div>

@@ -145,7 +145,7 @@
   "consistency.window": "count-not-plural: {digits} reads as a fixed form",
   "counter.skippedMany": "count-not-plural: {count} reads as a fixed form",
   "curriculum.remedial.partial": "count-not-plural: {total} reads as a fixed form",
-  "dash.loop.ofTarget": "count-not-plural: {target} reads as a fixed form",
+  "dash.loop.ofTarget": "count-not-plural: {count} reads as a fixed form",
   "dash.loop.pastTarget": "count-not-plural: {count} reads as a fixed form",
   "dash.quick.graded": "count-not-plural: {count} reads as a fixed form",
   "dash.quick.position": "count-not-plural: {total} reads as a fixed form",

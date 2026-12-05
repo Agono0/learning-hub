@@ -139,7 +139,7 @@ export function AboutCredits({ data, locale, t }: AboutCreditsProps): React.Reac
           {t('about.notices.title')}
         </h2>
         <p className="text-sm text-tertiary">
-          {t('about.notices.intro', { count: count(data.noticesEntryCount) })}
+          {t('about.notices.intro', { count: data.noticesEntryCount })}
         </p>
         {data.notices.length === 0 && (
           <p className="text-sm text-tertiary">{t('about.notices.empty')}</p>

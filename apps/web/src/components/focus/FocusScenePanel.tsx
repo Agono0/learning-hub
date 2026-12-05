@@ -377,8 +377,8 @@ export function FocusScenePanel({
             )}
             <p className="text-11 text-tertiary">
               {t('c4.scene.extend.max', {
-                count: formatAppNumber(MAX_EXTENSIONS),
-                minutes: formatAppNumber(MAX_TOTAL_MINUTES),
+                count: MAX_EXTENSIONS,
+                minutes: MAX_TOTAL_MINUTES,
               })}
             </p>
             {refusal !== null && (
