@@ -14,7 +14,7 @@ import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useQuery } from '@tanstack/react-query'
 import { Copy, Download } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
-import { formatAppDateTime, formatAppTime } from '@/lib/format'
+import { formatAppDateTime, formatAppTime, formatAppSize } from '@/lib/format'
 import { Skeleton } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 
@@ -82,8 +82,7 @@ interface SyncDiagnosticsView {
 function formatBytes(bytes: number | null): string {
   if (bytes === null) return 'unknown size'
   if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+  return formatAppSize(bytes)
 }
 
 function Time({ iso }: { iso: string | null }) {
