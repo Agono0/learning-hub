@@ -29,7 +29,7 @@ const notFound = () => Response.json({ error: 'not-found', code: 'not-found' }, 
 // gives a principal nothing beyond what writing rules already gives it. A dedicated capability is the
 // better long-term answer once the catalogue can learn a value and grant it.
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.rules', keySafe: true })
+  requirePrincipal(req, { capability: 'capture.read', keySafe: true })
   return Response.json({ patterns: captureAutoTagsRepo.listPatterns() })
 })
 
