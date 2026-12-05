@@ -1666,7 +1666,7 @@ export const en: Record<string, string> = {
   'settings.scheduler.heading': 'Scheduler & sessions',
   'settings.scheduler.retention': 'Desired retention',
   'settings.scheduler.retentionWarning':
-    'Above 95% the scheduler schedules many more reviews for tiny gains — 90% is the sweet spot.',
+    'Above {high}% the scheduler schedules many more reviews for tiny gains — {sweet}% is the sweet spot.',
   'settings.scheduler.sessionLength': 'Focus session length',
   'settings.scheduler.reviewTarget': 'Daily review target',
   'settings.scheduler.reviewTargetHint':
@@ -1734,7 +1734,7 @@ export const en: Record<string, string> = {
   'settings.reminders.triggers': 'Active reminder triggers',
   'settings.reminders.kind.daily_review': 'Spaced repetition reviews due',
   'settings.reminders.kind.streak_saver': 'Streak saver (evening warning)',
-  'settings.reminders.kind.break_reminder': 'Focus break (after 50m work)',
+  'settings.reminders.kind.break_reminder': 'Focus break (after {minutes}m work)',
   'settings.reminders.kind.curriculum_nudge': 'Curriculum nudge (2+ days dormant)',
   'settings.reminders.format.perDay': '{count} / day',
   'settings.reminders.test.send': 'Send test notification',
@@ -1786,7 +1786,7 @@ export const en: Record<string, string> = {
   'settings.online.badge.offline': 'Offline First',
   'settings.online.badge.magicLink': 'Magic Link',
   'settings.online.intro':
-    'Learning HUB is 100% offline-first. Connect opt-in to participate in live study rooms, community deck/course sharing, and cooperative boss raids.',
+    'Learning HUB is {percent}% offline-first. Connect opt-in to participate in live study rooms, community deck/course sharing, and cooperative boss raids.',
   'settings.online.mode.label': 'Identity Mode',
   'settings.online.mode.offline.title': 'Offline Mode',
   'settings.online.mode.offline.desc':
