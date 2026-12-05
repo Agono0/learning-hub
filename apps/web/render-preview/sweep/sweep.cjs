@@ -322,6 +322,56 @@ async function shoot(browser, slug, params) {
               }
               return out
             })(),
+            // The same class, one or two words long: a page title, a button, a column header. The
+            // long-run probe above needs three words, so "Knowledge Constellation" slipped past it
+            // while it sat in English on an Arabic screen. Chrome tags only, so a stray brand name
+            // inside a paragraph is not reported.
+            //
+            // KNOWN LIMIT - do not read a zero here as "this page carries no English". The pass
+            // reads a text node only when its parent is one of the chrome tags below and the node
+            // is what that element says. A label in a plain <span> beside an icon inside a mixed
+            // run is invisible to it: "Weak", the mastery chip on /constellation, reported clean on
+            // all eight studio pages while it was plainly on screen. Grep the tree for English text
+            // nodes as well; that is what catches those.
+            latinShort: (() => {
+              const chrome = new Set([
+                'H1',
+                'H2',
+                'H3',
+                'H4',
+                'BUTTON',
+                'LABEL',
+                'TH',
+                'SUMMARY',
+                'LEGEND',
+              ])
+              const out = []
+              const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+              while (walker.nextNode() && out.length < 80) {
+                const node = walker.currentNode
+                const shown = (node.nodeValue || '').trim().replace(/\s+/g, ' ')
+                if (shown.length < 4 || shown.length > 60) continue
+                if (/[\u0600-\u06FF]/.test(shown)) continue
+                if (!/[A-Za-z]{2,}/.test(shown)) continue
+                if (!/^[A-Za-z][A-Za-z0-9 ,.'"()\-:;/!?%&+=]*$/.test(shown)) continue
+                const words = shown.split(' ').filter((w) => /[A-Za-z]{2,}/.test(w))
+                if (words.length > 2) continue
+                const el = node.parentElement
+                if (!el) continue
+                // A section label is often a styled div or span, not a heading element: it is
+                // caught here when the whole string is capitals ("GENTNER SYSTEMATICITY").
+                const caps =
+                  (/^[A-Z0-9 &'.\-]+$/.test(shown) && shown.length >= 6) ||
+                  getComputedStyle(el).textTransform === 'uppercase'
+                if (
+                  !chrome.has(el.tagName) &&
+                  !(caps && (el.tagName === 'DIV' || el.tagName === 'SPAN'))
+                )
+                  continue
+                out.push(`${el.tagName.toLowerCase()}: ${shown.slice(0, 48)}`)
+              }
+              return out
+            })(),
             overflow: wide,
             docScrollWidth: document.documentElement.scrollWidth,
             docClientWidth: document.documentElement.clientWidth,

@@ -17,6 +17,7 @@
  * rule 9). All transport goes through `@/lib/transport` only.
  */
 
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useMemo, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -116,6 +117,12 @@ const MATURITY_BAND_LABELS: Record<string, string> = {
 }
 
 export function PrototypeExemplarStudio() {
+  const { t } = useAppTranslator()
+  const diffLabel: Record<string, string> = {
+    introductory: t('s4m.chrome.difficulty.introductory'),
+    intermediate: t('s4m.chrome.difficulty.intermediate'),
+    advanced: t('s4m.chrome.difficulty.advanced'),
+  }
   // Canonical sets ship with the bundle; the GET call keeps the API surface
   // exercised and picks up server-side scenario data when available.
   const setsQuery = useQuery({
@@ -358,10 +365,10 @@ export function PrototypeExemplarStudio() {
               <Badge tone="accent">
                 Rosch (1975) · Rosch &amp; Mervis (1975) · Nosofsky (1986)
               </Badge>
-              <span className="text-xs text-tertiary">Categorization Studio</span>
+              <span className="text-xs text-tertiary">{t('s4m.categorization.02')}</span>
             </div>
             <h1 className="mt-1 text-lg font-bold text-strong sm:text-xl">
-              Prototype &amp; Exemplar Categorization Studio
+              {t('s4m.categorization.01')}
             </h1>
           </div>
           <Button
@@ -369,7 +376,9 @@ export function PrototypeExemplarStudio() {
             onClick={() => evaluateMutation.mutate()}
             disabled={evaluateMutation.isPending || !hasSubmission}
           >
-            {evaluateMutation.isPending ? 'Analyzing…' : 'Evaluate Session'}
+            {evaluateMutation.isPending
+              ? t('s4m.chrome.analyzing')
+              : t('s4m.chrome.evaluateSession')}
           </Button>
         </div>
         <p className="text-xs leading-relaxed text-secondary">
@@ -410,7 +419,7 @@ export function PrototypeExemplarStudio() {
               }`}
             >
               <span className="flex items-center justify-between text-11 font-medium text-tertiary">
-                <span className="uppercase">{set.difficulty}</span>
+                <span className="uppercase">{diffLabel[set.difficulty] ?? set.difficulty}</span>
                 <span>{set.structureKind.replace(/_/g, ' ')}</span>
               </span>
               <span className="mt-1 block text-xs font-bold text-strong">{set.title}</span>
@@ -471,7 +480,8 @@ export function PrototypeExemplarStudio() {
             </div>
             <div className="flex justify-end">
               <Button variant="primary" onClick={() => setActivePhase('rate')}>
-                Next: Rate Typicality <ChevronRight className="ms-1 h-3.5 w-3.5 rtl:-scale-x-100" />
+                {t('s4m.categorization.03')}{' '}
+                <ChevronRight className="ms-1 h-3.5 w-3.5 rtl:-scale-x-100" />
               </Button>
             </div>
           </Panel>
@@ -1058,6 +1068,7 @@ function PrototypeExemplarHistory({
 }: {
   saveState: 'idle' | 'pending' | 'success' | 'error'
 }) {
+  const { t } = useAppTranslator()
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState(false)
   const historyQuery = useQuery({
@@ -1100,7 +1111,7 @@ function PrototypeExemplarHistory({
 
   return (
     <Panel
-      title="History"
+      title={t('s4m.chrome.history')}
       actions={
         <span className="flex items-center gap-2">
           <SaveStateBadge state={saveState} />
@@ -1112,7 +1123,7 @@ function PrototypeExemplarHistory({
             onClick={() => void exportSessionsFile()}
           >
             <Download className="me-1.5 h-3.5 w-3.5" aria-hidden />
-            {exporting ? 'Exporting…' : 'Export'}
+            {exporting ? t('s4m.chrome.exporting') : t('s4m.chrome.export')}
           </Button>
         </span>
       }

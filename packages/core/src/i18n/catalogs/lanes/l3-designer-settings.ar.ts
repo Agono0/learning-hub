@@ -1589,7 +1589,7 @@ export const ar: Record<string, string> = {
   'settings.scheduler.heading': 'المجدول والجلسات',
   'settings.scheduler.retention': 'الاحتفاظ المطلوب',
   'settings.scheduler.retentionWarning':
-    'فوق 95% يجدوَل المجدول مراجعات أكثر بكثير مقابل مكاسب ضئيلة — 90% هي النقطة المثلى.',
+    'فوق {high}٪ يجدوَل المجدول مراجعات أكثر بكثير مقابل مكاسب ضئيلة — {sweet}٪ هي النقطة المثلى.',
   'settings.scheduler.sessionLength': 'طول جلسة التركيز',
   'settings.scheduler.reviewTarget': 'هدف المراجعات اليومي',
   'settings.scheduler.reviewTargetHint': 'تمتلئ حلقة مراجعات اليوم حتى هذا العدد. الافتراضي 20.',
@@ -1654,7 +1654,8 @@ export const ar: Record<string, string> = {
   'settings.reminders.triggers': 'محفزات التذكير النشطة',
   'settings.reminders.kind.daily_review': 'مراجعات التكرار المتباعد مستحقة',
   'settings.reminders.kind.streak_saver': 'حماية السلسلة (تحذير مسائي)',
-  'settings.reminders.kind.break_reminder': 'استراحة تركيز (بعد 50 دقيقة عمل)',
+  'settings.reminders.kind.break_reminder':
+    'استراحة تركيز (بعد {minutes, plural, zero{صفر دقيقة} one{دقيقة واحدة} two{دقيقتين} few{{minutes} دقائق} many{{minutes} دقيقة} other{{minutes} دقيقة}} عمل)',
   'settings.reminders.kind.curriculum_nudge': 'تنبيه المنهج (خامل منذ يومين أو أكثر)',
   'settings.reminders.format.perDay': '{count} / يوم',
   'settings.reminders.test.send': 'أرسل إشعارًا تجريبيًا',
@@ -1704,7 +1705,7 @@ export const ar: Record<string, string> = {
   'settings.online.badge.offline': 'دون اتصال أولًا',
   'settings.online.badge.magicLink': 'رابط سحري',
   'settings.online.intro':
-    'Learning HUB دون اتصال أولًا بنسبة 100%. فعّل الاتصال اختياريًا للمشاركة في غرف الدراسة المباشرة ومشاركة الحزم والدورات وغارات الزعماء التعاونية.',
+    'Learning HUB دون اتصال أولًا بنسبة {percent}٪. فعّل الاتصال اختياريًا للمشاركة في غرف الدراسة المباشرة ومشاركة الحزم والدورات وغارات الزعماء التعاونية.',
   'settings.online.mode.label': 'وضع الهوية',
   'settings.online.mode.offline.title': 'وضع عدم الاتصال',
   'settings.online.mode.offline.desc': 'لا حركة شبكة إطلاقًا. كل الميزات تعمل محليًا على جهازك حصرًا.',
