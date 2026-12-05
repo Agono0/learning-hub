@@ -185,7 +185,7 @@ jobs:
             bun run typecheck
           else
             for w in $(echo "$WORKSPACES" | jq -r '.[]'); do
-              bun run typecheck --workspace "$w"
+              bun run --filter "$w" typecheck
             done
             if [ "$E2E_TYPES" = "true" ]; then bunx tsc -p tests/e2e/tsconfig.json; fi
           fi
