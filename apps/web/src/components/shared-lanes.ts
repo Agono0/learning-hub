@@ -77,5 +77,6 @@ export const SHARED_COMPONENT_LANES = [
   "s6l-billing-snapshot",
   "t7-ambient-resurface",
   "transport-panel",
+  "vault-items",
   "wiring-S6-AE",
 ] as const;

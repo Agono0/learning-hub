@@ -288,6 +288,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   't7-ambient-resurface': () => import('./t7-ambient-resurface'),
   'transport-panel': () => import('./transport-panel'),
   'tutor-page': () => import('./tutor-page'),
+  'vault-items': () => import('./vault-items'),
   'vlt-epoch': () => import('./vlt-epoch'),
   'w2-diagnostics-space': () => import('./w2-diagnostics-space'),
   'wiring-S6-AE': () => import('./wiring-S6-AE'),
