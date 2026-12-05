@@ -329,7 +329,7 @@ async function shoot(browser, slug, params) {
             latinRuns: (() => {
               const out = []
               const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-              while (walker.nextNode() && out.length < 40) {
+              while (walker.nextNode() && out.length < 200) {
                 const node = walker.currentNode
                 const shown = (node.nodeValue || '').trim().replace(/\s+/g, ' ')
                 if (shown.length < 20) continue
