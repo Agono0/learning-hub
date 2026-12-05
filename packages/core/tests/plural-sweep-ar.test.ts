@@ -336,6 +336,30 @@ const SWEPT = [
   'vault.files.orphansButton',
   'vault.files.orphansTitle',
   'vault.import.unresolved',
+  // batch 1 of the count transform: the vault and security lane (l5-security-vault).
+  'privatevault.field.passphraseHint',
+  'privatevault.error.short',
+  'privatevault.unlock.notice',
+  'privatevault.settings.seconds',
+  'privatevault.settings.minutes',
+  'audit.count',
+  'roles.role.capCount',
+  'sessions.warn.minutes',
+  'sessions.endAll.confirm',
+  'sessions.endAll.done',
+  'sessions.capped',
+  'quarantine.row.transitions',
+  'quarantine.stuck',
+  'stepup.state.allowed',
+  'stepup.attempts',
+  'health.count.reused',
+  'health.count.weak',
+  'health.count.old',
+  'tokens.field.expiryOption',
+  'tokens.expiry.days',
+  'tokens.used.minutes',
+  'tokens.used.hours',
+  'tokens.used.days',
 ]
 
 const arabic = (key: string): string => {
@@ -537,6 +561,30 @@ describe('swept Arabic count messages', () => {
     expect(say('collab.presence.tabs', 2)).toBe('علامتا تبويب')
     expect(say('collab.search.export.too-many', 2)).toContain('على صفين')
   })
+  it('agrees the noun in the vault and security lane', () => {
+    expect(say('privatevault.settings.minutes', 2)).toBe('دقيقتان')
+    expect(say('privatevault.settings.minutes', 11)).toBe('11 دقيقة')
+    expect(say('privatevault.settings.minutes', 100)).toBe('100 دقيقة')
+    expect(say('privatevault.settings.seconds', 3)).toBe('3 ثوانٍ')
+    expect(say('privatevault.error.short', 2)).toBe('استخدم حرفين على الأقل.')
+    expect(say('privatevault.error.short', 11)).toBe('استخدم 11 حرفًا على الأقل.')
+    expect(say('audit.count', 2)).toBe('حدثان')
+    expect(say('audit.count', 11)).toBe('11 حدثًا')
+    expect(say('audit.count', 100)).toBe('100 حدث')
+    expect(say('roles.role.capCount', 3)).toBe('3 قدرات')
+    expect(say('sessions.endAll.done', 2)).toBe('أُنهيت جلستان.')
+    expect(say('sessions.capped', 11)).toBe('تُعرض أحدث 11 جلسة، ولا تُعرض الأقدم.')
+    expect(say('quarantine.stuck', 11)).toBe(
+      '11 ملفًا ينتظر أطول مما يسمح به الطابور. لم يُشغَّل فحصه.',
+    )
+    expect(say('stepup.attempts', 2)).toBe('بقيت محاولتان قبل أن يُقفل هذا الإجراء.')
+    expect(say('health.count.reused', 3)).toBe('3 مكرّرة')
+    expect(say('health.count.old', 11)).toBe('11 قديمًا')
+    expect(say('tokens.field.expiryOption', 2)).toBe('يومان')
+    expect(say('tokens.expiry.days', 0)).toBe('انتهت المدة')
+    expect(say('tokens.used.minutes', 0)).toBe('استُخدم الآن')
+  })
+
   it('agrees the noun in the s4l audio-commute studio', () => {
     expect(say('s4l.audio-commute.graded', 1)).toBe('قُيّمت بطاقة واحدة دون استخدام يديك.')
     expect(say('s4l.audio-commute.graded', 2)).toBe('قُيّمت بطاقتان دون استخدام يديك.')
@@ -554,9 +602,7 @@ describe('swept Arabic count messages', () => {
     expect(say('s4l.audio-commute.gradeFailed', 100)).toBe(
       'تعذّرت جدولة 100 بطاقة (ربما حُذفت البطاقة؟)',
     )
-    expect(say('s4l.audio-commute.tmrQueued', 1)).toBe(
-      'أُضيفت بطاقة واحدة إلى إعادة النوم الليلة',
-    )
+    expect(say('s4l.audio-commute.tmrQueued', 1)).toBe('أُضيفت بطاقة واحدة إلى إعادة النوم الليلة')
     expect(say('s4l.audio-commute.tmrQueued', 100)).toBe('أُضيفت 100 بطاقة إلى إعادة النوم الليلة')
   })
 })
