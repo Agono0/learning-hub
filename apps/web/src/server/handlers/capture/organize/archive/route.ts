@@ -1,0 +1,24 @@
+/**
+ * /api/capture/organize/archive (spec 17.53, RNW-003 rule 4, and spec 17.26, MSC-005).
+ *
+ * GET  -> { archived }: every archived capture, newest first. This is the recovery list; search
+ *        and undo still find these.
+ * POST { ids } -> { ok, restored }: bring the listed captures back to the inbox.
+ */
+import { z } from 'zod'
+import { captureOrganizeRepo } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+const postSchema = z.object({ ids: z.array(z.number().int().positive()).min(1).max(1000) })
+
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'capture.organize' })
+  return Response.json({ archived: captureOrganizeRepo.listArchived() })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'capture.organize' })
+  const { ids } = await readJson(req, postSchema)
+  return Response.json({ ok: true, restored: captureOrganizeRepo.restoreArchived(ids) })
+})

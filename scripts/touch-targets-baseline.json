@@ -1,0 +1,16 @@
+{
+  "apps/web/app/exam-sim/page.tsx": 1,
+  "apps/web/src/components/ambient/MixerPanel.tsx": 1,
+  "apps/web/src/components/AppShell.tsx": 1,
+  "apps/web/src/components/databases/DatabaseTable.tsx": 1,
+  "apps/web/src/components/designer/SettingsForm.tsx": 2,
+  "apps/web/src/components/DualCodingCanvasStudio.tsx": 1,
+  "apps/web/src/components/DualCodingStudio.tsx": 1,
+  "apps/web/src/components/exam-profiles/ExamSittingStudio.tsx": 1,
+  "apps/web/src/components/InteractiveMindmapStudio.tsx": 3,
+  "apps/web/src/components/pages/designer/PageFindBox.tsx": 3,
+  "apps/web/src/components/pages/designer/StepsBlock.tsx": 1,
+  "apps/web/src/ui/EpubReader.tsx": 1,
+  "apps/web/src/ui/InkPad.tsx": 1,
+  "apps/web/src/ui/PdfReader.tsx": 1
+}

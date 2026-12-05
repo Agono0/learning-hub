@@ -1,0 +1,61 @@
+/**
+ * /api/cards/:id/set-due — set one card's due date by hand (spec 10.51 RSC-001).
+ *
+ * `day` is the learner's local day (`YYYY-MM-DD`) and `offsetMinutes` the zone offset the browser
+ * reports, so the card comes due when that day opens for the learner. The call without `confirm` is
+ * the preview: the old and new due, the shift in days and whether the card is pulled forward before
+ * its scheduled day. With `confirm: true` only the due date changes; stability, difficulty, reps and
+ * lapses stay, so the next grade schedules normally. The answer carries the snapshot pair for undo.
+ *
+ * Access: requirePrincipal is the first call.
+ */
+import { z } from 'zod'
+import { planSetDue } from '@learning-hub/core/cards/schedule-actions'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { readScheduleCard, writeScheduleIf } from '@/server/card-schedule-store'
+
+const bodySchema = z
+  .object({
+    day: z.string().min(1).max(10),
+    offsetMinutes: z.number().int().min(-840).max(840),
+    confirm: z.boolean().optional(),
+  })
+  .strict()
+
+function parseId(id: string): number {
+  const cardId = Number(id)
+  if (!Number.isInteger(cardId) || cardId <= 0) throw new ApiError(400, 'invalid id')
+  return cardId
+}
+
+export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
+  const cardId = parseId((await ctx.params).id)
+  const body = await readJson(req, bodySchema)
+  const card = readScheduleCard(cardId)
+  if (!card) throw new ApiError(404, 'card not found', undefined, 'card_not_found')
+
+  const plan = planSetDue(
+    card.fields,
+    { day: body.day, offsetMinutes: body.offsetMinutes },
+    new Date(),
+  )
+  if (!plan.ok) throw new ApiError(422, plan.refusal, undefined, plan.refusal)
+  const preview = {
+    ok: true,
+    cardId,
+    day: plan.day,
+    oldDue: plan.before.due,
+    newDue: plan.after.due,
+    shiftDays: plan.shiftDays,
+    direction: plan.direction,
+    pulledForward: plan.pulledForward,
+  }
+  if (!body.confirm) return Response.json({ ...preview, ran: false })
+
+  if (!writeScheduleIf(cardId, plan.before, plan.after)) {
+    throw new ApiError(409, 'card changed', undefined, 'card_changed_since')
+  }
+  return Response.json({ ...preview, ran: true, undo: { before: plan.before, after: plan.after } })
+})

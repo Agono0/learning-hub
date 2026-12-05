@@ -1,0 +1,51 @@
+/**
+ * /api/world/avatar — Equip and customize the 3D low-poly character avatar.
+ */
+import { z } from 'zod'
+import { getMarketCatalog, getUserAvatar, updateUserAvatar } from '@learning-hub/db'
+import { avatarPatchError } from '@learning-hub/core/world'
+import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+const avatarUpdateSchema = z.object({
+  characterId: z.string().optional(),
+  equippedHead: z.string().nullable().optional(),
+  equippedHand: z.string().nullable().optional(),
+  equippedCompanion: z.string().nullable().optional(),
+  equippedSkin: z.string().optional(),
+})
+
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const avatar = getUserAvatar('default')
+  return Response.json({
+    ok: true,
+    avatar,
+  })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const body = await readJson(req, avatarUpdateSchema)
+  const current = getUserAvatar('default')
+
+  // One rule set in core: unlocked, slot fit, no empty strings, skin must be owned (spec 07/MKT-390).
+  // Checked before any write, so a refusal changes nothing.
+  const refusal = avatarPatchError(body, current, getMarketCatalog())
+  if (refusal) {
+    return Response.json({ ok: false, error: refusal }, { status: 400 })
+  }
+
+  const updated = updateUserAvatar('default', {
+    ...(body.characterId ? { characterId: body.characterId } : {}),
+    ...(body.equippedHead !== undefined ? { equippedHead: body.equippedHead } : {}),
+    ...(body.equippedHand !== undefined ? { equippedHand: body.equippedHand } : {}),
+    ...(body.equippedCompanion !== undefined ? { equippedCompanion: body.equippedCompanion } : {}),
+    ...(body.equippedSkin ? { equippedSkin: body.equippedSkin } : {}),
+  })
+
+  return Response.json({
+    ok: true,
+    avatar: updated,
+  })
+})

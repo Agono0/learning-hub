@@ -1,0 +1,71 @@
+import { and, gte, lte, sql } from 'drizzle-orm'
+import { db } from '@/lib/db'
+import { focusSessions, habitLogs, journalEntries } from '@learning-hub/db'
+import {
+  dayKey,
+  aggregateWeek,
+  mondayOf,
+  resolveWeekStart,
+  type DailyReviewsRow,
+  type XpDailyRow,
+} from '@learning-hub/core'
+import { tzOffsetFromQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+/** GET /api/journal/weekly?weekStart=YYYY-MM-DD&tzOffset=N — the honest weekly review from real data. */
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const url = new URL(req.url)
+  const tz = tzOffsetFromQuery(req)
+  const resolved = resolveWeekStart(url.searchParams.get('weekStart'), new Date(), tz)
+  if (!resolved.ok) return Response.json({ error: resolved.error }, { status: 400 })
+  const { weekStart } = resolved
+  const weekEnd = dayKey(new Date(Date.parse(weekStart + 'T00:00:00Z') + 6 * 86_400_000))
+
+  const dailyReviews = db.all<DailyReviewsRow>(
+    sql`SELECT day, reviews, correct FROM v_daily_reviews WHERE day BETWEEN ${weekStart} AND ${weekEnd}`,
+  )
+  const xpDaily = db.all<XpDailyRow>(
+    sql`SELECT day, xp FROM v_xp_daily WHERE day BETWEEN ${weekStart} AND ${weekEnd}`,
+  )
+  const focus = db
+    .select({
+      startedAt: focusSessions.startedAt,
+      actualMinutes: focusSessions.actualMinutes,
+      completed: focusSessions.completed,
+    })
+    .from(focusSessions)
+    .where(
+      and(
+        gte(focusSessions.startedAt, weekStart),
+        lte(focusSessions.startedAt, weekEnd + 'T23:59:59'),
+      ),
+    )
+    .all()
+  const habitLogRows = db
+    .select({ date: habitLogs.date })
+    .from(habitLogs)
+    .where(and(gte(habitLogs.date, weekStart), lte(habitLogs.date, weekEnd)))
+    .all()
+  const entries = db
+    .select({ date: journalEntries.date, mood: journalEntries.mood })
+    .from(journalEntries)
+    .where(and(gte(journalEntries.date, weekStart), lte(journalEntries.date, weekEnd)))
+    .all()
+
+  const week = aggregateWeek(weekStart, {
+    dailyReviews,
+    xpDaily,
+    focusSessions: focus,
+    habitLogs: habitLogRows,
+    journalEntries: entries,
+  })
+
+  return Response.json({
+    ...week,
+    weekEnd,
+    isCurrentWeek: weekStart === mondayOf(new Date(), tz),
+    requestedWeekStart: resolved.requested,
+    snapped: resolved.snapped,
+  })
+})

@@ -1,0 +1,21 @@
+/**
+ * /api/capture/rules/undo (spec 17.25, RLS-002 rule 3; migration 230).
+ *
+ * POST { ruleKey } -> { ok, reverted }: restores the before-state of every capture the rule's
+ * newest run touched and drops those log entries. Fields a later rule changed in the same run are
+ * not reverted (each log entry restores only its own field). 200 with reverted: 0 when the rule
+ * has no logged run left, so the UI can say there was nothing to undo without an error state.
+ */
+import { z } from 'zod'
+import { captureRulesRepo } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+const undoSchema = z.object({ ruleKey: z.string().min(1).max(64) })
+
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const body = await readJson(req, undoSchema)
+  const reverted = captureRulesRepo.undoRuleRun(body.ruleKey)
+  return Response.json({ ok: true, reverted })
+})

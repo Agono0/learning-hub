@@ -1,0 +1,20 @@
+/**
+ * POST /api/auth/sessions/revoke-others — end every other session and keep the current one
+ * (PRM-354 rule 2). Returns the ids that changed so the screen can say the count.
+ */
+import { z } from 'zod'
+import { revokeOtherSessions } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+import { assertClaim, requirePrincipal } from '@/lib/auth'
+
+const bodySchema = z.object({
+  actorId: z.string().trim().min(1).max(200),
+  keepSessionId: z.string().trim().min(1).max(200),
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  const body = await readJson(req, bodySchema)
+  assertClaim(principal, body.actorId)
+  return Response.json(revokeOtherSessions(body))
+})

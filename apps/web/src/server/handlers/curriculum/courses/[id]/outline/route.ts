@@ -1,0 +1,97 @@
+/**
+ * GET /api/curriculum/courses/:id/outline
+ *
+ * The course syllabus as one object: modules in order, lessons numbered across the whole course,
+ * card and minute counts summed from the lessons, plus the structural checks an author would fix
+ * next. `?format=markdown`, `html`, `csv` or `text` return the same outline as a downloadable file.
+ *
+ * Read-only. The caller's identity comes from the session (`requirePrincipal`); nothing here takes
+ * a learner id from the request, and nothing here decides who may open a lesson — the overview's
+ * own `locked` flags are passed straight through.
+ */
+import { getCourseOverview, latestPlacement } from '@learning-hub/db'
+import {
+  auditCourseOutline,
+  buildCourseOutline,
+  findingsToCsv,
+  outlineToCsv,
+  outlineToHtml,
+  outlineToMarkdown,
+  outlineToPlainText,
+  summariseOutlineProgress,
+  summariseOutlineStats,
+} from '@learning-hub/core/courses'
+import { withRoute } from '@/lib/api'
+import { notFound, routeId, type IdContext } from '../../../_shared'
+import { requirePrincipal } from '@/lib/auth'
+
+export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  const principal = requirePrincipal(req)
+  const id = await routeId(ctx)
+  // The overview is per learner: its locked and certified flags are the caller's, not the course's.
+  const overview = id ? getCourseOverview(id, principal.actorId) : null
+  if (!overview) return notFound('course')
+
+  const outline = buildCourseOutline({
+    title: overview.course.title,
+    modules: overview.modules.map((module) => ({
+      id: module.id,
+      title: module.title,
+      lessons: module.lessons.map((lesson) => ({
+        id: lesson.id,
+        title: lesson.title,
+        type: lesson.type,
+        objective: lesson.objective,
+        estMinutes: lesson.estMinutes,
+        exercises: lesson.exercises,
+        locked: lesson.locked,
+        status: lesson.status,
+      })),
+    })),
+  })
+  const findings = auditCourseOutline(outline)
+
+  const format = new URL(req.url).searchParams.get('format')
+  if (format === 'html') {
+    return new Response(outlineToHtml(outline, findings), {
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'content-disposition': `attachment; filename="course-${overview.course.id}-syllabus.html"`,
+      },
+    })
+  }
+  if (format === 'csv') {
+    const csv = `${outlineToCsv(outline)}\r\n${findingsToCsv(findings)}`
+    return new Response(csv, {
+      headers: {
+        'content-type': 'text/csv; charset=utf-8',
+        'content-disposition': `attachment; filename="course-${overview.course.id}-outline.csv"`,
+      },
+    })
+  }
+  if (format === 'text') {
+    return new Response(outlineToPlainText(outline, findings), {
+      headers: {
+        'content-type': 'text/plain; charset=utf-8',
+        'content-disposition': `attachment; filename="course-${overview.course.id}-outline.txt"`,
+      },
+    })
+  }
+  if (format === 'markdown') {
+    return new Response(outlineToMarkdown(outline, findings), {
+      headers: {
+        'content-type': 'text/markdown; charset=utf-8',
+        'content-disposition': `attachment; filename="course-${overview.course.id}-outline.md"`,
+      },
+    })
+  }
+  // Where this learner was placed, so the plan can start there. The syllabus itself keeps course order.
+  const placed = id ? latestPlacement(principal.actorId, id)?.placedUnit : null
+  return Response.json({
+    outline,
+    placement: placed ? { placedModuleId: placed.id, title: placed.title } : null,
+    findings,
+    progress: summariseOutlineProgress(outline),
+    stats: summariseOutlineStats(outline),
+  })
+})

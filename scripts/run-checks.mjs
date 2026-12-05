@@ -1,0 +1,297 @@
+#!/usr/bin/env node
+/**
+ * The repo-check runner. `check:members` used to be one `a && b && c ...` chain, so the first
+ * failure silenced every check after it, and a check that could not even start (a missing import)
+ * was indistinguishable from a check that was never listed. This runs every step, never stops at
+ * the first failure, and prints one table with three distinct states:
+ *
+ *   pass      the npm script ran and exited 0
+ *   FAIL      the npm script ran and exited nonzero (a finding, or a timeout)
+ *   NO-START  the npm script is missing, or it died before its own code ran (module not
+ *             found, exit 126). The code is broken in a way no finding explains. A failure, never
+ *             a skip.
+ *   NO-TOOL   a program the step needs is not installed or not on PATH (exit 127, "command not
+ *             found", spawn ENOENT). The code may be fine; the machine is not. Also a failure.
+ *
+ * Before any step runs, a preflight checks every tool the steps invoke (bun, node, git and the
+ * local bins tsx, knip, depcruise, vitest) and prints the missing ones in one line.
+ *
+ * It exits 1 if the preflight found a missing tool or any step is not pass. Each step is an existing npm script: the runner does
+ * not inline their commands.
+ *
+ * Usage:
+ *   node scripts/run-checks.mjs                  every step of the `members` group (check:members)
+ *   node scripts/run-checks.mjs --group build    the heavy group (the static export build)
+ *   node scripts/run-checks.mjs --only a,b       just those steps, by script name
+ *   node scripts/run-checks.mjs --list           print the steps and exit
+ *
+ * Env: CHECK_STEP_TIMEOUT_MS (default 1200000), CHECK_LOG_DIR (full output of every step, default
+ * <tmp>/check-runs). GITHUB_STEP_SUMMARY gets the table when set.
+ */
+import { spawn, spawnSync } from 'node:child_process'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+/** Steps of `check:members`, in the order the old chain ran them, then the newly wired ones. */
+export const MEMBERS = [
+  'check:parses',
+  'check:dupe-keys',
+  'check:stray-python',
+  'check:handler-reachability',
+  'check:route-wiring',
+  'check:duplicate-exports',
+  'check:export-ambiguity',
+  'check:barrel-imports',
+  'check:scripts',
+  'check:api',
+  // check:i18n is three scripts chained with &&; each is its own step so one that cannot start
+  // does not hide the other two.
+  'check:i18n-parity',
+  'check:i18n-keys-used',
+  'check:surface-lanes',
+  'check:route-baseline',
+  'check:honest-refusal',
+  'check:anonymous-refusal',
+  'check:scope-order',
+  'check:numbers',
+  'check:arabic',
+  'check:client-graph',
+  'check:shim-exports',
+  'check:touch-targets',
+  'check:route-bytes',
+  'check:workflow-routing',
+  'check:callers',
+  'check:spec',
+  'check:tests',
+  'check:supply-chain',
+  'check:direction',
+  'check:migration-order',
+  'check:platform-mobile',
+  'check:merge-reverts',
+  'check:jsx-scope',
+  'check:motion-numbers',
+  'check:render-manifest',
+  // Wired from the orphan list. Each was run once and printed a real verdict before it was added.
+  'check:assets',
+  'check:conflict-markers',
+  'test:conflict-markers',
+  'check:copy-literals',
+  'check:deps',
+  'check:hub-registry',
+  'check:motion',
+  'check:motion-map',
+  'check:perf',
+  'check:plural',
+  'check:plural:test',
+  'check:hooks',
+  'check:hooks:test',
+  'check:route-handlers',
+  'check:spec-map',
+  'check:tooling',
+  'check:translators',
+  'check:unused',
+  'check:wiring',
+  'check:client-graph:test',
+  'check:merge-reverts:test',
+]
+
+/** Not run on every push: needs a real `next build` and more memory than a small box has. */
+export const BUILD = ['web:tauri']
+
+export const GROUPS = { members: MEMBERS, build: BUILD }
+
+/**
+ * check:/test: scripts deliberately outside both groups, with the reason. A guard test fails when
+ * a script is in neither list, so a new check cannot be added and forgotten.
+ */
+export const NOT_IN_RUNNER = {
+  'check:identity':
+    'checks the author of the commit about to be made; run by the husky pre-commit and pre-push hooks, and meaningless on a CI runner whose author is a bot',
+  check:
+    'local alias: typecheck, lint, check:members, test:dom, test. Every check in it is a runner step or a separate CI job',
+  'check:ci': 'alias: check:members then test:dom',
+  'check:members': 'is the runner itself',
+  'check:export': 'is the runner, build group',
+  'check:i18n': 'human-facing chain of the three i18n steps the runner runs separately',
+  test: 'every workspace unit suite; its own CI job (ci.yml and release-ci.yml unit)',
+  'test:dom': 'its own CI job (ci.yml dom)',
+  'test:e2e': 'its own CI job (release-ci.yml e2e)',
+  'test:ui': 'its own CI job (release-ci.yml ui)',
+  'test:ux-shots': 'screenshot tooling test, run with the shots workflows',
+  'test:vendor-sqlite-wasm': 'native build tooling test, not a repo guard',
+  'test:update-manifest': 'native build tooling test, not a repo guard',
+  'test:route-bytes': 'covered by check:tooling (route-bytes-domains) and check:route-bytes',
+}
+
+const NO_TOOL_OUTPUT = /command not found|: not found|spawn \S+ ENOENT/
+const NO_START_OUTPUT =
+  /ERR_MODULE_NOT_FOUND|Cannot find module|Cannot find package|MODULE_NOT_FOUND|ERR_PACKAGE_PATH_NOT_EXPORTED|ERR_UNSUPPORTED_DIR_IMPORT|Script not found|Missing script/
+
+/** Pure: decide the state of a finished step. */
+export function classify({ spawnError, exitCode, timedOut, output }) {
+  if (spawnError) return spawnError.code === 'ENOENT' ? 'NO-TOOL' : 'NO-START'
+  if (timedOut) return 'FAIL'
+  if (exitCode === 0) return 'pass'
+  if (exitCode === 127 || NO_TOOL_OUTPUT.test(output)) return 'NO-TOOL'
+  if (exitCode === 126) return 'NO-START'
+  if (NO_START_OUTPUT.test(output)) return 'NO-START'
+  return 'FAIL'
+}
+
+/** Tools the steps invoke. `bin` entries are looked up in node_modules/.bin, the rest on PATH. */
+export const TOOLS = [
+  { name: 'bun', args: ['--version'], why: 'package manager; several steps run `bun run`' },
+  { name: 'node', args: ['--version'], why: 'runs every .mjs check' },
+  {
+    name: 'git',
+    args: ['--version'],
+    why: 'callers, copy-literals and merge-reverts read history',
+  },
+  { bin: 'tsx', why: 'the .ts and some .mjs checks run through tsx' },
+  { bin: 'knip', why: 'check:unused, check:wiring' },
+  { bin: 'depcruise', why: 'check:deps' },
+  { bin: 'vitest', why: 'honest-refusal and anonymous-refusal sweeps (apps/web)', dir: 'apps/web' },
+]
+
+/** Names of the tools that are not present. Pure given `has`. */
+export function missingTools(tools, has) {
+  return tools.filter((t) => !has(t)).map((t) => t.name ?? t.bin)
+}
+
+export function firstLines(output, n = 8) {
+  const lines = output.split('\n').filter((l) => l.trim() !== '' && !/^\$ /.test(l))
+  // Prefer the lines that say what went wrong over a run of report lines before them.
+  const bad = lines.filter((l) => /\bFAIL\b|\bERROR\b|Error|not ok|error:|not found/.test(l))
+  return (bad.length ? bad : lines).slice(0, n)
+}
+
+function hasTool(root, t) {
+  if (t.bin) {
+    return [
+      join(root, 'node_modules', '.bin', t.bin),
+      join(root, t.dir ?? '.', 'node_modules', '.bin', t.bin),
+    ].some((p) => existsSync(p))
+  }
+  return spawnSync(t.name, t.args, { encoding: 'utf8' }).status === 0
+}
+
+function pickRunner() {
+  const bun = spawnSync('bun', ['--version'], { encoding: 'utf8' })
+  return bun.status === 0 ? ['bun', ['run']] : ['npm', ['run', '--silent']]
+}
+
+function runStep(runner, name, root, timeoutMs, logDir) {
+  return new Promise((done) => {
+    const started = Date.now()
+    let output = ''
+    let timedOut = false
+    let spawnError = null
+    const child = spawn(runner[0], [...runner[1], name], { cwd: root, env: process.env })
+    const timer = setTimeout(() => {
+      timedOut = true
+      child.kill('SIGKILL')
+    }, timeoutMs)
+    child.stdout.on('data', (d) => (output += d))
+    child.stderr.on('data', (d) => (output += d))
+    child.on('error', (e) => {
+      spawnError = e
+      output += `${e.message}\n`
+    })
+    child.on('close', (code) => {
+      clearTimeout(timer)
+      const ms = Date.now() - started
+      const state = classify({ spawnError, exitCode: code, timedOut, output })
+      writeFileSync(join(logDir, `${name.replace(/[^\w.-]/g, '_')}.log`), output)
+      done({ name, state, exitCode: code, ms, head: firstLines(output) })
+    })
+  })
+}
+
+export function renderTable(results) {
+  const w = Math.max(4, ...results.map((r) => r.name.length))
+  const rows = results.map(
+    (r) =>
+      `${r.name.padEnd(w)}  ${r.state.padEnd(8)}  ${String(r.exitCode ?? '-').padStart(4)}  ${(r.ms / 1000).toFixed(1).padStart(7)}s`,
+  )
+  const count = (s) => results.filter((r) => r.state === s).length
+  const total = results.reduce((a, r) => a + r.ms, 0) / 1000
+  return [
+    `${'step'.padEnd(w)}  ${'state'.padEnd(8)}  ${'exit'.padStart(4)}  ${'time'.padStart(8)}`,
+    ...rows,
+    '',
+    `${results.length} steps: ${count('pass')} pass, ${count('FAIL')} FAIL, ${count('NO-START')} NO-START, ${count('NO-TOOL')} NO-TOOL, ${total.toFixed(0)}s total`,
+  ].join('\n')
+}
+
+async function main() {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+  const args = process.argv.slice(2)
+  const opt = (flag) => {
+    const i = args.indexOf(flag)
+    return i >= 0 ? args[i + 1] : undefined
+  }
+  const group = opt('--group') ?? 'members'
+  if (!GROUPS[group]) {
+    console.error(`unknown group ${group}; groups: ${Object.keys(GROUPS).join(', ')}`)
+    process.exit(2)
+  }
+  const only = opt('--only')?.split(',')
+  const steps = only ?? GROUPS[group]
+  if (args.includes('--list')) {
+    console.log(steps.join('\n'))
+    return
+  }
+  const scripts = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts ?? {}
+  const logDir = process.env.CHECK_LOG_DIR ?? join(tmpdir(), 'check-runs')
+  mkdirSync(logDir, { recursive: true })
+  const timeoutMs = Number(process.env.CHECK_STEP_TIMEOUT_MS ?? 1_200_000)
+  const runner = pickRunner()
+  const missing = missingTools(TOOLS, (tool) => hasTool(root, tool))
+  if (missing.length) {
+    const why = TOOLS.filter((x) => missing.includes(x.name ?? x.bin)).map(
+      (x) => `${x.name ?? x.bin} (${x.why})`,
+    )
+    console.log(`PREFLIGHT: tools missing: ${missing.join(', ')}\n  ${why.join('\n  ')}`)
+  } else
+    console.log(
+      `PREFLIGHT: all ${TOOLS.length} tools present (${TOOLS.map((x) => x.name ?? x.bin).join(', ')})`,
+    )
+  const results = []
+  for (const name of steps) {
+    if (!scripts[name]) {
+      const r = {
+        name,
+        state: 'NO-START',
+        exitCode: null,
+        ms: 0,
+        head: ['no such npm script in package.json'],
+      }
+      results.push(r)
+      console.log(`[${results.length}/${steps.length}] ${name}: NO-START (no such npm script)`)
+      continue
+    }
+    const r = await runStep(runner, name, root, timeoutMs, logDir)
+    results.push(r)
+    console.log(
+      `[${results.length}/${steps.length}] ${name}: ${r.state} (${(r.ms / 1000).toFixed(1)}s)`,
+    )
+  }
+  const bad = results.filter((r) => r.state !== 'pass')
+  if (missing.length) console.log(`\nPREFLIGHT FAILED, tools missing: ${missing.join(', ')}`)
+  console.log(`\n${renderTable(results)}`)
+  for (const r of bad) {
+    console.log(`\n--- ${r.state}: ${r.name} (exit ${r.exitCode ?? '-'}), full output in ${logDir}`)
+    for (const l of r.head) console.log(`    ${l.slice(0, 200)}`)
+  }
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(
+      process.env.GITHUB_STEP_SUMMARY,
+      `### Repo checks (${group})\n\n${missing.length ? `**Preflight: tools missing: ${missing.join(', ')}**\n\n` : ''}\`\`\`\n${renderTable(results)}\n\`\`\`\n`,
+    )
+  }
+  process.exit(bad.length || missing.length ? 1 : 0)
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main()

@@ -1,0 +1,294 @@
+/**
+ * Exam dates and academic year calendars (spec 24/06 ARE-080 to ARE-082).
+ * The rules live in `@learning-hub/core/exam-dates`; this file stores them.
+ *
+ * Invariants kept here:
+ * - a calendar's `version` always matches its newest snapshot, written in the
+ *   same transaction as the row update (ARE-081 rule 4);
+ * - a passed date archives, never deletes, so history keeps its exam rows
+ *   (ARE-082 rule 4);
+ * - a workspace-shared date is read-only for members: that check is the
+ *   caller's (the handler knows who is asking); this file stores both kinds.
+ */
+import { and, asc, eq, isNotNull, isNull, lt } from 'drizzle-orm'
+import {
+  validateAcademicCalendar,
+  validateExamDate,
+  type AcademicCalendar,
+  type AcademicCalendarDraft,
+  type AcademicCalendarWithPeriods,
+  type AcademicPeriod,
+  type AcademicPeriodDraft,
+  type ExamDate,
+  type ExamDateDraft,
+} from '@learning-hub/core/exam-dates'
+import { getDb, type LearningHubDB } from '../client'
+import { ValidationError } from '../review-service'
+import { academicCalendarVersions, academicCalendars, academicPeriods, examDates } from '../schema'
+import { pendingKeyChangeTombstone } from '../sync'
+
+export interface ExamDateOptions {
+  db?: LearningHubDB
+  now?: Date
+}
+
+const nowIso = (opts: ExamDateOptions) => (opts.now ?? new Date()).toISOString()
+
+function toExamDate(row: typeof examDates.$inferSelect): ExamDate {
+  return {
+    id: row.id,
+    title: row.title,
+    date: row.date,
+    time: row.time,
+    zoneId: row.zoneId,
+    profileId: row.profileId,
+    workspaceId: row.workspaceId,
+    notes: row.notes,
+    weight: row.weight,
+    archivedAt: row.archivedAt,
+    createdAt: row.createdAt,
+  }
+}
+
+function toCalendar(row: typeof academicCalendars.$inferSelect): AcademicCalendar {
+  return {
+    id: row.id,
+    nameEn: row.nameEn,
+    nameAr: row.nameAr,
+    regionTag: row.regionTag,
+    sourceNote: row.sourceNote,
+    version: row.version,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  }
+}
+
+/** Reject a draft that breaks a rule, with every violation attached. */
+function assertValid(violations: { path: string; code: string }[], what: string): void {
+  if (violations.length > 0) {
+    // The handler re-validates to return the per-field list; this is the backstop.
+    throw new ValidationError(`Invalid ${what}: ${violations.map((v) => v.code).join(', ')}`)
+  }
+}
+
+// ─── Exam dates (ARE-080) ───────────────────────────────────────────────────
+
+/** Dates ascending by day, active first; archived only when asked (ARE-082 rule 1). */
+export function listExamDates(
+  opts: ExamDateOptions & { includeArchived?: boolean } = {},
+): ExamDate[] {
+  const db = opts.db ?? getDb()
+  const rows = opts.includeArchived
+    ? db.select().from(examDates).orderBy(asc(examDates.date)).all()
+    : db
+        .select()
+        .from(examDates)
+        .where(isNull(examDates.archivedAt))
+        .orderBy(asc(examDates.date))
+        .all()
+  return rows.map(toExamDate)
+}
+
+export function getExamDate(id: number, opts: ExamDateOptions = {}): ExamDate | null {
+  const db = opts.db ?? getDb()
+  const row = db.select().from(examDates).where(eq(examDates.id, id)).get()
+  return row ? toExamDate(row) : null
+}
+
+export function createExamDate(draft: ExamDateDraft, opts: ExamDateOptions = {}): ExamDate {
+  assertValid(validateExamDate(draft), 'exam date')
+  const db = opts.db ?? getDb()
+  const at = nowIso(opts)
+  const row = db
+    .insert(examDates)
+    .values({ ...draft, courseId: null, archivedAt: null, createdAt: at })
+    .returning()
+    .get()
+  return toExamDate(row)
+}
+
+/** Update one date; returns null when it does not exist. */
+export function updateExamDate(
+  id: number,
+  draft: ExamDateDraft,
+  opts: ExamDateOptions = {},
+): ExamDate | null {
+  assertValid(validateExamDate(draft), 'exam date')
+  const db = opts.db ?? getDb()
+  const commitKeyChange = pendingKeyChangeTombstone('exam_dates', id, db.$client)
+  const changed = db
+    .update(examDates)
+    .set({ ...draft })
+    .where(eq(examDates.id, id))
+    .returning()
+    .all()
+  if (changed.length > 0) commitKeyChange()
+  return changed.length > 0 ? toExamDate(changed[0]!) : null
+}
+
+export function deleteExamDate(id: number, opts: ExamDateOptions = {}): boolean {
+  const db = opts.db ?? getDb()
+  return (
+    db.delete(examDates).where(eq(examDates.id, id)).returning({ id: examDates.id }).all().length >
+    0
+  )
+}
+
+/**
+ * Move every active date whose day is before `beforeDateKey` to history
+ * (ARE-082 rule 4). Returns the ids that moved. The caller passes today's day
+ * key in the reader's zone so an all-day date never archives early.
+ */
+export function archivePassedExamDates(
+  beforeDateKey: string,
+  opts: ExamDateOptions = {},
+): number[] {
+  const db = opts.db ?? getDb()
+  const at = nowIso(opts)
+  return db
+    .update(examDates)
+    .set({ archivedAt: at })
+    .where(and(isNull(examDates.archivedAt), lt(examDates.date, beforeDateKey)))
+    .returning({ id: examDates.id })
+    .all()
+    .map((r) => r.id)
+}
+
+// ─── Academic calendars (ARE-081) ───────────────────────────────────────────
+
+function periodsOf(db: LearningHubDB, calendarId: number): AcademicPeriod[] {
+  return db
+    .select()
+    .from(academicPeriods)
+    .where(eq(academicPeriods.calendarId, calendarId))
+    .orderBy(asc(academicPeriods.position))
+    .all()
+}
+
+export function listAcademicCalendars(opts: ExamDateOptions = {}): AcademicCalendarWithPeriods[] {
+  const db = opts.db ?? getDb()
+  return db
+    .select()
+    .from(academicCalendars)
+    .orderBy(asc(academicCalendars.id))
+    .all()
+    .map((row) => ({ calendar: toCalendar(row), periods: periodsOf(db, row.id) }))
+}
+
+export function getAcademicCalendar(
+  id: number,
+  opts: ExamDateOptions = {},
+): AcademicCalendarWithPeriods | null {
+  const db = opts.db ?? getDb()
+  const row = db.select().from(academicCalendars).where(eq(academicCalendars.id, id)).get()
+  if (!row) return null
+  return { calendar: toCalendar(row), periods: periodsOf(db, id) }
+}
+
+/** Replace the period list; caller holds the transaction. */
+function writePeriods(
+  db: LearningHubDB,
+  calendarId: number,
+  drafts: readonly AcademicPeriodDraft[],
+): void {
+  db.delete(academicPeriods).where(eq(academicPeriods.calendarId, calendarId)).run()
+  drafts.forEach((period, position) => {
+    db.insert(academicPeriods)
+      .values({ ...period, calendarId, position })
+      .run()
+  })
+}
+
+function snapshotVersion(
+  db: LearningHubDB,
+  calendarId: number,
+  version: number,
+  periods: readonly AcademicPeriodDraft[],
+  at: string,
+): void {
+  db.insert(academicCalendarVersions)
+    .values({ calendarId, version, periods: [...periods], createdAt: at })
+    .run()
+}
+
+export function createAcademicCalendar(
+  draft: AcademicCalendarDraft,
+  opts: ExamDateOptions = {},
+): AcademicCalendarWithPeriods {
+  assertValid(validateAcademicCalendar(draft), 'academic calendar')
+  const db = opts.db ?? getDb()
+  const at = nowIso(opts)
+  const { periods, ...fields } = draft
+  const row = db
+    .insert(academicCalendars)
+    .values({ ...fields, version: 1, createdAt: at, updatedAt: at })
+    .returning()
+    .get()
+  writePeriods(db, row.id, periods)
+  snapshotVersion(db, row.id, 1, periods, at)
+  return { calendar: toCalendar(row), periods: periodsOf(db, row.id) }
+}
+
+/** Update a calendar and bump its version with a new snapshot; null when missing. */
+export function updateAcademicCalendar(
+  id: number,
+  draft: AcademicCalendarDraft,
+  opts: ExamDateOptions = {},
+): AcademicCalendarWithPeriods | null {
+  assertValid(validateAcademicCalendar(draft), 'academic calendar')
+  const db = opts.db ?? getDb()
+  const existing = getAcademicCalendar(id, opts)
+  if (!existing) return null
+  const at = nowIso(opts)
+  const version = existing.calendar.version + 1
+  const { periods, ...fields } = draft
+  const row = db
+    .update(academicCalendars)
+    .set({ ...fields, version, updatedAt: at })
+    .where(eq(academicCalendars.id, id))
+    .returning()
+    .get()
+  writePeriods(db, id, periods)
+  snapshotVersion(db, id, version, periods, at)
+  return { calendar: toCalendar(row), periods: periodsOf(db, id) }
+}
+
+export function deleteAcademicCalendar(id: number, opts: ExamDateOptions = {}): boolean {
+  const db = opts.db ?? getDb()
+  return (
+    db
+      .delete(academicCalendars)
+      .where(eq(academicCalendars.id, id))
+      .returning({ id: academicCalendars.id })
+      .all().length > 0
+  )
+}
+
+/** The versions of one calendar, newest first. */
+export function listAcademicCalendarVersions(
+  calendarId: number,
+  opts: ExamDateOptions = {},
+): Array<{ version: number; periods: AcademicPeriodDraft[]; createdAt: string }> {
+  const db = opts.db ?? getDb()
+  const rows = db
+    .select()
+    .from(academicCalendarVersions)
+    .where(eq(academicCalendarVersions.calendarId, calendarId))
+    .orderBy(asc(academicCalendarVersions.version))
+    .all()
+  return rows
+    .map((r) => ({ version: r.version, periods: r.periods, createdAt: r.createdAt }))
+    .reverse()
+}
+
+/** Reference kept for handlers that distinguish shared dates (ARE-080 rule 3). */
+export function listSharedExamDates(opts: ExamDateOptions = {}): ExamDate[] {
+  const db = opts.db ?? getDb()
+  return db
+    .select()
+    .from(examDates)
+    .where(isNotNull(examDates.workspaceId))
+    .orderBy(asc(examDates.date))
+    .all()
+    .map(toExamDate)
+}

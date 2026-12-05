@@ -1,0 +1,40 @@
+/**
+ * GET /api/admin/settings?workspaceId= — the workspace's typed settings
+ * with the registry's defaults and effects (ADX-005 rules 1 and 9, spec
+ * 15.4).
+ *
+ * PATCH /api/admin/settings — write one setting: typed validation, plan
+ * gate, and a confirmation requirement when a retention period shortens
+ * (rules 5, 8 and 10). Every write is audited with old and new values.
+ */
+import { z } from 'zod'
+import { getWorkspaceSettings, setWorkspaceSetting } from '@learning-hub/db'
+import { WORKSPACE_SETTINGS } from '@learning-hub/core/workspace'
+import { readJson, readQuery, withRoute } from '@/lib/api'
+import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
+
+const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
+
+const patchSchema = z.object({
+  workspaceId: z.string().trim().min(1).max(200),
+  /** Optional: the caller's own actor id is used when the body omits it, which is what the screen does. */
+  actorId: z.string().trim().min(1).max(200).optional(),
+  key: z.string().trim().min(1).max(100),
+  value: z.unknown(),
+  confirmed: z.boolean().optional(),
+})
+
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const { workspaceId } = readQuery(req, querySchema)
+  return Response.json({ registry: WORKSPACE_SETTINGS, values: getWorkspaceSettings(workspaceId) })
+})
+
+export const PATCH = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  const body = await readJson(req, patchSchema)
+  // A body that names an actor must name the caller; one that does not gets the caller's own id,
+  // so a screen never has to guess who it is.
+  if (body.actorId) assertMemberClaim(principal, body.workspaceId, body.actorId)
+  return Response.json(setWorkspaceSetting({ ...body, actorId: body.actorId ?? principal.actorId }))
+})

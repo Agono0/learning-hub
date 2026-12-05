@@ -1,0 +1,1745 @@
+'use client'
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
+import { loadFailureText } from '@/lib/load-failure'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  CheckCircle2,
+  Copy,
+  Globe,
+  Monitor,
+  Phone,
+  Plus,
+  Shield,
+  Timer,
+  TreePine,
+  X,
+  XCircle,
+  Trash2,
+} from 'lucide-react'
+import {
+  BREATH_SECONDS,
+  FRICTION_PROMPT,
+  phoneProtocolChecklist,
+  finishTimeVisibility,
+  tickGate,
+  createFrictionGate,
+  type FrictionGate,
+} from '@learning-hub/core/src/focus'
+import { parseHabitStartQuery } from '@learning-hub/core'
+import {
+  parseBlockStartQuery,
+  plannerBlockFromRow,
+  type PlannedBlockLike,
+} from '@learning-hub/core/focus/plan-handoff/block-mapper'
+import { prefill as prefillBlockLength } from '@learning-hub/core/focus/plan-handoff/plan-start'
+import { prefillFromBlock } from '@learning-hub/core/focus/start/planner-handoff'
+import {
+  QUICK_EXIT_OFF,
+  quickExit,
+  returnFromQuickExit,
+  titleFor,
+  type DisplayPrivacy,
+  type QuickExit,
+} from '@learning-hub/core/src/focus/shared-display'
+import {
+  DEFAULT_ALLOWED_DOMAINS,
+  normalizeDomain,
+  normalizeExeName,
+} from '@learning-hub/core/src/focus-lock'
+import type { FrictionTrigger } from '@learning-hub/core/src/types'
+import { apiGet, apiSend } from '@/lib/transport'
+import { requestFocusPresentation, releaseFocusPresentation } from '@/platform/pwa'
+import { Button, IconButton, PageHeader, SelectField, Toggle, useToast } from '@/ui'
+import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
+import { Callout, EmptyState, Skeleton } from '@/ui'
+import { motion, useAmbientPause, MotionSurface } from '@/motion'
+import { motionOK } from '@/lib/motion'
+import { KeyMetricRow } from '@/components/ui/key-metric-row'
+import { SectionHeader } from '@/components/ui/section-header'
+import { IconTile } from '@/components/ui/icon-tile'
+import { ChipPicker } from '@/components/ui/chip-picker'
+import { LongSessionStudio } from '@/components/focus/LongSessionStudio'
+import { SessionReportPanel } from '@/components/focus/SessionReportPanel'
+import { FocusDayTotals, FocusScenePanel } from '@/components/focus/FocusScenePanel'
+import { FocusLockPanel } from '@/components/focus/FocusLockPanel'
+import { leaveRoom } from '@learning-hub/core/focus-lock/room-lock'
+import { roomIdForSession } from '@learning-hub/core/focus/start/room-start'
+import { useRoomMembership } from '@/lib/room-membership'
+
+import { useGsapReveal } from '@/lib/useGsapReveal'
+import { useGsapCountUp } from '@/lib/useGsapCountUp'
+import { MixerPanel } from '@/components/ambient/MixerPanel'
+import { BreathingBreak } from '@/components/focus/BreathingBreak'
+import { FocusClock } from '@/components/focus/FocusClock'
+import { FocusLifecycle, type LifecyclePhase } from '@/components/focus/FocusLifecycle'
+import { useStoredSetting } from '@/lib/settings-store'
+import { FlowStatePanel } from '@/components/FlowStatePanel'
+import Link from 'next/link'
+import dynamic from 'next/dynamic'
+import { queryKeys } from '@/lib/query-keys'
+import {
+  forgetNativeLockToken,
+  nativeReleaseToken,
+  rememberNativeLockToken,
+} from '@/lib/focus-native-token'
+import { EmergencyDialerTile } from '@/components/EmergencyDialerTile'
+import { MaxFocusExitGate } from '@/components/MaxFocusExitGate'
+import { FocusModePicker } from '@/components/tasks/FocusModePicker'
+import { MaxFocusPrecheck } from '@/components/MaxFocusPrecheck'
+import { MaxFocusAllowlistEditor } from '@/components/MaxFocusAllowlistEditor'
+import { SiteBlockList } from '@/components/focus/SiteBlockList'
+import { copyToClipboard } from '@/lib/share-links'
+import { MaxFocusSessionHistory } from '@/components/MaxFocusSessionHistory'
+import { MaxFocusReportCard } from '@/components/MaxFocusReportCard'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
+import {
+  DEVICE_OWNER_ADB_COMMAND,
+  deviceOwnerStatus,
+  type DeviceOwnerStatus,
+  deviceOwnerProvisioningSupported,
+} from '@/platform/device-owner'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import {
+  focusPlan,
+  localDayKey,
+  planRefreshIntervalMs,
+  planSignature,
+  startFromBlock,
+  usePlanRows,
+  type PlanBlockRow,
+} from '@/lib/focus-plan'
+import {
+  FocusPlanStrip,
+  FocusPlanSuggestion,
+  planFloorNote,
+} from '@/components/focus/FocusPlanStrip'
+
+// The 3D presentation canvas is optional during focus sessions — keep three.js
+// out of the focus route's critical path (same pattern as /world and the graph).
+const WorldCanvas = dynamic(() => import('@/ui/WorldCanvas').then((m) => m.WorldCanvas), {
+  ssr: false,
+  loading: () => <div className="h-full w-full" />,
+})
+
+interface FocusSession {
+  id: number
+  startedAt: string
+  endedAt: string | null
+  plannedMinutes: number
+  actualMinutes: number | null
+  type: string
+  task: string | null
+  leaks: number
+  completed: boolean
+  mode?: string
+  lockedUntil?: string | null
+  exitRequestedAt?: string | null
+}
+
+interface DetoxState {
+  steps: { id: string; label: string; detail: string }[]
+  state: Record<string, boolean>
+  done: boolean
+}
+
+interface FocusLockData {
+  active: boolean
+  sessionId: number | null
+  mode: 'standard' | 'max'
+  endsAt: string | null
+  lockedUntil: string | null
+  exitRequestedAt: string | null
+  exitState: 'none' | 'locked' | 'cooldown' | 'can_confirm' | 'ended'
+  cooldownRemainingSec: number
+  allowlist: {
+    domains: string[]
+    apps: string[]
+  }
+  lastHeartbeatAt: string | null
+  task: string | null
+}
+
+interface AllowlistPreset {
+  id: number
+  name: string
+  domains: string[]
+  apps: string[]
+  isDefault: boolean
+}
+
+interface BridgeInfo {
+  ok: boolean
+  pairingToken: string
+  lastHeartbeatAt: string | null
+  extensionId?: string | null
+  loopbackPort: number
+}
+
+const BREATH_LABELS = ['Breathe in…', 'Hold…', 'Breathe out…'] as const
+
+/** Precommitment duration choices for Max Focus (same set as before, extracted for ChipPicker). */
+const MAX_MINUTE_OPTIONS = [15, 25, 45, 60, 90, 120] as const
+
+function breathLabel(cycleSecond: number): string {
+  if (cycleSecond < BREATH_SECONDS.inhale) return BREATH_LABELS[0]
+  if (cycleSecond < BREATH_SECONDS.inhale + BREATH_SECONDS.hold) return BREATH_LABELS[1]
+  return BREATH_LABELS[2]
+}
+
+const isTauriDesktop =
+  typeof window !== 'undefined' &&
+  Boolean((window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__)
+
+interface DistractionRow {
+  id: number
+  name: string
+  kind: 'app' | 'website' | 'habit'
+}
+
+/**
+ * Device Owner provisioning panel (M2-10) — Max Focus Tier 1 on Android.
+ *
+ * Android + Tauri only (null otherwise, hydration-safe: platform detected
+ * after mount). Shows the EXACT one-time ADB provisioning command with a
+ * copy button (confirm-in-place "Copied") and the live provisioned state
+ * from the native plugin. Honest copy: provisioning needs a computer, and
+ * enabling device admin alone grants nothing.
+ */
+function DeviceOwnerPanel() {
+  const [supported, setSupported] = useState(false)
+  const [status, setStatus] = useState<DeviceOwnerStatus | null>(null)
+  const [copied, setCopied] = useState(false)
+  const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    setSupported(deviceOwnerProvisioningSupported())
+    void deviceOwnerStatus().then(setStatus)
+    return () => {
+      if (copiedTimer.current) clearTimeout(copiedTimer.current)
+    }
+  }, [])
+
+  if (!supported) return null
+
+  const copy = () => {
+    void navigator.clipboard
+      .writeText(DEVICE_OWNER_ADB_COMMAND)
+      .then(() => {
+        setCopied(true)
+        if (copiedTimer.current) clearTimeout(copiedTimer.current)
+        copiedTimer.current = setTimeout(() => setCopied(false), 2000)
+      })
+      .catch(() => {
+        // clipboard blocked — the command is fully visible/selectable above
+      })
+  }
+
+  return (
+    <div className="panel space-y-3">
+      <p className="label">Device Owner provisioning — Max Focus Tier 1 (Android)</p>
+      <p className="text-xs text-secondary">
+        One-time setup from a computer with ADB, on a device that has no Google account yet. This
+        enables Lock Task Mode; enabling device admin alone grants nothing.
+      </p>
+      <code className="scroll-x block rounded-lg bg-neutral-100 px-3 py-2 text-xs break-all text-neutral-800 dark:bg-(--hub-sunken) dark:text-neutral-200">
+        {DEVICE_OWNER_ADB_COMMAND}
+      </code>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="secondary" onClick={copy}>
+          {copied ? 'Copied' : 'Copy command'}
+        </Button>
+        <span className="text-xs text-tertiary">
+          {status
+            ? status.isDeviceOwner
+              ? 'This device is provisioned — Lock Task Mode is available.'
+              : 'Not provisioned yet — run the command above, then reopen this page.'
+            : 'Provisioning state unknown until the native shell reports it.'}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The distraction log (F-08③): the apps/sites declared war on, persisted via
+ * /api/distractions CRUD — the surface the friction gate and the browser
+ * extension read. One primary action (add); remove is quiet.
+ */
+function DistractionAppsPanel() {
+  const qc = useQueryClient()
+  const [newName, setNewName] = useState('')
+  const list = useQuery({
+    queryKey: ['distractions'],
+    queryFn: () => apiGet<{ distractions: DistractionRow[] }>('/api/distractions'),
+  })
+
+  const add = useMutation({
+    mutationFn: (name: string) => apiSend('/api/distractions', 'POST', { name, kind: 'website' }),
+    onSuccess: () => {
+      setNewName('')
+      void qc.invalidateQueries({ queryKey: ['distractions'] })
+    },
+    onError: (err) => {
+      console.warn('[distractions] add failed:', err)
+    },
+  })
+  const remove = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your focus session'),
+    mutationFn: (id: number) => apiSend(`/api/distractions?id=${id}`, 'DELETE'),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['distractions'] }),
+  })
+
+  const rows = list.data?.distractions ?? []
+  return (
+    <div className="panel space-y-3">
+      <p className="label">Distraction apps</p>
+      <p className="text-xs text-tertiary">
+        These are logged when a focus session catches you switching to them.
+      </p>
+      <div className="flex gap-2">
+        <input
+          className="input h-9 flex-1 text-sm"
+          placeholder="Add a domain or app name…"
+          value={newName}
+          onChange={(e) => setNewName(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && newName.trim().length >= 2) add.mutate(newName.trim())
+          }}
+          aria-label="Add a distraction app or domain"
+        />
+        <Button
+          variant="primary"
+          className="text-xs"
+          disabled={newName.trim().length < 2 || add.isPending}
+          onClick={() => add.mutate(newName.trim())}
+        >
+          <Plus className="h-3.5 w-3.5" /> Add
+        </Button>
+      </div>
+      {rows.length === 0 ? (
+        <p className="text-xs text-tertiary">Nothing logged yet.</p>
+      ) : (
+        <ul className="space-y-1">
+          {rows.map((r) => (
+            <li key={r.id} className="flex items-center justify-between gap-3 text-sm">
+              <span className="min-w-0 truncate text-neutral-700 dark:text-neutral-200">
+                {r.name}
+                <span className="ms-2 text-xs uppercase tracking-wide text-tertiary">{r.kind}</span>
+              </span>
+              <Button
+                variant="ghost"
+                className="px-2 py-1 text-tertiary hover:text-danger-text"
+                title={`Remove ${r.name}`}
+                onClick={() => remove.mutate(r.id)}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+export default function FocusPage() {
+  const breatheRef = useRef<HTMLDivElement>(null)
+  useAmbientPause(breatheRef)
+
+  // Hydration-safe press scale: motionOK() differs between server and client, and framer-motion
+  // adds tabIndex when whileTap is set, which mismatched the server HTML. Opt in after mount.
+  const [tapOk, setTapOk] = useState(false)
+  useEffect(() => {
+    setTapOk(motionOK())
+  }, [])
+  const qc = useQueryClient()
+  const { toast } = useToast()
+
+  const [activeTab, setActiveTab] = useState<'standard' | 'max'>('standard')
+
+  // ── standard session starter state ──
+  const [minutes, setMinutes] = useState(25)
+  const [task, setTask] = useState('')
+  // The draft's own length, read back from the lifecycle: the summary can change it, and the ETA
+  // line below has to follow the number the session will actually run (F2).
+  const [draftMinutes, setDraftMinutes] = useState(25)
+  // Today's plan (AMB-1800 to AMB-1802). The screen only reads the planner's blocks; starting from
+  // one pre-fills the task and the length, and a change during a session is noticed on the refresh.
+  const [planNote, setPlanNote] = useState<string | null>(null)
+  const planAtStart = useRef<string | null>(null)
+  // Habit this session was opened from (spec 08 file 33): an id from the link, never a name.
+  const [habitId, setHabitId] = useState<number | undefined>(undefined)
+  // Opened from a habit's offer (AMB-401): prefill the length and the label
+  // once. Nothing starts here; the user still presses Start.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    const parsed = parseHabitStartQuery(q.get('habit'), q.get('minutes'))
+    if (!parsed) return
+    setHabitId(parsed.habitId)
+    if (parsed.minutes !== null) setMinutes(Math.min(180, Math.max(5, parsed.minutes)))
+    const name = q.get('name')
+    if (name) setTask(name.slice(0, 200))
+  }, [])
+  const [protocol, setProtocol] = useState<Record<string, boolean>>({})
+  // Hydration-safe: the finish line depends on the wall clock, which can never
+  // match the prerendered HTML — compute it after mount (null until then).
+  const [finishLine, setFinishLine] = useState<string | null>(null)
+  useEffect(() => {
+    setFinishLine(finishTimeVisibility(new Date(), draftMinutes))
+  }, [draftMinutes])
+
+  // ── Max Focus state ──
+  const [maxMinutes, setMaxMinutes] = useState(45)
+  const [maxTask, setMaxTask] = useState('')
+  const [selectedPresetId, setSelectedPresetId] = useState<number | undefined>()
+  const [extraDomains, setExtraDomains] = useState<string[]>([])
+  const [extraApps, setExtraApps] = useState<string[]>([])
+  const [newDomain, setNewDomain] = useState('')
+  const [newApp, setNewApp] = useState('')
+  const [copiedToken, setCopiedToken] = useState(false)
+  // M2-16: the explicit pre-session confirm — the start button gates on it.
+  const [precheckConfirmed, setPrecheckConfirmed] = useState(false)
+
+  // ── running session state ──
+  const [session, setSession] = useState<FocusSession | null>(null)
+  const [secondsLeft, setSecondsLeft] = useState(0)
+  const [leaks, setLeaks] = useState(0)
+  const [xpToast, setXpToast] = useState<string | null>(null)
+  const [show3DMode, setShow3DMode] = useState(false)
+  const [showBreathing, setShowBreathing] = useState(false)
+  // Session lifecycle (AMB-2700/2701/2500/1600): summary, countdown,
+  // breaks, wrap-up. The legacy panel hides while it is active.
+  const [lifecyclePhase, setLifecyclePhase] = useState<LifecyclePhase>('draft')
+  const locale = useStoredSetting<string>('language.locale')
+  const running = session !== null
+  // Shared screens (AMB-2200 to 2202): device settings choose what the
+  // screen shows; quick exit hides it all behind a neutral screen while the
+  // timer keeps running.
+  const sharedOn = useStoredSetting<boolean>('focus.shared.enabled') === true
+  const hideTitleOn = useStoredSetting<boolean>('focus.shared.hide-title') === true
+  // The digits every number on the screen uses, the plan strip included (spec 13.11 FMT-001).
+  const numeralsPref = useStoredSetting<string>('language.numerals') ?? 'auto'
+  const privacy: DisplayPrivacy = { shared: sharedOn, hideTitle: hideTitleOn }
+  const { t: tShared } = useAppTranslator(locale ?? 'en')
+  // Opened from a plan block or a course link (F14, F6): `?block=<id>` and `?course=<id>&label=<text>`.
+  // Nothing starts from the link; it prefills the start screen and the learner still presses Start.
+  const [blockId, setBlockId] = useState<number | null>(null)
+  const [subject, setSubject] = useState<{ id: string; label: string } | null>(null)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    const parsed = parseBlockStartQuery(q.get('block'), q.get('course'), q.get('label'))
+    setBlockId(parsed.blockId)
+    setSubject(parsed.subject)
+  }, [])
+  const blockQuery = useQuery<{ block: PlannedBlockLike }>({
+    queryKey: ['focus-start-block', blockId],
+    enabled: blockId !== null,
+    queryFn: () => apiGet<{ block: PlannedBlockLike }>(`/api/planner/blocks/${blockId}`),
+    retry: false,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  })
+  const startBlock = useMemo(
+    () =>
+      blockQuery.data
+        ? plannerBlockFromRow(blockQuery.data.block, {
+            fallbackZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          })
+        : null,
+    [blockQuery.data],
+  )
+  // Once per block: the block's title and length become the task and the length, both still
+  // editable, and a block under the floor starts at the floor with the stated note.
+  const prefilledBlockRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (!startBlock || prefilledBlockRef.current === startBlock.id) return
+    prefilledBlockRef.current = startBlock.id
+    const fromBlock = prefillFromBlock(startBlock)
+    const start = prefillBlockLength({
+      title: fromBlock.taskLabel ?? '',
+      minutes: fromBlock.plannedMinutes,
+    })
+    setMinutes(start.plannedMinutes)
+    if (fromBlock.taskLabel) setTask(fromBlock.taskLabel.slice(0, 200))
+    setPlanNote(planFloorNote(start.notes, tShared))
+  }, [startBlock, tShared])
+  // Study-room membership (spec 08 file 13, AMB-1304). The locked screen renders
+  // five elements and nothing else, so the control that changes membership lives
+  // here on the page and the locked screen only shows the chip and the notices.
+  // The record is the room screen's to write: it holds a seat only while a live room screen says
+  // so, and a stale or code-less flag reads as no room (so this page never names one it is not in).
+  const { room, writeRoom } = useRoomMembership()
+  const roomId = roomIdForSession(room, Date.now())
+  const [quick, setQuick] = useState<QuickExit>(QUICK_EXIT_OFF)
+
+  // The quick-exit cover is a modal takeover: it exists to hide the session from whoever walks past,
+  // so a screen reader must not be able to walk the page behind it either. `useModalOverlay` takes
+  // the scroll lock and the inert background, `FocusTrap` keeps the keyboard on its one control.
+  const quickExitRef = useRef<HTMLElement | null>(null)
+  useModalOverlay(quickExitRef, quick.active)
+  // Quick exit key (AMB-2202): Ctrl+Shift+X works in every mode.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'x') setQuick(quickExit())
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+  const sessionTitle = (raw: string | null | undefined): string => {
+    const c = titleFor('screen', raw ?? null, privacy)
+    return c.title ?? (c.labelKey !== null ? tShared(c.labelKey) : 'Focus session')
+  }
+
+  const startedAtMs = useRef<number | null>(null)
+  const endTimeRef = useRef<number | null>(null)
+  const leaksRef = useRef(0)
+  const endingRef = useRef(false)
+
+  // ── friction gate state ──
+  const [gate, setGate] = useState<FrictionGate | null>(null)
+  const [reflectionText, setReflectionText] = useState('')
+  const gateStartedAt = useRef<number>(0)
+
+  // ── Max Focus query & status ──
+  const maxLock = useQuery<{ ok: boolean; lock: FocusLockData }>({
+    queryKey: ['focus-max-lock'],
+    queryFn: () => apiGet('/api/focus/max'),
+    refetchInterval: (query) => (query.state.data?.lock?.active ? 2000 : 10000),
+  })
+
+  const allowlists = useQuery<{ ok: boolean; allowlists: AllowlistPreset[] }>({
+    queryKey: ['focus-allowlists'],
+    queryFn: () => apiGet('/api/focus/allowlists'),
+  })
+
+  const bridge = useQuery<BridgeInfo>({
+    queryKey: ['focus-bridge'],
+    queryFn: () => apiGet('/api/focus/bridge'),
+  })
+
+  const activeLock = maxLock.data?.lock
+  const isMaxFocusActive = Boolean(activeLock?.active && activeLock?.mode === 'max')
+
+  // Auto-switch to Max Focus tab if an active Max Focus lock exists
+  useEffect(() => {
+    if (isMaxFocusActive && activeTab !== 'max') {
+      setActiveTab('max')
+    }
+  }, [isMaxFocusActive, activeTab])
+
+  // Honest leak counting via Page Visibility
+  useEffect(() => {
+    if (!running) return
+    const onVisibility = () => {
+      if (document.hidden) {
+        leaksRef.current += 1
+        setLeaks(leaksRef.current)
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [running])
+
+  const armTimer = useCallback((plannedMinutes: number, startedMs?: number) => {
+    const startedAt = startedMs ?? Date.now()
+    startedAtMs.current = startedAt
+    endTimeRef.current = startedAt + plannedMinutes * 60_000
+    endingRef.current = false
+    const spentSec = Math.max(0, Math.floor((Date.now() - startedAt) / 1000))
+    setSecondsLeft(Math.max(0, plannedMinutes * 60 - spentSec))
+  }, [])
+
+  const endSession = useCallback(
+    async (completed: boolean, leakCount: number, keepElapsed = true) => {
+      if (!session || endingRef.current) return
+      endingRef.current = true
+      const startedAt = startedAtMs.current
+      const spentMinutes = startedAt !== null ? (Date.now() - startedAt) / 60_000 : 0
+      // "End" leaves the elapsed time out of the record; "end and keep" keeps it.
+      const actualMinutes = keepElapsed ? Math.max(1, Math.round(spentMinutes * 10) / 10) : 0
+      try {
+        const res = await apiSend<{ session: FocusSession; xpAwarded: number }>(
+          `/api/focus/${session.id}`,
+          'PATCH',
+          {
+            actualMinutes,
+            leaks: leakCount,
+            completed,
+            notes: task,
+          },
+        )
+        if (res.xpAwarded > 0) {
+          setXpToast(`+${res.xpAwarded} XP — focus session complete`)
+          setTimeout(() => setXpToast(null), 4000)
+        }
+      } finally {
+        setSession(null)
+        startedAtMs.current = null
+        endTimeRef.current = null
+        setGate(null)
+        setReflectionText('')
+        void qc.invalidateQueries({ queryKey: queryKeys.focus })
+        void qc.invalidateQueries({ queryKey: ['focus-max-lock'] })
+      }
+    },
+    [session, task, qc],
+  )
+
+  useEffect(() => {
+    if (!running) return
+    const tick = () => {
+      const end = endTimeRef.current
+      if (end === null) return
+      const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000))
+      setSecondsLeft(remaining)
+      if (remaining <= 0 && !endingRef.current) void endSession(true, leaksRef.current)
+    }
+    tick()
+    const t = setInterval(tick, 1000)
+    return () => clearInterval(t)
+  }, [running, endSession])
+
+  useEffect(() => {
+    if (!gate) return
+    const t = setInterval(() => {
+      setGate((g) => (g ? tickGate(g, { type: 'tick' }) : g))
+    }, 1000)
+    return () => clearInterval(t)
+  }, [gate])
+
+  const planQuery = useQuery<{ blocks: PlanBlockRow[] }>({
+    queryKey: ['focus-plan'],
+    queryFn: () => {
+      const day = localDayKey(new Date())
+      return apiGet<{ blocks: PlanBlockRow[] }>('/api/planner/blocks', { from: day, to: day })
+    },
+    refetchInterval: planRefreshIntervalMs(),
+  })
+  // F17: a change made elsewhere is applied to the strip quietly and reported once, in the wrap-up.
+  const planRows = usePlanRows(planQuery.data?.blocks, isMaxFocusActive, task)
+  const plan = focusPlan(planRows.rows, new Date().toISOString())
+  const planChanged =
+    planRows.changed ||
+    (planAtStart.current !== null &&
+      planAtStart.current !== planSignature(planQuery.data?.blocks ?? []))
+
+  const startSession = useMutation({
+    // Remember what the plan looked like, so the wrap up can say it changed (AMB-1802 rule 6).
+    onMutate: () => {
+      planAtStart.current = planSignature(planQuery.data?.blocks ?? [])
+    },
+    onError: (err) => reportWriteFailure(err, 'your focus session'),
+    // F2: the start carries the draft's own length and task, so the timer, the record and the
+    // summary cannot disagree about what the person asked for.
+    mutationFn: (start: { plannedMinutes: number; task?: string }) =>
+      apiSend<{ session: FocusSession }>('/api/focus', 'POST', {
+        plannedMinutes: start.plannedMinutes,
+        type:
+          start.plannedMinutes <= 25 ? 'pomodoro' : start.plannedMinutes <= 50 ? 'deep' : 'custom',
+        task: start.task,
+      }),
+    onSuccess: (res, start) => {
+      setSession(res.session)
+      armTimer(start.plannedMinutes)
+      setLeaks(0)
+      leaksRef.current = 0
+    },
+  })
+
+  // ── Max Focus Mutations ──
+  const startMaxSessionMutation = useMutation({
+    mutationFn: async () => {
+      // Mobile presentation: fullscreen + keep-screen-awake for the session.
+      void requestFocusPresentation()
+      const res = await apiSend<{ ok: boolean; session: FocusSession; lock: FocusLockData }>(
+        '/api/focus/max',
+        'POST',
+        {
+          minutes: maxMinutes,
+          allowlistId: selectedPresetId,
+          extraDomains: extraDomains.length > 0 ? extraDomains : undefined,
+          extraApps: extraApps.length > 0 ? extraApps : undefined,
+          task: maxTask.trim() || undefined,
+        },
+      )
+
+      // Invoke native Windows watchdog if on Tauri
+      if (isTauriDesktop) {
+        try {
+          const { invoke } = await import('@tauri-apps/api/core')
+          const nativeToken = bridge.data?.pairingToken ?? ''
+          await invoke('focus_lock_apply', {
+            payload: {
+              ends_at: res.lock.endsAt,
+              apps: res.lock.allowlist.apps,
+              domains: res.lock.allowlist.domains,
+              token: nativeToken,
+              strict: false,
+            },
+          })
+          rememberNativeLockToken(nativeToken)
+        } catch (err) {
+          console.warn('Native focus watchdog apply note:', err)
+        }
+      }
+      return res
+    },
+    onSuccess: () => {
+      toast({
+        title: 'Max Focus Engaged',
+        description: `Locked for ${maxMinutes} minutes. Distractions shielded.`,
+        tone: 'success',
+      })
+      void qc.invalidateQueries({ queryKey: ['focus-max-lock'] })
+      void qc.invalidateQueries({ queryKey: queryKeys.focus })
+    },
+    onError: (err: Error) => {
+      toast({ title: writeFailureText(err, 'that change'), tone: 'danger' })
+    },
+  })
+
+  // M2-18: the early-exit arc (request → 60s cooldown → PIN-confirmed exit)
+  // lives in <MaxFocusExitGate> — PIN setup, PIN entry and the mandatory
+  // reason are its internals. The page only refetches on change and releases
+  // the native watchdog once a confirmed exit actually lands.
+  const exitGateChanged = useCallback(() => {
+    void qc.invalidateQueries({ queryKey: ['focus-max-lock'] })
+    void qc.invalidateQueries({ queryKey: queryKeys.focus })
+  }, [qc])
+
+  const exitGateExited = useCallback(() => {
+    void releaseFocusPresentation()
+    if (isTauriDesktop) {
+      void (async () => {
+        try {
+          const { invoke } = await import('@tauri-apps/api/core')
+          // The native lock releases only for the token it was applied with, which can differ
+          // from the current pairing token after a rotation.
+          await invoke('focus_lock_release', {
+            token: nativeReleaseToken(bridge.data?.pairingToken ?? ''),
+          })
+          forgetNativeLockToken()
+        } catch {
+          /* native bridge optional — the server already ended the session */
+        }
+      })()
+    }
+  }, [bridge.data?.pairingToken])
+
+  const armGate = (trigger: FrictionTrigger) => {
+    if (!session) return
+    setReflectionText('')
+    gateStartedAt.current = Date.now()
+    setGate(
+      createFrictionGate(trigger, {
+        session: {
+          plannedMinutes: session.plannedMinutes,
+          task: task || undefined,
+          startedAt: session.startedAt,
+        },
+      }),
+    )
+  }
+
+  const finishGate = async (proceeded: boolean) => {
+    if (!gate) return
+    const trigger = gate.state.trigger
+    const reflection = proceeded ? reflectionText.trim() : undefined
+    const delaySec = Math.round((Date.now() - gateStartedAt.current) / 1000)
+    setGate(
+      proceeded
+        ? tickGate(gate, { type: 'reflect', text: reflectionText })
+        : tickGate(gate, { type: 'abort' }),
+    )
+    try {
+      await apiSend('/api/friction', 'POST', {
+        trigger,
+        proceeded,
+        reflection,
+        sessionId: session?.id,
+        delaySec,
+      })
+    } catch {
+      /* best-effort */
+    }
+    if (proceeded) {
+      setTimeout(() => setGate(null), 600)
+    } else {
+      await endSession(false, leaksRef.current)
+    }
+  }
+
+  const history = useQuery({
+    queryKey: queryKeys.focus,
+    queryFn: () => apiGet<{ sessions: FocusSession[]; running: FocusSession | null }>('/api/focus'),
+  })
+  const detox = useQuery({
+    queryKey: ['detox'],
+    queryFn: () => apiGet<DetoxState>('/api/onboarding/detox'),
+  })
+
+  const restoredRef = useRef<number | null>(null)
+  useEffect(() => {
+    const r = history.data?.running
+    if (!r || restoredRef.current !== null) return
+    restoredRef.current = r.id
+    if (session) return
+    setSession(r)
+    setTask(r.task ?? '')
+    armTimer(r.plannedMinutes, new Date(r.startedAt).getTime())
+  }, [history.data, session, armTimer])
+
+  const detoxStep = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your focus session'),
+    mutationFn: (step: string) =>
+      apiSend<{ state: Record<string, boolean> }>('/api/onboarding/detox', 'POST', {
+        step,
+        done: true,
+      }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['detox'] }),
+  })
+
+  const addDomain = () => {
+    const trimmed = newDomain.trim().toLowerCase()
+    if (!trimmed) return
+    if (!extraDomains.includes(trimmed)) {
+      setExtraDomains((prev) => [...prev, trimmed])
+    }
+    setNewDomain('')
+  }
+
+  const addApp = () => {
+    const trimmed = newApp.trim()
+    if (!trimmed) return
+    if (!extraApps.includes(trimmed)) {
+      setExtraApps((prev) => [...prev, trimmed])
+    }
+    setNewApp('')
+  }
+
+  const copyToken = async () => {
+    if (!bridge.data?.pairingToken) return
+    // Say "copied" only when it really was (spec 25/12 PLAT-173 rule 2).
+    if (!(await copyToClipboard(bridge.data.pairingToken))) return
+    setCopiedToken(true)
+    setTimeout(() => setCopiedToken(false), 2000)
+  }
+
+  // M2-16: resolved allowlist preview (defaults + preset + extras) — what
+  // stays reachable once the lock engages; everything else is blocked.
+  const precheckDomains = Array.from(
+    new Set(
+      [
+        ...DEFAULT_ALLOWED_DOMAINS,
+        ...(allowlists.data?.allowlists.find((p) => p.id === selectedPresetId)?.domains ?? []),
+        ...extraDomains,
+      ]
+        .map(normalizeDomain)
+        .filter(Boolean),
+    ),
+  )
+  const precheckApps = Array.from(
+    new Set(
+      [
+        ...(allowlists.data?.allowlists.find((p) => p.id === selectedPresetId)?.apps ?? []),
+        ...extraApps,
+      ]
+        .map(normalizeExeName)
+        .filter(Boolean),
+    ),
+  )
+
+  // GSAP count-up (per-page motion mandate): the honest leak counter ticks up
+  // when a tab switch is caught. The hook rewrites textContent in a client
+  // effect — SSR and the integration tests keep the static final number.
+  const leaksCountRef = useGsapCountUp(leaks)
+
+  // Display-only aggregates for the session history panel — pure reductions
+  // over the already-fetched list, no data logic touched.
+  const sessions = history.data?.sessions ?? []
+  const totalMinutes = sessions.reduce((n, s) => n + (s.actualMinutes ?? s.plannedMinutes), 0)
+  const completedSessions = sessions.filter((s) => s.completed).length
+  const totalLeaks = sessions.reduce((n, s) => n + s.leaks, 0)
+  const avgMinutes = sessions.length > 0 ? Math.round(totalMinutes / sessions.length) : 0
+
+  // Phone order (F24): the start form comes first and the readiness, scene and mixer panels follow
+  // it, so Start is in the first screen. From `sm` up the stack is the old one.
+  return (
+    <MotionSurface id="focus.page" as="div" className="flex flex-col gap-5">
+      <PageHeader
+        icon={<Timer className="h-6 w-6 text-indigo-400" />}
+        title={tShared('focPhone.page.title')}
+        subtitle={tShared('focPhone.page.subtitle')}
+        actions={
+          <div className="flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-neutral-100/50 p-1 dark:border-(--hub-border) dark:bg-(--hub-panel)">
+            <motion.button
+              type="button"
+              whileTap={tapOk ? { scale: 0.97 } : undefined}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 inline-flex items-center ${
+                activeTab === 'standard'
+                  ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
+                  : 'text-tertiary hover:text-body'
+              }`}
+              onClick={() => setActiveTab('standard')}
+            >
+              Standard Focus
+            </motion.button>
+            <motion.button
+              type="button"
+              whileTap={tapOk ? { scale: 0.97 } : undefined}
+              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 ${
+                activeTab === 'max'
+                  ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
+                  : 'text-tertiary hover:text-body'
+              }`}
+              onClick={() => setActiveTab('max')}
+            >
+              <Shield className="h-3.5 w-3.5" />
+              Max Focus Mode
+              {isMaxFocusActive && (
+                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+              )}
+            </motion.button>
+          </div>
+        }
+      />
+      <div className="max-sm:order-2 empty:hidden">
+        <FlowStatePanel />
+      </div>
+
+      {/* Focus scene (spec 08 file 30): the clock of the day, the dimming, the
+          time-of-day window, the room clock and the extensions. */}
+      <div className="max-sm:order-2 empty:hidden">
+        <FocusScenePanel session={session} secondsLeft={secondsLeft} />
+      </div>
+
+      {/* The locked screen (spec 08 file 13): five elements, one shown shortcut, and
+          an exit that asks a two-answer question. */}
+      <div className="flex flex-wrap items-center gap-2 max-sm:order-2">
+        {room.inRoom ? (
+          <button
+            type="button"
+            onClick={() => writeRoom(leaveRoom())}
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base [@media(pointer:coarse)]:min-h-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+          >
+            {tShared('c4.lock.leaveRoom')}
+          </button>
+        ) : (
+          <Link
+            href="/rooms"
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base [@media(pointer:coarse)]:min-h-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+          >
+            {tShared('focRoom.open')}
+          </Link>
+        )}
+      </div>
+      <FocusLockPanel
+        session={session}
+        secondsLeft={secondsLeft}
+        phase={lifecyclePhase}
+        room={room}
+        onEnd={(keepTime) => void endSession(false, leaksRef.current, keepTime)}
+      />
+
+      {xpToast && (
+        <div className="celebrate rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-4 py-2 text-sm text-indigo-300">
+          {xpToast}
+        </div>
+      )}
+
+      {/* ─── TAB 1: STANDARD FOCUS ────────────────────────────────────────── */}
+      {activeTab === 'standard' && (
+        <>
+          <div className="max-sm:order-2 empty:hidden">
+            <MixerPanel />
+          </div>
+          {/* Breathing and grounding breaks (AMB-2100..2105): user-started
+              only, never counted as focus time. */}
+          <div className="flex flex-wrap items-center gap-2 max-sm:order-2">
+            {showBreathing ? (
+              <BreathingBreak locale={locale} onClose={() => setShowBreathing(false)} />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowBreathing(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs [@media(pointer:coarse)]:min-h-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+              >
+                {tShared('breathing.title')}
+              </button>
+            )}
+            {/* Immersive scene screen (AMB-002): full-viewport scene view. */}
+            <Link
+              href="/scene"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs [@media(pointer:coarse)]:min-h-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+            >
+              {tShared('focPhone.draft.immersive')}
+            </Link>
+          </div>
+
+          {/* Session lifecycle (AMB-2700/2701/2500/1600/1601/2706):
+              start summary -> countdown -> running (breaks) -> wrap-up.
+              It layers around the legacy session: starting fires the
+              legacy /api/focus start too, and the legacy timer ending
+              finishes the lifecycle (record + wrap-up). */}
+          <FocusLifecycle
+            minutes={minutes}
+            task={task}
+            habitId={habitId}
+            locale={locale}
+            legacyRunning={running}
+            onRequestLegacyStart={(draft) =>
+              startSession.mutate({
+                plannedMinutes: draft.plannedMinutes,
+                task: draft.taskLabel,
+              })
+            }
+            onRequestLegacyEnd={() => void endSession(false, leaksRef.current)}
+            onExtendLegacyTimer={(ms) => {
+              if (endTimeRef.current !== null) endTimeRef.current += ms
+            }}
+            onPhaseChange={setLifecyclePhase}
+            onDraftChange={(draft) => setDraftMinutes(draft.plannedMinutes)}
+            planChanged={planChanged}
+            planLoading={planQuery.isPending || (blockId !== null && blockQuery.isPending)}
+            block={startBlock}
+            subject={subject}
+            inRoom={room.inRoom}
+            roomId={roomId}
+            lockRunning={isMaxFocusActive}
+            lockStrict={isMaxFocusActive}
+            onLeaveRoom={() => writeRoom(leaveRoom())}
+          />
+
+          {!running && lifecyclePhase === 'draft' && (
+            <MotionSurface id="focus.page" when="view">
+              <div className="panel space-y-4">
+                {/* Today's plan (AMB-1800): the blocks the planner placed, read here so a session
+                    starts from one instead of from a blank task. Hidden on a shared screen, which
+                    is what the shared-space setting promises about the plan. */}
+                {!sharedOn && (
+                  <>
+                    <FocusPlanStrip
+                      plan={plan}
+                      t={tShared}
+                      locale={locale ?? 'en'}
+                      numerals={numeralsPref}
+                      planChanged={planChanged}
+                      onStart={(view) => {
+                        const start = startFromBlock(view)
+                        setMinutes(start.plannedMinutes)
+                        setTask(start.taskLabel)
+                        setPlanNote(planFloorNote(start.notes, tShared))
+                      }}
+                    />
+                    {/* F18: one line when the day has no block, from the person's own history. */}
+                    <FocusPlanSuggestion
+                      t={tShared}
+                      userScope="me"
+                      dayHasAnyBlock={planRows.rows.length > 0}
+                      onAccept={(fill) => {
+                        setMinutes(fill.minutes)
+                        setTask(fill.task)
+                      }}
+                    />
+                  </>
+                )}
+                {subject !== null && (
+                  <p className="text-xs text-tertiary" data-testid="focus-subject">
+                    {tShared('focBlockStart.subject', { label: subject.label })}
+                  </p>
+                )}
+                {blockQuery.isError && (
+                  <p
+                    role="status"
+                    className="text-xs text-tertiary"
+                    data-testid="focus-block-failed"
+                  >
+                    {tShared('focBlockStart.loadFailed')}
+                  </p>
+                )}
+                {planNote !== null && (
+                  <p className="text-xs text-tertiary" data-testid="focus-plan-note">
+                    {planNote}
+                  </p>
+                )}
+                {/* S3-32: focus strategies over the standard timer — the
+                    picker applies the strategy's focus length; countdown
+                    defaults to the bound task's remaining estimate (S3-80,
+                    S3-34 binding via the task input below). */}
+                <FocusModePicker
+                  today={new Date().toISOString().slice(0, 10)}
+                  boundTask={
+                    task.trim().length > 0 ? { estimateMs: null, timeSpentOnDay: {} } : null
+                  }
+                  onApplyMinutes={setMinutes}
+                />
+                <input
+                  className="input"
+                  placeholder={tShared('focPhone.draft.taskPlaceholder')}
+                  value={task}
+                  onChange={(e) => setTask(e.target.value)}
+                />
+
+                <div className="flex items-center justify-between">
+                  {/* ETA is quiet info, not a second control. The summary's Start is the one
+                      control that starts a session (AMB-2700 rule 5, F1); the length above is
+                      a readout of the preset that pre-filled it, and the summary owns the edit. */}
+                  <p className="text-sm text-secondary" aria-live="polite">
+                    {finishLine}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)">
+                  <p className="label mb-2 flex items-center gap-2">
+                    <Phone className="h-3.5 w-3.5" /> {tShared('focPhone.protocol.title')}
+                  </p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {phoneProtocolChecklist.map((item) => (
+                      <Toggle
+                        key={item.id}
+                        label={tShared(`focPhone.protocol.${item.id}`)}
+                        checked={protocol[item.id] === true}
+                        onChange={(checked) => setProtocol((p) => ({ ...p, [item.id]: checked }))}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </MotionSurface>
+          )}
+
+          {quick.active && (
+            <FocusTrap
+              active
+              nodeRef={quickExitRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label={tShared('focus.shared.quickExitRunning')}
+              className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-neutral-100 dark:bg-neutral-900"
+            >
+              <p className="label">{tShared('focus.shared.quickExitRunning')}</p>
+              <Button variant="ghost" onClick={() => setQuick((q) => returnFromQuickExit(q, true))}>
+                {tShared('focus.shared.quickExitBack')}
+              </Button>
+            </FocusTrap>
+          )}
+
+          {running && (
+            <MotionSurface id="focus.page" when="view">
+              <div className="panel space-y-4 text-center">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="label">{sessionTitle(session?.task)}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      className="border border-neutral-200 text-xs py-1 px-2.5"
+                      onClick={() => setQuick(quickExit())}
+                    >
+                      {tShared('focus.shared.quickExit')}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      className="border border-emerald-500/30 text-status-success-text text-xs py-1 px-2.5 flex items-center"
+                      onClick={() => setShow3DMode(!show3DMode)}
+                    >
+                      <TreePine className="h-3.5 w-3.5 me-1" />
+                      {show3DMode
+                        ? tShared('focPhone.running.calm2d')
+                        : tShared('focPhone.running.forest3d')}
+                    </Button>
+                    <Link
+                      href="/world"
+                      className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 px-2.5 py-1 text-xs font-medium text-tertiary transition-colors hover:bg-neutral-100 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2) [@media(pointer:coarse)]:min-h-11"
+                    >
+                      {tShared('focPhone.running.sanctuary')}
+                    </Link>
+                  </div>
+                </div>
+
+                {show3DMode && (
+                  <div className="w-full h-64 rounded-2xl overflow-hidden border border-emerald-900/30 bg-slate-950">
+                    <WorldCanvas
+                      viewMode="diorama"
+                      timerTheme="tree"
+                      progress={
+                        session && session.plannedMinutes > 0
+                          ? Math.max(
+                              0,
+                              Math.min(1, 1 - secondsLeft / (session.plannedMinutes * 60)),
+                            )
+                          : 0
+                      }
+                    />
+                  </div>
+                )}
+
+                <FocusClock
+                  secondsLeft={secondsLeft}
+                  locale={locale}
+                  className="text-6xl font-bold tracking-tight"
+                />
+                <div className="flex items-center justify-center gap-6 text-sm text-tertiary">
+                  <span>
+                    {tShared('focPhone.running.tabSwitches')}{' '}
+                    <span
+                      ref={leaksCountRef}
+                      className={leaks > 0 ? 'font-semibold text-status-warning-text' : ''}
+                    >
+                      {leaks}
+                    </span>{' '}
+                    {tShared('focPhone.running.tabSwitchesNote')}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <Button
+                    variant="ghost"
+                    className="border border-neutral-200 dark:border-(--hub-border)"
+                    onClick={() => armGate('break_focus')}
+                  >
+                    {tShared('focPhone.running.endEarly')}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="border border-amber-500/40 text-status-warning-text"
+                    onClick={() => armGate('relapse')}
+                  >
+                    {tShared('focPhone.running.logRelapse')}
+                  </Button>
+                </div>
+              </div>
+            </MotionSurface>
+          )}
+
+          {gate && (
+            /* The gate is an always-dark ritual surface: scoping the `dark`
+               class here flips the mode tokens for its subtree, so token text
+               stays readable on the black backdrop in light mode too. */
+            <div className="dark fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-6 text-center backdrop-blur">
+              {gate.state.phase === 'countdown' && (
+                <div className="space-y-4">
+                  <p className="text-lg text-secondary">
+                    {gate.state.trigger === 'relapse' ? 'Before you go back…' : 'Ending early?'}
+                  </p>
+                  <div className="text-8xl font-bold tabular-nums">{gate.state.secondsLeft}</div>
+                  <p className="max-w-sm text-sm text-tertiary">
+                    The gate is not a punishment — it separates the impulse from the action.{' '}
+                    {FRICTION_PROMPT.split('.')[0]} in a moment.
+                  </p>
+                </div>
+              )}
+
+              {gate.state.phase === 'breathing' && (
+                <div className="space-y-6">
+                  <p className="text-lg text-secondary">
+                    Breath {gate.state.breathNumber} of 3 — 4-7-8
+                  </p>
+                  <div
+                    ref={breatheRef}
+                    data-ambient=""
+                    className="breathe mx-auto grid h-40 w-40 place-items-center rounded-full bg-indigo-500/20 text-xl font-semibold text-indigo-200"
+                  >
+                    {breathLabel(gate.state.cycleSecond ?? 0)}
+                  </div>
+                </div>
+              )}
+
+              {gate.state.phase === 'reflection' && (
+                <div className="w-full max-w-md space-y-4">
+                  <p className="text-lg font-medium text-secondary">{FRICTION_PROMPT}</p>
+                  <textarea
+                    className="input min-h-32"
+                    placeholder="Write it — a concrete next action inside the app."
+                    value={reflectionText}
+                    onChange={(e) => setReflectionText(e.target.value)}
+                    autoFocus
+                  />
+                  <div className="flex items-center justify-center gap-3">
+                    <Button
+                      variant="primary"
+                      disabled={reflectionText.trim() === ''}
+                      onClick={() => void finishGate(true)}
+                    >
+                      <CheckCircle2 className="h-4 w-4" /> I will do that instead — proceed
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      className="text-tertiary"
+                      onClick={() => void finishGate(false)}
+                    >
+                      <XCircle className="h-4 w-4" /> Abort the session
+                    </Button>
+                  </div>
+                  <p className="text-xs text-tertiary">
+                    Proceeding requires a written reflection — that is the whole point.
+                  </p>
+                </div>
+              )}
+
+              {gate.state.phase === 'outcome' && (
+                <p className="text-xl text-secondary">
+                  {gate.state.outcome === 'proceeded'
+                    ? 'Good choice. Resuming…'
+                    : 'Session closed. No guilt — fresh start framing.'}
+                </p>
+              )}
+            </div>
+          )}
+        </>
+      )}
+
+      {/* ─── TAB 2: MAX FOCUS MODE (BRAIN MAXXING) ────────────────────────── */}
+      {activeTab === 'max' && (
+        <MotionSurface id="focus.page" when="view">
+          <div className="space-y-4">
+            {isMaxFocusActive && activeLock ? (
+              /* Active Max Focus Screen */
+              <div className="panel space-y-6 border-indigo-500/40 bg-gradient-to-b from-indigo-950/20 to-white dark:to-(--hub-panel) p-6 text-center">
+                <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-400">
+                  <Shield className="h-4 w-4" />
+                  Max Focus Lockdown Active
+                </div>
+
+                <div>
+                  <h2 className="text-2xl font-bold tracking-tight text-white">
+                    {activeLock.task || 'Deep Learning Lockdown'}
+                  </h2>
+                  <p className="text-sm text-secondary mt-1">
+                    Committed until{' '}
+                    {formatMoment(new Date(activeLock.endsAt ?? ''), currentAppLocale(), 'time') ??
+                      ''}
+                  </p>
+                </div>
+
+                {/* Allowlist Snapshot Notice */}
+                <div className="mx-auto max-w-lg rounded-xl border border-(--glass-border) bg-neutral-100 dark:bg-(--hub-panel-2) p-3.5 text-start text-xs">
+                  <div className="font-semibold text-secondary mb-1 flex items-center gap-1.5">
+                    <Globe className="h-3.5 w-3.5 text-indigo-400" />
+                    Allowed Destinations:
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    <span className="rounded bg-hub-accent/10 px-2 py-0.5 text-ac-text border border-hub-accent/20">
+                      All of YouTube (learn & research)
+                    </span>
+                    {activeLock.allowlist.domains
+                      .filter(
+                        (d) =>
+                          !d.includes('youtube') &&
+                          !d.includes('youtu.be') &&
+                          !d.includes('ytimg') &&
+                          !d.includes('googlevideo'),
+                      )
+                      .map((d) => (
+                        <span
+                          key={d}
+                          className="rounded border border-(--glass-border) bg-neutral-100 dark:bg-(--hub-panel-2) px-2 py-0.5 text-secondary"
+                        >
+                          {d}
+                        </span>
+                      ))}
+                    {activeLock.allowlist.apps.map((a) => (
+                      <span
+                        key={a}
+                        className="rounded bg-emerald-500/10 px-2 py-0.5 text-status-success-text border border-emerald-500/30"
+                      >
+                        app: {a}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Early Exit Gate — request, 60s reflection, PIN + reason (M2-18) */}
+                <MaxFocusExitGate
+                  lock={activeLock}
+                  onChanged={exitGateChanged}
+                  onExited={exitGateExited}
+                />
+              </div>
+            ) : (
+              /* Max Focus Session Configurator */
+              <div className="space-y-4">
+                <div className="panel space-y-4">
+                  <div className="flex items-start gap-3">
+                    <IconTile icon={Shield} tone="accent" />
+                    <div>
+                      <h2 className="text-base font-bold text-strong">
+                        Precommitment Ulysses Lockdown
+                      </h2>
+                      <p className="text-xs text-tertiary mt-0.5">
+                        Chrome opens only allowlisted domains and learning video on YouTube. Windows
+                        watchdog minimizes all other desktop apps.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Duration Picker */}
+                  <div>
+                    <label className="label mb-1.5 block">Committed Duration</label>
+                    <ChipPicker
+                      label="Committed duration"
+                      items={MAX_MINUTE_OPTIONS.map((m) => ({
+                        value: String(m),
+                        label: `${m} min`,
+                      }))}
+                      value={String(maxMinutes)}
+                      onChange={(v) => setMaxMinutes(Number(v))}
+                    />
+                  </div>
+
+                  {/* Task Input */}
+                  <div>
+                    <label className="label mb-1.5 block">Dedicated Study Task</label>
+                    <input
+                      className="input"
+                      placeholder="e.g. Master Neural Network Backprop & Math Exercises"
+                      value={maxTask}
+                      onChange={(e) => setMaxTask(e.target.value)}
+                    />
+                  </div>
+
+                  {/* Allowlist Preset Picker */}
+                  <SelectField
+                    label="Allowlist preset"
+                    value={selectedPresetId ?? ''}
+                    onChange={(e) =>
+                      setSelectedPresetId(e.target.value ? Number(e.target.value) : undefined)
+                    }
+                  >
+                    {allowlists.data?.allowlists.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} ({p.domains.length} domains, {p.apps.length} apps)
+                        {p.isDefault ? ' — Default' : ''}
+                      </option>
+                    ))}
+                  </SelectField>
+
+                  {/* Extra Domains */}
+                  <div>
+                    <label className="label mb-1.5 block">Extra Allowed Websites</label>
+                    <div className="flex gap-2">
+                      <input
+                        className="input text-xs"
+                        placeholder="e.g. github.com, stackoverflow.com"
+                        value={newDomain}
+                        onChange={(e) => setNewDomain(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addDomain())}
+                      />
+                      <Button variant="ghost" className="text-xs" onClick={addDomain}>
+                        <Plus className="h-3.5 w-3.5" /> Add
+                      </Button>
+                    </div>
+                    {extraDomains.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {extraDomains.map((d) => (
+                          <span
+                            key={d}
+                            className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-neutral-100 dark:bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
+                          >
+                            {d}
+                            <IconButton
+                              label={`Remove allowed domain ${d}`}
+                              onClick={() => setExtraDomains(extraDomains.filter((x) => x !== d))}
+                              className="hover:text-danger-text"
+                            >
+                              <X className="h-3 w-3" />
+                            </IconButton>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Extra Apps */}
+                  <div>
+                    <label className="label mb-1.5 block">
+                      Extra Allowed Desktop Apps (Windows only)
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        className="input text-xs"
+                        placeholder="e.g. Code.exe, Anki.exe"
+                        value={newApp}
+                        onChange={(e) => setNewApp(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addApp())}
+                      />
+                      <Button variant="ghost" className="text-xs" onClick={addApp}>
+                        <Plus className="h-3.5 w-3.5" /> Add
+                      </Button>
+                    </div>
+                    {extraApps.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {extraApps.map((a) => (
+                          <span
+                            key={a}
+                            className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-neutral-100 dark:bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
+                          >
+                            {a}
+                            <IconButton
+                              label={`Remove allowed app ${a}`}
+                              onClick={() => setExtraApps(extraApps.filter((x) => x !== a))}
+                              className="hover:text-danger-text"
+                            >
+                              <X className="h-3 w-3" />
+                            </IconButton>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Pre-session checklist (M2-16): permission audit + what
+                      will be blocked + the explicit confirm. */}
+                  <MaxFocusPrecheck
+                    allowedDomains={precheckDomains}
+                    allowedApps={precheckApps}
+                    confirmed={precheckConfirmed}
+                    onConfirmedChange={setPrecheckConfirmed}
+                  />
+
+                  {/* Start Button — gated on the explicit confirm */}
+                  <Button
+                    variant="primary"
+                    className="w-full py-2.5 text-sm font-bold shadow-lg"
+                    disabled={startMaxSessionMutation.isPending || !precheckConfirmed}
+                    onClick={() => startMaxSessionMutation.mutate()}
+                  >
+                    <Shield className="h-4 w-4 me-1.5" />
+                    Engage Max Focus ({maxMinutes} min)
+                  </Button>
+                </div>
+
+                {/* Allowlist editor (M2-22): presets CRUD — a preset chosen
+                    at start is frozen into the lock snapshot. */}
+                <MaxFocusAllowlistEditor />
+
+                {/* Site block list (spec 37): what blocks outside a session. */}
+                <SiteBlockList />
+
+                {/* Companion Chrome Extension Bridge Card */}
+                <div className="panel space-y-3 text-xs">
+                  <div className="flex items-center justify-between">
+                    <div className="font-semibold text-strong flex items-center gap-2">
+                      <Monitor className="h-4 w-4 text-indigo-400" />
+                      Chrome Extension Companion Status
+                    </div>
+                    {bridge.data?.lastHeartbeatAt ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs text-status-success-text border border-emerald-500/30">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        Extension Connected
+                      </span>
+                    ) : (
+                      <span className="text-tertiary text-xs">Awaiting Extension Heartbeat</span>
+                    )}
+                  </div>
+                  <p className="text-tertiary text-xs leading-relaxed">
+                    Install the Learning HUB companion extension in Chrome from{' '}
+                    <code className="text-secondary bg-neutral-100 dark:bg-(--hub-panel-2) px-1 py-0.5 rounded">
+                      apps/extension/dist
+                    </code>
+                    . Paste this pairing token into the extension popup:
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="password"
+                      readOnly
+                      className="input text-xs font-mono"
+                      value={bridge.data?.pairingToken ?? 'Loading token…'}
+                    />
+                    <Button variant="ghost" className="shrink-0 text-xs" onClick={copyToken}>
+                      <Copy className="h-3.5 w-3.5 me-1" />
+                      {copiedToken ? 'Copied' : 'Copy'}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </MotionSurface>
+      )}
+
+      {/* ─── SESSION HISTORY (Shared) ─────────────────────────────────────── */}
+      <MotionSurface id="focus.page" when="view">
+        <div className="panel space-y-3">
+          <SectionHeader
+            icon={Timer}
+            title="Session history"
+            count={history.data?.sessions.length}
+          />
+          {history.isLoading ? (
+            <div className="space-y-2" aria-hidden>
+              <Skeleton className="h-12" />
+              <Skeleton className="h-12" />
+              <Skeleton className="h-12" />
+            </div>
+          ) : history.isError ? (
+            <Callout tone="danger" title="Couldn't load session history">
+              {loadFailureText(history.error, 'your history')}
+            </Callout>
+          ) : sessions.length === 0 ? (
+            <EmptyState icon={<Timer className="h-6 w-6" aria-hidden />} title="No sessions yet">
+              Start your first protected block above — completed blocks and honest leak counts land
+              here.
+            </EmptyState>
+          ) : (
+            <>
+              <KeyMetricRow
+                columns={4}
+                metrics={[
+                  {
+                    label: 'Focus minutes',
+                    value: String(Math.round(totalMinutes)),
+                    hint: 'across all logged sessions',
+                  },
+                  { label: 'Completed', value: `${completedSessions} of ${sessions.length}` },
+                  { label: 'Avg session', value: `${avgMinutes}m` },
+                  {
+                    label: 'Tab switches',
+                    value: String(totalLeaks),
+                    hint: 'honest Page Visibility count',
+                  },
+                ]}
+              />
+              <SessionHistoryRows
+                sessions={sessions}
+                hideTitles={sharedOn || hideTitleOn}
+                hiddenLabel={tShared('focus.shared.titleHidden')}
+              />
+              <FocusDayTotals
+                sessions={sessions.map((row) => ({
+                  id: row.id,
+                  startedAt: row.startedAt,
+                  minutes: row.actualMinutes ?? row.plannedMinutes,
+                }))}
+              />
+            </>
+          )}
+        </div>
+      </MotionSurface>
+
+      {/* ─── MAX FOCUS HISTORY (M2-25) ───────────────────────────────────── */}
+      <MotionSurface id="focus.page" when="view">
+        <MaxFocusSessionHistory />
+      </MotionSurface>
+
+      {/* ─── DISTRACTION APPS (F-08③) ───────────────────────────────────── */}
+      <MotionSurface id="focus.page" when="view">
+        <DistractionAppsPanel />
+      </MotionSurface>
+
+      {/* ─── DEVICE OWNER PROVISIONING (M2-10) ───────────────────────────── */}
+      <MotionSurface id="focus.page" when="view">
+        <DeviceOwnerPanel />
+      </MotionSurface>
+
+      {/* ─── EMERGENCY DIALER (M2-15) ────────────────────────────────────── */}
+      <MotionSurface id="focus.page" when="view">
+        <EmergencyDialerTile />
+      </MotionSurface>
+
+      {/* ─── SESSION REPORT CARD (M2-34) ─────────────────────────────────── */}
+      <MaxFocusReportCard />
+
+      {/* ─── LONG SESSIONS (C4 lane B: length, overtime, extensions, the split) ── */}
+      <MotionSurface id="focus.page" when="view">
+        <LongSessionStudio />
+      </MotionSurface>
+      <MotionSurface id="focus.page" when="view">
+        <SessionReportPanel />
+      </MotionSurface>
+
+      {/* ─── DETOX WIZARD (One-Time) ──────────────────────────────────────── */}
+      {detox.data && !detox.data.done && (
+        <MotionSurface id="focus.page" when="view">
+          <div className="panel space-y-3">
+            <p className="label">
+              Dopamine detox wizard — one-time setup (
+              {Object.values(detox.data.state).filter(Boolean).length}/10)
+            </p>
+            <ol className="space-y-2">
+              {detox.data.steps.map((s, i) => {
+                const done = detox.data.state[s.id] === true
+                return (
+                  <li
+                    key={s.id}
+                    className={`flex items-start gap-3 rounded-lg p-2 ${done ? 'opacity-50' : ''}`}
+                  >
+                    <span className="mt-0.5 text-xs text-tertiary">{i + 1}.</span>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-neutral-700 dark:text-neutral-200">
+                        {s.label}
+                      </p>
+                      <p className="text-xs text-tertiary">{s.detail}</p>
+                    </div>
+                    {done ? (
+                      <CheckCircle2 className="h-4 w-4 text-status-success-text" />
+                    ) : (
+                      <Button
+                        variant="ghost"
+                        className="text-xs"
+                        onClick={() => detoxStep.mutate(s.id)}
+                      >
+                        Mark done
+                      </Button>
+                    )}
+                  </li>
+                )
+              })}
+            </ol>
+          </div>
+        </MotionSurface>
+      )}
+    </MotionSurface>
+  )
+}
+
+/**
+ * Session history rows (presentation only — the parent owns the data). Rows
+ * reveal on scroll via {@link useGsapReveal} (motionOK-gated, stagger-capped;
+ * the panel itself is owned by the framer `Reveal` at the call site — one
+ * animation owner per element). Extracted as a component so the reveal hook
+ * mounts exactly when rows exist.
+ */
+function SessionHistoryRows({
+  sessions,
+  hideTitles,
+  hiddenLabel,
+}: {
+  sessions: FocusSession[]
+  hideTitles: boolean
+  hiddenLabel: string
+}) {
+  const listRef = useGsapReveal<HTMLUListElement>({ stagger: 0.04 })
+  return (
+    <ul className="divide-y divide-neutral-200 text-sm dark:divide-(--hub-border)" ref={listRef}>
+      {sessions.map((s) => (
+        <li key={s.id} className="flex items-center justify-between gap-3 py-2">
+          <div className="min-w-0">
+            <p className="truncate text-neutral-700 dark:text-neutral-200 flex items-center gap-2">
+              {s.mode === 'max' && (
+                <span className="rounded bg-hub-accent/10 px-1.5 py-0.5 text-xs font-bold text-ac-text border border-hub-accent/20">
+                  MAX
+                </span>
+              )}
+              {hideTitles ? hiddenLabel : (s.task ?? 'Focus session')}
+            </p>
+            <p className="text-xs text-tertiary">
+              {formatMoment(new Date(s.startedAt), currentAppLocale(), 'date-time') ?? ''} · planned{' '}
+              {s.plannedMinutes}m{s.actualMinutes != null ? ` · actual ${s.actualMinutes}m` : ''}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-3 text-xs">
+            <span className={s.leaks > 0 ? 'text-status-warning-text' : 'text-tertiary'}>
+              {s.leaks} leaks
+            </span>
+            <span className={s.completed ? 'text-status-success-text' : 'text-tertiary'}>
+              {s.completed ? 'completed' : 'ended early'}
+            </span>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}

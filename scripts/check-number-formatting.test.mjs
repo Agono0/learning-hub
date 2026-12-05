@@ -1,0 +1,115 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { regressions, scanText, totals, violations } from './check-number-formatting.mjs'
+
+test('flags a direct Intl.NumberFormat in a component', () => {
+  const src = 'const s = new Intl.NumberFormat(locale).format(n)'
+  assert.deepEqual(scanText(src, 'apps/web/src/components/Thing.tsx'), [
+    { rule: 'direct-intl', count: 1 },
+  ])
+})
+
+test('exempts the sanctioned app wrapper', () => {
+  const src = 'return new Intl.NumberFormat(locale, options).format(value)'
+  assert.deepEqual(scanText(src, 'apps/web/src/lib/format.ts'), [])
+})
+
+test('flags a formatted number joined to a noun', () => {
+  assert.deepEqual(scanText('`${formatAppNumber(n)} cards`', 'apps/web/src/x.tsx'), [
+    { rule: 'number-plus-noun', count: 1 },
+  ])
+  assert.deepEqual(scanText('<span>{formatCompact(n)} cards</span>', 'apps/web/src/x.tsx'), [
+    { rule: 'number-plus-noun', count: 1 },
+  ])
+})
+
+test('accepts a number passed to a plural message', () => {
+  const src = "t('cards.count', { count: formatAppNumber(n) })"
+  assert.deepEqual(scanText(src, 'apps/web/src/x.tsx'), [])
+})
+
+test('a file above its baseline is a regression; a new file is one too', () => {
+  const current = {
+    'a.tsx': { 'direct-intl': 2 },
+    'b.tsx': { 'number-plus-noun': 1 },
+  }
+  const bad = regressions(current, { 'a.tsx': { 'direct-intl': 2 } })
+  assert.deepEqual(bad, [{ file: 'b.tsx', rule: 'number-plus-noun', count: 1, allowed: 0 }])
+})
+
+test('counts that fall are fine', () => {
+  assert.deepEqual(
+    regressions({ 'a.tsx': { 'direct-intl': 1 } }, { 'a.tsx': { 'direct-intl': 4 } }),
+    [],
+  )
+})
+
+test('measurement abbreviations are units, not nouns', () => {
+  assert.deepEqual(scanText('`${formatAppNumber(n)} KB`', 'apps/web/src/x.tsx'), [])
+  assert.deepEqual(scanText('`${formatAppNumber(n)} ms`', 'apps/web/src/x.tsx'), [])
+  assert.deepEqual(scanText('`${formatAppNumber(n)} cards`', 'apps/web/src/x.tsx'), [
+    { rule: 'number-plus-noun', count: 1 },
+  ])
+})
+
+test('flags a toLocale* with no locale argument', () => {
+  assert.deepEqual(scanText('{new Date(at).toLocaleString()}', 'apps/web/src/x.tsx'), [
+    { rule: 'locale-less-tolocale', count: 1 },
+  ])
+  assert.deepEqual(
+    scanText(
+      "new Date(at).toLocaleTimeString(undefined, { hour: '2-digit' })",
+      'apps/web/src/x.tsx',
+    ),
+    [{ rule: 'locale-less-tolocale', count: 1 }],
+  )
+})
+
+test('flags a literal locale passed to toLocale* or an Intl constructor', () => {
+  assert.deepEqual(scanText("new Date(at).toLocaleDateString('en')", 'apps/web/src/x.tsx'), [
+    { rule: 'hardcoded-tolocale-locale', count: 1 },
+  ])
+  assert.deepEqual(
+    scanText("const f = new Intl.DateTimeFormat('en-US', { timeZone })", 'packages/core/src/x.ts'),
+    [{ rule: 'hardcoded-format-locale', count: 1 }],
+  )
+  assert.deepEqual(
+    scanText(
+      "const f = new Intl.DateTimeFormat(\n  'en-CA',\n  { timeZone },\n)",
+      'packages/core/src/x.ts',
+    ),
+    [{ rule: 'hardcoded-format-locale', count: 1 }],
+  )
+})
+
+test('the locale rules do not apply to the i18n package, the wrappers, or tests', () => {
+  const src = 'new Date(at).toLocaleString()'
+  assert.deepEqual(scanText(src, 'packages/core/src/i18n/index.ts'), [])
+  assert.deepEqual(scanText(src, 'apps/web/src/lib/app-locale.ts'), [])
+  assert.deepEqual(scanText(src, 'apps/web/tests/x.test.ts'), [])
+})
+
+test('a locale that is not shown is a decision; a locale that is shown is debt', () => {
+  const current = { 'packages/core/src/x.ts': { 'hardcoded-format-locale': 2 } }
+  const allowlist = {
+    'packages/core/src/x.ts': {
+      'hardcoded-format-locale': { max: 1, reason: 'reads a field out of a zone' },
+    },
+  }
+  assert.deepEqual(
+    violations(current, allowlist, { 'packages/core/src/x.ts': { 'hardcoded-format-locale': 1 } }),
+    [],
+  )
+  assert.deepEqual(
+    totals(current, allowlist, { 'packages/core/src/x.ts': { 'hardcoded-format-locale': 1 } }),
+    {
+      defects: 0,
+      decided: 1,
+      debt: 1,
+    },
+  )
+  const over = violations(current, {}, {})
+  assert.deepEqual(over, [
+    { file: 'packages/core/src/x.ts', rule: 'hardcoded-format-locale', count: 2, allowed: 0 },
+  ])
+})

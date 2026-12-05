@@ -1,0 +1,37 @@
+/**
+ * GET /api/workspaces/identity?workspaceId= and PATCH /api/workspaces/identity (spec 15.56, WIC-001).
+ *
+ * GET returns the display name, the slug as its own field, and the generated mark. PATCH renames the
+ * workspace: the actor is the verified session's member, never a body field; the slug is not touched and one
+ * `workspace.identity.changed` audit entry is written.
+ */
+import { z } from 'zod'
+import { workspaceIdentityRepo } from '@learning-hub/db'
+import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
+const patchSchema = z.object({
+  workspaceId: z.string().trim().min(1).max(200),
+  name: z.string().max(400),
+})
+
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const q = readQuery(req, querySchema)
+  requirePrincipal(req, { workspaceId: q.workspaceId })
+  const identity = workspaceIdentityRepo.readIdentity({ workspaceId: q.workspaceId })
+  return Response.json({ ok: true, identity }, { headers: { 'cache-control': 'no-store' } })
+})
+
+export const PATCH = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  const body = await readJson(req, patchSchema)
+  requirePrincipal(req, { workspaceId: body.workspaceId })
+  const result = workspaceIdentityRepo.renameWorkspace({
+    workspaceId: body.workspaceId,
+    actorId: principal.actorId,
+    name: body.name,
+  })
+  return Response.json({ ok: true, ...result })
+})

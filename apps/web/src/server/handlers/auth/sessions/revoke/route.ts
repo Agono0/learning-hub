@@ -1,0 +1,24 @@
+/**
+ * POST /api/auth/sessions/revoke — end one session (PRM-354 rule 1). An ended session fails on its
+ * next request and is never restored.
+ *
+ * The owner rule is checked inside `revokeSession`, against the `actorId` the client sends: with no
+ * sign-in there is nothing to check it against, so the route enforces no identity and makes no
+ * hosted-isolation claim. A sign-in will supply the actor instead of the body.
+ */
+import { z } from 'zod'
+import { revokeSession } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+import { assertClaim, requirePrincipal } from '@/lib/auth'
+
+const bodySchema = z.object({
+  actorId: z.string().trim().min(1).max(200),
+  sessionId: z.string().trim().min(1).max(200),
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  const body = await readJson(req, bodySchema)
+  assertClaim(principal, body.actorId)
+  return Response.json(revokeSession(body))
+})

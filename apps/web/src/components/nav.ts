@@ -1,0 +1,734 @@
+/**
+ * The single navigation model. Every navigation surface (desktop sidebar,
+ * tablet rail, phone tab bar + "More" sheet) renders from this list, so a new
+ * page shows up everywhere — Windows, Android, browser — by adding one entry.
+ */
+import {
+  Activity,
+  Anchor,
+  BarChart3,
+  BellRing,
+  BookOpen,
+  Bot,
+  Box,
+  Boxes,
+  Brain,
+  Building2,
+  CalendarCheck,
+  CalendarClock,
+  CalendarRange,
+  Columns3,
+  Compass,
+  Cpu,
+  DatabaseBackup,
+  Dumbbell,
+  Eye,
+  FileCheck,
+  FileDown,
+  FileWarning,
+  Flame,
+  FlaskConical,
+  FolderKanban,
+  Gauge,
+  GitBranch,
+  GitCompare,
+  GitFork,
+  GitGraph,
+  GitMerge,
+  Globe,
+  Globe2,
+  GraduationCap,
+  Headphones,
+  HeartPulse,
+  Images,
+  Import,
+  Inbox,
+  KeyRound,
+  Layers,
+  LayoutDashboard,
+  LayoutTemplate,
+  LifeBuoy,
+  Lightbulb,
+  ListFilter,
+  ListOrdered,
+  ListTodo,
+  LockKeyhole,
+  Map,
+  MapPin,
+  MessageCircleQuestion,
+  MessageSquare,
+  Mic,
+  MonitorSmartphone,
+  Moon,
+  Network,
+  NotebookPen,
+  Package,
+  PenTool,
+  Quote,
+  Radar,
+  Radio,
+  Repeat,
+  Repeat2,
+  Route,
+  Scale,
+  ScrollText,
+  Search as SearchIcon,
+  ServerCog,
+  Settings,
+  Shapes,
+  Share2,
+  ShieldCheck,
+  ShieldOff,
+  Shuffle,
+  SlidersHorizontal,
+  Sparkles,
+  Split,
+  Swords,
+  Tags as TagsIcon,
+  Target,
+  Telescope,
+  Timer,
+  Trophy,
+  UserCog,
+  Upload,
+  Users,
+  Workflow,
+  Zap,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+
+export interface NavItem {
+  href: string
+  label: string
+  icon: LucideIcon
+  /**
+   * Compact form of {@link label} for space-tight chrome (phone tab bar;
+   * ≤8 chars, unambiguous). Only set when `label` splits into more than one
+   * word — single-word labels are already short. A11y surfaces (aria-label,
+   * aria-current announcements) and the desktop sidebar keep the full label.
+   */
+  shortLabel?: string
+  /** Shown in the phone bottom tab bar (keep to 4 — the 5th slot is "More"). */
+  primary?: boolean
+}
+
+export interface NavGroup {
+  group: string
+  /** Icon standing for the whole group in the tablet rail's collapsed state. */
+  icon?: LucideIcon
+  /** Secondary groups start collapsed in the desktop sidebar for a calmer first view. */
+  defaultCollapsed?: boolean
+  items: NavItem[]
+}
+
+export const NAV: NavGroup[] = [
+  {
+    // The daily core loop — everything a learner touches every session.
+    group: 'Learn',
+    icon: GraduationCap,
+    defaultCollapsed: false,
+    items: [
+      { href: '/', label: 'Dashboard', icon: LayoutDashboard, primary: true },
+      { href: '/review', label: 'Review', icon: Repeat2, primary: true },
+      {
+        href: '/courses',
+        label: 'Courses',
+        icon: GraduationCap,
+        primary: true,
+      },
+      {
+        href: '/course-path',
+        label: 'Course path',
+        icon: Route,
+        shortLabel: 'Path',
+      },
+      {
+        href: '/course-authoring/changelog',
+        label: 'Course changelog',
+        icon: ListOrdered,
+        shortLabel: 'Changelog',
+      },
+      {
+        href: '/course-authoring/report',
+        label: 'Report a wrong answer',
+        icon: Repeat,
+        shortLabel: 'Report',
+      },
+      { href: '/reading', label: 'Reading', icon: BookOpen },
+      { href: '/chunks', label: 'Chunks', icon: ListOrdered },
+      { href: '/resurface', label: 'Resurface', icon: Repeat },
+      {
+        href: '/notes/transfer',
+        label: 'Notes transfer',
+        icon: Import,
+        shortLabel: 'Transfer',
+      },
+
+      {
+        href: '/decks',
+        label: 'Decks & Cards',
+        icon: Layers,
+        shortLabel: 'Decks',
+      },
+      { href: '/planner', label: 'Planner', icon: CalendarRange },
+      { href: '/boards', label: 'Boards', icon: Columns3, shortLabel: 'Boards' },
+      { href: '/worklog', label: 'Worklog', icon: ListTodo, shortLabel: 'Worklog' },
+      { href: '/metrics', label: 'Metrics', icon: BarChart3, shortLabel: 'Metrics' },
+      {
+        href: '/curriculum',
+        label: 'Skills & exams',
+        icon: Target,
+        shortLabel: 'Skills',
+      },
+      {
+        href: '/weakness',
+        label: 'Weakness Radar',
+        icon: Radar,
+        shortLabel: 'Weakness',
+      },
+      { href: '/tutor', label: 'Tutor', icon: MessageCircleQuestion },
+      {
+        href: '/voice-tutor',
+        label: 'Voice Tutor',
+        icon: Mic,
+        shortLabel: 'Voice',
+      },
+      {
+        href: '/exam-sim',
+        label: 'Mock Exam',
+        icon: FileCheck,
+        shortLabel: 'Exam',
+      },
+      {
+        href: '/exam-sim/statistics',
+        label: 'Exam statistics',
+        icon: BarChart3,
+        shortLabel: 'Stats',
+      },
+      {
+        href: '/exam-sim/board',
+        label: 'Exam board',
+        icon: BarChart3,
+        shortLabel: 'Board',
+      },
+      { href: '/feynman', label: 'Feynman', icon: NotebookPen },
+      { href: '/audio-packs', label: 'Sound packs', icon: Package, shortLabel: 'Packs' },
+      {
+        href: '/audio-commute',
+        label: 'Commute Audio',
+        icon: Headphones,
+        shortLabel: 'Commute',
+      },
+      {
+        href: '/sleep-tmr',
+        label: 'Sleep TMR',
+        icon: Moon,
+        shortLabel: 'Sleep',
+      },
+      { href: '/workload', label: 'Workload', icon: Gauge },
+      {
+        href: '/retention-planner',
+        label: 'Retention Planner',
+        icon: Gauge,
+        shortLabel: 'Retention',
+      },
+      { href: '/readiness', label: 'Exam readiness', icon: Target, shortLabel: 'Readiness' },
+      { href: '/exam-prep', label: 'Exam prep', icon: CalendarClock, shortLabel: 'Prep' },
+      { href: '/study-session', label: 'Study session', icon: ListFilter, shortLabel: 'Session' },
+      { href: '/study-session/timer', label: 'Study timer', icon: ListFilter, shortLabel: 'Timer' },
+      { href: '/elaborative-interrogation', label: 'Elaborative Interrogation', icon: Sparkles },
+      { href: '/free-recall', label: 'Free Recall', icon: Sparkles },
+    ],
+  },
+  {
+    // The learning-science technique studios, one collapsed group so the core
+    // loop above stays scannable (docs/ux-audit.md P1-2).
+    group: 'Practice studios',
+    icon: Brain,
+    defaultCollapsed: true,
+    items: [
+      { href: '/metacognition', label: 'Metacognition', icon: Brain },
+      { href: '/generation', label: 'Generation', icon: Zap },
+      {
+        href: '/dual-coding',
+        label: 'Dual Coding',
+        icon: Eye,
+        shortLabel: 'Coding',
+      },
+      { href: '/self-explanation', label: 'Self-Explanation', icon: BookOpen },
+      { href: '/interleaving', label: 'Interleaving', icon: Shuffle },
+      {
+        href: '/analogy',
+        label: 'Analogical Transfer',
+        icon: GitCompare,
+        shortLabel: 'Analogy',
+      },
+      {
+        href: '/flexibility',
+        label: 'Cognitive Flexibility',
+        icon: Compass,
+        shortLabel: 'Flexible',
+      },
+      {
+        href: '/equilibrium',
+        label: 'Reflective Equilibrium',
+        icon: Scale,
+        shortLabel: 'Reflect',
+      },
+      {
+        href: '/cognitive-load',
+        label: 'Cognitive Load',
+        icon: Workflow,
+        shortLabel: 'Load',
+      },
+      {
+        href: '/interactivity',
+        label: 'Element Interactivity',
+        icon: Cpu,
+        shortLabel: 'Element',
+      },
+      {
+        href: '/deliberate',
+        label: 'Deliberate Practice',
+        icon: Target,
+        shortLabel: 'Practice',
+      },
+      {
+        href: '/skills',
+        label: 'Agent Skills',
+        icon: Bot,
+        shortLabel: 'Agents',
+      },
+      {
+        href: '/successive-relearning',
+        label: 'Successive Relearning',
+        icon: Repeat,
+        shortLabel: 'Relearn',
+      },
+      {
+        href: '/apprenticeship',
+        label: 'Cognitive Apprenticeship',
+        icon: GraduationCap,
+        shortLabel: 'Guided',
+      },
+      {
+        href: '/curiosity',
+        label: 'Epistemic Curiosity',
+        icon: Sparkles,
+        shortLabel: 'Curio',
+      },
+      {
+        href: '/srl',
+        label: 'Self-Regulated Learning',
+        icon: ShieldCheck,
+        shortLabel: 'SRL',
+      },
+      {
+        href: '/dual-process',
+        label: 'Dual-Process Diagnostic',
+        icon: Split,
+        shortLabel: 'Diagnose',
+      },
+      {
+        href: '/representations',
+        label: 'Multi-Representational',
+        icon: Boxes,
+      },
+      {
+        href: '/epistemic',
+        label: 'Epistemic Network',
+        icon: GitGraph,
+        shortLabel: 'Network',
+      },
+      {
+        href: '/causal',
+        label: 'Causal & Counterfactual',
+        icon: GitFork,
+        shortLabel: 'Causal',
+      },
+      {
+        href: '/threshold',
+        label: 'Threshold Concepts',
+        icon: KeyRound,
+        shortLabel: 'Concept',
+      },
+      {
+        href: '/conceptual-change',
+        label: 'Conceptual Change',
+        icon: GitBranch,
+        shortLabel: 'Change',
+      },
+      {
+        href: '/spatial',
+        label: 'Spatial Cognition',
+        icon: Compass,
+        shortLabel: 'Spatial',
+      },
+      {
+        href: '/zpd',
+        label: 'Dynamic Assessment',
+        icon: Radar,
+        shortLabel: 'ZPD',
+      },
+      {
+        href: '/productive-failure',
+        label: 'Productive Failure',
+        icon: Lightbulb,
+        shortLabel: 'Failure',
+      },
+      {
+        href: '/peer-instruction',
+        label: 'Peer Instruction',
+        icon: Users,
+        shortLabel: 'Peer',
+      },
+      {
+        href: '/inquiry',
+        label: 'Scientific Inquiry',
+        icon: FlaskConical,
+        shortLabel: 'Inquiry',
+      },
+      {
+        href: '/reciprocal-teaching',
+        label: 'Reciprocal Teaching',
+        icon: MessageSquare,
+        shortLabel: 'Teaching',
+      },
+      { href: '/argumentation', label: 'Argumentation', icon: Scale },
+      {
+        href: '/anchored',
+        label: 'Anchored Instruction',
+        icon: Anchor,
+        shortLabel: 'Anchored',
+      },
+      {
+        href: '/contrasting',
+        label: 'Contrasting Cases',
+        icon: GitFork,
+        shortLabel: 'Contrast',
+      },
+      {
+        href: '/collaborative',
+        label: 'Collaborative Scripts',
+        icon: GitMerge,
+        shortLabel: 'Collab',
+      },
+      {
+        href: '/knowledge-space',
+        label: 'Knowledge Space Theory',
+        icon: Network,
+        shortLabel: 'KST',
+      },
+      {
+        href: '/system-dynamics',
+        label: 'System Dynamics',
+        icon: Activity,
+        shortLabel: 'Dynamics',
+      },
+      {
+        href: '/model-inquiry',
+        label: 'Model Inquiry',
+        icon: Telescope,
+        shortLabel: 'Model',
+      },
+      {
+        href: '/complex-problem-solving',
+        label: 'Complex Problem Solving',
+        icon: SlidersHorizontal,
+        shortLabel: 'CPS',
+      },
+      { href: '/embodied-learning', label: 'Embodied Learning & Gesture Studio', icon: Sparkles },
+      { href: '/retrieval-forgetting', label: 'Retrieval Forgetting Guard', icon: Sparkles },
+      { href: '/interference', label: 'Interference & Lookalikes', icon: Sparkles },
+      { href: '/context-variability', label: 'Context Variability', icon: Sparkles },
+    ],
+  },
+  {
+    group: 'Explore',
+    icon: Compass,
+    defaultCollapsed: true,
+    items: [
+      { href: '/search', label: 'Search', icon: SearchIcon },
+      { href: '/collections', label: 'Collections', icon: ListOrdered },
+      { href: '/notes', label: 'Notes', icon: PenTool },
+      { href: '/notes/paths', label: 'Note paths', icon: ListOrdered },
+      { href: '/inbox', label: 'Inbox', icon: Inbox },
+      { href: '/inbox/rules', label: 'Inbox rules', icon: ListFilter },
+      {
+        href: '/inbox/organize',
+        label: 'Organize captures',
+        icon: FolderKanban,
+        shortLabel: 'Organize',
+      },
+      { href: '/inbox/digest', label: 'Capture digest', icon: BarChart3, shortLabel: 'Digest' },
+      { href: '/sources', label: 'Source library', icon: BookOpen, shortLabel: 'Sources' },
+      { href: '/capture/share', label: 'Share and scan', icon: Share2 },
+      { href: '/inbox/automation', label: 'Inbox automation', icon: ListFilter },
+      { href: '/ink', label: 'Ink', icon: PenTool },
+      { href: '/shared', label: 'Shared Materials', icon: Share2, shortLabel: 'Shared' },
+      { href: '/share/plan', label: 'Share a plan', icon: Share2, shortLabel: 'Share' },
+      { href: '/share/bulk', label: 'Share several pages', icon: Share2, shortLabel: 'Bulk share' },
+      { href: '/graph', label: 'Graph', icon: Network },
+      { href: '/canvas', label: 'Canvas', icon: Images },
+      { href: '/palace', label: 'Palace', icon: Map },
+      {
+        href: '/palace-3d',
+        label: '3D Palace',
+        icon: Box,
+        shortLabel: 'Palace 3D',
+      },
+      { href: '/constellation', label: 'Constellation', icon: Sparkles },
+      {
+        href: '/debate',
+        label: 'Debate Arena',
+        icon: Swords,
+        shortLabel: 'Debate',
+      },
+      {
+        href: '/arena-3d',
+        label: 'Review Arena',
+        icon: Trophy,
+        shortLabel: 'Arena',
+      },
+      {
+        href: '/scaffolding',
+        label: 'Faded Scaffolding',
+        icon: Layers,
+        shortLabel: 'Scaffold',
+      },
+      {
+        href: '/pretest',
+        label: 'Pretest Lab',
+        icon: FlaskConical,
+        shortLabel: 'Pretest',
+      },
+      {
+        href: '/ingest',
+        label: 'Universal Ingest',
+        icon: Import,
+        shortLabel: 'Ingest',
+      },
+      { href: '/games', label: 'Games', icon: Brain },
+      {
+        href: '/online',
+        label: 'Online Hub',
+        icon: Globe,
+        shortLabel: 'Online',
+      },
+      { href: '/leagues', label: 'Leagues', icon: Trophy },
+      {
+        href: '/world',
+        label: '3D World',
+        icon: Compass,
+        shortLabel: 'World 3D',
+      },
+      {
+        href: '/prototype-exemplar',
+        label: 'Prototype & Exemplar',
+        icon: Shapes,
+        shortLabel: 'Exemplar',
+      },
+      // Filed with the discovery screens rather than the create/analyze tools. Both groups collapse,
+      // so this is about where a maintainer looks for it, not about reaching it in one click.
+      { href: '/diagnostics', label: 'Diagnostics', icon: FileWarning, shortLabel: 'Diag' },
+    ],
+  },
+  {
+    group: 'Discipline',
+    icon: Timer,
+    defaultCollapsed: true,
+    items: [
+      { href: '/focus', label: 'Focus', icon: Timer, primary: true },
+      { href: '/focus/goals', label: 'Focus goal', icon: Target },
+      { href: '/focus/review', label: 'Weekly review', shortLabel: 'Review', icon: FileCheck },
+      { href: '/tasks', label: 'Tasks', icon: ListTodo, shortLabel: 'Tasks' },
+      { href: '/tasks/import', label: 'Import tasks', icon: Upload, shortLabel: 'Import' },
+      { href: '/schedule', label: 'Schedule', icon: CalendarRange, shortLabel: 'Schedule' },
+      { href: '/tasks/projects', label: 'Projects', icon: FolderKanban, shortLabel: 'Projects' },
+      { href: '/tasks/tags', label: 'Tags', icon: TagsIcon, shortLabel: 'Tags' },
+      { href: '/habits', label: 'Habits', icon: CalendarCheck },
+      { href: '/motivation', label: 'Motivation', icon: Flame },
+      { href: '/journal', label: 'Journal', icon: Sparkles },
+      {
+        href: '/weekly',
+        label: 'Weekly Review',
+        icon: CalendarRange,
+        shortLabel: 'Weekly',
+      },
+      { href: '/physiology', label: 'Physiology', icon: Dumbbell },
+      { href: '/implementation-intentions', label: 'Implementation Intentions', icon: Sparkles },
+    ],
+  },
+  {
+    group: 'Create & Analyze',
+    icon: SlidersHorizontal,
+    defaultCollapsed: true,
+    items: [
+      {
+        href: '/mindmap',
+        label: 'Mind Map',
+        icon: Network,
+        shortLabel: 'MindMap',
+      },
+      {
+        href: '/difficulty',
+        label: 'Difficulty Audit',
+        icon: Gauge,
+        shortLabel: 'Audit',
+      },
+      { href: '/ideas', label: 'Ideas', icon: Lightbulb },
+      { href: '/quotes', label: 'Quotes', icon: Quote },
+      { href: '/analytics', label: 'Analytics', icon: Route },
+      { href: '/automations', label: 'Automations', icon: Zap, shortLabel: 'Automate' },
+      { href: '/sites', label: 'Sites', icon: Globe, shortLabel: 'Sites' },
+      { href: '/exports', label: 'Exports', icon: FileDown },
+      {
+        href: '/courses/authoring/import',
+        label: 'Syllabus check',
+        icon: FileCheck,
+        shortLabel: 'Syllabus',
+      },
+      { href: '/backup', label: 'Backup', icon: DatabaseBackup },
+      { href: '/notifications', label: 'Notifications', icon: BellRing },
+      { href: '/permissions', label: 'Permissions', icon: LockKeyhole },
+      { href: '/session-regions', label: 'Session regions', icon: MapPin },
+      { href: '/vault-health', label: 'Secrets health', icon: HeartPulse },
+      { href: '/private-vault', label: 'Private vault', icon: KeyRound },
+      { href: '/workspace-audit', label: 'Audit log', icon: ScrollText },
+      // MXP-001 and 15.09: the members screen and the settings admin console were reachable only
+      // by typing the path. Both are entries now, and AppShell expands the group that holds the
+      // active route, so neither is behind a collapsed group when a person is on it.
+      { href: '/workspace-members', label: 'Members', icon: Users },
+      { href: '/workspace-roles', label: 'Roles', icon: UserCog },
+      { href: '/workspace-admin', label: 'Workspace admin', icon: Building2 },
+      { href: '/access', label: 'What I can reach', icon: ShieldCheck },
+      { href: '/access/grants', label: 'Access grants', icon: ShieldCheck, shortLabel: 'Grants' },
+      { href: '/settings/admin', label: 'Admin settings', icon: ShieldCheck },
+      { href: '/sessions', label: 'Sessions', icon: MonitorSmartphone },
+      { href: '/step-up', label: 'Proof of identity', icon: KeyRound },
+      { href: '/file-quarantine', label: 'Held files', icon: FileWarning },
+      { href: '/settings', label: 'Settings', icon: Settings },
+      { href: '/settings/developer', label: 'Developer', icon: KeyRound },
+      { href: '/settings/platform-runtime', label: 'Platform runtime', icon: ServerCog },
+      { href: '/settings/operator', label: 'Operator console', icon: ServerCog },
+      { href: '/settings/device', label: 'This device', icon: MonitorSmartphone },
+      { href: '/settings/residency', label: 'Data residency', icon: Globe2 },
+      // The sub-processor list is public to every member, and until this entry existed nothing
+      // in the app linked to it, so the page was unreachable however finished it was.
+      { href: '/settings/sub-processors', label: 'Sub-processors', icon: ServerCog },
+      { href: '/settings/log-redaction', label: 'Log contents', icon: ScrollText },
+      { href: '/settings/vault-metadata', label: 'Vault metadata', icon: Eye },
+      { href: '/settings/capture', label: 'Capture settings', icon: Inbox },
+      { href: '/settings/vault-erasure', label: 'Erase vault', icon: ShieldOff },
+      { href: '/settings/telemetry', label: 'Telemetry', icon: Radio },
+      { href: '/settings/support', label: 'Help and support', icon: LifeBuoy },
+      { href: '/feedback-studio', label: 'Feedback Studio', icon: Sparkles },
+      {
+        href: '/templates',
+        label: 'Template Builder',
+        icon: LayoutTemplate,
+        shortLabel: 'Templates',
+      },
+    ],
+  },
+]
+
+export const DEFAULT_COLLAPSED_GROUPS: string[] = NAV.filter((g) => g.defaultCollapsed).map(
+  (g) => g.group,
+)
+
+/** The group whose item is the route a person is on, if any. */
+export function activeNavGroup(pathname: string | null): NavGroup | undefined {
+  return NAV.find((group) => group.items.some((item) => isActive(pathname, item.href)))
+}
+
+/**
+ * `collapsed` with the active route's group taken out of it.
+ *
+ * A group can be collapsed by default and still hold the screen a person is looking at - the
+ * workspace admin console sat inside "Create & Analyze" that way. The nav should never hide the
+ * page it is showing, so the group that holds the active route is expanded on arrival. Pure, so
+ * the rule can be tested without a DOM; `AppShell` calls it for the sidebar and the rail.
+ */
+export function expandActiveGroup(collapsed: string[], pathname: string | null): string[] {
+  const active = activeNavGroup(pathname)
+  if (!active || !collapsed.includes(active.group)) return collapsed
+  return collapsed.filter((group) => group !== active.group)
+}
+
+export const ALL_NAV_ITEMS: NavItem[] = NAV.flatMap((g) => g.items)
+export const PRIMARY_NAV_ITEMS: NavItem[] = ALL_NAV_ITEMS.filter((i) => i.primary)
+
+/** Normalize trailing slashes (the Tauri static export uses `trailingSlash`). */
+export function normalizePath(pathname: string | null): string {
+  if (!pathname || pathname === '/') return '/'
+  return pathname.replace(/\/+$/, '')
+}
+
+/** Active when on the item's page or one of its sub-pages. */
+export function isActive(pathname: string | null, href: string): boolean {
+  const path = normalizePath(pathname)
+  return href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`)
+}
+
+/**
+ * The nav item that owns a path: the most specific one that matches.
+ *
+ * Longest prefix, not first match. `/settings/platform-runtime` is inside
+ * `/settings`, and the flat list has `/settings` earlier, so a first-match scan
+ * answered `/settings` for every settings subpage - the nav told a reader they
+ * were on the Settings index while they were three levels down. Ties cannot
+ * happen (two items with the same href would be the same item), and the root item
+ * only ever matches the root.
+ */
+export function currentItem(pathname: string | null): NavItem | undefined {
+  const path = normalizePath(pathname)
+  let match: NavItem | undefined
+  for (const item of ALL_NAV_ITEMS) {
+    if (item.href === '/') {
+      if (path === '/' && match === undefined) match = item
+      continue
+    }
+    if (path !== item.href && !path.startsWith(`${item.href}/`)) continue
+    if (match === undefined || item.href.length > match.href.length) match = item
+  }
+  return match
+}
+
+/** A translate function in the shape `createTranslator(locale).t` returns. */
+export type NavTranslate = (key: string, params?: Record<string, string | number>) => string
+
+/** Message-key slug for a nav href: "/" is "home", other slashes become dashes. */
+export function navSlug(href: string): string {
+  return href === '/' ? 'home' : href.replace(/^\/+|\/+$/g, '').replace(/\//g, '-')
+}
+
+function translated(t: NavTranslate, key: string, fallback: string): string {
+  const value = t(key)
+  return value === key || value === '' ? fallback : value
+}
+
+/** Localized page name; the English `label` stays the fallback and the palette default. */
+export function navItemLabel(item: NavItem, t: NavTranslate): string {
+  return translated(t, `shell.nav.${navSlug(item.href)}`, item.label)
+}
+
+/** Localized compact name for the phone tab bar, falling back to the full label. */
+export function navItemShortLabel(item: NavItem, t: NavTranslate): string {
+  if (item.shortLabel === undefined) return navItemLabel(item, t)
+  return translated(t, `shell.navShort.${navSlug(item.href)}`, item.shortLabel)
+}
+
+const GROUP_KEYS: Record<string, string> = {
+  Learn: 'learn',
+  'Practice studios': 'practiceStudios',
+  Explore: 'explore',
+  Discipline: 'discipline',
+  'Create & Analyze': 'createAnalyze',
+}
+
+/** Localized group heading. `group` itself stays the stable id for saved collapse state. */
+export function navGroupLabel(group: string, t: NavTranslate): string {
+  const key = GROUP_KEYS[group]
+  return key === undefined ? group : translated(t, `shell.group.${key}`, group)
+}

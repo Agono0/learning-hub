@@ -1,0 +1,67 @@
+/**
+ * PATCH /api/curriculum/courses/:id/slug — a course's stable address (spec 20 LMS-164).
+ *
+ * The rule lives in `@learning-hub/core/authoring/slug`: a published course's slug is read-only, a
+ * course with learners is refused even when it is not published, a duplicate is refused with the course
+ * that holds it, and the reserved paths are named. This handler reads the row, asks the rule, and
+ * writes only what the rule allowed.
+ *
+ * The old slug returns not-found afterwards: there is no redirect in this release, which is the rule
+ * rather than an omission.
+ */
+import { and, eq, ne } from 'drizzle-orm'
+import { getDb, courses, enrollments } from '@learning-hub/db'
+import { canChangeSlug } from '@learning-hub/core/authoring/slug'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { z } from 'zod'
+
+const bodySchema = z.object({ slug: z.string().min(1) })
+
+export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
+  const { id } = await ctx.params
+  const courseId = Number(id)
+  if (!Number.isInteger(courseId) || courseId <= 0)
+    throw new ApiError(400, 'Course id must be a number')
+
+  const { slug } = await readJson(req, bodySchema)
+  const db = getDb()
+  const row = db.select().from(courses).where(eq(courses.id, courseId)).get()
+  if (!row) return Response.json({ error: 'not_found' }, { status: 404 })
+
+  // A learner holds a link to the slug, so any enrolment at all is enough to refuse the change.
+  const learners = db
+    .select({ id: enrollments.id })
+    .from(enrollments)
+    .where(eq(enrollments.courseId, courseId))
+    .all().length
+  const taken = db
+    .select({ slug: courses.slug, courseId: courses.id })
+    .from(courses)
+    .where(and(ne(courses.id, courseId)))
+    .all()
+    .filter((entry): entry is { slug: string; courseId: number } => entry.slug !== null)
+
+  const result = canChangeSlug({
+    nextSlug: slug,
+    course: {
+      id: courseId,
+      slug: row.slug ?? '',
+      // A course is published once it has a slug: that is what the import writes when it publishes.
+      published: row.slug !== null,
+      learners,
+    },
+    taken,
+  })
+  if (!result.ok) {
+    return Response.json({ error: result.error.code, detail: result.error }, { status: 409 })
+  }
+  if (!result.changed) return Response.json({ slug: result.slug, changed: false })
+
+  db.update(courses)
+    .set({ slug: result.slug, updatedAt: new Date().toISOString() })
+    .where(eq(courses.id, courseId))
+    .run()
+  return Response.json({ slug: result.slug, changed: true })
+})

@@ -1,0 +1,147 @@
+# CI
+
+CI tests the code. It never builds the Windows or Android apps and never
+publishes anything. Releases are built only when someone asks for one.
+
+**It runs on a push to `main` and on manual dispatch, and on nothing else.** `ci.yml` has no
+`pull_request` trigger, so a pull request gets no CI at all: a head is unverified until it is on
+`main`, and `main`'s run after the merge is the first one that measures it. That is a recorded
+decision (`decisions/DECISIONS.md`, `2026-12-02 - CI runs on main only`), not an accident, and
+adding a trigger is a change of that decision rather than a detail of this page. What a lane runs
+on its own branch, and how to report it, is in [`working-on-this-repo.md`](working-on-this-repo.md).
+
+## What runs when
+
+`ci.yml` starts with a `changes` job. It runs `scripts/ci-changes.mjs`, which
+reads the files the push changed and turns them into a list of jobs. The rules are unit-tested in `scripts/ci-changes.test.mjs` (the `changes`
+job runs that test first).
+
+| Change                                                     | What runs                                                               |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Docs only (`docs/**`, `*.md`)                              | Nothing. Commitlint on PRs. The gate passes.                            |
+| Native shell only (`apps/native`)                          | Static checks on the changed files, native bundle check on PRs          |
+| One workspace                                              | That workspace and the ones that depend on it, `vitest --changed`       |
+| Web app code, or core/db/ai-adapters (web depends on them) | Production build, 4 Playwright shards, dev share job, production checks |
+| New or changed Playwright spec only                        | Production build and only those specs, in one shard                     |
+| Lockfile, root config, `ci.yml`, the planner, no base      | Everything                                                              |
+
+`packages/core/tests/architecture.test.ts` scans the source tree (it does not import it), so `vitest --changed` never selects it. The unit job therefore runs it explicitly whenever `@learning-hub/core` is in the changed set, so a runtime import cycle cannot slip past an affected-only run.
+
+Accessibility fixture specs (`accessibility-controls`, `accessibility-overlays`) run in
+their own development-mode job, `Accessibility fixtures (dev mode)`, because their
+`/dev/accessibility-*` routes return 404 in the production bundle the shards serve.
+The planner turns that job on (`a11y_dev`) for a full run, for a change to either
+spec, to web UI code (`src/ui`, `src/components`, `src/lib`, the fixture routes) or
+to the Playwright config, and only when the spec files exist. Production shards
+ignore these two specs and run `accessibility-fixture-production.spec.ts`, which
+asserts the routes are absent. The shard jobs call `npm run test:ui --workspace
+@learning-hub/web -- ...` so `--shard` and spec filters reach Playwright.
+
+Rules that keep it safe:
+
+- A workspace change also runs every workspace that depends on it
+  (computed from each `package.json`).
+- The CLI, MCP and server are spawned by the e2e suite, not imported, so a change
+  there runs the whole e2e suite.
+- An unknown file at the repo root counts as a global change and runs everything.
+- A missing or unusable diff base runs everything.
+
+## Checks that hold the docs and the suite to their word
+
+The `static` job also runs these checks that are cheap and catch drift:
+
+- `npm run check:spec` (`scripts/check-spec-honesty.mjs`): every spec entry id is
+  defined once across the whole spec tree, a folder README that states its file
+  and entry counts states the real ones, and a pinned commit is sha-shaped.
+- `npm run check:tests` (`scripts/check-test-hygiene.mjs`): a quarantined test has
+  an owner, a reason and a deadline that has not passed, and no fixture carries a
+  real mail provider address. It also prints, without failing, the files that use
+  the real clock or `Math.random`.
+- `npm run check:tooling`: the unit tests for those scripts.
+
+## The gate
+
+`gate` ("Typecheck, lint, test, e2e, build") always runs. A job the planner
+skipped counts as passed. A failed or cancelled job, or a failed planner, fails
+the gate. It is safe to make it the single required status check. Main has no
+branch protection today, so nothing is required yet.
+
+## Reading a failed job
+
+A failed job's log is behind a redirect, and the obvious way to read it fails
+with a `401`. The endpoint answers `302` with a `Location` on pre-signed blob
+storage, and a client that follows the redirect automatically sends the
+`Authorization` header along with it. The storage service reads that header,
+the signature no longer matches, and the response is `401` even though the URL
+is perfectly valid for a few minutes.
+
+Fetch the redirect target first, then fetch that URL with no auth header:
+
+```sh
+# 1. Ask for the log without following the redirect, and keep the Location header.
+curl -s -D - -o /dev/null \
+  -H "Authorization: Bearer $GITHUB_TOKEN" \
+  "https://api.github.com/repos/OWNER/REPO/actions/jobs/JOB_ID/logs" | grep -i '^location:'
+
+# 2. Fetch the pre-signed URL exactly as given, with no Authorization header.
+curl -s "<the location from step 1>" > job.log
+```
+
+The annotations endpoint is often enough on its own and needs no redirect: it
+carries the failure message and the exit-code line for each annotation.
+
+```sh
+curl -s -H "Authorization: Bearer $GITHUB_TOKEN" \
+  "https://api.github.com/repos/OWNER/REPO/check-runs/CHECK_RUN_ID/annotations"
+```
+
+### Two plumbing failures that look like a red head
+
+Both have been seen on this repo, and neither is about the code.
+
+1. **The planner fails and cancels everything downstream.** The log prints
+   `Planner did not succeed: nothing can be trusted as skipped`, every upstream
+   job shows `cancelled` in the RESULTS block, and the aggregate exits 1 having
+   run nothing at all.
+2. **The aggregate treats a cancelled input as not successful.** The log prints
+   `Not successful: static` where the changes job succeeded and `static` was
+   cancelled, so the gate reports a failure about a superseded sibling rather
+   than about the code.
+
+A conclusion count cannot tell either of these apart from a real failure, which
+is why the log gets read before a head is called red.
+
+Read the log before calling a failure unexplained. If the cause is plumbing
+rather than code, say that in as many words; a failure attributed to the wrong
+thing costs the next person the same hour.
+
+## Push to main
+
+Main runs the same path-aware tests against the commit before the push. It does
+not build the apps and it does not trigger any release.
+
+## Releases
+
+- `native.yml` (Windows installer, Android APKs): version tag `v*` or manual run.
+- `nightly.yml` (signed manifest, patches, prerelease, channel pointer): manual run only.
+  The old 02:30 UTC cron and the "every green CI on main" trigger were removed.
+- `promote.yml` (move the beta or stable pointer): manual run only, unchanged.
+
+## Caching
+
+- npm: `setup-node` cache on every job.
+- Playwright browsers: cached by Playwright version.
+- Next.js build cache: PRs restore the cache main saved, only main saves. One
+  entry per main build instead of one per PR commit, so the 10 GB repo cache
+  stops evicting the Rust and Gradle caches.
+- Rust: `native-check.yml` runs `cargo test --lib` on a push to main that touches `apps/native`,
+  `packages`, the tauri scripts, `apps/web/next.config.ts` or the package files, and on manual
+  dispatch. Path filtered, so a main push that touches none of those pays nothing.
+- Gradle (`native.yml`): unchanged.
+
+## Cost knobs
+
+- `UI_SHARDS` in `scripts/ci-changes.mjs` sets the Playwright shard count for a full run.
+- `concurrency` groups by ref and never cancels a push run: while merges stream in, a cancelled
+  main run meant nothing could say whether `main` was green. Manual runs get their own group so a
+  push cannot cancel them.

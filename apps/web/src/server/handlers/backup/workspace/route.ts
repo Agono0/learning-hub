@@ -1,0 +1,113 @@
+/**
+ * A workspace backup file (spec 04 PGS-340, PGS-343).
+ *
+ * GET  /api/backup/workspace?workspaceId=  a zip: manifest, one Markdown file per page, structure
+ *      and links, as a download
+ * POST /api/backup/workspace  { action: 'verify', archive: base64 }  the verify report for an
+ *      archive, so a backup can be checked before anyone relies on it
+ */
+import { z } from 'zod'
+import {
+  buildWorkspaceArchive,
+  pagePath,
+  planWorkspaceRestore,
+  readWorkspaceArchive,
+  verifyReportText,
+  verifyWorkspaceArchive,
+} from '@learning-hub/core/pages/index'
+import {
+  createStoredPage,
+  getStoredPage,
+  listStoredPages,
+  markBackupRestored,
+  storedLinkGraph,
+} from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+import { pageScope } from '../../pages/_collab'
+import { readableForCaller, requireWorkspaceOwner } from '../../pages/route'
+
+/** The schema number a backup records: bump when a restore would need a migration. */
+export const BACKUP_SCHEMA_VERSION = 1
+
+const archive = z
+  .string()
+  .min(1)
+  .max(64 * 1024 * 1024)
+const body = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('verify'), archive }).strict(),
+  z.object({ action: z.literal('restore'), archive, mode: z.literal('merge').optional() }).strict(),
+])
+
+export const GET = withRoute(async (req: Request) => {
+  const workspaceId = pageScope(req)
+  requireWorkspaceOwner(req, workspaceId)
+  // Only the pages this caller may open go in the archive (the page resolver's answer).
+  const all = listStoredPages(workspaceId)
+  const readable = readableForCaller(
+    req,
+    workspaceId,
+    all.map((p) => p.id),
+  )
+  const pages = all.filter((p) => readable.has(p.id))
+  const taken = new Set<string>()
+  const documents = pages.map((page) => {
+    const stored = getStoredPage(page.id, workspaceId)
+    return { path: pagePath(page.title, page.id, taken), markdown: stored.markdown ?? '' }
+  })
+  const structure = {
+    workspaceId,
+    pages: pages.map((page) => ({
+      id: page.id,
+      parentId: page.parentId,
+      title: page.title,
+      position: page.position,
+      icon: page.icon,
+    })),
+    links: storedLinkGraph(workspaceId, undefined, readable),
+  }
+  const { bytes, manifest } = buildWorkspaceArchive({
+    appVersion: 'learning-hub',
+    schemaVersion: BACKUP_SCHEMA_VERSION,
+    now: Date.now(),
+    scope: { kind: 'workspace', id: workspaceId },
+    pages: documents,
+    structure,
+  })
+  return new Response(bytes.slice().buffer, {
+    headers: {
+      'content-type': 'application/zip',
+      'content-disposition': `attachment; filename="workspace-backup-${new Date().toISOString().slice(0, 10)}.zip"`,
+      'x-backup-pages': String(manifest.pages),
+      'cache-control': 'no-store',
+    },
+  })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const workspaceId = pageScope(req)
+  const input = await readJson(req, body)
+  const bytes = Uint8Array.from(Buffer.from(input.archive, 'base64'))
+  if (input.action === 'restore') {
+    // A restore refuses an archive it cannot verify: nothing is written on a failed check.
+    const plan = planWorkspaceRestore(bytes)
+    if (!plan.ok) return Response.json({ error: plan.reason, created: 0 }, { status: 409 })
+    const created = plan.pages.map(
+      (page) => createStoredPage({ workspaceId, title: page.title, markdown: page.markdown }).id,
+    )
+    // A restore restarts the 14 day reminder timer, so it counts as the newest healthy point.
+    markBackupRestored(workspaceId, Date.now())
+    return Response.json({
+      created: created.length,
+      titles: plan.pages.map((page) => page.title),
+      mode: input.mode ?? 'merge',
+    })
+  }
+  const report = verifyWorkspaceArchive(bytes)
+  const read = readWorkspaceArchive(bytes)
+  return Response.json({
+    report,
+    text: verifyReportText(report),
+    pages: read.manifest?.pages ?? 0,
+    createdAt: read.manifest?.createdAt ?? null,
+  })
+})

@@ -1,0 +1,115 @@
+/**
+ * POST /api/exam-prep/accept — accept a review plan and create its study blocks (spec 19.24, PLN-321).
+ *
+ * The plan itself is a read-only estimate (`/api/exam-prep`); this is the only action that creates
+ * work, and what it creates is dated study blocks, never review dates: the scheduler's due dates
+ * stay exactly as they were (rule 2). Every block carries the exam it serves (rule 3).
+ *
+ *   POST /api/exam-prep/accept  { examId: 3 }
+ *   POST /api/exam-prep/accept  { examId: 3, dryRun: true }   // states what it would create
+ *   optional: target=0.85, perDay=30, minGain=0.01, maxReviewsPerCard=3,
+ *             rest=[0,6], deckIds=[1,2] — the same knobs as GET /api/exam-prep, so the plan the
+ *             learner accepts is the plan they were shown.
+ *
+ * A dry run writes nothing and states how many blocks and minutes the accept would create
+ * (rule 7). A second accept is refused with 409 and the date of the plan already accepted
+ * (rule 4). Rest days produce no block at all (PLN-319 rule 7). An exam is required: the
+ * acceptance is keyed by it, which is what makes a second accept refusable.
+ */
+import { z } from 'zod'
+import { placeAcceptedBlocks, previewAccept } from '@learning-hub/core/exam-prep'
+import { acceptExamPlan, getPlanAcceptance, listPlannedBlocks, runExamPrep } from '@learning-hub/db'
+import { requirePrincipal } from '@/lib/auth'
+import { readJson, withRoute } from '@/lib/api'
+
+const bodySchema = z.object({
+  examId: z.number().int().positive(),
+  dryRun: z.boolean().optional(),
+  target: z.number().min(0.5).max(0.99).default(0.85),
+  perDay: z.number().int().min(0).max(100).default(30),
+  minGain: z.number().min(0).max(0.5).default(0.01),
+  maxReviewsPerCard: z.number().int().min(1).max(10).default(3),
+  rest: z.array(z.number().int().min(0).max(6)).max(7).optional(),
+  deckIds: z.array(z.number().int().positive()).max(200).optional(),
+})
+
+function fail(status: number, body: Record<string, unknown>) {
+  return Response.json({ ok: false, ...body }, { status })
+}
+
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const body = await readJson(req, bodySchema)
+
+  const run = await runExamPrep({
+    examId: body.examId,
+    target: body.target,
+    perDay: body.perDay,
+    minGain: body.minGain,
+    maxReviewsPerCard: body.maxReviewsPerCard,
+    restWeekdays: body.rest,
+    deckIds: body.deckIds,
+  })
+  if (!run.ok) return fail(run.status, { error: run.error })
+
+  const accepted = getPlanAcceptance(body.examId)
+  const decision = previewAccept(run.value.plan, {
+    examTitle: run.value.title,
+    alreadyAcceptedAt: accepted?.acceptedAt ?? null,
+    examId: body.examId,
+  })
+  if (!decision.ok) {
+    const alreadyAccepted = decision.reason === 'already-accepted'
+    return fail(alreadyAccepted ? 409 : 422, {
+      reason: decision.reason,
+      error: decision.detail,
+      ...(alreadyAccepted ? { acceptedAt: accepted?.acceptedAt ?? null } : {}),
+    })
+  }
+
+  // What the plan's days already hold, so an accepted block never lands on top of another one.
+  const dates = decision.preview.blocks.map((b) => b.date)
+  const occupied: Record<string, { startMinute: number; endMinute: number }[]> = {}
+  for (const row of listPlannedBlocks({ from: dates[0]!, to: dates[dates.length - 1]! })) {
+    ;(occupied[row.date] ??= []).push({ startMinute: row.startMinute, endMinute: row.endMinute })
+  }
+  const { placed, unplaced } = placeAcceptedBlocks(decision.preview.blocks, occupied)
+  const totalMinutes = placed.reduce((sum, b) => sum + b.minutes, 0)
+  const preview = { ...decision.preview, blocks: placed, totalMinutes }
+
+  if (body.dryRun) {
+    return Response.json({ ok: true, dryRun: true, willCreate: placed.length, unplaced, preview })
+  }
+  if (!placed.length) {
+    return fail(409, {
+      reason: 'no-room',
+      error: 'Every block of this plan is already taken by other planned blocks on those days.',
+      unplaced,
+    })
+  }
+
+  const acceptedAt = new Date().toISOString()
+  const result = acceptExamPlan({
+    examId: body.examId,
+    examTitle: run.value.title,
+    acceptedAt,
+    plannedReviews: decision.preview.plannedReviews,
+    blocks: placed,
+  })
+  if (!result.created) {
+    return fail(409, {
+      reason: 'already-accepted',
+      acceptedAt: result.acceptedAt,
+      error: `This plan was already accepted on ${result.acceptedAt}; accepting again would double the blocks.`,
+    })
+  }
+  return Response.json({
+    ok: true,
+    dryRun: false,
+    acceptedAt,
+    blockCount: result.blockCount,
+    totalMinutes: result.totalMinutes,
+    unplaced,
+    preview,
+  })
+})

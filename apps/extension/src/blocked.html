@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Focus lock</title>
+    <style>
+      :root {
+        --bg: #09090b;
+        --card: #141417;
+        --border: #27272a;
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --primary: #6366f1;
+        --primary-hover: #4f46e5;
+        --footnote: #a1a1aa;
+        --badge-text: #a5b4fc;
+        --badge-bg: rgba(99, 102, 241, 0.15);
+        --badge-border: rgba(99, 102, 241, 0.3);
+        --shadow: rgba(0, 0, 0, 0.4);
+        --focus: #a5b4fc;
+        color-scheme: dark;
+      }
+      /* Light theme: follows the system. Text pairs are 4.5:1 or better, borders 3:1 (checked). */
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f6f6fb;
+          --card: #ffffff;
+          --border: #8b8ba3;
+          --text: #18181b;
+          --muted: #52525b;
+          --primary: #4f46e5;
+          --primary-hover: #4338ca;
+          --footnote: #52525b;
+          --badge-text: #4338ca;
+          --badge-bg: #e9e9fb;
+          --badge-border: #8b8ba3;
+          --shadow: rgba(24, 24, 27, 0.12);
+          --focus: #4f46e5;
+          color-scheme: light;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+      }
+      .card {
+        background-color: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 36px 32px;
+        max-width: 460px;
+        width: 90%;
+        text-align: center;
+        box-shadow: 0 20px 40px var(--shadow);
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        background: var(--badge-bg);
+        border: 1px solid var(--badge-border);
+        color: var(--badge-text);
+        border-radius: 9999px;
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 20px;
+      }
+      h1 {
+        font-size: 24px;
+        font-weight: 700;
+        margin: 0 0 10px;
+        letter-spacing: -0.02em;
+      }
+      p {
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.5;
+        margin: 0 0 24px;
+      }
+      .btn {
+        display: inline-block;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 20px;
+        background: var(--primary);
+        color: #fff;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+      .btn:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .btn:hover {
+        background: var(--primary-hover);
+      }
+      .footnote {
+        margin-top: 18px;
+        font-size: 12px;
+        color: var(--footnote);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="badge" id="badge" data-i18n="capture.ext.blocked.badge"></div>
+      <h1 id="title" data-i18n="capture.ext.blocked.siteTitle"></h1>
+      <p id="body" data-i18n="capture.ext.blocked.siteOpen"></p>
+      <a
+        id="return"
+        href="http://localhost:3000/focus"
+        class="btn"
+        data-i18n="capture.ext.blocked.button"
+      ></a>
+      <div class="footnote" id="footnote" data-i18n="capture.ext.blocked.footnote"></div>
+    </main>
+    <script src="blocked.js"></script>
+  </body>
+</html>

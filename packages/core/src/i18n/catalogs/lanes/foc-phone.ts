@@ -1,0 +1,29 @@
+/**
+ * Message keys owned by the phone layout of the focus screen (board #2065 F24, F25): the page
+ * header, the draft panel's own words, the phone protocol checklist and the running panel's labels.
+ * Add this lane's keys here, in both locales, and nowhere else. Keys must be unique across the whole
+ * catalog (tests/i18n-lanes.test.ts).
+ */
+export const en: Record<string, string> = {
+  'focPhone.page.title': 'Focus Studio',
+  'focPhone.page.subtitle':
+    'Protected deep work, honest leak tracking, and precommitment Ulysses contracts.',
+  'focPhone.draft.immersive': 'Immersive scene',
+  'focPhone.draft.taskPlaceholder': 'One task only (task-player mode): what will you finish?',
+  'focPhone.summary.seconds': '{seconds} s',
+
+  'focPhone.protocol.title': 'Pre-session phone protocol',
+  'focPhone.protocol.phone_away': 'Phone in another room (not just face-down)',
+  'focPhone.protocol.notifications_off': 'Notifications off on every visible device',
+  'focPhone.protocol.grayscale': 'Screen grayscale to kill the color pull',
+  'focPhone.protocol.water': 'Water within reach: hydration breaks stay seated',
+  'focPhone.protocol.one_task': 'One task on the desk; everything else closed',
+
+  'focPhone.running.tabSwitches': 'tab switches:',
+  'focPhone.running.tabSwitchesNote': '(honest count via Page Visibility)',
+  'focPhone.running.endEarly': 'End early → friction gate',
+  'focPhone.running.logRelapse': 'Log relapse → friction gate',
+  'focPhone.running.forest3d': '3D Forest',
+  'focPhone.running.calm2d': '2D Calm',
+  'focPhone.running.sanctuary': '3D Sanctuary →',
+}

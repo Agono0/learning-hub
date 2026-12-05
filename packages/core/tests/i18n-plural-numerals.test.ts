@@ -1,0 +1,133 @@
+import { describe, expect, it } from 'vitest'
+import { CATALOGS, createTranslator, formatMessage, hasPlural } from '../src/i18n/index'
+
+// Arabic needs all six CLDR categories; English needs one/other (FMT-004).
+const EN = '{count, plural, one {# card} other {# cards}}'
+const AR =
+  '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}'
+
+// An Arabic message isolates each value it interpolates by default (LAN-003 rule 2), so the
+// numbers below are wrapped in FSI/PDI.
+const iso = (text: string) => `\u2068${text}\u2069`
+
+describe('a counted number renders through the app formatter (FMT-004, FMT-007, LAN-006)', () => {
+  it('groups the number in both locales under the default preference', () => {
+    // The registry default is `auto`, and auto resolves to Latin digits: a reader
+    // who never touched the setting sees Western digits and locale grouping.
+    expect(formatMessage(EN, { count: 5000 }, 'en', 'auto')).toBe('5,000 cards')
+    expect(formatMessage(AR, { count: 5000 }, 'ar', 'auto')).toBe('5,000 بطاقة')
+    expect(formatMessage(EN, { count: 5000 }, 'en', 'latn')).toBe('5,000 cards')
+  })
+
+  it('renders Arabic-Indic digits when, and only when, the stored preference is arab', () => {
+    expect(formatMessage(AR, { count: 5000 }, 'ar', 'arab')).toBe('٥٬٠٠٠ بطاقة')
+    expect(formatMessage(EN, { count: 5000 }, 'en', 'arab')).toBe('٥٬٠٠٠ cards')
+  })
+
+  it('formats an argument nested inside a plural branch, not only the count', () => {
+    const tpl = '{n, plural, one {# of {total}} other {# of {total}}}'
+    expect(formatMessage(tpl, { n: 5000, total: 9000 }, 'en', 'auto')).toBe('5,000 of 9,000')
+  })
+
+  it('does the same inside a select branch', () => {
+    const tpl = '{g, select, male {{count} cards for him} other {{count} cards}}'
+    expect(formatMessage(tpl, { g: 'male', count: 5000 }, 'en', 'auto')).toBe('5,000 cards for him')
+    expect(formatMessage(tpl, { g: 'other', count: 5000 }, 'en', 'arab')).toBe('٥٬٠٠٠ cards')
+  })
+
+  it('does the same for selectordinal', () => {
+    const tpl = '{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}'
+    expect(formatMessage(tpl, { n: 5000 }, 'en', 'auto')).toBe('5,000th')
+    expect(formatMessage(tpl, { n: 3 }, 'en', 'auto')).toBe('3rd')
+  })
+
+  it('leaves every flat catalog string byte-identical under every preference', () => {
+    let checked = 0
+    for (const locale of ['en', 'ar'] as const) {
+      for (const [key, value] of Object.entries(CATALOGS[locale])) {
+        if (hasPlural(value)) continue
+        checked++
+        for (const numerals of [undefined, 'auto', 'latn', 'arab'] as const) {
+          expect(formatMessage(value, {}, locale, numerals), `${locale}:${key}`).toBe(value)
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(10000)
+  })
+
+  it('leaves the flat translator path exactly as it was', () => {
+    const key = 'l11b.print.page'
+    // No preference set: the flat path still uses String(), as it did before.
+    expect(createTranslator('en', CATALOGS).t(key, { page: 5000, total: 9000 })).toBe(
+      'page 5000 of 9000',
+    )
+    expect(
+      createTranslator('en', CATALOGS, { numerals: 'latn' }).t(key, { page: 5000, total: 9000 }),
+    ).toBe('page 5,000 of 9,000')
+  })
+})
+
+describe('the plural path is indistinguishable from the flat path', () => {
+  // The target state: the same number, the same numerals setting, the same string
+  // whether the template holds a plural block or not.
+  const catalog = {
+    en: {
+      flat: 'total {count} cards',
+      block: '{count, plural, one {total # card} other {total # cards}}',
+    },
+    ar: {
+      flat: 'المجموع {count} بطاقة',
+      block:
+        '{count, plural, zero {المجموع # بطاقة} one {المجموع # بطاقة} two {المجموع # بطاقة} few {المجموع # بطاقة} many {المجموع # بطاقة} other {المجموع # بطاقة}}',
+    },
+  }
+
+  it('renders the same string flat and in a plural block, in both locales and both preferences', () => {
+    for (const locale of ['en', 'ar']) {
+      for (const numerals of ['auto', 'arab']) {
+        const t = createTranslator(locale, catalog, { numerals })
+        expect(t.t('block', { count: 5000 }), `${locale}/${numerals}`).toBe(
+          t.t('flat', { count: 5000 }),
+        )
+      }
+    }
+  })
+})
+
+describe('a non-number in a plural argument fails loudly (FMT-004 rule 3)', () => {
+  it('throws instead of printing the placeholder', () => {
+    // A pre-formatted string is the real case: a call site that formats before
+    // handing the count over cannot select a category, and today it renders "{count}".
+    expect(() => formatMessage(AR, { count: '5,000' }, 'ar', 'auto')).toThrow(
+      /needs a finite number/,
+    )
+    expect(() => formatMessage(EN, { count: '5,000' }, 'en', 'auto')).toThrow(
+      /needs a finite number/,
+    )
+    expect(() => formatMessage(EN, {}, 'en', 'auto')).toThrow(/needs a finite number/)
+    expect(() => formatMessage(EN, { count: Number.NaN }, 'en', 'auto')).toThrow(
+      /needs a finite number/,
+    )
+    // A number still renders.
+    expect(formatMessage(EN, { count: 3 }, 'en', 'auto')).toBe('3 cards')
+  })
+
+  it('names the catalog key and the value, so a crash report says where to look', () => {
+    const { t } = createTranslator('en')
+    const call = () => t('settings.language.preview.count', { count: '3' as unknown as number })
+    expect(call).toThrow(/in key settings\.language\.preview\.count/)
+    expect(call).toThrow(/got the string "3"/)
+  })
+})
+
+describe('the print sheet numbers agree (the owner’s acceptance case)', () => {
+  it('renders the footer page number and the header count in the same digits', () => {
+    const arab = createTranslator('ar', CATALOGS, { numerals: 'arab' })
+    expect(arab.t('l11b.print.page', { page: 1, total: 2 })).toBe(`صفحة ${iso('١')} من ${iso('٢')}`)
+    expect(arab.t('l11b.print.count', { count: 8 })).toBe(`${iso('٨')} بطاقات`)
+
+    const auto = createTranslator('ar', CATALOGS, { numerals: 'auto' })
+    expect(auto.t('l11b.print.page', { page: 1, total: 2 })).toBe(`صفحة ${iso('1')} من ${iso('2')}`)
+    expect(auto.t('l11b.print.count', { count: 8 })).toBe(`${iso('8')} بطاقات`)
+  })
+})

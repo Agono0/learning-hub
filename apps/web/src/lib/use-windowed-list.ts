@@ -1,0 +1,73 @@
+'use client'
+
+/**
+ * useWindowedList (S3-99) — dependency-free fixed-row windowing.
+ *
+ * One scroll listener + one state slot: given the scroll position, the
+ * pure {@link windowRange} math decides which rows are visible (plus
+ * `overscan` rows above/below so fast scrolling never shows blank space).
+ * The consumer renders an outer scroll container, an inner spacer with the
+ * FULL virtual height, and only the visible slice — 1200 rows cost ~15
+ * DOM nodes instead of 1200.
+ *
+ * Rows must be uniform height (`rowHeight`) — the fixed-height assumption
+ * is what keeps the math O(1); variable-height lists need measurement
+ * machinery that is not worth a dependency here.
+ *
+ * The window math is held once, in `@learning-hub/core/platform-windowed-list` (spec 25,
+ * PLAT-995), and re-exported here so callers keep their import path.
+ */
+import { useCallback, useRef, useState } from 'react'
+import { windowRange, type WindowRange } from '@learning-hub/core/platform-windowed-list/index'
+
+export { windowRange }
+export type { WindowRange }
+
+/**
+ * What the list says it is showing, for the reader who cannot see the scroll position:
+ * "Showing 1 to 20 of 1200". It is a statement of fact, not an announcement, so it does not live
+ * in a live region: announcing every scroll would talk over the list itself.
+ */
+export function windowCountText(startIndex: number, endIndex: number, itemCount: number): string {
+  if (itemCount <= 0) return 'No items'
+  const first = Math.max(0, Math.min(startIndex, itemCount - 1)) + 1
+  const last = Math.max(first, Math.min(endIndex, itemCount))
+  return `Showing ${first} to ${last} of ${itemCount}`
+}
+
+/** Result of {@link useWindowedList} — spread onto the two container divs. */
+export interface WindowedListApi {
+  startIndex: number
+  endIndex: number
+  offsetY: number
+  totalHeight: number
+  /** Scroll handler for the outer container (updates the window). */
+  onScroll: React.UIEventHandler<HTMLElement>
+  /** Attach to the outer scroll container (the hook reads its height). */
+  viewportRef: React.RefObject<HTMLElement | null>
+}
+
+export function useWindowedList(opts: {
+  itemCount: number
+  rowHeight: number
+  overscan?: number
+  /** Container height; used until the ref is measured (SSR/first paint). */
+  height?: number
+}): WindowedListApi {
+  const { itemCount, rowHeight, overscan = 4, height = 600 } = opts
+  const viewportRef = useRef<HTMLElement | null>(null)
+  const [scrollTop, setScrollTop] = useState(0)
+
+  const onScroll = useCallback((event: React.UIEvent<HTMLElement>) => {
+    setScrollTop(event.currentTarget.scrollTop)
+  }, [])
+
+  // The height prop is the truth before the first client layout pass —
+  // SSR renders the top slice of the real viewport, which is exactly what
+  // a fresh page shows.
+  const viewportHeight = viewportRef.current?.clientHeight ?? height
+
+  const range = windowRange({ scrollTop, viewportHeight, rowHeight, itemCount, overscan })
+
+  return { ...range, onScroll, viewportRef }
+}

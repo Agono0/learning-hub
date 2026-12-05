@@ -1,0 +1,11 @@
+/**
+ * Message keys owned by lane A4 (spec 05 KNW-650) for passage links. Add keys here, in both locales,
+ * and nowhere else.
+ */
+export const en: Record<string, string> = {
+  'passage.copyLink': 'Copy link to passage',
+  'passage.refused.empty': 'Select some text first.',
+  'passage.refused.cross-block': 'A passage cannot cross a block boundary.',
+  'passage.refused.too-long': 'A passage can be up to {max} characters.',
+  'passage.refused.no-note': 'Open a note before linking to a passage.',
+}

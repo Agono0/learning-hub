@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": ["node"], "incremental": false, "noEmit": true },
+  "include": [
+    "next-env.d.ts",
+    "app/reading/lists/page.tsx",
+    "src/components/reading/lists/use-lists.ts",
+    "src/components/reading/lists/ListsPanel.tsx",
+    "src/components/reading/lists/NextUpPanel.tsx",
+    "src/components/reading/lists/ListViewsPanel.tsx",
+    "src/components/reading/lists/ListExportPanel.tsx"
+  ]
+}

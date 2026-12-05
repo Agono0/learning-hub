@@ -1,0 +1,934 @@
+/**
+ * Reading repository — incremental reading (SuperMemo / Wozniak 1999),
+ * Readwise-style highlight resurfacing and spaced triage, and Robinson's SQ3R
+ * active reading sessions (Robinson 1946).
+ */
+import { rowLimit } from '../limits'
+import { and, asc, desc, eq, inArray, lte, sql, type SQL } from 'drizzle-orm'
+import {
+  extractHighlightReport,
+  highlightSnoozeUntil,
+  nextFragment,
+  resurfaceHighlights,
+  resurfaceSeen,
+  triageUpdate,
+  type HighlightRow as CoreHighlightRow,
+} from '@learning-hub/core/reading'
+import { extractSurveyHeadings } from '@learning-hub/core/ingest'
+import { type HighlightTriage, type SourceKind } from '@learning-hub/core/types'
+import {
+  appendLogLine,
+  buildLogLine,
+  trimToCap,
+  HISTORY_CAP_BYTES,
+  type AnnotationLogField,
+} from '@learning-hub/core/history/annotation-log'
+import {
+  decideRestore,
+  highlightTombstoneKey,
+  trashExpiry,
+  type RestoreRefusal,
+} from '@learning-hub/core/history/highlight-trash'
+import { rankLibraryTitles } from '@learning-hub/core/reading/book-search'
+import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
+import { recordDeletionTombstone } from './sync-meta'
+import { getDb, type LearningHubDB } from '../client'
+import {
+  annotationLog,
+  cards,
+  decks,
+  highlights,
+  highlightTrash,
+  sources,
+  sq3rSessions,
+  type AnnotationLogRow,
+  type HighlightTrashRow,
+  type Sq3rQuestionItem,
+} from '../schema'
+import { withTransaction } from '../transaction'
+import { trashSource } from './source-trash'
+
+export type SourceRow = typeof sources.$inferSelect
+export type HighlightRow = typeof highlights.$inferSelect
+export type Sq3rSessionRow = typeof sq3rSessions.$inferSelect
+export type { HighlightTriage, SourceKind }
+
+export interface CreateSourceInput {
+  title: string
+  content: string
+  kind?: SourceKind
+  url?: string | null
+  priority?: number
+  position?: number
+  status?: string
+  addedAt?: string
+  lastReadAt?: string | null
+}
+
+export interface PatchSourceInput {
+  title?: string
+  content?: string
+  url?: string | null
+  position?: number
+  /** Exact word offset the next chunk starts at (migration 514). */
+  positionWord?: number | null
+  priority?: number
+  status?: string
+  lastReadAt?: string | null
+}
+
+export interface SourceDetail {
+  source: SourceRow
+  highlights: HighlightRow[]
+  fragment: ReturnType<typeof nextFragment>
+}
+
+export interface ResurfacedHighlight extends CoreHighlightRow {
+  sourceTitle: string | null
+}
+
+export interface UpsertSq3rSessionInput {
+  surveyHeadings?: string[]
+  questions?: Sq3rQuestionItem[]
+  reciteNotes?: string
+  completedSteps?: string[]
+}
+
+export type ConvertSq3rCardsResult =
+  | { success: true; createdCards: number; deckId: number; session: Sq3rSessionRow }
+  | { success: false; error: 'source_not_found' | 'session_not_found' | 'deck_not_found' }
+
+/**
+ * List sources ordered by priority descending (SuperMemo 0-100 queue).
+ */
+export function listSources(
+  opts: {
+    status?: 'queued' | 'reading' | 'done'
+    limit?: number
+    db?: LearningHubDB
+  } = {},
+): SourceRow[] {
+  const db = opts.db ?? getDb()
+  const limit = opts.limit ?? 200
+  let query = db.select().from(sources).$dynamic()
+  if (opts.status) {
+    query = query.where(eq(sources.status, opts.status))
+  }
+  return query.orderBy(desc(sources.priority)).limit(rowLimit(limit)).all()
+}
+
+/** Source-title-only paging. Offset pages are not a consistent snapshot. */
+export interface SourceLibraryScope {
+  query?: string
+  kind?: string
+  status?: string
+  limit?: number
+  offset?: number
+  db?: LearningHubDB
+}
+export function listSourceLibrary(opts: SourceLibraryScope = {}) {
+  const db = opts.db ?? getDb()
+  const limit = Math.max(1, rowLimit(opts.limit ?? 24, 24, 100))
+  const offset = rowLimit(opts.offset ?? 0, 0, 100000)
+  const query = (opts.query ?? '').trim().slice(0, 200)
+  const filters: SQL[] = []
+  if (opts.kind && opts.kind !== 'all') filters.push(eq(sources.kind, opts.kind as SourceKind))
+  if (opts.status && opts.status !== 'all') filters.push(eq(sources.status, opts.status))
+  if (query) {
+    // A search is ranked, so the order cannot come from the table: titles are read (id, title, priority only),
+    // ranked with the Arabic fold, and the page is cut from the ranked ids. Rows are then read by id, in that order.
+    const titles = db
+      .select({ id: sources.id, title: sources.title, priority: sources.priority })
+      .from(sources)
+      .where(and(...filters))
+      .all()
+    const ranked = rankLibraryTitles(titles, query)
+    const pageIds = ranked.slice(offset, offset + limit).map((row) => row.id)
+    const byId = new Map(
+      (pageIds.length === 0
+        ? []
+        : db.select().from(sources).where(inArray(sources.id, pageIds)).all()
+      ).map((row) => [row.id, row] as const),
+    )
+    const hasMore = ranked.length > offset + limit
+    return {
+      sources: pageIds.flatMap((id) => byId.get(id) ?? []),
+      hasMore,
+      nextOffset: hasMore ? offset + limit : null,
+    }
+  }
+  const rows = db
+    .select()
+    .from(sources)
+    .where(and(...filters))
+    .orderBy(desc(sources.priority), desc(sources.id))
+    .limit(limit + 1)
+    .offset(offset)
+    .all()
+  const hasMore = rows.length > limit
+  return { sources: rows.slice(0, limit), hasMore, nextOffset: hasMore ? offset + limit : null }
+}
+
+/**
+ * Fetch a single source by id.
+ */
+export function getSource(id: number, opts: { db?: LearningHubDB } = {}): SourceRow | null {
+  const db = opts.db ?? getDb()
+  const [row] = db.select().from(sources).where(eq(sources.id, id)).limit(1).all()
+  return row ?? null
+}
+
+/**
+ * Fetch source detail including child highlights and the next readable fragment.
+ */
+export function getSourceDetail(
+  id: number,
+  opts: {
+    fragmentLength?: number
+    db?: LearningHubDB
+  } = {},
+): SourceDetail | null {
+  const db = opts.db ?? getDb()
+  const source = getSource(id, { db })
+  if (!source) return null
+
+  const rows = db.select().from(highlights).where(eq(highlights.sourceId, id)).all()
+  const fragment = nextFragment(source, opts.fragmentLength ?? 800)
+
+  return {
+    source,
+    highlights: rows,
+    fragment,
+  }
+}
+
+/**
+ * Insert a new reading source.
+ */
+export function createSource(
+  input: CreateSourceInput,
+  opts: { db?: LearningHubDB } = {},
+): SourceRow {
+  const db = opts.db ?? getDb()
+  const [created] = db
+    .insert(sources)
+    .values({
+      title: input.title,
+      content: input.content,
+      kind: input.kind ?? 'paste',
+      url: input.url ?? null,
+      priority: input.priority ?? 50,
+      position: input.position ?? 0,
+      status: input.status ?? 'queued',
+      addedAt: input.addedAt ?? new Date().toISOString(),
+      lastReadAt: input.lastReadAt ?? null,
+    })
+    .returning()
+    .all()
+
+  return created!
+}
+
+/**
+ * Update an existing source's reading position, priority, or status.
+ * Position updates automatically update lastReadAt and transition status
+ * ('queued' -> 'reading' when position > 0, or -> 'done' when position >= 100).
+ */
+export function updateSource(
+  id: number,
+  patch: PatchSourceInput,
+  opts: { now?: Date; db?: LearningHubDB } = {},
+): SourceRow | null {
+  const db = opts.db ?? getDb()
+  const source = getSource(id, { db })
+  if (!source) return null
+
+  const now = (opts.now ?? new Date()).toISOString()
+  const values: Partial<typeof sources.$inferInsert> = {}
+
+  if (patch.title !== undefined) values.title = patch.title
+  if (patch.content !== undefined) values.content = patch.content
+  if (patch.url !== undefined) values.url = patch.url
+
+  if (patch.position !== undefined) {
+    values.position = Math.round(patch.position)
+    // The exact offset beats the rounded percent on the next read; a save without one clears a
+    // stale offset so the percent is not overridden by an older word position.
+    values.positionWord =
+      patch.positionWord != null && Number.isInteger(patch.positionWord) && patch.positionWord >= 0
+        ? patch.positionWord
+        : null
+    values.lastReadAt = now
+    if (values.position >= 100) {
+      values.status = 'done'
+    } else if (source.status === 'queued') {
+      values.status = 'reading'
+    }
+  }
+
+  // A save that carries only the exact offset (the reader autosaves it while scrolling, without
+  // recomputing a percent) must still land; the percent stays as it was and the offset wins on the
+  // next read anyway.
+  if (patch.position === undefined && patch.positionWord !== undefined) {
+    values.positionWord =
+      patch.positionWord != null && Number.isInteger(patch.positionWord) && patch.positionWord >= 0
+        ? patch.positionWord
+        : null
+    values.lastReadAt = now
+  }
+
+  if (patch.priority !== undefined) {
+    values.priority = Math.round(patch.priority)
+  }
+
+  if (patch.status !== undefined) {
+    values.status = patch.status
+  }
+
+  if (patch.lastReadAt !== undefined) {
+    values.lastReadAt = patch.lastReadAt
+  }
+
+  const commitKeyChange = pendingKeyChangeTombstone('sources', id, db.$client)
+  const [updated] = db.update(sources).set(values).where(eq(sources.id, id)).returning().all()
+  if (updated) commitKeyChange()
+  return updated ?? null
+}
+
+/**
+ * Delete a reading source the way the app deletes it: the source and everything it held (highlights
+ * with their card links, SQ3R sessions, book chapters and pages) go to the source trash for 30 days
+ * (`restoreSource`), and the permanent sync tombstone is recorded. Returns false for an unknown id.
+ */
+export function deleteSource(id: number, opts: { now?: Date; db?: LearningHubDB } = {}): boolean {
+  return trashSource(id, opts) !== null
+}
+
+/**
+ * List highlights with optional sourceId filter.
+ */
+export function listHighlights(
+  opts: {
+    sourceId?: number
+    db?: LearningHubDB
+  } = {},
+): HighlightRow[] {
+  const db = opts.db ?? getDb()
+  if (opts.sourceId) {
+    return db.select().from(highlights).where(eq(highlights.sourceId, opts.sourceId)).all()
+  }
+  return db.select().from(highlights).all()
+}
+
+/**
+ * Resurface highlights using Readwise-style power decay without mutating strength.
+ * Passive read: strength/lastReviewedAt are NOT touched (Rule: no hidden mutations).
+ */
+export function resurfaceHighlightsQuery(
+  opts: {
+    limit?: number
+    now?: Date
+    db?: LearningHubDB
+  } = {},
+): ResurfacedHighlight[] {
+  const db = opts.db ?? getDb()
+  const rows = db.select().from(highlights).all()
+  const limit = opts.limit ?? 10
+  const now = opts.now ?? new Date()
+
+  const resurfaced = resurfaceHighlights(rows as CoreHighlightRow[], now, limit)
+  return resurfaced.map((h) => {
+    const [src] = db
+      .select({ title: sources.title })
+      .from(sources)
+      .where(eq(sources.id, h.sourceId))
+      .limit(1)
+      .all()
+    return {
+      ...h,
+      sourceTitle: src?.title ?? null,
+    }
+  })
+}
+
+/**
+ * Explicitly promote strength for resurfaced highlights marked as seen by the user.
+ */
+export function markHighlightsSeen(
+  seenIds: number[],
+  opts: { now?: Date; db?: LearningHubDB } = {},
+): number[] {
+  const db = opts.db ?? getDb()
+  if (seenIds.length === 0) return []
+
+  const rows = db.select().from(highlights).where(inArray(highlights.id, seenIds)).all()
+  const now = opts.now ?? new Date()
+  const updated: number[] = []
+
+  for (const h of rows) {
+    const update = resurfaceSeen(h as CoreHighlightRow, now)
+    db.update(highlights).set(update).where(eq(highlights.id, h.id)).run()
+    updated.push(h.id)
+  }
+
+  return updated
+}
+
+/**
+ * Create highlight candidates extracted from a source text.
+ */
+export function createHighlightCandidates(
+  sourceId: number,
+  candidates: string[],
+  opts: { db?: LearningHubDB } = {},
+): HighlightRow[] {
+  return withTransaction((tx) => {
+    const created: HighlightRow[] = []
+    for (const text of candidates) {
+      const [row] = tx
+        .insert(highlights)
+        .values({
+          sourceId,
+          text,
+          strength: 0.5,
+          triaged: 0 as HighlightTriage,
+        })
+        .returning()
+        .all()
+      if (row) {
+        created.push(row)
+        writeLog(tx, row, 'created', new Date())
+      }
+    }
+    return created
+  }, opts.db)
+}
+
+/**
+ * Extract candidates from a text and save the new ones. A candidate the source already has as a
+ * highlight (same text, or containing it) is skipped, so a second extraction of the same source
+ * creates no repeated rows (HRS-003 rule 13). Returns the counts the UI shows ("N new, M already
+ * saved") and whether the language only got the basic suggestions.
+ */
+export function extractAndSaveHighlights(
+  sourceId: number,
+  text: string,
+  max: number,
+  opts: { db?: LearningHubDB } = {},
+): { rows: HighlightRow[]; candidates: string[]; alreadySaved: number; basic: boolean } {
+  const db = opts.db ?? getDb()
+  const existing = db
+    .select({ text: highlights.text })
+    .from(highlights)
+    .where(eq(highlights.sourceId, sourceId))
+    .all()
+    .map((r) => r.text)
+  // Main's extractor picks the candidates (English and Arabic cues); a candidate the source already
+  // has as a highlight, the same text or containing it, is skipped here (HRS-003 rule 13).
+  const known = existing.map((e) => e.replace(/\s+/g, ' ').trim()).filter(Boolean)
+  const picked = extractHighlightReport(text, max).candidates
+  const fresh = picked.filter((c) => !known.some((k) => c === k || c.includes(k)))
+  const rows = createHighlightCandidates(sourceId, fresh, { db })
+  return {
+    rows,
+    candidates: fresh,
+    alreadySaved: picked.length - fresh.length,
+    basic: false,
+  }
+}
+
+/**
+ * Triage a highlight (keep or discard) and update its strength / review timestamp.
+ */
+export function triageHighlight(
+  id: number,
+  action: 'keep' | 'discard',
+  opts: { now?: Date; db?: LearningHubDB } = {},
+): { id: number; triaged: HighlightTriage; strength: number } | null {
+  const db = opts.db ?? getDb()
+  const [row] = db.select().from(highlights).where(eq(highlights.id, id)).limit(1).all()
+  if (!row) return null
+
+  const now = opts.now ?? new Date()
+  const update = triageUpdate(row as CoreHighlightRow, action, now)
+  db.update(highlights).set(update).where(eq(highlights.id, id)).run()
+
+  return { id, triaged: update.triaged, strength: update.strength }
+}
+
+/**
+ * Add one highlight by hand (the user typed or pasted it) with an optional
+ * note and an optional link to an existing card. A manual highlight starts
+ * kept (triaged = 1) because the user chose it. Returns null when the source
+ * or the card does not exist. No migration: highlights.note and
+ * highlights.card_id are existing columns.
+ */
+export function createManualHighlight(
+  input: { sourceId: number; text: string; note?: string | null; cardId?: number | null },
+  opts: { db?: LearningHubDB } = {},
+): HighlightRow | null {
+  const db = opts.db ?? getDb()
+  const text = input.text.trim()
+  if (!text) return null
+  const [source] = db.select().from(sources).where(eq(sources.id, input.sourceId)).limit(1).all()
+  if (!source) return null
+  if (input.cardId != null && !cardExists(db, input.cardId)) return null
+  const [row] = db
+    .insert(highlights)
+    .values({
+      sourceId: input.sourceId,
+      text,
+      note: input.note?.trim() || null,
+      cardId: input.cardId ?? null,
+      strength: 0.5,
+      triaged: 1 as HighlightTriage,
+    })
+    .returning()
+    .all()
+  if (row) writeLog(db, row, 'created', new Date())
+  return row ?? null
+}
+
+function cardExists(db: LearningHubDB, id: number): boolean {
+  return db.select({ id: cards.id }).from(cards).where(eq(cards.id, id)).limit(1).all().length > 0
+}
+
+/**
+ * Link a highlight to a card (or clear the link with cardId = null) and/or set
+ * its note (null clears it). Fields left undefined are untouched.
+ * Returns 'not-found' for an unknown highlight and 'no-card' for an unknown card.
+ */
+export function updateHighlightLink(
+  id: number,
+  patch: { cardId?: number | null; note?: string | null },
+  opts: { db?: LearningHubDB } = {},
+): HighlightRow | 'not-found' | 'no-card' {
+  const db = opts.db ?? getDb()
+  const [row] = db.select().from(highlights).where(eq(highlights.id, id)).limit(1).all()
+  if (!row) return 'not-found'
+  const set: { cardId?: number | null; note?: string | null } = {}
+  if (patch.cardId !== undefined) {
+    if (patch.cardId !== null && !cardExists(db, patch.cardId)) return 'no-card'
+    set.cardId = patch.cardId
+  }
+  if (patch.note !== undefined) set.note = patch.note?.trim() || null
+  if (Object.keys(set).length === 0) return row
+  const [next] = db.update(highlights).set(set).where(eq(highlights.id, id)).returning().all()
+  // A note edit writes one log line with the text before and after (VRS-001); a link change alone
+  // writes nothing.
+  if (next && patch.note !== undefined) {
+    writeLog(db, next, 'note', new Date(), { before: row.note, after: next.note })
+  }
+  return next ?? row
+}
+
+/** Snooze a highlight for 7, 30 or 90 days. Null for any other length. 'not-found' for an unknown id. */
+export function snoozeHighlight(
+  id: number,
+  days: number,
+  opts: { now?: Date; db?: LearningHubDB } = {},
+): HighlightRow | 'not-found' | 'bad-days' {
+  const db = opts.db ?? getDb()
+  const until = highlightSnoozeUntil(opts.now ?? new Date(), days)
+  if (!until) return 'bad-days'
+  const [next] = db
+    .update(highlights)
+    .set({ snoozedUntil: until })
+    .where(eq(highlights.id, id))
+    .returning()
+    .all()
+  return next ?? 'not-found'
+}
+
+// ─── Annotation history: change log and 30 day trash (spec 18.51) ───────────
+
+type DbOrTx = Pick<LearningHubDB, 'select' | 'insert' | 'delete' | 'update'>
+
+/**
+ * Write one change log line for a highlight, drop the oldest beyond 50 for that highlight, then
+ * apply the 5 MB cap for the source (oldest lines first). A note edit with the same text writes
+ * nothing.
+ */
+function writeLog(
+  db: DbOrTx,
+  row: Pick<HighlightRow, 'id' | 'sourceId' | 'text'>,
+  field: AnnotationLogField,
+  at: Date,
+  note?: { before: string | null; after: string | null },
+): void {
+  const line = buildLogLine({
+    annotationId: row.id,
+    at,
+    field,
+    textLength: row.text.length,
+    before: note?.before,
+    after: note?.after,
+  })
+  if (!line) return
+  db.insert(annotationLog)
+    .values({
+      annotationId: line.annotationId,
+      sourceId: row.sourceId,
+      at: line.at,
+      field: line.field,
+      before: line.before,
+      after: line.after,
+      size: line.size,
+    })
+    .run()
+  const mine = db
+    .select()
+    .from(annotationLog)
+    .where(eq(annotationLog.annotationId, row.id))
+    .orderBy(asc(annotationLog.id))
+    .all()
+  const { dropped } = appendLogLine(mine.slice(0, -1).map(toLine), toLine(mine[mine.length - 1]!))
+  if (dropped > 0) {
+    db.delete(annotationLog)
+      .where(
+        inArray(
+          annotationLog.id,
+          mine.slice(0, dropped).map((r) => r.id),
+        ),
+      )
+      .run()
+  }
+  // Per source cap.
+  const all = db
+    .select()
+    .from(annotationLog)
+    .where(eq(annotationLog.sourceId, row.sourceId))
+    .orderBy(asc(annotationLog.id))
+    .all()
+  const trimmed = trimToCap(all.map(toLine), HISTORY_CAP_BYTES)
+  if (trimmed.removed > 0) {
+    db.delete(annotationLog)
+      .where(
+        inArray(
+          annotationLog.id,
+          all.slice(0, trimmed.removed).map((r) => r.id),
+        ),
+      )
+      .run()
+  }
+}
+
+const toLine = (r: AnnotationLogRow) => ({
+  annotationId: r.annotationId,
+  at: r.at,
+  field: r.field as AnnotationLogField,
+  before: r.before,
+  after: r.after,
+  size: r.size,
+})
+
+/** The change log of one highlight, oldest first. */
+export function listAnnotationLog(
+  highlightId: number,
+  opts: { db?: LearningHubDB } = {},
+): AnnotationLogRow[] {
+  const db = opts.db ?? getDb()
+  return db
+    .select()
+    .from(annotationLog)
+    .where(eq(annotationLog.annotationId, highlightId))
+    .orderBy(asc(annotationLog.id))
+    .all()
+}
+
+/**
+ * Delete a highlight the way the app deletes it: a permanent sync tombstone (so the merge keeps it
+ * deleted), the whole row in the trash for 30 days, and a log line. Returns the trash row, or null
+ * for an unknown highlight.
+ */
+export function deleteHighlight(
+  id: number,
+  opts: { now?: Date; db?: LearningHubDB } = {},
+): HighlightTrashRow | null {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date()
+  const [row] = db.select().from(highlights).where(eq(highlights.id, id)).limit(1).all()
+  if (!row) return null
+  const trash = withTransaction((tx) => {
+    const [t] = tx
+      .insert(highlightTrash)
+      .values({
+        sourceId: row.sourceId,
+        rowJson: JSON.stringify(row),
+        deletedAt: now.toISOString(),
+        expiresAt: trashExpiry(now),
+      })
+      .returning()
+      .all()
+    writeLog(tx, row, 'deleted', now)
+    tx.delete(highlights).where(eq(highlights.id, id)).run()
+    return t ?? null
+  }, opts.db)
+  recordDeletionTombstone('highlights', highlightTombstoneKey(row.sourceId, row.text), db.$client)
+  return trash
+}
+
+/** The trash, newest first. Expired rows are not listed. */
+export function listHighlightTrash(
+  opts: { now?: Date; db?: LearningHubDB } = {},
+): HighlightTrashRow[] {
+  const db = opts.db ?? getDb()
+  const now = (opts.now ?? new Date()).toISOString()
+  return db
+    .select()
+    .from(highlightTrash)
+    .where(sql`${highlightTrash.expiresAt} > ${now}`)
+    .orderBy(desc(highlightTrash.id))
+    .all()
+}
+
+/**
+ * Put a trashed highlight back. The sync tombstone is removed first, then the row is inserted with
+ * its old id and values, so the next merge keeps it. Refused with a named reason when the entry is
+ * gone or expired, the source is gone, or a highlight with the same text already exists.
+ */
+export function restoreHighlight(
+  trashId: number,
+  opts: { now?: Date; db?: LearningHubDB } = {},
+): { ok: true; highlight: HighlightRow } | { ok: false; reason: RestoreRefusal } {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date()
+  const [entry] = db.select().from(highlightTrash).where(eq(highlightTrash.id, trashId)).all()
+  const parsed = entry ? (JSON.parse(entry.rowJson) as HighlightRow) : null
+  const sourceExists = parsed
+    ? db.select({ id: sources.id }).from(sources).where(eq(sources.id, parsed.sourceId)).all()
+        .length > 0
+    : false
+  const duplicateExists = parsed
+    ? db
+        .select({ id: highlights.id })
+        .from(highlights)
+        .where(and(eq(highlights.sourceId, parsed.sourceId), eq(highlights.text, parsed.text)))
+        .all().length > 0
+    : false
+  const decision = decideRestore({ entry: entry ?? null, now, sourceExists, duplicateExists })
+  if (!decision.ok || !parsed || !entry) {
+    return { ok: false, reason: decision.ok ? 'not-found' : decision.reason }
+  }
+  const restored = withTransaction((tx) => {
+    // The tombstone goes first: a merge that still saw it would delete the row again.
+    db.$client
+      .prepare(`DELETE FROM "sync_tombstones" WHERE table_name = ? AND record_key = ?`)
+      .run('highlights', highlightTombstoneKey(parsed.sourceId, parsed.text))
+    const id = parsed.id
+    const idFree = tx
+      .select({ id: highlights.id })
+      .from(highlights)
+      .where(eq(highlights.id, id))
+      .all()
+    const [row] = tx
+      .insert(highlights)
+      .values({ ...parsed, id: idFree.length === 0 ? id : undefined })
+      .returning()
+      .all()
+    tx.delete(highlightTrash).where(eq(highlightTrash.id, trashId)).run()
+    if (row) writeLog(tx, row, 'restored', now)
+    return row
+  }, opts.db)
+  if (!restored) return { ok: false, reason: 'not-found' }
+  return { ok: true, highlight: restored }
+}
+
+/** Remove expired trash rows. Tombstones are never touched. Returns how many rows went. */
+export function purgeHighlightTrash(opts: { now?: Date; db?: LearningHubDB } = {}): number {
+  const db = opts.db ?? getDb()
+  const now = (opts.now ?? new Date()).toISOString()
+  const res = db.delete(highlightTrash).where(lte(highlightTrash.expiresAt, now)).run()
+  return res.changes ?? 0
+}
+
+/**
+ * Get or create an SQ3R guided study session for a source.
+ * Automatically generates survey headings from Markdown/content if session is newly created.
+ */
+export function getOrCreateSq3rSession(
+  sourceId: number,
+  opts: { now?: Date; db?: LearningHubDB } = {},
+): Sq3rSessionRow | null {
+  const db = opts.db ?? getDb()
+  const source = getSource(sourceId, { db })
+  if (!source) return null
+
+  const [existing] = db
+    .select()
+    .from(sq3rSessions)
+    .where(eq(sq3rSessions.sourceId, sourceId))
+    .limit(1)
+    .all()
+
+  if (existing) return existing
+
+  const now = (opts.now ?? new Date()).toISOString()
+  const autoHeadings = extractSurveyHeadings(source.content, 15)
+
+  const [created] = db
+    .insert(sq3rSessions)
+    .values({
+      sourceId,
+      surveyHeadings: autoHeadings,
+      questions: [],
+      reciteNotes: '',
+      completedSteps: [],
+      updatedAt: now,
+    })
+    .returning()
+    .all()
+
+  return created ?? null
+}
+
+/**
+ * Upsert an SQ3R session with survey headings, questions, recite notes, or completed steps.
+ */
+export function upsertSq3rSession(
+  sourceId: number,
+  input: UpsertSq3rSessionInput,
+  opts: { now?: Date; db?: LearningHubDB } = {},
+): Sq3rSessionRow | null {
+  const db = opts.db ?? getDb()
+  const source = getSource(sourceId, { db })
+  if (!source) return null
+
+  const now = (opts.now ?? new Date()).toISOString()
+
+  return withTransaction((tx) => {
+    const existing = tx.select().from(sq3rSessions).where(eq(sq3rSessions.sourceId, sourceId)).get()
+
+    if (!existing) {
+      const [created] = tx
+        .insert(sq3rSessions)
+        .values({
+          sourceId,
+          surveyHeadings: input.surveyHeadings ?? extractSurveyHeadings(source.content, 15),
+          questions: input.questions ?? [],
+          reciteNotes: input.reciteNotes ?? '',
+          completedSteps: input.completedSteps ?? [],
+          updatedAt: now,
+        })
+        .returning()
+        .all()
+      return created ?? null
+    }
+
+    const [updated] = tx
+      .update(sq3rSessions)
+      .set({
+        ...(input.surveyHeadings !== undefined ? { surveyHeadings: input.surveyHeadings } : {}),
+        ...(input.questions !== undefined ? { questions: input.questions } : {}),
+        ...(input.reciteNotes !== undefined ? { reciteNotes: input.reciteNotes } : {}),
+        ...(input.completedSteps !== undefined ? { completedSteps: input.completedSteps } : {}),
+        updatedAt: now,
+      })
+      .where(eq(sq3rSessions.id, existing.id))
+      .returning()
+      .all()
+
+    return updated ?? null
+  }, db)
+}
+
+/**
+ * Convert SQ3R session questions & answers into basic flashcards inside an existing or new deck.
+ * Marks completedSteps with 'review'.
+ */
+export function convertSq3rToCards(
+  input: {
+    sourceId: number
+    deckId?: number
+    now?: Date
+  },
+  opts: { db?: LearningHubDB } = {},
+): ConvertSq3rCardsResult {
+  return withTransaction((tx) => {
+    const source = tx.select().from(sources).where(eq(sources.id, input.sourceId)).get()
+    if (!source) return { success: false, error: 'source_not_found' }
+
+    const session = tx
+      .select()
+      .from(sq3rSessions)
+      .where(eq(sq3rSessions.sourceId, input.sourceId))
+      .get()
+    if (!session) return { success: false, error: 'session_not_found' }
+
+    let targetDeckId = input.deckId ?? null
+    if (targetDeckId !== null) {
+      const exists = tx.select({ id: decks.id }).from(decks).where(eq(decks.id, targetDeckId)).get()
+      if (!exists) return { success: false, error: 'deck_not_found' }
+    } else {
+      const deckName = `SQ3R — ${source.title.slice(0, 60)}`
+      const existingDeck = tx
+        .select({ id: decks.id })
+        .from(decks)
+        .where(eq(decks.name, deckName))
+        .get()
+
+      if (existingDeck) {
+        targetDeckId = existingDeck.id
+      } else {
+        const [createdDeck] = tx
+          .insert(decks)
+          .values({
+            name: deckName,
+            description: `SQ3R active-reading questions from "${source.title}"`,
+            emoji: '📖',
+          })
+          .returning()
+          .all()
+        targetDeckId = createdDeck!.id
+      }
+    }
+
+    const now = (input.now ?? new Date()).toISOString()
+    let createdCount = 0
+    const updatedQuestions: Sq3rQuestionItem[] = session.questions.map((q) => {
+      if (q.cardId || !q.question.trim() || !q.answer.trim()) return q
+      const [card] = tx
+        .insert(cards)
+        .values({
+          deckId: targetDeckId!,
+          type: 'basic',
+          content: {
+            basic: {
+              front: q.question.trim(),
+              back: q.answer.trim(),
+            },
+          },
+          tags: ['sq3r'],
+          source: `sq3r:${source.id}`,
+          due: now,
+          createdAt: now,
+        })
+        .returning()
+        .all()
+      createdCount += 1
+      return { ...q, cardId: card!.id }
+    })
+
+    const nextSteps = session.completedSteps.includes('review')
+      ? session.completedSteps
+      : [...session.completedSteps, 'review']
+
+    const [updatedSession] = tx
+      .update(sq3rSessions)
+      .set({
+        questions: updatedQuestions,
+        completedSteps: nextSteps,
+        updatedAt: now,
+      })
+      .where(eq(sq3rSessions.id, session.id))
+      .returning()
+      .all()
+
+    return {
+      success: true,
+      createdCards: createdCount,
+      deckId: targetDeckId!,
+      session: updatedSession!,
+    }
+  }, opts.db)
+}

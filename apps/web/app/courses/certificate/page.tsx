@@ -1,0 +1,204 @@
+'use client'
+
+import React from 'react'
+
+/**
+ * Course certificate (?id= course): claim it once the course rules are met,
+ * then print it or save it as PDF (the app chrome is hidden when printing).
+ * It is a personal record of completion — not an accredited credential.
+ */
+import { Suspense, useState } from 'react'
+import Link from 'next/link'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Award } from 'lucide-react'
+import { curriculumApi, curriculumKeys } from '@/lib/curriculum-api'
+import { useIdParam } from '@/lib/use-id-param'
+import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
+import { staggerDelay } from '@/lib/motion'
+import { PartyPopper } from 'lucide-react'
+import { reportWriteFailure } from '@/lib/write-failure'
+import { sheetFacts, type SheetSnapshot } from '@learning-hub/core/courses'
+import { CertificateSheet, SheetControls } from '@/components/CertificateSheet'
+import { CertificatePrintControls } from '@/components/CertificatePrintControls'
+import { planCertificateExport, printSetFromDesignsRoute } from '@/lib/certificate-export'
+import { apiGet } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
+import '../courses-lane-catalogs'
+
+function displayExpiry(expiresAt: string | null): 'issued' | 'expired' {
+  return expiresAt !== null && Date.parse(expiresAt) <= Date.now() ? 'expired' : 'issued'
+}
+
+function Certificate() {
+  const id = useIdParam()
+  const qc = useQueryClient()
+  const locale = useStoredSetting<string>('language.locale')
+  const t = useAppTranslator(locale)
+  const [includeScore, setIncludeScore] = useState(false)
+  // Rule 7 of the print check: the acknowledgement belongs to this copy, so it is
+  // component state and never a stored setting.
+  const [acknowledged, setAcknowledged] = useState(false)
+  const { data, isLoading, error } = useQuery({
+    queryKey: curriculumKeys.certificate(id ?? 0),
+    queryFn: () => curriculumApi.certificate(id!),
+    enabled: id !== null,
+  })
+  const claim = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your certificate'),
+    mutationFn: () => curriculumApi.issueCertificate(id!),
+    onSuccess: () => qc.invalidateQueries({ queryKey: curriculumKeys.all }),
+  })
+  // The print set the sheet is judged against comes from the applied design, not from a
+  // constant here: a theme stores its own six roles when it is installed, and reading them
+  // is what lets the check below fail on a theme whose text is too light for paper.
+  const appliedPrint = useQuery({
+    queryKey: ['designs', 'applied-print-set'],
+    queryFn: () => apiGet<unknown>('/api/designs'),
+    staleTime: 60_000,
+  })
+
+  if (id === null)
+    return (
+      <EmptyState
+        title="No course selected"
+        action={
+          <Link className="btn" href="/courses">
+            All courses
+          </Link>
+        }
+      />
+    )
+  if (isLoading)
+    return (
+      <div className="space-y-4" aria-busy="true" aria-label="Loading certificate">
+        <Skeleton className="h-9 w-56" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    )
+  if (error || !data) return <Callout tone="danger">{error?.message ?? 'Course not found'}</Callout>
+
+  const issued = data.issued ?? claim.data?.issued ?? null
+  const snap = (issued?.snapshot ?? {}) as SheetSnapshot
+  const facts = issued
+    ? sheetFacts({
+        snapshot: snap,
+        fallbackTitle: data.course.title,
+        issuedAt: issued.reissuedAt ?? issued.issuedAt,
+        code: issued.code,
+        state: issued.state === 'revoked' ? 'revoked' : displayExpiry(issued.expiresAt),
+        includeScore,
+      })
+    : null
+  // The plan judges the print set the applied design stores. With no design applied, the
+  // route says the neutral set is standing in, and the sheet says so rather than passing
+  // itself off as checked against a theme.
+  const applied = printSetFromDesignsRoute(appliedPrint.data)
+  const plan = facts
+    ? planCertificateExport({
+        title: facts.title,
+        issuedAt: facts.issuedAt,
+        acknowledged,
+        print: applied.print ?? undefined,
+        printInherited: applied.inherited,
+      })
+    : null
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-4">
+      <Link
+        href={`/courses/course?id=${id}`}
+        className="text-sm text-tertiary hover:underline print:hidden"
+      >
+        ← Back to course
+      </Link>
+      <div className="print:hidden">
+        {/* Entrance beat: header first. SSR-safe — ClayIn renders the final
+            state server-side and animates client-side only when motionOK(). */}
+        <MotionSurface id="courses.certificate.page">
+          <PageHeader
+            title="Certificate"
+            icon={<Award className="h-6 w-6 text-status-warning-text" />}
+          />
+        </MotionSurface>
+      </div>
+
+      {!issued && !data.eligible && (
+        <MotionSurface id="courses.certificate.page" delayS={staggerDelay(1)}>
+          <Panel title="Almost there">
+            <ul className="list-disc space-y-1 ps-5 text-sm">
+              {data.missing.map((m, i) => (
+                <li key={i}>{m}</li>
+              ))}
+            </ul>
+          </Panel>
+        </MotionSurface>
+      )}
+
+      {!issued && data.eligible && (
+        <MotionSurface id="courses.certificate.page" delayS={staggerDelay(1)}>
+          <Panel>
+            <p className="flex items-center gap-2 text-sm">
+              <PartyPopper className="h-4 w-4 text-status-warning-text" aria-hidden />
+              <span>
+                You’ve met every requirement of <bdi dir="auto">{data.course.title}</bdi>.
+              </span>
+            </p>
+            <Button
+              icon={<Award className="h-4 w-4" />}
+              loading={claim.isPending}
+              onClick={() => claim.mutate()}
+            >
+              Claim certificate
+            </Button>
+            {claim.error && <Callout tone="danger">{claim.error.message}</Callout>}
+          </Panel>
+        </MotionSurface>
+      )}
+
+      {issued && (
+        <>
+          <MotionSurface id="courses.certificate.page" delayS={staggerDelay(1)} y={10}>
+            {facts ? <CertificateSheet facts={facts} t={t} locale={locale} /> : null}
+          </MotionSurface>
+          <SheetControls
+            includeScore={includeScore}
+            onIncludeScore={setIncludeScore}
+            hasScore={typeof snap.examScore === 'number'}
+            t={t}
+          />
+          <Link
+            href="/courses/certificates"
+            className="text-sm text-tertiary hover:underline print:hidden"
+          >
+            {t.t('l9.sheet.listTitle')}
+          </Link>
+          {plan ? (
+            <CertificatePrintControls
+              plan={plan}
+              acknowledged={acknowledged}
+              onAcknowledge={setAcknowledged}
+              label={t.t('l9.sheet.print')}
+            />
+          ) : null}
+        </>
+      )}
+    </div>
+  )
+}
+
+export default function CertificatePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-4" aria-hidden>
+          <Skeleton className="h-9 w-56" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+      }
+    >
+      <Certificate />
+    </Suspense>
+  )
+}

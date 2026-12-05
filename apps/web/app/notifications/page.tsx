@@ -1,0 +1,38 @@
+'use client'
+
+/**
+ * /notifications — Notification Center.
+ *
+ * One screen for the user-managed delivery policy: which channels may reach
+ * the OS, quiet hours, Do-Not-Disturb, the daily cap, and an honest history
+ * of everything that was delivered or held. Pairs with /permissions, which
+ * explains the OS-level capabilities underneath.
+ */
+import { BellRing } from 'lucide-react'
+import { NotificationCenter } from '@/components/NotificationCenter'
+import { DeepLinkReader } from '@/components/notifications/DeepLinkReader'
+import { MissedRemindersCard } from '@/components/reminders/MissedRemindersCard'
+import { PlatformDeliveryPanel } from '@/components/PlatformDeliveryPanel'
+import { PageHeader } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
+import './notifications-lane-catalogs'
+
+export default function NotificationsPage() {
+  const { t } = useAppTranslator()
+  return (
+    <MotionSurface id="notifications.page" as="div" className="space-y-5 pb-8">
+      <PageHeader
+        title={t('notif.page.title')}
+        subtitle={t('notif.page.subtitle')}
+        icon={<BellRing className="h-5 w-5" />}
+      />
+      <MissedRemindersCard />
+      <NotificationCenter />
+      {/* Where a link that arrived from outside the app goes (DPL-001..006). */}
+      <DeepLinkReader t={t} />
+      {/* What the platform server sent on the user's behalf (unit C6). */}
+      <PlatformDeliveryPanel />
+    </MotionSurface>
+  )
+}

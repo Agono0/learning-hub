@@ -1,0 +1,4 @@
+{
+  "note": "Tests the gate job requires (spec 22/12 REL-1403 rule 8). A test listed here cannot be quarantined; scripts/check-test-hygiene.mjs refuses it by name. Empty until the owner of the CI gate lists its required files.",
+  "required": []
+}

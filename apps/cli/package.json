@@ -1,0 +1,39 @@
+{
+  "name": "@learning-hub/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Learning HUB terminal client: capture, review sessions, stats, focus timers and quick quotes",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "cli",
+    "learning",
+    "spaced-repetition"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Agono0/learning-hub.git"
+  },
+  "bin": {
+    "learning-hub": "./src/index.ts"
+  },
+  "publishConfig": {
+    "bin": {
+      "learning-hub": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "bun run --filter @learning-hub/core build && bun run --filter @learning-hub/db build && bun run clean && tsc -p tsconfig.build.json && node scripts/ensure-shebang.mjs",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "typecheck": "node ../../scripts/tsc-native.mjs -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@learning-hub/core": "*",
+    "@learning-hub/db": "*",
+    "drizzle-orm": "^0.45.4"
+  }
+}

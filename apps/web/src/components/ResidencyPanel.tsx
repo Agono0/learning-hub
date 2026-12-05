@@ -1,0 +1,167 @@
+'use client'
+
+/**
+ * Data residency (spec 11.18, PRM-220). A read-only row in workspace settings: the one region this
+ * workspace's content lives in, the three regions with their status, the sentence that the choice is
+ * fixed for the life of the workspace, and the plain statement that no move path exists rather than
+ * a hidden option.
+ *
+ * The rules live in `@learning-hub/core/regions`; the API answers with the region and the list.
+ */
+import { useCallback, useEffect, useState } from 'react'
+import { Globe2, Lock } from 'lucide-react'
+import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { WorkspaceRegionDialog } from '@/components/WorkspaceRegionDialog'
+import { RESIDENCY_COVERED_IDS, RESIDENCY_EXCEPTIONS } from '@learning-hub/core/admin/residency'
+import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
+
+interface RegionRow {
+  code: string
+  labelKey: string
+  status: 'available' | 'unavailable'
+}
+
+interface RegionBody {
+  region: string
+  labelKey: string
+  assigned: boolean
+  regions: RegionRow[]
+  choosable: { code: string; status: string; allowed: boolean }[]
+  pickerVisible: boolean
+  movePath: boolean
+}
+
+export function ResidencyPanel({ locale = 'en' }: { locale?: string }) {
+  const { t } = useAppTranslator(locale)
+  const [body, setBody] = useState<RegionBody | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [workspaceId, setWorkspaceId] = useState<string | null>(null)
+  const [creating, setCreating] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
+
+  useEffect(() => {
+    apiGet<{ workspaces?: { id: string }[] }>('/api/workspaces')
+      .then((res) => setWorkspaceId(res.workspaces?.[0]?.id ?? null))
+      .catch(() => setFailed(true))
+  }, [])
+
+  useEffect(() => {
+    if (!workspaceId) return
+    apiGet<RegionBody>(`/api/workspace/region?workspaceId=${encodeURIComponent(workspaceId)}`)
+      .then(setBody)
+      .catch(() => setFailed(true))
+  }, [workspaceId, reloadKey])
+
+  const onCreated = useCallback((workspace: { id: string }) => {
+    setCreating(false)
+    setWorkspaceId(workspace.id)
+    setReloadKey((k) => k + 1)
+  }, [])
+
+  return (
+    <div className="flex w-full flex-col gap-6">
+      <PageHeader
+        title={t('residency.title')}
+        subtitle={t('residency.subtitle')}
+        icon={<Globe2 className="h-5 w-5" />}
+        actions={<Button onClick={() => setCreating(true)}>{t('residency.create.open')}</Button>}
+      />
+
+      {creating ? (
+        <WorkspaceRegionDialog
+          locale={locale}
+          onCreated={onCreated}
+          onClose={() => setCreating(false)}
+        />
+      ) : null}
+
+      {failed ? (
+        <EmptyState title={t('residency.error.title')}>{t('residency.error.body')}</EmptyState>
+      ) : !body ? (
+        <Skeleton className="h-40 w-full rounded-2xl" />
+      ) : (
+        <>
+          <section className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel)/40 p-5 backdrop-blur">
+            <p className="text-xs uppercase tracking-wide text-faint">{t('residency.row.label')}</p>
+            <p className="mt-2 flex items-center gap-2 text-lg font-medium text-neutral-900 dark:text-neutral-100">
+              <Lock className="h-4 w-4 text-tertiary" aria-hidden />
+              {t(body.labelKey)}
+              <span className="font-mono text-sm text-faint">({body.region})</span>
+            </p>
+            <p className="mt-1 text-sm text-tertiary">
+              {t(`residency.jurisdiction.${body.region}`)}
+            </p>
+            <p className="mt-2 text-sm text-tertiary">
+              {body.assigned ? t('residency.row.assigned') : t('residency.row.chosen')}
+            </p>
+          </section>
+
+          {/* DRS-002: what the pin covers, and what leaves the region with the reason, from the
+              module that owns the lists rather than a second copy in this file. */}
+          <section className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel)/40 p-5 backdrop-blur">
+            <h2 className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              {t('residency.covered.title')}
+            </h2>
+            <ul className="mt-2 list-disc ps-5 text-sm text-secondary">
+              {RESIDENCY_COVERED_IDS.map((id) => (
+                <li key={id}>{t(`residency.covered.${id}`)}</li>
+              ))}
+            </ul>
+            <h2 className="mt-4 text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              {t('residency.exceptions.title')}
+            </h2>
+            <ul className="mt-2 space-y-1 text-sm text-secondary">
+              {RESIDENCY_EXCEPTIONS.map((entry) => (
+                <li key={entry.id}>
+                  <span className="font-medium">{t(`residency.exception.${entry.id}.what`)}</span>
+                  {' - '}
+                  <span className="text-tertiary">{t(`residency.exception.${entry.id}.why`)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel)/40 p-5 backdrop-blur">
+            <h2 className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              {t('residency.list.title')}
+            </h2>
+            <ul className="mt-3 flex flex-col gap-2">
+              {body.regions.map((r) => {
+                const allowed = body.choosable.find((c) => c.code === r.code)?.allowed ?? false
+                return (
+                  <li
+                    key={r.code}
+                    className="flex items-center justify-between rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 py-2 text-sm text-secondary"
+                  >
+                    <span>
+                      {t(r.labelKey)} <span className="font-mono text-faint">({r.code})</span>
+                    </span>
+                    <span className="flex items-center gap-2">
+                      {r.code === body.region ? (
+                        <Badge tone="success">{t('residency.list.current')}</Badge>
+                      ) : null}
+                      <Badge tone={r.status === 'available' && allowed ? 'neutral' : 'warning'}>
+                        {r.status === 'available' && allowed
+                          ? t('residency.status.available')
+                          : t('residency.status.unavailable')}
+                      </Badge>
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+
+          <Callout tone="neutral" title={t('residency.fixed.title')}>
+            {t('residency.fixed.body')}
+          </Callout>
+          <Callout tone="warning" title={t('residency.move.title')}>
+            {t('residency.move.body')}
+          </Callout>
+        </>
+      )}
+    </div>
+  )
+}

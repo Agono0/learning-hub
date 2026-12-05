@@ -1,0 +1,59 @@
+/**
+ * /api/world/market/refund — undo a marketplace purchase (spec 30/ECO-509).
+ * The ledger is append-only: the refund posts an opposite entry keyed by the
+ * caller's idempotency key, and repeating that key reports "already applied"
+ * without minting a second time.
+ */
+import { z } from 'zod'
+import {
+  getCoinBalance,
+  InsufficientCoinsError,
+  ItemAlreadyRefundedError,
+  ItemNotPurchasedError,
+  refundMarketPurchase,
+} from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+const refundSchema = z.object({
+  itemId: z.string().min(1),
+  idempotencyKey: z.string().min(1).max(200),
+})
+
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const body = await readJson(req, refundSchema)
+  try {
+    const result = refundMarketPurchase(body.itemId, {
+      idempotencyKey: body.idempotencyKey,
+    })
+    return Response.json({
+      ok: true,
+      applied: result.applied,
+      alreadyApplied: result.alreadyApplied,
+      amount: result.amount,
+      balance: getCoinBalance('default'),
+      avatar: result.avatar,
+      transaction: result.transaction,
+    })
+  } catch (err) {
+    if (err instanceof ItemNotPurchasedError) {
+      return Response.json(
+        {
+          ok: false,
+          error: 'That item has no purchase to refund.',
+          balance: getCoinBalance('default'),
+        },
+        { status: 404 },
+      )
+    }
+    if (err instanceof ItemAlreadyRefundedError) {
+      return Response.json(
+        { ok: false, error: 'That item was already refunded.', balance: getCoinBalance('default') },
+        { status: 409 },
+      )
+    }
+    if (err instanceof InsufficientCoinsError) throw err
+    throw err
+  }
+})

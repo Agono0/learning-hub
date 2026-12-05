@@ -1,0 +1,148 @@
+/**
+ * POST /api/ai/feynman/grade — grade a teach-back session with FEYNMAN_GRADER,
+ * save the score on the chat session, create gap-cards, award teachback XP.
+ * Body: { sessionId, deckId? }
+ * Provider 'none' → 400 + needsSetup + manualHint: the Feynman page shows the
+ * self-assessment rubric (same shape) instead of dead-ending.
+ */
+import { safeMessage } from '../../../errors'
+import { z } from 'zod'
+import { and, eq, sql } from 'drizzle-orm'
+import {
+  awardXp,
+  cards,
+  db,
+  decks,
+  getChatSession,
+  gradeChatSession,
+  xpEvents,
+} from '@learning-hub/db'
+import { FEYNMAN_GRADER, feynmanGradeSchema } from '@learning-hub/core'
+import { requireAI, AIUnavailableError } from '@/lib/ai'
+import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { buildFeynmanTranscript } from './transcript'
+
+const feynmanPostSchema = z.object({
+  sessionId: z.number().int().positive('sessionId required'),
+  deckId: z.number().int().positive().optional(),
+})
+
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const body = await readJson(req, feynmanPostSchema)
+  const session = getChatSession(body.sessionId)
+  if (!session) return Response.json({ error: 'session not found' }, { status: 404 })
+
+  const transcript = buildFeynmanTranscript(
+    (session.messages as { role: string; content: string }[]) ?? [],
+  )
+  // Nothing was said: do not spend a model call on an empty transcript.
+  if (transcript === '') {
+    return Response.json({ error: 'session has nothing to grade' }, { status: 400 })
+  }
+
+  // A supplied deck must exist: fail before the paid model call, not at insert time (APT-503 rule 2).
+  if (body.deckId !== undefined) {
+    const [deck] = await db
+      .select({ id: decks.id })
+      .from(decks)
+      .where(eq(decks.id, body.deckId))
+      .limit(1)
+    if (!deck) return Response.json({ error: 'deck not found' }, { status: 404 })
+  }
+
+  let ai
+  try {
+    ai = await requireAI()
+  } catch (e) {
+    if (e instanceof AIUnavailableError) {
+      return Response.json(
+        {
+          ok: false,
+          error: safeMessage(e),
+          needsSetup: true,
+          manualHint:
+            'No provider needed: use the self-assessment rubric on the Feynman page (coverage / misconceptions / gaps) and save the gap-cards yourself.',
+        },
+        { status: 400 },
+      )
+    }
+    return aiErrorResponse(e)
+  }
+
+  try {
+    const score = await ai.generateJSON({
+      schema: feynmanGradeSchema,
+      system: FEYNMAN_GRADER,
+      prompt: `Concept the learner was teaching: ${session.title ?? session.contextType ?? 'unknown'}\n\nTeach-back transcript:\n${transcript}`,
+    })
+
+    gradeChatSession(session.id, score as unknown as Record<string, unknown>)
+
+    // Once per session: a regrade refreshes the saved score but adds no second XP row and no
+    // repeat gap-cards (APT-502 rule 2, APT-503 rule 4).
+    const [rewarded] = db
+      .select({ id: xpEvents.id })
+      .from(xpEvents)
+      .where(
+        and(
+          eq(xpEvents.source, 'teachback'),
+          sql`json_extract(${xpEvents.meta}, '$.sessionId') = ${session.id}`,
+        ),
+      )
+      .limit(1)
+      .all()
+    if (rewarded) {
+      return Response.json({
+        ok: true,
+        score,
+        createdCards: [],
+        deckId: null,
+        alreadyRewarded: true,
+      })
+    }
+
+    // gap-cards from the grader's suggestions
+    let deckId = body.deckId ?? null
+    if (!deckId) {
+      const [deck] = await db.select().from(decks).where(eq(decks.name, 'Teach-backs')).limit(1)
+      if (deck) deckId = deck.id
+      else {
+        const [created] = await db
+          .insert(decks)
+          .values({ name: 'Teach-backs', description: 'Cards born from Feynman grading' })
+          .returning()
+        deckId = created!.id
+      }
+    }
+    // One insert for the whole teach-back set: five separate writes made grading
+    // wait on five round trips for cards the person sees appear at once anyway.
+    const suggested = score.suggestedCards.slice(0, 5)
+    const due = new Date().toISOString()
+    const inserted = suggested.length
+      ? await db
+          .insert(cards)
+          .values(
+            suggested.map((c) => ({
+              deckId,
+              type: 'basic' as const,
+              content: { basic: { front: c.front, back: c.back } },
+              tags: ['teachback', 'gap'],
+              source: 'ai',
+              due,
+            })),
+          )
+          .returning({ id: cards.id })
+      : []
+    const createdCards: number[] = inserted.map((c) => c.id)
+
+    // Rule 7: XP via the canonical awardXp path (repos/xp.ts).
+    awardXp(db, { source: 'teachback', meta: { sessionId: session.id, coverage: score.coverage } })
+
+    return Response.json({ ok: true, score, createdCards, deckId })
+  } catch (e) {
+    // provider errors leak base URLs / model ids / upstream statuses — keep them server-side
+    return aiErrorResponse(e)
+  }
+})

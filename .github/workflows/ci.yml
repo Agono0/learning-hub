@@ -1,0 +1,378 @@
+name: CI
+
+# Path-aware pipeline. A `changes` job (scripts/ci-changes.mjs, unit-tested in
+# scripts/ci-changes.test.mjs) reads the files this push or pull request touched
+# and decides which jobs run. A change only pays for the checks that can be
+# affected by it:
+#   draft PR             -> cheap set only: plan, typecheck, lint/format/commitlint,
+#                           unit and affected-workspace tests. Build, e2e, the
+#                           Playwright shards, share/a11y dev suites, prod checks and
+#                           the native bundle wait until the PR is marked Ready.
+#   docs only            -> nothing (commitlint on PRs, the gate passes)
+#   native shell only    -> typecheck/lint of what changed; the Rust tests are native-check.yml's,
+#                           which runs on the main push that lands the change, not on the PR
+#   one workspace        -> that workspace plus its dependents, vitest --changed
+#   web app code         -> production build + browser suites (4 shards)
+#   new/changed spec     -> only those Playwright specs, one shard
+#   lockfile, root config, this workflow, the planner, unknown root file,
+#   no usable base       -> everything
+#
+# The workflow always runs (no paths-ignore), so the `gate` job always reports.
+# Path-skipped jobs count as passed, failed or cancelled ones as failed. That
+# makes `gate` safe to use as a required status check if branch protection is
+# ever turned on (main has none today).
+#
+# This workflow only TESTS. It never builds the Windows/Android apps or
+# publishes anything. Release builds live in native.yml and nightly.yml and run
+# on a version tag or a manual dispatch only.
+on:
+  # Main only, and nothing else, by the owner's instruction on 2026-12-02 at 01:47 EET: if CI runs
+  # at all, it runs on main. So there is deliberately no pull_request trigger. Do not add one
+  # without asking.
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A manual run gets a group of its own, so a push can never cancel it: its whole purpose is to
+  # observe a tree that is being merged into, and a full run that only survives when nobody merges
+  # never runs during the push window it exists for. Two manual runs on the same ref still
+  # supersede each other, which is fine.
+  group: ci-${{ github.event_name == 'workflow_dispatch' && 'manual-' || '' }}${{ github.ref }}
+  # A push to main is never cancelled by a newer push. While merges stream in, cancelling meant no
+  # main run ever finished, so nothing could say whether main was green. GitHub still keeps only one
+  # run waiting behind the one that is running, so a burst collapses to the run in progress plus the
+  # newest commit, and every run that starts finishes. Manual runs keep their own group above.
+  cancel-in-progress: ${{ github.event_name != 'push' }}
+
+env:
+  # PAUSED TO TYPECHECK-ONLY by the owner's instruction on 2026-12-03 at 01:25 and 01:30 EET (and
+  # restated at 02:59 the same morning): stop the rest, have CI confirm the code is sound, and bring
+  # build and testing back once every open PR is done. While this is 'true', CI runs the
+  # typecheck-class jobs and the repo checks only - no build, no unit tests, no e2e, no accessibility
+  # fixtures, no native bundle. Re-enabling it is his call. Turn it back on by setting this to
+  # 'false': it is the only line that has to change, and nothing below is deleted.
+  LH_CI_TYPE_CHECK_ONLY: 'false'
+  # onnxruntime-node (via @huggingface/transformers) has a postinstall that
+  # downloads the CUDA provider libs from the NuGet feed on linux/x64. That
+  # download times out from current runners and the app only ever uses the
+  # bundled CPU runtime, so skip it everywhere we install.
+  ONNXRUNTIME_NODE_INSTALL: skip
+  NEXT_TELEMETRY_DISABLED: '1'
+  # On a title edit (action `edited`) the base is the checked-out commit itself, so the planner sees an empty
+  # diff and every path-gated job skips; only the title check runs. Otherwise: the PR base. Empty on a
+  # push to main and on manual runs, so both run everything: a push's diff is only its last merge, and a
+  # docs-only merge at the end of a train would otherwise skip every job for the merges under it.
+  CI_BASE: ${{ github.event_name == 'pull_request' && github.event.action == 'edited' && github.sha || github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+
+jobs:
+  # Job map:
+  #   changes       : plan (which jobs run), planner unit test
+  #   static        : typecheck, eslint, prettier on what changed, API flow check, commitlint (PR)
+  #   unit          : vitest per affected workspace (--changed unless a full run)
+  #   e2e           : db:push + db:seed, vitest e2e (--changed when only importable code moved)
+  #   build         : next build once, uploaded for the browser jobs
+  #   ui            : Playwright smoke against the production build, sharded
+  #   ui-dev-share  : share wizard publish/join in dev mode (full runs only)
+  #   prod-checks   : production visual pass + pinned-fetch no-egress smoke (full ui runs)
+  #   native-bundle : static export the Windows/Android apps ship (PRs and manual runs only)
+  #   render        : RV-9 route sweep vs the production build + pixel baselines
+  #                   (manual dispatch only, never in gate, so never required for merge)
+  #   gate          : single required check
+  changes:
+    name: Plan changed checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      code: ${{ steps.plan.outputs.code }}
+      full: ${{ steps.plan.outputs.full }}
+      typecheck_workspaces: ${{ steps.plan.outputs.typecheck_workspaces }}
+      typecheck_e2e: ${{ steps.plan.outputs.typecheck_e2e }}
+      unit: ${{ steps.plan.outputs.unit }}
+      unit_full: ${{ steps.plan.outputs.unit_full }}
+      unit_changed: ${{ steps.plan.outputs.unit_changed }}
+      unit_all: ${{ steps.plan.outputs.unit_all }}
+      e2e_mode: ${{ steps.plan.outputs.e2e_mode }}
+      check_api: ${{ steps.plan.outputs.check_api }}
+      build: ${{ steps.plan.outputs.build }}
+      a11y_dev: ${{ steps.plan.outputs.a11y_dev }}
+      ui_mode: ${{ steps.plan.outputs.ui_mode }}
+      ui_specs: ${{ steps.plan.outputs.ui_specs }}
+      ui_total: ${{ steps.plan.outputs.ui_total }}
+      ui_matrix: ${{ steps.plan.outputs.ui_matrix }}
+      native_bundle: ${{ steps.plan.outputs.native_bundle }}
+      render: ${{ steps.plan.outputs.render }}
+      full_ci: ${{ steps.pause.outputs.full_ci }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Planner unit test
+        run: node --test scripts/ci-changes.test.mjs scripts/check-render-manifest.test.mjs
+      - run: node --test scripts/commitlint-config.test.mjs
+
+      - name: Pause the jobs Ag paused
+        id: pause
+        # The typecheck job always runs; every other job is gated on this output, so flipping
+        # LH_CI_TYPE_CHECK_ONLY above brings the whole suite back without touching a job.
+        run: echo "full_ci=$([ "$LH_CI_TYPE_CHECK_ONLY" = 'true' ] && echo false || echo true)" >> "$GITHUB_OUTPUT"
+
+      - name: Plan
+        id: plan
+        run: |
+          if [ -n "$CI_BASE" ]; then
+            node scripts/ci-changes.mjs --base "$CI_BASE" --github-output
+          else
+            node scripts/ci-changes.mjs --full --github-output
+          fi
+
+  static:
+    name: Typecheck, lint, format, commitlint
+    needs: changes
+    if: needs.changes.outputs.code == 'true' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck (everything on a full run, else only affected workspaces)
+        if: needs.changes.outputs.code == 'true'
+        env:
+          FULL: ${{ needs.changes.outputs.full }}
+          WORKSPACES: ${{ needs.changes.outputs.typecheck_workspaces }}
+          E2E_TYPES: ${{ needs.changes.outputs.typecheck_e2e }}
+          # apps/web no longer runs one whole-project program here: it is typechecked in bounded
+          # partitions by scripts/typecheck-web.sh, because one program needed more heap than this
+          # runner gives (exit 134 at ~6.1 GB) and aborted the step before lint, prettier and
+          # commitlint could run. The build job still runs at 6144.
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: |
+          if [ "$FULL" = "true" ]; then
+            bun run typecheck
+          else
+            for w in $(echo "$WORKSPACES" | jq -r '.[]'); do
+              bun run typecheck --workspace "$w"
+            done
+            if [ "$E2E_TYPES" = "true" ]; then bunx tsc -p tests/e2e/tsconfig.json; fi
+          fi
+
+      - name: Lint (everything on a full run, else the changed files)
+        if: needs.changes.outputs.code == 'true'
+        env:
+          FULL: ${{ needs.changes.outputs.full }}
+        run: |
+          if [ "$FULL" = "true" ]; then
+            bun run lint
+          else
+            node scripts/ci-changes.mjs --base "$CI_BASE" --list lint > /tmp/lint-files.txt
+            echo "lint files: $(wc -l < /tmp/lint-files.txt)"
+            xargs -r -a /tmp/lint-files.txt bunx eslint --no-warn-ignored
+          fi
+
+      - name: Prettier format check (everything on a full run, else the changed files)
+        if: needs.changes.outputs.code == 'true'
+        env:
+          FULL: ${{ needs.changes.outputs.full }}
+        run: |
+          if [ "$FULL" = "true" ]; then
+            bun run format:check
+          else
+            node scripts/ci-changes.mjs --base "$CI_BASE" --list format > /tmp/format-files.txt
+            echo "format files: $(wc -l < /tmp/format-files.txt)"
+            xargs -r -a /tmp/format-files.txt bunx prettier --check --ignore-unknown
+          fi
+
+      # One list for lanes and CI: `bun run check` and `bun run check:ci` both take it from the
+      # `check:members` script in package.json, so a check added there runs in both places. It
+      # replaces the individual check:api / callers / direction / barrel-imports / arabic steps that
+      # used to be listed here by hand while seventeen other members ran nowhere. Every member is
+      # source-reading and takes seconds, none needs a build. check:arabic used to run on manual
+      # runs only; it passes on main and now runs on every push. The whole-program typecheck above
+      # stays a separate step: the CI box can afford it and a 2 GB lane box cannot, which is the one
+      # place `check` and CI differ in method.
+      - name: Repo checks (bun run check:members)
+        if: needs.changes.outputs.code == 'true'
+        run: bun run check:members
+
+      # RV-9: the mechanical half of "a page handed to a merger without that line has not
+      # been rendered": a page file changed since docs/render-shots.json was last written
+      # whose route still carries a not-seen verdict fails here, named by route. Also runs
+      # locally via bun run check (check:members); this step keeps the signal when someone
+      # runs the workflow without the members list.
+      - name: Render manifest check (changed pages must be rendered)
+        if: needs.changes.outputs.code == 'true'
+        run: node scripts/check-render-manifest.mjs
+
+      # Two route-wide sweeps. Both walk app/api with readdirSync and import each route module at
+      # runtime, so the dependency graph never connects them to the route that breaks them and
+      # --changed never selects them - the same class as the route baseline and the architecture
+      # guard above. Measured here on a one-line change to a route handler: --changed selected 15
+      # test cases from 2 files, and neither sweep was among them. They run explicitly for that
+      # reason, and they run as a pair: wiring one and not its sibling is how a route that parses a
+      # body before it settles the caller stayed green.
+      - name: Every route refuses an anonymous caller
+        if: needs.changes.outputs.code == 'true'
+        run: bun run check:anonymous-refusal
+
+      - name: Every route refuses honestly
+        if: needs.changes.outputs.code == 'true'
+        run: bun run check:honest-refusal
+
+      # Only the squash subject (the PR title) reaches main, so the title is the
+      # required gate. Per-commit headers are linted by the non-blocking
+      # commitlint-range job below. The title goes through env, never the shell line.
+      - name: Validate PR title (squash subject)
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | bunx commitlint
+
+  # Non-blocking: lints every commit header in base..head. Never required and not
+  # in `gate`'s needs, because squash merging drops these headers before main.
+  unit:
+    name: Unit tests (affected workspaces)
+    needs: changes
+    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.unit == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # routes-smoke.test.ts copies the DDL of data/learning-hub.db, so a change to that file
+      # needs the schema in this job too (the e2e job creates it the same way).
+      - name: Create database schema
+        run: bun run db:push
+
+      # A push to main runs every workspace's whole suite. `--changed` selects test files by
+      # import graph, so a test that scans the tree instead of importing it (the route baseline,
+      # the architecture guard) is never selected by the change that breaks it: #1384 added a
+      # route at 03:37 and main stayed red until a batch happened to touch apps/web. Measured
+      # cost of the full set on a runner: 16m08s (run 46782138836) against 1m08s for a two
+      # workspace selection, and it runs beside the Playwright shards, so the run's wall clock
+      # does not move.
+      - name: Unit tests
+        env:
+          FULL_SET: ${{ github.event_name == 'push' && needs.changes.outputs.unit_all || needs.changes.outputs.unit_full }}
+          CHANGED_SET: ${{ github.event_name == 'push' && '[]' || needs.changes.outputs.unit_changed }}
+        run: |
+          for w in $(echo "$FULL_SET" | jq -r '.[]'); do
+            echo "::group::$w (all tests)"
+            bun run --filter "$w" test
+            echo "::endgroup::"
+          done
+          for w in $(echo "$CHANGED_SET" | jq -r '.[]'); do
+            echo "::group::$w (tests affected by the change)"
+            bun run --filter "$w" test --changed "$CI_BASE" --passWithNoTests
+            echo "::endgroup::"
+          done
+          # architecture.test.ts scans the source tree instead of importing it, so
+          # --changed never selects it. Run it whenever core was only partly tested.
+          if echo "$CHANGED_SET" | jq -e 'index("@learning-hub/core")' >/dev/null; then
+            echo "::group::@learning-hub/core (architecture guard, always run)"
+            bun run --filter @learning-hub/core test tests/architecture.test.ts
+            echo "::endgroup::"
+          fi
+
+  # DOM tests (tests/**/*.test.tsx under happy-dom) are collected only by vitest.dom.config.ts, never
+  # by the node `vitest run` that the workspace `test` script uses, so no earlier job ever ran them.
+  dom:
+    name: DOM tests (apps/web, happy-dom)
+    needs: changes
+    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.unit == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: DOM tests
+        run: bun run test:dom
+
+  gate:
+    name: Typecheck, lint, repo checks, unit and DOM tests (main)
+    if: always()
+    needs: [changes, static, unit, dom]
+    runs-on: ubuntu-latest
+    steps:
+      # This job's name lists what a full run covers. A skipped job counts as a pass below, so a green
+      # gate can mean "only the typecheck-class steps ran". Say which jobs ran and which were skipped,
+      # in the run summary and as a warning, so a green result is never read as more than it is.
+      - name: Report what actually ran
+        if: always()
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+          FULL_CI: ${{ needs.changes.outputs.full_ci }}
+        run: |
+          {
+            echo "### What this gate covered"
+            if [ "$FULL_CI" != "true" ]; then
+              echo "**Paused: LH_CI_TYPE_CHECK_ONLY is on. Unit, DOM, e2e, build and UI jobs did not run. A green gate means the typecheck-class steps and repo checks passed, nothing more.**"
+              echo "::warning title=Gate is partial::LH_CI_TYPE_CHECK_ONLY is on, so unit, dom, e2e, build and UI jobs were skipped"
+            fi
+            echo
+            echo "| job | result |"
+            echo "| --- | --- |"
+            echo "$RESULTS" | jq -r 'to_entries[] | "| \(.key) | \(.value.result) |"'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Require every job that ran to succeed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          if [ "$(echo "$RESULTS" | jq -r '.changes.result')" != "success" ]; then
+            echo "Planner did not succeed: nothing can be trusted as skipped"
+            exit 1
+          fi
+          bad=$(echo "$RESULTS" | jq -r '
+            to_entries[]
+            | select(.value.result == "failure" or .value.result == "cancelled")
+            | .key')
+          if [ -n "$bad" ]; then echo "Not successful: $bad"; exit 1; fi

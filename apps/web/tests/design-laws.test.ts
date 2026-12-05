@@ -1,0 +1,421 @@
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+
+/**
+ * Design-law gate (docs/ui-design-signature.md §3.4-3.6, §2 law 4/8;
+ * ui-ux-next-plan.md Phase 1 acceptance 2-4 + Phase 2 acceptance 3).
+ *
+ * These greps encode the bans that are mechanically checkable:
+ * 1. No ghost vocabulary — shadcn-style tokens that resolve to nothing in this
+ *    Tailwind v4 @theme (bg-card, text-primary, text-muted-foreground, …).
+ * 2. No red-* utilities — danger is rose, backed by --danger-* tokens.
+ * 3. No dead animation classes — every animate-* class must exist in
+ *    globals.css or the Tailwind core.
+ * 4. No window.alert / window.confirm — calm error/confirm surfaces only.
+ *
+ * Each matcher is a named function so the last case can plant text against it. A gate is only
+ * worth its red when it still fires on a real violation, and a gate that reports correct code
+ * gets switched off instead of fixed.
+ *
+ * Writing the next test (rule, not preference): no test may assert that its subject is the last,
+ * newest or current one — "538 is the final migration", "this is the newest key", "the current
+ * default". Those assertions go red on every future addition, so the next person updates the
+ * number without reading why it was there, and the test stops meaning anything. Pin the thing
+ * itself: the id, the value, the behaviour.
+ */
+
+const here = dirname(fileURLToPath(import.meta.url))
+const WEB = resolve(here, '..')
+
+function walk(dir: string, out: string[] = []): string[] {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name)
+    const st = statSync(p)
+    if (st.isDirectory()) walk(p, out)
+    else if (/\.tsx$/.test(name)) out.push(p)
+  }
+  return out
+}
+
+const files = walk(join(WEB, 'app')).concat(walk(join(WEB, 'src')))
+const sourceOf = new Map(files.map((f) => [f, readFileSync(f, 'utf8')]))
+
+const rel = (f: string) => f.slice(WEB.length + 1)
+
+/** Comments are prose about the law, not the law's subject. */
+function stripComments(src: string): string {
+  return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+}
+
+// --- animation law (§3.5) -------------------------------------------------------------------
+
+/** Classes written as intent that were never defined anywhere. */
+const DEAD_ANIMATION = /animate-in|animate-fadeIn|zoom-in-\d+|fade-in-\d+|slide-in-from-[\w-]+/
+
+/** Utilities that DO exist and are allowed: Tailwind core plus this app's @theme keyframes. */
+const ANIMATION_ALLOWED = new Set([
+  // Tailwind core: `animation: none`, the partner of every animate-* under motion-reduce.
+  'animate-none',
+  'animate-spin',
+  'animate-ping',
+  'animate-pulse',
+  'animate-bounce',
+  'animate-glow-pulse',
+  'animate-fade-in',
+  'animate-fade-in-fast',
+  'animate-fade-in-up',
+  'animate-scale-in',
+])
+
+/** Every animation class on a line that the app cannot resolve, dead or invented. */
+function unknownAnimations(line: string): string[] {
+  const dead = line.match(DEAD_ANIMATION)
+  if (dead) return [dead[0]]
+  return [...line.matchAll(/\b(animate-[\w-]+)/g)]
+    .map((m) => m[1]!)
+    .filter((name) => !ANIMATION_ALLOWED.has(name))
+}
+
+// --- calm surfaces (§2 law 4) ---------------------------------------------------------------
+
+/**
+ * True when the paren at `open` closes a method signature rather than a call: a signature is
+ * followed by its return type (`confirm(jobId: string): Promise<void>`), a call is followed by
+ * whatever the expression needs. The law bans calling the browser dialog, not naming a method
+ * after it.
+ */
+function isSignature(line: string, open: number): boolean {
+  let depth = 0
+  for (let i = open; i < line.length; i++) {
+    const c = line[i]
+    if (c === '(') depth++
+    else if (c === ')') {
+      depth--
+      if (depth === 0)
+        return line
+          .slice(i + 1)
+          .trimStart()
+          .startsWith(':')
+    }
+  }
+  return false
+}
+
+/** alert( / confirm( calls on a line, ignoring member names, other identifiers and signatures. */
+function alertConfirmOffenders(line: string): string[] {
+  const hits: string[] = []
+  for (const m of stripComments(line).matchAll(/(^|[^.\w])(window\.)?(alert|confirm)\s*\(/g)) {
+    if (isSignature(line, m.index! + m[0].length - 1)) continue
+    hits.push(m[0])
+  }
+  return hits
+}
+
+/**
+ * Accepted entries for the alert/confirm law. This is not a narrowed law: the call site is named,
+ * dated, given a reason and given the condition that removes it, and the gate fails if an entry
+ * stops matching anything, so an exemption cannot rot into a silent hole.
+ */
+// Empty on purpose, and it should stay that way. src/ui/ConfirmDialog.tsx is the app's one
+// confirmation surface now, and a new window.confirm() should fail this gate rather than earn a
+// row here. The debt it replaced is still real and is not what this list tracks: of the 19 files
+// that hand-roll their own aria-modal dialog, three (SiteBlockList, the inbox discard flow,
+// DeletePageDialog) have moved onto ConfirmDialog and sixteen still carry their own copy.
+const CONFIRM_EXEMPTIONS: {
+  file: string
+  call: string
+  since: string
+  reason: string
+  removeWhen: string
+}[] = []
+
+describe('design laws (ui-design-signature §3.4-3.6)', () => {
+  it('has source files to scan', () => {
+    expect(files.length).toBeGreaterThan(50)
+  })
+
+  it('renders zero ghost utility classes (§3.4 banned vocabulary)', () => {
+    // The shadcn-style names that have no --color-* in this @theme, so the
+    // generated utilities resolve to nothing (they were silently invisible).
+    const banned =
+      /\b(?:[\w-]+:)*(?:bg|text|border|ring|divide|fill|stroke)-(?:card|popover|background|muted|accent|destructive|ring)(?:-\w+)?(?:\/\d+)?(?=[\s"'`)}])|\b(?:[\w-]+:)*(?:text|fill|stroke)-(?:primary|foreground|muted-foreground|accent-foreground)(?:\/\d+)?(?=[\s"'`)}])|\b(?:[\w-]+:)*(?:bg|border|ring)-(?:primary|secondary)(?:\/\d+)?(?=[\s"'`)}])/
+    const offenders: string[] = []
+    for (const [file, src] of sourceOf) {
+      const lines = src.split('\n')
+      lines.forEach((line, i) => {
+        if (banned.test(line)) offenders.push(`${rel(file)}:${i + 1}: ${line.trim().slice(0, 140)}`)
+      })
+    }
+    expect(offenders, `ghost classes found:\n${offenders.join('\n')}`).toEqual([])
+  })
+
+  it('uses rose, never red, for danger (§3.2 one hue per meaning)', () => {
+    const red =
+      /\b(?:[\w-]+:)*(?:bg|text|border|ring|from|to|via|divide|fill|stroke)-red-\d+(?:\/\d+)?(?=[\s"'`)}])/
+    const offenders: string[] = []
+    for (const [file, src] of sourceOf) {
+      const lines = src.split('\n')
+      lines.forEach((line, i) => {
+        if (red.test(line)) offenders.push(`${rel(file)}:${i + 1}: ${line.trim().slice(0, 140)}`)
+      })
+    }
+    expect(offenders, `red-* classes found:\n${offenders.join('\n')}`).toEqual([])
+  })
+
+  it('does not spread rose past the sites that already use it (§3.2: rose means danger)', () => {
+    // Rose is the danger hue, so a rose class on a selected state, a link or a primary action says
+    // the opposite of what the control does (the /practice "Make it count" link was red). A
+    // mechanical test cannot tell a danger site from a misuse, and cannot tell the one allowed
+    // exception (a rose live/recording dot or ring, ui-design-signature.md 3.2) from a rose fill, so
+    // it does NOT enforce 'rose only for danger or a recording marker'; it is a ratchet: each file may
+    // not use rose more often than the baseline records. A new rose use fails here; if it really is
+    // danger (an error, a wrong answer, a destructive confirm), prefer the --danger-* tokens
+    // (text-danger-text, bg-danger-soft); if the utility is right, raise that file's count in
+    // tests/design-laws-rose-baseline.json in the same change, and say why in the PR.
+    const rose =
+      /\b(?:[\w-]+:)*(?:bg|text|border|ring|from|to|via|divide|fill|stroke|accent|shadow|outline)-rose-\d+/g
+    const counts: Record<string, number> = {}
+    for (const [file, src] of sourceOf) {
+      const n = (stripComments(src).match(rose) ?? []).length
+      if (n > 0) counts[rel(file)] = n
+    }
+    const baseline = JSON.parse(
+      readFileSync(join(WEB, 'tests/design-laws-rose-baseline.json'), 'utf8'),
+    ) as Record<string, number>
+    const grew = Object.entries(counts)
+      .filter(([f, n]) => n > (baseline[f] ?? 0))
+      .map(([f, n]) => `${f}: ${n} rose classes, baseline ${baseline[f] ?? 0}`)
+    expect(grew, `rose used beyond the baseline:\n${grew.join('\n')}`).toEqual([])
+  })
+
+  it('never uses dead or undefined animation classes (§3.5)', () => {
+    const offenders: string[] = []
+    for (const [file, src] of sourceOf) {
+      src.split('\n').forEach((line, i) => {
+        for (const name of unknownAnimations(line)) {
+          offenders.push(`${rel(file)}:${i + 1}: unknown ${name}`)
+        }
+      })
+    }
+    expect(offenders, `animation-law violations:\n${offenders.join('\n')}`).toEqual([])
+  })
+
+  it('never calls window.alert or window.confirm (§2 law 4 — calm surfaces only)', () => {
+    const found: { where: string; text: string }[] = []
+    for (const [file, src] of sourceOf) {
+      // strip comments so prose about the law doesn't trip the gate
+      stripComments(src)
+        .split('\n')
+        .forEach((line, i) => {
+          if (alertConfirmOffenders(line).length > 0) {
+            found.push({ where: `${rel(file)}:${i + 1}`, text: line })
+          }
+        })
+    }
+    const used = new Set<number>()
+    const offenders = found
+      .filter((hit) => {
+        const idx = CONFIRM_EXEMPTIONS.findIndex(
+          (e) => e.file === hit.where.split(':')[0] && hit.text.includes(e.call),
+        )
+        if (idx === -1) return true
+        used.add(idx)
+        return false
+      })
+      .map((hit) => `${hit.where}: ${hit.text.trim().slice(0, 140)}`)
+    expect(offenders, `alert/confirm calls found:\n${offenders.join('\n')}`).toEqual([])
+
+    // An exemption that no longer matches anything is a hole nobody is watching.
+    const stale = CONFIRM_EXEMPTIONS.filter((_, i) => !used.has(i)).map((e) => e.file)
+    expect(
+      stale,
+      `exemptions that no longer match a call (delete them):\n${stale.join('\n')}`,
+    ).toEqual([])
+  })
+
+  it('the gate itself still catches a real call and not a signature', () => {
+    // A gate that stops firing is not fixed. These plants exercise the gate's own matchers over
+    // text, so they hold whether or not a live file breaks the law on the day they run.
+    expect(alertConfirmOffenders("window.confirm('Delete?')")).toHaveLength(1)
+    expect(alertConfirmOffenders("if (!confirm('Delete?')) return")).toHaveLength(1)
+    expect(alertConfirmOffenders("alert('Saved')")).toHaveLength(1)
+    expect(alertConfirmOffenders('confirm(jobId, fingerprint, choice)')).toHaveLength(1)
+    expect(alertConfirmOffenders('window.alert(message)')).toHaveLength(1)
+    // names, not calls: a panel's confirm(jobId, fingerprint, choice) is a method
+    expect(
+      alertConfirmOffenders('  confirm(jobId: string, fingerprint: string, choice: Choice): void'),
+    ).toEqual([])
+    expect(alertConfirmOffenders('  alert(message: string): void')).toEqual([])
+    expect(alertConfirmOffenders('const ok = await apiConfirm(id)')).toEqual([])
+    expect(alertConfirmOffenders('// window.confirm is banned')).toEqual([])
+
+    // And the animation allow-list: the utilities it got wrong must pass, an invented class
+    // and a dead one must still be reported.
+    expect(unknownAnimations('motion-reduce:animate-none')).toEqual([])
+    expect(unknownAnimations('animate-spin')).toEqual([])
+    expect(unknownAnimations('animate-wiggle')).toEqual(['animate-wiggle'])
+    expect(unknownAnimations('animate-in fade-in-0')).toEqual(['animate-in'])
+  })
+})
+
+// --- token law: var(--x) has to resolve -----------------------------------------------------
+
+/**
+ * A `var(--token)` that nothing defines is not a style, it is a hole: the property falls back to
+ * its initial value, so a border draws nothing and a surface paints nothing. Six of them shipped in
+ * ten files and every test stayed green, because a missing custom property is invisible to a test
+ * and obvious on a screen.
+ *
+ * Resolution is checked against the two places a custom property can actually come from here: this
+ * app's own CSS, and Tailwind's theme. That second source is the whole point - a hardcoded allowlist
+ * of theme names would need a new entry for every Tailwind release, and a stale allowlist is the
+ * same failure as an exemption with a false reason. Namespaces Tailwind injects at build time
+ * (`--tw-*`) are excluded by prefix, which is a namespace test rather than a list.
+ */
+function cssFiles(dir: string, out: string[] = []): string[] {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name)
+    const st = statSync(p)
+    if (st.isDirectory()) cssFiles(p, out)
+    else if (/\.css$/.test(name)) out.push(p)
+  }
+  return out
+}
+
+const TAILWIND_THEME = resolve(WEB, '../../node_modules/tailwindcss/theme.css')
+
+function definedCustomProperties(): Set<string> {
+  const defined = new Set<string>()
+  const sources = cssFiles(join(WEB, 'app'))
+    .concat(cssFiles(join(WEB, 'src')))
+    .concat([TAILWIND_THEME])
+  for (const file of sources) {
+    let css: string
+    try {
+      css = readFileSync(file, 'utf8')
+    } catch {
+      continue // Tailwind is absent in a tree without node_modules; the app's own CSS still counts.
+    }
+    for (const match of css.matchAll(/^\s*(--[a-zA-Z0-9-]+)\s*:/gm)) defined.add(match[1])
+  }
+  return defined
+}
+
+/** Every `var(--x)` a component uses that no CSS file defines, with one site for each. */
+function undefinedTokenUses(sources: Map<string, string>, defined: Set<string>): string[] {
+  const sites = new Map<string, string>()
+  for (const [file, raw] of sources) {
+    const src = stripComments(raw)
+    // `var(--x, fallback)` resolves to the fallback when the property is absent, so a name with a
+    // fallback is a deliberate default (a stored preference applied at runtime), not a hole. Only a
+    // bare `var(--x)` falls back to the property's initial value, which is the failure this catches.
+    for (const match of src.matchAll(/var\(\s*(--[a-zA-Z0-9-]+)\s*\)/g)) {
+      const name = match[1]
+      // `--tw-*` is injected by Tailwind's own utilities at build time, not written by this app.
+      if (name.startsWith('--tw-') || defined.has(name)) continue
+      if (!sites.has(name)) sites.set(name, file.startsWith(WEB) ? rel(file) : file)
+    }
+  }
+  return [...sites].map(([name, file]) => `${name} (first at ${file})`).sort()
+}
+
+describe('design laws: custom properties resolve', () => {
+  it('every var(--token) in a component is defined by the app CSS or the Tailwind theme', () => {
+    const missing = undefinedTokenUses(sourceOf, definedCustomProperties())
+    expect(missing, `var() names nothing defines:\n${missing.join('\n')}`).toEqual([])
+  })
+
+  it('the matcher still fires on a name nothing defines', () => {
+    // A gate that only ever reads code that passes is not a gate.
+    const planted = new Map([
+      ['src/planted.tsx', '<div className="border border-[var(--no-such-token)]" />'],
+    ])
+    expect(undefinedTokenUses(planted, definedCustomProperties())).toEqual([
+      '--no-such-token (first at src/planted.tsx)',
+    ])
+  })
+
+  it('a Tailwind theme name resolves without an entry in this app CSS', () => {
+    const planted = new Map([
+      ['src/planted.tsx', '<div className="text-[var(--color-amber-600)]" />'],
+    ])
+    expect(undefinedTokenUses(planted, definedCustomProperties())).toEqual([])
+  })
+})
+
+// --- dark-only tokens (§3.3, the house pattern) ---------------------------------------------
+
+/**
+ * Tokens that exist only in the dark palette. `app/theme-palettes.css` defines them per palette and
+ * the default palette is dark, so an unprefixed use resolves to navy even on a light page: the
+ * Scenario field and the three assumption cards on model inquiry were dark boxes on a white page
+ * because of exactly this. `docs/ui-design-signature.md` 3.3 states the pattern (a light utility
+ * with the token behind `dark:`); this is the gate that makes breaking it fail.
+ */
+const DARK_ONLY_TOKEN =
+  'hub-panel|hub-panel-2|hub-sunken|hub-bg|hub-border|hub-border-strong|glass-bg|glass-bg-strong'
+
+const DARK_TOKEN_UTILITY = new RegExp(
+  `(?:^|[\\s"\'\`])((?:[a-z-]+:)*)(?:bg|text|border|from|to|via|ring|fill|stroke|divide|outline|shadow)-(?:\\[var\\(--(?:${DARK_ONLY_TOKEN})\\)\\]|\\(--(?:${DARK_ONLY_TOKEN})\\))`,
+  'g',
+)
+
+/** Every unprefixed use of a dark-palette token in a source, by line. */
+function unprefixedDarkTokens(src: string): { line: number; token: string }[] {
+  const out: { line: number; token: string }[] = []
+  stripComments(src)
+    .split('\n')
+    .forEach((text, i) => {
+      for (const m of text.matchAll(DARK_TOKEN_UTILITY)) {
+        const variants = m[1] ?? ''
+        if (variants.split(':').includes('dark')) continue
+        out.push({ line: i + 1, token: m[0].trim() })
+      }
+    })
+  return out
+}
+
+describe('design laws: a dark-only token carries dark:', () => {
+  it('no file uses a dark-palette token without the dark: variant, beyond its baseline', () => {
+    // A ratchet, like the rose law: each file may not carry more than the baseline records, and a
+    // file that has been cleaned must have its row removed rather than left to rot. Raise a row
+    // only with a reason in the PR, and prefer the pattern: `bg-white dark:bg-(--hub-panel)`.
+    const counts: Record<string, number> = {}
+    for (const [file, src] of sourceOf) {
+      const n = unprefixedDarkTokens(src).length
+      if (n > 0) counts[rel(file)] = n
+    }
+    const baseline = JSON.parse(
+      readFileSync(join(WEB, 'tests/design-laws-dark-token-baseline.json'), 'utf8'),
+    ) as Record<string, number>
+    const grew = Object.entries(counts)
+      .filter(([f, n]) => n > (baseline[f] ?? 0))
+      .map(([f, n]) => `${f}: ${n} unprefixed dark tokens, baseline ${baseline[f] ?? 0}`)
+    expect(
+      grew,
+      `dark-palette tokens used without dark: beyond the baseline:\n${grew.join('\n')}`,
+    ).toEqual([])
+    const stale = Object.keys(baseline)
+      .filter((f) => (counts[f] ?? 0) < baseline[f]!)
+      .map((f) => `${f}: baseline ${baseline[f]}, now ${counts[f] ?? 0} - prune the row`)
+    expect(stale, `baseline rows that no longer match:\n${stale.join('\n')}`).toEqual([])
+  })
+
+  it('the matcher still fires on an unprefixed token', () => {
+    const planted = '<div className="border border-[var(--hub-border)] bg-[var(--hub-sunken)]" />'
+    expect(unprefixedDarkTokens(planted)).toEqual([
+      { line: 1, token: 'border-[var(--hub-border)]' },
+      { line: 1, token: 'bg-[var(--hub-sunken)]' },
+    ])
+  })
+
+  it('accepts the house pattern and the Tailwind v4 shorthand behind dark:', () => {
+    const planted = [
+      '<div className="bg-white dark:bg-[var(--hub-panel)]" />',
+      '<div className="border-neutral-200 dark:border-(--hub-border)" />',
+    ].join('\n')
+    expect(unprefixedDarkTokens(planted)).toEqual([])
+  })
+})

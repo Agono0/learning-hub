@@ -1,0 +1,305 @@
+/**
+ * A sitting is reached only from the workspace a request acts in.
+ *
+ * An API key pinned to one workspace cannot read, save, submit or discard a
+ * sitting of another, and the key pinned to the sitting's workspace still can.
+ * The same holds for a profile, its sittings list and an offline pack.
+ */
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { makeTestOwner, type TestOwner } from './helpers/principal'
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-exam-ws-')), 'r.db')
+
+const NOW = Date.now()
+const iso = (ms: number) => new Date(ms).toISOString()
+
+const paper = {
+  seed: 1,
+  order: ['s'],
+  report: {},
+  sections: [
+    {
+      id: 's',
+      questions: [
+        {
+          cardId: 1,
+          sectionId: 's',
+          type: 'mcq',
+          prompt: 'Q1',
+          options: ['a', 'b'],
+          answerIndex: 1,
+        },
+        { cardId: 2, sectionId: 's', type: 'typed', prompt: 'Q2', accepted: ['كتاب'] },
+      ],
+    },
+  ],
+}
+
+let owner: TestOwner
+let HOME: string
+let OTHER: string
+let homeKey: string
+let otherKey: string
+let profileId: number
+let runningId: number
+let submittedId: number
+let discardId: number
+let packId: number
+let config: unknown
+let ATTEMPTS: typeof import('../src/server/handlers/exam-attempts/route')
+let PROFILES: typeof import('../src/server/handlers/exam-profiles/route')
+let PROFILE: typeof import('../src/server/handlers/exam-profiles/[id]/route')
+let STARTS: typeof import('../src/server/handlers/exam-profiles/[id]/attempts/route')
+let PACKS: typeof import('../src/server/handlers/exam-packs/[id]/route')
+
+/** A request carrying one workspace's key. */
+function keyRequest(key: string, path: string, init: RequestInit = {}): Request {
+  return new Request(`http://localhost:3000${path}`, {
+    ...init,
+    headers: { ...owner.bearer(key), ...(init.headers as Record<string, string>) },
+  })
+}
+
+const json = (body: unknown): RequestInit => ({
+  method: 'POST',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify(body),
+})
+
+const ctx = (id: number) => ({ params: Promise.resolve({ id: String(id) }) })
+
+beforeAll(async () => {
+  const db = await import('@learning-hub/db')
+  const { EXAM_PROFILE_PRESETS } = await import('@learning-hub/core/exam-profiles')
+  owner = await makeTestOwner()
+  const client = db.getDb()
+  config = EXAM_PROFILE_PRESETS[0]!.config
+
+  const tenant = (name: string) =>
+    db.createWorkspace({
+      name,
+      creatorId: owner.actorId,
+      creatorEmail: 'owner@example.test',
+      creatorLanguage: 'en',
+    }).workspaceId
+  HOME = tenant('Home')
+  OTHER = tenant('Other')
+
+  homeKey = db.apiKeysRepo.createApiKey({
+    workspaceId: HOME,
+    principalId: owner.actorId,
+    label: 'home',
+    scopes: ['deck:read'],
+  }).value
+  otherKey = db.apiKeysRepo.createApiKey({
+    workspaceId: OTHER,
+    principalId: owner.actorId,
+    label: 'other',
+    scopes: ['deck:read'],
+  }).value
+
+  const profile = db.examProfilesRepo.createExamProfile(
+    {
+      nameEn: 'Scope',
+      nameAr: 'النطاق',
+      regionTag: 'any',
+      language: 'en',
+      sourceNote: '',
+      config: config as never,
+    },
+    { workspaceId: HOME },
+  )
+  profileId = profile.id
+
+  const add = (status: 'running' | 'submitted', answers: unknown[], startedMs: number) =>
+    client
+      .insert(db.examAttempts)
+      .values({
+        workspaceId: HOME,
+        profileId: profile.id,
+        profileVersion: 1,
+        configSnapshot: config as never,
+        paper: paper as never,
+        answers: answers as never,
+        status,
+        startedAt: iso(startedMs),
+        endsAt: iso(startedMs + 3_600_000),
+        submittedAt: status === 'running' ? null : iso(startedMs + 600_000),
+        score: status === 'running' ? null : ({ fraction: 0.5, passed: false } as never),
+        passed: status === 'running' ? null : false,
+      })
+      .returning()
+      .get().id
+
+  runningId = add('running', [], NOW)
+  discardId = add('running', [], NOW)
+  submittedId = add(
+    'submitted',
+    [
+      { cardId: 1, value: 1, savedAtMs: NOW + 1000 },
+      { cardId: 2, value: 'كتاب', savedAtMs: NOW + 2000 },
+    ],
+    NOW - 86_400_000,
+  )
+
+  packId = db.examPacksRepo.createExamPack(
+    {
+      profileId: profile.id,
+      profileVersion: 1,
+      seed: 1,
+      paper: paper as never,
+      configSnapshot: config as never,
+      expiresAtMs: NOW + 3_600_000,
+    },
+    { workspaceId: HOME },
+  ).id
+
+  ATTEMPTS = await import('../src/server/handlers/exam-attempts/route')
+  PROFILES = await import('../src/server/handlers/exam-profiles/route')
+  PROFILE = await import('../src/server/handlers/exam-profiles/[id]/route')
+  STARTS = await import('../src/server/handlers/exam-profiles/[id]/attempts/route')
+  PACKS = await import('../src/server/handlers/exam-packs/[id]/route')
+})
+
+describe('a sitting read', () => {
+  it('answers its own workspace and is not found from another', async () => {
+    const home = await ATTEMPTS.GET(keyRequest(homeKey, `/api/exam-attempts?id=${submittedId}`))
+    expect(home.status).toBe(200)
+    const other = await ATTEMPTS.GET(keyRequest(otherKey, `/api/exam-attempts?id=${submittedId}`))
+    expect(other.status).toBe(404)
+  })
+
+  it('shows its review only in its own workspace', async () => {
+    const home = await ATTEMPTS.GET(
+      keyRequest(homeKey, `/api/exam-attempts?id=${submittedId}&review=1`),
+    )
+    expect(home.status).toBe(200)
+    const other = await ATTEMPTS.GET(
+      keyRequest(otherKey, `/api/exam-attempts?id=${submittedId}&review=1`),
+    )
+    expect(other.status).toBe(404)
+  })
+
+  it('lists only the sittings of the workspace it acts in', async () => {
+    const home = (await (
+      await ATTEMPTS.GET(keyRequest(homeKey, '/api/exam-attempts?tzOffset=0'))
+    ).json()) as { count: number }
+    expect(home.count).toBe(3)
+    const other = (await (
+      await ATTEMPTS.GET(keyRequest(otherKey, '/api/exam-attempts?tzOffset=0'))
+    ).json()) as { count: number }
+    expect(other.count).toBe(0)
+    const running = (await (
+      await ATTEMPTS.GET(keyRequest(otherKey, '/api/exam-attempts?running=1'))
+    ).json()) as { sittings: unknown[] }
+    expect(running.sittings).toEqual([])
+  })
+})
+
+describe('a sitting written', () => {
+  it('saves answers only from its own workspace', async () => {
+    const body = { answers: [{ cardId: 1, value: 1, savedAtMs: NOW }] }
+    const refused = await ATTEMPTS.PATCH(
+      keyRequest(otherKey, `/api/exam-attempts?id=${runningId}`, json(body)),
+    )
+    expect(refused.status).toBe(409)
+    const db = await import('@learning-hub/db')
+    expect(db.examProfilesRepo.getExamAttempt(runningId, { workspaceId: HOME })?.answers).toEqual(
+      [],
+    )
+
+    const saved = await ATTEMPTS.PATCH(
+      keyRequest(homeKey, `/api/exam-attempts?id=${runningId}`, json(body)),
+    )
+    expect(saved.status).toBe(200)
+    expect(
+      db.examProfilesRepo.getExamAttempt(runningId, { workspaceId: HOME })?.answers,
+    ).toHaveLength(1)
+  })
+
+  it('submits only from its own workspace', async () => {
+    const body = { answers: [{ cardId: 1, value: 1, savedAtMs: NOW }] }
+    const refused = await ATTEMPTS.POST(
+      keyRequest(otherKey, `/api/exam-attempts?id=${runningId}`, json(body)),
+    )
+    expect(refused.status).toBe(404)
+    const db = await import('@learning-hub/db')
+    expect(db.examProfilesRepo.getExamAttempt(runningId, { workspaceId: HOME })?.status).toBe(
+      'running',
+    )
+
+    const submitted = await ATTEMPTS.POST(
+      keyRequest(homeKey, `/api/exam-attempts?id=${runningId}`, json(body)),
+    )
+    expect(submitted.status).toBe(200)
+    expect(db.examProfilesRepo.getExamAttempt(runningId, { workspaceId: HOME })?.status).toBe(
+      'submitted',
+    )
+  })
+
+  it('discards an open sitting only from its own workspace', async () => {
+    const refused = await ATTEMPTS.DELETE(
+      keyRequest(otherKey, `/api/exam-attempts?id=${discardId}`, { method: 'DELETE' }),
+    )
+    expect(refused.status).toBe(404)
+    const db = await import('@learning-hub/db')
+    expect(db.examProfilesRepo.getExamAttempt(discardId, { workspaceId: HOME })).not.toBeNull()
+
+    const discarded = await ATTEMPTS.DELETE(
+      keyRequest(homeKey, `/api/exam-attempts?id=${discardId}`, { method: 'DELETE' }),
+    )
+    expect(discarded.status).toBe(200)
+    expect(db.examProfilesRepo.getExamAttempt(discardId, { workspaceId: HOME })).toBeNull()
+  })
+})
+
+describe('the profile behind a sitting', () => {
+  it('lists profiles and one profile only in their own workspace', async () => {
+    const home = (await (await PROFILES.GET(keyRequest(homeKey, '/api/exam-profiles'))).json()) as {
+      profiles: unknown[]
+    }
+    expect(home.profiles).toHaveLength(1)
+    const other = (await (
+      await PROFILES.GET(keyRequest(otherKey, '/api/exam-profiles'))
+    ).json()) as { profiles: unknown[] }
+    expect(other.profiles).toEqual([])
+
+    const read = await PROFILE.GET(
+      keyRequest(homeKey, `/api/exam-profiles/${profileId}`),
+      ctx(profileId),
+    )
+    expect(read.status).toBe(200)
+    const refused = await PROFILE.GET(
+      keyRequest(otherKey, `/api/exam-profiles/${profileId}`),
+      ctx(profileId),
+    )
+    expect(refused.status).toBe(404)
+  })
+
+  it('opens a sitting only against a profile of the same workspace', async () => {
+    const refused = await STARTS.POST(
+      keyRequest(otherKey, `/api/exam-profiles/${profileId}/attempts`, json({ deckIds: [1] })),
+      ctx(profileId),
+    )
+    expect(refused.status).toBe(404)
+    const listed = (await (
+      await STARTS.GET(
+        keyRequest(otherKey, `/api/exam-profiles/${profileId}/attempts`),
+        ctx(profileId),
+      )
+    ).json()) as { attempts: unknown[] }
+    expect(listed.attempts).toEqual([])
+  })
+})
+
+describe('an offline pack', () => {
+  it('is read only from its own workspace', async () => {
+    const home = await PACKS.GET(keyRequest(homeKey, `/api/exam-packs/${packId}`), ctx(packId))
+    expect(home.status).toBe(200)
+    const other = await PACKS.GET(keyRequest(otherKey, `/api/exam-packs/${packId}`), ctx(packId))
+    expect(other.status).toBe(404)
+  })
+})

@@ -1,0 +1,19 @@
+/**
+ * GET /api/capture/review (spec 17.25, RLS-004): the weekly review list. The 20 oldest unfiled
+ * captures and the total unfiled count, or `{ prompt: null }` when the inbox has nothing to review
+ * (an empty inbox never produces a prompt). Whether and when the prompt is shown (the user's day,
+ * time and quiet hours) is the core `decideReview`, run by the caller with its own clock.
+ */
+import { captureUsageRepo } from '@learning-hub/db'
+import { buildReviewPrompt, REVIEW_LIST_MAX } from '@learning-hub/core/capture/weekly-review'
+import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  // Ask for one more than the list holds is not enough for a total, so read a bounded window and
+  // let the core cut it to 20. 500 is far above any realistic unfiled inbox.
+  const rows = captureUsageRepo.unfiledCaptures(500)
+  const prompt = buildReviewPrompt(rows.map((r) => ({ ...r, filed: false })))
+  return Response.json({ prompt, listMax: REVIEW_LIST_MAX })
+})

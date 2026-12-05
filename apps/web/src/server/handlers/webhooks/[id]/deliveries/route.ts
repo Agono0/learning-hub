@@ -1,0 +1,18 @@
+/** GET /api/webhooks/:id/deliveries?workspaceId=&limit= : attempts, newest first (WHK-003). */
+import { z } from 'zod'
+import { webhooksRepo } from '@learning-hub/db'
+import { ApiError, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+const querySchema = z.object({
+  workspaceId: z.string().trim().min(1).max(200),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+})
+
+export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
+  const { id } = await ctx.params
+  const { workspaceId, limit } = readQuery(req, querySchema)
+  if (!webhooksRepo.getEndpoint(id, workspaceId)) throw new ApiError(404, 'Endpoint not found')
+  return Response.json({ deliveries: webhooksRepo.listDeliveries(id, limit) })
+})

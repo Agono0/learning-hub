@@ -1,0 +1,22 @@
+{
+  "name": "@learning-hub/worker",
+  "version": "0.1.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "description": "Cloudflare Worker for Learning HUB live study rooms, boss raids, public library and presence",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "node ../../scripts/tsc-native.mjs --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@learning-hub/core": "*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "npm:typescript@^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "note": "Licences, not packages (REL-1303). An exception needs a reason and a review date. Nothing here is a legal opinion: no one has reviewed these against a legal requirement.",
+  "allow": [
+    "0BSD",
+    "AFL-2.1",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BlueOak-1.0.0",
+    "CC-BY-4.0",
+    "CC0-1.0",
+    "ISC",
+    "MIT",
+    "MPL-2.0",
+    "Python-2.0"
+  ],
+  "exceptions": [
+    {
+      "match": "@img/sharp-",
+      "licence": "LGPL-3.0-or-later",
+      "reason": "Prebuilt libvips binaries that ship with the image library as optional platform packages; they are dynamically linked and not modified.",
+      "review": "2027-06-01"
+    },
+    {
+      "match": "gsap",
+      "licence": "Standard 'no charge' licence",
+      "reason": "The vendor's own licence, free for this use; the text is linked from the package.",
+      "review": "2027-06-01"
+    },
+    {
+      "match": "@gsap/",
+      "licence": "SEE LICENSE AT https://gsap.com/standard-license",
+      "reason": "The vendor's own standard licence, same terms as the gsap package already excepted here; the React binding ships under the scoped name.",
+      "review": "2027-06-01"
+    }
+  ]
+}

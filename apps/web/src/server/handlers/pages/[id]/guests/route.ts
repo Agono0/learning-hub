@@ -1,0 +1,79 @@
+/**
+ * Page guests (spec 04 PGS-324, PGS-325).
+ *
+ * GET  /api/pages/[id]/guests?workspaceId= — the workspace guests, each with the pages they reach.
+ * POST /api/pages/[id]/guests?workspaceId=  { email, level, language }
+ *   Invites a guest and grants them this page in the same call. An invite lasts 7 days, and the
+ *   edit level is only offered when the plan allows it.
+ */
+import { z } from 'zod'
+import { countGuestPages, createPageGuest, grantGuestPage, listPageGuests } from '@learning-hub/db'
+import { GUEST_INVITE_TTL_MS, guestBadge, inviteGuest } from '@learning-hub/core/pages/guests'
+import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import {
+  newId,
+  pageAction,
+  pageScope,
+  refuse,
+  routeId,
+  scopedPage,
+  type IdContext,
+} from '../../_collab'
+
+export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  // LH-AUTH: the guest list describes the page's access state, so it is gated at the capability
+  // that governs granting access to the page, not at a read. Whoever can share the page can see
+  // who is on it; a viewer or commenter cannot, and the list is not theirs to read.
+  requirePrincipal(req, { allowMember: true })
+  const pageId = await routeId(ctx)
+  const workspaceId = pageScope(req, 'sharing.invite')
+  return pageAction(() => {
+    scopedPage(pageId, workspaceId)
+    return Response.json({
+      guests: listPageGuests({ workspaceId }).map((guest) => ({
+        ...guest,
+        badge: guestBadge(countGuestPages(guest.id)),
+      })),
+    })
+  })
+})
+
+const bodySchema = z
+  .object({
+    email: z.string().min(3).max(320),
+    level: z.enum(['view', 'comment', 'edit']).default('view'),
+    language: z.enum(['en', 'ar']).default('en'),
+  })
+  .strict()
+
+export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  const principal = requirePrincipal(req, { allowMember: true })
+  const pageId = await routeId(ctx)
+  const workspaceId = pageScope(req)
+  const input = await readJson(req, bodySchema)
+  return pageAction(() => {
+    scopedPage(pageId, workspaceId)
+    const at = Date.now()
+    const result = inviteGuest({
+      id: newId('guest'),
+      email: input.email,
+      level: input.level,
+      planAllowsEdit: true,
+      language: input.language,
+      at,
+    })
+    if (!result.ok) refuse(result.key)
+    const guest = createPageGuest({
+      id: result.invite.id,
+      workspaceId,
+      email: result.invite.email,
+      level: result.invite.level,
+      language: result.invite.language,
+      invitedBy: principal.actorId,
+      expiresAt: at + GUEST_INVITE_TTL_MS,
+    })
+    grantGuestPage({ guestId: guest.id, pageId })
+    return Response.json({ guest, badge: guestBadge(countGuestPages(guest.id)) }, { status: 201 })
+  })
+})

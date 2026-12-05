@@ -1,0 +1,26 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "incremental": false,
+    "skipLibCheck": true,
+    "types": ["node", "vitest/globals"]
+  },
+  "include": [
+    "next-env.d.ts",
+    "src/motion/tokens.ts",
+    "src/motion/surfaces.ts",
+    "src/motion/index.ts",
+    "src/motion/useAmbientPause.ts",
+    "src/motion/MotionSurface.tsx",
+    "src/components/ui/tooltip.tsx",
+    "src/components/ui/popover.tsx",
+    "src/components/ui/dialog.tsx",
+    "src/components/ui/dropdown-menu.tsx",
+    "src/components/ui/alert-dialog.tsx",
+    "app/focus/page.tsx",
+    "tests/motion-tokens.test.ts",
+    "tests/motion-audit.test.ts",
+    "tests/motion-coverage.test.ts"
+  ]
+}

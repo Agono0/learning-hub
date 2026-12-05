@@ -1,0 +1,51 @@
+/**
+ * One graph preset (spec 05.22 KNW-363 rule 6: the modified marker's update action).
+ *
+ * PATCH  /api/graph/presets/[id]?workspaceId=  owner-only edit; on a shared preset the new state
+ *   is what the workspace sees on save (KNW-364 rule 1).
+ * DELETE /api/graph/presets/[id]?workspaceId=  owner-only; copies others made survive (rule 6).
+ */
+import { z } from 'zod'
+import { deleteGraphPreset, getGraphPreset, updateGraphPreset } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+import { routeId, type IdContext } from '../../../pages/_collab'
+import { mapProblem, pageScope } from '../../_shared'
+import { requirePrincipal } from '@/lib/auth'
+
+const bodySchema = z
+  .object({
+    name: z.string().max(200).optional(),
+    filter: z.unknown().optional(),
+    groups: z.unknown().optional(),
+    depth: z.number().int().optional(),
+    direction: z.string().optional(),
+    display: z.record(z.string(), z.unknown()).optional(),
+    layoutSeed: z.string().max(64).nullish(),
+  })
+  .strict()
+
+export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
+  const principal = requirePrincipal(req, { allowMember: true })
+  pageScope(req) // validates the workspace scope like the sibling routes
+  const id = await routeId(ctx)
+  const body = await readJson(req, bodySchema)
+  try {
+    const preset = updateGraphPreset(id, principal.actorId, body)
+    return Response.json({ preset })
+  } catch (err) {
+    mapProblem(err)
+  }
+})
+
+export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
+  const principal = requirePrincipal(req, { allowMember: true })
+  pageScope(req)
+  const id = await routeId(ctx)
+  try {
+    getGraphPreset(id) // 404 before 204, matching the sibling routes
+    deleteGraphPreset(id, principal.actorId)
+    return new Response(null, { status: 204 })
+  } catch (err) {
+    mapProblem(err)
+  }
+})

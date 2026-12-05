@@ -1,0 +1,293 @@
+/**
+ * Learning HUB — Ambient scenes repository (bundle 5, AMB-001.2).
+ *
+ * Scenes are stored as whole documents (core `Scene` schema v1). Every write
+ * goes through `validateScene`, so the 64 KB cap and timer coherence rules
+ * apply no matter which surface saves (scene screen, import, share). Deletes
+ * are soft: a tombstone (`deletedAt`) is what sync propagates.
+ */
+import { and, asc, eq, isNull } from 'drizzle-orm'
+import { BUILTIN_SCENES } from '@learning-hub/core/ambient/builtin-scenes'
+import {
+  SLOT_BOUNDARY_MINUTES,
+  assignSortOrders,
+  moveScene,
+  type SceneSlot,
+  type SlotBoundaries,
+} from '@learning-hub/core/ambient/scene-catalog'
+import { validateScene, type Scene } from '@learning-hub/core/ambient/scene'
+import { scenePrefs, scenes, sceneSlots } from '../schema'
+import { getDb, type LearningHubDB } from '../client'
+import { withTransaction } from '../transaction'
+
+export type SceneRow = typeof scenes.$inferSelect
+
+/** All installed (not deleted) scenes, oldest first so the picker is stable. */
+export function listScenes(database?: LearningHubDB): SceneRow[] {
+  const conn = database ?? getDb()
+  return (
+    conn
+      .select()
+      .from(scenes)
+      .where(isNull(scenes.deletedAt))
+      // Catalog order (AMB-1206): the explicit position first, then creation
+      // time. Every row starts at 0, so an install that was never reordered
+      // keeps exactly the old oldest-first list.
+      .orderBy(asc(scenes.sortOrder), asc(scenes.createdAt))
+      .all()
+  )
+}
+
+/** One scene by id, or undefined when missing or deleted. */
+export function getScene(id: string, database?: LearningHubDB): SceneRow | undefined {
+  const conn = database ?? getDb()
+  return conn
+    .select()
+    .from(scenes)
+    .where(and(eq(scenes.id, id), isNull(scenes.deletedAt)))
+    .get()
+}
+
+/**
+ * Inserts the built-in scenes that are missing (AMB-020.5). Idempotent and
+ * cheap: called from the list route so a fresh database always offers the
+ * two shipped scenes. A built-in the user deleted stays deleted - the row's
+ * tombstone is enough, and re-inserting would undo their choice.
+ */
+export function ensureBuiltinScenes(database?: LearningHubDB): void {
+  const conn = database ?? getDb()
+  const nowIso = new Date().toISOString()
+  for (const scene of BUILTIN_SCENES) {
+    const existing = conn.select().from(scenes).where(eq(scenes.id, scene.id)).get()
+    if (existing) continue
+    conn
+      .insert(scenes)
+      .values({
+        id: scene.id,
+        name: scene.name,
+        document: scene,
+        builtIn: true,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      })
+      .run()
+  }
+}
+
+/**
+ * Validates and upserts a scene document. Returns the validation errors
+ * instead of throwing when the document is invalid, so import and share
+ * flows can show the list to the user (AMB-010 acceptance).
+ */
+export function saveScene(
+  input: unknown,
+  opts: { builtIn?: boolean } = {},
+  database?: LearningHubDB,
+): { ok: true; scene: Scene } | { ok: false; errors: string[] } {
+  const validation = validateScene(input)
+  if (!validation.ok || !validation.scene) {
+    return { ok: false, errors: validation.errors }
+  }
+  const scene = validation.scene
+  const conn = database ?? getDb()
+  const nowIso = new Date().toISOString()
+  conn
+    .insert(scenes)
+    .values({
+      id: scene.id,
+      name: scene.name,
+      document: scene,
+      builtIn: opts.builtIn ?? false,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    })
+    .onConflictDoUpdate({
+      target: scenes.id,
+      // An update clears a previous tombstone: re-saving a deleted scene
+      // restores it, matching how the editor's save button behaves.
+      set: {
+        name: scene.name,
+        document: scene,
+        updatedAt: nowIso,
+        deletedAt: null,
+      },
+    })
+    .run()
+  return { ok: true, scene }
+}
+
+/**
+ * Soft-deletes a scene. Built-in scenes cannot be deleted (the UI hides them
+ * instead); deleting one is a no-op that reports false.
+ */
+export function deleteScene(id: string, database?: LearningHubDB): boolean {
+  const conn = database ?? getDb()
+  const existing = conn.select().from(scenes).where(eq(scenes.id, id)).get()
+  if (!existing || existing.builtIn || existing.deletedAt) return false
+  conn.update(scenes).set({ deletedAt: new Date().toISOString() }).where(eq(scenes.id, id)).run()
+  return true
+}
+
+// ─── Catalog order and time of day (AMB-1203, AMB-1206) ─────────────────────
+
+/**
+ * Writes an explicit catalog order. `ids` is the full list in the order the
+ * user dropped it into; positions are spaced by `SCENE_LIMITS.sortStep` so a
+ * later insert can land between two scenes without renumbering everything.
+ * Unknown ids are ignored, and the whole rewrite is one transaction.
+ */
+export function setSceneOrder(ids: string[], database?: LearningHubDB): void {
+  const conn = database ?? getDb()
+  const order = assignSortOrders(ids)
+  withTransaction((tx) => {
+    for (const [id, sortOrder] of Object.entries(order)) {
+      tx.update(scenes)
+        .set({ sortOrder, updatedAt: new Date().toISOString() })
+        .where(eq(scenes.id, id))
+        .run()
+    }
+  }, conn)
+}
+
+/**
+ * Moves one scene to a new position and returns the resulting id order. The
+ * move is computed by the pure `moveScene` helper so the picker, the API and
+ * the tests agree on clamping and on unknown ids.
+ */
+export function moveSceneTo(id: string, toIndex: number, database?: LearningHubDB): string[] {
+  const conn = database ?? getDb()
+  const current = listScenes(conn).map((row) => row.id)
+  const next = moveScene(current, id, toIndex)
+  setSceneOrder(next, conn)
+  return next
+}
+
+/** Records that the user opened a scene, for the picker's recent row. */
+export function touchScene(
+  id: string,
+  at: string = new Date().toISOString(),
+  database?: LearningHubDB,
+): void {
+  const conn = database ?? getDb()
+  conn.update(scenes).set({ lastUsedAt: at }).where(eq(scenes.id, id)).run()
+}
+
+/** The scene bound to each part of the day, `null` when the slot is empty. */
+export function listSceneSlots(database?: LearningHubDB): Record<SceneSlot, string | null> {
+  const conn = database ?? getDb()
+  const out: Record<SceneSlot, string | null> = {
+    morning: null,
+    day: null,
+    evening: null,
+    night: null,
+  }
+  for (const row of conn.select().from(sceneSlots).all()) {
+    if (
+      row.slot === 'morning' ||
+      row.slot === 'day' ||
+      row.slot === 'evening' ||
+      row.slot === 'night'
+    ) {
+      out[row.slot] = row.sceneId ?? null
+    }
+  }
+  return out
+}
+
+/**
+ * Binds one scene to a part of the day, or clears the slot with `null`. The
+ * scene is not required to exist: a slot may point at a scene the user is
+ * about to restore, and the resolver falls back while it does not.
+ */
+/**
+ * Where each part of the day starts, in minutes from local midnight
+ * (AMB-1203 rule 1). A slot with no stored row keeps the core default, so a
+ * database written before migration 325 reads exactly as it behaved before.
+ */
+export function listSceneSlotBoundaries(database?: LearningHubDB): SlotBoundaries {
+  const conn = database ?? getDb()
+  const out: SlotBoundaries = { ...SLOT_BOUNDARY_MINUTES }
+  for (const row of conn.select().from(sceneSlots).all()) {
+    if (
+      row.slot === 'morning' ||
+      row.slot === 'day' ||
+      row.slot === 'evening' ||
+      row.slot === 'night'
+    ) {
+      if (Number.isInteger(row.startMinute)) out[row.slot] = row.startMinute
+    }
+  }
+  return out
+}
+
+/**
+ * Moves one boundary. The caller validates the whole set first
+ * (`slotBoundariesValid`), because one value is only meaningful against the
+ * other three: the day must keep running morning, day, evening, night.
+ */
+export function setSceneSlotBoundary(
+  slot: SceneSlot,
+  startMinute: number,
+  database?: LearningHubDB,
+): void {
+  const conn = database ?? getDb()
+  const nowIso = new Date().toISOString()
+  conn
+    .insert(sceneSlots)
+    .values({ slot, sceneId: null, startMinute, updatedAt: nowIso })
+    .onConflictDoUpdate({ target: sceneSlots.slot, set: { startMinute, updatedAt: nowIso } })
+    .run()
+}
+
+export function setSceneSlot(
+  slot: SceneSlot,
+  sceneId: string | null,
+  database?: LearningHubDB,
+): void {
+  const conn = database ?? getDb()
+  const nowIso = new Date().toISOString()
+  conn
+    .insert(sceneSlots)
+    .values({ slot, sceneId, updatedAt: nowIso })
+    .onConflictDoUpdate({ target: sceneSlots.slot, set: { sceneId, updatedAt: nowIso } })
+    .run()
+}
+
+/**
+ * Scene ids the user hid from the list (spec 08 AMB-14100). Ordered by the time
+ * of the write so a caller that only needs the set does not pay for a sort the
+ * list already knows how to do.
+ */
+export function listHiddenSceneIds(database?: LearningHubDB): string[] {
+  const conn = database ?? getDb()
+  return conn
+    .select({ id: scenePrefs.sceneId })
+    .from(scenePrefs)
+    .where(eq(scenePrefs.hidden, true))
+    .orderBy(asc(scenePrefs.updatedAt))
+    .all()
+    .map((row) => row.id)
+}
+
+/**
+ * Hides or shows one scene (AMB-14100, AMB-14102). One upsert per scene, so the
+ * last write wins across devices without a conflict to resolve (AMB-14103 rule
+ * 3) and a repeat of the same write changes nothing the user can see (rule 7).
+ * The scene row itself is untouched: hiding never removes, renames or reorders.
+ */
+export function setSceneHidden(
+  sceneId: string,
+  hidden: boolean,
+  database?: LearningHubDB,
+): boolean {
+  const conn = database ?? getDb()
+  const existing = getScene(sceneId, conn)
+  if (!existing) return false
+  const nowIso = new Date().toISOString()
+  conn
+    .insert(scenePrefs)
+    .values({ sceneId, hidden, updatedAt: nowIso })
+    .onConflictDoUpdate({ target: scenePrefs.sceneId, set: { hidden, updatedAt: nowIso } })
+    .run()
+  return true
+}

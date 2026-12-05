@@ -1,0 +1,111 @@
+/** Migrations 409 and 410 and the platform intake repository. */
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { MIGRATIONS, assertMigrationOrder } from '../src/migrations'
+import { SKIP_TABLES } from '../src/sync'
+import { initDb, platformIntakeRepo as repo, setDb, type LearningHubDB } from '../src/index'
+
+let db: LearningHubDB
+const t0 = new Date('2026-12-01T10:00:00Z')
+
+beforeEach(async () => {
+  db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'pi-')), 'db.sqlite') })
+  setDb(db)
+})
+
+describe('409 and 410 registration', () => {
+  it('registers once each, inside the lane block, in strict order', () => {
+    expect(() => assertMigrationOrder(MIGRATIONS)).not.toThrow()
+    for (const id of [409, 410]) expect(MIGRATIONS.filter((m) => m.id === id)).toHaveLength(1)
+    const ids = MIGRATIONS.map((m) => m.id)
+    expect(ids.indexOf(410)).toBe(ids.indexOf(409) + 1)
+  })
+
+  it('keeps both tables device-local', () => {
+    expect(SKIP_TABLES.has('platform_intake_log')).toBe(true)
+    expect(SKIP_TABLES.has('import_manifests')).toBe(true)
+  })
+})
+
+describe('intake log', () => {
+  it('records reason codes and lists newest first', () => {
+    repo.recordIntakeEvent(
+      { kind: 'deep_link', outcome: 'rejected', reason: 'unknown_action' },
+      { db, now: t0 },
+    )
+    repo.recordIntakeEvent(
+      { kind: 'share', outcome: 'rejected', reason: 'too_large', platform: 'android' },
+      { db, now: t0 },
+    )
+    const rows = repo.listIntakeEvents({ db })
+    expect(rows.map((r) => r.reason)).toEqual(['too_large', 'unknown_action'])
+    expect(rows[0]?.platform).toBe('android')
+  })
+
+  it('totals by kind, outcome and reason and counts a dropped flood once', () => {
+    repo.recordIntakeEvent(
+      { kind: 'deep_link', outcome: 'dropped', reason: 'rate_limited', count: 40 },
+      { db },
+    )
+    repo.recordIntakeEvent(
+      { kind: 'deep_link', outcome: 'rejected', reason: 'unknown_action' },
+      { db },
+    )
+    repo.recordIntakeEvent(
+      { kind: 'deep_link', outcome: 'rejected', reason: 'unknown_action' },
+      { db },
+    )
+    const totals = repo.intakeTotals({ db })
+    expect(totals[0]).toMatchObject({ reason: 'rate_limited', total: 40 })
+    expect(totals.find((t) => t.reason === 'unknown_action')?.total).toBe(2)
+  })
+
+  it('trims to the cap and clears', () => {
+    for (let i = 0; i < repo.INTAKE_LOG_CAP + 15; i++) {
+      repo.recordIntakeEvent({ kind: 'import', outcome: 'failed', reason: 'malformed' }, { db })
+    }
+    expect(repo.listIntakeEvents({ db, limit: 1000 })).toHaveLength(repo.INTAKE_LOG_CAP)
+    expect(repo.clearIntakeLog({ db })).toBe(repo.INTAKE_LOG_CAP)
+    expect(repo.listIntakeEvents({ db })).toEqual([])
+  })
+})
+
+describe('import manifests', () => {
+  it('saves, updates and finds the unfinished batch for the resume prompt', () => {
+    repo.saveImportManifest('b1', '{"v":1}', '2026-12-01T09:00:00Z', false, { db, now: t0 })
+    expect(repo.latestUnfinishedManifest({ db })?.batchId).toBe('b1')
+    repo.saveImportManifest('b1', '{"v":2}', '2026-12-01T09:00:00Z', true, { db, now: t0 })
+    const row = repo.getImportManifest('b1', { db })
+    expect(row?.manifest).toBe('{"v":2}')
+    expect(row?.finishedAt).toBe(t0.toISOString())
+    expect(repo.latestUnfinishedManifest({ db })).toBeUndefined()
+  })
+
+  it('keeps the first finish time and trims finished batches but never unfinished ones', () => {
+    repo.saveImportManifest('open', '{}', '2026-12-01T00:00:00Z', false, { db })
+    for (let i = 0; i < repo.FINISHED_MANIFEST_CAP + 3; i++) {
+      repo.saveImportManifest(
+        `done-${i}`,
+        '{}',
+        `2026-12-01T01:${String(i).padStart(2, '0')}:00Z`,
+        true,
+        {
+          db,
+          now: new Date(t0.getTime() + i * 1000),
+        },
+      )
+    }
+    const all = repo.listImportManifests({ db })
+    expect(all.filter((r) => r.finishedAt !== null)).toHaveLength(repo.FINISHED_MANIFEST_CAP)
+    expect(all.some((r) => r.batchId === 'open')).toBe(true)
+    expect(all.some((r) => r.batchId === 'done-0')).toBe(false)
+  })
+
+  it('discards a batch', () => {
+    repo.saveImportManifest('b2', '{}', '2026-12-01T09:00:00Z', false, { db })
+    expect(repo.discardImportManifest('b2', { db })).toBe(true)
+    expect(repo.discardImportManifest('b2', { db })).toBe(false)
+  })
+})

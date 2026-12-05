@@ -1,0 +1,221 @@
+/**
+ * /api/cards — browse cards (filters: deck, tags, FSRS state) and create cards
+ * with a Wozniak linter pass (lint results come back for the editor panel).
+ */
+import { and, eq, desc, inArray, sql, type SQL } from 'drizzle-orm'
+import { z } from 'zod'
+import { db, cards, withTransaction, MAX_ROW_LIMIT, rowLimit } from '@learning-hub/db'
+import { eventBus } from '@learning-hub/core'
+import { lintCard, validateCardContent, type LintResult } from '@learning-hub/core'
+import { cardPreviewText, sortCardsByText } from '@learning-hub/core'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+const CARD_FORMATS = [
+  'basic',
+  'cloze',
+  'mcq',
+  'typein',
+  'occlusion',
+  'proof_step',
+  'grammar',
+  'matching',
+] as const
+
+const isoTimestamp = z
+  .string()
+  .refine((v) => !Number.isNaN(Date.parse(v)), 'must be an ISO date string')
+
+const createCardSchema = z.object({
+  deckId: z.number().int().positive('deckId required'),
+  type: z.enum(CARD_FORMATS, { message: 'type required' }),
+  // zod v4 makes z.unknown() keys required — .optional() keeps content omitted-able
+  content: z.unknown().optional(),
+  tags: z.array(z.string()).optional(),
+  source: z.string().nullable().optional(),
+  noteId: z.number().int().positive().nullable().optional(),
+  bulletId: z.number().int().positive().nullable().optional(),
+  skillId: z.number().int().positive().nullable().optional(),
+  due: isoTimestamp.optional(), // optional backdating (bulk imports)
+})
+
+const bulkCardItemSchema = z.object({
+  type: z.enum(CARD_FORMATS).optional(),
+  content: z.unknown().optional(),
+  tags: z.array(z.string()).optional(),
+  source: z.string().nullable().optional(),
+})
+
+const bulkSchema = z.object({
+  deckId: z.number().int().positive('deckId required'),
+  items: z.array(bulkCardItemSchema).min(1, 'items required'),
+})
+
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const url = new URL(req.url)
+  const deckId = url.searchParams.get('deckId')
+  const tags = url.searchParams.get('tags') // comma-separated; card must contain all
+  const state = url.searchParams.get('state') // 0 new | 1 learning | 2 review | 3 relearning
+  // Text order (spec 10.40 LCL-001): `sort=text` orders by the card's own text under the
+  // reader's collation; anything else keeps the newest-first list.
+  const sortKey = url.searchParams.get('sort') === 'text' ? 'text' : 'created'
+  const direction = url.searchParams.get('dir') === 'asc' ? 'asc' : 'desc'
+  const locale = url.searchParams.get('locale') || 'en'
+  // Clamp: a negative value is SQLite's "no limit" and NaN binds as NULL, either of
+  // which bypassed the 500-row cap. Invalid (non-finite / negative) falls back to the default.
+  const rawLimit = Number(url.searchParams.get('limit') ?? 200)
+  const limit =
+    Number.isFinite(rawLimit) && rawLimit >= 0 ? Math.min(Math.floor(rawLimit), 500) : 200
+  const rawOffset = Number(url.searchParams.get('offset') ?? 0)
+  const offset = Number.isFinite(rawOffset) && rawOffset > 0 ? Math.floor(rawOffset) : 0
+
+  const filters: SQL[] = []
+  if (deckId) filters.push(eq(cards.deckId, Number(deckId)))
+  if (state !== null && state !== '') filters.push(eq(cards.state, Number(state)))
+  // Tag filtering happens in SQL, not after the limit: filtering the fetched page in memory
+  // meant a tag search only ever looked at the newest `limit` cards, so a matching card older
+  // than that page never came back, and the read pulled whole rows it then threw away.
+  if (tags) {
+    const wanted = tags
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean)
+    for (const tag of wanted) {
+      filters.push(
+        sql`exists (select 1 from json_each(${cards.tags}) where json_each.value = ${tag})`,
+      )
+    }
+  }
+
+  // A text order has to see the whole filtered set before it can page it, so it reads up to
+  // the row guard's ceiling and says when it hit it; the created order keeps the small read.
+  const readLimit = sortKey === 'text' ? rowLimit(MAX_ROW_LIMIT, MAX_ROW_LIMIT) : limit + offset
+  let rows = await db
+    .select()
+    .from(cards)
+    .where(filters.length ? and(...filters) : undefined)
+    .orderBy(desc(cards.createdAt))
+    .limit(readLimit)
+
+  const total = rows.length
+  const truncated = sortKey === 'text' && total >= MAX_ROW_LIMIT
+
+  if (sortKey === 'text') {
+    const ordered = sortCardsByText(
+      rows.map((row) => ({ row, id: row.id, text: cardPreviewText(row.type, row.content) ?? '' })),
+      { locale, direction, primary: locale.toLowerCase().startsWith('ar') ? 'arabic' : 'latin' },
+    )
+    rows = ordered.slice(offset, offset + limit).map((entry) => entry.row)
+  } else {
+    rows = rows.slice(offset, offset + limit)
+  }
+
+  return Response.json({ cards: rows, sort: { key: sortKey, dir: direction }, total, truncated })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const body = await readJson(req, createCardSchema)
+  const validated = validateCardContent(body.type, body.content)
+  if (!validated.ok) {
+    return Response.json({ error: 'invalid content', issues: validated.errors }, { status: 400 })
+  }
+
+  const [card] = await db
+    .insert(cards)
+    .values({
+      deckId: body.deckId,
+      type: body.type,
+      content: validated.data,
+      tags: body.tags ?? [],
+      source: body.source ?? null,
+      noteId: body.noteId ?? null,
+      bulletId: body.bulletId ?? null,
+      skillId: body.skillId ?? null,
+      due: body.due ?? new Date().toISOString(),
+    })
+    .returning()
+
+  eventBus.emit('card.created', { deckId: body.deckId, count: 1 })
+
+  // Wozniak lint against same-deck siblings (informational, never blocks)
+  const siblings = await db
+    .select()
+    .from(cards)
+    .where(and(eq(cards.deckId, body.deckId), sql`${cards.id} != ${card!.id}`))
+    .limit(100)
+  const lint: LintResult[] = lintCard(
+    {
+      id: card!.id,
+      deckId: card!.deckId,
+      type: card!.type,
+      content: card!.content,
+      source: card!.source,
+      tags: card!.tags,
+    },
+    siblings,
+  )
+
+  return Response.json({ ok: true, card, lint }, { status: 201 })
+})
+
+/** Bulk create (paste import) — POST /api/cards?bulk=1 with { deckId, items: [...] }. */
+export const PUT = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const url = new URL(req.url)
+  if (url.searchParams.get('bulk') !== '1') {
+    throw new ApiError(400, 'unsupported')
+  }
+  const body = await readJson(req, bulkSchema)
+  const created: number[] = []
+  const rejected: { index: number; issues: string[] }[] = []
+  const due = new Date().toISOString()
+
+  // One atomic paste-import: either every valid item lands or none does.
+  withTransaction((tx) => {
+    for (let i = 0; i < body.items.length; i++) {
+      const item = body.items[i]!
+      const validated = validateCardContent(item.type ?? 'basic', item.content)
+      if (!validated.ok) {
+        rejected.push({ index: i, issues: validated.errors })
+        continue
+      }
+      const [card] = tx
+        .insert(cards)
+        .values({
+          deckId: body.deckId,
+          type: item.type ?? 'basic',
+          content: validated.data,
+          tags: item.tags ?? [],
+          source: item.source ?? 'paste',
+          due,
+        })
+        .returning()
+        .all()
+      created.push(card!.id)
+    }
+  })
+
+  if (created.length > 0) {
+    eventBus.emit('card.created', { deckId: body.deckId, count: created.length })
+  }
+
+  return Response.json(
+    { ok: true, created: created.length, cardIds: created, rejected },
+    { status: 201 },
+  )
+})
+
+/** DELETE /api/cards?ids=1,2,3 — bulk delete used by the browser view. */
+export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const url = new URL(req.url)
+  const ids = (url.searchParams.get('ids') ?? '')
+    .split(',')
+    .map((v) => Number(v.trim()))
+    .filter((v) => Number.isInteger(v) && v > 0)
+  if (ids.length === 0) throw new ApiError(400, 'ids required')
+  await db.delete(cards).where(inArray(cards.id, ids))
+  return Response.json({ ok: true, deleted: ids.length })
+})

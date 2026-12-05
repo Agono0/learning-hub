@@ -1,0 +1,37 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": false },
+  "files": {
+    "includes": [
+      "apps/**/*.{ts,tsx,js,jsx,mjs,cjs}",
+      "packages/**/*.{ts,tsx,js,jsx,mjs,cjs}",
+      "scripts/**/*.{ts,tsx,js,jsx,mjs,cjs}",
+      "tests/**/*.{ts,tsx,js,jsx,mjs,cjs}",
+      "plugins/**/*.{ts,tsx,js,jsx,mjs,cjs}",
+      "curricula/**/*.{ts,tsx,js,jsx,mjs,cjs}",
+      "*.{ts,mjs,cjs,js}",
+      "!**/node_modules/**",
+      "!**/dist/**",
+      "!**/coverage/**",
+      "!**/.next/**",
+      "!**/.next-tauri/**",
+      "!apps/web/public/vendor/**",
+      "!apps/web/render-preview/bundle.js",
+      "!apps/web/render-preview/**/*-bundle.js",
+      "!apps/native/src-tauri/**",
+      "!.husky/**"
+    ]
+  },
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "none",
+      "correctness": {
+        "useExhaustiveDependencies": "error",
+        "useHookAtTopLevel": "error"
+      }
+    }
+  }
+}

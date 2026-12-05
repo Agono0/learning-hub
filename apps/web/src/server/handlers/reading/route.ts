@@ -1,0 +1,211 @@
+/**
+ * /api/reading — source library + file/text ingest.
+ * POST accepts multipart/form-data (PDF → unpdf, EPUB → extractEpubBytes,
+ * Markdown/TXT → UTF-8 text) or JSON { title, kind, content, url }.
+ */
+import { queryId } from '@/lib/query-params'
+import { z } from 'zod'
+import { extractEpubBytes } from '@learning-hub/core'
+import {
+  createSource,
+  deleteSource,
+  listSourceLibrary,
+  listSources,
+  readingStateRepo,
+} from '@learning-hub/db'
+import { codedHtmlLimit } from './_codes-html'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { outlineFromPdf, type PdfOutlineSource } from '@/server/pdf-outline'
+import { persistImportedBook } from '@/server/reading-book'
+import { configuredRecognizer, runRecognition, seedNativeLayers } from '@/server/page-text-layers'
+
+/** Upload cap per file, matching the 50 MB apkg import contract. */
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024
+
+const pasteSourceSchema = z.object({
+  title: z.string().trim().min(1, 'title and content required'),
+  kind: z.enum(['pdf', 'epub', 'article', 'paste', 'youtube', 'markdown']).optional(),
+  content: z.string().trim().min(1, 'title and content required'),
+  url: z.string().optional(),
+  priority: z.number().int().min(0).max(100).optional(),
+})
+
+const libraryQuerySchema = z.object({
+  q: z.string().trim().max(200).default(''),
+  kind: z.enum(['all', 'pdf', 'epub', 'article', 'paste', 'youtube', 'markdown']).default('all'),
+  status: z.enum(['all', 'queued', 'reading', 'done']).default('all'),
+  limit: z.coerce.number().int().min(1).max(100).default(24),
+  offset: z.coerce.number().int().min(0).max(100000).default(0),
+})
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const params = new URL(req.url).searchParams
+  const scoped = ['q', 'kind', 'status', 'limit', 'offset'].some((key) => params.has(key))
+  if (!scoped) return Response.json({ sources: listSources({ limit: 200 }) })
+  const parsed = libraryQuerySchema.safeParse(Object.fromEntries(params))
+  if (!parsed.success)
+    throw new ApiError(
+      400,
+      'Invalid Reading library query, filter or page bounds',
+      undefined,
+      'invalid_query',
+    )
+  const { q, ...scope } = parsed.data
+  return Response.json({
+    ...listSourceLibrary({ ...scope, query: q }),
+    scope: { query: q, kind: scope.kind, status: scope.status },
+  })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const contentType = req.headers.get('content-type') ?? ''
+
+  if (contentType.includes('multipart/form-data')) {
+    // Refuse before buffering the multipart body when the client declares an oversized one.
+    const declared = Number(req.headers.get('content-length'))
+    if (Number.isFinite(declared) && declared > MAX_UPLOAD_BYTES + 1024 * 1024) {
+      throw new ApiError(413, 'file exceeds the 50MB upload limit', undefined, 'file_too_large')
+    }
+    let form: FormData
+    try {
+      form = await req.formData()
+    } catch {
+      throw new ApiError(400, 'malformed multipart form data', undefined, 'malformed_form')
+    }
+    const file = form.get('file')
+    if (!(file instanceof File))
+      return Response.json({ error: 'file required', code: 'file_required' }, { status: 400 })
+    if (file.size > MAX_UPLOAD_BYTES) {
+      throw new ApiError(413, 'file exceeds the 50MB upload limit', undefined, 'file_too_large')
+    }
+    const rawName = file.name.toLowerCase()
+    const customTitle = String(form.get('title') ?? '').trim()
+    const priority = Math.min(100, Math.max(0, Number(form.get('priority') ?? 50) || 50))
+
+    if (rawName.endsWith('.pdf')) {
+      const title = customTitle || file.name.replace(/\.pdf$/i, '')
+      const { extractText, getDocumentProxy } = await import('unpdf')
+      const buffer = new Uint8Array(await file.arrayBuffer())
+      const pdf = await getDocumentProxy(buffer)
+      const merged = await extractText(pdf, { mergePages: true })
+      const text = merged.text
+      const source = createSource({ kind: 'pdf', title, content: text, priority })
+      // Page by page as well, so the reader can navigate, search and remember a position in this file. A
+      // page whose layer is empty is stored as image only, which is what the reader offers OCR for.
+      const perPage = await extractText(pdf, { mergePages: false })
+      const pages = Array.isArray(perPage.text) ? perPage.text : []
+      const saved =
+        pages.length > 0
+          ? readingStateRepo.savePages(
+              source.id,
+              pages.map((pageText, i) => ({ page: i + 1, text: pageText, words: null })),
+            )
+          : 0
+      // The text layer the file already carries, stored per page so the reader searches it. A scan has none
+      // to store; recognition for those pages runs only when a recognizer is configured (none is today).
+      const layers = seedNativeLayers(
+        source.id,
+        pages.map((pageText, i) => ({ page: i + 1, text: pageText })),
+      )
+      const recognition = await runRecognition({
+        documentId: source.id,
+        language: 'en',
+        recognizer: configuredRecognizer(),
+      })
+      // The file's own outline, copied in once so the panel can show it above the reader's own bookmarks.
+      const outlineNodes = await outlineFromPdf(pdf as unknown as PdfOutlineSource)
+      if (outlineNodes.length > 0) {
+        readingStateRepo.saveOutline({
+          documentId: source.id,
+          nodes: outlineNodes,
+          pageCount: merged.totalPages,
+        })
+      }
+      return Response.json({
+        ok: true,
+        source,
+        characters: text.length,
+        pages: saved,
+        pageCount: merged.totalPages,
+        outlineNodes: outlineNodes.length,
+        textLayers: layers,
+        recognition: recognition.status,
+      })
+    }
+
+    if (rawName.endsWith('.epub')) {
+      const buffer = new Uint8Array(await file.arrayBuffer())
+      let extracted: ReturnType<typeof extractEpubBytes>
+      try {
+        extracted = extractEpubBytes(buffer)
+      } catch (err) {
+        throw (
+          codedHtmlLimit(err) ??
+          new ApiError(
+            400,
+            err instanceof Error ? err.message : 'invalid EPUB file',
+            undefined,
+            'invalid_epub',
+          )
+        )
+      }
+      const title = customTitle || extracted.title || file.name.replace(/\.epub$/i, '')
+      const source = createSource({
+        kind: 'epub',
+        title,
+        content: extracted.content,
+        priority,
+      })
+      // The book is stored chapter by chapter so the reader can be opened again without re-parsing the file.
+      const persisted = persistImportedBook(source, extracted)
+      return Response.json({
+        ok: true,
+        source,
+        chapters: persisted.chapters,
+        direction: persisted.direction,
+        characters: extracted.content.length,
+      })
+    }
+
+    if (rawName.endsWith('.md') || rawName.endsWith('.markdown') || rawName.endsWith('.txt')) {
+      const text = (await file.text()).trim()
+      if (!text)
+        throw new ApiError(400, 'uploaded text file is empty', undefined, 'empty_text_file')
+      const title = customTitle || file.name.replace(/\.(md|markdown|txt)$/i, '')
+      const kind = rawName.endsWith('.txt') ? 'paste' : 'markdown'
+      const source = createSource({ kind, title, content: text, priority })
+      return Response.json({ ok: true, source, characters: text.length })
+    }
+
+    return Response.json(
+      {
+        error: 'supported file types: .pdf, .epub, .md, .markdown, .txt',
+        code: 'unsupported_file_type',
+      },
+      { status: 400 },
+    )
+  }
+
+  const body = await readJson(req, pasteSourceSchema)
+  const source = createSource({
+    kind: body.kind ?? 'paste',
+    title: body.title,
+    content: body.content,
+    url: body.url ?? null,
+    priority: body.priority ?? 50,
+  })
+  return Response.json({ ok: true, source })
+})
+
+export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const url = new URL(req.url)
+  const id = queryId(url.searchParams, 'id')
+  if (id === null)
+    return Response.json({ error: 'id required', code: 'id_required' }, { status: 400 })
+
+  deleteSource(id)
+  return Response.json({ ok: true })
+})

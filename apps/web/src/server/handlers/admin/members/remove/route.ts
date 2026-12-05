@@ -1,0 +1,61 @@
+/**
+ * POST /api/admin/members/remove — remove a member with an explicit branch
+ * for their private pages (ADX-003, spec 15.4): transfer to a named
+ * recipient, archive to the workspace archive, or delete. No branch is
+ * preselected (rule 1); the seat frees at removal (ENT-004 rule 6).
+ */
+import { z } from 'zod'
+import {
+  applyMembershipChangeToSessions,
+  readWorkspaceAccessRevision,
+  removeMember,
+  workspaceLabel,
+} from '@learning-hub/db'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
+import { emitAccessChanged } from '@/server/handlers/workspace/access/events'
+
+const bodySchema = z.object({
+  workspaceId: z.string().trim().min(1).max(200),
+  actorId: z.string().trim().min(1).max(200),
+  memberId: z.string().trim().min(1).max(200),
+  branch: z.enum(['transfer', 'archive', 'delete']).nullable(),
+  transferRecipientId: z.string().trim().min(1).max(200).optional(),
+  /** PRM-103: the principal that takes over the member's content, whatever the branch. */
+  reassignTo: z.string().trim().min(1).max(200).optional(),
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  const body = await readJson(req, bodySchema)
+  assertMemberClaim(principal, body.workspaceId, body.actorId)
+  if (body.reassignTo === body.memberId) {
+    throw new ApiError(400, 'content cannot be reassigned to the member being removed')
+  }
+  const result = removeMember(body)
+  // PRM-355 rule 2: a removal ends that person's sessions in this workspace at once, and the
+  // sign-out line names the workspace. Sessions bound to other workspaces stay (rule 3).
+  const sessions = applyMembershipChangeToSessions({
+    actorId: body.memberId,
+    workspaceId: body.workspaceId,
+    workspaceName: workspaceLabel(body.workspaceId) ?? body.workspaceId,
+    change: 'removal',
+  })
+  // PRM-102 rules 3 and 4: the removal already bumped the revision and revoked the sessions;
+  // the event is what makes an open tab re-read and land on the refused state.
+  void emitAccessChanged(
+    body.workspaceId,
+    {
+      memberId: body.memberId,
+      role: null,
+      change: 'removed',
+      revision: readWorkspaceAccessRevision(body.workspaceId),
+    },
+    new URL(req.url).hostname,
+  )
+  return Response.json({
+    ...result,
+    sessionsRevoked: sessions.revoked.length,
+    noticeKey: sessions.noticeKey,
+  })
+})

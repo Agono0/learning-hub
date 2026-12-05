@@ -1,0 +1,48 @@
+{
+  "name": "@learning-hub/ai-adapters",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Learning HUB AI provider adapters: AI SDK factories for anthropic/openai/openai-compatible/ollama plus a custom-endpoint HTTP provider, all registered into @learning-hub/core's provider registry at import time",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "ai",
+    "ai-sdk",
+    "provider-registry",
+    "learning"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Agono0/learning-hub.git"
+  },
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "publishConfig": {
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "bun run clean && tsc -p tsconfig.build.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "typecheck": "node ../../scripts/tsc-native.mjs -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.105",
+    "@ai-sdk/google": "^4.0.121",
+    "@ai-sdk/openai": "^4.0.118",
+    "@ai-sdk/openai-compatible": "^3.0.92",
+    "@learning-hub/core": "*",
+    "ai": "^7.0.173",
+    "zod": "^4.6.7"
+  }
+}

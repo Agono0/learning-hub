@@ -1,0 +1,15 @@
+export const ar: Record<string, string> = {
+  'resume.progress': 'تمت قراءة {percent} بالمئة',
+  'resume.resumed': 'استُئنف عند {percent} بالمئة',
+  'resume.estimated': 'الموضع تقديري: تغيّر النص منذ آخر قراءة.',
+  'resume.startOver': 'ابدأ من جديد',
+  'resume.finished': 'مكتمل',
+  'resume.unfinished': 'غير مكتمل',
+  'resume.conflict.title': 'جهازان في موضعين مختلفين من هذا المستند.',
+  'resume.conflict.keep': 'افتح هنا',
+  'resume.recent.empty': 'لم تقرأ شيئًا بعد.',
+  'resume.recent.pin': 'ثبّت في الأعلى',
+  'resume.recent.remove': 'أزل من هذه القائمة',
+  'resume.history.off': 'سجل القراءة متوقف.',
+  'resume.card.dismiss': 'أخفِ لليوم',
+}

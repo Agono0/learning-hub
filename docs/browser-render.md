@@ -1,0 +1,51 @@
+# Rendering a component in a real browser
+
+`scripts/browser-render.mjs` renders a component from this tree in real Chromium, presses real keys, and exits non-zero when what a person would see or feel stops being true. It exists because two questions an RTL or keyboard fix turns on cannot be answered in the DOM test environment:
+
+- **Which way does this text run?** happy-dom returns `ltr` for everything, including an element with an explicit `dir="rtl"`, so a test there has to stub the answer.
+- **Did the box scroll?** happy-dom has no layout: `scrollHeight` and `scrollTop` stay 0, so a PageDown cannot be measured at all.
+
+Both are answered in Chromium with nothing stubbed.
+
+## Running it
+
+```bash
+npx playwright install chromium          # once per box
+node scripts/browser-render.mjs apps/web/tests/browser/windowed-list-keyboard.mjs
+```
+
+`npm run browser:render -- <spec>` does the same thing. Several specs can be passed in one run. `--out DIR` moves the screenshots (default `.artifacts/browser-render/`, gitignored) and `--headed` shows the window.
+
+**What the install costs, measured on a 2 GB Linux box:** 125.7 MB for the headless shell, about 14 seconds. No sudo, no display, no system libraries missing. Node 22. `@playwright/test` is already a devDependency of `apps/web`; only the browser binary has to be fetched.
+
+## Writing a spec
+
+A spec is a module with a default export. `entry` is a component file path from the repo root; it renders into `#root`.
+
+```js
+export default {
+  entry: 'apps/web/tests/browser/entries/windowed-list.tsx',
+  viewport: { width: 1000, height: 600 },
+  steps: [
+    {
+      name: 'PageDown scrolls the list and focus stays on it',
+      run: async ({ page, check }) => {
+        await page.keyboard.press('PageDown')
+        const top = await page.evaluate(() => document.querySelector('[role="list"]').scrollTop)
+        check(top > 0, `scrollTop stayed at ${top}`)
+      },
+    },
+  ],
+}
+```
+
+`check(condition, message)` records a failure and keeps going, so one run reports every broken assertion rather than the first. Each step gets a screenshot, pass or fail, and a console error on the page counts as a failure too. The process exits 1 if anything failed.
+
+Two examples ship with it: `apps/web/tests/browser/table-block-direction.mjs` (an Arabic cell's arrow keys in a right-to-left table) and `apps/web/tests/browser/windowed-list-keyboard.mjs` (the task list scrolling from the keyboard).
+
+## What it does not prove
+
+- **Not how a page looks.** The harness does not load the app's Tailwind stylesheet. Layout, CSS direction and key handling are real; the styling is not. It is evidence about behaviour, not about appearance. Do not read a screenshot from it as a design review.
+- **Not translated.** Entries pass `t = (key) => key`, so the toolbar in a screenshot reads `editor.block.table.deleteCol`. That is the harness having no translator, not a missing catalog entry. Do not file a bug about untranslated buttons.
+- **Not the whole app.** It renders one component, not a route. Booting the app itself is a different job: `next dev` compiling `/tasks` is killed on a 2 GB box (the log stops at "Compiling /tasks ..." with no error and the process is gone), so a full page render needs a production build and enough memory.
+- **Not a CI gate.** Nothing runs this automatically.

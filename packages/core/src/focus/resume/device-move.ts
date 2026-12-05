@@ -1,0 +1,61 @@
+/**
+ * Resuming a session on another device (spec 08 file 29, AMB-2902). A move,
+ * never a copy: the timer position travels, the scene and sound stay local.
+ */
+
+/** Rule 1 and rule 6: a move never loses more than this much, and it shows up within it. */
+export const MOVE_WINDOW_SECONDS = 15
+
+/** Rule 3: everything that travels with a session to another device. */
+export interface MovedSession {
+  elapsedSeconds: number
+  subject: string | null
+  breakIntervalMin: number
+  breakLengthMin: number | null
+}
+
+/** Rule 3: what stays on the device that receives the move. */
+export const LOCAL_TO_DEVICE = ['sceneId', 'sceneName', 'soundSummary', 'volumePct'] as const
+
+export function movedSession(input: {
+  elapsedSeconds: number
+  subject: string | null
+  breakIntervalMin: number
+  breakLengthMin: number | null
+}): MovedSession {
+  return {
+    elapsedSeconds: Math.max(0, Math.floor(input.elapsedSeconds)),
+    subject: input.subject,
+    breakIntervalMin: input.breakIntervalMin,
+    breakLengthMin: input.breakLengthMin,
+  }
+}
+
+/** Rule 4: the new device's break settings win for the rest of the session, stated once. */
+export function reconcileBreaks(
+  incoming: { breakIntervalMin: number; breakLengthMin: number | null },
+  local: { breakIntervalMin: number; breakLengthMin: number | null },
+): { breakIntervalMin: number; breakLengthMin: number | null; note: string | null } {
+  const differs =
+    incoming.breakIntervalMin !== local.breakIntervalMin ||
+    incoming.breakLengthMin !== local.breakLengthMin
+  return {
+    breakIntervalMin: local.breakIntervalMin,
+    breakLengthMin: local.breakLengthMin,
+    note: differs ? 'Breaks on this device are used for the rest of this session.' : null,
+  }
+}
+
+/** Rule 2 and rule 5: a move stops the first device, which says only that it moved. */
+export function afterMove(): { firstDevice: 'stopped'; note: string; runningDevices: 1 } {
+  return {
+    firstDevice: 'stopped',
+    note: 'This session moved to another device.',
+    runningDevices: 1,
+  }
+}
+
+/** Rule 7: notes stay with the device that wrote them. */
+export function notesFollowSession(): false {
+  return false
+}

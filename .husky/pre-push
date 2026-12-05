@@ -1,0 +1,1 @@
+node scripts/check-commit-identity.mjs --range origin/main..HEAD

@@ -1,0 +1,64 @@
+/**
+ * /api/notes/[id] — read (with backlinks + bullets), update (re-sync wikilink
+ * links + bullet sync plan), delete.
+ */
+import { z } from 'zod'
+import {
+  deleteNote,
+  getNoteDetail,
+  inkRegionsRepo,
+  logDeletion,
+  updateNote,
+} from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+const patchNoteSchema = z.object({
+  title: z.string().optional(),
+  content: z.string().optional(),
+  supertag: z
+    .enum(['BIBLIDEF', 'DEFINITION', 'THEOREM', 'PERSON', 'BOOK', 'CORNELL'])
+    .nullable()
+    .optional(),
+  fields: z.record(z.string(), z.string()).nullable().optional(),
+  status: z.enum(['inbox', 'project', 'area', 'resource', 'archive']).optional(),
+})
+
+export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
+  const { id } = await ctx.params
+  const noteId = Number(id)
+  const detail = getNoteDetail(noteId)
+  if (!detail) return Response.json({ error: 'not found' }, { status: 404 })
+  return Response.json(detail)
+})
+
+export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
+  const { id } = await ctx.params
+  const noteId = Number(id)
+  const body = await readJson(req, patchNoteSchema)
+
+  const res = updateNote(noteId, body)
+  if (!res.note) return Response.json({ error: 'not found' }, { status: 404 })
+
+  return Response.json({
+    ok: true,
+    bulletsPlan: res.bulletsPlan,
+    linksCreated: res.linksCreated,
+  })
+})
+
+export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
+  const { id } = await ctx.params
+  const noteId = Number(id)
+  const detail = getNoteDetail(noteId)
+  if (!detail) return Response.json({ error: 'not found' }, { status: 404 })
+  deleteNote(noteId)
+  // ZNE-005 rule 2: no ink region keeps a link to the note that was just deleted.
+  inkRegionsRepo.dropNoteLinks(String(noteId))
+  // HIS-073: note deletes are hard deletes with no trash entry, so the row is permanent.
+  logDeletion({ itemType: 'note', itemId: id, title: detail.note.title, permanent: true })
+  return Response.json({ ok: true })
+})

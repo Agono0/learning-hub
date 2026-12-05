@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>settings harness</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // RV-3: no hub is running, so every API call answers 503 and each route shows its own
+      // unreachable/empty state. The shots are of that state, not of populated data.
+      window.__fetchLog = []
+      window.fetch = async function (url) {
+        window.__fetchLog.push(String(url))
+        return {
+          ok: false,
+          status: 503,
+          headers: { get: () => 'application/json' },
+          json: async () => ({ error: 'unavailable' }),
+          text: async () => '{"error":"unavailable"}',
+        }
+      }
+    </script>
+    <script src="settings-bundle.js"></script>
+  </body>
+</html>

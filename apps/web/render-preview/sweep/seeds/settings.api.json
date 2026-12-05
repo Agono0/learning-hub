@@ -1,0 +1,58 @@
+{
+  "/api/fsrs/optimize": {
+    "ok": true,
+    "deckId": null,
+    "desiredRetention": 0.9,
+    "customWeights": null,
+    "baseline": {
+      "sampleCount": 0,
+      "logLoss": null,
+      "rmse": null,
+      "retention": null
+    },
+    "active": {
+      "sampleCount": 0,
+      "logLoss": null,
+      "rmse": null,
+      "retention": null
+    }
+  },
+  "/api/focus/max": {
+    "ok": true,
+    "lock": {
+      "active": false,
+      "mode": "off"
+    }
+  },
+  "/api/settings": {
+    "settings": {}
+  },
+  "/api/embeddings/index": {
+    "kinds": [
+      {
+        "kind": "card",
+        "indexed": 0,
+        "total": 0
+      }
+    ]
+  },
+  "/api/workspaces": {
+    "workspaces": []
+  },
+  "/api/online/identity": {
+    "ok": true,
+    "identity": {
+      "id": 1,
+      "mode": "offline",
+      "userId": "sweep",
+      "alias": "sweep",
+      "pubKey": null
+    },
+    "prefs": {
+      "showOnLeaderboard": true,
+      "allowBuddyRequests": true,
+      "sharePresence": true
+    },
+    "server": ""
+  }
+}

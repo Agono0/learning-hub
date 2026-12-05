@@ -1,0 +1,7 @@
+{
+  "reading.multidoc.device": "device-fixture",
+  "reading.multidoc.window.v1": "[{\"deviceId\": \"device-fixture\", \"split\": {\"left\": {\"documentId\": \"1\", \"scroll\": 0}, \"right\": {\"documentId\": \"2\", \"scroll\": 0}, \"focused\": \"left\"}, \"linkMode\": \"page\", \"savedAt\": \"2026-12-03T21:40:00.000Z\"}]",
+  "reading.multidoc.percent": "58",
+  "reading.multidoc.tabs.v1": "{\"tabs\": [{\"documentId\": \"1\", \"title\": \"The River and Its Delta\"}, {\"documentId\": \"2\", \"title\": \"Notes on Attention\"}, {\"documentId\": \"3\", \"title\": \"Two Columns, One Page\"}], \"activeId\": \"2\"}",
+  "reading.multidoc.pairs.v1": "[{\"left\": \"1\", \"right\": \"2\"}]"
+}

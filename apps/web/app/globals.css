@@ -1,0 +1,2123 @@
+@import 'tailwindcss';
+@import 'katex/dist/katex.min.css';
+@import './theme-palettes.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Dynamic theme system — every color utility resolves through runtime CSS
+ * variables, so switching a palette (Settings → Appearance → `data-theme` on
+ * <html>) re-skins the whole app AND the 3D world mood. The default palette
+ * is `calm` (sage-tinted, warm gray). Ramps are mode-independent (lightest →
+ * darkest); dark surfaces come from the `--hub-*` variables via dark: utils.
+ */
+@theme inline {
+  --font-sans:
+    var(--font-body), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  --color-hub-bg: var(--hub-bg);
+  --color-hub-panel: var(--hub-panel);
+  --color-hub-panel-2: var(--hub-panel-2);
+  --color-hub-sunken: var(--hub-sunken);
+  --color-hub-border: var(--hub-border);
+  --color-hub-border-strong: var(--hub-border-strong);
+  --color-hub-accent: var(--ac-strong);
+  --color-hub-accent-soft: var(--ac-soft);
+
+  /* border-subtle / border-border-subtle / ring-border-subtle / divide-subtle: about 35 call sites
+     name the subtle border and nothing defined the utility, so they drew the default colour. These
+     alias the same --border-subtle ramp as the :root and .dark aliases, not a new colour. */
+  --color-subtle: var(--border-subtle);
+  --color-border-subtle: var(--border-subtle);
+
+  /* Neutral + slate follow the palette tint (color-mix ramps below). */
+  --color-neutral-50: var(--n-50);
+  --color-neutral-100: var(--n-100);
+  --color-neutral-200: var(--n-200);
+  --color-neutral-300: var(--n-300);
+  --color-neutral-400: var(--n-400-ink);
+  --color-neutral-500: var(--n-500-ink);
+  --color-neutral-600: var(--n-600-ink);
+  --color-neutral-700: var(--n-700);
+  --color-neutral-800: var(--n-800);
+  --color-neutral-900: var(--n-900);
+  --color-neutral-950: var(--n-950);
+  --color-slate-50: var(--n-50);
+  --color-slate-100: var(--n-100);
+  --color-slate-200: var(--n-200);
+  --color-slate-300: var(--n-300);
+  --color-slate-400: var(--n-400-ink);
+  --color-slate-500: var(--n-500-ink);
+  --color-slate-600: var(--n-600-ink);
+  --color-slate-700: var(--n-700);
+  --color-slate-800: var(--n-800);
+  --color-slate-900: var(--n-900);
+  --color-slate-950: var(--n-950);
+
+  /* Accent (was indigo): semantic roles, not raw steps. 300/400 are TEXT
+     steps in this app, so they resolve to the mode-aware accent-text token —
+     `text-indigo-300/400` then passes AA in light mode too (docs/ui-design-signature.md §3.1). */
+  --color-indigo-100: var(--ac-soft);
+  --color-indigo-200: var(--ac-soft);
+  --color-indigo-300: var(--ac-text);
+  --color-indigo-400: var(--ac-text);
+  --color-indigo-500: var(--ac-mid);
+  --color-indigo-600: var(--ac-strong);
+  --color-indigo-700: var(--ac-strong);
+  --color-indigo-800: var(--ac-deep);
+  --color-indigo-900: var(--ac-deep);
+  --color-indigo-950: var(--ac-deep);
+
+  /* Mode-scoped semantic text tokens (values on :root / .dark below). The
+     theme keys omit the `text-` prefix because the utility already carries
+     it: --color-strong -> text-strong / bg-strong, --color-tertiary ->
+     text-tertiary, … */
+  --color-strong: var(--text-strong);
+  --color-body: var(--text-body);
+  --color-secondary: var(--text-secondary);
+  --color-tertiary: var(--text-tertiary);
+  --color-faint: var(--text-faint);
+  --color-ac-text: var(--ac-text);
+
+  /* Danger = rose, one hue (docs/ui-design-signature.md §3.2). */
+  --color-danger-strong: var(--danger-strong);
+  --color-danger-text: var(--danger-text);
+  --color-danger-soft: var(--danger-soft);
+  --color-rose-600: var(--danger-strong);
+
+  /* Status text, one hue per meaning, mode-aware. */
+  --color-status-success-text: var(--status-success-text);
+  --color-status-warning-text: var(--status-warning-text);
+  --color-status-info-text: var(--status-info-text);
+  --color-status-success-strong: var(--status-success-strong);
+  --color-status-warning-strong: var(--status-warning-strong);
+  --color-status-info-strong: var(--status-info-strong);
+
+  /* The 300/400/500 steps of the status hues are aliased onto the mode-aware
+     tokens (docs/ux-audit.md P0-1): the raw Tailwind steps were designed for
+     dark surfaces and fail AA as text on light backgrounds. Dark-mode values
+     equal the previous raw steps, so dark renders pixel-identical. 500-level
+     fills keep a -strong token (700-level in light, the raw 500 in dark) so
+     existing fills only get darker — never lighter — in either mode. */
+  --color-emerald-300: var(--status-success-text);
+  --color-emerald-400: var(--status-success-text);
+  --color-emerald-500: var(--status-success-strong);
+  --color-amber-300: var(--status-warning-text);
+  --color-amber-400: var(--status-warning-text);
+  --color-amber-500: var(--status-warning-strong);
+  --color-rose-300: var(--danger-text);
+  --color-rose-400: var(--danger-text);
+  --color-rose-500: var(--danger-strong);
+  --color-sky-300: var(--status-info-text);
+  --color-sky-400: var(--status-info-text);
+  --color-sky-500: var(--status-info-strong);
+  /* cyan is the same "informational" hue as sky and is used as an ICON colour on 15 call sites
+     (Eye, Layers, Activity, Clock, ArrowRight). As text it would be a copy bug; as an icon it is
+     WCAG 1.4.11 non-text contrast, which needs 3:1. The raw step measured 2.32:1 on the atelier
+     light page (/system-dynamics), so the same aliases apply. Dark keeps the raw steps. */
+  --color-cyan-300: var(--status-info-text);
+  --color-cyan-400: var(--status-info-text);
+  --color-cyan-500: var(--status-info-strong);
+
+  /* Motion tokens (values on :root below). Use the arbitrary-var syntax —
+     `duration-(--duration-base)` / `ease-(--ease-enter)` — or the named
+     `duration-fast|base|slow` utilities; easings go through
+     `ease-(--ease-enter)` etc. */
+  --transition-duration-fast: var(--duration-fast);
+  --transition-duration-base: var(--duration-base);
+  --transition-duration-slow: var(--duration-slow);
+}
+
+/*
+ * Micro text scale (SET-021 rule 5, PLAT-766). Tailwind's own steps stop at
+ * `text-xs` (0.75rem), so the labels below it were written as arbitrary px
+ * (10px, 11px), and a px size ignores the text-size setting, which moves only
+ * the root font size. rem follows the root, so these names grow with the
+ * reader's choice: at "Extra large" (130%) every one of them is 30% larger.
+ * The number is the px each name replaced at a 16px root.
+ */
+@theme {
+  --text-7: 0.4375rem;
+  --text-8: 0.5rem;
+  --text-9: 0.5625rem;
+  --text-10: 0.625rem;
+  --text-11: 0.6875rem;
+  --text-13: 0.8125rem;
+  --text-15: 0.9375rem;
+}
+
+/* Default palette: Calm — sage-tinted warm gray. */
+:root,
+
+
+
+
+
+
+/* Perceived-lightness ramp derived from the palette tint (one source of truth).
+   The ramp is mode-independent and stays for SURFACES; muted TEXT is
+   mode-scoped — see --text-* below and docs/ui-design-signature.md §3.1. */
+:root {
+  --n-50: color-mix(in oklab, var(--tint) 5%, white);
+  --n-100: color-mix(in oklab, var(--tint) 9%, white);
+  --n-200: color-mix(in oklab, var(--tint) 15%, white);
+  --n-300: color-mix(in oklab, var(--tint) 24%, white);
+  --n-400: color-mix(in oklab, var(--tint) 38%, white);
+  --n-500: color-mix(in oklab, var(--tint) 52%, white);
+  --n-600: color-mix(in oklab, var(--tint) 91.43%, black 8.57%);
+  /* `text-neutral-600` is used as light-mode body-ish text across ~70 sites. The raw 600 step gave
+     about 2.6:1 on the ocean palette (computed), so the utility maps to this darker ink: 28% black
+     computes to >= 4.5:1 on n-50..n-100 for every palette. --n-600 itself is unchanged, so
+     --text-tertiary/--text-faint are untouched. */
+  --n-600-ink: color-mix(in oklab, var(--tint) 69.57%, black 30.43%);
+  /* 400 and 500 are FILL steps: on white they measure 1.31-2.00:1, so they cannot be text. Both are
+     used as muted text (`text-neutral-500` on ~250 call sites, `text-neutral-400` on ~180), which
+     in light mode is a 1.3-2.0:1 wash. These two ink steps are what those utilities resolve to in
+     light mode; the raw steps stay for surfaces (bg-neutral-500/5 and the like).
+     There is one ink, not two: on the darkest palette (ocean) the AA floor sits at the top of the
+     muted band - the lightest step that clears 4.5:1 on --n-100 is already 4.6:1 - so a second,
+     lighter step cannot clear AA at all. Two names, one value, rather than a step that fails.
+     Measured as painted: 4.70:1 on --n-100 (ocean, the worst pairing), 4.90:1 on white, and
+     4.70-8.9:1 across the other six. Lighter than --n-600-ink (4.97:1 worst), so the band still
+     reads 500-then-600 the way the utility names suggest.
+     Dark mode maps both back to the raw steps, so a dark render is pixel-identical. */
+  --n-400-ink: var(--n-500-ink);
+  --n-500-ink: color-mix(in oklab, var(--tint) 71.23%, black 28.77%);
+  /* Empty heat cell: a light well in light mode (dark mode overrides below). */
+  --heat-0: color-mix(in oklab, var(--tint) 15%, white);
+  --n-700: color-mix(in oklab, var(--tint) 56.52%, black 43.48%);
+  --n-800: color-mix(in oklab, var(--tint) 51.28%, black 48.72%);
+  --n-900: color-mix(in oklab, var(--tint) 36.59%, black 63.41%);
+  --n-950: color-mix(in oklab, var(--tint) 20%, black 80%);
+
+  /* Semantic text ramp — LIGHT values (on --n-50 / white panels). The
+     tertiary/faint steps mix extra black into the ramp steps so every palette
+     (incl. the light sunset/blossom tints) clears WCAG AA 4.5:1; locked by
+     apps/web/tests/design-token-contrast.test.ts (both modes, every palette). */
+  --text-strong: var(--n-900);
+  --text-body: var(--n-800);
+  --text-secondary: color-mix(in oklab, var(--n-700) 88%, black 12%);
+  --text-tertiary: color-mix(in oklab, var(--n-600) 66%, black 34%);
+  --text-faint: color-mix(in oklab, var(--n-600) 60%, black 40%);
+
+  /* ── Names the newer surfaces migrated to ────────────────────────────────────────────────────
+     ComplexProblemSolvingStudio, ModelInquiryStudio, SecurityPolicyPanel and the settings
+     sections were written against --border, --border-subtle, --bg-subtle and --text-muted, which
+     nothing defined, so every one of those borders and surfaces painted nothing. They are aliases
+     of the ramp here and of the hub set in .dark, not new colours: one border, one sunken surface,
+     one muted ink for every palette and both modes. apps/web/tests/design-laws.test.ts fails on a
+     var() name that neither this app's CSS nor the Tailwind theme defines. */
+  --border: var(--n-300);
+  --border-subtle: var(--n-200);
+  --bg-subtle: var(--n-100);
+  --text-muted: var(--text-tertiary);
+
+  /* Accent/status text — LIGHT steps (600/700-level so they pass on white).
+     --ac-text mixes a little black into the palette accent so every palette
+     clears 4.5:1 on the tinted --n-50 page background. */
+  --ac-text: color-mix(in oklab, var(--ac-strong) 80%, black 20%);
+  --status-success-text: #065f46; /* emerald-800: AA on the emerald/15 badge tint */
+  --status-warning-text: #92400e; /* amber-800 */
+  --status-info-text: #0369a1; /* sky-700 */
+  /* 500-level equivalents: darker in light (AA as text + 3:1 as fills), the
+     raw 500 steps in dark (no dark-mode visual change). */
+  --status-success-strong: #047857; /* emerald-700 */
+  --status-warning-strong: #b45309; /* amber-700 */
+  --status-info-strong: #0369a1; /* sky-700 */
+
+  /* Danger = rose, one hue for both modes. Fills use rose-600 (white on it
+     passes AA); text uses rose-700 in light so it clears 4.5:1 on the tinted
+     page background (rose-600 only manages 4.17:1 there). */
+  --danger-strong: #e11d48; /* rose-600 */
+  --danger-text: #be123c; /* rose-700 */
+  --danger-soft: color-mix(in oklab, #e11d48 15%, transparent);
+
+  /* ── Claymorphism layer (ui-ux-pro-max style recipe) ──
+     Soft 3D "clay" surfaces: chunky radii, thick borders, double shadows
+     (inner highlight + outer drop), and a springy press. Values are
+     mode-aware via the .dark block so clay reads puffy in light and
+     glossy in dark. */
+  --clay-radius: 20px;
+  --clay-radius-sm: 12px;
+  --clay-border: 1px;
+  /* Bento surface: a 1px hairline, a lit top edge and one long soft shadow. Depth comes from
+     light, not from thick borders. (Token names kept so every component inherits.) */
+  --clay-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgb(var(--shadow-rgb) / 0.06),
+    0 14px 30px -18px rgb(var(--shadow-rgb) / 0.28);
+  --clay-shadow-sm:
+    0 1px 2px rgb(var(--shadow-rgb) / 0.1), 0 4px 10px -6px rgb(var(--shadow-rgb) / 0.25);
+  --clay-pressed: inset 0 2px 4px rgb(var(--shadow-rgb) / 0.2);
+  --bento-gap: 0.75rem;
+  --bento-glow: color-mix(in oklab, var(--ac-mid) 22%, transparent);
+  --bento-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 55%);
+
+  /* ── Glass layer ──
+     Cards are translucent panes over an ambient coloured backdrop (Ag's request, Nov 2026).
+     Every value is derived from palette tokens — --ac-mid, the --hub-* surfaces and the
+     status hues — so switching palette or mode re-tints the glass and the shapes behind it
+     with no hardcoded hex. The pane must stay opaque enough for the text ramp to keep AA on
+     it: apps/web/tests/glass-contrast.test.ts composites these values over the shape colours
+     and fails the build if a palette drops below 4.5:1. */
+  --glass-bg: color-mix(in oklab, #ffffff 62%, transparent);
+  --glass-bg-strong: color-mix(in oklab, #ffffff 86%, transparent);
+  --glass-border: color-mix(in oklab, var(--ac-mid) 16%, #ffffff 58%);
+  --glass-highlight: rgba(255, 255, 255, 0.8);
+  --glass-blur: 16px;
+  --glass-saturate: 140%;
+  --glass-radius: 18px;
+  --glass-shadow:
+    0 1px 2px rgb(var(--shadow-rgb) / 0.05), 0 14px 34px -24px rgb(var(--shadow-rgb) / 0.3);
+  /* Shape colours behind the panes: the palette accent plus the two hues it already carries. */
+  --aura-1: color-mix(in oklab, var(--ac-mid) 82%, transparent);
+  --aura-2: color-mix(in oklab, var(--status-info-strong) 66%, transparent);
+  --aura-3: color-mix(in oklab, var(--status-warning-strong) 60%, transparent);
+  --aura-1-lit: color-mix(in oklab, var(--aura-1) 78%, #ffffff);
+  --aura-1-shade: color-mix(in oklab, var(--aura-1) 76%, #1a1a2e);
+
+  /* Motion tokens (values on :root below). Use the arbitrary-var syntax —
+     `duration-(--duration-base)` / `ease-(--ease-enter)` — or the named
+     `duration-fast|base|slow` utilities; easings go through
+     `ease-(--ease-enter)` etc. */
+  --transition-duration-fast: var(--duration-fast);
+  --transition-duration-base: var(--duration-base);
+  --transition-duration-slow: var(--duration-slow);
+}
+
+/* Default palette: Calm — sage-tinted warm gray. */
+:root,
+
+
+
+
+
+
+/* Atelier: warm cream canvas, clay-coral accent, ink-warm dark surfaces.
+   Mapped from the supplied editorial design reference (cream canvas, coral
+   primary, serif display, 8px controls and 12px cards). --tint is a warm
+   olive-gold chosen so the derived neutral ramp lands on cream (page ~#faf9f5,
+   fills ~#f5f0e8, cards ~#efe9de) instead of a cool grey. Dark mode keeps the
+   same warmth: ink #181715 canvas with #1f1e1b / #252320 raised surfaces. */
+
+/* Perceived-lightness ramp derived from the palette tint (one source of truth).
+   The ramp is mode-independent and stays for SURFACES; muted TEXT is
+   mode-scoped — see --text-* below and docs/ui-design-signature.md §3.1. */
+:root {
+  --n-50: color-mix(in oklab, var(--tint) 5%, white);
+  --n-100: color-mix(in oklab, var(--tint) 9%, white);
+  --n-200: color-mix(in oklab, var(--tint) 15%, white);
+  --n-300: color-mix(in oklab, var(--tint) 24%, white);
+  --n-400: color-mix(in oklab, var(--tint) 38%, white);
+  --n-500: color-mix(in oklab, var(--tint) 52%, white);
+  --n-600: color-mix(in oklab, var(--tint) 91.43%, black 8.57%);
+  /* `text-neutral-600` is used as light-mode body-ish text across ~70 sites. The raw 600 step gave
+     about 2.6:1 on the ocean palette (computed), so the utility maps to this darker ink: 28% black
+     computes to >= 4.5:1 on n-50..n-100 for every palette. --n-600 itself is unchanged, so
+     --text-tertiary/--text-faint are untouched. */
+  --n-600-ink: color-mix(in oklab, var(--tint) 69.57%, black 30.43%);
+  /* 400 and 500 are FILL steps: on white they measure 1.31-2.00:1, so they cannot be text. Both are
+     used as muted text (`text-neutral-500` on ~250 call sites, `text-neutral-400` on ~180), which
+     in light mode is a 1.3-2.0:1 wash. These two ink steps are what those utilities resolve to in
+     light mode; the raw steps stay for surfaces (bg-neutral-500/5 and the like).
+     There is one ink, not two: on the darkest palette (ocean) the AA floor sits at the top of the
+     muted band - the lightest step that clears 4.5:1 on --n-100 is already 4.6:1 - so a second,
+     lighter step cannot clear AA at all. Two names, one value, rather than a step that fails.
+     Measured as painted: 4.70:1 on --n-100 (ocean, the worst pairing), 4.90:1 on white, and
+     4.70-8.9:1 across the other six. Lighter than --n-600-ink (4.97:1 worst), so the band still
+     reads 500-then-600 the way the utility names suggest.
+     Dark mode maps both back to the raw steps, so a dark render is pixel-identical. */
+  --n-400-ink: var(--n-500-ink);
+  --n-500-ink: color-mix(in oklab, var(--tint) 71.23%, black 28.77%);
+  /* Empty heat cell: a light well in light mode (dark mode overrides below). */
+  --heat-0: color-mix(in oklab, var(--tint) 15%, white);
+  --n-700: color-mix(in oklab, var(--tint) 56.52%, black 43.48%);
+  --n-800: color-mix(in oklab, var(--tint) 51.28%, black 48.72%);
+  --n-900: color-mix(in oklab, var(--tint) 36.59%, black 63.41%);
+  --n-950: color-mix(in oklab, var(--tint) 20%, black 80%);
+
+  /* Semantic text ramp — LIGHT values (on --n-50 / white panels). The
+     tertiary/faint steps mix extra black into the ramp steps so every palette
+     (incl. the light sunset/blossom tints) clears WCAG AA 4.5:1; locked by
+     apps/web/tests/design-token-contrast.test.ts (both modes, every palette). */
+  --text-strong: var(--n-900);
+  --text-body: var(--n-800);
+  --text-secondary: color-mix(in oklab, var(--n-700) 88%, black 12%);
+  --text-tertiary: color-mix(in oklab, var(--n-600) 66%, black 34%);
+  --text-faint: color-mix(in oklab, var(--n-600) 60%, black 40%);
+
+  /* Accent/status text — LIGHT steps (600/700-level so they pass on white).
+     --ac-text mixes a little black into the palette accent so every palette
+     clears 4.5:1 on the tinted --n-50 page background. */
+  --ac-text: color-mix(in oklab, var(--ac-strong) 80%, black 20%);
+  --status-success-text: #065f46; /* emerald-800: AA on the emerald/15 badge tint */
+  --status-warning-text: #92400e; /* amber-800 */
+  --status-info-text: #0369a1; /* sky-700 */
+  /* 500-level equivalents: darker in light (AA as text + 3:1 as fills), the
+     raw 500 steps in dark (no dark-mode visual change). */
+  --status-success-strong: #047857; /* emerald-700 */
+  --status-warning-strong: #b45309; /* amber-700 */
+  --status-info-strong: #0369a1; /* sky-700 */
+
+  /* Danger = rose, one hue for both modes. Fills use rose-600 (white on it
+     passes AA); text uses rose-700 in light so it clears 4.5:1 on the tinted
+     page background (rose-600 only manages 4.17:1 there). */
+  --danger-strong: #e11d48; /* rose-600 */
+  --danger-text: #be123c; /* rose-700 */
+  --danger-soft: color-mix(in oklab, #e11d48 15%, transparent);
+
+  /* Clay/bento tokens (radius, border, shadows) are defined once, in the first :root block above.
+     A second copy here used to override them (and the per-palette radii) with the old indigo-tinted
+     3px clay values, which is why light mode showed lavender shadows. */
+
+  /* Motion tokens — one language for every transition/animation. */
+  --ease-clay: cubic-bezier(
+    0.16,
+    1,
+    0.3,
+    1
+  ); /* expo-out: fast start, long settle (was a springy overshoot) */
+  --duration-press: 120ms; /* press and hover feedback: the pointer landed */
+  --duration-fast: 150ms; /* press feedback, hovers, small state swaps */
+  --duration-story: 700ms; /* story-surface section entrance (blueprint §4.1) */
+  --stagger-story: 64ms; /* story-surface child step */
+  --duration-base: 240ms; /* sheets, dialogs, reveals, progress fills */
+  --duration-slow: 400ms; /* large surfaces & world entrances only (micro ceiling 300ms) */
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1); /* ease-out-quart — entrances, standard */
+  --ease-move: cubic-bezier(0.25, 1, 0.5, 1); /* slides, drawers */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* iOS-like sheet feel */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1); /* ease-in — motivated exits only */
+
+  /* ── Alias tokens: the names the studio/HUD surfaces already paint with ──
+     Reciprocal teaching, contrasting cases, argumentation, anchored instruction, epistemic
+     network, counterfactual and threshold panels colour themselves through `--hub-primary`,
+     `--hub-primary-soft`, `--hub-accent`, `--hub-success`, `--hub-warning`, `--hub-danger`,
+     `--hub-surface` and `--hub-surface-hover`. Nothing ever defined those eight names, so every
+     one of those utilities fell through to its inline light-mode hex: the panels ignored the
+     palette, kept a blue/violet/emerald that belongs to no palette in dark mode, and painted a
+     `dark:bg-(--hub-surface)` progress track with no background at all (an unresolvable var() in
+     a colour slot is invalid at computed-value time, not a fallback). Defining them here, once,
+     puts every one of those surfaces back on the theme without editing twenty components.
+     Each maps onto the semantic role it was standing in for: the accent as TEXT (`--ac-text`, the
+     mode-aware accent ink, not `--ac-strong`, which is a fill), the status hues onto their
+     mode-aware text steps, and the surfaces onto the raised neutral. The two places that use
+     `--hub-primary` as a solid fill behind white text keep `--ac-strong` instead.
+     Measured with OKLab mixing + WCAG across all seven palettes: the accent ink clears 7.1:1 on
+     `--n-50` (light) and 10.2:1 on `--hub-panel` (dark); the status inks clear 5.9:1. */
+  --hub-primary: var(--ac-text);
+  --hub-primary-soft: color-mix(in oklab, var(--ac-mid) 14%, transparent);
+  --hub-accent: var(--ac-text);
+  --hub-success: var(--status-success-text);
+  --hub-warning: var(--status-warning-text);
+  --hub-danger: var(--danger-text);
+  --hub-surface: var(--n-100);
+  --hub-surface-hover: var(--n-200);
+}
+
+/* Semantic text tokens — DARK values (on the --hub-* surfaces). */
+.dark {
+  --heat-0: var(--hub-border);
+  --clay-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.5),
+    0 20px 40px -22px rgba(0, 0, 0, 0.85);
+  --clay-shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 14px -8px rgba(0, 0, 0, 0.8);
+  --clay-pressed: inset 0 2px 5px rgba(0, 0, 0, 0.55);
+  --bento-glow: color-mix(in oklab, var(--ac-mid) 30%, transparent);
+  --bento-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 45%);
+  /* Dark glass: the same recipe over the ink panels. Slightly more opaque than light mode
+     because a bright shape behind a dark pane is the harder legibility case. */
+  --glass-bg: color-mix(in oklab, var(--hub-panel) 58%, transparent);
+  --glass-bg-strong: color-mix(in oklab, var(--hub-panel) 84%, transparent);
+  --glass-border: color-mix(in oklab, var(--hub-border-strong) 72%, transparent);
+  --glass-highlight: rgba(255, 255, 255, 0.1);
+  --glass-radius: 18px;
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 40px -24px rgba(0, 0, 0, 0.8);
+  --aura-1: color-mix(in oklab, var(--ac-mid) 72%, transparent);
+  --aura-2: color-mix(in oklab, var(--status-info-strong) 58%, transparent);
+  --aura-3: color-mix(in oklab, var(--status-warning-strong) 52%, transparent);
+  --text-strong: var(--n-100);
+  --text-body: var(--n-200);
+  --text-secondary: var(--n-300);
+  --text-tertiary: var(--n-400);
+  --text-faint: var(--n-500);
+  /* The light-mode ink steps are a light-mode fix only: on a dark surface the raw 400/500 steps are
+     the readable ones, so dark maps the utilities straight back to them. */
+  --n-400-ink: var(--n-400);
+  --n-500-ink: var(--n-500);
+  /* The dark end of the ramp is a dark-mode SURFACE, and light mode uses the same two steps as ink
+     (--text-strong is --n-900 there), so the correction is scoped to this block. At 36.59% the tint
+     kept 37-50% of its own chroma, which on a warm palette is the olive chip (#221c06 on a #1f1e1b
+     card) that reads as a different colour rather than a darker one. 24% holds a faint cast
+     (#0e0b02 on atelier, #06061d on calm) while reading as near black; 950 halves to 12% so it
+     stays the darker step. */
+  --n-900: color-mix(in oklab, var(--tint) 24%, black 76%);
+  --n-950: color-mix(in oklab, var(--tint) 12%, black 88%);
+  /* 800 is the raised chip and the hairline border in dark, so it cannot go darker without turning
+     into a well; the tint share is what has to drop. Re-based on the palette's own raised surface:
+     14% tint over --hub-panel-2 keeps the lightness (L .30-.33) and the cast becomes a hint instead
+     of the surface's identity (#3b3310 -> #322e24 on atelier). */
+  --n-800: color-mix(in oklab, var(--tint) 14%, var(--hub-panel-2) 86%);
+  --border: var(--hub-border-strong);
+  --border-subtle: var(--hub-border);
+  --bg-subtle: var(--hub-sunken);
+  --ac-text: var(--ac-soft);
+  --status-success-text: #34d399; /* emerald-400 */
+  --status-warning-text: #fbbf24; /* amber-400 */
+  --status-info-text: #38bdf8; /* sky-400 */
+  --status-success-strong: #10b981; /* emerald-500 (raw step, unchanged) */
+  --status-warning-strong: #f59e0b; /* amber-500 */
+  --status-info-strong: #0ea5e9; /* sky-500 */
+  --danger-text: #fb7185; /* rose-400 */
+  /* Alias tokens, dark side (see the light block above). `--hub-surface` is the raised surface a
+     track or a hover sits on, so it is `--hub-panel-2` and not a wash of the panel it covers. */
+  --hub-primary: var(--ac-text);
+  --hub-primary-soft: color-mix(in oklab, var(--ac-mid) 22%, transparent);
+  --hub-accent: var(--ac-text);
+  --hub-success: var(--status-success-text);
+  --hub-warning: var(--status-warning-text);
+  --hub-danger: var(--danger-text);
+  --hub-surface: var(--hub-panel-2);
+  --hub-surface-hover: var(--hub-panel-2);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+html {
+  /* app-like feel inside the native shells: no grey tap flash, no rubber-band
+     page bounce, no accidental text-size inflation on Android */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+}
+
+body {
+  @apply bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100;
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Display face for every heading level, set slightly tight for a confident, premium rhythm. */
+h1,
+h2 {
+  font-family:
+    var(--theme-display, var(--font-heading)), var(--font-heading), var(--font-body), ui-sans-serif,
+    system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  word-spacing: 0.1em;
+}
+/* Small headings use the body face: the display face loses legibility below ~18px. */
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.005em;
+}
+
+/* Card surfaces used across all pages — bento tiles: generous radius, 1px hairline, a lit top
+   edge and a long soft shadow. `.bento-tile` adds the pointer spotlight (see below). */
+/* Glass pane (docs/ui-design-signature.md §3.3). The old opaque white/--hub-panel fill is
+   gone: every card is now a translucent pane that blurs whatever ambient colour sits behind
+   it, with a lit top edge and a tinted hairline. `.panel-solid` is the escape hatch for a
+   surface that must stay opaque (a data table that scrolls under a sticky header, a print
+   view, a nested card on top of another pane). */
+.panel {
+  @apply p-4;
+  position: relative;
+  border-radius: var(--glass-radius);
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--glass-border);
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow: var(--glass-shadow);
+}
+
+/* Inset surface: the calm answer for a row, chip or small card that sits INSIDE a pane. It
+   re-uses the pane fill (so the contrast lock covers it) but never blurs, never casts a shadow
+   and has a smaller radius, so nested content reads as a quiet inset instead of glass on glass. */
+.panel-inset {
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background-color: var(--glass-bg);
+}
+@media (forced-colors: active) {
+  .panel-inset {
+    background-color: Canvas;
+    border-color: CanvasText;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .panel-inset {
+    background-color: var(--glass-bg-strong);
+  }
+}
+html.theme-e-ink .panel-inset {
+  background-color: var(--hub-panel);
+}
+@media print {
+  .panel-inset {
+    background-color: #fff;
+  }
+}
+
+/* Vault values never print (ENC-095). A revealed note is drawn with the mask attribute, so the
+   print path shows dots where the value was, and the reveal button is dropped with it. */
+@media print {
+  [data-vault-secret] {
+    color: transparent !important;
+    text-shadow: none !important;
+  }
+  [data-vault-secret]::after {
+    content: '••••••';
+    color: var(--text-tertiary, #666);
+  }
+  [data-vault-print-hide] {
+    display: none !important;
+  }
+}
+
+/* Opaque variant: same shape and shadow, no translucency. */
+.panel-solid {
+  background-color: color-mix(in oklab, #ffffff 100%, transparent);
+  background-image: var(--bento-sheen);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.dark .panel-solid,
+html.theme-e-ink .panel-solid {
+  background-color: var(--hub-panel);
+}
+
+/* The button and field family lives in the components layer, so a utility can override it.
+   Unlayered CSS beats every Tailwind utility (layered rules always lose to unlayered ones), which
+   made every variant override on a `.btn` a no-op: `variant="danger"` rendered indigo, and any
+   `rounded-*` or `text-*` passed with a button was ignored. In `components` these rules sit before
+   `utilities`, which is the order Tailwind's own layers expect. */
+@layer components {
+  .btn {
+    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white
+      bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:pointer-events-none;
+    border-radius: var(--clay-radius-sm);
+    border: 1px solid color-mix(in oklab, white 22%, transparent);
+    /* No gloss over the fill. The 16% white gradient this used to carry lightened the accent under
+       the label to 4.32:1 against the white label in the atelier palette (and every palette is
+       worse than its own accent: blossom's accent is already 4.60:1), so the coloured CTA — the one
+       control whose whole job is to be read and pressed — was under AA on the default theme. The
+       fill is now the accent token itself: 5.06:1 in atelier, 4.60:1 at the tightest palette
+       (blossom), 6.29:1 in calm. The lit edge survives in the 22% white border and --clay-shadow-sm,
+       which is where the clay look actually came from. */
+    box-shadow: var(--clay-shadow-sm);
+    transition-property: background-color, box-shadow, transform, border-color;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-clay);
+  }
+  .btn:hover {
+    transform: translateY(var(--state-hover-lift));
+  }
+  .btn:active {
+    transform: translateY(0);
+    box-shadow: var(--clay-pressed);
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold transition-all
+      text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-(--hub-panel-2) disabled:opacity-50;
+    border-radius: var(--clay-radius-sm);
+    transition-property: background-color, color, transform;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-clay);
+  }
+  .btn-ghost:active {
+    transform: scale(0.97);
+  }
+
+  /* Disabled is one rule for the family. The secondary variant had none, so a
+     disabled secondary button looked exactly like an enabled one; the other two
+     only carried the Tailwind opacity utility, which `variant="bare"` (no `.btn`
+     class) never got. */
+  /* A faded fill also fades the label, and a white label on a half transparent indigo fill measured
+     under 2:1 in light and grey on dark purple in dark: unreadable exactly when the form is empty
+     and the label is the only thing saying why nothing happens. Disabled keeps a solid, muted fill
+     with a legible label instead, and the whole family shares it. */
+  /* A faded fill fades the label with it: white on a half transparent indigo measured under 2:1 in
+     light, and grey on dark purple in dark. Disabled keeps the variant's own fill and label, dimmed
+     by a filter instead of an opacity, so the label stays legible while the button still reads as
+     unavailable. The filled variant is separated from the flat ones because a transparent fill needs
+     the muted label, not white. */
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    opacity: 1;
+    color: #fff;
+    filter: grayscale(0.35) brightness(0.9);
+    box-shadow: none;
+    pointer-events: none;
+    transform: none;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary:disabled,
+  .btn-ghost:disabled,
+  .btn-secondary[aria-disabled='true'],
+  .btn-ghost[aria-disabled='true'] {
+    opacity: 1;
+    color: var(--text-secondary);
+    background: transparent;
+    border-color: var(--hub-border);
+    box-shadow: none;
+    pointer-events: none;
+    transform: none;
+    cursor: not-allowed;
+  }
+
+  /* DESIGN.md §6 "secondary": subdued fill + hairline, for the 2nd..nth action. */
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-bold transition-all
+      border-neutral-200 bg-neutral-100 text-neutral-800 hover:bg-neutral-200
+      dark:border-(--hub-border) dark:bg-(--hub-panel-2) dark:text-neutral-200 dark:hover:bg-(--hub-border);
+    border-radius: var(--clay-radius-sm);
+    border-width: 1px;
+    box-shadow: var(--clay-shadow-sm);
+    transition-property: background-color, border-color, transform, box-shadow;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-clay);
+  }
+  .btn-secondary:hover {
+    transform: translateY(var(--state-hover-lift));
+  }
+  .btn-secondary:active {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: var(--clay-pressed);
+  }
+
+  /* Button sizes (ui/Button `size`). `md` is what every button already was, stated so the two
+     sizes differ by one class rather than by implication. `sm` is for dense panels: tighter
+     padding, one step down in type, a 32px floor. Neither touches colour, radius or shadow, so a
+     small button is the same button, not a new one. */
+  .btn-md {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+  .btn-sm {
+    padding: 0.25rem 0.625rem;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    min-height: 2rem;
+  }
+
+  .input {
+    @apply w-full border-neutral-300/70 bg-white/70 px-3 py-2 text-sm outline-none
+      focus:ring-2 focus:ring-indigo-500/40 dark:border-(--hub-border) dark:bg-(--hub-sunken) dark:text-neutral-100;
+    border-radius: var(--clay-radius-sm);
+    border-width: 1px;
+    font-family: inherit;
+  }
+
+  /* A text input with a leading icon: placed after .input so its padding wins (logical, RTL-safe). */
+  .input-icon-start {
+    padding-inline-start: 2.25rem;
+    padding-inline-end: 2.25rem;
+  }
+}
+
+.label {
+  @apply text-xs font-medium uppercase tracking-wide text-tertiary;
+}
+
+/* Component state tokens. One place for the numbers every interactive component
+   shares, so a disabled control or a focus ring cannot be right in one family and
+   wrong in the next: the button family used to carry its own opacity, the
+   secondary variant carried none at all, and the ring was two literals. The
+   colours these multiply are already mode- and palette-aware, so these stay
+   plain numbers. */
+:root {
+  --state-disabled-opacity: 0.5;
+  --state-hover-lift: -1px;
+  --state-press-scale: 0.98;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+}
+
+/* Focus-visible standard (ui-design-signature §4): one rule for every
+   interactive element. The ring color is the mode-aware accent *text* step, so
+   it clears 3:1 against both the light and the dark page surface; the 2px
+   offset shows the page background as a gap, keeping the ring visible even on
+   accent-filled controls. `outline` (not box-shadow) so it can't collide with
+   existing ring/shadow utilities and never affects layout. */
+:where(a, button, [role='button'], input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: var(--focus-ring-width) solid var(--ac-text);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* celebration animation (tiny habits / streak milestones) */
+@keyframes pop-in {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.celebrate {
+  animation: pop-in 0.5s var(--ease-clay) both;
+}
+
+/* breathing circle for the friction gate */
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+.breathe {
+  animation: breathe 8s ease-in-out infinite;
+}
+
+/* ── Touch & small-screen ergonomics ─────────────────────────────────────── */
+
+/* Comfortable touch targets wherever the primary pointer is a finger. */
+@media (pointer: coarse) {
+  .btn,
+  .btn-ghost,
+  .btn-secondary {
+    min-height: 44px;
+    padding-inline: 0.875rem;
+  }
+  .input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  select.input {
+    font-size: 16px;
+  }
+  /* iOS Safari zooms the whole page when a text control under 16px takes
+     focus, and it does not zoom back out: the editor textarea, the notes
+     fields and the compact search boxes are all text-sm (14px), so tapping
+     one on a phone leaves the page zoomed in and the layout cropped. Fields
+     that carry a font-size utility cannot be raised by a plain element
+     selector (a class beats an element), so the floor has to win outright
+     wherever the primary pointer is a finger. Checkboxes, radios, ranges and
+     colour wells are not text entry and keep their own sizing. */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not(
+      [type='file']
+    ),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* Pastel clay tints — the playful rotation for metric tiles / widget headers
+   (ui-ux-pro-max claymorphism palette: soft peach, baby blue, mint, lilac).
+   Text inside stays on the standard token ramp for AA. */
+.clay-peach {
+  background: linear-gradient(145deg, #ffe4dc, #ffd6d1);
+  --hub-border: #f3b7ad;
+}
+.clay-blue {
+  background: linear-gradient(145deg, #dbeafe, #d0e4fd);
+  --hub-border: #a9c7f5;
+}
+.clay-mint {
+  background: linear-gradient(145deg, #d7f7e4, #c8f2dc);
+  --hub-border: #a4dfc0;
+}
+.clay-lilac {
+  background: linear-gradient(145deg, #e8e5ff, #ddd9ff);
+  --hub-border: #bdb6f2;
+}
+.dark .clay-peach {
+  background: linear-gradient(145deg, rgba(253, 188, 180, 0.14), rgba(253, 188, 180, 0.07));
+  --hub-border: rgba(253, 188, 180, 0.3);
+}
+.dark .clay-blue {
+  background: linear-gradient(145deg, rgba(147, 197, 253, 0.13), rgba(147, 197, 253, 0.07));
+  --hub-border: rgba(147, 197, 253, 0.28);
+}
+.dark .clay-mint {
+  background: linear-gradient(145deg, rgba(110, 231, 183, 0.13), rgba(110, 231, 183, 0.07));
+  --hub-border: rgba(110, 231, 183, 0.28);
+}
+.dark .clay-lilac {
+  background: linear-gradient(145deg, rgba(196, 181, 253, 0.14), rgba(196, 181, 253, 0.07));
+  --hub-border: rgba(196, 181, 253, 0.3);
+}
+
+/* ── Maths in a card's plain-text field ────────────────────────────────────
+   A card's front, back, cloze line and options are plain strings, so their formulas are rendered by
+   `ui/MathText.tsx` rather than by the markdown pipeline. Each formula is its own box: inline ones sit
+   on the text baseline so a sentence still wraps around them, and a display formula is centred and
+   scrolls inside itself when it is wider than a phone, the way `pre` does. */
+.math-inline {
+  display: inline-block;
+  vertical-align: baseline;
+  max-width: 100%;
+}
+.math-display {
+  display: block;
+  margin-block: 0.35rem;
+  text-align: center;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* Paper: a formula is one object. It must not be split across a sheet break, and its scroll
+   container must not clip what it cannot scroll once there is no scrolling. */
+@media print {
+  .math-inline,
+  .math-display,
+  .katex,
+  .katex-display {
+    break-inside: avoid;
+  }
+  .math-display,
+  .katex-display {
+    overflow: visible;
+  }
+}
+
+/* Wide content (tables, code, long rows) scrolls inside itself, never the page. */
+.scroll-x {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.panel table {
+  min-width: 100%;
+}
+@media (max-width: 767px) {
+  /* Page titles: phone-sized, and title rows let their action buttons drop
+     below the title instead of crushing it into a narrow column. */
+  main h1 {
+    font-size: 1.375rem;
+    line-height: 1.3;
+  }
+  main h1.text-3xl {
+    font-size: 1.75rem;
+  }
+  main .flex.justify-between:has(> h1),
+  main .flex.justify-between:has(> div > h1),
+  main .flex.justify-between:has(> header > h1) {
+    flex-wrap: wrap;
+    row-gap: 0.75rem;
+  }
+  .btn,
+  .btn-ghost,
+  .btn-secondary {
+    white-space: nowrap;
+  }
+  .panel:has(> table),
+  .panel:has(> div > table) {
+    overflow-x: auto;
+  }
+  pre,
+  .katex-display {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+  /* A select sizes to its longest option; without a cap it widens its flex row past a phone. */
+  select {
+    max-width: 100%;
+    min-width: 0;
+  }
+}
+
+/* Bottom sheet motion (MoreSheet). */
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.sheet-panel {
+  animation: sheet-up var(--duration-base) var(--ease-drawer) both;
+}
+
+/* Centered desktop dialogs scale from 0.96 + fade (ui-design-signature §5.4);
+   the bottom-sheet slide stays a phone pattern. */
+@media (min-width: 768px) {
+  .sheet-panel {
+    animation-name: scale-in;
+    animation-timing-function: var(--ease-enter);
+  }
+}
+.sheet-backdrop {
+  animation: fade-in var(--duration-fast) ease-out both;
+}
+
+/* Real entrance utilities (the motion law's 150-240ms fade / 12px rise /
+   0.96-scale patterns — docs/ui-design-signature.md §5). */
+.animate-fade-in {
+  animation: fade-in var(--duration-base) var(--ease-enter) both;
+}
+/* Fast variant for ephemeral UI (InfoHint bubbles) — enters instantly per the
+   motion law ("ephemeral UI enters instantly"), still token-driven. */
+.animate-fade-in-fast {
+  animation: fade-in var(--duration-fast) var(--ease-enter) both;
+}
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-fade-in-up {
+  animation: fade-in-up var(--duration-base) var(--ease-enter) both;
+}
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.animate-scale-in {
+  animation: scale-in var(--duration-base) var(--ease-enter) both;
+}
+
+/* Page transition (app/template.tsx): opacity only, backwards fill so nothing lingers. */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+  }
+}
+.page-enter {
+  animation: page-enter var(--duration-base) var(--ease-enter) backwards;
+}
+
+/* Interactive glass: a pane that is itself a link or button lifts 2px on hover and presses in on
+   click. Only on fine pointers with motion allowed, and never on a pane that hosts a shape
+   (a transform there would lift the card above the shape behind it). The transition names its
+   properties, so the blur is never animated. */
+a.panel:not(:has(> .card-aura)),
+button.panel:not(:has(> .card-aura)),
+.panel-link:not(:has(> .card-aura)) {
+  transition-property: transform, box-shadow, border-color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-enter);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  a.panel:not(:has(> .card-aura)):hover,
+  button.panel:not(:has(> .card-aura)):hover,
+  .panel-link:not(:has(> .card-aura)):hover {
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  a.panel:not(:has(> .card-aura)):active,
+  button.panel:not(:has(> .card-aura)):active,
+  .panel-link:not(:has(> .card-aura)):active {
+    transform: scale(0.985);
+  }
+}
+
+/* Calm by default: honor the OS reduced-motion setting everywhere. */
+/* Reduced motion: movement stops, state changes stay legible.
+   The older pattern here clamped every duration to 0.01ms on `*`, which also flattened
+   colour, background and opacity transitions, and platform guidance is explicit that a
+   global clamp can make an interface *more* jarring, not less. So the clamp is split:
+   animations (the spatial, looping, attention-grabbing kind) stop, and transitions keep
+   running only for properties that cannot move anything. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke,
+      opacity, box-shadow !important;
+    transition-duration: var(--duration-press) !important;
+    transition-timing-function: ease-out !important;
+  }
+}
+
+/* Ambient loops pause when they cannot be seen. `useAmbientPause` (src/motion) sets the
+   attribute on tab-hidden and when the element scrolls out of view. */
+[data-ambient][data-ambient-paused='true'] {
+  animation-play-state: paused;
+}
+
+/* ── Long-form content (lesson theory, notes, AI output) — ui/Markdown ───── */
+.prose-hub {
+  @apply space-y-3 text-15 leading-7 text-neutral-800 dark:text-neutral-200;
+}
+.prose-hub h1 {
+  @apply text-xl font-bold tracking-tight;
+}
+.prose-hub h2 {
+  @apply pt-2 text-lg font-semibold tracking-tight;
+}
+.prose-hub h3 {
+  @apply pt-1 text-base font-semibold;
+}
+.prose-hub ul {
+  @apply list-disc space-y-1 pl-5;
+}
+.prose-hub ol {
+  @apply list-decimal space-y-1 pl-5;
+}
+.prose-hub a {
+  @apply text-indigo-600 underline underline-offset-2 dark:text-indigo-300;
+}
+.prose-hub blockquote {
+  @apply border-l-4 border-indigo-500/40 pl-3 text-tertiary;
+}
+.prose-hub code {
+  @apply rounded bg-neutral-100 px-1 py-0.5 text-13 dark:bg-(--hub-panel-2);
+}
+.prose-hub pre {
+  @apply overflow-x-auto rounded-xl bg-neutral-100 p-3 text-13 leading-6 dark:bg-(--hub-sunken);
+}
+.prose-hub pre code {
+  @apply bg-transparent p-0;
+}
+.prose-hub table {
+  @apply block w-full overflow-x-auto border-collapse text-sm;
+}
+.prose-hub th {
+  @apply border border-neutral-200 bg-neutral-100/80 px-2.5 py-1.5 text-left font-semibold dark:border-(--hub-border) dark:bg-(--hub-panel-2);
+}
+.prose-hub td {
+  @apply border border-neutral-200 px-2.5 py-1.5 dark:border-(--hub-border);
+}
+/* MTH-003: a table scrolls inside its own box, and the header row stays visible while it does.
+   The box, not the table, is the scroll container, so `position: sticky` has something to stick to;
+   the 70vh cap is what gives a long table a vertical scroll to stay inside. */
+.table-scroll {
+  max-height: 70vh;
+  overflow: auto;
+}
+.table-scroll > table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  overflow: visible;
+}
+.table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.prose-hub ul:has(> li > input[type='checkbox']) {
+  @apply list-none pl-1;
+}
+.prose-hub input[type='checkbox'] {
+  @apply mr-2 rounded accent-indigo-600;
+}
+.prose-hub del {
+  @apply text-faint line-through;
+}
+.prose-hub hr {
+  @apply border-neutral-200 dark:border-(--hub-border);
+}
+
+/* ── E-Ink Zen Mode (Mark Weiser Calm Tech; Onyx/Kindle/Paperwhite high contrast) ── */
+html.theme-e-ink {
+  --hub-bg: #ffffff;
+  --hub-panel: #ffffff;
+  --hub-panel-2: #f4f4f4;
+  --hub-sunken: #f0f0f0;
+  --hub-border: #000000;
+  --hub-border-strong: #000000;
+  --ac-strong: #000000;
+  --ac-soft: #f0f0f0;
+  --ac-mid: #000000;
+  --ac-deep: #000000;
+  /* Status hues go B&W too — e-ink is monochrome by definition. */
+  --status-success-text: #000000;
+  --status-warning-text: #000000;
+  --status-info-text: #000000;
+  --status-success-strong: #000000;
+  --status-warning-strong: #000000;
+  --status-info-strong: #000000;
+  --danger-text: #000000;
+  --danger-strong: #000000;
+  --danger-soft: color-mix(in oklab, #000000 8%, transparent);
+  --n-50: #ffffff;
+  --n-100: #f4f4f4;
+  --n-200: #e5e5e5;
+  --n-300: #d4d4d4;
+  --n-400: #a3a3a3;
+  --n-500: #737373;
+  --n-600: #525252;
+  --n-600-ink: #525252;
+  --n-400-ink: #525252;
+  --n-500-ink: #525252;
+  --n-700: #404040;
+  --n-800: #262626;
+  --n-900: #171717;
+  --n-950: #000000;
+  color-scheme: light;
+}
+
+html.theme-e-ink *,
+html.theme-e-ink *::before,
+html.theme-e-ink *::after {
+  animation: none !important;
+  transition: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+html.theme-e-ink body {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+html.theme-e-ink .panel {
+  border-width: 1px !important;
+  border-color: #000000 !important;
+  background-color: #ffffff !important;
+}
+
+/* ── Surface variants: exactly two (docs/ui-design-signature.md §3.3) ─────── */
+/* .panel is the default card; .panel-elevated is the raised/interactive tile.
+   (.panel-glass / .panel-interactive were retired — folded into this one.) */
+.panel-elevated {
+  @apply p-4;
+  position: relative;
+  border-radius: var(--glass-radius);
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--glass-border);
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 4px)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(calc(var(--glass-blur) + 4px)) saturate(var(--glass-saturate));
+  box-shadow: var(--glass-shadow);
+  transition-property: transform, border-color, box-shadow;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-clay);
+}
+.panel-elevated:hover {
+  border-color: color-mix(in oklab, var(--ac-mid) 34%, var(--glass-border));
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 24px 54px -28px rgb(var(--shadow-rgb) / 0.42);
+}
+
+/* ── Ambient colour + 3D shapes behind the glass ───────────────────────────
+   Two layers, both purely decorative (aria-hidden, pointer-events: none, no animation, so
+   they are reduced-motion safe by construction):
+
+   1. `.ambient-aura` — one fixed, heavily blurred wash of the palette's accent and status
+      hues behind the whole app. This is what the glass panes sample, so the glass reads as
+      glass on every page without touching a page component.
+   2. `.card-aura` — per-card shapes (clay sphere, torus, capsule, cube, cone, star, heart, cloud) that peek out from
+      behind a pane. `<CardAura>` in components/ui/card-aura.tsx renders them; the pane is
+      stacked above so the shape is seen through the glass, tinted by it.
+
+   Both vanish in e-ink, forced-colors and reduce-transparency modes, where a solid pane is
+   the accessible answer. */
+.ambient-aura {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ambient-aura span {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  filter: blur(88px);
+  opacity: 0.62;
+}
+.ambient-aura span:nth-child(1) {
+  width: 46vmax;
+  height: 46vmax;
+  top: -14vmax;
+  inset-inline-start: -12vmax;
+  background: radial-gradient(circle at 42% 42%, var(--aura-1), transparent 70%);
+}
+.ambient-aura span:nth-child(2) {
+  width: 40vmax;
+  height: 40vmax;
+  bottom: -16vmax;
+  inset-inline-end: -10vmax;
+  background: radial-gradient(circle at 58% 58%, var(--aura-2), transparent 72%);
+  opacity: 0.52;
+}
+.ambient-aura span:nth-child(3) {
+  width: 30vmax;
+  height: 30vmax;
+  top: 38%;
+  inset-inline-end: 18%;
+  background: radial-gradient(circle at 50% 50%, var(--aura-3), transparent 74%);
+  opacity: 0.42;
+}
+
+/* Wrapper form (<CardAura>): the host owns the stacking context, the shape sits at z-index 0
+   and the pane above it at z-index 1, so the pane's own backdrop-filter blurs the part of the
+   shape it covers. The shape is placed by the same `.card-aura--*` rules as the in-pane form. */
+.card-aura-host {
+  position: relative;
+  isolation: isolate;
+}
+.card-aura-host > .card-aura {
+  z-index: 0;
+}
+.card-aura-host > :not(.card-aura) {
+  position: relative;
+  z-index: 1;
+}
+.card-aura svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  /* Clay reads as a physical object because of its contact shadow: soft, wide, low opacity. */
+  filter: drop-shadow(0 12px 18px rgb(var(--shadow-rgb) / 0.2))
+    drop-shadow(0 24px 34px rgb(var(--shadow-rgb) / 0.14));
+}
+/* Shape colours come from the palette, never a literal. */
+.aura-fill-1 {
+  fill: var(--aura-1);
+}
+/* Clay gradient stops: the shape's three tones come from the palette, never a literal. */
+.aura-clay-lit {
+  stop-color: var(--aura-1-lit);
+}
+.aura-clay-base {
+  stop-color: var(--aura-1);
+}
+.aura-clay-shade {
+  stop-color: var(--aura-1-shade);
+}
+.aura-fill-2 {
+  fill: var(--aura-2);
+}
+.aura-fill-3 {
+  fill: var(--aura-3);
+}
+.aura-stroke-1 {
+  stroke: var(--aura-1);
+}
+/* A soft white highlight along the top of a shape is what reads as "3D" rather than "flat
+   blob"; in dark mode the same gradient is a low-alpha white, which still reads as light. */
+.aura-sheen {
+  fill: url(#aura-sheen-gradient);
+}
+
+/* Placement: the shape is a LAYER UNDER the card and pokes out past its edge, about half
+   hidden, like an object behind frosted glass.
+
+   In-pane form (Bento tiles, StatCard): the shape is a child of the pane, but the pane must
+   NOT form a stacking context, otherwise the child would paint on top of the pane's own
+   background. So a pane that hosts a shape gives up its own backdrop-filter, its overflow clip
+   and its isolation, and the glass blur moves to `::after`:
+
+     page / ancestor context
+       z -1  .card-aura          (the shape, sharp, painted first)
+       z -1  pane::after         (backdrop-filter: blurs only what is inside the pane box,
+                                  i.e. the part of the shape that overlaps the card)
+       pane background           (translucent tint, above the blur)
+       pane content              (text, above everything)
+
+   Outside the pane the shape stays sharp; inside it is blurred through the glass. The shape is
+   sized from the card (--aura-size) and each card takes a different corner by position. */
+.panel:has(> .card-aura),
+.panel-elevated:has(> .card-aura) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  overflow: visible;
+  isolation: auto;
+}
+.panel:has(> .card-aura)::after,
+.panel-elevated:has(> .card-aura)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+.bento-tile:has(> .card-aura)::before {
+  border-radius: inherit;
+}
+.card-aura {
+  --aura-size: clamp(110px, 52%, 190px);
+  position: absolute;
+  z-index: -1;
+  width: var(--aura-size);
+  height: var(--aura-size);
+  pointer-events: none;
+  /* Soft contact shadow lives on the svg; no blur filter here, the glass does the blurring. */
+}
+/* Page-level scatter (ShapeField): one fixed layer under every pane. Where a shape lies under a
+   card the card's backdrop-filter blurs it; elsewhere it stays sharp and free. */
+.shape-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.shape-field__item {
+  position: absolute;
+  display: block;
+  opacity: 0.8;
+}
+.shape-field__item svg,
+.card-aura svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* Glossy tones per palette hue; every stop derives from palette tokens. */
+.aura-lit-1 {
+  stop-color: var(--aura-1-lit);
+}
+.aura-base-1 {
+  stop-color: var(--aura-1);
+}
+.aura-shade-1 {
+  stop-color: var(--aura-1-shade);
+}
+.aura-lit-2 {
+  stop-color: color-mix(in oklab, var(--aura-2) 78%, #ffffff);
+}
+.aura-base-2 {
+  stop-color: var(--aura-2);
+}
+.aura-shade-2 {
+  stop-color: color-mix(in oklab, var(--aura-2) 76%, #1a1a2e);
+}
+.aura-lit-3 {
+  stop-color: color-mix(in oklab, var(--aura-3) 78%, #ffffff);
+}
+.aura-base-3 {
+  stop-color: var(--aura-3);
+}
+.aura-shade-3 {
+  stop-color: color-mix(in oklab, var(--aura-3) 76%, #1a1a2e);
+}
+.aura-gloss-hi {
+  stop-color: #ffffff;
+  stop-opacity: 0.75;
+}
+.aura-gloss-lo {
+  stop-color: #ffffff;
+  stop-opacity: 0;
+}
+
+/* Small screens: fewer, quieter shapes so they never compete with text in a narrow column. */
+@media (max-width: 640px) {
+  .shape-field__item {
+    opacity: 0.6;
+  }
+  .shape-field__item:nth-child(n + 4) {
+    display: none;
+  }
+  .card-aura {
+    --aura-size: clamp(64px, 30%, 96px);
+    /* Hang 20%, not 32%: at 360 the 16px page gutter is smaller than a 32% overhang of a 64px
+       aura, which pushed the document 3px wider than the screen (S45, /weekly). */
+    --aura-hang: -0.2;
+    opacity: 0.85;
+  }
+}
+
+/* Four corners, each hanging ~40% of its size outside the card. */
+.card-aura--tr,
+.card-aura--corner {
+  top: calc(var(--aura-size) * -0.4);
+  inset-inline-end: calc(var(--aura-size) * var(--aura-hang, -0.32));
+}
+.card-aura--br {
+  bottom: calc(var(--aura-size) * -0.4);
+  inset-inline-end: calc(var(--aura-size) * var(--aura-hang, -0.32));
+}
+.card-aura--bl {
+  bottom: calc(var(--aura-size) * -0.4);
+  inset-inline-start: calc(var(--aura-size) * var(--aura-hang, -0.32));
+}
+.card-aura--tl,
+.card-aura--edge {
+  top: calc(var(--aura-size) * -0.4);
+  inset-inline-start: calc(var(--aura-size) * var(--aura-hang, -0.32));
+}
+.card-aura--wide {
+  --aura-size: clamp(130px, 60%, 240px);
+  bottom: calc(var(--aura-size) * -0.4);
+  inset-inline-start: 12%;
+}
+/* Default `corner` rotates through the four corners by position so neighbours never match. */
+.bento > :nth-child(4n + 2) > .card-aura--corner {
+  top: auto;
+  bottom: calc(var(--aura-size) * -0.4);
+}
+.bento > :nth-child(4n + 3) > .card-aura--corner {
+  inset-inline-end: auto;
+  inset-inline-start: calc(var(--aura-size) * var(--aura-hang, -0.32));
+}
+.bento > :nth-child(4n) > .card-aura--corner {
+  top: auto;
+  bottom: calc(var(--aura-size) * -0.4);
+  inset-inline-end: auto;
+  inset-inline-start: calc(var(--aura-size) * var(--aura-hang, -0.32));
+}
+
+/* ── Glass fallbacks ──────────────────────────────────────────────────────
+   A frosted pane is only safe when the browser can actually blur. Each of these paths keeps
+   text on a surface it can be measured against (apps/web/tests/glass-contrast.test.ts uses
+   --glass-bg-strong as the worst case). */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .panel,
+  .panel-elevated {
+    background-color: var(--glass-bg-strong);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .panel,
+  .panel-elevated {
+    background-color: var(--glass-bg-strong);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .ambient-aura,
+  .shape-field,
+  .card-aura {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .panel,
+  .panel-elevated {
+    background-color: Canvas;
+    border-color: CanvasText;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .ambient-aura,
+  .shape-field,
+  .card-aura {
+    display: none;
+  }
+}
+html.theme-e-ink .ambient-aura,
+html.theme-e-ink .shape-field,
+html.theme-e-ink .card-aura {
+  display: none;
+}
+html.theme-e-ink .panel,
+html.theme-e-ink .panel-elevated {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media print {
+  .ambient-aura,
+  .shape-field,
+  .card-aura {
+    display: none;
+  }
+  .panel,
+  .panel-elevated {
+    background-color: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.panel-elevated:hover {
+  transform: translateY(-2px);
+}
+
+/* ── Touch devices: the glass budget ──────────────────────────────────────
+   A `backdrop-filter` is the most expensive thing a scrolling page can put on screen. A pane's
+   backdrop IS the page moving under it, so every frame the browser copies that region and re-runs
+   the filter chain (blur is a downsample/blur/upsample pass, `saturate` another pass over the
+   same pixels). One frosted pane costs little; a dashboard of them does not. Counted in the
+   source for the Today route: five panes in the bento block, about a dozen more in the widget
+   rows, plus the two shell bars. Up to seven of those surfaces fall inside one phone viewport,
+   each one a full-width blur at 16px sigma plus a saturate pass, re-run on every scroll frame.
+
+   On a touch device the panes stop blurring their backdrop. Everything that carries the look
+   stays: the same `--glass-bg` tint, the tinted hairline, the lit top edge, the shadow, the
+   decorative shapes and the fixed ambient wash they sit on. What the blur was doing behind a
+   card is softening the pane's own shape (the wash behind it is already blurred, and no other
+   content moves under a pane), so the shape now reads crisp through the tint instead of frosted
+   inside the pane box. The two shell bars keep their blur: content really does slide under them,
+   and they are two thin bands rather than a screenful. A mouse-driven desktop keeps the full
+   glass. */
+@media (pointer: coarse), (max-width: 767px) {
+  .panel,
+  .panel-elevated,
+  .panel:has(> .card-aura)::after,
+  .panel-elevated:has(> .card-aura)::after {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ── Bento layout ──────────────────────────────────────────────────────────
+   A 12-column grid whose tiles span by size. Tiles reflow by the CONTAINER width (not the
+   viewport), so the same grid works in the 360px phone shell, the tablet sheet and the wide
+   desktop pane. Order in the DOM is the reading and tab order; spans only change shape. */
+.bento {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--bento-gap);
+}
+.bento > * {
+  grid-column: span 12;
+  min-width: 0;
+}
+/* Narrow containers: status tiles follow the learning content instead of pushing it down. */
+.bento > .bento-stat {
+  order: 2;
+}
+@container (min-width: 36rem) {
+  .bento > .bento-stat {
+    grid-column: span 4;
+    order: 0;
+  }
+  .bento > .bento-sm {
+    grid-column: span 6;
+  }
+  .bento > .bento-md {
+    grid-column: span 6;
+  }
+  .bento > .bento-lg {
+    grid-column: span 12;
+  }
+}
+@container (min-width: 60rem) {
+  .bento > .bento-sm {
+    grid-column: span 4;
+  }
+  .bento > .bento-md {
+    grid-column: span 6;
+  }
+  .bento > .bento-lg {
+    grid-column: span 8;
+  }
+  .bento > .bento-tall {
+    grid-row: span 2;
+  }
+}
+
+/* Pointer spotlight: a soft accent glow that follows the cursor inside a tile. It is hover
+   feedback only (no information), so it is fine-pointer only and off under reduced motion
+   and e-ink. --mx/--my are set by <BentoTile>. */
+.bento-tile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.bento-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    22rem circle at var(--mx, 50%) var(--my, 0%),
+    var(--bento-glow),
+    transparent 65%
+  );
+  transition: opacity var(--duration-base) var(--ease-enter);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .bento-tile:hover::before {
+    opacity: 1;
+  }
+}
+/* The hero tile carries a permanent, quiet accent wash so the eye lands on the next action. */
+.bento-hero {
+  background-image:
+    radial-gradient(60rem circle at 0% 0%, var(--bento-glow), transparent 55%), var(--bento-sheen);
+}
+html.theme-e-ink .bento-tile::before {
+  display: none;
+}
+/* The hero keeps its content in e-ink; only the accent wash goes (a combined display:none rule
+   used to hide the whole "Up next" tile). */
+html.theme-e-ink .bento-hero {
+  background-image: none !important;
+}
+
+/* Page canvas: a fixed, very low-contrast accent bloom behind the content (dark only). It sits
+   behind everything, never scrolls, and carries no information. */
+.dark body {
+  background-image:
+    radial-gradient(
+      70rem 40rem at 85% -10%,
+      color-mix(in oklab, var(--ac-mid) 14%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      50rem 30rem at -10% 110%,
+      color-mix(in oklab, var(--ac-mid) 9%, transparent),
+      transparent 60%
+    );
+  background-attachment: fixed;
+}
+html.theme-e-ink body {
+  background-image: none !important;
+}
+
+/* Tabular figures for every metric so counters and timers do not jitter as digits change. */
+.tnum,
+[data-metric] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Quiet, consistent scrollbars. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--hub-border-strong) 80%, transparent) transparent;
+}
+::selection {
+  background: color-mix(in oklab, var(--ac-mid) 35%, transparent);
+}
+
+/* Subtle glow pulse for active badges and indicators */
+@keyframes glow-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.15);
+  }
+}
+
+.animate-glow-pulse {
+  animation: glow-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Shimmer highlight for active learning streaks & achievements */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.shimmer-text {
+  background: linear-gradient(90deg, currentColor 0%, var(--ac-soft) 50%, currentColor 100%);
+  background-size: 200% auto;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer 3s linear infinite;
+}
+
+/* Active nav item: a soft accent wash plus a 3px marker on the leading edge (logical, so it
+   flips in RTL). The marker is the non-color cue; it does not rely on hue alone. */
+.nav-active {
+  position: relative;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--ac-mid) 16%, transparent),
+    color-mix(in oklab, var(--ac-mid) 4%, transparent)
+  );
+}
+.nav-active::before {
+  content: '';
+  position: absolute;
+  inset-block: 22%;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--ac-mid);
+}
+
+/* Search hit highlight: bold + underline carry the meaning; the wash is decoration only. */
+.search-mark {
+  background: color-mix(in oklab, var(--color-indigo-500, #6366f1) 18%, transparent);
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Free-text fields follow the direction of what is typed (Arabic/Hebrew right-to-left, English
+   left-to-right) and align to the start of that direction. */
+textarea,
+input[type='text'],
+input[type='search'],
+input:not([type]) {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+/* Ambient scene backgrounds (bundle 5): crossfade and generated presets. */
+@keyframes scene-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scene-drift {
+  from {
+    background-position:
+      0% 0%,
+      100% 100%,
+      50% 100%;
+  }
+  to {
+    background-position:
+      12% 18%,
+      88% 82%,
+      45% 92%;
+  }
+}
+
+@keyframes scene-hue-rotate {
+  from {
+    filter: hue-rotate(0deg);
+  }
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * L3 appearance settings (SET-021 to SET-026). The attributes are written on
+ * <html> by AppearanceApplier from the core resolver; nothing here decides a
+ * value, it only reacts to one. Kept at the end so it is purely additive.
+ * ------------------------------------------------------------------------- */
+
+/* Text size: the resolver sets a unitless factor; rem-based sizes follow it. */
+html[data-lh-font-scale] {
+  font-size: calc(100% * var(--lh-font-scale, 1));
+}
+
+/* Reading text size (spec 18/49 WLC-005). The reader's four choices are finer than the app's four
+ * steps, so the exact factor travels as `--lh-reading-scale` and multiplies the reading text alone;
+ * the app setting takes the nearest step. Nothing else on the page moves. */
+.lh-reading-text {
+  font-size: calc(1em * var(--lh-reading-scale, 1));
+}
+
+/* Reading motion, scoped to the reader: a reader who asked for less motion at first reading gets it
+ * on the surface itself, before the app-wide setting lands (and whether or not it does). */
+html[data-lh-reading-motion='reduce'] [data-reader-surface],
+html[data-lh-reading-motion='reduce'] [data-reader-surface] *,
+html[data-lh-reading-motion='reduce'] [data-reader-surface] *::before,
+html[data-lh-reading-motion='reduce'] [data-reader-surface] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Reading width. A surface opts in with data-lh-editor-surface; the resolver keeps a side padding
+ * so text never touches the screen edge even at "full". */
+[data-lh-editor-surface] {
+  max-inline-size: var(--lh-editor-max, none);
+  margin-inline: auto;
+  padding-inline: var(--lh-editor-pad, 16px);
+}
+
+/* Reduced motion: shorten, do not break, so state changes still land. */
+html[data-lh-motion='reduce'] *,
+html[data-lh-motion='reduce'] *::before,
+html[data-lh-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Reduced transparency: glass becomes an opaque surface with no blur. */
+html[data-lh-transparency='solid'] {
+  --glass-blur: 0px;
+  --glass-saturate: 100%;
+  --glass-bg: var(--glass-bg-strong);
+  --glass-bg: rgb(from var(--glass-bg-strong) r g b / 1);
+  --glass-bg-strong: rgb(from var(--glass-bg-strong) r g b / 1);
+}
+
+/* Increased contrast: stronger borders, visible focus, and text that stops whispering.
+   Before this, the setting swapped one glass hairline and thickened the focus outline, so a reader
+   who asked for more contrast still read `--text-faint` at its normal step (8.2:1 in calm dark,
+   but 5.2:1 in ocean light) and every hairline stayed a hairline. The muted steps now reach WCAG
+   AAA (7:1) on their own surface: the light ramp collapses the three muted steps onto `--n-900`
+   (measured 8.0:1 on `--n-50` at its lowest, across the seven palettes) and the dark ramp walks
+   `--n-100`/`--n-200`/`--n-300` (12.0:1 at its lowest, on `--hub-panel-2`). Hierarchy survives
+   through weight and size, which is what a high-contrast mode is for. The dark values need their
+   own selector: `html[data-lh-contrast]` outranks `.dark` on specificity, so the light block alone
+   would win in dark mode. */
+html[data-lh-contrast='more'] {
+  --glass-border: var(--hub-border-strong);
+  --hub-border: var(--hub-border-strong);
+  --text-secondary: var(--n-900);
+  --text-tertiary: var(--n-900);
+  --text-faint: var(--n-900);
+}
+html.dark[data-lh-contrast='more'] {
+  --hub-border: var(--hub-border-strong);
+  --text-secondary: var(--n-100);
+  --text-tertiary: var(--n-200);
+  --text-faint: var(--n-300);
+}
+html[data-lh-contrast='more'] :focus-visible {
+  outline-width: 3px;
+  outline-offset: 2px;
+}
+
+/* ── Designer print sheet (DSG-9500..9504) ─────────────────────────────────
+   Paper has one column, a light surface and no controls. The sheet renders in a
+   portal straight under <body>, so every other child of <body> stays off the
+   paper and the sheet carries the page's own words. Sizes are in points so a
+   device's text size setting never shrinks or grows the sheet. */
+[data-designer-print-sheet] {
+  display: none;
+}
+
+@media print {
+  /* The sheet's own margins, so the address line has a foot to stand in and the
+     words never run under it. The print dialog still decides paper and range. */
+  @page {
+    margin: 14mm 14mm 20mm;
+  }
+  body:has(> [data-designer-print-sheet]) > *:not([data-designer-print-sheet]) {
+    display: none !important;
+  }
+  /* Paper has no dark mode: the page behind the sheet is white whatever the screen shows. */
+  html:has([data-designer-print-sheet]),
+  body:has(> [data-designer-print-sheet]) {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  [data-designer-print-sheet] {
+    display: block;
+    color: #111;
+    background: #fff;
+    font-size: 11pt;
+    line-height: 1.5;
+    orphans: 2;
+    widows: 2;
+  }
+  [data-designer-print-sheet] * {
+    color: #111 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    max-width: 100% !important;
+  }
+  [data-designer-print-sheet] [data-comment],
+  [data-designer-print-sheet] [data-comment-mark],
+  [data-designer-print-sheet] [data-comment-count],
+  [data-designer-print-sheet] [data-print-controls],
+  [data-designer-print-sheet] [data-block-handle],
+  [data-designer-print-sheet] [hidden] {
+    display: none !important;
+  }
+  [data-designer-print-sheet] [data-print-block] {
+    margin-block: 0 8pt;
+    padding-inline: 0;
+    overflow-wrap: break-word;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  /* A surface reads as a hairline edge that closes at a break and opens again. */
+  [data-designer-print-sheet] [data-print-surface='raised'],
+  [data-designer-print-sheet] [data-print-surface='quiet'] {
+    border: 0.5pt solid #b3b3b3;
+    padding: 8pt;
+  }
+  [data-designer-print-sheet] [data-print-short='true'] {
+    break-inside: avoid;
+  }
+  [data-designer-print-sheet] h1,
+  [data-designer-print-sheet] h2,
+  [data-designer-print-sheet] h3 {
+    break-after: avoid;
+    margin-block: 0 4pt;
+  }
+  [data-designer-print-sheet] p {
+    margin: 0;
+  }
+  [data-designer-print-sheet] figure {
+    margin: 0;
+    break-inside: avoid;
+  }
+  [data-designer-print-sheet] img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+  [data-designer-print-sheet] a {
+    text-decoration: none;
+  }
+  [data-designer-print-sheet] a::after {
+    content: none !important;
+  }
+  /* The page's address stands at the foot of every sheet. */
+  [data-designer-print-sheet] [data-print-address] {
+    position: fixed;
+    inset-block-end: 0;
+    inset-inline: 0;
+    padding-block: 2pt 0;
+    line-height: 1.2;
+    border-block-start: 0.5pt solid #cccccc;
+    font-size: 8pt;
+    color: #555 !important;
+    overflow-wrap: break-word;
+  }
+}
+/* Template motion presets (VTB-330). Closed set; the runtime only picks a class and a
+   duration. Reduced motion never gets these classes at all. */
+@keyframes lh-motion-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes lh-motion-slide-in-start {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--lh-motion-dir, 1) * -12px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.lh-motion-fadeIn,
+.lh-motion-slideInStart,
+.lh-motion-countUp {
+  animation-duration: var(--duration-base);
+  animation-timing-function: var(--ease-enter);
+  animation-fill-mode: both;
+}
+.lh-motion-fadeIn {
+  animation-name: lh-motion-fade-in;
+}
+.lh-motion-slideInStart {
+  animation-name: lh-motion-slide-in-start;
+}
+/* Count-up settles in place: the runtime animates the number, the node only fades. */
+.lh-motion-countUp {
+  animation-name: lh-motion-fade-in;
+}
+[dir='rtl'] {
+  --lh-motion-dir: -1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lh-motion-fadeIn,
+  .lh-motion-slideInStart,
+  .lh-motion-countUp {
+    animation: none;
+  }
+}
+
+/*
+ * Settings search hit (SET-002): the row a search result lands on keeps a ring
+ * for two seconds. The fade is a transition, so reduced-motion users get the
+ * ring without the fade; the jump itself is already instant for them.
+ */
+.settings-search-hit {
+  outline: 2px solid var(--ac-strong, currentColor);
+  outline-offset: 3px;
+  transition: outline-color var(--duration-fast, 150ms) ease-out;
+  scroll-margin-block: 6rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-search-hit {
+    transition: none;
+  }
+}
+
+/* ---- Arabic and RTL typography -------------------------------------------
+   Arabic is a joined script. Letter-spacing, positive or negative, pulls the
+   joins apart or crowds them together, and it needs more leading than Latin
+   because of its marks and ascenders. Nothing below touches Latin text: every
+   rule is scoped to :lang(ar) or [dir='rtl'].
+
+   The face is bundled in app/layout.tsx (IBM Plex Sans Arabic, 400-700), so
+   Arabic no longer renders in whatever the device happens to have. The family
+   rule is :where()-scoped so it stays at one class worth of specificity and
+   still wins over the Tailwind utilities it has to replace; code and mono stay
+   Latin because a code sample is not prose. */
+:lang(ar) :where(:not(code, pre, kbd, samp)) {
+  /* --lh-arabic-face is written on <html> by the appearance applier from the
+     per-device font choice (THM-004): Plex Sans Arabic, Noto Naskh Arabic, or
+     system-ui for the device stack. The fallback keeps Arabic in a bundled face
+     even before the applier runs (server render, first paint). */
+  font-family:
+    var(--lh-arabic-face, var(--font-arabic)), var(--font-body), ui-sans-serif, system-ui,
+    sans-serif;
+}
+
+/* Tracking is a Latin habit. In an RTL document every element gets none. */
+[dir='rtl'] * {
+  letter-spacing: 0;
+}
+
+/* Body copy and headings lead differently in Arabic: the marks sit above and
+   below the baseline, so the same 1.5 that reads well in English crowds the
+   lines. Headings lead tighter than body, but not as tight as the Latin 1.15. */
+:lang(ar) :where(p, li, dd, dt, blockquote, figcaption, td, th) {
+  /* Leading follows the chosen face's metrics, not a single number: Naskh needs
+     more room for its marks than Plex does (THM-004 rule 3). */
+  line-height: var(--lh-arabic-leading, 1.75);
+}
+:lang(ar) :where(h1, h2, h3, h4, h5, h6) {
+  line-height: var(--lh-arabic-heading, 1.35);
+  letter-spacing: 0;
+}
+
+/* Marks sit outside the em box, so a tight container clips them even when the
+   leading is right. Arabic runs get a little block padding of their own; the
+   preview in Settings > Appearance renders at 150% text size to prove it. */
+:lang(ar) :where(p, li, dd, dt, blockquote, figcaption, td, th) {
+  padding-block: 0.08em;
+}

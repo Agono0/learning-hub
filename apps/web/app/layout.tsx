@@ -1,0 +1,146 @@
+import type { Metadata, Viewport } from 'next'
+import { IBM_Plex_Sans_Arabic, Inter, Newsreader, Noto_Naskh_Arabic, Sora } from 'next/font/google'
+import './globals.css'
+// Register the catalogs the static export renders with, in the graph every page walks. The running
+// server does this from `src/instrumentation.ts`, and the render-preview harness from its own entry,
+// but neither runs during `next build`'s prerender. This import alone does NOT put the words in the
+// HTML: it runs in the react-server graph, and a prerendered page's HTML is produced by the client
+// components' server render, a second module graph in the same process (see the registry's
+// `REGISTRY_KEY`). With the state on `globalThis` the registration reaches both. Server-only side
+// effect; `src/server/register-catalogs.ts` is never in a browser graph.
+import '@/server/register-catalogs'
+import { Providers } from '@/components/Providers'
+import { AppShell } from '@/components/AppShell'
+import { GlobalErrorBoundary } from '@/components/GlobalErrorBoundary'
+import { LocaleBootstrap } from '@/components/LocaleBootstrap'
+import { LastPathTracker } from '@/components/LastPathTracker'
+import { RouteTitle } from '@/components/RouteTitle'
+import { FirstRunGate } from '@/components/FirstRunGate'
+import { ScrollToFirstMatch } from '@/components/ScrollToFirstMatch'
+import { LOCALE_INIT_SCRIPT } from '@/lib/locale-init'
+import { LANDING_INIT_SCRIPT } from '@/lib/landing-init'
+import { AmbientAura } from '@/components/ui/card-aura'
+
+/**
+ * Type pairing for the bento identity: Sora for headings (geometric, tight, confident at large
+ * sizes) and Inter for body and numerals (neutral, very legible, true tabular figures).
+ * next/font self-hosts both at build time, so there is no runtime fetch and it stays offline-safe.
+ * None of the Latin faces covers Arabic, so the Arabic interface gets its own bundled face
+ * (IBM Plex Sans Arabic, below) instead of falling back to whatever the device has installed.
+ */
+const sora = Sora({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-heading',
+  display: 'swap',
+})
+/** Serif display face for the Atelier palette (open-licence, editorial). Latin only. */
+const newsreader = Newsreader({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-serif',
+  display: 'swap',
+})
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-body',
+  display: 'swap',
+})
+/**
+ * The Arabic interface face. Plex Sans Arabic is a real Arabic design rather than a Latin face with
+ * Arabic bolted on, and it ships every weight the interface asks for (400-700), so nothing in Arabic
+ * is synthesised. Bundled through next/font like the rest: self-hosted, no runtime fetch, offline-safe.
+ * The rules that put it to work live in globals.css under "Arabic and RTL typography".
+ */
+const arabic = IBM_Plex_Sans_Arabic({
+  subsets: ['arabic', 'latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-arabic',
+  display: 'swap',
+})
+
+/**
+ * The second bundled Arabic face (THM-004). Naskh is the face readers of
+ * classical and religious texts expect, and it sets taller ascenders and deeper
+ * descenders than Plex, so it carries its own leading (ARABIC_FACE_LEADING in
+ * @learning-hub/core) instead of inheriting Plex's. Bundled the same way, so the
+ * font picker never triggers a download and the choice works offline.
+ */
+const arabicNaskh = Noto_Naskh_Arabic({
+  subsets: ['arabic'],
+  weight: ['400', '700'],
+  variable: '--font-arabic-naskh',
+  display: 'swap',
+})
+
+export const metadata: Metadata = {
+  title: 'Learning HUB',
+  description: 'The research-backed self-learning system',
+  applicationName: 'Learning HUB',
+  manifest: '/api/platform/manifest',
+  icons: {
+    icon: '/icon.svg',
+    // iOS ignores an SVG here and falls back to a screenshot of the page, so
+    // the home-screen icon is the 180px PNG it does read (public/).
+    apple: '/apple-touch-icon.png',
+  },
+  /**
+   * Home-screen launch on iOS. `capable` is what makes an added page open
+   * without Safari's chrome on iOS before 16.4, and `black-translucent` lets the
+   * app draw under the status bar, which is why the shell pads itself with the
+   * safe-area insets. Without it iOS letterboxes the app below a grey bar.
+   */
+  appleWebApp: {
+    capable: true,
+    title: 'Learning HUB',
+    statusBarStyle: 'black-translucent',
+  },
+}
+
+/** Edge-to-edge on Android/notched devices; the shell pads with safe-area insets. */
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#faf9f5' },
+    { media: '(prefers-color-scheme: dark)', color: '#181715' },
+  ],
+}
+
+/** Applies mode + palette before first paint (no flash). Mirrors ThemeSync. */
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('lh-theme')||'dark';var e=t==='e-ink';var d=!e&&(t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches));document.documentElement.classList.toggle('dark',d);document.documentElement.classList.toggle('theme-e-ink',e);document.documentElement.style.colorScheme=e?'light':(d?'dark':'light');var p=localStorage.getItem('lh-palette');document.documentElement.dataset.theme=p||'atelier';}catch(e){}})();`
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html
+      lang="en"
+      className={`dark ${sora.variable} ${inter.variable} ${newsreader.variable} ${arabic.variable} ${arabicNaskh.variable}`}
+      data-theme="atelier"
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
+        {/* Pre-paint landing choice (appearance.landing-page). A client script, not a server
+            redirect: the desktop build runs output: 'export', where server routing does not exist. */}
+        <script dangerouslySetInnerHTML={{ __html: LANDING_INIT_SCRIPT }} />
+      </head>
+      <body>
+        {/* Applies stored interface language/direction to <html> after mount (I18N-002). */}
+        <LocaleBootstrap />
+        <LastPathTracker />
+        <RouteTitle />
+        {/* Decorative palette wash the glass cards sample (globals.css .ambient-aura). */}
+        <AmbientAura />
+        <GlobalErrorBoundary>
+          <Providers>
+            <FirstRunGate />
+            <ScrollToFirstMatch />
+            <AppShell>{children}</AppShell>
+          </Providers>
+        </GlobalErrorBoundary>
+      </body>
+    </html>
+  )
+}
