@@ -313,7 +313,8 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
         </div>
       )}
 
-      {/* Session telemetry */}
+      {/* Session telemetry: only once a card has run, so a fresh session is not shown as 0% */}
+      {report.cards.length > 0 && (
       <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
         <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-center">
           <span className="block text-10 uppercase text-faint">Compliance</span>
@@ -340,6 +341,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
           </span>
         </div>
       </div>
+      )}
       <p className="text-xs leading-relaxed text-faint">{report.guidance}</p>
 
       {report.hypercorrectionTargets.length > 0 && (
