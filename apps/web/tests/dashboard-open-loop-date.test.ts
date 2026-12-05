@@ -23,10 +23,16 @@ describe('an open loop’s context line', () => {
     expect(line).toContain('Dec')
   })
 
-  it('prints the day in Arabic for an Arabic reader', () => {
+  it('prints the day in the app\'s Arabic date shape, not the stored string', () => {
+    // The app's house shape for a date is `dateStyle: 'medium'` - 45 call sites against one
+    // `'long'` - and CLDR's medium for `ar` is numeric day/month/year with RTL marks, which is what
+    // every other Arabic date on a screen looks like. Digits stay Latin unless the stored
+    // preference is `arab`, so this asserts the shape and the ordering marks, not a month name the
+    // app does not print here.
     const line = loopDetail(exam, makeDashCopy('ar', 'auto'))
     expect(line).not.toBe('2026-12-11')
-    expect(line).toMatch(/[\u0600-\u06FF]/)
+    expect(line).toMatch(/^\d{1,2}\u200f\/\d{1,2}\u200f\/\d{4}$/)
+    expect(line).not.toMatch(/[A-Za-z]/)
   })
 
   it('follows the stored numerals preference', () => {
