@@ -3,10 +3,10 @@
 /**
  * /workspace-admin: the admin console for one workspace (spec 15.4, 15.14, 15.2).
  *
- * Five tabs, and each one carries a set of core rules that had no screen at all:
+ * Eight tabs, and each one carries a set of core rules that had no screen at all:
  * members (a role change that respects the grant ceiling, a removal that names what happens to
- * the member's private pages), ownership transfer, domain join, plan and limits, and the danger
- * zone (scheduled delete, page workspaces).
+ * the member's private pages), ownership transfer, domain join, plan and limits, policy,
+ * announcements to everyone, handover, and the danger zone (scheduled delete, page workspaces).
  *
  * Two things make this different from a form over an API. First, it acts as the signed-in person:
  * the member list says which row that is, so the console never asks "which member are you".
