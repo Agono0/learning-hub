@@ -37,6 +37,7 @@ import {
 } from '@learning-hub/core/deletion/registry'
 import { DELETION_INVENTORY } from '../deletion-inventory'
 import { getDb, type LearningHubDB } from '../client'
+import { revokeAccountAccess } from '../deletion-revoke'
 import {
   deletionAudit,
   deletionPauses,
@@ -481,7 +482,18 @@ export function runDueDeletions(
     })
   }
 
-  const store = sqliteStore(db, backupGeneration, input.revokeAccount)
+  const store = sqliteStore(
+    db,
+    backupGeneration,
+    // Absent a caller's own step, the three needs-revocation tables are still revoked: a deletion
+    // that leaves a friend's plan or workspace open to the deleted account is the defect (#3793).
+    input.revokeAccount ??
+      ((accountId) =>
+        revokeAccountAccess(db, accountId, {
+          ms: Date.parse(input.now),
+          iso: input.now,
+        })),
+  )
   const summary = runDue(runnable, store, {
     now: input.now,
     registry,

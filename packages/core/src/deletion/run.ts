@@ -53,6 +53,8 @@ export interface DeletionStore {
   revokeAccount?(accountId: string): {
     readonly sharesWithdrawn: number
     readonly invitesVoided: number
+    /** Workspace memberships the account held, scrubbed and detached. Optional: older stores omit it. */
+    readonly membershipsRemoved?: number
   }
 }
 
@@ -64,6 +66,7 @@ export interface DeletionStore {
  */
 export const REVOKED_SHARES_KEY = 'plan_shares_withdrawn'
 export const REVOKED_INVITES_KEY = 'plan_invites_voided'
+export const REVOKED_MEMBERSHIPS_KEY = 'workspace_memberships_removed'
 
 export interface AccountRunInput {
   readonly requestId: string
@@ -137,6 +140,9 @@ export function runAccount(input: AccountRunInput, store: DeletionStore): Accoun
       if (revoked) {
         auditCounts[REVOKED_SHARES_KEY] = revoked.sharesWithdrawn
         auditCounts[REVOKED_INVITES_KEY] = revoked.invitesVoided
+        if (revoked.membershipsRemoved !== undefined) {
+          auditCounts[REVOKED_MEMBERSHIPS_KEY] = revoked.membershipsRemoved
+        }
       }
       store.writeAuditRow({
         accountRef: input.anonymisedAs,
@@ -239,6 +245,10 @@ export function runDue(
           (counts[REVOKED_SHARES_KEY] ?? 0) + outcome.counts.revoked.sharesWithdrawn
         counts[REVOKED_INVITES_KEY] =
           (counts[REVOKED_INVITES_KEY] ?? 0) + outcome.counts.revoked.invitesVoided
+        if (outcome.counts.revoked.membershipsRemoved !== undefined) {
+          counts[REVOKED_MEMBERSHIPS_KEY] =
+            (counts[REVOKED_MEMBERSHIPS_KEY] ?? 0) + outcome.counts.revoked.membershipsRemoved
+        }
       }
     } else {
       failed += 1
@@ -260,7 +270,7 @@ export function runRecordCounts(
   )
   // The two revocation counts are not registry tables, but a deletion that revoked eleven shares
   // has to say eleven, so they travel with the record under their own names.
-  for (const key of [REVOKED_SHARES_KEY, REVOKED_INVITES_KEY]) {
+  for (const key of [REVOKED_SHARES_KEY, REVOKED_INVITES_KEY, REVOKED_MEMBERSHIPS_KEY]) {
     if (counts[key] !== undefined) record[key] = counts[key] as number
   }
   return record
