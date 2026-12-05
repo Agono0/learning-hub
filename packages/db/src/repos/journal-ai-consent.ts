@@ -4,7 +4,10 @@
  * as off, so nothing leaves the device until the learner opts in.
  */
 import { eq } from 'drizzle-orm'
-import { DEFAULT_JOURNAL_AI_CONSENT, type JournalAiConsent } from '@learning-hub/core/journal/ai-consent'
+import {
+  DEFAULT_JOURNAL_AI_CONSENT,
+  type JournalAiConsent,
+} from '@learning-hub/core/journal/ai-consent'
 import { getDb, type LearningHubDB } from '../client'
 import { journalAiConsent } from '../schema'
 

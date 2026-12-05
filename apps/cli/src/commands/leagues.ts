@@ -35,7 +35,41 @@
  *   leagues export <slug> [--out FILE]
  *   leagues import <file>
  */
-import { awardLeaguePoints, syncLeaguePoints, createDuelFromDeck, closeDueRounds, closeLeagueRound, createLeagueDuel, createLeagueRow, createLeagueTournament, exportLeague, getLeagueBySlug, importLeague, buildLeagueDigest, leagueDuelStats, leagueRoundPreview, leagueDivisionDetail, leagueHeadToHead, listLeagueAchievements, syncLeagueAchievements, joinLeagueRow, leagueChampion, leaguePlayerProfile, leagueStandings, listLeagueDuels, listLeaguePlayers, listLeagueRounds, listLeagueRows, listLeagueSeasons, listLeagueTournaments, openTournamentMatches, recordTournamentMatchResult, rematchLeagueDuel, seedLeagueTournamentFromStandings, submitDuelAnswers } from '@learning-hub/db/repos/leagues'
+import {
+  awardLeaguePoints,
+  syncLeaguePoints,
+  createDuelFromDeck,
+  closeDueRounds,
+  closeLeagueRound,
+  createLeagueDuel,
+  createLeagueRow,
+  createLeagueTournament,
+  exportLeague,
+  getLeagueBySlug,
+  importLeague,
+  buildLeagueDigest,
+  leagueDuelStats,
+  leagueRoundPreview,
+  leagueDivisionDetail,
+  leagueHeadToHead,
+  listLeagueAchievements,
+  syncLeagueAchievements,
+  joinLeagueRow,
+  leagueChampion,
+  leaguePlayerProfile,
+  leagueStandings,
+  listLeagueDuels,
+  listLeaguePlayers,
+  listLeagueRounds,
+  listLeagueRows,
+  listLeagueSeasons,
+  listLeagueTournaments,
+  openTournamentMatches,
+  recordTournamentMatchResult,
+  rematchLeagueDuel,
+  seedLeagueTournamentFromStandings,
+  submitDuelAnswers,
+} from '@learning-hub/db/repos/leagues'
 import { DIVISION_ORDER, type DivisionTier } from '@learning-hub/core/leagues/engine'
 import { existsSync, writeFileSync } from 'node:fs'
 import { readBoundedText } from '../bounded-input'

@@ -12,7 +12,11 @@ import { type WeeklyPlan } from '@learning-hub/core/study-plan'
 import { LOCAL_LEARNER } from '@learning-hub/db/learner'
 import { createSource, listSources, updateSource } from '@learning-hub/db/repos/reading'
 import { generateAndSaveStudyPlan, getSavedStudyPlan } from '@learning-hub/db/repos/study-plan'
-import { getConceptDag, updateNodeMasteries, upsertConceptDagNode } from '@learning-hub/db/repos/gkt'
+import {
+  getConceptDag,
+  updateNodeMasteries,
+  upsertConceptDagNode,
+} from '@learning-hub/db/repos/gkt'
 
 function parseFlag(args: string[], flag: string): string | undefined {
   const idx = args.indexOf(flag)

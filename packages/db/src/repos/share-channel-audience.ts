@@ -8,7 +8,11 @@
  */
 import { randomUUID } from 'node:crypto'
 import { and, eq, sql } from 'drizzle-orm'
-import { isSubscriberIdFormat, takedownAudience, type TakedownAudience } from '@learning-hub/core/share-channels/audience'
+import {
+  isSubscriberIdFormat,
+  takedownAudience,
+  type TakedownAudience,
+} from '@learning-hub/core/share-channels/audience'
 import { getDb, getRawDb, type LearningHubDB, type RawSqliteHandle } from '../client'
 import { shareChannelHostSubscribers } from '../schema'
 

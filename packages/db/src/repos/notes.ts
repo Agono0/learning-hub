@@ -6,7 +6,12 @@
  */
 import { rowLimit } from '../limits'
 import { and, desc, eq, like, or, sql, type SQL } from 'drizzle-orm'
-import { bulletSyncPlan, extractBacklinks, parseBullets, wikilinkParse } from '@learning-hub/core/notes'
+import {
+  bulletSyncPlan,
+  extractBacklinks,
+  parseBullets,
+  wikilinkParse,
+} from '@learning-hub/core/notes'
 import { getDb, type LearningHubDB } from '../client'
 import { noteBullets, noteLinks, notes } from '../schema'
 import { clearCardNoteLinksForNote } from './note-card-links'

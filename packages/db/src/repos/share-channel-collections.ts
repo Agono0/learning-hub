@@ -1,6 +1,9 @@
 /** Local persistence for channel collections. */
 import { desc, eq } from 'drizzle-orm'
-import { ChannelCollectionSchema, type ChannelCollection } from '@learning-hub/core/share-channels/collections'
+import {
+  ChannelCollectionSchema,
+  type ChannelCollection,
+} from '@learning-hub/core/share-channels/collections'
 import { getDb, type LearningHubDB } from '../client'
 import { channelCollections } from '../schema'
 

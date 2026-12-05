@@ -10,7 +10,13 @@
  */
 import { and, desc, eq, isNull } from 'drizzle-orm'
 import { NOTE_MAX_CHARS } from '@learning-hub/core/focus/notes/note-capture'
-import { buildSessionNote, noteMatches, validateSubject, type NoteSubject, type SessionNoteInput } from '@learning-hub/core/focus/session-notes'
+import {
+  buildSessionNote,
+  noteMatches,
+  validateSubject,
+  type NoteSubject,
+  type SessionNoteInput,
+} from '@learning-hub/core/focus/session-notes'
 import { focusSessionNotes } from '../schema'
 import { getDb, type LearningHubDB } from '../client'
 

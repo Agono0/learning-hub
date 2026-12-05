@@ -10,7 +10,26 @@
  * Usage errors exit 2, unknown ids and duplicate names exit 1.
  */
 import { TaskDomainError } from '@learning-hub/core/tasks/shared'
-import { archiveTaskProjectRow, createCounterRow, createSection, createTaskProjectRow, createTaskTag, deleteSection, deleteTaskProjectRow, deleteTaskTag, getTaskProject, incrementCounter, listCounters, listSections, listTaskProjects, listTaskTags, restoreTaskProjectRow, setTaskItemSection, setTaskItemTags, updateCounterRow } from '@learning-hub/db/repos/tasks'
+import {
+  archiveTaskProjectRow,
+  createCounterRow,
+  createSection,
+  createTaskProjectRow,
+  createTaskTag,
+  deleteSection,
+  deleteTaskProjectRow,
+  deleteTaskTag,
+  getTaskProject,
+  incrementCounter,
+  listCounters,
+  listSections,
+  listTaskProjects,
+  listTaskTags,
+  restoreTaskProjectRow,
+  setTaskItemSection,
+  setTaskItemTags,
+  updateCounterRow,
+} from '@learning-hub/db/repos/tasks'
 import { panel } from './ui'
 import type { RegisteredCommand } from './registry'
 

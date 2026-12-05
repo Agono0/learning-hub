@@ -5,7 +5,13 @@
  */
 import { dayKey } from '@learning-hub/core/streaks'
 import { levelFromXp, levelProgress } from '@learning-hub/core/xp'
-import { dailyReviewsSeries, getDueCardCount, getStreakRow, getTrueRetention, getXpTotals } from '@learning-hub/db/repos/stats'
+import {
+  dailyReviewsSeries,
+  getDueCardCount,
+  getStreakRow,
+  getTrueRetention,
+  getXpTotals,
+} from '@learning-hub/db/repos/stats'
 import { getDailyQuest } from '@learning-hub/db/repos/quests'
 import { getRandomQuote } from '@learning-hub/db/repos/quotes'
 import { sumFocusMinutes } from '@learning-hub/db/repos/focus-lock'

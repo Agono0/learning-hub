@@ -12,7 +12,12 @@
 import { and, eq, gte, inArray, sql } from 'drizzle-orm'
 import { cardReports } from '../schema'
 import { getDb, type LearningHubDB } from '../client'
-import { fileReport, publisherQueue, type CardReport, type ReportKind } from '@learning-hub/core/share/card-reports'
+import {
+  fileReport,
+  publisherQueue,
+  type CardReport,
+  type ReportKind,
+} from '@learning-hub/core/share/card-reports'
 
 /** How many reports one subscriber may file on one channel inside the window. */
 export const REPORT_RATE_LIMIT = 20
