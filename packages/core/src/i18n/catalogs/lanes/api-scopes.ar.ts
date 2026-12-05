@@ -14,4 +14,6 @@ export const ar: Record<string, string> = {
   'api.scope.usage.read': 'قراءة استخدام الخطة وحدودها',
   'api.scope.exam.read': 'قراءة ملفات الاختبارات وجلساتها ونتائجها',
   'api.scope.exam.write': 'بدء جلسات الاختبار والإجابة عنها وتسليمها',
+  'api.scope.habit.read': 'قراءة العادات وخططها وسجلاتها وتذكيراتها',
+  'api.scope.habit.write': 'إنشاء العادات وتعديلها وتسجيل إنجازها وحذفها',
 }

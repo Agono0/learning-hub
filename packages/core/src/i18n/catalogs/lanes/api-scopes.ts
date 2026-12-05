@@ -23,4 +23,6 @@ export const en: Record<string, string> = {
   'api.scope.usage.read': 'Read plan usage and limits',
   'api.scope.exam.read': 'Read exam profiles, sittings and results',
   'api.scope.exam.write': 'Start, answer and submit exam sittings',
+  'api.scope.habit.read': 'Read habits, their plans, entries and reminders',
+  'api.scope.habit.write': 'Create, edit, check in and delete habits',
 }
