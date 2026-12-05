@@ -19,7 +19,11 @@ import '../app/courses/courses-lane-catalogs'
 
 const params = new URLSearchParams(window.location.search)
 const lang = params.get('lang') === 'ar' ? 'ar' : 'en'
-const state = (params.get('state') ?? 'ready') as SharedCourseState
+// The harness names scenarios. `enrolled` and `enrolfailed` are not screens: they are the ready
+// screen with the enrolled or enrol-failed flag set, which is how the page itself shows them.
+const scenario = params.get('state') ?? 'ready'
+const state: SharedCourseState =
+  scenario === 'enrolled' || scenario === 'enrolfailed' ? 'ready' : (scenario as SharedCourseState)
 
 document.documentElement.lang = lang
 document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
@@ -47,7 +51,7 @@ const preview: SharedCoursePreview = {
   ],
 }
 
-const showsCourse = state === 'ready' || state === 'enrolfailed' || state === 'enrolled'
+const showsCourse = state === 'ready'
 
 createRoot(document.getElementById('root')!).render(
   <div className="mx-auto w-[390px]">
@@ -60,8 +64,8 @@ createRoot(document.getElementById('root')!).render(
           : null
       }
       busy={false}
-      enrolled={state === 'enrolled'}
-      enrolFailed={state === 'enrolfailed'}
+      enrolled={scenario === 'enrolled'}
+      enrolFailed={scenario === 'enrolfailed'}
       onEnrol={() => {}}
       onRetry={() => {}}
       t={t}

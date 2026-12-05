@@ -131,7 +131,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     score,
     passed,
     passScore,
-    results: graded.map((g) => ({
+    results: graded.map((g, i) => ({
       score: g.score,
       correct: g.correct,
       feedback: g.feedback,
