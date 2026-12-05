@@ -8,7 +8,10 @@
 'use client'
 
 import React from 'react'
+import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
+import { Play } from 'lucide-react'
+import { Button, SelectField } from '@/ui'
 import { apiGet } from '@/lib/transport'
 
 export interface DayBlock {
@@ -91,5 +94,57 @@ export function Measure({ label, value, unit }: { label: string; value: string; 
       </span>
       <span className="text-xs text-tertiary">{label}</span>
     </div>
+  )
+}
+
+/**
+ * Today's blocks as a schedule row instead of a form.
+ *
+ * The shipped `TodayBlocksCard` stacks a sentence-long `SelectField` label over each block, so at any
+ * width a block is three lines tall and the list reads as a form. One row at `sm:` — block text left,
+ * the move control and the two actions right — is what the page needs at 1280; at 390 it stacks,
+ * which is right there. Same data, same controls, same destinations as the shipped card.
+ */
+export function DaySchedule() {
+  const day = useDay()
+  return (
+    <ul className="divide-y divide-black/5 dark:divide-white/10">
+      {day.list.map((block) => (
+        <li
+          key={block.id}
+          className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-strong">{block.label}</p>
+            <p className="text-xs tabular-nums text-tertiary">
+              {hhmm(block.startMinute)}–{hhmm(block.endMinute)} · {block.minutes} min
+              {block.partialSeconds ? ` · ${Math.floor(block.partialSeconds / 60)} min in` : ''}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <SelectField
+              label="Move to"
+              className="w-24"
+              value={String(block.startMinute)}
+              onChange={() => {}}
+            >
+              {[0, 1, 2, 3].map((step) => (
+                <option key={step} value={String(block.startMinute + step * 15)}>
+                  {hhmm(block.startMinute + step * 15)}
+                </option>
+              ))}
+            </SelectField>
+            <Link
+              href={`/focus?block=${block.id}`}
+              className="btn-secondary btn-md inline-flex items-center gap-1.5"
+            >
+              <Play className="h-3.5 w-3.5" aria-hidden />
+              Start
+            </Link>
+            <Button variant="ghost">Finished early</Button>
+          </div>
+        </li>
+      ))}
+    </ul>
   )
 }

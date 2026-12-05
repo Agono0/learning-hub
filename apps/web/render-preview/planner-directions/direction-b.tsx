@@ -22,7 +22,6 @@ import { useGSAP } from '@gsap/react'
 import { Play } from 'lucide-react'
 import Link from 'next/link'
 import { Button, PageHeader, Panel } from '@/ui'
-import { TodayBlocksCard } from '@/components/planner/TodayBlocksCard'
 import { StudyPlannerMatrix } from '@/components/StudyPlannerMatrix'
 import { WorkloadCard } from '@/components/planner/WorkloadCard'
 import { MonthCard } from '@/components/planner/MonthCard'
@@ -35,7 +34,7 @@ import { TaskPlannerBoard } from '@/components/tasks/TaskPlannerBoard'
 import { CalendarSubscriptions } from '@/components/CalendarSubscriptions'
 import { CalendarFeedPanel } from '@/components/calendar-feed/CalendarFeedPanel'
 import type { WeeklyPlanShape } from '@/components/StudyPlannerMatrix'
-import { hhmm, useDay } from './shared'
+import { DaySchedule, hhmm, useDay } from './shared'
 import { plannerFixtureData } from '../planner-fixtures'
 
 const TABS = ['week', 'load', 'history', 'calendars'] as const
@@ -223,7 +222,9 @@ export function DirectionB() {
       <div className="space-y-4">
         {tab === 'week' ? (
           <>
-            <TodayBlocksCard />
+            <Panel title="Today">
+              <DaySchedule />
+            </Panel>
             <Panel title="The template">
               <StudyPlannerMatrix
                 plan={plan}

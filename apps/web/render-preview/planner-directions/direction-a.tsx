@@ -18,7 +18,6 @@ import React, { useState } from 'react'
 import { Play, ChevronDown } from 'lucide-react'
 import { Button, PageHeader, Panel } from '@/ui'
 import { MotionSurface } from '@/motion'
-import { TodayBlocksCard } from '@/components/planner/TodayBlocksCard'
 import { DayBlockList } from '@/components/planner/DayBlockList'
 import { StudyPlannerMatrix } from '@/components/StudyPlannerMatrix'
 import { WorkloadCard } from '@/components/planner/WorkloadCard'
@@ -38,7 +37,7 @@ import { CalendarSubscriptions } from '@/components/CalendarSubscriptions'
 import { CalendarFeedPanel } from '@/components/calendar-feed/CalendarFeedPanel'
 import type { WeeklyPlanShape } from '@/components/StudyPlannerMatrix'
 import type { DailyTarget } from '@learning-hub/core'
-import { Measure, hhmm, useDay } from './shared'
+import { DaySchedule, Measure, hhmm, useDay } from './shared'
 import { plannerFixtureData } from '../planner-fixtures'
 
 export function DirectionA() {
@@ -99,7 +98,16 @@ export function DirectionA() {
         </div>
       </MotionSurface>
 
-      <TodayBlocksCard />
+      <Panel
+        title="Today"
+        actions={
+          <span className="text-xs font-normal text-tertiary">
+            {day.list.length} blocks · {day.minutesPlanned} min planned
+          </span>
+        }
+      >
+        <DaySchedule />
+      </Panel>
 
       <DayBlockList
         blocks={day.list.map((block) => ({
