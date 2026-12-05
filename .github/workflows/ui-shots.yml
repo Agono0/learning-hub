@@ -81,6 +81,30 @@ jobs:
       # builds it: the root build script, the same heap flag, and pipefail so next's exit code
       # survives tee. Rendering against it is the point: a screen that only renders under `next dev`
       # is not a screen the app ships.
+      #
+      # Swap first, because the build does not fit in the runner's RAM. On main (run 47539734906,
+      # job 145735138254) the process tree peaked at 14,767 MB of resident memory at 315s with
+      # next-build alone holding 14,646 MB, and the job died with exit 143 partway through
+      # "Generating static pages using 3 workers (507/1015)": the runner's own watchdog, not a
+      # compile error. release-ci.yml has carried this exact step since its build outgrew the runner
+      # for the same reason; this workflow never got it, so every UI lane's shots died in the build
+      # and no screenshot was ever produced to read.
+      - name: Add swap on the runner's temporary disk
+        # A build that peaks near the RAM size is killed by the runner's watchdog instead of slowing
+        # down. Failing to add swap is not a reason to stop: the build logs memory every 15 s either
+        # way, so a run without swap still says where it died.
+        continue-on-error: true
+        run: |
+          df -h /mnt | tail -1
+          swapon --show
+          sudo swapoff -a
+          sudo fallocate -l 24G /mnt/lh-swapfile
+          sudo chmod 600 /mnt/lh-swapfile
+          sudo mkswap /mnt/lh-swapfile
+          sudo swapon /mnt/lh-swapfile
+          swapon --show
+          free -m
+
       - name: Build
         run: |
           set -o pipefail
