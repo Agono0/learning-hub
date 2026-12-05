@@ -1,5 +1,7 @@
 # 06.335 Page designer: a page the user opens from a printed code
 
+**Status:** reachable - `packages/core/src/design-tokens/index.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block that takes a reader somewhere is DSG-6600, a page the user takes back from readers is DSG-29900, and the page's own style lives in `packages/core/src/design-tokens/index.ts`.
 
 ### DSG-33500 A page the user opens from a printed code

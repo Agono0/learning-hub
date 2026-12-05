@@ -1,5 +1,7 @@
 # 08.02 Study stats and journal
 
+**Status:** reachable - `packages/core/src/focus/session-integrity.ts` exists and the import graph reaches it; `packages/core/tests/focus-session-integrity.test.ts` imports it; not driven in a browser.
+
 Research: `../research/wonderspace-inventory-05-stats-journal.md` (account-gated, Journal mostly undocumented, Today chart a dated vendor description). The reporting and integrity ideas below are shared design proposals for Learning HUB, not WonderSpace parity. Sync and plan semantics there are unknown and are not assumed.
 
 ## What exists

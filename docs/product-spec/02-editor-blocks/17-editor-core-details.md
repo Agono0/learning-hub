@@ -1,5 +1,7 @@
 # 02.17 Editor core details (full template entries)
 
+**Status:** reachable - `apps/web/app/notes/page.tsx` exists and the import graph reaches it; `packages/core/tests/designer-selection.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/obsidian-inventory-11-editing-syntax.md` (syntax context), `../research/notion-inventory-02-blocks.md` (block model concepts).
 
 These entries expand the editor core: BLK-030 (state, selection, transactions), BLK-104 (IME), BLK-105 (autosave), BLK-106 (lifecycle), BLK-008.2 (windowing). Repo anchors: notes today are one Markdown string (`packages/core/src/notes.ts`, `apps/web/app/notes/page.tsx`, verified); the block document model below is the new core these entries specify.

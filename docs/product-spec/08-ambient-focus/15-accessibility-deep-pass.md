@@ -1,5 +1,7 @@
 # 08.15 Ambient focus: accessibility pass
 
+**Status:** reachable - `apps/web/app/focus/page.tsx` exists and the import graph reaches it; `packages/core/tests/audio-safety.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus/page.tsx`, `apps/web/src/components/ambient/SceneAudioControl.tsx`, `apps/web/src/lib/audio-engine.ts` and `apps/web/src/lib/speech.ts` (existing speech helpers). Everything below is our design unless a Sources line says otherwise.
 
 ### AMB-1500 Screen reader model for the ambient screen

@@ -1,5 +1,7 @@
 # 06.329 Page designer: a block the user locks against a reader
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block whose words the user highlights for a reader is DSG-26000, a page the user takes back from readers is DSG-29900, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-32900 A block the user locks against a reader

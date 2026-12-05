@@ -1,5 +1,7 @@
 # 12.101 History effects of channel import
 
+**Status:** reachable - `packages/core/src/share-channels/import.ts` exists and the import graph reaches it; `packages/db/tests/share-channel-import.test.ts` imports it; not driven in a browser.
+
 Repo facts checked at commit 37105ab by reading packages/db/src/repos/share-channel-import.ts and packages/core/src/share-channels/import.ts in full. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### HIS-1070 Import leaves no receipt

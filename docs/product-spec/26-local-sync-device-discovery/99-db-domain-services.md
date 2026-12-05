@@ -1,5 +1,7 @@
 # Database domain services: mastery, review, seed, starter catalog
 
+**Status:** reachable - `packages/db/src/mastery-service.ts` exists and the import graph reaches it; `packages/db/tests/mastery-service.test.ts` imports it; not driven in a browser.
+
 Grounded in `packages/db/src/mastery-service.ts`, `packages/db/src/review-service.ts`, `packages/db/src/seed.ts`, and `packages/db/src/starter-catalog.ts` (headers and interfaces read this session).
 
 ### DISC-375 Single canonical mastery update path

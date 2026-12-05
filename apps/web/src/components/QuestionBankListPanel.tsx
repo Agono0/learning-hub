@@ -27,7 +27,7 @@ export interface BankRow {
 const input =
   'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur [@media(pointer:coarse)]:min-h-11'
 
-export function QuestionBankListPanel({ locale = 'en' }: { locale?: string }) {
+export function QuestionBankListPanel({ locale }: { locale?: string }) {
   const t = useAppTranslator(locale)
   const [banks, setBanks] = useState<BankRow[]>([])
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')

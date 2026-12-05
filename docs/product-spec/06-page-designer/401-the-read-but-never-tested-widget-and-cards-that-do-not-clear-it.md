@@ -1,5 +1,7 @@
 # 06.401 Page designer: the read but never tested widget and cards that do not clear it
 
+**Status:** reachable - `apps/web/src/components/CardMinerSheet.tsx` exists and the import graph reaches it; `packages/core/tests/retrieval.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The widget is `UntestedMaterialWidget` in `apps/web/src/components/dashboard/widgets.tsx` (registry id `untested`, title "Read but never tested", half width). Its data comes from `listUntestedMaterial` in `packages/db/src/repos/retrieval.ts` and `rankUntestedMaterial` in `packages/core/src/retrieval.ts`, and its action opens `CardMinerSheet`. The route `GET /api/insights/untested` is specified in the 26 lane and in LSI-602 and is not re-specified here. This file covers the widget face and the loop it promises.
 
 ### DSG-40100 A list that does not shrink after the person mines cards

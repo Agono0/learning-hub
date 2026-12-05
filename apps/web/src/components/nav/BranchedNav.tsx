@@ -50,15 +50,24 @@ import { useReducedMotion } from '@/lib/useReducedMotion'
 import { MotionSurface } from '@/motion'
 import './nav-lane-catalogs'
 
-/** Geometry of the branch drawing, in CSS pixels. Constant so the SVG can be laid out
- * without measuring: the panel height follows from the row count, not from the DOM. */
+/** Geometry of the branch drawing, in CSS pixels.
+ *
+ * The row pitch is NOT a constant here. It is the CSS variable `--nav-row`, set once on the nav
+ * root: 34px for a fine pointer, 44px for a coarse one (the touch target). The panel height,
+ * the trunk, every branch and the row's own height all read that one variable, so they cannot
+ * disagree. (They used to: rows were `min-h-11` on touch while the drawing assumed 34px, and one
+ * group's rows painted over the next.) Only horizontal geometry and the corner radius are
+ * numbers, because those do not depend on the row. */
 const PAD = 6
-const ROW = 34
 const TRUNK = 10
 const INDENT = 28
 const RADIUS = 9
 const LINE_W = 1.25
 const MARK_H = 16
+
+/** The row pitch variable and the pointer rule that sets it. */
+const ROW = 'var(--nav-row)'
+const ROW_VARS = '[--nav-row:34px] [@media(pointer:coarse)]:[--nav-row:44px]'
 
 /** The daily core of the Learn group. Its long tail folds into one disclosure, so the first
  * view of the sidebar stays calm. Same list the sidebar used before this component. */
@@ -73,22 +82,15 @@ const DAILY_LEARN_HREFS = ['/', '/review', '/courses', '/decks', '/reading', '/p
 const useIsoLayoutEffect: typeof useLayoutEffect =
   typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-const rowY = (k: number) => PAD + k * ROW + ROW / 2
+/** Centre of row k from the top of its group, as a CSS length. */
+const rowCentre = (k: number) => `calc(${PAD}px + ${k} * ${ROW} + ${ROW} / 2)`
 
-/** Horizontal branch from the trunk to one destination row. */
-const branchPath = (k: number) =>
-  `M ${TRUNK} ${rowY(k) - RADIUS} A ${RADIUS} ${RADIUS} 0 0 0 ${TRUNK + RADIUS} ${rowY(k)} H ${INDENT - 2}`
+/** Branch from the trunk to a row, drawn about the row's centre line (y = 0). The svg is 2px
+ * tall and its content shifted 1px, because browsers do not paint a zero-height svg. */
+const BRANCH = `M ${TRUNK} ${-RADIUS} A ${RADIUS} ${RADIUS} 0 0 0 ${TRUNK + RADIUS} 0 H ${INDENT - 2}`
 
-/** Trunk from the top of the panel down to the last branch. */
-const trunkPath = (n: number) => `M ${TRUNK} 0 V ${rowY(n - 1) - RADIUS}`
-
-/** Trunk down to one row, then along its branch: the "you are here" stroke. */
-const reachPath = (k: number) =>
-  `M ${TRUNK} 0 V ${rowY(k) - RADIUS} A ${RADIUS} ${RADIUS} 0 0 0 ${TRUNK + RADIUS} ${rowY(k)} H ${INDENT - 2}`
-
-/** Path length of {@link reachPath}, for the dash-array that draws it. */
-const reachLength = (k: number) =>
-  rowY(k) - RADIUS + (Math.PI * RADIUS) / 2 + (INDENT - 2 - TRUNK - RADIUS)
+/** Length of {@link BRANCH}, for the dash-array that draws the accent copy of it. */
+const BRANCH_LENGTH = (Math.PI * RADIUS) / 2 + (INDENT - 2 - TRUNK - RADIUS)
 
 export interface BranchedNavProps {
   /** Current route, for `aria-current` and the auto-expanded group. */
@@ -146,8 +148,9 @@ function BranchGroup({
   /** The optional disclosure holding the group's long tail (sidebar, Learn only). */
   fold?: { items: DestinationRow[] }
 }) {
-  const height = PAD * 2 + rows.length * ROW
+  const height = `calc(${PAD * 2}px + ${rows.length} * ${ROW})`
   const draw = reduced ? '0ms' : 'var(--duration-base)'
+  const stroke = { width: LINE_W, left: TRUNK - LINE_W / 2 }
 
   return (
     <div id={id}>
@@ -158,38 +161,55 @@ function BranchGroup({
           className="pointer-events-none absolute inset-y-0 start-0 rtl:-scale-x-100"
           style={{ width: INDENT }}
         >
-          <svg width={INDENT} height={height} className="overflow-visible" aria-hidden="true">
-            <path
-              d={trunkPath(rows.length)}
-              fill="none"
-              stroke="var(--hub-border-strong)"
-              strokeWidth={LINE_W}
-              strokeLinecap="round"
-            />
-            {rows.map((row, k) => (
-              <path
-                key={`branch-${row.href}`}
-                d={branchPath(k)}
-                fill="none"
-                stroke="var(--hub-border-strong)"
-                strokeWidth={LINE_W}
-                strokeLinecap="round"
+          <span
+            className="absolute top-0 rounded-full"
+            style={{
+              ...stroke,
+              height: `calc(${rowCentre(rows.length - 1)} - ${RADIUS}px)`,
+              background: 'var(--hub-border-strong)',
+            }}
+          />
+          {rows.map((row, k) => (
+            <React.Fragment key={`branch-${row.href}`}>
+              <span
+                className="absolute top-0 origin-top rounded-full"
+                style={{
+                  ...stroke,
+                  height: `calc(${rowCentre(k)} - ${RADIUS}px)`,
+                  background: 'var(--ac-mid)',
+                  transform: `scaleY(${k === activeRow ? 1 : 0})`,
+                  transition: `transform ${draw} var(--ease-enter)`,
+                }}
               />
-            ))}
-            {rows.map((row, k) => (
-              <path
-                key={`reach-${row.href}`}
-                d={reachPath(k)}
-                fill="none"
-                stroke="var(--ac-mid)"
-                strokeWidth={LINE_W}
-                strokeLinecap="round"
-                strokeDasharray={reachLength(k)}
-                strokeDashoffset={k === activeRow ? 0 : reachLength(k)}
-                style={{ transition: `stroke-dashoffset ${draw} var(--ease-enter)` }}
-              />
-            ))}
-          </svg>
+              <svg
+                width={INDENT}
+                height={2}
+                className="absolute start-0 overflow-visible"
+                style={{ top: `calc(${rowCentre(k)} - 1px)` }}
+                aria-hidden="true"
+              >
+                <g transform="translate(0 1)">
+                  <path
+                    d={BRANCH}
+                    fill="none"
+                    stroke="var(--hub-border-strong)"
+                    strokeWidth={LINE_W}
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d={BRANCH}
+                    fill="none"
+                    stroke="var(--ac-mid)"
+                    strokeWidth={LINE_W}
+                    strokeLinecap="round"
+                    strokeDasharray={BRANCH_LENGTH}
+                    strokeDashoffset={k === activeRow ? 0 : BRANCH_LENGTH}
+                    style={{ transition: `stroke-dashoffset ${draw} var(--ease-enter)` }}
+                  />
+                </g>
+              </svg>
+            </React.Fragment>
+          ))}
         </span>
 
         {rows.map((row, k) => {
@@ -202,7 +222,7 @@ function BranchGroup({
               onClick={onNavigate}
               aria-current={active ? 'page' : undefined}
               title={row.label}
-              className={`[@media(pointer:coarse)]:min-h-11 flex items-center gap-2 rounded-lg pe-2 text-sm transition-colors ${
+              className={`flex items-center gap-2 rounded-lg pe-2 text-sm transition-colors ${
                 active
                   ? 'font-medium text-ac-text dark:text-indigo-300'
                   : 'text-tertiary hover:bg-neutral-100 dark:text-faint dark:hover:bg-(--hub-panel-2)'
@@ -303,7 +323,7 @@ export function BranchedNav({
   return (
     <MotionSurface
       id={variant === 'sheet' ? 'nav.sheet' : 'nav.sidebar'}
-      className={`relative ${className}`}
+      className={`relative ${ROW_VARS} ${className}`}
     >
       <span
         ref={marker}

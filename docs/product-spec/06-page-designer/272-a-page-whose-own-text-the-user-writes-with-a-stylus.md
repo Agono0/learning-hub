@@ -1,5 +1,7 @@
 # 06.272 Page designer: a page whose own text the user writes with a stylus
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block that holds a small drawing is DSG-22100, text editing inside blocks is DSG-3400, and the page's own text lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-27200 A page whose own text the user writes with a stylus

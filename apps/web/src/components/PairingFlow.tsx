@@ -71,13 +71,7 @@ function localDevice() {
   return { deviceId: identity.deviceId, name: identity.name, platform, appVersion: '0.1.0' }
 }
 
-export function PairingFlow({
-  locale = 'en',
-  onPaired,
-}: {
-  locale?: string
-  onPaired: () => void
-}) {
+export function PairingFlow({ locale, onPaired }: { locale?: string; onPaired: () => void }) {
   const { t } = useAppTranslator(locale)
   const [mediator, setMediator] = useState('')
   const [code, setCode] = useState('')
