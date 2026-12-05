@@ -2,5 +2,8 @@
     <!-- Base application theme. -->
     <style name="Theme.learning_hub" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your theme here. -->
+        <!-- What the window shows between launch and the first webview frame. Without it the
+             platform default is drawn, which is the blank window the app opened on. -->
+        <item name="android:windowBackground">@color/launch_background</item>
     </style>
 </resources>

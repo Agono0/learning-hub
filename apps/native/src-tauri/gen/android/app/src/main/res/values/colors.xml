@@ -7,4 +7,6 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- The manifest background_color, so the window matches the app before the webview draws. -->
+    <color name="launch_background">#FF181715</color>
 </resources>
