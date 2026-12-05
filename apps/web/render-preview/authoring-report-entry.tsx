@@ -22,21 +22,70 @@ document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
 window.localStorage.setItem('language.locale', JSON.stringify(lang))
 window.localStorage.setItem('pages-active-workspace', '01JKMNPQRSTVWXYZ0123456789')
 
-window.fetch = async () =>
-  new Response(
-    JSON.stringify({
-      outcomes: [
-        {
-          report: { id: 'report-1', itemId: 'bank-item-9', state: 'accepted' },
-          message:
-            lang === 'ar'
-              ? 'شكرًا. راجعنا العنصر وصحّحنا الإجابة المعلَّمة.'
-              : 'Thank you. We checked this item and corrected its marked answer.',
-        },
-      ],
-    }),
-    { status: 200, headers: { 'content-type': 'application/json' } },
-  )
+/**
+ * The fixture server for /api/course-authoring: it keeps its reports, the learner view reads them
+ * back, and `itemReport.seen` retires an outcome. The accepted outcome the shot photographs is a
+ * report the server already holds at load (as the page would find it after a review); a report sent
+ * from the panel is stored as pending and has no outcome, because nothing here has reviewed it.
+ */
+interface Held {
+  id: string
+  itemId: string
+  state: 'accepted' | 'pending'
+  seen: boolean
+  answer?: string
+}
+const held: Held[] = [{ id: 'report-1', itemId: 'bank-item-9', state: 'accepted', seen: false }]
+const calls: { method: string; path: string; body: unknown; status: number }[] = []
+;(window as unknown as { authoringReportHarness: unknown }).authoringReportHarness = {
+  calls: () => calls,
+  reports: () => held,
+}
+const outcomeMessage =
+  lang === 'ar'
+    ? 'شكرًا. راجعنا العنصر وصحّحنا الإجابة المعلَّمة.'
+    : 'Thank you. We checked this item and corrected its marked answer.'
+
+function respond(method: string, path: string, sent: unknown, status: number, out: unknown) {
+  calls.push({ method, path, body: sent, status })
+  return new Response(JSON.stringify(out), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  })
+}
+
+const realFetch = window.fetch.bind(window)
+window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+  const method = (init?.method ?? 'GET').toUpperCase()
+  const path = url.split('?')[0]!
+  if (path !== '/api/course-authoring') return realFetch(input as RequestInfo, init)
+  const sent = init?.body ? JSON.parse(String(init.body)) : undefined
+  if (method === 'GET')
+    return respond(method, path, sent, 200, {
+      outcomes: held
+        .filter((r) => r.state === 'accepted' && !r.seen)
+        .map((r) => ({
+          report: { id: r.id, itemId: r.itemId, state: r.state },
+          message: outcomeMessage,
+        })),
+    })
+  if (method === 'POST' && sent?.action === 'itemReport.send') {
+    // A report with no item to point at is refused, so a panel that sends one gets the failure copy.
+    if (typeof sent.itemId !== 'string' || sent.itemId.trim() === '')
+      return respond(method, path, sent, 400, { error: 'itemId required' })
+    const id = `report-${held.length + 1}`
+    held.push({ id, itemId: sent.itemId, state: 'pending', seen: false, answer: sent.answer })
+    return respond(method, path, sent, 200, { ok: true, report: { id, state: 'pending' } })
+  }
+  if (method === 'POST' && sent?.action === 'itemReport.seen') {
+    const hit = held.find((r) => r.id === sent.id)
+    if (!hit) return respond(method, path, sent, 404, { error: 'no such report' })
+    hit.seen = true
+    return respond(method, path, sent, 200, { ok: true })
+  }
+  return respond(method, path, sent, 400, { error: 'unsupported action' })
+}
 
 createRoot(document.getElementById('root')!).render(
   <div className="mx-auto w-[390px] p-3">
