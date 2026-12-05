@@ -51,10 +51,6 @@ const SKIP = new Set([
   '.render-preview',
   'coverage',
   '.turbo',
-  // A test file cannot render a surface, so a lane key it asserts on is not a violation (#3341).
-  // apps/web/tests/surface-lane-manifests.test.ts skips the same names; keep the two lists equal.
-  'tests',
-  '__tests__',
 ])
 const EXT = /\.(ts|tsx|js|jsx|mjs)$/
 const MANIFEST = /-lanes\.ts$/

@@ -40,8 +40,8 @@ const WEB = join(dirname(fileURLToPath(import.meta.url)), '..')
 const ROOTS = [join(WEB, 'src'), join(WEB, 'app')]
 const SOURCE = /\.(ts|tsx)$/
 const MANIFEST = /-lanes\.ts$/
-// `tests` and `__tests__` are skipped because a test file cannot render a surface (#3341). Keep this
-// list equal to SKIP in scripts/check-surface-lanes.mjs so the two cannot disagree on a violation.
+// `tests` and `__tests__` are skipped because a test file cannot render a surface (#3341); #3776
+// carries the same skip in scripts/check-surface-lanes.mjs, so the two cannot disagree on a violation.
 const SKIP = new Set([
   'node_modules',
   '.next',
