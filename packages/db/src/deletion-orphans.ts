@@ -209,7 +209,7 @@ export const ORPHAN_PERSONAL_TABLES: readonly OrphanPersonalTable[] = [
     columns: ['recipient_handle', 'accepted_by'],
     decision: 'needs-revocation',
     reason:
-      "Revoked by `revokeAccountAccess` (deletion-revoke.ts) inside the account's transaction: invites naming the account's workspace handles (or the owner alias) are voided and scrubbed, and invites on shares it owns are voided. Counted in `plan_invites_voided`.",
+      "The column names a person on an object that belongs to someone else, so the row can outlive the account that accepted it. It needs an explicit revocation in the account's transaction. That step is #3763's (`revokeAccess`, PLN-236); `revokeAccountAccess` in deletion-revoke.ts deliberately does not touch plan shares or plan-share invites.",
   },
   {
     table: 'quotes',
