@@ -102,12 +102,15 @@ describe('DELETE /api/cards?ids=', () => {
   })
 
   it('refuses a list over the ceiling instead of deleting a prefix of it', async () => {
+    const before = storedIds().length
     const over = Array.from({ length: route.MAX_CARD_ID_LIST + 1 }, (_, i) => i + 1)
     const res = await remove(over)
     expect(res.status).toBe(400)
     const body = (await res.json()) as { error: string; code?: string }
     expect(body.code).toBe('too_many_ids')
     expect(body.error).toContain(String(route.MAX_CARD_ID_LIST))
+    // A refusal, not a truncated delete: the table is exactly as it was.
+    expect(storedIds().length).toBe(before)
   })
 
   it('still answers 400 for an empty list', async () => {
