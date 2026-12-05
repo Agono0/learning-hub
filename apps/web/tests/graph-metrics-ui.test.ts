@@ -11,6 +11,7 @@ import {
   type GraphMetricsPayload,
   type GraphReport,
 } from '../src/components/pages/GraphMetricsPanel'
+import { copy } from './support/copy'
 
 const base: GraphMetricsPayload = {
   metrics: {
@@ -53,7 +54,7 @@ describe('graph metrics panel', () => {
     const html = render()
     expect(html).toContain('Garden: 4 pages')
     expect(html).toContain('1 pairs')
-    expect(html).toContain('3 pages on their own')
+    expect(html).toContain(copy('metrics.singletons', { count: 3 }))
   })
 
   it('states the bridge and bottleneck definitions in one line each', () => {
@@ -70,7 +71,7 @@ describe('graph metrics panel', () => {
     const html = render()
     expect(html).toContain('page-b')
     expect(html).toContain('removal adds 2 groups')
-    expect(html).toContain('rank 1, 42% of the shortest paths')
+    expect(html).toContain(copy('metrics.bottleneck-row', { rank: 1, share: '42%' }))
   })
 
   it('opens a row as a page when the panel can open pages', () => {
@@ -139,13 +140,13 @@ describe('graph report view', () => {
     const capped = renderToStaticMarkup(
       React.createElement(GraphReportView, { report: report({ capped: true, total: 40 }) }),
     )
-    expect(capped).toContain('Showing the first 1 of 40.')
+    expect(capped).toContain(copy('diagnostics.common.showingFirst', { shown: 1, total: 40 }))
     const small = renderToStaticMarkup(
       React.createElement(GraphReportView, {
         report: report({ kind: 'bridges', rows: [], total: 0, tooSmall: true, minPages: 10 }),
       }),
     )
-    expect(small).toContain('This report needs at least 10 pages.')
+    expect(small).toContain(copy('report.too-small', { min: 10 }))
   })
 
   it('says when a report is empty', () => {

@@ -5,6 +5,7 @@ import {
   outlineToMarkdown,
   type OutlineModuleInput,
 } from '../src/courses/outline'
+import { copy } from './support/copy'
 
 const modules: OutlineModuleInput[] = [
   {
@@ -142,7 +143,9 @@ describe('outlineToMarkdown', () => {
     const outline = buildCourseOutline({ title: 'Bridge basics', modules })
     const md = outlineToMarkdown(outline)
     expect(md).toContain('# Bridge basics')
-    expect(md).toContain('2 modules, 3 lessons, 9 cards, about 22 minutes.')
+    expect(md).toContain(
+      `${copy('l9.outline.summary', { modules: 2, lessons: 3, cards: 9, minutes: 22 })}.`,
+    )
     expect(md).toContain('## 1. Foundations')
     expect(md).toContain('- 2. First steps (4 cards, ~10 min)')
     expect(md).toContain('## 2. Practice')

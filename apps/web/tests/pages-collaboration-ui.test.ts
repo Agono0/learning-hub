@@ -31,6 +31,7 @@ import {
   partCountLabel,
   type BackupPlan,
 } from '../src/components/pages/BackupPlanPanel'
+import { copy } from './support/copy'
 
 const noop = () => undefined
 
@@ -644,7 +645,7 @@ describe('backup plan panel', () => {
   })
 
   it('refuses a keep count outside the range', () => {
-    expect(render({ keep: 0 })).toContain('Keep between 1 and 30 backups.')
+    expect(render({ keep: 0 })).toContain(copy('backup.plan.keep-range', { min: 1, max: 30 }))
     expect(render({ keep: 40 })).toContain('role="alert"')
   })
 
@@ -715,7 +716,7 @@ describe('backup run and restore plan', () => {
       missing: 2,
       corrupt: 1,
     })
-    expect(html).toContain('Verification failed: 2 missing, 1 corrupt.')
+    expect(html).toContain(copy('backup.run.failed', { missing: 2, corrupt: 1 }))
   })
 
   it('names the part count only when the backup splits', () => {
@@ -734,8 +735,8 @@ describe('backup run and restore plan', () => {
 
   it('shows the restore plan with renames, dead links and the schema verdict', () => {
     const html = render(null, { pages: 5, renamed: 2, deadLinks: 1, schema: 'migrate', steps: 3 })
-    expect(html).toContain('5 pages, 2 with a new id, 1 dead links.')
-    expect(html).toContain('The backup is older: 3 migration steps.')
+    expect(html).toContain(copy('backup.restore.summary', { pages: 5, renamed: 2, dead: 1 }))
+    expect(html).toContain(copy('backup.restore.migrate', { steps: 3 }))
     const newer = render(null, {
       pages: 1,
       renamed: 0,

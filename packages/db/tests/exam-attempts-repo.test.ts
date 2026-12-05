@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import type * as Repo from '../src/repos/exam-attempts'
 import type * as Schema from '../src/schema'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { en as enCatalog } from '@learning-hub/core/i18n/catalogs/en'
 const en = createTranslator('en').t
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-exam-')), 'r.db')
@@ -85,7 +86,9 @@ describe('exam attempts', () => {
     repo.setRetakeRules(courseId, { cooldownMinutes: null, maxAttempts: 3 }, 'o', T0, db)
     const limited = repo.getExamAttempts(courseId, T0 + 3 * DAY, db)!
     expect(limited.retake).toMatchObject({ allowed: false, reason: 'limit' })
-    expect(limited.limitNotice).toBe('You have 3 attempts for this exam.')
+    expect(limited.limitNotice).toBe(
+      createTranslator('en', { en: enCatalog }).t('l9.exam.limit.some', { n: 3 }),
+    )
   })
 
   it('refuses a bad rule and an unknown course', () => {

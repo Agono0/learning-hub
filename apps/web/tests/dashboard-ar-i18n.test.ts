@@ -9,6 +9,7 @@ import { dataAgeLabel } from '../src/components/dashboard/layout'
 import { focusBadgeLabel } from '../src/components/dashboard/momentum-model'
 import type { DashboardData } from '../src/server/handlers/dashboard/route'
 import { stripIsolates } from '@learning-hub/core/i18n/isolate'
+import { copy } from './support/copy'
 
 /**
  * The Today dashboard under Arabic. Two guards:
@@ -203,7 +204,9 @@ describe('other dashboard labels under ar', () => {
 
   it('English output is unchanged without a copy function', () => {
     const now = new Date('2026-12-01T10:00:00Z')
-    expect(focusBadgeLabel('2026-12-01T09:50:00Z', 25, now)).toBe('Focus running · 15 min left')
+    expect(focusBadgeLabel('2026-12-01T09:50:00Z', 25, now)).toBe(
+      copy('dash.focusBadge.left', { minutes: 15 }),
+    )
     expect(dataAgeLabel(now.getTime() - 60 * 60_000, now.getTime())).toBe('1 hour ago')
   })
 

@@ -11,6 +11,7 @@ import {
   lifecycleErrorKey,
 } from '../src/components/TutorLifecyclePanel'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { copy } from './support/copy'
 const en = createTranslator('en').t
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
@@ -68,7 +69,7 @@ describe('TutorLifecycle', () => {
 
   it('renders the refusal line when there is one', () => {
     const out = html(panel({ paused: true, error: 'l9.lifecycle.err.noWindows' }))
-    expect(out).toContain('Set at least one availability window before returning')
+    expect(out).toContain(copy('l9.lifecycle.err.noWindows'))
   })
 })
 

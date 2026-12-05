@@ -14,6 +14,7 @@ import {
   searchSitePages,
   SITE_SEARCH_MIN_QUERY,
 } from '../src/sites'
+import { copy } from './support/copy'
 
 describe('the markdown floor', () => {
   it('renders headings, lists and links, and escapes a pasted tag', () => {
@@ -183,7 +184,7 @@ describe('the plain results page', () => {
       language: 'en',
       words,
     })
-    expect(html).toContain('Type at least 2 letters to search.')
+    expect(html).toContain(copy('l7.noscript.site.search.short', { min: 2 }))
   })
 })
 

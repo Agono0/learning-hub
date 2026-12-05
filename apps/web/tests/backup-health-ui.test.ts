@@ -2,6 +2,7 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { BackupHealthView, type BackupHealthFacts } from '@/components/pages/BackupHealth'
+import { copy } from './support/copy'
 
 const facts = (over: Partial<BackupHealthFacts> = {}): BackupHealthFacts => ({
   line: { kind: 'none', lastBackupAt: null },
@@ -63,7 +64,7 @@ describe('backup health panel', () => {
         },
       }),
     })
-    expect(html).toContain('The last backup was 21 days ago.')
+    expect(html).toContain(copy('backup.health.banner-days', { days: 21 }))
     expect(html).toContain('Hide for 7 days')
   })
 

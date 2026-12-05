@@ -6,6 +6,7 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import { sheetFacts } from '@learning-hub/core/courses'
 import { CertificateSheet, SheetControls } from '../src/components/CertificateSheet'
 import { MyCertificatesList } from '../src/components/MyCertificatesPanel'
+import { copy } from './support/copy'
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 const facts = (over = {}) =>
@@ -30,7 +31,7 @@ describe('CertificateSheet', () => {
     )
     expect(out).toContain('ABCD234567')
     expect(out).toContain('May 1, 2026')
-    expect(out).toContain('about 3 hours of study')
+    expect(out).toContain(copy('l9.sheet.hours', { n: 3 }))
     expect(out).not.toContain('90%')
     expect(out).toContain('dir="ltr"')
   })

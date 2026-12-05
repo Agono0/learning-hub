@@ -5,6 +5,7 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 import { findInBlocks } from '@learning-hub/core/search/page-find'
 import { PageFindBar } from '../src/components/search/PageFindBar'
+import { copy } from './support/copy'
 
 // The app's own translator, not a stub that replaces `{name}`: the count line is a plural block in
 // Arabic, and a stub that cannot select a form renders the ICU text itself onto the screen.
@@ -36,7 +37,7 @@ const render = (
 describe('the find bar', () => {
   it('states the count, the position and the collapsed note', () => {
     const html = render('plan', { current: 1 })
-    expect(html).toContain('3 matches in this page, including collapsed blocks')
+    expect(html).toContain(copy('collab.find.countCollapsed', { count: 3 }))
     expect(html).toContain('(2 / 3)')
     expect(html).toContain('dir="auto"')
   })

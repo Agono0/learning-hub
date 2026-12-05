@@ -8,6 +8,7 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { BottleneckReport, LearningPathResult } from '@learning-hub/core/pages/learning-path'
 import { LearningPathPanelView } from '../src/components/pages/LearningPathPanel'
+import { copy } from './support/copy'
 
 const noop = () => {}
 const targets = [
@@ -93,7 +94,7 @@ describe('learning path panel', () => {
     expect(html).toContain('30 min')
     expect(html).toContain('effort unknown')
     expect(html).toContain('a prerequisite is still open')
-    expect(html).toContain('1 already mastered, left out')
+    expect(html).toContain(copy('path.skipped', { count: 1 }))
   })
 
   it('names a prerequisite cycle instead of a path', () => {
@@ -114,20 +115,22 @@ describe('learning path panel', () => {
   it('ranks a bottleneck with its split and chain depth', () => {
     const html = render({ bottlenecks: report })
     expect(html).toContain('Algebra blocks 6 pages')
-    expect(html).toContain('1 mastered, 2 open, 0 unknown before it')
+    expect(html).toContain(
+      copy('path.bottleneck-split', { mastered: 1, unmastered: 2, unknown: 0 }),
+    )
     expect(html).toContain('chain depth 4')
     expect(html).toContain('No mastery recorded yet, so this is the structure only.')
   })
 
   it('says when nothing passes the threshold', () => {
     const html = render({ bottlenecks: { ...report, rows: [] } })
-    expect(html).toContain('No page blocks more than 3 others.')
+    expect(html).toContain(copy('path.bottleneck-none', { threshold: 3 }))
   })
 
   it('offers adding the path to the plan and reports what it added', () => {
     const html = render({ targetId: 'p2', result: okPath, mastered: 2 })
     expect(html).toContain('Add to my plan')
-    expect(html).toContain('2 pages have a mastery record')
+    expect(html).toContain(copy('path.mastered', { count: 2 }))
     const added = render({
       targetId: 'p2',
       result: okPath,
@@ -140,7 +143,7 @@ describe('learning path panel', () => {
         added: 2,
       },
     })
-    expect(added).toContain('2 steps added to the plan')
+    expect(added).toContain(copy('path.accepted', { added: 2 }))
   })
 
   it('names the lock reason instead of adding anything', () => {

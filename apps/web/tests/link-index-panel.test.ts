@@ -2,6 +2,7 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { LinkIndexPanelView } from '@/components/pages/LinkIndexPanel'
+import { copy } from './support/copy'
 
 const render = (over: { rebuildLine?: string | null; busy?: boolean } = {}) =>
   renderToStaticMarkup(
@@ -108,8 +109,8 @@ describe('link index corruption (KNW-244)', () => {
       repair: { pages: ['p1'], full: false, key: 'index.repair.partial', params: { pages: 1 } },
     })
     expect(html).toContain('3 problems found')
-    expect(html).toContain('2 rows repeat the same occurrence')
-    expect(html).toContain('1 rows point at a page that does not exist')
+    expect(html).toContain(copy('diagnostics.corruption-duplicate-row', { count: 2 }))
+    expect(html).toContain(copy('diagnostics.corruption-unknown-page', { count: 1 }))
   })
 
   it('offers the repair action only when there is something to repair', () => {
@@ -176,6 +177,6 @@ describe('quarantined rows (KNW-244)', () => {
         },
       }),
     )
-    expect(html).toContain('2 damaged rows set aside, kept 30 days and never shown as results.')
+    expect(html).toContain(copy('diagnostics.quarantine', { count: 2 }))
   })
 })
