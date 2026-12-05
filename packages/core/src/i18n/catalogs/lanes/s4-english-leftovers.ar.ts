@@ -82,6 +82,7 @@ export const ar: Record<string, string> = {
   's4.el.forms.database': 'قاعدة البيانات',
   's4.el.forms.form': 'النموذج',
   's4.el.forms.empty': 'لا نماذج في قاعدة البيانات هذه بعد.',
+  's4.el.forms.missing': 'هذا النموذج غير موجود: {id}. ربما حُذف أو هو في مساحة عمل أخرى.',
   's4.el.forms.tabsLabel': 'أدوات النموذج',
   's4.el.forms.tab.fields': 'الحقول',
   's4.el.forms.tab.responses': 'الردود',
@@ -329,7 +330,8 @@ export const ar: Record<string, string> = {
   's4.el.backup.feedback.failed': 'فشلت المزامنة السحابية',
   's4.el.backup.feedback.test.found': 'تأكّد الاتصال ({provider}) — وُجدت لقطة بعيدة قائمة.',
   's4.el.backup.feedback.test.ready': 'تأكّد الاتصال ({provider}) — جاهز لأول دفع.',
-  's4.el.backup.feedback.mergeSummary': 'دُمج +{inserted} جديد، {updated} محدَّث{rescheduledSuffix}',
+  's4.el.backup.feedback.mergeSummary':
+    'دُمج +{inserted} جديد، {updated} محدَّث{rescheduledSuffix}',
   's4.el.backup.feedback.mergeSummary.rescheduled':
     '، {count, plural, zero {لم يُعَد تشغيل أي بطاقة FSRS} one {أُعيد تشغيل بطاقة FSRS واحدة} two {أُعيد تشغيل بطاقتي FSRS} few {أُعيد تشغيل # بطاقات FSRS} many {أُعيد تشغيل # بطاقة FSRS} other {أُعيد تشغيل # بطاقة FSRS}}',
   's4.el.backup.feedback.noSnapshot': 'لا لقطة بعيدة بعد',

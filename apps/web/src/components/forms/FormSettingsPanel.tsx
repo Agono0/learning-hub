@@ -40,7 +40,7 @@ export function FormSettingsPanel({
   settings,
   timeLimitMinutes,
   saved,
-  locale = 'en',
+  locale,
 }: {
   formId: string
   settings: Record<string, unknown>

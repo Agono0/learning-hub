@@ -11,7 +11,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { apiGet } from '@/lib/transport'
 import { databaseRequest } from '@/lib/databases-api'
 import { publicLink } from '@/lib/form-owner'
-import { Badge, SelectField, Tabs } from '@/ui'
+import { Badge, Callout, SelectField, Tabs } from '@/ui'
 import type { FormListSort } from '@learning-hub/core/forms'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import type { SnapshotProperty } from '@/lib/form-editor'
@@ -43,7 +43,7 @@ interface FormSummary {
 }
 
 type Tab = 'fields' | 'responses' | 'versions' | 'abuse' | 'settings' | 'embed'
-const TABS: Tab[] = ['fields', 'responses', 'versions', 'abuse', 'settings']
+const TABS: Tab[] = ['fields', 'responses', 'versions', 'abuse', 'settings', 'embed']
 
 /** The database property snapshot the form was built against. */
 const propertiesOf = (form: FormSummary): SnapshotProperty[] =>
@@ -65,17 +65,38 @@ export function FormsWorkspace() {
   const [formId, setFormId] = useState('')
   const [tab, setTab] = useState<Tab>('fields')
   const [error, setError] = useState('')
+  // A link names a form, not the database it lives in. `target` holds where that
+  // form lives until the pickers have loaded it, and `pinnedForm` keeps the list
+  // from quietly replacing the named form with whichever one it lists first.
+  const target = useRef<{ workspaceId: string; databaseId: string } | null>(null)
+  const [pinnedForm, setPinnedForm] = useState<string | null>(null)
+  const [formMissing, setFormMissing] = useState<string | null>(null)
 
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search)
-    if (wanted.get('form')) setFormId(wanted.get('form') ?? '')
+    const wantedForm = wanted.get('form')
+    if (wantedForm) {
+      setFormId(wantedForm)
+      setPinnedForm(wantedForm)
+      // Resolve the form's workspace and database so the pickers load the place
+      // the form actually is (RLK-001 rule 5: a link opens what it names).
+      apiGet<{ form: { workspaceId: string; databaseId: string } }>(
+        `/api/forms/${encodeURIComponent(wantedForm)}`,
+      )
+        .then(({ form }) => {
+          target.current = { workspaceId: form.workspaceId, databaseId: form.databaseId }
+          setScope(form.workspaceId)
+          setDatabaseId(form.databaseId)
+        })
+        .catch(() => setFormMissing(wantedForm))
+    }
     // A notice links here with `?form=<id>&tab=responses`.
     const wantedTab = wanted.get('tab') as Tab | null
     if (wantedTab && TABS.includes(wantedTab)) setTab(wantedTab)
     apiGet<{ workspaces: { id: string; name: string }[] }>('/api/workspaces')
       .then((r) => {
         setWorkspaces(r.workspaces)
-        setScope(r.workspaces[0]?.id ?? '')
+        setScope(target.current?.workspaceId ?? r.workspaces[0]?.id ?? '')
       })
       .catch((e) => setError(localizedFailureText('write', e, t('s4.el.failure.what.change'), t)))
   }, [])
@@ -87,7 +108,9 @@ export function FormsWorkspace() {
     databaseRequest<{ databases: { id: string; title: string }[] }>('databases', scope)
       .then((r) => {
         setDatabases(r.databases)
-        setDatabaseId(r.databases[0]?.id ?? '')
+        const wantedDatabase =
+          target.current?.workspaceId === scope ? target.current.databaseId : null
+        setDatabaseId(wantedDatabase ?? r.databases[0]?.id ?? '')
       })
       .catch((e) => setError(localizedFailureText('write', e, t('s4.el.failure.what.change'), t)))
   }, [scope])
@@ -105,12 +128,14 @@ export function FormsWorkspace() {
       setTotal(r.total ?? r.forms.length)
       // Searching never moves the selection; only an empty search picks a default.
       if (query.trim() === '') {
-        setFormId((cur) => (r.forms.some((f) => f.id === cur) ? cur : (r.forms[0]?.id ?? '')))
+        setFormId((cur) =>
+          r.forms.some((f) => f.id === cur) || pinnedForm !== null ? cur : (r.forms[0]?.id ?? ''),
+        )
       }
     } catch (e) {
       setError(localizedFailureText('load', e, t('s4.el.failure.what.this'), t))
     }
-  }, [databaseId, query, sort])
+  }, [databaseId, query, sort, pinnedForm])
   useEffect(() => {
     // A typed query waits for a pause; a changed database or sort loads at once.
     const timer = window.setTimeout(() => void loadForms(), query === '' ? 0 : 200)
@@ -155,7 +180,11 @@ export function FormsWorkspace() {
         <SelectField
           label={t('s4.el.forms.form')}
           value={formId}
-          onChange={(e) => setFormId(e.target.value)}
+          onChange={(e) => {
+            setPinnedForm(null)
+            setFormMissing(null)
+            setFormId(e.target.value)
+          }}
         >
           {forms.map((f) => (
             <option key={f.id} value={f.id}>
@@ -175,8 +204,15 @@ export function FormsWorkspace() {
           selectedId={formId || null}
           onQuery={setQuery}
           onSort={setSort}
-          onSelect={setFormId}
+          onSelect={(id) => {
+            setPinnedForm(null)
+            setFormMissing(null)
+            setFormId(id)
+          }}
         />
+      ) : null}
+      {formMissing ? (
+        <Callout tone="warning">{t('s4.el.forms.missing', { id: formMissing })}</Callout>
       ) : null}
       {!form ? (
         <p>{t('s4.el.forms.empty')}</p>

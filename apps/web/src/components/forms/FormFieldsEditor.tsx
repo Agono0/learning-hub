@@ -39,7 +39,7 @@ export function FormFieldsEditor({
   properties,
   changed,
   publicId = null,
-  locale = 'en',
+  locale,
 }: {
   formId: string
   properties: SnapshotProperty[]
