@@ -916,10 +916,15 @@ html.theme-e-ink .panel-solid {
     flex-wrap: wrap;
     row-gap: 0.75rem;
   }
+  /* Unlayered and global, this used to beat every layered utility, so any button
+     holding a long label could not wrap at phone width and pushed sideways
+     scroll onto the page. Wrapping is the behaviour we want here; break-word
+     keeps an unbroken token from overflowing instead. */
   .btn,
   .btn-ghost,
   .btn-secondary {
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: break-word;
   }
   .panel:has(> table),
   .panel:has(> div > table) {
