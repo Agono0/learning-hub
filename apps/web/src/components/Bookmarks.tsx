@@ -252,7 +252,7 @@ export function Bookmarks() {
           dragId.current = null
           if (dragged && dragged !== b.id) void move(dragged, b.groupId, b.id)
         }}
-        className="flex items-center gap-2 rounded-lg border border-neutral-200 px-2.5 py-2 dark:border-(--hub-border)"
+        className="flex flex-wrap items-center gap-2 rounded-lg border border-neutral-200 px-2.5 py-2 dark:border-(--hub-border)"
         data-bookmark={b.id}
         data-broken={b.broken ? '1' : '0'}
       >
@@ -266,12 +266,15 @@ export function Bookmarks() {
             href={href}
             target="_blank"
             rel="noreferrer"
-            className="min-w-0 flex-1 truncate text-sm hover:underline"
+            className="min-w-0 flex-1 truncate text-sm hover:underline max-sm:min-w-40"
           >
             {b.title?.trim() || b.target}
           </a>
         ) : (
-          <Link href={href} className="min-w-0 flex-1 truncate text-sm hover:underline">
+          <Link
+            href={href}
+            className="min-w-0 flex-1 truncate text-sm hover:underline max-sm:min-w-40"
+          >
             {b.title?.trim() || b.target}
           </Link>
         )}
@@ -280,44 +283,46 @@ export function Bookmarks() {
             <AlertTriangle className="h-3 w-3" /> {t('bookmarks.broken')}
           </Badge>
         )}
-        <div className="flex shrink-0 items-center gap-0.5">
-          <button
-            type="button"
-            onClick={() => void moveBy(b.id, -1, list, groupId)}
-            disabled={!canUp}
-            aria-label={t('bookmarks.move.up')}
-            className="px-1 text-xs text-tertiary disabled:opacity-40 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
-          >
-            ↑
-          </button>
-          <button
-            type="button"
-            onClick={() => void moveBy(b.id, 1, list, groupId)}
-            disabled={!canDown}
-            aria-label={t('bookmarks.move.down')}
-            className="px-1 text-xs text-tertiary disabled:opacity-40 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
-          >
-            ↓
-          </button>
+        <div className="ms-auto flex shrink-0 items-center gap-1">
+          <div className="flex items-center gap-0.5">
+            <button
+              type="button"
+              onClick={() => void moveBy(b.id, -1, list, groupId)}
+              disabled={!canUp}
+              aria-label={t('bookmarks.move.up')}
+              className="px-1 text-xs text-tertiary disabled:opacity-40 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              onClick={() => void moveBy(b.id, 1, list, groupId)}
+              disabled={!canDown}
+              aria-label={t('bookmarks.move.down')}
+              className="px-1 text-xs text-tertiary disabled:opacity-40 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+            >
+              ↓
+            </button>
+          </div>
+          {groups.length > 0 && (
+            <select
+              className="input h-8 w-auto max-w-44 shrink-0 text-xs"
+              value={b.groupId ?? ''}
+              aria-label={t('bookmarks.group.picker')}
+              onChange={(e) => void move(b.id, e.target.value || null)}
+            >
+              <option value="">{t('bookmarks.ungrouped')}</option>
+              {groups.map((group) => (
+                <option key={group.id} value={group.id}>
+                  {group.name}
+                </option>
+              ))}
+            </select>
+          )}
+          <IconButton label={t('bookmarks.remove')} onClick={() => void removeOne(b)}>
+            <Trash2 className="h-4 w-4" />
+          </IconButton>
         </div>
-        {groups.length > 0 && (
-          <select
-            className="input h-8 w-28 shrink-0 text-xs"
-            value={b.groupId ?? ''}
-            aria-label={t('bookmarks.group.picker')}
-            onChange={(e) => void move(b.id, e.target.value || null)}
-          >
-            <option value="">{t('bookmarks.ungrouped')}</option>
-            {groups.map((group) => (
-              <option key={group.id} value={group.id}>
-                {group.name}
-              </option>
-            ))}
-          </select>
-        )}
-        <IconButton label={t('bookmarks.remove')} onClick={() => void removeOne(b)}>
-          <Trash2 className="h-4 w-4" />
-        </IconButton>
       </li>
     )
   }
