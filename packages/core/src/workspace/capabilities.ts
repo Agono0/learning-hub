@@ -109,6 +109,12 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   // siblings for the same reason as the seven above: it is a name for content work, not a new kind
   // of power.
   { id: 'reading.read', area: 'content', label: 'Read book pages and reader documents' },
+  // The habits routes asked for no capability, so a key reached them whatever its scopes said. These
+  // two are the names they ask for now. No scope in `SCOPE_CAPABILITIES` translates to either, so no
+  // key holds them: the owner's session does (`*`). That is a standing refusal for keys, not a grant
+  // path; giving a key habits access is a separate decision and a scope added next to these.
+  { id: 'habits.read', area: 'content', label: 'See habits, their plans, entries and reminders' },
+  { id: 'habits.write', area: 'content', label: 'Create, edit, check in and delete habits' },
 ] as const
 
 export type CapabilityId = (typeof CAPABILITIES)[number]['id']
@@ -132,6 +138,8 @@ export const ROUTE_CAPABILITIES = {
   inkRead: 'ink.read',
   inkWrite: 'ink.write',
   readingPage: 'reading.read',
+  habitsRead: 'habits.read',
+  habitsWrite: 'habits.write',
 } as const satisfies Record<string, CapabilityId>
 
 const CAPABILITY_ID_SET: ReadonlySet<string> = new Set(CAPABILITIES.map((c) => c.id))

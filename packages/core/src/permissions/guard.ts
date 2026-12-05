@@ -141,6 +141,24 @@ export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
     "admin-only: GET reads each metered plan limit with its numbers and POST records the owner's dismissal, so both require members.read for the workspace and a seat in it",
   'api/admin/invite-mail':
     "admin-only: GET reads each open invitation's mail delivery state and POST resends one, so GET requires members.read and POST requires members.invite for the workspace",
+  'api/habits':
+    'per-capability: the handler calls requirePrincipal with habits.read for a read and habits.write for a write before it touches a habit, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and any key (403 capability_missing), because no scope translates to either capability',
+  'api/habits/[id]':
+    'per-capability: the handler calls requirePrincipal with habits.read for a read and habits.write for a write before it touches a habit, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and any key (403 capability_missing), because no scope translates to either capability',
+  'api/habits/[id]/entries':
+    'per-capability: the handler calls requirePrincipal with habits.read for a read and habits.write for a write before it touches a habit, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and any key (403 capability_missing), because no scope translates to either capability',
+  'api/habits/[id]/insights':
+    'per-capability: the handler calls requirePrincipal with habits.read for a read and habits.write for a write before it touches a habit, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and any key (403 capability_missing), because no scope translates to either capability',
+  'api/habits/[id]/plan':
+    'per-capability: the handler calls requirePrincipal with habits.read for a read and habits.write for a write before it touches a habit, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and any key (403 capability_missing), because no scope translates to either capability',
+  'api/habits/checkin':
+    'per-capability: the handler calls requirePrincipal with habits.read for a read and habits.write for a write before it touches a habit, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and any key (403 capability_missing), because no scope translates to either capability',
+  'api/habits/practice-off':
+    'per-capability: the handler calls requirePrincipal with habits.read for a read and habits.write for a write before it touches a habit, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and any key (403 capability_missing), because no scope translates to either capability',
+  'api/habits/reminders':
+    'per-capability: the handler calls requirePrincipal with habits.read for a read and habits.write for a write before it touches a habit, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and any key (403 capability_missing), because no scope translates to either capability',
+  'api/habits/session-time':
+    'per-capability: the handler calls requirePrincipal with habits.read for a read and habits.write for a write before it touches a habit, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and any key (403 capability_missing), because no scope translates to either capability',
   'api/admin/workspace-rules':
     "admin-only: GET reads the suspension, deletion and terms state and the coarse member activity marker, so it requires members.read for the workspace and a seat in it; POST sets terms, pauses or lifts the owner's own pause, so it requires settings.workspace for that workspace",
   'api/admin/members/import':
