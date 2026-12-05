@@ -22,10 +22,7 @@ import './sites-lane-catalogs'
 
 /** What the workspace lookup settled on: still running, failed, no workspace, or an id. */
 type WorkspaceLookup =
-  | { kind: 'loading' }
-  | { kind: 'failed' }
-  | { kind: 'none' }
-  | { kind: 'ready'; id: string }
+  { kind: 'loading' } | { kind: 'failed' } | { kind: 'none' } | { kind: 'ready'; id: string }
 
 export default function SitesPage() {
   const { t, dir } = useAppTranslator()
@@ -71,9 +68,7 @@ export default function SitesPage() {
           </p>
         ) : (
           <Callout tone={lookup.kind === 'failed' ? 'danger' : 'warning'}>
-            <p>
-              {t(lookup.kind === 'failed' ? 'l7.sites.load.failed' : 'l7.sites.no.workspace')}
-            </p>
+            <p>{t(lookup.kind === 'failed' ? 'l7.sites.load.failed' : 'l7.sites.no.workspace')}</p>
             <div className="mt-2">
               <Button onClick={retry}>{t('l7.sites.retry')}</Button>
             </div>
