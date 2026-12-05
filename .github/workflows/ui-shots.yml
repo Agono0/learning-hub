@@ -55,6 +55,16 @@ jobs:
           node-version: 24
           cache: npm
 
+      # The root `db:push`, `db:seed` and `test:ui` scripts are `bun run --filter ...`, and without
+      # Bun the first of them exits 127 with `sh: 1: bun: not found`. That is the named reason the
+      # first run of this workflow on main failed (47510360088): it stopped at "Create database
+      # schema + seed" and the shots step never ran, so "Upload the shots" found no files. ci.yml
+      # sets Bun up the same way and pins the same version.
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
+
       - name: Install dependencies
         run: npm ci --prefer-offline --no-audit --no-fund
 
