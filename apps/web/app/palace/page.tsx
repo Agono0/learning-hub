@@ -119,6 +119,20 @@ export default function MemoryPalacePage() {
     }
   }, [detail.data])
 
+  // The picker only holds the first page of cards (/api/cards?limit=100), so an attached card can be
+  // one this page never loaded. Ask the server for exactly those ids rather than labelling them with
+  // a stand-in.
+  const attachedIds = Array.from(
+    new Set(items.map((it) => it.cardId).filter((id): id is number => id !== null)),
+  )
+  const loadedIds = new Set((cards.data?.cards ?? []).map((c) => c.id))
+  const missingIds = attachedIds.filter((id) => !loadedIds.has(id))
+  const attachedCards = useQuery<{ cards: CardRow[] }>({
+    queryKey: ['cards', 'palace-attached', missingIds],
+    queryFn: () => apiGet<{ cards: CardRow[] }>(`/api/cards?ids=${missingIds.join(',')}`),
+    enabled: missingIds.length > 0,
+  })
+
   const createPalace = useMutation({
     onError: (err) => reportWriteFailure(err, 'your memory palace'),
     mutationFn: () =>
@@ -157,8 +171,13 @@ export default function MemoryPalacePage() {
 
   const cardLabel = (cardId: number | null) => {
     if (!cardId) return null
-    const card = cards.data?.cards.find((c) => c.id === cardId)
-    return card ? cardFront(card.content).slice(0, 60) : `card ${cardId}`
+    const card =
+      cards.data?.cards.find((c) => c.id === cardId) ??
+      attachedCards.data?.cards.find((c) => c.id === cardId)
+    if (card) return cardFront(card.content).slice(0, 60)
+    // Not `card 412`: an id dressed as a card front. Until the id query answers, the id is all there
+    // is; after it answers, a miss means the card itself is gone.
+    return attachedCards.isLoading ? `#${cardId}` : `#${cardId} (card no longer available)`
   }
 
   const active = list.data?.palaces.find((p) => p.palace.id === activeId)
