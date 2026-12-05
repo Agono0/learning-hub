@@ -25,7 +25,7 @@ const state = params.get('state') === 'confirm' ? 'confirm' : 'loaded'
 document.documentElement.lang = lang
 document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
 
-window.localStorage.setItem('language.locale', lang)
+window.localStorage.setItem('language.locale', JSON.stringify(lang))
 window.localStorage.setItem(
   COURSE_PATH_STORAGE_KEY,
   writePrefs({
