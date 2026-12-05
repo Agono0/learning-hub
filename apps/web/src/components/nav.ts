@@ -8,6 +8,7 @@ import {
   Anchor,
   BarChart3,
   BellRing,
+  Bookmark,
   BookOpen,
   Bot,
   Box,
@@ -155,6 +156,9 @@ export const NAV: NavGroup[] = [
         shortLabel: 'Report',
       },
       { href: '/reading', label: 'Reading', icon: BookOpen },
+      // Saved pages and links had a page and no way in (issue #3096): it belongs with the
+      // reading surfaces it saves from.
+      { href: '/bookmarks', label: 'Bookmarks', icon: Bookmark },
       { href: '/chunks', label: 'Chunks', icon: ListOrdered },
       { href: '/resurface', label: 'Resurface', icon: Repeat },
       {
@@ -169,6 +173,20 @@ export const NAV: NavGroup[] = [
         label: 'Decks & Cards',
         icon: Layers,
         shortLabel: 'Decks',
+      },
+      // Both card screens were registered and unreachable (issues #3097, #3098): they sit
+      // directly under the decks they operate on.
+      {
+        href: '/card-schedule',
+        label: 'Card schedule',
+        icon: CalendarClock,
+        shortLabel: 'Schedule',
+      },
+      {
+        href: '/categorization',
+        label: 'Categorization',
+        icon: Tags,
+        shortLabel: 'Categories',
       },
       { href: '/planner', label: 'Planner', icon: CalendarRange },
       { href: '/boards', label: 'Boards', icon: Columns3, shortLabel: 'Boards' },
@@ -594,6 +612,20 @@ export const NAV: NavGroup[] = [
         shortLabel: 'Syllabus',
       },
       { href: '/backup', label: 'Backup', icon: DatabaseBackup },
+      // The two backup screens under /backup were reachable only by typing the URL
+      // (issues #3093, #3094); the backup page itself links to neither.
+      {
+        href: '/backup/legacy-scan',
+        label: 'Legacy scan',
+        icon: DatabaseBackup,
+        shortLabel: 'Legacy scan',
+      },
+      {
+        href: '/backup/safety',
+        label: 'Backup safety',
+        icon: DatabaseBackup,
+        shortLabel: 'Safety',
+      },
       { href: '/notifications', label: 'Notifications', icon: BellRing },
       { href: '/permissions', label: 'Permissions', icon: LockKeyhole },
       { href: '/session-regions', label: 'Session regions', icon: MapPin },

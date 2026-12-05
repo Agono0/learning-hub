@@ -128,6 +128,12 @@ export const en: Record<string, string> = {
   'shell.nav.inbox': 'Inbox',
   'shell.nav.ink': 'Ink',
   'shell.nav.shared': 'Shared Materials',
+  // Nav names for the five pages that had none (issues #3093, #3094, #3096, #3097, #3098).
+  'shell.nav.bookmarks': 'Bookmarks',
+  'shell.nav.card-schedule': 'Card schedule',
+  'shell.nav.categorization': 'Categorization',
+  'shell.nav.backup-legacy-scan': 'Legacy scan',
+  'shell.nav.backup-safety': 'Backup safety',
   'shell.navShort.shared': 'Shared',
   'shell.nav.graph': 'Graph',
   'shell.nav.canvas': 'Canvas',
