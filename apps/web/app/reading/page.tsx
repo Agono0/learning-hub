@@ -777,6 +777,10 @@ export default function ReadingPage() {
       )}
 
       <MotionSurface id="reading.page" when="view">
+        {/* Full width, outside the two-column grid: as a grid child this bar took the 1fr cell in
+            row 1 and pushed the reading section into the 260px shelf column (issue #2369). */}
+        <GuestSessionBar />
+
         <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
           {/* GSAP moment for this page: the reading-queue cards rise in with a
               capped stagger when they scroll into view — the aside sits inside
@@ -836,8 +840,6 @@ export default function ReadingPage() {
               )}
             </div>
           </aside>
-
-          <GuestSessionBar />
 
           <section className="min-w-0 space-y-3">
             {source && fragment ? (
