@@ -16,6 +16,9 @@
  * 3. A viewer receives a payload built by naming each field that may go out
  *    (`buildSharedPayload`), never a plan row, so a field the owner left out cannot leak whatever
  *    the snapshot holds.
+ * 4. The snapshot is taken once, when the share is created, and stored on the share row. A viewer
+ *    sees the plan as of the publish, not live edits (PLN-230 rule 4): an owner who marks a lesson
+ *    done after sending the link does not move the numbers under a page someone already has open.
  */
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import {
@@ -221,6 +224,10 @@ export function createPlanShare(
   const db = opts.db ?? getDb()
   const now = opts.now ?? Date.now()
   if (!planExists(input.planId, db)) return { ok: false, refusal: 'plan-not-found' }
+  // The publish is now: this is the plan a viewer will see for as long as the link works, whatever
+  // the owner does to the plan afterwards.
+  const snapshot = buildPlanSnapshot(input.planId, { db, now })
+  if (!snapshot) return { ok: false, refusal: 'plan-not-found' }
   const planOwnerId = getOwnerActorId({ db })
   // No owner account means there is no plan to share.
   if (!planOwnerId) return { ok: false, refusal: 'plan-not-found' }
@@ -255,6 +262,7 @@ export function createPlanShare(
       copyCount: 0,
       scopeChanges: [],
       createdAt: s.createdAt,
+      snapshot: snapshot as unknown as Record<string, unknown>,
       revokedAt: null,
       revokedReason: null,
     })
@@ -579,8 +587,19 @@ export function readSharedPlan(
     isGroupMember: () => false,
   })
   if (!lookup.found) return { found: false }
-  const snapshot = buildPlanSnapshot(Number(share.planId), { db, now })
-  if (!snapshot) return { found: false }
+  // The stored snapshot is the share. Only a share created before migration 725 has none, and it is
+  // frozen on this first read: one write, then the same row every time, so a legacy link stops
+  // tracking live edits from the moment someone opens it rather than never stopping.
+  let snapshot = (row.snapshot ?? null) as PlanSnapshot | null
+  if (!snapshot) {
+    const built = buildPlanSnapshot(Number(share.planId), { db, now })
+    if (!built) return { found: false }
+    snapshot = built
+    db.update(planShares)
+      .set({ snapshot: built as unknown as Record<string, unknown> })
+      .where(and(eq(planShares.id, row.id), isNull(planShares.snapshot)))
+      .run()
+  }
   return {
     found: true,
     payload: buildSharedPayload(lookup.share, snapshot, input.today, lookup.mode),
