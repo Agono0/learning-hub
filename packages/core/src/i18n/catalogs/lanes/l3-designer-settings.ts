@@ -1667,7 +1667,7 @@ export const en: Record<string, string> = {
   'settings.theme.eink': 'E-Ink Zen',
   'settings.appearance.palette': 'Color palette',
   'settings.appearance.paletteHint':
-    "Tints the entire interface — and the 3D forest's sky and light. Calm is the default.",
+    "Tints the entire interface — and the 3D forest's sky and light. The marked swatch is the default.",
   'settings.appearance.paletteDefault': 'Default',
   'settings.haptics.label': 'Haptics',
   'settings.haptics.description':
