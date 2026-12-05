@@ -229,6 +229,18 @@ export default function DashboardPage() {
     }),
   )
 
+  /** One widget body, rendered the same way in reading mode and in customize mode. */
+  const renderWidget = (widgetId: string) => {
+    const w = widgets.find((x) => x.id === widgetId)
+    if (!w) return null
+    const Widget = w.component
+    return (
+      <ErrorBoundary key={w.id} label={c(`dash.widget.${w.id}`, w.title)} resetKey={dataUpdatedAt}>
+        <Widget data={d} />
+      </ErrorBoundary>
+    )
+  }
+
   return (
     <div className="space-y-5">
       {/* The install offer: this page is the only place it appears, so it is
@@ -245,7 +257,10 @@ export default function DashboardPage() {
             xp: d.xpToday,
           })}
           actions={
-            <div className="flex items-center gap-2">
+            // The two controls take their own row on a phone: side by side in one row at 390 the
+            // switcher's label truncated to "Shipped dashbo...", and that label is the whole point
+            // of the control (#2240).
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
               <button
                 type="button"
                 className="btn-ghost inline-flex min-h-[44px] items-center justify-center gap-1.5"
@@ -279,7 +294,7 @@ export default function DashboardPage() {
       {/* First-run welcome list. Self-gating and deliberately outside the entrance choreography:
           it renders null for every account past its first week (and while the counts load), so
           wrapping it would leave a permanent empty div and shift the slots below it. */}
-      <FirstRunChecklist />
+      {!customizing && <FirstRunChecklist />}
 
       {view === 'ready-stale' && (
         <div role="status" className="flex flex-wrap items-center gap-2 text-xs text-tertiary">
@@ -296,56 +311,65 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <Entrance step={ENTRANCE_SLOT.quickReview}>
-        <BentoGrid>
-          <TodayHeroTile data={d} />
-          <TodayStatTiles data={d} />
-          <QuickReviewWidget className="bento-lg" />
-        </BentoGrid>
-      </Entrance>
+      {/* Customize mode is the page: the fixed hero, the banners and the next-up card would push
+          the editor below the fold, where a tap on Customize looks like it did nothing. */}
+      {!customizing && (
+        <>
+          <Entrance step={ENTRANCE_SLOT.quickReview}>
+            <BentoGrid>
+              <TodayHeroTile data={d} />
+              <TodayStatTiles data={d} />
+              <QuickReviewWidget className="bento-lg" />
+            </BentoGrid>
+          </Entrance>
 
-      {d.freshStart && (
-        <Entrance
-          step={ENTRANCE_SLOT.freshBanner}
-          className="panel border-indigo-400/40 bg-indigo-600/10"
-        >
-          <div className="flex items-center gap-2 text-sm font-medium text-indigo-300">
-            <Sparkles className="h-4 w-4" />
-            {c(
-              'dash.page.freshStart',
-              `Fresh start — ${freshDate('en-US')}. Today is a perfect day to begin again.`,
-              { date: freshDate(cp.locale) },
-            )}
-          </div>
-        </Entrance>
+          {d.freshStart && (
+            <Entrance
+              step={ENTRANCE_SLOT.freshBanner}
+              className="panel border-indigo-400/40 bg-indigo-600/10"
+            >
+              <div className="flex items-center gap-2 text-sm font-medium text-indigo-300">
+                <Sparkles className="h-4 w-4" />
+                {c(
+                  'dash.page.freshStart',
+                  `Fresh start — ${freshDate('en-US')}. Today is a perfect day to begin again.`,
+                  { date: freshDate(cp.locale) },
+                )}
+              </div>
+            </Entrance>
+          )}
+
+          {nudge && (
+            <Entrance step={ENTRANCE_SLOT.nudge} className="panel">
+              <div className="flex items-center gap-2 text-sm text-neutral-600 dark:text-secondary">
+                <Sprout className="h-4 w-4 shrink-0 text-status-success-text" />
+                <span>
+                  {c('dash.page.nudge', `Fresh start: ${nudge.label}`, {
+                    label: c(`dash.fresh.${freshReason(nudge.label)}`, nudge.label),
+                  })}
+                </span>
+              </div>
+            </Entrance>
+          )}
+
+          {/* Learner-profile undo banner — self-gating (renders nothing without a
+              pending "lh-profile-applied" record); shown only once the page data
+              has loaded, above the widget grid. Deliberately left out of the
+              entrance choreography: it renders null on first render (localStorage
+              is read after mount), so wrapping it would add a permanent empty div
+              that shifts the space-y-5 rhythm. */}
+          <ProfileTunedBanner />
+
+          <NextUpCard data={d} />
+        </>
       )}
 
-      {nudge && (
-        <Entrance step={ENTRANCE_SLOT.nudge} className="panel">
-          <div className="flex items-center gap-2 text-sm text-neutral-600 dark:text-secondary">
-            <Sprout className="h-4 w-4 shrink-0 text-status-success-text" />
-            <span>
-              {c('dash.page.nudge', `Fresh start: ${nudge.label}`, {
-                label: c(`dash.fresh.${freshReason(nudge.label)}`, nudge.label),
-              })}
-            </span>
-          </div>
-        </Entrance>
-      )}
-
-      {/* Learner-profile undo banner — self-gating (renders nothing without a
-          pending "lh-profile-applied" record); shown only once the page data
-          has loaded, above the widget grid. Deliberately left out of the
-          entrance choreography: it renders null on first render (localStorage
-          is read after mount), so wrapping it would add a permanent empty div
-          that shifts the space-y-5 rhythm. */}
-      <ProfileTunedBanner />
-
-      <NextUpCard data={d} />
-
-      {customizing && layout.doc ? (
+      {/* Customize opens on the shipped dashboard too: the editor starts from the document the
+          learner is looking at, saved or not (see `editingDoc`). Keying this on a saved document
+          made the button do nothing until a layout existed, which is every first use. */}
+      {customizing ? (
         <DashboardCustomizer
-          initial={layout.doc}
+          initial={layout.editable}
           widgets={widgets.map((w) => ({
             id: w.id,
             title: c(`dash.widget.${w.id}`, w.title),
@@ -354,6 +378,7 @@ export default function DashboardPage() {
           bp={bp}
           rtl={textDir === 'rtl'}
           t={tr}
+          renderPreview={renderWidget}
           onSave={async (next) => {
             await layout.save(next)
           }}
@@ -366,20 +391,7 @@ export default function DashboardPage() {
           unsupportedLabel={tr('designer.layout.unsupported')}
           direction={textDir === 'rtl' ? 'rtl' : 'ltr'}
           titles={Object.fromEntries(widgets.map((w) => [w.id, c(`dash.widget.${w.id}`, w.title)]))}
-          render={(widgetId) => {
-            const w = widgets.find((x) => x.id === widgetId)
-            if (!w) return null
-            const Widget = w.component
-            return (
-              <ErrorBoundary
-                key={w.id}
-                label={c(`dash.widget.${w.id}`, w.title)}
-                resetKey={dataUpdatedAt}
-              >
-                <Widget data={d} />
-              </ErrorBoundary>
-            )
-          }}
+          render={renderWidget}
         />
       ) : (
         <>
