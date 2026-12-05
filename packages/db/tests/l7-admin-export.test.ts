@@ -7,6 +7,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { eq } from 'drizzle-orm'
 import {
   adminExportRepo,
   createInvite,
@@ -14,6 +15,7 @@ import {
   initDb,
   workspaceAuditLog,
   workspaceMembers,
+  workspaces,
   type LearningHubDB,
 } from '../src/index'
 
@@ -166,5 +168,76 @@ describe('roster export (MEX-001)', () => {
     expect(own.csv).toContain('sara@team.com')
     expect(own.csv).not.toContain('owner@team.com')
     expect(own.csv).not.toContain('new@team.com')
+  })
+})
+
+describe('the export context picker (spec 15.42, the Exports tab)', () => {
+  const seat = (ws: string, handle: string, role: string, actorId: string) => {
+    const id = `${handle}-${ws}`
+    db.insert(workspaceMembers)
+      .values({
+        id,
+        workspaceId: ws,
+        email: `${handle}@team.com`,
+        displayName: handle,
+        role,
+        actorId,
+        state: 'active',
+      })
+      .run()
+    return id
+  }
+
+  it('gives the owner every live workspace, and per member only id, name and role', () => {
+    const { ws, editorId } = setup()
+    const list = adminExportRepo.listExportContext(
+      { actorId: 'actor-install-owner', isOwner: true },
+      { db },
+    )
+    const mine = list.find((w) => w.id === ws)!
+    expect(Object.keys(mine).sort()).toEqual(['id', 'members', 'name'])
+    expect(mine.members.map((m) => m.id)).toContain(editorId)
+    expect(Object.keys(mine.members[0]!).sort()).toEqual(['displayName', 'id', 'role'])
+  })
+
+  it('gives a member their workspaces, and only the roster they may act on', () => {
+    const { ws } = setup()
+    seat(ws, 'ctx-admin', 'admin', 'actor-ctx-admin')
+    const editorId = seat(ws, 'ctx-editor', 'editor', 'actor-ctx-editor')
+    seat(ws, 'ctx-viewer', 'viewer', 'actor-ctx-viewer')
+
+    const admin = adminExportRepo.listExportContext(
+      { actorId: 'actor-ctx-admin', isOwner: false },
+      { db },
+    )
+    expect(admin.find((w) => w.id === ws)!.members.map((m) => m.id)).toContain(editorId)
+
+    // An editor holds members.read, so the workspace is theirs to pick, but the whole roster is
+    // not: only their own row comes back, the same rule the roster export applies.
+    const editor = adminExportRepo.listExportContext(
+      { actorId: 'actor-ctx-editor', isOwner: false },
+      { db },
+    )
+    expect(editor.find((w) => w.id === ws)!.members.map((m) => m.id)).toEqual([editorId])
+
+    // A viewer holds no members.read, so no workspace is offered at all.
+    const viewer = adminExportRepo.listExportContext(
+      { actorId: 'actor-ctx-viewer', isOwner: false },
+      { db },
+    )
+    expect(viewer).toEqual([])
+  })
+
+  it('does not offer a deleted workspace, or its members', () => {
+    const { ws } = setup()
+    db.update(workspaces)
+      .set({ deletedAt: '2026-03-11T00:00:00.000Z' })
+      .where(eq(workspaces.id, ws))
+      .run()
+    const list = adminExportRepo.listExportContext(
+      { actorId: 'actor-install-owner', isOwner: true },
+      { db },
+    )
+    expect(list.map((w) => w.id)).not.toContain(ws)
   })
 })

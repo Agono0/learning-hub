@@ -7,7 +7,7 @@
  * (AEX-003): it goes in through the same insert as every other audit event, after the file
  * is built, so the file reflects the log as of run time and the next export lists this one.
  */
-import { and, asc, eq, gte, isNull, lt } from 'drizzle-orm'
+import { and, asc, eq, gte, inArray, isNull, lt } from 'drizzle-orm'
 import {
   AUDIT_MAX_ROWS,
   AdminExportError,
@@ -20,7 +20,7 @@ import {
 } from '@learning-hub/core/admin-export'
 import { ValidationError } from '../review-service'
 import { getDb, type LearningHubDB } from '../client'
-import { appendAuditEvent } from './workspace-audit-trail'
+import { appendAuditEvent, loadMemberCapabilities } from './workspace-audit-trail'
 import { workspaceAuditLog, workspaceInvites, workspaceMembers, workspaces } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: string }
@@ -160,29 +160,103 @@ export function listAuditExports(workspaceId: string, opts: Opts = {}) {
     .reverse()
 }
 
+/** One workspace of the Exports picker, with the active members an export may act as. */
+export interface ExportContextWorkspace {
+  id: string
+  name: string
+  members: { id: string; displayName: string; role: string }[]
+}
+
 /**
- * What the Exports tab's pickers need: tenant workspaces with their active members. Id,
- * display name and role only; nothing about activity or contact data.
+ * What the Exports tab's pickers need: the workspaces this caller may export from, with the
+ * members an export may act as. Id, display name and role only; nothing about activity or
+ * contact data.
+ *
+ * Scoped in the query, not filtered after it: a member's workspaces come from their own live
+ * seat, so a workspace they hold no seat in is never read, and a deleted workspace is not read at
+ * all. `members.read` is the capability the roster export itself needs, and the install owner
+ * holds every capability and is seated in every live workspace, so their set is the live
+ * workspaces.
+ *
+ * The member list follows the same rule the roster export applies (`scopeRoster` in
+ * `@learning-hub/core/admin-export`): a workspace's whole roster is offered only to an owner or
+ * admin, and everyone else is offered only their own row. `members.read` alone is not enough to
+ * widen that, because editor and commenter hold it too.
+ *
+ * The previous version took no caller at all and returned every live workspace with every active
+ * member's id, display name and role to whoever reached the route.
  */
-export function listExportContext(opts: Opts = {}) {
+export function listExportContext(
+  input: { actorId: string; isOwner: boolean },
+  opts: Opts = {},
+): ExportContextWorkspace[] {
   const db = opts.db ?? getDb()
-  const wss = db.select().from(workspaces).where(isNull(workspaces.deletedAt)).all()
+  const live = isNull(workspaces.deletedAt)
+  const rows: { id: string; name: string; wholeRoster: boolean; selfId: string | null }[] =
+    input.isOwner
+      ? db
+          .select({ id: workspaces.id, name: workspaces.name })
+          .from(workspaces)
+          .where(live)
+          .all()
+          .map((r) => ({ ...r, wholeRoster: true, selfId: null }))
+      : db
+          .select({
+            id: workspaces.id,
+            name: workspaces.name,
+            memberId: workspaceMembers.id,
+            role: workspaceMembers.role,
+          })
+          .from(workspaces)
+          .innerJoin(
+            workspaceMembers,
+            and(
+              eq(workspaceMembers.workspaceId, workspaces.id),
+              eq(workspaceMembers.actorId, input.actorId),
+              eq(workspaceMembers.state, 'active'),
+              isNull(workspaceMembers.removedAt),
+            ),
+          )
+          .where(live)
+          .all()
+          .filter((row) =>
+            loadMemberCapabilities(row.id, row.memberId, { db }).capabilities.includes(
+              'members.read',
+            ),
+          )
+          .map((row) => ({
+            id: row.id,
+            name: row.name,
+            wholeRoster: row.role === 'owner' || row.role === 'admin',
+            selfId: row.memberId,
+          }))
+  if (rows.length === 0) return []
   const members = db
     .select({
       id: workspaceMembers.id,
       workspaceId: workspaceMembers.workspaceId,
       displayName: workspaceMembers.displayName,
       role: workspaceMembers.role,
-      state: workspaceMembers.state,
     })
     .from(workspaceMembers)
-    .where(isNull(workspaceMembers.removedAt))
+    .where(
+      and(
+        isNull(workspaceMembers.removedAt),
+        eq(workspaceMembers.state, 'active'),
+        inArray(
+          workspaceMembers.workspaceId,
+          rows.map((r) => r.id),
+        ),
+      ),
+    )
     .all()
-  return wss.map((w) => ({
-    id: w.id,
-    name: w.name,
-    members: members
-      .filter((m) => m.workspaceId === w.id && m.state === 'active')
-      .map((m) => ({ id: m.id, displayName: m.displayName, role: m.role })),
-  }))
+  return rows
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((w) => ({
+      id: w.id,
+      name: w.name,
+      members: members
+        .filter((m) => m.workspaceId === w.id && (w.wholeRoster || m.id === w.selfId))
+        .map((m) => ({ id: m.id, displayName: m.displayName, role: m.role })),
+    }))
 }

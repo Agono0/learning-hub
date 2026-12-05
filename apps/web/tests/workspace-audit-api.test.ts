@@ -131,6 +131,59 @@ describe('GET /api/admin/workspaces', () => {
     expect(found).toBeTruthy()
     expect(Object.keys(found!).sort()).toEqual(['id', 'name', 'slug'])
   })
+
+  it('gives a plain member nothing back', async () => {
+    const { workspaceId } = await makeWorkspace()
+    const core = await import('@learning-hub/core')
+    const token = core.generateSessionToken()
+    const now = new Date().toISOString()
+    // A real session for a member of that workspace, with a role that holds no audit.read.
+    schema.getRawDb()
+      .prepare(
+        `INSERT INTO user_sessions (id, actor_id, kind, device_label, created_at, last_seen_at, absolute_expires_at, revoked_at, persistent, token_hash)
+         VALUES (?, ?, 'browser', 'x', ?, ?, '2999-01-01T00:00:00.000Z', NULL, 0, ?)`,
+      )
+      .run('sess-plain-member', 'actor-plain-member', now, now, core.hashSessionToken(token))
+    db.insert(schema.workspaceMembers)
+      .values({
+        id: 'plain-member-1',
+        workspaceId,
+        email: 'plain@audit.com',
+        displayName: 'plain',
+        role: 'viewer',
+        actorId: 'actor-plain-member',
+        state: 'active',
+      })
+      .run()
+    const res = await H.adminWorkspaces.GET(
+      new Request(url('/api/admin/workspaces'), {
+        headers: {
+          cookie: `lh_session=${encodeURIComponent(token)}`,
+          host: 'localhost',
+          'sec-fetch-site': 'same-origin',
+        },
+      }),
+    )
+    expect(res.status).toBe(403)
+    expect(await readJson(res)).toMatchObject({ code: 'not_owner' })
+  })
+
+  it('refuses a key, because no scope in the catalog stands for audit.read', async () => {
+    const { workspaceId } = await makeWorkspace()
+    const key = schema.apiKeysRepo.createApiKey({
+      workspaceId,
+      principalId: schema.getOwnerActorId()!,
+      label: 'picker',
+      scopes: ['page:read'],
+    }).value
+    const res = await H.adminWorkspaces.GET(
+      new Request(url('/api/admin/workspaces'), {
+        headers: { authorization: `Bearer ${key}`, host: 'localhost' },
+      }),
+    )
+    expect(res.status).toBe(403)
+    expect(await readJson(res)).toMatchObject({ code: 'capability_missing' })
+  })
 })
 
 describe('GET /api/admin/audit', () => {
