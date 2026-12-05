@@ -6,7 +6,6 @@
  */
 import React from 'react'
 import type { CloudCopyState, LegacyScanResult } from '@learning-hub/core/backup-legacy-scan/index'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { LEGACY_SCAN_STRINGS, fillScan, type LegacyScanLocale } from './legacy-scan-strings'
 
 export interface LegacyScanPanelProps {
@@ -81,10 +80,7 @@ export function LegacyScanPanel(props: LegacyScanPanelProps) {
             </p>
             {props.cloud.lastSyncedAt ? (
               <p className="text-xs text-secondary">
-                {s.lastSynced}{' '}
-                {/* The stored value is an ISO instant; every other surface formats it (issue #2362). */}
-                {formatMoment(props.cloud.lastSyncedAt, currentAppLocale(), 'date-time') ??
-                  props.cloud.lastSyncedAt}
+                {s.lastSynced} <bdi dir="ltr">{props.cloud.lastSyncedAt}</bdi>
               </p>
             ) : null}
           </>

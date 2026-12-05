@@ -20,7 +20,6 @@ import { dueFor, overdueText } from '@learning-hub/core/lists/due'
 import { listProgress, progressText, type DocProgress } from '@learning-hub/core/lists/progress'
 import { useStudioSources } from '@/components/reading/studio/use-studio-sources'
 import { useLists } from './use-lists'
-import { dueDayLabel } from './due-day'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import '../reading-lane-catalogs'
 
@@ -84,7 +83,7 @@ export function ListsPanel({ className }: { className?: string }) {
 
       {late !== null ? (
         <p className="text-xs text-status-warning-text" role="status">
-          {t(late.key, { count: late.count, dayKey: dueDayLabel(late.dayKey) })}
+          {t(late.key, { count: late.count, dayKey: late.dayKey })}
         </p>
       ) : null}
 

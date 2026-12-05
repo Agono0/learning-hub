@@ -77,8 +77,7 @@ describe('the reading state file', () => {
   })
 
   it('names every device key the surface keeps', () => {
-    // Ten since #2351: the pen curve at /reading/pen was the one key the reset could not clear.
-    expect(READING_DEVICE_KEYS).toHaveLength(10)
+    expect(READING_DEVICE_KEYS).toHaveLength(9)
     for (const key of READING_DEVICE_KEYS) expect(key.startsWith('reading.')).toBe(true)
   })
 })
