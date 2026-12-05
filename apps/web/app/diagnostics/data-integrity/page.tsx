@@ -116,7 +116,7 @@ export default function DataIntegrityPage() {
   })
 
   const repair = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that integrity check'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.integrityCheck'),
     mutationFn: (check: CheckId | 'all') =>
       apiSend<RepairResponse>('/api/diagnostics/data-integrity', 'POST', { confirm: true, check }),
     onSuccess: (result) => {

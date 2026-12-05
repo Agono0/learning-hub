@@ -73,10 +73,10 @@ describe('a failure follows the language and is never mixed', () => {
   it('a raw English `what` stays a whole English sentence, not an Arabic frame around English', async () => {
     await mount()
     act(() => {
-      reportWriteFailure(NOT_FOUND, 'your weekly review')
+      reportWriteFailure(NOT_FOUND, 'the thing that was open')
     })
     await waitFor(() =>
-      expect(document.body.textContent).toMatch(/Couldn't save your weekly review/),
+      expect(document.body.textContent).toMatch(/Couldn't save the thing that was open/),
     )
     expect(document.body.textContent).not.toMatch(/تعذّر/)
   })
@@ -86,8 +86,8 @@ describe('a failure follows the language and is never mixed', () => {
     const ar = loadFailureText(NOT_FOUND, 's4.el.failure.what.decks')
     expect(ar).toMatch(/تعذّر تحميل/)
     expect(ar).not.toMatch(LATIN_WORD)
-    expect(loadFailureText(NOT_FOUND, 'your weekly review')).toMatch(
-      /^Couldn't load your weekly review\./,
+    expect(loadFailureText(NOT_FOUND, 'the thing that was open')).toMatch(
+      /^Couldn't load the thing that was open\./,
     )
   })
 })

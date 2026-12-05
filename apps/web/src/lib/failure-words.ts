@@ -15,8 +15,25 @@
  * Call sites move from the second case to the first one at a time, by passing a key.
  */
 import { classifyError } from '@learning-hub/core/errors'
-import { CATALOGS, createTranslator } from '@learning-hub/core/i18n'
-import { currentLocale } from '@/lib/format'
+import { en as enFailureWhat } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+import { readStoredSetting } from '@/lib/settings-store'
+
+/**
+ * The catalogs already in memory, read from the registry's shared slot instead of imported.
+ * Importing `@learning-hub/core/i18n` here would put the whole English core (about 1 MB, measured
+ * by `check:route-bytes`) into every route that can report a failure. A reader whose language is
+ * not English has loaded that catalog already, so there is nothing to import. When the slot is
+ * empty the sentence stays English.
+ */
+function loadedCatalogs(): Record<string, Record<string, string>> | undefined {
+  const slot = (
+    globalThis as unknown as Record<
+      symbol,
+      { catalogs?: Record<string, Record<string, string>> } | undefined
+    >
+  )[Symbol.for('learning-hub.i18n.catalogs')]
+  return slot?.catalogs
+}
 
 /** A catalog key: lowercase segments joined by dots, no spaces. An English phrase never matches. */
 const KEY_SHAPE = /^[a-z0-9][a-z0-9_-]*(\.[A-Za-z0-9_-]+)+$/
@@ -32,7 +49,7 @@ export function isCatalogKey(what: string): boolean {
  */
 function failureLocale(): string {
   if (typeof window === 'undefined' || !window.localStorage) return 'en'
-  return currentLocale()
+  return readStoredSetting<string>('language.locale')
 }
 
 export interface FailureWords {
@@ -64,7 +81,7 @@ export function localizedFailureWords(
   const recoveryKey = `s4.el.failure.recovery.${classified.code}`
   // Every piece must be in THIS language's own catalog. `t()` falls back to English and then to the
   // key, which is exactly the mixed sentence this module exists to avoid.
-  const own = CATALOGS[base]
+  const own = loadedCatalogs()?.[base]
   if (
     !own ||
     own[what] === undefined ||
@@ -73,10 +90,11 @@ export function localizedFailureWords(
   ) {
     return null
   }
-  const t = createTranslator(locale)
+  // The frame's only placeholder is {what}; the noun and the recovery sentence have none, so no
+  // translator (and no number formatting) is involved.
   return {
-    title: t.t(frameKey, { what: t.t(what) }),
-    recovery: t.t(recoveryKey),
+    title: own[frameKey]!.replace('{what}', own[what]!),
+    recovery: own[recoveryKey]!,
     canRetry: classified.canRetry,
     localized: true,
   }
@@ -85,6 +103,5 @@ export function localizedFailureWords(
 /** The English noun for a key, so the all-English sentence stays whole when a key is passed. */
 export function englishWhat(what: string): string {
   if (!isCatalogKey(what)) return what
-  const resolved = createTranslator('en').t(what)
-  return resolved === what ? what : resolved
+  return (enFailureWhat as Record<string, string>)[what] ?? what
 }
