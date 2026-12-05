@@ -637,10 +637,11 @@ jobs:
 
   gate:
     name: Typecheck, lint, repo checks, unit and DOM tests
-    # Skipped - not passed - when the plan verified nothing. A skipped required check is not a
-    # success, so nothing downstream can read an empty run as a green PR. The decision itself lives
-    # in scripts/ci-gate.mjs, which is unit-tested against exactly this case.
-    if: always() && needs.changes.outputs.empty != 'true'
+    # Runs and fails when the plan verified nothing. It must not skip: GitHub counts a skipped required
+    # check as satisfied (tested on a protected branch), so a skipped gate reads as a pass. An empty plan
+    # is either a real no-op PR that should be closed or a planning bug, and neither deserves a green.
+    # The decision lives in scripts/ci-gate.mjs, which is unit-tested against exactly this case.
+    if: always()
     needs: [changes, static, unit, dom]
     runs-on: ubuntu-latest
     steps:
@@ -658,11 +659,16 @@ jobs:
           RESULTS: ${{ toJSON(needs) }}
           FULL_CI: ${{ needs.changes.outputs.full_ci }}
           CHANGED: ${{ needs.changes.outputs.changed_count }}
+          EMPTY: ${{ needs.changes.outputs.empty }}
         run: |
           {
             echo "### What this gate covered"
             echo
-            echo "Planned against **${CHANGED:-unknown} changed file(s)** - this run planned a diff, so this gate is a verdict."
+            if [ "$EMPTY" = "true" ]; then
+              echo "**The plan resolved to zero changed files. This gate fails on purpose: nothing was verified.**"
+            else
+              echo "Planned against **${CHANGED:-unknown} changed file(s)** - this run planned a diff, so this gate is a verdict."
+            fi
             if [ "$FULL_CI" != "true" ]; then
               echo "**Paused: LH_CI_TYPE_CHECK_ONLY is on. Unit, DOM, e2e, build and UI jobs did not run. A green gate means the typecheck-class steps and repo checks passed, nothing more.**"
               echo "::warning title=Gate is partial::LH_CI_TYPE_CHECK_ONLY is on, so unit, dom, e2e, build and UI jobs were skipped"
