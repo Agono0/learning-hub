@@ -19,6 +19,8 @@
  */
 
 import { createTranslator, type Translator } from '../i18n'
+import { en as deckHistoryEn } from '../i18n/catalogs/lanes/l11b-deck-history'
+import { ar as deckHistoryAr } from '../i18n/catalogs/lanes/l11b-deck-history.ar'
 import { encodeCursor, pageAfter } from '../publicapi/cursor'
 
 /** The kinds of change that get a line. Each maps to one catalog template. */
@@ -118,8 +120,19 @@ export interface DeckChangeLine {
   at: string
 }
 
+/**
+ * The line's own lane map. `createTranslator(locale)` starts from the base catalog, which holds
+ * the legacy keys only and loads lane keys per surface; a line is rendered on the server, where
+ * no surface has loaded this lane, so the base lookup misses and the key is what gets frozen into
+ * the row. Handing the lane's maps in directly is what makes the stored summary plain words.
+ */
+const LINE_CATALOGS: Record<string, Record<string, string>> = {
+  en: deckHistoryEn,
+  ar: deckHistoryAr,
+}
+
 function translator(locale: string): Translator {
-  return createTranslator(locale)
+  return createTranslator(locale, LINE_CATALOGS)
 }
 
 /**
