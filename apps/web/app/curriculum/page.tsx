@@ -16,8 +16,10 @@ import { BLOOM_VERBS, CRAM_WARNING, EXPRESSIVE_WRITING_PROMPT } from '@learning-
 import type { PublicMockExam } from '@learning-hub/core/curriculum'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { RemedialPanel } from '@/components/RemedialPanel'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet, apiSend } from '@/lib/transport'
 import Link from 'next/link'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
 import { skillGraphLocale, skillGraphText } from '@/lib/skill-graph-copy'
 import { PageHeader, Skeleton, useToast } from '@/ui'
@@ -125,7 +127,7 @@ export default function CurriculumPage() {
     queryFn: () =>
       apiGet<{ skills: Skill[]; radar: Radar; recommendations: Rec[] }>('/api/curriculum/skills'),
   })
-  const { data: examData } = useQuery<{
+  const examQuery = useQuery<{
     exam: { id: number; title: string; date: string } | null
     plan: Plan | null
   }>({
@@ -135,12 +137,14 @@ export default function CurriculumPage() {
         '/api/curriculum/exam',
       ),
   })
+  const examData = examQuery.data
   const { data: sourcesData } = useQuery<{ sources: SourceRow[] }>({
     queryKey: ['sources-for-course'],
     queryFn: () => apiGet<{ sources: SourceRow[] }>('/api/reading'),
   })
 
   const [courseId, setCourseId] = useState<number | null>(null)
+  const { t: tFail } = useAppTranslator()
   const storedLocale = useStoredSetting<string>('language.locale')
   const [genOpen, setGenOpen] = useState(false)
   // A refused AI request (plan limit) is its own named state in the generator, not a toast.
@@ -806,6 +810,14 @@ export default function CurriculumPage() {
                   ))}
                 </div>
               </div>
+            ) : examQuery.isError ? (
+              <LocalizedLoadFailure
+                error={examQuery.error}
+                what={tFail('failure.what.exam')}
+                onRetry={() => void examQuery.refetch()}
+              />
+            ) : examQuery.isPending ? (
+              <Skeleton className="h-10 w-full rounded-2xl" />
             ) : (
               <div className="flex flex-wrap items-end gap-2">
                 <input
