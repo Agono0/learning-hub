@@ -20,6 +20,7 @@ import type {
 } from '@learning-hub/core/course-path'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LoadFailure } from '@/ui'
 import { MotionSurface } from '@/motion'
 import '../courses-lane-catalogs'
 
@@ -55,6 +56,8 @@ function Catalogue() {
   )
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [data, setData] = useState<CatalogueResponse | null>(null)
+  const [failure, setFailure] = useState<unknown>(null)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let alive = true
@@ -69,13 +72,16 @@ function Catalogue() {
         setData(res)
         setStatus('ready')
       })
-      .catch(() => {
-        if (alive) setStatus('error')
+      .catch((err: unknown) => {
+        if (alive) {
+          setFailure(err)
+          setStatus('error')
+        }
       })
     return () => {
       alive = false
     }
-  }, [filters])
+  }, [filters, attempt])
 
   const setFilter = useCallback(
     (key: keyof CatalogueFilters, value: string) => {
@@ -110,6 +116,7 @@ function Catalogue() {
           {t.t('l9.catalogue.level')}
           <select
             className="input ms-2"
+            disabled={status !== 'ready'}
             value={filters.level ?? ''}
             onChange={(event) => setFilter('level', event.target.value)}
           >
@@ -125,6 +132,7 @@ function Catalogue() {
           {t.t('l9.catalogue.language')}
           <select
             className="input ms-2"
+            disabled={status !== 'ready'}
             value={filters.language ?? ''}
             onChange={(event) => setFilter('language', event.target.value)}
           >
@@ -140,6 +148,7 @@ function Catalogue() {
           {t.t('l9.catalogue.hours')}
           <select
             className="input ms-2"
+            disabled={status !== 'ready'}
             value={filters.hours ?? ''}
             onChange={(event) => setFilter('hours', event.target.value)}
           >
@@ -159,9 +168,13 @@ function Catalogue() {
         </p>
       ) : null}
       {status === 'error' ? (
-        <p className="text-sm text-secondary" data-testid="catalogue-error">
-          {t.t('l9.catalogue.error')}
-        </p>
+        <div data-testid="catalogue-error">
+          <LoadFailure
+            error={failure}
+            what={t.t('l9.catalogue.title')}
+            onRetry={() => setAttempt((n) => n + 1)}
+          />
+        </div>
       ) : null}
 
       {status === 'ready' && data ? (
