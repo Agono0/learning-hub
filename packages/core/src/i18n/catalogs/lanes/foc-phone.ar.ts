@@ -25,4 +25,20 @@ export const ar: Record<string, string> = {
   'focPhone.running.forest3d': 'الغابة ثلاثية الأبعاد',
   'focPhone.running.calm2d': 'هدوء ثنائي الأبعاد',
   'focPhone.running.sanctuary': 'الملاذ ثلاثي الأبعاد ←',
+  // الاتجاه الأول: بلوك واحد.
+  'focPhone.block.title': 'التركيز',
+  'focPhone.block.subtitle':
+    'بلوك واحد في المرة: اكتب ما ستعمل عليه، اختر المدة، وبعدها تتحول الصفحة إلى ساعة.',
+  'focPhone.block.task': 'على ماذا ستعمل',
+  'focPhone.block.taskPlaceholder': 'مثال: تمارين الفصل الرابع',
+  'focPhone.block.lengths': 'المدة',
+  'focPhone.block.minutes':
+    '{n, plural, zero {دقيقة} one {دقيقة} two {دقيقتان} few {{n} دقائق} many {{n} دقيقة} other {{n} دقيقة}}',
+  'focPhone.block.start':
+    'ابدأ {minutes, plural, zero {دقيقة} one {دقيقة واحدة} two {دقيقتين} few {{minutes} دقائق} many {{minutes} دقيقة} other {{minutes} دقيقة}}',
+  'focPhone.block.afterStart':
+    'بعدها تتحول الصفحة إلى ساعة وتُحسب مرات تبديل التبويب. الخروج المبكر يسألك عن السبب قبل أن يسمح لك بالخروج.',
+  'focPhone.block.more': 'كل ما تبقى في هذه الصفحة',
+  'focPhone.page.tabStandard': 'التركيز العادي',
+  'focPhone.page.tabMax': 'وضع التركيز الأقصى',
 }
