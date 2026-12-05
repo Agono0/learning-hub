@@ -211,4 +211,9 @@ export const en: Record<string, string> = {
   's4l.tasks-detail.projectMissing': 'Project not found — it may have been deleted.',
   's4l.tasks-detail.backTags': 'Back to tags',
   's4l.tasks-detail.backProjects': 'Back to projects',
+  's4l.tasks-import.title': 'Import a task list',
+  's4l.tasks-import.subtitle':
+    'Paste a CSV, see what every row would do, then import it. Nothing is written until you import.',
+  's4l.tasks-import.readFailed': 'The past imports could not be loaded. Nothing here changed.',
+  's4l.tasks-import.retry': 'Try again',
 }

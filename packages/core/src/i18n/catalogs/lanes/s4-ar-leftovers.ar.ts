@@ -211,4 +211,9 @@ export const ar: Record<string, string> = {
   's4l.tasks-detail.projectMissing': 'لم يُعثر على المشروع، فقد يكون حُذف.',
   's4l.tasks-detail.backTags': 'العودة إلى الوسوم',
   's4l.tasks-detail.backProjects': 'العودة إلى المشاريع',
+  's4l.tasks-import.title': 'استيراد قائمة مهام',
+  's4l.tasks-import.subtitle':
+    'الصق ملف CSV، واطّلع على ما سيفعله كل سطر، ثم استورده. لا يُكتب شيء قبل الاستيراد.',
+  's4l.tasks-import.readFailed': 'تعذّر تحميل عمليات الاستيراد السابقة. لم يتغيّر شيء هنا.',
+  's4l.tasks-import.retry': 'أعد المحاولة',
 }

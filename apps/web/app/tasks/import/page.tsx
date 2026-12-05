@@ -17,7 +17,7 @@ import {
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Callout, Skeleton } from '@/ui'
+import { Button, Callout, PageHeader, Skeleton } from '@/ui'
 
 function TaskImportScreen() {
   const search = useSearchParams()
@@ -29,6 +29,9 @@ function TaskImportScreen() {
   const t = useAppTranslator(lang)
   const [preview, setPreview] = useState<PreviewView | null>(null)
   const [batches, setBatches] = useState<BatchView[]>([])
+  // A failed read of the past imports is its own state: it is not a refused import, and it is the one
+  // failure on this page the reader can retry without touching the file.
+  const [batchesError, setBatchesError] = useState(false)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   // The file text the last preview was made from; declared here so `commit` never reads a binding
@@ -39,8 +42,9 @@ function TaskImportScreen() {
     try {
       const body = await apiGet<{ batches: BatchView[] }>('/api/tasks/import')
       setBatches(body.batches)
+      setBatchesError(false)
     } catch {
-      setNotice('planShare.import.refused')
+      setBatchesError(true)
     }
   }, [])
 
@@ -73,7 +77,22 @@ function TaskImportScreen() {
       setPreview(null)
       await loadBatches()
     } catch (error) {
-      setNotice(`planShare.import.reason.${(error as { code?: string }).code ?? 'refused'}`)
+      const code = (error as { code?: string }).code ?? 'refused'
+      setNotice(`planShare.import.reason.${code}`)
+      // The server refuses a commit whose counts no longer match what the preview showed. Without a
+      // fresh preview the reader has no way back: pressing Import again sends the same stale counts.
+      // Re-running the preview here makes the counts on screen the current ones, so the next press is
+      // one the server will accept.
+      if (code === 'counts-not-confirmed') {
+        try {
+          const body = await apiSend<{ preview: PreviewView }>('/api/tasks/import', 'POST', {
+            csv: currentCsv.current,
+          })
+          setPreview(body.preview)
+        } catch {
+          setPreview(null)
+        }
+      }
     }
     setBusy(false)
   }
@@ -96,6 +115,24 @@ function TaskImportScreen() {
 
   return (
     <>
+      <div className="px-6 pt-4">
+        <PageHeader
+          title={t.t('s4l.tasks-import.title')}
+          subtitle={t.t('s4l.tasks-import.subtitle')}
+        />
+      </div>
+      {batchesError ? (
+        <div className="px-6 pt-4">
+          <Callout tone="danger">
+            <span className="flex flex-wrap items-center gap-3">
+              <span>{t.t('s4l.tasks-import.readFailed')}</span>
+              <Button variant="ghost" size="sm" onClick={() => void loadBatches()}>
+                {t.t('s4l.tasks-import.retry')}
+              </Button>
+            </span>
+          </Callout>
+        </div>
+      ) : null}
       {notice ? (
         <div className="px-6 pt-4">
           <Callout tone={notice === 'planShare.import.committed' ? 'success' : 'danger'}>
