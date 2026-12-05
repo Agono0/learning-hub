@@ -15,8 +15,12 @@ import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { createAppTranslator } from '../src/lib/app-translator'
 import { PresenceStrip } from '../src/components/PresencePanel'
+import { en as l9En } from '@learning-hub/core/i18n/catalogs/lanes/l9-courses-social'
+import { en as l7En } from '@learning-hub/core/i18n/catalogs/lanes/l7-forms-export'
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
+/** The lanes' own keys, so a key that leaves its catalog fails here instead of being typed twice. */
+const K = Object.fromEntries([...Object.keys(l9En), ...Object.keys(l7En)].map((k) => [k, k])) as Record<string, string>
 
 describe('the presence strip in Arabic', () => {
   const t = createTranslator('ar')
@@ -27,8 +31,8 @@ describe('the presence strip in Arabic', () => {
     }),
   )
   it('shows the formatted count and the rest, not a plural template', () => {
-    expect(out).toContain(t.t('l9.presence.count', { n: 5 }))
-    expect(out).toContain(t.t('l9.presence.rest', { n: 4 }))
+    expect(out).toContain(t.t(K['l9.presence.count']!, { n: 5 }))
+    expect(out).toContain(t.t(K['l9.presence.rest']!, { n: 4 }))
   })
   it('contains no braces and no plural keyword', () => {
     expect(out).not.toMatch(/[{}]|plural/)
@@ -58,9 +62,9 @@ describe('the English forms of the three counted messages', () => {
 describe('the no-script search page note in Arabic', () => {
   it('formats the page cap instead of showing the plural template', () => {
     const { t } = createAppTranslator('ar', 'latn')
-    const note = t('l7.noscript.site.search.partial', { n: 200 })
+    const note = t(K['l7.noscript.site.search.partial']!, { n: 200 })
     expect(note).not.toMatch(/[{}]|plural/)
-    expect(note).not.toBe(t('l7.noscript.site.search.partial'))
+    expect(note).not.toBe(t(K['l7.noscript.site.search.partial']!))
   })
 })
 
