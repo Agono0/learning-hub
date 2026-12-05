@@ -17,9 +17,11 @@ const querySchema = z.object({
   to: calendarDay.optional(),
 })
 
-/** RFC 4180: quote a field when it carries a comma, quote or newline. */
+/** RFC 4180: quote a field when it carries a comma, quote, CR or newline. */
 function csvField(value: string): string {
-  return /[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value
+  // A cell a spreadsheet would evaluate is not text: a leading =, +, - or @ stays literal.
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
+  return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe
 }
 
 export const GET = withRoute(async (req: Request) => {
