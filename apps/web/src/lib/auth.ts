@@ -17,7 +17,7 @@ import {
   type PrincipalEvidence,
   type PrincipalRefusal,
 } from '@learning-hub/core/auth/index'
-import { memberActorId, principalLookup } from '@learning-hub/db'
+import { memberActorId, ownerHandle, principalLookup } from '@learning-hub/db'
 import { ApiError, jsonError } from './api'
 import { isInProcess } from './in-process-mark'
 import { rememberPrincipal } from './request-principal'
@@ -179,6 +179,29 @@ export function requireWorkspaceMember(principal: Principal, workspaceId: string
   if (!principalLookup().actorOwnsOrBelongs(principal.actorId, workspaceId))
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   return principal
+}
+
+/**
+ * The handle the install owner's account answers to, or null when `principal` is not the owner.
+ *
+ * A public route sometimes has to know whether its reader is the owner: a plan share is addressed
+ * by a handle, and this install has exactly one handle to name. `resolvePrincipal` is the resolver
+ * public routes use, and it also admits a member session and any live key, so "resolved" is not
+ * "the owner" - a route that answers with a handle has to ask for the owner itself (#3478).
+ */
+export function ownerHandleIfOwner(principal: Principal): string | null {
+  return principal.isOwner ? ownerHandle() : null
+}
+
+/**
+ * The same, for a route that acts as the owner's account: refuses a principal that is not the
+ * owner. A route that grows `allowMember` later must not hand the owner's handle to a member, so
+ * the check lives here rather than only in the route's `requirePrincipal` call.
+ */
+export function requireOwnerHandle(principal: Principal): string {
+  const handle = ownerHandleIfOwner(principal)
+  if (handle === null) throw new ApiError(403, 'Not allowed', undefined, 'not_owner')
+  return handle
 }
 
 /**
