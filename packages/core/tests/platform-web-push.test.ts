@@ -40,7 +40,10 @@ describe('PLAT-1027 web-push delivery', () => {
     for (const status of [200, 201, 404, 410, 429, 500]) {
       expect(serverPush.shouldPruneSubscription(status)).toBe(shouldRemoveSubscription(status))
     }
-    expect(pushSource).toContain('shouldPruneSubscription(status)')
+    // The classification moved into core's `deliverPush` when the loop was shared with the web
+    // host; the app must delegate to it rather than carry its own copy of the rule.
+    expect(pushSource).toContain('deliverPush(')
+    expect(pushSource).not.toContain('shouldPruneSubscription')
   })
 
   it('acceptance 2: delivery failures never throw', () => {
