@@ -673,7 +673,7 @@ export function FocusLifecycle({
   const minutesLabel = useCallback(
     (seconds: number) =>
       t('focus.wrapup.minutesValue', {
-        n: formatNumber(Math.max(1, Math.ceil(seconds / 60)), locale),
+        n: Math.max(1, Math.ceil(seconds / 60)),
       }),
     [t, locale],
   )
