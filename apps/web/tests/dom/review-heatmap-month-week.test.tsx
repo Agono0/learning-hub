@@ -8,7 +8,7 @@ import { cleanup, render, waitFor } from '@testing-library/react'
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
-import { stripIsolates } from '../helpers/strip-isolates'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 const env = vi.hoisted(() => ({ locale: 'en' as 'en' | 'ar', calls: [] as string[] }))
 
