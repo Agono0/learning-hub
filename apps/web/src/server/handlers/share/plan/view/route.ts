@@ -10,12 +10,14 @@
  *
  * The response carries the payload the core built by naming each field that may go out, and says
  * `readOnly` in as many words, because a viewer editing is a read-only state and not an error
- * (PLN-230 rule 6).
+ * (PLN-230 rule 6). Both the answer and the refusal carry `SHARE_HEADERS` (`@/server/share-headers`):
+ * a public read a cache may keep would let a withdrawn link keep showing the plan.
  */
 import { z } from 'zod'
-import { jsonError, readQuery, withRoute } from '@/lib/api'
+import { readQuery, withRoute } from '@/lib/api'
 import { ownerHandleIfOwner, resolvePrincipal } from '@/lib/auth'
 import { readSharedPlan } from '@learning-hub/db'
+import { SHARE_HEADERS, shareNotFound } from '@/server/share-headers'
 
 const querySchema = z.object({
   token: z.string().min(1).max(200),
@@ -32,6 +34,8 @@ export const GET = withRoute(async (req: Request) => {
   const signedInHandle = resolved.ok ? ownerHandleIfOwner(resolved.principal) : null
   const day = today ?? new Date().toISOString().slice(0, 10)
   const result = readSharedPlan({ token, signedInHandle, today: day })
-  if (!result.found) return jsonError(404, 'This link is not available', undefined, 'not_found')
-  return Response.json({ payload: result.payload, readOnly: true })
+  // The refusal carries the same headers as the answer: a 404 a cache may keep is a share the owner
+  // withdrew and a browser still answers from yesterday.
+  if (!result.found) return shareNotFound()
+  return Response.json({ payload: result.payload, readOnly: true }, { headers: SHARE_HEADERS })
 })
