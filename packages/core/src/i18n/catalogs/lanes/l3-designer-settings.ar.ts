@@ -2021,6 +2021,7 @@ export const ar: Record<string, string> = {
   'dash.widget.timer': 'مؤقّت التركيز',
   'dash.widget.open-loops': 'المهام المفتوحة',
   'dash.widget.quote': 'اقتباس اليوم',
+  'dash.widget.recent-pinned': 'الأخيرة والمثبّتة',
   'dash.widget.agenda': 'جدول اليوم',
   'dash.widget.timeline': 'النشاط',
   'dash.widget.insights': 'الرؤى',
