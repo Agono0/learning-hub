@@ -258,7 +258,11 @@ export interface FieldShape {
  * vary; some shapes land under cards (blurred through the glass) and some sit free in the
  * background. Shapes are drawn from a shuffled deck so a page never repeats a form.
  */
-export function scatterShapes(seedText: string, count = 5): FieldShape[] {
+export function scatterShapes(
+  seedText: string,
+  count = 5,
+  band: { from: number; to: number } = { from: 0, to: 1 },
+): FieldShape[] {
   const rand = seededRandom(hashString(seedText))
   const deck = [...FIELD_SHAPES]
   for (let i = deck.length - 1; i > 0; i -= 1) {
@@ -285,7 +289,9 @@ export function scatterShapes(seedText: string, count = 5): FieldShape[] {
         shape,
         hue: ((Math.floor(rand() * 3) % 3) + 1) as AuraHue,
         x: ((i + 0.15 + rand() * 0.7) / count) * 100,
-        y: ((rows[i]! + 0.15 + rand() * 0.7) / count) * 100,
+        // The vertical band belongs to the caller: a page whose cards fill the top of the screen puts
+        // the scatter below them, so no shape crosses a card edge. The default is the whole page.
+        y: (band.from + (band.to - band.from) * ((rows[i]! + 0.15 + rand() * 0.7) / count)) * 100,
         size,
         rotate: Math.round(rand() * 120 - 60),
       }
@@ -312,9 +318,22 @@ function clearOf(a: FieldShape, b: FieldShape): boolean {
 }
 
 /** The page-level scatter of glossy and twisted shapes, one fixed layer behind every card. */
+/**
+ * Where the scatter may sit on a page whose cards fill the top of the screen.
+ *
+ * The sites list is a column of rows under the header, so a shape drawn anywhere in the upper half
+ * either hides behind a row and shows a sliver under its edge, or crosses the row outright. Both
+ * read as a bug. Below half the viewport the shapes sit whole, and the small-screen rule in
+ * globals.css already drops all but the first three, so the band has room for what is left.
+ */
+const LIST_PAGE_BAND = { from: 0.5, to: 0.92 }
+
 export function ShapeField() {
   const pathname = usePathname() ?? '/'
-  const shapes = useMemo(() => scatterShapes(pathname), [pathname])
+  const shapes = useMemo(
+    () => scatterShapes(pathname, 5, pathname === '/sites' ? LIST_PAGE_BAND : undefined),
+    [pathname],
+  )
   // A page with nothing for the shapes to sit behind withdraws the field, and it is then absent
   // from the document rather than hidden in it (see `use-ambient-shapes`).
   const hidden = useSyncExternalStore(subscribeAmbientShapes, ambientShapesHidden, () => false)
