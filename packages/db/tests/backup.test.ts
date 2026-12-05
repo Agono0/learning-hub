@@ -9,7 +9,14 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import Database from 'better-sqlite3'
 import { initDb, type RawSqliteHandle } from '../src/index'
-import { backupAll, restoreAll, BACKUP_EXCLUDED_TABLES, BACKUP_VERSION, KNOWN_TABLES, type BackupFile } from '../src/backup'
+import {
+  backupAll,
+  restoreAll,
+  BACKUP_EXCLUDED_TABLES,
+  BACKUP_VERSION,
+  KNOWN_TABLES,
+  type BackupFile,
+} from '../src/backup'
 import { ValidationError } from '../src/review-service'
 
 // Hermetic DDL source: the canonical schema bootstrapped in memory through the
