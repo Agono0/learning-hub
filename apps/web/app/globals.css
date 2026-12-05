@@ -2121,9 +2121,3 @@ html[data-lh-contrast='more'] :focus-visible {
 :lang(ar) :where(p, li, dd, dt, blockquote, figcaption, td, th) {
   padding-block: 0.08em;
 }
-
-/* An empty page states one thing and offers one action; the ambient shape field behind it is
-   decoration, so it is hidden rather than floating around the message. */
-body:has([data-empty-page]) .shape-field {
-  display: none;
-}

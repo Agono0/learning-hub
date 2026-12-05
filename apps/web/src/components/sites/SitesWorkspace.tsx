@@ -97,12 +97,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
   }
 
   return (
-    <div
-      className="space-y-4"
-      // With no list to sit behind, the shape field is decoration on the page's one message, so the
-      // empty state hides it (see the `[data-empty-page]` rule in globals.css).
-      data-empty-page={list !== null && list.length === 0 ? '' : undefined}
-    >
+    <div className="space-y-4">
       <div className="flex justify-end">
         <Button onClick={() => setCreating(true)}>{t('l7.sites.new')}</Button>
       </div>
