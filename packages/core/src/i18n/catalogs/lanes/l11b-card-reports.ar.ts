@@ -22,6 +22,11 @@ export const ar: Record<string, string> = {
   'l11b.report.queue.empty': 'لا إبلاغات مفتوحة على هذه المجموعة.',
   'l11b.report.queue.count':
     '{count, plural, zero {لا إبلاغات} one {إبلاغ واحد} two {إبلاغان} few {# إبلاغات} many {# إبلاغًا} other {# إبلاغ}}',
+  'l11b.report.queue.total':
+    '{total, plural, zero {لا إبلاغات مفتوحة على هذه المجموعة} one {إبلاغ واحد مفتوح على هذه المجموعة} two {إبلاغان مفتوحان على هذه المجموعة} few {# إبلاغات مفتوحة على هذه المجموعة} many {# إبلاغًا مفتوحًا على هذه المجموعة} other {# إبلاغ مفتوح على هذه المجموعة}}',
+  'l11b.report.queue.range': 'عرض البطاقات {from}\u2013{to} من {total}',
+  'l11b.report.queue.prev': 'السابق',
+  'l11b.report.queue.next': 'التالي',
   'l11b.report.queue.firstReported': 'أول إبلاغ {when}',
   'l11b.report.queue.dismiss': 'تجاهل',
   'l11b.report.queue.dismissed': 'تم التجاهل. لا يُبلَّغ المُبلِّغ بذلك، وهذا مقصود.',
