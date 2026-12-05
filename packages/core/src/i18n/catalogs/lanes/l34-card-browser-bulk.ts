@@ -81,8 +81,6 @@ export const en: Record<string, string> = {
     'A delete cannot be undone. Restore a backup to get those cards back.',
   'cards.browser.undo.refused.nothing-to-undo':
     'That change touched no card, so there is nothing to undo.',
-  'cards.browser.undo.refused.invalid-time':
-    'That undo record is dated in the future, so it cannot be trusted. Nothing was changed.',
   'cards.browser.undo.skipped':
     '{n} cards changed another way since, so they were left as they are.',
   'cards.browser.buryDate': 'Bury until',

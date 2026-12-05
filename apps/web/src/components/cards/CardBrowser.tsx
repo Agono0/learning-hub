@@ -89,7 +89,7 @@ interface ApplyResponse {
 
 interface UndoResponse {
   ok: boolean
-  refused?: 'not-undoable' | 'reviewed-since' | 'nothing-to-undo' | 'invalid-time'
+  refused?: 'not-undoable' | 'reviewed-since' | 'nothing-to-undo'
   restored?: number
   skipped?: { id: number; reason: string }[]
 }
