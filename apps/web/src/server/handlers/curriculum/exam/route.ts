@@ -4,7 +4,9 @@
  * POST { action: 'set', title, date, courseId? }
  * POST { action: 'plan' } → countdown plan (weakest-first, cram warning)
  * POST { action: 'mock', minutes?, formatMatch? } → exam paper from cards
- * POST { action: 'submit', results: [{ cardId, outcome }] } → mastery (BKT) + elo events
+ * POST { action: 'submit', answers: [{ cardId, answer }] } → graded HERE against the stored card,
+ *   then mastery (BKT) + elo events. The paper from `mock` carries no key; the client never reports
+ *   whether it was right.
  */
 import { and, desc, eq, inArray, lte } from 'drizzle-orm'
 import { z } from 'zod'
@@ -17,7 +19,13 @@ import {
   withTransaction,
   applySkillResponse,
 } from '@learning-hub/db'
-import { buildMockExam, examCountdownPlan, outcomeFrom, type MockCard } from '@learning-hub/core'
+import {
+  buildMockExam,
+  examCountdownPlan,
+  gradeMockAnswer,
+  publicMockExam,
+  type MockCard,
+} from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -30,15 +38,9 @@ const examPostSchema = z.object({
   courseId: z.number().int().positive().optional(),
   minutes: z.number().int().positive().max(600).optional(),
   formatMatch: z.boolean().optional(),
-  results: z
-    .array(
-      z.object({
-        cardId: z.number().int().positive(),
-        outcome: z.number().min(0).max(1).optional(),
-        grade: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),
-        confidence: z.union([z.literal(0), z.literal(1)]).optional(),
-      }),
-    )
+  answers: z
+    .array(z.object({ cardId: z.number().int().positive(), answer: z.string().max(2000) }))
+    .max(200)
     .optional(),
 })
 
@@ -117,29 +119,54 @@ export const POST = withRoute(async (req: Request) => {
       minutes: body.minutes ?? 30,
       formatMatch: body.formatMatch ?? true,
     })
-    return Response.json({ ok: true, exam })
+    return Response.json({ ok: true, exam: publicMockExam(exam) })
   }
 
   if (action === 'submit') {
-    const results = body.results ?? []
-    if (!results.length) return Response.json({ error: 'results required' }, { status: 400 })
+    const submitted = body.answers ?? []
+    if (!submitted.length) return Response.json({ error: 'answers required' }, { status: 400 })
     // Rule 7: mastery/Elo writes go through the ONE canonical path
-    // (packages/db/src/mastery-service.ts) — the handler owns no grading math.
+    // (packages/db/src/mastery-service.ts). Grading happens here, from the stored card: what the
+    // learner typed is the only thing taken from the client.
     // Async reads resolve before the (strictly synchronous) transaction.
-    // One query for every card on the paper. Asking per result made a 40-question
+    // One query for every card on the paper. Asking per answer made a 40-question
     // exam 40 round trips; the ids are already in hand, so they belong in one IN list.
-    const wantedIds = [...new Set(results.map((r) => r.cardId))]
+    const wantedIds = [...new Set(submitted.map((r) => r.cardId))]
     const cardsById = new Map<number, typeof cards.$inferSelect>()
     if (wantedIds.length > 0) {
       const rows = await db.select().from(cards).where(inArray(cards.id, wantedIds))
       for (const card of rows) cardsById.set(card.id, card)
     }
+    const seen = new Set<number>()
+    const results = submitted.flatMap((r) => {
+      // One answer per card: a paper is answered once, and repeating a card would repeat its mastery write.
+      if (seen.has(r.cardId)) return []
+      seen.add(r.cardId)
+      const card = cardsById.get(r.cardId)
+      if (!card) return []
+      const paper = buildMockExam(
+        [
+          {
+            id: card.id,
+            type: card.type,
+            content: card.content,
+            skillId: card.skillId,
+            deckId: card.deckId,
+          },
+        ],
+        { minutes: 600, formatMatch: true },
+      )
+      const question = paper.questions[0]
+      // A card that cannot be an exam question has no key to grade against: it is not scored.
+      if (!question) return []
+      return [{ cardId: card.id, outcome: gradeMockAnswer(question, r.answer) ? 1 : 0 }]
+    })
     const graded = withTransaction((tx) => {
       const out: { cardId: number; skillId: number | null; pKnownAfter: number }[] = []
       for (const r of results) {
         const card = cardsById.get(r.cardId)
         if (!card) continue
-        const outcome = r.outcome ?? (r.grade ? outcomeFrom(r.grade, r.confidence ?? 1) : 0)
+        const outcome = r.outcome
         const correct = outcome >= 0.5
         if (card.skillId) {
           const applied = applySkillResponse(tx, { skillId: card.skillId, outcome, correct })
@@ -150,7 +177,12 @@ export const POST = withRoute(async (req: Request) => {
       }
       return out
     })
-    return Response.json({ ok: true, graded })
+    return Response.json({
+      ok: true,
+      graded,
+      scored: results.length,
+      correct: results.filter((r) => r.outcome >= 0.5).length,
+    })
   }
 
   // unreachable with the zod enum above — kept as a defensive fallback
