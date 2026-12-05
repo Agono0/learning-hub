@@ -34,6 +34,10 @@ export const formKeyUniqueMigration: Migration = {
             GROUP BY form_id, key_hash
           )
       `)
+      // The index exists already, created non-unique by 049, and `createIndex` is
+      // CREATE ... IF NOT EXISTS: without the drop the unique definition would be skipped and the
+      // migration would be a no-op on every database that has the old index.
+      ctx.raw.exec('DROP INDEX IF EXISTS "form_submission_keys_unique_idx";')
       ctx.createIndex(
         'form_submission_keys_unique_idx',
         'form_submission_keys',
@@ -51,6 +55,7 @@ export const formKeyUniqueMigration: Migration = {
           GROUP BY form_id, identity_key
         )
       `)
+      ctx.raw.exec('DROP INDEX IF EXISTS "form_response_identities_key_idx";')
       ctx.createIndex(
         'form_response_identities_key_idx',
         'form_response_identities',

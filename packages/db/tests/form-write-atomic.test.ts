@@ -25,6 +25,7 @@ import {
   formFields,
   formResponseIdentities,
   formSubmissionKeys,
+  formSubmissionTokens,
   formSubmissions,
   formVersions,
   forms,
@@ -45,6 +46,7 @@ beforeEach(() => {
   db.delete(formFields).run()
   db.delete(formVersions).run()
   db.delete(formSubmissionKeys).run()
+  db.delete(formSubmissionTokens).run()
   db.delete(formDrafts).run()
   db.delete(forms).run()
   db.delete(formResponseIdentities).run()
