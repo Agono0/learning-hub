@@ -36,18 +36,6 @@ vi.mock('@/components/reading/reading-locale', () => ({
 import { WordsPanel } from '../../src/components/reading/studio/WordsPanel'
 import { ReaderSelectionBar } from '../../src/components/reading/ReaderSelectionBar'
 
-const VOCAB = [
-  {
-    id: 'v1',
-    word: 'delta',
-    folded: 'delta',
-    language: 'en',
-    context: 'The delta was wide.',
-    docId: 'doc-1',
-    addedAt: 1,
-  },
-]
-
 const GLOSSARY = [
   {
     id: 'g1',
@@ -78,13 +66,18 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+/**
+ * The panel cases click "Copy review pairs", not the vocabulary button: the export branch turns the
+ * four export buttons into real downloads, so the button that still copies is the one that proves
+ * the copy path. The bar cases are unchanged.
+ */
 describe('the words panel says whether the copy happened', () => {
   it('reports a refused write instead of a copy that did not happen', async () => {
-    window.localStorage.setItem('reading.studio.vocab', JSON.stringify(VOCAB))
+    window.localStorage.setItem('reading.studio.glossary', JSON.stringify(GLOSSARY))
     const writeText = vi.fn(() => Promise.reject(new Error('NotAllowedError')))
     stubClipboard(writeText)
     render(<WordsPanel docId="doc-1" />)
-    fireEvent.click(await screen.findByRole('button', { name: enL6d['l6d.words.exportCsv']! }))
+    fireEvent.click(await screen.findByRole('button', { name: enL6d['l6d.words.review']! }))
     await waitFor(() =>
       expect(noticeText('data-copy-notice', 'failed')).toBe(enL6d['l6d.words.copyFailed']),
     )
@@ -92,25 +85,27 @@ describe('the words panel says whether the copy happened', () => {
   })
 
   it('reports the copy when the write lands', async () => {
-    window.localStorage.setItem('reading.studio.vocab', JSON.stringify(VOCAB))
+    window.localStorage.setItem('reading.studio.glossary', JSON.stringify(GLOSSARY))
     const writeText = vi.fn(() => Promise.resolve())
     stubClipboard(writeText)
     render(<WordsPanel docId="doc-1" />)
-    fireEvent.click(await screen.findByRole('button', { name: enL6d['l6d.words.exportCsv']! }))
+    fireEvent.click(await screen.findByRole('button', { name: enL6d['l6d.words.review']! }))
     await waitFor(() =>
       expect(noticeText('data-copy-notice', 'copied')).toBe(enL6d['l6d.words.copied']),
     )
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('word,language,context'))
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('delta'))
   })
 
-  it('labels every clipboard button as a copy, not an export or a download', async () => {
+  it('keeps copy wording on the button that copies and export wording on the four that export', async () => {
     window.localStorage.setItem('reading.studio.glossary', JSON.stringify(GLOSSARY))
     stubClipboard(() => Promise.resolve())
     render(<WordsPanel docId="doc-1" />)
-    for (const key of ['l6d.words.glossaryCsv', 'l6d.words.glossaryMd', 'l6d.words.review']) {
+    expect(screen.getByRole('button', { name: enL6d['l6d.words.review']! })).toBeTruthy()
+    expect(enL6d['l6d.words.review']).toMatch(/^Copy/)
+    for (const key of ['l6d.words.glossaryCsv', 'l6d.words.glossaryMd']) {
       expect(screen.getByRole('button', { name: enL6d[key]! })).toBeTruthy()
+      expect(enL6d[key]).toMatch(/^Export/)
     }
-    expect(screen.queryByRole('button', { name: /export|download/i })).toBeNull()
   })
 })
 
