@@ -89,8 +89,7 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
-import { useDirectionParam, useSourceParam } from '@/lib/direction-preview'
-import { ReadingDirections } from '@/components/reading/ReadingDirections'
+import { useSourceParam } from '@/lib/direction-preview'
 
 interface Source {
   id: number
@@ -700,31 +699,10 @@ export default function ReadingPage() {
   const fragment = detail?.fragment
   const surveyHeadings = sq3rQuery.data?.session.surveyHeadings ?? []
 
-  // `?direction=a|b|c` renders a redesign direction in place of the shipped body. Absent, nothing
-  // below this line changes: the page a reader sees is the one that ships.
-  const direction = useDirectionParam()
-  if (direction) {
-    return (
-      <ReadingDirections
-        variant={direction}
-        lang={locale === 'ar' ? 'ar' : 'en'}
-        sources={librarySources}
-        activeId={activeId}
-        detail={source && fragment ? { source, fragment } : undefined}
-        mode={studyMode}
-        onSelect={setActiveId}
-        onMode={setStudyMode}
-        onContinue={() =>
-          patchSource.mutate({ position: fragment?.nextPosition ?? source?.position ?? 0 })
-        }
-        onAddSource={() => {
-          setFeedback(null)
-          setIngestOpen(true)
-        }}
-        t={tIdle}
-      />
-    )
-  }
+  // The shelf is open by default only when no source is being read, so the reader gets the
+  // full width while a passage is on screen. The member can open or close it either way.
+  const [shelfOpenChoice, setShelfOpenChoice] = useState<boolean | null>(null)
+  const shelfOpen = shelfOpenChoice ?? !(source && fragment)
 
   return (
     <div className="space-y-5">
@@ -820,13 +798,35 @@ export default function ReadingPage() {
         </div>
       )}
 
+      {/* Session bar is a full-width row above the reading area, not a cell of the shelf grid
+          (issue 2369: it used to sit inside the 260px column at 1024px and up). */}
+      <GuestSessionBar />
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button
+          type="button"
+          aria-expanded={shelfOpen}
+          aria-controls="reading-shelf"
+          onClick={() => setShelfOpenChoice(!shelfOpen)}
+          className="min-h-11 rounded-xl border border-border px-3 text-sm text-secondary"
+        >
+          {tIdle('l6x.page.shelfToggle', { count: librarySources.length })}
+        </button>
+      </div>
+
       <MotionSurface id="reading.page" when="view">
-        <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
+        {/* The reader comes first (order-1, start column, wide); the shelf follows (order-2, 280px)
+            and hides when the member closes it. On narrow screens the reader is above the shelf. */}
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
           {/* GSAP moment for this page: the reading-queue cards rise in with a
               capped stagger when they scroll into view — the aside sits inside
               the framer <MotionSurface id="reading.page" when="view"> wrapper but is not itself animated by it
               (one animation owner per element). */}
-          <aside ref={queueRevealRef} className="min-w-0 space-y-2">
+          <aside
+            id="reading-shelf"
+            ref={queueRevealRef}
+            className={`order-2 min-w-0 space-y-2 ${shelfOpen ? '' : 'hidden'}`}
+          >
             <StaleDataNotice state={libraryRead ?? { status: 'loading' }} />
             <ReadingLibraryPanel
               scope={{ ...libraryScope, query: titleQuery }}
@@ -881,9 +881,7 @@ export default function ReadingPage() {
             </div>
           </aside>
 
-          <GuestSessionBar />
-
-          <section className="min-w-0 space-y-3">
+          <section className="order-1 min-w-0 space-y-3">
             {source && fragment ? (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -931,6 +929,14 @@ export default function ReadingPage() {
                     <h2 dir="auto" className="font-semibold">
                       {source.title}
                     </h2>
+                    {/* The passage comes first: the text is what the member came to read. The
+                        position slider, coverage band and gloss list follow it. */}
+                    <div
+                      className="mt-3 max-h-[60vh] overflow-y-auto text-sm leading-relaxed selection:bg-indigo-500/30"
+                      onMouseUp={() => setSelected(window.getSelection()?.toString() ?? '')}
+                    >
+                      <Markdown>{fragment.text}</Markdown>
+                    </div>
                     <div className="mt-2 flex items-center gap-3">
                       <Slider
                         className="flex-1"
@@ -1004,12 +1010,6 @@ export default function ReadingPage() {
                         </div>
                       </div>
                     )}
-                    <div
-                      className="mt-3 max-h-[48vh] overflow-y-auto text-sm leading-relaxed selection:bg-indigo-500/30"
-                      onMouseUp={() => setSelected(window.getSelection()?.toString() ?? '')}
-                    >
-                      <Markdown>{fragment.text}</Markdown>
-                    </div>
                     <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
                       <Button
                         variant="primary"
@@ -1600,9 +1600,16 @@ export default function ReadingPage() {
 
       {/* 18/30 PRG-001 + PRG-008: how far each source got, and the progress export built from the
           same rows. 18/09 RDX-002 + RDX-005: the statistics and retention policies behind them. */}
-      <LibraryProgressPanel className="panel p-4" variant="export" />
-      <SourceTrashPanel className="panel p-4" onRestored={invalidate} />
-      <ReadingPrivacyPanel className="panel p-4" />
+      <details className="panel p-4">
+        <summary className="cursor-pointer text-sm font-medium text-secondary">
+          {tIdle('l6x.page.yourData')}
+        </summary>
+        <div className="mt-3 space-y-4">
+          <LibraryProgressPanel className="panel p-4" variant="export" />
+          <SourceTrashPanel className="panel p-4" onRestored={invalidate} />
+          <ReadingPrivacyPanel className="panel p-4" />
+        </div>
+      </details>
 
       {/* Multi-Format Ingestion Sheet */}
       <Sheet
