@@ -4,7 +4,8 @@ export const ar: Record<string, string> = {
   's5.rv5a.placeholder': 'ابحث في المستند',
   's5.rv5a.open': 'بحث في المستند',
   's5.rv5a.close': 'إغلاق البحث',
-  's5.rv5a.tooShort': 'اكتب {count} أحرف على الأقل للبحث.',
+  's5.rv5a.tooShort':
+    'اكتب {count, plural, zero {لا أحرف} one {حرفًا واحدًا} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}} على الأقل للبحث.',
   's5.rv5a.noTextYet': 'ليس في هذا المستند نص بعد، فلا يوجد ما يُبحث فيه.',
   's5.rv5a.noMatches': 'لا توجد نتيجة لـ «{query}» في هذا المستند.',
   's5.rv5a.searching': 'جارٍ البحث...',

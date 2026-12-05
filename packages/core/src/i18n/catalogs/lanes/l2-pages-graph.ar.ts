@@ -9,7 +9,8 @@ export const ar: Record<string, string> = {
   'comments.resolve.already': 'هذه السلسلة محلولة بالفعل.',
   'comments.reopen.forbidden': 'لا تملك صلاحية إعادة فتح السلاسل في هذه الصفحة.',
   'comments.reopen.not-resolved': 'هذه السلسلة ليست محلولة.',
-  'comments.bulk.confirm': 'هل تريد حل {count} سلسلة؟',
+  'comments.bulk.confirm':
+    'هل تريد حل {count, plural, zero {لا سلاسل} one {سلسلة واحدة} two {سلسلتين} few {# سلاسل} many {# سلسلة} other {# سلسلة}}؟',
   'comments.mentions.limit': 'التعليق يذكر {limit} شخصا على الأكثر.',
   'comments.mentions.no-access': 'بعض من ذكرتهم لا يستطيعون رؤية هذه الصفحة.',
   'suggestions.stale': 'هذا الاقتراح قديم ويحتاج إلى إعادة تطبيق.',
@@ -23,7 +24,8 @@ export const ar: Record<string, string> = {
   'share.level.comment.description': 'قراءة الصفحة وكتابة التعليقات والاقتراحات.',
   'share.level.view': 'يمكنه العرض',
   'share.level.view.description': 'قراءة الصفحة دون تغييرها.',
-  'share.rows.count': 'الأشخاص الذين لديهم صلاحية ({count})',
+  'share.rows.count':
+    'الأشخاص الذين لديهم صلاحية ({count, plural, zero {لا أحد} one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}})',
   'share.source.direct': 'مباشرة',
   'share.source.inherited': 'موروثة من {title}',
   'share.row.unknown': 'هذا الشخص لم يعد في القائمة.',
@@ -31,7 +33,8 @@ export const ar: Record<string, string> = {
   'share.undo.expired': 'فات وقت التراجع عن هذا التغيير.',
   'share.inheritance.forbidden': 'تغيير الوراثة متاح لمن يملك الصلاحية الكاملة فقط.',
   'share.inheritance.already-broken': 'هذه الصفحة لا تتبع صفحتها الأصلية بالفعل.',
-  'share.inheritance.restore.confirm': 'هل تريد استعادة الوراثة وتغيير {count} صفا؟',
+  'share.inheritance.restore.confirm':
+    'هل تريد استعادة الوراثة وتغيير {count, plural, zero {لا صفوف} one {صف واحد} two {صفين} few {# صفوف} many {# صفًا} other {# صف}}؟',
   'share.inheritance.broken-line': 'هذه الصفحة لم تعد تتبع صفحتها الأصلية.',
   'share.link.vault-blocks-anyone':
     'تحتوي هذه الصفحة على عنصر من الخزنة الخاصة، فلا يمكن فتحها برابط.',
@@ -44,7 +47,8 @@ export const ar: Record<string, string> = {
   'access.request.cooldown': 'يمكنك الطلب مرة أخرى بعد 24 ساعة من الرفض.',
   'access.request.closed': 'سبق أن بت أحدهم في هذا الطلب.',
   'access.request.expired': 'انتهت صلاحية هذا الطلب بعد 14 يوما.',
-  'guest.badge': 'ضيف، {count} صفحة',
+  'guest.badge':
+    'ضيف، {count, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}',
   'guest.level-not-allowed': 'الضيف يعرض أو يعلّق أو يحرّر إذا سمحت الخطة، ولا يزيد على ذلك.',
   'guest.email-required': 'أدخل بريدا إلكترونيا للضيف.',
   'graph.local.title': 'الرسم المحلي',
@@ -199,7 +203,7 @@ export const ar: Record<string, string> = {
   'canvas.minimap.hide':
     '\u0625\u062e\u0641\u0627\u0621 \u0627\u0644\u062e\u0631\u064a\u0637\u0629 \u0627\u0644\u0645\u0635\u063a\u0631\u0629',
   'canvas.minimap.summary':
-    '{count} \u0639\u0646\u0627\u0635\u0631 \u0639\u0646\u062f {zoom}\u066a',
+    '{count, plural, zero {لا عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}} عند {zoom}٪',
   'canvas.zoom.percent': '\u0646\u0633\u0628\u0629 \u0627\u0644\u062a\u0643\u0628\u064a\u0631',
   'canvas.zoom.fit':
     '\u0645\u0644\u0627\u0621\u0645\u0629 \u0627\u0644\u0645\u062d\u062a\u0648\u0649',
@@ -219,7 +223,8 @@ export const ar: Record<string, string> = {
   'tags.create.parent': 'الوسم الأب (اختياري)',
   'tags.create.submit': 'إنشاء الوسم',
   'tags.create.opened-existing': 'هذا الوسم موجود؛ فتحناه.',
-  'tags.count': '{count} استخداما',
+  'tags.count':
+    '{count, plural, zero {لا استخدامات} one {استخدام واحد} two {استخدامان} few {# استخدامات} many {# استخدامًا} other {# استخدام}}',
   'tags.rename': 'إعادة تسمية',
   'tags.merge': 'دمج',
   'tags.delete': 'حذف',
@@ -231,7 +236,8 @@ export const ar: Record<string, string> = {
   'tags.contrast.refused': 'هذا اللون باهت على السمة {theme} (النسبة {ratio} والمطلوب {minimum}).',
   'tags.view.usages': 'الاستخدامات',
   'tags.view.more': 'حمّل المزيد',
-  'tags.view.total': '{total} استخداما',
+  'tags.view.total':
+    '{total, plural, zero {لا استخدامات} one {استخدام واحد} two {استخدامان} few {# استخدامات} many {# استخدامًا} other {# استخدام}}',
   'tags.cancel': 'إلغاء',
   'tags.confirm': 'تأكيد',
   'graph.history.title': 'تاريخ الرسم',
@@ -257,7 +263,8 @@ export const ar: Record<string, string> = {
   'search.scope.notes': 'ملاحظات',
   'search.scope.reading': 'قراءات',
   'search.scope.cards': 'بطاقات',
-  'search.results.see-all': '{count, plural, zero {لا نتائج في {scope}} one {عرض النتيجة الوحيدة في {scope}} two {عرض النتيجتين في {scope}} few {عرض كل # نتائج في {scope}} many {عرض كل # نتيجة في {scope}} other {عرض كل # نتيجة في {scope}}}',
+  'search.results.see-all':
+    '{count, plural, zero {لا نتائج في {scope}} one {عرض النتيجة الوحيدة في {scope}} two {عرض النتيجتين في {scope}} few {عرض كل # نتائج في {scope}} many {عرض كل # نتيجة في {scope}} other {عرض كل # نتيجة في {scope}}}',
   'search.results.load-more': 'تحميل المزيد في {scope}',
   'graph.stats.title': 'النمو',
   'graph.stats.chart': 'رسم',
@@ -327,7 +334,8 @@ export const ar: Record<string, string> = {
   'workflow.review.state.changes': 'طُلبت تعديلات',
   'workflow.review.state.canceled': 'أُلغيت المراجعة',
   'workflow.review.due-on': 'الاستحقاق {date}',
-  'workflow.review.overdue': 'كان الاستحقاق {date}، متأخرة {count} يومًا',
+  'workflow.review.overdue':
+    'كان الاستحقاق {date}، متأخرة {count, plural, zero {لا أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'workflow.review.changed': 'تغيّرت الصفحة بعد الاعتماد. راجعها مرة أخرى.',
   'workflow.vote.pending': 'في الانتظار',
   'workflow.vote.approve': 'اعتمد',
@@ -338,18 +346,22 @@ export const ar: Record<string, string> = {
   'workflow.vote.snooze': 'ذكّرني غدًا',
   'workflow.freshness.interval': 'راجع كل',
   'workflow.freshness.none': 'أبدًا',
-  'workflow.freshness.days': '{count} يومًا',
+  'workflow.freshness.days':
+    '{count, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   'workflow.freshness.renew': 'تجديد',
-  'workflow.freshness.outdated': 'تجاوزت موعد مراجعتها بـ {count} يومًا',
+  'workflow.freshness.outdated':
+    'تجاوزت موعد مراجعتها بـ {count, plural, zero {لا أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'collections.add-note.button': 'أضف ملاحظة',
   'collections.add-note.full': 'هذه المجموعة ممتلئة ({limit} ملاحظة).',
   'collections.add-note.invalid': 'لا يمكن إضافة هذه الملاحظة: إنها مفقودة أو في المهملات.',
   'collections.add-note.placeholder': 'ابحث عن ملاحظة لإضافتها…',
   'collections.cancel': 'إلغاء',
-  'collections.chips.more': '+{count} أخرى',
+  'collections.chips.more':
+    '+{count, plural, zero {لا شيء آخر} one {عنصر آخر} two {عنصران آخران} few {# أخرى} many {# عنصرًا آخر} other {# عنصر آخر}}',
   'collections.cleanup': 'تنظيف الملاحظات المحذوفة',
   'collections.cleanup.done': 'أُزيلت {removed}؛ وبقيت {kept} ملاحظة في المهملات.',
-  'collections.count': '{count} ملاحظة',
+  'collections.count':
+    '{count, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتان} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}}',
   'collections.count.one': 'ملاحظة واحدة',
   'collections.delete': 'حذف المجموعة',
   'collections.delete.confirm': 'حذف',
@@ -361,7 +373,8 @@ export const ar: Record<string, string> = {
   'collections.empty.items': 'هذه المجموعة فارغة',
   'collections.empty.items.hint': 'أضف ملاحظة لبدء القائمة.',
   'collections.error': 'تعذر تحميل المجموعات.',
-  'collections.hidden': '{count} ملاحظات لا يمكنك قراءتها',
+  'collections.hidden':
+    '{count, plural, zero {لا ملاحظات لا يمكنك قراءتها} one {ملاحظة واحدة لا يمكنك قراءتها} two {ملاحظتان لا يمكنك قراءتهما} few {# ملاحظات لا يمكنك قراءتها} many {# ملاحظة لا يمكنك قراءتها} other {# ملاحظة لا يمكنك قراءتها}}',
   'collections.loading': 'جار تحميل المجموعات…',
   'collections.name.empty': 'أعط المجموعة اسما.',
   'collections.name.exists': 'لديك مجموعة بهذا الاسم بالفعل.',
@@ -372,7 +385,8 @@ export const ar: Record<string, string> = {
   'collections.new.placeholder': 'اسم مجموعة جديدة…',
   'collections.open': 'فتح',
   'collections.remove': 'إزالة من المجموعة',
-  'collections.removed': '{count} ملاحظات لم تعد موجودة',
+  'collections.removed':
+    '{count, plural, zero {لا ملاحظات} one {ملاحظة واحدة لم تعد موجودة} two {ملاحظتان لم تعودا موجودتين} few {# ملاحظات لم تعد موجودة} many {# ملاحظة لم تعد موجودة} other {# ملاحظة لم تعد موجودة}}',
   'collections.rename': 'إعادة تسمية المجموعة',
   'collections.retry': 'إعادة المحاولة',
   'collections.save': 'حفظ',
@@ -389,13 +403,15 @@ export const ar: Record<string, string> = {
   'collections.trashed': 'في المهملات',
   'collections.trashed.hint': 'استعد الملاحظة فتعود إلى القائمة.',
   'related.collapse': 'طي {section}',
-  'related.duplicates': '{count} أخرى ظاهرة في قسم سابق',
+  'related.duplicates':
+    '{count, plural, zero {لا عناصر أخرى ظاهرة في قسم سابق} one {عنصر آخر ظاهر في قسم سابق} two {عنصران آخران ظاهران في قسم سابق} few {# عناصر أخرى ظاهرة في قسم سابق} many {# عنصرًا آخر ظاهرًا في قسم سابق} other {# عنصر آخر ظاهر في قسم سابق}}',
   'related.empty': 'لا شيء مرتبطا بهذه الصفحة بعد.',
   'related.error': 'تعذر تحميل الصفحات ذات الصلة.',
   'related.expand': 'توسيع {section}',
   'related.hidden.empty': 'لم تخف أي صلة في هذه الصفحة.',
   'related.hidden.restore': 'استعادة',
-  'related.hidden.title': 'الصلات المخفية ({count})',
+  'related.hidden.title':
+    'الصلات المخفية ({count, plural, zero {لا شيء} one {صلة واحدة} two {صلتان} few {# صلات} many {# صلة} other {# صلة}})',
   'related.hide': 'إخفاء هذه الصلة',
   'related.loading': 'جار تحميل الصفحات ذات الصلة…',
   'related.no-access': 'لا وصول',
@@ -468,7 +484,8 @@ export const ar: Record<string, string> = {
   'duplicate.children': 'تضمين الصفحات الفرعية',
   'duplicate.confirm': 'تكرار الصفحة',
   'duplicate.cancel': 'إلغاء',
-  'duplicate.done': 'تم تكرار {count} صفحة.',
+  'duplicate.done':
+    'تم تكرار {count, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}.',
   'duplicate.help.page':
     'التكرار يُبقي الصفحة كما هي. أما القالب فيملأ العناصر النائبة عند استخدامه.',
   'duplicate.help.template': 'تكرار القالب ينتج قالبًا آخر. واستخدامه من المحدد ينتج صفحة عادية.',
@@ -503,7 +520,8 @@ export const ar: Record<string, string> = {
   'insights.count.blocks': 'الكتل',
   'insights.count.reading': 'وقت القراءة',
   'insights.reading.under-1': 'أقل من دقيقة',
-  'insights.reading.minutes': '{count} د',
+  'insights.reading.minutes':
+    '{count, plural, zero {0 دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'insights.code-note': 'كتل الشيفرة تُحسب في الأحرف ({count}) ولا تُحسب في الكلمات ولا وقت القراءة.',
   'insights.health.run': 'تشغيل فحوص الصحة',
   'insights.health.stale-days': 'قديم بعد (أيام)',
@@ -514,7 +532,8 @@ export const ar: Record<string, string> = {
   'insights.health.none': 'لم يُعثر على شيء.',
   'insights.health.jump': 'انتقال إلى',
   'insights.health.dismiss': 'تجاهل',
-  'insights.health.more': '{count} أخرى غير معروضة.',
+  'insights.health.more':
+    '{count, plural, zero {لا عناصر أخرى غير معروضة.} one {عنصر آخر غير معروض.} two {عنصران آخران غير معروضين.} few {# عناصر أخرى غير معروضة.} many {# عنصرًا آخر غير معروض.} other {# عنصر آخر غير معروض.}}',
   // /search page chrome (#2573)
   'search.nl.failed.title': 'فشل تخطيط السؤال',
   'search.nl.note': 'الأسئلة تُخطَّط إلى كلمات مفتاحية، وليست إجابة ولا مجموعة نتائج مدمجة كاملة.',

@@ -5,8 +5,10 @@
  * words, in both locales, in this file only.
  */
 export const en: Record<string, string> = {
-  't5.edges.find.count': '{count} rows match',
-  't5.edges.find.idle': '{count} rows across the report',
+  't5.edges.find.count':
+    '{count, plural, zero {no rows match} one {# row matches} two {# rows match} few {# rows match} many {# rows match} other {# rows match}}',
+  't5.edges.find.idle':
+    '{count, plural, zero {no rows across the report} one {# row across the report} two {# rows across the report} few {# rows across the report} many {# rows across the report} other {# rows across the report}}',
   't5.edges.fact.shell': 'Shell: {value}',
   'platform.device.section.connection.title': 'Connection',
   'platform.device.section.connection.subtitle':
@@ -57,7 +59,8 @@ export const en: Record<string, string> = {
   't5.edges.fact.form': 'Form: {value}',
   't5.edges.fact.pointer': 'Pointer: {value}',
   't5.edges.fact.direction': 'Direction: {value}',
-  't5.edges.fact.rows': '{count} rules',
+  't5.edges.fact.rows':
+    '{count, plural, zero {no rules} one {# rule} two {# rules} few {# rules} many {# rules} other {# rules}}',
   't5.edges.section.os': 'Operating system',
   't5.edges.section.form': 'Form factor and screen',
   't5.edges.section.input': 'Input edges',

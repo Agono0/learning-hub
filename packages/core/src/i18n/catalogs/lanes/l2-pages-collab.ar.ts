@@ -139,8 +139,10 @@ export const ar: Record<string, string> = {
   'synthesis.title': 'أزواج تستحق الربط',
   'synthesis.caveat': 'هذه الاقتراحات من شكل الرسم، وقد يكون أحدها خاطئًا.',
   'synthesis.empty': 'لا زوج من موضوعين مختلفين يشترك في جيران الآن.',
-  'synthesis.count': '{count} زوجًا يشترك في جيران دون رابط',
-  'synthesis.pair': '{a} و{b} يشتركان في {count} صفحة',
+  'synthesis.count':
+    '{count, plural, zero {لا أزواج تشترك في جيران دون رابط} one {زوج واحد يشترك في جيران دون رابط} two {زوجان يشتركان في جيران دون رابط} few {# أزواج تشترك في جيران دون رابط} many {# زوجًا يشترك في جيران دون رابط} other {# زوج يشترك في جيران دون رابط}}',
+  'synthesis.pair':
+    '{a} و{b} يشتركان في {count, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}',
   'synthesis.shared': 'المشترك: {titles}',
   'synthesis.accept': 'أضف الرابط',
   'synthesis.context': 'لماذا يتصلان',
@@ -179,10 +181,12 @@ export const ar: Record<string, string> = {
   'path.title': 'مسار التعلّم',
   'path.target': 'الصفحة المطلوب الوصول إليها',
   'path.choose': 'اختر صفحة',
-  'path.steps': '{count} خطوة',
+  'path.steps':
+    '{count, plural, zero {لا خطوات} one {خطوة واحدة} two {خطوتان} few {# خطوات} many {# خطوة} other {# خطوة}}',
   'path.none': 'لا يوجد مسار متطلبات إلى هذه الصفحة بعد.',
   'path.none-recorded': 'لا توجد متطلبات مسجلة لهذه الصفحة.',
-  'path.skipped': '{count} متقنة سابقًا، مستبعدة',
+  'path.skipped':
+    '{count, plural, zero {لا صفحات متقنة سابقًا} one {صفحة واحدة متقنة سابقًا، مستبعدة} two {صفحتان متقنتان سابقًا، مستبعدتان} few {# صفحات متقنة سابقًا، مستبعدة} many {# صفحة متقنة سابقًا، مستبعدة} other {# صفحة متقنة سابقًا، مستبعدة}}',
   'path.prereq-unsatisfied': 'ما زال متطلب مفتوحًا',
   'path.effort-unknown': 'الجهد غير معروف',
   'path.effort': '{minutes} دقيقة',
@@ -208,7 +212,8 @@ export const ar: Record<string, string> = {
   'path.accept-nothing': 'هذه الخطوات في الخطة بالفعل.',
   'path.accept-locked': 'الخطة مقفلة: {reason}',
   'path.accept-failed': 'تعذر إضافة المسار إلى الخطة.',
-  'path.mastered': '{count} صفحة لديها سجل إتقان',
+  'path.mastered':
+    '{count, plural, zero {لا صفحات لديها سجل إتقان} one {صفحة واحدة لديها سجل إتقان} two {صفحتان لديهما سجل إتقان} few {# صفحات لديها سجل إتقان} many {# صفحة لديها سجل إتقان} other {# صفحة لديها سجل إتقان}}',
   'path.plan-count': '{count} خطوة في الخطة',
   'path.lock': 'أقفل الخطة',
   'path.unlock': 'افتح الخطة',
@@ -255,7 +260,8 @@ export const ar: Record<string, string> = {
   'sync.error': 'لم يُحفظ',
   'sync.details': 'تفاصيل المزامنة',
   'sync.state': 'الحالة: {state}',
-  'sync.pending': '{count} في انتظار المزامنة',
+  'sync.pending':
+    '{count, plural, zero {لا شيء في انتظار المزامنة} one {عنصر واحد في انتظار المزامنة} two {عنصران في انتظار المزامنة} few {# عناصر في انتظار المزامنة} many {# عنصرًا في انتظار المزامنة} other {# عنصر في انتظار المزامنة}}',
   'sync.last-saved': 'آخر حفظ {when}',
   'sync.never': 'لم يُحفظ بعد',
   'sync.retry': 'أعد المحاولة',
@@ -266,15 +272,19 @@ export const ar: Record<string, string> = {
   'sync.rejected-copy': 'نسخ التعديل',
   'sync.clear-warning': 'مسح بيانات الموقع الآن يفقد {count} تعديلًا لم يُرسل.',
   'metrics.title': 'مقاييس الرسم',
-  'metrics.pages': '{count} صفحة، {linked} منها بروابط',
+  'metrics.pages':
+    '{count, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}، {linked} منها بروابط',
   'metrics.connections': '{connections} اتصالًا عبر {links} رابطًا',
   'metrics.density': 'الكثافة {density}',
   'metrics.clustering': 'التجميع {value}',
-  'metrics.components': '{count} مجموعة منفصلة',
+  'metrics.components':
+    '{count, plural, zero {لا مجموعات} one {مجموعة واحدة} two {مجموعتان} few {# مجموعات} many {# مجموعة} other {# مجموعة}} منفصلة',
   'metrics.topics': 'الموضوعات',
   'metrics.topic-row': '{name}: {count} صفحة',
-  'metrics.pairs': '{count} زوجًا',
-  'metrics.singletons': '{count} صفحة وحدها',
+  'metrics.pairs':
+    '{count, plural, zero {لا أزواج} one {زوج واحد} two {زوجان} few {# أزواج} many {# زوجًا} other {# زوج}}',
+  'metrics.singletons':
+    '{count, plural, zero {لا صفحات وحدها} one {صفحة واحدة وحدها} two {صفحتان وحدهما} few {# صفحات وحدها} many {# صفحة وحدها} other {# صفحة وحدها}}',
   'metrics.bridges': 'صفحات تربط الرسم ببعضه',
   'metrics.bridges-definition': 'صفحة الجسر هي التي تؤدي إزالتها إلى تقسيم الرسم إلى مجموعات أكثر.',
   'metrics.bridges-too-small': 'تحتاج صفحات الجسر إلى {min} صفحة على الأقل في الرسم.',
@@ -298,7 +308,8 @@ export const ar: Record<string, string> = {
   'report.too-small': 'يحتاج هذا التقرير إلى {min} صفحة على الأقل.',
   'report.close': 'أغلق التقرير',
   'report.failed': 'تعذر قراءة التقرير.',
-  'report.pair': '{a} و{b} يشتركان في {count} جارًا',
+  'report.pair':
+    '{a} و{b} يشتركان في {count, plural, zero {لا جيران} one {جار واحد} two {جارين} few {# جيران} many {# جارًا} other {# جار}}',
   'storage.title': 'التخزين',
   'storage.usage': 'يُستخدم {used} من {quota}',
   'storage.unknown': 'المتصفح لا يفصح عن مساحة التخزين.',
@@ -450,7 +461,8 @@ export const ar: Record<string, string> = {
   'a11y.panel.title': 'فحوص الوصول',
   'a11y.panel.hint': 'إرشادية فقط. لا شيء هنا يمنع الحفظ.',
   'a11y.panel.clean': 'لا مشكلات وصول في هذه الصفحة.',
-  'a11y.panel.total': '{count} ملاحظة',
+  'a11y.panel.total':
+    '{count, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتان} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}}',
   'a11y.panel.truncated': 'تُعرض أول {shown} من {total}.',
   'a11y.panel.jump': 'انتقل إلى السطر {line}',
   'a11y.rule.image-alt': 'صورة بلا نص بديل',
@@ -565,11 +577,13 @@ export const ar: Record<string, string> = {
   'template.gallery.failed-save': 'لم تُحفظ تلك الصفحة كقالب.',
   'template.gallery.editor.page': 'عنوان الصفحة',
   'template.gallery.editor.person': 'اسم الشخص',
-  'template.save.too-large': '{count, plural, zero {هذه الصفحة ليس تحتها صفحات.} one {هذه الصفحة تحتها صفحة واحدة، أكثر من {limit} وهي حد القالب.} two {هذه الصفحة تحتها صفحتان، أكثر من {limit} وهي حد القالب.} few {هذه الصفحة تحتها # صفحات، أكثر من {limit} وهي حد القالب.} many {هذه الصفحة تحتها # صفحة، أكثر من {limit} وهي حد القالب.} other {هذه الصفحة تحتها # صفحة، أكثر من {limit} وهي حد القالب.}}',
+  'template.save.too-large':
+    '{count, plural, zero {هذه الصفحة ليس تحتها صفحات.} one {هذه الصفحة تحتها صفحة واحدة، أكثر من {limit} وهي حد القالب.} two {هذه الصفحة تحتها صفحتان، أكثر من {limit} وهي حد القالب.} few {هذه الصفحة تحتها # صفحات، أكثر من {limit} وهي حد القالب.} many {هذه الصفحة تحتها # صفحة، أكثر من {limit} وهي حد القالب.} other {هذه الصفحة تحتها # صفحة، أكثر من {limit} وهي حد القالب.}}',
   'template.create.required': 'املأ الحقول المطلوبة: {fields}.',
   'template.pack.title': 'استيراد حزمة',
   'template.pack.file': 'ملف الحزمة',
-  'template.pack.summary': '{name}، {count, plural, zero {بلا قوالب} one {قالب واحد} two {قالبان} few {# قوالب} many {# قالبًا} other {# قالب}}، {size}',
+  'template.pack.summary':
+    '{name}، {count, plural, zero {بلا قوالب} one {قالب واحد} two {قالبان} few {# قوالب} many {# قالبًا} other {# قالب}}، {size}',
   'template.pack.no-license': 'لا يوجد ترخيص مذكور، فشروطها غير معروفة.',
   'template.pack.problems': 'رُفضت هذه الحزمة',
   'template.pack.import': 'استورد الحزمة',

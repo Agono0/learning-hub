@@ -16,9 +16,11 @@ export const ar: Record<string, string> = {
   'privatevault.recovery.noSlot': 'هذه الخزنة ليس لها مفتاح استعادة.',
   'privatevault.field.passphrase': 'عبارة المرور',
   'privatevault.field.confirm': 'اكتبها مرة أخرى',
-  'privatevault.field.passphraseHint': '{n} أحرف على الأقل. عدة كلمات متتالية خيار جيد.',
+  'privatevault.field.passphraseHint':
+    '{n, plural, zero {لا أحرف} one {حرف واحد} two {حرفان} few {# أحرف} many {# حرفًا} other {# حرف}} على الأقل. عدة كلمات متتالية خيار جيد.',
   'privatevault.create.action': 'إنشاء الخزنة',
-  'privatevault.error.short': 'استخدم {n} أحرف على الأقل.',
+  'privatevault.error.short':
+    'استخدم {n, plural, zero {لا أحرف} one {حرفًا واحدًا} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}} على الأقل.',
   'privatevault.error.mismatch': 'عبارتا المرور غير متطابقتين.',
   'privatevault.error.exists': 'توجد خزنة بالفعل على هذا الجهاز.',
   'privatevault.unlock.heading': 'الخزنة مقفلة',
@@ -30,7 +32,8 @@ export const ar: Record<string, string> = {
   'privatevault.unlock.wiped': 'مُسحت الخزنة من هذا الجهاز بعد محاولات خاطئة كثيرة، كما اخترت.',
   'privatevault.unlock.unreadable':
     'تعذّرت قراءة الخزنة المخزّنة. لم يتغيّر شيء. صدّر نسخة احتياطية قبل أي خطوة أخرى.',
-  'privatevault.unlock.notice': '{count} محاولات خاطئة منذ آخر فتح، وآخرها في {time}.',
+  'privatevault.unlock.notice':
+    '{count, plural, zero {لا محاولات خاطئة} one {محاولة خاطئة واحدة} two {محاولتان خاطئتان} few {# محاولات خاطئة} many {# محاولة خاطئة} other {# محاولة خاطئة}} منذ آخر فتح، وآخرها في {time}.',
   'privatevault.lock.idle': 'أُقفلت بعد فترة بلا نشاط.',
   'privatevault.lock.background': 'أُقفلت عند مغادرتك التطبيق.',
   'privatevault.lock.manual': 'أُقفلت.',
@@ -41,7 +44,8 @@ export const ar: Record<string, string> = {
   'privatevault.list.emptyTitle': 'لا شيء في الخزنة بعد',
   'privatevault.list.emptyBody':
     'أضف ملاحظة لأي شيء خاص: رمز، أو عبارة استرداد، أو بضعة أسطر صادقة.',
-  'privatevault.list.damaged': 'تعذّر فتح {count} من الملاحظات المحكمة وهي مخفية.',
+  'privatevault.list.damaged':
+    'تعذّر فتح {count, plural, zero {لا ملاحظات محكمة} one {ملاحظة محكمة واحدة} two {ملاحظتين محكمتين} few {# ملاحظات محكمة} many {# ملاحظة محكمة} other {# ملاحظة محكمة}} وهي مخفية.',
   'privatevault.list.untitled': 'بلا عنوان',
   'privatevault.editor.heading.new': 'ملاحظة جديدة',
   'privatevault.editor.heading.edit': 'تعديل الملاحظة',
@@ -67,8 +71,10 @@ export const ar: Record<string, string> = {
   'privatevault.settings.wipe': 'مسح نسخة هذا الجهاز بعد 15 محاولة خاطئة',
   'privatevault.settings.wipeHint':
     'متوقف افتراضيًا. من يكتب عبارة خاطئة 15 مرة سيمسحها، ولو كان طفلًا.',
-  'privatevault.settings.seconds': '{n} ثانية',
-  'privatevault.settings.minutes': '{n} دقيقة',
+  'privatevault.settings.seconds':
+    '{n, plural, zero {0 ثانية} one {ثانية واحدة} two {ثانيتان} few {# ثوانٍ} many {# ثانية} other {# ثانية}}',
+  'privatevault.settings.minutes':
+    '{n, plural, zero {0 دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'privatevault.settings.immediately': 'فورًا',
   'privatevault.settings.change': 'تغيير عبارة المرور',
   'privatevault.settings.current': 'عبارة المرور الحالية',

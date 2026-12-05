@@ -27,7 +27,8 @@ export const en: Record<string, string> = {
   'mtc.realData.mci': 'Metacognitive calibration index',
   'mtc.realData.overconfidence': 'Overconfidence bias',
   'mtc.realData.resolution': 'Resolution (gamma)',
-  'mtc.realData.sample': 'Based on {count} reviews.',
+  'mtc.realData.sample':
+    'Based on {count, plural, zero {no reviews} one {# review} two {# reviews} few {# reviews} many {# reviews} other {# reviews}}.',
   'mtc.realData.drills.title': 'Drill your confident misses',
   'mtc.realData.drills.empty': 'No confident misses right now. That is a good sign.',
   'mtc.realData.drills.body': 'A card you missed while confident is the one worth retesting first.',

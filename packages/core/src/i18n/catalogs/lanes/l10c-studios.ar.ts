@@ -226,12 +226,16 @@ export const ar: Record<string, string> = {
   'studios.chrome.label_25': 'قصة',
   'studios.spatial.historyLoading': 'جارٍ تحميل سجل التدريب...',
   'studios.spatial.historyEmpty': 'لا توجد محاولات محفوظة بعد. أجب عن تجربة دوران للبدء.',
-  'studios.spatial.historyCount': '{count, plural, zero {سجل التدريب: لا محاولات} one {سجل التدريب: محاولة واحدة} two {سجل التدريب: محاولتان} few {سجل التدريب: # محاولات} many {سجل التدريب: # محاولة} other {سجل التدريب: # محاولة}}',
+  'studios.spatial.historyCount':
+    '{count, plural, zero {سجل التدريب: لا محاولات} one {سجل التدريب: محاولة واحدة} two {سجل التدريب: محاولتان} few {سجل التدريب: # محاولات} many {سجل التدريب: # محاولة} other {سجل التدريب: # محاولة}}',
   'studios.dual.empty': 'لا تتوفر مخططات. أضف مخططًا للبدء.',
   'studios.dual.exportPending': 'جارٍ تصدير البطاقات...',
-  'studios.dual.exportSuccess': '{count, plural, zero {لم تُصدَّر أي بطاقة مزدوجة الترميز إلى محرك المراجعة.} one {تم تصدير بطاقة واحدة مزدوجة الترميز إلى محرك المراجعة.} two {تم تصدير بطاقتين مزدوجتي الترميز إلى محرك المراجعة.} few {تم تصدير # بطاقات مزدوجة الترميز إلى محرك المراجعة.} many {تم تصدير # بطاقة مزدوجة الترميز إلى محرك المراجعة.} other {تم تصدير # بطاقة مزدوجة الترميز إلى محرك المراجعة.}}',
-  'studios.dual.cardsCount': 'بطاقات التكرار المتباعد ({count})',
-  'studios.dual.logogenCount': 'الوحدات اللفظية ({count})',
+  'studios.dual.exportSuccess':
+    '{count, plural, zero {لم تُصدَّر أي بطاقة مزدوجة الترميز إلى محرك المراجعة.} one {تم تصدير بطاقة واحدة مزدوجة الترميز إلى محرك المراجعة.} two {تم تصدير بطاقتين مزدوجتي الترميز إلى محرك المراجعة.} few {تم تصدير # بطاقات مزدوجة الترميز إلى محرك المراجعة.} many {تم تصدير # بطاقة مزدوجة الترميز إلى محرك المراجعة.} other {تم تصدير # بطاقة مزدوجة الترميز إلى محرك المراجعة.}}',
+  'studios.dual.cardsCount':
+    'بطاقات التكرار المتباعد ({count, plural, zero {لا شيء} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
+  'studios.dual.logogenCount':
+    'الوحدات اللفظية ({count, plural, zero {لا شيء} one {وحدة لفظية واحدة} two {وحدتان لفظيتان} few {# وحدات لفظية} many {# وحدة لفظية} other {# وحدة لفظية}})',
   'studios.dual.tourStep': 'جولة مجزأة (الخطوة {step} من {total})',
   'studios.dual.selectStep': 'انتقل إلى الخطوة {step}',
   'studios.repr.saveFailed': 'تعذرت إضافة البطاقات. لم يتغير تدريبك. حاول مرة أخرى.',
@@ -242,7 +246,8 @@ export const ar: Record<string, string> = {
   'studios.repr.exploredCount': 'استكشاف {count}/5 من الأنماط',
   'studios.repr.latencyLabel': 'متوسط زمن التحويل:',
   'studios.repr.solvedLabel': 'تحديات التحويل المكتملة:',
-  'studios.repr.cardsCount': '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
+  'studios.repr.cardsCount':
+    '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'studios.repr.coreInvariant': 'الثابت الأساسي:',
   'studios.repr.sourceElement': 'العنصر المصدر:',
   'studios.repr.concretenessStep': 'مرحلة التجريد:',
