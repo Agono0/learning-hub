@@ -24,11 +24,22 @@
  * accepted, and `headers` carries only the few headers a rule reads. Attachment bytes are never
  * posted: the receiver stores the body and the attachment names, and the provider keeps the files.
  *
- * Two headers authenticate every call: `x-capture-mail-token` is the address's own token (the local
- * part), and `x-capture-mail-secret` is the provider shared secret. Both are compared in constant
- * time; a call missing either, or carrying a wrong one, is refused with the same code and no
- * detail. The address token is issued per address by the settings panel, so a caller that does not
- * hold the token for the address it claims cannot deliver to it.
+ * What authenticates a call: the provider shared secret (`x-capture-mail-secret`), compared in
+ * constant time. That is the one credential. The other header (`x-capture-mail-token`) is compared
+ * with the local part of the recipient the caller names in the body, so it is derived from the
+ * request and proves nothing beyond it: it only refuses a call whose header and recipient disagree.
+ * A call missing either header, or carrying a wrong one, is refused with the same code and no
+ * detail.
+ *
+ * What bounds the address, and its two limits: the local part is 24 characters from a 33-character
+ * alphabet, drawn with a random source and never derived from a name or counter (`newAddress` in
+ * `packages/core/src/capture/addresses.ts`; reasoning on record in 2d6e3ac6b, 035ed1396 and
+ * 232daf7c0). So holding the secret does not let a caller find an address by trying. Limit one:
+ * a correspondent who already holds an address knows it, so the format resists enumeration, not
+ * disclosure. Limit two: the check below only refuses a stored row that is not in the issued
+ * format; it is a conformance check, not a measure of guessability, and it does not make an address
+ * secret. The same test runs ahead of a deploy in `scripts/check-capture-address-format.ts`, which
+ * names the rows and writes nothing.
  *
  * ## The flag
  *
@@ -49,6 +60,7 @@ import { captureMailRepo } from '@learning-hub/db'
 import {
   aliasFiling,
   inboundRefusal,
+  isIssuedLocalPart,
   type CaptureAddress,
 } from '@learning-hub/core/capture/addresses'
 import { creationProvenance } from '@learning-hub/core/capture/provenance'
@@ -222,6 +234,9 @@ export const POST = withRoute(async (req: Request) => {
   if (row === null) return refuse(404, 'no_address')
   if (row.expiresAt !== null && afterGrace(Date.parse(row.expiresAt), now).reject)
     return refuse(404, 'no_address')
+  // A stored row that is not in the issued format (a hand insert, an import) is refused like an
+  // address never issued: the same code, so the answer does not say which case it was.
+  if (!isIssuedLocalPart(row.localPart)) return refuse(404, 'no_address')
   const address = asCaptureAddress(row)
   if (!inboundRefusal(address).accept) return refuse(404, 'no_address')
 

@@ -73,6 +73,29 @@ const post = (
 
 const captures = () => db.listQuickCaptures(500, true)
 
+describe('a stored address that is not in the issued format', () => {
+  it('is refused like an address never issued, and stores nothing', async () => {
+    const odd = 'handinsertedlocalpart'
+    db.captureMailRepo.insertAddress({
+      id: 'addr-odd',
+      localPart: odd,
+      label: 'Hand insert',
+      destinationId: null,
+      tags: [],
+      createdAt: Date.now(),
+    })
+    const before = captures().length
+    const res = await post(message({ to: `${odd}@in.learninghub.app` }), {
+      'content-type': 'application/json',
+      'x-capture-mail-token': odd,
+      'x-capture-mail-secret': SECRET,
+    })
+    expect(res.status).toBe(404)
+    expect(await res.json()).toEqual({ code: 'no_address' })
+    expect(captures()).toHaveLength(before)
+  })
+})
+
 describe('the flag and the credentials', () => {
   it('answers 404 while the flag is off, and stores nothing', async () => {
     process.env.CAPTURE_MAIL_INBOUND = 'off'
@@ -223,7 +246,7 @@ describe('an alias with a destination', () => {
         "INSERT INTO decks (id, name, created_at) VALUES (5151, 'Deck A', '2026-12-01T00:00:00.000Z')",
       )
       .run()
-    const local = 'recipesaliaslocalpartvalue'
+    const local = 'k7f3nq2xr4tb6mza5dcy7hw9'
     db.captureMailRepo.insertAddress({
       id: 'addr-recipes',
       localPart: local,
@@ -245,7 +268,7 @@ describe('an alias with a destination', () => {
   })
 
   it('falls back to the inbox when the deck no longer exists', async () => {
-    const local = 'gonedecklocalpartvalue1'
+    const local = 'k7f3nq2xr4tb6mza5dcy7hw8'
     db.captureMailRepo.insertAddress({
       id: 'addr-gonedeck',
       localPart: local,

@@ -16,7 +16,45 @@ export interface CaptureAddress {
   createdAt: number
 }
 
-const ALPHABET = 'abcdefghijkmnopqrstuvwxyz23456789'
+export const ADDRESS_ALPHABET = 'abcdefghijkmnopqrstuvwxyz23456789'
+const ALPHABET = ADDRESS_ALPHABET
+
+/**
+ * True when a local part has the shape `newAddress` issues: the issued length, the issued alphabet.
+ *
+ * Two limits, stated so nobody reads more into this check than it does.
+ * 1. It is a conformance check on the stored format. It does not measure guessability: that rests on
+ *    `newAddress`, which draws 24 characters from a 33-character alphabet with a random source,
+ *    never from a name or a counter (generator 2d6e3ac6b, table and receiver 035ed1396, writer
+ *    232daf7c0). A row that passes was shaped like an issued one; that is all this says.
+ * 2. It does not make an address secret. A correspondent who already has an address knows it, so the
+ *    format resists enumeration (a stranger cannot find an address by trying), not disclosure (a
+ *    holder can name it). Nothing here changes who holds an address.
+ * It runs in two places: `scripts/check-capture-address-format.ts` before a deploy, which reads and
+ * writes nothing, and the inbound handler, which refuses a stored row that fails it. Neither is a
+ * migration: a migration that throws stops every open of the database, and the lead ruled that out.
+ */
+export function isIssuedLocalPart(localPart: string): boolean {
+  if (localPart.length !== ADDRESS_LOCAL_PART_LENGTH) return false
+  for (const ch of localPart) if (!ADDRESS_ALPHABET.includes(ch)) return false
+  return true
+}
+
+/**
+ * The stored rows whose local part is not in the issued format, as an id and a label only. The
+ * local part is never returned, so a report built from this cannot print one. A label that itself
+ * has the issued format is replaced, since it could be a local part typed into the wrong field.
+ */
+export function offFormatAddresses(
+  rows: readonly { id: string; label: string; localPart: string }[],
+): { id: string; label: string }[] {
+  return rows
+    .filter((row) => !isIssuedLocalPart(row.localPart))
+    .map((row) => ({
+      id: row.id,
+      label: isIssuedLocalPart(row.label) ? '(label withheld)' : row.label,
+    }))
+}
 
 /** Rules 1 and 2: random, never name derived, and an alias can carry its own filing. */
 export function newAddress(input: {
