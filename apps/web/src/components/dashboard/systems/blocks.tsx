@@ -382,6 +382,7 @@ export function BlockEditRow({
   onDown: () => void
   onHide: () => void
 }) {
+  const { c } = useDashCopy()
   return (
     <div className="mb-1.5 flex flex-wrap items-center gap-1.5 rounded-lg bg-(--hub-panel-2) px-2 py-1.5">
       <GripVertical className="h-3.5 w-3.5 shrink-0 text-tertiary" aria-hidden />
@@ -392,7 +393,7 @@ export function BlockEditRow({
         disabled={!canUp}
         className="rounded-md px-1.5 py-1 text-[11px] text-secondary hover:bg-(--hub-panel) disabled:opacity-40"
       >
-        Move up
+        {c('dash.edit.moveUp', 'Move up')}
       </button>
       <button
         type="button"
@@ -400,7 +401,7 @@ export function BlockEditRow({
         disabled={!canDown}
         className="rounded-md px-1.5 py-1 text-[11px] text-secondary hover:bg-(--hub-panel) disabled:opacity-40"
       >
-        Move down
+        {c('dash.edit.moveDown', 'Move down')}
       </button>
       {canHide && (
         <button
@@ -413,7 +414,7 @@ export function BlockEditRow({
           ) : (
             <EyeOff className="h-3 w-3" aria-hidden />
           )}
-          {hidden ? 'Show' : 'Hide'}
+          {hidden ? c('dash.edit.show', 'Show') : c('dash.edit.hide', 'Hide')}
         </button>
       )}
     </div>

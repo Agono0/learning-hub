@@ -1289,8 +1289,10 @@ export const ar: Record<string, string> = {
   'designer.inspector.export': 'حفظ في ملف',
   'designer.inspector.validate': 'تحقق',
   'designer.inspector.apply': 'تطبيق',
-  'designer.history.config': '{count, plural, zero {إعدادات {widget}، بلا حقول} one {إعدادات {widget}، حقل واحد} two {إعدادات {widget}، حقلان} few {إعدادات {widget}، # حقول} many {إعدادات {widget}، # حقلًا} other {إعدادات {widget}، # حقل}}',
-  'designer.history.undid': '{count, plural, zero {تم التراجع عن إعدادات {widget}، بلا حقول} one {تم التراجع عن إعدادات {widget}، حقل واحد} two {تم التراجع عن إعدادات {widget}، حقلان} few {تم التراجع عن إعدادات {widget}، # حقول} many {تم التراجع عن إعدادات {widget}، # حقلًا} other {تم التراجع عن إعدادات {widget}، # حقل}}',
+  'designer.history.config':
+    '{count, plural, zero {إعدادات {widget}، بلا حقول} one {إعدادات {widget}، حقل واحد} two {إعدادات {widget}، حقلان} few {إعدادات {widget}، # حقول} many {إعدادات {widget}، # حقلًا} other {إعدادات {widget}، # حقل}}',
+  'designer.history.undid':
+    '{count, plural, zero {تم التراجع عن إعدادات {widget}، بلا حقول} one {تم التراجع عن إعدادات {widget}، حقل واحد} two {تم التراجع عن إعدادات {widget}، حقلان} few {تم التراجع عن إعدادات {widget}، # حقول} many {تم التراجع عن إعدادات {widget}، # حقلًا} other {تم التراجع عن إعدادات {widget}، # حقل}}',
   'designer.history.undo': 'تراجع',
   'designer.history.redo': 'إعادة',
   'designer.move.up': 'نُقل {name} مكانًا واحدًا إلى أعلى',
@@ -1436,7 +1438,8 @@ export const ar: Record<string, string> = {
   'designer.validation.minAboveMax': 'يجب أن يبقى {other} عند هذه القيمة أو أقل.',
   'designer.validation.dateRangeReversed': 'يجب أن يأتي {other} قبل هذا التاريخ.',
   'designer.validation.server': 'لم يقبل الخادم هذه القيمة. تحقق منها وحاول مجددًا.',
-  'designer.validation.saveBlocked': '{count, plural, zero {لا إعدادات تحتاج إلى إصلاح قبل الحفظ.} one {يلزم إصلاح إعداد واحد قبل الحفظ.} two {يلزم إصلاح إعدادين قبل الحفظ.} few {يلزم إصلاح # إعدادات قبل الحفظ.} many {يلزم إصلاح # إعدادًا قبل الحفظ.} other {يلزم إصلاح # إعداد قبل الحفظ.}}',
+  'designer.validation.saveBlocked':
+    '{count, plural, zero {لا إعدادات تحتاج إلى إصلاح قبل الحفظ.} one {يلزم إصلاح إعداد واحد قبل الحفظ.} two {يلزم إصلاح إعدادين قبل الحفظ.} few {يلزم إصلاح # إعدادات قبل الحفظ.} many {يلزم إصلاح # إعدادًا قبل الحفظ.} other {يلزم إصلاح # إعداد قبل الحفظ.}}',
   'designer.print.imageMissing': 'الصورة غير متاحة.',
   'designer.print.help': 'تتم الطباعة عبر مربع حوار الطباعة في المتصفح. ولا يُنشئ التطبيق أي ملف.',
   'designer.print.comments': 'تبقى التعليقات خارج الورقة. افتح عرض المشاركة لطباعتها.',
@@ -2129,6 +2132,10 @@ export const ar: Record<string, string> = {
   'dash.more.summary': 'أجندة، اقتباس، زخم',
   'dash.more.empty': 'كل حاجة تانية متخفية. استخدم زر التعديل ترجّعها.',
   'dash.edit.done': 'تم',
+  'dash.edit.hide': 'إخفاء',
+  'dash.edit.moveDown': 'تحريك لأسفل',
+  'dash.edit.moveUp': 'تحريك لأعلى',
+  'dash.edit.show': 'إظهار',
   'dash.week.title': 'أسبوعك',
   'dash.week.streak': 'سلسلة',
   'dash.week.reviews': 'مراجعات',
