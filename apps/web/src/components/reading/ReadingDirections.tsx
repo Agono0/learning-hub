@@ -157,7 +157,9 @@ function ShelfList({
                   <span dir="auto" className="min-w-0 truncate text-sm font-medium text-body">
                     {source.title}
                   </span>
-                  <span className="shrink-0 text-xs text-tertiary">{pct(source.position, lang, numerals)}</span>
+                  <span className="shrink-0 text-xs text-tertiary">
+                    {pct(source.position, lang, numerals)}
+                  </span>
                 </div>
                 <div className="mt-1.5">
                   <ProgressBar
@@ -169,7 +171,8 @@ function ShelfList({
                 <div className="mt-1 flex items-center justify-between gap-2 text-xs text-tertiary">
                   <span>{kindLabel(source.kind, t)}</span>
                   <span>
-                    {c('c.lastOpened')}: {lastOpened(source.lastReadAt, c('c.never'), lang, numerals)}
+                    {c('c.lastOpened')}:{' '}
+                    {lastOpened(source.lastReadAt, c('c.never'), lang, numerals)}
                   </span>
                 </div>
               </button>
@@ -193,9 +196,21 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
   if (variant === 'a') {
     const source = detail?.source
     const modes = [
-      { key: 'incremental', label: t('l6rs.studyTab.incremental'), icon: <BookOpen className="h-3.5 w-3.5" aria-hidden /> },
-      { key: 'sq3r', label: t('l6rs.studyTab.sq3r'), icon: <ListChecks className="h-3.5 w-3.5" aria-hidden /> },
-      { key: 'exposure', label: t('l6rs.studyTab.ledger'), icon: <Sparkles className="h-3.5 w-3.5" aria-hidden /> },
+      {
+        key: 'incremental',
+        label: t('l6rs.studyTab.incremental'),
+        icon: <BookOpen className="h-3.5 w-3.5" aria-hidden />,
+      },
+      {
+        key: 'sq3r',
+        label: t('l6rs.studyTab.sq3r'),
+        icon: <ListChecks className="h-3.5 w-3.5" aria-hidden />,
+      },
+      {
+        key: 'exposure',
+        label: t('l6rs.studyTab.ledger'),
+        icon: <Sparkles className="h-3.5 w-3.5" aria-hidden />,
+      },
     ]
     const currentMode = modes.find((mode) => mode.key === props.mode) ?? modes[0]
     return (
@@ -217,105 +232,108 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
         />
 
         <div className={shelfOpen ? 'flex flex-col gap-4 md:flex-row md:items-start' : 'contents'}>
-        {detail && source ? (
-          <div className="panel w-fit max-w-full p-4">
-            {/* Title, progress and passage are the source's own content, so they take their
+          {detail && source ? (
+            <div className="panel w-fit max-w-full p-4">
+              {/* Title, progress and passage are the source's own content, so they take their
                 direction from it: an English book inside an Arabic app reads as one English
                 block, and an Arabic book inside an English app flips the same way. The action
                 row below stays with the UI locale because it is the app's chrome. */}
-            <div dir="auto">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-              {/* No dir on the title: an element with its own dir is treated as an object
+              <div dir="auto">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  {/* No dir on the title: an element with its own dir is treated as an object
                   replacement character when an ancestor resolves dir="auto", so the block would
                   take its direction from the Arabic progress label instead of the title. */}
-              <h2 className="min-w-0 truncate text-lg font-semibold text-strong">
-                {source.title}
-              </h2>
-              <span className="text-xs text-tertiary">
-                {c('a.progress', { percent: pct(source.position, lang, numerals) })}
-              </span>
+                  <h2 className="min-w-0 truncate text-lg font-semibold text-strong">
+                    {source.title}
+                  </h2>
+                  <span className="text-xs text-tertiary">
+                    {c('a.progress', { percent: pct(source.position, lang, numerals) })}
+                  </span>
+                </div>
+                <div className="mt-2">
+                  <ProgressBar
+                    percent={source.position}
+                    label={c('a.progress', { percent: pct(source.position, lang, numerals) })}
+                    className="h-1"
+                  />
+                </div>
+                <div className="mt-3 max-h-[52vh] max-w-[62ch] overflow-y-auto text-sm leading-relaxed">
+                  <Markdown>{detail.fragment.text}</Markdown>
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
+                <Button variant="primary" onClick={onContinue}>
+                  {detail.fragment.done ? c('a.atEnd') : c('a.continue')}
+                  <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+                </Button>
+                <Button variant="ghost" onClick={() => setShelfOpen((open) => !open)}>
+                  <BookOpen className="h-4 w-4" aria-hidden /> {c('a.shelf')} ·{' '}
+                  {c('a.sources', { count: sources.length })}
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={() => setModesOpen((open) => !open)}
+                  aria-expanded={modesOpen}
+                  aria-controls="reading-modes"
+                >
+                  {currentMode.icon} {currentMode.label}
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform ${modesOpen ? 'rotate-180' : ''}`}
+                    aria-hidden
+                  />
+                </Button>
+              </div>
+              {modesOpen && (
+                <div id="reading-modes" className="mt-2 flex flex-wrap gap-2">
+                  {modes.map((mode) => (
+                    <button
+                      key={mode.key}
+                      type="button"
+                      aria-pressed={props.mode === mode.key}
+                      onClick={() => {
+                        props.onMode(mode.key as typeof props.mode)
+                        setModesOpen(false)
+                      }}
+                      className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 text-xs ${
+                        props.mode === mode.key
+                          ? 'border-indigo-500 bg-indigo-500/10 text-body'
+                          : 'border-neutral-200 text-secondary dark:border-(--hub-border)'
+                      }`}
+                    >
+                      {mode.icon}
+                      {mode.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <p className="mt-2 text-xs text-tertiary">
+                {c('a.words', { count: detail.fragment.words })}
+              </p>
             </div>
-            <div className="mt-2">
-              <ProgressBar
-                percent={source.position}
-                label={c('a.progress', { percent: pct(source.position, lang, numerals) })}
-                className="h-1"
+          ) : (
+            <div className="panel w-fit max-w-full p-4">
+              <h2 className="text-base font-semibold text-strong">{c('a.emptyTitle')}</h2>
+              <p className="mt-1 text-sm text-secondary">{c('a.emptyBody')}</p>
+              <Button variant="primary" className="mt-3" onClick={onAddSource}>
+                <Plus className="h-4 w-4" aria-hidden /> {c('a.add')}
+              </Button>
+            </div>
+          )}
+
+          {shelfOpen && (
+            <div className="md:w-72 md:shrink-0">
+              <ShelfList
+                sources={sources}
+                activeId={props.activeId}
+                onSelect={onSelect}
+                onAddSource={onAddSource}
+                c={c}
+                lang={lang}
+                numerals={numerals}
+                t={t}
               />
             </div>
-            <div className="mt-3 max-h-[52vh] max-w-[62ch] overflow-y-auto text-sm leading-relaxed">
-              <Markdown>{detail.fragment.text}</Markdown>
-            </div>
-            </div>
-            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
-              <Button variant="primary" onClick={onContinue}>
-                {detail.fragment.done ? c('a.atEnd') : c('a.continue')}
-                <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
-              </Button>
-              <Button variant="ghost" onClick={() => setShelfOpen((open) => !open)}>
-                <BookOpen className="h-4 w-4" aria-hidden /> {c('a.shelf')} ·{' '}
-                {c('a.sources', { count: sources.length })}
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={() => setModesOpen((open) => !open)}
-                aria-expanded={modesOpen}
-                aria-controls="reading-modes"
-              >
-                {currentMode.icon} {currentMode.label}
-                <ChevronDown className={`h-4 w-4 transition-transform ${modesOpen ? 'rotate-180' : ''}`} aria-hidden />
-              </Button>
-            </div>
-            {modesOpen && (
-              <div id="reading-modes" className="mt-2 flex flex-wrap gap-2">
-                {modes.map((mode) => (
-                  <button
-                    key={mode.key}
-                    type="button"
-                    aria-pressed={props.mode === mode.key}
-                    onClick={() => {
-                      props.onMode(mode.key as typeof props.mode)
-                      setModesOpen(false)
-                    }}
-                    className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 text-xs ${
-                      props.mode === mode.key
-                        ? 'border-indigo-500 bg-indigo-500/10 text-body'
-                        : 'border-neutral-200 text-secondary dark:border-(--hub-border)'
-                    }`}
-                  >
-                    {mode.icon}
-                    {mode.label}
-                  </button>
-                ))}
-              </div>
-            )}
-            <p className="mt-2 text-xs text-tertiary">
-              {c('a.words', { count: detail.fragment.words })}
-            </p>
-          </div>
-        ) : (
-          <div className="panel w-fit max-w-full p-4">
-            <h2 className="text-base font-semibold text-strong">{c('a.emptyTitle')}</h2>
-            <p className="mt-1 text-sm text-secondary">{c('a.emptyBody')}</p>
-            <Button variant="primary" className="mt-3" onClick={onAddSource}>
-              <Plus className="h-4 w-4" aria-hidden /> {c('a.add')}
-            </Button>
-          </div>
-        )}
-
-        {shelfOpen && (
-          <div className="md:w-72 md:shrink-0">
-            <ShelfList
-              sources={sources}
-              activeId={props.activeId}
-              onSelect={onSelect}
-              onAddSource={onAddSource}
-              c={c}
-              lang={lang}
-              numerals={numerals}
-              t={t}
-            />
-          </div>
-        )}
+          )}
         </div>
 
         <p className="text-xs text-tertiary">{c('a.toolsLine')}</p>
@@ -336,28 +354,28 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
           }
         />
         <div className="[&_button]:min-h-11">
-        <Tabs
-          label={c('b.mode')}
-          value={props.mode}
-          onChange={props.onMode}
-          items={[
-            {
-              key: 'incremental',
-              label: t('l6rs.studyTab.incremental'),
-              icon: <BookOpen className="h-3.5 w-3.5" />,
-            },
-            {
-              key: 'sq3r',
-              label: t('l6rs.studyTab.sq3r'),
-              icon: <ListChecks className="h-3.5 w-3.5" />,
-            },
-            {
-              key: 'exposure',
-              label: t('l6rs.studyTab.ledger'),
-              icon: <Sparkles className="h-3.5 w-3.5" />,
-            },
-          ]}
-        />
+          <Tabs
+            label={c('b.mode')}
+            value={props.mode}
+            onChange={props.onMode}
+            items={[
+              {
+                key: 'incremental',
+                label: t('l6rs.studyTab.incremental'),
+                icon: <BookOpen className="h-3.5 w-3.5" />,
+              },
+              {
+                key: 'sq3r',
+                label: t('l6rs.studyTab.sq3r'),
+                icon: <ListChecks className="h-3.5 w-3.5" />,
+              },
+              {
+                key: 'exposure',
+                label: t('l6rs.studyTab.ledger'),
+                icon: <Sparkles className="h-3.5 w-3.5" />,
+              },
+            ]}
+          />
         </div>
         {detail ? (
           <div className="panel p-4">
@@ -419,7 +437,9 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
                     <span dir="auto" className="truncate">
                       {source.title}
                     </span>
-                    <span className="shrink-0 text-tertiary">{pct(source.position, lang, numerals)}</span>
+                    <span className="shrink-0 text-tertiary">
+                      {pct(source.position, lang, numerals)}
+                    </span>
                   </button>
                 </li>
               )

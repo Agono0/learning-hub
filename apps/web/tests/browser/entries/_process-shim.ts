@@ -13,6 +13,7 @@ const scope = globalThis as unknown as Shimmed
 if (typeof scope.process === 'undefined') {
   scope.process = {
     env: { NODE_ENV: 'development' },
-    nextTick: (fn: (...args: unknown[]) => void, ...args: unknown[]) => queueMicrotask(() => fn(...args)),
+    nextTick: (fn: (...args: unknown[]) => void, ...args: unknown[]) =>
+      queueMicrotask(() => fn(...args)),
   }
 }
