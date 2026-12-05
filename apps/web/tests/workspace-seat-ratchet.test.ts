@@ -10,6 +10,9 @@
  * the test fails only on a violation that is not in it. A ratchet that cannot land until every old
  * violation is fixed protects nothing. Each entry is a handler to fix and a line to delete from the
  * baseline when it is fixed.
+ *
+ * Entries key on file and method, not line. A guarded handler that moves down its file is not a new
+ * violation, and a check that fires on line shifts is one people re-baseline without reading.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -31,11 +34,13 @@ const files = Object.fromEntries(
   walk(ROOT).map((p) => [p.slice(ROOT.length + 1), readFileSync(p, 'utf8')]),
 )
 
-const baseline: Violation[] = JSON.parse(
+type BaselineEntry = { file: string; method: string }
+
+const baseline: BaselineEntry[] = JSON.parse(
   readFileSync(join(process.cwd(), 'tests/fixtures/workspace-seat-baseline.json'), 'utf8'),
 )
 
-const key = (v: Violation) => `${v.file}:${v.line}:${v.method}`
+const key = (v: Violation | BaselineEntry) => `${v.file}:${v.method}`
 
 it('fails on a handler that reads a workspace id and does not check the seat', () => {
   const known = new Set(baseline.map(key))

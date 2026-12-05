@@ -1,267 +1,214 @@
 [
   {
     "file": "access/overview/route.ts",
-    "method": "GET",
-    "line": 38
+    "method": "GET"
   },
   {
     "file": "admin/flags/route.ts",
-    "method": "GET",
-    "line": 23
+    "method": "GET"
   },
   {
     "file": "admin/invite-mail/events/route.ts",
-    "method": "POST",
-    "line": 43
+    "method": "POST"
   },
   {
     "file": "automation-index/route.ts",
-    "method": "GET",
-    "line": 17
+    "method": "GET"
   },
   {
     "file": "automations/[id]/backfill/route.ts",
-    "method": "GET",
-    "line": 39
+    "method": "GET"
   },
   {
     "file": "automations/[id]/backfill/route.ts",
-    "method": "POST",
-    "line": 57
+    "method": "POST"
   },
   {
     "file": "automations/[id]/enable/route.ts",
-    "method": "POST",
-    "line": 27
+    "method": "POST"
   },
   {
     "file": "automations/[id]/route.ts",
-    "method": "GET",
-    "line": 22
+    "method": "DELETE"
   },
   {
     "file": "automations/[id]/route.ts",
-    "method": "PATCH",
-    "line": 29
+    "method": "GET"
   },
   {
     "file": "automations/[id]/route.ts",
-    "method": "DELETE",
-    "line": 37
+    "method": "PATCH"
   },
   {
     "file": "automations/[id]/runs/route.ts",
-    "method": "GET",
-    "line": 12
+    "method": "GET"
   },
   {
     "file": "automations/[id]/upcoming/route.ts",
-    "method": "GET",
-    "line": 12
+    "method": "GET"
   },
   {
     "file": "automations/date-sources/route.ts",
-    "method": "GET",
-    "line": 13
+    "method": "GET"
   },
   {
     "file": "automations/dry-run/route.ts",
-    "method": "POST",
-    "line": 22
+    "method": "POST"
   },
   {
     "file": "automations/from-template/route.ts",
-    "method": "POST",
-    "line": 30
+    "method": "POST"
   },
   {
     "file": "automations/route.ts",
-    "method": "GET",
-    "line": 23
+    "method": "GET"
   },
   {
     "file": "automations/route.ts",
-    "method": "POST",
-    "line": 29
+    "method": "POST"
   },
   {
     "file": "automations/usage/route.ts",
-    "method": "GET",
-    "line": 36
+    "method": "GET"
   },
   {
     "file": "cards/bulk/route.ts",
-    "method": "POST",
-    "line": 203
+    "method": "POST"
   },
   {
     "file": "f/[publicId]/submit/route.ts",
-    "method": "POST",
-    "line": 94
+    "method": "POST"
   },
   {
     "file": "f/[publicId]/upload/route.ts",
-    "method": "POST",
-    "line": 43
+    "method": "POST"
   },
   {
     "file": "forms/[id]/publish/route.ts",
-    "method": "POST",
-    "line": 18
+    "method": "POST"
   },
   {
     "file": "forms/notices/route.ts",
-    "method": "GET",
-    "line": 18
+    "method": "GET"
   },
   {
     "file": "invites/accept/route.ts",
-    "method": "POST",
-    "line": 34
+    "method": "POST"
   },
   {
     "file": "me/handle-available/route.ts",
-    "method": "GET",
-    "line": 19
+    "method": "GET"
   },
   {
     "file": "me/route.ts",
-    "method": "PATCH",
-    "line": 25
+    "method": "PATCH"
   },
   {
     "file": "online/library/governance/route.ts",
-    "method": "GET",
-    "line": 53
+    "method": "GET"
   },
   {
     "file": "online/library/governance/route.ts",
-    "method": "POST",
-    "line": 61
+    "method": "POST"
   },
   {
     "file": "operator/actions/route.ts",
-    "method": "GET",
-    "line": 77
+    "method": "GET"
   },
   {
     "file": "operator/actions/route.ts",
-    "method": "POST",
-    "line": 93
+    "method": "POST"
   },
   {
     "file": "operator/areas/route.ts",
-    "method": "GET",
-    "line": 49
+    "method": "GET"
   },
   {
     "file": "operator/audit/route.ts",
-    "method": "GET",
-    "line": 21
+    "method": "GET"
   },
   {
     "file": "operator/grants/reads/route.ts",
-    "method": "POST",
-    "line": 46
+    "method": "POST"
   },
   {
     "file": "operator/grants/route.ts",
-    "method": "GET",
-    "line": 74
+    "method": "GET"
   },
   {
     "file": "operator/grants/route.ts",
-    "method": "POST",
-    "line": 93
+    "method": "POST"
   },
   {
     "file": "public/pages/[token]/route.ts",
-    "method": "GET",
-    "line": 80
+    "method": "GET"
   },
   {
     "file": "search/library/route.ts",
-    "method": "GET",
-    "line": 55
+    "method": "GET"
   },
   {
     "file": "security/quarantine/route.ts",
-    "method": "GET",
-    "line": 21
+    "method": "GET"
   },
   {
     "file": "share/[token]/route.ts",
-    "method": "GET",
-    "line": 38
+    "method": "GET"
   },
   {
     "file": "snapshots/route.ts",
-    "method": "POST",
-    "line": 94
+    "method": "POST"
   },
   {
     "file": "vault/health/marks/route.ts",
-    "method": "GET",
-    "line": 24
+    "method": "GET"
   },
   {
     "file": "vault/health/marks/route.ts",
-    "method": "POST",
-    "line": 30
+    "method": "POST"
   },
   {
     "file": "webhooks/[id]/deliveries/[deliveryId]/replay/route.ts",
-    "method": "POST",
-    "line": 15
+    "method": "POST"
   },
   {
     "file": "webhooks/[id]/deliveries/route.ts",
-    "method": "GET",
-    "line": 12
+    "method": "GET"
   },
   {
     "file": "webhooks/[id]/disable/route.ts",
-    "method": "POST",
-    "line": 16
+    "method": "POST"
   },
   {
     "file": "webhooks/[id]/enable/route.ts",
-    "method": "POST",
-    "line": 13
+    "method": "POST"
   },
   {
     "file": "webhooks/[id]/rotate/route.ts",
-    "method": "POST",
-    "line": 15
+    "method": "POST"
   },
   {
     "file": "webhooks/[id]/route.ts",
-    "method": "GET",
-    "line": 18
+    "method": "DELETE"
   },
   {
     "file": "webhooks/[id]/route.ts",
-    "method": "PATCH",
-    "line": 27
+    "method": "GET"
   },
   {
     "file": "webhooks/[id]/route.ts",
-    "method": "DELETE",
-    "line": 41
+    "method": "PATCH"
   },
   {
     "file": "webhooks/events/route.ts",
-    "method": "GET",
-    "line": 17
+    "method": "GET"
   },
   {
     "file": "webhooks/route.ts",
-    "method": "GET",
-    "line": 20
+    "method": "GET"
   },
   {
     "file": "webhooks/route.ts",
-    "method": "POST",
-    "line": 32
+    "method": "POST"
   }
 ]
