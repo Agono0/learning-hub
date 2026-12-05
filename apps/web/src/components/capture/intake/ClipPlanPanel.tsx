@@ -74,10 +74,10 @@ export function ClipPlanPanel({ onCaptured }: { onCaptured?: () => void }) {
   const [notice, setNotice] = useState<string | null>(null)
   const [workspaceId, setWorkspaceId] = useState('')
 
-  // `/api/pages` refuses any request without a workspace id (`pageScope`, pages/route.ts:81), so
-  // this list never arrived and the screen said "The notes could not be loaded" on every load
-  // (#3004). The id comes from the house resolver the sites and glossary screens use: the
-  // remembered workspace when it is one the account can see, else the first visible one.
+  // `/api/pages` and `/api/databases` refuse any request without a workspace id (`pageScope`,
+  // pages/route.ts:81; `databaseScope`, databases/route.ts:100), so the picker only ever offered
+  // the inbox (#3004). The id comes from the house resolver the sites and glossary screens use:
+  // the remembered workspace when it is one the account can see, else the first visible one.
   useEffect(() => {
     let alive = true
     void loadActiveWorkspaceId()
@@ -91,7 +91,6 @@ export function ClipPlanPanel({ onCaptured }: { onCaptured?: () => void }) {
       alive = false
     }
   }, [])
-
 
   // The destinations the account can clip into. The inbox always exists; pages and databases come
   // from the workspace, and a failed read leaves the inbox rather than an empty picker.
