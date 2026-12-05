@@ -2863,12 +2863,24 @@ new route would copy. The idiom that works is the one `threads/[id]/resolve` use
 then require a seat in _its_ workspace (`findCommentThreadAnywhere(id)`, then
 `requireWorkspaceMember(principal, existing.workspaceId)`, `threads/[id]/resolve/route.ts:8-13`).
 
+**A check that cannot fail reads like protection and protects nothing.** The accept-suggestion handler hands the
+caller in as the page owner: `acceptSuggestion({ ..., pageOwnerId: principal.actorId, allowOwnerSelfAccept: true })`
+(`pages/[id]/suggestions/[suggestionId]/accept/route.ts:67-73`). The owner rule inside `decisionBlocker` then
+compares the caller with themselves and always passes. Nothing widens - the caller has already proved
+`content.edit` on that page through `pageScope` and `scopedPage` - but a rule that looks like it guards the
+page owner's suggestion guards nothing, and the next route to copy it will believe it does.
+
 **One level down, the same question has the same answer.** The 45 member routes that name a resource call 67
 repo and core functions that take a workspace, owner or principal argument. Each of those uses it as a query
 predicate, as a comparison against the row, or as a value written into the row, so a handler that resolves
 correctly is not undone in the query. The one exception filters by id and state alone
 (`decidePageSuggestion`, `packages/db/src/repos/page-suggestions.ts`), and it is safe because its handler
 resolves the suggestion from the already-scoped page's own list before calling it.
+
+**Two dead parameters, tidiness rather than defects.** `storedPageChangeDigest` declares `actorId` in its input
+type and never reads it (`packages/db/src/repos/page-change-digest.ts`), and `ensureFooterThread` takes
+`workspaceId` and only passes it through inside the input object it hands to `createCommentThread`
+(`packages/db/src/repos/comments.ts`). Neither is reachable in a way that matters.
 
 ## What this map does not prove
 
