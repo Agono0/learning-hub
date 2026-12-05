@@ -18,7 +18,7 @@ const script = resolve(root, 'scripts/check-prerender-raw-keys.mjs')
 /** A key the catalogs really define, so the fixtures do not drift from the catalog. */
 const RAW_KEY = 's4.el.probe.title'
 
-function run(pages) {
+function run(pages, baseline) {
   const dir = mkdtempSync(join(tmpdir(), 'raw-keys-'))
   try {
     for (const [name, html] of Object.entries(pages)) {
@@ -26,7 +26,13 @@ function run(pages) {
       mkdirSync(dirname(file), { recursive: true })
       writeFileSync(file, html)
     }
-    const result = spawnSync(process.execPath, [script, dir], { encoding: 'utf8' })
+    // Each case brings its own baseline, or none, so the repo's real baseline never decides a test.
+    const baselinePath = join(dir, 'baseline.json')
+    if (baseline) writeFileSync(baselinePath, JSON.stringify(baseline))
+    const result = spawnSync(process.execPath, [script, dir], {
+      encoding: 'utf8',
+      env: { ...process.env, PRERENDER_RAW_KEYS_BASELINE: baselinePath },
+    })
     return { status: result.status, stdout: result.stdout, stderr: result.stderr }
   } finally {
     rmSync(dir, { recursive: true, force: true })
@@ -68,4 +74,26 @@ test('an empty tree fails instead of passing on nothing', () => {
   const result = run({})
   assert.equal(result.status, 1)
   assert.match(result.stderr, /nothing to scan/)
+})
+
+test('a ratchet baseline lets a known count through and says it is not fixed', () => {
+  const result = run(
+    { 'index.html': `<!doctype html><html><body><h1>${RAW_KEY}</h1></body></html>` },
+    { occurrences: 1, keys: 1, pages: 1 },
+  )
+  assert.equal(result.status, 0)
+  assert.match(result.stdout, /no worse than baseline/)
+  assert.match(result.stdout, /NOT FIXED/)
+})
+
+test('the ratchet fails when the count goes up', () => {
+  const result = run(
+    {
+      'index.html': `<!doctype html><html><body><h1>${RAW_KEY}</h1></body></html>`,
+      'other.html': `<!doctype html><html><body><h1>${RAW_KEY}</h1></body></html>`,
+    },
+    { occurrences: 1, keys: 1, pages: 1 },
+  )
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /REGRESSED/)
 })
