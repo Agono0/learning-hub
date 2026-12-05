@@ -1,5 +1,7 @@
 # 18. Reading, annotation, ink and PDF
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 2 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/app/review/page.tsx` exists and the import graph reaches it; `packages/core/tests/ingest.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/notability-inventory-01-ink-audio-math.md` and `../research/onenote-inventory-01-ink-audio-search-ocr.md` (docs only, nothing run), `../research/audit-learning-ink.md` (audit notes). The Goodnotes research file is QUARANTINED (`../research/quarantine/goodnotes-inventory-01-ink-ocr-audio-pdf.md`): no credit, no citation as support, behavior ideas only where a file says so. No source-code license is claimed for any product named here.
@@ -87,7 +89,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Handles resize and rotate.
 - **Test plan:** unit on the recognizer with 20 fixtures, e2e with synthetic strokes, manual.
 - **Sources:** our design; shape tools are described in `../research/notability-inventory-01-ink-audio-math.md` (docs only) as an idea.
-- **Baseline:** `[ ]` no shape tool exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/ui/InkPad.tsx`, `packages/core/src/ink/shapes.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no shape tool exists.
 - **Arabic and RTL:** shape coordinates are absolute, so direction does not affect them; labels are translated.
 
 ### INK-004 Selection, move, scale and copy of ink
@@ -113,7 +115,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] A viewer cannot delete another author's strokes.
 - **Test plan:** unit on selection geometry, e2e move and scale, permission test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no selection exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/ink/index.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no selection exists.
 - **Arabic and RTL:** handles mirror with the selection, and the context menu is translated.
 
 ### INK-005 Eraser modes: stroke and pixel
