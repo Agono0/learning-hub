@@ -31,6 +31,7 @@ import { en as en_s4_ar_studios } from '@learning-hub/core/i18n/catalogs/lanes/s
 import { en as en_s54_hud_keys } from '@learning-hub/core/i18n/catalogs/lanes/s54-hud-keys'
 import { en as en_s57_hud_keys } from '@learning-hub/core/i18n/catalogs/lanes/s57-hud-keys'
 import { en as en_s58_hud_states } from '@learning-hub/core/i18n/catalogs/lanes/s58-hud-states'
+import { en as en_ui_kit_telemetry } from '@learning-hub/core/i18n/catalogs/lanes/ui-kit-telemetry'
 
 registerLaneCatalogs({
   'a18-install-affordance': en_a18_install_affordance,
@@ -46,6 +47,7 @@ registerLaneCatalogs({
   's54-hud-keys': en_s54_hud_keys,
   's57-hud-keys': en_s57_hud_keys,
   's58-hud-states': en_s58_hud_states,
+  'ui-kit-telemetry': en_ui_kit_telemetry,
 })
 
 // 'a15-settings-a11y' holds ui.toggle.on/off, the state words every Toggle paints. The manifest
