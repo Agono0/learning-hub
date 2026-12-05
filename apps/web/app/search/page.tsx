@@ -361,7 +361,7 @@ function SearchPageInner() {
           <div className="mt-3 flex flex-col sm:flex-row gap-2">
             <input
               className="input flex-1"
-              placeholder="Or ask a question — “what did I write about forgetting names?”"
+              placeholder={t('search.ask.placeholder')}
               value={aiQuestion}
               onChange={(e) => {
                 setAiQuestion(e.target.value)
@@ -373,7 +373,7 @@ function SearchPageInner() {
               onKeyDown={(e) => {
                 if (e.key === 'Enter') void runNlSearch()
               }}
-              aria-label="Natural-language question"
+              aria-label={t('search.ask.aria')}
             />
             <button
               type="button"
@@ -382,7 +382,7 @@ function SearchPageInner() {
               className="btn shrink-0"
             >
               <Sparkles className="h-4 w-4" />
-              {nlLoading ? 'Planning…' : 'Ask'}
+              {nlLoading ? t('search.ask.planning') : t('search.ask.submit')}
             </button>
           </div>
 
