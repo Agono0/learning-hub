@@ -457,10 +457,10 @@ export function publicMockExam(exam: MockExam): PublicMockExam {
   return {
     ...exam,
     questions: exam.questions.map((question) => {
-      const copy = { ...question } as MockQuestion & { answers?: string[]; correctIndex?: number }
-      delete copy.answers
-      delete copy.correctIndex
-      return copy as PublicMockQuestion
+      // Destructure the grading keys out rather than `delete` them: `answers` is required on
+      // MockQuestion, so a delete does not type-check (TS2790), and this form leaves neither key.
+      const { answers: _answers, correctIndex: _correctIndex, ...publicQuestion } = question
+      return publicQuestion satisfies PublicMockQuestion
     }),
   }
 }

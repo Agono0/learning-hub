@@ -156,7 +156,7 @@ function SyllabusImport() {
             <p className="text-sm text-secondary" data-testid="import-diff-counts">
               {DIFF_KINDS.map((kind) =>
                 t.t(`l9.outline.import.diff.${kind}`, {
-                  count: String(preview.diff[kind]),
+                  count: preview.diff[kind],
                 }),
               ).join(' · ')}
             </p>
