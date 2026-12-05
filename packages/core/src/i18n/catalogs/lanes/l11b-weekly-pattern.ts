@@ -30,6 +30,6 @@ export const en: Record<string, string> = {
   'lwd.default': 'Every day is normal for now.',
   'lwd.loading': 'Loading your week…',
   'lwd.retry': 'Try again',
-  'lwd.err': 'The pattern was not saved. Nothing changed.',
+  'lwd.err': 'The pattern was not saved. Deck options are saved separately and were not changed by this.',
   'lwd.refused': 'Keep at least one day normal or lighter, so there is a day to study on.',
 }
