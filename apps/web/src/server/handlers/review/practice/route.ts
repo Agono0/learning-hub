@@ -25,7 +25,11 @@ import { requirePrincipal } from '@/lib/auth'
 import { db } from '@/lib/db'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // The card's front and back leave the building here, so the read asks for the capability a
+  // card read needs (#3130, #2777). Without it an owner-issued key reached any card by id whatever
+  // its scopes were: a scope only narrows a key's capabilities, and a route that names none is
+  // reachable by all of them.
+  requirePrincipal(req, { capability: 'content.read' })
   const raw = new URL(req.url).searchParams.get('cardId')
   if (raw === null || !/^[1-9]\d{0,14}$/.test(raw)) {
     return Response.json({ ok: false, code: 'bad-card-id' }, { status: 400 })
