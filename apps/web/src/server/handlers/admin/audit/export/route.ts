@@ -6,8 +6,8 @@
  */
 import { z } from 'zod'
 import { AUDIT_RETENTION_DEFAULT_DAYS, type AuditFilter } from '@learning-hub/core/access/index'
-import { exportWorkspaceAudit } from '@learning-hub/db'
-import { readQuery, withRoute } from '@/lib/api'
+import { exportWorkspaceAudit, memberIdForActor } from '@learning-hub/db'
+import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 const csv = (v: string | undefined) =>
@@ -21,7 +21,6 @@ const csv = (v: string | undefined) =>
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
-  viewerMemberId: z.string().trim().min(1).max(200),
   format: z.enum(['csv', 'json']).default('csv'),
   actors: z.string().max(2000).optional(),
   actions: z.string().max(2000).optional(),
@@ -32,8 +31,13 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const q = readQuery(req, querySchema)
+  // The export is the caller's own read of the log: the member it is recorded as, and whose
+  // audit.read is asked for, comes from the principal.
+  const viewerMemberId = memberIdForActor(q.workspaceId, principal.actorId)
+  if (viewerMemberId === null)
+    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
   const filter: AuditFilter = {
     actors: csv(q.actors),
     actions: csv(q.actions),
@@ -43,7 +47,7 @@ export const GET = withRoute(async (req: Request) => {
   }
   const out = exportWorkspaceAudit({
     workspaceId: q.workspaceId,
-    viewerMemberId: q.viewerMemberId,
+    viewerMemberId,
     format: q.format,
     filter,
     retentionDays: q.retentionDays,

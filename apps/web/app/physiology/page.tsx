@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Activity, BedDouble, Coffee, Dumbbell, Gauge, Sun, Wind } from 'lucide-react'
@@ -63,7 +63,7 @@ const failureText = (err: unknown): string => {
   const detail = (err as { detail?: Array<{ message?: string }> } | null)?.detail
   const first = Array.isArray(detail) ? detail[0]?.message : undefined
   if (first) return first
-  return writeFailureText(err, 'that change')
+  return writeFailureText(err, 'failure.what.change')
 }
 
 export default function PhysiologyPage() {
@@ -71,6 +71,25 @@ export default function PhysiologyPage() {
   const qc = useQueryClient()
   const router = useRouter()
   const [activeView, setActiveView] = useState<'circadian' | 'coherence' | 'log'>('circadian')
+  // Deep link from Focus Time (`/physiology?view=coherence`): the pre-study pacer used to be
+  // three taps deep behind a collapsed sidebar group. Read after mount so the server render and
+  // the first client render still agree.
+  useEffect(() => {
+    const view = new URLSearchParams(window.location.search).get('view')
+    if (view === 'coherence' || view === 'log') setActiveView(view)
+  }, [])
+  // The studio is the page's own surface; the HUD's "open studio" action scrolls to it.
+  const studioRef = useRef<HTMLDivElement | null>(null)
+
+  /** The HUD's "open studio" action: bring the page's own studio into view and focus its start. */
+  const focusStudio = useCallback(() => {
+    const el = studioRef.current
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    const begin = el.querySelector<HTMLButtonElement>('button')
+    window.setTimeout(() => begin?.focus(), 350)
+  }, [])
+
   const [form, setForm] = useState({
     sleepHours: '',
     sleepQuality: '',
@@ -155,7 +174,7 @@ export default function PhysiologyPage() {
       <PageHeader
         icon={<Activity className="h-6 w-6 text-indigo-400" />}
         title="Physiology & Autonomic Resonance"
-        subtitle="Cardiac coherence, 0.1 Hz baroreflex breathing, sleep, and physiological readiness."
+        subtitle="Paced breathing at 0.1 Hz, sleep, and the physiology you log yourself."
       />
 
       {/* A log that failed to load is not an empty log: every panel below would read
@@ -220,10 +239,10 @@ export default function PhysiologyPage() {
         />
       ) : activeView === 'coherence' ? (
         <div className="space-y-4">
-          {/* No session runs until the studio below starts one, so the card must not claim a
-              pacer is active. `onOpenStudio` is #2216's to wire. */}
-          <CardiacCoherenceHUD onOpenStudio={() => {}} />
-          <BreathingCoherenceStudio onNavigateToReview={() => router.push('/review')} />
+          <CardiacCoherenceHUD onOpenStudio={focusStudio} isBreathingActive={true} />
+          <div ref={studioRef}>
+            <BreathingCoherenceStudio onNavigateToReview={() => router.push('/review')} />
+          </div>
         </div>
       ) : (
         <>

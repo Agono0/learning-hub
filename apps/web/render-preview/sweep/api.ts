@@ -112,7 +112,7 @@ const server = createServer(async (req, res) => {
       headers.set('sec-fetch-site', 'same-origin')
     }
     const init: RequestInit = { method: req.method, headers }
-    if (req.method !== 'GET' && req.method !== 'HEAD') init.body = await readBody(req)
+    if (req.method !== 'GET' && req.method !== 'HEAD') init.body = new Uint8Array(await readBody(req))
     const request = new Request(ORIGIN + url.pathname + url.search, init)
     const out: Response = await handler(request, { params: Promise.resolve(hit.params) })
     const outHeaders: Record<string, string | string[]> = {}

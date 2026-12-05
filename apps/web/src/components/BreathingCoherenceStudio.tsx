@@ -5,7 +5,6 @@ import {
   Activity,
   CheckCircle2,
   ChevronRight,
-  Heart,
   Maximize2,
   Minimize2,
   Play,
@@ -20,18 +19,17 @@ import {
 import { IconButton } from '@/ui'
 import {
   BREATHING_PROTOCOLS,
-  calculateHrvMetrics,
   evaluateBreathCycle,
   type BreathingProtocol,
-  type HrvMetrics,
 } from '@learning-hub/core/coherence'
 import { hapticLight, hapticMedium } from '../platform/haptics'
 import { getSharedAudioContext } from '../lib/audio-graph'
 import { cx } from '../ui/cx'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import '@/ui/lane-catalogs/s61-coherence-studio'
 
 export interface BreathingCoherenceStudioProps {
-  onCompleteSession?: (metrics: HrvMetrics) => void
   onNavigateToReview?: () => void
   initialProtocol?: BreathingProtocol
   targetDurationSeconds?: number
@@ -39,12 +37,12 @@ export interface BreathingCoherenceStudioProps {
 }
 
 export function BreathingCoherenceStudio({
-  onCompleteSession,
   onNavigateToReview,
   initialProtocol = 'resonance_0_1hz',
   targetDurationSeconds = 120, // 2 minutes default pre-study priming
   className,
 }: BreathingCoherenceStudioProps) {
+  const { t } = useAppTranslator()
   const [protocol, setProtocol] = useState<BreathingProtocol>(initialProtocol)
   const [isRunning, setIsRunning] = useState(false)
   const [isCompleted, setIsCompleted] = useState(false)
@@ -52,11 +50,10 @@ export function BreathingCoherenceStudio({
   const [isFullScreen, setIsFullScreen] = useState(false)
   const [elapsedMs, setElapsedMs] = useState(0)
 
-  // Heart rate & IBI pulse tracking state
-  // Empty on purpose: these are the reader's own pulse intervals, and there are none until they tap.
+  // Taps are the only input a person gives beyond following the pacer, so they are counted and
+  // kept as intervals — never converted into a figure about the heart.
   const [pulseIbis, setPulseIbis] = useState<number[]>([])
   const [lastTapTime, setLastTapTime] = useState<number | null>(null)
-  const [metrics, setMetrics] = useState<HrvMetrics>(() => calculateHrvMetrics([]))
 
   const containerRef = useRef<HTMLDivElement>(null)
   const animationFrameRef = useRef<number | null>(null)
@@ -130,9 +127,6 @@ export function BreathingCoherenceStudio({
         setIsRunning(false)
         setIsCompleted(true)
         void hapticMedium()
-        const finalMetrics = calculateHrvMetrics(pulseIbis)
-        setMetrics(finalMetrics)
-        onCompleteSession?.(finalMetrics)
         return
       }
 
@@ -143,15 +137,7 @@ export function BreathingCoherenceStudio({
     return () => {
       if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current)
     }
-  }, [
-    isRunning,
-    protocol,
-    targetDurationSeconds,
-    playPhaseChime,
-    pulseIbis,
-    onCompleteSession,
-    elapsedMs,
-  ])
+  }, [isRunning, protocol, targetDurationSeconds, playPhaseChime, elapsedMs])
 
   // Tap Pulse Handler (manual beat input to calibrate live coherence)
   const handlePulseTap = () => {
@@ -161,36 +147,11 @@ export function BreathingCoherenceStudio({
     if (lastTapTime !== null) {
       const ibi = now - lastTapTime
       if (ibi >= 350 && ibi <= 1800) {
-        setPulseIbis((prev) => {
-          const updated = [...prev.slice(-19), ibi]
-          const updatedMetrics = calculateHrvMetrics(updated)
-          setMetrics(updatedMetrics)
-          return updated
-        })
+        setPulseIbis((prev) => [...prev.slice(-49), ibi])
       }
     }
     setLastTapTime(now)
   }
-
-  // Generate simulated smooth resonance pulse stream during session
-  useEffect(() => {
-    if (!isRunning) return
-    const interval = setInterval(() => {
-      setPulseIbis((prev) => {
-        // Generate sinusoidal respiratory sinus arrhythmia matching breath phase
-        const phaseVal = cycleState.phase === 'inhale' ? 1 : -1
-        const naturalJitter = (Math.random() - 0.5) * 15
-        const lastIbi = prev[prev.length - 1] ?? 800
-        const targetIbi = phaseVal > 0 ? 760 : 880 // Inhale accelerates HR (lower IBI), Exhale decelerates HR
-        const nextIbi = Math.round(lastIbi + (targetIbi - lastIbi) * 0.25 + naturalJitter)
-        const updated = [...prev.slice(-24), nextIbi]
-        setMetrics(calculateHrvMetrics(updated))
-        return updated
-      })
-    }, 1200)
-
-    return () => clearInterval(interval)
-  }, [isRunning, cycleState.phase])
 
   const toggleRun = () => {
     if (isCompleted) {
@@ -236,6 +197,14 @@ export function BreathingCoherenceStudio({
   }
 
   const totalProgress = Math.min(1.0, elapsedMs / (targetDurationSeconds * 1000))
+  const protocolConfig = BREATHING_PROTOCOLS[protocol]
+  const cycleMs =
+    protocolConfig.inhaleMs +
+    protocolConfig.holdMs +
+    protocolConfig.exhaleMs +
+    protocolConfig.pauseMs
+  /** Breath cycles the pacer itself has run: counted, not inferred. */
+  const completedCycles = Math.floor(elapsedMs / cycleMs)
   const remainingSeconds = Math.max(0, targetDurationSeconds - Math.floor(elapsedMs / 1000))
 
   // Visual phase theme colors
@@ -262,17 +231,13 @@ export function BreathingCoherenceStudio({
       orbBg: 'bg-gradient-to-tr from-indigo-600 via-indigo-500 to-indigo-400',
     },
     pause: {
-      text: 'text-faint',
+      text: 'text-slate-300',
       border: 'border-slate-500/40',
       glow: 'shadow-slate-500/20',
       gradient: 'from-slate-500/20 via-slate-600/10 to-transparent',
       orbBg: 'bg-gradient-to-tr from-slate-600 via-slate-500 to-slate-400',
     },
   }[cycleState.phase]
-
-  // The metrics are a union: either a measurement or the fact that there was none. Narrow once
-  // here so the dock can print a gap instead of a number when the reader has not tapped a pulse.
-  const measured = metrics.signal === 'measured' ? metrics : null
 
   return (
     <div
@@ -300,30 +265,32 @@ export function BreathingCoherenceStudio({
             </div>
             <div>
               <h2 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
-                Autonomic Resonance & Cardiac Coherence Studio
+                {t('s61.coherence.title')}
                 <span className="rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-10 font-semibold text-status-success-text">
-                  0.1 Hz Neurovisceral
+                  {t('s61.coherence.badge')}
                 </span>
               </h2>
-              <p className="text-xs text-faint">
-                Synchronize baroreflex oscillations and vagal tone before cognitive work.
-              </p>
+              <p className="text-xs text-slate-300">{t('s61.coherence.subtitle')}</p>
             </div>
           </div>
 
           {/* Action Controls */}
           <div className="flex items-center gap-2">
             <IconButton
-              label={soundEnabled ? 'Mute Chimes' : 'Enable Chimes'}
+              label={soundEnabled ? t('s61.coherence.sound.mute') : t('s61.coherence.sound.enable')}
               onClick={() => setSoundEnabled((v) => !v)}
-              className="rounded-lg border border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white"
+              className="rounded-lg border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
             >
               {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             </IconButton>
             <IconButton
-              label={isFullScreen ? 'Exit Full Screen' : 'Full Screen Focus'}
+              label={
+                isFullScreen
+                  ? t('s61.coherence.fullscreen.exit')
+                  : t('s61.coherence.fullscreen.enter')
+              }
               onClick={toggleFullScreen}
-              className="rounded-lg border border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white"
+              className="rounded-lg border border-white/10 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white"
             >
               {isFullScreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
             </IconButton>
@@ -348,11 +315,13 @@ export function BreathingCoherenceStudio({
                   'flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                   isSelected
                     ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
-                    : 'bg-white/5 text-faint hover:bg-white/10 hover:text-slate-200 disabled:opacity-50',
+                    : 'bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white disabled:opacity-50',
                 )}
               >
-                <span>{p.name}</span>
-                <span className="text-10 opacity-75">({p.breathsPerMinute} bpm)</span>
+                <span>{t(`s61.coherence.protocol.${key}`)}</span>
+                <span className="text-10 opacity-75">
+                  {t('s61.coherence.breaths-per-minute', { n: p.breathsPerMinute })}
+                </span>
               </button>
             )
           })}
@@ -397,7 +366,7 @@ export function BreathingCoherenceStudio({
               }}
             >
               <span className="text-xl font-black uppercase tracking-wider text-white drop-shadow-md">
-                {cycleState.phase}
+                {t(`s61.coherence.phase.${cycleState.phase}`)}
               </span>
               <span className="text-xs font-bold text-white/90">
                 {Math.ceil(cycleState.phaseTimeRemainingMs / 1000)}s
@@ -412,63 +381,77 @@ export function BreathingCoherenceStudio({
               phaseColors.text,
             )}
           >
-            {cycleState.guidanceText}
+            {t(`s61.coherence.guidance.${cycleState.phase}`)}
           </p>
         </div>
 
-        {/* Live Coherence & Autonomic Status Dock */}
-        <div className="panel relative z-10 grid gap-4 p-4 sm:grid-cols-4">
+        {/* Feedback the session can actually vouch for: the pacer's own count, the time it ran,
+            and what the person tapped. Nothing here is inferred about the heart — there is no
+            signal for that, so there is no tile for it. */}
+        <div className="relative z-10 mb-2 text-10 leading-relaxed text-slate-300">
+          {t('s61.coherence.honesty')}
+        </div>
+        <div className="relative z-10 grid gap-4 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur sm:grid-cols-4">
           <div className="space-y-1">
-            <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
-              <Heart className="h-3.5 w-3.5 text-danger-text" /> Heart Rate
+            <span className="text-11 font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1">
+              <Wind className="h-3.5 w-3.5 text-status-info-text" />{' '}
+              {t('s61.coherence.stat.cycles')}
             </span>
             <p className="text-lg font-bold text-white">
-              {measured ? measured.heartRateBpm : '—'}{' '}
-              <span className="text-xs font-normal text-faint">BPM</span>
+              {completedCycles}{' '}
+              <span className="text-xs font-normal text-slate-400">
+                {t('s61.coherence.stat.cycles.hint')}
+              </span>
             </p>
-            <p className="text-10 text-faint">
-              IBI: {measured ? `${measured.meanIbiMs} ms` : 'no reading'}
+            <p className="text-10 text-slate-400">
+              {t('s61.coherence.stat.cycles.rate', {
+                n: protocolConfig.breathsPerMinute.toFixed(1),
+              })}
             </p>
           </div>
 
           <div className="space-y-1">
-            <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
-              <Activity className="h-3.5 w-3.5 text-status-info-text" /> Vagal RMSSD
+            <span className="text-11 font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1">
+              <Activity className="h-3.5 w-3.5 text-status-info-text" />{' '}
+              {t('s61.coherence.stat.time')}
             </span>
-            <p className="text-lg font-bold text-status-info-text">
-              {measured ? measured.rmssd : '—'}{' '}
-              <span className="text-xs font-normal text-faint">ms</span>
+            <p className="text-lg font-bold text-white">
+              {Math.floor(elapsedMs / 60000)}:
+              {String(Math.floor((elapsedMs % 60000) / 1000)).padStart(2, '0')}
             </p>
-            <p className="text-10 text-faint">
-              SDNN: {measured ? `${measured.sdnn} ms` : 'no reading'}
+            <p className="text-10 text-slate-400">
+              {t('s61.coherence.stat.time.hint', { n: Math.round(targetDurationSeconds / 60) })}
             </p>
           </div>
 
           <div className="space-y-1">
-            <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
-              <Sparkles className="h-3.5 w-3.5 text-status-success-text" /> Coherence Ratio
+            <span className="text-11 font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1">
+              <Sparkles className="h-3.5 w-3.5 text-status-success-text" />{' '}
+              {t('s61.coherence.stat.elapsed')}
             </span>
             <p className="text-lg font-bold text-status-success-text">
-              {measured ? `${Math.round(measured.coherenceRatio * 100)}%` : '—'}
+              {Math.round(totalProgress * 100)}%
             </p>
-            <span className="inline-block rounded-full bg-emerald-500/10 px-2 py-0.5 text-9 font-semibold text-status-success-text uppercase">
-              {measured ? measured.coherenceTier : 'no reading'}
-            </span>
+            <p className="text-10 text-slate-400">
+              {isCompleted
+                ? t('s61.coherence.stat.elapsed.finished')
+                : isRunning
+                  ? t('s61.coherence.stat.elapsed.running')
+                  : t('s61.coherence.stat.elapsed.paused')}
+            </p>
           </div>
 
           <div className="space-y-1">
-            <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
-              <Zap className="h-3.5 w-3.5 text-indigo-400" /> Cognitive Readiness
+            <span className="text-11 font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1">
+              <Zap className="h-3.5 w-3.5 text-indigo-400" /> {t('s61.coherence.stat.taps')}
             </span>
-            <p className="text-lg font-bold text-indigo-300">
-              {measured ? `${measured.cognitiveReadinessScore}/100` : '—'}
-            </p>
+            <p className="text-lg font-bold text-indigo-300">{pulseIbis.length}</p>
             <button
               type="button"
               onClick={handlePulseTap}
               className="inline-flex items-center gap-1 rounded bg-white/10 px-2 py-0.5 text-10 font-medium text-slate-200 hover:bg-white/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             >
-              <span>Tap Pulse</span>
+              <span>{t('s61.coherence.tap')}</span>
             </button>
           </div>
         </div>
@@ -481,22 +464,13 @@ export function BreathingCoherenceStudio({
                 <CheckCircle2 className="h-8 w-8 text-status-success-text shrink-0" />
                 <div>
                   <h3 className="text-sm font-bold text-white">
-                    Pre-Study Resonance Priming Complete!
+                    {t('s61.coherence.complete.title')}
                   </h3>
                   <p className="text-xs text-emerald-200/90 leading-relaxed">
-                    {measured ? (
-                      <>
-                        Your vagal tone is activated and cardiac coherence is at{' '}
-                        {Math.round(measured.coherenceRatio * 100)}%. Your prefrontal working memory
-                        bandwidth is primed.
-                      </>
-                    ) : (
-                      <>
-                        The breathing session finished, but no pulse was tapped, so there is no heart
-                        rate, coherence ratio or readiness score to report for it. Tap Pulse a few
-                        times during a session to measure one.
-                      </>
-                    )}
+                    {t('s61.coherence.complete.body', {
+                      min: Math.round(targetDurationSeconds / 60),
+                      rate: BREATHING_PROTOCOLS[protocol].breathsPerMinute.toFixed(1),
+                    })}
                   </p>
                 </div>
               </div>
@@ -507,7 +481,7 @@ export function BreathingCoherenceStudio({
                   onClick={onNavigateToReview}
                   className="flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-lg shadow-emerald-500/20"
                 >
-                  <span>Launch Review</span>
+                  <span>{t('s61.coherence.complete.review')}</span>
                   <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
                 </button>
               )}
@@ -519,11 +493,17 @@ export function BreathingCoherenceStudio({
         <div className="relative z-10 mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-t border-white/10 pt-4">
           {/* Progress Bar & Countdown */}
           <div className="space-y-1.5 sm:w-1/2">
-            <div className="flex justify-between text-xs text-faint">
-              <span>Session Progress</span>
+            <div className="flex justify-between text-xs text-slate-300">
+              <span>{t('s61.coherence.progress')}</span>
               <span className="font-semibold text-white">
-                {Math.floor(remainingSeconds / 60)}:{String(remainingSeconds % 60).padStart(2, '0')}{' '}
-                remaining
+                {/* The clock is isolated LTR: inside an Arabic sentence bidi reads "1:59" as
+                    "59:1", because the colon between two digit runs is a neutral character. */}
+                <bdi dir="ltr">
+                  {t('s61.coherence.remaining', {
+                    m: Math.floor(remainingSeconds / 60),
+                    s: String(remainingSeconds % 60).padStart(2, '0'),
+                  })}
+                </bdi>
               </span>
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
@@ -539,11 +519,11 @@ export function BreathingCoherenceStudio({
             <button
               type="button"
               onClick={resetSession}
-              title="Reset Session"
-              className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95"
+              title={t('s61.coherence.reset.title')}
+              className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-semibold text-slate-200 hover:bg-white/10 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>Reset</span>
+              <span>{t('s61.coherence.reset')}</span>
             </button>
 
             <button
@@ -559,12 +539,12 @@ export function BreathingCoherenceStudio({
               {isRunning ? (
                 <>
                   <Square className="h-3.5 w-3.5 fill-current" />
-                  <span>Pause</span>
+                  <span>{t('s61.coherence.pause')}</span>
                 </>
               ) : (
                 <>
                   <Play className="h-3.5 w-3.5 fill-current" />
-                  <span>{isCompleted ? 'Repeat Priming' : 'Begin Resonance'}</span>
+                  <span>{isCompleted ? t('s61.coherence.repeat') : t('s61.coherence.begin')}</span>
                 </>
               )}
             </button>

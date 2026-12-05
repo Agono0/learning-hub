@@ -80,12 +80,12 @@ export interface SearchPageState {
 export function searchKey(query: string, scope: string): string {
   return JSON.stringify([query.trim().slice(0, 200), scope])
 }
-export function scopeLabel(scope: string, t?: Translator): string {
+export function scopeLabel(scope: string, t?: Translator['t']): string {
   const key = SCOPE_LABEL_KEYS[scope]
   if (t && key) return t(key)
   return SCOPE_LABELS[scope] ?? scope
 }
-export function searchScopeLabel(scope: string, t?: Translator): string {
+export function searchScopeLabel(scope: string, t?: Translator['t']): string {
   if (scope === 'all') return t ? t('search.scope.all-kinds') : 'All kinds overview'
   const key = SCOPE_LABEL_KEYS[scope]
   if (t && key) return t(key)

@@ -12,8 +12,11 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   ENV_VARS,
+  GITHUB_COMMITTER,
   REQUIRED,
+  commitProblems,
   identityProblem,
+  isPlaceholderEmail,
   identitySource,
   parseIdent,
 } from './check-commit-identity.mjs'
@@ -88,7 +91,8 @@ test('identitySource names only the variables that are set', () => {
 test('passes a clone that carries the repo identity', () => {
   const result = check(clone())
   assert.equal(result.status, 0)
-  assert.match(result.stdout, new RegExp(`${REQUIRED.name} <${REQUIRED.email}>`))
+  // The email holds a `+`, which a RegExp would read as a quantifier, so compare as text.
+  assert.ok(result.stdout.includes(`${REQUIRED.name} <${REQUIRED.email}>`))
 })
 
 test('fails a clone whose config is the phantom, and says to run git config', () => {
@@ -144,7 +148,7 @@ test('reports a commit already in the range, and passes a clean range', () => {
   assert.equal(clean.status, 0)
   const dirty = check(dir, {}, ['--range', `${first}..HEAD`])
   assert.equal(dirty.status, 1)
-  assert.match(dirty.stderr, /1 commit\(s\) in .* carry an identity that is not/)
+  assert.match(dirty.stderr, /1 of 1 commit\(s\) in .* fail/)
   assert.match(dirty.stderr, /author "Ahmed <ahmed@users\.noreply\.github\.com>"/)
 })
 
@@ -162,4 +166,184 @@ test('refuses a wrong identity with no environment variable able to turn it off'
   assert.match(result.stderr, /author would be "Ahmed </)
   assert.doesNotMatch(result.stderr, /LH_ALLOW_ANY_IDENTITY/)
   assert.doesNotMatch(result.stdout, /skipped/)
+})
+
+/** Commit an empty change under exactly this author and committer pair. */
+function commitAs(dir, name, email, message) {
+  execFileSync('git', ['commit', '-q', '--allow-empty', '-m', message], {
+    cwd: dir,
+    env: {
+      ...process.env,
+      GIT_AUTHOR_NAME: name,
+      GIT_AUTHOR_EMAIL: email,
+      GIT_COMMITTER_NAME: name,
+      GIT_COMMITTER_EMAIL: email,
+    },
+  })
+}
+
+const head = (dir) =>
+  execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim()
+
+test('fails the owner noreply email under a sandbox name, so the address alone proves nothing', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const base = head(dir)
+  commitAs(dir, 'Instinct Agent', REQUIRED.email, 'right email, sandbox name')
+  const result = check(dir, {}, ['--range', `${base}..HEAD`])
+  assert.equal(result.status, 1)
+  assert.match(
+    result.stderr,
+    /author "Instinct Agent <100796146\+Agono0@users\.noreply\.github\.com>"/,
+  )
+  assert.match(result.stderr, /Expected: author/)
+})
+
+test('fails a placeholder email under the owner name', () => {
+  for (const email of [
+    'agent@instinct.com',
+    'agent@instinct.local',
+    'agent@local',
+    'noreply@instinct.invalid',
+  ]) {
+    const dir = clone()
+    commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+    const base = head(dir)
+    commitAs(dir, REQUIRED.name, email, 'owner name, placeholder email')
+    const result = check(dir, {}, ['--range', `${base}..HEAD`])
+    assert.equal(result.status, 1, email)
+    assert.match(result.stderr, new RegExp(`${REQUIRED.name} <${email.replace(/\./g, '\\.')}>`))
+  }
+})
+
+test('fails the old Agono-TOKENMAXXING placeholder even though it shares the noreply handle', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const base = head(dir)
+  commitAs(dir, 'Agono-TOKENMAXXING', 'Agono0@users.noreply.github.com', 'old placeholder')
+  assert.equal(check(dir, {}, ['--range', `${base}..HEAD`]).status, 1)
+})
+
+test('fails a merge commit even when every identity on it and its parents is the owner', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const base = head(dir)
+  const trunk = execFileSync('git', ['branch', '--show-current'], {
+    cwd: dir,
+    encoding: 'utf8',
+  }).trim()
+  execFileSync('git', ['checkout', '-q', '-b', 'side'], { cwd: dir })
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'side work')
+  execFileSync('git', ['checkout', '-q', trunk], { cwd: dir })
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'trunk work')
+  execFileSync('git', ['merge', '-q', '--no-ff', '-m', 'merge side', 'side'], {
+    cwd: dir,
+    env: {
+      ...process.env,
+      GIT_AUTHOR_NAME: REQUIRED.name,
+      GIT_AUTHOR_EMAIL: REQUIRED.email,
+      GIT_COMMITTER_NAME: REQUIRED.name,
+      GIT_COMMITTER_EMAIL: REQUIRED.email,
+    },
+  })
+  const result = check(dir, {}, ['--range', `${base}..HEAD`])
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /1 merge commit\(s\)/)
+  assert.match(result.stderr, /squash-only/)
+  assert.doesNotMatch(result.stderr, /commit\(s\) in .* fail/)
+})
+
+test('passes a linear range of owner commits and says no merge commit is in it', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const base = head(dir)
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'one')
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'two')
+  const result = check(dir, {}, ['--range', `${base}..HEAD`])
+  assert.equal(result.status, 0)
+  assert.match(result.stdout, /no merge commit/)
+})
+
+test('an empty range says it checked nothing and claims nothing about identities', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const result = check(dir, {}, ['--range', 'HEAD..HEAD'])
+  assert.equal(result.status, 0)
+  assert.match(result.stdout, /0 commits checked in HEAD\.\.HEAD/)
+  assert.doesNotMatch(result.stdout, /author is|carries/)
+})
+
+test('the placeholder list holds the audited emails and the agent@local family', () => {
+  for (const email of [
+    'agent@instinct.com',
+    'agent@instinct.local',
+    'agent@instinct.invalid',
+    'noreply@instinct.invalid',
+    'anyone@instinct.invalid',
+    'agent@local',
+    'Agent@Local',
+  ]) {
+    assert.equal(isPlaceholderEmail(email), true, email)
+  }
+  assert.equal(isPlaceholderEmail(REQUIRED.email), false)
+  assert.equal(isPlaceholderEmail(GITHUB_COMMITTER.email), false)
+})
+
+test('a placeholder email is its own reason, separate from the exact-pair mismatch', () => {
+  const owner = { name: REQUIRED.name, email: REQUIRED.email }
+  const reasons = commitProblems({
+    author: owner,
+    committer: { name: REQUIRED.name, email: 'agent@instinct.local' },
+  })
+  assert.ok(
+    reasons.some((reason) =>
+      /committer email "agent@instinct\.local" is a placeholder/.test(reason),
+    ),
+  )
+  assert.deepEqual(commitProblems({ author: owner, committer: owner }), [])
+})
+
+test('accepts GitHub as committer on an owner-authored commit, and nowhere else', () => {
+  const owner = { name: REQUIRED.name, email: REQUIRED.email }
+  assert.deepEqual(commitProblems({ author: owner, committer: GITHUB_COMMITTER }), [])
+  assert.notDeepEqual(commitProblems({ author: GITHUB_COMMITTER, committer: owner }), [])
+})
+
+test('passes a range that includes a squashed main commit with GitHub as committer', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const base = head(dir)
+  execFileSync('git', ['commit', '-q', '--allow-empty', '-m', 'squashed (#1)'], {
+    cwd: dir,
+    env: {
+      ...process.env,
+      GIT_AUTHOR_NAME: REQUIRED.name,
+      GIT_AUTHOR_EMAIL: REQUIRED.email,
+      GIT_COMMITTER_NAME: GITHUB_COMMITTER.name,
+      GIT_COMMITTER_EMAIL: GITHUB_COMMITTER.email,
+    },
+  })
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'own work')
+  const result = check(dir, {}, ['--range', `${base}..HEAD`])
+  assert.equal(result.status, 0)
+  assert.match(result.stdout, /2 commit\(s\) checked/)
+})
+
+test('fails an owner-authored commit whose committer is a placeholder', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const base = head(dir)
+  execFileSync('git', ['commit', '-q', '--allow-empty', '-m', 'x'], {
+    cwd: dir,
+    env: {
+      ...process.env,
+      GIT_AUTHOR_NAME: REQUIRED.name,
+      GIT_AUTHOR_EMAIL: REQUIRED.email,
+      GIT_COMMITTER_NAME: 'Instinct Agent',
+      GIT_COMMITTER_EMAIL: 'agent@instinct.com',
+    },
+  })
+  const result = check(dir, {}, ['--range', `${base}..HEAD`])
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /committer email "agent@instinct\.com" is a placeholder/)
 })

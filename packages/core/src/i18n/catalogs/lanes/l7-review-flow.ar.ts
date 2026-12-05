@@ -14,7 +14,8 @@ export const ar: Record<string, string> = {
   'l7.review.setup.criterion': 'معيار الاسترجاع',
   'l7.review.setup.criterion.hint': '(استدعاءات صحيحة بعد الغلطة)',
   'l7.review.setup.criterion.one': 'استدعاء تحقّق واحد',
-  'l7.review.setup.criterion.many': '{count} استدعاءات صحيحة متباعدة',
+  'l7.review.setup.criterion.many':
+    '{count, plural, zero {لا استدعاءات صحيحة متباعدة} one {استدعاء صحيح متباعد واحد} two {استدعاءان صحيحان متباعدان} few {# استدعاءات صحيحة متباعدة} many {# استدعاءً صحيحًا متباعدًا} other {# استدعاء صحيح متباعد}}',
   'l7.review.setup.successive':
     'التعلّم المتتابع: الكارت اللي بتغلط فيه بيرجع تاني بفواصل لحد ما تستدعيه صح بالعدد ده (Rawson و Dunlosky 2011).',
   'l7.review.speedDrill.body':
@@ -125,7 +126,7 @@ export const ar: Record<string, string> = {
   'l7.review.breathing.dialogTitle': 'تمرين التنفّس',
   'l7.review.breathing.dialogDesc': 'تنفّس 0.1 هرتز قبل المراجعة أو بين الجلسات',
   'l7.review.breathing.close': 'اقفل وارجع للمراجعة',
-  'l7.review.endSession': 'انهي الجلسة',
+  'l7.review.endSession': 'أنهِ الجلسة',
   'l7.review.confidence': 'الثقة',
   'l7.review.sure': 'متأكد',
   'l7.review.unsure': 'مش متأكد',
@@ -143,6 +144,7 @@ export const ar: Record<string, string> = {
     '{count} فاتوك — معروضين الأول، مع التقييم اللي حطيته. وبعدهم اللي اتذكروا كويس.',
   'l7.review.recap.more': '+{count} كارت كمان في الجلسة دي',
   'l7.review.recap.relearn': 'إعادة تعلّم',
+  'l7.review.energy.short': 'طاقة',
   'l7.review.energy.title': 'طاقة الجلسة — الغلط بينشّفها',
   'l7.review.energy.aria': 'الطاقة: {energy} من {max} — الغلط بينشّفها',
   'l7.review.alternate': 'صياغة تانية ({index}/{total})',
@@ -288,6 +290,10 @@ export const ar: Record<string, string> = {
   'l7.study.chooseCards': 'اختار الكروت',
   'l7.study.deck': 'المجموعة',
   'l7.study.allDecks': 'كل المجموعات',
+  'l7.study.decks.failed': 'قائمة المجموعات ما اتحمّلتش، فالجلسة دي هتبحث في كل المجموعات بس.',
+  'l7.study.decks.retry': 'جرّب تاني',
+  'l7.study.decks.none': 'لسه مفيش مجموعات عندك، فالجلسة دي هتبحث في كل الكروت.',
+  'l7.study.decks.manage': 'اعمل مجموعة',
   'l7.study.tags': 'الوسوم (كل واحد لازم يتطابق)',
   'l7.study.tagsPlaceholder': 'أحياء، الفصل-3',
   'l7.study.minLapses': 'على الأقل كده غلطات',

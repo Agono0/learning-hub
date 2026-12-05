@@ -1,4 +1,5 @@
 export const ar: Record<string, string> = {
+  'account.title': 'الحساب',
   'principal.handle.label': 'المعرّف',
   'principal.handle.help': 'من ٣ إلى ٣٢ حرفًا أو رقمًا أو شرطة سفلية. فريد داخل مساحة العمل.',
   'principal.handle.checking': 'جارٍ التحقق من الإتاحة…',

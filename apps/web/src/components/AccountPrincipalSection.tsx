@@ -11,6 +11,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, Callout, TextField } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useStoredSetting } from '@/lib/settings-store'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -46,6 +47,7 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
   const [handle, setHandle] = useState('')
   const [email, setEmail] = useState('')
   const [handleState, setHandleState] = useState<HandleState>('idle')
+  const [checkError, setCheckError] = useState<unknown>(null)
   const [saved, setSaved] = useState<'handle' | 'email' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<'handle' | 'email' | null>(null)
@@ -54,6 +56,7 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
   const check = useCallback(
     (value: string) => {
       if (timer.current) clearTimeout(timer.current)
+      setCheckError(null)
       if (value.trim().length < 3) {
         setHandleState('idle')
         return
@@ -65,7 +68,10 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
           `/api/me/handle-available?handle=${encodeURIComponent(value)}&workspaceId=${encodeURIComponent(scope)}`,
         )
           .then((body) => setHandleState(body.available === false ? 'taken' : 'available'))
-          .catch(() => setHandleState('idle'))
+          .catch((e) => {
+            setHandleState('idle')
+            setCheckError(e)
+          })
       }, 300)
     },
     [scope],
@@ -136,6 +142,13 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
           </Button>
           {saved === 'handle' ? <span role="status">{t('principal.handle.saved')}</span> : null}
         </div>
+        {checkError ? (
+          <LocalizedLoadFailure
+            error={checkError}
+            what={t('principal.handle.label')}
+            onRetry={() => check(handle)}
+          />
+        ) : null}
       </div>
       <div className="grid gap-2">
         <TextField

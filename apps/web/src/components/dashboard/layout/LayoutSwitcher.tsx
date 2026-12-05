@@ -16,7 +16,12 @@ import { Check, ChevronDown, Copy, LayoutTemplate, Pencil, RotateCcw, Trash2 } f
 import { focusAfterDeletion } from '@learning-hub/core/platform-accessibility'
 import { Button, TextField } from '@/ui'
 import { cx } from '@/ui/cx'
-import { duplicateName, freeName, templateChoices, type LayoutSummaryRow } from '@/lib/layout-switcher'
+import {
+  duplicateName,
+  freeName,
+  templateChoices,
+  type LayoutSummaryRow,
+} from '@/lib/layout-switcher'
 import '../dashboard-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
@@ -219,9 +224,14 @@ export function LayoutSwitcher({
                   <Check className="ms-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />
                 ) : null}
               </span>
-              <span className="shrink-0 text-11 text-tertiary">
-                {t('designer.layout.switcher.items', { n: layout.items })}
-              </span>
+              {/* A row from a server that predates the count, or any row built without one, used
+                  to throw inside the plural formatter during render and blank the whole page: a
+                  missing number took the dashboard down instead of the count going missing. */}
+              {Number.isFinite(layout.items) ? (
+                <span className="shrink-0 text-11 text-tertiary">
+                  {t('designer.layout.switcher.items', { n: layout.items })}
+                </span>
+              ) : null}
             </button>
           </li>
         ))}
@@ -353,7 +363,10 @@ export function LayoutSwitcher({
   )
 
   return (
-    <div ref={wrap} className="relative">
+    // min-w-0 lets this wrapper shrink as a flex item. Without it the wrapper took its content
+    // width, so the trigger's max-w-full resolved against a box already wider than the phone row
+    // and the page scrolled sideways (#2240).
+    <div ref={wrap} className="relative min-w-0 max-w-full">
       <button
         ref={trigger}
         type="button"
@@ -369,10 +382,13 @@ export function LayoutSwitcher({
             setOpen(true)
           }
         }}
-        className="btn-ghost inline-flex min-h-[44px] max-w-[14rem] items-center gap-1.5"
+        className="btn-ghost inline-flex min-h-[44px] min-w-0 max-w-full items-center gap-1.5 sm:max-w-[14rem]"
       >
         <LayoutTemplate className="h-4 w-4 shrink-0" aria-hidden />
-        <span className="truncate">{currentLabel}</span>
+        {/* min-w-0 is what lets the label shrink: without it a flex child keeps its content width,
+            so a long dashboard name grew the button and pushed the page sideways instead of
+            ellipsising inside the row. */}
+        <span className="min-w-0 truncate">{currentLabel}</span>
         <ChevronDown
           className={cx(
             'h-3.5 w-3.5 shrink-0 opacity-60 transition-transform',

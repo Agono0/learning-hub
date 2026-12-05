@@ -136,11 +136,16 @@ export function resolveTeachingConfig(input: TeachingResolutionInput = {}): Teac
 
 /** The value of every field, without provenance — what the pipeline actually acts on. */
 export function teachingConfigValues(resolution: TeachingResolution): TeachingConfig {
-  const out = {} as TeachingConfig
-  for (const key of TEACHING_CONFIG_FIELDS) {
-    ;(out as Record<string, unknown>)[key] = resolution.config[key].value
+  const { config } = resolution
+  // Written field by field so the compiler checks that every TeachingConfig field is read.
+  return {
+    order: config.order.value,
+    sessionLimit: config.sessionLimit.value,
+    recognitionAllowed: config.recognitionAllowed.value,
+    newItemPolicy: config.newItemPolicy.value,
+    newItemsPerSession: config.newItemsPerSession.value,
+    targetAccuracy: config.targetAccuracy.value,
   }
-  return out
 }
 
 const FIELD_WORDS: Record<keyof TeachingConfig, string> = {

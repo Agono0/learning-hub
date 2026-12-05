@@ -150,7 +150,7 @@ export const GET = withRoute(async (req: Request) => {
   if (!url.searchParams.has('limit')) limit = teachingConfig.sessionLimit
   // Retrieval effort (Rowland 2014): a course may leave multiple-choice cards out entirely, which
   // is a selection change rather than a presentation one, so it belongs in the query.
-  if (!teachingConfig.recognitionAllowed) filters.push(notInArray(cards.format, RECOGNITION_FORMATS))
+  if (!teachingConfig.recognitionAllowed) filters.push(notInArray(cards.type, RECOGNITION_FORMATS))
 
   // Explicit card list (exam-prep days): the learner picked these cards, so the due window and
   // buildSession are skipped. Eligibility is NOT: the deck/course scope above, suspended and
@@ -513,11 +513,11 @@ const WORD_FORMATS = new Set(['basic', 'cloze', 'typein', 'grammar', 'matching']
  * a session with nothing recognisable reports `unknown` — which interleaves, because the overall
  * effect favours interleaving.
  */
-function materialOf(rows: { format?: string | null }[]): TeachingMaterial {
+function materialOf(rows: { type?: string | null }[]): TeachingMaterial {
   let words = 0
   let problems = 0
   for (const row of rows) {
-    const format = row.format ?? ''
+    const format = row.type ?? ''
     if (WORD_FORMATS.has(format)) words += 1
     else if (format) problems += 1
   }

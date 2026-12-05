@@ -1,3 +1,4 @@
+import { normalizePageTarget } from './normalize'
 import { buildTree, toBlockMap, type Block, type TreeNode } from '../blocks/tree'
 import { sortSiblings } from '../blocks/order'
 import { toPlainText } from '../blocks/text'
@@ -29,15 +30,7 @@ export interface PageAlias {
   pageId: string
   alias: string
 }
-export function normalizePageTarget(text: string): string {
-  return text
-    .normalize('NFKC')
-    .replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g, '')
-    .replace(/[أإآٱ]/g, 'ا')
-    .trim()
-    .replace(/\s+/g, ' ')
-    .toLocaleLowerCase('en')
-}
+export { normalizePageTarget } from './normalize'
 export type TargetResolution =
   { status: 'resolved'; page: Page } | { status: 'ambiguous' | 'unresolved' }
 /** Ambiguous titles never pick an arbitrary page. Cross-workspace pages are invisible. */

@@ -316,8 +316,13 @@ export default function StudyTimerPage() {
                 value={work}
                 onChange={(e) => setWork(e.target.value)}
               />
+              {/* The field is not dead weight: it sets the length of every break the timer runs.
+                  What it does not do is travel with the session — `study_sessions` has no break
+                  column — so the finished row cannot say what rhythm it was run at. Saying that
+                  here is the honest interim, until the record carries it (#2698). */}
               <TextField
                 label={t('l6.studyTimer.breakField')}
+                hint={t('l6.studyTimer.breakHelp')}
                 type="number"
                 inputMode="numeric"
                 min={BREAK_LIMITS.minBreak}

@@ -89,7 +89,6 @@ export function SubscriptionSection({ workspaceId }: { workspaceId?: string }) {
     onSuccess: () => {
       setResult(null)
       setNeedsProof(false)
-      setPending(null)
       void query.refetch()
     },
     onError: (error: unknown) => {
@@ -129,7 +128,7 @@ export function SubscriptionSection({ workspaceId }: { workspaceId?: string }) {
 
   return (
     <Panel title={t.t('s6l.billing.sectionTitle')} icon={<CalendarClock className="h-4 w-4" />}>
-      {row === null || view.line === null ? (
+      {row == null || view.line == null ? (
         <p className="text-sm text-secondary">{t.t('s6l.billing.noRenewal')}</p>
       ) : (
         <div className="space-y-2">

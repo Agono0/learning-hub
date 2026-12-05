@@ -403,6 +403,7 @@ import * as templatesPackExport from '../server/handlers/templates/pack/export/r
 import * as backupRun from '../server/handlers/backup/run/route'
 import * as backupWorkspace from '../server/handlers/backup/workspace/route'
 import * as backupSchedule from '../server/handlers/backup/schedule/route'
+import * as backupDue from '../server/handlers/backup/due/route'
 import * as backupHealth from '../server/handlers/backup/health/route'
 import * as backupRestorePlan from '../server/handlers/backup/restore-plan/route'
 import * as pagesGraphInsights from '../server/handlers/pages/graph/insights/route'
@@ -583,6 +584,7 @@ import * as curriculumTeaching from '../server/handlers/curriculum/teaching/rout
 import * as curriculumAccommodations from '../server/handlers/curriculum/accommodations/route'
 import * as curriculumCourseLifecycle from '../server/handlers/curriculum/course-lifecycle/route'
 import * as courseByIdRoute from '../server/handlers/courses/[id]/route'
+import * as coursesTeachingRoute from '../server/handlers/courses/teaching/route'
 import * as curriculumEnrolments from '../server/handlers/curriculum/enrolments/route'
 import * as curriculumCourses from '../server/handlers/curriculum/courses/route'
 import * as curriculumCourseIdOutline from '../server/handlers/curriculum/courses/[id]/outline/route'
@@ -1292,6 +1294,7 @@ add('curriculum/teaching', curriculumTeaching)
 add('curriculum/accommodations', curriculumAccommodations)
 add('curriculum/course-lifecycle', curriculumCourseLifecycle)
 add('courses/[id]', courseByIdRoute)
+add('courses/teaching', coursesTeachingRoute)
 add('curriculum/courses', curriculumCourses)
 add('curriculum/courses/[id]/outline', curriculumCourseIdOutline)
 add('curriculum/courses/[id]/outline/preview', curriculumCourseIdOutlinePreview)
@@ -1570,6 +1573,7 @@ add('templates/pack/export', templatesPackExport)
 add('backup/run', backupRun)
 add('backup/workspace', backupWorkspace)
 add('backup/schedule', backupSchedule)
+add('backup/due', backupDue)
 add('backup/health', backupHealth)
 add('backup/restore-plan', backupRestorePlan)
 

@@ -70,19 +70,20 @@ export function SelfRegulatedLearningStudio() {
 
   // Forethought state
   const [goalOrientation, setGoalOrientation] = useState<GoalOrientation>('mastery_approach')
-  const [goalStatement, setGoalStatement] = useState<string>(
-    'Master Raft consensus verification by exhaustively checking ElectionSafety invariants.',
-  )
+  // Starts empty on purpose: the studio is the reader's, and a pre-filled goal is a stranger's
+  // sentence presented as theirs. The placeholder says what to write instead.
+  const [goalStatement, setGoalStatement] = useState<string>('')
 
   // Performance state
   const [completedCheckpointIds, setCompletedCheckpointIds] = useState<Set<string>>(new Set())
 
   // Self-Reflection state
   const [selectedAttributionId, setSelectedAttributionId] = useState<string | null>(null)
-  const [selfEvalScore, setSelfEvalScore] = useState<number>(0.85)
-  const [adaptivePlan, setAdaptivePlan] = useState<string>(
-    'In the next cycle, construct adversarial partition scenarios before running model checks.',
-  )
+  // Null until the reader rates themselves: 0.85 was a default that printed as their own score.
+  const [selfEvalScore, setSelfEvalScore] = useState<number | null>(null)
+  // Empty for the same reason as the goal statement: the adaptive plan is the reader's inference
+  // about their own next cycle, not one the app can write for them.
+  const [adaptivePlan, setAdaptivePlan] = useState<string>('')
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const uiLocale = useStoredSetting<string>('language.locale')
@@ -111,12 +112,14 @@ export function SelfRegulatedLearningStudio() {
     const gas = calculateGoalAttainmentScale(
       volitionalScore,
       chosenAttr?.controllability === 'controllable',
-      selfEvalScore,
+      // The scale needs a number; the cycle cannot be completed without a real rating, so this
+      // placeholder never reaches a saved record.
+      selfEvalScore ?? 0,
     )
 
     const isForethoughtComplete = hasSpecificGoal
     const isPerformanceComplete = completedCheckpointIds.size >= 1
-    const isReflectionComplete = selectedAttributionId !== null
+    const isReflectionComplete = selectedAttributionId !== null && selfEvalScore !== null
 
     let completedPhases = 0
     if (isForethoughtComplete) completedPhases++
@@ -248,7 +251,7 @@ export function SelfRegulatedLearningStudio() {
           goalStatement,
           checkpointIds: [...completedCheckpointIds],
           attributionId: selectedAttributionId,
-          selfEvaluationScore: selfEvalScore,
+          selfEvaluationScore: selfEvalScore ?? 0,
           adaptivePlan,
         }),
       )
@@ -719,7 +722,7 @@ export function SelfRegulatedLearningStudio() {
                   Self-Evaluation against COPES Standard:
                 </span>
                 <span className="font-mono text-strong font-bold">
-                  {Math.round(selfEvalScore * 100)}%
+                  {selfEvalScore === null ? 'Not rated' : `${Math.round(selfEvalScore * 100)}%`}
                 </span>
               </div>
 
@@ -728,7 +731,7 @@ export function SelfRegulatedLearningStudio() {
                 min="0"
                 max="1"
                 step="0.05"
-                value={selfEvalScore}
+                value={selfEvalScore ?? 0}
                 onChange={(e) => setSelfEvalScore(parseFloat(e.target.value))}
                 className="w-full accent-indigo-600"
               />

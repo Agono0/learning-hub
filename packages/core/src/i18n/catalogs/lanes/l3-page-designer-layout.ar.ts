@@ -31,6 +31,7 @@ export const ar: Record<string, string> = {
   'designer.layout.draft.body': 'ما زالت مسودة من جلستك السابقة على هذا الجهاز.',
   'designer.layout.draft.restore': 'استعادة المسودة',
   'designer.layout.draft.dismiss': 'إخفاء',
+  'designer.layout.wrongDashboard': 'هذه المسودة تخص لوحة أخرى، لذلك لم تُحفظ هنا.',
   'designer.layout.shipped': 'اللوحة الافتراضية',
   'designer.layout.untitled': 'لوحة بلا اسم',
   'designer.layout.switcher.title': 'لوحات اليوم',

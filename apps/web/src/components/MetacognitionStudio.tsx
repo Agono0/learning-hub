@@ -72,7 +72,7 @@ type StudioTab =
 export function MetacognitionStudio({
   initialProblemBank = EPISTEMIC_CRUCIBLE_PROBLEMS,
   onExportCards,
-  locale = 'en',
+  locale,
 }: MetacognitionStudioProps) {
   const { t } = useAppTranslator(locale)
   const [session, setSession] = useState(() => new HypercorrectionSession(initialProblemBank))

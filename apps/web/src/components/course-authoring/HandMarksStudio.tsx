@@ -115,6 +115,11 @@ export function HandMarksStudio({
       <header>
         <h1 className="text-2xl font-bold">{t.t('a14.hand.title')}</h1>
         <p className="mt-1 max-w-prose text-sm opacity-80">{t.t('a14.hand.intro')}</p>
+        {/* The marks are browser-local by design (LMS-295/297/300). Until now the page never said so,
+            and an author who marked a syllabus on a laptop had no way to know the work stays there. */}
+        <p className="mt-1 max-w-prose text-sm opacity-80" data-testid="hand-local">
+          {t.t('a14.hand.local')}
+        </p>
       </header>
       {(view.kind === 'loading' || !ready) && view.kind === 'loading' && (
         <div data-testid="hand-loading" role="status" aria-live="polite" className="space-y-2">
@@ -184,6 +189,7 @@ function CourseMarks({
   )
   const counts = markCounts(marks)
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
   const lessons = useMemo(
     () => course.modules.flatMap((m) => m.lessons.map((l) => ({ slug: l.slug, title: l.title }))),
     [course],
@@ -198,8 +204,15 @@ function CourseMarks({
           onClick={() => {
             void navigator.clipboard
               ?.writeText(JSON.stringify(marks, null, 2))
-              .then(() => setCopied(true))
-              .catch(() => setCopied(false))
+              .then(() => {
+                setCopied(true)
+                setCopyFailed(false)
+              })
+              .catch(() => {
+                setCopied(false)
+                // A copy that failed says so: the label alone only ever reports success.
+                setCopyFailed(true)
+              })
           }}
         >
           {copied ? t.t('a14.hand.exported') : t.t('a14.hand.export')}
@@ -208,6 +221,13 @@ function CourseMarks({
       {saveFailed && (
         <Callout tone="warning">
           <span data-testid="hand-save-failed">{t.t('a14.hand.saveFailed')}</span>
+        </Callout>
+      )}
+      {copyFailed && (
+        <Callout tone="warning">
+          <span data-testid="hand-copy-failed" role="status">
+            {t.t('a14.hand.copyFailed')}
+          </span>
         </Callout>
       )}
       <IssueList t={t} issues={report.issues} />

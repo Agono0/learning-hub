@@ -81,7 +81,7 @@ const input =
  * What the panel shows when the server does not verify a course-staff session: the boundary, and no
  * mark, hold, release or schedule control at all.
  */
-export function ModerationBoundary({ locale = 'en' }: { locale?: string }) {
+export function ModerationBoundary({ locale }: { locale?: string }) {
   const t = useAppTranslator(locale)
   return (
     <Panel className="space-y-2 rounded-3xl" dir={t.dir}>
@@ -96,7 +96,7 @@ export function ModerationBoundary({ locale = 'en' }: { locale?: string }) {
 export function CourseModerationPanel({
   submissionId,
   assignmentId,
-  locale = 'en',
+  locale,
 }: {
   submissionId: number | null
   assignmentId: number | null

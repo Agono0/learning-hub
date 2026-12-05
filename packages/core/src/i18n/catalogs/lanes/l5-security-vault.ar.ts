@@ -204,6 +204,12 @@ export const ar: Record<string, string> = {
   'sessions.field.staySignedIn': 'ابقَ مسجّلًا على هذا الجهاز',
   'sessions.warn.minutes': 'تنتهي هذه الجلسة بعد {n} دقيقة إن لم تُستخدم.',
   'sessions.end.action': 'إنهاء الجلسة',
+  'sessions.end.confirmTitle': 'أنهِ هذه الجلسة؟',
+  'sessions.end.confirm':
+    'سيتم تسجيل خروج {device} عند طلبه التالي. لا شيء هنا يتراجع عن ذلك؛ الطريقة الوحيدة للعودة هي تسجيل الدخول من جديد.',
+  'sessions.end.confirmAction': 'أنهِها',
+  'sessions.end.cancel': 'أبقِها',
+  'sessions.authority.note': 'من يحق له إنهاء جلسة يقرره الخادم، لا هذه الشاشة.',
   'sessions.endAll.action': 'إنهاء الجلسات الأخرى ({n})',
   'sessions.endAll.confirmTitle': 'إنهاء الجلسات الأخرى؟',
   'sessions.endAll.confirm':
@@ -253,6 +259,12 @@ export const ar: Record<string, string> = {
     'كل ملفات مساحة العمل هذه أنهت فحصها. تظهر الملفات الجديدة هنا حتى تنتهي.',
   'quarantine.error.title': 'لم تُحمَّل الملفات المحتجزة',
   'quarantine.error.body': 'لم يتغيّر شيء. جرّب مرة أخرى.',
+  'quarantine.error.action': 'لم يتغيّر هذا الملف',
+  'health.marks.unknown.retry': 'أعد تحميل العلامات',
+  'health.marks.unknown.title': 'لم تُحمَّل العلامات المقبولة سابقًا',
+  'health.marks.unknown.body':
+    'لا تستطيع الصفحة معرفة المجموعات التي قبلتها سابقًا، لذا لن تقبل مرة أخرى حتى تُحمَّل القائمة. أعد التحميل للمحاولة.',
+  'health.error.marks': 'لم تُحمَّل العلامات المقبولة. أعد التحميل قبل القبول.',
   'quarantine.error.retry': 'أعد المحاولة',
   'quarantine.error.load': 'لم تُحمَّل الملفات المحتجزة.',
   'quarantine.scope.note':
@@ -344,6 +356,7 @@ export const ar: Record<string, string> = {
   'region.historyNone': 'لا فحوص حتى الآن.',
   'region.policy': 'تُحفظ المنطقة {days} يومًا ثم تُحذف. الفحص غير المجاب ينتظر {minutes} دقيقة.',
   'region.answer.me': 'كنت أنا',
+  'region.answer.closed': 'الفحص ده مش مستني إجابة خلاص، فمفيش حاجة تدوسها هنا.',
   'region.answer.notMe': 'لست أنا',
   'region.answer.kept': 'تم التأكيد. تستمر الجلسة من هنا.',
   'region.answer.ended': 'تنتهي الجلسة الآن، وتُعلَّم مشبوهة.',
@@ -614,6 +627,9 @@ export const ar: Record<string, string> = {
   'telemetry.nav': 'القياسات',
   'telemetry.error.title': 'تعذّرت قراءة السياسة',
   'telemetry.error.body': 'أعد المحاولة بعد قليل. لم يُرسل شيء في الأثناء.',
+  'residency.noWorkspace.title': 'لا مساحة عمل على هذا الجهاز بعد',
+  'residency.noWorkspace.body':
+    'يُختار موقع تخزين البيانات عند إنشاء مساحة العمل. أنشئ واحدة لتختار أين يعيش محتواها.',
   'residency.error.title': 'تعذّرت قراءة المنطقة',
   'residency.error.body': 'أعد المحاولة بعد قليل. لم يتغير شيء في المساحة.',
   'residency.create.open': 'مساحة جديدة',

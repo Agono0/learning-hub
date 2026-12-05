@@ -116,7 +116,7 @@ function TagDetailPageInner() {
     mutationFn: () =>
       apiSend(`/api/tasks-tags/${tagId}`, 'PATCH', { name: draft?.name, color: draft?.color }),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const deleteM = useMutation({
@@ -125,7 +125,7 @@ function TagDetailPageInner() {
       invalidate()
       router.push('/tasks/tags')
     },
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const tasks = useMemo(

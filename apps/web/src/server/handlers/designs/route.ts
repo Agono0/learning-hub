@@ -157,7 +157,6 @@ const postSchema = z.discriminatedUnion('action', [
   /** May this member use this design: the answer a client applies (rule 1). */
   z.object({
     action: z.literal('policy.decide'),
-    memberId: z.string().min(1),
     designId: z.string().min(1).nullable(),
     surfaceOverride: z.boolean(),
     contrast: z.enum(CONTRAST_LEVELS),
@@ -293,7 +292,7 @@ function importPayload(input: { doc: Record<string, unknown> | string }): Import
 }
 
 export const POST = withRoute(async (request: Request) => {
-  requirePrincipal(request)
+  const principal = requirePrincipal(request)
   const body = await readJson(request, postSchema)
   try {
     switch (body.action) {
@@ -418,8 +417,10 @@ export const POST = withRoute(async (request: Request) => {
       case 'policy.decide': {
         const store = getDesignPolicyStore()
         const stored = store?.read() ?? UNSTORED_DESIGN_POLICY
+        // The decision is answered for the signed-in person. An exception names a member, and a
+        // body field that named somebody else would answer about their exception, not the caller's.
         const decision = decide(stored.policy, stored.exceptions, {
-          memberId: body.memberId,
+          memberId: principal.actorId,
           designId: body.designId,
           surfaceOverride: body.surfaceOverride,
           contrast: body.contrast,

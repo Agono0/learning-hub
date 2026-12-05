@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { ar as fullArabic } from '../src/i18n/catalogs/ar'
 import { LANE_FILES } from '../src/i18n/catalogs/lanes/files'
 import { formatMessage, hasPlural, validateMessage } from '../src/i18n/plural'
 
 /**
  * Arabic count messages that were frozen in one grammatical form and now select on the count
- * (plural sweep, batch 1: the capture lanes; batch 2: l9 courses, social and tutor lanes; batch 3: l7 forms and site-nav; batch 4: l6 learning capture and reading lists). Each batch adds its keys here.
+ * (plural sweep, batch 1: the capture lanes; batch 2: l9 courses, social and tutor lanes; batch 3: l7 forms and site-nav; batch 4: l6 learning capture and reading lists; batch 5: the nine lanes planner, l11b, l6b, designer, designerPanels, focus, studios, template, vault). Each batch adds its keys here.
  */
 const SWEPT = [
   'l6.chunks.overdue',
@@ -262,11 +263,87 @@ const SWEPT = [
   'collab.presence.tabs',
   'collab.search.export.left-out',
   'collab.search.export.too-many',
+  's4l.audio-commute.graded',
+  's4l.audio-commute.scheduled',
+  's4l.audio-commute.gradeFailed',
+  's4l.audio-commute.tmrQueued',
+  'online.hub.library.downloads',
+  'search.results.see-all',
+  'diagnostics.integrity.confirm.one',
+  'l6.studyTimer.openFor.minutes',
+  'l6.studyTimer.openFor.hours',
+  'l6.studyTimer.openFor.days',
+  'l7.forms.responses.count.other',
+  'l7.forms.responses.count.one',
+  'l7.forms.responses.partial',
+  'l7.review.setup.criterion.many',
+  'designerPanels.widgets',
+  'designer.find.results',
+  'designer.history.config',
+  'designer.history.undid',
+  'designer.selection.count',
+  'designer.validation.saveBlocked',
+  'designerPanels.a11y.advisory',
+  'designerPanels.a11y.blocking',
+  'designerPanels.history.queue',
+  'designerPanels.lint.errors',
+  'designerPanels.lint.repaired',
+  'designerPanels.lint.warnings',
+  'designerPanels.print.pages',
+  'designerPanels.publishBlocked',
+  'focus.block.limit',
+  'focus.countdown.aria',
+  'focus.history.confirmRange',
+  'focus.history.minutes',
+  'focus.history.week',
+  'focus.wrapup.away',
+  'focus.wrapup.breaksLine',
+  'focus.wrapup.minutesValue',
+  'l11b.print.partial',
+  'l11b.replace.announce.ran',
+  'l11b.replace.ran',
+  'l11b.replace.run',
+  'l11b.selection.part.decks',
+  'l11b.selection.part.minLapses',
+  'l6b.nav.slot.marks',
+  'l6b.notes.notice.exported',
+  'l6b.progress.notice.exported',
+  'l6b.retention.skipped',
+  'l6b.selection.characters',
+  'l6b.selection.pieces',
+  'planner.day.blocksCount',
+  'planner.day.blocksCountOne',
+  'planner.day.closeDeferred',
+  'planner.day.closeFlagged',
+  'planner.day.closeReplanDone',
+  'planner.day.conflictBanner',
+  'planner.day.conflictUnresolved',
+  'planner.day.energyNeeds',
+  'planner.day.energyUnplaced',
+  'planner.day.windowDeferred',
+  'studios.dual.exportSuccess',
+  'studios.repr.cardsCount',
+  'studios.spatial.historyCount',
+  'template.multi.count',
+  'template.nav.deleteBreaks',
+  'template.pack.summary',
+  'template.readiness.blocked',
+  'template.release.more',
+  'template.save.too-large',
+  'template.transfer.copied',
+  'vault.erase.done',
+  'vault.file.deleteUsed',
+  'vault.files.orphansButton',
+  'vault.files.orphansTitle',
+  'vault.import.unresolved',
 ]
 
 const arabic = (key: string): string => {
   for (const lane of Object.values(LANE_FILES))
     if (lane.ar[key] !== undefined) return lane.ar[key] as string
+  // Messages that live in the base Arabic catalog rather than a lane file (focus.*, vault.*).
+  const base = (fullArabic as Record<string, unknown>)[key]
+  if (typeof base === 'string') return base
   throw new Error(`no Arabic for ${key}`)
 }
 const say = (key: string, n: number, extra: Record<string, string | number> = {}) => {
@@ -295,6 +372,56 @@ describe('swept Arabic count messages', () => {
     expect(say('l9.shared.lessons', 100)).toBe('100 درس')
     expect(say('l7.forms.paste.added', 11)).toBe('أُضيف 11 حقلًا.')
     expect(say('l7.forms.paste.added', 100)).toBe('أُضيف 100 حقل.')
+  })
+
+  it('agrees the noun in the twelve messages that had reached main unbaselined', () => {
+    expect(say('online.hub.library.downloads', 2)).toBe('تنزيلان')
+    expect(say('online.hub.library.downloads', 11)).toBe('11 تنزيلًا')
+    expect(say('online.hub.library.downloads', 100)).toBe('100 تنزيل')
+    expect(say('l7.forms.responses.count.other', 1)).toBe('رد مكتمل واحد')
+    expect(say('l7.forms.responses.count.one', 1)).toBe('رد مكتمل واحد')
+    expect(say('l7.forms.responses.count.other', 2)).toBe('ردان مكتملان')
+    expect(say('l7.forms.responses.count.other', 11)).toBe('11 ردًّا مكتملًا')
+    expect(say('l7.forms.responses.count.other', 100)).toBe('100 رد مكتمل')
+    expect(say('l6.studyTimer.openFor.hours', 2)).toBe('ساعتان')
+    expect(say('l6.studyTimer.openFor.days', 11)).toBe('11 يومًا')
+    expect(say('l6.studyTimer.openFor.days', 100)).toBe('100 يوم')
+    expect(say('search.results.see-all', 2, { scope: 'س' })).toBe('عرض النتيجتين في س')
+    expect(say('search.results.see-all', 11, { scope: 'س' })).toBe('عرض كل 11 نتيجة في س')
+    expect(say('diagnostics.integrity.confirm.one', 11, { check: 'ف' })).toBe(
+      'يصلح هذا 11 صفًّا وجدها الفحص: ف. لا يمكن التراجع.',
+    )
+    expect(say('l7.review.setup.criterion.many', 2)).toBe('استدعاءان صحيحان متباعدان')
+    expect(say('designerPanels.widgets', 3)).toBe('3 عناصر')
+  })
+
+  it('agrees the noun in the nine batch-5 lanes at 1, 2, 3, 11 and 100', () => {
+    expect(say('designerPanels.lint.errors', 1)).toBe('خطأ واحد')
+    expect(say('designerPanels.lint.errors', 2)).toBe('خطآن')
+    expect(say('designerPanels.lint.errors', 3)).toBe('3 أخطاء')
+    expect(say('designerPanels.lint.errors', 11)).toBe('11 خطأً')
+    expect(say('designerPanels.lint.errors', 100)).toBe('100 خطأ')
+    expect(say('planner.day.windowDeferred', 2, { date: 'غدًا' })).toBe('عنصران انتقلا إلى غدًا')
+    expect(say('planner.day.windowDeferred', 11, { date: 'غدًا' })).toBe('11 عنصرًا انتقلت إلى غدًا')
+    expect(say('planner.day.windowDeferred', 100, { date: 'غدًا' })).toBe('100 عنصر انتقلت إلى غدًا')
+    expect(say('planner.day.blocksCount', 2, { minutes: 30 })).toBe('كتلتان، 30 دقيقة مخططة')
+    expect(say('planner.day.blocksCountOne', 1, { minutes: 30 })).toBe('كتلة واحدة، 30 دقيقة مخططة')
+    expect(say('l6b.selection.characters', 2)).toBe('حرفان')
+    expect(say('l6b.selection.characters', 11)).toBe('11 حرفًا')
+    expect(say('l6b.selection.characters', 100)).toBe('100 حرف')
+    expect(say('focus.history.week', 2, { minutes: 50 })).toBe('هذا الأسبوع: 50 دقيقة في جلستين')
+    expect(say('focus.countdown.aria', 2)).toBe('يبدأ بعد ثانيتين')
+    expect(say('focus.countdown.aria', 5)).toBe('يبدأ بعد 5 ثوانٍ')
+    expect(say('template.pack.summary', 2, { name: 'أ', size: '1MB' })).toBe('أ، قالبان، 1MB')
+    expect(say('template.pack.summary', 11, { name: 'أ', size: '1MB' })).toBe('أ، 11 قالبًا، 1MB')
+    expect(say('vault.files.orphansButton', 2)).toBe('حذف ملفين غير مستخدمين')
+    expect(say('vault.files.orphansButton', 11)).toBe('حذف 11 ملفًا غير مستخدم')
+    expect(say('l11b.print.partial', 100, { shown: 12 })).toBe(
+      'أول 12 من 100 بطاقة؛ بقية المجموعة ليست على هذه الورقة',
+    )
+    expect(say('l11b.replace.ran', 2)).toBe('تم الاستبدال في بطاقتين')
+    expect(say('studios.repr.cardsCount', 2)).toBe('بطاقتان')
+    expect(say('l6b.nav.slot.marks', 3, { n: 4, kind: 'x' })).toBe('الموضع 4: 3 علامات، أغلبها x')
   })
 
   it('agrees the noun in the l6 lanes', () => {
@@ -409,5 +536,27 @@ describe('swept Arabic count messages', () => {
     )
     expect(say('collab.presence.tabs', 2)).toBe('علامتا تبويب')
     expect(say('collab.search.export.too-many', 2)).toContain('على صفين')
+  })
+  it('agrees the noun in the s4l audio-commute studio', () => {
+    expect(say('s4l.audio-commute.graded', 1)).toBe('قُيّمت بطاقة واحدة دون استخدام يديك.')
+    expect(say('s4l.audio-commute.graded', 2)).toBe('قُيّمت بطاقتان دون استخدام يديك.')
+    expect(say('s4l.audio-commute.graded', 11)).toBe('قُيّمت 11 بطاقةً دون استخدام يديك.')
+    expect(say('s4l.audio-commute.graded', 100)).toBe('قُيّمت 100 بطاقة دون استخدام يديك.')
+    expect(say('s4l.audio-commute.scheduled', 2)).toBe('جُدولت بطاقتان وفق FSRS')
+    expect(say('s4l.audio-commute.scheduled', 11)).toBe('جُدولت 11 بطاقةً وفق FSRS')
+    expect(say('s4l.audio-commute.scheduled', 100)).toBe('جُدولت 100 بطاقة وفق FSRS')
+    expect(say('s4l.audio-commute.gradeFailed', 2)).toBe(
+      'تعذّرت جدولة بطاقتين (ربما حُذفت البطاقتان؟)',
+    )
+    expect(say('s4l.audio-commute.gradeFailed', 11)).toBe(
+      'تعذّرت جدولة 11 بطاقةً (ربما حُذفت البطاقة؟)',
+    )
+    expect(say('s4l.audio-commute.gradeFailed', 100)).toBe(
+      'تعذّرت جدولة 100 بطاقة (ربما حُذفت البطاقة؟)',
+    )
+    expect(say('s4l.audio-commute.tmrQueued', 1)).toBe(
+      'أُضيفت بطاقة واحدة إلى إعادة النوم الليلة',
+    )
+    expect(say('s4l.audio-commute.tmrQueued', 100)).toBe('أُضيفت 100 بطاقة إلى إعادة النوم الليلة')
   })
 })

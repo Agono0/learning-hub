@@ -33,8 +33,6 @@ import {
   X,
   Zap,
   Volume2,
-  Keyboard,
-  ChevronDown,
 } from 'lucide-react'
 import type { CardContent, CardFormat, Confidence, Grade } from '@learning-hub/core/types'
 import {
@@ -264,25 +262,6 @@ const GRADES: { grade: Grade; labelKey: string; color: string }[] = [
   { grade: 4, labelKey: 'l7.review.grade.easy', color: 'bg-emerald-500 hover:bg-emerald-400' },
 ]
 
-/** Card-format names, translated. A format with no key falls back to its raw name. */
-const CARD_FORMAT_KEYS: Partial<Record<CardFormat, string>> = {
-  basic: 'l7.review.format.basic',
-  cloze: 'l7.review.format.cloze',
-  mcq: 'l7.review.format.mcq',
-  typein: 'l7.review.format.typein',
-  occlusion: 'l7.review.format.occlusion',
-  sketch: 'l7.review.format.sketch',
-  proof_step: 'l7.review.format.proof_step',
-  grammar: 'l7.review.format.grammar',
-  matching: 'l7.review.format.matching',
-  exercise: 'l7.review.format.exercise',
-}
-
-function formatLabel(t: (key: string) => string, type: CardFormat): string {
-  const key = CARD_FORMAT_KEYS[type]
-  return key ? t(key) : type
-}
-
 /** Front/prompt text of a card (voice review + the corrections restudy list). */
 function getCardVoicePrompt(card: { content: CardContent; reps?: number }): string {
   const prompt = pickCardPrompt(card)
@@ -484,6 +463,9 @@ function ReviewPageInner() {
   // A blocking notice means the learner cannot see the card, so no key may act on it (RVK-001.7).
   const keysBlocked = showWorkloadModal || generationModalOpen || coherenceModalOpen
 
+  /** Open the priming studio. The studio runs the pacer; nothing is stored from it. */
+  const openPriming = useCallback(() => setCoherenceModalOpen(true), [])
+
   useEffect(() => {
     try {
       setKeyHintsDismissed(window.localStorage.getItem(KEY_HINT_KEY) === '1')
@@ -641,7 +623,7 @@ function ReviewPageInner() {
       // A failed grade leaves the same card on screen, which looks like nothing happened at all:
       // the person hears it (assertive) and sees it (the reported failure).
       announce(keys.t('l7.review.announce.failed'), 'assertive')
-      reportWriteFailure(err, 'your grade')
+      reportWriteFailure(err, 'failure.what.grade')
     },
     onSuccess: (data, variables) => {
       if (!data.ok || !current) return
@@ -785,7 +767,7 @@ function ReviewPageInner() {
     },
     // The undo did not land, so the grade is still committed: say so instead of
     // letting the button look like it worked.
-    onError: (err) => reportWriteFailure(err, 'that undo'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.undo'),
   })
 
   const handleOralRecall = useCallback(async () => {
@@ -1259,7 +1241,7 @@ function ReviewPageInner() {
                     }`}
                   >
                     {d.emoji} {d.name}
-                    <span className="ms-2 text-xs text-tertiary">{t('l7.review.dueCount', { count: d.due })}</span>
+                    <span className="ms-2 text-xs text-tertiary">{d.due} due</span>
                   </button>
                 ))}
               </div>
@@ -1286,7 +1268,7 @@ function ReviewPageInner() {
                       >
                         {isSelected ? '✓ ' : ''}
                         {d.emoji} {d.name}
-                        <span className="ms-2 text-xs text-tertiary">{t('l7.review.dueCount', { count: d.due })}</span>
+                        <span className="ms-2 text-xs text-tertiary">{d.due} due</span>
                       </button>
                     )
                   })}
@@ -1360,9 +1342,9 @@ function ReviewPageInner() {
                     <SelectField
                       label={
                         <>
-                          {t('l7.review.setup.criterion')}{' '}
+                          Retrieval criterion{' '}
                           <span className="font-normal normal-case tracking-normal">
-                            {t('l7.review.setup.criterion.hint')}
+                            (correct recalls after a mistake)
                           </span>
                         </>
                       }
@@ -1372,23 +1354,22 @@ function ReviewPageInner() {
                       {Array.from({ length: MAX_SR_CRITERION }, (_, i) => i + 1).map((n) => (
                         <option key={n} value={n}>
                           {n} —{' '}
-                          {n === 1
-                            ? t('l7.review.setup.criterion.one')
-                            : t('l7.review.setup.criterion.many', { count: n })}
+                          {n === 1 ? 'one verification recall' : `${n} spaced correct recalls`}
                         </option>
                       ))}
                     </SelectField>
                     <p className="mt-2 text-xs text-tertiary">
-                      {t('l7.review.setup.successive')}
+                      Successive relearning: a failed card repeats (spaced) until it has been
+                      recalled correctly this many times (Rawson &amp; Dunlosky 2011).
                     </p>
                   </div>
                 </div>
                 {/* Speed Drill sub-panel (unchanged handlers) */}
-                <div className="rounded-lg border border-neutral-200 bg-(--hub-sunken) p-3 dark:border-(--hub-border)">
-                  <div className="mb-2 flex items-center justify-between">
+                <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) p-3 bg-neutral-50/50 dark:bg-neutral-900/30">
+                  <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <Zap className="h-4 w-4 text-status-warning-text" />
-                      <span className="text-sm font-medium">{t('l7.review.speedDrill')}</span>
+                      <span className="text-sm font-medium">⚡ Speed Drill Mode</span>
                     </div>
                     <button
                       type="button"
@@ -1402,7 +1383,10 @@ function ReviewPageInner() {
                       {speedDrillActive ? t('l7.review.enabled') : t('l7.review.disabled')}
                     </button>
                   </div>
-                  <p className="mb-2 text-xs text-tertiary">{t('l7.review.speedDrill.body')}</p>
+                  <p className="text-xs text-tertiary mb-2">
+                    Timed retrieval sprints (Kornell 2009): enforces rapid active recall before
+                    surface cues take over.
+                  </p>
                   {speedDrillActive && (
                     <div className="flex items-center gap-2 pt-1 border-t border-neutral-200 dark:border-(--hub-border) text-xs">
                       <span className="text-faint">{t('l7.review.timePerCard')}</span>
@@ -1470,7 +1454,7 @@ function ReviewPageInner() {
               className="text-xs flex items-center gap-1.5"
               onClick={() => setShowWorkloadModal(true)}
             >
-              <Sliders className="h-4 w-4 text-indigo-400" /> {t('l7.review.workload')}
+              <Sliders className="h-4 w-4 text-indigo-400" /> Workload &amp; Easy Days
             </Button>
             {digestStatus && <span className="text-xs text-faint">{digestStatus}</span>}
           </div>
@@ -1536,11 +1520,7 @@ function ReviewPageInner() {
               )}
             </div>
           </div>
-          {/* The action row used to be `flex gap-2` with no wrap, so at 390 the third
-              action (Dashboard) sat 99px outside the viewport: clipped, unreachable, and it
-              took the whole document sideways with it. It wraps now, and the exit is a kit
-              button like the other two instead of a one-off link. */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex gap-2">
             <Button
               variant="primary"
               onClick={() => {
@@ -1554,16 +1534,17 @@ function ReviewPageInner() {
             </Button>
             <Button
               variant="ghost"
+              className="flex items-center gap-1.5"
               onClick={() => setShowWorkloadModal(true)}
             >
               <Sliders className="h-4 w-4" /> {t('l7.review.summary.workloadForecast')}
             </Button>
-            <Link
+            <a
               href="/"
-              className="btn-ghost inline-flex items-center gap-1.5 [@media(pointer:coarse)]:min-h-11"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100 dark:text-secondary dark:hover:bg-(--hub-panel-2) [@media(pointer:coarse)]:min-h-11"
             >
               <Home className="h-4 w-4" /> {t('l7.review.dashboard')}
-            </Link>
+            </a>
           </div>
         </ClayPop>
         {/* Audit S5: per-card recap — the SessionResult[] collected during the
@@ -1576,54 +1557,52 @@ function ReviewPageInner() {
             <SessionRecap recap={recap} cardsById={cardsById} />
           </MotionSurface>
         )}
-        {/* Session insights: the cognitive-load meter, the calibration radar and the
-            calibration studio were three full panels stacked under the result, which made a
-            finished session a ~2100px scroll of telemetry after the one line the learner
-            came for. They are the same panels, behind one disclosure, closed by default. */}
-        {stats.total > 0 && (loadReadout || calibrationReport) && (
-          <details className="panel group/insights">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold [@media(pointer:coarse)]:min-h-11 [&::-webkit-details-marker]:hidden">
-              <span>{t('l7.review.summary.insights')}</span>
-              <ArrowRight className="h-4 w-4 text-tertiary transition-transform group-open/insights:rotate-180" />
-            </summary>
-            <div className="space-y-4 pt-4">
-              {loadReadout && (
-                <CognitiveLoadMeter
-                  totalLoad={loadReadout.totalLoad}
-                  zone={
-                    stats.accuracy >= 80
-                      ? 'optimal_flow'
-                      : stats.accuracy <= 55
-                        ? 'overload'
-                        : 'underload'
-                  }
-                  germaneLoad={loadReadout.germaneLoad}
-                  intrinsicLoad={loadReadout.intrinsicLoad}
-                  extraneousLoad={loadReadout.extraneousLoad}
-                  recommendation={
-                    stats.accuracy >= 80
-                      ? t('l7.review.load.optimal')
-                      : stats.accuracy <= 55
-                        ? t('l7.review.load.overload')
-                        : t('l7.review.load.moderate')
-                  }
-                />
-              )}
-              {calibrationReport && (
-                <MetacognitionRadar
-                  brierScore={calibrationReport.brierScore}
-                  bias={calibrationReport.bias}
-                  status={calibrationReport.status}
-                  difficultyAdjustment={calibrationReport.difficultyAdjustment}
-                  guidance={calibrationReport.guidance}
-                  sampleSize={calibrationReport.sampleSize}
-                />
-              )}
-              <MetacognitiveCalibrationCard
-                deckName={deckId ? decksData?.decks?.find((d) => d.id === deckId)?.name : undefined}
-              />
-            </div>
-          </details>
+        {/* Audit S8: the meter is fed ONLY honest, session-derived shares
+            (loadReadout) — the fabricated intrinsic 35 / extraneous 10 inputs
+            are gone; the zone/recommendation stay keyed to real accuracy. */}
+        {stats.total > 0 && loadReadout && (
+          <MotionSurface id="review.panel" delayS={staggerDelay(2)}>
+            <CognitiveLoadMeter
+              totalLoad={loadReadout.totalLoad}
+              zone={
+                stats.accuracy >= 80
+                  ? 'optimal_flow'
+                  : stats.accuracy <= 55
+                    ? 'overload'
+                    : 'underload'
+              }
+              germaneLoad={loadReadout.germaneLoad}
+              intrinsicLoad={loadReadout.intrinsicLoad}
+              extraneousLoad={loadReadout.extraneousLoad}
+              recommendation={
+                stats.accuracy >= 80
+                  ? t('l7.review.load.optimal')
+                  : stats.accuracy <= 55
+                    ? t('l7.review.load.overload')
+                    : t('l7.review.load.moderate')
+              }
+            />
+          </MotionSurface>
+        )}
+        {calibrationReport && (
+          <MotionSurface id="review.panel" delayS={staggerDelay(3)}>
+            <MetacognitionRadar
+              brierScore={calibrationReport.brierScore}
+              bias={calibrationReport.bias}
+              status={calibrationReport.status}
+              difficultyAdjustment={calibrationReport.difficultyAdjustment}
+              guidance={calibrationReport.guidance}
+              sampleSize={calibrationReport.sampleSize}
+            />
+          </MotionSurface>
+        )}
+        {stats.total > 0 && (
+          <MotionSurface id="review.panel" delayS={staggerDelay(4)}>
+            <MetacognitiveCalibrationCard
+              deckName={deckId ? decksData?.decks?.find((d) => d.id === deckId)?.name : undefined}
+              className="mt-4"
+            />
+          </MotionSurface>
         )}
         <WorkloadBalancerModal
           isOpen={showWorkloadModal}
@@ -1671,24 +1650,9 @@ function ReviewPageInner() {
 
   if (!current) {
     return (
-      <div className="space-y-4">
-        <PageHeader title={t('l7.review.title')} />
+      <div className="space-y-3">
         <ReviewCapNotice remainder={session.data?.cappedRemainder} />
-        {/* An empty deck used to be one bare panel line, in English, with no next action —
-            a dead end that read the same in both languages. */}
-        <EmptyState
-          icon={<Layers className="h-6 w-6" />}
-          title={t('l7.review.session.noCardsDue')}
-          body={t('l7.review.empty.body')}
-          action={
-            <Link
-              href="/decks"
-              className="btn-secondary inline-flex items-center [@media(pointer:coarse)]:min-h-11"
-            >
-              {t('l7.review.setup.goToDecks')}
-            </Link>
-          }
-        />
+        <div className="panel text-sm text-tertiary">No cards due in this deck.</div>
       </div>
     )
   }
@@ -1753,7 +1717,7 @@ function ReviewPageInner() {
               <Mic
                 className={`h-3.5 w-3.5 ${isListening ? 'text-danger-text animate-pulse' : ''}`}
               />
-              {isListening ? t('l7.review.oral.listening') : t('l7.review.commute.speak')}
+              {isListening ? 'Listening…' : 'Speak'}
             </Button>
             <Button
               variant="ghost"
@@ -1784,20 +1748,15 @@ function ReviewPageInner() {
           transition={{ duration: duration.micro / 1000, ease: moveEase }}
         >
           <div className="panel min-h-[280px] space-y-4">
-            {/* Card metadata: the format and the two scheduling numbers, as quiet pills.
-                It used to be uppercase + `tracking-widest` at 12px in the reading order before
-                the question — which shouts, breaks the Arabic letter joins (a cursive script and
-                letter-spacing do not mix), and was never translated, so an Arabic card opened
-                with "BASIC REPS 22 STABILITY 46.2D" across the top. */}
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-tertiary">
-              <span className="rounded-full border border-neutral-200 px-2 py-0.5 dark:border-(--hub-border)">
-                {formatLabel(t, current.type)}
+            <div className="flex gap-2 text-xs uppercase tracking-widest text-tertiary">
+              <span className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
+                {current.type}
               </span>
-              <span className="rounded-full border border-neutral-200 px-2 py-0.5 dark:border-(--hub-border)">
-                {t('l7.review.meta.reps', { count: current.reps })}
+              <span className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
+                reps {current.reps}
               </span>
-              <span className="rounded-full border border-neutral-200 px-2 py-0.5 dark:border-(--hub-border)">
-                {t('l7.review.meta.stability', { days: current.stability.toFixed(1) })}
+              <span className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
+                stability {current.stability.toFixed(1)}d
               </span>
             </div>
 
@@ -1851,30 +1810,33 @@ function ReviewPageInner() {
                         </p>
                         <p
                           dir="ltr"
-                          className="text-[11px] font-normal text-status-warning-text/70 rtl:text-end"
+                          className="text-[11px] font-normal text-secondary rtl:text-end"
                         >
                           {t('l7.review.hypercorrection.cite')}
                         </p>
                       </div>
                       <button
                         onClick={() => setHyperNotice(null)}
-                        className="shrink-0 rounded text-xs font-medium text-status-warning-text hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 inline-flex items-center [@media(pointer:coarse)]:px-2"
+                        /* 40px wide in Arabic: "إخفاء" at text-xs plus px-2 lands 4px under the
+                           44px rule. The box is not widened, because widening it eats into the
+                           heading's 227px and the English title needs both of its lines. The
+                           hit area is grown instead, 2px past each edge, by a pseudo-element
+                           that is part of the button and takes no layout space. */
+                        className="relative shrink-0 rounded text-xs font-medium text-status-warning-text after:absolute after:inset-y-0 after:-right-0.5 after:-left-0.5 after:content-[''] hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 inline-flex items-center [@media(pointer:coarse)]:px-2"
                       >
                         {t('l7.review.dismiss')}
                       </button>
                     </div>
-                    <p className="mt-1 text-xs text-amber-200/90">{hyperNotice.prompt}</p>
-                    <p className="mt-1 text-xs italic text-status-warning-text/75">
-                      {hyperNotice.contrastNote}
-                    </p>
+                    {/* Body copy in the strong text token: amber-200/90 is a dark-mode colour and on the cream panel it was almost invisible, on the one block a reader is meant to read carefully. */}
+                    <p className="mt-1 text-xs text-strong">{hyperNotice.prompt}</p>
+                    <p className="mt-1 text-xs italic text-secondary">{hyperNotice.contrastNote}</p>
                   </div>
                 )}
                 {speedDrillActive && (
                   <div className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5">
                     <div className="flex items-center justify-between text-xs font-semibold text-status-warning-text">
                       <span className="flex items-center gap-1.5">
-                        <Zap className="h-3.5 w-3.5 text-status-warning-text" />{' '}
-                        {t('l7.review.speedDrill.banner')}
+                        <Zap className="h-3.5 w-3.5 text-status-warning-text" /> Speed Drill Sprint
                       </span>
                       <span className="font-mono text-sm">{speedSecondsLeft}s</span>
                     </div>
@@ -1910,9 +1872,9 @@ function ReviewPageInner() {
                   inputRef={inputRef}
                 />
 
-                <div className="space-y-3 pt-2">
+                <div className="flex flex-wrap items-center gap-2 pt-2">
                   {!revealed && !current.blind ? (
-                    <div className="flex flex-wrap items-center gap-2">
+                    <>
                       <Button variant="primary" onClick={reveal} aria-keyshortcuts="Space">
                         <Eye className="h-4 w-4" /> {t('l7.review.reveal')}
                       </Button>
@@ -1920,8 +1882,11 @@ function ReviewPageInner() {
                           action read "Reveal space" and in Arabic it was an English word
                           in the middle of the one button that matters. It is a hint, so it
                           renders as one. */}
+                      {/* Mono only for a Latin label: `font-mono` resolves to a Latin-only face,
+                          so Arabic "مسافة" was shaped across two fonts and the word came out with
+                          a gap inside it. The hint is a word in Arabic, not a keycap. */}
                       {!keyHintsDismissed && (
-                        <kbd className="rounded border border-neutral-200 px-1.5 py-0.5 font-mono text-[11px] text-tertiary dark:border-(--hub-border)">
+                        <kbd className="rounded border border-neutral-200 px-1.5 py-0.5 font-mono text-[11px] text-tertiary rtl:font-sans dark:border-(--hub-border)">
                           {t('l7.review.key.space')}
                         </kbd>
                       )}
@@ -1935,40 +1900,32 @@ function ReviewPageInner() {
                           ? t('l7.review.oral.listening')
                           : t('l7.review.oral.sayAloud')}
                       </Button>
-                    </div>
+                    </>
                   ) : (
                     /* Signature moment: grade buttons stagger in on reveal (40ms
                    steps, capped <300ms, gated by the motion capability inside MotionSurface).
                    The surface remounts each time the reveal branch flips, so
                    the cascade plays once per reveal; commit logic untouched. */
-                    /* Four grades, four equal columns at every phone width. The row used to
-                       be a wrapping flex line, so it fit 3 + 1 in English ("Easy" alone under
-                       a hole) and all 4 in Arabic, where the labels are shorter — the same
-                       control, two different shapes, chosen by label length. */
-                    <MotionSurface id="review.grades" className="grid grid-cols-4 gap-2">
+                    <MotionSurface id="review.grades" className="flex flex-wrap items-center gap-2">
                       {GRADES.map((g, gradeIdx) => {
                         const nextLabel = current.previews?.[g.grade]
                         const isSuggested = suggestedOralGrade?.grade === g.grade
                         return (
-                          <MotionItem key={g.grade} index={gradeIdx} className="min-w-0">
+                          <MotionItem key={g.grade} index={gradeIdx}>
                             <Button
                               variant="bare"
-                              className={`${g.color} w-full flex-col items-center justify-center gap-0.5 px-1 py-2 text-white ${isSuggested ? 'ring-2 ring-amber-400 ring-offset-2' : ''}`}
+                              className={`${g.color} text-white ${isSuggested ? 'ring-2 ring-amber-400 ring-offset-2' : ''}`}
                               onClick={() => commit(g.grade)}
                               disabled={gradeMutation.isPending}
                             >
-                              <span className="flex items-baseline justify-center gap-1 text-sm font-semibold">
-                                {t(g.labelKey)}
-                                {!keyHintsDismissed && (
-                                  <span className="text-[10px] font-normal opacity-70">
-                                    {g.grade}
-                                  </span>
-                                )}
-                              </span>
+                              <span>{t(g.labelKey)}</span>
                               {nextLabel && !current.blind && (
-                                <span className="text-[11px] font-normal opacity-90">
+                                <span className="rounded bg-black/20 px-1.5 py-0.5 font-mono text-xs opacity-90">
                                   {nextLabel}
                                 </span>
+                              )}
+                              {!keyHintsDismissed && (
+                                <span className="text-xs opacity-65">{g.grade}</span>
                               )}
                             </Button>
                           </MotionItem>
@@ -1976,42 +1933,11 @@ function ReviewPageInner() {
                       })}
                     </MotionSurface>
                   )}
-                  {/* Secondary actions sit on their own row under the primary one, and the
-                      confidence control gets its own line. They used to share a wrapping flex
-                      row with `ms-auto` on the confidence group, which at phone width produced
-                      a different shape for every card: confidence orphaned mid-row, the "?"
-                      button floating between two unrelated controls, and the selected
-                      confidence state a loud filled block next to plain text. */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button variant="ghost" size="sm" onClick={() => setWhyDueOpen(true)}>
-                      {t('l6.explain.open')}
-                    </Button>
-                    {revealed && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          const prompt = getCardVoicePrompt(current)
-                          const canon =
-                            typeof current.content.basic?.back === 'string'
-                              ? current.content.basic.back
-                              : prompt
-                          setGenerationTargetCard({
-                            concept: prompt,
-                            explanation: canon,
-                            cardId: current.id,
-                          })
-                          setGenerationModalOpen(true)
-                        }}
-                        title={t('l7.review.ladder.title')}
-                      >
-                        <Sparkles className="h-3.5 w-3.5" />{' '}
-                        {t('l7.review.generationPractice')}
-                      </Button>
-                    )}
-                  </div>
+                  <Button variant="ghost" onClick={() => setWhyDueOpen(true)}>
+                    {t('l6.explain.open')}
+                  </Button>
                   {suggestedOralGrade && (
-                    <div className="flex w-full items-center gap-1.5 text-xs text-status-warning-text">
+                    <div className="mt-1 flex w-full items-center gap-1.5 text-xs text-status-warning-text">
                       <Sparkles className="h-3.5 w-3.5" />
                       <span>
                         {t('l7.review.oral.spoken', { spoken: suggestedOralGrade.spoken })}
@@ -2026,31 +1952,52 @@ function ReviewPageInner() {
                       {t('l7.review.blind.chip')}
                     </span>
                   )}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs text-tertiary">{t('l7.review.confidence')}</span>
-                    <div
-                      role="group"
-                      aria-label={t('l7.review.confidence')}
-                      className="inline-flex overflow-hidden rounded-lg border border-neutral-200 dark:border-(--hub-border)"
+                  <button
+                    type="button"
+                    onClick={() => setKeyReferenceOpen(true)}
+                    aria-label={keys.t('l6.reviewKeys.open')}
+                    title={keys.t('l6.reviewKeys.open')}
+                    className="rounded-md border border-subtle px-1.5 py-0.5 font-mono text-xs text-tertiary transition hover:text-ac-text"
+                  >
+                    ?
+                  </button>
+                  <div className="ms-auto flex items-center gap-1 text-xs">
+                    <span className="text-tertiary">{t('l7.review.confidence')}</span>
+                    <button
+                      onClick={() => setConfidence(1)}
+                      className={`rounded px-2 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-3 ${confidence === 1 ? 'bg-emerald-600/20 text-status-success-text' : 'text-tertiary hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'}`}
                     >
-                      <button
-                        type="button"
-                        aria-pressed={confidence === 1}
-                        onClick={() => setConfidence(1)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors [@media(pointer:coarse)]:min-h-11 ${confidence === 1 ? 'bg-emerald-600/15 text-status-success-text' : 'text-tertiary hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'}`}
-                      >
-                        <Check className="h-3 w-3" /> {t('l7.review.sure')}
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed={confidence === 0}
-                        onClick={() => setConfidence(0)}
-                        className={`inline-flex items-center gap-1.5 border-s border-neutral-200 px-3 py-1.5 text-xs font-medium transition-colors [@media(pointer:coarse)]:min-h-11 dark:border-(--hub-border) ${confidence === 0 ? 'bg-amber-600/15 text-status-warning-text' : 'text-tertiary hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'}`}
-                      >
-                        <X className="h-3 w-3" /> {t('l7.review.unsure')}
-                      </button>
-                    </div>
+                      <Check className="inline h-3 w-3" /> {t('l7.review.sure')}
+                    </button>
+                    <button
+                      onClick={() => setConfidence(0)}
+                      className={`rounded px-2 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-3 ${confidence === 0 ? 'bg-amber-600/20 text-status-warning-text' : 'text-tertiary hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'}`}
+                    >
+                      <X className="inline h-3 w-3" /> {t('l7.review.unsure')}
+                    </button>
                   </div>
+                  {revealed && (
+                    <Button
+                      variant="ghost"
+                      onClick={() => {
+                        const prompt = getCardVoicePrompt(current)
+                        const canon =
+                          typeof current.content.basic?.back === 'string'
+                            ? current.content.basic.back
+                            : prompt
+                        setGenerationTargetCard({
+                          concept: prompt,
+                          explanation: canon,
+                          cardId: current.id,
+                        })
+                        setGenerationModalOpen(true)
+                      }}
+                      className="flex items-center gap-1.5 text-xs text-indigo-400 hover:text-indigo-300"
+                      title={t('l7.review.ladder.title')}
+                    >
+                      <Sparkles className="h-3.5 w-3.5" /> Generation Practice
+                    </Button>
+                  )}
                 </div>
               </>
             )}
@@ -2064,69 +2011,53 @@ function ReviewPageInner() {
           undo is raised from ghost to a proper secondary button that keeps its
           `e` keyboard hint. Handlers, including the dashboard/timeline sync on
           end, are unchanged. */}
-      {/* Session toolbar. Three controls on one line (undo · breathing · end session) and the
-          key legend as a caption under them. Before this, the legend sat between the buttons, so
-          at phone width the row wrapped into an unpredictable 2–3 line stack in which "End
-          session" (the exit) landed wherever the legend happened to end. */}
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="secondary"
-            className="disabled:opacity-50 disabled:pointer-events-none"
-            disabled={undoStack.length === 0 || undoMutation.isPending}
-            onClick={() => {
-              const last = undoStack[undoStack.length - 1]
-              if (last) {
-                undoMutation.mutate({
-                  cardId: last.card.id,
-                  revlogId: last.revlogId,
-                  preReview: last.preReview,
-                })
-              }
-            }}
-          >
-            <Undo2 className="h-3.5 w-3.5" /> {t('l7.review.undo')}{' '}
-            <span className="opacity-70">e</span>
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => setKeyReferenceOpen(true)}
-            aria-label={keys.t('l6.reviewKeys.open')}
-            title={keys.t('l6.reviewKeys.open')}
-            className="text-secondary"
-          >
-            <Keyboard className="h-3.5 w-3.5" />
-            <span aria-hidden>?</span>
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => setCoherenceModalOpen(true)}
-            className="text-secondary"
-            title={t('l7.review.breathing.title')}
-          >
-            <Wind className="h-3.5 w-3.5" />
-            <span>{t('l7.review.breathing.priming')}</span>
-          </Button>
-          <Button
-            variant="secondary"
-            className="ms-auto"
-            onClick={() => {
-              setStarted(false)
-              setFinishedAt(null)
-              // Grades committed so far are already persisted — sync the dashboard
-              // aggregates and timeline before returning to the setup screen.
-              void qc.invalidateQueries({ queryKey: queryKeys.dashboard })
-              void qc.invalidateQueries({ queryKey: ['timeline', 7] })
-            }}
-          >
-            {t('l7.review.endSession')} <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
-          </Button>
-        </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          variant="secondary"
+          className="disabled:opacity-50 disabled:pointer-events-none"
+          disabled={undoStack.length === 0 || undoMutation.isPending}
+          onClick={() => {
+            const last = undoStack[undoStack.length - 1]
+            if (last) {
+              undoMutation.mutate({
+                cardId: last.card.id,
+                revlogId: last.revlogId,
+                preReview: last.preReview,
+              })
+            }
+          }}
+        >
+          <Undo2 className="h-3.5 w-3.5" /> {t('l7.review.undo')}{' '}
+          <span className="opacity-70">e</span>
+        </Button>
         {current.type !== 'exercise' && (
-          <p className="text-xs text-tertiary">
+          <span className="text-xs text-tertiary">
             {current.blind ? t('l7.review.keys.blind') : t('l7.review.keys.normal')}
-          </p>
+          </span>
         )}
+        <Button
+          variant="ghost"
+          onClick={openPriming}
+          className="flex items-center gap-1.5 text-xs text-status-info-text hover:text-status-info-text"
+          title={t('l7.review.breathing.title')}
+        >
+          <Wind className="h-3.5 w-3.5" />
+          <span>{t('l7.review.breathing.priming')}</span>
+        </Button>
+        <Button
+          variant="secondary"
+          className="ms-auto"
+          onClick={() => {
+            setStarted(false)
+            setFinishedAt(null)
+            // Grades committed so far are already persisted — sync the dashboard
+            // aggregates and timeline before returning to the setup screen.
+            void qc.invalidateQueries({ queryKey: queryKeys.dashboard })
+            void qc.invalidateQueries({ queryKey: ['timeline', 7] })
+          }}
+        >
+          {t('l7.review.endSession')} <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
+        </Button>
       </div>
 
       {generationModalOpen && generationTargetCard && (
@@ -2154,10 +2085,7 @@ function ReviewPageInner() {
           description={t('l7.review.breathing.dialogDesc')}
           className="max-w-2xl"
         >
-          <BreathingCoherenceStudio
-            onCompleteSession={() => {}}
-            onNavigateToReview={() => setCoherenceModalOpen(false)}
-          />
+          <BreathingCoherenceStudio onNavigateToReview={() => setCoherenceModalOpen(false)} />
           <DialogFooter>
             <Button variant="secondary" onClick={() => setCoherenceModalOpen(false)}>
               {t('l7.review.breathing.close')}
@@ -2365,20 +2293,34 @@ function EnergyBar({ energy }: { energy: number }) {
   const low = energy <= 1
   const Icon = low ? BatteryLow : Battery
   return (
-    <span
-      className={`flex items-center gap-1 ${low ? 'text-danger-text' : 'text-status-success-text'}`}
-      title={t('l7.review.energy.title')}
-      role="img"
-      aria-label={t('l7.review.energy.aria', { energy, max: MAX_ENERGY })}
-    >
-      <Icon className="h-4 w-4" aria-hidden />
-      {Array.from({ length: MAX_ENERGY }, (_, i) => (
-        <span
-          key={i}
-          aria-hidden
-          className={`h-2 w-2 rounded-full ${i < energy ? (low ? 'bg-rose-400' : 'bg-emerald-400') : 'bg-neutral-300 dark:bg-(--hub-border)'}`}
-        />
-      ))}
+    <span className="flex shrink-0 items-center gap-1.5">
+      {/* The meter says what it is. Before, five dots and a battery glyph sat in the header with
+          their meaning only in a `title` and an `aria-label`, which a phone reader never sees. */}
+      <span className="shrink-0 text-xs text-secondary">{t('l7.review.energy.short')}</span>
+      <span
+        role="meter"
+        aria-valuemin={0}
+        aria-valuemax={MAX_ENERGY}
+        aria-valuenow={energy}
+        aria-label={t('l7.review.energy.aria', { energy, max: MAX_ENERGY })}
+        title={t('l7.review.energy.title')}
+        className={`flex shrink-0 items-center gap-1 ${low ? 'text-danger-text' : 'text-status-success-text'}`}
+      >
+        <Icon className="h-4 w-4 shrink-0" aria-hidden />
+        {Array.from({ length: MAX_ENERGY }, (_, i) => (
+          <span
+            key={i}
+            aria-hidden
+            className={`h-2 w-2 shrink-0 rounded-full ${
+              i < energy
+                ? low
+                  ? 'bg-rose-400'
+                  : 'bg-emerald-400'
+                : 'bg-neutral-300 ring-1 ring-inset ring-neutral-400/40 dark:bg-(--hub-border) dark:ring-0'
+            }`}
+          />
+        ))}
+      </span>
     </span>
   )
 }
@@ -2459,7 +2401,7 @@ function CardFront(props: {
           // server; instant under reduced motion).
           <MotionSurface
             id="review.card-reveal"
-            className="border-t border-neutral-200 pt-4 text-lg text-strong dark:border-(--hub-border)"
+            className="border-t border-neutral-200 pt-4 text-lg text-ac-text dark:border-(--hub-border)"
           >
             <div dir="auto">
               <MathText text={content.basic.back} />
