@@ -13,16 +13,21 @@ export const FEATURE_TABLE: Record<string, { mode: 'disabled' | 'absent'; shells
   'tray-countdown': { mode: 'absent', shells: ['desktop'] },
 }
 
-/** Rule 1 and 4: the state shown, and the help line naming the shells that have it. */
+/**
+ * Why a shell cannot do a feature, as data. Core decides it; the screen words it in the reader's
+ * language, so no consumer is handed English it would have to print or translate itself.
+ */
+export type UnavailableReason = { code: 'only-in'; feature: string; shells: Shell[] }
+
+/** Rule 1 and 4: the state shown, and the reason naming the shells that have it. */
 export function shown(
   feature: string,
   shell: Shell,
-): { state: 'enabled' | 'disabled' | 'absent'; help: string | null } {
+): { state: 'enabled' | 'disabled' | 'absent'; reason: UnavailableReason | null } {
   const entry = FEATURE_TABLE[feature]
-  if (!entry) return { state: 'enabled', help: null }
-  if (entry.shells.includes(shell)) return { state: 'enabled', help: null }
-  const help = `${feature.replace(/-/g, ' ')} is available on ${entry.shells.join(' and ')}.`
-  return { state: entry.mode, help }
+  if (!entry) return { state: 'enabled', reason: null }
+  if (entry.shells.includes(shell)) return { state: 'enabled', reason: null }
+  return { state: entry.mode, reason: { code: 'only-in', feature, shells: [...entry.shells] } }
 }
 
 /** Rule 2: never says coming soon or planned. */

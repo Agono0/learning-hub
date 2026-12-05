@@ -65,6 +65,10 @@ export const ar: Record<string, string> = {
   'platform.shortcuts.global.label': 'الالتقاط السريع من أي مكان',
   'platform.shortcuts.global.description':
     'يفتح مربع الالتقاط فوق التطبيقات الأخرى. متوقف حتى تشغّله، ويتوقف مؤقتًا أثناء وجود تطبيق بملء الشاشة.',
+  'platform.shortcuts.unavailable.only-in': 'يعمل هذا المفتاح في {shells}.',
+  'platform.shortcuts.shell.desktop': 'تطبيق سطح المكتب',
+  'platform.shortcuts.shell.tab': 'المتصفح',
+  'platform.shortcuts.shell.phone': 'تطبيق الهاتف',
   'platform.shortcuts.state.off': 'متوقف',
   'platform.shortcuts.state.active': 'مفعّل',
   'platform.shortcuts.state.blocked-fullscreen': 'متوقف مؤقتًا: تطبيق بملء الشاشة في المقدمة',

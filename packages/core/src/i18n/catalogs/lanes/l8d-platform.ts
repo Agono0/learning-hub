@@ -67,6 +67,10 @@ export const en: Record<string, string> = {
   'platform.shortcuts.global.label': 'Quick capture from anywhere',
   'platform.shortcuts.global.description':
     'Opens the capture box over other apps. Off until you turn it on, and paused while a fullscreen app is in front.',
+  'platform.shortcuts.unavailable.only-in': 'This switch works in {shells}.',
+  'platform.shortcuts.shell.desktop': 'the desktop app',
+  'platform.shortcuts.shell.tab': 'the browser',
+  'platform.shortcuts.shell.phone': 'the phone app',
   'platform.shortcuts.state.off': 'Off',
   'platform.shortcuts.state.active': 'On',
   'platform.shortcuts.state.blocked-fullscreen': 'Paused while a fullscreen app is in front',
