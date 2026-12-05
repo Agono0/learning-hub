@@ -178,6 +178,39 @@ const SCREEN_CHECK = (probe) => [
 ]
 
 export const PRESETS = {
+  /** The two presets below shoot with `themeMode: 'both'`: `app/layout.tsx:117` sets `data-theme="atelier"`
+   * unconditionally, so a frame without the attribute is a palette the app never paints. The older
+   * note in RUN.md that a light shot should drop it is stale. */
+  'online-hub': {
+    page: 'online-hub.html',
+    states: [
+      { label: 'rooms-en', query: 'lang=en&tab=rooms' },
+      { label: 'rooms-ar', query: 'lang=ar&tab=rooms' },
+      { label: 'library-ar', query: 'lang=ar&tab=library' },
+      { label: 'clans-ar', query: 'lang=ar&tab=guilds' },
+      { label: 'buddies-en', query: 'lang=en&tab=buddies' },
+    ],
+    widths: [{ width: 390, height: 900 }],
+    themes: ['light', 'dark'],
+    themeMode: 'both',
+    settle: 1400,
+    name: 'online-hub-{state}-{width}-{theme}.png',
+  },
+
+  'share-reader': {
+    page: 'share-reader.html',
+    states: [
+      { label: 'viewer', query: 'lang=en&role=viewer' },
+      { label: 'viewer-ar', query: 'lang=ar&role=viewer' },
+      { label: 'commenter', query: 'lang=en&role=commenter' },
+    ],
+    widths: [{ width: 390, height: 900 }],
+    themes: ['light', 'dark'],
+    themeMode: 'both',
+    settle: 600,
+    name: 'share-reader-{state}-{width}-{theme}.png',
+  },
+
   discussion: {
     page: 'discussion.html',
     states: [
