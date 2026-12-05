@@ -446,7 +446,6 @@ export const en: Record<string, string> = {
   'template.update.lastChecked': 'Last checked {when}',
   'template.update.stale':
     'The creator has not answered for 30 days. This is the last version we have.',
-  'template.update.touchesData': 'This update touches answers your learners already gave.',
   'template.update.paused': 'The creator paused updates for now.',
   'template.update.none': 'You are up to date.',
   'template.update.applied': '{count, plural, one {# page updated.} other {# pages updated.}}',

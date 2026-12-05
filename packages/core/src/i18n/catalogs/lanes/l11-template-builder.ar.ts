@@ -439,7 +439,6 @@ export const ar: Record<string, string> = {
   'template.update.checking': 'جارٍ البحث عن تحديثات',
   'template.update.lastChecked': 'آخر تحقق {when}',
   'template.update.stale': 'لم يردّ المنشئ منذ 30 يومًا. هذه آخر نسخة لدينا.',
-  'template.update.touchesData': 'هذا التحديث يمسّ إجابات المتعلمين المسجّلة بالفعل.',
   'template.update.paused': 'أوقف المنشئ التحديثات مؤقتًا.',
   'template.update.none': 'لديك أحدث نسخة.',
   'template.update.applied':
