@@ -1544,7 +1544,7 @@ export const ar: Record<string, string> = {
   'l9.exp.download': 'نزّل الملف',
   'l9.exp.failed': 'تعذّر إنشاء التصدير. لم يتغير شيء. حاول مرة أخرى.',
   'l9.exp.ready':
-    'جاهز. {courses} مقررات، {submissions} تسليمات، {certificates} شهادات. يحتفظ حسابك بكل شيء.',
+    'جاهز. {courses, plural, zero {لا مقررات} one {مقرر واحد} two {مقرران} few {# مقررات} many {# مقررًا} other {# مقرر}}، {submissions, plural, zero {لا تسليمات} one {تسليم واحد} two {تسليمان} few {# تسليمات} many {# تسليمًا} other {# تسليم}}، {certificates, plural, zero {لا شهادات} one {شهادة واحدة} two {شهادتان} few {# شهادات} many {# شهادةً} other {# شهادة}}. يحتفظ حسابك بكل شيء.',
   'l9.cert.title': 'الشهادة',
   'l9.cert.loading': 'جارٍ تحميل الشهادة',
   'l9.cert.loadError': 'تعذّر تحميل الشهادة. حاول بعد قليل.',
