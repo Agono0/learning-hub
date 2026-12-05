@@ -49,7 +49,9 @@ const DASHBOARD = {
       kind: 'lesson',
       href: '/lessons/42',
       title: 'Eigenvalues and eigenvectors',
-      context: 'Linear algebra · 12 minutes in',
+      // The handler sends the course title alone for a lesson loop (`context: l.courseTitle`),
+      // so the harness sends the same shape instead of a sentence the product never renders.
+      context: 'Linear algebra',
       at: '2026-12-04T19:20:00.000Z',
     },
     {
