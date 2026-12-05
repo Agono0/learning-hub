@@ -1,6 +1,6 @@
 {
   "note": "Lane keys a surface paints without its manifest naming the lane, plus lane keys painted in a directory that holds no manifest at all. One-way ratchet: entries may only be removed. `node scripts/check-surface-lanes.mjs --write-baseline` records the current set; a run fails only on an entry that is not here. Remove the entries a fix earns and delete the file when it reaches zero.",
-  "occurrences": 1175,
+  "occurrences": 1167,
   "entries": [
     "orphan|apps/web/render-preview/nav-entry.tsx|shell.aria.allSections",
     "orphan|apps/web/render-preview/nav-entry.tsx|shell.aria.main",
@@ -762,12 +762,6 @@
     "uncovered|apps/web/src/components/access/AccessGrantPanel.tsx|grantPanel.tree",
     "uncovered|apps/web/src/components/access/AccessGrantPanel.tsx|grantPanel.untitled",
     "uncovered|apps/web/src/components/access/AccessGrantPanel.tsx|grantPanel.workspace",
-    "uncovered|apps/web/src/components/admin/InviteMailPanel.tsx|security.adminOnly",
-    "uncovered|apps/web/src/components/admin/LimitWarningsPanel.tsx|security.adminOnly",
-    "uncovered|apps/web/src/components/admin/ManagedPolicyPanel.tsx|security.adminOnly",
-    "uncovered|apps/web/src/components/admin/RestorePointsPanel.tsx|security.adminOnly",
-    "uncovered|apps/web/src/components/admin/StoragePanel.tsx|security.adminOnly",
-    "uncovered|apps/web/src/components/admin/WorkspaceRulesPanel.tsx|security.adminOnly",
     "uncovered|apps/web/src/components/audio-packs/AudioPacksScreen.tsx|audioPacks.listings.empty.body",
     "uncovered|apps/web/src/components/audio-packs/AudioPacksScreen.tsx|audioPacks.listings.empty.title",
     "uncovered|apps/web/src/components/audio-packs/AudioPacksScreen.tsx|audioPacks.listings.row",
@@ -1174,8 +1168,6 @@
     "uncovered|apps/web/src/components/tasks/planner-keyboard.ts|planner.board.hintChosen",
     "uncovered|apps/web/src/components/tasks/planner-keyboard.ts|planner.board.hintPick",
     "uncovered|apps/web/src/components/tasks/planner-keyboard.ts|planner.board.trayAria",
-    "uncovered|apps/web/src/components/workspace-admin/AnnouncementsPanel.tsx|security.adminOnly",
-    "uncovered|apps/web/src/components/workspace-admin/HandoverPanel.tsx|security.adminOnly",
     "uncovered|apps/web/src/ui/LoadFailure.tsx|s4.el.shared.loadFailure.tryAgain"
   ],
   "literalOnlyLanes": {
