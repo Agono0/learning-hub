@@ -4,7 +4,7 @@
 
 Research: AppFlowy documents formulas with property reads, arithmetic, comparisons, `if`, `ifs`, `today`, `empty`, `format`, `toNumber` and list functions, and states that a formula cannot read a related row's properties directly (use a rollup). See `../research/appflowy-inventory-02-databases-views.md` section 2.4. This spec defines Learning HUB's own language and does not reuse any product's grammar or code.
 
-### DBS-050 [ ] Column calculations
+### DBS-050 [~] Column calculations
 
 Source: Notion (calculate), AppFlowy (count all, values, unique, empty, not empty, percents, earliest, latest, range, sum, average, median, min, max; verified)
 Priority: P1 Effort: M Depends on: DBS-003
@@ -19,8 +19,9 @@ Acceptance:
 - [ ] DBS-050.1 Aggregation library in core with table-driven tests.
 - [ ] DBS-050.2 Footer UI with a per-type menu.
 - [ ] DBS-050.3 Shared use by rollups, groups and charts.
+- **Baseline:** [~] the calculation engine exists (`aggregate` and `aggregationsFor` in `packages/core/src/databases/aggregates.ts`, `columnValues` in `query.ts`) and rollup footers render in `apps/web/src/components/databases/DatabaseTable.tsx`, but the table has no per-column footer control, so a reader cannot choose a calculation for a column.
 
-### DBS-060 [ ] Formula language and parser
+### DBS-060 [x] Formula language and parser
 
 Source: Notion (formula language), AppFlowy (formula syntax, verified as a source for ideas only)
 Priority: P1 Effort: L Depends on: DBS-010
@@ -37,8 +38,9 @@ Acceptance:
 - [ ] DBS-060.2 Name to id resolution and rename rewrite.
 - [ ] DBS-060.3 Static type checker with the inferred result type shown in the editor.
 - [ ] DBS-060.4 Arabic identifiers and Arabic-Indic digit literals.
+- **Baseline:** [x] `packages/core/src/databases/formula/lexer.ts` and `parser.ts` (`parseFormula`, `inferType`, `referencesOf`) implement the language, with Arabic and Eastern-Arabic digit normalization in the lexer. Tests `packages/core/tests/database-formula.test.ts` and `database-formula-fuzz.test.ts`.
 
-### DBS-061 [ ] Core function library
+### DBS-061 [x] Core function library
 
 Source: Notion, AppFlowy
 Priority: P1 Effort: L Depends on: DBS-060
@@ -55,8 +57,9 @@ Acceptance:
 - [ ] DBS-061.3 Date functions with timezone tests.
 - [ ] DBS-061.4 List functions with lambdas.
 - [ ] DBS-061.5 Hijri conversion functions (`toHijri`, `fromHijri`).
+- **Baseline:** [x] `REGISTRY` in `packages/core/src/databases/formula/functions.ts` holds 53 functions with arity checks, `CANONICAL_NAMES` for camelCase spellings and `functionNames()` for a catalogue. Tests `packages/core/tests/database-formula.test.ts`.
 
-### DBS-062 [ ] Safe evaluation
+### DBS-062 [x] Safe evaluation
 
 Source: general engineering
 Priority: P0 Effort: M Depends on: DBS-060
@@ -72,8 +75,9 @@ Acceptance:
 - [ ] DBS-062.1 Step and depth budgets.
 - [ ] DBS-062.2 Dependency graph and cycle detection.
 - [ ] DBS-062.3 Fuzz test in CI with a fixed seed.
+- **Baseline:** [x] `evaluateFormula` in `packages/core/src/databases/formula/evaluate.ts` runs on an AST with `DEFAULT_STEP_BUDGET`, `DEFAULT_DEPTH_LIMIT` and `MAX_FORMULA_BYTES` from `formula/types.ts`, refusing long regex patterns and unknown functions. Tests `packages/core/tests/database-formula-edges.test.ts` and `database-formula-fuzz.test.ts`.
 
-### DBS-063 [ ] Formula result types and formatting
+### DBS-063 [x] Formula result types and formatting
 
 Source: AppFlowy (return types: number, text, boolean, date, list, empty; number format on a formula; verified)
 Priority: P1 Effort: S Depends on: DBS-060
@@ -84,8 +88,9 @@ Sub-features:
 
 - [ ] DBS-063.1 Type inference to display config mapping.
 - [ ] DBS-063.2 Mixed-type results show a warning.
+- **Baseline:** [x] `packages/core/src/databases/formula/result-display.ts` (`NUMBER_FORMATS`, `displayConfigFor`, `mixedTypeWarning`, `resultDisplayOf`) and the error labels in `formula/types.ts`. Tests `packages/core/tests/database-formula-result-display.test.ts` and `apps/web/tests/database-formula-display.test.ts`.
 
-### DBS-064 [ ] Caching and recompute
+### DBS-064 [x] Caching and recompute
 
 Source: general engineering
 Priority: P1 Effort: M Depends on: DBS-062
@@ -96,6 +101,7 @@ Sub-features:
 
 - [ ] DBS-064.1 Dependency-driven invalidation.
 - [ ] DBS-064.2 Background recompute with a progress chip for big databases.
+- **Baseline:** [x] `packages/core/src/databases/formula/recompute.ts` (`formulaOrder`, `computeRowFormulas`, `ParseCache`) and `formula/deps.ts` (cycle detection, `rewritePropertyReference`). Tests `packages/core/tests/database-formula-recompute.test.ts`.
 
 ### DBS-065 [ ] Formula editor
 
@@ -109,6 +115,7 @@ Sub-features:
 - [ ] DBS-065.1 Editor with autocomplete.
 - [ ] DBS-065.2 Function reference panel generated from the library metadata.
 - [ ] DBS-065.3 Preview row picker.
+- **Baseline:** [ ] no formula editor: `apps/web/src/components/databases/DatabaseCellEditor.tsx` returns null for a formula cell, and `functionNames()` in `formula/functions.ts:838` is a catalogue helper with no UI. A formula is written as JSON in the property config.
 
 ### DBS-066 [ ] Learning formulas
 
@@ -121,3 +128,4 @@ Sub-features:
 
 - [ ] DBS-066.1 Review functions.
 - [ ] DBS-066.2 Focus and worklog functions.
+- **Baseline:** [ ] no learning formulas: `REGISTRY` in `packages/core/src/databases/formula/functions.ts` has no retention, FSRS or review function, and nothing in `packages/core/src/databases` imports `packages/core/src/fsrs.ts`.

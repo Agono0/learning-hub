@@ -6,7 +6,7 @@ Layouts: table (grid), board, list, gallery, calendar, timeline, chart, feed, an
 
 ## Common view features
 
-### DBS-030 [ ] View settings panel
+### DBS-030 [x] View settings panel
 
 Source: Notion (view options), AppFlowy (layout, properties, filters, sorts, groups per view; verified)
 Priority: P0 Effort: M Depends on: DBS-002
@@ -22,8 +22,9 @@ Acceptance:
 - [ ] DBS-030.2 Temporary (unsaved) state with Save and Reset.
 - [ ] DBS-030.3 Property visibility, order and width.
 - [ ] DBS-030.4 "Show new properties by default" switch.
+- **Baseline:** [x] the panel is `apps/web/src/components/databases/DatabaseViewSettings.tsx` with `DatabasePresentationSettings.tsx` and `DatabasePropertyVisibility.tsx`, saving through `packages/core/src/databases/view-config.ts`. Tests `packages/core/tests/database-view-config.test.ts` and `database-presentation-config.test.ts`.
 
-### DBS-031 [ ] Filters
+### DBS-031 [x] Filters
 
 Source: Notion, AppFlowy (multiple properties, nested AND and OR, relative date filters that move with time, relation filter, per-type condition sets; verified)
 Priority: P0 Effort: L Depends on: DBS-003
@@ -48,8 +49,9 @@ Conditions by type:
 - [ ] DBS-031.3 Relative dates evaluated at query time with a midnight refresh timer.
 - [ ] DBS-031.4 "Me" and "current page" dynamic values (for dashboard widgets).
 - [ ] DBS-031.5 Quick filter chips pinned above the view.
+- **Baseline:** [x] `packages/core/src/databases/filters.ts` (`matchesFilter`, `validateFilter`, `filterCellValue`, `compareValues`) with the builder at `apps/web/src/components/databases/DatabaseFilterBuilder.tsx`. Tests `packages/core/tests/database-filters.test.ts` and `apps/web/tests/database-filter-operator-draft.test.ts`.
 
-### DBS-032 [ ] Sorts
+### DBS-032 [x] Sorts
 
 Source: Notion, AppFlowy (multiple sorts, reorder by drag, remove; accented characters; editing does not drop a row to the bottom; verified)
 Priority: P0 Effort: M Depends on: DBS-003
@@ -61,8 +63,9 @@ Sub-features:
 - [ ] DBS-032.1 Sort list UI and drag reorder.
 - [ ] DBS-032.2 Locale-aware text compare with Arabic handling (ignore tashkeel for ordering, unify alef and ya forms as a view option).
 - [ ] DBS-032.3 Manual row order and drag to reorder (fractional positions, BLK-004).
+- **Baseline:** [x] `packages/core/src/databases/sort.ts` (`sortRows`, `compareCells`, `missingSortProperty`) with the editor at `apps/web/src/components/databases/DatabaseSortEditor.tsx` and the 8-sort cap. Tests `packages/core/tests/database-view-sort-cap.test.ts`.
 
-### DBS-033 [ ] Groups
+### DBS-033 [x] Groups
 
 Source: Notion (group by), AppFlowy (group by select or relation; collapsible; hide empty groups, default on in grid and off in board; verified)
 Priority: P1 Effort: M Depends on: DBS-003
@@ -77,8 +80,9 @@ Acceptance:
 - [ ] DBS-033.2 Date buckets.
 - [ ] DBS-033.3 Hide empty and per-group aggregates.
 - [ ] DBS-033.4 Sub-grouping (two levels) for table view.
+- **Baseline:** [x] `packages/core/src/databases/grid-groups.ts` (`groupId`, `groupedGridRows`, `groupedRowIds`) and the grouping rules in `views.ts`. Tests `packages/core/tests/database-grid-groups.test.ts` and `apps/web/tests/database-grid-groups.test.ts`.
 
-### DBS-034 [ ] Row selection and bulk actions
+### DBS-034 [x] Row selection and bulk actions
 
 Source: AppFlowy (checkbox and Shift+click selection with a bulk toolbar to edit, duplicate, delete; works in inline and full-page databases; verified)
 Priority: P1 Effort: M Depends on: DBS-040
@@ -92,8 +96,9 @@ Sub-features:
 - [ ] DBS-034.3 Move with property mapping.
 
 ## Layouts
+- **Baseline:** [x] `packages/core/src/databases/bulk-rows.ts` with repository `packages/db/src/repos/database-bulk.ts` and the bar at `apps/web/src/components/databases/DatabaseBulkActions.tsx`. Tests `packages/core/tests/database-bulk-rows.test.ts` and `apps/web/tests/database-bulk-api.test.ts`.
 
-### DBS-040 [ ] Table view
+### DBS-040 [x] Table view
 
 Source: Notion (table), AppFlowy (grid; keyboard navigation; compact mode; date copy; verified)
 Priority: P0 Effort: L Depends on: DBS-003, DBS-030
@@ -114,8 +119,9 @@ Acceptance:
 - [ ] DBS-040.5 Footer aggregates (DBS-050).
 - [ ] DBS-040.6 Compact density mode.
 - [ ] DBS-040.7 ARIA grid semantics and tests.
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseTable.tsx` over repository `packages/db/src/repos/database-grid.ts` and route `apps/web/src/server/handlers/databases/[id]/cells/route.ts`. Tests `apps/web/tests/database-grid-ui.test.ts`, `database-grid-api.test.ts`, `database-grid-keyboard.test.ts`.
 
-### DBS-041 [ ] Board view
+### DBS-041 [x] Board view
 
 Source: Notion (board), AppFlowy (groups from the grouping property; "No Status" group; create, rename, hide, delete, reorder groups; creating a card in a group fills its value; column colors per the board delta chunk; verified, with older Kanban docs flagged for version confirmation)
 Priority: P0 Effort: L Depends on: DBS-033
@@ -140,8 +146,9 @@ Behavior by grouping property:
 - [ ] DBS-041.5 Swimlanes: a second grouping axis.
 - [ ] DBS-041.6 WIP limits per column with a visible warning.
 - [ ] DBS-041.7 Migration of existing task boards to this view (DBS-095).
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseBoard.tsx` with drag logic in `packages/core/src/databases/board-drag.ts`. Tests `packages/core/tests/database-board-drag.test.ts` and `apps/web/tests/database-board-drag.test.ts`.
 
-### DBS-042 [ ] List view
+### DBS-042 [x] List view
 
 Source: Notion (list), AppFlowy (compact list on a primary field; verified)
 Priority: P2 Effort: S Depends on: DBS-003
@@ -152,8 +159,9 @@ Sub-features:
 
 - [ ] DBS-042.1 List layout.
 - [ ] DBS-042.2 Inline property choices and swipe actions on touch.
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseList.tsx` with `defaultListPresentation` in `packages/core/src/databases/presentation.ts`. Tests `packages/core/tests/database-presentation.test.ts`.
 
-### DBS-043 [ ] Gallery view
+### DBS-043 [x] Gallery view
 
 Source: Notion (gallery), AppFlowy (visual cards with a cover and key properties; verified)
 Priority: P2 Effort: M Depends on: DBS-004
@@ -165,8 +173,9 @@ Sub-features:
 - [ ] DBS-043.1 Gallery layout.
 - [ ] DBS-043.2 Cover source choice, fit or crop.
 - [ ] DBS-043.3 Card size and property visibility.
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseGallery.tsx` with `defaultGalleryPresentation` in `packages/core/src/databases/presentation.ts`. Tests `packages/core/tests/database-presentation.test.ts`.
 
-### DBS-044 [ ] Calendar view
+### DBS-044 [x] Calendar view
 
 Source: Notion (calendar), AppFlowy (month layout corroborated; weekly documented on web; day view unknown; unscheduled list; drag-to-reschedule per delta chunk 4; first day of week setting; verified with age flags)
 Priority: P1 Effort: L Depends on: DBS-014
@@ -186,8 +195,9 @@ Acceptance:
 - [ ] DBS-044.5 Week start, weekend visibility, week numbers settings.
 - [ ] DBS-044.6 Overlay layers: ICS feeds, other databases' date properties.
 - [ ] DBS-044.7 Create on click or drag across days.
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseCalendar.tsx`, `packages/core/src/databases/calendar.ts`, repository `packages/db/src/repos/database-calendar.ts` and route `apps/web/src/server/handlers/databases/[id]/calendar/route.ts`. Tests `packages/core/tests/database-calendar.test.ts`, `database-calendar-input-refusals.test.ts`, `database-calendar-zone-limits.test.ts`.
 
-### DBS-045 [ ] Timeline view
+### DBS-045 [x] Timeline view
 
 Source: Notion (timeline). The research notes that AppFlowy announced a timeline but it is not verified as shipped.
 Priority: P2 Effort: L Depends on: DBS-014
@@ -203,8 +213,9 @@ Acceptance:
 - [ ] DBS-045.2 Drag and resize.
 - [ ] DBS-045.3 Dependencies from a relation, with conflict warnings.
 - [ ] DBS-045.4 Today marker and milestones.
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseTimeline.tsx`, `packages/core/src/databases/timeline.ts`, repository `packages/db/src/repos/database-timeline.ts` and route `apps/web/src/server/handlers/databases/[id]/timeline/route.ts`. Tests `packages/core/tests/database-timeline.test.ts` and `apps/web/tests/database-timeline-api.test.ts`.
 
-### DBS-046 [ ] Chart view
+### DBS-046 [x] Chart view
 
 Source: Notion (charts), AppFlowy (bar and line charts of numeric properties; aggregations beyond plotting unknown; verified for the basic charts)
 Priority: P2 Effort: M Depends on: DBS-050
@@ -220,8 +231,9 @@ Acceptance:
 - [ ] DBS-046.2 Area, pie, donut, stacked and grouped bars.
 - [ ] DBS-046.3 Axis settings, goal line, number formats.
 - [ ] DBS-046.4 Accessible data table toggle.
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseChart.tsx`, `packages/core/src/databases/chart.ts`, repository `packages/db/src/repos/database-chart.ts` and route `apps/web/src/server/handlers/databases/[id]/chart/route.ts`. Tests `packages/core/tests/database-chart.test.ts` and `apps/web/tests/database-chart-api.test.ts`.
 
-### DBS-047 [ ] Feed view
+### DBS-047 [x] Feed view
 
 Source: AppFlowy (rows rendered as expanded document cards; suits journals and updates; verified)
 Priority: P3 Effort: M Depends on: DBS-004
@@ -232,8 +244,9 @@ Sub-features:
 
 - [ ] DBS-047.1 Feed layout.
 - [ ] DBS-047.2 Inline body rendering with lazy loading.
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseFeed.tsx` with `defaultFeedPresentation` in `packages/core/src/databases/presentation.ts`. Tests `packages/core/tests/database-presentation.test.ts`.
 
-### DBS-048 [ ] Form view
+### DBS-048 [x] Form view
 
 Source: Notion (forms), AppFlowy (forms shipped, per the plugins research chunk)
 Priority: P2 Effort: M Depends on: DBS-001
@@ -247,6 +260,7 @@ Acceptance:
 - [ ] DBS-048.1 Form builder.
 - [ ] DBS-048.2 Local capture shortcut (global hotkey and command palette entry).
 - [ ] DBS-048.3 Optional public link with limits.
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseForm.tsx` with `defaultFormPresentation` in `packages/core/src/databases/presentation.ts` and the row write path tested in `packages/db/tests/database-via-form.test.ts`.
 
 ### DBS-049 [ ] Map and mind-map layouts
 
@@ -265,3 +279,4 @@ Sub-features:
 `../research/obsidian-inventory-07-bases.md` (Obsidian Bases, database-like views over notes) expands the views area and is an addition to, not a replacement of, the earlier whole-inventory research. Its empty List detail, truncated map tile sentence and missing API detail do not establish full behavior or support, so none of them are requirements.
 
 `../research/logseq-inventory-02-queries.md` (Logseq queries, ideas only under AGPL) informs saved queries and query blocks (DBS-040 range). Its sources are commit-specific, the docs date from 2020 and current-app parity is untested. Its query primitives overlap with the Bases chunk and the Notion filters; each primitive counts once in the spec, so overlapping items there are not extra credit.
+- **Baseline:** [ ] no map and no mind-map layout: `LAYOUTS` in `packages/core/src/databases/types.ts:328` stops at `form`, and `apps/web/src/components/databases` has no map or mind-map component.

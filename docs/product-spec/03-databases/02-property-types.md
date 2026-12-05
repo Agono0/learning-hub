@@ -6,7 +6,7 @@ Each property type has a value shape, a config shape, an editor, a filter condit
 
 Research labels follow `../research/appflowy-inventory-02-databases-views.md`. The research notes that the complete current property picker is not listed on one official page (unknown), so the list here is built from the union of documented types plus Notion's types and our own needs. Behavior only, no AppFlowy code.
 
-### DBS-010 [ ] Property registry
+### DBS-010 [x] Property registry
 
 Source: Notion (property types), AppFlowy (each field type maps to a type option; several types can share one; verified as documented)
 Priority: P0 Effort: M Depends on: DBS-001
@@ -20,8 +20,9 @@ Acceptance:
 - [ ] DBS-010.1 Registry and the `PropertySpec` contract.
 - [ ] DBS-010.2 Plugin registration under a namespaced type for plugin-defined properties.
 - [ ] DBS-010.3 Type conversion table: converting a property keeps values when possible (text to number parses, select to text writes labels) and previews data loss first.
+- **Baseline:** [x] `PROPERTY_TYPES` in `packages/core/src/databases/types.ts:28` is the registry and `packages/core/src/databases/properties.ts` validates the config of each type (`validateProperty`). Tests `packages/core/tests/database-properties.test.ts`.
 
-### DBS-011 [ ] Text, title and rich text
+### DBS-011 [~] Text, title and rich text
 
 Source: Notion (title, text), AppFlowy (text)
 Priority: P0 Effort: S Depends on: DBS-010
@@ -34,8 +35,9 @@ Sub-features:
 - [ ] DBS-011.1 Title.
 - [ ] DBS-011.2 Text with multi-line option.
 - [ ] DBS-011.3 Rich text.
+- **Baseline:** [~] title and text exist as `PROPERTY_TYPES` entries in `packages/core/src/databases/types.ts:28` with their validation in `properties.ts`; a cell value is a plain string (`CellValue` in `types.ts:148`), so the rich-text half of this entry is missing.
 
-### DBS-012 [ ] Number, percent and currency
+### DBS-012 [x] Number, percent and currency
 
 Source: Notion (number formats), AppFlowy (comma separated, percent that multiplies by 100 for display; format lives in config and the stored value is raw; verified)
 Priority: P0 Effort: M Depends on: DBS-010
@@ -52,8 +54,9 @@ Acceptance:
 - [ ] DBS-012.2 Formats and rendering.
 - [ ] DBS-012.3 Bar and ring displays with accessible text values.
 - [ ] DBS-012.4 Locale parsing tests.
+- **Baseline:** [x] `number` with `config.format` of `plain`, `percent` or `currency` and an ISO code for currency, validated at `packages/core/src/databases/properties.ts:286-295`; number formatting is shared with `formula/result-display.ts`. Tests `packages/core/tests/database-properties.test.ts`.
 
-### DBS-013 [ ] Select and multi-select
+### DBS-013 [x] Select and multi-select
 
 Source: Notion, AppFlowy (options with colors, premium colors on a paid plan; one option list shared by all rows; verified)
 Priority: P0 Effort: M Depends on: DBS-010
@@ -71,8 +74,9 @@ Acceptance:
 - [ ] DBS-013.2 Create-on-type and merge duplicates.
 - [ ] DBS-013.3 Reorder and color.
 - [ ] DBS-013.4 Status property: select with groups (To do, In progress, Done) used by boards and progress rollups.
+- **Baseline:** [x] `select` and `multi_select` with `{id,label,color}` options (`SelectOption` in `packages/core/src/databases/types.ts:51`) and the 1000-option cap from `DATABASE_LIMITS`. Tests `packages/core/tests/database-select-option-cap.test.ts` and `database-import-select-config.test.ts`.
 
-### DBS-014 [ ] Date and date range
+### DBS-014 [x] Date and date range
 
 Source: Notion (date, range, reminders), AppFlowy (date and time formats, timestamps formatted by type option; verified)
 Priority: P0 Effort: M Depends on: DBS-010, BLK-025
@@ -89,8 +93,9 @@ Acceptance:
 - [ ] DBS-014.2 Formats and Hijri option.
 - [ ] DBS-014.3 Reminders from date cells (uses BLK-025.3).
 - [ ] DBS-014.4 Relative filters (see DBS-031).
+- **Baseline:** [x] `DateValue {start, end?, hasTime, tz?}` in `packages/core/src/databases/types.ts:142` carries ranges, validated in `properties.ts` and read by the calendar and timeline code. Tests `packages/core/tests/database-calendar.test.ts` and `database-range-and-minutes-messages.test.ts`.
 
-### DBS-015 [ ] Checkbox and checklist
+### DBS-015 [~] Checkbox and checklist
 
 Source: Notion (checkbox), AppFlowy (checkbox and checklist field types; verified in the older field list)
 Priority: P1 Effort: S Depends on: DBS-010
@@ -101,8 +106,9 @@ Sub-features:
 
 - [ ] DBS-015.1 Checkbox.
 - [ ] DBS-015.2 Checklist with progress.
+- **Baseline:** [~] `checkbox` is a property type with its cell editor (`apps/web/src/components/databases/DatabaseCheckbox.tsx`); there is no checklist type, and `packages/core/src/databases/checklist-value.ts` parses checklist text for import rather than modelling one.
 
-### DBS-016 [ ] URL, email, phone
+### DBS-016 [~] URL, email, phone
 
 Source: Notion, AppFlowy (URL)
 Priority: P1 Effort: S Depends on: DBS-010
@@ -114,6 +120,7 @@ Sub-features:
 - [ ] DBS-016.1 URL.
 - [ ] DBS-016.2 Email.
 - [ ] DBS-016.3 Phone with country-aware formatting.
+- **Baseline:** [~] `url` and `email` are property types (`packages/core/src/databases/types.ts:44-45`) with validation in `properties.ts`; there is no `phone` type in the registry.
 
 ### DBS-017 [ ] People
 
@@ -126,6 +133,7 @@ Sub-features:
 
 - [ ] DBS-017.1 Person editor and display.
 - [ ] DBS-017.2 Notifications on assignment (opt-in, COL area).
+- **Baseline:** [ ] no people property: `PROPERTY_TYPES` in `packages/core/src/databases/types.ts:28` has no person or member type, and nothing in `packages/core/src/databases` resolves a cell to a workspace member.
 
 ### DBS-018 [ ] Files and media
 
@@ -138,8 +146,9 @@ Sub-features:
 
 - [ ] DBS-018.1 Files property and thumbnails.
 - [ ] DBS-018.2 Use as gallery cover (DBS-043).
+- **Baseline:** [ ] no files or media property: `PROPERTY_TYPES` in `packages/core/src/databases/types.ts:28` has no attachment type and `db_values` stores JSON text only (`packages/db/src/migrations/047-databases.ts`).
 
-### DBS-019 [ ] Created time, last edited time, created by, last edited by
+### DBS-019 [~] Created time, last edited time, created by, last edited by
 
 Source: Notion, AppFlowy (created time fills on row creation, last modified updates when another cell changes; they reuse the date type option; verified)
 Priority: P1 Effort: S Depends on: DBS-001
@@ -151,8 +160,9 @@ Sub-features:
 - [ ] DBS-019.1 Created time and created by.
 - [ ] DBS-019.2 Last edited time and last edited by.
 - [ ] DBS-019.3 Filter and sort support.
+- **Baseline:** [~] `created_time` and `edited_time` exist and are computed in `packages/core/src/databases/query.ts` (`computeCells`); `created_by` and `last_edited_by` are not in `PROPERTY_TYPES` (`packages/core/src/databases/types.ts:28`).
 
-### DBS-020 [ ] Relation
+### DBS-020 [x] Relation
 
 Source: Notion (relation, two-way), AppFlowy (picker sorted by recently used with create-new; two-way relations sync both sides; filter by relation; verified)
 Priority: P1 Effort: L Depends on: DBS-001
@@ -171,8 +181,9 @@ Acceptance:
 - [ ] DBS-020.3 Create-and-link from the picker.
 - [ ] DBS-020.4 Relation filter by chosen pages.
 - [ ] DBS-020.5 Sub-items view and parent property (Notion style, built on self relation).
+- **Baseline:** [x] `packages/core/src/databases/relation.ts` plus repository `packages/db/src/repos/database-relations.ts` and route `apps/web/src/server/handlers/databases/[id]/relations/route.ts`. Tests `packages/core/tests/database-relation-write.test.ts`, `database-relation-dangling.test.ts`, `database-relation-caps.test.ts`.
 
-### DBS-021 [ ] Rollup
+### DBS-021 [x] Rollup
 
 Source: Notion (rollup), AppFlowy (relation, target property and a calculation; examples: count checked, sum amount; verified)
 Priority: P1 Effort: L Depends on: DBS-020, DBS-022
@@ -187,8 +198,9 @@ Acceptance:
 - [ ] DBS-021.1 Computation and dependency tracking.
 - [ ] DBS-021.2 Cache and invalidation.
 - [ ] DBS-021.3 Editor UI.
+- **Baseline:** [x] `packages/core/src/databases/rollup.ts` (`computeRollupTable`, `validateRollup`) over `ROLLUP_AGGREGATIONS` in `types.ts:57`. Tests `packages/core/tests/database-rollup-validation.test.ts`, `database-rollup-aggregation-type.test.ts`, `database-rollup-menu.test.ts` and three more `database-rollup-*` files.
 
-### DBS-022 [ ] Formula
+### DBS-022 [x] Formula
 
 Source: Notion (formulas 2.0), AppFlowy (property reads, arithmetic, comparisons, if and ifs, today, empty, format, toNumber, list functions; editor with catalogue and preview row; formula cannot read related rows' properties directly, use a rollup; verified)
 Priority: P1 Effort: L Depends on: DBS-010
@@ -200,8 +212,9 @@ Sub-features:
 - [ ] DBS-022.1 Parser and type checker (DBS-060).
 - [ ] DBS-022.2 Evaluator and function library (DBS-061, DBS-062).
 - [ ] DBS-022.3 Editor with catalogue and preview (DBS-065).
+- **Baseline:** [x] `formula` is a property type wired through `packages/core/src/databases/formula-bridge.ts` into the formula engine in `packages/core/src/databases/formula/`. Tests `packages/core/tests/database-formula-property.test.ts`.
 
-### DBS-023 [ ] Button and automation property
+### DBS-023 [x] Button and automation property
 
 Source: Notion (button property), our own need for learning actions
 Priority: P3 Effort: M Depends on: DBS-010, plugin event bus
@@ -212,8 +225,9 @@ Sub-features:
 
 - [ ] DBS-023.1 Action registry (set property, create card, start timer, open page).
 - [ ] DBS-023.2 Button editor and run history.
+- **Baseline:** [x] `button` is a property type with `BUTTON_ACTIONS` (`open_url`, `run_automation`, `create_row`) in `packages/core/src/databases/types.ts:49` and its behaviour in `packages/core/src/databases/button.ts`. Tests `packages/core/tests/database-button.test.ts`.
 
-### DBS-024 [ ] Unique id and auto-number
+### DBS-024 [x] Unique id and auto-number
 
 Source: Notion (unique ID)
 Priority: P2 Effort: S Depends on: DBS-010
@@ -228,3 +242,4 @@ Sub-features:
 ## Research input
 
 `../research/obsidian-inventory-06-properties.md` (Obsidian Properties) is a source for DBS-010 to DBS-024 and for page frontmatter (PGS). The `tags` serialization stays distinct from the Tags editor type, and the List and Tags type taxonomy there is not proof of a schema conflict.
+- **Baseline:** [x] `unique_id` and `auto_number` are property types with `packages/core/src/databases/autonumber.ts` and the `db_auto_counters` table in `packages/db/src/schema.ts`. Tests `packages/core/tests/database-autonumber.test.ts`.
