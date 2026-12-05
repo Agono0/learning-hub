@@ -7,7 +7,10 @@
  * note to self that got committed, not a config. Two of those reached main in
  * one week (`apps/web/tsconfig.gate-routes-1796266868.json` and
  * `apps/web/tsconfig.decks-check.json`), each pointing at a `/tmp` stub no
- * checkout has, and nothing referenced either one.
+ * checkout has, and nothing referenced either one. A URL route path is not a
+ * filesystem path even when a segment matches a root name: `/home` is one of
+ * this app's route namespaces, so the rule looks for a path only where a path
+ * can start, and only when the string could not be a route.
  *
  * Companion tests: `scripts/check-package-scripts.test.mjs`.
  */
@@ -200,7 +203,30 @@ export function absolutePathConfigErrors(root) {
   return absolutePathConfigErrorsIn(root, listed.split('\0').filter(Boolean))
 }
 
-const ABSOLUTE_PATH_RE = /\/(?:tmp|home|Users)\//
+/**
+ * An absolute path begins the string it is written in: the root is the first thing inside the
+ * quotes. Matching the root anywhere in the text read `"api/home/landing"` - a route path whose
+ * middle segment happens to be `home` - as a machine path, and failed check:scripts on a route
+ * fixture that is fine.
+ */
+const ABSOLUTE_ROOT_RE = /"\/(?:tmp|home|Users)\/[^"\\]*"/g
+
+/**
+ * A URL route path: lowercase slug segments, plus dynamic `[param]` segments. Lexically identical
+ * to a directory path, so the route list this repo keeps in a fixture (`/home/landing`) cannot be
+ * told from a checkout path (`/home/someone/checkout/src/*`) except by what a route may contain. A
+ * route has no file name, no glob and no uppercase, so a string with one of those is a path.
+ */
+const ROUTE_PATH_RE = /^\/[a-z0-9-]+(?:\/(?:[a-z0-9-]+|\[[^\]]+\]))*$/
+
+/** The root of the first hardcoded absolute path in the text, or null. */
+function absolutePathRoot(text) {
+  for (const match of text.matchAll(ABSOLUTE_ROOT_RE)) {
+    const value = match[0].slice(1, -1)
+    if (!ROUTE_PATH_RE.test(value)) return value.match(/\/(?:tmp|home|Users)\//)[0]
+  }
+  return null
+}
 
 /** The same rule over an explicit file list, so a test can drive it. */
 export function absolutePathConfigErrorsIn(root, files) {
@@ -209,10 +235,10 @@ export function absolutePathConfigErrorsIn(root, files) {
     const full = join(root, path)
     if (!existsSync(full)) continue
     const text = readFileSync(full, 'utf8')
-    const hit = text.match(ABSOLUTE_PATH_RE)
+    const hit = absolutePathRoot(text)
     if (hit)
       errors.push(
-        `${path} hardcodes an absolute path (${hit[0]}): a tracked config must resolve in any checkout`,
+        `${path} hardcodes an absolute path (${hit}): a tracked config must resolve in any checkout`,
       )
   }
   return errors

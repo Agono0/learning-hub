@@ -71,6 +71,7 @@ import { en as en_s39_settings_states } from '@learning-hub/core/i18n/catalogs/l
 import { en as en_s4_ar_studios } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-studios'
 import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 import { en as en_s4_s50 } from '@learning-hub/core/i18n/catalogs/lanes/s4-s50'
+import { en as en_s4_system_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-system-leftovers'
 import { en as en_s40_billing_copy } from '@learning-hub/core/i18n/catalogs/lanes/s40-billing-copy'
 import { en as en_s40_diagnostics_copy } from '@learning-hub/core/i18n/catalogs/lanes/s40-diagnostics-copy'
 import { en as en_s60_metrics } from '@learning-hub/core/i18n/catalogs/lanes/s60-metrics'
@@ -135,6 +136,7 @@ registerLaneCatalogs({
   's4-ar-studios': en_s4_ar_studios,
   's4-english-leftovers': en_s4_english_leftovers,
   's4-s50': en_s4_s50,
+  's4-system-leftovers': en_s4_system_leftovers,
   's40-billing-copy': en_s40_billing_copy,
   's40-diagnostics-copy': en_s40_diagnostics_copy,
   's60-metrics': en_s60_metrics,

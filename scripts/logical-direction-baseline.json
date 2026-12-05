@@ -16,6 +16,7 @@
   "apps/web/src/components/ConstellationStudio.tsx": 4,
   "apps/web/src/components/CounterfactualStudio.tsx": 3,
   "apps/web/src/components/DesirableDifficultyStudio.tsx": 9,
+  "apps/web/src/components/diagnostics/DirectionAuditPanel.tsx": 6,
   "apps/web/src/components/DualCodingStudio.tsx": 2,
   "apps/web/src/components/EpistemicNetworkStudio.tsx": 5,
   "apps/web/src/components/GenerationPracticeModal.tsx": 2,

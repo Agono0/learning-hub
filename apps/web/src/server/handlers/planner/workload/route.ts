@@ -10,7 +10,12 @@
 import { z } from 'zod'
 import { dayWorkload, isValidZone, weekTotals, planWeekStart, planDayAdd } from '@learning-hub/core'
 import { listPlannedBlocks, listTimeLogs } from '@learning-hub/db'
-import { pace, sessionBreaks } from '@learning-hub/core/study-plan-rules'
+import { pace } from '@learning-hub/core/study-plan-rules'
+import {
+  LOOKAHEAD_DAYS,
+  overcommitOffer,
+  type DayLoad,
+} from '@learning-hub/core/study-plan-rules/session-breaks'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 
@@ -80,17 +85,17 @@ export const GET = withRoute(async (req: Request) => {
   if (day.overcommitted) {
     const firstAhead = planDayAdd(q.day, 1)
     const ahead = new Map<string, number>()
-    for (const b of listPlannedBlocks({ from: firstAhead, to: planDayAdd(q.day, sessionBreaks.LOOKAHEAD_DAYS) })) {
+    for (const b of listPlannedBlocks({ from: firstAhead, to: planDayAdd(q.day, LOOKAHEAD_DAYS) })) {
       ahead.set(b.date, (ahead.get(b.date) ?? 0) + b.minutes)
     }
-    const days: sessionBreaks.DayLoad[] = Array.from({ length: sessionBreaks.LOOKAHEAD_DAYS }, (_, i) => {
+    const days: DayLoad[] = Array.from({ length: LOOKAHEAD_DAYS }, (_, i) => {
       const key = planDayAdd(firstAhead, i)
       return { day: key, freeMinutes: Math.max(0, q.availableMinutes - (ahead.get(key) ?? 0)) }
     })
     overcommit = {
       needMinutes: day.overByMinutes,
       assumption: 'same-available-minutes-every-day',
-      offer: sessionBreaks.overcommitOffer(days, day.overByMinutes),
+      offer: overcommitOffer(days, day.overByMinutes),
     }
   }
   return Response.json({
