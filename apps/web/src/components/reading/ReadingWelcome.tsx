@@ -294,7 +294,19 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
         ) : null}
       </section>
 
-      {library.data && library.data.sources.length === 0 && !added ? (
+      {library.isError ? (
+        <div role="alert" className="text-sm text-danger-text" data-testid="welcome-library-failed">
+          <p>{t('wlc.library.failed')}</p>
+          <button
+            type="button"
+            className="mt-1 min-h-11 px-2 underline"
+            disabled={library.isFetching}
+            onClick={() => void library.refetch()}
+          >
+            {t('wlc.library.retry')}
+          </button>
+        </div>
+      ) : library.data && library.data.sources.length === 0 && !added ? (
         <ReadingEmptyState kind="library" />
       ) : null}
 
