@@ -1780,14 +1780,21 @@ function ReviewPageInner() {
           <div className="panel min-h-[280px] space-y-4">
             <div className="flex flex-wrap gap-2 text-xs uppercase tracking-widest text-tertiary">
               <span className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
-                {REVIEW_FORMAT_KEYS[current.type] ? t(REVIEW_FORMAT_KEYS[current.type]) : current.type}
+                {REVIEW_FORMAT_KEYS[current.type]
+                  ? t(REVIEW_FORMAT_KEYS[current.type])
+                  : current.type}
               </span>
               <span className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
                 {t('l7.review.meta.reps', { count: current.reps })}
               </span>
               <span className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
                 {t('l7.review.meta.stability', {
-                  days: formatNumber(current.stability, locale, { maximumFractionDigits: 1 }, numerals),
+                  days: formatNumber(
+                    current.stability,
+                    locale,
+                    { maximumFractionDigits: 1 },
+                    numerals,
+                  ),
                 })}
               </span>
             </div>
