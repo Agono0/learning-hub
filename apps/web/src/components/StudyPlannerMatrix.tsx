@@ -25,7 +25,6 @@ import {
 import { Badge, Button, IconButton, Panel } from '@/ui'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
 
 export interface PlannerCourse {
   courseId: number
