@@ -162,12 +162,16 @@ export default function InboxRulesPage() {
     }
   }
 
-  const preview = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.rule'),
-    mutationFn: () =>
+  // The preview is a read, so it is a query that runs on the button. A failed preview is shown
+  // as a failed read; it is not filed as a failed change to a rule.
+  const preview = useQuery({
+    queryKey: ['capture-rules-preview'],
+    queryFn: () =>
       apiGet<{ preview: PreviewHit[]; captures: PreviewCapture[] }>(
         `/api/capture/rules/preview?stopOnFirstMatch=${stop ? '1' : '0'}`,
       ),
+    enabled: false,
+    retry: false,
   })
 
   return (
@@ -293,13 +297,22 @@ export default function InboxRulesPage() {
           <Button
             variant="ghost"
             type="button"
-            disabled={preview.isPending}
-            onClick={() => preview.mutate()}
+            disabled={preview.isFetching}
+            onClick={() => void preview.refetch()}
           >
             {t('l6.rules.preview', { count: RULES_PREVIEW_CAPTURES })}
           </Button>
         </div>
       </form>
+
+      {preview.isError && (
+        <Callout tone="danger">
+          <span>{t('l6.rules.loadError')}</span>{' '}
+          <Button variant="ghost" type="button" onClick={() => void preview.refetch()}>
+            {t('l6.rules.retry')}
+          </Button>
+        </Callout>
+      )}
 
       {preview.data && (
         <section data-testid="rules-preview" className={`p-4 ${GLASS}`}>
