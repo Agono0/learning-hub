@@ -217,8 +217,8 @@ Built and tested:
 - Arabic and English strings in lane `l11d-template-publish`.
 
 Not built, still open:
-- No server column or migration for `rightsConfirmedAt`; the confirmation is device-local and travels in the signed manifest only.
-- Link visibility applies when the channel is created; an existing channel keeps its visibility.
+- (Closed in this branch) `rightsConfirmedAt` is stored on the server: migration 717 adds `template_releases.rights_confirmed_at`, set once through `PUT /api/templates/releases`.
+- (Closed in this branch) Visibility can change with a later release: `host-publish` takes `visibility`, and widening to link needs `linkConfirmed` or the host answers 409. Subscribers keep their copies when a channel narrows to invite. Not covered by a route test (the 409 path).
 - Blueprint mapping offers skip only.
 - VTB-332 audio, VTB-421 details page, VTB-300/340 registry and write-import lint tests, and the 5xx, 6xx, 7xx areas were not touched.
-- No DOM tests for PublishDialog, NeedsMapping, InstallSheet; no browser or visual check.
+- No browser or visual check. DOM tests cover PublishDialog, NeedsMapping and the InstallSheet needs states.

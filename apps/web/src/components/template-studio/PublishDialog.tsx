@@ -37,6 +37,8 @@ export interface PublishChoices {
   visibility: PublishVisibility
   /** Set when the creator confirmed rights and no personal data. */
   rightsConfirmedAt: number
+  /** True when the creator gave the second confirmation for link access. */
+  linkConfirmed: boolean
 }
 
 export interface PublishDialogProps {
@@ -103,7 +105,6 @@ export function PublishDialog({
   const busy = phase === 'publishing'
   const handleMissing = handle.trim() === ''
   const canPress = evaluation.canPublish && !handleMissing && !busy && phase !== 'published'
-  const channelFixed = currentVisibility !== null
 
   const chooseVisibility = (next: PublishVisibility) => {
     setVisibility(next)
@@ -124,6 +125,7 @@ export function PublishDialog({
         note: note.trim(),
         visibility,
         rightsConfirmedAt: now(),
+        linkConfirmed: linkOk,
       })
       setResult(outcome)
       setPhase(outcome.ok ? 'published' : 'failed')
@@ -216,27 +218,19 @@ export function PublishDialog({
 
       <fieldset className="space-y-2" disabled={busy}>
         <legend className="text-sm font-semibold">{t('l11d.publish.visibility')}</legend>
-        {channelFixed ? (
-          <p className="text-sm" data-testid="publish-visibility-fixed">
-            {t('l11d.publish.visibility.fixed', {
-              words: t(`l11d.publish.visibility.${currentVisibility}`),
-            })}
-          </p>
-        ) : (
-          (['invite', 'link'] as const).map((v) => (
-            <label key={v} className="flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="radio"
-                name="publish-visibility"
-                value={v}
-                checked={visibility === v}
-                onChange={() => chooseVisibility(v)}
-              />
-              <span>{t(`l11d.publish.visibility.${v}`)}</span>
-            </label>
-          ))
-        )}
-        {evaluation.needsLinkConfirmation && !channelFixed && (
+        {(['invite', 'link'] as const).map((v) => (
+          <label key={v} className="flex min-h-11 items-center gap-2 text-sm">
+            <input
+              type="radio"
+              name="publish-visibility"
+              value={v}
+              checked={visibility === v}
+              onChange={() => chooseVisibility(v)}
+            />
+            <span>{t(`l11d.publish.visibility.${v}`)}</span>
+          </label>
+        ))}
+        {evaluation.needsLinkConfirmation && (
           <div className="space-y-2" data-testid="publish-link-confirm">
             <Callout tone="warning">{t('l11d.publish.linkWarning')}</Callout>
             <Toggle

@@ -111,4 +111,22 @@ describe('publishTemplateRelease', () => {
     expect(big.ok).toBe(false)
     if (!big.ok) expect(big.message).toContain('maxItemContentBytes')
   })
+
+  it('sends the visibility and the link confirmation with a later release, and remembers it', async () => {
+    const server = stubShareRoute()
+    vi.stubGlobal('fetch', server.f)
+    await publishTemplateRelease(release('1.0.0', 'a'), { authorHandle: 'creator' })
+    const second = await publishTemplateRelease(release('1.1.0', 'b'), {
+      authorHandle: 'creator',
+      visibility: 'link',
+      linkConfirmed: true,
+    })
+    expect(second.ok).toBe(true)
+    const call = server.calls[2]
+    expect(call.action).toBe('host-publish')
+    expect(call.visibility).toBe('link')
+    expect(call.linkConfirmed).toBe(true)
+    const { readTemplateVisibility } = await import('../src/lib/template-publish')
+    expect(readTemplateVisibility('t1')).toBe('link')
+  })
 })

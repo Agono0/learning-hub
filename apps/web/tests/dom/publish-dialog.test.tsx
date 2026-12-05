@@ -70,6 +70,7 @@ describe('PublishDialog', () => {
       note: '',
       visibility: 'invite',
       rightsConfirmedAt: 4242,
+      linkConfirmed: false,
     })
   })
 
@@ -86,10 +87,19 @@ describe('PublishDialog', () => {
     expect(publishButton().hasAttribute('disabled')).toBe(true)
   })
 
-  it('shows the fixed visibility, not a choice, once the channel exists', () => {
+  it('keeps invite selected on an existing channel, and widening to link asks again', () => {
     mount({ currentVisibility: 'invite' })
-    expect(screen.getByTestId('publish-visibility-fixed')).toBeTruthy()
-    expect(screen.queryAllByRole('radio')).toHaveLength(0)
+    expect(
+      (screen.getByRole('radio', { name: word('l11d.publish.visibility.invite') }) as HTMLInputElement).checked,
+    ).toBe(true)
+    expect(screen.queryByTestId('publish-link-confirm')).toBeNull()
+    fireEvent.click(screen.getByRole('radio', { name: word('l11d.publish.visibility.link') }))
+    expect(screen.getByTestId('publish-link-confirm')).toBeTruthy()
+  })
+
+  it('asks for nothing more when a link channel stays link', () => {
+    mount({ currentVisibility: 'link' })
+    expect(screen.queryByTestId('publish-link-confirm')).toBeNull()
   })
 
   it('keeps the choices and offers a retry when publishing fails', async () => {

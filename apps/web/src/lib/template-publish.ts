@@ -99,7 +99,13 @@ export type PublishTemplateResult =
 
 export async function publishTemplateRelease(
   release: StoredRelease,
-  input: { authorHandle: string; changelog?: string; visibility?: 'invite' | 'link' },
+  input: {
+    authorHandle: string
+    changelog?: string
+    visibility?: 'invite' | 'link'
+    /** The second confirmation for link access, sent so the host can check it too. */
+    linkConfirmed?: boolean
+  },
 ): Promise<PublishTemplateResult> {
   const mapped = templateToChannelItems(release.doc)
   if (!mapped.ok) return { ok: false, message: mapped.message }
@@ -116,8 +122,10 @@ export async function publishTemplateRelease(
       channelId: existing,
       items: mapped.items,
       changelog,
+      ...(input.visibility ? { visibility: input.visibility, linkConfirmed: input.linkConfirmed === true } : {}),
     })
     if (updated.ok === false) return { ok: false, message: updated.error ?? 'publish was refused' }
+    if (input.visibility) writeTemplateVisibility(release.doc.templateId, input.visibility)
     return {
       ok: true,
       channelId: existing,

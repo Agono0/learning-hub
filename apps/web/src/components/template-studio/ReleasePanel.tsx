@@ -129,6 +129,7 @@ export function ReleasePanel({
         authorHandle: choices.handle,
         changelog: choices.note,
         visibility: choices.visibility,
+        linkConfirmed: choices.linkConfirmed,
       })
       if (!res.ok) {
         const reason =
