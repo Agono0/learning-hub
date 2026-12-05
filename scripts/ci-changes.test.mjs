@@ -112,6 +112,31 @@ test('extension only: its own unit tests, nothing else', () => {
   assert.equal(r.check_api, 'false')
 })
 
+test('unit legs: one per workspace, a mode each, and no legs when there is nothing to test', () => {
+  const r = run(['apps/extension/src/capture.ts'])
+  const legs = JSON.parse(r.unit_legs)
+  // Every workspace the job would have run is a leg, in the same order, and nothing else is: a
+  // workspace missing here is a suite that silently never runs.
+  assert.deepEqual(
+    legs.map((l) => l.workspace),
+    JSON.parse(r.unit_full).concat(JSON.parse(r.unit_changed)),
+  )
+  assert.deepEqual(legs, [{ workspace: '@learning-hub/extension', mode: 'changed' }])
+  assert.equal(r.unit, 'true')
+
+  // A push to main runs every suite whole, so no leg is on the changed selection.
+  const full = run([], { full: true })
+  const fullLegs = JSON.parse(full.unit_legs)
+  assert.ok(fullLegs.length > 0, 'a full run must produce legs')
+  assert.deepEqual(fullLegs.map((l) => l.mode), fullLegs.map(() => 'all'))
+
+  // Docs only: nothing to test, so no leg - and `unit` says so instead of leaving the job to build a
+  // matrix from an empty list, which would run no job and read as a pass.
+  const docs = run(['docs/product-spec/00-index.md'])
+  assert.deepEqual(JSON.parse(docs.unit_legs), [])
+  assert.equal(docs.unit, 'false')
+})
+
 test('core change reaches every dependent workspace', () => {
   const r = run(['packages/core/src/x.ts'])
   assert.deepEqual(JSON.parse(r.unit_changed).sort(), [

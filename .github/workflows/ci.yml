@@ -115,6 +115,7 @@ jobs:
       unit_full: ${{ steps.plan.outputs.unit_full }}
       unit_changed: ${{ steps.plan.outputs.unit_changed }}
       unit_all: ${{ steps.plan.outputs.unit_all }}
+      unit_legs: ${{ steps.plan.outputs.unit_legs }}
       e2e_mode: ${{ steps.plan.outputs.e2e_mode }}
       check_api: ${{ steps.plan.outputs.check_api }}
       build: ${{ steps.plan.outputs.build }}
@@ -391,11 +392,21 @@ jobs:
   # Non-blocking: lints every commit header in base..head. Never required and not
   # in `gate`'s needs, because squash merging drops these headers before main.
   unit:
-    name: Unit tests (affected workspaces)
+    name: Unit tests (${{ matrix.leg.workspace }})
     needs: changes
     if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.unit == 'true'
     runs-on: ubuntu-latest
+    # The wall stays at 30, and it is the job's own wall rather than a test failure. One workspace
+    # per runner is what makes it fit: the single job that ran every workspace in one step reached
+    # this wall with zero failures while the web suite was still going (#3136, #3149), and a longer
+    # timeout would have hidden the shape of the problem instead of fixing it.
     timeout-minutes: 30
+    strategy:
+      # A red leg must not cancel the others. One leg per workspace exists so that a single run
+      # reports every workspace, instead of stopping at the first one that fails.
+      fail-fast: false
+      matrix:
+        leg: ${{ fromJSON(needs.changes.outputs.unit_legs) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -419,71 +430,38 @@ jobs:
       - name: Create database schema
         run: bun run db:push
 
-      # A push to main runs every workspace's whole suite. `--changed` selects test files by
-      # import graph, so a test that scans the tree instead of importing it (the route baseline,
-      # the architecture guard) is never selected by the change that breaks it: #1384 added a
-      # route at 03:37 and main stayed red until a batch happened to touch apps/web. Measured
-      # cost of the full set on a runner: 16m08s (run 46782138836) against 1m08s for a two
-      # workspace selection, and it runs beside the Playwright shards, so the run's wall clock
-      # does not move.
+      # `all` runs this workspace's whole suite, which is what a push to main gets: `--changed`
+      # selects test files by import graph, so a test that scans the tree instead of importing it
+      # (the route baseline, the architecture guard) is never selected by the change that breaks
+      # it. `changed` runs the selection on a pull request, and never passes by finding nothing:
+      # when the change reaches no test file, vitest says "No test files found", and the leg runs
+      # the whole suite instead of reporting a green that measured nothing.
       - name: Unit tests
         env:
-          FULL_SET: ${{ github.event_name == 'push' && needs.changes.outputs.unit_all || needs.changes.outputs.unit_full }}
-          CHANGED_SET: ${{ github.event_name == 'push' && '[]' || needs.changes.outputs.unit_changed }}
+          WS: ${{ matrix.leg.workspace }}
+          MODE: ${{ matrix.leg.mode }}
         run: |
-          # Every workspace runs even when an earlier one fails. A step that stops at the first
-          # failure reports a partial red list and leaves the rest of the tree unmeasured: on
-          # 2026-12-05 this job aborted at @learning-hub/core, so four core test files took every
-          # look while a duplicate case label in PrintBlocks.tsx and a no-op eslint-disable in
-          # use-global-timer.tsx stayed invisible for hours. Each failure is named here, the table
-          # goes to the job summary, and one exit at the end decides the job.
-          failed=0
-          failures=""
-          table=/tmp/unit-results.md
-          : > "$table"
-
-          run_one() { # $1 = set label, $2 = workspace, rest = extra args for the test script
-            label="$1"; workspace="$2"; shift 2
-            echo "::group::$workspace ($label)"
-            set +e
-            bun run --filter "$workspace" test "$@"
-            code=$?
-            set -e
-            echo "::endgroup::"
-            if [ "$code" -eq 0 ]; then
-              printf '| %s | `%s` | pass |\n' "$label" "$workspace" >> "$table"
-            else
-              printf '| %s | `%s` | **FAIL** (exit %s) |\n' "$label" "$workspace" "$code" >> "$table"
-              failed=1
-              failures="$failures $workspace ($label)"
-            fi
-          }
-
-          for w in $(echo "$FULL_SET" | jq -r '.[]'); do
-            run_one all "$w"
-          done
-          for w in $(echo "$CHANGED_SET" | jq -r '.[]'); do
-            run_one changed "$w" --changed "$CI_BASE" --passWithNoTests
-          done
-          # architecture.test.ts scans the source tree instead of importing it, so --changed never
-          # selects it. Run it whenever core was only partly tested.
-          if echo "$CHANGED_SET" | jq -e 'index("@learning-hub/core")' >/dev/null; then
-            run_one "architecture guard" @learning-hub/core tests/architecture.test.ts
+          echo "workspace: $WS ($MODE)"
+          if [ "$MODE" = "all" ]; then
+            bun run --filter "$WS" test
+            exit 0
           fi
-
-          {
-            echo "### Unit tests: every workspace, every result"
-            echo
-            echo "| set | workspace | result |"
-            echo "| --- | --- | --- |"
-            cat "$table"
-          } >> "$GITHUB_STEP_SUMMARY"
-          cat "$table"
-          if [ "$failed" -ne 0 ]; then
-            echo "::error::unit tests failed in:$failures"
-            exit 1
+          log=$(mktemp)
+          set +e
+          bun run --filter "$WS" test --changed "$CI_BASE" 2>&1 | tee "$log"
+          code=${PIPESTATUS[0]}
+          set -e
+          if [ "$code" -ne 0 ] && grep -q "No test files found" "$log"; then
+            echo "::notice title=No affected tests::$WS has no test file this change reaches, so this leg runs the whole suite instead of passing empty"
+            bun run --filter "$WS" test
+            exit 0
           fi
-          echo "unit tests: every workspace passed"
+          if [ "$code" -eq 0 ] && [ "$WS" = "@learning-hub/core" ]; then
+            # architecture.test.ts scans the source tree instead of importing it, so --changed never
+            # selects it. Run it whenever core was only partly tested.
+            bun run --filter @learning-hub/core test tests/architecture.test.ts
+          fi
+          exit "$code"
 
   # DOM tests (tests/**/*.test.tsx under happy-dom) are collected only by vitest.dom.config.ts, never
   # by the node `vitest run` that the workspace `test` script uses, so no earlier job ever ran them.
