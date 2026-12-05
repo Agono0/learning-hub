@@ -73,7 +73,10 @@ export function FocusBlockCard({
       <ChipPicker
         label={t('focPhone.block.lengths')}
         value={String(minutes)}
-        items={LENGTHS.map((v) => ({ value: v, label: t('focPhone.block.minutes', { n: v }) }))}
+        items={LENGTHS.map((v) => ({
+          value: v,
+          label: t('focPhone.block.minutes', { n: Number(v) }),
+        }))}
         onChange={(next) => onMinutes(Number(next))}
       />
 
