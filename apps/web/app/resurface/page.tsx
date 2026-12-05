@@ -117,7 +117,7 @@ function candidatesOf(text: string): string[] {
 const WRAP_LABEL = 'max-w-full whitespace-normal! text-start'
 
 export default function ResurfacePage() {
-  const { t } = useAppTranslator()
+  const { t, dir } = useAppTranslator()
   const { state, status, hydrated, update, retry } = useSurfaceSync<Saved>(SYNC)
   const [draft, setDraft] = useState('')
   const [offer, setOffer] = useState<UndoOffer | null>(null)
@@ -244,6 +244,7 @@ export default function ResurfacePage() {
     <MotionSurface
       id="resurface.queue"
       as="div"
+      dir={dir}
       className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4"
     >
       <PageHeader title={t('resurface.title')} subtitle={t('resurface.subtitle')} />
