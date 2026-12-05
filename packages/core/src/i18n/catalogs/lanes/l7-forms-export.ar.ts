@@ -104,9 +104,12 @@ export const ar: Record<string, string> = {
   'l7.tab.keys': 'مفاتيح الواجهة',
   'l7.common.loading': 'جارٍ التحميل',
   'l7.forms.responses.title': 'الردود',
-  'l7.forms.responses.count.one': '{count, plural, zero {لا ردود مكتملة} one {رد مكتمل واحد} two {ردان مكتملان} few {# ردود مكتملة} many {# ردًّا مكتملًا} other {# رد مكتمل}}',
-  'l7.forms.responses.count.other': '{count, plural, zero {لا ردود مكتملة} one {رد مكتمل واحد} two {ردان مكتملان} few {# ردود مكتملة} many {# ردًّا مكتملًا} other {# رد مكتمل}}',
-  'l7.forms.responses.partial': '{count, plural, zero {لا إجابات لسؤال واحد} one {إجابة واحدة لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال} two {إجابتان لسؤال واحد، تُحسبان منفصلتين وتُستبعدان من نسبة الإكمال} few {# إجابات لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال} many {# إجابة لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال} other {# إجابة لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال}}',
+  'l7.forms.responses.count.one':
+    '{count, plural, zero {لا ردود مكتملة} one {رد مكتمل واحد} two {ردان مكتملان} few {# ردود مكتملة} many {# ردًّا مكتملًا} other {# رد مكتمل}}',
+  'l7.forms.responses.count.other':
+    '{count, plural, zero {لا ردود مكتملة} one {رد مكتمل واحد} two {ردان مكتملان} few {# ردود مكتملة} many {# ردًّا مكتملًا} other {# رد مكتمل}}',
+  'l7.forms.responses.partial':
+    '{count, plural, zero {لا إجابات لسؤال واحد} one {إجابة واحدة لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال} two {إجابتان لسؤال واحد، تُحسبان منفصلتين وتُستبعدان من نسبة الإكمال} few {# إجابات لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال} many {# إجابة لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال} other {# إجابة لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال}}',
   'l7.forms.responses.show': 'اعرض',
   'l7.forms.responses.filter.all': 'كل الردود',
   'l7.forms.responses.filter.new': 'جديد',
@@ -595,8 +598,7 @@ export const ar: Record<string, string> = {
   'l7.wmg.create.events': 'الأحداث (مفصولة بفواصل)',
   'l7.wmg.create.submit': 'إنشاء الاشتراك',
   'l7.wmg.create.busy': 'جارٍ الإنشاء…',
-  'l7.wmg.secret.once':
-    'يظهر هذا السر مرة واحدة. انسخه الآن؛ يحتاجه المستقبِل للتحقق من التوقيعات.',
+  'l7.wmg.secret.once': 'يظهر هذا السر مرة واحدة. انسخه الآن؛ يحتاجه المستقبِل للتحقق من التوقيعات.',
   'l7.wmg.health.healthy': 'سليم',
   'l7.wmg.health.failing': 'يتعثّر',
   'l7.wmg.health.dead': 'في قائمة الرسائل الميتة',

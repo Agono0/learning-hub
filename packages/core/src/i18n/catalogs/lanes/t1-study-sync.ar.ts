@@ -33,7 +33,8 @@ export const ar: Record<string, string> = {
   'chunks.empty.title': 'لا أجزاء بعد',
   'chunks.empty.body': 'حدّد عدد الصفحات ثم قسّم المستند. سيتتبع كل جزء تقدّمه وملخصه وتظليلاته.',
   'chunks.progress.heading': 'التقدّم',
-  'chunks.progress.line': 'اكتمل {done} من {total} أجزاء، وقُرئ {percent}% من الصفحات',
+  'chunks.progress.line':
+    'اكتمل {done} من {total, plural, zero {لا أجزاء} one {جزء واحد} two {جزأين} few {# أجزاء} many {# جزءًا} other {# جزء}}، وقُرئ {percent}% من الصفحات',
   'chunks.progress.next': 'الجزء التالي للقراءة هو {name} (الصفحات {start} إلى {end}).',
   'chunks.progress.first': 'الجزء الأول',
   'chunks.progress.planText': 'الخطة كنص',

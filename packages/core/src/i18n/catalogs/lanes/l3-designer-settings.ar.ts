@@ -701,7 +701,8 @@ export const ar: Record<string, string> = {
   'permission.center.readiness.all': 'كل الأذونات ممنوحة',
   'permission.center.readiness.partial': 'مُنحت {granted} من {total}',
   'permission.center.readiness.pending': 'مُنحت {granted} من {total} · {pending} قيد الانتظار',
-  'permission.center.readiness.progress': 'مُنحت {granted} من {total} أذونات',
+  'permission.center.readiness.progress':
+    'مُنحت {granted} من {total, plural, zero {لا أذونات} one {إذن واحد} two {إذنين} few {# أذونات} many {# إذنًا} other {# إذن}}',
   'permission.center.readiness.limited': 'مقيّد حاليًا: {features}.',
   'permission.center.needs': 'يحتاج إلى {name}',
   'permission.center.without': 'من دونه:',
@@ -1959,7 +1960,8 @@ export const ar: Record<string, string> = {
   'dash.loop.reviewsToday': 'مراجعات اليوم',
   'dash.loop.pastTarget':
     '{count, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}} اليوم، تجاوزت الهدف وهو {target}',
-  'dash.loop.ofTarget': '{count} من {target} مراجعة اليوم',
+  'dash.loop.ofTarget':
+    '{count} من {target, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعة} other {# مراجعة}} اليوم',
   'dash.focusBadge.planned': 'التركيز جارٍ · {minutes} د',
   'dash.focusBadge.overrun': 'التركيز جارٍ · تجاوز الوقت',
   'dash.focusBadge.left': 'التركيز جارٍ · متبقي {minutes} د',

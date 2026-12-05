@@ -22,9 +22,11 @@ export const en: Record<string, string> = {
   'privatevault.recovery.noSlot': 'This vault has no recovery key.',
   'privatevault.field.passphrase': 'Passphrase',
   'privatevault.field.confirm': 'Type it again',
-  'privatevault.field.passphraseHint': 'At least {n} characters. A few words in a row works well.',
+  'privatevault.field.passphraseHint':
+    'At least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}. A few words in a row works well.',
   'privatevault.create.action': 'Create vault',
-  'privatevault.error.short': 'Use at least {n} characters.',
+  'privatevault.error.short':
+    'Use at least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}.',
   'privatevault.error.mismatch': 'The two passphrases do not match.',
   'privatevault.error.exists': 'A vault already exists on this device.',
   'privatevault.unlock.heading': 'Vault is locked',
