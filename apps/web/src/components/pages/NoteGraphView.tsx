@@ -123,26 +123,30 @@ export function NoteGraphView() {
     }
   }, [])
 
+  // One ranking per graph payload, read by both the default focus below and the drawn set. The
+  // order is the same stable sort, so filtering it keeps the same ties in the same order as
+  // sorting the filtered pool did.
+  const ranked = useMemo(
+    () => (graph ? [...graph.nodes].sort((a, b) => b.degree - a.degree) : []),
+    [graph],
+  )
+
   // The local view needs a focus page; default to the most linked page so
   // it never opens empty.
-  const localFocus =
-    focusPageId ??
-    (graph && graph.nodes.length > 0
-      ? [...graph.nodes].sort((a, b) => b.degree - a.degree)[0].id
-      : null)
+  const localFocus = focusPageId ?? (ranked.length > 0 ? ranked[0].id : null)
 
   const shown = useMemo(() => {
     if (!graph) return { nodes: [] as GraphNode[], edges: [] as GraphEdge[], total: 0 }
-    const pool = graph.nodes.filter((n) => orphans || n.degree > 0)
+    const pool = ranked.filter((n) => orphans || n.degree > 0)
     // Past the cap the best linked pages stay; the count below says so.
-    const nodes = [...pool].sort((a, b) => b.degree - a.degree).slice(0, GRAPH_VIEW_LIMIT)
+    const nodes = pool.slice(0, GRAPH_VIEW_LIMIT)
     const keep = new Set(nodes.map((n) => n.id))
     return {
       nodes,
       edges: graph.edges.filter((e) => keep.has(e.from) && keep.has(e.to)),
       total: pool.length,
     }
-  }, [graph, orphans])
+  }, [graph, ranked, orphans])
 
   const positions = useMemo(() => layoutForceGraph(shown.nodes, shown.edges), [shown])
 
