@@ -636,7 +636,7 @@ export function ConstellationStudio({
               <h2 className="text-sm font-bold text-white tracking-tight">
                 {t('s4m.constellation.01')}
               </h2>
-              <p className="text-11 text-faint">
+              <p dir="auto" className="text-11 text-faint">
                 Interactive n-body knowledge graph with 3D celestial orbit & optimal path traversal
               </p>
             </div>

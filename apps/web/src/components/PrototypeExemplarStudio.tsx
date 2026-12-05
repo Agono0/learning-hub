@@ -381,7 +381,7 @@ export function PrototypeExemplarStudio() {
               : t('s4m.chrome.evaluateSession')}
           </Button>
         </div>
-        <p className="text-xs leading-relaxed text-secondary">
+        <p dir="auto" className="text-xs leading-relaxed text-secondary">
           Categories have internal structure: a robin is a better bird than a penguin, an unseen
           center can be abstracted from distorted patterns, and stored exceptions can outpredict a
           category average (Rosch 1975; Posner &amp; Keele 1970; Medin &amp; Schaffer 1978). Study
@@ -495,7 +495,7 @@ export function PrototypeExemplarStudio() {
           actions={<Badge tone={ratedCount >= 3 ? 'success' : 'warning'}>{ratedCount} rated</Badge>}
           className="space-y-3"
         >
-          <p className="text-xs leading-relaxed text-secondary">
+          <p dir="auto" className="text-xs leading-relaxed text-secondary">
             Rate how good an example of its category each item is: 1 = very good example, 7 = very
             poor example (Rosch 1975). Rate at least 3 items — the engine correlates your gradient
             with the norms and with family-resemblance predictions.
@@ -560,7 +560,7 @@ export function PrototypeExemplarStudio() {
           }
           className="space-y-3"
         >
-          <p className="text-xs leading-relaxed text-secondary">
+          <p dir="auto" className="text-xs leading-relaxed text-secondary">
             Assign each item to a category. Old items were studied; transfer items are NEW — your
             accuracy on them is the generalization metric (Posner &amp; Keele 1970). Response
             patterns are fitted against both formal models, so respond as you truly believe, not by
@@ -653,7 +653,7 @@ export function PrototypeExemplarStudio() {
             }
             className="space-y-3"
           >
-            <p className="text-xs leading-relaxed text-secondary">
+            <p dir="auto" className="text-xs leading-relaxed text-secondary">
               A two-dimensional map of this set&apos;s items. Positions come from the item features
               (multidimensional scaling); the colour is the item&apos;s own category and a ring
               marks an item you classified against it. The map claims relative position only, never
@@ -681,7 +681,7 @@ export function PrototypeExemplarStudio() {
             }
             className="space-y-3"
           >
-            <p className="text-xs leading-relaxed text-secondary">
+            <p dir="auto" className="text-xs leading-relaxed text-secondary">
               Trials where the prototype and exemplar models disagree are the only ones that can
               discriminate which representation you use (Medin &amp; Schaffer 1978 designed the 5-4
               structure exactly for this). Classify these first.
@@ -731,7 +731,7 @@ export function PrototypeExemplarStudio() {
             }
             className="space-y-3"
           >
-            <p className="text-xs leading-relaxed text-secondary">
+            <p dir="auto" className="text-xs leading-relaxed text-secondary">
               Expanding retrieval practice on mastered categories (Landauer &amp; Bjork 1978)
               interleaved with the daily frontier block (Kang 2016). Refresh is retrieval, not
               re-reading — rest days are part of the design.
@@ -758,7 +758,7 @@ export function PrototypeExemplarStudio() {
                       </Badge>
                     </div>
                     {day.blocks.length === 0 ? (
-                      <p className="mt-1 text-11 text-tertiary">
+                      <p dir="auto" className="mt-1 text-11 text-tertiary">
                         Spacing needs gaps — do not backfill this day (Landauer &amp; Bjork 1978).
                       </p>
                     ) : (
@@ -803,7 +803,7 @@ export function PrototypeExemplarStudio() {
             }
             className="space-y-3"
           >
-            <p className="text-xs leading-relaxed text-secondary">
+            <p dir="auto" className="text-xs leading-relaxed text-secondary">
               Four cards — one per core phenomenon (typicality gradient, prototype abstraction,
               exemplar exceptions, attention strategy) — with stability scaled by your CRI.
             </p>
@@ -879,19 +879,19 @@ export function CategorizationDiagnosticsPanel({
 }) {
   return (
     <Panel title="Model diagnostics" className="space-y-3">
-      <p className="text-xs leading-relaxed text-secondary">
+      <p dir="auto" className="text-xs leading-relaxed text-secondary">
         Three comparisons the engine can make from this round: the typicality the category
         probabilities predict, which representation fits your choices better, and whether a verbal
         rule or gradual procedural learning carried the session.
       </p>
       {!diagnostics ? (
-        <p className="text-xs text-tertiary">
+        <p dir="auto" className="text-xs text-tertiary">
           Run the evaluation to build the diagnostics for this round.
         </p>
       ) : (
         <>
           <div className="space-y-2">
-            <p className="text-11 font-semibold text-tertiary">
+            <p dir="auto" className="text-11 font-semibold text-tertiary">
               Predicted typicality from category probabilities (1 = very good example)
             </p>
             {diagnostics.fuzziness.slice(0, 8).map((row) => (
@@ -911,7 +911,9 @@ export function CategorizationDiagnosticsPanel({
           </div>
 
           <div className="rounded-lg border border-neutral-200 p-2.5 text-xs dark:border-(--hub-border)">
-            <p className="font-semibold text-strong">Prototype vs exemplar (AIC)</p>
+            <p dir="auto" className="font-semibold text-strong">
+              Prototype vs exemplar (AIC)
+            </p>
             {diagnostics.modelEvidence ? (
               <p className="mt-1 text-secondary">
                 Favours {diagnostics.modelEvidence.preferredModel} · evidence ratio{' '}
@@ -920,14 +922,16 @@ export function CategorizationDiagnosticsPanel({
                 {diagnostics.modelEvidence.subsystemSummary}
               </p>
             ) : (
-              <p className="mt-1 text-tertiary">
+              <p dir="auto" className="mt-1 text-tertiary">
                 Classify at least one item to compare the two representations.
               </p>
             )}
           </div>
 
           <div className="rounded-lg border border-neutral-200 p-2.5 text-xs dark:border-(--hub-border)">
-            <p className="font-semibold text-strong">Verbal vs procedural system</p>
+            <p dir="auto" className="font-semibold text-strong">
+              Verbal vs procedural system
+            </p>
             {diagnostics.dualSystem ? (
               <p className="mt-1 text-secondary">
                 Verbal {Math.round(diagnostics.dualSystem.verbalAccuracy * 100)}% · procedural{' '}
@@ -938,7 +942,7 @@ export function CategorizationDiagnosticsPanel({
                 {diagnostics.dualSystem.neurocognitiveInsight}
               </p>
             ) : (
-              <p className="mt-1 text-tertiary">
+              <p dir="auto" className="mt-1 text-tertiary">
                 Classify at least one item to evaluate the two systems.
               </p>
             )}
@@ -956,7 +960,11 @@ export function CategorizationDiagnosticsPanel({
  */
 export function CategoryMapChart({ map }: { map: CategorizationMap }) {
   if (map.points.length === 0) {
-    return <p className="text-xs text-tertiary">This set has no test items to place.</p>
+    return (
+      <p dir="auto" className="text-xs text-tertiary">
+        This set has no test items to place.
+      </p>
+    )
   }
 
   const xs = map.points.map((point) => point.x)
