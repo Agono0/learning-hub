@@ -538,6 +538,13 @@ export const ar: Record<string, string> = {
   'l7.inbound.delete': 'احذف',
   'l7.inbound.last.never': 'لم تُنادَ قط',
   'l7.inbound.last.called': 'آخر نداء {when}، {status}',
+  'l7.inbound.rotate.confirm.title': 'هل تدوّر «{label}»؟',
+  'l7.inbound.rotate.confirm.body':
+    'يُستبدل العنوان الذي تستجيب عليه نقطة الاستقبال هذه فور التدوير، ويُعرض الجديد مرة واحدة فقط. وكل ما يزال ينادي العنوان القديم سيبدأ بالفشل.',
+  'l7.inbound.delete.confirm.title': 'هل تحذف «{label}»؟',
+  'l7.inbound.delete.confirm.body':
+    'يتوقف عنوانها عن الاستجابة فورًا، وكل ما يزال يناديها سيبدأ بالفشل. لا يمكن التراجع عن هذا.',
+  'l7.inbound.cancel': 'إلغاء',
   'l7.wmg.title': 'اشتراكات الويبهوك',
   'l7.wmg.body': 'كل نقطة نهاية تستقبل أحداثًا من مساحة العمل هذه، مع حالتها وسجلّ تسليمها.',
   'l7.wmg.workspace': 'مساحة العمل',
