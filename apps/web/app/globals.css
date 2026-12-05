@@ -722,6 +722,18 @@ html.theme-e-ink .panel-solid {
     padding-inline-start: 2.25rem;
     padding-inline-end: 2.25rem;
   }
+
+  /* A labelled field that shares a wrapping row with a select and a button.
+     `flex-1` is `flex: 1 1 0%`, and a zero basis makes a wrapping row never wrap: line breaking
+     uses the hypothetical size, so every item "fits", and the free space left after the select and
+     the button is split between the fields. With `min-w-0` the field has no floor either, so its
+     label collapses to one character per line and stacks vertically (the Teaching card did this at
+     390: "Their name on this account" rendered as a column of letters behind the controls).
+     A 12rem basis gives the row something to wrap on and the field still grows to fill its line. */
+  .field-grow {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
 }
 
 .label {
@@ -916,10 +928,19 @@ html.theme-e-ink .panel-solid {
     flex-wrap: wrap;
     row-gap: 0.75rem;
   }
+  /* A label that fits stays on one line; a label that does not wraps inside the button instead of
+     spilling out of its card. This rule used to be `white-space: nowrap`, which stops a squeezed
+     button from breaking its text — so a long label (a teacher's name in a Remove action, an
+     "Install all 3 starter courses") drew past the card edge and took the page's horizontal scroll
+     with it: measured at 390, a 32-character name put 20px of sideways scroll on /courses/course.
+     No `whitespace-normal` utility could override it, because this block is unlayered and unlayered
+     CSS beats every utility. `text-wrap: balance` keeps a wrapped label from breaking one word off
+     on its own line. */
   .btn,
   .btn-ghost,
   .btn-secondary {
-    white-space: nowrap;
+    white-space: normal;
+    text-wrap: balance;
   }
   .panel:has(> table),
   .panel:has(> div > table) {
