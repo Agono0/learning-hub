@@ -74,7 +74,7 @@ Repo read on branch `docs/product-spec-1`, code read at `main`. Template: `../00
 - **Parent / sub-features:** SPR-601, SPR-602, SPR-603, SPR-702
 - **What it does:** Three MCP tools let an outside assistant read the context audit, record study sessions and manage goals. Each tool calls the repository functions directly and returns `{ ok: true, ... }` or `{ ok: false, error }`.
 - **Rules and edge cases:**
-  1. `ctxv_audit` takes `windowDays` (integer 7 to 365, default 60) and optional `tzOffsetMinutes` (-720 to 840). It returns `ok` plus the audit and the report. It does not return the open session, recent sessions or the goal list.
+  1. `ctxv_audit` takes `windowDays` (integer 7 to 365, default 60) and optional `tzOffsetMinutes` (-840 to 840). It returns `ok` plus the audit and the report. It does not return the open session, recent sessions or the goal list.
   2. `ctxv_session` takes `action` `start`, `end` or `log`, plus `place` (max 60), `startedAt`, `endedAt` (max 40 each) and `noise`. `start` and `log` need a place, and `log` needs both times; a missing value gives `{ ok: false, error }`. `start` returns the session and the `created` flag.
   3. AS-BUILT: `end` with no open session returns `{ ok: true, session: null }`, because `endContextSession` returns null and the tool does not check it. The web route answers 404 and the CLI exits with 1, so a client must read the null.
   4. `ctxv_goal` takes `action` `add` or `archive`. `add` needs label, place, `startHour` and `endHour` and accepts `noise`. `archive` needs a positive `id` and returns `{ ok: false, error: "Goal not found or already archived." }` when no goal matches.

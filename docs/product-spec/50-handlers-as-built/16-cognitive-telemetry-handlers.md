@@ -12,7 +12,7 @@ Shared shape: every route here wraps `withRoute`, answers `{ ok: true, ... }`, a
 - **What it does:** `GET /api/cognitive/difficulty-audit` audits spacing and interleaving from the last 7 days of revlog; `POST` adds the learner's self-reported technique minutes for the full Dunlosky audit.
 - **Rules and edge cases:**
   1. The measured stream comes from `deriveMeasuredBehavior(tzOffset)` in the db layer over `AUDIT_WINDOW_DAYS` (7): retrieval minutes, per-day distribution, deck-interleaving runs.
-  2. `tzOffset` is a bare `Number(...)` on GET (NaN becomes NaN minutes offset; flagged) but schema-validated -720..840 on POST.
+  2. `tzOffset` is a bare `Number(...)` on GET (NaN becomes NaN minutes offset; flagged) but schema-validated -840..840 on POST.
   3. GET returns `spacing` and `interleaving` audits plus `techniqueMix: { measurable: false, note, prompts: SELF_REPORT_PROMPTS }`: the technique mix (rereading, highlighting, retrieval minutes) cannot be derived from telemetry, and the route says so instead of inventing minutes.
   4. POST validates `selfReportedBehaviorSchema` plus the optional tzOffset, then RECOMPUTES the measured stream server-side: the in-code comment states clients may not inject flattering telemetry.
   5. POST answers `{ ok, report, measured }` where `report` is `auditDesirableDifficulty` (dividend, fluency-illusion risk, verdicts, substitution plan, composite).

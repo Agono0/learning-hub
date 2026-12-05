@@ -48,8 +48,8 @@ import {
 export const tzOffsetSchema = z
   .number()
   .int()
-  .min(-720) // UTC-12
-  .max(840) // UTC+14
+  .min(-840) // UTC+14: Date#getTimezoneOffset() is negative east of UTC
+  .max(840) // UTC-12 is 720; 840 is also accepted so nothing that worked before is refused
   .optional()
   .default(0)
 
@@ -61,7 +61,7 @@ export const tzOffsetSchema = z
 export function tzOffsetFromQuery(req: Request, param = 'tzOffset'): number {
   const raw = new URL(req.url).searchParams.get(param)
   if (raw === null || raw === '') return 0
-  const parsed = z.coerce.number().int().min(-720).max(840).safeParse(raw)
+  const parsed = z.coerce.number().int().min(-840).max(840).safeParse(raw)
   return parsed.success ? parsed.data : 0
 }
 
