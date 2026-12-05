@@ -59,6 +59,20 @@ The `static` job also runs these checks that are cheap and catch drift:
   the real clock or `Math.random`.
 - `npm run check:tooling`: the unit tests for those scripts.
 
+### When a baseline check is red, fix first and lower second
+
+A baseline that allows more than the tree contains does not just fail to catch new defects: it
+hides the ones already there, and it does it while looking healthy. On 2026-12-05 `check:direction`
+printed "found 29 physical utilities now in 16 files; the baseline allows 137 in 59 files", which
+reads as a check failing while being better than its own baseline. Under those totals one file was
+over its allowance: `apps/web/src/components/cards/CardBrowser.tsx` had one physical utility where
+the baseline allowed zero. Lowering the baseline to what the tree had would have silenced the only
+finding the check exists to catch, and the red would have gone away without anything being fixed.
+
+So the order is: find the real findings in the gap, fix them, then lower the baseline to what the
+tree actually has. Never lower first. The same rule covers a generated fixture - regenerate it with
+its generator, never by hand, and read what it says the tree gained before you regenerate.
+
 ## The static job reports every check
 
 `static` runs eight checks in one job: typecheck, lint, prettier, the
