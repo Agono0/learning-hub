@@ -701,7 +701,8 @@ export const ar: Record<string, string> = {
   'permission.center.readiness.all': 'كل الأذونات ممنوحة',
   'permission.center.readiness.partial': 'مُنحت {granted} من {total}',
   'permission.center.readiness.pending': 'مُنحت {granted} من {total} · {pending} قيد الانتظار',
-  'permission.center.readiness.progress': 'مُنحت {granted} من {total} أذونات',
+  'permission.center.readiness.progress':
+    'مُنحت {granted} من {total, plural, zero {لا أذونات} one {إذن واحد} two {إذنين} few {# أذونات} many {# إذنًا} other {# إذن}}',
   'permission.center.readiness.limited': 'مقيّد حاليًا: {features}.',
   'permission.center.needs': 'يحتاج إلى {name}',
   'permission.center.without': 'من دونه:',
@@ -749,7 +750,8 @@ export const ar: Record<string, string> = {
   'detox.loadError': 'تعذّر تحميل المعالج.',
   'detox.intro':
     'إعداد لمرة واحدة يجعل كل جلسة تركيز لاحقة أسهل. تُحفظ الخطوات هنا. لا سلاسل أيام ولا لوم إن تأخرت خطوة يومًا.',
-  'detox.progress': 'اكتملت {done} من {total} خطوات',
+  'detox.progress':
+    'اكتملت {done} من {total, plural, zero {لا خطوات} one {خطوة واحدة} two {خطوتين} few {# خطوات} many {# خطوة} other {# خطوة}}',
   'detox.step.why.label': 'اكتب سبَبك',
   'detox.step.why.detail': 'جملة واحدة: ماذا ستفعل بالساعات التي ستستعيدها (تأكيد لقيمك).',
   'detox.step.baseline.label': 'واجه وضعك الحالي',
@@ -1003,7 +1005,7 @@ export const ar: Record<string, string> = {
   'settings.appearance.contrastMarks.summaryShared':
     'كل المظاهر لا تلبي {level} في الأمور نفسها: {areas}. هذا قرار لوحة ألوان، لا قرار مظهر بمظهر.',
   'settings.appearance.contrastMarks.summaryMixed':
-    'بعض المظاهر لا تلبي {level} في {count} فحصًا. التفاصيل أدناه.',
+    'بعض المظاهر لا تلبي {level} في {count, plural, zero {لا فحوص} one {فحص واحد} two {فحصين} few {# فحوص} many {# فحصًا} other {# فحص}}. التفاصيل أدناه.',
   'settings.appearance.contrastMarks.details': 'اعرف أي الفحوص، وبأي مقدار',
   'settings.appearance.contrastMarks.heading': 'المظاهر عند هذا المستوى',
   'settings.appearance.contrastMarks.passes': 'يلبي {level}',
@@ -1490,10 +1492,14 @@ export const ar: Record<string, string> = {
   'rooms.field.workInterval': 'مدة فترة العمل',
   'rooms.field.code': 'رمز الغرفة',
   'rooms.field.codePlaceholder': 'مثال: 7K4W9M',
-  'rooms.option.minutes': '{count} دقيقة',
-  'rooms.option.minutesStandard': '{count} دقيقة (بومودورو قياسي)',
-  'rooms.option.minutesDeep': '{count} دقيقة (عمل عميق)',
-  'rooms.option.minutesIntensive': '{count} دقيقة (مكثّفة)',
+  'rooms.option.minutes':
+    '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'rooms.option.minutesStandard':
+    '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} (بومودورو قياسي)',
+  'rooms.option.minutesDeep':
+    '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} (عمل عميق)',
+  'rooms.option.minutesIntensive':
+    '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} (مكثّفة)',
   'rooms.create.action': 'إنشاء الغرفة',
   'rooms.join.title': 'الانضمام إلى غرفة قائمة',
   'rooms.join.description': 'أدخل رمز الغرفة المكوّن من ست خانات من زميل الدراسة أو المجموعة.',
@@ -1502,7 +1508,8 @@ export const ar: Record<string, string> = {
   'rooms.code.copy': 'نسخ رمز الغرفة',
   'rooms.leave': 'مغادرة الغرفة',
   'rooms.participants': 'المشاركون النشطون ({count})',
-  'rooms.participants.cards': '{count} بطاقة',
+  'rooms.participants.cards':
+    '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'rooms.chat.title': 'دردشة الغرفة والتحفيز',
   'rooms.guild.totalXp': 'إجمالي نقاط الخبرة {xp}',
   'rooms.guild.memberXp': '{xp} نقطة خبرة',
@@ -1617,8 +1624,10 @@ export const ar: Record<string, string> = {
   'settings.scheduler.sessionLength': 'طول جلسة التركيز',
   'settings.scheduler.reviewTarget': 'هدف المراجعات اليومي',
   'settings.scheduler.reviewTargetHint': 'تمتلئ حلقة مراجعات اليوم حتى هذا العدد. الافتراضي 20.',
-  'settings.scheduler.format.min': '{count} دقيقة',
-  'settings.scheduler.format.reviews': '{count} مراجعة',
+  'settings.scheduler.format.min':
+    '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'settings.scheduler.format.reviews':
+    '{count, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}',
   'settings.appearance.heading': 'المظهر',
   'settings.appearance.theme': 'السمة',
   'settings.appearance.themeHint': 'داكنة أو فاتحة، أو تتبع نظام ألوان جهازك تلقائيًا.',
@@ -1656,14 +1665,16 @@ export const ar: Record<string, string> = {
     ' ستُعاد جدولة البطاقات المراجعة الحالية من سجل المراجعات.',
   'settings.fsrs.resetDialog.cancel': 'احتفظ بأوزاني',
   'settings.fsrs.msg.reset': 'أُعيد الضبط إلى افتراضيات FSRS-6{suffix}.',
-  'settings.fsrs.msg.rescheduled': ' (أُعيدت جدولة {count} بطاقة)',
+  'settings.fsrs.msg.rescheduled':
+    ' (أُعيدت جدولة {count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
   'settings.fsrs.msg.saved': 'حُفظت 21 وزنًا مخصصًا{suffix}.',
   'settings.fsrs.msg.need':
     'يلزم {min} انتقالًا متباعدًا على الأقل لتخصيص الأوزان (حاليًا {current}).',
   'settings.fsrs.msg.alreadyOptimal':
     'أوزان FSRS-6 الافتراضية تطابق بالفعل الملاءمة المخصصة أو تتفوق عليها على سجلك الحالي.',
   'settings.fsrs.msg.personalized': 'خُصّصت 21 وزنًا لـFSRS-6{suffix}.',
-  'settings.fsrs.msg.personalizedRescheduled': ' وأُعيدت جدولة {count} بطاقة',
+  'settings.fsrs.msg.personalizedRescheduled':
+    ' وأُعيدت جدولة {count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'settings.fsrs.msg.failed': 'فشل تحديث معاملات FSRS',
   'settings.reminders.heading': 'التذكيرات والإشعارات الفورية',
   'settings.reminders.openCenter': 'افتح مركز الإشعارات للتحكم بكل قناة',
@@ -1941,7 +1952,8 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا بطاقات مستحقة} one {بطاقة واحدة مستحقة} two {بطاقتان مستحقتان} few {# بطاقات مستحقة} many {# بطاقة مستحقة} other {# بطاقة مستحقة}}',
   'dash.loop.allClearRing': 'كل شيء جاهز، لا بطاقات مستحقة الآن',
   'dash.loop.reviewsToday': 'مراجعات اليوم',
-  'dash.loop.pastTarget': '{count} مراجعة اليوم، تجاوزت الهدف وهو {target}',
+  'dash.loop.pastTarget':
+    '{count, plural, zero {لا مراجعات اليوم} one {مراجعة واحدة اليوم} two {مراجعتان اليوم} few {# مراجعات اليوم} many {# مراجعة اليوم} other {# مراجعة اليوم}}، تجاوزت الهدف وهو {target}',
   'dash.loop.ofTarget': '{count} من {target} مراجعة اليوم',
   'dash.focusBadge.planned': 'التركيز جارٍ · {minutes} د',
   'dash.focusBadge.overrun': 'التركيز جارٍ · تجاوز الوقت',

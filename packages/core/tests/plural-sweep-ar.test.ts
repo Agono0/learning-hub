@@ -410,6 +410,20 @@ const SWEPT = [
   'l7.study.leftOut.unreadable',
   'l7.study.noRecall',
   'l7.study.start',
+  // batch 5 of the count transform: the settings, rooms and dashboard lane (l3-designer-settings).
+  'permission.center.readiness.progress',
+  'detox.progress',
+  'settings.appearance.contrastMarks.summaryMixed',
+  'rooms.option.minutes',
+  'rooms.option.minutesStandard',
+  'rooms.option.minutesDeep',
+  'rooms.option.minutesIntensive',
+  'rooms.participants.cards',
+  'settings.scheduler.format.min',
+  'settings.scheduler.format.reviews',
+  'settings.fsrs.msg.rescheduled',
+  'settings.fsrs.msg.personalizedRescheduled',
+  'dash.loop.pastTarget',
 ]
 
 const arabic = (key: string): string => {
@@ -740,6 +754,34 @@ describe('swept Arabic count messages', () => {
       expect(say('l7.review.summary.blindGraded', 1)).toBe(
         'كارت واحد اتقيّم من غير ما يشوف — التصحيحات هتظهر في الجلسة الجاية.',
       )
+    })
+  })
+  describe('batch 5: the settings, rooms and dashboard lane', () => {
+    it('agrees the counted unit in a short label', () => {
+      expect(say('rooms.option.minutes', 1)).toBe('دقيقة واحدة')
+      expect(say('rooms.option.minutes', 2)).toBe('دقيقتان')
+      expect(say('rooms.option.minutes', 3)).toBe('3 دقائق')
+      expect(say('rooms.option.minutes', 15)).toBe('15 دقيقة')
+      expect(say('rooms.option.minutesStandard', 25)).toBe('25 دقيقة (بومودورو قياسي)')
+      expect(say('rooms.option.minutesIntensive', 2)).toBe('دقيقتان (مكثّفة)')
+      expect(say('settings.scheduler.format.reviews', 2)).toBe('مراجعتان')
+      expect(say('settings.scheduler.format.reviews', 3)).toBe('3 مراجعات')
+      expect(say('settings.scheduler.format.min', 1)).toBe('دقيقة واحدة')
+      expect(say('rooms.participants.cards', 2)).toBe('بطاقتان')
+      expect(say('rooms.participants.cards', 0)).toBe('لا بطاقات')
+    })
+
+    it('agrees the noun in a part of a total, a parenthetical and a dashboard line', () => {
+      expect(say('permission.center.readiness.progress', 2)).toBe('مُنحت 7 من إذنين')
+      expect(say('permission.center.readiness.progress', 11)).toBe('مُنحت 7 من 11 إذنًا')
+      expect(say('detox.progress', 11)).toBe('اكتملت 7 من 11 خطوة')
+      expect(say('settings.appearance.contrastMarks.summaryMixed', 1)).toBe(
+        'بعض المظاهر لا تلبي 7 في فحص واحد. التفاصيل أدناه.',
+      )
+      expect(say('settings.fsrs.msg.rescheduled', 2)).toBe(' (أُعيدت جدولة بطاقتين)')
+      expect(say('settings.fsrs.msg.personalizedRescheduled', 1)).toBe(' وأُعيدت جدولة بطاقة واحدة')
+      expect(say('dash.loop.pastTarget', 2)).toBe('مراجعتان اليوم، تجاوزت الهدف وهو 7')
+      expect(say('dash.loop.pastTarget', 3)).toBe('3 مراجعات اليوم، تجاوزت الهدف وهو 7')
     })
   })
 })
