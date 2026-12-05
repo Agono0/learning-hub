@@ -69,6 +69,8 @@ test.describe('leagues season lifecycle', () => {
     await expect(page.getByTestId('champion-badge')).toContainText('amr')
 
     await page.getByTestId('close-round').click()
+    // Closing a round is one-way: the first click asks, the second does it (#2607).
+    await page.getByTestId('close-round-confirm').click()
     await expect(page.getByText(`Round closed for ${LEAGUE}.`)).toBeVisible()
 
     // must-score-to-advance: both scorers promote (2 players, 3 slots)
