@@ -116,8 +116,9 @@ const parseError = (file: string, source: string): string | null => {
     transformSync(source, { loader, jsx: 'automatic' })
     return null
   } catch (error) {
-    const first = (error as { errors?: Array<{ location?: { line: number; column: number }; text: string }> })
-      .errors?.[0]
+    const first = (
+      error as { errors?: Array<{ location?: { line: number; column: number }; text: string }> }
+    ).errors?.[0]
     if (!first) return String(error)
     const at = first.location ? ` at ${first.location.line}:${first.location.column + 1}` : ''
     return `${first.text}${at}`
