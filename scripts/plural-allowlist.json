@@ -283,5 +283,19 @@
   "caporg.tagConfirmRemove": "the count sits in a sentence that also carries a literal # before a tag name (#{tag}); in this renderer a bare # inside a plural block is the number placeholder, so a block here would print the count into the tag label. Framework bug tracked in #2987",
   "caporg.tagConfirmRename": "the count sits in a sentence that also carries two literal # signs before tag names (#{from}, #{to}); a bare # inside a plural block is the number placeholder in this renderer, so a block here would print the count into the tag labels. Framework bug tracked in #2987",
   "report.capped": "a bare fraction (\"showing the first {shown} of {total}\"); the sentence names no counted noun, the same class as the a11y panel truncation notice",
-  "share.rows.count": "the count sits in parentheses after a label (\"People with access ({count})\"); no counted noun in the sentence"
+  "share.rows.count": "the count sits in parentheses after a label (\"People with access ({count})\"); no counted noun in the sentence",
+  "access.overview.items.truncated": "a bare fraction (\"first {shown} of {total}\"); the sentence names no counted noun, the same class as the a11y panel truncation notice",
+  "c4b.long.minutes": "a compact duration label (\"{n} min\"); the abbreviation carries no plural to agree, and a span is a quantity rather than a count of things",
+  "cognitive.steps.text": "a step position (\"Step {step} of {total}\"); the number names where you are in a sequence, it does not count steps",
+  "curriculum.remedial.partial": "a bare fraction (\"{withData} of {total}\") beside a parenthetical that already carries its own plural block; the sentence never names what the total counts",
+  "firstRun.progress": "a progress fraction whose denominator is a bare count (\"{done} of {total}\"); the numerator already carries a block and the sentence names no noun for the denominator, so a second block would have to invent one",
+  "focEnd.offer.start": "a compact duration label in parentheses (\"remaining {n} min\"); a span, and the abbreviation carries no plural",
+  "klm.list.allSelected": "a bare number after a label (\"All {count} selected\"); no counted noun in the sentence",
+  "klm.list.selected": "a bare number after a label (\"Selected {count}\"); no counted noun in the sentence",
+  "l6rs.triage.title": "the count sits in parentheses after a label (\"Triage queue ({count})\"); no counted noun in the sentence",
+  "notif.digest.preview": "the count sits in parentheses after a label (\"Waiting for the next digest ({count})\"); no counted noun",
+  "planShare.view.minutes": "a compact duration label (\"{n} min\"); a span, and the abbreviation carries no plural",
+  "t7.resume.word": "a word position (\"Word {word} of {total}\"); the number names where you are in the text, it does not count words",
+  "vaultkeys.atrest.progress": "a bare progress fraction (\"re-encrypting: {done} of {total}\"); no counted noun in the sentence",
+  "wlc.tour.progress": "a step position (\"Step {step} of {total}\"); the number names where you are in a tour, it does not count steps"
 }

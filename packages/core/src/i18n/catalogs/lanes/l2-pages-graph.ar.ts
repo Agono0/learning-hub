@@ -44,7 +44,7 @@ export const ar: Record<string, string> = {
   'access.request.cooldown': 'يمكنك الطلب مرة أخرى بعد 24 ساعة من الرفض.',
   'access.request.closed': 'سبق أن بت أحدهم في هذا الطلب.',
   'access.request.expired': 'انتهت صلاحية هذا الطلب بعد 14 يوما.',
-  'guest.badge': 'ضيف، {count} صفحة',
+  'guest.badge': 'ضيف، {count, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحةً} other {# صفحة}}',
   'guest.level-not-allowed': 'الضيف يعرض أو يعلّق أو يحرّر إذا سمحت الخطة، ولا يزيد على ذلك.',
   'guest.email-required': 'أدخل بريدا إلكترونيا للضيف.',
   'graph.local.title': 'الرسم المحلي',
@@ -193,7 +193,7 @@ export const ar: Record<string, string> = {
   'canvas.minimap.hide':
     '\u0625\u062e\u0641\u0627\u0621 \u0627\u0644\u062e\u0631\u064a\u0637\u0629 \u0627\u0644\u0645\u0635\u063a\u0631\u0629',
   'canvas.minimap.summary':
-    '{count} \u0639\u0646\u0627\u0635\u0631 \u0639\u0646\u062f {zoom}\u066a',
+    '{count, plural, zero {\u0644\u0627 \u0639\u0646\u0627\u0635\u0631} one {\u0639\u0646\u0635\u0631 \u0648\u0627\u062d\u062f} two {\u0639\u0646\u0635\u0631\u0627\u0646} few {# \u0639\u0646\u0627\u0635\u0631} many {# \u0639\u0646\u0635\u0631\u064b\u0627} other {# \u0639\u0646\u0635\u0631}} \u0639\u0646\u062f {zoom}\u066a',
   'canvas.zoom.percent': '\u0646\u0633\u0628\u0629 \u0627\u0644\u062a\u0643\u0628\u064a\u0631',
   'canvas.zoom.fit':
     '\u0645\u0644\u0627\u0621\u0645\u0629 \u0627\u0644\u0645\u062d\u062a\u0648\u0649',
@@ -446,7 +446,7 @@ export const ar: Record<string, string> = {
   'duplicate.children': 'تضمين الصفحات الفرعية',
   'duplicate.confirm': 'تكرار الصفحة',
   'duplicate.cancel': 'إلغاء',
-  'duplicate.done': 'تم تكرار {count} صفحة.',
+  'duplicate.done': '{count, plural, zero {لم تُكرَّر أي صفحة.} one {تم تكرار صفحة واحدة.} two {تم تكرار صفحتين.} few {تم تكرار # صفحات.} many {تم تكرار # صفحةً.} other {تم تكرار # صفحة.}}',
   'duplicate.help.page':
     'التكرار يُبقي الصفحة كما هي. أما القالب فيملأ العناصر النائبة عند استخدامه.',
   'duplicate.help.template': 'تكرار القالب ينتج قالبًا آخر. واستخدامه من المحدد ينتج صفحة عادية.',
