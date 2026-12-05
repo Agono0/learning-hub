@@ -97,7 +97,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req, 'content.edit')
+  const workspaceId = pageScope(req, 'content.read')
   await readJson(req, body)
   const now = Date.now()
   const schedule = snoozeBackupBanner(workspaceId, snoozeUntil(now), { now })

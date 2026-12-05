@@ -28,7 +28,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req, 'content.edit')
+  const workspaceId = pageScope(req, 'settings.workspace')
   const input = await readJson(req, body)
   if (input.keep !== undefined) {
     const keep = validateKeep(input.keep)

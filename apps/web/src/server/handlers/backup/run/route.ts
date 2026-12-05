@@ -45,7 +45,7 @@ export const GET = withRoute(async (req: Request) => {
 const runSchema = z.object({ destination: z.string() }).strict()
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req, 'content.edit')
+  const workspaceId = pageScope(req, 'settings.workspace')
   const { destination } = await readJson(req, runSchema)
   return Response.json(await runBackup(workspaceId, destination))
 })

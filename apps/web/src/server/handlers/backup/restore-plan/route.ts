@@ -25,7 +25,7 @@ import {
 const bodySchema = z.object({ source: z.string() }).strict()
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req, 'content.edit')
+  const workspaceId = pageScope(req, 'content.read')
   const { source } = await readJson(req, bodySchema)
   const { readFile } = await nodeFs()
   const nodePath = await loadPath()

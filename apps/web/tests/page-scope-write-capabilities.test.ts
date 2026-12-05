@@ -27,6 +27,9 @@ let H: {
   templates: typeof import('@/server/handlers/templates/route')
   presets: typeof import('@/server/handlers/graph/presets/route')
   filters: typeof import('@/server/handlers/graph/filters/route')
+  backupSchedule: typeof import('@/server/handlers/backup/schedule/route')
+  pages: typeof import('@/server/handlers/pages/route')
+  accessRequests: typeof import('@/server/handlers/pages/[id]/access-requests/route')
 }
 
 beforeAll(async () => {
@@ -35,8 +38,13 @@ beforeAll(async () => {
     templates: await import('@/server/handlers/templates/route'),
     presets: await import('@/server/handlers/graph/presets/route'),
     filters: await import('@/server/handlers/graph/filters/route'),
+    backupSchedule: await import('@/server/handlers/backup/schedule/route'),
+    pages: await import('@/server/handlers/pages/route'),
+    accessRequests: await import('@/server/handlers/pages/[id]/access-requests/route'),
   }
 })
+
+const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 
 const ownerReq = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {
@@ -118,4 +126,35 @@ it('a viewer keeps personal graph presets and loses workspace ones', async () =>
     memberReq(editor, path, 'POST', { name: 'shared-editor', filter: {}, scope: 'workspace' }),
   )
   expect(editorShared.status).toBe(201)
+})
+
+it('a backup schedule is a settings write: an editor seat with content.edit is still refused', async () => {
+  // The capability choice is the assertion. `settings.workspace` is what a backup schedule asks for,
+  // and an editor holds `content.edit` without holding it - so a wrong choice of `content.edit` here
+  // would let this editor through and the test would fail.
+  const { workspaceId, viewer, editor } = await seats()
+  const body = { enabled: true, frequency: 'daily', hour: 3 }
+  const path = `backup/schedule?workspaceId=${workspaceId}`
+  expect((await H.backupSchedule.PUT(memberReq(viewer, path, 'PUT', body))).status).toBe(404)
+  expect((await H.backupSchedule.PUT(memberReq(editor, path, 'PUT', body))).status).toBe(404)
+})
+
+// This one does not discriminate the capability: a member holds a workspace seat, not a page grant,
+// so `requirePageAccess` answers the neutral 404 on a page route whether the need is read or
+// `sharing.invite`. It is here to record the refusal, not to prove the choice - the backup test
+// above is the one that would fail if a capability were chosen wrongly.
+it('an access request is refused to a viewer seat', async () => {
+  const { workspaceId, viewer, editor } = await seats()
+  const created = await (
+    await H.pages.POST(ownerReq(`pages?workspaceId=${workspaceId}`, 'POST', { title: 'Shared' }))
+  ).json()
+  const pageId = created.page.id as string
+  const path = `pages/${pageId}/access-requests?workspaceId=${workspaceId}`
+  const body = { level: 'view', note: 'please' }
+  expect((await H.accessRequests.POST(memberReq(viewer, path, 'POST', body), ctx(pageId))).status).toBe(404)
+  expect(
+    [200, 201, 403].includes(
+      (await H.accessRequests.POST(memberReq(editor, path, 'POST', body), ctx(pageId))).status,
+    ),
+  ).toBe(true)
 })
