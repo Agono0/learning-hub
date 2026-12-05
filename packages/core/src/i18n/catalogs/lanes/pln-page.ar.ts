@@ -1,7 +1,8 @@
 export const ar: Record<string, string> = {
   'pln.page.title': 'مخطط الدراسة',
-  'pln.page.subtitle': 'حصص اليوم: {count}',
-  'pln.page.subtitleExam': 'امتحان {title} بعد {days} يومًا · حصص اليوم: {count}',
+  'pln.page.subtitle': '{count, plural, zero {لا حصص اليوم} one {حصة واحدة اليوم} two {حصتان اليوم} few {# حصص اليوم} many {# حصة اليوم} other {# حصة اليوم}}',
+  'pln.page.subtitleExam':
+    'امتحان {title} بعد {days, plural, zero {اليوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} · {count, plural, zero {لا حصص اليوم} one {حصة واحدة اليوم} two {حصتان اليوم} few {# حصص اليوم} many {# حصة اليوم} other {# حصة اليوم}}',
   'pln.page.next': 'التالي',
   'pln.page.range': '{start}–{end}',
   'pln.page.empty': 'لا شيء مخطط له اليوم',
@@ -18,7 +19,8 @@ export const ar: Record<string, string> = {
   'pln.page.weekDescription': 'القالب الذي تُبنى منه الخطة.',
   'pln.page.more': 'كل ما يتعلق بخطتك',
   'pln.page.moreHint': 'العبء، المواعيد النهائية، الشهر، السجل، الامتحانات، التقاويم',
-  'pln.page.engagement': 'تفاعل التذكيرات (٧ أيام): فُتح {clicked} من {sent} إشعارًا ({pct}%).',
+  'pln.page.engagement':
+    'تفاعل التذكيرات (٧ أيام): فُتح {clicked} من {sent, plural, zero {لا إشعارات} one {إشعار واحد} two {إشعارين} few {# إشعارات} many {# إشعارًا} other {# إشعار}} ({pct}%).',
   'pln.page.calendarTitle': 'أضف إلى التقويم',
   'pln.page.calendarBody':
     'تغذية حيّة: مواعيد الامتحانات، وحصص خطة هذا الأسبوع، وتوقعات المراجعة لسبعة أيام. تتحدّث تلقائيًا في تطبيق تقويمك.',
@@ -41,13 +43,15 @@ export const ar: Record<string, string> = {
   'pln.mx.export': 'صدّر تقويم ٨ أسابيع (.ICS)',
   'pln.mx.remove': 'احذف الخطة',
   'pln.mx.matrix': 'مصفوفة الجدول الأسبوعي',
-  'pln.mx.matrixWeeks': '~{weeks} أسابيع إلى الإتقان الكامل',
+  'pln.mx.matrixWeeks':
+    '~{weeks, plural, zero {لا أسابيع} one {أسبوع واحد} two {أسبوعان} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}} إلى الإتقان الكامل',
   'pln.mx.matrixHint': 'موزّعة ومتداخلة على الأيام النشطة',
   'pln.mx.rest': 'راحة',
   'pln.mx.restNote': 'راحة معرفية وتثبيت مشبكي',
-  'pln.mx.minutes': '{n} دقيقة',
+  'pln.mx.minutes': '{n, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'pln.mx.block': 'الحصّة #{n}',
-  'pln.mx.blockMeta': '{minutes} دقيقة · الحصّة {n}',
+  'pln.mx.blockMeta':
+    '{minutes, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} · الحصّة {n}',
   'pln.mx.hours': '({hours} ساعة)',
   'pln.mx.minusShort': '−١٥',
   'pln.mx.plusShort': '+١٥',
@@ -56,12 +60,14 @@ export const ar: Record<string, string> = {
   'pln.mx.minus': 'إنقاص ١٥ دقيقة',
   'pln.mx.plus': 'زيادة ١٥ دقيقة',
   'pln.mx.exams': 'رادار ضغط الامتحانات والعدّ التنازلي',
-  'pln.mx.upcoming': '{n} قادمة',
+  'pln.mx.upcoming':
+    '{n, plural, zero {لا امتحانات} one {امتحان واحد} two {امتحانان} few {# امتحانات} many {# امتحانًا} other {# امتحان}}',
   'pln.mx.scheduled': 'مجدول في: {date}',
   'pln.mx.completed': 'مكتمل',
   'pln.mx.today': 'اليوم',
   'pln.mx.tomorrow': 'غدًا',
-  'pln.mx.daysLeft': 'متبقٍ {n} يومًا',
+  'pln.mx.daysLeft':
+    '{n, plural, zero {اليوم} one {يوم واحد متبقٍ} two {يومان متبقيان} few {# أيام متبقية} many {# يومًا متبقيًا} other {# يوم متبقٍ}}',
   'pln.mx.spacing': 'التباعد الأمثل للمراجعة:',
   'pln.mx.gap.immediate': 'استدعاء نهائي فوري',
   'pln.mx.gap.d1': 'راجع كل يوم أو يومين',
@@ -72,7 +78,8 @@ export const ar: Record<string, string> = {
   'pln.mx.stakesBody':
     'تجنّب الحشو المكثّف. أدِّ اختبارًا تجريبيًا موقوتًا واكتب عشر دقائق تعبيرية لتفريغ قلق الاختبار (راميريز وبيلوك).',
   'pln.mx.courses': 'أعباء المواد المسجّلة',
-  'pln.mx.active': '{n} نشطة',
+  'pln.mx.active':
+    '{n, plural, zero {لا مساقات نشطة} one {مساق واحد نشط} two {مساقان نشطان} few {# مساقات نشطة} many {# مساقًا نشطًا} other {# مساق نشط}}',
   'pln.mx.workload': 'العبء: {h} ساعة',
   'pln.mx.done': '{pct}% منجز',
   'pln.day.sun': 'الأحد',
