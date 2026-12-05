@@ -96,6 +96,7 @@ interface RemedialResponse {
  * practice; blocked ones name the prereq to refresh.
  */
 function RemedialCheckPanel({ targets }: { targets: string[] }) {
+  const { t } = useAppTranslator()
   const router = useRouter()
   const [concept, setConcept] = useState('')
   const check = useMutation({
@@ -122,7 +123,7 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
             className="input h-9 max-w-xs text-xs"
             value={concept}
             onChange={(e) => setConcept(e.target.value)}
-            aria-label="Concept to check"
+            aria-label={t('graph.remedial.conceptAria')}
           >
             <option value="">Pick a concept…</option>
             {targets.map((t) => (

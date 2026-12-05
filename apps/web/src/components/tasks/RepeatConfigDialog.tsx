@@ -218,6 +218,7 @@ export function RepeatConfigDialog({
               value={skipInput}
               onChange={(e) => setSkipInput(e.target.value)}
               aria-label="Add a skip date"
+              lang="en"
             />
             <Button variant="ghost" className="text-xs" onClick={addSkipDate}>
               Add

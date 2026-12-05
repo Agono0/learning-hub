@@ -291,6 +291,7 @@ export function PlatformCapabilitiesPanel() {
                   value={secretText}
                   onChange={(event) => setSecretText(event.target.value)}
                   aria-label="Text to check"
+                  lang="en"
                 />
               </Bench>
               <Bench
@@ -303,6 +304,7 @@ export function PlatformCapabilitiesPanel() {
                   value={url}
                   onChange={(event) => setUrl(event.target.value)}
                   aria-label="Link to check"
+                  lang="en"
                 />
               </Bench>
             </>
@@ -326,6 +328,7 @@ export function PlatformCapabilitiesPanel() {
                   value={timeText}
                   onChange={(event) => setTimeText(event.target.value)}
                   aria-label="Typed time"
+                  lang="en"
                 />
               </Bench>
               <Bench
@@ -411,6 +414,7 @@ export function PlatformCapabilitiesPanel() {
                 value={markup}
                 onChange={(event) => setMarkup(event.target.value)}
                 aria-label="Markup to paste"
+                lang="en"
               />
             </Bench>
           ) : null}

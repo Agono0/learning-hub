@@ -338,4 +338,5 @@ export const ar: Record<string, string> = {
   'l7.study.sort.recall': 'أقل تذكر متوقع الأول',
   'l7.study.sort.lapses': 'الأكثر غلطات الأول',
   'l7.study.sort.newest': 'الأحدث الأول',
+  'focus.distraction.addAria': 'إضافة تطبيق أو نطاق مشتّت',
 }

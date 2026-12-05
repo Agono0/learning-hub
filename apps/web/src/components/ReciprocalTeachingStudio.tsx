@@ -308,6 +308,7 @@ export function ReciprocalTeachingStudio() {
                 {/* Passage Switcher */}
                 <select
                   aria-label="Select Text Passage"
+                  lang="en"
                   value={selectedPassageId}
                   onChange={(e) => handlePassageChange(e.target.value)}
                   className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface px-3 py-1.5 text-xs text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"

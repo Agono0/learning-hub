@@ -182,7 +182,7 @@ export default function WorklogPage() {
         </EmptyState>
       ) : (
         <>
-          <section className="panel space-y-4" aria-label="Time rollups">
+          <section className="panel space-y-4" aria-label="Time rollups" lang="en">
             <div className="flex flex-wrap items-baseline gap-2">
               <p className="text-2xl font-semibold text-strong">{formatMs(data?.totalMs ?? 0)}</p>
               <Badge tone="neutral">
@@ -228,7 +228,7 @@ export default function WorklogPage() {
             ) : null}
           </section>
 
-          <section className="panel space-y-3" aria-label="Tracked sessions">
+          <section className="panel space-y-3" aria-label="Tracked sessions" lang="en">
             <h2 className="text-sm font-semibold text-strong">
               Sessions ({sessions.data?.logs.length ?? 0})
             </h2>

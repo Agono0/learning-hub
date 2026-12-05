@@ -129,6 +129,7 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
               max={100}
               value={pct}
               aria-label="Upload storage used today"
+              lang="en"
               className="w-full"
             />
             {pct >= 100 ? (

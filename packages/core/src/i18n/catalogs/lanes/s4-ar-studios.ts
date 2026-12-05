@@ -881,4 +881,7 @@ export const en: Record<string, string> = {
   's4m.chrome.gentnerPreservation': 'Gentner Higher-Order Predicate Preservation',
   's4m.chrome.masteredBand': 'Mastered (> {threshold}%)',
   's4m.chrome.learningBand': 'Learning ({low}-{high}%)',
+  'constellation.graphAria':
+    'Concept graph. Use the concept list below to inspect concepts with a keyboard.',
+  'constellation.closeDetailsAria': 'Close concept details',
 }

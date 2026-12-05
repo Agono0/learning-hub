@@ -145,7 +145,7 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
 
   return (
     <Panel title="Share study materials">
-      <ol className="flex flex-wrap gap-2 text-xs" aria-label="Publish steps">
+      <ol className="flex flex-wrap gap-2 text-xs" aria-label={t('share.wizard.stepsAria')}>
         {steps.map((label, index) => {
           const number = (index + 1) as 1 | 2 | 3 | 4
           const active = step === number

@@ -73,6 +73,7 @@ export function MetacognitiveCalibrationLivePanel({
   return (
     <section
       aria-label="Calibration from your review log"
+      lang="en"
       className="rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 p-4 backdrop-blur-md"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -91,6 +92,7 @@ export function MetacognitiveCalibrationLivePanel({
             onClick={onRefresh}
             disabled={state.kind === 'loading'}
             aria-label="Reload the calibration profile"
+            lang="en"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span>Reload</span>

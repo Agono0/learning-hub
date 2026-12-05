@@ -159,7 +159,7 @@ function PracticeSection({
 }) {
   const revealRef = useGsapReveal<HTMLElement>()
   return (
-    <section ref={revealRef} className="space-y-3" aria-label="Practice">
+    <section ref={revealRef} className="space-y-3" aria-label="Practice" lang="en">
       <div className="flex items-baseline justify-between">
         <h2 className="text-lg font-semibold">Practice</h2>
         <span className="text-xs text-tertiary">
@@ -229,7 +229,7 @@ function Lesson() {
     )
   if (isLoading)
     return (
-      <div className="space-y-4" aria-busy="true" aria-label="Loading lesson">
+      <div className="space-y-4" aria-busy="true" aria-label="Loading lesson" lang="en">
         <Skeleton className="h-9 w-72" />
         <Skeleton className="h-24 w-full" />
         <Skeleton className="h-40 w-full" />
@@ -247,6 +247,7 @@ function Lesson() {
       <nav
         className="flex flex-wrap items-center gap-1 text-sm text-tertiary"
         aria-label="Breadcrumb"
+        lang="en"
       >
         <Link href={`/courses/course?id=${course.id}`} className="hover:underline">
           {course.emoji} {course.title}

@@ -203,6 +203,7 @@ export function CourseAuthoringStudio() {
         ref={tabListRef}
         role="tablist"
         aria-label="Authoring tools"
+        lang="en"
         data-testid="authoring-tabs"
         className="flex gap-1 overflow-x-auto rounded-xl p-1 [scrollbar-width:none]"
         onKeyDown={(e) => {

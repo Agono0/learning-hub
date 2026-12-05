@@ -194,6 +194,7 @@ export function PlatformLinksPanel() {
             value={link}
             onChange={(event) => setLink(event.target.value)}
             aria-label="Link to check"
+            lang="en"
           />
           <Button size="sm" variant="secondary" onClick={() => void checkLink()}>
             Check

@@ -880,4 +880,7 @@ export const ar: Record<string, string> = {
   's4m.chrome.gentnerPreservation': 'حفظ المحمولات عالية الرتبة عند جنتنر',
   's4m.chrome.masteredBand': 'متقَن (> {threshold}٪)',
   's4m.chrome.learningBand': 'قيد التعلم ({low}-{high}٪)',
+  'constellation.graphAria':
+    'مخطط المفاهيم. استخدم قائمة المفاهيم أدناه لاستعراض المفاهيم بلوحة المفاتيح.',
+  'constellation.closeDetailsAria': 'إغلاق تفاصيل المفهوم',
 }

@@ -193,6 +193,7 @@ export function ExamPrepPlanActions({
               className="space-y-2"
               role="group"
               aria-label="Confirm weekly template replacement"
+              lang="en"
             >
               <p className="text-sm font-medium">
                 Replace the saved template with {minutes} minutes per week for all active courses?

@@ -1788,4 +1788,9 @@ export const ar: Record<string, string> = {
   'l9.deps.track.clear': 'الترتيب يوافق كل متطلب سابق.',
   'l9.deps.track.learnerOrder': 'الترتيب الذي يسلكه المتعلم',
   'l9.deps.error': 'تعذر تحميل هذا العرض. حاول بعد قليل.',
+  'courses.improveAria': 'تحسين الطلب',
+  'courses.loadingAria': 'جارٍ تحميل الدورة',
+  'courses.syllabusAria': 'المنهج الدراسي',
+  'courses.projectsAria': 'المشاريع',
+  'courses.certificate.loadingAria': 'جارٍ تحميل الشهادة',
 }

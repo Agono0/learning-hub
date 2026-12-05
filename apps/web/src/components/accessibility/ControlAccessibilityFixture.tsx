@@ -51,14 +51,14 @@ export function ControlAccessibilityFixture() {
           Toggle large text
         </button>
       </div>
-      <section className="panel min-w-0 space-y-3" aria-label="Tabs contract">
+      <section className="panel min-w-0 space-y-3" aria-label="Tabs contract" lang="en">
         <p>Left/Right follow visual direction. Home/End use logical first/last. Tab leaves once.</p>
         <button className="btn-ghost">Before tabs</button>
         <Tabs items={tabs} value={value} onChange={setValue} label="Arabic and English tabs" />
         <button className="btn-ghost">After tabs</button>
         <p role="status">Selected: {value}</p>
       </section>
-      <section className="panel min-w-0 space-y-3" aria-label="Toolbar contract">
+      <section className="panel min-w-0 space-y-3" aria-label="Toolbar contract" lang="en">
         <KeyboardNavGroup
           items={tools}
           ariaLabel="Arabic and English toolbar"

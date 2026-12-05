@@ -344,6 +344,7 @@ export default function BoardsPage() {
               setSelectedCustom('')
             }}
             aria-label="Delete this custom view"
+            lang="en"
           >
             <Trash2 className="h-4 w-4" aria-hidden />
           </Button>
@@ -473,7 +474,7 @@ export default function BoardsPage() {
       ) : null}
 
       {tab === 'custom' ? (
-        <section className="panel space-y-3" aria-label="Build a custom board view">
+        <section className="panel space-y-3" aria-label="Build a custom board view" lang="en">
           <h2 className="text-sm font-semibold text-strong">Build a custom view</h2>
           <p className="text-xs text-tertiary">
             Tap chips to add them as columns (in order) — dropping a task onto a column applies its
@@ -540,6 +541,7 @@ export default function BoardsPage() {
         onClick={() => setAddOpen(true)}
         data-testid="boards-add-task"
         aria-label="Add a task"
+        lang="en"
         className="fixed end-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom)+1rem)] z-40 h-14 w-14 rounded-full p-0 shadow-lg md:bottom-6"
       >
         <Plus className="h-6 w-6" aria-hidden />

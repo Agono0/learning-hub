@@ -119,6 +119,7 @@ export function AdvancedPanel() {
           <input
             className="input"
             aria-label="Channel id"
+            lang="en"
             placeholder="Channel id"
             value={channelId}
             onChange={(e) => setChannelId(e.target.value)}
@@ -126,6 +127,7 @@ export function AdvancedPanel() {
           <input
             className="input"
             aria-label="Title"
+            lang="en"
             placeholder="Title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -133,6 +135,7 @@ export function AdvancedPanel() {
           <input
             className="input"
             aria-label="Your public handle"
+            lang="en"
             placeholder="Your public handle"
             value={handle}
             onChange={(e) => setHandle(e.target.value)}

@@ -257,7 +257,8 @@ export const ar: Record<string, string> = {
   'search.scope.notes': 'ملاحظات',
   'search.scope.reading': 'قراءات',
   'search.scope.cards': 'بطاقات',
-  'search.results.see-all': '{count, plural, zero {لا نتائج في {scope}} one {عرض النتيجة الوحيدة في {scope}} two {عرض النتيجتين في {scope}} few {عرض كل # نتائج في {scope}} many {عرض كل # نتيجة في {scope}} other {عرض كل # نتيجة في {scope}}}',
+  'search.results.see-all':
+    '{count, plural, zero {لا نتائج في {scope}} one {عرض النتيجة الوحيدة في {scope}} two {عرض النتيجتين في {scope}} few {عرض كل # نتائج في {scope}} many {عرض كل # نتيجة في {scope}} other {عرض كل # نتيجة في {scope}}}',
   'search.results.load-more': 'تحميل المزيد في {scope}',
   'graph.stats.title': 'النمو',
   'graph.stats.chart': 'رسم',
@@ -531,4 +532,8 @@ export const ar: Record<string, string> = {
   'search.empty.idle.title': 'ابحث في مكتبتك',
   'search.empty.idle.body':
     'كل ملاحظة وبطاقة ودرس وإبراز وفكرة ومدخل مفكرة واقتباس ومصدر ومشروع وخريطة ذهن ولوحة وقصر ذاكرة وهدف وعادة والتقاطة وجلسة SQ3R ومحادثة معلّم، في صندوق واحد.',
+  'canvas.zoomOut': 'تصغير',
+  'canvas.zoomIn': 'تكبير',
+  'pages.graph.canvasAria': 'الصفحات والروابط بينها',
+  'graph.remedial.conceptAria': 'المفهوم المطلوب فحصه',
 }
