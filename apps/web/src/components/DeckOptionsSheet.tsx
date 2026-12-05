@@ -13,6 +13,7 @@ import {
   MAX_REVIEW_CAP,
   MAX_SIBLING_HOLD_DAYS,
   MIN_MAX_INTERVAL_DAYS,
+  MIN_SIBLING_HOLD_DAYS,
   mergeDeckOptions,
   toggleEasyWeekday,
   weekdayDisplayOrder,
@@ -113,7 +114,10 @@ export function DeckOptionsSheet({
       return {
         bad: {
           field: 'siblingHoldDays',
-          message: t('l6.deckOptions.errHold', { max: MAX_SIBLING_HOLD_DAYS }),
+          message: t('l6.deckOptions.errHold', {
+            min: MIN_SIBLING_HOLD_DAYS,
+            max: MAX_SIBLING_HOLD_DAYS,
+          }),
         },
       }
     return {
@@ -303,7 +307,7 @@ function fieldMessage(
   if (field === 'maxIntervalDays')
     return t('l6.deckOptions.errInterval', { days: MIN_MAX_INTERVAL_DAYS })
   if (field === 'siblingHoldDays')
-    return t('l6.deckOptions.errHold', { max: MAX_SIBLING_HOLD_DAYS })
+    return t('l6.deckOptions.errHold', { min: MIN_SIBLING_HOLD_DAYS, max: MAX_SIBLING_HOLD_DAYS })
   if (field === 'easyWeekdays') return t('l6.deckOptions.errEasy')
   return fallback
 }

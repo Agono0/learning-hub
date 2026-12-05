@@ -26,6 +26,7 @@ export type NewCardOrder = (typeof NEW_CARD_ORDERS)[number]
 /** MXI-001 rule 1: the lowest cap a learner can set, so it cannot fight learning steps. */
 export const MIN_MAX_INTERVAL_DAYS = 4
 /** SNI-001: sibling hold, in learner day keys. 0 turns the hold off. */
+export const MIN_SIBLING_HOLD_DAYS = 0
 export const MAX_SIBLING_HOLD_DAYS = 30
 export const MAX_REVIEW_CAP = 9999
 
@@ -98,7 +99,7 @@ export function mergeDeckOptions(base: DeckOptions, patch: unknown): DeckOptions
   }
   if ('siblingHoldDays' in p) {
     const v = p.siblingHoldDays
-    if (!isInt(v) || v < 0 || v > MAX_SIBLING_HOLD_DAYS)
+    if (!isInt(v) || v < MIN_SIBLING_HOLD_DAYS || v > MAX_SIBLING_HOLD_DAYS)
       return { ok: false, field: 'siblingHoldDays', error: 'hold must be 0 to 30 days' }
     next.siblingHoldDays = v
   }
