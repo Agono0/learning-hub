@@ -297,9 +297,11 @@ export const en: Record<string, string> = {
   'studios.clt.challengeTrivial': 'Trivial (10%)',
   'studios.clt.challengeHigh': 'High Challenge (100%)',
   'studios.clt.synthesisTitle': 'Diagnostic Telemetry Synthesis & Recommendations',
-  'studios.clt.synthesisBalanced': 'Telemetry signals indicate balanced working memory allocation within Cowan\'s 4-chunk capacity.',
+  'studios.clt.synthesisBalanced':
+    "Telemetry signals indicate balanced working memory allocation within Cowan's 4-chunk capacity.",
   'studios.clt.flowTitle': 'Csikszentmihalyi Flow Corridor',
-  'studios.clt.flowDesc': 'Balance between task challenge and retrieval skill. The channel corridor demands a ratio near 1.0 (±15%).',
+  'studios.clt.flowDesc':
+    'Balance between task challenge and retrieval skill. The channel corridor demands a ratio near 1.0 (±15%).',
   'studios.clt.currentZone': 'Current Zone:',
   'studios.clt.ratio': 'Challenge/Skill Ratio:',
   'studios.clt.coherence': 'Corridor Coherence:',
@@ -307,7 +309,8 @@ export const en: Record<string, string> = {
   'studios.clt.guidance': 'Pedagogical Guidance:',
   'studios.clt.intervention': 'Prescribed Micro-Intervention',
   'studios.clt.paasTitle': 'Paas 2D Cognitive Efficiency Matrix',
-  'studios.clt.paasDesc': 'Calculates instructional efficiency E = (z(Performance) - z(Mental Effort)) / √2 comparing standardized performance against subjective mental effort (Paas & Van Merriënboer 1993).',
+  'studios.clt.paasDesc':
+    'Calculates instructional efficiency E = (z(Performance) - z(Mental Effort)) / √2 comparing standardized performance against subjective mental effort (Paas & Van Merriënboer 1993).',
   'studios.clt.paasEffort': 'Paas Subjective Mental Effort (1-9):',
   'studios.clt.paasEffortLow': '1: Very Low Effort',
   'studios.clt.paasEffortHigh': '9: Extreme Overload',
@@ -318,10 +321,12 @@ export const en: Record<string, string> = {
   'studios.clt.q3Title': 'Quadrant 3: Low Efficiency',
   'studios.clt.q3Desc': 'Elevated cognitive friction relative to achieved recall precision.',
   'studios.clt.q4Title': 'Quadrant 4: Critical Thrashing',
-  'studios.clt.q4Desc': 'Severe cognitive overload. Extreme mental expenditure with zero recall gain.',
+  'studios.clt.q4Desc':
+    'Severe cognitive overload. Extreme mental expenditure with zero recall gain.',
   'studios.clt.clinical': 'Clinical Interpretation:',
   'studios.clt.yerkesTitle': 'Yerkes-Dodson (1908) Inverted-U Arousal Law',
-  'studios.clt.yerkesDesc': 'Performance increases with physiological/cognitive arousal up to an optimal peak, after which further arousal causes catastrophic performance degradation. Complex tasks require lower arousal targets than simple tasks.',
+  'studios.clt.yerkesDesc':
+    'Performance increases with physiological/cognitive arousal up to an optimal peak, after which further arousal causes catastrophic performance degradation. Complex tasks require lower arousal targets than simple tasks.',
   'studios.clt.arousalCurrent': 'Current Cognitive Arousal:',
   'studios.clt.arousalCurrentLabel': 'Current Cognitive Arousal',
   'studios.clt.arousalTarget': 'Optimal Target for Task:',
@@ -330,8 +335,10 @@ export const en: Record<string, string> = {
   'studios.clt.arousalUnder': 'Under-aroused (Boredom)',
   'studios.clt.arousalPeak': 'Optimal Peak (Flow)',
   'studios.clt.arousalOver': 'Over-aroused (Panic)',
-  'studios.clt.scaffoldTitle': 'Pollock, Chandler & Sweller (2002) Isolated-Elements Scaffolding Continuum',
-  'studios.clt.scaffoldDesc': 'Reduces intrinsic cognitive load by staging element interactivity into 3 distinct pedagogical phases.',
+  'studios.clt.scaffoldTitle':
+    'Pollock, Chandler & Sweller (2002) Isolated-Elements Scaffolding Continuum',
+  'studios.clt.scaffoldDesc':
+    'Reduces intrinsic cognitive load by staging element interactivity into 3 distinct pedagogical phases.',
   'studios.clt.interactivity': 'Element Interactivity:',
   'studios.clt.wmChunks': 'Target WM Chunks:',
   'studios.clt.instruction': 'Instruction & Subgoal Guidance:',
@@ -342,14 +349,18 @@ export const en: Record<string, string> = {
   'studios.clt.nextPhase': 'Next Phase',
   'studios.clt.solutionKey': 'Verified Solution Key & Automated Schema:',
   'studios.clt.fsrsTitle': 'FSRS-6 Dynamic Spaced Repetition Modulation Bridge',
-  'studios.clt.fsrsDesc': 'Standard spaced repetition models (SM-2, Anki) assume static difficulty. Learning HUB dynamically shifts FSRS stability multipliers and difficulty offsets in real-time based on telemetry-detected cognitive load and instructional efficiency.',
+  'studios.clt.fsrsDesc':
+    'Standard spaced repetition models (SM-2, Anki) assume static difficulty. Learning HUB dynamically shifts FSRS stability multipliers and difficulty offsets in real-time based on telemetry-detected cognitive load and instructional efficiency.',
   'studios.clt.stability': 'Stability Multiplier (S)',
-  'studios.clt.stabilityBoosted': 'Boosted: Optimal flow and high efficiency accelerate memory durability.',
+  'studios.clt.stabilityBoosted':
+    'Boosted: Optimal flow and high efficiency accelerate memory durability.',
   'studios.clt.difficultyDelta': 'Difficulty Delta (ΔD)',
-  'studios.clt.difficultyDesc': 'Dynamic difficulty adaptation on the 1-10 FSRS scale. Prevents premature interval expansion on concepts with high element interactivity.',
+  'studios.clt.difficultyDesc':
+    'Dynamic difficulty adaptation on the 1-10 FSRS scale. Prevents premature interval expansion on concepts with high element interactivity.',
   'studios.clt.nextInterval': 'Recommended Next Interval',
   'studios.clt.nextIntervalBaseline': '(vs 4.0d baseline)',
-  'studios.clt.intervalNote': 'Adjusted for Cowan working memory headroom and keyboard hesitation variance.',
+  'studios.clt.intervalNote':
+    'Adjusted for Cowan working memory headroom and keyboard hesitation variance.',
   'studios.clt.simTitle': 'Simulated FSRS Flashcard Review with Cognitive Modulation',
   // ---- Prototype & exemplar categorization studio ----
   'studios.proto.empty':

@@ -97,8 +97,8 @@ describe('bidi isolation stops at the text boundary', () => {
     expect(attributeCarriesRawCall(`href={t('a.b')}`)).toBe(true)
     expect(attributeCarriesRawCall(`src={cond ? t('a.b') : t('a.c')}`)).toBe(true)
     // A JSX element in an attribute: a ReactNode, which is how a child is passed.
-    expect(attributeCarriesRawCall(`action={<span className="x">{t('s4l.weekly.23')}</span>}`)).toBe(
-      false,
-    )
+    expect(
+      attributeCarriesRawCall(`action={<span className="x">{t('s4l.weekly.23')}</span>}`),
+    ).toBe(false)
   })
 })

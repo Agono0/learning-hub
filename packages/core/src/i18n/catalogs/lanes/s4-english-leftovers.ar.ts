@@ -356,8 +356,7 @@ export const ar: Record<string, string> = {
   's4.el.backup.feedback.failed': 'فشلت المزامنة السحابية',
   's4.el.backup.feedback.test.found': 'تأكّد الاتصال ({provider}) — وُجدت لقطة بعيدة قائمة.',
   's4.el.backup.feedback.test.ready': 'تأكّد الاتصال ({provider}) — جاهز لأول دفع.',
-  's4.el.backup.feedback.mergeSummary':
-    'دُمج +{inserted} جديد، {updated} محدَّث{rescheduledSuffix}',
+  's4.el.backup.feedback.mergeSummary': 'دُمج +{inserted} جديد، {updated} محدَّث{rescheduledSuffix}',
   's4.el.backup.feedback.mergeSummary.rescheduled':
     '، {count, plural, zero {لم يُعَد تشغيل أي بطاقة FSRS} one {أُعيد تشغيل بطاقة FSRS واحدة} two {أُعيد تشغيل بطاقتي FSRS} few {أُعيد تشغيل # بطاقات FSRS} many {أُعيد تشغيل # بطاقة FSRS} other {أُعيد تشغيل # بطاقة FSRS}}',
   's4.el.backup.feedback.noSnapshot': 'لا لقطة بعيدة بعد',

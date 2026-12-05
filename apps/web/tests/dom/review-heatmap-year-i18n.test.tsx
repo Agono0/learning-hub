@@ -102,9 +102,7 @@ describe('review heatmap year strip copy', () => {
     renderHeatmap()
     expect(await screen.findByTestId('review-heatmap-strip')).toBeTruthy()
     await waitFor(() => {
-      expect(screen.getByTestId('review-heatmap-hint').textContent).toMatch(
-        /لرؤية أسابيع أقدم/,
-      )
+      expect(screen.getByTestId('review-heatmap-hint').textContent).toMatch(/لرؤية أسابيع أقدم/)
     })
     expect(document.body.textContent ?? '').not.toMatch(/s4\.el\.rh\./)
     expect(document.body.textContent ?? '').not.toMatch(/Scroll sideways/)
