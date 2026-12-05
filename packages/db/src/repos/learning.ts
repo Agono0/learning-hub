@@ -6,7 +6,7 @@
  * Decisions (locking, next lesson, eligibility) are pure functions from
  * @learning-hub/core/curriculum; this module only gathers facts and persists.
  */
-import { and, desc, eq, inArray } from 'drizzle-orm'
+import { and, desc, eq, inArray, isNull, or } from 'drizzle-orm'
 import {
   certificateCode,
   certificateEligibility,
@@ -142,11 +142,24 @@ function stageStats(db: LearningHubDB, courseId: number) {
   return { stages, total: stages.length, completed: stages.filter((s) => s.completedAt).length }
 }
 
-function bestExamScore(db: LearningHubDB, courseId: number): number | null {
+/**
+ * The learner's own best score. Without the learner filter one learner's best answer decided another
+ * learner's certificate, and their attempts used up another learner's retake limit. A row with no
+ * learner is one written before the column existed and stays visible, since it cannot be attributed.
+ */
+function bestExamScore(
+  db: LearningHubDB,
+  courseId: number,
+  learner: string | null = null,
+): number | null {
+  const where = [eq(courseExamAttempts.courseId, courseId)]
+  if (learner) {
+    where.push(or(eq(courseExamAttempts.learnerId, learner), isNull(courseExamAttempts.learnerId)))
+  }
   const best = db
     .select({ score: courseExamAttempts.score })
     .from(courseExamAttempts)
-    .where(eq(courseExamAttempts.courseId, courseId))
+    .where(and(...where))
     .orderBy(desc(courseExamAttempts.score))
     .limit(1)
     .get()
@@ -297,9 +310,14 @@ export function getCourseOverview(
   const attempts = db
     .select({ id: courseExamAttempts.id })
     .from(courseExamAttempts)
-    .where(eq(courseExamAttempts.courseId, courseId))
+    .where(
+      and(
+        eq(courseExamAttempts.courseId, courseId),
+        or(eq(courseExamAttempts.learnerId, learner), isNull(courseExamAttempts.learnerId)),
+      ),
+    )
     .all().length
-  const best = bestExamScore(db, courseId)
+  const best = bestExamScore(db, courseId, learner)
   // Scoped by learner: a course can hold one certificate per learner, so a lookup by course alone
   // would hand the first learner's certificate to the second (22.9 REL-1003).
   const issued =
@@ -636,6 +654,8 @@ export function recordExamAttempt(
   database?: LearningHubDB,
   /** The bank and version the exam drew from, when it drew from one (LMS-210 rule 3). */
   bank?: { bankId: number; bankVersion: number } | null,
+  /** Who sat it. Stored so the next learner on the same database does not inherit it. */
+  learner?: string | null,
 ): { score: number; passed: boolean } {
   const score = results.length ? results.reduce((a, b) => a + b, 0) / results.length : 0
   const passed = score >= passScore
@@ -647,6 +667,7 @@ export function recordExamAttempt(
         passed,
         results,
         takenAt: now(),
+        learnerId: learner ?? null,
         bankId: bank?.bankId ?? null,
         bankVersion: bank?.bankVersion ?? null,
       })

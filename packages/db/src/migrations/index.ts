@@ -133,6 +133,7 @@ import { linkCardTargetsMigration } from './712-link-card-targets'
 import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
+import { examAttemptLearnerMigration } from './717-exam-attempt-learner'
 import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -1009,6 +1010,9 @@ export const MIGRATIONS: readonly Migration[] = [
   teachingSystemsMigration,
   // The workspace a reading source belongs to. Number 716: one defaulted column on `sources`.
   sourcesWorkspaceMigration,
+  // Who sat an exam attempt. Number 717: one nullable column on `course_exam_attempts`, so a second
+  // learner on the same database stops inheriting the first one's score, count and retake limit.
+  examAttemptLearnerMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

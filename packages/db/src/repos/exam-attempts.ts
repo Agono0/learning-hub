@@ -3,7 +3,7 @@
  * and latest labels, the decision whether a retake is allowed now, and the per-question review.
  * Attempts are only ever read here; `recordExamAttempt` in the learning repo appends them.
  */
-import { asc, eq } from 'drizzle-orm'
+import { and, asc, eq, isNull, or } from 'drizzle-orm'
 import {
   REVIEW_DAYS,
   attemptLimitNotice,
@@ -70,11 +70,23 @@ export function setRetakeRules(
   return { ok: true }
 }
 
-function storedAttempts(courseId: number, db: LearningHubDB) {
+/**
+ * The attempts of one course, kept to one learner when a learner is named. A row with no learner was
+ * written before the column existed, under the one-learner-per-database assumption, so it stays
+ * visible to every caller: it cannot be attributed, and hiding it would erase the history of the
+ * learner it was recorded for. That means such a row can still move another learner's best, which is
+ * the limit of the fix and ends when no rows without a learner are left. Every row written since
+ * carries its learner and is never shown to another one.
+ */
+function storedAttempts(courseId: number, db: LearningHubDB, learner?: string | null) {
+  const where = [eq(courseExamAttempts.courseId, courseId)]
+  if (learner) {
+    where.push(or(eq(courseExamAttempts.learnerId, learner), isNull(courseExamAttempts.learnerId)))
+  }
   return db
     .select()
     .from(courseExamAttempts)
-    .where(eq(courseExamAttempts.courseId, courseId))
+    .where(and(...where))
     .orderBy(asc(courseExamAttempts.takenAt), asc(courseExamAttempts.id))
     .all()
 }
@@ -122,11 +134,13 @@ export function getExamAttempts(
   courseId: number,
   now: number = Date.now(),
   db: LearningHubDB = getDb(),
+  /** Whose attempts these are. Omitted, the view is the whole course's, for staff reads. */
+  learner?: string | null,
 ): ExamAttemptsView | null {
   const course = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
   if (!course) return null
   const exam = (course.spec as LhcfCourse | null)?.finalExam ?? null
-  const rows = storedAttempts(courseId, db)
+  const rows = storedAttempts(courseId, db, learner)
   const stored: StoredAttempt[] = rows.map((r) => ({
     id: String(r.id),
     score: r.score,
@@ -172,8 +186,13 @@ export function reviewExamAttempt(
   attemptId: number,
   now: number = Date.now(),
   db: LearningHubDB = getDb(),
+  /**
+   * Whose review this is. Named, another learner's attempt answers not_found rather than forbidden,
+   * so the attempt id cannot be used to learn that someone else sat the exam.
+   */
+  learner?: string | null,
 ): { ok: true; lines: ReviewLine[] } | { ok: false; error: 'not_found' | 'review_expired' } {
-  const row = storedAttempts(courseId, db).find((r) => r.id === attemptId)
+  const row = storedAttempts(courseId, db, learner).find((r) => r.id === attemptId)
   if (!row) return { ok: false, error: 'not_found' }
   if (now - Date.parse(row.takenAt) > REVIEW_DAYS * DAY)
     return { ok: false, error: 'review_expired' }

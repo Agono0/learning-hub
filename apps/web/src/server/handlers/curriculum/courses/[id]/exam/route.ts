@@ -104,7 +104,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   if (!id || !exam) return notFound('exam')
   const { answers } = await readJson(req, submitSchema)
   // The author's retake rules (LMS-224): a gap between attempts and an optional limit.
-  const attempts = getExamAttempts(id!)
+  const attempts = getExamAttempts(id!, Date.now(), undefined, actorId)
   if (attempts && !attempts.retake.allowed) {
     return Response.json(
       { error: attempts.retake.reason, message: attempts.retake.message },
@@ -121,6 +121,9 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     passScore,
     undefined,
     exam.bank,
+    // The attempt belongs to the learner who sat it: without this, the next learner on the same
+    // database would see this score as their best and have this attempt count against their limit.
+    actorId,
   )
   const certificate = getCourseOverview(id, actorId)?.certificate
   return Response.json({

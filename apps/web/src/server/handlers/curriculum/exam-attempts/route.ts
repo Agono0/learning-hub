@@ -1,8 +1,9 @@
 /**
  * Exam attempts of one course (LMS-224 to LMS-226). GET lists the attempts with the best and latest
  * labels, the retake decision and the limit notice; with `attemptId` it returns that attempt's
- * question-by-question review. POST sets the retake rules and is course staff only. Attempts are
- * the signed-in owner's; nothing here takes a learner id.
+ * question-by-question review. POST sets the retake rules and is course staff only. Every read is
+ * scoped to the signed-in learner: another learner's attempt answers not_found, never forbidden, so
+ * an attempt id cannot be used to learn that someone else sat the exam.
  */
 import { z } from 'zod'
 import { getExamAttempts, reviewExamAttempt, setRetakeRules } from '@learning-hub/db'
@@ -25,14 +26,14 @@ export const GET = withRoute(async (req: Request) => {
   }
   const attemptRaw = url.searchParams.get('attemptId')
   if (attemptRaw !== null) {
-    const res = reviewExamAttempt(courseId, Number(attemptRaw))
+    const res = reviewExamAttempt(courseId, Number(attemptRaw), Date.now(), undefined, actor.actorId)
     if (res.ok) return Response.json({ ok: true, lines: res.lines })
     return Response.json(
       { ok: false, error: res.error },
       { status: res.error === 'not_found' ? 404 : 410 },
     )
   }
-  const view = getExamAttempts(courseId)
+  const view = getExamAttempts(courseId, Date.now(), undefined, actor.actorId)
   if (!view) return Response.json({ ok: false, error: 'unknown_course' }, { status: 404 })
   return Response.json({ ok: true, staff: actor.role === 'publisher', ...view })
 })

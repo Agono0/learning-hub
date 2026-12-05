@@ -393,6 +393,12 @@ export const courseExamAttempts = table(
     /** Per-question score, in exam order. */
     results: text('results', { mode: 'json' }).$type<number[]>().notNull().default([]),
     takenAt: text('taken_at').notNull(),
+    /**
+     * The learner who sat the attempt. Null on a row written before this column existed: those were
+     * recorded under the old one-learner-per-database assumption and cannot be attributed, so a scoped
+     * read still shows them and only rows written since are kept to their own learner.
+     */
+    learnerId: text('learner_id'),
     /** The bank and version this attempt was graded against, when the exam drew from one (LMS-210). */
     bankId: integer('bank_id'),
     bankVersion: integer('bank_version'),
