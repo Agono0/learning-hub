@@ -9,6 +9,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ownerHeaders, ownerActorId } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -28,6 +29,7 @@ const readJson = async (res: Response) => (await res.json()) as Body
 
 let H: RouteModules
 beforeAll(async () => {
+  seatWorkspace('ws-4')
   // This suite is about forms, not plans: it publishes more forms than the free plan's five
   // published pages (a publish charges the workspace's hosted-page level, USE-001 rule 8), so its
   // workspace is given the paid set once here. The plan limit itself is proved at the route in

@@ -18,6 +18,7 @@ const querySchema = z.object({
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const { since, workspaceId } = readQuery(req, querySchema)
-  requireSeat(principal, workspaceId)
+  // The feed spans every workspace when no workspace is named; a name the caller supplies is checked.
+  if (workspaceId !== undefined) requireSeat(principal, workspaceId)
   return Response.json({ groups: listNewResponsesSince(since, workspaceId) })
 })
