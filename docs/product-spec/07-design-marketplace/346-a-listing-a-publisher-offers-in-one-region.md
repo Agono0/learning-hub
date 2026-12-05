@@ -1,5 +1,7 @@
 # 07.346 Design marketplace: a listing a publisher offers in one region
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A price that includes tax in some regions is MKT-33500, a listing offered in two currencies is MKT-31700, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-34600 A listing a publisher offers in one region

@@ -1,5 +1,7 @@
 # 07.05 Design marketplace: editor accessibility and localization
 
+**Status:** reachable - `apps/web/app/settings/page.tsx` exists and the import graph reaches it; `apps/web/tests/settings-page-anchors.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/a11y/wcag.ts`, `apps/web/src/lib/useReducedMotion.ts`, `apps/web/app/settings/page.tsx` (palette list) and `apps/web/app/globals.css` (six palettes). Entries below are our design unless a Sources line says otherwise.
 
 ## Editing with assistive technology

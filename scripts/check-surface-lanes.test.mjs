@@ -50,11 +50,15 @@ function entryFor(map, name) {
 }
 
 function run(dir, args) {
-  return execFileSync('npx', ['tsx', join(ROOT, 'scripts/check-surface-lanes.mjs'), `--root=${dir}`, ...args], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-  })
+  return execFileSync(
+    'npx',
+    ['tsx', join(ROOT, 'scripts/check-surface-lanes.mjs'), `--root=${dir}`, ...args],
+    {
+      cwd: ROOT,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    },
+  )
 }
 
 test('a file with literal keys gets exactly the lanes those keys live in', () => {

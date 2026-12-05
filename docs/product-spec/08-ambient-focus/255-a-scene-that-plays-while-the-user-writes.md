@@ -1,5 +1,7 @@
 # 08.255 Ambient focus: a scene that plays while the user writes
 
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene that plays while the user reads is AMB-22200, the timer is `packages/core/src/focus-timer.ts`, and the audio engine is `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-25500 A scene that plays while the user writes

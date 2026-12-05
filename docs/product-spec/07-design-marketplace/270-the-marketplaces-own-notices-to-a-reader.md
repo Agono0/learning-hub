@@ -1,5 +1,7 @@
 # 07.270 Design marketplace: the marketplace's own notices to a reader
 
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The notices a publisher receives are MKT-4800, an update available for an installed item is MKT-7400, and reader settings live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-27000 The marketplace's own notices to a reader

@@ -1,5 +1,7 @@
 # 19.14 Sharing a plan and who may see it
 
+**Status:** reachable - `apps/web/app/settings/account/page.tsx` exists and the import graph reaches it; `apps/web/tests/telemetry.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-101..227 and LMS-001..008. Grounded in the share channel tables (`shareChannelSubscriptions` with `visibility` `'link'` or `'invite'` and `contentType` `'deck'` or `'course'`, `packages/db/src/schema.ts` lines 2441 and 2451), the host policy in `packages/core/src/share-channels/host-policy.ts` (`checkHostUrl`, `MAX_REDIRECT_HOPS` 3) and the local plan builder in `packages/core/src/study-plan.ts` (`buildStudyPlan`). A plan is built from the user's own blocks and targets and is stored locally; there is no plan share type in the repo today, and the `permissions` module (`packages/core/src/permissions/index.ts`) covers device capabilities only, not who may see a plan. Every entry below states which parts are new.
 
 ### PLN-230 Sharing a plan by link, with the scope stated before the link exists

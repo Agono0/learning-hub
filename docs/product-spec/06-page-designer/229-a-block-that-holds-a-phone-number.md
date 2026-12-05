@@ -1,5 +1,7 @@
 # 06.229 Page designer: a block that holds a phone number
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An address typed by hand is DSG-18800, a link in a block is DSG-6600, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-22900 A block that holds a phone number

@@ -16,7 +16,20 @@
  *     the legacy catalog.
  * Keys no lane defines at all are `check-i18n-keys-used.mjs`'s business, so they are skipped here.
  *
- * Usage: node scripts/check-surface-lanes.mjs [--root=<dir>] [--list] [--map[=<file>]] [--check-map=<file>]
+ * The key pattern matches camelCase segments (`audioPacks.title`, `s4.el.platformServer.title`).
+ * It did not until 2026-12-05: every segment had to be lowercase, so a surface whose words are
+ * camelCase keys was never checked at all, and `/diagnostics/platform-server` shipped 87 of them as
+ * text in the prerendered HTML while this gate reported 0 problems. Widening it took the scanned
+ * lane key uses from 10099 to 14846, which is the size of that blind spot.
+ *
+ * A widening cannot be a flag day, so violations are a ratchet. Every violation is recorded one by
+ * one in `surface-lane-baseline.json` as `kind|file|key` (`uncovered`: the surface's manifest does
+ * not name the key's lane; `orphan`: no directory above the file holds a manifest), and a run fails
+ * only on an entry that is not in that file. `--write-baseline` records the current set; it keeps
+ * the sections it does not own, because the manifest test writes `literalOnlyLanes` there. A run
+ * that finds baselined entries gone says so, so the ratchet gets lowered rather than forgotten.
+ *
+ * Usage: node scripts/check-surface-lanes.mjs [--root=<dir>] [--list] [--write-baseline] [--map[=<file>]] [--check-map=<file>]
  *   (run through tsx: npm run check:surface-lanes)
  *
  * --map writes the per-file lane map: for every file under a manifest, the lanes that file paints
@@ -38,10 +51,12 @@
  * safe to drive a codemod with: the codemod's input cannot silently rot.
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { basename, dirname, join, relative } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { LEGACY_EN } from '../packages/core/src/i18n/catalogs/en.ts'
 import { EAGER_LANE_TAGS } from '../packages/core/src/i18n/catalogs/registry.ts'
 import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
+import { execFileSync } from 'node:child_process'
 
 const args = process.argv.slice(2)
 const rootArg = args.find((a) => a.startsWith('--root='))
@@ -57,7 +72,7 @@ const SKIP = new Set([
 ])
 const EXT = /\.(ts|tsx|js|jsx|mjs)$/
 const MANIFEST = /-lanes\.ts$/
-const KEY = /^[a-z][a-z0-9]*(\.[a-z0-9][a-z0-9_-]*)+$/
+const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 const CALLS = [/\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g, /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g]
 /**
  * A message call whose first argument is not a string literal: `t(\`k.${x}\`)`, `t(key)`, `tr(name)`,
@@ -84,8 +99,35 @@ function* walk(dir) {
   }
 }
 
-const files = ROOTS.flatMap((r) => [...walk(r)])
+/**
+ * Ignored paths are not source.
+ *
+ * The walk below is a filesystem walk, so a harness that writes a bundle into `render-preview`
+ * gets read as a call site. One generated bundle once produced 189 violations against a patch that
+ * added no `t()` call at all, and a gate that can be red for a reason nobody can act on stops being
+ * read. Filtering through git asks the question the gate actually cares about: could this file be
+ * in a commit?
+ */
+function dropIgnored(paths) {
+  try {
+    const out = execFileSync('git', ['check-ignore', '--stdin'], {
+      input: paths.join('\n'),
+      encoding: 'utf8',
+    })
+    const ignored = new Set(out.split('\n').filter(Boolean))
+    return paths.filter((path) => !ignored.has(path))
+  } catch (error) {
+    // Exit 1 is git saying "none of these are ignored", which is the common case and not a failure.
+    if (error?.status === 1) return paths
+    console.warn(`warn: could not ask git which paths are ignored (${error?.message ?? error})`)
+    return paths
+  }
+}
+
+const files = dropIgnored(ROOTS.flatMap((r) => [...walk(r)]))
 const problems = []
+/** What `--check-map` finds. Kept apart from `problems`, which this gate has never failed a run on. */
+const mapProblems = []
 
 // Manifests: directory -> { file, lanes }.
 const surfaces = new Map()
@@ -119,12 +161,21 @@ function owner(file) {
 let checked = 0
 /** Per file: the lanes its literal keys resolve to, and whether it also calls t() dynamically. */
 const perFile = new Map()
+const HERE = dirname(fileURLToPath(import.meta.url))
+const BASELINE_PATH = resolve(HERE, 'surface-lane-baseline.json')
+
+/** Violations as stable keys, so the baseline can name them one by one and a count cannot hide a swap. */
+const violations = new Map()
+const add = (kind, file, key, lane) => {
+  violations.set(`${kind}|${relative('.', file)}|${key}`, { kind, file, key, lane })
+}
+
 for (const file of files) {
   const dir = owner(file)
-  if (!dir || MANIFEST.test(basename(file))) continue
   const text = readFileSync(file, 'utf8')
   if (!text.includes('t(')) continue
-  const own = new Set(surfaces.get(dir).lanes.flatMap((l) => Object.keys(LANE_FILES[l]?.en ?? {})))
+  // The map covers files under a manifest, and not the manifests themselves.
+  const mapped = dir && !MANIFEST.test(basename(file))
   const literalLanes = new Set()
   let keys = 0
   for (const re of CALLS) {
@@ -133,27 +184,82 @@ for (const file of files) {
     while ((m = re.exec(text)) !== null) {
       const key = m[1]
       if (!KEY.test(key) || !allLaneKeys.has(key)) continue
-      keys++
       checked++
-      const lanes = Object.entries(LANE_FILES)
-        .filter(([, l]) => key in l.en)
-        .map(([n]) => n)
-      // Every lane a literal key lives in is a lane this file paints, whether or not the manifest
-      // already names it; the map's whole job is to say which. Eager lanes cost a line and are
-      // always loaded, so they are not registered per file.
-      for (const lane of lanes) if (!EAGER_LANE_TAGS.includes(lane)) literalLanes.add(lane)
-      if (own.has(key) || eager.has(key) || legacy.has(key)) continue
-      problems.push(
-        `${relative('.', file)}: t('${key}') is in lane ${lanes.join(', ')}, not in ${relative('.', surfaces.get(dir).file)}`,
+      if (mapped) {
+        keys++
+        // Every lane a literal key lives in is a lane this file paints, whether or not the manifest
+        // already names it; the map's whole job is to say which. Eager lanes cost a line and are
+        // always loaded, so they are not registered per file.
+        for (const lane of keyToLanes(key))
+          if (!EAGER_LANE_TAGS.includes(lane)) literalLanes.add(lane)
+      }
+      if (!dir) {
+        // A directory that paints a lane key and holds no manifest: nothing loads that lane for it.
+        if (!eager.has(key) && !legacy.has(key)) add('orphan', file, key, keyToLanes(key).join(','))
+        continue
+      }
+      const own = new Set(
+        surfaces.get(dir).lanes.flatMap((l) => Object.keys(LANE_FILES[l]?.en ?? {})),
       )
+      if (own.has(key) || eager.has(key) || legacy.has(key)) continue
+      add('uncovered', file, key, keyToLanes(key).join(','))
     }
   }
-  const dynamic = DYNAMIC.some((re) => {
-    re.lastIndex = 0
-    return re.test(text)
-  })
-  perFile.set(file, { dir, keys, dynamic, lanes: [...literalLanes].sort() })
+  if (mapped) {
+    const dynamic = DYNAMIC.some((re) => {
+      re.lastIndex = 0
+      return re.test(text)
+    })
+    perFile.set(file, { dir, keys, dynamic, lanes: [...literalLanes].sort() })
+  }
 }
+
+function keyToLanes(key) {
+  return Object.entries(LANE_FILES)
+    .filter(([, l]) => key in l.en)
+    .map(([n]) => n)
+}
+
+const sorted = [...violations.keys()].sort()
+const writeBaseline = process.argv.includes('--write-baseline')
+
+if (writeBaseline) {
+  // Keep every section this script does not own: `literalOnlyLanes` is written by the manifest test,
+  // which is the only place that scans literal mentions as well as `t()` calls.
+  let existing = {}
+  try {
+    existing = JSON.parse(readFileSync(BASELINE_PATH, 'utf8'))
+  } catch {
+    existing = {}
+  }
+  writeFileSync(
+    BASELINE_PATH,
+    `${JSON.stringify(
+      {
+        ...existing,
+        note: 'Lane keys a surface paints without its manifest naming the lane, plus lane keys painted in a directory that holds no manifest at all. One-way ratchet: entries may only be removed. `node scripts/check-surface-lanes.mjs --write-baseline` records the current set; a run fails only on an entry that is not here. Remove the entries a fix earns and delete the file when it reaches zero.',
+        occurrences: sorted.length,
+        entries: sorted,
+      },
+      null,
+      2,
+    )}\n`,
+  )
+  console.log(
+    `surface lanes: baseline written - ${sorted.length} violation(s) across ${surfaces.size} manifest(s), ${checked} lane key use(s) checked`,
+  )
+  process.exit(0)
+}
+
+let baseline = null
+try {
+  baseline = JSON.parse(readFileSync(BASELINE_PATH, 'utf8'))
+} catch {
+  baseline = null
+}
+const known = new Set(baseline?.entries ?? [])
+const fresh = sorted.filter((entry) => !known.has(entry))
+const stale = [...known].filter((entry) => !violations.has(entry)).sort()
 
 /**
  * The map a codemod consumes. A `dynamic` file gets every lane its manifest names, because its keys
@@ -193,11 +299,11 @@ function checkMap(mapPath) {
     const key = relative('.', file)
     const entry = declared[key]
     if (!entry) {
-      problems.push(`${key}: not in ${mapPath}; regenerate the map`)
+      mapProblems.push(`${key}: not in ${mapPath}; regenerate the map`)
       continue
     }
     if (entry.source === 'derived' && info.dynamic) {
-      problems.push(
+      mapProblems.push(
         `${key}: the map says derived, but the file now calls t() with a non-literal argument; regenerate the map so it gets its manifest's lanes`,
       )
       continue
@@ -205,17 +311,17 @@ function checkMap(mapPath) {
     const declaredLanes = new Set(entry.lanes ?? [])
     for (const lane of info.lanes) {
       if (!declaredLanes.has(lane))
-        problems.push(`${key}: paints lane ${lane}, the map does not name it`)
+        mapProblems.push(`${key}: paints lane ${lane}, the map does not name it`)
     }
     const manifestLanes = new Set(surfaces.get(info.dir).lanes)
     for (const lane of declaredLanes) {
       if (!manifestLanes.has(lane))
-        problems.push(`${key}: the map names lane ${lane}, outside its surface's manifest`)
+        mapProblems.push(`${key}: the map names lane ${lane}, outside its surface's manifest`)
     }
   }
   for (const key of Object.keys(declared)) {
     if (![...perFile.keys()].some((file) => relative('.', file) === key))
-      problems.push(`${key}: in ${mapPath} but not in the tree; regenerate the map`)
+      mapProblems.push(`${key}: in ${mapPath} but not in the tree; regenerate the map`)
   }
 }
 
@@ -231,12 +337,25 @@ if (mapArg) {
   process.stderr.write(
     `surface lane map: ${perFile.size} file(s), ${dynamic} dynamic, ${perFile.size - dynamic} derived\n`,
   )
-  process.exit(problems.length === 0 ? 0 : 1)
+  process.exit(mapProblems.length === 0 && fresh.length === 0 ? 0 : 1)
 }
 if (checkMapArg) checkMap(checkMapArg.slice('--check-map='.length))
 
 console.log(
-  `surface lanes: ${surfaces.size} manifest(s), ${checked} lane key use(s) checked, ${problems.length} problem(s)`,
+  `surface lanes: ${surfaces.size} manifest(s), ${checked} lane key use(s) checked, ${sorted.length} violation(s) (${known.size} baselined, ${fresh.length} new)`,
 )
-for (const p of problems) console.log(`  ${p}`)
-process.exit(problems.length === 0 ? 0 : 1)
+for (const entry of fresh) {
+  const v = violations.get(entry)
+  console.log(
+    v.kind === 'orphan'
+      ? `  NEW ${v.file}: t('${v.key}') is in lane ${v.lane}, and no directory above it holds a *-lanes.ts`
+      : `  NEW ${v.file}: t('${v.key}') is in lane ${v.lane}, and the surface's manifest does not name it`,
+  )
+}
+if (stale.length > 0) {
+  console.log(
+    `surface lanes: ${stale.length} baselined violation(s) are gone - run with --write-baseline to lower the ratchet.`,
+  )
+}
+for (const p of mapProblems) console.log(`  ${p}`)
+process.exit(fresh.length === 0 && mapProblems.length === 0 ? 0 : 1)

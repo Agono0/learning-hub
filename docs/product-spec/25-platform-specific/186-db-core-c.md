@@ -1,5 +1,7 @@
 # Platform persistence: db core C (migration runner, registry, review engine, wasm shim, wasm drizzle)
 
+**Status:** reachable - `packages/db/src/driver/sqlite-wasm-drizzle.ts` exists and the import graph reaches it; `packages/db/tests/sqlite-wasm-driver.test.ts` imports it; not driven in a browser.
+
 Grounded in `packages/db/src/migrations/{runner,index}.ts`, `packages/db/src/review-service.ts`, and `packages/db/src/driver/sqlite-wasm{,-drizzle}.ts` (read this session).
 
 ### PLAT-1341 Migration runner contract

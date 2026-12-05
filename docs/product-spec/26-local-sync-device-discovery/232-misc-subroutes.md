@@ -1,5 +1,7 @@
 # Device sync: TMR cues, backup, calendar import, canvas, card by id
 
+**Status:** reachable - `apps/web/src/server/handlers/audio/tmr/cues/route.ts` exists and the import graph reaches it; `apps/web/tests/audio-routes-principal.test.ts` imports it; not driven in a browser.
+
 Grounded in `apps/web/src/server/handlers/{audio/tmr/cues,backup,calendar/import,canvas/[id],cards/[id]}/route.ts` (read this session).
 
 ### DISC-1031 TMR cues route contract

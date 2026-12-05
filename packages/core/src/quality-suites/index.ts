@@ -208,25 +208,53 @@ export function colourWithoutPair(
 
 export type Catalog = Readonly<Record<string, string>>
 
+/** Index of the `}` that closes the `{` at `open`, or -1 when it never closes. */
+function closingBrace(text: string, open: number): number {
+  let depth = 0
+  for (let i = open; i < text.length; i++) {
+    if (text[i] === '{') depth++
+    else if (text[i] === '}' && --depth === 0) return i
+  }
+  return -1
+}
+
+function collectArguments(text: string, into: Set<string>): void {
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] !== '{') continue
+    const end = closingBrace(text, i)
+    if (end === -1) return
+    const inner = text.slice(i + 1, end)
+    const head = /^\s*([a-zA-Z0-9_]+)\s*(?:,\s*([a-zA-Z]+)\s*(?:,([\s\S]*))?)?$/.exec(inner)
+    if (head) {
+      into.add(head[1]!)
+      // Only plural and select carry branches; a branch body is a message, so the arguments in
+      // it count. The selector and the words of a body without braces do not.
+      if (head[3] !== undefined && /^(plural|selectordinal|select)$/.test(head[2]!)) {
+        const branches = head[3]
+        for (let j = 0; j < branches.length; j++) {
+          if (branches[j] !== '{') continue
+          const close = closingBrace(branches, j)
+          if (close === -1) break
+          collectArguments(branches.slice(j + 1, close), into)
+          j = close
+        }
+      }
+    }
+    i = end
+  }
+}
+
 /**
- * The argument names a message takes. Only top-level `{name}` and `{name, plural|select, ...}` count:
- * the words inside a plural branch (`{nothing}`, `{# part}`) are text, and a translation is free to
- * word them differently, so reading them as arguments reported a false mismatch.
+ * The argument names a message takes, wherever they sit: top-level `{name}`, `{name, plural|select,
+ * ...}`, and every `{name}` inside a plural or select branch body. Branch selectors (`one`, `=0`)
+ * and the plain words of a branch (`nothing` in `=0 {nothing}`, `# part`) are text, since a
+ * translation is free to word them differently. Names are deduplicated, because a translation
+ * repeats an argument in each branch and the source may name it once.
  */
 function placeholders(text: string): string[] {
-  const names: string[] = []
-  let depth = 0
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i]
-    if (ch === '{') {
-      if (depth === 0) {
-        const m = /^\{([a-zA-Z0-9_]+)\s*[,}]/.exec(text.slice(i))
-        if (m) names.push(m[1]!)
-      }
-      depth++
-    } else if (ch === '}' && depth > 0) depth--
-  }
-  return names.sort()
+  const names = new Set<string>()
+  collectArguments(text, names)
+  return [...names].sort()
 }
 
 export interface CoverageReport {

@@ -1,5 +1,7 @@
 # Platform: API handlers E (curiosity, curriculum courses, dashboard, deck by id, deliberate)
 
+**Status:** reachable - `apps/web/src/server/handlers/curiosity/route.ts` exists and the import graph reaches it; `apps/web/tests/curiosity-route-hardening.test.ts` imports it; not driven in a browser.
+
 Grounded in `apps/web/src/server/handlers/{curiosity/route.ts,curriculum/courses/route.ts,dashboard/route.ts,decks/[id]/route.ts,deliberate/route.ts}` (read this session).
 
 ### PLAT-1470 Curiosity route contract

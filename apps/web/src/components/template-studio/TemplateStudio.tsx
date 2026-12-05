@@ -86,7 +86,8 @@ export function TemplateStudio() {
   const [drafts, setDrafts] = useState<StoredDraft[] | null>(null)
   const [status, setStatus] = useState<DraftsStatus>('empty')
   const [dropped, setDropped] = useState(0)
-  const [saveFailed, setSaveFailed] = useState(false)
+  const [localSaveFailed, setLocalSaveFailed] = useState(false)
+  const [serverFailure, setServerFailure] = useState<'save' | 'delete' | null>(null)
   const [installs, setInstalls] = useState<StoredInstall[]>([])
   const [installsUnreadable, setInstallsUnreadable] = useState(false)
   /** The release the install sheet is asking about, with its state (VTB-440). */
@@ -141,7 +142,7 @@ export function TemplateStudio() {
         // and push it, instead of replacing the list (which closed the open editor).
         const merged = mergeSyncedDrafts(synced.drafts, r.drafts, latest.current)
         for (const d of merged.toUpload) {
-          void saveServerDraft(d.doc).catch(() => setSaveFailed(true))
+          void saveServerDraft(d.doc).catch(() => setServerFailure('save'))
           for (const rel of d.releases ?? []) void saveServerRelease(rel).catch(() => {})
         }
         latest.current = merged.drafts
@@ -169,9 +170,9 @@ export function TemplateStudio() {
     if (unreadable) return
     try {
       window.localStorage.setItem(TEMPLATE_DRAFTS_KEY, serializeDrafts(latest.current))
-      setSaveFailed(false)
+      setLocalSaveFailed(false)
     } catch {
-      setSaveFailed(true)
+      setLocalSaveFailed(true)
     }
   }, [unreadable])
 
@@ -183,10 +184,10 @@ export function TemplateStudio() {
       if (serverOk.current) {
         for (const d of next)
           if (prev.find((p) => p.id === d.id) !== d)
-            void saveServerDraft(d.doc).catch(() => setSaveFailed(true))
+            void saveServerDraft(d.doc).catch(() => setServerFailure('save'))
         for (const p of prev)
           if (!next.some((n) => n.id === p.id))
-            void deleteServerDraft(p.id).catch(() => setSaveFailed(true))
+            void deleteServerDraft(p.id).catch(() => setServerFailure('delete'))
       }
       if (timer.current) clearTimeout(timer.current)
       if (immediate) flush()
@@ -213,17 +214,17 @@ export function TemplateStudio() {
         // recipient), so it is not sent again without one.
         for (const s of next)
           if (s.id !== opts?.localOnly && prev.find((p) => p.id === s.id) !== s)
-            void saveServerInstall(s.id, s.install).catch(() => setSaveFailed(true))
+            void saveServerInstall(s.id, s.install).catch(() => setServerFailure('save'))
         for (const p of prev)
           if (!next.some((n) => n.id === p.id))
-            void removeServerInstall(p.id).catch(() => setSaveFailed(true))
+            void removeServerInstall(p.id).catch(() => setServerFailure('delete'))
       }
       if (installsUnreadable) return
       try {
         window.localStorage.setItem(TEMPLATE_INSTALLS_KEY, serializeInstalls(next))
-        setSaveFailed(false)
+        setLocalSaveFailed(false)
       } catch {
-        setSaveFailed(true)
+        setLocalSaveFailed(true)
       }
     },
     [installs, installsUnreadable],
@@ -311,7 +312,7 @@ export function TemplateStudio() {
     (release: StoredRelease) => {
       const existing = latest.current.find((d) => d.id === release.doc.templateId)
       if (existing) commit(upsertDraft(latest.current, addRelease(existing, release)), true)
-      if (serverOk.current) void saveServerRelease(release).catch(() => setSaveFailed(true))
+      if (serverOk.current) void saveServerRelease(release).catch(() => setServerFailure('save'))
     },
     [commit],
   )
@@ -378,7 +379,16 @@ export function TemplateStudio() {
       {dropped > 0 && (
         <Callout tone="warning">{t('template.studio.dropped', { count: dropped })}</Callout>
       )}
-      {saveFailed && <Callout tone="warning">{t('template.studio.saveFailed')}</Callout>}
+      {localSaveFailed && <Callout tone="warning">{t('template.studio.saveFailed')}</Callout>}
+      {serverFailure && (
+        <Callout tone="warning">
+          {t(
+            serverFailure === 'delete'
+              ? 'template.studio.serverDeleteFailed'
+              : 'template.studio.serverSaveFailed',
+          )}
+        </Callout>
+      )}
       {installSheet}
       {picking && (
         <Panel title={t('template.studio.new')}>
