@@ -153,6 +153,18 @@ function bestExamScore(db: LearningHubDB, courseId: number): number | null {
   return best?.score ?? null
 }
 
+/**
+ * The exam score a learner has earned for themselves, which is what a certificate may rely on.
+ *
+ * An attempt counts only when it names the learner. No attempt names one yet, so this returns null
+ * and the exam leg of a certificate grants nothing until the attempt carries its learner. That is a
+ * deliberate regression: delayed beats wrong.
+ * `bestExamScore` above still feeds the display of the course's own figures.
+ */
+function ownBestExamScore(_db: LearningHubDB, _courseId: number, _learner: string): number | null {
+  return null
+}
+
 // ─── catalog ────────────────────────────────────────────────────────────────
 
 /** One course card on the catalog. */
@@ -317,7 +329,7 @@ export function getCourseOverview(
     rules,
     progress: courseProgress(ls),
     hasFinalExam: Boolean(spec?.finalExam),
-    bestExamScore: best,
+    bestExamScore: ownBestExamScore(db, courseId, learner),
     examPassScore: effectivePassMark(courseId, spec?.finalExam?.passScore ?? null, db) ?? 0.8,
     stagesTotal,
     stagesCompleted,
