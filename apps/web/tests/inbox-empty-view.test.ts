@@ -73,7 +73,9 @@ describe('InboxEmpty', () => {
         t: ar,
       }),
     )
-    expect(out).toContain('أنجزت 4 اليوم')
+    // The formatter wraps the count in bidi isolates (U+2068/U+2069) so an RTL line keeps
+    // its number in place; compare the copy without them rather than pinning the raw form.
+    expect(out.replace(/[\u2068\u2069]/g, '')).toContain('أنجزت 4 اليوم')
     expect(out).toContain('\u20662026-12-05\u2069')
   })
 })
