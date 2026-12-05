@@ -33,10 +33,10 @@ function documentIdOf(raw: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'reading.read' })
+  const principal = requirePrincipal(req, { capability: 'reading.read' })
   const { id: documentId } = await ctx.params
   return Response.json(
-    { bookmarks: readingStateRepo.listBookmarks(documentIdOf(documentId)) },
+    { bookmarks: readingStateRepo.listBookmarks(documentIdOf(documentId), principal.actorId) },
     { headers: noStore },
   )
 })
@@ -60,10 +60,10 @@ export const POST = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'reading.write' })
+  const principal = requirePrincipal(req, { capability: 'reading.write' })
   await ctx.params
   const body = await readJson(req, deleteSchema)
-  if (!readingStateRepo.removeBookmark(body.key))
+  if (!readingStateRepo.removeBookmark(body.key, principal.actorId))
     return Response.json({ error: 'not-found', code: 'not-found' }, { status: 404 })
   return Response.json({ ok: true }, { headers: noStore })
 })

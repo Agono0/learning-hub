@@ -139,12 +139,25 @@ export function recentDocuments(actorId: string, limit = 20, opts: Opts = {}): R
     }))
 }
 
-export function listBookmarks(documentId: number, opts: Opts = {}): Bookmark[] {
+/**
+ * The marks one reader made in one document.
+ *
+ * `author_id` is written on save and was read by nothing, so this returned every reader's marks for
+ * the document and `removeBookmark` would remove any of them by key. The actor is a parameter here
+ * for the same reason `getPosition` takes one.
+ */
+export function listBookmarks(documentId: number, actorId: string, opts: Opts = {}): Bookmark[] {
   const db = opts.db ?? getDb()
   const rows = db
     .select()
     .from(readingBookmarks)
-    .where(and(eq(readingBookmarks.documentId, documentId), isNull(readingBookmarks.deletedAt)))
+    .where(
+      and(
+        eq(readingBookmarks.documentId, documentId),
+        eq(readingBookmarks.authorId, actorId),
+        isNull(readingBookmarks.deletedAt),
+      ),
+    )
     .all()
   return sortBookmarks(
     rows.map((r) => ({
@@ -212,14 +225,20 @@ export function addBookmark(
   }
 }
 
-/** Remove a bookmark once; a second call reports it was already gone. */
-export function removeBookmark(key: string, opts: Opts = {}): boolean {
+/** Remove one of this reader's bookmarks once; a second call reports it was already gone. */
+export function removeBookmark(key: string, actorId: string, opts: Opts = {}): boolean {
   const db = opts.db ?? getDb()
   const at = (opts.now ?? new Date()).toISOString()
   const row = db
     .select()
     .from(readingBookmarks)
-    .where(and(eq(readingBookmarks.bookmarkKey, key), isNull(readingBookmarks.deletedAt)))
+    .where(
+      and(
+        eq(readingBookmarks.bookmarkKey, key),
+        eq(readingBookmarks.authorId, actorId),
+        isNull(readingBookmarks.deletedAt),
+      ),
+    )
     .get()
   if (!row) return false
   db.update(readingBookmarks).set({ deletedAt: at }).where(eq(readingBookmarks.id, row.id)).run()
