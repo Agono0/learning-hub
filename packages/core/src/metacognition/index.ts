@@ -42,8 +42,13 @@ export const metacognitiveReportSchema = z.object({
     'maintain_standard_spacing',
     'support_with_cues',
   ]),
-  /** Actionable learning science guidance text */
+  /** Actionable learning science guidance text, English, for hosts with no translator */
   guidance: z.string(),
+  /**
+   * Catalog key for the same guidance sentence. A host that has a translator renders this instead of
+   * `guidance`, so the sentence follows the reader's locale; `guidance` stays as the fallback.
+   */
+  guidanceKey: z.string(),
   /** Total judgments analyzed in this cohort */
   sampleSize: z.number().int().min(0),
   /** Average accuracy across evaluated trials */
@@ -91,6 +96,7 @@ export function evaluateMetacognitiveProfile(items: JudgmentOfLearning[]): Metac
       status: 'expertly_calibrated',
       difficultyAdjustment: 'maintain_standard_spacing',
       guidance: 'No judgment trials recorded yet. Practice cards to measure calibration.',
+      guidanceKey: 'metacognition.guidance.none',
       sampleSize: 0,
       accuracy: 0,
       averageConfidence: 0,
@@ -107,22 +113,26 @@ export function evaluateMetacognitiveProfile(items: JudgmentOfLearning[]): Metac
     'maintain_standard_spacing'
   let guidance =
     'Your confidence ratings align closely with empirical recall. Memory models are well calibrated.'
+  let guidanceKey = 'metacognition.guidance.aligned'
 
   if (bias > 0.25) {
     status = 'fluency_illusion'
     difficultyAdjustment = 'escalate_to_free_production'
     guidance =
       'Significant fluency illusion detected (Koriat & Bjork 2005). Familiarity is being mistaken for mastery. Escalating to free-recall and proof steps to pierce familiarity bias.'
+    guidanceKey = 'metacognition.guidance.fluency_illusion'
   } else if (bias > 0.1) {
     status = 'mild_overconfidence'
     difficultyAdjustment = 'escalate_to_free_production'
     guidance =
       'Mild overconfidence. You recall slightly less than predicted. Introducing cloze and active production drills.'
+    guidanceKey = 'metacognition.guidance.mild_overconfidence'
   } else if (bias < -0.15) {
     status = 'underconfident'
     difficultyAdjustment = 'support_with_cues'
     guidance =
       'Underconfidence bias detected. You possess stronger retention than your subjective confidence reflects. Reinforcing with immediate positive confirmation.'
+    guidanceKey = 'metacognition.guidance.underconfident'
   }
 
   return {
@@ -131,6 +141,7 @@ export function evaluateMetacognitiveProfile(items: JudgmentOfLearning[]): Metac
     status,
     difficultyAdjustment,
     guidance,
+    guidanceKey,
     sampleSize: items.length,
     accuracy: Number(accuracy.toFixed(3)),
     averageConfidence: Number(averageConfidence.toFixed(3)),
