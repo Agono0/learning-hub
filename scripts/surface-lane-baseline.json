@@ -1,5 +1,5 @@
 {
-  "note": "Lane keys a surface paints without its manifest naming the lane, plus lane keys painted in a directory that holds no manifest at all. One-way ratchet: entries may only be removed. `node scripts/check-surface-lanes.mjs --write-baseline` records the current set; a run fails only on an entry that is not here. Remove the entries a fix earns and delete the file when it reaches zero.",
+  "note": "Lane keys a surface paints without its manifest naming the lane, plus lane keys painted in a directory that holds no manifest at all. One-way ratchet: entries may only be removed. `node scripts/check-surface-lanes.mjs --write-baseline` records the current set; a run fails only on an entry that is not here. Remove the entries a fix earns and delete the file when it reaches zero. Reviewed, not forgotten: the entries for src/lib/load-failure.ts (s4.el.failure.loadTitle) and src/lib/pair-failure.ts (l5auth.error.*) are t() calls on a translator the caller passes in (opts.t, PairTranslator), so the lane belongs to the calling surface, which carries it. They are baselined because src/lib cannot name a lane on every caller's behalf, not because nobody looked.",
   "occurrences": 1167,
   "entries": [
     "orphan|apps/web/render-preview/nav-entry.tsx|shell.aria.allSections",
