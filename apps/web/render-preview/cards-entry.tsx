@@ -100,12 +100,29 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   const method = (init?.method ?? 'GET').toUpperCase()
   if (url.startsWith('/api/decks')) return json({ decks })
-  if (url.startsWith('/api/cards/browser')) return json(browserPage)
+  // The total is read off the list on every request, so an apply that removes cards moves the count
+  // instead of leaving the first snapshot on screen.
+  if (url.startsWith('/api/cards/browser'))
+    return json({ ...browserPage, cards, total: cards.length })
   if (url.startsWith('/api/cards/bulk')) {
-    // Delete is the destructive path, so the fixture answers it the way the server does: the count
-    // first, and a typed word before anything is removed.
+    // The fixture stands in for the server, so it answers the apply as well as the preview: a confirm
+    // that is never applied proves only that a promise was rendered, and the cards have to leave.
     const asked = init?.body ? String(init.body) : ''
-    if (asked.includes('delete'))
+    const body = (asked ? JSON.parse(asked) : {}) as {
+      mode?: string
+      ids?: number[]
+      action?: { action?: string }
+    }
+    if (body.mode === 'apply') {
+      const ids = new Set((body.ids ?? []).map(Number))
+      for (const id of ids) {
+        const at = cards.findIndex((card) => card.id === id)
+        if (at >= 0) cards.splice(at, 1)
+      }
+      // Delete is the one action with no undo (rule 7), so its answer carries none.
+      return json({ applied: ids.size, undo: null })
+    }
+    if (body.action?.action === 'delete')
       return json({
         ...bulkPreview,
         preview: {
@@ -114,7 +131,7 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
           total: 2,
           willChange: 2,
           needsTypedConfirm: true,
-          undoable: true,
+          undoable: false,
         },
       })
     return json(bulkPreview)

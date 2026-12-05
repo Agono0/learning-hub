@@ -1744,6 +1744,30 @@ export const PRESETS = {
         // which is there a render before the preview data is.
         await confirmPanel.getByText('This will change 2 cards', { exact: true }).waitFor()
         probe.deleteConfirm = (await bar.innerText()).replace(/\s+/g, ' ')
+        // A confirm is a promise; the act is the Apply. Delete is the one action that asks for a typed
+        // word before the button is enabled (packages/core/src/browser/bulk.ts:132), so the word goes
+        // in first, and the wait is on the total, which is the number the apply changes.
+        await confirmPanel.getByRole('textbox').fill('delete')
+        await confirmPanel.getByRole('button', { name: 'Apply', exact: true }).click()
+        await page.getByText('10 cards match', { exact: true }).waitFor()
+        Object.assign(
+          probe,
+          await page.evaluate(() => {
+            const total = document.querySelector('p[aria-live="polite"]')
+            const said = document.body.innerText
+            return {
+              appliedTotal: (total?.textContent || '').trim(),
+              rowsAfterDelete: document.querySelectorAll('tbody tr').length,
+              // The two rows that were ticked, by the text the list showed them as.
+              deletedCardsGone:
+                !said.includes('What does the mitochondrion make?') &&
+                !said.includes('Which organelle folds proteins?'),
+              bulkBarGone: document.querySelector('[role="toolbar"]') === null,
+              appliedNotice: /Changed 2 cards\./.test(said),
+            }
+          }),
+        )
+        await page.screenshot({ path: ctx.shotPath('cards/deleted-{width}-{theme}.png') })
       }
       if (ctx.state.label === 'add') {
         await page.getByRole('dialog').getByRole('button', { name: 'Add card' }).click()
@@ -1795,6 +1819,20 @@ export const PRESETS = {
           problems.push(
             `the confirm covers the ticked row it is confirming (gap ${probe.tickedRowGap}px)`,
           )
+      }
+      if (ctx.state.label === 'delete') {
+        // The delete state is the only one that proves an action landed rather than that it was
+        // offered: the two cards it confirmed have to be gone from the list and from the count.
+        if (probe.appliedTotal !== '10 cards match')
+          problems.push(`the total after deleting two read: ${probe.appliedTotal}`)
+        if (probe.rowsAfterDelete !== 10)
+          problems.push(`${probe.rowsAfterDelete} rows after deleting two, expected 10`)
+        if (probe.deletedCardsGone !== true)
+          problems.push('a card the delete confirmed is still on the page')
+        if (probe.bulkBarGone !== true)
+          problems.push('the bulk bar still names a selection after the delete landed')
+        if (probe.appliedNotice !== true)
+          problems.push('no notice said the two cards changed')
       }
       if (probe.rawKeys > 0) problems.push('a raw catalog key is on screen')
       if (probe.checkboxOverlapsTitle) problems.push('the row checkbox runs under the card text')
