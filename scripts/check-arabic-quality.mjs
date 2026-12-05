@@ -33,7 +33,11 @@ const BASELINE = join(root, 'scripts', 'arabic-quality-baseline.json')
 const LANES = join(root, 'packages', 'core', 'src', 'i18n', 'catalogs', 'lanes')
 
 const ARABIC = /[\u0600-\u06FF]/
-const LATIN_WORD = /[A-Za-z][A-Za-z0-9.+'-]{2,}/g
+/**
+ * A word of three or more characters starting with a letter of any script (the caller has already
+ * ruled out Arabic letters). Three, as the Latin rule always had, so a unit or an initial is not prose.
+ */
+const OTHER_SCRIPT_WORD = /\p{L}[\p{L}\p{N}.+'\u2019-]{2,}/gu
 
 /**
  * Latin tokens that are names, not untranslated prose. A product name stays in
@@ -234,7 +238,12 @@ export function scanValue(key, en, ar) {
   if (!ARABIC.test(ar) && !isInputSyntax(ar) && !isFormula(ar)) {
     // Placeholders are not prose: {title} must not read as the English word "title".
     const bare = ar.replace(PLACEHOLDER_ANY, ' ')
-    const prose = (bare.match(LATIN_WORD) ?? []).filter((w) => !PROPER_NOUNS.has(w.toLowerCase()))
+    // Any letter here is from a script other than Arabic: the value has no Arabic letters, so a
+    // French, Cyrillic, Greek, Han or Hebrew word is as untranslated as an English one. Digits and
+    // punctuation are not letters, so a count or a placeholder-only value is not reported.
+    const prose = (bare.match(OTHER_SCRIPT_WORD) ?? []).filter(
+      (w) => !PROPER_NOUNS.has(w.toLowerCase()),
+    )
     if (prose.length > 0) {
       found.push({ rule: 'untranslated', key, why: `no Arabic letters; carries "${prose[0]}"` })
     }
