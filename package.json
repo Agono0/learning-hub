@@ -92,6 +92,7 @@
     "check:motion": "node scripts/check-motion-adoption.mjs",
     "check:perf": "node scripts/check-perf-budget.mjs --strict",
     "check:render-manifest": "node scripts/check-render-manifest.mjs",
+    "test:shot-manifest": "node --test scripts/check-shot-manifest.test.mjs",
     "check:route-baseline": "tsx scripts/generate-undeclared-routes.ts --check",
     "perf:record": "tsx scripts/perf-record.ts",
     "perf:run": "node scripts/perf/run.mjs",
