@@ -13,14 +13,17 @@ import { describe, expect, it } from 'vitest'
 import { publicExercise } from '@/server/handlers/curriculum/courses/[id]/exam/route'
 import type { Exercise } from '@learning-hub/core/practice'
 
-const mcq = {
+// The row as stored, kept as a plain object so its own fields can be asserted on; `Exercise` is a
+// union and does not expose `options` on every member.
+const mcqRow = {
   type: 'mcq',
   prompt: 'Which index does a primary key use?',
   options: ['A clustered one', 'A heap', 'None'],
   answer: 0,
   why: ['Correct.', 'No.', 'No.'],
   explanation: 'A primary key is the clustered index in most engines.',
-} as unknown as Exercise
+}
+const mcq = mcqRow as unknown as Exercise
 
 describe('the exam question projection', () => {
   it('drops the graded answer and the worked explanation', () => {
@@ -32,8 +35,8 @@ describe('the exam question projection', () => {
 
   it('keeps the question itself', () => {
     const out = publicExercise(mcq) as unknown as Record<string, unknown>
-    expect(out.prompt).toBe(mcq.prompt)
-    expect(out.options).toEqual(mcq.options)
+    expect(out.prompt).toBe(mcqRow.prompt)
+    expect(out.options).toEqual(mcqRow.options)
     expect(out.type).toBe('mcq')
   })
 
@@ -66,7 +69,7 @@ describe('the exam question projection', () => {
   })
 
   it('does not mutate the row it was given', () => {
-    const before = JSON.stringify(mcq)
+    const before = JSON.stringify(mcqRow)
     publicExercise(mcq)
     expect(JSON.stringify(mcq)).toBe(before)
   })

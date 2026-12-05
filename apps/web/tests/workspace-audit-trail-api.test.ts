@@ -266,7 +266,10 @@ describe('denied export (PRM-047)', () => {
 
 describe('self views', () => {
   it('shows a member only their own events, even an admin on the self route, with no client details', async () => {
-    const { ws, selfId, add } = makeWorkspace()
+    const { ws, selfId: maybeSelfId, add } = makeWorkspace()
+    // makeWorkspace() with no options gives the caller an admin self member.
+    if (maybeSelfId === null) throw new Error('expected a self member')
+    const selfId = maybeSelfId
     const me = add('me', 'editor')
     schema.appendAuditEvent(db, {
       workspaceId: ws,
