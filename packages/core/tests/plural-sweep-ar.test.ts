@@ -290,7 +290,6 @@ const SWEPT = [
   'c6.server.manifest',
   'design.contrast.failBody',
   'design.export.clean',
-  'dash.quick.graded',
   'collections.count',
   'collections.hidden',
   'collections.removed',
