@@ -6,7 +6,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { BreathingCoherenceStudio } from '@/components/BreathingCoherenceStudio'
+import { BreathingCoherenceStudio } from '@/components/coherence/BreathingCoherenceStudio'
 const params = new URLSearchParams(location.search)
 const duration = Number(params.get('duration') ?? 8)
 

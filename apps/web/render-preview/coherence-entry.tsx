@@ -10,7 +10,7 @@
  */
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BreathingCoherenceStudio } from '@/components/BreathingCoherenceStudio'
+import { BreathingCoherenceStudio } from '@/components/coherence/BreathingCoherenceStudio'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { registerCatalog } from '@learning-hub/core/i18n'
 import { ar as arabicCatalog } from '@learning-hub/core/i18n/catalogs/ar'

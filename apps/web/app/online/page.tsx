@@ -48,8 +48,6 @@ import { ConnectionChip } from '@/components/online/ConnectionChip'
 import { createOpenJoiner } from '@/lib/room-join'
 import { roomErrorKey } from '@/lib/room-error'
 import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
-import { RoomHostPanel, type RoomHostAction } from '@/components/rooms/RoomHostPanel'
-import { hostRefusalKey, mayUseHostTools } from '@/lib/rooms-host-view'
 import {
   BundleImportPanel,
   GovernanceChecklistPanel,
@@ -234,8 +232,6 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
   // Server clock minus this device's clock, measured on every join.
   const [serverOffsetMs, setServerOffsetMs] = useState(0)
   const [timerNotice, setTimerNotice] = useState<string | null>(null)
-  // A host action the room refused, said in the reader's language (spec SOC-1303).
-  const [hostNotice, setHostNotice] = useState<string | null>(null)
 
   const createRoomMutation = useMutation({
     mutationFn: (data: { title: string; pomodoroWorkMinutes: number }) =>
@@ -301,7 +297,6 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
         setServerOffsetMs(welcome.serverNowMs - Date.now())
       },
       onTimerRefused: (code) => setTimerNotice(t(timerRefusalKey(code))),
-      onHostRefused: (code) => setHostNotice(t(hostRefusalKey(code))),
       onRefused: (code) => {
         setJoinRefused(t(joinRefusalKey(code)))
         setOwnId(null)
@@ -329,7 +324,6 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
     setChatMessages([])
     setOwnId(null)
     setTimerNotice(null)
-    setHostNotice(null)
   }
 
   const handleSendChat = (e: React.FormEvent) => {
@@ -359,12 +353,6 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
   ) => {
     setTimerNotice(null)
     socketRef.current?.send(isBreak === undefined ? { type } : { type, isBreak })
-  }
-
-  /** Host tools ask the room object, which applies the rule and broadcasts: nothing is local. */
-  const sendHostAction = (action: RoomHostAction) => {
-    setHostNotice(null)
-    socketRef.current?.send({ type: 'host_action', ...action })
   }
 
   const roomTimer = activeRoom ? timerFromRoom(activeRoom) : null
@@ -573,20 +561,6 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
               </div>
             </div>
           </Panel>
-
-          {/* The host tools (SOC-1301 to SOC-1304): seats, the lock, the roster with mute, remove
-              and co-host, and the people waiting for a seat. A room created here used to have no
-              way into them: the panel was only reachable through the study session page. */}
-          {mayUseHostTools(activeRoom, ownId) ? (
-            <div className="space-y-2">
-              {hostNotice ? (
-                <p role="status" className="text-xs text-danger-text">
-                  {hostNotice}
-                </p>
-              ) : null}
-              <RoomHostPanel room={activeRoom} ownId={ownId} t={t} onAction={sendHostAction} />
-            </div>
-          ) : null}
 
           {/* Room Chat & Activity */}
           <Panel className="space-y-4">
