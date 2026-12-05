@@ -9,6 +9,7 @@ import {
   BarChart3,
   BellRing,
   BookOpen,
+  Bookmark,
   Bot,
   Box,
   Boxes,
@@ -450,6 +451,7 @@ export const NAV: NavGroup[] = [
     items: [
       { href: '/search', label: 'Search', icon: SearchIcon },
       { href: '/collections', label: 'Collections', icon: ListOrdered },
+      { href: '/bookmarks', label: 'Bookmarks', icon: Bookmark },
       { href: '/notes', label: 'Notes', icon: PenTool },
       { href: '/notes/paths', label: 'Note paths', icon: ListOrdered },
       { href: '/inbox', label: 'Inbox', icon: Inbox },
@@ -578,6 +580,12 @@ export const NAV: NavGroup[] = [
       },
       { href: '/ideas', label: 'Ideas', icon: Lightbulb },
       { href: '/quotes', label: 'Quotes', icon: Quote },
+      {
+        href: '/themes/harness',
+        label: 'Theme check',
+        icon: FlaskConical,
+        shortLabel: 'Themes',
+      },
       { href: '/analytics', label: 'Analytics', icon: Route },
       { href: '/automations', label: 'Automations', icon: Zap, shortLabel: 'Automate' },
       { href: '/sites', label: 'Sites', icon: Globe, shortLabel: 'Sites' },
