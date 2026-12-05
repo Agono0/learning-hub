@@ -1,5 +1,7 @@
 # 06.383 Page designer: a page a reader uses with a keyboard only
 
+**Status:** reachable - `packages/core/src/a11y.ts` exists and the import graph reaches it; `packages/core/tests/a11y-wcag.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page a reader hears with a screen reader is DSG-35800, a block a reader folds away is DSG-36500, and page blocks live in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-38300 A page a reader uses with a keyboard only

@@ -142,6 +142,20 @@ export default function DashboardPage() {
   const [editingId, setEditingId] = React.useState<string | null>(null)
   const editing = editingId === system.id
 
+  // A dashboard switch is a change of document, so the editor closes rather than letting the next
+  // save land on whichever dashboard just became active (#2996, carried over from main). The draft
+  // stays with its own dashboard and is offered again when that one is reopened.
+  React.useEffect(() => {
+    setEditingId(null)
+  }, [layout.activeId])
+
+  // A dashboard switch is a change of document: the editor edits the one it opened with, so it
+  // closes rather than letting the next save land on whichever dashboard just became active
+  // (#2996). The draft stays with its own dashboard and is offered when that one is reopened.
+  React.useEffect(() => {
+    setCustomizing(false)
+  }, [layout.activeId])
+
   function move(id: string, dir: -1 | 1) {
     const idx = order.indexOf(id)
     const next = idx + dir
@@ -251,6 +265,18 @@ export default function DashboardPage() {
     }),
   )
 
+  /** One widget body, rendered the same way in reading mode and in customize mode. */
+  const renderWidget = (widgetId: string) => {
+    const w = widgets.find((x) => x.id === widgetId)
+    if (!w) return null
+    const Widget = w.component
+    return (
+      <ErrorBoundary key={w.id} label={c(`dash.widget.${w.id}`, w.title)} resetKey={dataUpdatedAt}>
+        <Widget data={d} />
+      </ErrorBoundary>
+    )
+  }
+
   return (
     <div className="space-y-5 overflow-x-clip">
       {/* The install offer: this page is the only place it appears, so it is
@@ -307,7 +333,7 @@ export default function DashboardPage() {
       {/* First-run welcome list. Self-gating and deliberately outside the entrance choreography:
           it renders null for every account past its first week (and while the counts load), so
           wrapping it would leave a permanent empty div and shift the slots below it. */}
-      <FirstRunChecklist />
+      {!editing && <FirstRunChecklist />}
 
       {view === 'ready-stale' && (
         <div role="status" className="flex flex-wrap items-center gap-2 text-xs text-tertiary">
@@ -327,7 +353,7 @@ export default function DashboardPage() {
       {/* The hero, the stat tiles and the quick-review strip are part of the box grid's own
           composition, not the page's: the other systems answer "what do I do now" with their own
           blocks, and rendering this above them repeated the same facts twice on one screen. */}
-      {system.kind === 'grid' && (
+      {system.kind === 'grid' && !editing && (
         <Entrance step={ENTRANCE_SLOT.quickReview}>
           <BentoGrid>
             <TodayHeroTile data={d} />
@@ -337,20 +363,45 @@ export default function DashboardPage() {
         </Entrance>
       )}
 
-      {d.freshStart && (
-        <Entrance
-          step={ENTRANCE_SLOT.freshBanner}
-          className="panel border-indigo-400/40 bg-indigo-600/10"
-        >
-          <div className="flex items-center gap-2 text-sm font-medium text-indigo-300">
-            <Sparkles className="h-4 w-4" />
-            {c(
-              'dash.page.freshStart',
-              `Fresh start — ${freshDate('en-US')}. Today is a perfect day to begin again.`,
-              { date: freshDate(cp.locale) },
-            )}
-          </div>
-        </Entrance>
+          {d.freshStart && (
+            <Entrance
+              step={ENTRANCE_SLOT.freshBanner}
+              className="panel border-indigo-400/40 bg-indigo-600/10"
+            >
+              <div className="flex items-center gap-2 text-sm font-medium text-indigo-300">
+                <Sparkles className="h-4 w-4" />
+                {c(
+                  'dash.page.freshStart',
+                  `Fresh start — ${freshDate('en-US')}. Today is a perfect day to begin again.`,
+                  { date: freshDate(cp.locale) },
+                )}
+              </div>
+            </Entrance>
+          )}
+
+          {nudge && (
+            <Entrance step={ENTRANCE_SLOT.nudge} className="panel">
+              <div className="flex items-center gap-2 text-sm text-neutral-600 dark:text-secondary">
+                <Sprout className="h-4 w-4 shrink-0 text-status-success-text" />
+                <span>
+                  {c('dash.page.nudge', `Fresh start: ${nudge.label}`, {
+                    label: c(`dash.fresh.${freshReason(nudge.label)}`, nudge.label),
+                  })}
+                </span>
+              </div>
+            </Entrance>
+          )}
+
+          {/* Learner-profile undo banner — self-gating (renders nothing without a
+              pending "lh-profile-applied" record); shown only once the page data
+              has loaded, above the widget grid. Deliberately left out of the
+              entrance choreography: it renders null on first render (localStorage
+              is read after mount), so wrapping it would add a permanent empty div
+              that shifts the space-y-5 rhythm. */}
+          <ProfileTunedBanner />
+
+          <NextUpCard data={d} />
+        </>
       )}
 
       {nudge && (

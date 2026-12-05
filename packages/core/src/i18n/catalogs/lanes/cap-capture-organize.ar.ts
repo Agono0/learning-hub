@@ -139,6 +139,7 @@ export const ar: Record<string, string> = {
   'capsrc.fieldTitle': 'العنوان',
   'capsrc.authors': 'المؤلفون، واحد في كل سطر',
   'capsrc.year': 'السنة',
+  'capsrc.yearSuffix': ' ({year})',
   'capsrc.url': 'الرابط',
   'capsrc.publisher': 'الناشر',
   'capsrc.container': 'المجلة أو الموقع',

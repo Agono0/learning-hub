@@ -14,7 +14,9 @@ import { requirePrincipal } from '@/lib/auth'
 const undoSchema = z.object({ ruleKey: z.string().min(1).max(64) })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // Undo rewrites the fields a rule's newest run touched, so it needs the same capability as
+  // changing the rule itself. Without it a principal that may not edit rules could still undo them.
+  requirePrincipal(req, { capability: 'capture.rules' })
   const body = await readJson(req, undoSchema)
   const reverted = captureRulesRepo.undoRuleRun(body.ruleKey)
   return Response.json({ ok: true, reverted })

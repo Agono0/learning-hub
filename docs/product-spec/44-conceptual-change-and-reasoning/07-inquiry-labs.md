@@ -1,5 +1,7 @@
 # 44.7 Scientific inquiry labs and the discovery index (AS-BUILT)
 
+**Status:** reachable - `apps/web/src/components/InquiryStudio.tsx` exists and the import graph reaches it; `packages/core/tests/inquiry-engine.test.ts` imports it; not driven in a browser.
+
 Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template: `../00-entry-template.md`. Rules come from `packages/core/src/inquiry/inquiry-engine.ts`; the `/api/inquiry` handler and its `app/api` shim that this file was first read against were removed as a duplicate of the studio's in-browser computation. Numbers marked "measured" come from running the engine in a scratch vitest file that was not kept in the repo. Existing contract entries PLAT-1484, DISC-661 and PLAT-1091 cover structure only.
 
 ### RSN-161 Trial simulators are keyed on lab id

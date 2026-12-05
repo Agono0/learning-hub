@@ -1,5 +1,7 @@
 # Local Sync Spec Entries - Scripts A
 
+**Status:** reachable - `apps/web/src/server/pinned-fetch-node.ts` exists and the import graph reaches it; `apps/web/tests/pinned-fetch-node.test.ts` imports it; not driven in a browser.
+
 Local-sync and device-discovery entries for the local-sync lane. Batch 165, file 1 of 3: the pinned Node fetch and the repo scripts vein opens. Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

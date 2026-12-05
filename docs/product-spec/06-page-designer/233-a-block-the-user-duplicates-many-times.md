@@ -1,5 +1,7 @@
 # 06.233 Page designer: a block the user duplicates many times
 
+**Status:** reachable - `packages/core/src/archive-limits.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Copying a block to another page is DSG-9400, splitting a block is DSG-14800, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-23300 A block the user duplicates many times

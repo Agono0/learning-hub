@@ -144,6 +144,9 @@ async function main(argv) {
   let all = false
   let list = false
   for (const arg of argv) {
+    // Widths, overflow and spacing measured with --no-css are not trustworthy: the page keeps linking
+    // whatever panel.css was built last, so a class added since then is not in the stylesheet and
+    // every element measures as if it had no width limit. Build the CSS before believing a number.
     if (arg === '--no-css') css = false
     else if (arg === '--css') css = true
     else if (arg === '--all') all = true

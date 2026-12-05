@@ -19,11 +19,21 @@ import { createRoot } from 'react-dom/client'
 import DashboardPage from '../app/page'
 import { Providers } from '@/components/Providers'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
+import { layoutFromLegacyOrder } from '@learning-hub/core/layout-engine'
+import { BUILT_IN_WIDGETS } from '@/components/dashboard/widgets'
+import { ACTIVE_KEY } from '@/lib/dashboard-layout'
 
 const params = new URLSearchParams(window.location.search)
 const lang = params.get('lang') === 'ar' ? 'ar' : 'en'
 const system = params.get('system') ?? 'choose'
 const edit = params.get('edit') === '1'
+/**
+ * ?name=<text> seeds one saved dashboard under that name. A renamed dashboard is the case that
+ * squeezes the header switcher (a long name at phone width, #2240), and the entry could not show it
+ * before: the page draws nothing when a layouts row has no document behind it, so the row has to
+ * come with a real one.
+ */
+const layoutName = params.get('name')
 
 const DASHBOARD = {
   dueCount: 18,
@@ -102,6 +112,28 @@ const INSIGHTS = {
 /** In-memory stand-in for the layouts API, so seeding and saving behave as they do on a server. */
 const LAYOUTS = new Map<string, { doc: unknown; updatedAt: string }>()
 
+/** The document a seeded dashboard carries: the shipped widget order, under the given name. */
+function seededDoc(name: string) {
+  const doc = layoutFromLegacyOrder(
+    BUILT_IN_WIDGETS.map((widget) => widget.id),
+    BUILT_IN_WIDGETS,
+  )
+  return { ...doc, id: 'dashboard-default', name }
+}
+
+if (layoutName) {
+  LAYOUTS.set('dashboard-default', {
+    doc: seededDoc(layoutName),
+    updatedAt: new Date().toISOString(),
+  })
+  // The page opens the dashboard this device was last on, so the seeded row has to be that one.
+  try {
+    window.localStorage.setItem(ACTIVE_KEY, 'dashboard-default')
+  } catch {
+    /* private mode: the page falls back to the shipped dashboard */
+  }
+}
+
 function layoutsApi(url: string, init?: RequestInit): unknown {
   const method = (init?.method ?? 'GET').toUpperCase()
   if (method === 'POST') {
@@ -117,6 +149,7 @@ function layoutsApi(url: string, init?: RequestInit): unknown {
     layouts: [...LAYOUTS.entries()].map(([layoutId, v]) => ({
       id: layoutId,
       name: (v.doc as { name?: string })?.name ?? layoutId,
+      items: (v.doc as { items?: unknown[] })?.items?.length ?? 0,
       updatedAt: v.updatedAt,
     })),
   }

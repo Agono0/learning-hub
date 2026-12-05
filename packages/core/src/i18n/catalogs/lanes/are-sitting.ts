@@ -76,4 +76,6 @@ export const en: Record<string, string> = {
   'exam.oral.grading.incomplete': 'some criteria are unmarked',
   'exam.oral.grading.notAutomatic':
     'A rubric mark is a person’s judgement. It is stored with the rubric it was made against, and editing the rubric later does not change it.',
+  'exam.oral.grading.failed':
+    'That mark was not saved. The answer still shows the mark it had before.',
 }

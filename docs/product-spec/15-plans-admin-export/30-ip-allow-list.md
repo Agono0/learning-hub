@@ -1,5 +1,7 @@
 # 15.30 An IP allow-list for a workspace
 
+**Status:** reachable - `apps/web/next.config.ts` exists and the import graph reaches it; `packages/core/tests/admin-ip-allowlist.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `f133ee64` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns restricting a workspace to stated networks: the list, the block page, and the emergency path when a member is locked out by their own travel. Security surfaces are `04-admin-and-workspace-controls.md`; audit is `19-audit-log.md` (PRM-040); support access is `13-support-actions-catalogue.md` (SUP-001).
 
 Read in the tree before writing:

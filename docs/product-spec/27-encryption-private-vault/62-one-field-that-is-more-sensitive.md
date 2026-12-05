@@ -1,5 +1,7 @@
 # 27.62 One field that is more sensitive than the rest
 
+**Status:** reachable - `packages/core/src/private-vault/access-log.ts` exists and the import graph reaches it; `packages/core/tests/query-parser.test.ts` imports it; not driven in a browser.
+
 A note can hold a password or an account number beside ordinary text. These entries say how a single field gets its own protection and what that protection is worth.
 
 ### ENC-610 A secret field inside an ordinary item

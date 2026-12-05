@@ -1,5 +1,7 @@
 # 06.152 Page designer: a divider between parts of a page
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The block model is DSG-4000 and a spacer block is DSG-12400. Blocks are stored through `packages/db/src/repos/canvas.ts` and printing is DSG-9500.
 
 ### DSG-15200 A divider placed between two blocks

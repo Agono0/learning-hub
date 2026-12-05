@@ -11,6 +11,8 @@ export const en: Record<string, string> = {
   'a14.hand.title': 'Hand marks',
   'a14.hand.intro':
     'The automatic checks read words, not meaning. Here you can overrule them on a course you are editing. Your value is kept next to the automatic one, and nothing in the course file changes.',
+  'a14.hand.local':
+    'These marks are saved in this browser only. They do not follow you to another device, and clearing this site\u2019s data removes them.',
   'a14.hand.loading': 'Reading your course…',
   'a14.hand.empty.title': 'No course to mark yet',
   'a14.hand.empty.body':
@@ -18,6 +20,7 @@ export const en: Record<string, string> = {
   'a14.hand.empty.action': 'Go to course authoring',
   'a14.hand.error.title': 'This course could not be read',
   'a14.hand.error.more': '{count} more problems not shown.',
+  'a14.hand.copyFailed': 'Copying the marks failed. Try again.',
   'a14.hand.saveFailed':
     'Your browser blocked saving. Your marks work on this page but will be lost when you leave.',
   'a14.hand.counts': '{matches} match marks · {levels} level marks · {outcomes} outcome marks',

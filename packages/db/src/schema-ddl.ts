@@ -155,7 +155,19 @@ export function createIndexSql(table: Table): string[] {
   })
 }
 
-/** The drizzle tables exported by @learning-hub/db (nothing else). */
+/**
+ * The drizzle tables exported by @learning-hub/db (nothing else), sorted by SQL
+ * table name.
+ *
+ * The sort is deliberate. `Object.values` on the schema namespace follows the
+ * module layout (whichever module was evaluated first), not the database, so a
+ * schema split across files would otherwise emit CREATE TABLE in a different
+ * order than the single-file version did. Order carries no meaning here: every
+ * statement is `IF NOT EXISTS`, indexes are applied after tables, and SQLite
+ * accepts a foreign key that names a table created later. Pinning the order to
+ * the table name keeps the generated DDL identical however `schema.ts` is
+ * organised, and `tests/schema-ddl-snapshot.test.ts` locks it.
+ */
 function schemaTables(): Table[] {
   const tables: Table[] = []
   for (const value of Object.values(schemaModule)) {
@@ -163,7 +175,11 @@ function schemaTables(): Table[] {
       tables.push(value as unknown as Table)
     }
   }
-  return tables
+  return tables.sort((a, b) => {
+    const an = getTableName(a)
+    const bn = getTableName(b)
+    return an < bn ? -1 : an > bn ? 1 : 0
+  })
 }
 
 /** CREATE TABLE IF NOT EXISTS for every schema table. */
@@ -188,4 +204,45 @@ export function ensureSchemaIndexes(raw: ExecOnly): number {
   const statements = schemaIndexSql()
   for (const sql of statements) raw.exec(sql)
   return statements.length
+}
+
+/**
+ * A cheap fingerprint of the shape this build expects, used to skip the whole
+ * ensure pass on a database that already has it.
+ *
+ * Why a fingerprint and not "just run it, it is IF NOT EXISTS": on the native
+ * apps every open runs `ensureSchemaTables` (which renders DDL for ~400 tables
+ * through drizzle's `getTableConfig`) and then executes ~700 `CREATE ... IF NOT
+ * EXISTS` statements through sqlite-wasm on OPFS. Measured in the shipped
+ * webview bundle: 500 ms on an idle desktop, and it grows on a phone. None of
+ * that work can change anything on a database that is already current, so the
+ * pass is skipped when the fingerprint matches what the database recorded.
+ *
+ * What it covers, and what it does not: table NAMES and the applied-migration
+ * set (count + highest id + the set size). A new table changes it. A column
+ * change changes it through the migration that ships with it, which is the
+ * repository's stated rule for changing the database (AGENTS.md). A column
+ * added to `schema.ts` with no migration would NOT change the fingerprint —
+ * that was already broken on existing databases before this gate, because the
+ * runtime DDL only ever creates missing tables, never columns.
+ *
+ * Cost: one walk over the schema module's exports and a string hash, well under
+ * a millisecond, against ~700 statements it replaces.
+ */
+export function schemaShapeStamp(
+  appliedMigrationIds: readonly number[],
+  viewsVersion: number,
+): string {
+  const names = schemaTables()
+    .map((t) => getTableName(t))
+    .sort()
+  const highest = appliedMigrationIds.length ? Math.max(...appliedMigrationIds) : 0
+  const material = `${names.join(',')}|${names.length}|${appliedMigrationIds.length}|${highest}|${viewsVersion}`
+  // FNV-1a, 32-bit: short, stable across runs, and no dependency.
+  let hash = 0x811c9dc5
+  for (let i = 0; i < material.length; i++) {
+    hash ^= material.charCodeAt(i)
+    hash = Math.imul(hash, 0x01000193) >>> 0
+  }
+  return `${names.length}-${appliedMigrationIds.length}-${highest}-${hash.toString(16)}`
 }
