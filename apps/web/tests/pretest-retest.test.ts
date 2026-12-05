@@ -28,3 +28,11 @@ describe('pretest retest grading', () => {
     expect(lab).toContain('retestMatches(retestInput, candidate.target)')
   })
 })
+
+describe('pretest telemetry strip', () => {
+  it('renders only after at least one card has run', () => {
+    const lab = readFileSync(join(WEB, 'src/components/PretestingLab.tsx'), 'utf8')
+    expect(lab).toContain('{report.cards.length > 0 && (')
+    expect(lab.indexOf('{report.cards.length > 0 && (')).toBeLessThan(lab.indexOf('Mean multiplier'))
+  })
+})
