@@ -7,6 +7,7 @@ import {
   NOT_IN_RUNNER,
   TOOLS,
   classify,
+  findingLines,
   firstLines,
   missingTools,
   renderTable,
@@ -120,4 +121,37 @@ test('the preflight names every missing tool at once', () => {
     missingTools(TOOLS, (t) => !gone.has(t.name ?? t.bin)),
     ['bun', 'vitest'],
   )
+})
+
+test('a failing step prints every finding it has, not the first eight', () => {
+  // check:unused on 2026-12-05: fifteen findings, two named in the log, the rest replaced by
+  // "... 13 more lines ..." and never written anywhere a person could read them.
+  const output = Array.from(
+    { length: 15 },
+    (_, i) => `unused export thing${i}  src/f${i}.ts:1:1`,
+  ).join('\n')
+  const shown = findingLines(output)
+  assert.equal(shown.length, 15)
+  assert.equal(firstLines(output).length, 8, 'the table summary still keeps it short')
+  assert.ok(
+    firstLines(output).some((l) => /more lines/.test(l)),
+    'the short form still says it left lines out',
+  )
+})
+
+test('a finding longer than the cap says how much the artifact holds', () => {
+  const output = Array.from({ length: 300 }, (_, i) => `violation ${i}`).join('\n')
+  const shown = findingLines(output, 200)
+  assert.equal(shown.length, 201)
+  assert.match(shown[200], /100 more lines/)
+  assert.match(shown[200], /artifact/)
+})
+
+test("the runner's own exit line is not a finding", () => {
+  const shown = findingLines('error: script "check:unused" exited with code 1\nunused export x')
+  assert.deepEqual(shown, ['unused export x'])
+})
+
+test('a failing step that printed nothing says so', () => {
+  assert.deepEqual(findingLines(''), ['(the step printed nothing before it exited)'])
 })

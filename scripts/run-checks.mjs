@@ -175,26 +175,53 @@ export function missingTools(tools, has) {
   return tools.filter((t) => !has(t)).map((t) => t.name ?? t.bin)
 }
 
-export function firstLines(output, n = 8) {
+/**
+ * A failing step's output, ordered so the finding comes first: the lines that say what went wrong,
+ * then the report lines around them. Pure.
+ */
+export function informative(output) {
   const lines = output.split('\n').filter((l) => l.trim() !== '' && !/^\$ /.test(l))
   // The runner's own `error: script "check:x" exited with code 1` is not a finding: the table above
   // already says the step failed. Counting it as the reason hid nine real findings behind one
   // useless line - check:members reported eleven FAILs on 2026-12-05 and named a finding for two.
   const runnerNoise = /^error: script "?[\w:.-]+"? exited with code \d+$/
-  const informative = lines.filter((l) => !runnerNoise.test(l.trim()))
+  const kept = lines.filter((l) => !runnerNoise.test(l.trim()))
   // Prefer the lines that say what went wrong over a run of report lines before them.
-  const bad = informative.filter((l) => /\bFAIL\b|\bERROR\b|Error|not ok|error:|not found/.test(l))
+  const bad = kept.filter((l) => /\bFAIL\b|\bERROR\b|Error|not ok|error:|not found/.test(l))
   // A verdict line ("FAIL 1 finding(s) are not in the baseline") is not the finding: the finding is
   // the line the check printed about it. Keep the verdict first, then the lines around it, so a
   // reader gets both the count and the thing counted.
-  const pick = bad.length ? [...bad, ...informative.filter((l) => !bad.includes(l))] : informative
+  const pick = bad.length ? [...bad, ...kept.filter((l) => !bad.includes(l))] : kept
   // A step that printed nothing must say so: an empty list under a FAIL reads as no reason at all.
-  if (pick.length === 0) return ['(the step printed nothing before it exited)']
+  return pick.length === 0 ? ['(the step printed nothing before it exited)'] : pick
+}
+
+export function firstLines(output, n = 8) {
+  const pick = informative(output)
   // A finding is printed at the top (a list of offending files) or at the end (a count). Show both
   // ends rather than the first n lines of one of them.
   if (pick.length <= n) return pick
   const omitted = pick.length - (n - 1)
   return [...pick.slice(0, n - 3), `... ${omitted} more lines ...`, ...pick.slice(-2)]
+}
+
+/**
+ * The whole finding of a failing step, up to `limit` lines.
+ *
+ * The log is the only record a red check is read from: the runner keeps the full text under
+ * `check-runs` in a temp directory that dies with the job. `firstLines` kept eight, which on
+ * 2026-12-05 named two of check:unused's fifteen findings and replaced the other thirteen with
+ * "... 13 more lines ..." - they were not written anywhere a person could read them, and the
+ * check could not be fixed without re-running it. The cap stays so one pathological check cannot
+ * fill the log; past it the artifact carries the rest, and the line says so.
+ */
+export function findingLines(output, limit = 200) {
+  const pick = informative(output)
+  if (pick.length <= limit) return pick
+  return [
+    ...pick.slice(0, limit),
+    `... ${pick.length - limit} more lines - the whole step output is in the repo-checks-logs artifact`,
+  ]
 }
 
 function hasTool(root, t) {
@@ -234,7 +261,7 @@ function runStep(runner, name, root, timeoutMs, logDir) {
       const ms = Date.now() - started
       const state = classify({ spawnError, exitCode: code, timedOut, output })
       writeFileSync(join(logDir, `${name.replace(/[^\w.-]/g, '_')}.log`), output)
-      done({ name, state, exitCode: code, ms, head: firstLines(output) })
+      done({ name, state, exitCode: code, ms, head: firstLines(output), output })
     })
   })
 }
@@ -316,7 +343,8 @@ async function main() {
   console.log(`\n${renderTable(results)}`)
   for (const r of bad) {
     console.log(`\n--- ${r.state}: ${r.name} (exit ${r.exitCode ?? '-'}), full output in ${logDir}`)
-    for (const l of r.head) console.log(`    ${l.slice(0, 200)}`)
+    for (const l of findingLines(r.output ?? r.head.join('\n')))
+      console.log(`    ${l.slice(0, 400)}`)
   }
   if (process.env.GITHUB_STEP_SUMMARY) {
     appendFileSync(

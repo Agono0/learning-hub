@@ -378,6 +378,18 @@ jobs:
         if: ${{ !cancelled() && steps.deps.outcome == 'success' && needs.changes.outputs.code == 'true' }}
         run: bun run check:honest-refusal
 
+      # The log names every finding a failing check has, up to 200 lines. Past that the rest is here:
+      # the runner's check-runs directory dies with the job, and on 2026-12-05 that meant thirteen of
+      # check:unused's fifteen findings were never written anywhere a person could read them.
+      - name: Upload every repo check's full output
+        if: ${{ failure() && steps.members.outcome == 'failure' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: repo-checks-logs
+          path: /tmp/check-runs
+          retention-days: 7
+          if-no-files-found: warn
+
       # Only the squash subject (the PR title) reaches main, so the title is the
       # required gate. Per-commit headers are linted by the non-blocking
       # commitlint-range job below. The title goes through env, never the shell line.
