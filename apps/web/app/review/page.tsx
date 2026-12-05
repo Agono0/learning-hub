@@ -1860,20 +1860,26 @@ function ReviewPageInner() {
                         </p>
                         <p
                           dir="ltr"
-                          className="text-[11px] font-normal text-status-warning-text/70 rtl:text-end"
+                          className="text-[11px] font-normal text-secondary rtl:text-end"
                         >
                           {t('l7.review.hypercorrection.cite')}
                         </p>
                       </div>
                       <button
                         onClick={() => setHyperNotice(null)}
-                        className="shrink-0 rounded text-xs font-medium text-status-warning-text hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 inline-flex items-center [@media(pointer:coarse)]:px-2"
+                        /* 40px wide in Arabic: "إخفاء" at text-xs plus px-2 lands 4px under the
+                           44px rule. The box is not widened, because widening it eats into the
+                           heading's 227px and the English title needs both of its lines. The
+                           hit area is grown instead, 2px past each edge, by a pseudo-element
+                           that is part of the button and takes no layout space. */
+                        className="relative shrink-0 rounded text-xs font-medium text-status-warning-text after:absolute after:inset-y-0 after:-right-0.5 after:-left-0.5 after:content-[''] hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 inline-flex items-center [@media(pointer:coarse)]:px-2"
                       >
                         {t('l7.review.dismiss')}
                       </button>
                     </div>
-                    <p className="mt-1 text-xs text-amber-200/90">{hyperNotice.prompt}</p>
-                    <p className="mt-1 text-xs italic text-status-warning-text/75">
+                    {/* Body copy in the strong text token: amber-200/90 is a dark-mode colour and on the cream panel it was almost invisible, on the one block a reader is meant to read carefully. */}
+                    <p className="mt-1 text-xs text-strong">{hyperNotice.prompt}</p>
+                    <p className="mt-1 text-xs italic text-secondary">
                       {hyperNotice.contrastNote}
                     </p>
                   </div>
@@ -1929,8 +1935,11 @@ function ReviewPageInner() {
                           action read "Reveal space" and in Arabic it was an English word
                           in the middle of the one button that matters. It is a hint, so it
                           renders as one. */}
+                      {/* Mono only for a Latin label: `font-mono` resolves to a Latin-only face,
+                          so Arabic "مسافة" was shaped across two fonts and the word came out with
+                          a gap inside it. The hint is a word in Arabic, not a keycap. */}
                       {!keyHintsDismissed && (
-                        <kbd className="rounded border border-neutral-200 px-1.5 py-0.5 font-mono text-[11px] text-tertiary dark:border-(--hub-border)">
+                        <kbd className="rounded border border-neutral-200 px-1.5 py-0.5 font-mono text-[11px] text-tertiary rtl:font-sans dark:border-(--hub-border)">
                           {t('l7.review.key.space')}
                         </kbd>
                       )}
@@ -2374,20 +2383,34 @@ function EnergyBar({ energy }: { energy: number }) {
   const low = energy <= 1
   const Icon = low ? BatteryLow : Battery
   return (
-    <span
-      className={`flex items-center gap-1 ${low ? 'text-danger-text' : 'text-status-success-text'}`}
-      title={t('l7.review.energy.title')}
-      role="img"
-      aria-label={t('l7.review.energy.aria', { energy, max: MAX_ENERGY })}
-    >
-      <Icon className="h-4 w-4" aria-hidden />
-      {Array.from({ length: MAX_ENERGY }, (_, i) => (
-        <span
-          key={i}
-          aria-hidden
-          className={`h-2 w-2 rounded-full ${i < energy ? (low ? 'bg-rose-400' : 'bg-emerald-400') : 'bg-neutral-300 dark:bg-(--hub-border)'}`}
-        />
-      ))}
+    <span className="flex shrink-0 items-center gap-1.5">
+      {/* The meter says what it is. Before, five dots and a battery glyph sat in the header with
+          their meaning only in a `title` and an `aria-label`, which a phone reader never sees. */}
+      <span className="shrink-0 text-xs text-secondary">{t('l7.review.energy.short')}</span>
+      <span
+        role="meter"
+        aria-valuemin={0}
+        aria-valuemax={MAX_ENERGY}
+        aria-valuenow={energy}
+        aria-label={t('l7.review.energy.aria', { energy, max: MAX_ENERGY })}
+        title={t('l7.review.energy.title')}
+        className={`flex shrink-0 items-center gap-1 ${low ? 'text-danger-text' : 'text-status-success-text'}`}
+      >
+        <Icon className="h-4 w-4 shrink-0" aria-hidden />
+        {Array.from({ length: MAX_ENERGY }, (_, i) => (
+          <span
+            key={i}
+            aria-hidden
+            className={`h-2 w-2 shrink-0 rounded-full ${
+              i < energy
+                ? low
+                  ? 'bg-rose-400'
+                  : 'bg-emerald-400'
+                : 'bg-neutral-300 ring-1 ring-inset ring-neutral-400/40 dark:bg-(--hub-border) dark:ring-0'
+            }`}
+          />
+        ))}
+      </span>
     </span>
   )
 }
