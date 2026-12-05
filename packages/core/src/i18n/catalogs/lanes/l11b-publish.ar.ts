@@ -61,6 +61,7 @@ export const ar: Record<string, string> = {
   'publish.reader.reportCancel': 'إلغاء',
   'publish.reader.reportThanks': 'شكرًا لك. سيرى مالكو هذه الصفحة بلاغك.',
   'publish.reader.reportLimited': 'أرسلت عدة بلاغات بالفعل. حاول بعد ساعة.',
+  'publish.reader.reportFailed': 'لم يُرسل بلاغك. استخدم «أبلغ عن هذه الصفحة» لتحاول مرة أخرى.',
   'publish.reader.reason.spam': 'محتوى مزعج',
   'publish.reader.reason.abuse': 'إساءة أو تحرش',
   'publish.reader.reason.private': 'يعرض شيئًا خاصًا',

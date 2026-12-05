@@ -71,6 +71,7 @@ export const en: Record<string, string> = {
   'publish.reader.reportCancel': 'Cancel',
   'publish.reader.reportThanks': 'Thank you. The owners of this page will see your report.',
   'publish.reader.reportLimited': 'You have sent several reports already. Try again in an hour.',
+  'publish.reader.reportFailed': 'Your report did not send. Use Report this page to try again.',
   'publish.reader.reason.spam': 'Spam',
   'publish.reader.reason.abuse': 'Abuse or harassment',
   'publish.reader.reason.private': 'It shows something private',
