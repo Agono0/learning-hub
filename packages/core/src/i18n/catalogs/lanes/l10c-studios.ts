@@ -431,4 +431,26 @@ export const en: Record<string, string> = {
   'studios.igap.recallSuffix': ', even on surprise delayed recall tests 2 weeks later.',
   'studios.igap.dopamineWash':
     'Remarkably, the dopamine wash boosts memory not only for the answer to the paradox, but for completely unrelated incidental material presented during the arousal window.',
+
+  // ---- Collaborative scripts studio ----
+  'studios.cscri.intro':
+    'Unscripted collaboration frequently degrades into superficial consensus or parallel individualism. This studio implements an external CSCL script structured across 4 phases: individual cognitive formulation, transactive reciprocal dialogue using Alison King question stems, dialectical invariant synthesis, and independent consolidation.',
+  'studios.cscri.formulateHint':
+    'Formulate your initial hypothesis before entering peer discourse. Individual framing prevents premature conformity and provides the cognitive anchor for transactive critique.',
+  'studios.cscri.synthesizeHint':
+    'Synthesize an overarching conceptual model that explains how both competing mechanisms operate without contradiction. Inspect the target invariants below for theoretical inspiration.',
+  'studios.cscri.internalizationHint':
+    'Internalization Verification (Vygotsky 1978): Demonstrate that the collaborative interaction has transitioned into your internal cognitive schema by applying the synthesized invariant to a novel domain.',
+  'studios.cscri.transferSubmitted': 'Transfer solution submitted. Ready for FSRS card synthesis.',
+  'studios.cscri.deckNote':
+    'Generates spaced repetition cards with stability parameters scaled by the Collaborative Epistemic Index (CEI).',
+  'studios.cscri.initialLabel': 'Initial Position Hypothesis',
+  'studios.cscri.partnerPlaceholder':
+    "Address partner's reasoning directly (e.g. 'Because you argued X, consider Y...')",
+  'studios.cscri.initialPlaceholder': 'State your initial mechanistic stance...',
+  'studios.cscri.jointLabel': 'Joint Invariant Reconciliation',
+  'studios.cscri.jointPlaceholder':
+    'Formulate the integrated rule coordinating both opposing forces...',
+  'studios.cscri.transferLabel': 'Transfer Application Solution',
+  'studios.cscri.transferPlaceholder': 'Explain the transfer application in your own words...',
 }
