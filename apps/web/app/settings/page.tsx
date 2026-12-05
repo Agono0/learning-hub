@@ -621,7 +621,7 @@ export default function SettingsPage() {
     onError: (err) => {
       setFsrsMessage({
         ok: false,
-        text: writeFailureText(err, 'that change'),
+        text: writeFailureText(err, 'failure.what.change'),
       })
     },
   })
@@ -659,14 +659,14 @@ export default function SettingsPage() {
     onError: (err) => {
       toast({
         title: t('settings.save.fail.title'),
-        description: writeFailureText(err, 'that change'),
+        description: writeFailureText(err, 'failure.what.change'),
         tone: 'danger',
       })
     },
   })
 
   const test = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your settings'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.settings'),
     mutationFn: () =>
       apiSend<{ ok: boolean; reply?: string; error?: string; latencyMs?: number }>(
         '/api/settings',
@@ -1497,7 +1497,7 @@ function LearnerProfileSection() {
       })
       void qc.invalidateQueries({ queryKey: queryKeys.settings })
     },
-    onError: (e: Error) => setMessage(writeFailureText(e, 'that change')),
+    onError: (e: Error) => setMessage(writeFailureText(e, 'failure.what.change')),
   })
 
   const removeProfile = useMutation({
@@ -1507,7 +1507,7 @@ function LearnerProfileSection() {
       toast({ title: t('settings.profile.toast.removed'), tone: 'neutral' })
       void qc.invalidateQueries({ queryKey: queryKeys.settings })
     },
-    onError: (e: Error) => setMessage(writeFailureText(e, 'that change')),
+    onError: (e: Error) => setMessage(writeFailureText(e, 'failure.what.change')),
   })
 
   const presetSheet = (

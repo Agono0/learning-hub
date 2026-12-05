@@ -46,7 +46,7 @@ function Certificate() {
     enabled: id !== null,
   })
   const claim = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your certificate'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.certificate'),
     mutationFn: () => curriculumApi.issueCertificate(id!),
     onSuccess: () => qc.invalidateQueries({ queryKey: curriculumKeys.all }),
   })

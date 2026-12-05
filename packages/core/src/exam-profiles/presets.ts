@@ -8,6 +8,15 @@
  *
  * A profile's `regionTag` stays free text (ARE-001 rule 1); these presets use
  * `any` so nothing here is read as a regional claim.
+ *
+ * Every section admits `basic` alongside whatever it prefers. `basic` is the one
+ * card type every studio in this app writes (the composer, the dual-coding, Feynman,
+ * interleaving and skills studios all insert `type: 'basic'`), so a section that
+ * admitted only `mcq`, `typein` or `cloze` could not be filled from a deck a learner
+ * built here: assembly refused the whole paper with `mix_empties_pool` and no offline
+ * pack could be downloaded at all (#3088). The specialised type keeps the larger
+ * weight, so a deck that has those cards still gets the paper the preset describes,
+ * and a deck of Q&A cards gets a scaled paper instead of a 409.
  */
 import type { ExamProfilePreset } from './types'
 
@@ -61,7 +70,10 @@ export const EXAM_PROFILE_PRESETS: readonly ExamProfilePreset[] = [
           nameAr: 'اختيار من متعدد',
           count: 20,
           minutes: null,
-          mix: [{ type: 'mcq', weight: 1 }],
+          mix: [
+            { type: 'mcq', weight: 3 },
+            { type: 'basic', weight: 1 },
+          ],
           lockOnLeave: false,
         },
       ],
@@ -92,7 +104,10 @@ export const EXAM_PROFILE_PRESETS: readonly ExamProfilePreset[] = [
           nameAr: 'اختيار من متعدد',
           count: 15,
           minutes: null,
-          mix: [{ type: 'mcq', weight: 1 }],
+          mix: [
+            { type: 'mcq', weight: 3 },
+            { type: 'basic', weight: 1 },
+          ],
           lockOnLeave: false,
         },
         {
@@ -101,7 +116,10 @@ export const EXAM_PROFILE_PRESETS: readonly ExamProfilePreset[] = [
           nameAr: 'إجابات قصيرة مكتوبة',
           count: 5,
           minutes: null,
-          mix: [{ type: 'typein', weight: 1 }],
+          mix: [
+            { type: 'typein', weight: 3 },
+            { type: 'basic', weight: 1 },
+          ],
           lockOnLeave: true,
         },
       ],
@@ -135,6 +153,7 @@ export const EXAM_PROFILE_PRESETS: readonly ExamProfilePreset[] = [
           mix: [
             { type: 'mcq', weight: 3 },
             { type: 'cloze', weight: 1 },
+            { type: 'basic', weight: 1 },
           ],
           lockOnLeave: true,
         },
@@ -144,7 +163,10 @@ export const EXAM_PROFILE_PRESETS: readonly ExamProfilePreset[] = [
           nameAr: 'القسم الثاني',
           count: 10,
           minutes: 25,
-          mix: [{ type: 'typein', weight: 1 }],
+          mix: [
+            { type: 'typein', weight: 3 },
+            { type: 'basic', weight: 1 },
+          ],
           lockOnLeave: true,
         },
       ],
@@ -175,7 +197,10 @@ export const EXAM_PROFILE_PRESETS: readonly ExamProfilePreset[] = [
           nameAr: 'إجابات مكتوبة',
           count: 10,
           minutes: null,
-          mix: [{ type: 'typein', weight: 1 }],
+          mix: [
+            { type: 'typein', weight: 3 },
+            { type: 'basic', weight: 1 },
+          ],
           lockOnLeave: false,
         },
       ],
