@@ -319,7 +319,7 @@ export function ContrastingCasesStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('invention')} variant="primary">
-                Next: Invent Rule &amp; Order Variants{' '}
+                {t('s4m.contrasting.01')}{' '}
                 <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>
