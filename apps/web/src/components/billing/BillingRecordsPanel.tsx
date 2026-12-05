@@ -185,7 +185,14 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
     }
   }
 
-  if (failed) return <Callout tone="danger" title={t('billing.records.error')} />
+  if (failed)
+    return (
+      <Callout tone="danger" title={t('billing.records.error')}>
+        <Button type="button" variant="secondary" onClick={() => void load()}>
+          {t('s4.el.shared.loadFailure.tryAgain')}
+        </Button>
+      </Callout>
+    )
 
   if (snapshot === null)
     return (
