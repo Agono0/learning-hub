@@ -23,6 +23,10 @@ import { DEFAULT_ORDER, useDashboardWidgets } from '@/components/dashboard/widge
 import { DashboardGrid, useBreakpoint } from '@/components/dashboard/layout/DashboardGrid'
 import { DashboardCustomizer } from '@/components/dashboard/layout/DashboardCustomizer'
 import { LayoutSwitcher } from '@/components/dashboard/layout/LayoutSwitcher'
+import { SystemHost } from '@/components/dashboard/systems/SystemHost'
+import { SystemSwitch } from '@/components/dashboard/systems/SystemSwitch'
+import { systemControlLabel, systemRule } from '@/components/dashboard/systems/copy'
+import { useDashboardSystem } from '@/components/dashboard/systems/use-system'
 import { useDashboardLayout } from '@/lib/dashboard-layout'
 import { useStoredSetting } from '@/lib/settings-store'
 import { ErrorBoundary } from '@/ui'
@@ -126,12 +130,17 @@ export default function DashboardPage() {
 
   const { widgets, order, setOrder } = useDashboardWidgets()
   const locale = useStoredSetting<string>('language.locale')
+  const numerals = useStoredSetting<string>('language.numerals')
   const { t: tr, dir: textDir } = useAppTranslator(locale)
   const cp = useDashCopy()
   const { c } = cp
   const bp = useBreakpoint()
   const layout = useDashboardLayout(widgets, order)
-  const [customizing, setCustomizing] = React.useState(false)
+  const { system, choose } = useDashboardSystem()
+  // One edit state for every system: the control that opens it is in the header and names what it
+  // does in the current system, so "customize" never means two different things on one page.
+  const [editingId, setEditingId] = React.useState<string | null>(null)
+  const editing = editingId === system.id
 
   // A dashboard switch is a change of document: the editor edits the one it opened with, so it
   // closes rather than letting the next save land on whichever dashboard just became active
@@ -205,6 +214,19 @@ export default function DashboardPage() {
   }
 
   const level = levelFromXp(d.xpTotal)
+  // The header used to print the raw `dateKey` ("2026-12-05"). Format the same day it names, at
+  // noon so no timezone can roll it back a date, and in the reader's own calendar words.
+  const dateLabel = formatDate(
+    new Date(`${d.dateKey}T12:00:00`),
+    cp.locale,
+    {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      year: undefined,
+    },
+    numerals,
+  )
   const freshDate = (loc: string) =>
     formatDate(new Date(), loc, { weekday: 'long', month: 'long', day: 'numeric', year: undefined })
 
@@ -249,7 +271,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 overflow-x-clip">
       {/* The install offer: this page is the only place it appears, so it is
           mounted here rather than in the shell and hidden there. */}
       <InstallAffordance />
@@ -259,49 +281,52 @@ export default function DashboardPage() {
         <PageHeader
           title={tr('dashboard.header.title')}
           subtitle={tr('dashboard.header.subtitle', {
-            date: d.dateKey,
+            date: dateLabel,
             level,
             xp: d.xpToday,
           })}
-          actions={
-            // The two controls take their own row on a phone: side by side in one row at 390 the
-            // switcher's label truncated to "Shipped dashbo...", and that label is the whole point
-            // of the control (#2240).
-            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
-              <button
-                type="button"
-                className="btn-ghost inline-flex min-h-[44px] items-center justify-center gap-1.5"
-                aria-pressed={customizing}
-                disabled={layout.loading}
-                onClick={() => setCustomizing((v) => !v)}
-              >
-                <LayoutGrid className="h-4 w-4" aria-hidden /> {tr('designer.layout.customize')}
-              </button>
-              <LayoutSwitcher
-                layouts={layout.layouts}
-                activeId={layout.activeId}
-                t={tr}
-                disabled={layout.loading}
-                error={layout.error}
-                onSwitch={(id) => void layout.switchTo(id)}
-                onTemplate={(templateId, name) => void layout.applyTemplate(templateId, name)}
-                onDuplicate={(name) => void layout.duplicate(name)}
-                onRename={(name) => void layout.rename(name)}
-                onDelete={() => void layout.remove()}
-                onReset={() => {
-                  setOrder(DEFAULT_ORDER)
-                  void layout.reset()
-                }}
-              />
-            </div>
-          }
         />
+        {/* The page controls sit on their own row under the title: at phone width the title and
+            two named controls cannot share a line without one of them losing its words. */}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            className="btn-ghost inline-flex min-h-[44px] items-center justify-center gap-1.5"
+            aria-pressed={editing}
+            disabled={system.kind === 'grid' && layout.loading}
+            onClick={() => setEditingId(editing ? null : system.id)}
+          >
+            <LayoutGrid className="h-4 w-4" aria-hidden />
+            {editing ? c('dash.edit.done', 'Done') : systemControlLabel(c, system)}
+          </button>
+          <SystemSwitch activeId={system.id} onChoose={choose} />
+          {system.kind === 'grid' && (
+            <LayoutSwitcher
+              layouts={layout.layouts}
+              activeId={layout.activeId}
+              t={tr}
+              disabled={layout.loading}
+              error={layout.error}
+              onSwitch={(id) => void layout.switchTo(id)}
+              onTemplate={(templateId, name) => void layout.applyTemplate(templateId, name)}
+              onDuplicate={(name) => void layout.duplicate(name)}
+              onRename={(name) => void layout.rename(name)}
+              onDelete={() => void layout.remove()}
+              onReset={() => {
+                setOrder(DEFAULT_ORDER)
+                void layout.reset()
+              }}
+            />
+          )}
+        </div>
       </Entrance>
+
+      {editing && <p className="text-xs leading-relaxed text-tertiary">{systemRule(c, system)}</p>}
 
       {/* First-run welcome list. Self-gating and deliberately outside the entrance choreography:
           it renders null for every account past its first week (and while the counts load), so
           wrapping it would leave a permanent empty div and shift the slots below it. */}
-      {!customizing && <FirstRunChecklist />}
+      {!editing && <FirstRunChecklist />}
 
       {view === 'ready-stale' && (
         <div role="status" className="flex flex-wrap items-center gap-2 text-xs text-tertiary">
@@ -318,17 +343,18 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Customize mode is the page: the fixed hero, the banners and the next-up card would push
-          the editor below the fold, where a tap on Customize looks like it did nothing. */}
-      {!customizing && (
-        <>
-          <Entrance step={ENTRANCE_SLOT.quickReview}>
-            <BentoGrid>
-              <TodayHeroTile data={d} />
-              <TodayStatTiles data={d} />
-              <QuickReviewWidget className="bento-lg" />
-            </BentoGrid>
-          </Entrance>
+      {/* The hero, the stat tiles and the quick-review strip are part of the box grid's own
+          composition, not the page's: the other systems answer "what do I do now" with their own
+          blocks, and rendering this above them repeated the same facts twice on one screen. */}
+      {system.kind === 'grid' && (
+        <Entrance step={ENTRANCE_SLOT.quickReview}>
+          <BentoGrid>
+            <TodayHeroTile data={d} />
+            <TodayStatTiles data={d} />
+            <QuickReviewWidget className="bento-lg" />
+          </BentoGrid>
+        </Entrance>
+      )}
 
           {d.freshStart && (
             <Entrance
@@ -367,80 +393,102 @@ export default function DashboardPage() {
               that shifts the space-y-5 rhythm. */}
           <ProfileTunedBanner />
 
-          <NextUpCard data={d} />
-        </>
-      )}
-
-      {/* Customize opens on the shipped dashboard too: the editor starts from the document the
-          learner is looking at, saved or not (see `editingDoc`). Keying this on a saved document
-          made the button do nothing until a layout existed, which is every first use. */}
-      {customizing ? (
-        <DashboardCustomizer
-          initial={layout.editable}
-          widgets={widgets.map((w) => ({
-            id: w.id,
-            title: c(`dash.widget.${w.id}`, w.title),
-            span: w.span,
-          }))}
-          bp={bp}
-          rtl={textDir === 'rtl'}
-          t={tr}
-          renderPreview={renderWidget}
-          onSave={async (next) => {
-            await layout.save(next)
-          }}
-          onClose={() => setCustomizing(false)}
-        />
-      ) : layout.persisted && layout.doc ? (
-        <DashboardGrid
-          doc={layout.doc}
-          bp={bp}
-          unsupportedLabel={tr('designer.layout.unsupported')}
-          direction={textDir === 'rtl' ? 'rtl' : 'ltr'}
-          titles={Object.fromEntries(widgets.map((w) => [w.id, c(`dash.widget.${w.id}`, w.title)]))}
-          render={renderWidget}
-        />
-      ) : (
+      {system.kind === 'grid' ? (
         <>
-          {rows.map((row, rowIdx) => (
-            <Entrance
-              key={rowKey(rowIdx)}
-              as="section"
-              step={ENTRANCE_SLOT.rowsBase + rowIdx}
-              className={rowClassName(row)}
-            >
-              {row.map((cell) => (
-                <div key={cell.id} className="group/widget relative">
-                  {cell.chrome && (
-                    <div className="absolute -top-2 end-2 z-10 hidden gap-1 group-hover/widget:flex [@media(pointer:coarse)]:flex">
-                      <IconButton
-                        label={c('dash.page.moveEarlier', `Move ${cell.title} earlier`, {
-                          title: cell.title,
-                        })}
-                        disabled={rowIdx === 0 && cell.id === order[0]}
-                        onClick={() => move(cell.id, -1)}
-                        className="rounded-md border border-neutral-200 bg-white p-1.5 text-faint shadow-xs hover:text-neutral-700 dark:border-(--hub-border) dark:bg-(--hub-panel) dark:hover:text-neutral-200"
-                      >
-                        <ArrowUp className="h-3 w-3" />
-                      </IconButton>
-                      <IconButton
-                        label={c('dash.page.moveLater', `Move ${cell.title} later`, {
-                          title: cell.title,
-                        })}
-                        disabled={cell.id === order[order.length - 1]}
-                        onClick={() => move(cell.id, 1)}
-                        className="rounded-md border border-neutral-200 bg-white p-1.5 text-faint shadow-xs hover:text-neutral-700 dark:border-(--hub-border) dark:bg-(--hub-panel) dark:hover:text-neutral-200"
-                      >
-                        <ArrowDown className="h-3 w-3" />
-                      </IconButton>
+          <NextUpCard data={d} />
+
+          {editing && layout.doc ? (
+            <DashboardCustomizer
+              initial={layout.doc}
+              widgets={widgets.map((w) => ({
+                id: w.id,
+                title: c(`dash.widget.${w.id}`, w.title),
+                span: w.span,
+              }))}
+              bp={bp}
+              rtl={textDir === 'rtl'}
+              t={tr}
+              onSave={async (next) => {
+                await layout.save(next)
+              }}
+              onClose={() => setEditingId(null)}
+            />
+          ) : layout.persisted && layout.doc ? (
+            <DashboardGrid
+              doc={layout.doc}
+              bp={bp}
+              unsupportedLabel={tr('designer.layout.unsupported')}
+              direction={textDir === 'rtl' ? 'rtl' : 'ltr'}
+              titles={Object.fromEntries(
+                widgets.map((w) => [w.id, c(`dash.widget.${w.id}`, w.title)]),
+              )}
+              render={(widgetId) => {
+                const w = widgets.find((x) => x.id === widgetId)
+                if (!w) return null
+                const Widget = w.component
+                return (
+                  <ErrorBoundary
+                    key={w.id}
+                    label={c(`dash.widget.${w.id}`, w.title)}
+                    resetKey={dataUpdatedAt}
+                  >
+                    <Widget data={d} />
+                  </ErrorBoundary>
+                )
+              }}
+            />
+          ) : (
+            <>
+              {rows.map((row, rowIdx) => (
+                <Entrance
+                  key={rowKey(rowIdx)}
+                  as="section"
+                  step={ENTRANCE_SLOT.rowsBase + rowIdx}
+                  className={rowClassName(row)}
+                >
+                  {row.map((cell) => (
+                    <div key={cell.id} className="group/widget relative">
+                      {cell.chrome && (
+                        <div className="absolute -top-2 end-2 z-10 hidden gap-1 group-hover/widget:flex [@media(pointer:coarse)]:flex">
+                          <IconButton
+                            label={c('dash.page.moveEarlier', `Move ${cell.title} earlier`, {
+                              title: cell.title,
+                            })}
+                            disabled={rowIdx === 0 && cell.id === order[0]}
+                            onClick={() => move(cell.id, -1)}
+                            className="rounded-md border border-neutral-200 bg-white p-1.5 text-faint shadow-xs hover:text-neutral-700 dark:border-(--hub-border) dark:bg-(--hub-panel) dark:hover:text-neutral-200"
+                          >
+                            <ArrowUp className="h-3 w-3" />
+                          </IconButton>
+                          <IconButton
+                            label={c('dash.page.moveLater', `Move ${cell.title} later`, {
+                              title: cell.title,
+                            })}
+                            disabled={cell.id === order[order.length - 1]}
+                            onClick={() => move(cell.id, 1)}
+                            className="rounded-md border border-neutral-200 bg-white p-1.5 text-faint shadow-xs hover:text-neutral-700 dark:border-(--hub-border) dark:bg-(--hub-panel) dark:hover:text-neutral-200"
+                          >
+                            <ArrowDown className="h-3 w-3" />
+                          </IconButton>
+                        </div>
+                      )}
+                      {cell.node}
                     </div>
-                  )}
-                  {cell.node}
-                </div>
+                  ))}
+                </Entrance>
               ))}
-            </Entrance>
-          ))}
+            </>
+          )}
         </>
+      ) : (
+        <SystemHost
+          key={system.id}
+          system={system}
+          data={d}
+          edit={editing}
+          done={() => setEditingId(null)}
+          onEdit={() => setEditingId(system.id)}
+        />
       )}
     </div>
   )

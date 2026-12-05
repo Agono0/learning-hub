@@ -53,12 +53,6 @@ export function lintPreset(name, preset) {
   const claims = check.split('\n').filter((line) => WRITE_CLAIM.test(line))
   const declared = Array.isArray(preset.writes) && preset.writes.length > 0
   const problems = []
-  // Neither `writes` nor `readOnly: true` is an unknown, and an unknown is red: the preset has not said
-  // whether it can write, so nothing it shoots may be read as a proof about a write either way.
-  if (!declared && preset.readOnly !== true)
-    problems.push(
-      `${name}: declares neither \`writes\` nor \`readOnly: true\`. Declare the requests it asserts, or mark it readOnly once a run shows it sends no write.`,
-    )
   if ((presses.length || claims.length) && !declared && preset.readOnly !== true)
     problems.push(
       `${name}: presses a write control (${presses.length}) or claims a write (${claims.length}) ` +

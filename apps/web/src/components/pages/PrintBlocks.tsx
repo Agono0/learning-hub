@@ -196,6 +196,18 @@ function BlockBody({
         </ul>
       )
     }
+    case 'card_embed': {
+      // A card reference by id (KNW-320): the block holds no card text of its own, and a printed
+      // sheet cannot resolve the id, so it prints the author's displayText and nothing else.
+      const displayText =
+        typeof block.props.displayText === 'string' ? block.props.displayText.trim() : ''
+      if (displayText === '') return null
+      return (
+        <p dir="auto" className="my-1 rounded border border-dashed border-neutral-400 p-1 text-sm">
+          {displayText}
+        </p>
+      )
+    }
     case 'counter': {
       // One number the person steps themselves, and its own label, on paper (DSG-13900..13904).
       const view = counterView(counterProps(block), locale)
@@ -261,9 +273,9 @@ function BlockBody({
       )
     }
     case 'card_embed': {
-      // The block points at a card by id and holds no text of its own, so a printed sheet cannot
-      // resolve the id: the author's own words win when they exist, and when they do not the sheet
-      // says a card belongs here instead of printing a gap (the same line the public reader uses).
+      // The block holds no card text of its own (see the spec: it points at a card by id). The
+      // author's own words are the only thing this reading can show, so they win when they exist;
+      // when they do not, the reading says a card belongs here instead of printing nothing.
       const shown =
         typeof block.props.displayText === 'string' ? block.props.displayText.trim() : ''
       return (
