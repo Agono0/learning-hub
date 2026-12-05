@@ -157,7 +157,11 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
 
 const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const params = new URLSearchParams(window.location.search)
-if (params.get('lang') === 'ar') document.documentElement.lang = 'ar'
+if (params.get('lang') === 'ar') {
+  document.documentElement.lang = 'ar'
+  // The page reads the stored language setting, not `<html lang>`, so the harness has to store it.
+  window.localStorage.setItem('language.locale', JSON.stringify('ar'))
+}
 document.documentElement.dir = params.get('lang') === 'ar' ? 'rtl' : 'ltr'
 
 createRoot(document.getElementById('root') as HTMLElement).render(

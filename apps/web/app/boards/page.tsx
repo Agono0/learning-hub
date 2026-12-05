@@ -49,6 +49,7 @@ import {
   type StoredBoardView,
 } from '@/lib/board-views'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Local calendar day key (client-only — set after mount, SSR-safe). */
 function localToday(): string {
@@ -146,6 +147,7 @@ function TaskCard({ task, today }: { task: TaskItem; today: string }) {
 
 export default function BoardsPage() {
   const qc = useQueryClient()
+  const { t } = useAppTranslator()
   const [tab, setTab] = useState<BuiltinKey | 'custom'>('kanban')
   const [customViews, setCustomViews] = useState<StoredBoardView[]>([])
   const [selectedCustom, setSelectedCustom] = useState<string>('')
@@ -208,9 +210,6 @@ export default function BoardsPage() {
     return buildBoard(view, tasksQuery.data.tasks, today)
   }, [view, tasksQuery.data, today])
 
-  const [adding, setAdding] = useState(false)
-  const [draftTitle, setDraftTitle] = useState('')
-
   /**
    * Board-only: the same board with the page chrome (header, view tabs, the
    * per-column chip caption and the off-board tray) out of the way, so the
@@ -229,22 +228,6 @@ export default function BoardsPage() {
     setBoardOnly(next)
     window.localStorage.setItem(BOARD_ONLY_KEY, next ? '1' : '0')
   }
-
-  /** Create a task here, so the board is not a page that sends you somewhere else to start. */
-  const addTask = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your new task'),
-    mutationFn: async (title: string) => {
-      const res = await apiSend<{ task: TaskItem }>('/api/tasks', 'POST', { title })
-      return res.task
-    },
-    onSuccess: (task) => {
-      qc.setQueryData<{ tasks: TaskItem[] }>(['tasks', 'boards'], (old) =>
-        old ? { tasks: [task, ...old.tasks] } : { tasks: [task] },
-      )
-      setDraftTitle('')
-      setAdding(false)
-    },
-  })
 
   /** Apply a chip and PATCH the row — optimistic core patch first. */
   const applyMove = useMutation({
@@ -347,77 +330,47 @@ export default function BoardsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    // `pb-32` clears the quick-add button: it is 56px tall and sits ~72px up from the bottom,
+    // so without the padding the last control in a column sits under fixed chrome and cannot be
+    // tapped. It only applies at phone widths, where the button is fixed over the content.
+    <div className="space-y-6 pb-32 md:pb-6">
       {boardOnly ? null : (
         <MotionSurface id="boards.page">
           <PageHeader
             icon={<Columns3 className="h-6 w-6 text-indigo-400" />}
-            title="Boards"
-            subtitle="Drag a card into a column and the column's rule is applied to the task"
+            title={t('boards.title')}
+            subtitle={t('boards.subtitle')}
           />
         </MotionSurface>
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        {adding ? (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              const title = draftTitle.trim()
-              if (title.length > 0 && !addTask.isPending) addTask.mutate(title)
-            }}
-            className="flex min-w-0 flex-1 flex-wrap items-end gap-2"
-          >
-            <label className="min-w-0 flex-1 text-sm">
-              <span className="mb-1 block text-xs text-tertiary">New task</span>
-              <input
-                id="board-new-task"
-                value={draftTitle}
-                onChange={(e) => setDraftTitle(e.target.value)}
-                placeholder="Draft the essay"
-                maxLength={500}
-                autoFocus
-                className="min-h-[44px] w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm dark:border-(--hub-border) dark:bg-(--hub-panel)"
-              />
-            </label>
-            <Button type="submit" disabled={draftTitle.trim().length === 0 || addTask.isPending}>
-              Add
-            </Button>
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setAdding(false)
-                setDraftTitle('')
-              }}
-            >
-              Cancel
-            </Button>
-          </form>
-        ) : (
-          <Button icon={<Plus className="h-4 w-4" aria-hidden />} onClick={() => setAdding(true)}>
-            Add task
-          </Button>
-        )}
+        <Button icon={<Plus className="h-4 w-4" aria-hidden />} onClick={() => setAddOpen(true)}>
+          {t('boards.add')}
+        </Button>
         <Button
           variant={boardOnly ? 'secondary' : 'ghost'}
           aria-pressed={boardOnly}
           onClick={toggleBoardOnly}
         >
-          Board only
+          {t('boards.only')}
         </Button>
       </div>
 
       {boardOnly ? null : (
         <Tabs<BuiltinKey | 'custom'>
-          label="Board view"
+          label={t('boards.tabs')}
           value={tab}
           onChange={setTab}
           items={[
-            { key: 'kanban', label: 'Kanban' },
-            { key: 'eisenhower', label: 'Eisenhower' },
+            { key: 'kanban', label: t('boards.tab.kanban') },
+            { key: 'eisenhower', label: t('boards.tab.eisenhower') },
             {
               key: 'custom',
-              label: `Custom${customViews.length > 0 ? ` (${customViews.length})` : ''}`,
+              label:
+                customViews.length > 0
+                  ? `${t('boards.tab.custom')} (${customViews.length})`
+                  : t('boards.tab.custom'),
             },
           ]}
         />
@@ -440,7 +393,7 @@ export default function BoardsPage() {
               setCustomViews(removeBoardView(selectedCustom || customViews[0]?.id))
               setSelectedCustom('')
             }}
-            aria-label="Delete this custom view"
+            aria-label={t('boards.deleteView')}
           >
             <Trash2 className="h-4 w-4" aria-hidden />
           </Button>
@@ -448,8 +401,11 @@ export default function BoardsPage() {
       ) : null}
 
       {tasks.length === 0 && !tasksQuery.isLoading ? (
-        <EmptyState icon={<Columns3 className="h-8 w-8" aria-hidden />} title="No tasks yet">
-          Add a task above and it appears in the column its rule matches.
+        <EmptyState
+          icon={<Columns3 className="h-8 w-8" aria-hidden />}
+          title={t('boards.empty.title')}
+        >
+          {t('boards.empty.body')}
         </EmptyState>
       ) : board && view ? (
         <div
@@ -501,11 +457,8 @@ export default function BoardsPage() {
                   <Badge tone="neutral">{colTasks.length}</Badge>
                 </div>
                 {boardOnly ? null : (
-                  <p
-                    dir="auto"
-                    className="rounded-lg bg-white/60 px-2 py-1 text-11 leading-snug text-tertiary dark:bg-black/20"
-                  >
-                    {describeChip(column.chip)}
+                  <p className="rounded-lg bg-white/60 px-2 py-1 text-11 leading-snug text-tertiary dark:bg-black/20">
+                    {t(describeChip(column.chip).key, describeChip(column.chip).values)}
                   </p>
                 )}
                 <div role="list" className="flex flex-col gap-2">
@@ -529,11 +482,12 @@ export default function BoardsPage() {
                   ))}
                 </div>
                 {colTasks.length === 0 ? (
-                  <p className="py-3 text-center text-xs text-tertiary">Drop tasks here</p>
+                  <p className="py-3 text-center text-xs text-tertiary">
+                    {t('boards.column.empty')}
+                  </p>
                 ) : null}
                 <select
-                  aria-label={`Move a task to ${column.label}`}
-                  dir="auto"
+                  aria-label={t('boards.move.aria', { column: column.label })}
                   value=""
                   onChange={(e) => {
                     const task = tasks.find((t) => t.id === Number(e.target.value))
@@ -542,7 +496,7 @@ export default function BoardsPage() {
                   }}
                   className="mt-auto min-h-[44px] rounded-lg border border-neutral-200 bg-white px-2 text-xs dark:border-(--hub-border) dark:bg-(--hub-panel)"
                 >
-                  <option value="">Move a task here…</option>
+                  <option value="">{t('boards.move.placeholder')}</option>
                   {tasks
                     .filter((t) => !colTasks.some((c) => c.id === t.id))
                     .map((t) => (
@@ -557,7 +511,7 @@ export default function BoardsPage() {
           {!boardOnly && board.unmatched.length > 0 ? (
             <section className="min-w-0 flex-1 rounded-2xl border border-dashed border-neutral-300 p-3 dark:border-(--hub-border)">
               <h2 className="text-sm font-semibold text-secondary">
-                Not on this board ({board.unmatched.length})
+                {t('boards.offBoard', { count: String(board.unmatched.length) })}
               </h2>
               <p className="mt-1 text-xs text-tertiary">
                 No column&apos;s rule matches these — drag from here isn&apos;t available; they live
@@ -578,7 +532,10 @@ export default function BoardsPage() {
           ))}
         </div>
       ) : tab === 'custom' ? (
-        <EmptyState icon={<Columns3 className="h-8 w-8" aria-hidden />} title="No custom views yet">
+        <EmptyState
+          icon={<Columns3 className="h-8 w-8" aria-hidden />}
+          title={t('boards.custom.empty')}
+        >
           Build one below: pick rule chips as columns, name it, save. Dragging applies the chips.
         </EmptyState>
       ) : null}
@@ -615,11 +572,11 @@ export default function BoardsPage() {
           ) : null}
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
             <label className="flex-1 text-sm">
-              <span className="mb-1 block text-xs text-tertiary">View name</span>
+              <span className="mb-1 block text-xs text-tertiary">{t('boards.view.name')}</span>
               <input
                 value={draftName}
                 onChange={(e) => setDraftName(e.target.value)}
-                placeholder="Exam sprint"
+                placeholder={t('boards.view.placeholder')}
                 maxLength={80}
                 className="min-h-[44px] w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm dark:border-(--hub-border) dark:bg-(--hub-panel)"
               />
@@ -628,7 +585,7 @@ export default function BoardsPage() {
               onClick={saveCustomView}
               disabled={draftChips.length === 0 || draftName.trim().length === 0}
             >
-              Save view
+              {t('boards.view.save')}
             </Button>
           </div>
         </section>
@@ -650,13 +607,18 @@ export default function BoardsPage() {
         type="button"
         onClick={() => setAddOpen(true)}
         data-testid="boards-add-task"
-        aria-label="Add a task"
+        aria-label={t('boards.addAria')}
         className="fixed end-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom)+1rem)] z-40 h-14 w-14 rounded-full p-0 shadow-lg md:bottom-6"
       >
         <Plus className="h-6 w-6" aria-hidden />
       </Button>
 
-      <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="Add a task" showHandle>
+      <Sheet
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        title={t('boards.sheet.title')}
+        showHandle
+      >
         <AddTaskBar
           todayIso={today === '' ? null : today}
           tags={tagsQuery.data?.tags ?? []}
