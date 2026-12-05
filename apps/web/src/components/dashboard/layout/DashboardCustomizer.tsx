@@ -200,8 +200,19 @@ export function DashboardCustomizer({
       (!placedWidgets.has(w.id) || hiddenIds.includes(w.id)) &&
       (!q || w.title.toLowerCase().includes(q)),
   )
+  // An Add that lands below the fold reads as an Add that did nothing: the widget appears wherever
+  // the first free slot is, which on a phone can be screens down from the catalog that added it.
+  // Bring it into view, and leave focus alone so the catalog stays where the reader left it.
+  function reveal(id: string) {
+    requestAnimationFrame(() => {
+      const cell = gridRef.current?.querySelector<HTMLElement>(`[data-cell="${id}"]`)
+      cell?.scrollIntoView?.({ block: 'center' })
+    })
+  }
+
   function addWidget(w: WidgetMeta) {
     const hidden = doc.items.find((p) => p.widget === w.id && p.hidden)
+    let target: string
     if (hidden) {
       const free = firstFreeSlot(
         layoutFor({ ...doc, items: visible }, bp),
@@ -214,10 +225,14 @@ export function DashboardCustomizer({
           p.id === hidden.id ? { ...p, hidden: false, pos: { ...p.pos, [bp]: free } } : p,
         ),
       })
+      target = hidden.id
     } else {
-      apply(addPlacement(doc, w.id, WIDGET_SIZE[w.span]))
+      const next = addPlacement(doc, w.id, WIDGET_SIZE[w.span])
+      apply(next)
+      target = next.items[next.items.length - 1].id
     }
     setAnnounce(t('designer.layout.added', { name: w.title }))
+    reveal(target)
   }
   function hideWidget(id: string) {
     apply({ ...doc, items: doc.items.map((p) => (p.id === id ? { ...p, hidden: true } : p)) })
@@ -341,6 +356,7 @@ export function DashboardCustomizer({
             return (
               <div
                 key={s.id}
+                data-cell={s.id}
                 tabIndex={0}
                 role="button"
                 aria-roledescription={t('designer.layout.roledesc')}
