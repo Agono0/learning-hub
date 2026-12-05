@@ -27,6 +27,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout, Panel, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../shared-lane-catalogs'
+import './billing-vault-lane-catalogs'
 
 const STEP_UP_CODE = 'billing.subscription.step_up_required'
 
