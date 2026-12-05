@@ -561,8 +561,9 @@ describe('swept Arabic count messages', () => {
     expect(say('vaultitems.csv.done', 100)).toBe('تم استيراد 100 عنصر.')
   })
   it('agrees the noun in the exam and diagnostics lanes', () => {
-    expect(say('exam.profiles.questions', 2)).toBe('سؤالان')
-    expect(say('exam.profiles.questions', 11)).toBe('11 سؤالًا')
+    // The caller passes min as a range prefix (empty for a single count); say() would stand in a 7.
+    expect(say('exam.profiles.questions', 2, { min: '' })).toBe('2 سؤالان')
+    expect(say('exam.profiles.questions', 11, { min: '' })).toBe('11 سؤالًا')
     expect(say('exam.dates.daysLeft', 2)).toBe('تبقى يومان')
     expect(say('exam.dates.passed', 2)).toBe('منذ يومين')
     expect(say('exam.result.late', 2)).toBe('وصلت إجابتان بعد النهاية ولم تُحتسبا.')
