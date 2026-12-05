@@ -1,7 +1,5 @@
 # 36.6 Notification preferences boundary
 
-**Status:** reachable - `apps/web/src/components/NotificationBell.tsx` exists and the import graph reaches it; `packages/core/tests/notifications.test.ts` imports it; not driven in a browser.
-
 Header: derived from `packages/core/src/notification-center/index.ts`, `packages/core/src/notifications.ts` and `apps/web/src/components/NotificationBell.tsx` on branch docs/product-spec-1. Compared owned files: `13-settings-i18n/02-notifications-reminders-calendar-sync.md`, `13-settings-i18n/03-notifications-detailed.md`, `13-settings-i18n/06-notification-channels-detailed.md`. Folder 13 owns the settings and the delivery gate; this folder only records how the derived attention list meets them.
 
 ### NTI-151 The bell list bypasses the delivery gate

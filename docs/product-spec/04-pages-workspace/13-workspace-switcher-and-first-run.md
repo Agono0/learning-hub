@@ -1,7 +1,5 @@
 # 04.13 Workspace switcher and first run
 
-**Status:** reachable - `apps/web/app/api/import/route.ts` exists and the import graph reaches it; `apps/web/tests/settings-page-anchors.test.ts` imports it; not driven in a browser.
-
 Moving between workspaces and starting in one for the first time. PGS-007 owns the workspace entity, PGS-120 the settings surface, PGS-130 the danger actions and PGS-034 the settings store. This file specifies the switcher, the first run flow, the empty states and the starter content. Roles and access control belong to the permissions lane and are only referenced here.
 
 Research: `../research/notion-inventory-04-sharing.md` (workspace switcher and membership surfaces), `../research/craft-inventory-01-documents-sharing-dailynotes.md` (document home and first run), `../research/appflowy-inventory-11-settings.md` (workspace settings and switcher), `../research/obsidian-inventory-15-importer.md` (import as a first run step). Behavior sources only; no vendor member or workspace limit is adopted.

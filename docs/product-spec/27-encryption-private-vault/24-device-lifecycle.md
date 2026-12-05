@@ -1,7 +1,5 @@
 # 27.24 The life of a device
 
-**Status:** reachable - `apps/web/src/server/handlers/devices/pairing/route.ts` exists and the import graph reaches it; `packages/core/tests/auth-member-sessions.test.ts` imports it; not driven in a browser.
-
 A device ends in one of several ways, and the vault behaves differently in each. These entries cover uninstall, operating system backups, wipes and the old phone in a drawer.
 
 ### ENC-230 Uninstalling the app

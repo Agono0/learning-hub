@@ -1,7 +1,5 @@
 # 26. Local sync: multiple peers
 
-**Status:** reachable - `packages/core/src/local-sync/session.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-session.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per multi-peer concern: concurrency, convergence, fairness and scoping.
 
 ### LSYN-050 Concurrent sessions

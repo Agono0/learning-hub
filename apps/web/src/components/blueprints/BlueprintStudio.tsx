@@ -414,11 +414,6 @@ export function BlueprintStudio() {
   const [paste, setPaste] = useState('')
   const [issues, setIssues] = useState<BlueprintIssue[] | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
-  const [confirmingUninstall, setConfirmingUninstall] = useState(false)
-  const [undoRemoved, setUndoRemoved] = useState<{
-    blueprint: Blueprint
-    session?: BlueprintSession
-  } | null>(null)
   const [paramValues, setParamValues] = useState<Record<string, unknown>>({})
 
   const store = () => {
@@ -597,7 +592,6 @@ export function BlueprintStudio() {
                 onClick={() => {
                   setSelected(b.id)
                   setParamValues({})
-                  setConfirmingUninstall(false)
                 }}
               >
                 {b.name}
@@ -629,69 +623,17 @@ export function BlueprintStudio() {
                 <Button icon={<Play className="h-4 w-4" aria-hidden />} onClick={start}>
                   {library.sessions[active.id] ? 'Restart' : 'Start'}
                 </Button>
-                {confirmingUninstall ? (
-                  <>
-                    <Button
-                      variant="danger"
-                      icon={<Trash2 className="h-4 w-4" aria-hidden />}
-                      onClick={() => {
-                        const removed = active
-                        const removedSession = library.sessions[removed.id]
-                        setLibrary(uninstallFromLibrary(library, removed.id))
-                        setSelected(library.installed.find((b) => b.id !== removed.id)?.id ?? null)
-                        setConfirmingUninstall(false)
-                        setUndoRemoved({ blueprint: removed, session: removedSession })
-                      }}
-                    >
-                      Confirm uninstall
-                    </Button>
-                    <Button variant="ghost" onClick={() => setConfirmingUninstall(false)}>
-                      Keep it
-                    </Button>
-                  </>
-                ) : (
-                  <Button
-                    variant="danger"
-                    icon={<Trash2 className="h-4 w-4" aria-hidden />}
-                    onClick={() => {
-                      setUndoRemoved(null)
-                      setConfirmingUninstall(true)
-                    }}
-                  >
-                    Uninstall
-                  </Button>
-                )}
+                <Button
+                  variant="danger"
+                  icon={<Trash2 className="h-4 w-4" aria-hidden />}
+                  onClick={() => {
+                    setLibrary(uninstallFromLibrary(library, active.id))
+                    setSelected(library.installed.find((b) => b.id !== active.id)?.id ?? null)
+                  }}
+                >
+                  Uninstall
+                </Button>
               </div>
-              {undoRemoved && (
-                <Callout tone="warning">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span>{undoRemoved.blueprint.name} was uninstalled.</span>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => {
-                        const res = installIntoLibrary(library, undoRemoved.blueprint)
-                        if (!res.ok) return
-                        setLibrary(
-                          undoRemoved.session
-                            ? {
-                                ...res.library,
-                                sessions: {
-                                  ...res.library.sessions,
-                                  [undoRemoved.blueprint.id]: undoRemoved.session,
-                                },
-                              }
-                            : res.library,
-                        )
-                        setSelected(undoRemoved.blueprint.id)
-                        setUndoRemoved(null)
-                      }}
-                    >
-                      Undo
-                    </Button>
-                  </span>
-                </Callout>
-              )}
               <SessionRunner
                 blueprint={active}
                 library={library}

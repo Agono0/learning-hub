@@ -1,7 +1,5 @@
 # 07.285 Design marketplace: an item whose own publisher answers a question with a file
 
-**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing whose publisher answers with a video is MKT-27700, a question the publisher answers in private is MKT-26100, and questions live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-28500 An item whose own publisher answers a question with a file

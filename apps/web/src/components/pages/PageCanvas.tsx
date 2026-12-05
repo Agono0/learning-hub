@@ -25,7 +25,6 @@ import { BLOCK_KIND_TYPES } from '@learning-hub/core/blocks/kinds'
 import type { Block } from '@learning-hub/core/blocks/tree'
 import type { Page } from '@learning-hub/core/pages/index'
 
-import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useStoredSetting } from '@/lib/settings-store'
 import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
 import { fetchPageBlocks, sendBlockOps, type BlockOp } from '@/lib/blocks-api'
@@ -114,8 +113,6 @@ export function PageCanvas() {
   const [tagNeedle, setTagNeedle] = useState('')
   const [tagBy, setTagBy] = useState<'name' | 'count' | 'last-used'>('count')
   const [tagRows, setTagRows] = useState<CanvasTagRow[]>([])
-  const [tagError, setTagError] = useState<unknown>(null)
-  const [tagAttempt, setTagAttempt] = useState(0)
   const [singleKey, setSingleKey] = useState(true)
   const [focusedBlock, setFocusedBlock] = useState<string | null>(null)
   const [windowWidth, setWindowWidth] = useState(0)
@@ -187,7 +184,6 @@ export function PageCanvas() {
 
   useEffect(() => {
     if (!workspaceId) return
-    setTagError(null)
     noteTags
       .tree(workspaceId)
       .then((r) => {
@@ -203,11 +199,8 @@ export function PageCanvas() {
         walk(r.tree as never)
         setTagRows(rows)
       })
-      .catch((e) => {
-        setTagRows([])
-        setTagError(e)
-      })
-  }, [workspaceId, tagAttempt])
+      .catch(() => setTagRows([]))
+  }, [workspaceId])
 
   // The undo line empties while the page can still come back (DSG-9001).
   useEffect(() => {
@@ -859,13 +852,7 @@ export function PageCanvas() {
                     <option value="last-used">{t('pageCanvas.tagSort.lastUsed')}</option>
                   </select>
                 </div>
-                {tagError ? (
-                  <LocalizedLoadFailure
-                    error={tagError}
-                    what={t('pageCanvas.tags')}
-                    onRetry={() => setTagAttempt((n) => n + 1)}
-                  />
-                ) : sortedTags.length === 0 ? (
+                {sortedTags.length === 0 ? (
                   <p className="opacity-70">{t('pageCanvas.tagsEmpty')}</p>
                 ) : (
                   <ul className="max-h-64 space-y-1 overflow-auto">

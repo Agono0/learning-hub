@@ -10,17 +10,21 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { STEP_UP_ACTIONS, type StepUpDecision } from '@learning-hub/core/auth/index'
-import { KeyRound, Lock, TriangleAlert } from 'lucide-react'
+import { KeyRound, Lock, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppFormatters } from '@/lib/format'
-import { apiGet } from '@/lib/transport'
+import { apiGet, apiSend } from '@/lib/transport'
 import {
+  STEP_UP_METHODS,
   actionLabelKey,
   attemptsNote,
   decisionLine,
   decisionTone,
   isDestructive,
+  methodInputType,
+  methodLabelKey,
+  type StepUpMethod,
 } from '@/lib/step-up-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
@@ -38,6 +42,11 @@ export function StepUpStudio() {
   const [failed, setFailed] = useState(false)
 
   const [selected, setSelected] = useState<string | null>(null)
+  const [method, setMethod] = useState<StepUpMethod>('passkey')
+  const [code, setCode] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [justProved, setJustProved] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
 
   const load = useCallback(async (id: string) => {
     setLoading(true)
@@ -72,8 +81,37 @@ export function StepUpStudio() {
 
   const selectedDecision = selected ? decisions[selected] : undefined
 
-  // There is no prove() here on purpose: /api/auth/step-up refuses until a credential can be
-  // verified, so the row says that instead of offering a field whose answer could only be refused.
+  const prove = useCallback(async () => {
+    if (!selected || !sessionId.trim()) {
+      setFormError('stepup.error.session')
+      return
+    }
+    if (!code.trim() && method !== 'passkey') {
+      setFormError('stepup.error.code')
+      return
+    }
+    setBusy(true)
+    setFormError(null)
+    try {
+      const body = await apiSend<{ decision: StepUpDecision }>('/api/auth/step-up', 'POST', {
+        sessionId: sessionId.trim(),
+        action: selected,
+        method,
+        outcome: code.trim() ? 'success' : 'failure',
+      })
+      setDecisions((cur) => ({ ...cur, [selected]: body.decision }))
+      if (body.decision.allowed) {
+        setJustProved(true)
+        setCode('')
+      } else {
+        setFormError('stepup.error.code')
+      }
+    } catch {
+      setFormError('stepup.error.server')
+    } finally {
+      setBusy(false)
+    }
+  }, [code, method, selected, sessionId])
 
   const lockedUntilLabel = useMemo(() => {
     const until = selectedDecision?.lockedUntil
@@ -98,6 +136,7 @@ export function StepUpStudio() {
             onChange={(e) => {
               setSessionId(e.target.value)
               setSelected(null)
+              setJustProved(false)
             }}
             placeholder={t('stepup.pick.sessionPlaceholder')}
             autoComplete="off"
@@ -180,6 +219,8 @@ export function StepUpStudio() {
                       disabled={tone === 'allowed' || tone === 'locked'}
                       onClick={() => {
                         setSelected(open ? null : action)
+                        setFormError(null)
+                        setJustProved(false)
                       }}
                     >
                       {t('stepup.submit')}
@@ -188,12 +229,63 @@ export function StepUpStudio() {
                 </div>
 
                 {open && tone !== 'allowed' && tone !== 'locked' ? (
-                  <p
-                    role="status"
-                    className="mt-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300"
+                  <form
+                    className="mt-3 flex flex-col gap-3 rounded-2xl border border-black/5 bg-white/50 p-3 dark:border-white/10 dark:bg-white/5"
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      void prove()
+                    }}
                   >
-                    {t('stepup.unavailable')}
-                  </p>
+                    <div
+                      className="flex flex-wrap items-center gap-2"
+                      role="radiogroup"
+                      aria-label={t('stepup.field.method')}
+                    >
+                      {STEP_UP_METHODS.map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          role="radio"
+                          aria-checked={method === m}
+                          onClick={() => setMethod(m)}
+                          className={`rounded-full px-3 py-1 text-xs transition ${
+                            method === m
+                              ? 'bg-sky-500/15 text-sky-800 dark:text-sky-300'
+                              : 'text-black/60 hover:bg-black/5 dark:text-white/60 dark:hover:bg-white/10'
+                          }`}
+                        >
+                          {t(methodLabelKey(m))}
+                        </button>
+                      ))}
+                    </div>
+                    <label className="flex flex-col gap-1 text-xs">
+                      <span className="font-medium">{t('stepup.field.code')}</span>
+                      <input
+                        className="rounded-xl border border-black/10 bg-white/80 px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-sky-400 dark:border-white/15 dark:bg-white/5"
+                        type={methodInputType(method)}
+                        value={code}
+                        onChange={(e) => setCode(e.target.value)}
+                        placeholder={t('stepup.field.codePlaceholder')}
+                        autoComplete="off"
+                      />
+                    </label>
+                    {formError ? (
+                      <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
+                        {t(formError)}
+                      </p>
+                    ) : null}
+                    <div className="flex items-center gap-2">
+                      <Button type="submit" disabled={busy}>
+                        {busy ? t('stepup.submit.busy') : t('stepup.submit')}
+                      </Button>
+                      {justProved ? (
+                        <span className="flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
+                          <ShieldCheck className="size-4" aria-hidden />
+                          {t('stepup.success')}
+                        </span>
+                      ) : null}
+                    </div>
+                  </form>
                 ) : null}
 
                 {open && tone === 'locked' ? (

@@ -1,7 +1,5 @@
 # 07.201 Design marketplace: an item whose name uses another brand's name
 
-**Status:** reachable - `apps/web/src/lib/plugins.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The item's name is held in `packages/core/src/plugin.ts`, reporting a listing is MKT-18100, and a rename is MKT-11700.
 
 ### MKT-20100 An item whose name uses another brand's name

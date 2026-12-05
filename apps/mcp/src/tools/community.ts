@@ -9,7 +9,7 @@
  * 7. guild_join: Join or transfer membership to a study clan.
  */
 import { z } from 'zod'
-import { DebateTurn } from '@learning-hub/core/dialectic'
+import type { DebateTurn } from '@learning-hub/core'
 import {
   addPalaceLocus,
   appendDialecticTurnSafely,

@@ -25,7 +25,7 @@ export interface HelpTopic {
   /** In-app page that explains the topic in full. */
   page: string
   /** Extra search words per shipped locale. */
-  keywords: { en: readonly string[] } & Partial<Record<SupportedLocale, readonly string[]>>
+  keywords: Record<SupportedLocale, readonly string[]>
 }
 
 /** Topics the settings screens can point at. */
@@ -90,7 +90,7 @@ export function searchHelp(
   const needle = foldCommandText(query.trim())
   if (!needle) return [...topics]
   return topics.filter((topic) => {
-    const words = [topic.id, ...topic.keywords.en, ...(topic.keywords[locale] ?? [])]
+    const words = [topic.id, ...topic.keywords.en, ...topic.keywords[locale]]
     const line = catalogs[locale]?.[topic.lineKey] ?? ''
     const english = catalogs.en?.[topic.lineKey] ?? ''
     return [line, english, ...words].some((text) => foldCommandText(text).includes(needle))

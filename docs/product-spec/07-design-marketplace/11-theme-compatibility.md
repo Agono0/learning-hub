@@ -1,7 +1,5 @@
 # 07.11 Design marketplace: compatibility and forward rules
 
-**Status:** reachable - `apps/web/src/lib/plugins.ts` exists and the import graph reaches it; `packages/core/tests/online-theme-package.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/design-tokens/index.ts` (token families and CSS custom property parsing), `apps/web/app/globals.css` (palette families) and `packages/core/src/online/index.ts` (`communityItemSchema`). Everything below is our design unless a Sources line says otherwise.
 
 ### MKT-1000 Which surfaces a theme covers

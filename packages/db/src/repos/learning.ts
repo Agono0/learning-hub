@@ -376,8 +376,6 @@ export interface LessonView {
   module: { id: number; title: string }
   status: LessonStatus
   locked: boolean
-  /** Where this lesson sits in the course, 1-based, so the page can say "lesson 3 of 12". */
-  position: { index: number; total: number }
   /** The lesson's exercise cards, in lesson order (content + id). */
   exercises: { cardId: number; exercise: Exercise; due: string; reps: number }[]
   progress: typeof lessonProgress.$inferSelect | null
@@ -413,7 +411,6 @@ export function getLessonView(
       language: course.language ?? null,
     },
     module: { id: unit.id, title: unit.title },
-    position: { index: index + 1, total: ls.length },
     status: facts.status,
     locked: isLessonLocked(facts as LessonFacts, currentLockedSkills(db)),
     exercises: cardIds
@@ -456,40 +453,6 @@ export function startLesson(lessonId: number, learner: string, database?: Learni
         .values({ lessonId, userId: learner, startedAt: stamp, updatedAt: stamp })
         .run()
     }
-  }, database)
-}
-
-/**
- * Store a learner's reflection answers without completing the lesson.
- *
- * The answers used to reach the server only from the completion mutation, so a learner who typed a
- * reflection and pressed "Next lesson" lost it: the textarea had no save of its own and the only write
- * path was a button three sections further down. This is that write path, on blur, and it leaves the
- * lesson's status exactly as it found it - answering a reflection is not completing a lesson.
- */
-export function saveLessonReflections(
-  lessonId: number,
-  learner: string,
-  reflections: string[],
-  database?: LearningHubDB,
-): void {
-  withTransaction((tx) => {
-    const stamp = now()
-    const existing = tx
-      .select()
-      .from(lessonProgress)
-      .where(and(eq(lessonProgress.userId, learner), eq(lessonProgress.lessonId, lessonId)))
-      .get()
-    if (existing) {
-      tx.update(lessonProgress)
-        .set({ reflections, updatedAt: stamp })
-        .where(eq(lessonProgress.id, existing.id))
-        .run()
-      return
-    }
-    tx.insert(lessonProgress)
-      .values({ lessonId, userId: learner, startedAt: stamp, updatedAt: stamp, reflections })
-      .run()
   }, database)
 }
 

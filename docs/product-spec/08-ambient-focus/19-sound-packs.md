@@ -1,7 +1,5 @@
 # 08.19 Ambient focus: sound packs and audio licensing
 
-**Status:** reachable - `apps/web/src/components/ambient/SceneAudioControl.tsx` exists and the import graph reaches it; `packages/core/tests/audio-mixer.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts`, `apps/web/src/lib/audio-engine.ts`, `apps/web/src/lib/audio-graph.ts` and `apps/web/src/components/ambient/SceneAudioControl.tsx`. Everything below is our design unless a Sources line says otherwise. All audio described here is either generated in the app or bundled under a free licence; no paid sample library and no streaming service is assumed.
 
 ### AMB-1900 What a sound pack is

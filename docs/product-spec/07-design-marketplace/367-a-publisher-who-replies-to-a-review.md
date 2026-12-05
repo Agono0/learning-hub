@@ -1,7 +1,5 @@
 # 07.367 Design marketplace: a publisher who replies to a review
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A reader who asks for a review to come down is MKT-33900, a reader who leaves a private note is MKT-36500, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-36700 A publisher who replies to a review

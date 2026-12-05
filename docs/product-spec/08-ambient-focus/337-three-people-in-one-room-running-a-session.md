@@ -1,7 +1,5 @@
 # 08.337 Ambient focus: three people in one room running a session
 
-**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Two people in one room running a session is AMB-32300, a session a user shares with a friend is AMB-25300, and soundscapes live in `packages/core/src/focus-soundscape.ts`.
 
 ### AMB-33700 Three people in one room running a session

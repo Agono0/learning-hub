@@ -1,7 +1,5 @@
 # 18.30 Progress, plans and reading modes
 
-**Status:** reachable - `apps/web/src/server/handlers/reading/[id]/route.ts` exists and the import graph reaches it; `apps/web/tests/reading-route-shims.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover library progress, pace, plans, lists, skim and study modes, focus, minimap and export. Core reading is 18.4.
 
 ### PRG-001 Library progress view

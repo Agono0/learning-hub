@@ -1,7 +1,5 @@
 # 07.382 Design marketplace: a reader who browses in a dark theme
 
-**Status:** reachable - `packages/core/src/design-tokens/index.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A reader on a weak connection is MKT-36900, a listing that loads slowly is MKT-16400, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-38200 A reader who browses in a dark theme

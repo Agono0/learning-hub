@@ -1,7 +1,5 @@
 # 07.171 Design marketplace: a search with a typo
 
-**Status:** reachable - `packages/core/src/plugin-loader.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. How results are ordered is MKT-9400 and a search by publisher is MKT-11300. Search runs over `packages/core/src/plugin-loader.ts`.
 
 ### MKT-17100 A search with a typo

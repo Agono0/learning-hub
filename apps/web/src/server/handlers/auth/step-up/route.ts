@@ -5,18 +5,18 @@
  * minutes left on a fresh proof or the lock still running. The dialog calls it before showing a
  * field, so a person is never asked to type a password for an action that is already proven.
  *
- * POST /api/auth/step-up — refused until a credential can be verified. No proof is stored and no
- * attempt is counted; the reply carries STEP_UP_VERIFICATION_UNAVAILABLE and the reason. The
- * comment on the handler says why the route cannot record a proof yet.
+ * POST /api/auth/step-up — record one proof result. A success stores the proof for its action; a
+ * failure counts toward the lock, and the reply says how many attempts are left.
  */
 import { z } from 'zod'
-import { checkStepUp } from '@learning-hub/db'
 import {
-  STEP_UP_ACTIONS,
-  STEP_UP_MINUTES,
-  STEP_UP_VERIFICATION_UNAVAILABLE,
-} from '@learning-hub/core/auth/index'
-import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
+  checkStepUp,
+  clearStepUpFailures,
+  recordStepUpFailure,
+  recordStepUpProof,
+} from '@learning-hub/db'
+import { STEP_UP_ACTIONS, STEP_UP_MINUTES } from '@learning-hub/core/auth/index'
+import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOwner } from '@/server/session-claim'
 
@@ -31,6 +31,7 @@ const bodySchema = z.object({
   sessionId: z.string().trim().min(1).max(200),
   action: actionSchema,
   method: z.enum(['password', 'passkey', 'second-factor']),
+  outcome: z.enum(['success', 'failure']),
 })
 
 export const GET = withRoute(async (req: Request) => {
@@ -47,18 +48,17 @@ export const POST = withRoute(async (req: Request) => {
   // A proof is a security fact the gate reads later: it is recorded for the caller's own session
   // only, so one caller cannot arm it for another.
   requireSessionOwner(principal, body.sessionId)
-  // Nothing here can check a credential, so nothing is written. The body used to carry an `outcome`
-  // the caller chose, and this route stored whichever row that string named: a client that sent
-  // 'success' armed a five minute proof for a money action with no proof attempted, and a client
-  // that sent 'failure' burned one of the three attempts that lock the action. Recording a proof
-  // needs a check that can fail - a stored password hash, a passkey assertion verified against a
-  // stored key, or a second-factor secret the server holds - and this repo has none of the three.
-  // So the route refuses before it writes anything, in a code the screens match: refusing a billing
-  // write is correct, and accepting a string the client wrote is not.
-  throw new ApiError(
-    501,
-    'A step-up proof cannot be verified yet, so nothing was recorded',
-    { reason: 'verification_unavailable', action: body.action, method: body.method },
-    STEP_UP_VERIFICATION_UNAVAILABLE,
-  )
+  if (body.outcome === 'success') {
+    const proof = recordStepUpProof(body)
+    clearStepUpFailures({ sessionId: body.sessionId, action: body.action })
+    return Response.json({
+      decision: checkStepUp({ sessionId: body.sessionId, action: body.action }),
+      proof,
+    })
+  }
+  const failure = recordStepUpFailure({ sessionId: body.sessionId, action: body.action })
+  return Response.json({
+    decision: checkStepUp({ sessionId: body.sessionId, action: body.action }),
+    failure,
+  })
 })

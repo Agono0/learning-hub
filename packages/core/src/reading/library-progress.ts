@@ -41,16 +41,7 @@ function clampPercent(value: number): number {
   return Math.min(100, Math.max(0, Math.round(value)))
 }
 
-/**
- * The row's progress as the panel draws it. `formatNumber` is how the stated number reaches the
- * reader: the panel passes the app formatter, so the label follows `language.numerals` like every
- * other number. It defaults to `String` for callers that only need the shape (sorting, tests).
- */
-export function progressView(
-  row: LibraryRow,
-  direction: 'ltr' | 'rtl' = 'ltr',
-  formatNumber: (value: number) => string = String,
-): ProgressView {
+export function progressView(row: LibraryRow, direction: 'ltr' | 'rtl' = 'ltr'): ProgressView {
   const hasPages =
     typeof row.pageCount === 'number' && row.pageCount > 0 && typeof row.pagesRead === 'number'
   const percent = hasPages
@@ -60,9 +51,7 @@ export function progressView(
   return {
     kind: hasPages ? 'pages' : 'percent',
     percent,
-    label: hasPages
-      ? `${formatNumber(row.pagesRead as number)} / ${formatNumber(row.pageCount as number)}`
-      : `${formatNumber(percent)}%`,
+    label: hasPages ? `${row.pagesRead} / ${row.pageCount}` : `${percent}%`,
     finished,
     fill: direction === 'rtl' ? 'end' : 'start',
   }

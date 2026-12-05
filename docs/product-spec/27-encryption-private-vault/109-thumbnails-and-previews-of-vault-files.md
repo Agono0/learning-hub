@@ -1,7 +1,5 @@
 # 27.109 Thumbnails and previews of vault files
 
-**Status:** reachable - `apps/web/src/server/handlers/vault/files/route.ts` exists and the import graph reaches it; `apps/web/tests/storage.test.ts` imports it; not driven in a browser.
-
 A preview is a second copy of a file. These entries say where a preview is kept and how it is protected.
 
 ### ENC-1068 A preview is part of the vault

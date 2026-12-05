@@ -1,7 +1,5 @@
 # 06.135 Page designer: a page at a chosen width
 
-**Status:** reachable - `packages/core/src/design-tokens/index.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Page rows are read and written in `packages/db/src/repos/canvas.ts` and block appearance comes from `packages/core/src/design-tokens/index.ts`. The block model is DSG-4000 and the page menu is DSG-1200.
 
 ### DSG-13500 A page given a narrower width

@@ -1,7 +1,5 @@
 # 32.2 Idea capture and inbox
 
-**Status:** reachable - `apps/web/app/api/ideas/[id]/route.ts` exists and the import graph reaches it; `apps/web/tests/branched-nav.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 57ec4eb of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in `packages/db/src/repos/ideas.ts`, `packages/db/src/schema.ts`, the web handlers under `apps/web/src/server/handlers/ideas/`, `apps/server/src/routes/ideas.ts`, `apps/mcp/src/tools/ideas.ts`, `apps/cli/src/commands/capture.ts`, and `apps/web/app/ideas/page.tsx`.
 
 ### IDE-103 Capture into the idea inbox from four hosts

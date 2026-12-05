@@ -4,13 +4,12 @@
  * every response carries only the redacted `urlDisplay`, never the address.
  */
 import { z } from 'zod'
-import { addFeed, listFeeds, removeFeed, restoreFeed, setFeedEnabled } from '@learning-hub/db'
+import { addFeed, listFeeds, removeFeed, setFeedEnabled } from '@learning-hub/db'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 const addSchema = z.object({ name: z.string().max(80), url: z.string().max(2000) })
 const patchSchema = z.object({ id: z.string().min(1).max(64), enabled: z.boolean() })
-const restoreSchema = z.object({ id: z.string().min(1).max(64) })
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'calendar.feeds' })
@@ -36,12 +35,4 @@ export const DELETE = withRoute(async (req: Request) => {
   const id = new URL(req.url).searchParams.get('id')
   if (!id) throw new ApiError(400, 'id is required')
   return Response.json({ ok: removeFeed(id), feeds: listFeeds() })
-})
-
-/** Clears the tombstone DELETE sets, so a removed feed comes back with its url. */
-export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'calendar.feeds' })
-  const body = await readJson(req, restoreSchema)
-  const restored = restoreFeed(body.id)
-  return Response.json({ ok: restored, feeds: listFeeds() }, { status: restored ? 200 : 404 })
 })

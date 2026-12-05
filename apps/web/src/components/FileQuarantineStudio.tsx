@@ -41,8 +41,6 @@ export function FileQuarantineStudio() {
   const [scans, setScans] = useState<FileScan[] | null>(null)
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
-  // A refused action (queue or verdict) is not a failed page load: it is reported above a list that stays.
-  const [actionError, setActionError] = useState<string | null>(null)
   const [fileId, setFileId] = useState('')
   const [queued, setQueued] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
@@ -92,15 +90,13 @@ export function FileQuarantineStudio() {
     const id = fileId.trim()
     if (!id || !workspaceId) return
     setBusy('queue')
-    setActionError(null)
     try {
       await apiSend('/api/security/quarantine/queue', 'POST', { fileId: id, workspaceId })
       setQueued(id)
       setFileId('')
       await load()
     } catch {
-      // A refused queue is not a failed page: keep the held files on screen and say what did not happen.
-      setActionError('quarantine.error.action')
+      setFailed(true)
     } finally {
       setBusy(null)
     }
@@ -108,13 +104,11 @@ export function FileQuarantineStudio() {
 
   const applyResult = async (scan: FileScan, state: ScanAction) => {
     setBusy(scan.fileId)
-    setActionError(null)
     try {
       await apiSend('/api/security/quarantine', 'POST', { fileId: scan.fileId, state })
       await load()
     } catch {
-      // One refused verdict must not replace the list the reader is working through.
-      setActionError('quarantine.error.action')
+      setFailed(true)
     } finally {
       setBusy(null)
     }
@@ -136,12 +130,6 @@ export function FileQuarantineStudio() {
   return (
     <div className="space-y-6">
       <PageHeader title={t('quarantine.title')} subtitle={t('quarantine.subtitle')} />
-
-      {actionError ? (
-        <Callout tone="danger" title={t('quarantine.error.action')}>
-          {t('quarantine.error.body')}
-        </Callout>
-      ) : null}
 
       <section className="glass rounded-3xl p-4 sm:p-5" aria-label={t('quarantine.pick.workspace')}>
         <label className="max-w-sm space-y-1">

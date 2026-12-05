@@ -1,7 +1,5 @@
 # 27.107 When the vault locks itself again
 
-**Status:** reachable - `apps/web/src/lib/private-vault-controller.ts` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
-
 A vault left open is a risk. These entries say when it closes and what stays open.
 
 ### ENC-1052 Idle time closes the vault

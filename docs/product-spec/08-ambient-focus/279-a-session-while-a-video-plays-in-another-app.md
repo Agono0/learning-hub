@@ -1,7 +1,5 @@
 # 08.279 Ambient focus: a session while a video plays in another app
 
-**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene that plays while the user reads is AMB-22200, a call takes the audio is AMB-8200, and the audio engine is `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-27900 A session while a video plays in another app

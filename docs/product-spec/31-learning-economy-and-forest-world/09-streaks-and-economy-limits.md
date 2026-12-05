@@ -1,7 +1,5 @@
 # 31.09 Streaks, day buckets and economy limits
 
-**Status:** reachable - `packages/core/src/streaks.ts` exists and the import graph reaches it; `packages/core/tests/streaks-zone.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in `packages/core/src/streaks.ts` (105 lines), the quest route's offset handling, and the limits in `world/verification.ts` and the ledger reads.
 
 Boundary with area 19: PLN-242 owns the planner-facing streak rules (what a day counts, the freeze count shown before use, no path that buys or grants a freeze, no public comparison). This file documents the streak functions and the numeric limits of the economy, and cites PLN-242 rather than restating those rules.

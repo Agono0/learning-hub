@@ -14,7 +14,6 @@ export const en: Record<string, string> = {
   's4.failure.what.quests': 'your daily quests',
   's4.failure.what.goals': 'your goals',
   's4.failure.what.projects': 'your projects',
-  's4.failure.what.tags': 'your tags',
   's4.failure.what.achievements': 'your achievements',
   's4.failure.what.commitments': 'your commitment contracts',
   's4.failure.what.season': 'your season progress',

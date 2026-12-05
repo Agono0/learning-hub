@@ -1,7 +1,5 @@
 # 06.198 Page designer: a page whose sections are numbered
 
-**Status:** reachable - `packages/core/src/a11y.ts` exists and the import graph reaches it; `packages/core/tests/a11y-wcag.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page's blocks are stored through `packages/db/src/repos/canvas.ts`, the heading outline is DSG-14500, and the reading rules are in `packages/core/src/a11y.ts`.
 
 ### DSG-19800 A page whose sections are numbered

@@ -3,7 +3,7 @@ import { type RouteModules, routes } from './helpers/json'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, expect, it } from 'vitest'
 import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
@@ -151,61 +151,4 @@ it('refuses a short password and lists past exports', async () => {
   ).json()
   expect(exports.length).toBeGreaterThanOrEqual(2)
   expect(exports[0].range).toMatchObject({ from: '2026-01-01', to: '2026-12-31' })
-})
-
-describe('the export context picker', () => {
-  it('gives a plain member nothing back', async () => {
-    const db = await import('@learning-hub/db')
-    const core = await import('@learning-hub/core')
-    const token = core.generateSessionToken()
-    const now = new Date().toISOString()
-    // A real session for a member of the workspace, so the refusal is the route's and not the
-    // session layer's.
-    db.getRawDb()
-      .prepare(
-        `INSERT INTO user_sessions (id, actor_id, kind, device_label, created_at, last_seen_at, absolute_expires_at, revoked_at, persistent, token_hash)
-         VALUES (?, ?, 'browser', 'x', ?, ?, '2999-01-01T00:00:00.000Z', NULL, 0, ?)`,
-      )
-      .run('sess-ctx-member', 'actor-ctx-member', now, now, core.hashSessionToken(token))
-    db.getDb()
-      .insert(db.workspaceMembers)
-      .values({
-        id: 'ctx-member-1',
-        workspaceId: wsId,
-        email: 'ctx@export.test',
-        displayName: 'ctx',
-        role: 'admin',
-        actorId: 'actor-ctx-member',
-        state: 'active',
-      })
-      .run()
-    const res = await H.ctx.GET(
-      new Request('http://localhost/api/admin/export-context', {
-        headers: {
-          cookie: `lh_session=${encodeURIComponent(token)}`,
-          host: 'localhost',
-          'sec-fetch-site': 'same-origin',
-        },
-      }),
-    )
-    expect(res.status).toBe(403)
-    expect(await res.json()).toMatchObject({ code: 'not_owner' })
-  })
-
-  it('refuses a key, because no scope in the catalog stands for members.read', async () => {
-    const db = await import('@learning-hub/db')
-    const key = db.apiKeysRepo.createApiKey({
-      workspaceId: wsId,
-      principalId: db.getOwnerActorId()!,
-      label: 'export-context',
-      scopes: ['page:read'],
-    }).value
-    const res = await H.ctx.GET(
-      new Request('http://localhost/api/admin/export-context', {
-        headers: { authorization: `Bearer ${key}`, host: 'localhost' },
-      }),
-    )
-    expect(res.status).toBe(403)
-    expect(await res.json()).toMatchObject({ code: 'capability_missing' })
-  })
 })

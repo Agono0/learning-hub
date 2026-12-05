@@ -5,7 +5,7 @@
  * allowed, how failures back off) lives in `@learning-hub/core` `time-prefs`
  * and is applied here before a row is written, so no caller can skip it.
  */
-import { and, asc, eq, isNotNull, isNull } from 'drizzle-orm'
+import { and, asc, eq, isNull } from 'drizzle-orm'
 import {
   checkFeedUrl,
   MAX_FEEDS,
@@ -74,20 +74,6 @@ export function removePause(id: number, opts: Opts & { now?: number } = {}): boo
     .update(streakPauses)
     .set({ deletedAt: opts.now ?? Date.now() })
     .where(and(eq(streakPauses.id, id), isNull(streakPauses.deletedAt)))
-    .run()
-  return res.changes > 0
-}
-
-/**
- * Clears the tombstone `removePause` set. True when a removed pause came back;
- * a live or unknown id changes nothing. The door back removePause never had.
- */
-export function restorePause(id: number, opts: Opts & { now?: number } = {}): boolean {
-  const db = opts.db ?? getDb()
-  const res = db
-    .update(streakPauses)
-    .set({ deletedAt: null })
-    .where(and(eq(streakPauses.id, id), isNotNull(streakPauses.deletedAt)))
     .run()
   return res.changes > 0
 }
@@ -214,19 +200,4 @@ export function removeFeed(id: string, opts: Opts & { now?: number } = {}): bool
       .where(and(eq(calendarFeeds.id, id), isNull(calendarFeeds.deletedAt)))
       .run().changes > 0
   )
-}
-
-/**
- * Clears the tombstone `removeFeed` set. True when a removed feed came back.
- * The address itself was never deleted, so a restore brings the feed back with
- * the same url it was added with.
- */
-export function restoreFeed(id: string, opts: Opts & { now?: number } = {}): boolean {
-  const db = opts.db ?? getDb()
-  const res = db
-    .update(calendarFeeds)
-    .set({ deletedAt: null })
-    .where(and(eq(calendarFeeds.id, id), isNotNull(calendarFeeds.deletedAt)))
-    .run()
-  return res.changes > 0
 }

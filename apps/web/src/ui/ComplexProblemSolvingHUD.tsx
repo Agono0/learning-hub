@@ -19,7 +19,6 @@ import {
   ShieldAlert,
   SlidersHorizontal,
 } from 'lucide-react'
-import './lane-catalogs/s54-hud-keys'
 
 export interface ComplexProblemSolvingHUDProps {
   evaluation: CPSSessionEvaluation

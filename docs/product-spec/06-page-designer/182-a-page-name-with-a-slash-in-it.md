@@ -1,7 +1,5 @@
 # 06.182 Page designer: a page name with a slash in it
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An address that belongs to no page is DSG-11100 and opening a page from a link is DSG-1604. Page names are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-18200 A page name with a slash in it

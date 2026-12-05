@@ -46,15 +46,6 @@ export interface AudioCommuteStudioProps {
   cards?: CommuteCard[]
   onGradeCard?: (cardId: number, grade: 1 | 2 | 3 | 4) => void
   onSessionFinish?: () => void
-  /** Fires when a card becomes the one on screen, so the page can time the grade it carries. */
-  onCardShown?: (cardId: number) => void
-  /** Play state, so the page's earbud media keys work in this view too. */
-  onPlayingChange?: (playing: boolean) => void
-  /**
-   * Hands the page this studio's own grade handler. The page's media-key handler grades through it,
-   * because this studio owns its card order and the page's index does not follow it.
-   */
-  registerGrade?: (grade: (value: 1 | 2 | 3 | 4) => void) => void
   className?: string
 }
 
@@ -62,9 +53,6 @@ export function AudioCommuteStudio({
   cards = [],
   onGradeCard,
   onSessionFinish,
-  onCardShown,
-  onPlayingChange,
-  registerGrade,
   className,
 }: AudioCommuteStudioProps) {
   const { t } = useAppTranslator()
@@ -81,15 +69,6 @@ export function AudioCommuteStudio({
   const synthRef = useRef<SpeechSynthesis | null>(null)
   const nextCueTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const currentCard = cards[currentIndex]
-
-  // The page needs the card on screen (latency, media keys) and the play state, and it needs a way
-  // to grade through this component: the studio owns its own order and can skip.
-  useEffect(() => {
-    if (currentCard) onCardShown?.(currentCard.id)
-  }, [currentCard, onCardShown])
-  useEffect(() => {
-    onPlayingChange?.(isPlaying)
-  }, [isPlaying, onPlayingChange])
 
   // Initialize Speech Synthesis
   useEffect(() => {
@@ -227,13 +206,6 @@ export function AudioCommuteStudio({
     handleNextCard()
   }
 
-  // The page's earbud media keys grade through this component while the studio is the active view:
-  // this component owns the card order, so its handler is the only one that knows which card is up.
-  // No dependency list on purpose - the ref is reassigned on every render so it can never be stale.
-  useEffect(() => {
-    registerGrade?.(handleGrade)
-  })
-
   const handleNextCard = () => {
     if (synthRef.current) synthRef.current.cancel()
     setIsRevealed(false)
@@ -363,10 +335,10 @@ export function AudioCommuteStudio({
         {/* Card Metadata */}
         <div className="flex items-center gap-2 mb-4">
           <span className="rounded-full bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-0.5 text-11 font-semibold text-indigo-700 dark:text-indigo-400">
-            {currentCard.deckName || t('s4l.audio-commute.deckFallback')}
+            {currentCard.deckName || 'Deck Review'}
           </span>
           <span className="text-xs text-neutral-600 dark:text-white/60">
-            {t('s4l.audio-commute.cardOf', { index: currentIndex + 1, total: cards.length })}
+            Card {currentIndex + 1} of {cards.length}
           </span>
         </div>
 

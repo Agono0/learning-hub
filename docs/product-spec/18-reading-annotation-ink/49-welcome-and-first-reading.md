@@ -1,7 +1,5 @@
 # 18.49 First reading experience
 
-**Status:** reachable - `packages/core/src/firstread/a11y.ts` exists and the import graph reaches it; `packages/core/tests/defaults.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover first use of the reader: a sample, hints and defaults. Core reading is 18.4.
 
 ### WLC-001 Sample document

@@ -1,7 +1,5 @@
 # 12.49 History of deck snapshots
 
-**Status:** reachable - `apps/web/public/sw.js` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against the deck share (`sharedDecks`, `sharedDeckCopies`, `sharedDeckLog` at `packages/db/src/schema.ts:5807`, `:5829`, `:5844`, with `packages/db/src/repos/shared-decks.ts`), the page snapshot family (`pageSnapshots` `:3599`, `historyPurges` `:3638`, `packages/db/src/repos/page-history.ts`, `packages/core/src/history/retention.ts`), the share engine constants (`packages/core/src/share-channels/engine.ts:35`-`:38`), the sync lists (`packages/db/src/sync.ts:81`-`:82` and `:99`-`:127`), the backup (`packages/db/src/backup.ts:89`) and the service worker (`apps/web/public/sw.js`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States how COL-630 snapshots sync, restore and age.
 
 ### HIS-550 Syncing a snapshot

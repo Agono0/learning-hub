@@ -1,7 +1,5 @@
 # 06.168 Page designer: a row the user adds to the grid
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The grid and snapping are DSG-2500 and a block outside the grid is DSG-7700. Positions are written through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-16800 A row the user adds to the grid

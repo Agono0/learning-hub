@@ -1,7 +1,5 @@
 # 19.26 Calendar feeds in and out
 
-**Status:** reachable - `packages/core/src/ics.ts` exists and the import graph reaches it; `packages/core/tests/ics-parse.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Grounded in `packages/core/src/ics.ts` (`toICS` line 49, `calendarFeedEventSchema` line 98, `calendarFeedTodoSchema` line 114, `parseCalendarFeed` line 222, `extractVCalendarSegments` line 363, `parseCalendarResponseBody` line 377). Parsing and writing exist; this file states the limits and the rules around them.
 
 ### PLN-332 Exporting the plan as a calendar file

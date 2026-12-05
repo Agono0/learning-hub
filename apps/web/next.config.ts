@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import type { NextConfig } from 'next'
 
 /**
@@ -27,88 +27,6 @@ function appVersion(): string {
  *   both targets, so every UI change ships to desktop and mobile untouched.
  */
 const isTauri = process.env.LEARNING_HUB_TARGET === 'tauri'
-
-/**
- * One line every 15 s saying how much resident memory the build's process tree holds, and which
- * process holds it.
- *
- * The release runner's build log carries no memory data at all, so a runner kill cannot be told
- * apart from a compile error or a cancellation, and the per-phase, per-process split that says
- * whether the cost is the Turbopack compile or the prerender forks was not visible anywhere. This
- * prints it. It walks /proc, so it is Linux-only and a no-op elsewhere; it never throws and never
- * keeps the process alive.
- */
-function logBuildMemory(): void {
-  if (!process.argv.includes('build')) return
-  try {
-    readdirSync('/proc')
-  } catch {
-    return
-  }
-  const start = Date.now()
-  const rss = (pid: string): number => {
-    try {
-      const m = /VmRSS:\s+(\d+) kB/.exec(readFileSync(`/proc/${pid}/status`, 'utf8'))
-      return m ? Number(m[1]) : 0
-    } catch {
-      return 0
-    }
-  }
-  const timer = setInterval(() => {
-    try {
-      const pids = readdirSync('/proc').filter((d) => /^\d+$/.test(d))
-      const parent = new Map<number, number>()
-      const held: { pid: number; rss: number; name: string }[] = []
-      for (const pid of pids) {
-        try {
-          const stat = readFileSync(`/proc/${pid}/stat`, 'utf8')
-          const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ')
-          parent.set(Number(pid), Number(fields[1]))
-          const kb = rss(pid)
-          if (kb > 0) {
-            const cmd = readFileSync(`/proc/${pid}/cmdline`, 'utf8').split('\0')[0]
-            held.push({
-              pid: Number(pid),
-              rss: kb,
-              name: cmd.slice(cmd.lastIndexOf('/') + 1) || '?',
-            })
-          }
-        } catch {
-          /* a process that exited while we read it */
-        }
-      }
-      const tree = new Set<number>([process.pid])
-      for (let grew = true; grew;) {
-        grew = false
-        for (const [pid, ppid] of parent) {
-          if (!tree.has(pid) && tree.has(ppid)) {
-            tree.add(pid)
-            grew = true
-          }
-        }
-      }
-      const mine = held.filter((p) => tree.has(p.pid)).sort((a, b) => b.rss - a.rss)
-      const total = Math.round(mine.reduce((s, p) => s + p.rss, 0) / 1024)
-      const top = mine
-        .slice(0, 4)
-        .map((p) => `${p.name} ${Math.round(p.rss / 1024)}MB`)
-        .join(', ')
-      // The V8 side of this process, next to its RSS. A small heap beside a multi-GB RSS is native
-      // memory and no --max-old-space-size reaches it; a heap that tracks RSS is the JS side and a
-      // cap does. Without both numbers a kill like 47451918063 cannot be attributed at all.
-      const mem = process.memoryUsage()
-      const mb = (b: number) => Math.round(b / 1024 / 1024)
-      console.log(
-        `[build-mem] +${Math.round((Date.now() - start) / 1000)}s tree ${total} MB in ${mine.length} process(es): ${top} | self rss ${mb(mem.rss)}MB heap ${mb(mem.heapUsed)}/${mb(mem.heapTotal)}MB external ${mb(mem.external)}MB arrayBuffers ${mb(mem.arrayBuffers)}MB`,
-      )
-    } catch {
-      /* never let the sampler fail a build */
-    }
-  }, 15000)
-  timer.unref?.()
-}
-
-logBuildMemory()
 
 /**
  * Browser-side aliases for the two packages that must not reach the browser graph at all: the
@@ -206,11 +124,6 @@ const nextConfig: NextConfig = {
     LH_APP_VERSION: appVersion(),
   },
   turbopack: { resolveAlias: browserAliases },
-  experimental: {
-    // CI builds start on a fresh runner and never read the Turbopack build cache back, so writing
-    // it is memory and time for nothing. Local and release builds keep the default (on).
-    turbopackFileSystemCacheForBuild: !process.env.CI,
-  },
   ...(isTauri
     ? {}
     : {

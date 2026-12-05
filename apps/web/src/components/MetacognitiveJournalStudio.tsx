@@ -42,8 +42,6 @@ export function MetacognitiveJournalStudio({
   const [activeTab, setActiveTab] = useState<MetacognitiveFramework | 'calibration'>('gibbs')
   const [isSaving, setIsSaving] = useState(false)
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null)
-  // A write that did not land, kept apart from saveSuccess so the two can never both be on screen.
-  const [writeFailure, setWriteFailure] = useState<string | null>(null)
   const [cardCreatedMsg, setCardCreatedMsg] = useState<string | null>(null)
 
   // Gibbs Reflective Cycle state
@@ -86,17 +84,10 @@ export function MetacognitiveJournalStudio({
 
   async function handleSave() {
     setIsSaving(true)
-    setWriteFailure(null)
     try {
       await onSaveToJournal(formattedMarkdown)
       setSaveSuccess('Reflection saved to daily journal!')
       setTimeout(() => setSaveSuccess(null), 3000)
-    } catch {
-      // Nothing was stored. The answers stay in the form, so Save is the retry.
-      setSaveSuccess(null)
-      setWriteFailure(
-        'This reflection was not saved. Your answers are still here, so you can save again.',
-      )
     } finally {
       setIsSaving(false)
     }
@@ -113,20 +104,14 @@ export function MetacognitiveJournalStudio({
     )
 
     if (onCreateActionCard) {
-      setWriteFailure(null)
-      try {
-        await onCreateActionCard({
-          front: cardData.prompt,
-          back: cardData.solution,
-        })
-        setCardCreatedMsg('Action flashcard created!')
-        setTimeout(() => setCardCreatedMsg(null), 3000)
-        setActionTakeaway('')
-        setActionRule('')
-      } catch {
-        // The card was not created, so the takeaway and the rule stay in the form and the button retries.
-        setWriteFailure('That flashcard was not created. Your takeaway and rule are still here.')
-      }
+      await onCreateActionCard({
+        front: cardData.prompt,
+        back: cardData.solution,
+      })
+      setCardCreatedMsg('Action flashcard created!')
+      setTimeout(() => setCardCreatedMsg(null), 3000)
+      setActionTakeaway('')
+      setActionRule('')
     }
   }
 
@@ -557,14 +542,6 @@ export function MetacognitiveJournalStudio({
           {saveSuccess && (
             <span className="text-xs text-status-success-text flex items-center gap-1 font-semibold">
               <CheckCircle2 className="h-3.5 w-3.5" /> {saveSuccess}
-            </span>
-          )}
-          {writeFailure && (
-            <span
-              className="text-xs text-status-warning-text flex items-center gap-1 font-semibold"
-              role="alert"
-            >
-              {writeFailure}
             </span>
           )}
         </div>

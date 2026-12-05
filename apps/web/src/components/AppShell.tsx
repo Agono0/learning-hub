@@ -29,6 +29,7 @@ import { startVimKeys } from '@/lib/vim-keys'
 import {
   DEFAULT_COLLAPSED_GROUPS,
   NAV,
+  expandActiveGroup,
   PRIMARY_NAV_ITEMS,
   isActive,
   navGroupLabel,
@@ -61,7 +62,6 @@ import { queryKeys } from '@/lib/query-keys'
 import { claySpring } from '@/lib/motion'
 import { backTarget, canGoBack, isStandalone } from '@/lib/standalone'
 import { AppearanceApplier } from './AppearanceApplier'
-import { GpuAccelerationApplier } from './GpuAccelerationApplier'
 import { SnoozeRunner } from './NotificationSnooze'
 import { DigestRunner } from './NotificationDigest'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -236,9 +236,13 @@ function Sidebar({ pathname }: { pathname: string | null }) {
     }
   }, [settingsData?.settings?.sidebarCollapsedGroups])
 
-  // No effect edits `collapsed` on a route change. A group that holds the active route is shown open
-  // by deriving that from the pathname where `collapsed` is read, so the persisted list stays what the
-  // person chose and the group closes again when they leave it.
+  // A collapsed group that holds the active route expands. Without this a screen can be reachable
+  // in the nav and still invisible, which is how the admin console sat inside "Create & Analyze"
+  // unseen. It only runs when the route changes, so a group a person collapses by hand stays
+  // collapsed until they navigate.
+  useEffect(() => {
+    setCollapsed((cur) => expandActiveGroup(cur, pathname))
+  }, [pathname])
 
   const toggleGroup = (group: string) => {
     setCollapsed((prev) => {
@@ -368,6 +372,14 @@ function Rail({ pathname }: { pathname: string | null }) {
       // ignore
     }
   }, [])
+
+  // A collapsed group that holds the active route expands. Without this a screen can be reachable
+  // in the nav and still invisible, which is how the admin console sat inside "Create & Analyze"
+  // unseen. It only runs when the route changes, so a group a person collapses by hand stays
+  // collapsed until they navigate.
+  useEffect(() => {
+    setCollapsed((cur) => expandActiveGroup(cur, pathname))
+  }, [pathname])
 
   const toggleGroup = (group: string) => {
     setCollapsed((prev) => {
@@ -518,7 +530,7 @@ export function MoreSheet({
         </h2>
         {/* Three columns so the close button keeps its own space: absolutely positioning it
             over the header made it overlap the search field below on a 390px screen. */}
-        <div className="sticky top-0 z-10 grid grid-cols-[1fr_auto_1fr] items-center bg-inherit px-4 pb-2 pt-3">
+        <div className="sticky top-0 grid grid-cols-[1fr_auto_1fr] items-center bg-inherit px-4 pb-2 pt-3">
           <span aria-hidden />
           <div
             className="h-1 w-10 justify-self-center rounded-full bg-neutral-300 dark:bg-neutral-700"
@@ -772,9 +784,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <OnDemandDialogs />
         <NotesCommandHost />
         <AppearanceApplier />
-        {/* The Android WebView's GPU preference (Settings → Appearance): applied at boot and on
-            every change, so the choice survives a restart. Renders nothing. */}
-        <GpuAccelerationApplier />
         <SnoozeRunner />
         <DigestRunner />
         <QuickHudModal />

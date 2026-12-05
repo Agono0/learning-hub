@@ -8,7 +8,7 @@
  * The rules live in `@learning-hub/core/auth`, the API answers with a check, and
  * `@/lib/session-region-controller` writes the lines.
  */
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { KnownRegion, RegionChallenge } from '@learning-hub/core/auth/index'
 import { MapPin, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
@@ -46,39 +46,28 @@ export function SessionRegionStudio() {
   const [answered, setAnswered] = useState<boolean | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  // One answer per request: a slow earlier read must never overwrite a newer one.
-  const seqRef = useRef(0)
-
   const load = useCallback(async (id: string) => {
-    const seq = ++seqRef.current
     setLoading(true)
     setFailed(false)
     try {
-      const next = await apiGet<RegionView>(
-        `/api/auth/session-region?sessionId=${encodeURIComponent(id)}`,
+      setView(
+        await apiGet<RegionView>(`/api/auth/session-region?sessionId=${encodeURIComponent(id)}`),
       )
-      if (seq === seqRef.current) setView(next)
     } catch {
-      if (seq === seqRef.current) setFailed(true)
+      setFailed(true)
     } finally {
-      if (seq === seqRef.current) setLoading(false)
+      setLoading(false)
     }
   }, [])
 
   useEffect(() => {
     setAnswered(null)
     setError(null)
-    const id = sessionId.trim()
-    if (!id) {
-      seqRef.current += 1
+    if (!sessionId.trim()) {
       setView(null)
-      setFailed(false)
-      setLoading(false)
       return
     }
-    // Typing an id is not a request per keystroke: read once the id stops changing.
-    const timer = setTimeout(() => void load(id), 350)
-    return () => clearTimeout(timer)
+    void load(sessionId.trim())
   }, [sessionId, load])
 
   const answer = useCallback(
@@ -188,24 +177,19 @@ export function SessionRegionStudio() {
                     {t(openLine.key, openLine.params)}
                   </p>
                   <div className="mt-3 flex flex-wrap items-center gap-2">
-                    {canAnswer(open) ? (
-                      <>
-                        <Button disabled={busy} onClick={() => void answer(open.id, 'confirmed')}>
-                          {t('region.answer.me')}
-                        </Button>
-                        <Button
-                          variant="secondary"
-                          disabled={busy}
-                          onClick={() => void answer(open.id, 'failed')}
-                        >
-                          {t('region.answer.notMe')}
-                        </Button>
-                      </>
-                    ) : (
-                      <p className="text-xs text-black/60 dark:text-white/60">
-                        {t('region.answer.closed')}
-                      </p>
-                    )}
+                    <Button
+                      disabled={busy || !canAnswer(open)}
+                      onClick={() => void answer(open.id, 'confirmed')}
+                    >
+                      {t('region.answer.me')}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      disabled={busy || !canAnswer(open)}
+                      onClick={() => void answer(open.id, 'failed')}
+                    >
+                      {t('region.answer.notMe')}
+                    </Button>
                   </div>
                   {error ? (
                     <p role="alert" className="mt-2 text-xs text-rose-600 dark:text-rose-400">
@@ -262,11 +246,9 @@ export function SessionRegionStudio() {
             )}
           </section>
 
-          {view ? (
-            <p className="text-xs text-black/45 dark:text-white/45">
-              {t('region.policy', { days: view.keepDays, minutes: view.waitMinutes })}
-            </p>
-          ) : null}
+          <p className="text-xs text-black/45 dark:text-white/45">
+            {t('region.policy', { days: view?.keepDays ?? 30, minutes: view?.waitMinutes ?? 15 })}
+          </p>
         </>
       )}
     </div>

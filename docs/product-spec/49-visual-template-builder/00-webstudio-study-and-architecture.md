@@ -1,7 +1,5 @@
 # 49.00 Visual template builder: what we learned from Webstudio and how we apply it
 
-**Status:** reachable - `apps/web/src/lib/use-windowed-list.ts` exists and the import graph reaches it; `apps/web/tests/share-channels-manifest-route.test.ts` imports it; not driven in a browser.
-
 Repo checked at branch head `docs/product-spec-1` (tip 0d54a43). Template: `../00-entry-template.md`. This folder specifies a visual builder where a creator designs a study template page (a Notion-like page built from blocks, widgets and layout), publishes it, and every learner who installed it gets later updates with a change log. It runs on web, mobile and desktop from one renderer. Entry ids use the prefix `VTB`.
 
 ## 49.00.1 Licensing and the clean-room rule

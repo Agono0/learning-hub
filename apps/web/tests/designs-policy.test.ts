@@ -14,7 +14,6 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { DEFAULT_POLICY, EXCEPTION_MAX_DAYS } from '@learning-hub/core/design-systems/policy'
 import { setDesignPolicyStore, type StoredDesignPolicy } from '@/server/design-policy-store'
-import { getOwnerActorId } from '@learning-hub/db'
 import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'designs-policy-')), 'db.sqlite')
@@ -28,14 +27,6 @@ function post(body: unknown): Request {
     headers: { ...ownerHeaders(), 'content-type': 'application/json' },
     body: JSON.stringify(body),
   })
-}
-
-/** The account these requests act as. The handler answers for it, not for a field in the body. */
-function actingActor(): string {
-  ownerHeaders()
-  const actorId = getOwnerActorId()
-  if (!actorId) throw new Error('no owner is paired on this install')
-  return actorId
 }
 
 async function call(body: unknown) {
@@ -82,6 +73,7 @@ describe('with nowhere to keep a policy', () => {
     const body = await (
       await call({
         action: 'policy.decide',
+        memberId: 'member-1',
         designId: 'sand',
         surfaceOverride: false,
         contrast: 'AA',
@@ -126,6 +118,7 @@ describe('with a store behind the port', () => {
     const body = await (
       await call({
         action: 'policy.decide',
+        memberId: 'member-1',
         designId: 'sand',
         surfaceOverride: false,
         contrast: 'AA',
@@ -156,6 +149,7 @@ describe('with a store behind the port', () => {
     const body = await (
       await call({
         action: 'policy.decide',
+        memberId: 'member-1',
         designId: 'sand',
         surfaceOverride: false,
         contrast: 'AA',
@@ -178,6 +172,7 @@ describe('with a store behind the port', () => {
     const body = await (
       await call({
         action: 'policy.decide',
+        memberId: 'member-1',
         designId: 'sand',
         surfaceOverride: true,
         contrast: 'AA',
@@ -187,7 +182,6 @@ describe('with a store behind the port', () => {
   })
 
   it('lets an exception inside its 90 days carry the same request through', async () => {
-    const me = actingActor()
     const read = useMemoryStore()
     await call({
       action: 'policy.write',
@@ -197,11 +191,12 @@ describe('with a store behind the port', () => {
         allowSurfaceOverride: true,
         minContrast: 'AAA',
       },
-      exceptions: [{ memberId: me, designId: 'sand', expiresAt: Date.now() + 10 * DAY }],
+      exceptions: [{ memberId: 'member-1', designId: 'sand', expiresAt: Date.now() + 10 * DAY }],
     })
     const body = await (
       await call({
         action: 'policy.decide',
+        memberId: 'member-1',
         designId: 'sand',
         surfaceOverride: false,
         contrast: 'AA',
@@ -214,7 +209,6 @@ describe('with a store behind the port', () => {
   })
 
   it('does not let an exception that has run out carry anything', async () => {
-    const me = actingActor()
     useMemoryStore({
       policy: {
         defaultDesignId: 'workspace-default',
@@ -222,11 +216,12 @@ describe('with a store behind the port', () => {
         allowSurfaceOverride: true,
         minContrast: 'AAA',
       },
-      exceptions: [{ memberId: me, designId: 'sand', expiresAt: Date.now() - DAY }],
+      exceptions: [{ memberId: 'member-1', designId: 'sand', expiresAt: Date.now() - DAY }],
     })
     const body = await (
       await call({
         action: 'policy.decide',
+        memberId: 'member-1',
         designId: 'sand',
         surfaceOverride: false,
         contrast: 'AA',

@@ -7,7 +7,6 @@
  * forced-colors reader still sees which words matched.
  */
 import React from 'react'
-import { countLabel } from '@/lib/count-format'
 
 export interface SearchMarkRange {
   /** Offset of the first matched character in `text`. */
@@ -39,14 +38,8 @@ export function Marked({ text, ranges }: { text: string; ranges?: readonly Searc
   return <>{parts}</>
 }
 
-/**
- * '3 matches' when the row holds more than one; nothing when it holds one (rule 8).
- *
- * Built here rather than in a catalog, so it carries the reader's numerals and plural form
- * itself: English has one/other, and a language with a dual would otherwise read the English
- * word with an Arabic number.
- */
-export function matchCountLabel(matchCount: number | undefined, locale?: string): string | null {
+/** '3 matches' when the row holds more than one; nothing when it holds one (rule 8). */
+export function matchCountLabel(matchCount: number | undefined): string | null {
   if (!matchCount || matchCount < 2) return null
-  return countLabel(locale, matchCount, { one: '{count} match', other: '{count} matches' })
+  return `${matchCount} matches`
 }

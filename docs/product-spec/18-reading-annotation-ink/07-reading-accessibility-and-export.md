@@ -1,7 +1,5 @@
 # 18.7 Reading accessibility and export
 
-**Status:** reachable - `apps/web/app/reading/page.tsx` exists and the import graph reaches it; `packages/core/tests/eink-mode.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The accessibility primitives in `packages/core/src/a11y/wcag.ts` (contrast, target size, roving tabindex, live regions, screen-reader flashcard state machine) are reused here. Research: `../research/onenote-inventory-01-ink-audio-search-ocr.md` (docs only) and `../research/gap7-platform-accessibility-performance.md` section 2 (official help pages, nothing tested).
 
 ### RAX-001 Keyboard navigation inside a document

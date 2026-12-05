@@ -1,7 +1,5 @@
 # 10.01 Notes that feed learning
 
-**Status:** reachable - `packages/core/src/review.ts` exists and the import graph reaches it; `packages/core/tests/review.test.ts` imports it; not driven in a browser.
-
 The product's reason to exist is learning. These features connect the workspace (blocks, databases, pages) to the study engine that already ships: FSRS scheduling, decks, quizzes, the planner, review, leagues and the dashboard. Nothing here is copied from another product, since Notion, Obsidian and AppFlowy do not ship an equivalent scheduler. Existing engine code is in `packages/core/src` (srs, fsrs, review, planner, weakness, gamification).
 
 ### LRN-001 [ ] Cards from blocks

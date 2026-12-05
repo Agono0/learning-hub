@@ -1,7 +1,5 @@
 # 12.57 History of membership end dates and freezes
 
-**Status:** reachable - `packages/db/src/backup.ts` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `workspaceMembers` (`packages/db/src/schema.ts:3905`), the nearest neighbours that do exist (`streakState.freezes` `:1023`, member `state: 'suspended'` `:3918`, `removedAt` `:3924`), the absence of any workspace-freeze table or membership event, and the sync lists (`packages/db/src/sync.ts:81`-`:82`, `:99`-`:127`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States what is recorded and how COL-790 end dates and COL-800 freezes sync.
 
 ### HIS-630 End date record

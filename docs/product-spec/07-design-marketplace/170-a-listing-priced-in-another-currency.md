@@ -1,7 +1,5 @@
 # 07.170 Design marketplace: a listing priced in another currency
 
-**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The licence line is MKT-9100 and what an item page states is MKT-6400. Item pages read through `packages/core/src/plugin.ts`.
 
 ### MKT-17000 A listing priced in another currency

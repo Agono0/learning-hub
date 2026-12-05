@@ -1,7 +1,5 @@
 # 08.249 Ambient focus: a focus timer the user extends
 
-**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Break length is AMB-8600, the timer is `packages/core/src/focus-timer.ts`, and the timer's own state is read through `packages/db/src/repos/focus-extras.ts`.
 
 ### AMB-24900 A focus timer the user extends

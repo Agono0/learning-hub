@@ -31,7 +31,6 @@ import { curriculumApi, curriculumKeys, type CourseOverview } from '@/lib/curric
 import { useIdParam } from '@/lib/use-id-param'
 import { CourseLanguageLine } from '@/components/CourseLanguageLine'
 import { CourseTeachingLine } from '@/components/CourseTeachingLine'
-import { CourseTeachingSystemPanel } from '@/components/CourseTeachingSystemPanel'
 import { CourseKeepsSection } from '@/components/CourseKeepsSection'
 import { CourseAnnouncementsPanel } from '@/components/CourseAnnouncementsPanel'
 import { CourseBankPinPanel } from '@/components/CourseBankPinPanel'
@@ -124,7 +123,7 @@ function ImproveSheet({
   const [request, setRequest] = useState('')
   const [copied, setCopied] = useState(false)
   const build = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.course'),
+    onError: (err) => reportWriteFailure(err, 'your course'),
     mutationFn: () => curriculumApi.improvePrompt(courseId, request),
   })
   return (
@@ -179,6 +178,7 @@ function ImproveSheet({
             />
           </div>
         )}
+        {build.error && <Callout tone="danger">{build.error.message}</Callout>}
       </div>
     </Sheet>
   )
@@ -197,7 +197,7 @@ function Course() {
   })
   const refresh = () => qc.invalidateQueries({ queryKey: curriculumKeys.all })
   const stage = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.course'),
+    onError: (err) => reportWriteFailure(err, 'your course'),
     mutationFn: (v: { id: number; checked: boolean[] }) =>
       curriculumApi.setStageChecks(v.id, v.checked),
     onSuccess: refresh,
@@ -303,8 +303,6 @@ function Course() {
           syllabus; a departed teacher is never listed as current. */}
       <MotionSurface id="courses.course.page" when="view">
         <CourseTeachingLine courseId={course.id} locale={locale} />
-        {/* How this course teaches: the course's system and the learner's own adaptation. */}
-        <CourseTeachingSystemPanel courseId={course.id} locale={locale} />
       </MotionSurface>
 
       {course.description && (

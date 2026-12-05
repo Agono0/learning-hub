@@ -1,7 +1,5 @@
 # 03.15 Automation rule details (full template entries)
 
-**Status:** reachable - `packages/db/src/repos/automations.ts` exists and the import graph reaches it; `packages/db/tests/l7-automations-webhooks-keys.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/airtable-inventory-01-views-automations-interfaces.md` (verified where cited), `../research/coda-inventory-02-automations-packs-pricing.md` (verified where cited), `../research/notion-inventory-01-databases.md` (database automations exist as a concept).
 
 These entries expand DBS-073 (short entry: triggers row added / property changed / date reached, declarative action list, 60 runs per minute limit, audit entry, per-run depth limit against loops). Ideas from Airtable and Coda research are design inputs only; their plan limits and quotas are vendor-specific and not adopted (nothing-paid rule; our limits are self-host values, proposal).

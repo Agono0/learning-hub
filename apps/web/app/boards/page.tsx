@@ -15,13 +15,8 @@
  * built-in views are factories (no rows); custom views persist device-local
  * (`@/lib/board-views` — see its header for why not the task_views table).
  *
- * The board is the page, empty or not: with no tasks the columns still render
- * with their names and rule chips, because the columns are what a board is and
- * a dashed box in their place taught a reader nothing (shell list #2231). The
- * add control on this page is the same quick-capture form Today uses
- * (`AddTaskBar`, one POST /api/tasks), so there is no second creation path to
- * drift; it opens as a bottom sheet from a floating action button on a phone.
- * Tasks no column claims appear in a visible "Not on this board" row instead of
+ * Honest empty states: no tasks at all renders the empty state; tasks no
+ * column claims appear in a visible "Not on this board" row instead of
  * silently vanishing. SSR renders the loading skeleton (data + `today` are
  * client-only, so markup matches hydration).
  */
@@ -29,8 +24,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Columns3, GripVertical, Plus, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, EmptyState, PageHeader, Sheet, Skeleton, Tabs } from '@/ui'
-import { AddTaskBar, type ProjectRow, type TagRow } from '@/components/tasks/AddTaskBar'
+import { Badge, Button, EmptyState, PageHeader, Tabs } from '@/ui'
 import {
   buildBoard,
   eisenhowerBoardView,
@@ -152,8 +146,6 @@ export default function BoardsPage() {
   // Enter, cancel with Escape — a full keyboard alternative to dragging).
   const [quadrantCursor, setQuadrantCursor] = useState<string | null>(null)
   const [held, setHeld] = useState<TaskItem | null>(null)
-  // The add sheet: one control on the page, the same form Today captures with.
-  const [addOpen, setAddOpen] = useState(false)
 
   // The cursor only means something on the Eisenhower grid.
   useEffect(() => {
@@ -178,17 +170,6 @@ export default function BoardsPage() {
       }),
   })
 
-  // Tag and project lists feed the capture form's suggestions; the same two
-  // endpoints Today reads, so the grammar suggests the same names on both pages.
-  const tagsQuery = useQuery<{ tags: TagRow[] }>({
-    queryKey: ['tasks-tags'],
-    queryFn: () => apiGet<{ tags: TagRow[] }>('/api/tasks-tags'),
-  })
-  const projectsQuery = useQuery<{ projects: ProjectRow[] }>({
-    queryKey: ['tasks-projects'],
-    queryFn: () => apiGet<{ projects: ProjectRow[] }>('/api/tasks-projects'),
-  })
-
   const view: BoardView | null = useMemo(() => {
     if (today === '') return null
     if (tab === 'kanban') return kanbanBoardView()
@@ -204,15 +185,8 @@ export default function BoardsPage() {
 
   /** Apply a chip and PATCH the row — optimistic core patch first. */
   const applyMove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.boardChange'),
-    mutationFn: async ({
-      task,
-      chip,
-    }: {
-      task: TaskItem
-      chip: BoardRuleChip
-      columnId: string
-    }) => {
+    onError: (err) => reportWriteFailure(err, 'your board change'),
+    mutationFn: async ({ task, chip }: { task: TaskItem; chip: BoardRuleChip }) => {
       const patched = applyChip(task, chip, today)
       await apiSend(`/api/tasks/${task.id}`, 'PATCH', {
         priority: patched.priority,
@@ -222,15 +196,10 @@ export default function BoardsPage() {
       })
       return patched
     },
-    onSuccess: (patched, { columnId }) => {
+    onSuccess: (patched) => {
       qc.setQueryData<{ tasks: TaskItem[] }>(['tasks', 'boards'], (old) =>
         old ? { tasks: old.tasks.map((t) => (t.id === patched.id ? patched : t)) } : old,
       )
-      // At 390 the board is a horizontal scroller, so the column a card moved INTO is usually off
-      // screen: without this the person moves a card and watches nothing happen.
-      document
-        .querySelector(`[data-board-column="${columnId}"]`)
-        ?.scrollIntoView({ block: 'nearest', inline: 'center' })
     },
   })
 
@@ -294,7 +263,7 @@ export default function BoardsPage() {
       const bucket = board.columns.find((c) => c.column.id === targetId)
       if (!bucket) return
       if (held) {
-        applyMove.mutate({ task: held, chip: bucket.column.chip, columnId: bucket.column.id })
+        applyMove.mutate({ task: held, chip: bucket.column.chip })
         setHeld(null)
       } else if (bucket.tasks.length > 0) {
         setHeld(bucket.tasks[0])
@@ -350,7 +319,12 @@ export default function BoardsPage() {
         </div>
       ) : null}
 
-      {board && view ? (
+      {tasks.length === 0 && !tasksQuery.isLoading ? (
+        <EmptyState icon={<Columns3 className="h-8 w-8" aria-hidden />} title="No tasks yet">
+          Boards organize your tasks — add a few in Today, then drag them across columns to
+          prioritize.
+        </EmptyState>
+      ) : board && view ? (
         <div
           className="scroll-x -mx-4 flex gap-3 px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 lg:grid-cols-3 xl:grid-cols-5"
           onKeyDown={onBoardKeyDown}
@@ -367,7 +341,6 @@ export default function BoardsPage() {
             return (
               <section
                 key={column.id}
-                data-board-column={column.id}
                 tabIndex={0}
                 onDragOver={(e) => {
                   e.preventDefault()
@@ -379,8 +352,7 @@ export default function BoardsPage() {
                   setDragOver(null)
                   const id = Number(e.dataTransfer.getData('text/plain'))
                   const task = tasks.find((t) => t.id === id)
-                  if (task && !applyMove.isPending)
-                    applyMove.mutate({ task, chip: column.chip, columnId: column.id })
+                  if (task && !applyMove.isPending) applyMove.mutate({ task, chip: column.chip })
                 }}
                 className={`flex min-w-[240px] flex-1 flex-col gap-2 rounded-2xl border p-3 transition-opacity focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) ${
                   dragOver === column.id ? 'opacity-80' : 'opacity-100'
@@ -426,8 +398,7 @@ export default function BoardsPage() {
                   value=""
                   onChange={(e) => {
                     const task = tasks.find((t) => t.id === Number(e.target.value))
-                    if (task && !applyMove.isPending)
-                      applyMove.mutate({ task, chip: column.chip, columnId: column.id })
+                    if (task && !applyMove.isPending) applyMove.mutate({ task, chip: column.chip })
                   }}
                   className="mt-auto min-h-[44px] rounded-lg border border-neutral-200 bg-white px-2 text-xs dark:border-(--hub-border) dark:bg-(--hub-panel)"
                 >
@@ -459,12 +430,6 @@ export default function BoardsPage() {
               </div>
             </section>
           ) : null}
-        </div>
-      ) : tasksQuery.isLoading ? (
-        <div className="flex gap-3" aria-hidden>
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} className="h-64 min-w-[240px] flex-1 rounded-2xl" />
-          ))}
         </div>
       ) : tab === 'custom' ? (
         <EmptyState icon={<Columns3 className="h-8 w-8" aria-hidden />} title="No custom views yet">
@@ -528,34 +493,6 @@ export default function BoardsPage() {
           That move didn&apos;t stick — try again.
         </p>
       ) : null}
-
-      {/*
-        The page's one create action. A floating button on a phone (the bottom nav owns the
-        bottom edge, so it sits clear of it), and the same quick-capture form Today renders —
-        `AddTaskBar` posts to /api/tasks, so a task made here is made exactly the way a task
-        made there is.
-      */}
-      <Button
-        type="button"
-        onClick={() => setAddOpen(true)}
-        data-testid="boards-add-task"
-        aria-label="Add a task"
-        className="fixed end-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom)+1rem)] z-40 h-14 w-14 rounded-full p-0 shadow-lg md:bottom-6"
-      >
-        <Plus className="h-6 w-6" aria-hidden />
-      </Button>
-
-      <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="Add a task" showHandle>
-        <AddTaskBar
-          todayIso={today === '' ? null : today}
-          tags={tagsQuery.data?.tags ?? []}
-          projects={projectsQuery.data?.projects ?? []}
-          onCreated={() => {
-            setAddOpen(false)
-            void qc.invalidateQueries({ queryKey: ['tasks', 'boards'] })
-          }}
-        />
-      </Sheet>
     </div>
   )
 }

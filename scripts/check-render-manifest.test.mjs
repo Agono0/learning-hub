@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { baseOf, blobSha, isPageFile, run, staleRoutes } from './check-render-manifest.mjs'
+import { blobSha, isPageFile, run, staleRoutes } from './check-render-manifest.mjs'
 
 const ROWS = [
   { route: '/', name: 'dashboard', sha: 'a', verdict: 'unrun' },
@@ -21,22 +21,6 @@ const ROUTE_FILES = [
   { route: 'decks', name: 'decks', file: 'apps/web/app/decks/page.tsx' },
   { route: 'tasks', name: 'tasks', file: 'apps/web/app/tasks/page.tsx' },
 ]
-
-test('the changed pages are counted from the later of the manifest commit and the branch point', () => {
-  const manifest = 'm'.repeat(40)
-  const point = 'p'.repeat(40)
-  // The manifest is older than the branch point: count from the branch point, so main (where the
-  // point is HEAD) judges nothing and a branch judges only its own pages.
-  assert.equal(baseOf(manifest, point, () => true), point)
-  // The manifest was refreshed on the branch: it is the later commit, so count from it.
-  assert.equal(baseOf(manifest, point, () => false), manifest)
-  // No branch point (shallow clone, no origin/main): keep the manifest commit.
-  assert.equal(baseOf(manifest, '', () => true), manifest)
-  // No manifest commit (never committed): count from the branch point.
-  assert.equal(baseOf('', point, () => true), point)
-  // The same commit twice is one commit.
-  assert.equal(baseOf(point, point, () => true), point)
-})
 
 test('isPageFile matches app page files only', () => {
   assert.equal(isPageFile('apps/web/app/page.tsx'), true)

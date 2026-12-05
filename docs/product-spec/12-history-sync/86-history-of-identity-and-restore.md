@@ -1,7 +1,5 @@
 # 12.86 History of identity and restore
 
-**Status:** reachable - `packages/core/src/identity-crypto.ts` exists and the import graph reaches it; `packages/core/tests/identity-crypto.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab by reading packages/core/src/identity-crypto.ts and SKIP_TABLES in packages/db/src/sync.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### HIS-920 The private key stays on the device

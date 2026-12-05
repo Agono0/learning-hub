@@ -24,17 +24,14 @@ vi.mock('@/lib/transport', async (importOriginal) => {
 
 // The panel's own lane is not aggregated into the app catalogs yet (that is a shared-file edit),
 // so the mock resolves the merged English plus this slice's lane, keyed the way the screen asks.
-// The step-up lane rides along because the panel's proof block now says why no proof can be taken.
 vi.mock('@/lib/use-app-translator', async () => {
   const merged = await import('@learning-hub/core/i18n/catalogs/en')
   const lane = await import('@learning-hub/core/i18n/catalogs/lanes/s6l-billing-snapshot')
   const pauseLane = await import('@learning-hub/core/i18n/catalogs/lanes/s6al-pause-notes')
-  const stepUpLane = await import('@learning-hub/core/i18n/catalogs/lanes/l5-security-vault')
   const table: Record<string, string> = {
     ...(merged.en as Record<string, string>),
     ...lane.en,
     ...pauseLane.en,
-    ...stepUpLane.en,
   }
   // The real translator, so plural messages read the way the screen states them.
   const { createTranslator } = await import('@learning-hub/core/i18n')
@@ -111,7 +108,7 @@ describe('the subscription panel', () => {
     )
   })
 
-  it('opens the proof gate and says why nothing can be sent', async () => {
+  it('opens the proof form when the server refuses the write for want of a proof', async () => {
     apiSend.mockRejectedValueOnce(
       Object.assign(new Error('Prove it is you'), {
         code: 'billing.subscription.step_up_required',
@@ -125,12 +122,6 @@ describe('the subscription panel', () => {
         screen.getAllByText('Prove it is you before this changes your subscription.').length,
       ).toBeGreaterThan(0),
     )
-    expect(
-      screen.getByText(
-        'Proving it is you is not available in this build yet, so nothing was recorded and no attempt was counted.',
-      ),
-    ).toBeTruthy()
-    expect(apiSend.mock.calls.some(([path]) => path === '/api/auth/step-up')).toBe(false)
   })
 
   it('says no period is open instead of showing an empty date', async () => {

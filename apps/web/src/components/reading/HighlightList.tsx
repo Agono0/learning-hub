@@ -1,7 +1,6 @@
 'use client'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  MAX_BULK_CARD_DRAFTS,
   annotationState,
   invertSelection,
   selectAllIds,
@@ -501,7 +500,7 @@ export function HighlightList() {
                   ? `${t('l6.rcopy.hlSkippedLinked', { count: drafts.skippedLinked })} `
                   : ''}
                 {drafts.skippedOverCap
-                  ? `${t('l6.rcopy.hlSkippedCap', { count: drafts.skippedOverCap, cap: MAX_BULK_CARD_DRAFTS })} `
+                  ? `${t('l6.rcopy.hlSkippedCap', { count: drafts.skippedOverCap })} `
                   : ''}
                 {t('l6.rcopy.hlDraftNote')}
               </p>

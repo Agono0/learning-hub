@@ -1,7 +1,5 @@
 # 12.69 History sync outbox
 
-**Status:** reachable - `packages/db/src/sync.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab against packages/db/src/sync.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. The outbox holds changes made offline until the server accepts them.
 
 ### HIS-750 History of the sync outbox

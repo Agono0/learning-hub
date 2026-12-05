@@ -23,7 +23,6 @@ import {
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s57-hud-keys'
 
 export interface ToulminArgumentHUDProps {
   graph: ToulminArgumentGraph

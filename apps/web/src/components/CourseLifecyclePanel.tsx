@@ -81,7 +81,7 @@ const REASONS = ['replaced', 'outdated', 'seasonal', 'merged', 'other'] as const
 /** The limits the app states on the settings page, one line each (LMS-183). */
 export function LimitList({
   operations,
-  locale,
+  locale = 'en',
 }: {
   operations: readonly LimitLine[]
   locale?: string
@@ -118,7 +118,13 @@ export function lifecycleErrorKey(code: unknown): string {
 }
 
 /** The retired line a direct link shows, with the reason in words. */
-export function RetiredLine({ lifecycle, locale }: { lifecycle: Lifecycle; locale?: string }) {
+export function RetiredLine({
+  lifecycle,
+  locale = 'en',
+}: {
+  lifecycle: Lifecycle
+  locale?: string
+}) {
   const t = useAppTranslator(locale)
   if (lifecycle.retiredAt === null) return null
   return (
@@ -136,7 +142,7 @@ export function CourseLifecyclePanel({
   courseId,
   trackId = null,
   userId = null,
-  locale,
+  locale = 'en',
 }: {
   courseId: number | null
   trackId?: number | null
@@ -341,7 +347,7 @@ export function CourseLifecyclePanel({
                         ))}
                       </select>
                     </label>
-                    <label className="field-grow space-y-1 text-xs text-faint">
+                    <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
                       {t.t('l9.life.note')}
                       <input
                         value={note}
@@ -390,7 +396,7 @@ export function CourseLifecyclePanel({
               {canManage ? (
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-end gap-2">
-                    <label className="field-grow space-y-1 text-xs text-faint">
+                    <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
                       {t.t('l9.life.slug')}
                       <input
                         value={slug}

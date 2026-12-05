@@ -1,7 +1,5 @@
 # 37.02 Unlock flow: early exit, PIN and extension
 
-**Status:** reachable - `apps/web/src/server/handlers/focus/max/exit/route.ts` exists and the import graph reaches it; `packages/core/tests/focus-lock-pin.test.ts` imports it; not driven in a browser.
-
 Repo read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. The shipped exit is a gate with a 60 second wait, a typed reflection and a PIN. Folder 08 entry AMB-1302 describes a different exit for the ambient screen, with no countdown. The two are different surfaces, but the divergence stays open for reconciliation and is named in each entry below.
 
 ### LOK-201 Early exit request and the 60 second cooldown

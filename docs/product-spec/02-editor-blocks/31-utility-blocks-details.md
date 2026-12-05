@@ -1,7 +1,5 @@
 # 02.31 Utility blocks details (full template entries)
 
-**Status:** reachable - `packages/core/src/design-tokens.ts` exists and the import graph reaches it; `packages/core/tests/design-tokens-harness.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 0599f25. Template: `../00-entry-template.md`. Research: `../research/notion-inventory-02-blocks.md` (divider and spacing concepts, ideas), `../research/appflowy-inventory-01-editor-blocks.md` (three divider insertion paths, verified concept), `../research/obsidian-inventory-11-editing-syntax.md` (thematic break syntax, ideas).
 
 These entries expand the short entries BLK-047 (divider) and BLK-049 (page break, spacer, placeholder). Markdown mapping for all three is pinned in BLK-166; this file adds the block behavior, not the mapping.

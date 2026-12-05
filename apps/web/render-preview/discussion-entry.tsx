@@ -190,92 +190,15 @@ const searchHits = {
   ],
 }
 
-/**
- * The fixture server for the discussion routes. A GET returns the questions it holds NOW, and a POST
- * changes them: an ask adds a question the viewer owns, an answer lands under its question, accept
- * and remove-own change those rows. Any action it does not implement is refused with a 400, so a
- * panel that sends one sees the failure instead of the read payload. Every request is recorded.
- */
-type Row = { id: string; answers: Record<string, unknown>[] } & Record<string, unknown>
-const rows = payload.questions as unknown as Row[]
-const calls: { method: string; path: string; body: unknown; status: number }[] = []
-;(window as unknown as { discussionHarness: unknown }).discussionHarness = {
-  calls: () => calls,
-  questions: () => rows,
-}
-let nextId = 100
-const reply = (method: string, path: string, sent: unknown, status: number, out: unknown) => {
-  calls.push({ method, path, body: sent, status })
-  return new Response(JSON.stringify(out), {
-    status,
-    headers: { 'content-type': 'application/json' },
-  })
-}
-
-window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+window.fetch = (async (input: RequestInfo | URL) => {
   const url = String(
     typeof input === 'string' ? input : input instanceof URL ? input.href : input.url,
   )
-  const method = (init?.method ?? 'GET').toUpperCase()
-  const path = url.split('?')[0]!
-  const sent = init?.body ? JSON.parse(String(init.body)) : undefined
-  if (method === 'GET' && path === '/api/curriculum/discussion/search')
-    return reply(method, path, sent, 200, searchHits)
-  if (method === 'GET' && path.startsWith('/api/curriculum/discussion'))
-    return reply(method, path, sent, 200, { ...payload, questions: rows, count: rows.length })
-  if (method === 'POST' && path === '/api/curriculum/discussion') {
-    const find = (id: unknown) => rows.find((q) => q.id === id)
-    if (sent?.action === 'ask' && typeof sent.body === 'string' && sent.body.trim() !== '') {
-      const q = {
-        id: `q_${nextId++}`,
-        lessonId: String(sent.lessonId),
-        blockId: null,
-        removed: false,
-        body: sent.body,
-        askedBy: payload.viewer.actorId,
-        anonymous: Boolean(sent.anonymous),
-        at: Date.now(),
-        editedAt: null,
-        removalReason: null,
-        removalId: null,
-        mine: true,
-        acceptedAnswerId: null,
-        answers: [],
-      }
-      rows.unshift(q)
-      return reply(method, path, sent, 200, { ok: true, question: q })
-    }
-    if (sent?.action === 'answer' && find(sent.questionId) && typeof sent.body === 'string') {
-      const answerId = `a_${nextId++}`
-      find(sent.questionId)!.answers.push({
-        id: answerId,
-        body: sent.body,
-        teacher: payload.viewer.teacher,
-        accepted: false,
-        at: Date.now(),
-        editedAt: null,
-        removed: false,
-        removalReason: null,
-        removalId: null,
-        authorId: payload.viewer.actorId,
-      })
-      return reply(method, path, sent, 200, { ok: true, answerId })
-    }
-    if (sent?.action === 'accept' && find(sent.questionId)) {
-      const q = find(sent.questionId)!
-      q.acceptedAnswerId = sent.answerId
-      for (const a of q.answers) a.accepted = a.id === sent.answerId
-      return reply(method, path, sent, 200, { ok: true })
-    }
-    if (sent?.action === 'remove-own' && find(sent.questionId)) {
-      const q = find(sent.questionId)!
-      q.removed = true
-      q.body = null
-      return reply(method, path, sent, 200, { ok: true })
-    }
-    return reply(method, path, sent, 400, { error: 'harness: action not implemented' })
-  }
-  return reply(method, path, sent, 404, { error: 'harness: no fixture' })
+  const body = url.includes('/api/curriculum/discussion/search') ? searchHits : payload
+  return new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { 'content-type': 'application/json' },
+  })
 }) as typeof window.fetch
 
 createRoot(document.getElementById('root') as HTMLElement).render(

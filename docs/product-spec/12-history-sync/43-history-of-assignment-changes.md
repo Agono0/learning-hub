@@ -1,7 +1,5 @@
 # 12.43 History of assignment changes
 
-**Status:** reachable - `packages/db/src/repos/assignments.ts` exists and the import graph reaches it; `packages/db/tests/assignments-repo.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `assignments` (`packages/db/src/schema.ts:6432`: courseId, unitId, title, instructions, dueAt, zone, pointsMax, submissionKind, rubricId, state, resubmission, gradedSubmissionId, reopenedAt, createdAt, updatedAt, publishedAt, and no assignee column), the repo functions `createAssignment` (`packages/db/src/repos/assignments.ts:52`), `updateAssignment` (:109), `publishAssignment` (:155), `getAssignmentForLearner` (:207) and `deleteAssignment` (:230), `listTaskSectionAssignments` (`packages/db/src/repos/tasks.ts:1508`), COL-162 (assigning study to a member), COL-036 (assignments and review requests), COL-164 (group study session), HIS-203 (retention), HIS-360 (notification preference history, which covers the notification side). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 An assignment says who should study or review what, by when. It changes: a deadline moves, a member is swapped, an assignment is dropped. A member needs to know what they were asked to do and when that changed, and an owner needs to know who changed it. These entries state that record.

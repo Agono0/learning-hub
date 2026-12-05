@@ -60,8 +60,7 @@ export function PreviewPanel({
   lastFetchedAt: number | null
   now: number
   budget: Budget
-  /** Omitted when nothing has measured the layout; the panel then says so instead of judging. */
-  measured?: { interactiveMs: number; fps: number; longestTaskMs: number } | null
+  measured: { interactiveMs: number; fps: number; longestTaskMs: number }
   marks: readonly PerfMark[]
 }) {
   const locale = useStoredSetting<string>('language.locale')
@@ -106,7 +105,7 @@ export function PreviewPanel({
   const chip = ageMs === null ? false : showsStaleChip(policy, ageMs)
   const retry = widgetRetryPolicy(2)
   const card = widgetErrorCard({ code: 'widget_failed', message: 'This widget could not load.' })
-  const inBudget = measured ? withinBudget(budget, measured) : null
+  const inBudget = withinBudget(budget, measured)
   const degrade = degradation({
     samples: [60, 58, 41, 38, 36],
     windowMs: 5000,
@@ -181,17 +180,13 @@ export function PreviewPanel({
       </section>
 
       <section className="panel rounded-2xl p-4 text-xs text-secondary">
-        {inBudget === null || !measured ? (
-          <p className="text-tertiary">{t('designerPanels.preview.notMeasured')}</p>
-        ) : (
-          <p>
-            {inBudget
-              ? t('designerPanels.preview.budgetOk')
-              : t('designerPanels.preview.budgetOver', {
-                  metric: `interactive ${measured.interactiveMs}ms · fps ${measured.fps}`,
-                })}
-          </p>
-        )}
+        <p>
+          {inBudget
+            ? t('designerPanels.preview.budgetOk')
+            : t('designerPanels.preview.budgetOver', {
+                metric: `interactive ${measured.interactiveMs}ms · fps ${measured.fps}`,
+              })}
+        </p>
         {degrade.degrade && (
           <p className="mt-1 text-danger-text">{t('designerPanels.preview.degraded')}</p>
         )}

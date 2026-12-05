@@ -1,7 +1,5 @@
 # Device sync: arena and audio sub-routes (run detail, nemesis, progress, commute, spoken grade)
 
-**Status:** reachable - `apps/web/src/server/handlers/arena/history/[id]/route.ts` exists and the import graph reaches it; `apps/web/tests/audio-routes-principal.test.ts` imports it; not driven in a browser.
-
 Grounded in `apps/web/src/server/handlers/{arena/history/[id],arena/nemesis,arena/progress,audio/circadian/commute,audio/grade}/route.ts` (read this session).
 
 ### DISC-1026 Arena run detail route contract

@@ -1,7 +1,5 @@
 # 08.404 Ambient focus: the distraction log and the Device Owner panel
 
-**Status:** reachable - `apps/web/app/focus/page.tsx` exists and the import graph reaches it; `apps/web/tests/device-owner.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The panels are `DistractionAppsPanel` and `DeviceOwnerPanel` in `apps/web/app/focus/page.tsx`, the routes are `apps/web/src/server/handlers/distractions/route.ts` and the `/focus/distractions` handlers in `apps/server/src/routes/focus.ts`, the repo is `packages/db/src/repos/focus-extras.ts`, and the bridge is `apps/web/src/platform/device-owner.ts`. The emergency dialer tile beside them is covered by LOK-701 and is not re-specified here.
 
 ### AMB-40400 A distraction list that nothing reads

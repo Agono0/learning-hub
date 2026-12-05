@@ -1,11 +1,10 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import type { CardCoverage } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout } from '@/ui'
-import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { APPLIED_KEY, pct, type AppliedRecord } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './retention-planner-lane-catalogs'
@@ -49,17 +48,6 @@ export function ApplyPanel({
   const { t } = useAppTranslator()
   const [message, setMessage] = useState<{ tone: 'accent' | 'danger'; text: string } | null>(null)
   const [record, setRecord] = useState<AppliedRecord | null>(null)
-  const [nowError, setNowError] = useState<unknown>(null)
-
-  const loadNow = useCallback(() => {
-    setNowError(null)
-    currentGlobal()
-      .then(setNow)
-      .catch((e) => {
-        setNow(null)
-        setNowError(e)
-      })
-  }, [])
 
   useEffect(() => {
     try {
@@ -68,8 +56,10 @@ export function ApplyPanel({
     } catch {
       /* ignore corrupt record */
     }
-    loadNow()
-  }, [loadNow])
+    currentGlobal()
+      .then(setNow)
+      .catch(() => setNow(null))
+  }, [])
 
   async function apply() {
     if (candidate === null) return
@@ -183,17 +173,9 @@ export function ApplyPanel({
         the same way. The saved restore record lives in this browser only and stays until you
         restore or the setting is changed by something else.
       </p>
-      {nowError ? (
-        <LocalizedLoadFailure
-          error={nowError}
-          what="your current retention setting"
-          onRetry={loadNow}
-        />
-      ) : (
-        <p>
-          Global retention now: <strong>{now === null ? 'unknown' : pct(now)}</strong>
-        </p>
-      )}
+      <p>
+        Global retention now: <strong>{now === null ? 'unknown' : pct(now)}</strong>
+      </p>
       {candidate !== null && now !== null && Math.abs(now - baseline) > 1e-9 ? (
         record && Math.abs(now - record.applied) < 1e-9 ? (
           <p data-testid="rp-apply-after">
@@ -211,12 +193,7 @@ export function ApplyPanel({
         <Button
           variant="secondary"
           onClick={() => setConfirming(true)}
-          disabled={
-            busy ||
-            now === null ||
-            now === candidate ||
-            (now !== null && Math.abs(now - baseline) > 1e-9)
-          }
+          disabled={busy || now === candidate || (now !== null && Math.abs(now - baseline) > 1e-9)}
         >
           Review change to {pct(candidate)}
         </Button>

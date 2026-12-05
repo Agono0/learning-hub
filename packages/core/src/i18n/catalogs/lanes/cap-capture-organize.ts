@@ -129,7 +129,6 @@ export const en: Record<string, string> = {
   'capsrc.fieldTitle': 'Title',
   'capsrc.authors': 'Authors, one per line',
   'capsrc.year': 'Year',
-  'capsrc.yearSuffix': ' ({year})',
   'capsrc.url': 'URL',
   'capsrc.publisher': 'Publisher',
   'capsrc.container': 'Journal or site',

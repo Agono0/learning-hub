@@ -1,7 +1,5 @@
 # 27.138 Keeping private reflections and journals
 
-**Status:** reachable - `packages/core/src/insights.ts` exists and the import graph reaches it; `packages/core/tests/learning-insights.test.ts` imports it; not driven in a browser.
-
 A journal holds feelings and plans. These entries say how a journal is kept apart and shared with care.
 
 ### ENC-1300 A journal is a vault by default

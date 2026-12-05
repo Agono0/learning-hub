@@ -23,17 +23,7 @@ function words(block: Block): string {
   return toPlainText(block.text)
 }
 
-function BlockBody({
-  block,
-  locale,
-  place,
-  t,
-}: {
-  block: Block
-  locale: string
-  place: number
-  t: (key: string) => string
-}) {
+function BlockBody({ block, locale, place }: { block: Block; locale: string; place: number }) {
   const text = words(block)
   const level =
     typeof block.props.level === 'number' ? Math.min(Math.max(block.props.level, 1), 6) : 1
@@ -260,18 +250,6 @@ function BlockBody({
         </ul>
       )
     }
-    case 'card_embed': {
-      // The block points at a card by id and holds no text of its own, so a printed sheet cannot
-      // resolve the id: the author's own words win when they exist, and when they do not the sheet
-      // says a card belongs here instead of printing a gap (the same line the public reader uses).
-      const shown =
-        typeof block.props.displayText === 'string' ? block.props.displayText.trim() : ''
-      return (
-        <p className="my-1 whitespace-pre-wrap" dir="auto">
-          {shown || t('publish.reader.cardEmbedMissing')}
-        </p>
-      )
-    }
     default:
       return (
         <p className="my-1 whitespace-pre-wrap" dir="auto">
@@ -281,15 +259,7 @@ function BlockBody({
   }
 }
 
-function SheetBlocks({
-  sheet,
-  locale,
-  t,
-}: {
-  sheet: readonly PrintSheetBlock[]
-  locale: string
-  t: (key: string) => string
-}) {
+function SheetBlocks({ sheet, locale }: { sheet: readonly PrintSheetBlock[]; locale: string }) {
   // A numbered item's number counts the run it belongs to, not the block's place among all its
   // siblings: a list that follows a paragraph starts at 1, the way it reads on the canvas.
   let run = 0
@@ -307,10 +277,10 @@ function SheetBlocks({
           // A block up to the short line count is kept whole across a sheet break (DSG-9501.1).
           className={entry.short ? 'break-inside-avoid' : undefined}
         >
-          <BlockBody block={entry.block} locale={locale} place={places[index] ?? 0} t={t} />
+          <BlockBody block={entry.block} locale={locale} place={places[index] ?? 0} />
           {entry.children.length > 0 ? (
             <div className="ps-4">
-              <SheetBlocks sheet={entry.children} locale={locale} t={t} />
+              <SheetBlocks sheet={entry.children} locale={locale} />
             </div>
           ) : null}
         </div>
@@ -323,18 +293,15 @@ function SheetBlocks({
 export function PrintBlocks({
   blocks,
   locale = 'en',
-  t,
 }: {
   blocks: readonly Block[]
   locale?: string
-  /** The page's own translator, passed down rather than built here: one translator per tree. */
-  t: (key: string) => string
 }) {
   const sheet = printSheetBlocks(blocks)
   if (sheet.length === 0) return null
   return (
     <div data-testid="print-blocks">
-      <SheetBlocks sheet={sheet} locale={locale} t={t} />
+      <SheetBlocks sheet={sheet} locale={locale} />
     </div>
   )
 }

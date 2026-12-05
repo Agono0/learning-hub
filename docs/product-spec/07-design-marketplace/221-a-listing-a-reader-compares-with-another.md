@@ -1,7 +1,5 @@
 # 07.221 Design marketplace: a listing a reader compares with another
 
-**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Comparing items is MKT-13500, a listing's own figure is MKT-17600, and a listing's record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-22100 A listing a reader compares with another

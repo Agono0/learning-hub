@@ -1,7 +1,5 @@
 # 12.52 History of voice notes and reading lists
 
-**Status:** reachable - `apps/web/public/sw.js` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against the `sha:` identity in `packages/db/src/sync.ts:422`-`:424` and the table it belongs to (`images`), `audioSessions` (`packages/db/src/schema.ts:1850`) with `packages/db/src/repos/audio.ts`, `circadianAudioSessions` (`:2256`, append-only at `sync.ts:89`, keyed at `:448`), the sync lists (`sync.ts:81`-`:82`, `:99`-`:127`) and the service worker (`apps/web/public/sw.js:4`-`:10`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States how COL-690 notes and COL-700 lists sync, restore and age.
 
 ### HIS-580 Syncing audio

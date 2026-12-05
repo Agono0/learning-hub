@@ -79,7 +79,7 @@ function download(name: string, text: string, type: string) {
   URL.revokeObjectURL(url)
 }
 
-export function SupportPanel({ locale }: { locale?: string }) {
+export function SupportPanel({ locale = 'en' }: { locale?: string }) {
   const { t, dir } = useAppTranslator(locale)
   const crashMode = useStoredSetting<CrashMode>('privacy.crash-reports.mode')
 

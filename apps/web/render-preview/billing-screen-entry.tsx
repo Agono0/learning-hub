@@ -5,7 +5,6 @@
  *   ?screen=billing&state=empty      a workspace with no invoice
  *   ?screen=billing&state=populated  three invoices, a year total and a correction
  *   ?screen=billing&state=refused    a caller who may not read the bill
- *   ?screen=billing&state=records-failed  the summary answers, the records read 503s (#2688)
  *   ?screen=settings&state=locked    the settings section once an invoice exists
  *   ?screen=settings&state=editable  the settings section before the first invoice
  *
@@ -180,21 +179,6 @@ const recordsSnapshot = {
 }
 
 /**
- * The same snapshot for a workspace with no invoices: every field the panel reads, with no records.
- *
- * The panel treats a reply it cannot read as a failed read (`BillingRecordsPanel.tsx:93`), so the
- * `{}` this preset used to answer for every state except `populated` drew "the records could not be
- * loaded" under the empty-invoice screen. That is a state the app never had, and it is the picture
- * #2688 is about, so the preset was manufacturing the defect it was supposed to photograph.
- */
-const recordsEmpty = {
-  ...recordsSnapshot,
-  number: { number: 'INV-2026-0105' },
-  records: [],
-  delivery: { rows: [], mailTransportConnected: false },
-}
-
-/**
  * `/api/admin/settings` answers the four seller keys. The settings screen reads them separately from
  * the currency, and a failed read is drawn as "the seller block could not be saved" - so an
  * unstubbed GET made both settings shots report a read failure as a save failure.
@@ -210,8 +194,7 @@ const registry = {
 
 function payload(url: string): unknown {
   if (url.includes('/api/admin/settings')) return registry
-  if (url.includes('/api/billing/records'))
-    return state === 'populated' ? recordsSnapshot : recordsEmpty
+  if (url.includes('/api/billing/records')) return state === 'populated' ? recordsSnapshot : {}
   if (url.includes('/api/billing/settings'))
     return state === 'editable' ? settingsEditable : settingsLocked
   if (url.includes('/api/billing/invoices'))
@@ -226,13 +209,6 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   const stubbed = url.includes('/api/billing/') || url.includes('/api/admin/settings')
   if (!stubbed) return realFetch(input as RequestInfo, init)
-  // A partial failure, which the page can really meet: the summary and the invoice list answer, the
-  // records read does not. `state=records-failed` is the honest frame for #2688.
-  if (state === 'records-failed' && url.includes('/api/billing/records'))
-    return new Response('{"error":"unavailable"}', {
-      status: 503,
-      headers: { 'content-type': 'application/json' },
-    })
   return new Response(JSON.stringify(payload(url)), {
     status: 200,
     headers: { 'content-type': 'application/json' },

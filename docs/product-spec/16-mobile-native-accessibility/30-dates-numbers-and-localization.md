@@ -1,7 +1,5 @@
 # 16.30 Dates, numbers and localization
 
-**Status:** reachable - `apps/web/src/components/forms/FormResponses.tsx` exists and the import graph reaches it; `apps/web/tests/app-locale.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover date formats, calendar, time zones, durations, numbers, plurals, collation and translation. Core RTL work is 16.5.
 
 ### TZN-001 Dates, times and zones display

@@ -1,7 +1,5 @@
 # 12.06 Shared channel sync
 
-**Status:** reachable - `packages/core/src/share-channels/bounded-body.ts` exists and the import graph reaches it; `packages/core/tests/share-channels-bounded-body.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab against `packages/core/src/share-channels/engine.ts` (the four merge rules in the module header, `applyChannelUpdate`, `applyAllPendingVersions`, `pendingVersions`, `verifyManifest`, `canSubscribe`), `packages/core/src/share-channels/bounded-body.ts` (`MAX_VERSIONS_PER_MANIFEST = 200`, `MAX_ITEMS_PER_VERSION = 10_000`, `MAX_ITEM_CONTENT_BYTES`), `packages/core/src/share-channels/collections.ts` and `packages/db/src/schema.ts` (`share_channel_manifests`, `share_channel_subscriptions`, `share_channel_items`, `share_channel_sync_records`, `channel_collections`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 The engine's merge rules already exist and are correct as far as they go: learner state is never written by an update, channel-owned fields update where the learner has not diverged, the learner's version wins on a conflict, and applying a version twice changes nothing. What follows is the sync layer around those rules: when a pull happens, what is recorded, what a failure looks like, and what happens when the host is unreachable or gone.

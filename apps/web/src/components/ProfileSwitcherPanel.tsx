@@ -73,7 +73,7 @@ export function activeAfterRemoval(
   return remaining[0]?.id ?? ''
 }
 
-export function ProfileSwitcherPanel({ locale }: { locale?: string }) {
+export function ProfileSwitcherPanel({ locale = 'en' }: { locale?: string }) {
   const { t, dir } = useAppTranslator(locale)
   const profilesRaw = useStoredSetting<string>('device.profiles')
   const activeId = useStoredSetting<string>('device.active-profile')

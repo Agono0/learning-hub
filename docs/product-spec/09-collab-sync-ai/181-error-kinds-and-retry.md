@@ -1,7 +1,5 @@
 # 09.181 Error kinds and retry
 
-**Status:** reachable - `apps/web/src/lib/transport-retry.ts` exists and the import graph reaches it; `apps/web/tests/transport-retry.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab by reading packages/core/src/errors/index.ts and apps/web/src/lib/transport-retry.ts in full.
 
 ### COL-1840 Error kinds a member sees

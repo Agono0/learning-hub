@@ -1,7 +1,5 @@
 # 61.2 The editor plug-in contract and its menus (AS BUILT)
 
-**Status:** reachable - `apps/web/src/components/pages/editor/contract.ts` exists and the import graph reaches it; `apps/web/tests/pages-api.test.ts` imports it; not driven in a browser.
-
 Header: read at `origin/main` `16a06ea13e61649d8dfd4b29c2e7480225160483`. Files: `apps/web/src/components/pages/editor/contract.ts` (123 lines), `renderers/` (5 files), `menus/useEditorMenus.tsx` (347), `menus/EditorMenuPopup.tsx` (116), `packages/core/src/blocks/slash.ts` (433), `packages/core/src/pages/anchors.ts` (77). Nothing was run.
 
 ### OBX-104 The plug-in contract and the four block renderers

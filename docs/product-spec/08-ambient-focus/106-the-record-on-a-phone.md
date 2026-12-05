@@ -1,7 +1,5 @@
 # 08.106 Ambient focus: the record on a phone
 
-**Status:** reachable - `packages/core/src/habits.ts` exists and the import graph reaches it; `packages/core/tests/habits.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/worker/src/study-room.ts` and `packages/core/src/habits.ts`. The record view is AMB-9100; the week view is AMB-10100.
 
 ### AMB-10500 A day's record on a phone

@@ -1,7 +1,5 @@
 # 20.11 Lesson content types
 
-**Status:** reachable - `packages/core/src/content/blocks.ts` exists and the import graph reaches it; `packages/core/tests/lesson-content-blocks.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-020..117, LMS-072 and LMS-077. The lesson table is `lessons` (`packages/db/src/schema.ts`, about line 400) inside `units` (383) inside `courses` (355). No content type system exists in the repo beyond a lesson body; each entry states what is missing. The rule across this file is that every content type is plain text plus one optional asset, so a lesson still reads with styles off and with images missing.
 
 ### LMS-120 The content types a lesson may contain

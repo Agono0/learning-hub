@@ -93,7 +93,7 @@ export function GroupMessagesPanel({
   guildId,
   alias,
   members,
-  locale,
+  locale = 'en',
 }: {
   guildId: number | null
   alias: string

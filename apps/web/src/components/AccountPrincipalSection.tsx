@@ -8,56 +8,88 @@
  * before the save rather than after it. The handle field is `dir="ltr"` with
  * `unicode-bidi: isolate`, so it reads left to right inside an Arabic page
  * and never reorders the sentence around it.
+ *
+ * The workspace is named first because both fields belong to one: `PATCH /api/me` writes the member
+ * row for the workspace it is given, and a handle is unique inside a workspace rather than across the
+ * person. `GET /api/me` answers the caller's own seats - one seat is shown as a name with no control,
+ * several are a picker - so the screen always says which workspace it is editing. The current values
+ * come from the same route once a workspace is known, so the fields show what is about to change
+ * instead of starting blank.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Button, Callout, TextField } from '@/ui'
-import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { Button, Callout, SelectField, TextField } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
-import { HubApiError, apiGet, apiSend } from '@/lib/transport'
+import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 import './shared-lane-catalogs'
 
 type HandleState = 'idle' | 'checking' | 'available' | 'taken'
-
-/** A 409 is the uniqueness rule; every other failure is a save that did not land. */
-function isHandleTaken(err: unknown): boolean {
-  return err instanceof HubApiError && (err.status === 409 || err.code === 'handle_taken')
-}
+type Membership = { workspaceId: string; name: string; role: string }
 
 export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
-  // The page is a server component with no session read, so the section asks
-  // for the caller's first workspace the way the admin studios do.
-  const [resolvedWorkspaceId, setResolvedWorkspaceId] = useState(workspaceId ?? '')
+  // The page is a server component with no session read, so the section asks for the caller's own
+  // seats. It used to ask the admin list, which is owner-only, so a member's screen resolved nothing.
+  const [memberships, setMemberships] = useState<Membership[] | null>(null)
+  const [scope, setScope] = useState(workspaceId ?? '')
+  const [seeded, setSeeded] = useState(false)
+  const [handle, setHandle] = useState('')
+  const [email, setEmail] = useState('')
+  const [handleState, setHandleState] = useState<HandleState>('idle')
+  const [saved, setSaved] = useState<'handle' | 'email' | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
   useEffect(() => {
     if (workspaceId) return
     let alive = true
-    apiGet<{ workspaces?: { id: string }[] }>('/api/admin/workspaces')
-      .then((body) => {
-        if (alive) setResolvedWorkspaceId(body.workspaces?.[0]?.id ?? '')
-      })
-      .catch(() => undefined)
+    apiGet<{ memberships?: Membership[] }>('/api/me').then(
+      (body) => {
+        if (!alive) return
+        const list = body.memberships ?? []
+        setMemberships(list)
+        setScope((current) => current || list[0]?.workspaceId || '')
+      },
+      () => {
+        if (alive) setMemberships([])
+      },
+    )
     return () => {
       alive = false
     }
   }, [workspaceId])
-  const scope = workspaceId ?? resolvedWorkspaceId
-  const [handle, setHandle] = useState('')
-  const [email, setEmail] = useState('')
-  const [handleState, setHandleState] = useState<HandleState>('idle')
-  const [checkError, setCheckError] = useState<unknown>(null)
-  const [saved, setSaved] = useState<'handle' | 'email' | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState<'handle' | 'email' | null>(null)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  // What the fields start with: the values already saved for the workspace in scope.
+  useEffect(() => {
+    if (!scope) return
+    let alive = true
+    setSeeded(false)
+    apiGet<{ principal?: { handle?: string | null; email?: string } | null }>(
+      `/api/me?workspaceId=${encodeURIComponent(scope)}`,
+    ).then(
+      (body) => {
+        if (!alive) return
+        setHandle(body.principal?.handle ?? '')
+        setEmail(body.principal?.email ?? '')
+        setSeeded(true)
+      },
+      () => {
+        if (alive) setSeeded(true)
+      },
+    )
+    return () => {
+      alive = false
+    }
+  }, [scope])
 
   const check = useCallback(
     (value: string) => {
       if (timer.current) clearTimeout(timer.current)
-      setCheckError(null)
-      if (value.trim().length < 3) {
+      // No workspace in scope yet means no workspace to check against: the request would go out with
+      // an empty id and come back 400, which the catch below would read as "nothing to say".
+      if (!scope || value.trim().length < 3) {
         setHandleState('idle')
         return
       }
@@ -68,10 +100,7 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
           `/api/me/handle-available?handle=${encodeURIComponent(value)}&workspaceId=${encodeURIComponent(scope)}`,
         )
           .then((body) => setHandleState(body.available === false ? 'taken' : 'available'))
-          .catch((e) => {
-            setHandleState('idle')
-            setCheckError(e)
-          })
+          .catch(() => setHandleState('idle'))
       }, 300)
     },
     [scope],
@@ -84,29 +113,25 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
     [],
   )
 
+  const ready = Boolean(scope) && seeded
+
   const saveHandle = async () => {
     setError(null)
-    setBusy('handle')
     try {
       await apiSend('/api/me', 'PATCH', { workspaceId: scope, handle })
       setSaved('handle')
-    } catch (err) {
-      setError(isHandleTaken(err) ? t('principal.handle.taken') : t('principal.save.failed'))
-    } finally {
-      setBusy(null)
+    } catch {
+      setError(t('principal.handle.taken'))
     }
   }
 
   const saveEmail = async () => {
     setError(null)
-    setBusy('email')
     try {
       await apiSend('/api/me', 'PATCH', { workspaceId: scope, email })
       setSaved('email')
     } catch {
-      setError(t('principal.save.failed'))
-    } finally {
-      setBusy(null)
+      setError(t('principal.email.help'))
     }
   }
 
@@ -121,10 +146,36 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
 
   return (
     <MotionSurface id="account.principal" as="section" className="grid gap-6">
+      {memberships && memberships.length > 1 ? (
+        <SelectField
+          label={t('account.workspace.label')}
+          value={scope}
+          onChange={(event) => {
+            setScope(event.target.value)
+            setSaved(null)
+            setHandleState('idle')
+          }}
+        >
+          {memberships.map((membership) => (
+            <option key={membership.workspaceId} value={membership.workspaceId}>
+              {membership.name}
+            </option>
+          ))}
+        </SelectField>
+      ) : memberships && memberships.length === 1 ? (
+        // One seat needs no control: the answer cannot be anything else, so it is a name.
+        <div className="grid gap-1">
+          <span className="label block">{t('account.workspace.label')}</span>
+          <span className="font-medium">{memberships[0].name}</span>
+        </div>
+      ) : memberships && memberships.length === 0 ? (
+        <Callout tone="warning">{t('account.noWorkspace')}</Callout>
+      ) : null}
       <div className="grid gap-2">
         <TextField
           label={t('principal.handle.label')}
           hint={handleHint}
+          error={handleState === 'taken' ? t('principal.handle.taken') : undefined}
           value={handle}
           dir="ltr"
           style={{ unicodeBidi: 'isolate' }}
@@ -137,18 +188,14 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
           }}
         />
         <div className="flex items-center gap-3">
-          <Button onClick={() => void saveHandle()} disabled={busy !== null || handleState === 'taken' || !handle}>
+          <Button
+            onClick={() => void saveHandle()}
+            disabled={!ready || handleState === 'taken' || !handle}
+          >
             {t('principal.handle.save')}
           </Button>
           {saved === 'handle' ? <span role="status">{t('principal.handle.saved')}</span> : null}
         </div>
-        {checkError ? (
-          <LocalizedLoadFailure
-            error={checkError}
-            what={t('principal.handle.label')}
-            onRetry={() => check(handle)}
-          />
-        ) : null}
       </div>
       <div className="grid gap-2">
         <TextField
@@ -164,7 +211,7 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
           }}
         />
         <div className="flex items-center gap-3">
-          <Button onClick={() => void saveEmail()} disabled={busy !== null || !email.includes('@')}>
+          <Button onClick={() => void saveEmail()} disabled={!ready || !email.includes('@')}>
             {t('principal.email.save')}
           </Button>
           {saved === 'email' ? <span role="status">{t('principal.email.unverified')}</span> : null}

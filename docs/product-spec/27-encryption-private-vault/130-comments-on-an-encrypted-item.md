@@ -1,7 +1,5 @@
 # 27.130 Comments on an encrypted item
 
-**Status:** reachable - `apps/web/src/server/handlers/pages/[id]/comments/route.ts` exists and the import graph reaches it; `packages/core/tests/notifications.test.ts` imports it; not driven in a browser.
-
 A comment on an encrypted item must be encrypted too. These entries say how comments are kept and shown.
 
 ### ENC-1236 A comment uses the item's key

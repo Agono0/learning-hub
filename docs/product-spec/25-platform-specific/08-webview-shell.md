@@ -1,7 +1,5 @@
 # 25. Platform-specific: webview shell, IPC and capability discipline
 
-**Status:** reachable - `packages/core/src/doctor.ts` exists and the import graph reaches it; `packages/core/tests/doctor.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The native shell is Tauri: a Rust core plus a webview running the Next.js build (`frontendDist: ../../web/.next-tauri`, dev against `http://localhost:3000`, existing `tauri.conf.json`). These entries cover the shell boundary itself: what the webview may reach, how capabilities are granted, and how each platform's webview differs.
 
 ### PLAT-129 Capability minimalism and audit

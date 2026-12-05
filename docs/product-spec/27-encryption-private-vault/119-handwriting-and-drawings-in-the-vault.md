@@ -1,7 +1,5 @@
 # 27.119 Handwriting and drawings in the vault
 
-**Status:** reachable - `packages/core/src/reading/ink-rtl.ts` exists and the import graph reaches it; `packages/core/tests/ink-rtl.test.ts` imports it; not driven in a browser.
-
 Ink holds shape and speed of a hand. These entries say how ink is kept and what it can reveal.
 
 ### ENC-1148 Ink is encrypted stroke by stroke

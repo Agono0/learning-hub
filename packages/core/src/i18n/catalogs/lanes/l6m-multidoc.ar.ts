@@ -26,8 +26,6 @@ export const ar: Record<string, string> = {
   'l6m.split.closePane': 'أغلق هذا اللوح',
   'l6m.split.paneEmpty': 'لوح فارغ',
   'l6m.split.noText': 'لا نص محفوظ لهذا المستند لعرضه.',
-  'l6m.split.textFailed': 'لم يُحمَّل هذا المستند. نصّه غير معروض، وليس فارغًا.',
-  'l6m.split.retry': 'جرّب مرة أخرى',
   'l6m.split.pairs': 'أزواج حفظتها',
   'l6m.split.reopen': 'افتح مرة أخرى',
   'l6m.tabs.title': 'المستندات المفتوحة',

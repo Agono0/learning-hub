@@ -1,7 +1,5 @@
 # 07.350 Design marketplace: a listing a reader gives to someone else
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A reader who buys the same item twice is MKT-30700, moving an item between own accounts is MKT-34900, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-35000 A listing a reader gives to someone else

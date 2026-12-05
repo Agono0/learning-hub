@@ -1,7 +1,5 @@
 # 19.20 Bringing a deck in from another app
 
-**Status:** reachable - `packages/core/src/anki-connect/index.ts` exists and the import graph reaches it; `packages/core/tests/anki-io.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-170..177 (import and export) and PLN-260..267 (large libraries). Grounded in `packages/core/src/anki.ts` (TSV and CSV parsing with RFC 4180 quoting, header comments `#separator`, `#html`, `#tags column`, `#deck`, `#notetype`, cloze extraction with hints, classification into `basic`/`cloze`/`reversed`, the `.apkg` path over a ZIP plus legacy SQLite, and the statement at line 782 that media and scheduling state are ignored), `packages/core/src/anki-import/template.ts` (`TEMPLATE_LIMITS` of 64K chars per side, depth 16, 2000 nodes, 100K rendered chars, and the `RefusalCode` set), `packages/core/src/anki-import/notetype.ts` (`NOTETYPE_LIMITS` of 100 fields and 100 templates, `SPECIAL_FIELDS`), `packages/core/src/anki-import/map.ts` (`MAP_LIMITS.maxOutputChars` of 64MB, all-or-nothing per model), and `packages/core/src/anki-connect/index.ts` (three sync modes, loopback on `127.0.0.1:8765`, one of which imports schedules). The last module is a live connection to a running desktop app, not a hosted service, and it is the only path that carries scheduling state.
 
 ### PLN-286 What an import reads, and what it refuses

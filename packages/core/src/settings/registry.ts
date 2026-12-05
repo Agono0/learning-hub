@@ -39,7 +39,6 @@ import { PRACTICE_CITIES, PRACTICE_METHODS } from '../practices/prayer'
 import { SIMPLE_MODE_SETTING } from '../cognitive/simple-setting'
 import { COGNITIVE_PREFERENCE_DEFS } from '../cognitive/preferences-S6-U'
 import { TIP_PREF_DEFS } from '../tips/prefs'
-import { LOCALE_CODES } from '../i18n/locales'
 import { annotate } from './annotations'
 import { L3_SETTING_DEFS } from './l3-definitions'
 import { LOCAL_SYNC_SETTING_DEFS } from './local-sync-defaults'
@@ -99,7 +98,7 @@ export interface SettingDef {
    */
   serverBacked?: boolean
   /** Extra search keywords per locale (SET-002). */
-  keywords?: Partial<Record<string, string[]>>
+  keywords?: { en?: string[]; ar?: string[] }
   /** Id of the boolean row that gates this one (BIN-005). Filled from `annotations.ts`. */
   dependsOn?: string
   /** A change can hide something or lock the reader out, so it counts down and reverts (BIN-003). */
@@ -635,7 +634,7 @@ export const SETTINGS_REGISTRY = defineRegistry(
       labelKey: 'settings.language.locale.label',
       descriptionKey: 'settings.language.locale.description',
       type: 'enum',
-      options: [...LOCALE_CODES],
+      options: ['en', 'ar'],
       default: 'en',
       scope: 'account',
       apply: 'live',

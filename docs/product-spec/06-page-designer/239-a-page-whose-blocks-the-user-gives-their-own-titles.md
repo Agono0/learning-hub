@@ -1,7 +1,5 @@
 # 06.239 Page designer: a page whose blocks the user gives their own titles
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The page's own outline is DSG-14500, a heading the user turns into its own page is DSG-202, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-23900 A page whose blocks the user gives their own titles

@@ -1,7 +1,5 @@
 # Platform: core modules I (epistemic, equilibrium, exam prep, explanation, exposure)
 
-**Status:** reachable - `packages/core/src/exposure.ts` exists and the import graph reaches it; `packages/core/tests/exposure-observed.test.ts` imports it; not driven in a browser.
-
 Grounded in `packages/core/src/{epistemic/index.ts,equilibrium/index.ts,exam-prep/index.ts,explanation/index.ts,exposure.ts}` (read this session).
 
 ### PLAT-1625 Epistemic engine contract

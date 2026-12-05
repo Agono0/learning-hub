@@ -1,7 +1,5 @@
 # 19.39 Focus modes: pomodoro, flowtime, countdown
 
-**Status:** reachable - `packages/core/src/tasks/focus-modes.ts` exists and the import graph reaches it; `packages/core/tests/tasks-focus-modes.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Grounded in `packages/core/src/tasks/focus-modes.ts` (233 lines; header, schemas, defaults and the start of `advanceFocusMode` read): a pure state machine over the timer's wall-clock phase model, with the timer glue owning ticks and this module owning rules; three strategies: pomodoro (focus blocks, every `longBreakEvery`-th run earns the long break; defaults 25 focus, 5 break, 15 long break, every 4; focus 5 to 120, break 1 to 60, long 5 to 60, every 2 to 10), flowtime (the run ends when the user stops; break is elapsed times a ratio, default 20 percent within 10 to 50, minimum break default 5 within 1 to 30) and countdown (one fixed block, default 25, 1 to 240, and the task's remaining estimate by default); the state carries an optional bound task id so ticks are logged against that task with source focus; time is injected (`nowMs`) and phases end at a wall-clock instant for drift-free resume; flowtime parks its end 24 hours out; events phase_complete and long_break_start; `advanceFocusMode` is idempotent at the same instant.
 
 ### PLN-409 Three strategies, one state machine

@@ -39,7 +39,11 @@ import {
   fragilityScore,
   judgmentOfLearningFromRevlogRows,
   buildPretestQuestion,
+  CALIBRATED_ANALOGICAL_SUITES,
   CALIBRATED_FLEXIBILITY_SUITES,
+  analogyEvaluateInputSchema,
+  evaluateStructureMappingAttempt,
+  unknownBaseAnalogError,
   evaluateCognitiveFlexibility,
   exportFlexibilityToFSRSCards,
   CALIBRATED_INTERACTIVITY_SUITES,
@@ -61,12 +65,6 @@ import {
   type GktEdge,
   type GktNode,
 } from '@learning-hub/core'
-import {
-  CALIBRATED_ANALOGICAL_SUITES,
-  analogyEvaluateInputSchema,
-  evaluateStructureMappingAttempt,
-  unknownBaseAnalogError,
-} from '@learning-hub/core/analogy'
 import { ApiError, sendJson, jsonError, readJson, readQuery } from '../http'
 import type { Route } from './shared'
 

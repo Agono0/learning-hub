@@ -1,7 +1,5 @@
 # Platform Spec Entries - Hub C and Platform A
 
-**Status:** reachable - `apps/web/src/hub/handlers-registry.ts` exists and the import graph reaches it; `apps/web/tests/net-bridge.test.ts` imports it; not driven in a browser.
-
 Platform-specific entries for the platform-specific lane. Batch 162, file 3 of 3: hub net-bridge and handlers-registry, then the platform adapter vein (permissions, updater, sideload). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

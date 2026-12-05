@@ -127,12 +127,7 @@ async function push(): Promise<void> {
 
 function onChanged(event: Event): void {
   if (applying) return
-  const detail = (event as CustomEvent<{ id?: string; source?: string }>).detail
-  // A catalog announcement reuses this event to re-render translators; it is not a write. Reading
-  // it as one sent the interface language to the server on every page load, so an English page
-  // pushed "en" and every Arabic page after it pulled that over its own stored "ar".
-  if (detail?.source === 'catalog') return
-  const id = detail?.id
+  const id = (event as CustomEvent<{ id?: string }>).detail?.id
   const def = id ? SETTINGS_REGISTRY.get(id) : undefined
   if (!id || !def || def.scope === 'device') return
   const write: SettingWrite = {

@@ -96,7 +96,7 @@ export default function QuotesPage() {
       void qc.invalidateQueries({ queryKey: ['quotes'] })
     },
     // The form keeps its text: a quote that did not save must not be cleared away.
-    onError: (err) => reportWriteFailure(err, 'failure.what.quote'),
+    onError: (err) => reportWriteFailure(err, 'your quote'),
   })
 
   const toggleFavorite = useMutation({
@@ -105,7 +105,7 @@ export default function QuotesPage() {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['quotes'] }),
     onError: (err) => {
       // Refetching alone leaves the star looking flipped; say the change did not land.
-      reportWriteFailure(err, 'failure.what.favourite')
+      reportWriteFailure(err, 'that favourite')
       void qc.invalidateQueries({ queryKey: ['quotes'] })
     },
   })
@@ -125,20 +125,20 @@ export default function QuotesPage() {
     },
     onError: (err) => {
       // The editor stays open with the person's text: a failed edit must not close it.
-      reportWriteFailure(err, 'failure.what.edit')
+      reportWriteFailure(err, 'your edit')
     },
   })
 
   const setHidden = useMutation({
     mutationFn: (q: QuoteRow) => apiSend(`/api/quotes/${q.id}`, 'PUT', { hidden: !q.hidden }),
     onSettled: () => void qc.invalidateQueries({ queryKey: ['quotes'] }),
-    onError: (err) => reportWriteFailure(err, 'failure.what.change'),
+    onError: (err) => reportWriteFailure(err, 'that change'),
   })
 
   const removeQuote = useMutation({
     mutationFn: (q: QuoteRow) => apiSend(`/api/quotes/${q.id}`, 'DELETE'),
     onSettled: () => void qc.invalidateQueries({ queryKey: ['quotes'] }),
-    onError: (err) => reportWriteFailure(err, 'failure.what.deletion'),
+    onError: (err) => reportWriteFailure(err, 'that deletion'),
   })
 
   const startEdit = (q: QuoteRow) => {

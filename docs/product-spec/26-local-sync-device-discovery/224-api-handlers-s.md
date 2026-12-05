@@ -1,7 +1,5 @@
 # Device sync: API handlers S (sync, system dynamics, task by id, task attachments, task counters)
 
-**Status:** reachable - `apps/web/src/server/handlers/sync/route.ts` exists and the import graph reaches it; `apps/web/tests/tasks-readonly-routes-safety.test.ts` imports it; not driven in a browser.
-
 Grounded in `apps/web/src/server/handlers/{sync/route.ts,system-dynamics/route.ts,tasks/[id]/route.ts,tasks-attachments/[id]/route.ts,tasks-counters/[id]/route.ts}` (read this session).
 
 ### DISC-991 Sync route contract

@@ -1,7 +1,5 @@
 # 30.03 Arena card insights
 
-**Status:** reachable - `apps/web/src/server/handlers/arena/card/[id]/route.ts` exists and the import graph reaches it; `packages/core/tests/arena-nemesis.test.ts` imports it; not driven in a browser.
-
 Header: read at head of `docs/product-spec-1` (core files fetched at that ref). Template: `../00-entry-template.md`. This file covers the arena's per-card practice insight. Settlement and integrity are in 30.01 and 30.02. All of it derives from self-reported grades and never feeds the scheduler or the economy.
 
 ### ARN-301 Per-card stats are rebuilt from accepted grade logs

@@ -1,7 +1,5 @@
 # 27.72 A name that is also secret
 
-**Status:** reachable - `packages/core/src/sync-crypto.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
-
 A file's name leaks as much as its contents. These entries say what the vault encrypts about a name, what it keeps readable, and why.
 
 ### ENC-710 The name is encrypted and an index is not

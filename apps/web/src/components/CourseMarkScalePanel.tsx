@@ -60,7 +60,7 @@ const input =
 export function CourseMarkScalePanel({
   courseId,
   assignmentId = null,
-  locale,
+  locale = 'en',
 }: {
   courseId: number | null
   assignmentId?: number | null
@@ -252,7 +252,7 @@ export function CourseMarkScalePanel({
             {kind !== 'points'
               ? bands.map((band, index) => (
                   <div key={`${band.from}-${band.to}`} className="flex flex-wrap items-end gap-2">
-                    <label className="field-grow space-y-1 text-xs text-faint">
+                    <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
                       {t.t('l9.scale.label')}
                       <input
                         value={band.label}
@@ -368,7 +368,7 @@ export function CourseMarkScalePanel({
                       className={input}
                     />
                   </label>
-                  <label className="field-grow space-y-1 text-xs text-faint">
+                  <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
                     {t.t('l9.scale.label')}
                     <input
                       value={criterion.label}

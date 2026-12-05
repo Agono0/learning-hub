@@ -1,7 +1,5 @@
 # 05.43 Wiki paths and namespaces
 
-**Status:** reachable - `packages/core/src/knowledge/paths.ts` exists and the import graph reaches it; `packages/core/tests/note-paths.test.ts` imports it; not driven in a browser.
-
 Path style names such as projects/alpha/plan for notes, with namespace pages. Titles stay unique rules per KNW-001; paths are an added convention, not a folder tree.
 
 Research: `../research/logseq-inventory-02-queries.md`, `../research/obsidian-inventory-02-canvas.md`, `../research/roam-inventory-01-core-model.md` (page names). Behavior sources only.

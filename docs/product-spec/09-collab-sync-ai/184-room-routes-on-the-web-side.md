@@ -1,7 +1,5 @@
 # 09.184 Room routes on the web side
 
-**Status:** reachable - `apps/web/src/server/handlers/online/rooms/route.ts` exists and the import graph reaches it; `apps/web/tests/online-signing.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab by reading apps/web/src/server/handlers/online/rooms/route.ts and apps/web/src/server/online-signing.ts. The worker routes are in COL-1390 to COL-1395.
 
 ### COL-1870 Create body on the web route

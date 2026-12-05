@@ -1,7 +1,5 @@
 # Device & Sync Spec Entries - Web Lib G
 
-**Status:** reachable - `apps/web/src/lib/remote-leagues-actions.ts` exists and the import graph reaches it; `apps/web/tests/remote-leagues-actions.test.ts` imports it; not driven in a browser.
-
 Device-sync lane entries for local-sync and device-discovery concerns. Batch 153, file 2 of 3: apps/web/src/lib modules (remote-leagues-actions, remote-roster, search-kinds, shortcut-overrides, speech-text). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---
