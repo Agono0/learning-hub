@@ -26,6 +26,12 @@ import {
 } from '@/lib/database-view-drafts'
 import { DatabaseViewSettings } from './DatabaseViewSettings'
 import { databaseRequest, queryDatabaseDraft, databaseViewPayload } from '@/lib/databases-api'
+import {
+  mergeDuplicateGroup,
+  mergeSummaryLines,
+  undoMerge,
+  type MergeResponse,
+} from './merge-flow'
 import { DatabaseTimeline } from './DatabaseTimeline'
 import { DatabaseChart } from './DatabaseChart'
 import { DatabaseFeed } from './DatabaseFeed'
@@ -72,6 +78,10 @@ export function DatabaseWorkspace() {
     [loading, setLoading] = useState(false),
     [busy, setBusy] = useState(false)
   const [mergeGroups, setMergeGroups] = useState<DuplicateGroup[] | null>(null)
+  /** The receipt of the last merge, while the server still honours its undo. */
+  const [mergeUndo, setMergeUndo] = useState<string | null>(null)
+  /** A merge the server answered with a plan again: nothing was written, the panel stays open. */
+  const [mergeNotApplied, setMergeNotApplied] = useState(false)
   const [propertyType, setPropertyType] = useState<PropertyType>('text'),
     [propertyName, setPropertyName] = useState('')
   const [draft, setDraft] = useState<ViewDraft | null>(null),
@@ -199,22 +209,62 @@ export function DatabaseWorkspace() {
       setBusy(false)
     }
   }
-  /** Create a row, optionally already in a group (DBS-331); the title is asked first. */
+  /**
+   * Merge one duplicate group (DBS-469): the route only plans a merge until it gets the
+   * fingerprint its preview returned, so ask, show the preview's own record, then send it back.
+   */
   async function applyMerge(
     survivorId: string,
     absorbedIds: string[],
     picks: Record<string, string>,
   ) {
+    if (!id || !database) return
+    setBusy(true)
+    setError('')
+    setMergeNotApplied(false)
+    try {
+      const outcome = await mergeDuplicateGroup(
+        { survivorId, absorbedIds, picks },
+        (body) => databaseRequest<MergeResponse>(`databases/${id}/merge`, scope, 'POST', body),
+        (body, fingerprint) =>
+          databaseRequest<MergeResponse>(`databases/${id}/merge`, scope, 'POST', {
+            ...body,
+            fingerprint,
+          }),
+        (preview) =>
+          ask({
+            title: t('database.merge.title'),
+            description: mergeSummaryLines(preview.record, database).join(' · '),
+            confirmLabel: t('database.merge.apply'),
+            cancelLabel: t('database.merge.close'),
+          }),
+      )
+      if (outcome.status === 'declined') return
+      if (outcome.status === 'not_committed') {
+        // Nothing was written. Keep the panel open and say so, rather than closing over a merge
+        // that did not happen - the shape of the bug this branch is fixing.
+        setMergeNotApplied(true)
+        return
+      }
+      setMergeGroups(null)
+      setMergeUndo(outcome.result.undoToken)
+      setRevision((n) => n + 1)
+    } catch (failure) {
+      setError(writeFailureText(failure, 'that change'))
+    } finally {
+      setBusy(false)
+    }
+  }
+  /** Reverse the last merge while its receipt lives on the server. */
+  async function undoLastMerge(token: string) {
     if (!id) return
     setBusy(true)
     setError('')
     try {
-      await databaseRequest(`databases/${id}/merge`, scope, 'POST', {
-        survivorId,
-        absorbedIds,
-        picks,
-      })
-      setMergeGroups(null)
+      await undoMerge(token, (body) =>
+        databaseRequest(`databases/${id}/merge`, scope, 'POST', body),
+      )
+      setMergeUndo(null)
       setRevision((n) => n + 1)
     } catch (failure) {
       setError(writeFailureText(failure, 'that change'))
@@ -610,11 +660,27 @@ export function DatabaseWorkspace() {
               </span>
             </div>
           )}
+          {mergeUndo && (
+            <div
+              role="status"
+              className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-neutral-300 p-3 text-sm dark:border-neutral-600"
+            >
+              <button
+                type="button"
+                className={control}
+                disabled={busy}
+                onClick={() => void undoLastMerge(mergeUndo)}
+              >
+                {t('database.bulk.undo')}
+              </button>
+            </div>
+          )}
           {mergeGroups && database && (
             <DatabaseMergePanel
               state={database}
               groups={mergeGroups}
               busy={busy}
+              notApplied={mergeNotApplied}
               t={t}
               onClose={() => setMergeGroups(null)}
               onMerge={(survivorId, absorbedIds, picks) =>
