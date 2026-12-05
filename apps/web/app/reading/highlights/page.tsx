@@ -1,6 +1,5 @@
 'use client'
 import React from 'react'
-import Link from 'next/link'
 import { HighlightList } from '@/components/reading/HighlightList'
 import { HighlightPalette } from '@/components/reading/HighlightPalette'
 import { ResurfacePanel } from '@/components/reading/ResurfacePanel'
@@ -13,7 +12,7 @@ import '../reading-lane-catalogs'
 /**
  * /reading/highlights: every highlight in one place, with filters, bulk actions, export and search.
  *
- * The page's own frame (breadcrumb, title, palette names) reads the catalog like the panels under it:
+ * The page's own frame (title, subtitle, palette names) reads the catalog like the panels under it:
  * before S5-RV5y the frame was English literals, so an Arabic reader got an Arabic list under an
  * English heading and English colour names.
  */
@@ -29,11 +28,6 @@ export default function HighlightsPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 pt-8 pb-28 sm:px-6">
       <ReadingSubNav current="/reading/highlights" />
-      <p className="mb-2 text-sm">
-        <Link href="/reading" className="underline">
-          {t('s5rv5y.hl.breadcrumb')}
-        </Link>
-      </p>
       <h1 className="mb-1 text-3xl font-semibold">{t('s5rv5y.hl.title')}</h1>
       <p className="mb-4 text-sm text-tertiary">{t('s5rv5y.hl.subtitle')}</p>
       <HighlightPalette colors={colors} names={names} onMeaning={setMeaning} className="mb-4" />

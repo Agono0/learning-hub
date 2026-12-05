@@ -1,5 +1,7 @@
 # Local Sync Spec Entries - Pages and Exercises
 
+**Status:** reachable - `apps/web/app/debate/page.tsx` exists and the import graph reaches it; `apps/web/tests/debate-page.test.ts` imports it; not driven in a browser.
+
 Local-sync and device-discovery entries for the local-sync lane. Batch 167, file 3 of 3: the remaining app pages (debate, representations, self-explanation) and the ui/exercises module. Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

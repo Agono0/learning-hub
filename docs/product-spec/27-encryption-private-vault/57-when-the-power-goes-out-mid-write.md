@@ -1,5 +1,7 @@
 # 27.57 When the power goes out mid write
 
+**Status:** reachable - `packages/core/src/link-index/recovery.ts` exists and the import graph reaches it; `packages/core/tests/index-recovery.test.ts` imports it; not driven in a browser.
+
 A device can die between two writes. These entries say how the local store stays readable, what a torn write leaves behind, and how the vault repairs itself.
 
 ### ENC-560 Every local write goes through a journal

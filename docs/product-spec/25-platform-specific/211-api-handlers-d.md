@@ -1,5 +1,7 @@
 # Platform: API handlers D (collaborative, commitments, complex problem solving, context variability, contrasting)
 
+**Status:** reachable - `apps/web/src/server/handlers/collaborative/route.ts` exists and the import graph reaches it; `apps/web/tests/contrasting-route.test.ts` imports it; not driven in a browser.
+
 Grounded in `apps/web/src/server/handlers/{collaborative/route.ts,commitments/route.ts,complex-problem-solving/route.ts,context-variability/route.ts,contrasting/route.ts}` (read this session).
 
 ### PLAT-1465 Collaborative route contract

@@ -1,5 +1,7 @@
 # 20.48 Reciprocal peer turn and deck
 
+**Status:** reachable - `packages/core/src/reciprocal-teaching/reciprocal-engine.ts` exists and the import graph reaches it; `packages/core/tests/reciprocal-engine.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Grounded in `packages/core/src/reciprocal-teaching/reciprocal-engine.ts` lines 596 to 733 (peer turn builder and deck generator), read in full. The scoring part of this file is covered in 20.47. Passages in `content.ts` were not read and tests were not run. Findings: the peer turn is a fixed template and always labelled interactive; empty stem, misconception or prediction lists fell through to an undefined read and now fall back to a plain question; deck card ids repeat for every session of one passage; initial stability depends on how well the talk scored, not on how well the learner remembers; the cards use only the first misconception and the first prediction; the scheduler hand off was not read.
 
 ### LMS-377 Peer role choice

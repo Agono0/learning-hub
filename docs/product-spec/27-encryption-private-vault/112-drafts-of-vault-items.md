@@ -1,5 +1,7 @@
 # 27.112 Drafts of vault items
 
+**Status:** reachable - `apps/web/src/lib/private-vault-controller.ts` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
+
 A draft is written before it is saved, and it can hold a secret. These entries say where drafts live and when they go.
 
 ### ENC-1092 A draft is encrypted from the first key

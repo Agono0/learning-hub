@@ -1,5 +1,7 @@
 # 04.16 Favorites, recents and pins
 
+**Status:** reachable - `apps/web/src/components/AppShell.tsx` exists and the import graph reaches it; `packages/core/tests/switch-rank.test.ts` imports it; not driven in a browser.
+
 Short lists that bring a person back to pages: favorites, recents, pinned pages in a space, and the quick switch list. PGS-085 owns the navigation model and PGS-087 history; this file owns the list rules, limits, ordering and cleanup.
 
 Research: `../research/notion-inventory-02-blocks.md` (sidebar sections), `../research/obsidian-inventory-17-mobile.md` (recent files), `../research/capacities-inventory-01-core-model.md` (pinned objects). Behavior sources only.
