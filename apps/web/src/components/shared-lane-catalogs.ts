@@ -61,6 +61,7 @@ import { en as en_remedial_panel } from '@learning-hub/core/i18n/catalogs/lanes/
 import { en as en_t7_ambient_resurface } from '@learning-hub/core/i18n/catalogs/lanes/t7-ambient-resurface'
 import { en as en_transport_panel } from '@learning-hub/core/i18n/catalogs/lanes/transport-panel'
 import { en as en_a15_route_focus } from '@learning-hub/core/i18n/catalogs/lanes/a15-route-focus'
+import { en as en_a17_route_planner } from '@learning-hub/core/i18n/catalogs/lanes/a17-route-planner'
 import { en as en_editor_prefs_S6_C } from '@learning-hub/core/i18n/catalogs/lanes/editor-prefs-S6-C'
 import { en as en_l10a_arena_economy } from '@learning-hub/core/i18n/catalogs/lanes/l10a-arena-economy'
 import { en as en_l11b_print } from '@learning-hub/core/i18n/catalogs/lanes/l11b-print'
@@ -130,6 +131,7 @@ registerLaneCatalogs({
   't7-ambient-resurface': en_t7_ambient_resurface,
   'transport-panel': en_transport_panel,
   'a15-route-focus': en_a15_route_focus,
+  'a17-route-planner': en_a17_route_planner,
   'editor-prefs-S6-C': en_editor_prefs_S6_C,
   'l10a-arena-economy': en_l10a_arena_economy,
   'l11b-print': en_l11b_print,
