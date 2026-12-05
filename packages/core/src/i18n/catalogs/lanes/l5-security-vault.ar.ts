@@ -614,6 +614,9 @@ export const ar: Record<string, string> = {
   'telemetry.nav': 'القياسات',
   'telemetry.error.title': 'تعذّرت قراءة السياسة',
   'telemetry.error.body': 'أعد المحاولة بعد قليل. لم يُرسل شيء في الأثناء.',
+  'residency.noWorkspace.title': 'لا مساحة عمل على هذا الجهاز بعد',
+  'residency.noWorkspace.body':
+    'يُختار موقع تخزين البيانات عند إنشاء مساحة العمل. أنشئ واحدة لتختار أين يعيش محتواها.',
   'residency.error.title': 'تعذّرت قراءة المنطقة',
   'residency.error.body': 'أعد المحاولة بعد قليل. لم يتغير شيء في المساحة.',
   'residency.create.open': 'مساحة جديدة',
