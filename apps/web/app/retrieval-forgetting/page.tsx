@@ -6,7 +6,7 @@
  * look suppressed, why, and how to rescue them. Data flows through
  * @/lib/transport only; nothing here changes a card or a schedule.
  */
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { z } from 'zod'
 import { ShieldAlert } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -78,26 +78,33 @@ export default function RetrievalForgettingPage() {
   // error page as body text. LoadFailure classifies the error and never echoes it.
   const [loadError, setLoadError] = useState<unknown>(null)
 
+  // Each load takes a generation; a response that is no longer the newest is dropped, so two quick
+  // filter changes cannot leave the report describing a different window than the control shows.
+  const generation = useRef(0)
+
   const load = useCallback(async () => {
+    const gen = ++generation.current
     setBusy(true)
     try {
-      const res = await apiGet<AuditResponse>(API, {
+      const next = await apiGet<AuditResponse>(API, {
         windowDays,
         deckId: deckId === '' ? undefined : deckId,
       })
-      if (!auditResponseSchema.safeParse(res).success) {
+      if (gen !== generation.current) return
+      if (!auditResponseSchema.safeParse(next).success) {
         // A body the page cannot read is a failed load, not an empty audit: the reader sees the
         // retry this page already offers instead of a blank guard.
         setData(null)
         setLoadError(new Error('The audit body was not the shape this page reads.'))
         return
       }
-      setData(res)
+      setData(next)
       setLoadError(null)
     } catch (e) {
+      if (gen !== generation.current) return
       setLoadError(e)
     } finally {
-      setBusy(false)
+      if (gen === generation.current) setBusy(false)
     }
   }, [windowDays, deckId])
 
