@@ -935,7 +935,12 @@ describe('/api/curriculum/exam/simulator', () => {
       expect(data.words.some((w: { normalized: string }) => w.normalized === 'synaptic')).toBe(true)
       expect(data.coverageAnalysis).toBeDefined()
       expect(typeof data.coverageAnalysis.coveragePercent).toBe('number')
-      expect(['optimal', 'frustration', 'effortless']).toContain(data.coverageAnalysis.zone)
+      // Four zones, not three: `CoverageZone` (`packages/core/src/exposure.ts:16`) is
+      // optimal | frustration | effortless | too_short, and the sample analyzed here is five
+      // words, under `minTokens`, so `too_short` is the honest answer for it.
+      expect(['optimal', 'frustration', 'effortless', 'too_short']).toContain(
+        data.coverageAnalysis.zone,
+      )
     })
 
     it('promotes an encountered ambient word into an active flashcard', async () => {
