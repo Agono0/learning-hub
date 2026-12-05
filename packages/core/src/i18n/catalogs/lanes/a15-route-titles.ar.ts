@@ -1,4 +1,5 @@
 export const ar: Record<string, string> = {
+  'route.title.card-schedule': 'جدول البطاقات',
   'route.title.blueprints': 'المخططات',
   'route.title.categorization': 'التصنيف',
   'route.title.course-authoring': 'تأليف المقررات',

@@ -1,5 +1,7 @@
 # 13.1042 Onboarding skip link wording (detailed entries)
 
+**Status:** reachable - `apps/web/app/settings/sections/OnboardingTipsSection.tsx` exists and the import graph reaches it; `packages/core/tests/tips-prefs.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 7921cd2. Template: `../00-entry-template.md`. Entry ids: LOB-001+.
 
 This file details the LOB block: how the skip action of the onboarding tips is named. The "skip link" here is the Skip or Later button on an onboarding tip card (`ArenaCoachMarks`), not the keyboard bypass link that jumps to the main content (`apps/web/src/ui/SkipLink.tsx`, WCAG 2.4.1, spec 16.80), which has no wording setting. Every entry follows the entry template.

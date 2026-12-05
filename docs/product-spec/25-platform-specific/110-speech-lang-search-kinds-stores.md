@@ -1,5 +1,7 @@
 # Speech language, search kinds, and device-local stores
 
+**Status:** reachable - `apps/web/src/lib/channel-subscriptions-storage.ts` exists and the import graph reaches it; `apps/web/tests/channel-subscriptions-storage.test.ts` imports it; not driven in a browser.
+
 Grounded in `apps/web/src/lib/{speech-text,search-kinds,task-trash,recent-searches,channel-subscriptions-storage}.ts` (read this session).
 
 ### PLAT-966 Script-aware speech language detection

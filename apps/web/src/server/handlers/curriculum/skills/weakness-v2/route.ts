@@ -234,8 +234,10 @@ export const POST = withRoute(async (req: Request) => {
       }
     }
 
-    // Suspend the original leech card so it stops accumulating lapses and drops off the radar
-    if (body.originalCardId) {
+    // Suspend the original leech card so it stops accumulating lapses and drops off the radar.
+    // Only when the split actually replaced it: every candidate can be a duplicate, and
+    // suspending on an empty `fresh` removes the card and puts nothing in its place.
+    if (body.originalCardId && fresh.length > 0) {
       tx.update(cards).set({ suspended: true }).where(eq(cards.id, body.originalCardId)).run()
     }
   })

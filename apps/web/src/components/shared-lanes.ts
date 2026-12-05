@@ -61,6 +61,7 @@ export const SHARED_COMPONENT_LANES = [
   'onboarding-tips-S6-G',
   'release-readiness',
   'reliability-panel',
+  'tch-teaching',
   'remedial-panel',
   's39-settings-states',
   's4-ar-studios',

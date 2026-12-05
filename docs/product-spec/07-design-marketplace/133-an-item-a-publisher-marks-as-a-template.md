@@ -1,5 +1,7 @@
 # 07.133 Design marketplace: an item a publisher marks as a template
 
+**Status:** reachable - `packages/core/src/online/index.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Items are shaped by `communityItemSchema` in `packages/core/src/online/index.ts` and installed through MKT-9300. A page's own template gallery is DSG-9800 and a copied page is DSG-13100.
 
 ### MKT-13300 A publisher marks an item as a template

@@ -1,5 +1,7 @@
 # 05.57 Link counters on notes
 
+**Status:** reachable - `packages/core/src/knowledge/counts.ts` exists and the import graph reaches it; `packages/core/tests/link-counts.test.ts` imports it; not driven in a browser.
+
 Small counts of incoming and outgoing links shown in lists and headers.
 
 Research: `../research/obsidian-inventory-04-graph.md`. Behavior sources only.

@@ -2,9 +2,16 @@
  * Accommodations (LMS-169 to LMS-175). GET gives a learner their own line and nothing else, and a
  * teacher the course grants with a count and the term review. POST grants, withdraws, decides a
  * review, hides the learner's own line or asks for a review.
+ *
+ * The two POST actions that are staff work - granting, withdrawing and deciding a review - check
+ * the staff capability before they run, the same way the staff view of GET does. The two that are
+ * a learner's own - asking for a review and hiding a line - are allowed for a caller who is not
+ * staff only when the row or the named learner is the caller's own account. The acting account is
+ * the verified principal: `readCourseJson` rewrites the actor fields to it and refuses a mismatch.
  */
 import { z } from 'zod'
 import {
+  accommodationById,
   accommodationsOf,
   decideReview,
   grantAccommodation,
@@ -108,6 +115,10 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  // Who is acting, resolved from the request's credentials before any of the body is read. The
+  // role comes from the capability the principal holds, never from a field (curriculum-identity).
+  const actor = await courseActor(req)
+  const staff = actor.role === 'publisher'
   const body = await readCourseJson(req, bodySchema)
   const fail = (error: { code: string; detail?: string }) =>
     Response.json(
@@ -116,6 +127,8 @@ export const POST = withRoute(async (req: Request) => {
     )
   switch (body.action) {
     case 'grant': {
+      // A grant changes what a learner is allowed in an assessment. Only course staff may write one.
+      if (!staff) return authorityRefusal('Granting an accommodation')
       const res = grantAccommodation({
         courseId: body.courseId,
         userId: body.userId,
@@ -127,22 +140,33 @@ export const POST = withRoute(async (req: Request) => {
       return res.ok ? Response.json({ ok: true, accommodations: res.accommodations }) : fail(res)
     }
     case 'withdraw': {
+      if (!staff) return authorityRefusal('Withdrawing an accommodation')
       const res = withdrawAccommodation(body.accommodationId)
       return res.ok ? Response.json({ ok: true, accommodations: res.accommodations }) : fail(res)
     }
     case 'review': {
+      if (!staff) return authorityRefusal('Deciding an accommodation review')
       const item = decideReview(body.reviewId, body.decision, body.reviewerId)
       return item
         ? Response.json({ ok: true, item })
         : Response.json({ ok: false, error: 'not_found' }, { status: 404 })
     }
     case 'request': {
+      // A learner asks for a review of their own line; staff may ask on anyone's behalf.
+      if (!staff && body.userId !== actor.actorId)
+        return authorityRefusal('Asking for a review of another learner')
       const item = requestReview(body.courseId, body.userId)
       return item
         ? Response.json({ ok: true, item })
         : Response.json({ ok: false, error: 'not_found' }, { status: 404 })
     }
     case 'hide': {
+      // Hiding changes only how the line is shown, but it is still the learner's own line.
+      if (!staff) {
+        const row = accommodationById(body.accommodationId)
+        if (!row || row.userId !== actor.actorId)
+          return authorityRefusal("Hiding another learner's line")
+      }
       const rows = setLearnerHidden(body.accommodationId, body.hidden)
       return rows
         ? Response.json({ ok: true, accommodations: rows })

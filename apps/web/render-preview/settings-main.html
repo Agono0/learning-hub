@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>settings harness, main page</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // ?lang=ar seeds the stored locale the way the app does (JSON in 'language.locale');
+      // without it the device keeps the registry default, English.
+      const q = new URLSearchParams(location.search)
+      if (q.get('lang') === 'ar') localStorage.setItem('language.locale', JSON.stringify('ar'))
+      else localStorage.removeItem('language.locale')
+      // No hub is running, so every API call answers 503 and each section shows its own
+      // unreachable/empty state. The Appearance rows read device settings, not the hub.
+      window.__fetchLog = []
+      window.fetch = async function (url) {
+        window.__fetchLog.push(String(url))
+        return {
+          ok: false,
+          status: 503,
+          headers: { get: () => 'application/json' },
+          json: async () => ({ error: 'unavailable' }),
+          text: async () => '{"error":"unavailable"}',
+        }
+      }
+    </script>
+    <script src="settings-main-bundle.js"></script>
+  </body>
+</html>

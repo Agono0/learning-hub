@@ -1,5 +1,7 @@
 # Platform: core modules O (interference, interleaving, journal, knowledge graph, knowledge space)
 
+**Status:** reachable - `packages/core/src/interleaving/index.ts` exists and the import graph reaches it; `packages/core/tests/elo-xp-journal.test.ts` imports it; not driven in a browser.
+
 Grounded in `packages/core/src/{interference/index.ts,interleaving/index.ts,journal.ts,knowledge-graph/index.ts,knowledge-space/index.ts}` (read this session).
 
 ### PLAT-1640 Interference domain contract

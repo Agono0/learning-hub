@@ -1,5 +1,7 @@
 # Device & Sync Spec Entries - Web Lib H
 
+**Status:** reachable - `apps/web/src/lib/speech.ts` exists and the import graph reaches it; `apps/web/tests/stt-client.test.ts` imports it; not driven in a browser.
+
 Device-sync lane entries for local-sync and device-discovery concerns. Batch 153, file 3 of 3: apps/web/src/lib modules (speech, stt-client, task-trash, task-view-settings, telemetry). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

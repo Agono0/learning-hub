@@ -1,5 +1,7 @@
 # 06.194 Page designer: a checklist a guest ticks
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A checklist inside a block is 06.97 and the three access states are DSG-4200. Checklist state is stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-19400 A checklist a guest ticks

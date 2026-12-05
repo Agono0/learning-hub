@@ -19,6 +19,7 @@ import { workContextTotals } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, IconButton, SelectField, Skeleton, TextArea, TextField } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { Markdown } from '@/ui/Markdown'
 import { cx } from '@/ui/cx'
 import {
@@ -148,25 +149,25 @@ function ProjectDetailPageInner() {
     mutationFn: (body: Record<string, unknown>) =>
       apiSend(`/api/tasks-projects/${projectId}`, 'PATCH', body),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const duplicateM = useMutation({
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}/duplicate`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const archiveM = useMutation({
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}/archive`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const restoreM = useMutation({
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}/restore`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const deleteM = useMutation({
@@ -175,7 +176,7 @@ function ProjectDetailPageInner() {
       invalidate()
       router.push('/tasks/projects')
     },
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const tasks = tasksQ.data?.tasks ?? []
@@ -184,9 +185,23 @@ function ProjectDetailPageInner() {
   const openCount = tasks.filter((task) => !task.isDone && !task.wonthado).length
 
   const loading = projectQ.isLoading
+  const failed =
+    projectId > 0 && !projectQ.isLoading && projectQ.data === undefined && projectQ.error !== null
   const missing =
     projectId <= 0 ||
-    (!projectQ.isLoading && projectQ.data === undefined && projectQ.error !== null)
+    (!projectQ.isLoading && projectQ.data === undefined && projectQ.error === null)
+
+  if (failed) {
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
+        <LocalizedLoadFailure
+          error={projectQ.error}
+          what={t('s4.failure.what.projects')}
+          onRetry={() => void projectQ.refetch()}
+        />
+      </div>
+    )
+  }
 
   if (missing) {
     return (

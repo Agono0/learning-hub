@@ -1,5 +1,7 @@
 # 08.35 Ambient focus: rules for authoring scenes and sound packs
 
+**Status:** reachable - `apps/web/src/lib/audio-graph.ts` exists and the import graph reaches it; `packages/core/tests/pack-audio-rules.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts`, `apps/web/src/lib/audio-graph.ts` and `apps/web/src/lib/plugins.ts`. Everything below is our design unless a Sources line says otherwise. These rules govern packs a publisher submits, and they are checked at review rather than trusted.
 
 ### AMB-3300 What a pack must declare

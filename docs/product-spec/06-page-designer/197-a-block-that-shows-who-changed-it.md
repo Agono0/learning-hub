@@ -1,5 +1,7 @@
 # 06.197 Page designer: a block that shows who changed it last
 
+**Status:** reachable - `apps/web/src/lib/query-keys.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Blocks and their history are stored through `packages/db/src/repos/canvas.ts`. What the history records is DSG-2200 and the access states are DSG-4200.
 
 ### DSG-19700 A block that shows who changed it last

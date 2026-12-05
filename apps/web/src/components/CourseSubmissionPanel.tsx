@@ -95,7 +95,7 @@ export function ReceiptCard({ receipt, t }: { receipt: ReceiptView; t: Translato
 
 export function CourseSubmissionPanel({
   assignmentId,
-  locale = 'en',
+  locale,
 }: {
   assignmentId: number | null
   locale?: string

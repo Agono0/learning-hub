@@ -1,5 +1,7 @@
 # 04.87 State and error detail for search scope, ranking and sorting, large workspace budgets and result actions
 
+**Status:** reachable - `packages/db/src/repos/search.ts` exists and the import graph reaches it; `packages/db/tests/search-scoped.test.ts` imports it; not driven in a browser.
+
 Per state and per error detail that deepens PGS-204, PGS-205, PGS-206 and PGS-207. Where this file and a parent differ, this file governs and the parent is the summary.
 
 Research: `../research/obsidian-inventory-08-search.md`. Behavior sources only.

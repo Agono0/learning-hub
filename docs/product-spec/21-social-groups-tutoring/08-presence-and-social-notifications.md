@@ -1,5 +1,7 @@
 # 21.8 Presence, invitations and social notifications
 
+**Status:** reachable - `packages/core/src/leagues/invites.ts` exists and the import graph reaches it; `packages/core/tests/online-presence-room-code.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on SOC-101..708 and PLN-140..146. Grounded in `packages/core/src/online/index.ts` (room codes of six characters from an alphabet without 0, 1, I, L and O, the 500 character room message cap, the participant verified flag) and `packages/core/src/leagues/invites.ts` (invite lifetime 60 seconds to 7 days, 20 uses, 5 active, a 7 day tombstone, 1000 stored, digest only). Presence here means what the app states about who is around, and it is deliberately narrow.
 
 ### SOC-801 Presence: what the app says about who is here

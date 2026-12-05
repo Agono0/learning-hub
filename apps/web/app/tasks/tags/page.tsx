@@ -79,13 +79,13 @@ export default function TagsPage() {
       setName('')
       invalidate()
     },
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const deleteM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks-tags/${id}`, 'DELETE'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const tags = tagsQ.data?.tags ?? []
@@ -133,9 +133,15 @@ export default function TagsPage() {
       </header>
 
       {tagsQ.error !== null && (
-        <p role="alert" className="mb-4 text-sm text-danger-text">
-          Tags could not be loaded — try again.
-        </p>
+        <div
+          role="alert"
+          className="mb-4 flex flex-wrap items-center gap-2 text-sm text-danger-text"
+        >
+          <span>Tags could not be loaded — try again.</span>
+          <Button variant="secondary" onClick={() => void tagsQ.refetch()}>
+            Try again
+          </Button>
+        </div>
       )}
 
       <SectionHeader icon={TagsIcon} title="New tag" />
@@ -192,7 +198,7 @@ export default function TagsPage() {
             </li>
           ))}
         </ul>
-      ) : tags.length === 0 ? (
+      ) : tags.length === 0 && tagsQ.error === null ? (
         <EmptyState icon={<TagsIcon className="size-8" aria-hidden />} title="No tags yet">
           Create one above, or type <code>#name</code> straight into the Tasks page add-bar — tags
           color-code tasks and power the filters below.

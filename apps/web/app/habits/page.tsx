@@ -108,12 +108,12 @@ export default function HabitsPage() {
       void qc.invalidateQueries({ queryKey: ['habits'] })
     },
     onError: (e) => {
-      setFormError(writeFailureText(e, 'that change'))
+      setFormError(writeFailureText(e, 'failure.what.change'))
     },
   })
 
   const checkin = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your habit'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.habit'),
     mutationFn: (habitId: number) =>
       apiSend<{ alreadyDone: boolean }>('/api/habits/checkin', 'POST', {
         habitId,
@@ -151,7 +151,7 @@ export default function HabitsPage() {
   })
 
   const removeHabit = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your habit'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.habit'),
     mutationFn: (habitId: number) => apiSend(`/api/habits/${habitId}`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['habits'] }),
   })
@@ -200,7 +200,7 @@ export default function HabitsPage() {
           </div>
         ) : habitsQ.isError ? (
           <Callout tone="danger" title="Couldn't load habits">
-            {loadFailureText(habitsQ.error, 'your habits')}
+            {loadFailureText(habitsQ.error, 'failure.what.habits')}
           </Callout>
         ) : habits.length === 0 ? (
           <EmptyState
