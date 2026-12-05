@@ -241,12 +241,20 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     // A page that is not live yet costs one of the plan's published pages; re-publishing or changing
     // a setting does not (USE-001 rule 8). The level is the live row count in this request, so the
     // check is exact before any meter row exists.
-    if (!input.regenerate && (!previous || publishStatus(previous, now) !== 'live')) {
+    // Children that publish with this page each cost one as well: every descendant the loop below
+    // writes that is not live yet, counted from the same rows, so the check is exact for the write.
+    const liveBefore = new Set(listLivePublishedPages(workspaceId, now).map((row) => row.pageId))
+    const pageCost =
+      !input.regenerate && (!previous || publishStatus(previous, now) !== 'live') ? 1 : 0
+    const childCost = plan.record.includeChildren
+      ? descendantsOf(workspaceId, pageId).filter((childId) => !liveBefore.has(childId)).length
+      : 0
+    if (pageCost + childCost > 0) {
       guardHostedWrite({
         workspaceId,
         limitKey: 'published_pages',
         usage: publishedPageLevel(workspaceId, now),
-        pending: 1,
+        pending: pageCost + childCost,
         now: new Date(now).toISOString(),
       })
     }
