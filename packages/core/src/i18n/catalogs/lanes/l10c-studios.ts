@@ -536,4 +536,21 @@ export const en: Record<string, string> = {
   'studios.quickhud.capturePlaceholder': 'Capture quick thought, note, or fact…',
   'studios.quickhud.sourcePlaceholder': 'Source URL (optional)',
   'studios.quickhud.searchPlaceholder': 'Search cards by meaning or concept…',
+
+  // ---- Onboarding wizard ----
+  'studios.onboarding.skip': 'Skip setup',
+  'studios.onboarding.intro':
+    'Tell the app how you learn — the scheduler, daily quests, and focus blocks tune themselves around your answer. Everything stays editable in Settings.',
+  'studios.onboarding.courses':
+    'Pick optional starter courses so you can try lessons, exercises, and FSRS flashcards right away (100% offline, removable anytime).',
+  'studios.onboarding.quotes': '70+ curated study quotes',
+  'studios.onboarding.memoryTables': 'Major/PAO memory tables',
+  'studios.onboarding.bringContent': 'Already have content? Bring it in.',
+  'studios.onboarding.aiOptional': 'AI is optional (Manual Mode + Free Tiers built in)',
+  'studios.onboarding.searchAll':
+    'Search instantly across all notes, cards, lessons, highlights, and pages.',
+  'studios.onboarding.firstReview': 'Your first review is waiting',
+  'studios.onboarding.flashcardReview': 'flashcard review',
+  'studios.onboarding.welcome': 'Welcome to Learning HUB',
+  'studios.onboarding.profileLabel': 'How to set your profile',
 }

@@ -510,4 +510,21 @@ export const ar: Record<string, string> = {
   'studios.quickhud.capturePlaceholder': 'التقط فكرة أو ملاحظة أو حقيقة سريعة…',
   'studios.quickhud.sourcePlaceholder': 'رابط المصدر (اختياري)',
   'studios.quickhud.searchPlaceholder': 'ابحث في البطاقات بالمعنى أو المفهوم…',
+
+  // ---- Onboarding wizard ----
+  'studios.onboarding.skip': 'تخطَّ الإعداد',
+  'studios.onboarding.intro':
+    'أخبر التطبيق كيف تتعلّم — يضبط المجدول والمهام اليومية وكتل التركيز نفسها حول إجابتك. يبقى كل شيء قابلًا للتعديل في الإعدادات.',
+  'studios.onboarding.courses':
+    'اختر دورات بداية اختيارية لتجرّب الدروس والتمارين وبطاقات ⁨FSRS⁩ فورًا (تعمل دون اتصال بالكامل، وقابلة للإزالة في أي وقت).',
+  'studios.onboarding.quotes': 'أكثر من ٧٠ اقتباسًا دراسيًا مختارًا',
+  'studios.onboarding.memoryTables': 'جداول ذاكرة ⁨Major/PAO⁩',
+  'studios.onboarding.bringContent': 'لديك محتوى بالفعل؟ أحضره.',
+  'studios.onboarding.aiOptional': 'الذكاء الاصطناعي اختياري (الوضع اليدوي والخطط المجانية مدمجان)',
+  'studios.onboarding.searchAll':
+    'ابحث فورًا في كل الملاحظات والبطاقات والدروس والتظليلات والصفحات.',
+  'studios.onboarding.firstReview': 'مراجعتك الأولى في انتظارك',
+  'studios.onboarding.flashcardReview': 'مراجعة البطاقات',
+  'studios.onboarding.welcome': 'مرحبًا بك في ⁨Learning HUB⁩',
+  'studios.onboarding.profileLabel': 'كيف تضبط ملفك',
 }
