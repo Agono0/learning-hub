@@ -18,12 +18,16 @@ export const APP_SHELL_LANES = [
   'a6f-focus-goal',
   'bulk-share-S6-U',
   'c1-capture-intake',
+<<<<<<< HEAD
   'c4-focus-scene',
   'failure-what',
   'foc-block-start',
   'foc-phone',
   'foc-room',
   'foc-week',
+=======
+  'failure-what',
+>>>>>>> origin/p3444
   'interference-page',
   'l3-designer-settings',
   'l3-page-designer-layout',

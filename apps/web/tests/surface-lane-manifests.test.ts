@@ -161,6 +161,8 @@ describe('the surface lane manifests', () => {
     for (const file of scanned) {
       if (file.startsWith(SERVER_ONLY + sep)) continue
       if (owner(file)) continue
+      // A test asserts on a translated string and renders nothing, so it has no surface to name.
+      if (relative(WEB, file).split(sep)[0] === 'tests') continue
       const text = readFileSync(file, 'utf8')
       for (const pattern of CALLS) {
         for (const match of text.matchAll(pattern)) {

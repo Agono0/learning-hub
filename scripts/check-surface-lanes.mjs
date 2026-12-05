@@ -33,7 +33,7 @@
  *   (run through tsx: npm run check:surface-lanes)
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { basename, dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { LEGACY_EN } from '../packages/core/src/i18n/catalogs/en.ts'
 import { EAGER_LANE_TAGS } from '../packages/core/src/i18n/catalogs/registry.ts'
@@ -154,6 +154,9 @@ for (const file of files) {
       if (!KEY.test(key) || !allLaneKeys.has(key)) continue
       checked++
       if (!dir) {
+        // A test under apps/web/tests asserts on a translated string; it renders nothing, so it has
+        // no surface and no manifest to name. A colocated test still belongs to its surface above.
+        if (relative('.', file).split(sep).slice(0, 3).join('/') === 'apps/web/tests') continue
         // A directory that paints a lane key and holds no manifest: nothing loads that lane for it.
         if (!eager.has(key) && !legacy.has(key)) add('orphan', file, key, keyToLanes(key).join(','))
         continue
