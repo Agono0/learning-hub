@@ -60,6 +60,7 @@ export const MEMBERS = [
   'check:anonymous-refusal',
   'check:scope-order',
   'check:numbers',
+  'check:plural-args',
   'check:arabic',
   'check:client-graph',
   'check:shim-exports',
