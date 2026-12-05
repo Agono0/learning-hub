@@ -102,6 +102,39 @@ export const en: Record<string, string> = {
   'l7.tab.webhooks': 'Webhooks',
   'l7.tab.keys': 'API keys',
   'l7.common.loading': 'Loading',
+  'l7.forms.embed.title': 'Embed this form',
+  'l7.forms.embed.fileUpload':
+    "This form collects file uploads, so embedding is off: the upload permission prompt is unreliable inside a frame on someone else's site.",
+  'l7.forms.embed.who.title': 'Who may embed',
+  'l7.forms.embed.mode.label': 'Embedding',
+  'l7.forms.embed.mode.hint':
+    "The app itself never allows framing; only the published form's embed page does, and only for the origins you name.",
+  'l7.forms.embed.mode.restricted': 'Only the origins I list',
+  'l7.forms.embed.mode.anyone': 'Anyone over HTTPS',
+  'l7.forms.embed.origins.label': 'Allowed origins, one per line',
+  'l7.forms.embed.origins.hint':
+    'An origin is a scheme and a host only: no path, no wildcard. An empty list means nobody may embed, and no snippet is offered.',
+  'l7.forms.embed.save': 'Save embed settings',
+  'l7.forms.embed.saving': 'Saving…',
+  'l7.forms.embed.saved': 'Saved. The change takes effect on the next load of the embedded page.',
+  'l7.forms.embed.snippet.title': 'The snippet',
+  'l7.forms.embed.snippet.body':
+    'Paste this into a page on an allowed origin. On any other site the frame refuses to load. The snippet carries no key and no token; the form is public or it is not embeddable.',
+  'l7.forms.embed.snippet.emptyList': 'List at least one origin to get the embed snippet.',
+  'l7.forms.embed.copy': 'Copy snippet',
+  'l7.forms.embed.copyQuestion': 'Copy this question',
+  'l7.forms.embed.copied': 'Copied',
+  'l7.forms.embed.single.title': 'One question on its own',
+  'l7.forms.embed.single.body':
+    'Each question below can be embedded alone. Its answer lands in this same form and is marked as a single-question answer, so it is counted apart from whole responses.',
+  'l7.forms.embed.single.fullLink': 'Offer the full form after the answer',
+  'l7.forms.embed.single.fullLink.hint':
+    'A person who answered one question gets a link to the rest of the form.',
+  'l7.forms.embed.refusal.conditional':
+    'This question only shows when an earlier answer calls for it, so an embed could sometimes have nothing to ask. Embed the full form instead.',
+  'l7.forms.embed.refusal.file':
+    'This question asks for a file, and an upload does not work reliably inside a frame on another site.',
+  'l7.forms.embed.refusal.other': 'This question cannot be embedded on its own.',
   'l7.forms.abuse.title': 'Abuse and storage',
   'l7.forms.abuse.refused.title': 'Refused submissions',
   'l7.forms.abuse.refused.none': 'Nothing refused so far.',

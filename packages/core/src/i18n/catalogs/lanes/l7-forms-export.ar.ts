@@ -93,6 +93,38 @@ export const ar: Record<string, string> = {
   'l7.tab.webhooks': 'خطافات الويب',
   'l7.tab.keys': 'مفاتيح الواجهة',
   'l7.common.loading': 'جارٍ التحميل',
+  'l7.forms.embed.title': 'ضمّن هذا النموذج',
+  'l7.forms.embed.fileUpload':
+    'هذا النموذج يجمع ملفات، لذا الضم مغلق: طلب إذن الرفع غير موثوق داخل إطار على موقع آخر.',
+  'l7.forms.embed.who.title': 'من يجوز له الضم',
+  'l7.forms.embed.mode.label': 'الضم',
+  'l7.forms.embed.mode.hint':
+    'التطبيق نفسه لا يسمح بالتأطير أبدًا؛ صفحة الضم للنموذج المنشور وحدها تسمح، وللأصول التي تسميها فقط.',
+  'l7.forms.embed.mode.restricted': 'الأصول التي أذكرها فقط',
+  'l7.forms.embed.mode.anyone': 'أي أحد عبر HTTPS',
+  'l7.forms.embed.origins.label': 'الأصول المسموحة، واحد في كل سطر',
+  'l7.forms.embed.origins.hint':
+    'الأصل هو المخطط والمضيف فقط: بلا مسار وبلا بدل عام. القائمة الفارغة تعني ألا يضم أحد، ولا يُعرض مقتطف.',
+  'l7.forms.embed.save': 'احفظ إعدادات الضم',
+  'l7.forms.embed.saving': 'جارٍ الحفظ…',
+  'l7.forms.embed.saved': 'حُفظ. يسري التغيير عند التحميل التالي للصفحة المضمنة.',
+  'l7.forms.embed.snippet.title': 'المقتطف',
+  'l7.forms.embed.snippet.body':
+    'الصق هذا في صفحة على أصل مسموح. على أي موقع آخر يرفض الإطار التحميل. لا يحمل المقتطف مفتاحًا ولا رمزًا؛ النموذج عام أو غير قابل للضم.',
+  'l7.forms.embed.snippet.emptyList': 'اذكر أصلًا واحدًا على الأقل للحصول على مقتطف الضم.',
+  'l7.forms.embed.copy': 'انسخ المقتطف',
+  'l7.forms.embed.copyQuestion': 'انسخ هذا السؤال',
+  'l7.forms.embed.copied': 'نُسخ',
+  'l7.forms.embed.single.title': 'سؤال واحد بمفرده',
+  'l7.forms.embed.single.body':
+    'يمكن ضم كل سؤال أدناه بمفرده. تصل إجابته إلى هذا النموذج نفسه وتُعلَّم كإجابة سؤال واحد، فتُحسب منفصلة عن الردود الكاملة.',
+  'l7.forms.embed.single.fullLink': 'اعرض النموذج الكامل بعد الإجابة',
+  'l7.forms.embed.single.fullLink.hint': 'من أجاب على سؤال واحد يحصل على رابط لبقية النموذج.',
+  'l7.forms.embed.refusal.conditional':
+    'يظهر هذا السؤال فقط حين تستدعيه إجابة سابقة، فقد لا يجد الضم ما يسأله أحيانًا. اضمم النموذج الكامل بدلًا من ذلك.',
+  'l7.forms.embed.refusal.file':
+    'هذا السؤال يطلب ملفًا، والرفع لا يعمل بموثوقية داخل إطار على موقع آخر.',
+  'l7.forms.embed.refusal.other': 'لا يمكن ضم هذا السؤال بمفرده.',
   'l7.forms.abuse.title': 'الإساءة والتخزين',
   'l7.forms.abuse.refused.title': 'الإرسالات المرفوضة',
   'l7.forms.abuse.refused.none': 'لم يُرفض شيء حتى الآن.',
