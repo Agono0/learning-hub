@@ -116,15 +116,17 @@ export function VaultMetadataNote({ locale = 'en' }: { locale?: string }) {
               {t('metadata.timing.title')}
             </h2>
             <p className={`mt-2 text-sm ${BODY_TEXT}`}>
-              {t('metadata.sizes.line')
-                .replace('{first}', String(body.buckets[0]))
-                .replace('{last}', String(body.maxItemBytes))}
+              {/* The numbers are passed as arguments rather than pasted into the resolved sentence:
+                  the translator writes them in the reader's chosen digits and isolates them for
+                  bidi, and a `.replace()` on its output does neither. */}
+              {t('metadata.sizes.line', { first: body.buckets[0], last: body.maxItemBytes })}
             </p>
             <p className={`mt-1 text-sm ${BODY_TEXT}`}>
-              {t('metadata.timing.line')
-                .replace('{batch}', String(body.timing.batchIntervalMs / 1000))
-                .replace('{idle}', String(body.timing.idleFlushMs / 1000))
-                .replace('{jitter}', String(body.timing.maxJitterMs / 1000))}
+              {t('metadata.timing.line', {
+                batch: body.timing.batchIntervalMs / 1000,
+                idle: body.timing.idleFlushMs / 1000,
+                jitter: body.timing.maxJitterMs / 1000,
+              })}
             </p>
           </section>
 
