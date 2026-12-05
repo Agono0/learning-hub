@@ -47,7 +47,7 @@ export interface EpubReaderProps {
   content: string
 }
 
-/** Typography is stored as four scalars, so each one is a plain stored setting. */
+/** Typography is stored as four scalars, each a registry setting (declared in core settings/reader-defaults.ts). */
 const TYPOGRAPHY_KEYS = {
   fontScale: 'reader.fontScale',
   lineHeight: 'reader.lineHeight',
@@ -63,20 +63,19 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
   const chapters = useMemo(() => chaptersFromMarkdown(content), [content])
   const contents = useMemo(() => contentsOf(chapters), [chapters])
   const [at, setAt] = useState<EbookPosition>({ chapter: 0, fraction: 0 })
-  const [typo, setTypo] = useState<Typography>(() =>
-    clampTypography({
-      fontScale: Number(
-        readStoredSetting(TYPOGRAPHY_KEYS.fontScale) ?? DEFAULT_TYPOGRAPHY.fontScale,
-      ),
-      lineHeight: Number(
-        readStoredSetting(TYPOGRAPHY_KEYS.lineHeight) ?? DEFAULT_TYPOGRAPHY.lineHeight,
-      ),
-      measure: Number(readStoredSetting(TYPOGRAPHY_KEYS.measure) ?? DEFAULT_TYPOGRAPHY.measure),
-      theme:
-        (readStoredSetting(TYPOGRAPHY_KEYS.theme) as Typography['theme']) ??
-        DEFAULT_TYPOGRAPHY.theme,
-    }),
-  )
+  // The server and the first client paint use the defaults; the stored choice is read after mount, so
+  // the markup matches and a stored value cannot cause a hydration mismatch.
+  const [typo, setTypo] = useState<Typography>(DEFAULT_TYPOGRAPHY)
+  useEffect(() => {
+    setTypo(
+      clampTypography({
+        fontScale: Number(readStoredSetting(TYPOGRAPHY_KEYS.fontScale)),
+        lineHeight: Number(readStoredSetting(TYPOGRAPHY_KEYS.lineHeight)),
+        measure: Number(readStoredSetting(TYPOGRAPHY_KEYS.measure)),
+        theme: readStoredSetting(TYPOGRAPHY_KEYS.theme) as Typography['theme'],
+      }),
+    )
+  }, [])
   const [highlights, setHighlights] = useState<Highlight[]>([])
   const [loaded, setLoaded] = useState(false)
   const [showContents, setShowContents] = useState(false)
