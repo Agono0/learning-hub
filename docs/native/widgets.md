@@ -50,7 +50,7 @@ the app's own storage
 
 This repository has **no Xcode project**: `apps/native/src-tauri/gen/` contains `android` only, so
 there is no iOS app to attach an extension to. The iOS source is therefore prepared and marked
-unverified in [`apps/native/widgets/ios/`](../apps/native/widgets/ios/README.md) — the extension
+unverified in [`apps/native/widgets/ios/`](../../apps/native/widgets/ios/README.md) — the extension
 (`LearningHubWidget.swift`, `LearningHubWidgetsBundle.swift`), the shared-container reader/writer
 (`WidgetSnapshot.swift`) and the app-side bridge (`WidgetBridgePlugin.swift`). The README lists the
 exact steps a person with a Mac must take: `tauri ios init`, add the Widget Extension target, enable
