@@ -1878,7 +1878,7 @@ export const ar: Record<string, string> = {
   'settings.shortcuts.otherAction': 'إجراء آخر',
   'settings.shortcuts.recording': 'اضغط مفتاحًا…',
   'settings.shortcuts.off': 'متوقف',
-  'settings.shortcuts.rebind': 'أعد ربط {action}',
+  'settings.shortcuts.rebind': '{key}. أعد ربط {action}',
   'settings.shortcuts.turnOff': 'أوقف {action}',
   'settings.shortcuts.reset': 'أعد {action} إلى الافتراضي',
   'settings.shortcuts.binding.task.cursor-down': 'حرّك المؤشر للأسفل',

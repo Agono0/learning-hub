@@ -38,3 +38,17 @@ describe('ShortcutsSection turn off', () => {
     expect(section()).toContain('Turn off Move the cursor down')
   })
 })
+
+describe('ShortcutsSection accessible names', () => {
+  it('every rebind button name starts with the text the button shows', () => {
+    const html = section()
+    const buttons = [
+      ...html.matchAll(/<button[^>]*aria-label="([^"]*Rebind[^"]*)"[^>]*>([^<]*)<\/button>/g),
+    ]
+    expect(buttons.length).toBeGreaterThan(5)
+    for (const [, label, shown] of buttons) {
+      expect(shown!.length).toBeGreaterThan(0)
+      expect(label!.startsWith(`${shown}. Rebind `)).toBe(true)
+    }
+  })
+})

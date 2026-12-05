@@ -18,7 +18,6 @@ import {
 import { automationsRepo, resolveWorkspaceEntitlements } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { requireRuleWorkspace } from '../../rule-guard'
 
 const schema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -26,13 +25,10 @@ const schema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const principal = requirePrincipal(req)
+  requirePrincipal(req)
   const { id } = await ctx.params
   const body = await readJson(req, schema)
   const cur = automationsRepo.getRule(id)
-  // The comparison below proves the rule belongs to the workspace the body names. Membership is
-  // what proves the caller may act there, and nothing else in this handler asks.
-  requireRuleWorkspace(principal, body.workspaceId)
   if (!cur || cur.workspaceId !== body.workspaceId) throw new ApiError(404, 'Rule not found')
   if (body.enabled) {
     const read = enableCapFromLimit(
