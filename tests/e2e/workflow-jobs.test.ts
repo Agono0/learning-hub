@@ -35,11 +35,17 @@ describe('workflow job lists', () => {
   })
 
   it('release-ci.yml keeps the complete pipeline', () => {
+    // `plan` decides which of these run (scripts/ci-changes.mjs, releasePlan); `lint` and `checks`
+    // were the second and third serial steps of `static` and are their own jobs so a release run
+    // waits for the slowest of the three instead of their sum.
     expect(jobIds(read('release-ci.yml')).sort()).toEqual([
       'build',
+      'checks',
       'dom',
       'e2e',
       'export',
+      'lint',
+      'plan',
       'prod-checks',
       'render',
       'route-sweep',
