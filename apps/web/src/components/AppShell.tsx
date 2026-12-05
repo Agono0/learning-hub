@@ -29,6 +29,7 @@ import { startVimKeys } from '@/lib/vim-keys'
 import {
   DEFAULT_COLLAPSED_GROUPS,
   NAV,
+  expandActiveGroup,
   PRIMARY_NAV_ITEMS,
   isActive,
   navGroupLabel,
@@ -236,9 +237,13 @@ function Sidebar({ pathname }: { pathname: string | null }) {
     }
   }, [settingsData?.settings?.sidebarCollapsedGroups])
 
-  // No effect edits `collapsed` on a route change. A group that holds the active route is shown open
-  // by deriving that from the pathname where `collapsed` is read, so the persisted list stays what the
-  // person chose and the group closes again when they leave it.
+  // A collapsed group that holds the active route expands. Without this a screen can be reachable
+  // in the nav and still invisible, which is how the admin console sat inside "Create & Analyze"
+  // unseen. It only runs when the route changes, so a group a person collapses by hand stays
+  // collapsed until they navigate.
+  useEffect(() => {
+    setCollapsed((cur) => expandActiveGroup(cur, pathname))
+  }, [pathname])
 
   const toggleGroup = (group: string) => {
     setCollapsed((prev) => {
@@ -368,6 +373,14 @@ function Rail({ pathname }: { pathname: string | null }) {
       // ignore
     }
   }, [])
+
+  // A collapsed group that holds the active route expands. Without this a screen can be reachable
+  // in the nav and still invisible, which is how the admin console sat inside "Create & Analyze"
+  // unseen. It only runs when the route changes, so a group a person collapses by hand stays
+  // collapsed until they navigate.
+  useEffect(() => {
+    setCollapsed((cur) => expandActiveGroup(cur, pathname))
+  }, [pathname])
 
   const toggleGroup = (group: string) => {
     setCollapsed((prev) => {

@@ -207,6 +207,25 @@ describe('a card embed reads on paper and to a visitor', () => {
     expect(visitor(blocks)).toContain('Cell membrane card')
   })
 
+  it('keeps the small dashed box around the author words on paper, and no box on the missing line', () => {
+    const withText = printed(
+      build([
+        {
+          type: 'card_embed',
+          text: '',
+          props: { cardId: 'card_fixture', displayText: 'Cell membrane card' },
+          shows: '',
+        },
+      ]),
+    )
+    expect(withText).toMatch(/<p[^>]*border-dashed[^>]*text-sm[^>]*>Cell membrane card<\/p>/)
+    const empty = printed(
+      build([{ type: 'card_embed', text: '', props: { cardId: 'card_fixture' }, shows: '' }]),
+    )
+    expect(empty).toContain(missing)
+    expect(empty).not.toContain('border-dashed')
+  })
+
   it('names the block when the card is not loaded and the author wrote nothing', () => {
     const blocks = build([{ type: 'card_embed', text: '', props: { cardId: 'card_fixture' }, shows: '' }])
     expect(printed(blocks)).toContain(missing)
