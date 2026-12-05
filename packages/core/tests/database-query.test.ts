@@ -121,7 +121,7 @@ describe('database query baseline', () => {
     }
     const expected = [...rows].sort(
       (a, b) =>
-        new Intl.Collator('ar', { numeric: true, sensitivity: 'variant' }).compare(
+        new Intl.Collator('ar', { numeric: true, sensitivity: 'base' }).compare(
           a.title,
           b.title,
         ) || a.id.localeCompare(b.id),
