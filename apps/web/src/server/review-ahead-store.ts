@@ -96,7 +96,11 @@ export function readAhead(now: Date, windowDays: number): AheadView {
   )
 
   const windowTotal =
-    db.select({ n: sql<number>`count(*)` }).from(cards).where(candidate).get()?.n ?? 0
+    db
+      .select({ n: sql<number>`count(*)` })
+      .from(cards)
+      .where(candidate)
+      .get()?.n ?? 0
 
   const windowRows = db
     .select({

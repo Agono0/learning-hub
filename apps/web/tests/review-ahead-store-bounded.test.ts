@@ -51,11 +51,7 @@ function seed(rows: SeedCard[]): void {
 beforeAll(async () => {
   await initDb({ path: process.env.LEARNING_HUB_DB })
   store = await import('@/server/review-ahead-store')
-  deckId = getDb()
-    .insert(decks)
-    .values({ name: 'Ahead bounded' })
-    .returning()
-    .all()[0]!.id
+  deckId = getDb().insert(decks).values({ name: 'Ahead bounded' }).returning().all()[0]!.id
 })
 
 beforeEach(() => {
@@ -128,10 +124,7 @@ describe('the window', () => {
 
   it('puts the last instant of the window inside it and the next one outside', () => {
     // A one-day window ends at midnight UTC after tomorrow, matching `endOfWindow` in the planner.
-    seed([
-      { due: '2026-12-06T23:30:00.000Z' },
-      { due: '2026-12-07T00:30:00.000Z' },
-    ])
+    seed([{ due: '2026-12-06T23:30:00.000Z' }, { due: '2026-12-07T00:30:00.000Z' }])
 
     const view = store.readAhead(NOW, 1)
 
@@ -154,8 +147,7 @@ describe('the window', () => {
 })
 
 describe('the store is written to stay bounded', () => {
-  const source = () =>
-    readFileSync(join(__dirname, '../src/server/review-ahead-store.ts'), 'utf8')
+  const source = () => readFileSync(join(__dirname, '../src/server/review-ahead-store.ts'), 'utf8')
 
   it('no longer reads the queue to count it', () => {
     const text = source()
