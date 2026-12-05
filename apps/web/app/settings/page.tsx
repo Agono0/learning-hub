@@ -1087,7 +1087,7 @@ export default function SettingsPage() {
           />
           <p className="text-xs text-tertiary">{t('settings.fsrs.intro')}</p>
 
-          {fsrsQuery.data && (
+          {fsrsQuery.data?.active && fsrsQuery.data.baseline && (
             <KeyMetricRow
               columns={4}
               metrics={[
