@@ -27,6 +27,25 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
 
 /** Shard count used for a full Playwright run (ports 3100 + n - 1). */
 export const UI_SHARDS = 4
+
+/**
+ * Shards per workspace for the unit job. A workspace not listed here runs as a single leg.
+ *
+ * @learning-hub/web is listed because it outgrew a runner: 1,538 test files, and on a runner of
+ * its own it was still going when the unit job's 30-minute wall stopped it on 2026-12-05, so every
+ * unit job that night ended `cancelled` and no baseline existed to judge a pull request against.
+ */
+export const UNIT_SHARDS = { '@learning-hub/web': 3 }
+
+/**
+ * The legs one workspace contributes: one per shard, or a single unsharded leg.
+ * `shard` is vitest's own `n/m` form, so the leg passes it through unchanged.
+ */
+function legsFor(workspace, mode) {
+  const shards = UNIT_SHARDS[workspace] ?? 1
+  if (shards <= 1) return [{ workspace, mode }]
+  return Array.from({ length: shards }, (_, i) => ({ workspace, mode, shard: `${i + 1}/${shards}` }))
+}
 const UI_BASE_PORT = 3100
 
 const DOC_RE = /^docs\/|\.md$/i
@@ -138,9 +157,12 @@ export function plan(files, opts = {}) {
   // a push to main runs the suite whole, a pull request runs the selection. The legs are the single
   // source of `unit`, so a plan cannot say there are tests to run and then produce no leg to run
   // them in - an empty matrix runs no job at all, and a job that never runs reads as a pass.
+  // A workspace whose suite outgrows the job's wall is split into shards, each its own leg. One
+  // workspace per runner was not enough for web, so the shard count lives beside the plan that
+  // builds the legs rather than in the workflow, where a leg could not be tested.
   const unitLegs = [
-    ...unitFull.map((workspace) => ({ workspace, mode: 'all' })),
-    ...unitChanged.map((workspace) => ({ workspace, mode: 'changed' })),
+    ...unitFull.flatMap((workspace) => legsFor(workspace, 'all')),
+    ...unitChanged.flatMap((workspace) => legsFor(workspace, 'changed')),
   ]
 
   // e2e (vitest, API/CLI/MCP tiers).

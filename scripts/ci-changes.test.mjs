@@ -260,3 +260,27 @@ test('an empty diff is an empty plan, and a full run is never empty', () => {
   assert.equal(docs.empty, 'false', 'a docs-only diff is a real diff, not an empty plan')
   assert.equal(docs.docs_only, 'true')
 })
+
+test('web is sharded, and its shards cover the suite exactly once', () => {
+  // One workspace per runner was not enough for web: its own leg was still running when the unit
+  // job's 30-minute wall stopped it, so the legs are split by shard. Three shards, `n/m` in the
+  // form vitest takes, and no other workspace sharded until it needs it.
+  const pr = JSON.parse(run(['apps/web/src/app/page.tsx']).unit_legs)
+  const web = pr.filter((l) => l.workspace === '@learning-hub/web')
+  assert.deepEqual(
+    web.map((l) => `${l.mode} ${l.shard}`),
+    ['changed 1/3', 'changed 2/3', 'changed 3/3'],
+  )
+  assert.ok(
+    pr.every((l) => l.workspace === '@learning-hub/web' || l.shard === undefined),
+    'only the sharded workspace carries a shard',
+  )
+
+  // A push to main runs the same three shards, whole.
+  const main = JSON.parse(run([], { full: true }).unit_legs)
+  const webMain = main.filter((l) => l.workspace === '@learning-hub/web')
+  assert.deepEqual(
+    webMain.map((l) => `${l.mode} ${l.shard}`),
+    ['all 1/3', 'all 2/3', 'all 3/3'],
+  )
+})
