@@ -55,15 +55,43 @@ const view = {
   nextLessonId: 4,
 }
 
+/** The reflections the fixture server holds for lesson 1, and every request the page made. */
+let savedReflections: string[] | null = null
+const calls: { method: string; path: string; body: unknown; status: number }[] = []
+;(window as unknown as { lessonHarness: unknown }).lessonHarness = {
+  calls: () => calls,
+  reflections: () => savedReflections,
+}
+const asJson = (body: unknown, status: number, method: string, path: string, sent?: unknown) => {
+  calls.push({ method, path, body: sent, status })
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  })
+}
+
 window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input.toString()
-  if (url.startsWith('/api/curriculum/lessons/')) {
-    if (init?.method === 'POST') {
-      return new Response(JSON.stringify({ ok: true, status: 'saved' }), {
-        headers: { 'content-type': 'application/json' },
-      })
+  const method = (init?.method ?? 'GET').toUpperCase()
+  const path = url.split('?')[0]!
+  if (path.startsWith('/api/curriculum/lessons/')) {
+    if (method === 'POST') {
+      const sent = init?.body ? JSON.parse(String(init.body)) : undefined
+      // Only a reflect that carries an array of strings is a save. Anything else is refused, so a
+      // page that sends the wrong action or an empty body does not get a "saved" it did not earn.
+      if (
+        sent?.action === 'reflect' &&
+        Array.isArray(sent.reflections) &&
+        sent.reflections.every((r: unknown) => typeof r === 'string')
+      ) {
+        savedReflections = sent.reflections
+        return asJson({ ok: true, status: 'saved' }, 200, method, path, sent)
+      }
+      return asJson({ error: 'unsupported lesson action' }, 400, method, path, sent)
     }
-    return new Response(JSON.stringify(view), { headers: { 'content-type': 'application/json' } })
+    // The next read returns what was saved, the way the route does.
+    const progress = savedReflections ? { ...(view.progress ?? {}), reflections: savedReflections } : view.progress
+    return asJson({ ...view, progress }, 200, method, path)
   }
   if (url.includes('/discussion')) {
     // The lesson page mounts the discussion panel under the reader; it needs a viewer and an empty list.
