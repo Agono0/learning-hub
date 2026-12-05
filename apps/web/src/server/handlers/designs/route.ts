@@ -117,7 +117,12 @@ const docInput = z.union([z.record(z.string(), z.unknown()), z.string().max(DESI
 
 const postSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('create'), doc: docInput, activate: z.boolean().optional() }),
-  z.object({ action: z.literal('update'), id: z.string().min(1), doc: docInput }),
+  z.object({
+    action: z.literal('update'),
+    id: z.string().min(1),
+    doc: docInput,
+    expectedUpdatedAt: z.string().min(1).optional(),
+  }),
   z.object({ action: z.literal('archive'), id: z.string().min(1) }),
   z.object({ action: z.literal('restore'), id: z.string().min(1) }),
   z.object({ action: z.literal('activate'), id: z.string().min(1).nullable() }),
@@ -300,7 +305,10 @@ export const POST = withRoute(async (request: Request) => {
         )
       }
       case 'update': {
-        const result = updateDesign(body.id, { doc: body.doc })
+        const result = updateDesign(body.id, {
+          doc: body.doc,
+          expectedUpdatedAt: body.expectedUpdatedAt,
+        })
         return Response.json(result)
       }
       case 'archive':
