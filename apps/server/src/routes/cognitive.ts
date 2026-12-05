@@ -18,49 +18,8 @@ import {
   updateNodeMasteries,
   upsertConceptDagNode,
 } from '@learning-hub/db'
-import {
-  createGenerationLadder,
-  evaluateGenerationTrial,
-  evaluateFeynmanExplanation,
-  evaluateHypercorrection,
-  evaluateMetacognitiveProfile,
-  generationTierEnum,
-  generationTrialInputSchema,
-  feynmanEvaluationInputSchema,
-  buildTonightPlan,
-  auditDesirableDifficulty,
-  auditInterleaving,
-  auditSpacing,
-  SELF_REPORT_PROMPTS,
-  prioritizeRelearningQueue,
-  sessionTelemetrySchema,
-  sleepProfileSchema,
-  toConsolidationCandidates,
-  fragilityScore,
-  judgmentOfLearningFromRevlogRows,
-  buildPretestQuestion,
-  CALIBRATED_FLEXIBILITY_SUITES,
-  evaluateCognitiveFlexibility,
-  exportFlexibilityToFSRSCards,
-  CALIBRATED_INTERACTIVITY_SUITES,
-  CALIBRATED_COGNITIVE_LOAD_SCENARIOS,
-  evaluateComprehensiveCognitiveLoad,
-  evaluateFlowState,
-  CALIBRATED_EQUILIBRIUM_SUITES,
-  evaluateReflectiveEquilibrium,
-  exportEquilibriumToFSRSCards,
-  analyzeDualCoding,
-  analyzeElementInteractivity,
-  calculateInstructionalEfficiency,
-  judgmentOfLearningSchema,
-  pretestRelatedness,
-  selectPretestCandidates,
-  propagateGktBelief,
-  topologicalSortGkt,
-  wouldIntroduceCycle,
-  type GktEdge,
-  type GktNode,
-} from '@learning-hub/core'
+import { createGenerationLadder, evaluateGenerationTrial, evaluateFeynmanExplanation, evaluateHypercorrection, evaluateMetacognitiveProfile, generationTierEnum, generationTrialInputSchema, feynmanEvaluationInputSchema, buildTonightPlan, auditDesirableDifficulty, auditInterleaving, auditSpacing, SELF_REPORT_PROMPTS, prioritizeRelearningQueue, sessionTelemetrySchema, sleepProfileSchema, toConsolidationCandidates, fragilityScore, judgmentOfLearningFromRevlogRows, buildPretestQuestion, CALIBRATED_FLEXIBILITY_SUITES, evaluateCognitiveFlexibility, exportFlexibilityToFSRSCards, CALIBRATED_INTERACTIVITY_SUITES, CALIBRATED_COGNITIVE_LOAD_SCENARIOS, evaluateComprehensiveCognitiveLoad, evaluateFlowState, CALIBRATED_EQUILIBRIUM_SUITES, evaluateReflectiveEquilibrium, exportEquilibriumToFSRSCards, analyzeDualCoding, analyzeElementInteractivity, calculateInstructionalEfficiency, pretestRelatedness, selectPretestCandidates, propagateGktBelief, topologicalSortGkt, wouldIntroduceCycle, type GktEdge, type GktNode } from '@learning-hub/core'
+
 import {
   CALIBRATED_ANALOGICAL_SUITES,
   analogyEvaluateInputSchema,
@@ -69,6 +28,7 @@ import {
 } from '@learning-hub/core/analogy'
 import { ApiError, sendJson, jsonError, readJson, readQuery } from '../http'
 import type { Route } from './shared'
+import { judgmentOfLearningSchema } from '@learning-hub/core/metacognition/metacognition.schema'
 
 const generationChallengeSchema = z.object({
   concept: z.string().min(1),
