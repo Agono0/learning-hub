@@ -42,9 +42,10 @@ for (const palette of PALETTES) {
       },
       [palette, mode],
     )
-    await page.evaluate(
-      () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
-    )
+    // Two animation frames were not enough: the class toggle on <html> reaches the
+    // button's computed colour on a later task in this build, so the read waits on
+    // the clock rather than on a frame.
+    await page.waitForTimeout(250)
     const measured = await page.evaluate(
       () => {
         const el = document.documentElement
