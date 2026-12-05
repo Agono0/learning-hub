@@ -161,6 +161,9 @@ function writeReleaseNote(workspaceId: string, id: string, note: ReleaseNote, db
     history: note.history,
     updatedAt: new Date().toISOString(),
   }
+  // An edit keeps the id the note was first written with: `id` is the note's public handle, so it
+  // is left out of the conflict update (a client holding the old id must still find the row).
+  const { id: _keepId, ...edit } = values
   db.insert(courseReleaseNotes)
     .values(values)
     .onConflictDoUpdate({
@@ -169,7 +172,7 @@ function writeReleaseNote(workspaceId: string, id: string, note: ReleaseNote, db
         courseReleaseNotes.courseId,
         courseReleaseNotes.edition,
       ],
-      set: values,
+      set: edit,
     })
     .run()
 }
