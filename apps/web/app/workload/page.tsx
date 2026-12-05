@@ -21,7 +21,7 @@ import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function WorkloadStudioPage() {
-  const { t } = useAppTranslator()
+  const { t, dir } = useAppTranslator()
   // GSAP moment: the three principle columns rise in with a capped stagger
   // when the foundations panel scrolls into view (the panel itself is owned
   // by ClayIn — one animation owner per element).
@@ -32,7 +32,7 @@ export default function WorkloadStudioPage() {
     // only, gated by `motionOK`). The old `animate-fade-in` class is dropped —
     // ClayIn owns the entrance. SSR renders the final state; the animation is
     // client-only, so hydration output is unchanged.
-    <div className="space-y-6">
+    <div className="space-y-6" dir={dir}>
       {/* Page Header — entrance beat 0 */}
       <MotionSurface id="workload.page">
         <PageHeader

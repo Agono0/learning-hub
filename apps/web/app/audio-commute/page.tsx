@@ -99,7 +99,7 @@ function getAudioContext(ref: { current: AudioContext | null }): AudioContext | 
 }
 
 export default function AudioCommutePage() {
-  const { t } = useAppTranslator()
+  const { t, dir } = useAppTranslator()
   // GSAP moment: the active cue card body rises in when the classic view
   // mounts (a different node from the ClayIn beat wrappers).
   const cardRevealRef = useGsapReveal<HTMLDivElement>()
@@ -433,7 +433,7 @@ export default function AudioCommutePage() {
   ) : null
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-2xl space-y-6" dir={dir}>
       {/* Entrance beats: header → mode switcher → digest → active view. The
           classic playback state machine re-rises only when the view mounts
           (mode switch / new round); phase changes inside it never re-animate.
