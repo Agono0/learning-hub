@@ -6,6 +6,7 @@ All notable changes to Learning HUB are documented here. The format follows [Kee
 
 ### Fixes
 
+- **A framed result page follows the owner's embed list as it stands when the answer arrives.** The no-script submit route read the owner's allowed origins before it read the posted answers, so an owner who revoked an origin while a submission was in flight could still have that one result page framed by the list they had just removed. The row is read after the body now.
 - **Calendar feed days follow the reader's day.** `/api/calendar.ics` and the subscribed token address dated reviews, study-plan blocks and exam filtering by UTC, so a review due just after local midnight appeared on the previous day's event, a plan block could land on the wrong weekday on a server that is not UTC, and an exam already past for the reader still showed as upcoming. The owner's route now passes the same `tzOffset` the rest of the app uses; a subscribed calendar app has no reader clock to send, so its days stay UTC and the code says so.
 
 ### Security hardening
