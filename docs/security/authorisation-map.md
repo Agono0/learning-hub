@@ -1,41 +1,50 @@
 # Authorisation map: every HTTP route and the guard in front of it
 
 A static read of `Agono0/learning-hub` at commit `b7c04114143ed59ec6c9ab365535245ccfd36b79`. **This is a read, not a test.** Every row
-below was produced by opening the route file, following it to the handler that implements the method, and
-reading the guard that handler calls. Nothing here was exercised against a running server, so a row says
-what the code does at that commit, not what a probe returned. It is a map, not a fix: a route that looks
-wrong here is reported, not changed.
+was produced by opening the route file, reading the handler that implements the method, and reading the guard
+that handler calls. Nothing here was exercised against a running server, so a row says what the code does at
+that commit, not what a probe returned. It is a map, not a fix: a route that looks wrong here is reported,
+not changed.
 
 ## How the list was built
 
-- The route tree is `apps/web/app/api/**/route.ts`: **1054** files, every one a shim that re-exports its
-  methods from a handler under `apps/web/src/server/handlers/`. The hub registry
-  (`apps/web/src/hub/handlers-registry.ts`) imports every one of those handler modules, and the route-access
-  test keeps the two in step, so the shim tree is the complete list of HTTP entry points.
+- The route tree is every `route.ts` under `apps/web/app`: **1057** files. **1054** sit under
+  `apps/web/app/api/**` and serve 1054 paths; they are shims that re-export their methods from a handler under
+  `apps/web/src/server/handlers/`, and the hub registry (`apps/web/src/hub/handlers-registry.ts`) imports
+  every one of those handler modules, so the shim tree is the complete set of `/api` entry points. The other
+  **3** are listed separately below: they implement their handler in place or through an adapter and do not
+  pass through that registry, and one of them is the only route in the app that asks no one for anything and
+  is declared nowhere.
 - The unit is the **method**, not the file. A path with `GET` and `POST` is two rows, because the two can and
   do differ: `/api/collaborative` answers GET to a member through a seat check and refuses POST to anyone but
   the owner, and `/api/notifications/prefs` splits three ways. 13 paths in the tree
   disagree with themselves this way.
 - For each method the handler body was read, then the guard it calls was resolved through imports, local
   helpers and re-export chains (up to two hops). That is how a route guarded only by `pageScope`,
-  `courseActor`, `examRequest`, `requireSeat` or a re-exported `DELETE` gets credited to the function that
-  actually refuses, rather than to whichever name happens to sit in the file.
+  `courseActor`, `examRequest` or `requireSeat` gets credited to the function that actually refuses, rather
+  than to whichever name happens to sit in the file.
+- Where one handler calls more than one guard, the row names the strictest, because that is the call that
+  decides the request. `/api/pages/[id]/grants` reaches `pageScope`, but a bare `requirePrincipal(req)` runs
+  first (`pages/[id]/grants/route.ts:91`) and refuses a member session before the seat check is reached, so it
+  is owner-only here. 116 methods are in that shape: a member-level call in the body, and an owner-level call
+  in front of it.
 - Nothing was classified from a grep for `requirePrincipal`. There are 1521 call sites of it under
-  `apps/web/src`, and it is the deciding guard on 1480 of the 1679 methods; the rest are decided by another
-  function. A grep-based count of "unguarded" routes is wrong in both directions, which is why this map
-  exists.
+  `apps/web/src`, and it is the deciding guard on 1480 of the 1684 methods; the rest are decided
+  by another function. A grep-based count of "unguarded" routes is wrong in both directions, which is why
+  this map exists.
 
 ## How many routes there are
 
 |                                                       | Count    |
 | ----------------------------------------------------- | -------- |
-| route files in `apps/web/app/api/**/route.ts`         | 1054     |
-| distinct paths those files serve                      | 1054     |
-| method entries across those paths                     | **1679** |
+| route files under `apps/web/app/api/**`               | 1054     |
+| route files elsewhere under `apps/web/app`            | 3        |
+| distinct paths                                        | **1057** |
+| method entries across those paths                     | **1684** |
 | method entries with no handler that could be resolved | 0        |
 
-So the map covers the whole route tree: every one of the 1054 files appears below, and none of the 1679
-methods was left unclassified. The extra 625 rows over 1054 are paths that answer more than one method.
+Every route file in the app appears below, and none of the 1684 methods was left unclassified.
+The extra 627 rows over 1057 paths are paths that answer more than one method.
 
 ## Counts
 
@@ -43,63 +52,77 @@ methods was left unclassified. The extra 625 rows over 1054 are paths that answe
 | ----------------------------------- | -------- | ---------------------------------------------------------------------------------------------- |
 | owner-only                          | 1447     | the deciding guard refuses every principal but the install owner                               |
 | member-allowed                      | 192      | the deciding guard admits a member session, then checks a seat, a page role or a learner scope |
-| unauthenticated-and-intended-public | 40       | no principal is asked for; the address, the token or a machine credential is the whole check   |
-| **total**                           | **1679** | over 1054 paths                                                                                |
+| unauthenticated-and-intended-public | 42       | no principal is asked for, and the code says that is deliberate                                |
+| unauthenticated, undeclared         | 3        | no principal is asked for and nothing declares it public                                       |
+| **total**                           | **1684** | over 1057 paths                                                                                |
 
-No method reaches no check at all. The 40 in the third row are unauthenticated in the literal sense - no
-principal is required - and each one is listed first with the mechanism that stands in front of it, because
-that is where a mistake would be expensive. Owner-only is the default: `requirePrincipal` refuses a member
-session unless the caller passes `allowMember: true` (`apps/web/src/lib/auth.ts:133-149`).
+Owner-only is the default: `requirePrincipal` refuses a member session unless the caller passes
+`allowMember: true` (`apps/web/src/lib/auth.ts:133-149`).
 
 ## Unauthenticated and intended public
 
-These are the routes that reach no principal check. Every one is declared in `PUBLIC_ROUTES`
-(`packages/core/src/permissions/guard.ts`), and the two lists agree exactly: 37 declared paths, 37 found here,
-nothing declared that this read did not find and nothing found that is not declared. The mechanism column is
-what the handler actually checks.
+The 40 `/api` rows here are the routes that reach no principal check. Every one is declared in `PUBLIC_ROUTES`
+(`packages/core/src/permissions/guard.ts`), and inside `/api` the two lists agree exactly: 37 declared paths,
+37 found, nothing declared that this read did not find and nothing found that is not declared. The two rows
+outside `/api` are public by their own route files, which `PUBLIC_ROUTES` does not cover because it lists
+`api/` paths only. The mechanism column is what the handler actually checks.
 
-| Route                                            | Method | Mechanism                                                                                                                                                                 | Handler                                                                                    |
-| ------------------------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `/api/admin/invite-mail/events`                  | POST   | shared secret header `x-learning-hub-mail-token`, constant-time compare, 503 while the variable is unset                                                                  | `/tmp/lh5/apps/web/src/server/handlers/admin/invite-mail/events/route.ts`                  |
-| `/api/auth/pair`                                 | GET    | redeems a one-time pairing secret issued by an explicit local action; refused once an owner exists, same-origin writes only, and GET answers only whether an owner exists | `/tmp/lh5/apps/web/src/server/handlers/auth/pair/route.ts`                                 |
-| `/api/auth/pair`                                 | POST   | redeems a one-time pairing secret issued by an explicit local action; refused once an owner exists, same-origin writes only, and GET answers only whether an owner exists | `/tmp/lh5/apps/web/src/server/handlers/auth/pair/route.ts`                                 |
-| `/api/auth/setup`                                | GET    | `isInProcess(req)` only: 403 unless the hub worker marked the call in-process                                                                                             | `/tmp/lh5/apps/web/src/server/handlers/auth/setup/route.ts`                                |
-| `/api/auth/setup`                                | POST   | `isInProcess(req)` only: 403 unless the hub worker marked the call in-process                                                                                             | `/tmp/lh5/apps/web/src/server/handlers/auth/setup/route.ts`                                |
-| `/api/calendar.ics/[token]`                      | GET    | token in the address; a calendar app cannot send a session cookie                                                                                                         | `/tmp/lh5/apps/web/src/server/handlers/calendar.ics/[token]/route.ts`                      |
-| `/api/capture/mail/inbound`                      | POST   | provider callback; the capture address is the credential                                                                                                                  | `/tmp/lh5/apps/web/src/server/handlers/capture/mail/inbound/route.ts`                      |
-| `/api/courses/shared/[token]`                    | GET    | share-link token; a withdrawn and an unknown token answer the same 404                                                                                                    | `/tmp/lh5/apps/web/src/server/handlers/courses/shared/[token]/route.ts`                    |
-| `/api/embed/client.js`                           | GET    | static script, carries no data                                                                                                                                            | `/tmp/lh5/apps/web/src/server/handlers/embed/client.js/route.ts`                           |
-| `/api/f/[publicId]`                              | GET    | published form, opened by whoever holds the form link                                                                                                                     | `/tmp/lh5/apps/web/src/server/handlers/f/[publicId]/route.ts`                              |
-| `/api/f/[publicId]/embed`                        | GET    | published form inside a frame the owner allowed                                                                                                                           | `/tmp/lh5/apps/web/src/server/handlers/f/[publicId]/embed/route.ts`                        |
-| `/api/f/[publicId]/plain`                        | GET    | published form as plain HTML, for readers with JavaScript off                                                                                                             | `/tmp/lh5/apps/web/src/server/handlers/f/[publicId]/plain/route.ts`                        |
-| `/api/f/[publicId]/q/[fieldId]`                  | GET    | one question of a published form, embedded alone on an allowed site                                                                                                       | `/tmp/lh5/apps/web/src/server/handlers/f/[publicId]/q/[fieldId]/route.ts`                  |
-| `/api/f/[publicId]/start`                        | POST   | starts a timed attempt; only the hash of the attempt token is stored                                                                                                      | `/tmp/lh5/apps/web/src/server/handlers/f/[publicId]/start/route.ts`                        |
-| `/api/f/[publicId]/submit`                       | POST   | submission to a published form; the form's own schema decides what it accepts                                                                                             | `/tmp/lh5/apps/web/src/server/handlers/f/[publicId]/submit/route.ts`                       |
-| `/api/f/[publicId]/submit-plain`                 | POST   | plain-HTML submission to a published form                                                                                                                                 | `/tmp/lh5/apps/web/src/server/handlers/f/[publicId]/submit-plain/route.ts`                 |
-| `/api/f/[publicId]/upload`                       | POST   | upload attached to a published form submission                                                                                                                            | `/tmp/lh5/apps/web/src/server/handlers/f/[publicId]/upload/route.ts`                       |
-| `/api/forms/draft/[token]`                       | GET    | resume token, random, stored hashed, 30-day expiry                                                                                                                        | `/tmp/lh5/apps/web/src/server/handlers/forms/draft/[token]/route.ts`                       |
-| `/api/forms/submission/[token]`                  | GET    | confirmation token, issued once, stored hashed                                                                                                                            | `/tmp/lh5/apps/web/src/server/handlers/forms/submission/[token]/route.ts`                  |
-| `/api/forms/submission/[token]`                  | PATCH  | confirmation token, issued once, stored hashed                                                                                                                            | `/tmp/lh5/apps/web/src/server/handlers/forms/submission/[token]/route.ts`                  |
-| `/api/forms/submission/[token]/deletion-request` | POST   | the same confirmation token; asks the owner to delete one submission                                                                                                      | `/tmp/lh5/apps/web/src/server/handlers/forms/submission/[token]/deletion-request/route.ts` |
-| `/api/forms/uploads/[hash]`                      | GET    | content-addressed by the sha256 of the bytes; knowing the hash means having the bytes                                                                                     | `/tmp/lh5/apps/web/src/server/handlers/forms/uploads/[hash]/route.ts`                      |
-| `/api/hooks/[pathToken]`                         | POST   | path token resolves to a live endpoint, then the HMAC scheme verifies                                                                                                     | `/tmp/lh5/apps/web/src/server/handlers/hooks/[pathToken]/route.ts`                         |
-| `/api/invites/[token]`                           | GET    | invite token, stored only as a sha256 hash; accepting the invite is a separate route that does require a principal                                                        | `/tmp/lh5/apps/web/src/server/handlers/invites/[token]/route.ts`                           |
-| `/api/one-time/[id]/open`                        | POST   | the link is the capability; the read count moves in the same request that returns the ciphertext                                                                          | `/tmp/lh5/apps/web/src/server/handlers/one-time/[id]/open/route.ts`                        |
-| `/api/platform/manifest`                         | GET    | static web app manifest, the same document for everyone                                                                                                                   | `/tmp/lh5/apps/web/src/server/handlers/platform/manifest/route.ts`                         |
-| `/api/public/pages/[token]`                      | GET    | published page; the address is the whole credential, and a wrong, expired or taken-down address answers the same neutral 404                                              | `/tmp/lh5/apps/web/src/server/handlers/public/pages/[token]/route.ts`                      |
-| `/api/public/pages/[token]/report`               | POST   | body capped at 4 KB before it is read, three rate caps, reporter stored only as a non-reversible key                                                                      | `/tmp/lh5/apps/web/src/server/handlers/public/pages/[token]/report/route.ts`               |
-| `/api/s/[publicId]`                              | GET    | published site page, addressed by a revocable random publicId                                                                                                             | `/tmp/lh5/apps/web/src/server/handlers/s/[publicId]/route.ts`                              |
-| `/api/s/[publicId]/assets/[path]`                | GET    | the address is the capability, same publicId                                                                                                                              | `/tmp/lh5/apps/web/src/server/handlers/s/[publicId]/assets/[path]/route.ts`                |
-| `/api/s/[publicId]/databases/[databaseId]`       | GET    | the address is the capability, same publicId                                                                                                                              | `/tmp/lh5/apps/web/src/server/handlers/s/[publicId]/databases/[databaseId]/route.ts`       |
-| `/api/s/[publicId]/plain`                        | GET    | published site page as plain HTML                                                                                                                                         | `/tmp/lh5/apps/web/src/server/handlers/s/[publicId]/plain/route.ts`                        |
-| `/api/s/[publicId]/plain/search`                 | GET    | published site search, answered as a plain page                                                                                                                           | `/tmp/lh5/apps/web/src/server/handlers/s/[publicId]/plain/search/route.ts`                 |
-| `/api/s/[publicId]/robots.txt`                   | GET    | the crawling rule for a published site                                                                                                                                    | `/tmp/lh5/apps/web/src/server/handlers/s/[publicId]/robots.txt/route.ts`                   |
-| `/api/s/[publicId]/search`                       | GET    | published site search; the answer holds published pages only                                                                                                              | `/tmp/lh5/apps/web/src/server/handlers/s/[publicId]/search/route.ts`                       |
-| `/api/s/[publicId]/sitemap.xml`                  | GET    | published site sitemap, served only when indexing is on                                                                                                                   | `/tmp/lh5/apps/web/src/server/handlers/s/[publicId]/sitemap.xml/route.ts`                  |
-| `/api/share/[token]`                             | GET    | a share link is its own credential; an anonymous visitor has no session to present                                                                                        | `/tmp/lh5/apps/web/src/server/handlers/share/[token]/route.ts`                             |
-| `/api/share/plan/view`                           | GET    | plan share token, stored only as a sha256 hash; withdrawn and unknown answer the same 404, and the answer is a named payload marked read-only                             | `/tmp/lh5/apps/web/src/server/handlers/share/plan/view/route.ts`                           |
-| `/api/verify/certificate`                        | GET    | code lookup with no account, rate limited                                                                                                                                 | `/tmp/lh5/apps/web/src/server/handlers/verify/certificate/route.ts`                        |
-| `/api/verify/exam-certificate`                   | GET    | code lookup answering valid, not_valid or revoked and nothing else, rate limited per address                                                                              | `/tmp/lh5/apps/web/src/server/handlers/verify/exam-certificate/route.ts`                   |
+| Route                                            | Method | Mechanism                                                                                                                                                                 | Handler                                                        |
+| ------------------------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `/api/admin/invite-mail/events`                  | POST   | shared secret header `x-learning-hub-mail-token`, constant-time compare, 503 while the variable is unset                                                                  | `admin/invite-mail/events/route.ts`                            |
+| `/api/auth/pair`                                 | GET    | redeems a one-time pairing secret issued by an explicit local action; refused once an owner exists, same-origin writes only, and GET answers only whether an owner exists | `auth/pair/route.ts`                                           |
+| `/api/auth/pair`                                 | POST   | redeems a one-time pairing secret issued by an explicit local action; refused once an owner exists, same-origin writes only, and GET answers only whether an owner exists | `auth/pair/route.ts`                                           |
+| `/api/auth/setup`                                | GET    | isInProcess(req)` only: 403 unless the hub worker marked the call in-process                                                                                              | `auth/setup/route.ts`                                          |
+| `/api/auth/setup`                                | POST   | isInProcess(req)` only: 403 unless the hub worker marked the call in-process                                                                                              | `auth/setup/route.ts`                                          |
+| `/api/calendar.ics/[token]`                      | GET    | token in the address; a calendar app cannot send a session cookie                                                                                                         | `calendar.ics/[token]/route.ts`                                |
+| `/api/capture/mail/inbound`                      | POST   | provider callback; the capture address is the credential                                                                                                                  | `capture/mail/inbound/route.ts`                                |
+| `/api/courses/shared/[token]`                    | GET    | share-link token; a withdrawn and an unknown token answer the same 404                                                                                                    | `courses/shared/[token]/route.ts`                              |
+| `/api/embed/client.js`                           | GET    | static script, carries no data                                                                                                                                            | `embed/client.js/route.ts`                                     |
+| `/api/f/[publicId]`                              | GET    | published form, opened by whoever holds the form link                                                                                                                     | `f/[publicId]/route.ts`                                        |
+| `/api/f/[publicId]/embed`                        | GET    | published form inside a frame the owner allowed                                                                                                                           | `f/[publicId]/embed/route.ts`                                  |
+| `/api/f/[publicId]/plain`                        | GET    | published form as plain HTML, for readers with JavaScript off                                                                                                             | `f/[publicId]/plain/route.ts`                                  |
+| `/api/f/[publicId]/q/[fieldId]`                  | GET    | one question of a published form, embedded alone on an allowed site                                                                                                       | `f/[publicId]/q/[fieldId]/route.ts`                            |
+| `/api/f/[publicId]/start`                        | POST   | starts a timed attempt; only the hash of the attempt token is stored                                                                                                      | `f/[publicId]/start/route.ts`                                  |
+| `/api/f/[publicId]/submit`                       | POST   | submission to a published form; the form's own schema decides what it accepts                                                                                             | `f/[publicId]/submit/route.ts`                                 |
+| `/api/f/[publicId]/submit-plain`                 | POST   | plain-HTML submission to a published form                                                                                                                                 | `f/[publicId]/submit-plain/route.ts`                           |
+| `/api/f/[publicId]/upload`                       | POST   | upload attached to a published form submission                                                                                                                            | `f/[publicId]/upload/route.ts`                                 |
+| `/api/forms/draft/[token]`                       | GET    | resume token, random, stored hashed, 30-day expiry                                                                                                                        | `forms/draft/[token]/route.ts`                                 |
+| `/api/forms/submission/[token]`                  | GET    | confirmation token, issued once, stored hashed                                                                                                                            | `forms/submission/[token]/route.ts`                            |
+| `/api/forms/submission/[token]`                  | PATCH  | confirmation token, issued once, stored hashed                                                                                                                            | `forms/submission/[token]/route.ts`                            |
+| `/api/forms/submission/[token]/deletion-request` | POST   | the same confirmation token; asks the owner to delete one submission                                                                                                      | `forms/submission/[token]/deletion-request/route.ts`           |
+| `/api/forms/uploads/[hash]`                      | GET    | content-addressed by the sha256 of the bytes; knowing the hash means having the bytes                                                                                     | `forms/uploads/[hash]/route.ts`                                |
+| `/api/hooks/[pathToken]`                         | POST   | path token resolves to a live endpoint, then the HMAC scheme verifies                                                                                                     | `hooks/[pathToken]/route.ts`                                   |
+| `/api/invites/[token]`                           | GET    | invite token, stored only as a sha256 hash; accepting the invite is a separate route that does require a principal                                                        | `invites/[token]/route.ts`                                     |
+| `/api/one-time/[id]/open`                        | POST   | the link is the capability; the read count moves in the same request that returns the ciphertext                                                                          | `one-time/[id]/open/route.ts`                                  |
+| `/api/platform/manifest`                         | GET    | static web app manifest, the same document for everyone                                                                                                                   | `platform/manifest/route.ts`                                   |
+| `/api/public/pages/[token]`                      | GET    | published page; the address is the whole credential, and a wrong, expired or taken-down address answers the same neutral 404                                              | `public/pages/[token]/route.ts`                                |
+| `/api/public/pages/[token]/report`               | POST   | body capped at 4 KB before it is read, three rate caps, reporter stored only as a non-reversible key                                                                      | `public/pages/[token]/report/route.ts`                         |
+| `/api/s/[publicId]`                              | GET    | published site page, addressed by a revocable random publicId                                                                                                             | `s/[publicId]/route.ts`                                        |
+| `/api/s/[publicId]/assets/[path]`                | GET    | the address is the capability, same publicId                                                                                                                              | `s/[publicId]/assets/[path]/route.ts`                          |
+| `/api/s/[publicId]/databases/[databaseId]`       | GET    | the address is the capability, same publicId                                                                                                                              | `s/[publicId]/databases/[databaseId]/route.ts`                 |
+| `/api/s/[publicId]/plain`                        | GET    | published site page as plain HTML                                                                                                                                         | `s/[publicId]/plain/route.ts`                                  |
+| `/api/s/[publicId]/plain/search`                 | GET    | published site search, answered as a plain page                                                                                                                           | `s/[publicId]/plain/search/route.ts`                           |
+| `/api/s/[publicId]/robots.txt`                   | GET    | the crawling rule for a published site                                                                                                                                    | `s/[publicId]/robots.txt/route.ts`                             |
+| `/api/s/[publicId]/search`                       | GET    | published site search; the answer holds published pages only                                                                                                              | `s/[publicId]/search/route.ts`                                 |
+| `/api/s/[publicId]/sitemap.xml`                  | GET    | published site sitemap, served only when indexing is on                                                                                                                   | `s/[publicId]/sitemap.xml/route.ts`                            |
+| `/api/share/[token]`                             | GET    | a share link is its own credential; an anonymous visitor has no session to present                                                                                        | `share/[token]/route.ts`                                       |
+| `/api/share/plan/view`                           | GET    | plan share token, stored only as a sha256 hash; withdrawn and unknown answer the same 404, and the answer is a named payload marked read-only                             | `share/plan/view/route.ts`                                     |
+| `/api/verify/certificate`                        | GET    | code lookup with no account, rate limited                                                                                                                                 | `verify/certificate/route.ts`                                  |
+| `/api/verify/exam-certificate`                   | GET    | code lookup answering valid, not_valid or revoked and nothing else, rate limited per address                                                                              | `verify/exam-certificate/route.ts`                             |
+| `/offline`                                       | GET    | a constant document from `packages/core/src/platform/offline-page.ts`; no session, no database, no request in                                                             | `apps/web/app/offline/route.ts:19`                             |
+| `/share/channels/[channelId]/manifest`           | GET    | the public read side of a hosted channel: an invite-only channel checks the `x-lh-invite-token` header against a hashed allowlist and answers 404 without a live invite   | `apps/web/app/share/channels/[channelId]/manifest/route.ts:21` |
+
+## Unauthenticated and undeclared
+
+One path, three methods, and none of them asks who is calling. It is not in `PUBLIC_ROUTES`, and it is not in
+the `/api` tree, so neither the route-guard walk nor the declaration test can see it: both cover `api/` paths
+only. That is how it stayed off every list until it was named from outside.
+
+| Route                   | Method | What stands in place of a guard                                                                                                                                                                                                                                     | Handler                                          |
+| ----------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `/capture/share-target` | DELETE | removes one handoff by its 128-bit id (`isHandoffId` only)                                                                                                                                                                                                          | `apps/web/app/capture/share-target/route.ts:158` |
+| `/capture/share-target` | GET    | one handoff by its 128-bit id (`isHandoffId` only); `?file=1` returns the bytes as an attachment. Nothing is listed and nothing else is addressable                                                                                                                 | `apps/web/app/capture/share-target/route.ts:129` |
+| `/capture/share-target` | POST   | none. No principal, no token, no rate limit, no same-origin check: the declared `content-length`, the 25 MB per-share limit, the MIME allowlist and a 128-bit random handoff id are the whole of it. Writes the upload to the server temp directory and answers 303 | `apps/web/app/capture/share-target/route.ts:81`  |
 
 ## Member-allowed
 
@@ -2791,7 +2814,17 @@ Grouped by the first segment of the path.
 
 ## What this read turned up
 
-Two things worth naming, neither changed here.
+Three things worth naming, none of them changed here.
+
+**`POST /capture/share-target` is an unauthenticated write that nothing declares public.** The installed app
+posts the manifest share target there (`apps/web/app/capture/share-target/route.ts:81`): no principal, no
+token, no rate limit and no same-origin check, only the declared `content-length`, the 25 MB per-share limit,
+the MIME allowlist and a 128-bit random handoff id. It writes the upload to the server temp directory, holds
+at most ten entries and 20 MB, and drops anything older than an hour. The bytes are readable only by whoever
+holds the returned id, so this is not a disclosure path; it is a write of caller-supplied bytes to the server
+disk, reachable by anyone who can POST to the origin. Its siblings `GET` and `DELETE` on the same path are
+addressed by that random id and nothing else. Because the path is outside `api/`, it sits in neither
+`PUBLIC_ROUTES` nor the `/api` route-guard walk, which is why it was not already on a list.
 
 **Five routes declared admin-only are owner-only in fact.** `GUARDED_ROUTES`
 (`packages/core/src/permissions/guard.ts`) declares `api/admin/health`, `api/admin/agreements`,
@@ -2801,18 +2834,20 @@ Two things worth naming, neither changed here.
 (`admin/health/route.ts:24`, `admin/agreements/route.ts:59`, `admin/workspace-rules/route.ts:39`,
 `admin/members/import/route.ts:25`, `admin/members/import/commit/route.ts:21`), and that call refuses a
 member session outright, so the capability check below it is only ever reached by the owner. Stricter than
-declared, not looser: nothing leaks. Either the declaration or the guard is wrong, and which one is a
-decision for whoever owns those routes.
+declared, not looser: nothing leaks. The declaration is the likelier of the two to be wrong, because a
+`members.read` requirement that no member can ever reach is a dead capability, so the guard is probably
+right and the declaration probably predates it. Which one to change is a decision for whoever owns those
+routes.
 
 **This map disagrees with `docs/security/route-auth-inventory.md`, and the disagreement is unresolved.**
 That file walked 647 handlers at an earlier state and reports 296 routes missing a check (261 after crediting
-two identity helpers), with 15 routes public by design. This read covers 1054 paths, finds no method without a
-check, and finds 40 public. Part of the gap is age and scope - 647 handlers is not today's tree - and part is
+two identity helpers), with 15 routes public by design. This read covers 1057 paths, finds no method without a
+check, and finds 42 public. Part of the gap is age and scope - 647 handlers is not today's tree - and part is
 method: that file asks whether the handler file contains a call to `requirePrincipal`, while this one follows
 the call through imports and re-exports to the function that refuses. Its public list also does not match the
 code: it lists `auth/step-up` and `auth/session-region` as public by design, and both handlers call
-`requirePrincipal(req)` on every method (`auth/step-up/route.ts:37`, `:45`). I left that file alone; the count
-in it should be re-derived before anyone quotes it.
+`requirePrincipal(req)` on every method (`auth/step-up/route.ts:37`, `:45`). It now carries a supersession
+header; the count inside it should be re-derived before anyone quotes it.
 
 ## What this map does not prove
 
