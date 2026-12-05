@@ -72,13 +72,39 @@ export function PrintView() {
           pagesRequest<StoredPageDetail>(`pages/${encodeURIComponent(id)}`, workspaceId),
           // The sheet is built from the page's own blocks, so a page with blocks prints what the
           // canvas shows; a page that only has Markdown gets the planned sheet below.
-          fetchPageBlocks(id, workspaceId).catch(() => [] as Block[]),
+          //
+          // A blocks read that fails is not "this page has no blocks". Swallowing the rejection
+          // printed the page's title over an empty body: a document that looks complete and is
+          // missing its contents, which is the one failure a print surface must never hide.
+          fetchPageBlocks(id, workspaceId).then(
+            (body) => ({ body, failed: false }),
+            () => ({ body: [] as Block[], failed: true }),
+          ),
         ])
-        return { detail: loadedFromStored(id, detail), blocks }
+        return {
+          detail: loadedFromStored(id, detail),
+          blocks: blocks.body,
+          blocksFailed: blocks.failed,
+        }
       }),
     )
       .then((all) => {
         if (!alive) return
+        const unreadable = all.filter((entry) => entry.blocksFailed)
+        if (unreadable.length > 0) {
+          // Nothing prints: a stack missing a page's body is a wrong document, not a partial one.
+          setLoaded([])
+          setBlockBodies({})
+          setError(
+            loadFailureText(
+              new Error('page blocks unavailable'),
+              `the blocks of ${unreadable
+                .map((entry) => entry.detail.title || entry.detail.id)
+                .join(', ')}`,
+            ),
+          )
+          return
+        }
         setLoaded(all.map((entry) => entry.detail))
         setBlockBodies(Object.fromEntries(all.map((entry) => [entry.detail.id, entry.blocks])))
       })
