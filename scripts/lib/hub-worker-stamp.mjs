@@ -17,12 +17,14 @@
  * `/hub/worker.js` stays the URL lib/transport.ts constructs the Worker from, so the page side
  * needs no build id. A new build writes a new stamp directory and removes the old ones.
  *
- * Not covered: a worker that is already running when a deploy lands keeps its old entry in memory
- * and asks for old chunk names, which the new deploy has removed. A reload fixes it. The native
- * shell ships entry and chunks in one app bundle, so it cannot see this mix.
+ * Retention: a publish keeps the new stamp directory and the one before it, and prunes older ones. A
+ * worker already running when a deploy lands keeps its old entry in memory and keeps asking for that
+ * build's chunk names; they stay on disk for one more deploy, so its first request to a lazy domain
+ * still resolves. A worker two deploys behind can still miss, and a reload fixes it. The native shell
+ * ships entry and chunks in one app bundle and cannot see this mix.
  */
 import { createHash } from 'node:crypto'
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
 const HUB_PREFIX = 'apps/web/public/hub/'
@@ -51,18 +53,29 @@ export function stampedHubWorkerFiles(bundle, entryName = 'worker') {
   return { stamp, files }
 }
 
-/** Write the stamped files into `hubDir`, replacing any earlier stamp directory and legacy chunks. */
+/** Previous stamp directories kept next to the current one. */
+export const KEPT_PREVIOUS_STAMPS = 1
+
+/**
+ * Write the stamped files into `hubDir`. Keeps the new stamp directory and the newest
+ * KEPT_PREVIOUS_STAMPS earlier ones (by modification time), removes older ones and the legacy
+ * unstamped `chunks` directory.
+ */
 export function writeHubWorker(hubDir, bundle, entryName = 'worker') {
   const { stamp, files } = stampedHubWorkerFiles(bundle, entryName)
   mkdirSync(hubDir, { recursive: true })
-  for (const name of readdirSync(hubDir)) {
-    if (name === 'chunks' || STAMP_DIR.test(name))
-      rmSync(join(hubDir, name), { recursive: true, force: true })
-  }
   for (const file of files) {
     const target = join(hubDir, file.path)
     mkdirSync(dirname(target), { recursive: true })
     writeFileSync(target, file.contents)
+  }
+  rmSync(join(hubDir, 'chunks'), { recursive: true, force: true })
+  const older = readdirSync(hubDir)
+    .filter((name) => STAMP_DIR.test(name) && name !== stamp)
+    .map((name) => ({ name, mtime: statSync(join(hubDir, name)).mtimeMs }))
+    .sort((a, b) => b.mtime - a.mtime || (a.name < b.name ? -1 : 1))
+  for (const { name } of older.slice(KEPT_PREVIOUS_STAMPS)) {
+    rmSync(join(hubDir, name), { recursive: true, force: true })
   }
   return stamp
 }

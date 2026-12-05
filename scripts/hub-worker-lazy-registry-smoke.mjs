@@ -100,9 +100,11 @@ async function main() {
     const loaderB = readFileSync(join(lazyOut, 'entry.js'), 'utf8')
     assert.notEqual(loaderB, loaderA, 'the fixed-URL loader now names build B')
     assert.match(loaderB, new RegExp(`'\\./${b.stamp}/entry\\.js'`))
-    assert.ok(!existsSync(join(lazyOut, a.stamp)), 'build A directory is replaced')
+    // Build A stays for one more deploy: a worker already running keeps asking for A's chunk names.
+    assert.ok(existsSync(join(lazyOut, a.stamp, 'entry.js')), 'build A directory is kept')
     // A browser that still holds build A's entry fetched its chunks from <a.stamp>/…; the loader it
-    // revalidates sends it to <b.stamp>/… instead, and every import in that directory exists.
+    // revalidates sends it to <b.stamp>/… instead. Both directories are complete: every import in
+    // the tree, A's entry and chunks included, resolves to a file that exists.
     assert.deepEqual(danglingImports(lazyOut), [])
     const lazyB = await load(lazyOut, '?after-deploy')
     assert.equal(lazyB.marker, 'B', 'the loader resolves to the new entry')
