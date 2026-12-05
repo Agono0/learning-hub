@@ -146,4 +146,16 @@ describe('ambient face', () => {
     act(() => fireEvent.click(screen.getByText('Got it')))
     expect(screen.queryByText(/Open Scenes to change/)).toBeNull()
   })
+
+  it('draws the clock in Arabic-Indic digits when the numeral setting asks for them', () => {
+    // The clock has no numeral switch of its own (spec 13.11): it follows `language.numerals`, so
+    // an Arabic session that chose Arabic-Indic digits gets them here too. Before the bridge the
+    // clock's own default ('locale') resolved `ar` to Western digits and this read 02:48.
+    window.localStorage.setItem('language.locale', JSON.stringify('ar'))
+    window.localStorage.setItem('language.numerals', JSON.stringify('arab'))
+    render(<AmbientFace timerText={null} sessionRunning={false} notes={[]} empty />)
+    const clock = screen.getByTestId('ambient-clock').textContent ?? ''
+    expect(clock).toMatch(/[\u0660-\u0669]/)
+    expect(clock).not.toMatch(/[0-9]/)
+  })
 })

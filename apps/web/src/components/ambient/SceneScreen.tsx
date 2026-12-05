@@ -32,7 +32,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
-import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { formatAppNumber } from '@/lib/format'
 import type { Scene } from '@learning-hub/core'
 import { contentName } from '@learning-hub/core/ambient/content-names'
 import { elapsedSeconds, remainingSeconds } from '@learning-hub/core/ambient/scene-states'
@@ -275,11 +275,11 @@ export function SceneScreen({
           }`}
         >
           {layout === 'minutes-only' ? (
-            formatNumber(Math.floor(remaining / 60), locale)
+            formatAppNumber(Math.floor(remaining / 60), { useGrouping: false })
           ) : (
             <>
-              {formatNumber(Math.floor(remaining / 60), locale)}:
-              {String(remaining % 60).padStart(2, '0')}
+              {formatAppNumber(Math.floor(remaining / 60), { useGrouping: false })}:
+              {formatAppNumber(remaining % 60, { minimumIntegerDigits: 2, useGrouping: false })}
             </>
           )}
         </p>
