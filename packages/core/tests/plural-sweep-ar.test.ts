@@ -256,6 +256,12 @@ const SWEPT = [
   'planner.day.energyNeeds',
   'planner.day.energyUnplaced',
   'planner.day.windowDeferred',
+  'l11b.print.partial',
+  'l11b.replace.announce.ran',
+  'l11b.replace.ran',
+  'l11b.replace.run',
+  'l11b.selection.part.decks',
+  'l11b.selection.part.minLapses',
 ]
 
 const arabic = (key: string): string => {
@@ -403,5 +409,37 @@ describe('swept Arabic count messages', () => {
     expect(say('planner.day.windowDeferred', 2)).toBe('انتقل عنصران إلى 7')
     expect(say('planner.day.windowDeferred', 11)).toBe('انتقل 11 عنصرًا إلى 7')
     expect(say('planner.day.windowDeferred', 100)).toBe('انتقل 100 عنصر إلى 7')
+  })
+  it('agrees the noun in the l11b print, replace and saved-selection lanes', () => {
+    expect(say('l11b.print.partial', 2)).toBe(
+      'أول 7 من بطاقتين؛ بقية المجموعة ليست على هذه الورقة',
+    )
+    expect(say('l11b.print.partial', 11)).toBe(
+      'أول 7 من 11 بطاقةً؛ بقية المجموعة ليست على هذه الورقة',
+    )
+    expect(say('l11b.print.partial', 100)).toBe(
+      'أول 7 من 100 بطاقة؛ بقية المجموعة ليست على هذه الورقة',
+    )
+    expect(say('l11b.replace.run', 1)).toBe('استبدل في بطاقة واحدة')
+    expect(say('l11b.replace.run', 2)).toBe('استبدل في بطاقتين')
+    expect(say('l11b.replace.run', 11)).toBe('استبدل في 11 بطاقةً')
+    expect(say('l11b.replace.run', 100)).toBe('استبدل في 100 بطاقة')
+    expect(say('l11b.replace.ran', 1)).toBe('تم الاستبدال في بطاقة واحدة')
+    expect(say('l11b.replace.ran', 100)).toBe('تم الاستبدال في 100 بطاقة')
+    expect(say('l11b.replace.announce.ran', 2)).toBe(
+      'تم استبدال النص في بطاقتين. يمكن التراجع من النافذة.',
+    )
+    expect(say('l11b.replace.announce.ran', 11)).toBe(
+      'تم استبدال النص في 11 بطاقةً. يمكن التراجع من النافذة.',
+    )
+    expect(say('l11b.selection.part.decks', 1)).toBe('في مجموعة واحدة')
+    expect(say('l11b.selection.part.decks', 2)).toBe('في مجموعتين')
+    expect(say('l11b.selection.part.decks', 11)).toBe('في 11 مجموعةً')
+    expect(say('l11b.selection.part.decks', 100)).toBe('في 100 مجموعة')
+    expect(say('l11b.selection.part.minLapses', 1)).toBe('بتعثّر واحد على الأقل')
+    expect(say('l11b.selection.part.minLapses', 2)).toBe('بتعثّرين على الأقل')
+    expect(say('l11b.selection.part.minLapses', 3)).toBe('بـ3 تعثّرات على الأقل')
+    expect(say('l11b.selection.part.minLapses', 11)).toBe('بـ11 تعثّرًا على الأقل')
+    expect(say('l11b.selection.part.minLapses', 100)).toBe('بـ100 تعثّر على الأقل')
   })
 })

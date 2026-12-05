@@ -147,5 +147,9 @@
   "collab.search.toolbar.rows": "a count that follows a colon after a label; no counted noun in the sentence",
   "s4m.chrome.step": "position in a sequence: Step {n}; the number is the step's position, not a quantity of anything",
   "s4m.chrome.analogN": "position in a sequence: Analog {n} of a set of named domains; the number labels the entry and no counted noun agrees with it",
-  "planner.day.blocksCountOne": "only rendered when the count is exactly 1: the call site picks this key for the singular, so no other category reaches it"
+  "planner.day.blocksCountOne": "only rendered when the count is exactly 1: the call site picks this key for the singular, so no other category reaches it",
+  "l11b.print.page": "position in a sequence: page {page} of {total}; the number is a page number, not a quantity",
+  "l11b.print.side.fronts": "position in a sequence: fronts, page {page} of {total}; the number is a page number",
+  "l11b.print.side.backs": "position in a sequence: backs, page {page} of {total}; the number is a page number",
+  "l11b.selection.part.limit": "an upper bound with no counted noun (\"up to {count}\"); no noun agrees with the number"
 }
