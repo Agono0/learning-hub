@@ -73,6 +73,7 @@ describe('translated copy is not pinned to LTR (part of #3135)', () => {
     ['src/components/designer/ConfigInspector.tsx', 'key={`${issue.path}-${issue.expected}`}'],
     ['src/components/designer/ConfigInspector.tsx', 'ready.changed.length === 0'],
     ['src/components/workspace-admin/DomainPanel.tsx', 'l7.admin.domain.method.'],
+    ['app/settings/sections/PracticeSection.tsx', 'times.map((x) =>'],
   ]
 
   it.each(sites)('%s: the container of %s carries no hardcoded dir', (file, needle) => {
