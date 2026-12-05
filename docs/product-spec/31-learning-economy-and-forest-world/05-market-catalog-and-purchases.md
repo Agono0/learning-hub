@@ -1,7 +1,5 @@
 # 31.05 Market catalogue and purchases
 
-**Status:** reachable - `packages/core/src/world/catalog.ts` exists and the import graph reaches it; `packages/db/tests/world-ledger-integrity.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit bc8b076 of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in `packages/core/src/world/catalog.ts` (479 lines), `types.ts`, `packages/db/src/repos/world.ts` and the market route.
 
 ### ECO-501 The catalogue is data: forty-five items in one constant

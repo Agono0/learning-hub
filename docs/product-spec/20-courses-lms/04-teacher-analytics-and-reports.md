@@ -1,7 +1,5 @@
 # 20.4 Teacher views, analysis and reports
 
-**Status:** reachable - `packages/core/src/teaching/access.ts` exists and the import graph reaches it; `packages/core/tests/teaching-access-export-report.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Prefix `LMS`, range 5xx. The repo has no teacher role, no class view and no grade export. The analysis ideas that inform these entries are our own idea files, cited per entry, plus the LMS research files which are ideas only. Every teacher surface is scoped to a cohort (LMS-026), so a teacher sees one run of a course, not the whole app.
 
 ### LMS-050 Class overview without a public ranking

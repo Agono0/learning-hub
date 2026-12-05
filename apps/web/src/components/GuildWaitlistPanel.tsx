@@ -56,7 +56,7 @@ export function GuildWaitlistPanel({
   guildId,
   alias,
   canManage,
-  locale,
+  locale = 'en',
 }: {
   guildId: number | null
   alias: string

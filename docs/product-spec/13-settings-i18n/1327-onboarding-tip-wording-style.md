@@ -1,7 +1,5 @@
 # 13.1327 Onboarding tip wording style (detailed entries)
 
-**Status:** reachable - `apps/web/app/settings/sections/OnboardingTipsSection.tsx` exists and the import graph reaches it; `packages/core/tests/tips-prefs.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit bc3ab5a8. Template: `../00-entry-template.md`. Entry ids: UXS-001+.
 
 This file details the UXS block: how tips are worded. Every entry follows the entry template.

@@ -1,7 +1,5 @@
 # 05.23 Graph history and time lapse
 
-**Status:** reachable - `apps/web/src/components/graph/GrowthStats.tsx` exists and the import graph reaches it; `packages/core/tests/knowledge-graph-events.test.ts` imports it; not driven in a browser.
-
 Replaying how the link graph grew: stored snapshots, a time slider, growth statistics and honest limits. It reads stored link times and weekly snapshots; it does not guess the past.
 
 Research: `../research/obsidian-inventory-04-graph.md` (graph animation), `../research/logseq-inventory-03-journals-graph-search.md` (graph over time), `../research/capacities-inventory-02-linking-graph-dates.md` (graph and dates). Behavior sources only.

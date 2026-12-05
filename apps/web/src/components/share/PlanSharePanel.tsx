@@ -69,9 +69,6 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
   const [handle, setHandle] = useState('')
   const [confirmed, setConfirmed] = useState(false)
   const [inviteShareId, setInviteShareId] = useState<string | null>(null)
-  // A withdraw, invite or revoke that failed used to leave the panel exactly as it was, so a
-  // share that did not go away still looked withdrawn. One sentence, above the panel.
-  const [actionError, setActionError] = useState<string | null>(null)
 
   const { data, isError } = useQuery<ShareList>({
     queryKey: ['plan-shares'],
@@ -104,9 +101,7 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
 
   const withdraw = useMutation({
     mutationFn: (shareId: string) => apiSend('/api/share/plan/withdraw', 'POST', { shareId }),
-    onMutate: () => setActionError(null),
     onSuccess: refresh,
-    onError: () => setActionError(t('planShare.action.failed')),
   })
 
   const invite = useMutation({
@@ -116,21 +111,17 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
         handle: input.handle,
         confirmedResolvedName: true,
       }),
-    onMutate: () => setActionError(null),
     onSuccess: () => {
       setHandle('')
       setConfirmed(false)
       setInviteShareId(null)
       refresh()
     },
-    onError: () => setActionError(t('planShare.action.failed')),
   })
 
   const revokeInvite = useMutation({
     mutationFn: (inviteId: string) => apiSend('/api/share/plan/invite', 'DELETE', { inviteId }),
-    onMutate: () => setActionError(null),
     onSuccess: refresh,
-    onError: () => setActionError(t('planShare.action.failed')),
   })
 
   if (isError) {
@@ -157,7 +148,6 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
 
   return (
     <div dir={dir} className="space-y-4">
-      {actionError !== null && <Callout tone="danger">{actionError}</Callout>}
       <Panel title={t('planShare.panel.title')} description={t('planShare.panel.subtitle')}>
         {data.planId === null ? (
           <Callout tone="warning">{t('planShare.panel.noPlan')}</Callout>

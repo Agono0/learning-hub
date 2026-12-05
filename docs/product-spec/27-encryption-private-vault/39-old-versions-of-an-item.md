@@ -1,7 +1,5 @@
 # 27.39 Old versions of an item
 
-**Status:** reachable - `packages/core/src/private-vault/access-log.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
-
 A vault that keeps history keeps old ciphertext too. These entries decide how much, for how long, and what a person can learn about a version they cannot open.
 
 ### ENC-380 Every version is its own ciphertext

@@ -1,7 +1,5 @@
 # Platform: worklog export and world routes (market, plots, settings, state)
 
-**Status:** reachable - `apps/web/src/server/handlers/tasks-worklog/export/route.ts` exists and the import graph reaches it; `apps/web/tests/tasks-readonly-routes-safety.test.ts` imports it; not driven in a browser.
-
 Grounded in `apps/web/src/server/handlers/{tasks-worklog/export,world/market,world/plots,world/settings,world/state}/route.ts` (read this session).
 
 ### PLAT-1530 Tasks worklog export route contract

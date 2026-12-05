@@ -4,7 +4,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
 import { ownerHeaders, ownerActorId } from './helpers/principal'
-import { seatWorkspace } from './helpers/workspace-fixture'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'l7-dispatch-')), 'db.sqlite')
 // Automation routes need a verified principal (#439). Every request carries the owner session;
 // the public submit route ignores it, so the same helper serves the whole file.
@@ -27,7 +26,6 @@ let autoRuns: typeof import('@/server/handlers/automations/[id]/runs/route')
 let db: typeof import('@learning-hub/db')
 
 beforeAll(async () => {
-  seatWorkspace(W)
   forms = await import('@/server/handlers/forms/route')
   fields = await import('@/server/handlers/forms/[id]/fields/route')
   publish = await import('@/server/handlers/forms/[id]/publish/route')

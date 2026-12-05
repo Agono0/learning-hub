@@ -1,7 +1,5 @@
 # 12.25 Moving content between workspaces
 
-**Status:** reachable - `apps/web/src/server/handlers/pages/[id]/move/route.ts` exists and the import graph reaches it; `packages/core/tests/pages-audit-log.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (`note_links` with `fromNoteId`, `toNoteId`, `type` defaulting to `related`, `context`, `createdAt`; notes with a single owner), HIS-001 (trash), HIS-021 (view, compare and restore a version), HIS-081 (restoring a container restores its contents), COL-183 (transferring ownership), COL-214 (ownership when a member is removed). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A page written in one workspace is often needed in another: a study group splits, a course page becomes a personal note, a deck moves to the group that uses it. Nothing states what travels, what stays behind and who can still read it afterwards. These entries define a move as one operation with a stated outcome.

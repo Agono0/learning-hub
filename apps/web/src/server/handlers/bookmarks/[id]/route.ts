@@ -6,8 +6,6 @@
  *        across groups.
  * DELETE -> { ok }: tombstones the bookmark (the broken state's remove
  *        action, rule 2) and emits bookmark.changed.
- * PUT    -> { ok, bookmark }: clears the tombstone, so the remove has a door
- *        back; the bookmark returns to its group and its sort key.
  *
  * 404 for a missing, tombstoned or other-workspace bookmark.
  */
@@ -42,13 +40,4 @@ export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   const result = bookmarksRepo.removeBookmark({ workspaceId, userId: principal.actorId }, id)
   if (!result.ok) return Response.json({ ok: false, error: result.error }, { status: 404 })
   return Response.json({ ok: true })
-})
-
-export const PUT = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
-  const principal = requirePrincipal(req, { allowMember: true, workspaceId })
-  const id = (await ctx.params).id
-  const result = bookmarksRepo.restoreBookmark({ workspaceId, userId: principal.actorId }, id)
-  if (!result.ok) return Response.json({ ok: false, error: result.error }, { status: 404 })
-  return Response.json({ ok: true, bookmark: result.bookmark })
 })

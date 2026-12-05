@@ -1,7 +1,5 @@
 # 39-07 Apprenticeship progress measures
 
-**Status:** reachable - `apps/web/src/components/CognitiveApprenticeshipStudio.tsx` exists and the import graph reaches it; `packages/core/tests/cognitive-apprenticeship-engine.test.ts` imports it; not driven in a browser.
-
 Scope: the numbers the apprenticeship engine computes about a learner and the review cards it exports. All formulas are in `packages/core/src/apprenticeship/cognitive-apprenticeship-engine.ts`; the same primitives are called by `apps/web/src/server/handlers/apprenticeship/route.ts`. Entry IDs APT-701 to APT-705. Verified against branch `docs/product-spec-1`.
 
 Boundary: spec 28 owns protege explanation and spec 21 owns tutoring. These measures describe a learner's walk through fixed expert content. They are not a mastery model of the subject and are not used by scheduling.

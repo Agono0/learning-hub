@@ -1,7 +1,5 @@
 # 06.403 Page designer: the review loop widget and its two rings
 
-**Status:** reachable - `apps/web/src/components/dashboard/DailyLoopWidget.tsx` exists and the import graph reaches it; `packages/core/tests/streaks-zone.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The widget is `DailyLoopWidget` and its tile `LoopTileView` in `apps/web/src/components/dashboard/DailyLoopWidget.tsx` (171 lines, registry id `daily-loop`, full width, first in `BUILT_IN_WIDGETS`). It reads only the dashboard payload from `apps/web/src/server/handlers/dashboard/route.ts` (`dueCount`, `reviewsToday`, `runningFocus`), through `getDueCardCount` and `getTodayReviewTallies` in `packages/db/src/repos/stats.ts`. The existing mention of the widget in `01-layout-and-widgets.md` is a list of files, and the next up card is `NextUpCard` (covered in the earlier 06 files). This file covers the rings, the day boundary and the badge.
 
 ### DSG-40300 A due ring that fills by one twentieth per card

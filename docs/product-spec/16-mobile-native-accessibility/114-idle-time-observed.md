@@ -1,7 +1,5 @@
 # 16.114 Idle time observed behavior
 
-**Status:** reachable - `apps/web/src/components/tasks/IdleClassifyDialog.tsx` exists and the import graph reaches it; `packages/core/tests/tasks-idle.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries record observed behavior of the idle gate (idle.ts, run as a copy), the Windows idle reader (read) and the classify dialog (read). Observed defects: a discard leaves hours of dead time, thresholds can be in the wrong order, NaN prompts, idle time works on Windows only, and by search nothing in the web app calls the reader or the dialog.
 
 ### IDQ-001 The idle gate: thresholds, the order of the checks and the subtract cap

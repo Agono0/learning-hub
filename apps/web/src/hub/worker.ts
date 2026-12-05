@@ -40,6 +40,7 @@ import { initSqliteWasm } from '@learning-hub/db/driver/sqlite-wasm'
 import { matchRoute } from './handlers-registry'
 import type { HubFromWorker, HubInitMessage, HubRequestMessage, HubToWorker } from './protocol'
 import { ensureCatalog } from '@learning-hub/core/i18n/catalogs/registry'
+import { ensurePluginsLoaded } from '@/lib/plugins'
 import { setNetworkFetch } from '@learning-hub/ai-adapters/src/network'
 import { setRemoteFetch } from '../server/net'
 import { createBridgedFetch, type NetBridge } from './net-bridge'
@@ -54,27 +55,6 @@ const ctx = self as unknown as {
 }
 
 let ready = false
-
-/**
- * Plugins, loaded once, lazily.
- *
- * The import is dynamic so the core barrel stays out of the boot closure; it is kicked off as soon
- * as the worker is ready, and `serveRequest` awaits it only when a request matches no built-in
- * route — which is exactly the case a plugin-provided route creates.
- */
-let pluginsReady: Promise<unknown> | null = null
-function ensurePlugins(): Promise<unknown> {
-  if (pluginsReady === null) {
-    pluginsReady = import('@/lib/plugins')
-      .then((mod) => mod.ensurePluginsLoaded())
-      .catch((err) => {
-        // Non-fatal, same as before: the worker serves built-in routes either way.
-        console.warn('[hub-worker] plugin bootstrap skipped:', err)
-        return undefined
-      })
-  }
-  return pluginsReady
-}
 
 /** Outbound network bridge — installed on init when the host runs native HTTP. */
 let netBridge: NetBridge | null = null
@@ -169,12 +149,13 @@ async function boot(
   await initDb({ driver: 'sqlite-wasm', path: dbPath })
   lap('db')
 
-  // 3. Bundled plugins are NOT awaited here. `lib/plugins.ts` imports the `@learning-hub/core`
-  //    barrel, and a static import of it put the barrel — and zod with it, 0.74 MB, 36% of the
-  //    worker's boot closure — in front of the database open, for a loader that scans a `plugins/`
-  //    directory the worker's build does not ship. They start right after `ready` instead (see
-  //    ensurePlugins), and a request that matches no built-in route waits for them, so a
-  //    plugin-provided route still exists before it is asked for.
+  // 3. Bundled plugins (none yet — the loader scans a plugins/ dir that does
+  //    not exist inside a worker; any failure is non-fatal).
+  try {
+    await ensurePluginsLoaded()
+  } catch (err) {
+    console.warn('[hub-worker] plugin bootstrap skipped:', err)
+  }
   lap('plugins')
 
   // An Arabic device gets Arabic handler messages, which resolve their keys against the live
@@ -186,9 +167,6 @@ async function boot(
   if (deviceLocale.startsWith('ar')) void ensureCatalog('ar')
 
   ready = true
-  // Fire-and-forget: the database is open, so the worker can answer. Plugin registration lands a
-  // moment later, and nothing that matches a built-in route waits for it.
-  void ensurePlugins()
   timings.total = Math.round((since() - started) * 10) / 10
   return { persistent: poolActive, timings }
 }
@@ -239,13 +217,7 @@ function isStreamingResponse(res: Response): boolean {
 async function serveRequest(msg: HubRequestMessage): Promise<void> {
   try {
     if (!ready) throw new Error('hub worker is not ready — init did not complete')
-    let match = matchRoute(msg.method, msg.path)
-    if (!match) {
-      // No built-in route: a plugin may own it, and plugins load after `ready`. Wait for them and
-      // match once more, so the answer is the same as when boot awaited the plugin load.
-      await ensurePlugins()
-      match = matchRoute(msg.method, msg.path)
-    }
+    const match = matchRoute(msg.method, msg.path)
     if (!match) {
       ctx.postMessage({
         id: msg.id,

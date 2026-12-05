@@ -1,7 +1,5 @@
 # 21.21 Reporting a group or a room itself
 
-**Status:** reachable - `packages/core/src/moderation/reports.ts` exists and the import graph reaches it; `packages/core/tests/moderation-reports.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on SOC-1308 (reporting something said in a room), SOC-1504 (a safeguarding report from inside a session), SOC-1507 (who may read a safeguarding record) and SOC-1801..1808 (roles). Grounded in `packages/core/src/online/index.ts` (`filterContentSafety` at line 136, the 500-character message limit, the room code alphabet) and in the group tables in `packages/db/src/schema.ts` (`guilds`, `guildMembers` with `role`, the moderation path behind SOC-1507). Reporting a message already exists in this lane; this file covers reporting a group, a room or a person's conduct across several messages, and it states what the app can and cannot do about it.
 
 ### SOC-2101 Reporting a group, a room or a pattern rather than one message

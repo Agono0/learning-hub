@@ -1,7 +1,5 @@
 # 27.50 Split screen, drag and drop, and other windows
 
-**Status:** reachable - `apps/web/src/components/AppearanceApplier.tsx` exists and the import graph reaches it; `apps/web/tests/database-grid-ui.test.ts` imports it; not driven in a browser.
-
 A vault on a tablet or a desktop can be open next to something else. These entries keep that from becoming a leak.
 
 ### ENC-490 Content next to the vault

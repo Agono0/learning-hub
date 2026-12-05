@@ -10,7 +10,6 @@
  * template so Arabic word order decides, not English word order.
  */
 export const en: Record<string, string> = {
-  'account.title': 'Account',
   // Account settings: the handle (PRM-101 rule 2).
   'principal.handle.label': 'Handle',
   'principal.handle.help': '3 to 32 letters, digits or underscore. Unique in this workspace.',
@@ -22,7 +21,6 @@ export const en: Record<string, string> = {
   'principal.email.label': 'Email address',
   'principal.email.help': 'Changing it keeps your history. The new address starts unverified.',
   'principal.email.save': 'Save email',
-  'principal.save.failed': 'Couldn\'t save that. Try again.',
   'principal.email.unverified': 'Unverified',
   // States (PRM-108).
   'principal.state.pending': 'Pending',
@@ -42,10 +40,6 @@ export const en: Record<string, string> = {
   'principals.showRemoved': 'Show removed',
   'principals.hideRemoved': 'Hide removed',
   'principals.ceiling': 'You can grant up to {role}',
-  // A write the server refused for its shape, or one that failed for a reason this screen cannot
-  // classify. Neither is an authority refusal, so neither may borrow the ceiling sentence.
-  'principals.write.rejected': 'The server did not accept that change. Reload and try again.',
-  'principals.write.failed': 'That change did not go through.',
   'principals.action.suspend': 'Suspend',
   'principals.action.restore': 'Restore',
   'principals.action.merge': 'Merge duplicate account',
@@ -69,6 +63,19 @@ export const en: Record<string, string> = {
   'principals.remove.cancel': 'Cancel',
   'principals.role.self': 'Change my role',
   'principals.role.readOnly': 'Above your role, read only',
+  'principals.usage.count': '{used}',
+  'principals.workspace': 'Workspace',
+  'principals.workspace.named': 'Managing {name}',
+  'principals.refused.ownerOnly': 'Only the workspace owner can manage members.',
+  'principals.refused.capability': 'Your role does not include managing members.',
+  'principals.role.failed': 'The role was not changed. Try again.',
+  'principals.role.saved': 'Role changed to {role}',
+  'principals.role.confirm.title': 'Change {name} to {role}?',
+  'principals.role.confirm.body':
+    'Their access changes at once, in every open tab. You can change it back from this page.',
+  'principals.role.confirm.ok': 'Change role',
+  'principals.state.failed': 'That change did not go through. Try again.',
+  'principals.remove.failed': 'The member was not removed. Try again.',
   'principals.empty': 'No members yet',
   // Access changes (PRM-102).
   'access.downgrade.toast': 'Your role changed to {role}',

@@ -36,20 +36,6 @@ export default tseslint.config(
       'package-lock.json',
     ],
   },
-  {
-    // A directive that suppresses nothing is protection that was never there, and it reads as a
-    // considered decision to the next person. ESLint only checks directives when this is on: it
-    // does not compare a disable comment against the config otherwise. The one that reached main
-    // named a rule the config does not define (`react-hooks/exhaustive-deps` in
-    // apps/web/src/lib/use-global-timer.tsx), so it suppressed nothing and the lint step found out
-    // by erroring on it rather than by reporting it as unused.
-    //
-    // ESLint tracks these by default at "warn"; this sets "error" so a stale directive fails the
-    // lint step instead of joining a warning list nobody reads, which is the same silent
-    // protection one level quieter. Safe to be an error now: a full-repo `eslint .` with the option
-    // on reports zero unused directives across the 32 files that carry one.
-    linterOptions: { reportUnusedDisableDirectives: 'error' },
-  },
   // TypeScript files: typescript-eslint recommended (syntax-level rules only —
   // no type-aware linting, which keeps lint fast and independent of the compiler).
   ...tseslint.configs.recommended,

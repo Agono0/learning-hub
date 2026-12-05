@@ -81,7 +81,7 @@ export default function StorageSettingsPage() {
     try {
       await work()
     } catch (err) {
-      reportWriteFailure(err, 'failure.what.storageChange')
+      reportWriteFailure(err, 'your storage change')
     } finally {
       setAtRestBusy(false)
       void atRest.refetch()
@@ -151,7 +151,7 @@ export default function StorageSettingsPage() {
     )
 
   const remove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.storageChange'),
+    onError: (err) => reportWriteFailure(err, 'your storage change'),
     mutationFn: async (packId: string) => {
       // Return every affected scene to synthesized equivalents (rule 4),
       // then drop the local pack record. Built-in scenes are left alone:

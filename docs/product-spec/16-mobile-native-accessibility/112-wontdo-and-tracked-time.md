@@ -1,7 +1,5 @@
 # 16.112 Won't do and tracked time observed behavior
 
-**Status:** reachable - `apps/web/src/lib/use-tracked-title.ts` exists and the import graph reaches it; `packages/core/tests/tasks-time-tracking.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries record observed behavior of the won't do helpers and the tracked time roll up and tab title (core, run as copies; hook read). Observed defects: the default count includes done tasks against its comment, NaN poisons the day total, a repeated tag counts twice, the minute text can show NaN, the hook uses the UTC day and leaves out done tasks.
 
 ### WDO-001 Won't do: what the helpers guarantee and where the doc and the code differ

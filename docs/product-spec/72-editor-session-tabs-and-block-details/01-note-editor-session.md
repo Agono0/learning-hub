@@ -1,7 +1,5 @@
 # 72.1 The note edit session (AS BUILT)
 
-**Status:** reachable - `apps/web/app/notes/page.tsx` exists and the import graph reaches it; `apps/web/tests/note-editor-session.test.ts` imports it; not driven in a browser.
-
 Header: read at `origin/main` `16a06ea13e61649d8dfd4b29c2e7480225160483`. Files: `apps/web/src/lib/note-editor-session.ts` (144 lines), `apps/web/src/lib/use-note-editor-session.ts` (92), `apps/web/src/components/notes/UnsavedNoteDialog.tsx` (49). Nothing was run.
 
 ### EDX-101 The note edit session state machine

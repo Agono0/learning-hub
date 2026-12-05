@@ -1,7 +1,5 @@
 # 15.52 A workspace's storage breakdown
 
-**Status:** reachable - `packages/core/src/admin/storage-breakdown.ts` exists and the import graph reaches it; `packages/core/tests/admin-storage-breakdown.test.ts` imports it; not driven in a browser.
-
 Header: repo read at branch head `7566b517` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the admin surface that shows where a workspace's storage is going, by kind and by large item, against its plan's limit. Usage metering is `03-usage-metering.md`; per-member counts of limited things are `38-per-member-usage-breakdown.md` (USG-001's family); approaching-limit warnings are `24-limit-approaching-warnings.md`; downgrade over the limit is `15-downgrade-over-limit.md`.
 
 Read in the tree before writing:

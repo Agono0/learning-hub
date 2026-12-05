@@ -22,7 +22,6 @@ import { en as en_interference_page } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 import { en as en_l3_page_designer_layout } from '@learning-hub/core/i18n/catalogs/lanes/l3-page-designer-layout'
 import { en as en_a11_weakness_radar } from '@learning-hub/core/i18n/catalogs/lanes/a11-weakness-radar'
-import { en as en_c1_capture_intake } from '@learning-hub/core/i18n/catalogs/lanes/c1-capture-intake'
 import { en as en_s4_ar_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-leftovers'
 import { en as en_s4_ar_studios } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-studios'
 import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
@@ -38,7 +37,6 @@ registerLaneCatalogs({
   'l3-designer-settings': en_l3_designer_settings,
   'l3-page-designer-layout': en_l3_page_designer_layout,
   'a11-weakness-radar': en_a11_weakness_radar,
-  'c1-capture-intake': en_c1_capture_intake,
   's4-ar-leftovers': en_s4_ar_leftovers,
   's4-ar-studios': en_s4_ar_studios,
   's4-english-leftovers': en_s4_english_leftovers,

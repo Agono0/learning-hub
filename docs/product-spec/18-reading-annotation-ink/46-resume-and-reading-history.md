@@ -1,7 +1,5 @@
 # 18.46 Resume and reading history
 
-**Status:** reachable - `packages/core/src/reading.ts` exists and the import graph reaches it; `packages/core/tests/reading-extractor.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover resuming documents and a local reading history list. Core reading is 18.4.
 
 ### RSM-001 Resume where you left off

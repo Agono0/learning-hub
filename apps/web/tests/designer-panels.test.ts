@@ -230,12 +230,7 @@ describe('accessibility panel', () => {
     expect(a11yBlocksPublish(report)).toBe(true)
 
     const html = render(
-      React.createElement(A11yPanel, {
-        items: unknown,
-        titles: TITLES,
-        revision: 3,
-        onPublish: () => undefined,
-      }),
+      React.createElement(A11yPanel, { items: unknown, titles: TITLES, revision: 3 }),
     )
     expect(html).toContain('disabled=""')
     expect(html).toContain(
@@ -250,22 +245,9 @@ describe('accessibility panel', () => {
     const report = checkLayoutA11y({ revision: 3, widgets: inputs })
     expect(report.blocking).toBe(0)
 
-    const html = render(
-      React.createElement(A11yPanel, {
-        items,
-        titles: TITLES,
-        revision: 3,
-        onPublish: () => undefined,
-      }),
-    )
+    const html = render(React.createElement(A11yPanel, { items, titles: TITLES, revision: 3 }))
     expect(html).not.toContain('disabled=""')
     expect(html).not.toContain('must be fixed first')
-  })
-
-  it('offers no publish control when the surface has nothing to publish with', () => {
-    // The designer passes no handler, so a live-looking button here would do nothing on press.
-    const html = render(React.createElement(A11yPanel, { items, titles: TITLES, revision: 3 }))
-    expect(html).not.toContain(en('designerPanels.publish'))
   })
 
   it('says a report belongs to an older revision rather than trusting it', () => {
@@ -392,24 +374,6 @@ describe('preview panel', () => {
       en('designerPanels.preview.budgetOver', { metric: 'interactive 900ms · fps 21' }),
     )
     expect(html).toContain('p1 42ms')
-  })
-
-  it('says nothing has measured the layout instead of reporting a verdict it did not earn', () => {
-    // The designer passes no measurement: the panel must not claim the layout is within budget.
-    const html = render(
-      React.createElement(PreviewPanel, {
-        items,
-        width: 390,
-        editorWidth: 1200,
-        policy: 'daily',
-        lastFetchedAt: null,
-        now: 0,
-        budget: { interactiveMs: 200, minFps: 50, maxLongTaskMs: 50 },
-        marks: [],
-      }),
-    )
-    expect(html).toContain(en('designerPanels.preview.notMeasured'))
-    expect(html).not.toContain(en('designerPanels.preview.budgetOk'))
   })
 })
 

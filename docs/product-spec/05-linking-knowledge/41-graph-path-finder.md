@@ -1,7 +1,5 @@
 # 05.41 Graph path finder
 
-**Status:** reachable - `packages/core/src/knowledge-graph/path-alt.ts` exists and the import graph reaches it; `packages/core/tests/path-alt.test.ts` imports it; not driven in a browser.
-
 A tool that shows the shortest chain of links between two notes. Traversal code lives in `packages/core/src/knowledge-graph/traversal.ts`; this file owns the user rules.
 
 Research: `../research/obsidian-inventory-04-graph.md` (graph), `../research/roam-inventory-01-core-model.md` (linked references). Behavior sources only.

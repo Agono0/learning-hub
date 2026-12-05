@@ -1,7 +1,5 @@
 # Database repositories: shared material channels
 
-**Status:** reachable - `packages/db/src/repos/share-channel-host.ts` exists and the import graph reaches it; `packages/db/tests/share-channel-import.test.ts` imports it; not driven in a browser.
-
 Grounded in `packages/db/src/repos/{share-channels,share-channel-host,share-channel-publish,share-channel-import,share-channel-proposals}.ts` (headers and bodies read this session).
 
 ### DISC-434 Share channels sync store

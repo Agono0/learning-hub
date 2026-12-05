@@ -22,7 +22,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, Download, History, Trash2 } from 'lucide-react'
 import { apiDownload, apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, PageHeader, Tabs } from '@/ui'
-import { useAppFormatters } from '@/lib/format'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
 
@@ -104,7 +103,7 @@ export default function WorklogPage() {
   }, [rollup.data])
 
   const deleteSession = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.workLog'),
+    onError: (err) => reportWriteFailure(err, 'your work log'),
     mutationFn: async (id: number) => {
       await apiSend(`/api/tasks-time/${id}`, 'DELETE')
     },
@@ -127,22 +126,7 @@ export default function WorklogPage() {
     }
   }
 
-  const format = useAppFormatters()
   const data = rollup.data
-  // A rollup day is an ISO date, not an instant. It is rebuilt as local midnight so the label is the
-  // same calendar day the server counted, written the way the reader's language writes a date.
-  const dayLabel = (day: string) => {
-    const [y, m, d] = day.split('-').map(Number)
-    if (!y || !m || !d) return day
-    return format.date(new Date(y, m - 1, d), { month: 'short', day: 'numeric' })
-  }
-  // A session's start is an instant: it is formatted in the reader's zone, not sliced out of the
-  // string the server sent.
-  const startedLabel = (iso: string) => {
-    const at = new Date(iso)
-    if (Number.isNaN(at.getTime())) return ''
-    return format.time(at, { hour: '2-digit', minute: '2-digit' })
-  }
   const maxDayMs = Math.max(1, ...(data?.perDay.map((d) => d.totalMs) ?? [1]))
   const hasActivity = (data?.totalMs ?? 0) > 0 || (sessions.data?.logs.length ?? 0) > 0
 
@@ -182,106 +166,115 @@ export default function WorklogPage() {
         </EmptyState>
       ) : (
         <>
-          <section className="panel space-y-4" aria-label="Time rollups">
-            <div className="flex flex-wrap items-baseline gap-2">
-              <p className="text-2xl font-semibold text-strong">{formatMs(data?.totalMs ?? 0)}</p>
-              <Badge tone="neutral">
-                {range === 'day' ? 'today' : `${data?.from ?? from} → ${data?.to ?? to}`}
-              </Badge>
-              <span className="text-xs text-tertiary">
-                {data?.logCount ?? 0} session{(data?.logCount ?? 0) === 1 ? '' : 's'}
-              </span>
-            </div>
-
-            {(data?.perDay.length ?? 0) > 0 ? (
-              <div className="space-y-2">
-                <h3 className="text-xs font-semibold text-secondary">Per day</h3>
-                {data?.perDay.map((d) => (
-                  <div key={d.day} className="flex items-center gap-2">
-                    <span className="w-24 shrink-0 text-xs text-tertiary">{dayLabel(d.day)}</span>
-                    <div
-                      className="h-2 rounded-full bg-indigo-500/70"
-                      style={{ width: `${Math.max(4, (d.totalMs / maxDayMs) * 100)}%` }}
-                      role="img"
-                      aria-label={`${dayLabel(d.day)}: ${formatMs(d.totalMs)}`}
-                    />
-                    <span className="text-xs text-secondary">{formatMs(d.totalMs)}</span>
-                  </div>
-                ))}
+          <MotionSurface id="worklog.page">
+            <section className="panel space-y-4" aria-label="Time rollups">
+              <div className="flex flex-wrap items-baseline gap-2">
+                <p className="text-2xl font-semibold text-strong">{formatMs(data?.totalMs ?? 0)}</p>
+                <Badge tone="neutral">
+                  {range === 'day' ? 'today' : `${data?.from ?? from} → ${data?.to ?? to}`}
+                </Badge>
+                <span className="text-xs text-tertiary">
+                  {data?.logCount ?? 0} session{(data?.logCount ?? 0) === 1 ? '' : 's'}
+                </span>
               </div>
-            ) : null}
 
-            {(data?.perTask.length ?? 0) > 0 ? (
-              <div className="space-y-2">
-                <h3 className="text-xs font-semibold text-secondary">Per task</h3>
-                <ul className="space-y-1">
-                  {data?.perTask.map((t) => (
-                    <li key={t.taskId} className="flex items-center justify-between gap-2 text-sm">
-                      <span className="min-w-0 truncate text-secondary">
-                        {t.title ?? `Task #${t.taskId}`}
-                      </span>
-                      <span className="shrink-0 text-xs text-tertiary">{formatMs(t.totalMs)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-          </section>
-
-          <section className="panel space-y-3" aria-label="Tracked sessions">
-            <h2 className="text-sm font-semibold text-strong">
-              Sessions ({sessions.data?.logs.length ?? 0})
-            </h2>
-            <p className="text-xs text-tertiary">
-              Logged something twice? Delete the wrong session — the task&apos;s per-day map is
-              re-derived automatically.
-            </p>
-            <ul className="space-y-2">
-              {sessions.data?.logs.map((log) => (
-                <li
-                  key={log.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border)"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm text-strong">
-                      {titleByTask.get(log.taskId) ?? `Task #${log.taskId}`}
-                    </p>
-                    <p className="text-xs text-tertiary">
-                      {dayLabel(log.day)} · {formatMs(log.sessionMs)} · {log.source}
-                      {log.startedAt ? ` · started ${startedLabel(log.startedAt)}` : ''}
-                    </p>
-                  </div>
-                  {confirmingId === log.id ? (
-                    <div className="flex shrink-0 items-center gap-2">
-                      <Button
-                        variant="secondary"
-                        onClick={() => deleteSession.mutate(log.id)}
-                        loading={deleteSession.isPending}
-                      >
-                        Confirm delete
-                      </Button>
-                      <Button variant="ghost" onClick={() => setConfirmingId(null)}>
-                        Keep
-                      </Button>
+              {(data?.perDay.length ?? 0) > 0 ? (
+                <div className="space-y-2">
+                  <h3 className="text-xs font-semibold text-secondary">Per day</h3>
+                  {data?.perDay.map((d) => (
+                    <div key={d.day} className="flex items-center gap-2">
+                      <span className="w-24 shrink-0 text-xs text-tertiary">{d.day}</span>
+                      <div
+                        className="h-2 rounded-full bg-indigo-500/70"
+                        style={{ width: `${Math.max(4, (d.totalMs / maxDayMs) * 100)}%` }}
+                        role="img"
+                        aria-label={`${d.day}: ${formatMs(d.totalMs)}`}
+                      />
+                      <span className="text-xs text-secondary">{formatMs(d.totalMs)}</span>
                     </div>
-                  ) : (
-                    <Button
-                      variant="ghost"
-                      onClick={() => setConfirmingId(log.id)}
-                      aria-label={`Delete the ${formatMs(log.sessionMs)} session on ${dayLabel(log.day)}`}
-                    >
-                      <Trash2 className="h-4 w-4" aria-hidden />
-                    </Button>
-                  )}
-                </li>
-              ))}
-            </ul>
-            {deleteSession.isError ? (
-              <p role="alert" className="text-sm text-secondary">
-                That correction didn&apos;t stick — try again.
+                  ))}
+                </div>
+              ) : null}
+
+              {(data?.perTask.length ?? 0) > 0 ? (
+                <div className="space-y-2">
+                  <h3 className="text-xs font-semibold text-secondary">Per task</h3>
+                  <ul className="space-y-1">
+                    {data?.perTask.map((t) => (
+                      <li
+                        key={t.taskId}
+                        className="flex items-center justify-between gap-2 text-sm"
+                      >
+                        <span className="min-w-0 truncate text-secondary">
+                          {t.title ?? `Task #${t.taskId}`}
+                        </span>
+                        <span className="shrink-0 text-xs text-tertiary">
+                          {formatMs(t.totalMs)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </section>
+          </MotionSurface>
+
+          <MotionSurface id="worklog.page">
+            <section className="panel space-y-3" aria-label="Tracked sessions">
+              <h2 className="text-sm font-semibold text-strong">
+                Sessions ({sessions.data?.logs.length ?? 0})
+              </h2>
+              <p className="text-xs text-tertiary">
+                Logged something twice? Delete the wrong session — the task&apos;s per-day map is
+                re-derived automatically.
               </p>
-            ) : null}
-          </section>
+              <ul className="space-y-2">
+                {sessions.data?.logs.map((log) => (
+                  <li
+                    key={log.id}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border)"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm text-strong">
+                        {titleByTask.get(log.taskId) ?? `Task #${log.taskId}`}
+                      </p>
+                      <p className="text-xs text-tertiary">
+                        {log.day} · {formatMs(log.sessionMs)} · {log.source}
+                        {log.startedAt ? ` · started ${log.startedAt.slice(11, 16)}` : ''}
+                      </p>
+                    </div>
+                    {confirmingId === log.id ? (
+                      <div className="flex shrink-0 items-center gap-2">
+                        <Button
+                          variant="secondary"
+                          onClick={() => deleteSession.mutate(log.id)}
+                          loading={deleteSession.isPending}
+                        >
+                          Confirm delete
+                        </Button>
+                        <Button variant="ghost" onClick={() => setConfirmingId(null)}>
+                          Keep
+                        </Button>
+                      </div>
+                    ) : (
+                      <Button
+                        variant="ghost"
+                        onClick={() => setConfirmingId(log.id)}
+                        aria-label={`Delete the ${formatMs(log.sessionMs)} session on ${log.day}`}
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden />
+                      </Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {deleteSession.isError ? (
+                <p role="alert" className="text-sm text-secondary">
+                  That correction didn&apos;t stick — try again.
+                </p>
+              ) : null}
+            </section>
+          </MotionSurface>
         </>
       )}
     </div>

@@ -1,7 +1,5 @@
 # 13.32 Performance and power settings (detailed entries)
 
-**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (DGN block). Anchors: `packages/db/src/backup.ts` (verified), `apps/web/src/lib/audio-engine.ts` (verified to exist).
 
 ### DGN-001 Battery saver mode

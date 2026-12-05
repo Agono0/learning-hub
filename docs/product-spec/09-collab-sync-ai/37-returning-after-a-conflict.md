@@ -1,7 +1,5 @@
 # 09.37 Returning to a page after a conflict
 
-**Status:** reachable - `packages/db/src/sync.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBackup`), HIS-040 (conflicts are shown, never dropped), HIS-260 (every conflict leaves a record), HIS-261 (the learner's conflict list), COL-173 (a page that changes while you are away), COL-211 (a member's private layer). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A member closes a laptop mid-edit and comes back to a page two people changed. The conflict record exists and the resolution is done, but the return itself has no stated shape: what opens, what is marked and what the member is asked. These entries define that return.

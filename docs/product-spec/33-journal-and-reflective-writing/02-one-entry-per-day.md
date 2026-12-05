@@ -1,7 +1,5 @@
 # 33.02 One entry per day
 
-**Status:** reachable - `apps/web/app/journal/page.tsx` exists and the import graph reaches it; `apps/web/tests/api-helpers.test.ts` imports it; not driven in a browser.
-
 Header: code read on branch docs/product-spec-1 (head 001cacf429b46026bbbd65e1d39731d27d6fb31a). Template: `../00-entry-template.md`. Prefix JRA (JRN is taken, see `01-journal-entry-shape.md`). Grounded in the `journal_date_idx` unique index in `packages/db/src/schema.ts`, `upsertJournalEntry` in `packages/db/src/repos/journal.ts`, and the day-key helpers in `packages/core/src/streaks.ts`.
 
 ### JRA-201 The unique date index and the select-then-insert upsert

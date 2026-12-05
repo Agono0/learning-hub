@@ -1,7 +1,5 @@
 # 08.382 Ambient focus: a session in a waiting room
 
-**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene that masks noise from outside is AMB-36800, a session that ends when a meeting starts is AMB-37200, and output levels live in `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-38200 A session in a waiting room

@@ -87,7 +87,7 @@ function asEntry(entry: string | AllowListEntry): AllowListEntry {
   return typeof entry === 'string' ? { cidr: entry, label: '' } : entry
 }
 
-export function SecurityPolicyPanel({ locale }: { locale?: string }) {
+export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
   const { t, dir } = useAppTranslator(locale)
   const client = useQueryClient()
   const [refusal, setRefusal] = useState<string | null>(null)

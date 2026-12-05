@@ -155,19 +155,7 @@ export function createIndexSql(table: Table): string[] {
   })
 }
 
-/**
- * The drizzle tables exported by @learning-hub/db (nothing else), sorted by SQL
- * table name.
- *
- * The sort is deliberate. `Object.values` on the schema namespace follows the
- * module layout (whichever module was evaluated first), not the database, so a
- * schema split across files would otherwise emit CREATE TABLE in a different
- * order than the single-file version did. Order carries no meaning here: every
- * statement is `IF NOT EXISTS`, indexes are applied after tables, and SQLite
- * accepts a foreign key that names a table created later. Pinning the order to
- * the table name keeps the generated DDL identical however `schema.ts` is
- * organised, and `tests/schema-ddl-snapshot.test.ts` locks it.
- */
+/** The drizzle tables exported by @learning-hub/db (nothing else). */
 function schemaTables(): Table[] {
   const tables: Table[] = []
   for (const value of Object.values(schemaModule)) {
@@ -175,11 +163,7 @@ function schemaTables(): Table[] {
       tables.push(value as unknown as Table)
     }
   }
-  return tables.sort((a, b) => {
-    const an = getTableName(a)
-    const bn = getTableName(b)
-    return an < bn ? -1 : an > bn ? 1 : 0
-  })
+  return tables
 }
 
 /** CREATE TABLE IF NOT EXISTS for every schema table. */

@@ -1,7 +1,5 @@
 # 27.78 A script that reads the vault
 
-**Status:** reachable - `packages/core/src/identity-crypto.ts` exists and the import graph reaches it; `packages/core/tests/identity-crypto.test.ts` imports it; not driven in a browser.
-
 Automation needs data without a person at the keyboard. These entries say how a script gets access to encrypted items and what it can never do.
 
 ### ENC-770 A script gets its own key, not a person's

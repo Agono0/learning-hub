@@ -53,7 +53,7 @@ function Exam() {
   const [answers, setAnswers] = useState<(AnswerValue | undefined)[]>([])
   const [result, setResult] = useState<ExamResult | null>(null)
   const submit = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.exam'),
+    onError: (err) => reportWriteFailure(err, 'your exam'),
     mutationFn: () =>
       curriculumApi.submitExam(
         id!,
@@ -221,8 +221,8 @@ function Exam() {
                   {r.feedback.map((f, j) => (
                     <p key={j}>{f}</p>
                   ))}
-                  {r.explanation && (
-                    <Markdown className="text-secondary">{r.explanation}</Markdown>
+                  {exercise.explanation && (
+                    <Markdown className="text-secondary">{exercise.explanation}</Markdown>
                   )}
                   {data.itemKeys?.[i] ? <ReportMarkedAnswer itemId={data.itemKeys[i]!} /> : null}
                 </div>
@@ -242,6 +242,7 @@ function Exam() {
               {unanswered} question(s) unanswered — they count as wrong.
             </span>
           )}
+          {submit.error && <Callout tone="danger">{submit.error.message}</Callout>}
         </div>
       ) : (
         <Button

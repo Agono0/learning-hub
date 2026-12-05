@@ -19,10 +19,10 @@
  *                          one transaction; a ruling survives the append.
  */
 import { z } from 'zod'
-import { XP_REWARDS } from '@learning-hub/core'
 import {
   DEBATE_CASE_LIBRARY,
   FALLACY_DEFINITIONS,
+  XP_REWARDS,
   assessDebateVerdict,
   debateCaseTranscript,
   debateTurnSchema,
@@ -34,7 +34,7 @@ import {
   respondAsProtege,
   type DebateCase,
   type DebateTurn,
-} from '@learning-hub/core/dialectic'
+} from '@learning-hub/core'
 import {
   appendDialecticTurnSafely,
   getDialecticDebate,

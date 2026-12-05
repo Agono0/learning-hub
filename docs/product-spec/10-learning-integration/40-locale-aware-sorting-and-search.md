@@ -1,7 +1,5 @@
 # 10.40 Locale-aware sorting and search in the browser
 
-**Status:** reachable - `packages/core/src/cards/collation.ts` exists and the import graph reaches it; `packages/core/tests/collation.test.ts` imports it; not driven in a browser.
-
 Header: repo read at branch head `76314cea` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns ordering and matching text the way the reader's language expects: Arabic and Latin sorting in the card browser, case and diacritic folding in search, and stable orders that survive sync. The browser is `17-card-browser-and-search.md` (CBR-001, CBR-002); tags compare case-folded per DKC-009; mixed-script rendering follows the app's i18n.
 
 Read in the tree before writing:

@@ -139,25 +139,12 @@ export function recentDocuments(actorId: string, limit = 20, opts: Opts = {}): R
     }))
 }
 
-/**
- * The marks one reader made in one document.
- *
- * `author_id` is written on save and was read by nothing, so this returned every reader's marks for
- * the document and `removeBookmark` would remove any of them by key. The actor is a parameter here
- * for the same reason `getPosition` takes one.
- */
-export function listBookmarks(documentId: number, actorId: string, opts: Opts = {}): Bookmark[] {
+export function listBookmarks(documentId: number, opts: Opts = {}): Bookmark[] {
   const db = opts.db ?? getDb()
   const rows = db
     .select()
     .from(readingBookmarks)
-    .where(
-      and(
-        eq(readingBookmarks.documentId, documentId),
-        eq(readingBookmarks.authorId, actorId),
-        isNull(readingBookmarks.deletedAt),
-      ),
-    )
+    .where(and(eq(readingBookmarks.documentId, documentId), isNull(readingBookmarks.deletedAt)))
     .all()
   return sortBookmarks(
     rows.map((r) => ({
@@ -170,17 +157,11 @@ export function listBookmarks(documentId: number, actorId: string, opts: Opts = 
   )
 }
 
-/**
- * Add a bookmark. The same key twice changes nothing, so a retried save never doubles a mark.
- *
- * `bookmark_key` is globally unique (`reading_bookmarks_key_uq`), so a key already held by another
- * reader is a conflict rather than a retry: answering with that row would hand this reader someone
- * else's mark, page and label included.
- */
+/** Add a bookmark. The same key twice changes nothing, so a retried save never doubles a mark. */
 export function addBookmark(
   input: SaveBookmarkInput,
   opts: Opts = {},
-): { bookmark: Bookmark | null; created: boolean; conflict: boolean } {
+): { bookmark: Bookmark; created: boolean } {
   const db = opts.db ?? getDb()
   const at = (opts.now ?? new Date()).toISOString()
   const label = input.label?.trim() ? input.label.trim().slice(0, 200) : null
@@ -192,7 +173,6 @@ export function addBookmark(
     .where(eq(readingBookmarks.bookmarkKey, input.key))
     .get()
   if (same) {
-    if (same.authorId !== input.authorId) return { bookmark: null, created: false, conflict: true }
     return {
       bookmark: {
         id: same.id,
@@ -202,7 +182,6 @@ export function addBookmark(
         createdAt: same.createdAt,
       },
       created: false,
-      conflict: false,
     }
   }
   db.insert(readingBookmarks)
@@ -230,24 +209,17 @@ export function addBookmark(
       createdAt: row.createdAt,
     },
     created: true,
-    conflict: false,
   }
 }
 
-/** Remove one of this reader's bookmarks once; a second call reports it was already gone. */
-export function removeBookmark(key: string, actorId: string, opts: Opts = {}): boolean {
+/** Remove a bookmark once; a second call reports it was already gone. */
+export function removeBookmark(key: string, opts: Opts = {}): boolean {
   const db = opts.db ?? getDb()
   const at = (opts.now ?? new Date()).toISOString()
   const row = db
     .select()
     .from(readingBookmarks)
-    .where(
-      and(
-        eq(readingBookmarks.bookmarkKey, key),
-        eq(readingBookmarks.authorId, actorId),
-        isNull(readingBookmarks.deletedAt),
-      ),
-    )
+    .where(and(eq(readingBookmarks.bookmarkKey, key), isNull(readingBookmarks.deletedAt)))
     .get()
   if (!row) return false
   db.update(readingBookmarks).set({ deletedAt: at }).where(eq(readingBookmarks.id, row.id)).run()

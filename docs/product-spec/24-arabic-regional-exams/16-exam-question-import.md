@@ -1,7 +1,5 @@
 # 24.16 Exam question import (detailed entries)
 
-**Status:** reachable - `packages/core/src/anki-export.ts` exists and the import graph reaches it; `packages/core/tests/anki-export-math.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry in `00-index.md` (block ARE-182+). Anchors: `packages/core/src/anki.ts` (`parseAnkiTxt`, verified), `packages/core/src/anki-export.ts` (`parseHubDeckJson`, verified), `packages/core/src/html-scan.ts` (verified to exist), `apps/extension/src/capture.ts` (verified to exist per folder 17 lane).
 
 ### ARE-182 Import past-paper questions from text

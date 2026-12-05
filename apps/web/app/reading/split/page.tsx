@@ -12,6 +12,8 @@
  * one document and its tools, and a second document inside it would be a mode the spec does not
  * describe.
  */
+import Link from 'next/link'
+import { ArrowLeft } from 'lucide-react'
 import { PageHeader } from '@/ui'
 import { useStudioSources } from '@/components/reading/studio/use-studio-sources'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
@@ -31,6 +33,13 @@ export default function ReadingSplitPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-4 p-4">
+      <Link
+        href="/reading"
+        className="inline-flex min-h-11 items-center gap-1 text-sm text-tertiary"
+      >
+        <ArrowLeft aria-hidden className="h-4 w-4 rtl:-scale-x-100" />
+        {t('l6m.split.back')}
+      </Link>
       <ReadingSubNav current="/reading/split" />
       <PageHeader title={t('l6m.split.pageTitle')} subtitle={t('l6m.split.pageSubtitle')} />
       <SplitPanel doc={doc} sources={sources} />

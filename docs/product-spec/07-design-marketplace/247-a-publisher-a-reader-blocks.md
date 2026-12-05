@@ -1,7 +1,5 @@
 # 07.247 Design marketplace: a publisher a reader blocks
 
-**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing a reader hides from their own results is MKT-23300, reporting a listing is MKT-11200, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-24700 A publisher a reader blocks

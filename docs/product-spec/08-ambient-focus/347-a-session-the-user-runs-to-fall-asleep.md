@@ -1,7 +1,5 @@
 # 08.347 Ambient focus: a session the user runs to fall asleep
 
-**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene that fades out is AMB-34100, a session paused overnight is AMB-34400, and the timer is `packages/core/src/focus-timer.ts`.
 
 ### AMB-34700 A session the user runs to fall asleep

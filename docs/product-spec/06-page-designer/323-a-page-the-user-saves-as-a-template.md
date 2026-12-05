@@ -1,7 +1,5 @@
 # 06.323 Page designer: a page the user saves as a template
 
-**Status:** reachable - `packages/core/src/design-tokens/index.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page whose own style the user takes from another page is DSG-28200, a block the user duplicates is DSG-31900, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-32300 A page the user saves as a template

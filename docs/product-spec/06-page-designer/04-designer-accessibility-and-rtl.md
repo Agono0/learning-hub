@@ -1,7 +1,5 @@
 # 06.04 Page designer: accessibility, direction and localization
 
-**Status:** reachable - `apps/web/app/layout.tsx` exists and the import graph reaches it; `packages/core/tests/a11y-focus-order.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/a11y/wcag.ts` (contrast helpers), `apps/web/src/lib/useReducedMotion.ts`, `apps/web/src/components/dashboard/widgets.tsx` (motion via transform and opacity, reduced-motion aware). Entries below are our design unless a Sources line says otherwise.
 
 ## Keyboard and assistive technology

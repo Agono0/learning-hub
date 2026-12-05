@@ -1,7 +1,5 @@
 # 45.04 Representational fluency studio: modalities, translation and scoring
 
-**Status:** reachable - `apps/web/app/representations/page.tsx` exists and the import graph reaches it; `packages/core/tests/representational-fluency-engine.test.ts` imports it; not driven in a browser.
-
 Repo read on branch `docs/product-spec-1`, code read at `main` 3f6964447995e8a7b70dfbe5e2dd07ff91421b29. Template: `../00-entry-template.md`. The route `/representations` renders one client studio. It has no API route and no table. Everything lives in the page's memory and is lost on reload or when another problem is selected. The idea that a card can carry a second representation is in 10-learning-integration/16-explanation-and-representation.md (ELB-004); this file covers the separate studio that teaches the skill of moving between representations. Numbers marked "by calculation" were worked out from the code, not run.
 
 ### SPR-401 Problem bank and the five representation modalities

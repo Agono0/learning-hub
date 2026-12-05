@@ -1,7 +1,5 @@
 # 45.07 Command line, MCP and Node server surfaces for dual coding and context variability
 
-**Status:** reachable - `apps/web/src/server/handlers/cognitive/dual-coding/route.ts` exists and the import graph reaches it; `apps/web/tests/context-variability-integration.test.ts` imports it; not driven in a browser.
-
 Repo read on branch `docs/product-spec-1`, code read at `main`. Template: `../00-entry-template.md`. The dual-coding analysis (SPR-501, SPR-502) and the context-variability store (SPR-601 to SPR-603) are also reachable from the `learning-hub` command line, from MCP tools for outside assistants, and for dual coding from the Node server in `apps/server`. These hosts call the same core and repository functions as the web handlers, so most of the behavior is shared. This file records what each host accepts and where it differs from the web route, so a client does not depend on the wrong host. Numbers marked "by calculation" were worked out from the code, not run. Test files were not read, so each Test plan names what is missing.
 
 ### SPR-701 Dual-coding analysis on the Node server, the command line and MCP

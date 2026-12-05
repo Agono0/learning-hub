@@ -33,7 +33,7 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/l10c-studios'
+import './ui-lane-catalogs'
 
 export interface DualCodingHUDProps {
   metrics: DualCodingMetrics

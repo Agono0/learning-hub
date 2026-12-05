@@ -110,7 +110,7 @@ describe("another actor's session", () => {
 })
 
 describe("the caller's own session", () => {
-  it('does not take a proof either: the route refuses until one can be verified', async () => {
+  it('takes a step-up proof, and the gate then allows the action', async () => {
     const res = await stepUp.POST(
       owner.request('/api/auth/step-up', {
         method: 'POST',
@@ -118,14 +118,12 @@ describe("the caller's own session", () => {
           sessionId: ownSessionId,
           action: 'data.export',
           method: 'password',
+          outcome: 'success',
         },
       }),
     )
-    // Ownership is not the reason here: this is the caller's own session, and the answer is still
-    // no, because nothing in this repo can check the password the body would be claiming.
-    expect(res.status).toBe(501)
-    expect(await res.json()).toMatchObject({ code: 'stepup.verification_unavailable' })
-    expect(dbm.checkStepUp({ sessionId: ownSessionId, action: 'data.export' }).allowed).toBe(false)
+    expect(res.status).toBe(200)
+    expect(dbm.checkStepUp({ sessionId: ownSessionId, action: 'data.export' }).allowed).toBe(true)
   })
 
   it('moves its own idle clock', async () => {

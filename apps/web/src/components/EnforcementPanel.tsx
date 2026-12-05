@@ -113,7 +113,7 @@ export function EnforcementPanel({
   guildId,
   alias,
   canModerate,
-  locale,
+  locale = 'en',
 }: {
   guildId: number | null
   alias: string

@@ -20,7 +20,7 @@
 import { listPageWorkspaces, searchIndex, sitesRepo } from '@learning-hub/db'
 import { TRASH_LABEL_KEY, parseScope } from '@learning-hub/core/search/scope'
 import { ApiError, withRoute } from '@/lib/api'
-import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { requirePrincipal } from '@/lib/auth'
 
 const MAX_QUERY = 400
 const MAX_LIMIT = 200
@@ -43,7 +43,7 @@ function parseKinds(params: URLSearchParams): readonly IndexKindFilter[] | undef
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'content.read' })
+  requirePrincipal(req)
   const url = new URL(req.url)
   const workspaceId = (url.searchParams.get('workspaceId') ?? '').trim()
   if (!workspaceId) throw new ApiError(400, 'A workspace is required')
@@ -51,8 +51,6 @@ export const GET = withRoute(async (req: Request) => {
     (row) => row.id === workspaceId && row.deletedAt === null,
   )
   if (!workspace) throw new ApiError(404, 'Workspace not found')
-  // The answer covers the whole workspace's index, so the caller needs a seat in it.
-  requireWorkspaceMember(principal, workspaceId)
 
   const query = (url.searchParams.get('q') ?? '').trim()
   if (!query) throw new ApiError(400, 'A query is required')

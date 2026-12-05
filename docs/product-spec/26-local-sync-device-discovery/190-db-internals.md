@@ -1,7 +1,5 @@
 # Core contracts: db internals (row limits, transactions, merge, driver-agnostic client)
 
-**Status:** reachable - `packages/db/src/index.ts` exists and the import graph reaches it; `packages/db/tests/link-index-resolution.test.ts` imports it; not driven in a browser.
-
 Grounded in `packages/db/src/{limits,transaction,sync,index}.ts` (read this session).
 
 ### DISC-833 Row-limit guard contract

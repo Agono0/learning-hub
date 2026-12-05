@@ -1,7 +1,5 @@
 # 21.16 Invites, joining and leaving a group
 
-**Status:** reachable - `packages/core/src/groups/invites.ts` exists and the import graph reaches it; `packages/core/tests/groups-invites.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on SOC-101..108 and SOC-801..808. Grounded in `packages/core/src/leagues/invites.ts`, which is the existing invite precedent: a lifetime between 60 seconds and 7 days, at most 20 uses per invite, at most 5 active invites, a 7 day tombstone after revocation, at most 1000 stored, and a digest stored instead of the raw code. Also grounded in the guild roles `leader`, `officer` and `member` (`packages/db/src/schema.ts` line 1753) and the share channel visibility values `'link'` and `'invite'` (line 2451). Group membership has no invite row of its own today, so the model here is new work built on the league precedent.
 
 ### SOC-1601 An invite with a stated lifetime and use limit

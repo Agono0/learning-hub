@@ -1,7 +1,5 @@
 # 06.368 Page designer: a block the user locks against editing
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block kept behind a password is DSG-35000, a page whose earlier version the user keeps is DSG-35300, and page blocks live in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-36800 A block the user locks against editing

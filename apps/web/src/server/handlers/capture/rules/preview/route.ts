@@ -2,21 +2,23 @@
  * /api/capture/rules/preview (spec 17.25, RLS-001 rule 5; migration 230).
  *
  * GET ?stopOnFirstMatch=<0|1> -> { preview: [{ ruleId, captureIndexes }], captures }: a dry run of
- * the current rules over the newest {@link RULES_PREVIEW_CAPTURES} inbox captures (rule 5). The
- * captures come back with their indexes so the page can show what each rule would touch. Nothing is
- * written. The `stopOnFirstMatch` choice (rule 4) rides the query because the setting is device-local
- * today; the automatic run on capture creation uses the server default (all matching rules apply).
+ * the current rules over the newest 20 inbox captures (rule 5). The captures come back with their
+ * indexes so the page can show what each rule would touch. Nothing is written. The
+ * `stopOnFirstMatch` choice (rule 4) rides the query because the setting is device-local today;
+ * the automatic run on capture creation uses the server default (all matching rules apply).
  */
 import { captureRulesRepo, listQuickCaptures } from '@learning-hub/db'
-import { previewRules, RULES_PREVIEW_CAPTURES } from '@learning-hub/core/capture/rules'
+import { previewRules } from '@learning-hub/core/capture/rules'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+
+const PREVIEW_COUNT = 20
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const stop = new URL(req.url).searchParams.get('stopOnFirstMatch') === '1'
   const rules = captureRulesRepo.listRules()
-  const rows = listQuickCaptures(RULES_PREVIEW_CAPTURES, true)
+  const rows = listQuickCaptures(PREVIEW_COUNT, true)
   const captures = rows.map((r) => ({
     text: r.text,
     sourceTitle: r.sourceTitle,

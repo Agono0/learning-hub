@@ -1,7 +1,5 @@
 # Device sync: API handlers B (apprenticeship, arena, argumentation, audio digest, calendar ics)
 
-**Status:** reachable - `apps/web/src/server/handlers/apprenticeship/route.ts` exists and the import graph reaches it; `apps/web/tests/audio-routes-principal.test.ts` imports it; not driven in a browser.
-
 Grounded in `apps/web/src/server/handlers/{apprenticeship/apprenticeship/route.ts,arena/arena/route.ts,argumentation/argumentation/route.ts,audio/digest/route.ts,calendar/calendar/route.ts}` (read this session).
 
 ### DISC-951 Apprenticeship route contract

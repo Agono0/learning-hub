@@ -1,7 +1,5 @@
 # 26. Local sync: multihoming and coexistence
 
-**Status:** reachable - `packages/core/src/discovery/querier.ts` exists and the import graph reaches it; `packages/core/tests/discovery-browse-responder.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per multi-interface concern.
 
 ### DISC-068 Multihomed devices

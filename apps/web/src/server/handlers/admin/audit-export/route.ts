@@ -68,14 +68,9 @@ export const POST = withRoute(async (req: Request) => {
 const getSchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  requirePrincipal(req)
   const { workspaceId } = readQuery(req, getSchema)
-  // Only a workspace this caller may export from answers; the list holds facts (who, when,
-  // range), never files. Scoped through the same picker the Exports tab reads, so a caller
-  // outside a workspace gets an empty list rather than a confirmation that it exists.
-  const known = listExportContext({
-    actorId: principal.actorId,
-    isOwner: principal.isOwner,
-  }).some((w) => w.id === workspaceId)
+  // Only a real workspace answers; the list holds facts (who, when, range), never files.
+  const known = listExportContext().some((w) => w.id === workspaceId)
   return Response.json({ exports: known ? listAuditExports(workspaceId) : [] })
 })

@@ -152,14 +152,6 @@ export function FocusMetricsSection() {
         </p>
       )}
 
-      {streak.isError && (
-        <LoadFailure
-          error={streak.error}
-          what="your streak"
-          onRetry={() => void streak.refetch()}
-        />
-      )}
-
       {streak.data && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-neutral-200/70 p-3 dark:border-(--hub-border)">
           <Flame

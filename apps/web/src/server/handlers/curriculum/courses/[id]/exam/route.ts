@@ -66,21 +66,6 @@ function examOf(courseId: number) {
   return spec ? { ...spec, bank: null, itemKeys: null } : null
 }
 
-/**
- * What a learner may see of a question before answering it.
- *
- * The graded answer, the model answer and the worked explanation are all removed here. Grading
- * reads the stored row again in POST, so nothing the client holds decides a score, and the
- * explanation travels back with the graded result instead of riding along with the question.
- */
-const ANSWER_KEYS = ['answer', 'answers', 'solution', 'modelAnswer', 'why', 'explanation'] as const
-
-export function publicExercise(exercise: Exercise): Exercise {
-  const copy = { ...(exercise as unknown as Record<string, unknown>) }
-  for (const key of ANSWER_KEYS) delete copy[key]
-  return copy as unknown as Exercise
-}
-
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const { actorId } = requirePrincipal(req)
   const id = await routeId(ctx)
@@ -88,7 +73,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   if (!id || !exam) return notFound('exam')
   const overview = getCourseOverview(id, actorId)
   return Response.json({
-    exercises: exam.exercises.map(publicExercise),
+    exercises: exam.exercises,
     passScore: effectivePassMark(id, exam.passScore) ?? exam.passScore,
     minutes: exam.minutes ?? null,
     bestScore: overview?.exam?.bestScore ?? null,
@@ -131,13 +116,11 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     score,
     passed,
     passScore,
-    results: graded.map((g, i) => ({
+    results: graded.map((g) => ({
       score: g.score,
       correct: g.correct,
       feedback: g.feedback,
       pending: g.pending ?? false,
-      /** The worked solution, released only after the attempt is graded. */
-      explanation: exam.exercises[i]?.explanation ?? null,
     })),
     certificate: certificate
       ? { eligible: certificate.eligible, missing: certificate.missing }

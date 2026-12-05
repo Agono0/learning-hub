@@ -16,13 +16,13 @@
  * SSR-safe: the clock is an effect read; queries pending → skeleton.
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, CalendarCheck, PartyPopper } from 'lucide-react'
 import { formatTracked } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Button, ButtonLink, EmptyState, LoadFailure, PageHeader, Skeleton } from '@/ui'
+import { Button, EmptyState, LoadFailure, PageHeader, Skeleton } from '@/ui'
 import { PlanTomorrow } from '@/components/tasks/PlanTomorrow'
-import { SectionHeader } from '@/components/ui/section-header'
 import { writeFailureText } from '@/lib/write-failure'
 
 export interface FinishDayResponse {
@@ -76,14 +76,14 @@ export default function FinishDayPage() {
       setResult(res)
       invalidate()
     },
-    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const rescheduleM = useMutation({
     mutationFn: (args: { id: number; due: string }) =>
       apiSend(`/api/tasks/${args.id}`, 'PATCH', { due: args.due, dueWithTime: false }),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const tomorrow = useMemo(() => (today === '' ? '' : tomorrowOf(today)), [today])
@@ -133,13 +133,13 @@ export default function FinishDayPage() {
           <CalendarCheck className="size-4" aria-hidden />
           Close {today === '' ? 'the day' : today}
         </Button>
-        <ButtonLink href="/tasks" variant="ghost">
+        <Link href="/tasks" className="btn-ghost min-h-[44px] px-3 leading-[44px]">
           Back to tasks
-        </ButtonLink>
+        </Link>
       </div>
 
       {loading ? (
-        <div className="flex flex-col gap-3" aria-busy="true">
+        <div className="flex flex-col gap-3" aria-hidden>
           <Skeleton className="h-24 w-full rounded-xl" />
           <Skeleton className="h-16 w-full rounded-xl" />
         </div>
@@ -155,26 +155,16 @@ export default function FinishDayPage() {
         <EmptyState
           icon={<CalendarCheck className="size-8" aria-hidden />}
           title="The day is still open"
-          action={
-            <Button
-              variant="secondary"
-              className="min-h-[44px]"
-              onClick={() => today !== '' && finishM.mutate(today)}
-              loading={finishM.isPending}
-              disabled={today === ''}
-            >
-              <CalendarCheck className="size-4" aria-hidden />
-              Close {today === '' ? 'the day' : today}
-            </Button>
-          }
         >
-          The summary counts what you completed and tracked, the auto-archive pass files finished
-          tasks away, and tomorrow gets planned below.
+          Press “Close” above when you are done working: the summary counts what you completed and
+          tracked, the auto-archive pass files finished tasks away, and tomorrow gets planned below.
         </EmptyState>
       ) : (
         <div className="flex flex-col gap-5">
           <div>
-            <SectionHeader title="Completed today" count={result.completedThatDay.length} />
+            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-tertiary">
+              Completed today ({result.completedThatDay.length})
+            </h2>
             {result.completedThatDay.length === 0 ? (
               <p className="text-sm text-tertiary">
                 Nothing completed today — that is honest information too, not a failure.
@@ -191,7 +181,9 @@ export default function FinishDayPage() {
           </div>
 
           <div>
-            <SectionHeader title="Still open for today" count={result.stillOpenForDay.length} />
+            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-tertiary">
+              Still open for today ({result.stillOpenForDay.length})
+            </h2>
             {result.stillOpenForDay.length === 0 ? (
               <p className="text-sm text-tertiary">Today is fully clear.</p>
             ) : (
@@ -218,7 +210,10 @@ export default function FinishDayPage() {
 
           {tomorrow !== '' && (
             <div>
-              <SectionHeader title="Plan tomorrow" icon={ArrowRight} />
+              <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-tertiary">
+                Plan tomorrow
+                <ArrowRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
+              </h2>
               <PlanTomorrow
                 today={today}
                 tasks={tasksQ.data?.tasks ?? []}

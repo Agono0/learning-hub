@@ -1,7 +1,5 @@
 # 18.35 Shapes, connectors and diagrams
 
-**Status:** reachable - `packages/core/src/ink/shapes.ts` exists and the import graph reaches it; `packages/core/tests/ink-shapes.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover shapes, connectors, shape text, alignment, templates, grid and export. Ink basics are 18.1.
 
 ### DRW-001 Shape tools

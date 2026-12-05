@@ -1,7 +1,5 @@
 # 22.16 Test data, fixtures and what the suite actually runs
 
-**Status:** reachable - `packages/core/src/streaks.ts` exists and the import graph reaches it; `packages/core/tests/streaks-zone.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on REL-201..208 and REL-1401..1408. Grounded in the test suite as it stands at that commit: 276 test files under `packages/core/tests`, 236 under `apps/web/tests` and 11 under `apps/worker/tests`, the `unit`, `e2e` and `ui` jobs in `.github/workflows/ci.yml`, and the nightly cron `30 2 * * *`. A correction to what this header said earlier: `packages/db/src/seed.ts` does exist, is idempotent, and is run by `npm run db:seed`, so this file builds on the seed as it is rather than on its absence. Every fixture and environment claim below is marked new work.
 
 ### REL-1801 Test data is built by each test, not shared between them

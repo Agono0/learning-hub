@@ -1,7 +1,5 @@
 # 07.218 Design marketplace: a preview a reader zooms
 
-**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing with more than one screenshot is MKT-11800, a screenshot on a phone is MKT-11803, and a listing's record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-21800 A preview a reader zooms

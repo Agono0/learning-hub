@@ -6,6 +6,9 @@
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import {
+  CANONICAL_SKILLS,
+  auditCodeAgainstAgentsRules,
+  executeSkillSimulation,
   calculateEbbinghausSavings,
   predictRetentionAtDays,
   calibrateFSRSStability,
@@ -24,6 +27,22 @@ import {
   evaluateLiminalTrajectory,
   bridgeThresholdToCurriculum,
   computeThresholdSignificanceIndex,
+  ZpdEvaluationInputSchema,
+  ZpdPromptInputSchema,
+  calculateZpdMetrics,
+  listZpdScenarios,
+  getZpdScenarioById,
+  getGraduatedPromptAtTier,
+  generateFSRSZpdDeck,
+  getCanonicalPFScenarios,
+  getPFScenarioById,
+  calculatePFMetrics,
+  evaluateStudentRepresentation,
+  generatePFFSRSCards,
+  getCanonicalConcepTestSuites,
+  getConcepTestSuiteById,
+  calculatePIMetrics,
+  generatePIFSRSCards,
   getCanonicalInquiryLabs,
   getInquiryLabById,
   runInquiryTrial,
@@ -32,50 +51,19 @@ import {
   describeInquirySettingViolation,
   calculateInquiryMetrics,
   generateInquiryFSRSCards,
-} from '@learning-hub/core'
-import {
-  CANONICAL_SCIENTIFIC_DEBATES,
-  evaluateCERArgument,
-  generateAdversarialCounterArgument,
-  generateCERFSRSDeck,
-  CERArgumentSubmission,
-  CERArgumentSubmissionSchema,
-} from '@learning-hub/core/argumentation'
-import {
   CANONICAL_TEXT_PASSAGES,
   classifyICAPEngagement,
   evaluateReciprocalSession,
   generatePeerDialogicTurn,
   generateReciprocalFSRSDeck,
   DialogueTurn,
-} from '@learning-hub/core/reciprocal-teaching'
-import {
-  CANONICAL_SKILLS,
-  auditCodeAgainstAgentsRules,
-  executeSkillSimulation,
-} from '@learning-hub/core/skills'
-import {
-  ZpdEvaluationInputSchema,
-  ZpdPromptInputSchema,
-  calculateZpdMetrics,
-  listZpdScenarios,
-  getZpdScenarioById,
-  getGraduatedPromptAtTier,
-  generateFSRSZpdDeck,
-} from '@learning-hub/core/dynamic-assessment'
-import {
-  getCanonicalConcepTestSuites,
-  getConcepTestSuiteById,
-  calculatePIMetrics,
-  generatePIFSRSCards,
-} from '@learning-hub/core/peer-instruction'
-import {
-  getCanonicalPFScenarios,
-  getPFScenarioById,
-  calculatePFMetrics,
-  evaluateStudentRepresentation,
-  generatePFFSRSCards,
-} from '@learning-hub/core/productive-failure'
+  CANONICAL_SCIENTIFIC_DEBATES,
+  evaluateCERArgument,
+  generateAdversarialCounterArgument,
+  generateCERFSRSDeck,
+  CERArgumentSubmission,
+  CERArgumentSubmissionSchema,
+} from '@learning-hub/core'
 import { ApiError, sendJson, readJson, readQuery } from '../http'
 import type { Route } from './shared'
 

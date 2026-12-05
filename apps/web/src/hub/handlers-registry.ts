@@ -403,7 +403,6 @@ import * as templatesPackExport from '../server/handlers/templates/pack/export/r
 import * as backupRun from '../server/handlers/backup/run/route'
 import * as backupWorkspace from '../server/handlers/backup/workspace/route'
 import * as backupSchedule from '../server/handlers/backup/schedule/route'
-import * as backupDue from '../server/handlers/backup/due/route'
 import * as backupHealth from '../server/handlers/backup/health/route'
 import * as backupRestorePlan from '../server/handlers/backup/restore-plan/route'
 import * as pagesGraphInsights from '../server/handlers/pages/graph/insights/route'
@@ -499,8 +498,6 @@ import * as remindersPlan from '../server/handlers/reminders/plan/route'
 import * as remindersCatchup from '../server/handlers/reminders/catchup/route'
 import * as reviewAttemptImage from '../server/handlers/review/attempt-image/route'
 import * as reviewStats from '../server/handlers/review/stats/route'
-// RH-001: the review heatmap's per-day series for one range (year / month / week).
-import * as reviewHeatmap from '../server/handlers/review/heatmap/route'
 import * as reviewUndo from '../server/handlers/review/undo/route'
 import * as reviewPractice from '../server/handlers/review/practice/route'
 import * as reviewSearchSession from '../server/handlers/review/search-session/route'
@@ -584,7 +581,6 @@ import * as curriculumTeaching from '../server/handlers/curriculum/teaching/rout
 import * as curriculumAccommodations from '../server/handlers/curriculum/accommodations/route'
 import * as curriculumCourseLifecycle from '../server/handlers/curriculum/course-lifecycle/route'
 import * as courseByIdRoute from '../server/handlers/courses/[id]/route'
-import * as coursesTeachingRoute from '../server/handlers/courses/teaching/route'
 import * as curriculumEnrolments from '../server/handlers/curriculum/enrolments/route'
 import * as curriculumCourses from '../server/handlers/curriculum/courses/route'
 import * as curriculumCourseIdOutline from '../server/handlers/curriculum/courses/[id]/outline/route'
@@ -1210,7 +1206,6 @@ add('reminders/catchup', remindersCatchup)
 add('review', review)
 add('review/attempt-image', reviewAttemptImage)
 add('review/stats', reviewStats)
-add('review/heatmap', reviewHeatmap)
 add('review/undo', reviewUndo)
 // L6: practice a card with no trace (spec 10.56, PRC-001/002) and a session from a saved search
 // (spec 10.57, RQS-001/002). Neither route writes on the practice side.
@@ -1294,7 +1289,6 @@ add('curriculum/teaching', curriculumTeaching)
 add('curriculum/accommodations', curriculumAccommodations)
 add('curriculum/course-lifecycle', curriculumCourseLifecycle)
 add('courses/[id]', courseByIdRoute)
-add('courses/teaching', coursesTeachingRoute)
 add('curriculum/courses', curriculumCourses)
 add('curriculum/courses/[id]/outline', curriculumCourseIdOutline)
 add('curriculum/courses/[id]/outline/preview', curriculumCourseIdOutlinePreview)
@@ -1573,7 +1567,6 @@ add('templates/pack/export', templatesPackExport)
 add('backup/run', backupRun)
 add('backup/workspace', backupWorkspace)
 add('backup/schedule', backupSchedule)
-add('backup/due', backupDue)
 add('backup/health', backupHealth)
 add('backup/restore-plan', backupRestorePlan)
 

@@ -1,7 +1,5 @@
 # 27.77 When the storage is full
 
-**Status:** reachable - `packages/core/src/errors/index.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
-
 An encrypted write can fail because there is no room. These entries say what the vault does with a full store, and what it never does to make room.
 
 ### ENC-760 A full store fails the write and keeps the old item

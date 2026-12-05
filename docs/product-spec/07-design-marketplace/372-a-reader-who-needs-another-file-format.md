@@ -1,7 +1,5 @@
 # 07.372 Design marketplace: a reader who needs another file format
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A buyer who downloads again is MKT-35900, a listing installed into a shared page is MKT-35500, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-37200 A reader who needs another file format

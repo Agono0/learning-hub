@@ -1,7 +1,5 @@
 # 06.257 Page designer: a block whose own words the user marks as a link
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block's own links are DSG-6600, a block's own formatting is DSG-8700, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-25700 A block whose own words the user marks as a link

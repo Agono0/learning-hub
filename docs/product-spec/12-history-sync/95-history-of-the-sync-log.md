@@ -1,7 +1,5 @@
 # 12.95 History of the sync log
 
-**Status:** reachable - `packages/db/src/repos/share-channels.ts` exists and the import graph reaches it; `packages/db/tests/share-channels-repo.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab by reading appendSyncRecord, listSyncRecords and latestSyncOutcomePerChannel in packages/db/src/repos/share-channels.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### HIS-1010 Sync log rows

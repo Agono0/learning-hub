@@ -1,7 +1,5 @@
 # 26. Local sync: Bluetooth Low Energy transport
 
-**Status:** reachable - `apps/web/src/platform/permissions.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-session.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/local-discovery-sync-08.md` section 7 (Android Bluetooth permissions and BLE overview pages, CC-BY, retrieved 2026-11-29; summarized). Bluetooth SIG specification text was not read (terms limit non-member use); SIG-level timing and field semantics are `unverified` wherever they would matter. BLE is the low-bandwidth, no-network transport for presence, pairing handshakes and small change sets.
 
 ### DISC-021 BLE permission matrix by Android version

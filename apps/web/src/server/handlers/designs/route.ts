@@ -117,12 +117,7 @@ const docInput = z.union([z.record(z.string(), z.unknown()), z.string().max(DESI
 
 const postSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('create'), doc: docInput, activate: z.boolean().optional() }),
-  z.object({
-    action: z.literal('update'),
-    id: z.string().min(1),
-    doc: docInput,
-    expectedUpdatedAt: z.string().min(1).optional(),
-  }),
+  z.object({ action: z.literal('update'), id: z.string().min(1), doc: docInput }),
   z.object({ action: z.literal('archive'), id: z.string().min(1) }),
   z.object({ action: z.literal('restore'), id: z.string().min(1) }),
   z.object({ action: z.literal('activate'), id: z.string().min(1).nullable() }),
@@ -157,6 +152,7 @@ const postSchema = z.discriminatedUnion('action', [
   /** May this member use this design: the answer a client applies (rule 1). */
   z.object({
     action: z.literal('policy.decide'),
+    memberId: z.string().min(1),
     designId: z.string().min(1).nullable(),
     surfaceOverride: z.boolean(),
     contrast: z.enum(CONTRAST_LEVELS),
@@ -292,7 +288,7 @@ function importPayload(input: { doc: Record<string, unknown> | string }): Import
 }
 
 export const POST = withRoute(async (request: Request) => {
-  const principal = requirePrincipal(request)
+  requirePrincipal(request)
   const body = await readJson(request, postSchema)
   try {
     switch (body.action) {
@@ -304,10 +300,7 @@ export const POST = withRoute(async (request: Request) => {
         )
       }
       case 'update': {
-        const result = updateDesign(body.id, {
-          doc: body.doc,
-          expectedUpdatedAt: body.expectedUpdatedAt,
-        })
+        const result = updateDesign(body.id, { doc: body.doc })
         return Response.json(result)
       }
       case 'archive':
@@ -417,10 +410,8 @@ export const POST = withRoute(async (request: Request) => {
       case 'policy.decide': {
         const store = getDesignPolicyStore()
         const stored = store?.read() ?? UNSTORED_DESIGN_POLICY
-        // The decision is answered for the signed-in person. An exception names a member, and a
-        // body field that named somebody else would answer about their exception, not the caller's.
         const decision = decide(stored.policy, stored.exceptions, {
-          memberId: principal.actorId,
+          memberId: body.memberId,
           designId: body.designId,
           surfaceOverride: body.surfaceOverride,
           contrast: body.contrast,

@@ -8,10 +8,6 @@
  * answers 404, but an `immutable` header on a browser that already has the bytes keeps serving them for a year, to
  * someone who may no longer be a member of the workspace. The bytes are a local read from this device's own database,
  * so re-fetching costs nothing worth a cache that outlives the permission.
- *
- * Owner-only, and reading the bytes needs `reading.read` like every other route in the reader family
- * (`reader/highlights`, `reader/documents/:id/outline`), so a principal without it is refused before
- * any row is read.
  */
 import { readBookPage } from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
@@ -33,7 +29,7 @@ function parseOrdinal(ordinal: string): number {
 
 export const GET = withRoute(
   async (req: Request, ctx: { params: Promise<{ id: string; ordinal: string }> }) => {
-    requirePrincipal(req, { capability: 'reading.read' })
+    requirePrincipal(req)
     const { id, ordinal } = await ctx.params
     const page = readBookPage(parseId(id), parseOrdinal(ordinal))
     if (!page) throw new ApiError(404, 'no such page', undefined, 'page_not_found')

@@ -23,12 +23,6 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { MathText } from '@/ui/MathText'
 import { ContrastLevelRow } from '@/components/settings/ContrastLevelRow'
 import { DarkScheduleRows } from '@/components/settings/DarkScheduleRows'
-import { ToggleFrame } from './rows'
-import {
-  gpuAccelerationOutcome,
-  subscribeGpuAccelerationOutcome,
-  type GpuAccelerationOutcome,
-} from '@/platform/gpu-acceleration'
 import '../settings-lane-catalogs'
 
 /** Enum rows in display order. */
@@ -65,45 +59,6 @@ function EnumRow({ id }: { id: (typeof ROWS)[number] }) {
   )
 }
 
-/**
- * The Android WebView's GPU preference (offscreen pre-rasterisation + layer type).
- *
- * The row only writes the setting: the shell's `GpuAccelerationApplier` is the
- * single caller of the native command, so a change made here and the startup
- * apply cannot race each other. The outcome it publishes is what this row reads,
- * so a device that refuses the change says so instead of showing a switch that
- * silently did nothing.
- *
- * The id is written out here rather than imported: the settings wiring ratchet
- * reads source text, and a section keeps its own thin wrapper around the id it
- * writes (`rows.tsx`). It matches `appearance.gpu-acceleration` in the registry
- * and in `@/platform/gpu-acceleration`.
- */
-function GpuAccelerationRow() {
-  const locale = useStoredSetting<string>('language.locale')
-  const { t } = useAppTranslator(locale)
-  const value = useStoredSetting<boolean>('appearance.gpu-acceleration')
-  const [outcome, setOutcome] = React.useState<GpuAccelerationOutcome | null>(() =>
-    gpuAccelerationOutcome(),
-  )
-  React.useEffect(() => subscribeGpuAccelerationOutcome(setOutcome), [])
-  return (
-    <div className="space-y-1">
-      <ToggleFrame
-        id="appearance.gpu-acceleration"
-        label={t('settings.appearance.gpuAcceleration.label')}
-        checked={value}
-        onChange={(next) => writeStoredSetting('appearance.gpu-acceleration', next)}
-      />
-      {outcome?.status === 'failed' ? (
-        <p role="alert" className="text-xs text-danger-text">
-          {t('settings.appearance.gpuAcceleration.failed')}
-        </p>
-      ) : null}
-    </div>
-  )
-}
-
 export function AppearanceSection() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
@@ -123,8 +78,6 @@ export function AppearanceSection() {
           palette picker reading the same setting. */}
       <AccentPicker />
       <ContrastLevelRow />
-      {/* How the Android WebView draws: the GPU preference, applied by the shell applier. */}
-      <GpuAccelerationRow />
       {/* Dark mode on a schedule (THM-002): two wall-clock times and the next change. */}
       <DarkScheduleRows />
       {/* The sample reads the live scale, so the effect of a change is visible in place. */}

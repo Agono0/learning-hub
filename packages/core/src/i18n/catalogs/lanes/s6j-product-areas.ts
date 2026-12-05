@@ -46,7 +46,6 @@ export const en: Record<string, string> = {
   'planShare.panel.inviteRevoke': 'Revoke',
   'planShare.panel.inviteAccepted': 'Accepted',
   'planShare.panel.error': 'That did not work. Try again.',
-  'planShare.action.failed': 'That did not go through. Nothing changed - check the share list before trying again.',
   'planShare.panel.loadFailed': 'Your shares could not be read.',
   'planShare.panel.open': 'Open the shared page',
 
@@ -104,9 +103,6 @@ export const en: Record<string, string> = {
     'This invite is for another account. Sign in as the person it names.',
   'planShare.accept.expired': 'This invite has expired. Ask the owner for a new one.',
   'planShare.accept.notFound': 'This invite is not available.',
-  'planShare.accept.notPending':
-    'This invite is no longer open. It may have expired, been withdrawn, or already been accepted.',
-  'planShare.accept.failed': "That invite couldn't be accepted. Try again.",
 
   // ── Shared workspace welcome (LIB-2) ──────────────────────────────────────────────────────────
   'workspaceWelcome.title': 'You are in {workspace}',

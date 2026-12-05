@@ -93,5 +93,4 @@ export const ar: Record<string, string> = {
   'subprocessors.data': 'البيانات التي يمسّها',
   'subprocessors.location': 'المكان',
   'subprocessors.dpaLink': 'اقرأ اتفاقية معالجة البيانات',
-  'subprocessors.noticeDays': 'يُعلن أي تغيير قبل {days} يومًا من سريانه.',
 }

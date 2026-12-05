@@ -1,7 +1,5 @@
 # Database repositories: retention, retrieval coverage, habits, journal, focus lock
 
-**Status:** reachable - `packages/db/src/repos/focus-lock.ts` exists and the import graph reaches it; `packages/db/tests/journal-written-days.test.ts` imports it; not driven in a browser.
-
 Grounded in `packages/db/src/repos/{retention-planner,retrieval,habits,journal,focus-lock}.ts` (headers and interfaces read this session).
 
 ### DISC-389 Retention planner read repository

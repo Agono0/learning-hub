@@ -63,19 +63,8 @@ const KEYS = [
   'l6.rtools.inkCaption',
 ]
 
-/**
- * ICU plural syntax is not prose: the block head (`{count, plural,`) and the case selectors
- * (`zero {`, `other {`) are syntax, and the text between them is Arabic like the rest. Dropping them
- * keeps the English-word scan on what a reader reads, and keeps a six-branch Arabic message equal to
- * its one-placeholder English twin.
- */
-const stripIcu = (text: string) =>
-  text
-    .replace(/\{\s*\w+\s*,\s*(?:plural|selectordinal|select)\s*,/g, '')
-    .replace(/\b(?:zero|one|two|few|many|other)\s*\{/g, '')
-
 const latinWords = (text: string) =>
-  (stripIcu(text).match(/[A-Za-z][A-Za-z0-9]*/g) ?? []).filter((word) => !ALLOWED.test(word))
+  (text.match(/[A-Za-z][A-Za-z0-9]*/g) ?? []).filter((word) => !ALLOWED.test(word))
 
 describe('the reading body copy', () => {
   it('is defined in both locales, and the Arabic is not the English', () => {
@@ -123,9 +112,7 @@ describe('the reading copy that used to be built inside expressions (RV-5b)', ()
   const keys = Object.keys(en).filter((k) => k.startsWith('l6.rcopy.'))
   const fill = (s: string, values: Record<string, string | number>) =>
     s.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name]))
-  // An argument is `{count}` or the head of `{count, plural, ...}`: the plural's name is the
-  // argument, and the `#` inside its branches is that same number written out.
-  const holes = (s: string) => [...s.matchAll(/\{\s*(\w+)\s*[,}]/g)].map((m) => m[1]).sort()
+  const holes = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
 
   it('has every key in both locales with the same placeholders', () => {
     expect(keys.length).toBeGreaterThan(0)

@@ -1,7 +1,5 @@
 # 07.242 Design marketplace: an item's own system requirements before install
 
-**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The install control is MKT-5700, what an installed item contains is MKT-3000, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-24200 An item's own system requirements before install

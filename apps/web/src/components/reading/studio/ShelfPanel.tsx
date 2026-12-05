@@ -16,7 +16,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Badge, Button, EmptyState, Panel, SelectField, TextField } from '@/ui'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
-import { formatAppNumber } from '@/lib/format'
 import {
   DEFAULT_SORT,
   pageOf,
@@ -572,9 +571,7 @@ export function ShelfPanel({ className }: { className?: string }) {
                         : '○'}{' '}
                   {t(chip.wordKey)}
                 </span>
-                <span className="text-xs text-tertiary">
-                  {formatAppNumber(Math.round(source.percent))}%
-                </span>
+                <span className="text-xs text-tertiary">{Math.round(source.percent)}%</span>
                 {!inPaceViews(stateRec) ? (
                   <span className="text-xs text-tertiary">{t('l6d.shelf.outOfPace')}</span>
                 ) : null}

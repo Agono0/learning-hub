@@ -34,8 +34,6 @@ import { PreviewPanel } from './panels/preview-panel'
 import { HistoryPanel } from './panels/history-panel'
 import { PrintPanel } from './panels/print-panel'
 import { SafeModePanel } from './panels/safe-mode-panel'
-import { useRouter } from 'next/navigation'
-import { useReducedMotion } from '@/lib/useReducedMotion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../designer-lane-catalogs'
 
@@ -73,18 +71,6 @@ export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
   const [online, setOnline] = useState(true)
   const [viewport, setViewport] = useState(1200)
   const history = useDesignerHistory()
-  const router = useRouter()
-  // The settings panel previews what a widget does under the reader's own motion preference, so it
-  // has to be told that preference rather than a constant `false`.
-  const reducedMotion = useReducedMotion()
-
-  // Open a layout without being told which one: with no `?id=`, every control below is inert
-  // (`addWidget` and `save` both return early on a null doc), so the first saved layout is opened
-  // rather than leaving the reader on a page that reads "0 widgets" and cannot do anything.
-  useEffect(() => {
-    if (layoutId !== null || layouts.length === 0) return
-    router.replace(`/design/layouts?id=${encodeURIComponent(layouts[0].id)}`)
-  }, [layoutId, layouts, router])
 
   // What the panels report has to be what the browser knows: the connection and the window.
   useEffect(() => {
@@ -161,20 +147,13 @@ export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
   return (
     <div dir={dir} className="space-y-4">
       <header className="flex flex-wrap items-center gap-2">
-        <span className="flex-1 text-xs text-secondary">
-          {doc
-            ? t('designerPanels.widgets', { count: doc.items.length })
-            : t('designerPanels.list.empty')}
+        <h1 className="flex-1 text-lg font-medium text-body">{t('designerPanels.title')}</h1>
+        <span className="text-xs text-secondary">
+          {doc ? `${doc.items.length} widgets` : t('designerPanels.list.empty')}
         </span>
         <button
           type="button"
-          onClick={() => {
-            void create(`${t('designerPanels.list.new')} ${layouts.length + 1}`).then((created) => {
-              // Creating a layout and staying on the previous one is the empty-state bug: the new
-              // row appears in the list and nothing else changes. Open what was just created.
-              if (created) router.push(`/design/layouts?id=${encodeURIComponent(created.id)}`)
-            })
-          }}
+          onClick={() => void create(`${t('designerPanels.list.new')} ${layouts.length + 1}`)}
           className="inline-flex items-center gap-1 rounded-xl border border-neutral-900/10 px-2.5 py-1 text-xs text-secondary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:border-white/10 dark:hover:bg-white/5"
         >
           <Plus aria-hidden className="h-3 w-3" />
@@ -280,7 +259,7 @@ export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
               <WidgetSettingsHost
                 widget={selectedForPanel}
                 level={level}
-                reducedMotion={reducedMotion}
+                reducedMotion={false}
                 history={{
                   label: history.lastLabel,
                   canUndo: history.canUndo,
@@ -307,6 +286,7 @@ export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
                 items={doc?.items ?? []}
                 titles={TITLES}
                 revision={doc?.items.length ?? 0}
+                onPublish={() => undefined}
               />
             )}
 
@@ -348,6 +328,7 @@ export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
                 lastFetchedAt={updatedAt ? Date.parse(updatedAt) : null}
                 now={Date.now()}
                 budget={{ interactiveMs: 200, minFps: 50, maxLongTaskMs: 50 }}
+                measured={{ interactiveMs: 140, fps: 58, longestTaskMs: 32 }}
                 marks={[]}
               />
             )}

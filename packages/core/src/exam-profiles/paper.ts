@@ -102,11 +102,8 @@ export function buildPaper(
   })
   if (!check.ok) {
     const first = check.failures[0]
-    // The detail is the sentence a person can act on ("No cards of the allowed types
-    // (mcq) are in the pool."), and it used to be dropped here, so the 409 a learner
-    // saw carried a code and nothing else (#3088).
     throw new Error(
-      `Assembly failed: ${first.code}${first.sectionId ? ` (${first.sectionId})` : ''}: ${first.detail}`,
+      `Assembly failed: ${first.code}${first.sectionId ? ` (${first.sectionId})` : ''}`,
     )
   }
   const byId = new Map(pool.map((c) => [c.id, c]))

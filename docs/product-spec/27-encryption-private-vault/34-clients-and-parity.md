@@ -1,7 +1,5 @@
 # 27.34 Every client, and what each one can actually do
 
-**Status:** reachable - `packages/core/src/private-vault/clients.ts` exists and the import graph reaches it; `packages/core/tests/private-vault-clients.test.ts` imports it; not driven in a browser.
-
 The vault runs in a browser, a native app, a CLI and an extension, and they are not equally able to keep a secret. These entries set what each may do and what it must refuse.
 
 ### ENC-330 The client table

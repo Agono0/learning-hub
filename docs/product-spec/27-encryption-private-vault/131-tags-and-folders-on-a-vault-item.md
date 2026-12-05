@@ -1,7 +1,5 @@
 # 27.131 Tags and folders on a vault item
 
-**Status:** reachable - `packages/core/src/vault/export.ts` exists and the import graph reaches it; `packages/db/tests/tags.test.ts` imports it; not driven in a browser.
-
 Tags help find items and can leak what an item is about. These entries say how tags are kept.
 
 ### ENC-1244 Tags are encrypted

@@ -1,7 +1,5 @@
 # 05.52 Quote and passage links
 
-**Status:** reachable - `packages/core/src/knowledge/passage.ts` exists and the import graph reaches it; `packages/core/tests/passage-forms.test.ts` imports it; not driven in a browser.
-
 Links that point to a passage in a note and keep the quoted text.
 
 Research: `../research/obsidian-inventory-04-graph.md`. Behavior sources only.

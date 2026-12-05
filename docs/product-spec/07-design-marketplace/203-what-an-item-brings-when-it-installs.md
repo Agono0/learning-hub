@@ -1,7 +1,5 @@
 # 07.203 Design marketplace: what an item brings when it installs
 
-**Status:** reachable - `packages/core/src/plugin-loader.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item's install manifest is MKT-706, an item's size is MKT-4501, and a licence the reader accepts is MKT-16200.
 
 ### MKT-20300 What an item brings when it installs

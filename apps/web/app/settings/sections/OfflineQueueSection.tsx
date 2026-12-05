@@ -43,7 +43,7 @@ export function OfflineQueueSection() {
       if (result.remaining > 0) parts.push(`${result.remaining} still waiting`)
       setNote(parts.length > 0 ? parts.join(', ') : 'Nothing was waiting.')
     } catch (err) {
-      setNote(`Could not send: ${writeFailureText(err, 'failure.what.change')}`)
+      setNote(`Could not send: ${writeFailureText(err, 'that change')}`)
     } finally {
       setBusy(false)
     }

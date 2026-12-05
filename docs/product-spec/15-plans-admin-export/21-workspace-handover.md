@@ -1,7 +1,5 @@
 # 15.21 Handing a workspace over
 
-**Status:** reachable - `packages/core/src/workspace/handover.ts` exists and the import graph reaches it; `packages/core/tests/c8-handover-surface.test.ts` imports it; not driven in a browser.
-
 Header: repo read at branch head `e35a99f6` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns what a workspace needs before its owner or its only admin walks away: the things that break quietly when nobody owns them, and the check the app runs to name them. Ownership transfer is `04-admin-and-workspace-controls.md` (ADX-004); roles are ADX-002; automations and their owner rule are `../14-forms-sites-automations/05-automation-engine.md` (AUE-001 rule 5); API keys are `../14-forms-sites-automations/07-public-api-and-keys.md` (PAPI-002); the billing contact is `16-billing-contact-and-tax-details.md` (BCT-001).
 
 Read in the tree before writing:

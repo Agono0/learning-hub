@@ -2,24 +2,14 @@
  * /api/curriculum/lessons/:id — the lesson player.
  * GET  → theory, worked examples, key terms, resources, reflection prompts,
  *        the lesson's exercise cards, progress and prev/next lesson ids.
- * POST { action: 'start' | 'time' | 'reflect' | 'complete' | 'reopen', reflections? }
+ * POST { action: 'start' | 'time' | 'complete' | 'reopen', reflections? }
  *      'time' is kept so an older client's report is accepted, and it records nothing: no study
  *      time is stored (LMS-206 rule 1).
- *      'reflect' stores the reflection answers on their own, without touching the lesson's status:
- *      the answers used to travel only with 'complete', so a learner who typed one and pressed "Next
- *      lesson" lost it. It writes the same lesson_progress row 'complete' writes.
  *      'complete' awards lesson XP exactly once (first completion).
  */
 import { z } from 'zod'
 import { XP_REWARDS } from '@learning-hub/core'
-import {
-  awardXp,
-  completeLesson,
-  getLessonView,
-  reopenLesson,
-  saveLessonReflections,
-  startLesson,
-} from '@learning-hub/db'
+import { awardXp, completeLesson, getLessonView, reopenLesson, startLesson } from '@learning-hub/db'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../_shared'
@@ -33,7 +23,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 const actionSchema = z.object({
-  action: z.enum(['start', 'time', 'reflect', 'complete', 'reopen']),
+  action: z.enum(['start', 'time', 'complete', 'reopen']),
   // No study time is accepted or stored: the field is not in the schema, so an older client that
   // still sends it is ignored rather than refused (LMS-206 rule 1).
   reflections: z.array(z.string().max(5000)).max(10).optional(),
@@ -49,10 +39,6 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   if (body.action === 'start' || body.action === 'time') {
     startLesson(id, actorId)
     return Response.json({ ok: true })
-  }
-  if (body.action === 'reflect') {
-    saveLessonReflections(id, actorId, body.reflections ?? [])
-    return Response.json({ ok: true, status: 'saved' })
   }
   if (body.action === 'reopen') {
     reopenLesson(id, actorId)

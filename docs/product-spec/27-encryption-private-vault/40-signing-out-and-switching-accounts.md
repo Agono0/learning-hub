@@ -1,7 +1,5 @@
 # 27.40 Signing out and switching accounts
 
-**Status:** reachable - `apps/web/src/components/PairedDevicesPanel.tsx` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
-
 Most vault leaks on a shared browser come from a sign out that only looked like one. These entries define what leaving the vault actually does.
 
 ### ENC-390 What signing out must do

@@ -1,15 +1,7 @@
 /**
- * Accessibility sweep on the real pages, AXS-101 in
- * docs/product-spec/69-a11y-sweep-as-built/01-a11y-sweep-and-reachability.md.
- *
- * Scope, so the next reader does not take it for wider than it is: axe runs on the eight routes in
- * PAGES, once light and once dark, with the WCAG 2.0/2.1 A and AA tag set only, on the resting page
- * with no overlay open, in the default locale and direction. Only `serious` and `critical`
- * violations fail the test; moderate and minor findings are written to the artifact and never
- * block. Adding a page means adding it to PAGES.
- *
- * Two narrower passes run beside it: a keyboard pass on `/` alone that proves every tab stop shows
- * a focus ring in both directions, and a 44px touch-target pass on the first six routes at 390x844.
+ * Accessibility sweep on the real pages: axe (WCAG 2.0/2.1 A and AA) in light and dark, a
+ * keyboard pass that proves every tab stop shows a focus ring and the order follows the page,
+ * and a touch pass that proves buttons and fields are at least 44px on a phone.
  *
  * The axe results of every page are also written to ui-screenshots/a11y/ so CI uploads them with
  * the other screenshots, which makes a failure readable without re-running anything.

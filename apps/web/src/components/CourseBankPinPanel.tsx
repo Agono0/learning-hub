@@ -47,7 +47,7 @@ export function bankErrorKey(code: string | undefined): string {
 
 export function CourseBankPinPanel({
   courseId,
-  locale,
+  locale = 'en',
 }: {
   courseId: number | null
   locale?: string

@@ -12,11 +12,9 @@
  */
 import { ar as arabicCatalog } from '@learning-hub/core/i18n/catalogs/ar'
 import { en as englishCatalog } from '@learning-hub/core/i18n/catalogs/en'
-// new-locale:import
 import { registerCatalog, registerWholeEnglish } from '@learning-hub/core/i18n/catalogs/registry'
 
 registerCatalog('ar', arabicCatalog)
-// new-locale:register
 // The registry starts English at the eager core and a browser fills the rest in after mount
 // (`useAppTranslator` -> `ensureAllLanes`). The server has no mount, so a screen whose lane no
 // module in its graph imports rendered its keys into the HTML and kept them until hydration.

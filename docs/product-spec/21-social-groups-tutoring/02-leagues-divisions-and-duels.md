@@ -1,7 +1,5 @@
 # 21.2 Leagues, divisions, rounds and duels
 
-**Status:** reachable - `apps/web/app/leagues/page.tsx` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Prefix `SOC`, range 2xx. The league engine, the duel scoring, the invite model, the authority reducer and the plausibility flags all exist in `packages/core/src/leagues/` and are quoted with their real constants. The authority and signed modules carry their own note that they are inactive groundwork; nothing here claims a running server.
 
 ### SOC-201 Division and round model

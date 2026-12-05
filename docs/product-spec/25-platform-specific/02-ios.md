@@ -1,7 +1,5 @@
 # 25. Platform-specific: iOS and iPadOS
 
-**Status:** reachable - `apps/web/app/layout.tsx` exists and the import graph reaches it; `apps/web/tests/sideload-platform.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The iOS shell is the same Tauri mobile target as Android (`apps/native`; `mobile.json` grants `haptics:default` for android and iOS). iOS-specific hardening (lock task, sideload, device owner) does not exist on iOS, and these entries say so plainly rather than implying parity. Research: `../research/local-discovery-sync-08.md` section 8 for local network rules (summarized, license unknown).
 
 ### PLAT-020 iOS capability envelope

@@ -1,7 +1,5 @@
 # 06.364 Page designer: a page the user gives a short address
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page opened from a printed code is DSG-33500, a page shared for a fixed number of days is DSG-31300, and page data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-36400 A page the user gives a short address

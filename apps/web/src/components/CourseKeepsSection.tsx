@@ -15,7 +15,7 @@ import './shared-lane-catalogs'
  * plain list of what a teacher does see. The lines come from `@learning-hub/core/courses`, the same
  * list a test guards, so the words and the guarantee cannot drift apart.
  */
-export function CourseKeepsSection({ locale }: { locale?: string }) {
+export function CourseKeepsSection({ locale = 'en' }: { locale?: string }) {
   const t = useAppTranslator(locale)
   return (
     <Panel title={t.t(MINIMISATION_TITLE_KEY)}>

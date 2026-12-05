@@ -1,7 +1,5 @@
 # 12.103 Publishing from the library
 
-**Status:** reachable - `packages/db/src/repos/share-channel-publish.ts` exists and the import graph reaches it; `packages/db/tests/share-channel-publish.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab by reading packages/db/src/repos/share-channel-publish.ts in full. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### HIS-1090 Publishing a deck from the library

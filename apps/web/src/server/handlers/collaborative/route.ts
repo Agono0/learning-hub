@@ -17,7 +17,7 @@ import {
   type DiscourseSubmission,
 } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { requirePrincipal } from '@/lib/auth'
 
 const postCollaborativeBodySchema = z.discriminatedUnion('action', [
   z.object({
@@ -38,9 +38,7 @@ const postCollaborativeBodySchema = z.discriminatedUnion('action', [
 ])
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { allowMember: true })
-  // A member reads with a seat in the workspace they joined; the owner already has one everywhere.
-  if (!principal.isOwner) requireWorkspaceMember(principal, principal.workspaceId ?? '')
+  requirePrincipal(req)
   return Response.json({
     ok: true,
     scenarios: CANONICAL_COLLABORATIVE_SCENARIOS,

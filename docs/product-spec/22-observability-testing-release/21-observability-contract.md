@@ -1,7 +1,5 @@
 # 22.21 The observability contract every feature keeps
 
-**Status:** reachable - `packages/core/src/notification-center/index.ts` exists and the import graph reaches it; `packages/core/tests/observability-counts.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on REL-1401..1408 (notification reliability), REL-1501..1508 (support and access review), REL-1601..1608 (delivery counts) and REL-2201..2208 (the worker). Grounded in `packages/core/src/notification-center/index.ts` (`DELIVERY_DECISIONS` with a reason per decision, `notificationLogEntrySchema` with 200 and 500 character bounds), `packages/db/src/schema.ts` (the append-only `elo_events` at line 1111 and `friction_events` at line 1191), `apps/worker/src/telemetry.ts` (`normalizeMessage` replacing ids and numbers before a fingerprint is taken), and `packages/db/src/limits.ts` (`MAX_ROW_LIMIT`). This file is the rule set a new feature follows when it decides what to record; it is deliberately narrow, because an observability contract that asks for everything gets nothing.
 
 ### REL-2301 An event has a name, a time and a small fixed shape
