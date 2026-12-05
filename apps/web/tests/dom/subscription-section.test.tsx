@@ -166,4 +166,17 @@ describe('the subscription panel', () => {
       'The billing contact is reminded 3 days before the resume, on 2026-03-12.',
     )
   })
+
+  // A read that answers with no body at all - a gateway 200 with `{}`, a route that failed before
+  // it built the view - leaves `subscription` and `line` undefined rather than null. The panel used
+  // to check them with `=== null`, so it went on to `view.line.key` and threw, and the whole billing
+  // screen landed in its error boundary: the browser shots caught it as "Something went wrong".
+  it('states the no-renewal line when the read answers with no body', async () => {
+    apiGet.mockResolvedValue({})
+    mount(<SubscriptionSection />)
+    await waitFor(() =>
+      expect(screen.getByText('No paid period is open, so nothing will be charged.')).toBeTruthy(),
+    )
+    expect(screen.queryByTestId('subscription-line')).toBeNull()
+  })
 })
