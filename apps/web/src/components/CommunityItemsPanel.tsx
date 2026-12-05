@@ -477,9 +477,7 @@ export function CommunityItemsPanel({
                       {item.id === view.item?.id && view.reportCount > 0 ? (
                         <div className="space-y-1">
                           <p className="text-xs text-faint">
-                            {t
-                              .t('l9.community.reportCount')
-                              .replace('{n}', String(view.reportCount))}
+                            {t.t('l9.community.reportCount', { n: view.reportCount })}
                           </p>
                           <ul className="space-y-1">
                             {(view.reports ?? []).map((r) => (

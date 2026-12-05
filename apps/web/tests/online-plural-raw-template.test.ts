@@ -43,7 +43,7 @@ describe('source check: no placeholder replaced by hand on a translated message'
     'GuildLeavePanel.tsx',
   ]
   it.each(files)('%s passes params to t.t instead of .replace', (name) => {
-    expect(readFileSync(join(root, name), 'utf8')).not.toMatch(/t\.t\([^)]*\)\.replace\('\{/)
+    expect(readFileSync(join(root, name), 'utf8')).not.toMatch(/\.t\([^)]*\)\s*\.replace\(\s*'\{/)
   })
 })
 
