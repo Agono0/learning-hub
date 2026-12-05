@@ -13,6 +13,7 @@ import { z } from 'zod'
 import { deleteSource, getSourceDetail, updateSource } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '../_workspace'
 
 const patchSourceSchema = z.object({
   position: z.number().min(0).max(100).optional(),
@@ -31,29 +32,29 @@ function parseId(id: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
   const { id } = await ctx.params
   const sourceId = parseId(id)
-  const detail = getSourceDetail(sourceId)
+  const detail = getSourceDetail(sourceId, { workspaceId })
   if (!detail) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   return Response.json(detail)
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.edit' }))
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const body = await readJson(req, patchSourceSchema)
 
-  const updated = updateSource(sourceId, body)
+  const updated = updateSource(sourceId, body, { workspaceId })
   if (!updated) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   return Response.json({ ok: true, source: updated })
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.delete' })
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.delete' }))
   const { id } = await ctx.params
   const sourceId = parseId(id)
-  deleteSource(sourceId)
+  deleteSource(sourceId, { workspaceId })
   return Response.json({ ok: true })
 })

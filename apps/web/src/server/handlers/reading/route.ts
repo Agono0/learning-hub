@@ -16,6 +16,7 @@ import {
 import { codedHtmlLimit } from './_codes-html'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from './_workspace'
 import { outlineFromPdf, type PdfOutlineSource } from '@/server/pdf-outline'
 import { persistImportedBook } from '@/server/reading-book'
 import { configuredRecognizer, runRecognition, seedNativeLayers } from '@/server/page-text-layers'
@@ -39,10 +40,10 @@ const libraryQuerySchema = z.object({
   offset: z.coerce.number().int().min(0).max(100000).default(0),
 })
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const workspaceId = sourcesWorkspace(requirePrincipal(req))
   const params = new URL(req.url).searchParams
   const scoped = ['q', 'kind', 'status', 'limit', 'offset'].some((key) => params.has(key))
-  if (!scoped) return Response.json({ sources: listSources({ limit: 200 }) })
+  if (!scoped) return Response.json({ sources: listSources({ workspaceId, limit: 200 }) })
   const parsed = libraryQuerySchema.safeParse(Object.fromEntries(params))
   if (!parsed.success)
     throw new ApiError(
@@ -53,13 +54,13 @@ export const GET = withRoute(async (req: Request) => {
     )
   const { q, ...scope } = parsed.data
   return Response.json({
-    ...listSourceLibrary({ ...scope, query: q }),
+    ...listSourceLibrary({ ...scope, workspaceId, query: q }),
     scope: { query: q, kind: scope.kind, status: scope.status },
   })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const workspaceId = sourcesWorkspace(requirePrincipal(req))
   const contentType = req.headers.get('content-type') ?? ''
 
   if (contentType.includes('multipart/form-data')) {
@@ -91,7 +92,7 @@ export const POST = withRoute(async (req: Request) => {
       const pdf = await getDocumentProxy(buffer)
       const merged = await extractText(pdf, { mergePages: true })
       const text = merged.text
-      const source = createSource({ kind: 'pdf', title, content: text, priority })
+      const source = createSource({ kind: 'pdf', title, content: text, priority, workspaceId })
       // Page by page as well, so the reader can navigate, search and remember a position in this file. A
       // page whose layer is empty is stored as image only, which is what the reader offers OCR for.
       const perPage = await extractText(pdf, { mergePages: false })
@@ -157,6 +158,7 @@ export const POST = withRoute(async (req: Request) => {
         title,
         content: extracted.content,
         priority,
+        workspaceId,
       })
       // The book is stored chapter by chapter so the reader can be opened again without re-parsing the file.
       const persisted = persistImportedBook(source, extracted)
@@ -175,7 +177,7 @@ export const POST = withRoute(async (req: Request) => {
         throw new ApiError(400, 'uploaded text file is empty', undefined, 'empty_text_file')
       const title = customTitle || file.name.replace(/\.(md|markdown|txt)$/i, '')
       const kind = rawName.endsWith('.txt') ? 'paste' : 'markdown'
-      const source = createSource({ kind, title, content: text, priority })
+      const source = createSource({ kind, title, content: text, priority, workspaceId })
       return Response.json({ ok: true, source, characters: text.length })
     }
 
@@ -195,17 +197,18 @@ export const POST = withRoute(async (req: Request) => {
     content: body.content,
     url: body.url ?? null,
     priority: body.priority ?? 50,
+    workspaceId,
   })
   return Response.json({ ok: true, source })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const workspaceId = sourcesWorkspace(requirePrincipal(req))
   const url = new URL(req.url)
   const id = queryId(url.searchParams, 'id')
   if (id === null)
     return Response.json({ error: 'id required', code: 'id_required' }, { status: 400 })
 
-  deleteSource(id)
+  deleteSource(id, { workspaceId })
   return Response.json({ ok: true })
 })
