@@ -198,6 +198,12 @@ export interface HubReadyMessage {
    * Optional for compatibility with workers that predate the field.
    */
   persistent?: boolean
+  /**
+   * The worker's own boot breakdown in milliseconds, relative to worker script start
+   * (`wasm`, `opfs`, `db`, `plugins`, `total`). Cold-start diagnostics only — optional, because a
+   * worker built before this field simply omits it.
+   */
+  timings?: Record<string, number>
 }
 
 /** Bootstrap failed — the worker stays alive but will not serve requests. */

@@ -300,9 +300,9 @@ function Lesson() {
                 Priming Pretest (Pretesting Effect)
               </h2>
               <p className="mt-0.5 text-xs text-faint">
-                Attempting to answer before study boosts retention (d &approx; 0.30; Richland &amp;
-                Kornell 2009) by opening curiosity gaps. Pretest guesses NEVER affect your Elo
-                rating or mastery scores!
+                Attempting to answer before study boosts retention (d ≈ 0.30; Richland &amp; Kornell
+                2009) by opening curiosity gaps. Pretest guesses NEVER affect your Elo rating or
+                mastery scores!
               </p>
             </div>
             {pretestOpen ? (
