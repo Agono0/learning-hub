@@ -14,7 +14,7 @@ import { pageScope } from '../../../pages/route'
 type IdContext = { params: Promise<{ id: string }> }
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const id = (await ctx.params).id
   const result = collectionsRepo.cleanupCollection({ workspaceId, ownerId: principal.actorId }, id)

@@ -34,7 +34,7 @@ type Context = { params: Promise<{ id: string }> }
 export const POST = withRoute(async (req: Request, ctx: Context) => {
   requirePrincipal(req)
   const { id } = await ctx.params
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   requirePrincipal(req, { capability: 'content.edit', workspaceId })
   const input = await readJson(req, body)
   return pageAction(() => {
