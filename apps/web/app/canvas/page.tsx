@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Save, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
+import { Callout, EmptyState, IconButton, PageHeader, Skeleton, VisuallyHidden } from '@/ui'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -236,6 +236,49 @@ export default function CanvasPage() {
     setLinkFrom(null)
   }
 
+  // Keyboard parity for the drag (page audit #2888), in the shape the sibling editor already uses
+  // (src/components/pages/CanvasWorkspace.tsx:235-254): a focused node moves with the arrow keys,
+  // Shift for a bigger step, through the same `setItems` update the pointer drag uses, so the dirty
+  // check and Save need no change and the clamp matches the drag's.
+  //
+  // The guard is on the event target, not on the key. A node's main child is a textarea, and arrows
+  // inside it belong to the caret: without this line ArrowRight in that textarea would move the
+  // card instead of the cursor. The sibling editor guards only Delete, because its cards hold no
+  // textarea; this one guards every key, deliberately.
+  const onNodeKeyDown = (e: React.KeyboardEvent<HTMLDivElement>, item: CanvasItem) => {
+    if (e.target !== e.currentTarget) return
+    const step = e.shiftKey ? 50 : 10
+    const delta: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    }
+    const move = delta[e.key]
+    if (move) {
+      e.preventDefault()
+      setItems((xs) =>
+        xs.map((it) =>
+          it.id === item.id
+            ? { ...it, x: Math.max(0, it.x + move[0]), y: Math.max(0, it.y + move[1]) }
+            : it,
+        ),
+      )
+      return
+    }
+    // Enter only picks a link target while link mode is armed, and Escape only leaves that mode.
+    // Neither is a second way to delete or to save; Delete stays on the node's own button.
+    if (e.key === 'Enter' && linkFrom) {
+      e.preventDefault()
+      clickItem(item.id)
+      return
+    }
+    if (e.key === 'Escape' && linkFrom) {
+      e.preventDefault()
+      setLinkFrom(null)
+    }
+  }
+
   return (
     <div ref={pageRef} className="space-y-4">
       <PageHeader
@@ -419,6 +462,9 @@ export default function CanvasPage() {
             onPointerDown={onBoardPointerDown}
             onWheel={onWheelZoom}
           >
+            <VisuallyHidden id="canvas-node-hint" as="p">
+              {t('canvas.node.hint')}
+            </VisuallyHidden>
             <div
               className="absolute inset-0 origin-top-left"
               style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}
@@ -426,7 +472,16 @@ export default function CanvasPage() {
               {items.map((item) => (
                 <div
                   key={item.id}
-                  className={`absolute cursor-grab touch-none rounded-lg border p-2 shadow-sm select-none active:cursor-grabbing ${
+                  role="group"
+                  tabIndex={0}
+                  aria-label={t('canvas.node.label', {
+                    text:
+                      item.text.trim().replace(/\s+/g, ' ').slice(0, 40) ||
+                      t('canvas.node.untitled'),
+                  })}
+                  aria-describedby="canvas-node-hint"
+                  onKeyDown={(e) => onNodeKeyDown(e, item)}
+                  className={`absolute cursor-grab touch-none rounded-lg border p-2 shadow-sm select-none focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none active:cursor-grabbing ${
                     item.kind === 'card'
                       ? 'border-indigo-500/60 bg-indigo-600/5'
                       : item.kind === 'excerpt'
