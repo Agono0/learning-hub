@@ -75,6 +75,7 @@ import { useAddBlockShortcut } from './use-add-block-shortcut'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../pages-lane-catalogs'
 import { loadFailureText, writeFailureText } from '@/lib/write-failure'
+import { useActivePagesWorkspace } from '@/lib/use-active-pages-workspace'
 
 const btn = 'min-h-9 rounded-lg border border-neutral-300 px-2 py-1 text-sm dark:border-neutral-600'
 const DEFAULT_WIDTH = 720
@@ -99,7 +100,7 @@ function kindChoices(t: (key: string) => string): DesignerKindChoice[] {
 export function PageDesigner() {
   const locale = useStoredSetting<string>('language.locale') ?? 'en'
   const { t, dir } = useAppTranslator(locale)
-  const [workspaceId, setWorkspaceId] = useState('')
+  const { workspaceId, setWorkspaceId } = useActivePagesWorkspace()
   const [pages, setPages] = useState<Page[]>([])
   const [pageId, setPageId] = useState('')
   const [page, setPage] = useState<Page | null>(null)
@@ -119,7 +120,8 @@ export function PageDesigner() {
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
-    setWorkspaceId(q.get('workspaceId') || localStorage.getItem('pages-active-workspace') || '')
+    const fromUrl = q.get('workspaceId')
+    if (fromUrl) setWorkspaceId(fromUrl)
     setPageId(q.get('pageId') ?? '')
   }, [])
 
