@@ -22,7 +22,7 @@ import {
   ruleBasedSuggestions,
   weeklyReportResponseSchema,
   type WeeklySuggestion,
-} from '@learning-hub/core'
+} from '@learning-hub/core/weekly'
 import { computeWeeklyReport } from '@/lib/weekly'
 import { getActiveAIClientFromDb } from '@/lib/ai'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'

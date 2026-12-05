@@ -12,7 +12,7 @@
  * batch: the rest still apply, and the caller sees exactly which ones did not.
  */
 import { z } from 'zod'
-import { deferCapture, discardCapture } from '@learning-hub/db'
+import { deferCapture, discardCapture } from '@learning-hub/db/repos/capture-inbox'
 import { planBulkTriage } from '@learning-hub/core/capture/bulk'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readJson, withRoute } from '@/lib/api'

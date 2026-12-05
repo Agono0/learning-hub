@@ -2,7 +2,11 @@
  * /api/ambient/presets/:id — rename or delete one saved mixer preset.
  */
 import { z } from 'zod'
-import { MIXER_PRESET_NAME_MAX, deleteMixerPreset, renameMixerPreset } from '@learning-hub/db'
+import {
+  MIXER_PRESET_NAME_MAX,
+  deleteMixerPreset,
+  renameMixerPreset,
+} from '@learning-hub/db/repos/mixer-presets'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

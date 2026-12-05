@@ -1,4 +1,4 @@
-import { repairStoredPageHistory } from '@learning-hub/db'
+import { repairStoredPageHistory } from '@learning-hub/db/repos/page-history'
 import { eventBus } from '@learning-hub/core/events'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

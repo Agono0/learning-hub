@@ -12,7 +12,9 @@
  */
 import { z } from 'zod'
 import { buildHistory, historyHasMore, summarizeHistory } from '@learning-hub/core/stats/history'
-import { cards, db, listCardReviews } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { listCardReviews } from '@learning-hub/db/repos/card-history'
+import { cards } from '@learning-hub/db/schema/01-content'
 import { eq } from 'drizzle-orm'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

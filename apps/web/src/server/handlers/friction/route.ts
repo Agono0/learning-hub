@@ -1,7 +1,7 @@
 import { desc } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@/lib/db'
-import { frictionEvents } from '@learning-hub/db'
+import { frictionEvents } from '@learning-hub/db/schema/08-addiction-helper'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

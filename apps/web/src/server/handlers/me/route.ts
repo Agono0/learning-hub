@@ -10,11 +10,9 @@ import { z } from 'zod'
 import {
   changePrincipalEmail,
   listPrincipals,
-  listWorkspacesForAdmin,
-  memberWorkspaces,
   setMemberHandle,
-  workspaceName,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/principals'
+import { memberWorkspaces } from '@learning-hub/db/repos/workspace-admin'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 

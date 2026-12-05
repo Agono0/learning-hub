@@ -8,7 +8,11 @@
  * GET: the owner's list of past audit exports (who took the log out, when, which range).
  */
 import { z } from 'zod'
-import { exportAuditLog, listAuditExports, listExportContext } from '@learning-hub/db'
+import {
+  exportAuditLog,
+  listAuditExports,
+  listExportContext,
+} from '@learning-hub/db/repos/admin-export'
 import { wrapExport } from '@learning-hub/core/admin-export'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'

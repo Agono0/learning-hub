@@ -5,7 +5,7 @@
  * what it promises is the order a person put its themes in, not a bundle that arrives at once.
  */
 import { z } from 'zod'
-import { installFromCollection } from '@learning-hub/db'
+import { installFromCollection } from '@learning-hub/db/repos/theme-collections'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

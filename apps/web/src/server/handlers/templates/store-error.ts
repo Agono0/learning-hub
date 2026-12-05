@@ -3,7 +3,7 @@
  * 404, and anything the core validators refused is a 400. Anything else keeps bubbling to
  * withRoute's sanitized 500.
  */
-import { TemplateStoreError } from '@learning-hub/db'
+import { TemplateStoreError } from '@learning-hub/db/repos/template-builder'
 import { ApiError } from '@/lib/api'
 
 export function mapTemplateStoreError(err: unknown): never {

@@ -9,8 +9,11 @@
  */
 import { and, eq, ne } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, cards, linkNoteBulletCard, noteBullets } from '@learning-hub/db'
-import { lintCard, syncBulletCard, validateCardContent, type LintResult } from '@learning-hub/core'
+import { db } from '@learning-hub/db/client'
+import { linkNoteBulletCard } from '@learning-hub/db/repos/notes'
+import { cards, noteBullets } from '@learning-hub/db/schema/01-content'
+import { syncBulletCard, validateCardContent } from '@learning-hub/core/cards'
+import { lintCard, type LintResult } from '@learning-hub/core/linter'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

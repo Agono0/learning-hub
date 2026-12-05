@@ -14,7 +14,7 @@ import {
   memberIdForActor,
   setMemberEndDate,
   sweepLapsedMembers,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/workspace-admin'
 import { compareMembers, paginateMembers } from '@learning-hub/core/workspace'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'

@@ -5,7 +5,7 @@
  * Restores the member exactly as they were; the record was never touched.
  */
 import { z } from 'zod'
-import { reactivateMember } from '@learning-hub/db'
+import { reactivateMember } from '@learning-hub/db/repos/member-deactivation'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

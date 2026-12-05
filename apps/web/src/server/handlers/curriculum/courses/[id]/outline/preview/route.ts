@@ -10,7 +10,7 @@
  * the body.
  */
 import { z } from 'zod'
-import { getCourseOverview } from '@learning-hub/db'
+import { getCourseOverview } from '@learning-hub/db/repos/learning'
 import {
   buildCourseOutline,
   diffCourseOutlines,

@@ -2,7 +2,7 @@
  * /api/mindmaps/:id — Fetch, update, or delete a mindmap diagram.
  */
 import { z } from 'zod'
-import { deleteMindmap, getMindmap, updateMindmap } from '@learning-hub/db'
+import { deleteMindmap, getMindmap, updateMindmap } from '@learning-hub/db/repos/visual'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

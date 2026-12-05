@@ -6,7 +6,7 @@
  * deferred capture back as new on its day. The legacy /api/hud/capture route is unchanged.
  */
 import { z } from 'zod'
-import { inboxCounts, listInbox } from '@learning-hub/db'
+import { inboxCounts, listInbox } from '@learning-hub/db/repos/capture-inbox'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -13,10 +13,10 @@ import {
   AccessRefusal,
   createAccessLink,
   listAccessLinks,
-  loadMemberCapabilities,
-  memberIdForActor,
   revokeAccessLink,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/access-grants'
+import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
+import { loadMemberCapabilities } from '@learning-hub/db/repos/workspace-audit-trail'
 import { LINK_EXPIRY_CHOICES } from '@learning-hub/core/access/index'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

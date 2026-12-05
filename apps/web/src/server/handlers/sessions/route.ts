@@ -16,14 +16,14 @@
  */
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
+import { attachNotesToSession } from '@learning-hub/db/repos/session-notes'
 import {
-  attachNotesToSession,
   deleteSessionRecordsInRange,
   insertSessionRecord,
   listSessionRecordsBetween,
   listSessionRecordsInRange,
-} from '@learning-hub/db'
-import { dayKey } from '@learning-hub/core'
+} from '@learning-hub/db/repos/sessions'
+import { dayKey } from '@learning-hub/core/streaks'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -9,11 +9,11 @@
 import {
   overcommitChoice,
   overcommitDialog,
-  type DayCapacity,
   type OvercommitAction,
   type OvercommitDialog as OvercommitDialogData,
   type OvercommitInput,
-} from '@learning-hub/core'
+} from '@learning-hub/core/planner/overcommit'
+import type { DayCapacity } from '@learning-hub/core/planner/place'
 
 /** The part of a planner day column this dialog needs. */
 export interface PlannerColumn {

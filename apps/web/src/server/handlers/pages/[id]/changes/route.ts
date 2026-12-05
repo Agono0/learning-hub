@@ -9,7 +9,10 @@
  *      hide the banner for this person until a newer change lands. Never for anyone else.
  */
 import { z } from 'zod'
-import { dismissPageChangeBanner, storedPageChangeDigest } from '@learning-hub/db'
+import {
+  dismissPageChangeBanner,
+  storedPageChangeDigest,
+} from '@learning-hub/db/repos/page-change-digest'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'

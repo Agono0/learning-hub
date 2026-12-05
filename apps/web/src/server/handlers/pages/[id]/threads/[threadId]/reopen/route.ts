@@ -2,7 +2,7 @@
  * Reopen one inline thread (spec 09 COL-020/COL-024): clears the resolver and puts the marker
  * back. A thread outside the caller's workspace answers 404.
  */
-import { reopenCommentThread, listCommentThreads } from '@learning-hub/db'
+import { reopenCommentThread, listCommentThreads } from '@learning-hub/db/repos/comments'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { notFound, pageScope } from '../../../../_collab'

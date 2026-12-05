@@ -30,7 +30,7 @@ import {
   setCourseTeaching,
   setTeachingAdaptation,
   teachingAdaptation,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/teaching-systems'
 import { readJson, withRoute } from '@/lib/api'
 import { authorityRefusal } from '@/server/authority'
 import { courseActor } from '@/server/curriculum-identity'

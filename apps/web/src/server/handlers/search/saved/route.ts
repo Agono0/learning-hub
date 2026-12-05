@@ -14,7 +14,9 @@
  * conflicts with the L6 sync design and is for the owner of that table to rule on.
  */
 import { z } from 'zod'
-import { listPageWorkspaces, savedSearchesRepo, savedSearchScopeRepo } from '@learning-hub/db'
+import { listPageWorkspaces } from '@learning-hub/db/repos/workspaces'
+import * as savedSearchScopeRepo from '@learning-hub/db/repos/saved-search-scope'
+import * as savedSearchesRepo from '@learning-hub/db/repos/saved-searches'
 import { isSearchScope, reopenSavedSearch } from '@learning-hub/core/search/saved-scope'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

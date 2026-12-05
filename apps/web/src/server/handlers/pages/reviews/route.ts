@@ -3,7 +3,7 @@
  * reviews the signed-in person asked for or still has to answer, overdue ones first. Closed
  * reviews are not listed.
  */
-import { listMyReviews } from '@learning-hub/db'
+import { listMyReviews } from '@learning-hub/db/repos/page-workflow'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../route'

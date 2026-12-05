@@ -16,7 +16,7 @@ import {
   getBank,
   pinCourseBank,
   unpinCourseBank,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/question-banks'
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { notFound, routeId, type IdContext } from '../../../_shared'

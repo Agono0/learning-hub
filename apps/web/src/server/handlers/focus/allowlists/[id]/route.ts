@@ -2,7 +2,7 @@
  * /api/focus/allowlists/:id — Allowlist preset updates and deletion.
  */
 import { focusAllowlistInputSchema } from '@learning-hub/core/focus-lock'
-import { deleteFocusAllowlist, updateFocusAllowlist } from '@learning-hub/db'
+import { deleteFocusAllowlist, updateFocusAllowlist } from '@learning-hub/db/repos/focus-lock'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

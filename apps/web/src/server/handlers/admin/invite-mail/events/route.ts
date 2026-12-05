@@ -11,7 +11,7 @@
  * out of order (MLG-001 rules 1 to 4).
  */
 import { z } from 'zod'
-import { inviteMailRepo } from '@learning-hub/db'
+import * as inviteMailRepo from '@learning-hub/db/repos/invite-mail'
 import {
   advanceMailState,
   MAIL_WEBHOOK_TOKEN_ENV,

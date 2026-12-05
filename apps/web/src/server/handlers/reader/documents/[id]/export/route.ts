@@ -15,7 +15,7 @@
  * is marked as detached rather than dropped, because a highlight that quietly disappears is worse than one
  * that says it lost its place.
  */
-import { getSourceDetail } from '@learning-hub/db'
+import { getSourceDetail } from '@learning-hub/db/repos/reading'
 import {
   EXPORT_LABELS_AR,
   EXPORT_LABELS_EN,

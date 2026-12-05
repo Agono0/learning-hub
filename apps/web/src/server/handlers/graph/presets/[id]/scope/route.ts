@@ -8,7 +8,8 @@
  * workspace audit log (rule 8).
  */
 import { z } from 'zod'
-import { appendPageAudit, setGraphPresetScope } from '@learning-hub/db'
+import { setGraphPresetScope } from '@learning-hub/db/repos/graph-presets'
+import { appendPageAudit } from '@learning-hub/db/repos/page-audit'
 import { readJson, withRoute } from '@/lib/api'
 import { routeId, type IdContext } from '../../../../pages/_collab'
 import { mapProblem, pageScope } from '../../../_shared'

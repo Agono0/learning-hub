@@ -6,8 +6,11 @@
  */
 import { and, eq, inArray } from 'drizzle-orm'
 import { z } from 'zod'
-import { cards, db, decks, withTransaction } from '@learning-hub/db'
-import { cardPreviewText, parseCloze, matchTypedAnswer } from '@learning-hub/core'
+import { db } from '@learning-hub/db/client'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
+import { withTransaction } from '@learning-hub/db/transaction'
+import { cardPreviewText, parseCloze } from '@learning-hub/core/cards'
+import { matchTypedAnswer } from '@learning-hub/core/exam-sim/answer-policy'
 import { capPracticeCards, partitionPracticeCards } from '@learning-hub/core/exam-profiles'
 import { matchText } from '@learning-hub/core/practice'
 import { readJson, readQuery, withRoute } from '@/lib/api'

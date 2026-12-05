@@ -21,7 +21,7 @@ import {
   type DarkSchedule,
   type ScheduledTheme,
   type ThemeOverride,
-} from '@learning-hub/core'
+} from '@learning-hub/core/settings/theme-schedule'
 
 export const THEME_SCHEDULE_KEY = 'lh-theme-schedule'
 export const THEME_OVERRIDE_KEY = 'lh-theme-override'

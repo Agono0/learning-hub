@@ -8,23 +8,19 @@
  */
 import { and, desc, eq, inArray, lte } from 'drizzle-orm'
 import { z } from 'zod'
-import {
-  db,
-  cards,
-  examDates,
-  mastery,
-  skills,
-  withTransaction,
-  applySkillResponse,
-} from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { applySkillResponse } from '@learning-hub/db/mastery-service'
+import { cards } from '@learning-hub/db/schema/01-content'
+import { examDates, mastery, skills } from '@learning-hub/db/schema/04-curriculum'
+import { withTransaction } from '@learning-hub/db/transaction'
 import {
   buildMockExam,
   examCountdownPlan,
   gradeMockAnswer,
-  outcomeFrom,
   publicMockExam,
   type MockCard,
-} from '@learning-hub/core'
+} from '@learning-hub/core/curriculum/pedagogy'
+import { outcomeFrom } from '@learning-hub/core/elo'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

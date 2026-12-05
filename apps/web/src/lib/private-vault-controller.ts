@@ -18,34 +18,42 @@
  * and it cannot protect against malware on the device while the vault is open.
  */
 import {
-  ACCESS_LOG_KEY,
-  DEFAULT_RELOCK,
-  WATERMARK_DEFAULT_ENABLED,
-  WATERMARK_DEFAULT_HANDLE,
-  normalizeWatermarkHandle,
   appendAccessRow,
   readAccessLog,
   type AccessAction,
   type AccessRow,
-  VaultCryptoError,
-  createVaultKey,
+} from '@learning-hub/core/private-vault/access-log'
+import { ACCESS_LOG_KEY } from '@learning-hub/core/private-vault/clipboard'
+import {
+  DEFAULT_RELOCK,
+  normalizeRelock,
+  relockReason,
+  type LockReason,
+  type RelockSettings,
+} from '@learning-hub/core/private-vault/relock'
+import {
   gateAttempt,
   initialAttemptState,
-  normalizeRelock,
-  openItem,
   recordSuccess,
   recordWrong,
-  relockReason,
+  type AttemptState,
+} from '@learning-hub/core/private-vault/unlock-attempts'
+import {
+  VaultCryptoError,
+  createVaultKey,
+  openItem,
   rewrapVaultKey,
   sealItem,
   unlockVaultKey,
   unlockVaultKeyWithRecovery,
-  type AttemptState,
-  type LockReason,
-  type RelockSettings,
   type SealedItem,
   type WrappedVaultKey,
-} from '@learning-hub/core'
+} from '@learning-hub/core/private-vault/vault-key'
+import {
+  WATERMARK_DEFAULT_ENABLED,
+  WATERMARK_DEFAULT_HANDLE,
+  normalizeWatermarkHandle,
+} from '@learning-hub/core/private-vault/watermark'
 import {
   FIRST_EPOCH,
   readableAtEpoch,

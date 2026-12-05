@@ -5,7 +5,7 @@
  * moves to `broken`; the response lists them.
  */
 import { z } from 'zod'
-import { getForm, restoreFormVersion } from '@learning-hub/db'
+import { getForm, restoreFormVersion } from '@learning-hub/db/repos/forms'
 import { readJson, withRoute } from '@/lib/api'
 import { assertClaim, requirePrincipal } from '@/lib/auth'
 import { formParams, notFound, segmentAfter } from '../../../../guard'

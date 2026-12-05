@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@/lib/db'
-import { userSettings } from '@learning-hub/db'
+import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

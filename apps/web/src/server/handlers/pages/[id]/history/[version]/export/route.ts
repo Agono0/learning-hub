@@ -1,4 +1,4 @@
-import { exportStoredPageVersion, getStoredPageVersion } from '@learning-hub/db'
+import { exportStoredPageVersion, getStoredPageVersion } from '@learning-hub/db/repos/page-history'
 import { exportVersion } from '@learning-hub/core/history/index'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

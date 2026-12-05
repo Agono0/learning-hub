@@ -5,7 +5,7 @@
  * the same USE-001 counts the usage screen shows (LMT-001 rule 2).
  */
 import { METERS, windowFor } from '@learning-hub/core/usage'
-import { readMeter } from '@learning-hub/db'
+import { readMeter } from '@learning-hub/db/repos/plans-usage'
 
 /** Current measured value per metered limit key, in the named timezone's window. */
 export function currentUsageByLimit(tz: string, now: string): Record<string, number> {

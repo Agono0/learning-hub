@@ -5,7 +5,7 @@
  * count does not change (rule 7).
  */
 import { z } from 'zod'
-import { memberActorId, transferOwnership } from '@learning-hub/db'
+import { memberActorId, transferOwnership } from '@learning-hub/db/repos/workspace-admin'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 

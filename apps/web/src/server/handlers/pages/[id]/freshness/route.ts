@@ -4,7 +4,7 @@
  * marked outdated.
  */
 import { z } from 'zod'
-import { setPageReviewInterval } from '@learning-hub/db'
+import { setPageReviewInterval } from '@learning-hub/db/repos/page-workflow'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'

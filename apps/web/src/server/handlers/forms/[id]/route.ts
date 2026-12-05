@@ -7,7 +7,7 @@
  * deleted (FFM-001 rule 7).
  */
 import { z } from 'zod'
-import { deleteForm, getForm, listFormFields, updateForm } from '@learning-hub/db'
+import { deleteForm, getForm, listFormFields, updateForm } from '@learning-hub/db/repos/forms'
 import {
   assertFormTransition,
   assertSafeRedirectUrl,

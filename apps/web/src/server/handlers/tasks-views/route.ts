@@ -7,7 +7,7 @@
  *      groupBy? }`; rule chips ride in `filter` — S3-24/S3-44).
  */
 import { z } from 'zod'
-import { createTaskViewRow, listTaskViews } from '@learning-hub/db'
+import { createTaskViewRow, listTaskViews } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { taskErrorResponse } from '../tasks/_shared'
 import { requirePrincipal } from '@/lib/auth'

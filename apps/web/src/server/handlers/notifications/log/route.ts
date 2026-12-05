@@ -32,7 +32,7 @@ import {
   reasonWords,
   recordDelivery,
 } from '@learning-hub/core/observability/reasons'
-import { listNotificationLog, logNotification } from '@learning-hub/db'
+import { listNotificationLog, logNotification } from '@learning-hub/db/repos/notification-center'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -7,7 +7,8 @@
  *        prep plan points at the date (ARE-080 rule 4); by the time the
  *        request lands, the answer was yes.
  */
-import { examDatesRepo, examRemindersRepo } from '@learning-hub/db'
+import * as examDatesRepo from '@learning-hub/db/repos/exam-dates'
+import * as examRemindersRepo from '@learning-hub/db/repos/exam-reminders'
 import { validateExamDate } from '@learning-hub/core/exam-dates'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

@@ -4,14 +4,13 @@
  */
 import { and, eq, ne } from 'drizzle-orm'
 import { z } from 'zod'
-import {
-  db,
-  cards,
-  clearNoteBulletCardLinksForCards,
-  recordCardVersion,
-  withTransaction,
-} from '@learning-hub/db'
-import { lintCard, validateCardContent, type LintResult } from '@learning-hub/core'
+import { db } from '@learning-hub/db/client'
+import { recordCardVersion } from '@learning-hub/db/repos/card-versions'
+import { clearNoteBulletCardLinksForCards } from '@learning-hub/db/repos/note-card-links'
+import { cards } from '@learning-hub/db/schema/01-content'
+import { withTransaction } from '@learning-hub/db/transaction'
+import { validateCardContent } from '@learning-hub/core/cards'
+import { lintCard, type LintResult } from '@learning-hub/core/linter'
 import { contentChanged } from '@learning-hub/core/cards/versions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

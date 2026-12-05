@@ -1,14 +1,15 @@
 import { and, gte, lte, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
-import { focusSessions, habitLogs, journalEntries } from '@learning-hub/db'
+import { habitLogs, journalEntries } from '@learning-hub/db/schema/05-human-systems'
+import { focusSessions } from '@learning-hub/db/schema/08-addiction-helper'
 import {
-  dayKey,
   aggregateWeek,
   mondayOf,
   resolveWeekStart,
   type DailyReviewsRow,
   type XpDailyRow,
-} from '@learning-hub/core'
+} from '@learning-hub/core/journal'
+import { dayKey } from '@learning-hub/core/streaks'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

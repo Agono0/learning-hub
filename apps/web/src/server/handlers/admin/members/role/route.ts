@@ -4,7 +4,8 @@
  * change and its audit entry write in one transaction.
  */
 import { z } from 'zod'
-import { changeMemberRole, readWorkspaceAccessRevision } from '@learning-hub/db'
+import { readWorkspaceAccessRevision } from '@learning-hub/db/repos/workspace-access'
+import { changeMemberRole } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { emitAccessChanged } from '@/server/handlers/workspace/access/events'

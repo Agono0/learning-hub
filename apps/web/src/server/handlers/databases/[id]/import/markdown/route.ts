@@ -8,7 +8,7 @@
  * `runId`, so Undo import (`/import/rollback`) removes the whole batch.
  */
 import { z } from 'zod'
-import { importStoredMarkdown } from '@learning-hub/db'
+import { importStoredMarkdown } from '@learning-hub/db/repos/database-markdown-import'
 import { MARKDOWN_IMPORT_LIMITS } from '@learning-hub/core/databases/index'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

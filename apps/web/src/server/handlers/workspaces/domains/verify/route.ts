@@ -4,7 +4,7 @@
  * hosted work; this stores the outcome with its date and method.
  */
 import { z } from 'zod'
-import { markDomainVerified } from '@learning-hub/db'
+import { markDomainVerified } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 

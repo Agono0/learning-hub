@@ -6,8 +6,9 @@
  * cannot write a percent that disagrees with the book it is reading.
  */
 import { z } from 'zod'
-import { buildBook, makePosition } from '@learning-hub/core'
-import { getBook, listBookPages, saveReadingPosition } from '@learning-hub/db'
+import { buildBook } from '@learning-hub/core/reading/reader-book'
+import { makePosition } from '@learning-hub/core/reading/reader-position'
+import { getBook, listBookPages, saveReadingPosition } from '@learning-hub/db/repos/reading-book'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

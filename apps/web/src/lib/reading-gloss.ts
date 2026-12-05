@@ -9,7 +9,7 @@ import {
   buildIncidentalGlossMap,
   extractIncidentalGlossTokens,
   INCIDENTAL_GLOSS_CARD_LIMIT,
-} from '@learning-hub/core'
+} from '@learning-hub/core/circadian/index'
 
 /** A card as the reader receives it: flat fields, or the legacy `content` bag. */
 export interface ReadingGlossCard {

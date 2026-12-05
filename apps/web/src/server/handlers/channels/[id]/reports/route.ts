@@ -16,7 +16,8 @@ import {
   publisherQueue,
   type CardReport,
 } from '@learning-hub/core/share/card-reports'
-import { cardReports, db } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { cardReports } from '@learning-hub/db/schema/20-shared-material-channels-lh-share-v2'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

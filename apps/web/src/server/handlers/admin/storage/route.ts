@@ -9,7 +9,7 @@
  * a zero reads as "nothing there" and the honest answer is "not counted here".
  */
 import { z } from 'zod'
-import { getStoredPage, listStoredPages } from '@learning-hub/db'
+import { getStoredPage, listStoredPages } from '@learning-hub/db/repos/pages'
 import {
   STORAGE_MEMBER_DATA_NOTE,
   largestItems,

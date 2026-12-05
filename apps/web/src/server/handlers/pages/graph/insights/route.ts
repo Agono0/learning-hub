@@ -7,7 +7,8 @@
  *   the small workspace rule and the order; this route only supplies the numbers. The same
  *   numbers are exported as a file by /api/pages/graph/export.
  */
-import { listStoredPages, storedOutgoingLinks } from '@learning-hub/db'
+import { storedOutgoingLinks } from '@learning-hub/db/repos/page-graph'
+import { listStoredPages } from '@learning-hub/db/repos/pages'
 import {
   buildInsightCards,
   type CardCandidate,

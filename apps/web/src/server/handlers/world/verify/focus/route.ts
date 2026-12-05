@@ -3,7 +3,7 @@
  */
 import { z } from 'zod'
 import { verifyFocusSessionForCoins } from '@learning-hub/core/world'
-import { getCoinBalance, recordCoinTransactionOnce } from '@learning-hub/db'
+import { getCoinBalance, recordCoinTransactionOnce } from '@learning-hub/db/repos/world'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

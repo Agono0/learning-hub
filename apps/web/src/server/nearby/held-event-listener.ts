@@ -13,8 +13,10 @@
  * from the beginning of the stream where that is safe: replaying an event is a no-op (the queue
  * dedupes on event id), skipping one is not.
  */
-import { HeldEventQueue, type SyncHistoryEvent } from '@learning-hub/core'
-import { syncCursorsRepo, syncEventsRepo, type LearningHubDB } from '@learning-hub/db'
+import { HeldEventQueue, type SyncHistoryEvent } from '@learning-hub/core/local-sync/held-events'
+import type { LearningHubDB } from '@learning-hub/db/client'
+import * as syncCursorsRepo from '@learning-hub/db/repos/sync-cursors'
+import * as syncEventsRepo from '@learning-hub/db/repos/sync-events'
 
 /** The listener name this queue keeps its cursor under. */
 export const HELD_EVENTS_LISTENER = 'held-events'

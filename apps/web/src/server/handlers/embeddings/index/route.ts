@@ -13,7 +13,7 @@ import {
   getPendingEmbeddingTexts,
   upsertEmbeddings,
   type EmbeddingKind,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/power-tools'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

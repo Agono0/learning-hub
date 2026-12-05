@@ -4,7 +4,7 @@
  * join switch stays off until the domain verifies (rule 2).
  */
 import { z } from 'zod'
-import { listWorkspaceDomains, registerDomain } from '@learning-hub/db'
+import { listWorkspaceDomains, registerDomain } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 

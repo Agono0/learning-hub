@@ -15,15 +15,17 @@
  */
 import { z } from 'zod'
 import {
-  rescheduleOnConflict,
-  rescheduleOnEarlyFinish,
   rowsToStored,
   storedToRows,
+  type PlanStoredBlock,
+} from '@learning-hub/core/planner/block-rows'
+import {
+  rescheduleOnConflict,
+  rescheduleOnEarlyFinish,
   undoReschedule,
   type PlanBlockRow,
-  type PlanStoredBlock,
-} from '@learning-hub/core'
-import { listPlannedBlocks, replacePlannedBlocks } from '@learning-hub/db'
+} from '@learning-hub/core/planner/reschedule'
+import { listPlannedBlocks, replacePlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 

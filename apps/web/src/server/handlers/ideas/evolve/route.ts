@@ -5,8 +5,8 @@
  * Body: { aId, bId }
  */
 import { z } from 'zod'
-import { createHybridIdea, getIdea } from '@learning-hub/db'
-import { evolveIdeas, manualHybrid } from '@learning-hub/core'
+import { createHybridIdea, getIdea } from '@learning-hub/db/repos/ideas'
+import { evolveIdeas, manualHybrid } from '@learning-hub/core/ideas'
 import { getActiveAIClientFromDb } from '@/lib/ai'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

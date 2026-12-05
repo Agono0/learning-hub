@@ -9,7 +9,7 @@ import {
   resolveRootState,
   type OsPreferences,
   type RootState,
-} from '@learning-hub/core'
+} from '@learning-hub/core/settings/appearance'
 
 /** The parts of an element the applier touches. `document.documentElement` satisfies it. */
 export interface RootLike {

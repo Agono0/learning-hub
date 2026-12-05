@@ -15,7 +15,7 @@ import {
   computeSequenceMetrics,
   exportFSRSInterleavingDeck,
   generateContrastSchedule,
-} from '@learning-hub/core'
+} from '@learning-hub/core/interleaving/index'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

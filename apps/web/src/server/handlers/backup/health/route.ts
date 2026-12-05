@@ -20,10 +20,10 @@ import {
 } from '@learning-hub/core/pages/index'
 import {
   getBackupSchedule,
-  listStoredPages,
   snoozeBackupBanner,
   type BackupSchedule,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/backup-schedule'
+import { listStoredPages } from '@learning-hub/db/repos/pages'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
 

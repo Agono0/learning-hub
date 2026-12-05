@@ -9,7 +9,11 @@
  * stored record, which is what the device reconciles against.
  */
 import { z } from 'zod'
-import { getStudyState, putStudyState, type StudySurface } from '@learning-hub/db'
+import {
+  getStudyState,
+  putStudyState,
+  type StudySurface,
+} from '@learning-hub/db/repos/learner-study-state'
 import { hasCapability } from '@learning-hub/core/auth/principal'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 import { ApiError, readJson } from '@/lib/api'

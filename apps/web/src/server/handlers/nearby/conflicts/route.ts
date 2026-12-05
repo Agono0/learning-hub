@@ -10,7 +10,7 @@
  *       keeps the first answer; a resolution that is not one of the three is a client error.
  */
 import { z } from 'zod'
-import { syncConflictsRepo } from '@learning-hub/db'
+import * as syncConflictsRepo from '@learning-hub/db/repos/sync-conflicts'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '../access'
 

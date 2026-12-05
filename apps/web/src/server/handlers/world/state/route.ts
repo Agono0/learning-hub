@@ -1,7 +1,12 @@
 /**
  * /api/world/state — Returns the 3D world state: avatar, study coin balance, plots, settings.
  */
-import { getCoinBalance, getForestPlots, getUserAvatar, getWorldSettings } from '@learning-hub/db'
+import {
+  getCoinBalance,
+  getForestPlots,
+  getUserAvatar,
+  getWorldSettings,
+} from '@learning-hub/db/repos/world'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

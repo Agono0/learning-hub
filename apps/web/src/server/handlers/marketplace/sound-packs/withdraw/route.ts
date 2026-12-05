@@ -5,7 +5,7 @@
  * disables the pack at the next app start. The listing row is kept either way.
  */
 import { z } from 'zod'
-import { withdrawAudioPack } from '@learning-hub/db'
+import { withdrawAudioPack } from '@learning-hub/db/repos/audio-pack-marketplace'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -13,7 +13,7 @@
  * queue the review screen opens. The signed-in caller is the only reader.
  */
 import { z } from 'zod'
-import { dueQueue } from '@learning-hub/db'
+import { dueQueue } from '@learning-hub/db/repos/fsrs'
 import {
   REFRESH_INTERVAL_MS,
   STALE_AFTER_MS,

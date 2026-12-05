@@ -12,7 +12,7 @@
  * Nothing here ever takes an owner from the request.
  */
 import { z } from 'zod'
-import { analogyProgressRepo } from '@learning-hub/db'
+import * as analogyProgressRepo from '@learning-hub/db/repos/analogy-progress'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

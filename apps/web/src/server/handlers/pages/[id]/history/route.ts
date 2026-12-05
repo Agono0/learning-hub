@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { HistoryError } from '@learning-hub/core/history/index'
-import { listStoredPageHistory } from '@learning-hub/db'
+import { listStoredPageHistory } from '@learning-hub/db/repos/page-history'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'

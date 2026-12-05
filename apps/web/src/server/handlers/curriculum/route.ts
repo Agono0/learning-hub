@@ -7,12 +7,15 @@
 import { safeMessage } from '../errors'
 import { desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { awardXp, db, courses, getSource, lessons, tracks, units } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { getSource } from '@learning-hub/db/repos/reading'
+import { awardXp } from '@learning-hub/db/repos/xp'
+import { courses, lessons, tracks, units } from '@learning-hub/db/schema/04-curriculum'
 import {
   generateCoursePrompt,
   generatedCourseSchema,
   parseGeneratedCourse,
-} from '@learning-hub/core'
+} from '@learning-hub/core/curriculum/pedagogy'
 import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { insertGeneratedCourse } from '@/lib/curriculum-server'

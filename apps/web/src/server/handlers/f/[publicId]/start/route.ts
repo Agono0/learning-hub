@@ -17,7 +17,7 @@ import {
   countSubmissions,
   createAttempt,
   getFormByPublicId,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/forms'
 import {
   attemptDeadline,
   attemptState,

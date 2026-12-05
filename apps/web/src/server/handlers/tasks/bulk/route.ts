@@ -7,8 +7,8 @@
  * as `{ id, reason: 'not found' }` so the UI can point at the rows).
  */
 import { z } from 'zod'
-import { bulkApplyTaskItems } from '@learning-hub/db'
-import { bulkOpSchema } from '@learning-hub/core'
+import { bulkApplyTaskItems } from '@learning-hub/db/repos/tasks'
+import { bulkOpSchema } from '@learning-hub/core/tasks/index'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../_shared'

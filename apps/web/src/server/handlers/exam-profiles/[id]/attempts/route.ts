@@ -6,7 +6,7 @@
  *      decks and open a sitting. The response carries the questions only:
  *      the answer key never leaves the server.
  */
-import { examProfilesRepo } from '@learning-hub/db'
+import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { checkRetake, drillMark, publicPaper } from '@learning-hub/core/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { examProfileId, examRequest, type IdContext } from '../../_shared'

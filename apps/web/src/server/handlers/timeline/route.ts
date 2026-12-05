@@ -5,7 +5,7 @@
  * first hit (same lazy pattern as plugins).
  */
 import { queryInt } from '@/lib/query-params'
-import { getActivityTimeline } from '@learning-hub/db'
+import { getActivityTimeline } from '@learning-hub/db/repos/timeline'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { ensureEnginesLoaded } from '@/server/engine'

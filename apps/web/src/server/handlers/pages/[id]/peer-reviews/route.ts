@@ -28,7 +28,7 @@ import {
   setPeerReviewRubric,
   submitPeerReview,
   withdrawPeerReview,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/peer-reviews'
 import {
   MAX_CRITERIA,
   MAX_CRITERION_COMMENT,

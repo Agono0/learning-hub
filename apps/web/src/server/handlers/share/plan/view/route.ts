@@ -15,7 +15,7 @@
 import { z } from 'zod'
 import { jsonError, readQuery, withRoute } from '@/lib/api'
 import { ownerHandleIfOwner, resolvePrincipal } from '@/lib/auth'
-import { readSharedPlan } from '@learning-hub/db'
+import { readSharedPlan } from '@learning-hub/db/repos/plan-shares'
 
 const querySchema = z.object({
   token: z.string().min(1).max(200),

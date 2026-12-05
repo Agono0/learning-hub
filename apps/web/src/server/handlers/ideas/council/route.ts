@@ -3,8 +3,9 @@
  * domain expert, devil's advocate) sequentially. Body: { ideaId }
  */
 import { z } from 'zod'
-import { createChatSession, getIdea } from '@learning-hub/db'
-import { COUNCIL_PERSONAS } from '@learning-hub/core'
+import { createChatSession } from '@learning-hub/db/repos/canvas'
+import { getIdea } from '@learning-hub/db/repos/ideas'
+import { COUNCIL_PERSONAS } from '@learning-hub/core/ai/prompts'
 import { requireAI } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

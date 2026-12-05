@@ -10,7 +10,7 @@
  * The pin is logged in the page audit as ids only (rule 7).
  */
 import { z } from 'zod'
-import { pinRelation, unpinRelation } from '@learning-hub/db'
+import { pinRelation, unpinRelation } from '@learning-hub/db/repos/page-relations'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'

@@ -15,7 +15,9 @@
  * SERVER-only (imports @learning-hub/db), like ./workspace.
  */
 import { stepUpDecision, type StepUpDecision } from '@learning-hub/core/auth/index'
-import { appendAuditEvent, checkStepUp, getDb } from '@learning-hub/db'
+import { getDb } from '@learning-hub/db/client'
+import { checkStepUp } from '@learning-hub/db/repos/step-up'
+import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
 import { ApiError } from '@/lib/api'
 import type { Principal } from '@learning-hub/core/auth/principal'
 

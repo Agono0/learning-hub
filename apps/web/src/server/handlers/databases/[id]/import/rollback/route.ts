@@ -7,7 +7,7 @@
  *      changed after the import; send skipEdited to undo the rest.
  */
 import { z } from 'zod'
-import { listImportRuns, rollbackImportRun } from '@learning-hub/db'
+import { listImportRuns, rollbackImportRun } from '@learning-hub/db/repos/database-import-runs'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../../route'

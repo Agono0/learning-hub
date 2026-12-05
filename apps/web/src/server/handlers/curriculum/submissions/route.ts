@@ -19,7 +19,7 @@ import {
   receiptFor,
   submissionByReference,
   versionsOf,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/submissions'
 import { readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 import { requirePrincipal } from '@/lib/auth'

@@ -10,7 +10,12 @@
  */
 import { z } from 'zod'
 import { parsePauseDate } from '@learning-hub/core/decks/pause'
-import { currentVacation, endVacation, startVacation, vacationCoverage } from '@learning-hub/db'
+import {
+  currentVacation,
+  endVacation,
+  startVacation,
+  vacationCoverage,
+} from '@learning-hub/db/repos/vacations'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

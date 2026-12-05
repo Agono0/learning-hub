@@ -15,13 +15,9 @@ import {
   verifyReportText,
   verifyWorkspaceArchive,
 } from '@learning-hub/core/pages/index'
-import {
-  createStoredPage,
-  getStoredPage,
-  listStoredPages,
-  markBackupRestored,
-  storedLinkGraph,
-} from '@learning-hub/db'
+import { markBackupRestored } from '@learning-hub/db/repos/backup-schedule'
+import { storedLinkGraph } from '@learning-hub/db/repos/page-graph'
+import { createStoredPage, getStoredPage, listStoredPages } from '@learning-hub/db/repos/pages'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
 import { readableForCaller, requireWorkspaceOwner } from '../../pages/route'

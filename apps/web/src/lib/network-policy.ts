@@ -5,7 +5,7 @@
  */
 import { setNetworkGuard } from '@learning-hub/ai-adapters'
 import { NETWORK_CATEGORIES, isBlocked } from '@learning-hub/core/permissions/network-inventory'
-import type { NetworkCategory } from '@learning-hub/core'
+import type { NetworkCategory } from '@learning-hub/core/permissions/index'
 
 export const BLOCKED_CATEGORIES_KEY = 'privacy.network.blocked'
 

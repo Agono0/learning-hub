@@ -16,7 +16,7 @@
  * page says which, and offers the full form, so a respondent is never left
  * staring at a blank frame.
  */
-import { getFormByPublicId, readFormEmbed } from '@learning-hub/db'
+import { getFormByPublicId, readFormEmbed } from '@learning-hub/db/repos/forms'
 import { createAppTranslator } from '@/lib/app-translator'
 import {
   embedDecision,

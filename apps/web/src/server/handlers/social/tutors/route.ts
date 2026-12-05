@@ -8,15 +8,17 @@ import {
   addTutorWindow,
   findTutors,
   getTutorProfile,
-  blockLearner,
-  blockedLearners,
   recordTutorDecline,
   removeTutorWindow,
-  resumeTutoring,
   saveTutorProfile,
+} from '@learning-hub/db/repos/tutor-availability'
+import {
+  blockLearner,
+  blockedLearners,
+  resumeTutoring,
   stopTutoring,
   unblockLearner,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/tutor-lifecycle'
 import {
   AVAILABILITY_LINES,
   occurrences,

@@ -10,7 +10,7 @@
  *      can only ever dismiss a reminder that is genuinely due right now.
  */
 import { z } from 'zod'
-import { acknowledgeReminders, collectDueReminders } from '@learning-hub/db'
+import { acknowledgeReminders, collectDueReminders } from '@learning-hub/db/repos/reminder-catchup'
 import {
   buildCatchup,
   planIds,

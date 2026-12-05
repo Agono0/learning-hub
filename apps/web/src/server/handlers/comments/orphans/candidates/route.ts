@@ -7,7 +7,8 @@
  * and offsets into it, so a range with no block is a candidate nobody can pick.
  */
 import { findReanchorCandidatesInBlocks } from '@learning-hub/core/comments/index'
-import { getCommentThread, storedPageBlockTexts } from '@learning-hub/db'
+import { getCommentThread } from '@learning-hub/db/repos/comments'
+import { storedPageBlockTexts } from '@learning-hub/db/repos/pages'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 

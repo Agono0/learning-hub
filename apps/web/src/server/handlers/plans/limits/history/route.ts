@@ -7,7 +7,7 @@
  * has a plain answer (rule 9).
  */
 import { closeOpenVersion, serializeVersion } from '@learning-hub/core/plans'
-import { listLimitVersions, listVersionedLimitKeys } from '@learning-hub/db'
+import { listLimitVersions, listVersionedLimitKeys } from '@learning-hub/db/repos/plan-lifecycle'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

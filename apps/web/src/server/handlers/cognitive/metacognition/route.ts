@@ -25,10 +25,10 @@ import {
   evaluateMetacognitiveProfile,
   judgmentOfLearningSchema,
   toTrialMetacognitiveRecords,
-} from '@learning-hub/core'
-import { getRevlogTrialRows } from '@learning-hub/db'
+} from '@learning-hub/core/metacognition/index'
+import { getRevlogTrialRows } from '@learning-hub/db/repos/cognitive-trials'
 import { db } from '@/lib/db'
-import { cards } from '@learning-hub/db'
+import { cards } from '@learning-hub/db/schema/01-content'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

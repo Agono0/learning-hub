@@ -10,7 +10,7 @@
  * `[[Page#` link menu uses, so a link and an anchor can never disagree about what a heading is.
  */
 import { z } from 'zod'
-import { storedPageAnchors } from '@learning-hub/db'
+import { storedPageAnchors } from '@learning-hub/db/repos/pages'
 import {
   anchorFor,
   anchorHref,

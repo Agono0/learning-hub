@@ -3,7 +3,12 @@
  */
 import { queryId } from '@/lib/query-params'
 import { z } from 'zod'
-import { addFriend, deleteFriend, generateUserStatsEnvelope, listFriends } from '@learning-hub/db'
+import {
+  addFriend,
+  deleteFriend,
+  generateUserStatsEnvelope,
+  listFriends,
+} from '@learning-hub/db/repos/social'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

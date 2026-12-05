@@ -7,7 +7,8 @@
  * own rules, not by a second definition that could disagree with it.
  */
 import { and, gt, lt, lte } from 'drizzle-orm'
-import { cards, db } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { cards } from '@learning-hub/db/schema/01-content'
 import { dueQueueSelector } from '@learning-hub/core/fsrs'
 import {
   planAheadSession,

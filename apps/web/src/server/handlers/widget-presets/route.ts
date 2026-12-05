@@ -16,7 +16,7 @@ import {
   PresetConflictError,
   PresetValidationError,
   savePreset,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/widget-presets'
 import { readJson, withRoute } from '@/lib/api'
 import { safeMessage } from '@/server/handlers/errors'
 import { requirePrincipal } from '@/lib/auth'

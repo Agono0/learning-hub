@@ -56,7 +56,7 @@ import {
   replyToCourseFeedback,
   saveCourseReleaseNote,
   withdrawCourseFeedbackNote,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/course-authoring'
 import {
   changelogDocument,
   countsLine,

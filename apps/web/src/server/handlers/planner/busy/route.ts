@@ -11,8 +11,8 @@
  * shape them. A period's name is shown because the learner typed it themselves (rule 1).
  */
 import { z } from 'zod'
-import { busyFromAcademicPeriods } from '@learning-hub/core'
-import { examDatesRepo } from '@learning-hub/db'
+import { busyFromAcademicPeriods } from '@learning-hub/core/planner/conflicts'
+import * as examDatesRepo from '@learning-hub/db/repos/exam-dates'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

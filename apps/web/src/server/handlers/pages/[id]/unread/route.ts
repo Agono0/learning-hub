@@ -6,7 +6,8 @@
  * Seen state is private: the route only ever reads the caller's own position, never another
  * member's, and a young member gets a count with no markers.
  */
-import { getPageTree, unreadForPage } from '@learning-hub/db'
+import { getPageTree } from '@learning-hub/db/repos/blocks'
+import { unreadForPage } from '@learning-hub/db/repos/page-unread'
 import { z } from 'zod'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
