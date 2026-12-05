@@ -322,6 +322,46 @@ async function shoot(browser, slug, params) {
               }
               return out
             })(),
+            // The same class, one or two words long: a page title, a button, a column header. The
+            // long-run probe above needs three words, so "Knowledge Constellation" slipped past it
+            // while it sat in English on an Arabic screen. Chrome tags only, so a stray brand name
+            // inside a paragraph is not reported.
+            latinShort: (() => {
+              const chrome = new Set([
+                'H1',
+                'H2',
+                'H3',
+                'H4',
+                'BUTTON',
+                'LABEL',
+                'TH',
+                'SUMMARY',
+                'LEGEND',
+              ])
+              const out = []
+              const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+              while (walker.nextNode() && out.length < 80) {
+                const node = walker.currentNode
+                const shown = (node.nodeValue || '').trim().replace(/\s+/g, ' ')
+                if (shown.length < 4 || shown.length > 60) continue
+                if (/[\u0600-\u06FF]/.test(shown)) continue
+                if (!/[A-Za-z]{2,}/.test(shown)) continue
+                if (!/^[A-Za-z][A-Za-z0-9 ,.'"()\-:;/!?%&+=]*$/.test(shown)) continue
+                const words = shown.split(' ').filter((w) => /[A-Za-z]{2,}/.test(w))
+                if (words.length > 2) continue
+                const el = node.parentElement
+                if (!el) continue
+                // A section label is often a styled div or span, not a heading element: it is
+                // caught here when the whole string is capitals ("GENTNER SYSTEMATICITY").
+                const caps =
+                  (/^[A-Z0-9 &'.\-]+$/.test(shown) && shown.length >= 6) ||
+                  getComputedStyle(el).textTransform === 'uppercase'
+                if (!chrome.has(el.tagName) && !(caps && (el.tagName === 'DIV' || el.tagName === 'SPAN')))
+                  continue
+                out.push(`${el.tagName.toLowerCase()}: ${shown.slice(0, 48)}`)
+              }
+              return out
+            })(),
             overflow: wide,
             docScrollWidth: document.documentElement.scrollWidth,
             docClientWidth: document.documentElement.clientWidth,
