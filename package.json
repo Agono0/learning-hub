@@ -69,6 +69,8 @@
     "gate:project": "bash scripts/project-partition-tsc.sh",
     "check:plural": "tsx scripts/check-plural-forms.mjs",
     "check:plural:test": "node --test scripts/check-plural-forms.test.mjs",
+    "check:hooks": "node scripts/check-hooks.mjs",
+    "check:hooks:test": "node --test scripts/check-hooks.test.mjs",
     "check:i18n": "bun run check:i18n-parity && bun run check:i18n-keys-used && bun run check:surface-lanes",
     "check:i18n-parity": "tsx scripts/check-i18n-parity.mjs",
     "check:i18n-keys-used": "tsx scripts/check-i18n-keys-used.mjs",
@@ -126,6 +128,7 @@
     ]
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
     "@tauri-apps/cli": "^2.12.4",

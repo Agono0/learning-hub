@@ -85,6 +85,8 @@ export const MEMBERS = [
   'check:perf',
   'check:plural',
   'check:plural:test',
+  'check:hooks',
+  'check:hooks:test',
   'check:route-handlers',
   'check:spec-map',
   'check:tooling',
