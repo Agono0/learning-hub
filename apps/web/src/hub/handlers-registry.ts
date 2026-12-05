@@ -498,6 +498,8 @@ import * as remindersPlan from '../server/handlers/reminders/plan/route'
 import * as remindersCatchup from '../server/handlers/reminders/catchup/route'
 import * as reviewAttemptImage from '../server/handlers/review/attempt-image/route'
 import * as reviewStats from '../server/handlers/review/stats/route'
+// RH-001: the review heatmap's per-day series for one range (year / month / week).
+import * as reviewHeatmap from '../server/handlers/review/heatmap/route'
 import * as reviewUndo from '../server/handlers/review/undo/route'
 import * as reviewPractice from '../server/handlers/review/practice/route'
 import * as reviewSearchSession from '../server/handlers/review/search-session/route'
@@ -1206,6 +1208,7 @@ add('reminders/catchup', remindersCatchup)
 add('review', review)
 add('review/attempt-image', reviewAttemptImage)
 add('review/stats', reviewStats)
+add('review/heatmap', reviewHeatmap)
 add('review/undo', reviewUndo)
 // L6: practice a card with no trace (spec 10.56, PRC-001/002) and a session from a saved search
 // (spec 10.57, RQS-001/002). Neither route writes on the practice side.
