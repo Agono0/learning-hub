@@ -1,5 +1,7 @@
 # 44.3 Reflective equilibrium and calibration (AS-BUILT)
 
+**Status:** reachable - `apps/web/src/components/ReflectiveEquilibriumStudio.tsx` exists and the import graph reaches it; `packages/core/tests/reflective-equilibrium-engine.test.ts` imports it; not driven in a browser.
+
 Header: read at origin/main `3f6964447995e8a7b70dfbe5e2dd07ff91421b29`. Template: `../00-entry-template.md`. AS-BUILT: there is no `apps/web/src/server/handlers/equilibrium` handler and no `apps/web/app/api/equilibrium` route. The web studio `apps/web/src/components/ReflectiveEquilibriumStudio.tsx` calls the engine in the browser. The only HTTP, MCP and CLI entry points are `apps/server/src/routes/cognitive.ts` (`POST /cognitive/equilibrium`), `apps/mcp/src/tools/cognitive.ts` (`reflective_equilibrium`) and `apps/cli/src/commands/cognitive.ts` (`equilibriumCommand`). Rules below come from `packages/core/src/equilibrium/reflective-equilibrium-engine.ts`.
 
 ### RSN-121 Brier calibration metrics and grades

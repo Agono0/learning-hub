@@ -1,5 +1,7 @@
 # 07.345 Design marketplace: a reader who needs a receipt
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A refund a reader takes as credit is MKT-33400, a price that includes tax in some regions is MKT-33500, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-34500 A reader who needs a receipt

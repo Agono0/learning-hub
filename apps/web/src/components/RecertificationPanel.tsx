@@ -95,7 +95,7 @@ export function RunStatus({ run, t }: { run: RunRow; t: Translator }) {
   )
 }
 
-export function RecertificationPanel({ locale = 'en' }: { locale?: string }) {
+export function RecertificationPanel({ locale }: { locale?: string }) {
   const t = useAppTranslator(locale)
   const [data, setData] = useState<Loaded | null>(null)
   const [load, setLoad] = useState<'loading' | 'hidden' | 'ok'>('loading')

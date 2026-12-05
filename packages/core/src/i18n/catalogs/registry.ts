@@ -29,6 +29,7 @@
  * of its own because a module whose only job is that side effect reads as unreachable to the caller
  * gate, which counts name-level imports.
  */
+import { LOCALE_CODES } from '../locales'
 import { EN_CORE } from './en-core'
 
 export type Catalog = Record<string, string>
@@ -69,7 +70,14 @@ interface RegistryState {
 
 const registry: RegistryState = ((
   globalThis as unknown as Record<symbol, RegistryState | undefined>
-)[REGISTRY_KEY] ??= { catalogs: { en: { ...EN_CORE }, ar: {} }, loaded: new Set(['en']) })
+)[REGISTRY_KEY] ??= {
+  // English is the eager core; every other manifest locale starts as an empty placeholder that
+  // `registerCatalog` fills in place, so adding a locale to the manifest needs no edit here.
+  catalogs: Object.fromEntries(
+    LOCALE_CODES.map((code): [string, Catalog] => [code, code === 'en' ? { ...EN_CORE } : {}]),
+  ),
+  loaded: new Set(['en']),
+})
 
 /** Catalogs available to `createTranslator`, live and filled in place. */
 export const CATALOGS: Record<string, Catalog> = registry.catalogs
@@ -95,21 +103,28 @@ export function isCatalogLoaded(locale: string): boolean {
 }
 
 /**
+ * One loader per shipped non-English locale. The entries are written out, one `import()` each,
+ * rather than built from a template, so a bundler sees every chunk: `import('./ar')` is a split
+ * point, `import(`./${locale}`)` is a directory glob. `scripts/new-locale.mjs` inserts a line at
+ * the anchor below, and `packages/core/tests/locales.test.ts` fails when a manifest locale has no
+ * loader or a loader has no manifest locale.
+ */
+export const CATALOG_LOADERS: Record<string, () => Promise<Catalog>> = {
+  ar: async () => (await import('./ar')).ar,
+  // new-locale:loader
+}
+
+/**
  * Loads a locale's catalog chunk if it is not in memory yet. Resolves true when the locale is
  * available afterwards, false when no catalog ships for it.
- *
- * The branches are written out one per locale rather than built from a template so a bundler can
- * see each chunk: `import('./ar')` is a split point, `import(`./${locale}`)` is a directory glob.
  */
 export async function ensureCatalog(locale: string): Promise<boolean> {
   const tag = base(locale)
   if (loaded.has(tag)) return true
-  if (tag === 'ar') {
-    const module = await import('./ar')
-    registerCatalog('ar', module.ar)
-    return true
-  }
-  return false
+  const load = CATALOG_LOADERS[tag]
+  if (!load) return false
+  registerCatalog(tag, await load())
+  return true
 }
 
 /**

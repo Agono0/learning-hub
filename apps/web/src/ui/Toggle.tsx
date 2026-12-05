@@ -4,7 +4,7 @@ import React, { useId } from 'react'
 import { cx } from './cx'
 import { toggleStateKey, toggleThumbClass } from '@/lib/control-a11y'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './ui-lane-catalogs'
+import './lane-catalogs/a15-settings-a11y'
 
 /**
  * A labelled switch (ARIA `switch` role) for boolean settings — replaces the

@@ -32,6 +32,16 @@ import {
 } from './format-options'
 import { formatMessage, hasPlural } from './plural'
 import { localeChain } from './fallback'
+import {
+  DEFAULT_LOCALE,
+  LOCALES,
+  LOCALE_CODES,
+  deviceLocale,
+  findLocale,
+  localeDirection,
+  type LocaleCode,
+  type LocaleEntry,
+} from './locales'
 import { isolate, isolateNumberRuns } from './isolate'
 
 export * from './format-options'
@@ -44,11 +54,12 @@ export * from './transliterate'
 export * from './pseudo'
 export * from './dates'
 
-/** Locales with shipped catalogs. */
-export const SUPPORTED_LOCALES = ['en', 'ar'] as const
-export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number]
+/** Locales with shipped catalogs. The list lives in `./locales` (the manifest). */
+export const SUPPORTED_LOCALES = LOCALE_CODES
+export type SupportedLocale = LocaleCode
 
-export const DEFAULT_LOCALE: SupportedLocale = 'en'
+export { DEFAULT_LOCALE, LOCALES, deviceLocale, findLocale, localeDirection }
+export type { LocaleCode, LocaleEntry }
 
 /**
  * Bundled catalogs, live: English ships with the app, and every other locale is a chunk that
@@ -79,12 +90,11 @@ export function isSupportedLocale(locale: string): locale is SupportedLocale {
 }
 
 /**
- * Text direction for a locale (LAN-002). Arabic is RTL; everything else we
- * ship today is LTR. Derived from the locale so direction can never drift
- * from the active language.
+ * Text direction for a locale (LAN-002), read from the locale manifest so direction can never
+ * drift from the active language. A language the app does not ship reads left to right.
  */
 export function directionFor(locale: string): 'ltr' | 'rtl' {
-  return baseLanguage(locale) === 'ar' ? 'rtl' : 'ltr'
+  return localeDirection(locale)
 }
 
 /** Base language subtag: "ar-EG" → "ar". */

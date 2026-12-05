@@ -92,6 +92,36 @@ Cargo plugin in `src-tauri/Cargo.toml`, plugin registration in `lib.rs`, the
 in `tauri.conf.json`, a UI update check, and release signing as the
 prerequisite.
 
+## GPU acceleration (Settings → Appearance)
+
+The setting `appearance.gpu-acceleration` (registry:
+`packages/core/src/settings/l3-definitions.ts`) is on by default and drives two
+real, per-view WebView levers. What was measured before writing it, because
+"GPU acceleration" on Android is already on by default and a switch for it would
+do nothing:
+
+- `AndroidManifest.xml` sets no `android:hardwareAccelerated`, so the window is
+  hardware accelerated (Android's default since targetSdk 14).
+- Nothing in this shell calls `View.setLayerType`, and wry's
+  `RustWebView : WebView` sets only JS/storage/geolocation/media settings: no
+  layer type, no pre-rasterisation.
+- `WebSettings.offscreenPreRaster` is therefore false at runtime, so tiles are
+  rasterised on demand as a long page scrolls.
+
+So `gpu_android_apply` (Rust `gpu.rs` → Kotlin `GpuAccelerationPlugin`) applies
+`setOffscreenPreRaster(true)` plus the platform's hardware-accelerated path when
+the setting is on, and `setOffscreenPreRaster(false)` plus `LAYER_TYPE_SOFTWARE`
+when it is off. Both take effect immediately, with no reload, and the reply
+carries the state that actually landed. Chromium's GPU rasterisation and the GPU
+blocklist have no app-facing switch: WebView reads command-line flags only from
+`/data/local/tmp/webview-command-line` on userdebug/eng builds.
+
+The web side is `apps/web/src/platform/gpu-acceleration.ts`. The shell mounts
+`GpuAccelerationApplier` once, so the stored value is applied at boot and on
+every change, and the Settings row reads the published outcome to say so when a
+device refuses the change. Off Android the command answers "unsupported" and the
+row still stores the choice.
+
 ## Rules that keep it working
 
 - **UI never calls `fetch` directly** — always `@/lib/transport`.

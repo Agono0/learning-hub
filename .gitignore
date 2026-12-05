@@ -157,3 +157,4 @@ artifacts/
 apps/web/public/hub/worker.js
 apps/web/public/hub/chunks/
 apps/web/public/hub/*/
+apps/web/render-preview/sweep/gen-live/

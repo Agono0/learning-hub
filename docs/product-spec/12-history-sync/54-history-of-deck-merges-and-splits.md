@@ -1,5 +1,7 @@
 # 12.54 History of deck merges and splits
 
+**Status:** reachable - `apps/web/src/server/handlers/decks/[id]/route.ts` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
+
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `decks` (`packages/db/src/schema.ts:112`) and `cards` (`:196`), the deck options validator `mergeDeckOptions` (`packages/core/src/deck-options/index.ts:68`) and its route (`apps/web/src/server/handlers/decks/[id]/route.ts:69`), `mergeBackup` (`packages/db/src/sync.ts:725`), `restoreAll` (`packages/db/src/backup.ts:313`) and `revlogUndos` (`schema.ts:276`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States what is recorded about COL-730 merges and COL-740 splits, and how they sync.
 
 ### HIS-600 The record of a merge or split

@@ -76,6 +76,8 @@ import { BreathingBreak } from '@/components/focus/BreathingBreak'
 import { FocusClock } from '@/components/focus/FocusClock'
 import { FocusLifecycle, type LifecyclePhase } from '@/components/focus/FocusLifecycle'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useGlobalTimer } from '@/lib/use-global-timer'
+import { SceneHandoff } from '@/components/focus/SceneHandoff'
 import { FlowStatePanel } from '@/components/FlowStatePanel'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -287,7 +289,7 @@ function DistractionAppsPanel() {
     },
   })
   const remove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your focus session'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.focusSession'),
     mutationFn: (id: number) => apiSend(`/api/distractions?id=${id}`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['distractions'] }),
   })
@@ -404,17 +406,46 @@ export default function FocusPage() {
   const [precheckConfirmed, setPrecheckConfirmed] = useState(false)
 
   // ── running session state ──
-  const [session, setSession] = useState<FocusSession | null>(null)
-  const [secondsLeft, setSecondsLeft] = useState(0)
-  const [leaks, setLeaks] = useState(0)
-  const [xpToast, setXpToast] = useState<string | null>(null)
+  // One focus session for the whole app. The timer lives in the global provider
+  // (`@/lib/use-global-timer`), so the immersive scene screen shows the block this page started,
+  // pausing it here pauses it there, and a block ended on either screen is the same record
+  // (spec 08 file 193). This page reads the session and never owns a second one.
+  const timer = useGlobalTimer()
   const [show3DMode, setShow3DMode] = useState(false)
   const [showBreathing, setShowBreathing] = useState(false)
   // Session lifecycle (AMB-2700/2701/2500/1600): summary, countdown,
   // breaks, wrap-up. The legacy panel hides while it is active.
   const [lifecyclePhase, setLifecyclePhase] = useState<LifecyclePhase>('draft')
   const locale = useStoredSetting<string>('language.locale')
-  const running = session !== null
+  // A focus block or the pause inside it is a session; a break is the same timer between blocks.
+  const running = timer.focusing || timer.state.phase === 'breaking'
+  const secondsLeft = timer.remaining
+  const leaks = timer.leaks
+  // The page's own shape of the running session, so the panels below read one object whichever
+  // screen started the block. `id` is 0 while the start never reached the server (offline): the
+  // panels then send no session id instead of a wrong one.
+  const session = useMemo<FocusSession | null>(() => {
+    if (!running) return null
+    return {
+      id: timer.sessionId ?? 0,
+      startedAt: timer.state.startedAt,
+      endedAt: null,
+      plannedMinutes: timer.plannedMinutes,
+      actualMinutes: null,
+      type: timer.state.type,
+      task: timer.task,
+      leaks: timer.leaks,
+      completed: false,
+    }
+  }, [
+    running,
+    timer.sessionId,
+    timer.state.startedAt,
+    timer.state.type,
+    timer.plannedMinutes,
+    timer.task,
+    timer.leaks,
+  ])
   // Shared screens (AMB-2200 to 2202): device settings choose what the
   // screen shows; quick exit hides it all behind a neutral screen while the
   // timer keeps running.
@@ -493,11 +524,6 @@ export default function FocusPage() {
     return c.title ?? (c.labelKey !== null ? tShared(c.labelKey) : 'Focus session')
   }
 
-  const startedAtMs = useRef<number | null>(null)
-  const endTimeRef = useRef<number | null>(null)
-  const leaksRef = useRef(0)
-  const endingRef = useRef(false)
-
   // ── friction gate state ──
   const [gate, setGate] = useState<FrictionGate | null>(null)
   const [reflectionText, setReflectionText] = useState('')
@@ -530,77 +556,33 @@ export default function FocusPage() {
     }
   }, [isMaxFocusActive, activeTab])
 
-  // Honest leak counting via Page Visibility
+  // Honest leak counting via Page Visibility. The count lives on the timer, not on this page, so
+  // the immersive scene screen counts into the same number and a reload does not start at zero.
   useEffect(() => {
     if (!running) return
     const onVisibility = () => {
-      if (document.hidden) {
-        leaksRef.current += 1
-        setLeaks(leaksRef.current)
-      }
+      if (document.hidden) timer.addLeak()
     }
     document.addEventListener('visibilitychange', onVisibility)
     return () => document.removeEventListener('visibilitychange', onVisibility)
-  }, [running])
+  }, [running, timer])
 
-  const armTimer = useCallback((plannedMinutes: number, startedMs?: number) => {
-    const startedAt = startedMs ?? Date.now()
-    startedAtMs.current = startedAt
-    endTimeRef.current = startedAt + plannedMinutes * 60_000
-    endingRef.current = false
-    const spentSec = Math.max(0, Math.floor((Date.now() - startedAt) / 1000))
-    setSecondsLeft(Math.max(0, plannedMinutes * 60 - spentSec))
-  }, [])
-
+  /**
+   * End the block the app is running. The timer settles the one session (minutes, leaks, XP), so
+   * an end from this page and an end from the immersive screen write the same row; `keepElapsed`
+   * false is the "end" that leaves the elapsed time out of the record.
+   */
   const endSession = useCallback(
-    async (completed: boolean, leakCount: number, keepElapsed = true) => {
-      if (!session || endingRef.current) return
-      endingRef.current = true
-      const startedAt = startedAtMs.current
-      const spentMinutes = startedAt !== null ? (Date.now() - startedAt) / 60_000 : 0
-      // "End" leaves the elapsed time out of the record; "end and keep" keeps it.
-      const actualMinutes = keepElapsed ? Math.max(1, Math.round(spentMinutes * 10) / 10) : 0
-      try {
-        const res = await apiSend<{ session: FocusSession; xpAwarded: number }>(
-          `/api/focus/${session.id}`,
-          'PATCH',
-          {
-            actualMinutes,
-            leaks: leakCount,
-            completed,
-            notes: task,
-          },
-        )
-        if (res.xpAwarded > 0) {
-          setXpToast(`+${res.xpAwarded} XP — focus session complete`)
-          setTimeout(() => setXpToast(null), 4000)
-        }
-      } finally {
-        setSession(null)
-        startedAtMs.current = null
-        endTimeRef.current = null
-        setGate(null)
-        setReflectionText('')
-        void qc.invalidateQueries({ queryKey: queryKeys.focus })
-        void qc.invalidateQueries({ queryKey: ['focus-max-lock'] })
-      }
+    async (completed: boolean, _leakCount: number, keepElapsed = true) => {
+      if (!running) return
+      await timer.end({ completed, keepElapsed })
+      setGate(null)
+      setReflectionText('')
+      void qc.invalidateQueries({ queryKey: queryKeys.focus })
+      void qc.invalidateQueries({ queryKey: ['focus-max-lock'] })
     },
-    [session, task, qc],
+    [running, timer, qc],
   )
-
-  useEffect(() => {
-    if (!running) return
-    const tick = () => {
-      const end = endTimeRef.current
-      if (end === null) return
-      const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000))
-      setSecondsLeft(remaining)
-      if (remaining <= 0 && !endingRef.current) void endSession(true, leaksRef.current)
-    }
-    tick()
-    const t = setInterval(tick, 1000)
-    return () => clearInterval(t)
-  }, [running, endSession])
 
   useEffect(() => {
     if (!gate) return
@@ -626,28 +608,23 @@ export default function FocusPage() {
     (planAtStart.current !== null &&
       planAtStart.current !== planSignature(planQuery.data?.blocks ?? []))
 
-  const startSession = useMutation({
-    // Remember what the plan looked like, so the wrap up can say it changed (AMB-1802 rule 6).
-    onMutate: () => {
+  // The start the lifecycle asks for. It goes to the one timer, which creates the server session
+  // and keeps the block on this device, so the immersive screen opens on the same block (F2: the
+  // timer, the record and the summary carry one length).
+  const startSession = {
+    mutate: (start: { plannedMinutes: number; task?: string }) => {
       planAtStart.current = planSignature(planQuery.data?.blocks ?? [])
+      const minutes = Math.max(1, Math.min(180, Math.round(start.plannedMinutes)))
+      void timer
+        .start({
+          plannedMinutes: minutes,
+          type: minutes <= 25 ? 'pomodoro' : minutes <= 50 ? 'deep' : 'custom',
+          task: start.task ?? null,
+        })
+        .catch((err: unknown) => reportWriteFailure(err, 'failure.what.focusSession'))
     },
-    onError: (err) => reportWriteFailure(err, 'your focus session'),
-    // F2: the start carries the draft's own length and task, so the timer, the record and the
-    // summary cannot disagree about what the person asked for.
-    mutationFn: (start: { plannedMinutes: number; task?: string }) =>
-      apiSend<{ session: FocusSession }>('/api/focus', 'POST', {
-        plannedMinutes: start.plannedMinutes,
-        type:
-          start.plannedMinutes <= 25 ? 'pomodoro' : start.plannedMinutes <= 50 ? 'deep' : 'custom',
-        task: start.task,
-      }),
-    onSuccess: (res, start) => {
-      setSession(res.session)
-      armTimer(start.plannedMinutes)
-      setLeaks(0)
-      leaksRef.current = 0
-    },
-  })
+    isPending: false,
+  }
 
   // ── Max Focus Mutations ──
   const startMaxSessionMutation = useMutation({
@@ -687,7 +664,17 @@ export default function FocusPage() {
       }
       return res
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
+      // The lock created the session server-side; the one timer takes it over so the countdown,
+      // the immersive screen and the record are the same block instead of a second one.
+      if (res?.session) {
+        timer.adopt({
+          sessionId: res.session.id,
+          plannedMinutes: res.session.plannedMinutes,
+          task: res.session.task,
+          startedAt: res.session.startedAt,
+        })
+      }
       toast({
         title: 'Max Focus Engaged',
         description: `Locked for ${maxMinutes} minutes. Distractions shielded.`,
@@ -697,7 +684,7 @@ export default function FocusPage() {
       void qc.invalidateQueries({ queryKey: queryKeys.focus })
     },
     onError: (err: Error) => {
-      toast({ title: writeFailureText(err, 'that change'), tone: 'danger' })
+      toast({ title: writeFailureText(err, 'failure.what.change'), tone: 'danger' })
     },
   })
 
@@ -759,7 +746,7 @@ export default function FocusPage() {
         trigger,
         proceeded,
         reflection,
-        sessionId: session?.id,
+        sessionId: session !== null && session.id > 0 ? session.id : undefined,
         delaySec,
       })
     } catch {
@@ -768,7 +755,7 @@ export default function FocusPage() {
     if (proceeded) {
       setTimeout(() => setGate(null), 600)
     } else {
-      await endSession(false, leaksRef.current)
+      await endSession(false, leaks)
     }
   }
 
@@ -781,19 +768,8 @@ export default function FocusPage() {
     queryFn: () => apiGet<DetoxState>('/api/onboarding/detox'),
   })
 
-  const restoredRef = useRef<number | null>(null)
-  useEffect(() => {
-    const r = history.data?.running
-    if (!r || restoredRef.current !== null) return
-    restoredRef.current = r.id
-    if (session) return
-    setSession(r)
-    setTask(r.task ?? '')
-    armTimer(r.plannedMinutes, new Date(r.startedAt).getTime())
-  }, [history.data, session, armTimer])
-
   const detoxStep = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your focus session'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.focusSession'),
     mutationFn: (step: string) =>
       apiSend<{ state: Record<string, boolean> }>('/api/onboarding/detox', 'POST', {
         step,
@@ -913,7 +889,14 @@ export default function FocusPage() {
       {/* Focus scene (spec 08 file 30): the clock of the day, the dimming, the
           time-of-day window, the room clock and the extensions. */}
       <div className="max-sm:order-2 empty:hidden">
-        <FocusScenePanel session={session} secondsLeft={secondsLeft} />
+        <FocusScenePanel
+          session={session}
+          secondsLeft={secondsLeft}
+          plannedMinutes={timer.plannedMinutes}
+          onExtend={(minutes) => timer.extend(minutes)}
+        />
+        {/* The scene this device is in, named on the page that runs the block (AMB-046). */}
+        <SceneHandoff />
       </div>
 
       {/* The locked screen (spec 08 file 13): five elements, one shown shortcut, and
@@ -929,7 +912,7 @@ export default function FocusPage() {
           </button>
         ) : (
           <Link
-            href="/rooms"
+            href="/online"
             className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base [@media(pointer:coarse)]:min-h-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
           >
             {tShared('focRoom.open')}
@@ -941,14 +924,8 @@ export default function FocusPage() {
         secondsLeft={secondsLeft}
         phase={lifecyclePhase}
         room={room}
-        onEnd={(keepTime) => void endSession(false, leaksRef.current, keepTime)}
+        onEnd={(keepTime) => void endSession(false, leaks, keepTime)}
       />
-
-      {xpToast && (
-        <div className="celebrate rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-4 py-2 text-sm text-indigo-300">
-          {xpToast}
-        </div>
-      )}
 
       {/* ─── TAB 1: STANDARD FOCUS ────────────────────────────────────────── */}
       {activeTab === 'standard' && (
@@ -977,6 +954,15 @@ export default function FocusPage() {
             >
               {tShared('focPhone.draft.immersive')}
             </Link>
+            {/* The pacer that lowers arousal before study (spec 46) used to be reachable only
+                through the sidebar's collapsed Discipline group, then a tab. Same row, same
+                pattern as the scene link. */}
+            <Link
+              href="/physiology?view=coherence"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs [@media(pointer:coarse)]:min-h-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+            >
+              {tShared('focPhone.draft.pacer')}
+            </Link>
           </div>
 
           {/* Session lifecycle (AMB-2700/2701/2500/1600/1601/2706):
@@ -996,9 +982,12 @@ export default function FocusPage() {
                 task: draft.taskLabel,
               })
             }
-            onRequestLegacyEnd={() => void endSession(false, leaksRef.current)}
+            onRequestLegacyEnd={() => void endSession(false, leaks)}
             onExtendLegacyTimer={(ms) => {
-              if (endTimeRef.current !== null) endTimeRef.current += ms
+              // A break moves the end of the same block the immersive screen shows (AMB-1702).
+              const minutes = Math.max(1, Math.round(ms / 60_000))
+              const result = timer.extend(minutes)
+              if (!result.ok) toast({ title: 'That break could not be added', tone: 'danger' })
             }}
             onPhaseChange={setLifecyclePhase}
             onDraftChange={(draft) => setDraftMinutes(draft.plannedMinutes)}
@@ -1176,11 +1165,15 @@ export default function FocusPage() {
                   </div>
                 )}
 
-                <FocusClock
-                  secondsLeft={secondsLeft}
-                  locale={locale}
-                  className="text-6xl font-bold tracking-tight"
-                />
+                {/* The block's clock. The test id is the one hook the wiring drive reads, so it
+                    can prove the scene screen and this page show the same remaining time. */}
+                <div data-testid="focus-clock">
+                  <FocusClock
+                    secondsLeft={secondsLeft}
+                    locale={locale}
+                    className="text-6xl font-bold tracking-tight"
+                  />
+                </div>
                 <div className="flex items-center justify-center gap-6 text-sm text-tertiary">
                   <span>
                     {tShared('focPhone.running.tabSwitches')}{' '}
@@ -1576,7 +1569,7 @@ export default function FocusPage() {
             </div>
           ) : history.isError ? (
             <Callout tone="danger" title="Couldn't load session history">
-              {loadFailureText(history.error, 'your history')}
+              {loadFailureText(history.error, 'failure.what.history')}
             </Callout>
           ) : sessions.length === 0 ? (
             <EmptyState icon={<Timer className="h-6 w-6" aria-hidden />} title="No sessions yet">

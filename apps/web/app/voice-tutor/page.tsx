@@ -109,7 +109,7 @@ function VoiceTutorContent() {
     } catch (err) {
       toast({
         title: 'Failed to start session',
-        description: writeFailureText(err, 'that change'),
+        description: writeFailureText(err, 'failure.what.change'),
         tone: 'danger',
       })
     } finally {
@@ -171,7 +171,7 @@ function VoiceTutorContent() {
       hapticWarning()
       toast({
         title: 'Tutor connection error',
-        description: writeFailureText(err, 'that change'),
+        description: writeFailureText(err, 'failure.what.change'),
         tone: 'danger',
       })
     } finally {

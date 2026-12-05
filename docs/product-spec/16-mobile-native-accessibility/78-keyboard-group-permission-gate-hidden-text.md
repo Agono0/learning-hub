@@ -1,5 +1,7 @@
 # 16.78 Keyboard group, permission gate, hidden text
 
+**Status:** reachable - `apps/web/src/lib/use-permissions.ts` exists and the import graph reaches it; `packages/core/tests/a11y-wcag.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries record the shared keyboard group, the permission gate and the visually hidden helper, grounded in `apps/web/src/ui/KeyboardNavGroup.tsx`, `PermissionGate.tsx`, `VisuallyHidden.tsx` and `packages/core/src/a11y/wcag.ts` (read). Core accessibility is 16.1.
 
 ### KNG-001 Keyboard navigation group

@@ -29,6 +29,8 @@ import { Badge, Callout } from '@/ui/Feedback'
 import { TextArea, TextField } from '@/ui/Field'
 import { Panel } from '@/ui/Panel'
 import { useToast } from '@/ui/Toast'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './capture-lane-catalogs'
 
 const CAPTURE_PATH = '/api/hud/capture'
 
@@ -38,6 +40,9 @@ function newClientId(): string {
 
 export function SelectionCapturePanel() {
   const { toast } = useToast()
+  const { t } = useAppTranslator()
+  const k = (key: string, values?: Record<string, string | number>) =>
+    t(`capture.i18n.selection.${key}`, values)
   const [selection, setSelection] = useState('')
   const [html, setHtml] = useState('')
   const [pageUrl, setPageUrl] = useState('')
@@ -52,7 +57,7 @@ export function SelectionCapturePanel() {
 
   const saveSelection = async () => {
     if (selection.trim() === '') {
-      setStatus('A selection of only white space is refused with a reason, not saved silently.')
+      setStatus(k('blank'))
       return
     }
     const item = captureSelection(selection, pageUrl)
@@ -74,15 +79,15 @@ export function SelectionCapturePanel() {
     setSavedId(clientId)
     setStatus(
       item.trimmed === null
-        ? 'Saved with its source and quote.'
-        : `Saved. ${trimMessage(item.trimmed.limitChars).limitChars} characters kept; the full text is offered as an attachment.`,
+        ? k('savedPlain')
+        : k('savedTrimmed', { count: trimMessage(item.trimmed.limitChars).limitChars }),
     )
-    toast({ title: 'Selection saved', tone: 'success' })
+    toast({ title: k('toastSaved'), tone: 'success' })
   }
 
   const saveOmnibox = async () => {
     if (omniboxResult.kind === 'none') {
-      setStatus(`Type ${OMNIBOX_KEYWORD.trim()} and then the text, or a URL to save a link.`)
+      setStatus(k('omniboxEmpty', { keyword: OMNIBOX_KEYWORD.trim() }))
       return
     }
     await enqueueCapture(localOutboxStore, {
@@ -97,46 +102,42 @@ export function SelectionCapturePanel() {
     })
     await drainLocalOutbox()
     setOmnibox('')
-    setStatus(
-      omniboxResult.kind === 'link'
-        ? 'Saved as a link from the address bar.'
-        : 'Saved as text from the address bar.',
-    )
+    setStatus(omniboxResult.kind === 'link' ? k('savedLink') : k('savedText'))
   }
 
   const undo = toastUndo(savedId ?? '', true)
 
   return (
-    <Panel title="From a selection" actions={<TextSelect className="h-4 w-4 text-indigo-400" />}>
+    <Panel title={k('title')} actions={<TextSelect className="h-4 w-4 text-indigo-400" />}>
       <div className="space-y-3">
         <TextArea
-          label="Selected text"
+          label={k('text')}
           value={selection}
           onChange={(e) => setSelection(e.target.value)}
           rows={4}
-          hint={`Up to ${SELECTION_MAX_CHARS} characters; the source URL and the quote are kept with it.`}
+          hint={k('textHint', { count: SELECTION_MAX_CHARS })}
         />
         <TextArea
-          label="Selected HTML (optional)"
+          label={k('html')}
           value={html}
           onChange={(e) => setHtml(e.target.value)}
           rows={3}
-          hint="A table or a code block here becomes the card front as structure, up to 4,000 characters."
+          hint={k('htmlHint', { count: 4000 })}
         />
         <TextField
-          label="Page address"
+          label={k('pageUrl')}
           value={pageUrl}
           onChange={(e) => setPageUrl(e.target.value)}
           placeholder="https://example.com/article"
         />
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={front.hasStructure ? 'success' : 'neutral'}>
-            {front.hasStructure ? 'structure kept' : 'plain text front'}
+            {front.hasStructure ? k('structureKept') : k('plainFront')}
           </Badge>
           {selectionHasStructure(html) && !front.hasStructure && (
-            <Badge tone="warning">structure found but empty</Badge>
+            <Badge tone="warning">{k('structureEmpty')}</Badge>
           )}
-          <span className="text-xs text-tertiary">{front.front.length} characters</span>
+          <span className="text-xs text-tertiary">{k('chars', { count: front.front.length })}</span>
         </div>
         {front.front !== '' && (
           <pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded-[12px] border border-white/10 p-3 text-xs">
@@ -144,16 +145,13 @@ export function SelectionCapturePanel() {
           </pre>
         )}
         {trimmed && (
-          <Callout tone="warning">
-            The selection is longer than {SELECTION_MAX_CHARS} characters, so it was cut and the
-            full text is offered as an attachment.
-          </Callout>
+          <Callout tone="warning">{k('tooLong', { count: SELECTION_MAX_CHARS })}</Callout>
         )}
-        <Button onClick={() => void saveSelection()}>Save selection</Button>
+        <Button onClick={() => void saveSelection()}>{k('save')}</Button>
 
         {saved !== null && savedId !== null && (
           <Callout tone="success">
-            Saved. Undo is available for {Math.round(TOAST_UNDO_MS / 1000)} seconds.{' '}
+            {k('savedUndo', { count: Math.round(TOAST_UNDO_MS / 1000) })}{' '}
             <Button
               variant="ghost"
               onClick={() => {
@@ -161,30 +159,32 @@ export function SelectionCapturePanel() {
                 void localOutboxStore.remove(undo.itemId).then(() => {
                   setSaved(null)
                   setSavedId(null)
-                  setStatus('Selection removed.')
+                  setStatus(k('removed'))
                 })
               }}
             >
-              Undo
+              {k('undo')}
             </Button>
           </Callout>
         )}
 
         <div className="flex flex-wrap items-end gap-2">
           <TextField
-            label="Address bar"
+            label={k('omnibox')}
             value={omnibox}
             onChange={(e) => setOmnibox(e.target.value)}
-            placeholder={`${OMNIBOX_KEYWORD}the thought, or ${OMNIBOX_KEYWORD}https://…`}
-            hint={`Keyword ${OMNIBOX_KEYWORD.trim()}: text saves text, a URL after it saves a link.`}
+            placeholder={k('omniboxPlaceholder', { keyword: OMNIBOX_KEYWORD })}
+            hint={k('omniboxHint', { keyword: OMNIBOX_KEYWORD.trim() })}
           />
           <Button variant="secondary" onClick={() => void saveOmnibox()}>
-            Save from address bar
+            {k('omniboxSave')}
           </Button>
         </div>
         {omniboxResult.kind !== 'none' && (
           <p className="text-xs text-tertiary">
-            This would save a {omniboxResult.kind}: {omniboxResult.text.slice(0, 80)}
+            {k(omniboxResult.kind === 'link' ? 'wouldSaveLink' : 'wouldSaveText', {
+              text: omniboxResult.text.slice(0, 80),
+            })}
           </p>
         )}
         {status !== null && <Callout tone="neutral">{status}</Callout>}

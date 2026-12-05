@@ -1,5 +1,7 @@
 # 07.390 Design marketplace: the equip route and what it lets through
 
+**Status:** reachable - `apps/web/src/server/handlers/world/avatar/route.ts` exists and the import graph reaches it; `packages/db/tests/world-ledger-integrity.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The route is `apps/web/src/server/handlers/world/avatar/route.ts`, over `getUserAvatar` and `updateUserAvatar` in `packages/db/src/repos/world.ts`. The buy side is MKT-38700, the page that calls this route is MKT-38900 to MKT-38904, and the slot rule for accessories is MKT-38903.
 
 ### MKT-39000 An accessory put in the wrong slot
