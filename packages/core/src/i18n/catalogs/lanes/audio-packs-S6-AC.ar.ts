@@ -7,6 +7,16 @@ export const ar: Record<string, string> = {
   'audioPacks.subtitle':
     'تُفحص الحزم المنشورة هنا وفق قواعد الحزم. هذه فحوص شكلية: تقول ما يجب أن تحتويه الحزمة، لا إن كانت جيدة.',
   'audioPacks.listings.title': 'الحزم المنشورة',
+  'audioPacks.catalogue':
+    'هذه القائمة ما راجعه الناشرون: البيانات والقياسات. الحزمة نفسها تأتي من ناشرها، فثبّت واحدة من ملف وصلك منه.',
+  'audioPacks.listings.failed': 'تعذّر تحميل الحزم المنشورة.',
+  'audioPacks.listings.retry': 'حاول مجددًا',
+  'audioPacks.install': 'ثبّت من ملف',
+  'audioPacks.install.hint': 'اختر أرشيف الحزمة (.zip). يبقى على هذا الجهاز.',
+  'audioPacks.install.done': 'ثُبّتت {name}، الإصدار {version}.',
+  'audioPacks.install.mismatch': 'هذا الملف حزمة {found} وليس {expected}. لم يُثبَّت شيء.',
+  'audioPacks.install.refused': 'رُفضت الحزمة: {detail}',
+  'audioPacks.install.failed': 'تعذّرت قراءة الملف.',
   'audioPacks.listings.empty.title': 'لم تُنشر أي حزمة بعد',
   'audioPacks.listings.empty.body': 'أرسل حزمة من الأسفل. لا تُحفظ إلا إذا اجتازت كل القواعد.',
   'audioPacks.listings.row': '{name} من {author}، الإصدار {version}، الترخيص {license}',

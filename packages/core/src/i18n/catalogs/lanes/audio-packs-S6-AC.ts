@@ -7,6 +7,16 @@ export const en: Record<string, string> = {
   'audioPacks.subtitle':
     'Packs published here are checked against the pack rules. They are form checks: they say what a pack must contain, not whether it is good.',
   'audioPacks.listings.title': 'Published packs',
+  'audioPacks.catalogue':
+    'This list is what publishers have had reviewed: manifests and measurements. The pack itself comes from its publisher, so install one from a file you were given.',
+  'audioPacks.listings.failed': 'Could not load the published packs.',
+  'audioPacks.listings.retry': 'Try again',
+  'audioPacks.install': 'Install from file',
+  'audioPacks.install.hint': 'Choose the pack archive (.zip). It stays on this device.',
+  'audioPacks.install.done': 'Installed {name}, version {version}.',
+  'audioPacks.install.mismatch': 'That file is pack {found}, not {expected}. Nothing was installed.',
+  'audioPacks.install.refused': 'The pack was refused: {detail}',
+  'audioPacks.install.failed': 'The file could not be read.',
   'audioPacks.listings.empty.title': 'No packs published yet',
   'audioPacks.listings.empty.body':
     'Submit a pack below. It is stored only when every rule passes.',

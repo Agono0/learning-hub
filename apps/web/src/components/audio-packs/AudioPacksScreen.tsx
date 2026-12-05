@@ -9,14 +9,15 @@
  * catalog keys, so the screen reads the same in English and Arabic, and the layout uses logical
  * properties so it mirrors under RTL.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Package } from 'lucide-react'
 import type { InstalledPackRecord } from '@learning-hub/core'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { readInstalledPacks } from '@/lib/pack-store'
+import { createPackImportAdapters, readInstalledPacks } from '@/lib/pack-store'
+import { importPackZip } from '@/lib/pack-import'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, TextArea } from '@/ui'
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
@@ -65,6 +66,9 @@ export function AudioPacksScreen() {
   const [text, setText] = useState('')
   const [lines, setLines] = useState<RefusalLine[]>([])
   const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null)
+  /** The row whose install button opened the file picker, so a file can be checked against it. */
+  const [installTarget, setInstallTarget] = useState<Listing | null>(null)
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   // Install records are device-local, so they are read after hydration.
   useEffect(() => setInstalled(readInstalledPacks()), [])
@@ -153,6 +157,53 @@ export function AudioPacksScreen() {
     if (ok) withdraw.mutate({ packId: listing.packId, safety })
   }
 
+  /**
+   * Install a pack from a file the publisher gave the reader (AMB-1904 rule 1). This reuses the one
+   * importer the app has - `importPackZip` over the device adapters - so there is no second path,
+   * and nothing is uploaded: the pack stays on this device (rule 5).
+   */
+  const onInstallFile = async (file: File) => {
+    const target = installTarget
+    setInstallTarget(null)
+    setNotice(null)
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      const adapters = createPackImportAdapters()
+      const report = await importPackZip(bytes, adapters)
+      if (!report.ok) {
+        setNotice({
+          tone: 'danger',
+          text: t('audioPacks.install.refused', { detail: report.errors.join('; ') }),
+        })
+        return
+      }
+      if (target && report.record.id !== target.packId) {
+        // A file for another pack is undone rather than left installed under the wrong row.
+        await adapters.deleteFiles(report.record.id)
+        adapters.writeInstalled(adapters.readInstalled().filter((p) => p.id !== report.record.id))
+        setNotice({
+          tone: 'danger',
+          text: t('audioPacks.install.mismatch', {
+            found: report.record.id,
+            expected: target.packId,
+          }),
+        })
+        return
+      }
+      setInstalled(readInstalledPacks())
+      setNotice({
+        tone: 'success',
+        text: t('audioPacks.install.done', {
+          name: report.manifest.name,
+          version: report.manifest.version,
+        }),
+      })
+      void queryClient.invalidateQueries({ queryKey: ['audio-packs'] })
+    } catch {
+      setNotice({ tone: 'danger', text: t('audioPacks.install.failed') })
+    }
+  }
+
   const rows = listings.data?.listings ?? []
   const updateRows = updates.data?.rows ?? []
 
@@ -165,8 +216,26 @@ export function AudioPacksScreen() {
       />
       {notice && <Callout tone={notice.tone}>{notice.text}</Callout>}
 
-      <Panel title={t('audioPacks.listings.title')}>
-        {rows.length === 0 ? (
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".zip,application/zip"
+        className="sr-only"
+        aria-label={t('audioPacks.install')}
+        onChange={(event) => {
+          const file = event.target.files?.[0]
+          event.target.value = ''
+          if (file) void onInstallFile(file)
+        }}
+      />
+      <Panel title={t('audioPacks.listings.title')} description={t('audioPacks.catalogue')}>
+        {listings.isError ? (
+          <Callout tone="danger" title={t('audioPacks.listings.failed')}>
+            <Button variant="ghost" onClick={() => void listings.refetch()}>
+              {t('audioPacks.listings.retry')}
+            </Button>
+          </Callout>
+        ) : rows.length === 0 ? (
           <EmptyState
             title={t('audioPacks.listings.empty.title')}
             description={t('audioPacks.listings.empty.body')}
@@ -187,6 +256,16 @@ export function AudioPacksScreen() {
                 <Badge tone={listing.state === 'available' ? 'success' : 'warning'}>
                   {t(`audioPacks.state.${listing.state}`)}
                 </Badge>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setInstallTarget(listing)
+                    fileInputRef.current?.click()
+                  }}
+                >
+                  {t('audioPacks.install')}
+                </Button>
                 {listing.state === 'available' && (
                   <>
                     <Button
