@@ -498,6 +498,7 @@ export const en: Record<string, string> = {
   'shell.nav.settings': 'Settings',
   'shell.nav.settings-sub-processors': 'Sub-processors',
   'shell.nav.settings-developer': 'Developer',
+  'shell.nav.settings-security': 'Security',
   'shell.nav.settings-residency': 'Data residency',
   'shell.nav.settings-log-redaction': 'Log contents',
   'shell.nav.settings-vault-metadata': 'Vault metadata',
