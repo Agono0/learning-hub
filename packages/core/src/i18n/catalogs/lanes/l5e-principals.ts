@@ -11,6 +11,10 @@
  */
 export const en: Record<string, string> = {
   'account.title': 'Account',
+  // Account settings: which workspace the two fields below belong to.
+  'account.workspace.label': 'Workspace',
+  'account.noWorkspace':
+    'You are not in a workspace yet, so there is no handle or address to change.',
   // Account settings: the handle (PRM-101 rule 2).
   'principal.handle.label': 'Handle',
   'principal.handle.help': '3 to 32 letters, digits or underscore. Unique in this workspace.',
@@ -22,7 +26,7 @@ export const en: Record<string, string> = {
   'principal.email.label': 'Email address',
   'principal.email.help': 'Changing it keeps your history. The new address starts unverified.',
   'principal.email.save': 'Save email',
-  'principal.save.failed': 'Couldn\'t save that. Try again.',
+  'principal.save.failed': "Couldn't save that. Try again.",
   'principal.email.unverified': 'Unverified',
   // States (PRM-108).
   'principal.state.pending': 'Pending',

@@ -1,5 +1,8 @@
 export const ar: Record<string, string> = {
   'account.title': 'الحساب',
+  'account.workspace.label': '\u0645\u0633\u0627\u062d\u0629 \u0627\u0644\u0639\u0645\u0644',
+  'account.noWorkspace':
+    '\u0644\u0633\u062a \u0641\u064a \u0645\u0633\u0627\u062d\u0629 \u0639\u0645\u0644 \u0628\u0639\u062f\u060c \u0644\u0630\u0627 \u0644\u0627 \u064a\u0648\u062c\u062f \u0645\u0639\u0631\u0651\u0641 \u0623\u0648 \u0628\u0631\u064a\u062f \u0644\u062a\u063a\u064a\u064a\u0631\u0647.',
   'principal.handle.label': 'المعرّف',
   'principal.handle.help': 'من ٣ إلى ٣٢ حرفًا أو رقمًا أو شرطة سفلية. فريد داخل مساحة العمل.',
   'principal.handle.checking': 'جارٍ التحقق من الإتاحة…',

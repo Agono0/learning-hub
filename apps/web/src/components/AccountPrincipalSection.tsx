@@ -20,6 +20,9 @@ import './shared-lane-catalogs'
 
 type HandleState = 'idle' | 'checking' | 'available' | 'taken'
 
+/** One of the caller's own seats, as the account screen names a workspace. */
+type Membership = { workspaceId: string; name: string; role: string }
+
 /** A 409 is the uniqueness rule; every other failure is a save that did not land. */
 function isHandleTaken(err: unknown): boolean {
   return err instanceof HubApiError && (err.status === 409 || err.code === 'handle_taken')
@@ -28,21 +31,43 @@ function isHandleTaken(err: unknown): boolean {
 export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
-  // The page is a server component with no session read, so the section asks
-  // for the caller's first workspace the way the admin studios do.
+  // The page is a server component with no session read, so the section asks which workspaces the
+  // caller holds a seat in. It used to read `/api/admin/workspaces`, which is owner-only: a
+  // member's screen resolved nothing, so the check and the save went out with an empty workspace id
+  // and were refused. `no_seat` is an answer ("you are in none yet"), not a failed read.
+  const [seats, setSeats] = useState<Membership[]>([])
+  const [seatError, setSeatError] = useState<unknown>(null)
+  const [seatState, setSeatState] = useState<'loading' | 'ready' | 'none' | 'error'>(
+    workspaceId ? 'ready' : 'loading',
+  )
   const [resolvedWorkspaceId, setResolvedWorkspaceId] = useState(workspaceId ?? '')
+  const [seatAttempt, setSeatAttempt] = useState(0)
   useEffect(() => {
     if (workspaceId) return
     let alive = true
-    apiGet<{ workspaces?: { id: string }[] }>('/api/admin/workspaces')
+    setSeatState('loading')
+    setSeatError(null)
+    apiGet<{ memberships?: Membership[] }>('/api/me/workspaces')
       .then((body) => {
-        if (alive) setResolvedWorkspaceId(body.workspaces?.[0]?.id ?? '')
+        if (!alive) return
+        const list = body.memberships ?? []
+        setSeats(list)
+        setResolvedWorkspaceId((current) => current || list[0]?.workspaceId || '')
+        setSeatState(list.length > 0 ? 'ready' : 'none')
       })
-      .catch(() => undefined)
+      .catch((err: unknown) => {
+        if (!alive) return
+        if (err instanceof HubApiError && err.code === 'no_seat') {
+          setSeatState('none')
+          return
+        }
+        setSeatError(err)
+        setSeatState('error')
+      })
     return () => {
       alive = false
     }
-  }, [workspaceId])
+  }, [workspaceId, seatAttempt])
   const scope = workspaceId ?? resolvedWorkspaceId
   const [handle, setHandle] = useState('')
   const [email, setEmail] = useState('')
@@ -119,8 +144,47 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
           ? t('principal.handle.available')
           : t('principal.handle.help')
 
+  if (seatState === 'none') {
+    return (
+      <MotionSurface id="account.principal" as="section" className="grid gap-6">
+        <Callout>{t('account.noWorkspace')}</Callout>
+      </MotionSurface>
+    )
+  }
+  if (seatState === 'error') {
+    return (
+      <MotionSurface id="account.principal" as="section" className="grid gap-6">
+        <LocalizedLoadFailure
+          error={seatError}
+          what={t('account.workspace.label')}
+          onRetry={() => setSeatAttempt((attempt) => attempt + 1)}
+        />
+      </MotionSurface>
+    )
+  }
+
   return (
     <MotionSurface id="account.principal" as="section" className="grid gap-6">
+      {workspaceId ? null : seats.length > 1 ? (
+        <label className="grid gap-2">
+          <span>{t('account.workspace.label')}</span>
+          <select
+            className="rounded-md border border-neutral-200 bg-surface px-3 py-2 dark:border-(--hub-border)"
+            value={scope}
+            onChange={(event) => setResolvedWorkspaceId(event.target.value)}
+          >
+            {seats.map((seat) => (
+              <option key={seat.workspaceId} value={seat.workspaceId}>
+                {seat.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : seats.length === 1 ? (
+        <p className="text-sm">
+          {t('account.workspace.label')}: {seats[0]!.name}
+        </p>
+      ) : null}
       <div className="grid gap-2">
         <TextField
           label={t('principal.handle.label')}
@@ -137,7 +201,10 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
           }}
         />
         <div className="flex items-center gap-3">
-          <Button onClick={() => void saveHandle()} disabled={busy !== null || handleState === 'taken' || !handle}>
+          <Button
+            onClick={() => void saveHandle()}
+            disabled={busy !== null || handleState === 'taken' || !handle}
+          >
             {t('principal.handle.save')}
           </Button>
           {saved === 'handle' ? <span role="status">{t('principal.handle.saved')}</span> : null}
