@@ -357,4 +357,8 @@ export const en: Record<string, string> = {
   'l7.study.sort.recall': 'Lowest estimated recall first',
   'l7.study.sort.lapses': 'Most lapses first',
   'l7.study.sort.newest': 'Newest cards first',
+  'l7.decks.error.upload': 'The upload failed. Check the file and your connection, then try again.',
+  'l7.decks.error.network': "Couldn't reach the server. Check your connection and try again.",
+  'l7.decks.error.generate': "Couldn't generate cards from that text. Try again.",
+  'l7.decks.error.save': "The card wasn't saved. Try again.",
 }
