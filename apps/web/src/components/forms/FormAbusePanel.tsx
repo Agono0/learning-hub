@@ -9,7 +9,8 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
-import { abuseTotals, storageLine } from '@/lib/form-owner'
+import { abuseTotals, abuseKindKey, abuseActionKey } from '@/lib/form-owner'
+import { formatBytes } from '@/lib/form-fill'
 import { Button, Callout } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
@@ -118,10 +119,10 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
           <p>{t('l7.forms.abuse.refused.none')}</p>
         ) : (
           <ul className="space-y-1">
-            {totals.map((t) => (
-              <li key={t.kind} className="flex justify-between gap-2">
-                <span>{t.label}</span>
-                <strong>{t.count}</strong>
+            {totals.map((row) => (
+              <li key={row.kind} className="flex justify-between gap-2">
+                <span>{t(abuseKindKey(row.kind))}</span>
+                <strong>{row.count}</strong>
               </li>
             ))}
           </ul>
@@ -132,7 +133,13 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
         <h3 className="font-semibold">{t('l7.forms.abuse.storage.title')}</h3>
         {data.storage.enabled ? (
           <>
-            <p>{storageLine(data.storage.usedBytes, data.storage.capBytes)}</p>
+            <p>
+              {t('l7.forms.abuse.storage.line', {
+                used: formatBytes(data.storage.usedBytes),
+                cap: formatBytes(data.storage.capBytes),
+                pct: String(Math.round(pct)),
+              })}
+            </p>
             <progress
               max={100}
               value={pct}
@@ -189,7 +196,7 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
           <ul className="space-y-1 text-sm">
             {data.log.map((l) => (
               <li key={l.id}>
-                {l.action.replace(/_/g, ' ')},{' '}
+                {t(abuseActionKey(l.action))},{' '}
                 <time dateTime={l.createdAt}>
                   {formatMoment(new Date(l.createdAt), currentAppLocale(), 'date-time') ?? ''}
                 </time>

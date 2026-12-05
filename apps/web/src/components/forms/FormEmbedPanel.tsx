@@ -138,7 +138,7 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
         <Callout tone="warning">{t('l7.forms.embed.fileUpload')}</Callout>
       ) : null}
 
-      <fieldset className="panel space-y-3">
+      <fieldset className="panel min-w-0 space-y-3">
         <legend className="font-semibold">{t('l7.forms.embed.who.title')}</legend>
         <SelectField
           label={t('l7.forms.embed.mode.label')}
@@ -165,7 +165,7 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
       </Button>
 
       {state?.snippet ? (
-        <fieldset className="panel space-y-3">
+        <fieldset className="panel min-w-0 space-y-3">
           <legend className="font-semibold">{t('l7.forms.embed.snippet.title')}</legend>
           <p className="text-sm">{t('l7.forms.embed.snippet.body')}</p>
           {/* The code reads left to right whatever the interface direction (EMB-002, RTL note). */}
@@ -187,7 +187,7 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
       )}
 
       {state && state.questions.length > 0 ? (
-        <fieldset className="panel space-y-3">
+        <fieldset className="panel min-w-0 space-y-3">
           <legend className="font-semibold">{t('l7.forms.embed.single.title')}</legend>
           <p className="text-sm">{t('l7.forms.embed.single.body')}</p>
           <Toggle
