@@ -377,7 +377,6 @@
   "l9.catalogue.empty.language": "count-not-plural: {language} reads as a fixed form",
   "l9.catalogue.hours.estimate": "count-not-plural: {hours} reads as a fixed form",
   "l9.decks.counts": "count-not-plural: {reviews} reads as a fixed form",
-  "l9.exp.ready": "count-not-plural: {certificates} reads as a fixed form",
   "l9.harness.counts": "count-not-plural: {pass} reads as a fixed form",
   "l9.invites.row.usesLeft": "count-not-plural: {max} reads as a fixed form",
   "l9.notes.err.tooLong": "count-not-plural: {max} reads as a fixed form",
