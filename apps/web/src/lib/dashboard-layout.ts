@@ -198,8 +198,13 @@ export function useDashboardLayout(
 
   const save = useCallback(
     async (next: LayoutDoc): Promise<LayoutDoc> => {
-      const prev = active?.updatedAt ?? null
-      const targetId = active?.id ?? DASHBOARD_LAYOUT_ID
+      // The write lands on the document the editor is holding, never on whichever dashboard happens
+      // to be active when Save is pressed (#2996): a switch mid-edit used to retarget the save and
+      // write the open document over the dashboard that had just become active.
+      const targetId = next.id ?? active?.id ?? DASHBOARD_LAYOUT_ID
+      const prev =
+        layouts.find((l) => l.id === targetId)?.updatedAt ??
+        (active?.id === targetId ? active.updatedAt : null)
       const body = { ...next, id: targetId }
       const res = prev
         ? await apiSend<{ doc: LayoutDoc; updatedAt: string }>('/api/layouts', 'POST', {
@@ -216,7 +221,7 @@ export function useDashboardLayout(
       setLayouts(await listLayouts().catch(() => [] as LayoutSummaryRow[]))
       return res.doc
     },
-    [active, listLayouts],
+    [active, layouts, listLayouts],
   )
 
   const reset = useCallback(async () => {

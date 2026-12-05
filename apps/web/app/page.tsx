@@ -133,6 +133,13 @@ export default function DashboardPage() {
   const layout = useDashboardLayout(widgets, order)
   const [customizing, setCustomizing] = React.useState(false)
 
+  // A dashboard switch is a change of document: the editor edits the one it opened with, so it
+  // closes rather than letting the next save land on whichever dashboard just became active
+  // (#2996). The draft stays with its own dashboard and is offered when that one is reopened.
+  React.useEffect(() => {
+    setCustomizing(false)
+  }, [layout.activeId])
+
   function move(id: string, dir: -1 | 1) {
     const idx = order.indexOf(id)
     const next = idx + dir
