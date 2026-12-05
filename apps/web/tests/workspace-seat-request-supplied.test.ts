@@ -91,6 +91,13 @@ it('access overview refuses a key pinned to another workspace', async () => {
   expect((await overviewGet(keyA)).status).toBe(403)
 })
 
+it('search library refuses a key pinned to another workspace', async () => {
+  const { getDb, pageWorkspaces } = await import('@learning-hub/db')
+  getDb().insert(pageWorkspaces).values({ id: B, name: 'B', createdAt: Date.now() }).run()
+  const route = await import('@/server/handlers/search/library/route')
+  expect((await route.GET(call(keyA, `/api/search/library?workspaceId=${B}&q=x`))).status).toBe(403)
+})
+
 it('forms publish answers not-found to a key pinned to another workspace', async () => {
   expect((await publishPost(keyA)).status).toBe(404)
 })
@@ -98,5 +105,12 @@ it('forms publish answers not-found to a key pinned to another workspace', async
 it('the same calls work for a key pinned to the workspace they name', async () => {
   expect((await snapshotPost(keyB)).status).toBe(200)
   expect((await overviewGet(keyB)).status).toBe(200)
+  expect(
+    (
+      await (
+        await import('@/server/handlers/search/library/route')
+      ).GET(call(keyB, `/api/search/library?workspaceId=${B}&q=x`))
+    ).status,
+  ).toBe(200)
   expect((await publishPost(keyB)).status).toBe(200)
 })

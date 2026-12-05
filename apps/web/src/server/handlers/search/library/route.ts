@@ -32,7 +32,7 @@ import {
 import { resolveIndexState, runLibrarySearch } from '@learning-hub/core/search/library-run'
 import { UNIFIED_KINDS, type UnifiedKind } from '@learning-hub/core/search/unified'
 import { ApiError, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { sourcesWorkspace } from '../../reading/_workspace'
 import { searchSources } from '@/server/search-sources'
 
@@ -54,7 +54,8 @@ function parseKinds(params: URLSearchParams): UnifiedKind[] {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const sourceWorkspace = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const sourceWorkspace = sourcesWorkspace(principal)
   const url = new URL(req.url)
   const text = url.searchParams.get('q') ?? ''
   if (text.length > MAX_QUERY) throw new ApiError(400, 'The search is too long')
@@ -70,6 +71,9 @@ export const GET = withRoute(async (req: Request) => {
       (row) => row.id === workspaceId && row.deletedAt === null,
     )
     if (!workspace) throw new ApiError(404, 'Workspace not found')
+    // The id came from the query, so it is the caller's claim. Existence is not a seat: a key
+    // pinned to one workspace would otherwise search another one's pages.
+    requireWorkspaceMember(principal, workspaceId)
     const siteParam = (url.searchParams.get('site') ?? '').trim()
     if (siteParam !== '') {
       const site = sitesRepo.getSite(siteParam)
