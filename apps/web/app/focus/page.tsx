@@ -912,7 +912,7 @@ export default function FocusPage() {
           </button>
         ) : (
           <Link
-            href="/rooms"
+            href="/online"
             className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base [@media(pointer:coarse)]:min-h-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
           >
             {tShared('focRoom.open')}
