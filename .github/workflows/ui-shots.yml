@@ -26,6 +26,7 @@ on:
   # A pull request runs it only when it touches what the specs drive, so the shots stay evidence
   # rather than a 60-minute tax on every pull request.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'apps/web/src/**'
       - 'apps/web/tests/ui/**'
@@ -43,6 +44,7 @@ concurrency:
 jobs:
   shots:
     name: Render the section's screens
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
