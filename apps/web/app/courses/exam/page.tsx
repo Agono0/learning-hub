@@ -20,6 +20,7 @@ import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
 import { ReportMarkedAnswer } from '@/components/course-authoring/ReportMarkedAnswer'
+import { motionOK } from '@/lib/motion'
 
 /**
  * GSAP moment for this page: the exam score counts up from the previous value
@@ -62,7 +63,7 @@ function Exam() {
     onSuccess: (r) => {
       setResult(r)
       void qc.invalidateQueries({ queryKey: curriculumKeys.all })
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      window.scrollTo({ top: 0, behavior: motionOK() ? 'smooth' : 'auto' })
     },
   })
 
@@ -81,7 +82,8 @@ function Exam() {
   const examIds = data?.examIds ?? []
   const examMatches = requestedExam !== null && examIds.includes(requestedExam)
   useEffect(() => {
-    if (examMatches) examRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    if (examMatches)
+      examRef.current?.scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' })
   }, [examMatches])
 
   if (id === null)
@@ -221,9 +223,7 @@ function Exam() {
                   {r.feedback.map((f, j) => (
                     <p key={j}>{f}</p>
                   ))}
-                  {r.explanation && (
-                    <Markdown className="text-secondary">{r.explanation}</Markdown>
-                  )}
+                  {r.explanation && <Markdown className="text-secondary">{r.explanation}</Markdown>}
                   {data.itemKeys?.[i] ? <ReportMarkedAnswer itemId={data.itemKeys[i]!} /> : null}
                 </div>
               )}
