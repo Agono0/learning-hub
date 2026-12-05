@@ -29,5 +29,4 @@ registerLaneCatalogs({
   'l15-security-settings': en_l15_security_settings,
   'l15c-c8-workspace-admin': en_l15c_c8_workspace_admin,
   'l7-forms-export': en_l7_forms_export,
-  'l15-security-settings': en_l15_security_settings,
 })

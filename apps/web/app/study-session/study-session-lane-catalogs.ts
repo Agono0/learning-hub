@@ -25,5 +25,4 @@ import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/l
 registerLaneCatalogs({
   'l6-learning-capture': en_l6_learning_capture,
   'l7-review-flow': en_l7_review_flow,
-  'l6-learning-capture': en_l6_learning_capture,
 })

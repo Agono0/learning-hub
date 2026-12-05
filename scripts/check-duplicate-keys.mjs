@@ -60,3 +60,8 @@ for (const [file, list] of byFile) {
 console.log(
   `\nfiles scanned: ${files.length}, files with a duplicate key: ${byFile.size}, duplicates: ${hits.length}`,
 )
+
+// A repeated key in one object literal silently drops the earlier value, so this is a finding,
+// not a note: the gate has to fail on it. Until #3972 it printed the list and exited 0, which
+// made check:members green on a tree that had three of them.
+process.exit(hits.length === 0 ? 0 : 1)
