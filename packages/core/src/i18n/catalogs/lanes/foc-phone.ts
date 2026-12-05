@@ -27,4 +27,18 @@ export const en: Record<string, string> = {
   'focPhone.running.forest3d': '3D Forest',
   'focPhone.running.calm2d': '2D Calm',
   'focPhone.running.sanctuary': '3D Sanctuary →',
+  // Direction 1, "One block" (docs/renders/focus-directions.md).
+  'focPhone.block.title': 'Focus',
+  'focPhone.block.subtitle':
+    'One block at a time: write what you are working on, pick a length, and this page becomes the clock.',
+  'focPhone.block.task': 'What you are working on',
+  'focPhone.block.taskPlaceholder': 'e.g. Chapter 4 problem set',
+  'focPhone.block.lengths': 'How long',
+  'focPhone.block.minutes': '{n} min',
+  'focPhone.block.start': 'Start {minutes} minutes',
+  'focPhone.block.afterStart':
+    'Then this page becomes the clock and tab switches are counted. Leaving early asks you why before it lets you go.',
+  'focPhone.block.more': 'Everything else on this page',
+  'focPhone.page.tabStandard': 'Standard Focus',
+  'focPhone.page.tabMax': 'Max Focus Mode',
 }

@@ -100,7 +100,7 @@ export function OrphanReviewSection() {
       })
       setRows((current) => current.filter((r) => r.threadId !== threadId))
     } catch {
-      setError('That thread could not be put back. Nothing changed.')
+      setError(t('m1.comments.threadNotRestored'))
     } finally {
       setBusyThreadId(null)
     }
@@ -113,7 +113,7 @@ export function OrphanReviewSection() {
       await apiSend(`/api/comments/${threadId}`, 'DELETE')
       setRows((current) => current.filter((r) => r.threadId !== threadId))
     } catch {
-      setError('That thread could not be deleted. Nothing changed.')
+      setError(t('m1.comments.threadNotDeleted'))
     } finally {
       setBusyThreadId(null)
     }

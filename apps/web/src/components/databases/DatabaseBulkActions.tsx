@@ -56,7 +56,7 @@ export function DatabaseBulkActions({
       const result = await bulkDatabase(database.id, database.workspaceId, input)
       if (current === generation.current) setPending({ input, result })
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -77,7 +77,7 @@ export function DatabaseBulkActions({
       if (result.undoToken) setUndos((ids) => [...ids, result.undoToken!].slice(-50))
       changed()
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
       setPending(null)
     } finally {
       setBusy(false)
@@ -94,7 +94,7 @@ export function DatabaseBulkActions({
       setUndos((ids) => ids.slice(0, -1))
       changed()
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }

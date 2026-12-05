@@ -13,7 +13,7 @@
  */
 import { z } from 'zod'
 import { createInvite, listWorkspaceInvites } from '@learning-hub/db'
-import { readJson, withRoute } from '@/lib/api'
+import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
@@ -45,10 +45,8 @@ const listSchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
-  const q = listSchema.parse({
-    workspaceId: new URL(req.url).searchParams.get('workspaceId'),
-    viewerId: new URL(req.url).searchParams.get('viewerId'),
-  })
+  // readQuery, not a hand-built parse: it is where a key is held to its pin (see lib/api).
+  const q = readQuery(req, listSchema)
   // viewerId is a claim, not an identity: the caller must be that member (same check as POST).
   assertMemberClaim(principal, q.workspaceId, q.viewerId)
   return Response.json(listWorkspaceInvites(q))

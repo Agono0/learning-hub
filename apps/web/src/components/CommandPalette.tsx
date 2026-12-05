@@ -205,7 +205,7 @@ export function CommandPalette() {
     <Command.Dialog
       open={open}
       onOpenChange={setOpen}
-      label="Global command palette"
+      label={t('palette.label')}
       className="fixed inset-0 z-[60]"
       shouldFilter={false} // server-side search; nav items filtered by cmdk is redundant here
     >
@@ -215,7 +215,7 @@ export function CommandPalette() {
           autoFocus
           value={query}
           onValueChange={setQuery}
-          placeholder="Search or jump to… (⌘K)"
+          placeholder={t('palette.placeholder')}
           className="w-full border-b border-neutral-200 bg-transparent px-4 py-3 text-sm outline-none dark:border-(--hub-border) focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
         />
         <p className="px-4 pt-2 text-11 text-tertiary">{t('palette.commandsHint')}</p>
@@ -420,7 +420,7 @@ export function CommandPalette() {
                 }}
                 className="flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-tertiary data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
-                <X className="h-3 w-3 shrink-0" /> Clear recents
+                <X className="h-3 w-3 shrink-0" /> {t('palette.clearRecents')}
               </Command.Item>
             </Command.Group>
           )}
@@ -436,14 +436,14 @@ export function CommandPalette() {
                 onSelect={() => go('/review')}
                 className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
-                <ReviewIcon className="h-4 w-4 shrink-0 text-faint" /> Start a review session
+                <ReviewIcon className="h-4 w-4 shrink-0 text-faint" /> {t('palette.review')}
               </Command.Item>
               <Command.Item
                 value="action start focus session"
                 onSelect={() => go('/focus')}
                 className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
-                <Timer className="h-4 w-4 shrink-0 text-faint" /> Start a focus session
+                <Timer className="h-4 w-4 shrink-0 text-faint" /> {t('palette.focus')}
               </Command.Item>
               <Command.Item
                 value="action capture a thought quick hud"
@@ -453,7 +453,7 @@ export function CommandPalette() {
                 }}
                 className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
-                <Zap className="h-4 w-4 shrink-0 text-faint" /> Capture a thought (HUD)
+                <Zap className="h-4 w-4 shrink-0 text-faint" /> {t('palette.capture')}
               </Command.Item>
               <Command.Item
                 value="action start commute audio hands free"
@@ -523,7 +523,7 @@ export function CommandPalette() {
                 onSelect={() => go('/decks')}
                 className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
-                <Boxes className="h-4 w-4 shrink-0 text-faint" /> Browse all decks
+                <Boxes className="h-4 w-4 shrink-0 text-faint" /> {t('palette.decks')}
               </Command.Item>
               {(paletteActions ?? []).map((a) => (
                 <Command.Item

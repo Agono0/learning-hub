@@ -66,7 +66,11 @@ describe('motion report', () => {
     expect(report.declared).toBe(count('declared'))
     expect(report.unrendered).toHaveLength(count('unrendered'))
     expect(report.rendered + report.declared + report.unrendered.length).toBe(report.registered)
-    expect(report.registered).toBe(266)
+    // The registry's own size, which is what this pin is for: 283 keys in `MOTION_SURFACES`, counted
+    // from the type itself. It said 266 while the report could only see 264 of them, because the id
+    // pattern in `scripts/motion-report.mjs` allowed one dot and every `.page` / `.list` surface has
+    // two. Nineteen surfaces were missing from the report and this number could not show it.
+    expect(report.registered).toBe(283)
   })
 
   it('defines each bucket by its evidence', () => {

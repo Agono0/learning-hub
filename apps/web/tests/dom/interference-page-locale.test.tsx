@@ -10,7 +10,7 @@ import { cleanup, render, waitFor } from '@testing-library/react'
 import { CATALOGS, registerCatalog } from '@learning-hub/core/i18n'
 import { LANE_FILES } from '@learning-hub/core/i18n/catalogs/lanes/files'
 import { FIXED_COPY } from '@learning-hub/core/interference'
-import { stripBidi } from '../helpers/bidi'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 const DATA = {
   audit: {
@@ -68,7 +68,7 @@ async function pageText(locale: 'en' | 'ar') {
     </QueryClientProvider>,
   )
   await waitFor(() => expect(container.textContent).toContain('Server headline'))
-  return { text: stripBidi(container.textContent ?? ''), root: container.firstElementChild }
+  return { text: stripIsolates(container.textContent ?? ''), root: container.firstElementChild }
 }
 
 beforeEach(() => window.localStorage.clear())
