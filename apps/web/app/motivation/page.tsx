@@ -241,6 +241,7 @@ export default function MotivationPage() {
         <LocalizedLoadFailure
           error={status.error}
           what={t('s4.failure.what.levelStreak')}
+          remedy={t('s4.failure.remedy.motivation')}
           onRetry={() => void status.refetch()}
         />
       )}
@@ -303,6 +304,7 @@ export default function MotivationPage() {
           <LocalizedLoadFailure
             error={quests.error}
             what={t('s4.failure.what.quests')}
+            remedy={t('s4.failure.remedy.motivation')}
             onRetry={() => void quests.refetch()}
           />
         )}
@@ -423,6 +425,7 @@ export default function MotivationPage() {
           <LocalizedLoadFailure
             error={goals.error}
             what={t('s4.failure.what.goals')}
+            remedy={t('s4.failure.remedy.motivation')}
             onRetry={() => void goals.refetch()}
           />
         )}
@@ -515,6 +518,7 @@ export default function MotivationPage() {
           <LocalizedLoadFailure
             error={achievements.error}
             what={t('s4.failure.what.achievements')}
+            remedy={t('s4.failure.remedy.motivation')}
             onRetry={() => void achievements.refetch()}
           />
         )}
@@ -606,6 +610,7 @@ export default function MotivationPage() {
           <LocalizedLoadFailure
             error={commitments.error}
             what={t('s4.failure.what.commitments')}
+            remedy={t('s4.failure.remedy.motivation')}
             onRetry={() => void commitments.refetch()}
           />
         )}
@@ -759,6 +764,7 @@ function SeasonalStudyPassSection() {
         <LocalizedLoadFailure
           error={seasonQuery.error}
           what={t('s4.failure.what.season')}
+          remedy={t('s4.failure.remedy.motivation')}
           onRetry={() => void seasonQuery.refetch()}
         />
       )}
