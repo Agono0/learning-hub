@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import {
-  calculateBrierScore,
-  calculateMetacognitiveBias,
-  calculateMetacognitiveReport,
-  metacognitiveReportSchema,
-  type JudgmentOfLearning,
-} from '../src/metacognition/index.js'
+import { calculateBrierScore, calculateMetacognitiveBias, calculateMetacognitiveReport, type JudgmentOfLearning } from '../src/metacognition/index.js'
+import { metacognitiveReportSchema } from '@learning-hub/core/metacognition/metacognition.schema'
+
 
 describe('Metacognitive Calibration & Brier Diagnostics Comprehensive Suite', () => {
   describe('Brier Score Verification (Glenn Brier 1950)', () => {
