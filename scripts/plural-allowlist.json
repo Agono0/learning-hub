@@ -146,5 +146,6 @@
   "collab.search.export.rows": "a count that follows a colon after a label; no counted noun in the sentence",
   "collab.search.toolbar.rows": "a count that follows a colon after a label; no counted noun in the sentence",
   "s4m.chrome.step": "position in a sequence: Step {n}; the number is the step's position, not a quantity of anything",
-  "s4m.chrome.analogN": "position in a sequence: Analog {n} of a set of named domains; the number labels the entry and no counted noun agrees with it"
+  "s4m.chrome.analogN": "position in a sequence: Analog {n} of a set of named domains; the number labels the entry and no counted noun agrees with it",
+  "planner.day.blocksCountOne": "only rendered when the count is exactly 1: the call site picks this key for the singular, so no other category reaches it"
 }
