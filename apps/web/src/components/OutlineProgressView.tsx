@@ -1,4 +1,5 @@
 import React from 'react'
+import { countParam } from '@/lib/count-format'
 import Link from 'next/link'
 import type { OutlineProgress } from '@learning-hub/core/courses'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -29,9 +30,9 @@ export function OutlineProgressView({
           {progress.percent === null
             ? t.t('l9.outline.progress.none')
             : t.t('l9.outline.progress.summary', {
-                percent: String(progress.percent),
-                done: String(progress.completed),
-                total: String(progress.lessons),
+                percent: countParam(progress.percent),
+                done: countParam(progress.completed),
+                total: countParam(progress.lessons),
               })}
         </p>
         <div
@@ -85,9 +86,9 @@ export function OutlineProgressView({
                 {module.percent === null
                   ? t.t('l9.outline.progress.none')
                   : t.t('l9.outline.progresspage.module.counts', {
-                      done: String(module.completed),
-                      total: String(module.lessons),
-                      percent: String(module.percent),
+                      done: countParam(module.completed),
+                      total: countParam(module.lessons),
+                      percent: countParam(module.percent),
                     })}
               </span>
             </div>
