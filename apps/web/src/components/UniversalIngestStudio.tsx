@@ -293,13 +293,13 @@ export function UniversalIngestStudio() {
               label="Source Title"
               value={title}
               maxLength={200}
-              placeholder="e.g. CS229 Lecture 1"
+              placeholder={t('capture.ingest.titlePlaceholder')}
               onChange={(e) => setTitle(e.target.value)}
             />
             {isYoutube ? (
               <TextField
                 label="YouTube Video URL (optional)"
-                hint="Deep-links flashcards directly to video timestamp."
+                hint={t('capture.ingest.youtubeHint')}
                 type="url"
                 value={sourceUrl}
                 placeholder="https://youtube.com/watch?v=..."
@@ -308,7 +308,7 @@ export function UniversalIngestStudio() {
             ) : isCode ? (
               <TextField
                 label="File Name"
-                hint="Sets language syntax highlighting and cloze tags."
+                hint={t('capture.ingest.fileNameHint')}
                 value={filename}
                 maxLength={200}
                 placeholder="e.g. algorithms.ts"
@@ -317,7 +317,7 @@ export function UniversalIngestStudio() {
             ) : (
               <TextField
                 label="Custom Subject Tags"
-                hint="Comma-separated tags for generated cards."
+                hint={t('capture.ingest.subjectTagsHint')}
                 value={customTags}
                 placeholder="biology, cells, exam2"
                 onChange={(e) => setCustomTags(e.target.value)}
