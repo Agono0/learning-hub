@@ -7,7 +7,6 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { calculateHrvMetrics } from '@learning-hub/core/coherence'
 import { OwnerRequest as Request } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-priming-handler-')), 'priming.db')
@@ -19,15 +18,12 @@ beforeAll(async () => {
   H = await import('../src/server/handlers/coherence/priming/route')
 })
 
-const metrics = calculateHrvMetrics([810, 840, 800, 850, 810, 860, 820])
-
 const body = (overrides: Record<string, unknown> = {}) => ({
   protocol: 'resonance_0_1hz',
   startedAt: '2026-12-05T03:00:00.000Z',
   completedAt: '2026-12-05T03:02:00.000Z',
   durationSeconds: 120,
   source: 'review',
-  metrics,
   ...overrides,
 })
 
@@ -47,19 +43,21 @@ describe('POST /api/coherence/priming', () => {
     const res = await post(body())
     expect(res.status).toBe(201)
     const { session } = (await res.json()) as {
-      session: { id: number; source: string; cognitiveReadinessScore: number }
+      session: { id: number; source: string; durationSeconds: number }
     }
     expect(session.id).toBeGreaterThan(0)
     expect(session.source).toBe('review')
-    expect(session.cognitiveReadinessScore).toBe(metrics.cognitiveReadinessScore)
+    expect(session.durationSeconds).toBe(120)
   })
 
-  it('refuses a metric outside the range the engine can produce', async () => {
-    expect((await post(body({ metrics: { ...metrics, coherenceRatio: 1.4 } }))).status).toBe(400)
-    expect(
-      (await post(body({ metrics: { ...metrics, cognitiveReadinessScore: 140 } }))).status,
-    ).toBe(400)
+  it('refuses an estimated HRV figure instead of silently trimming it', async () => {
+    // The studio's coherence ratio comes from a breath-generated interval stream. Storing it
+    // would turn an estimate into a measurement, so the contract has no field for it and a body
+    // that carries one is refused.
+    const withMetrics = await post(body({ metrics: { coherenceRatio: 0.42 } }))
+    expect(withMetrics.status).toBe(400)
     expect((await post(body({ source: 'elsewhere' }))).status).toBe(400)
+    expect((await post(body({ durationSeconds: 0 }))).status).toBe(400)
   })
 })
 

@@ -424,11 +424,16 @@ export function BreathingCoherenceStudio({
           </p>
         </div>
 
-        {/* Live Coherence & Autonomic Status Dock */}
+        {/* Estimates, not measurements: the interval stream is generated from the breath phase
+            (plus whatever the person taps), so every figure below describes the pacing, not the
+            heart. The label is part of the surface, not a footnote. */}
+        <div className="relative z-10 mb-2 text-10 leading-relaxed text-faint">
+          Estimated from your breathing pace and taps, not measured from your heart.
+        </div>
         <div className="panel relative z-10 grid gap-4 p-4 sm:grid-cols-4">
           <div className="space-y-1">
             <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
-              <Heart className="h-3.5 w-3.5 text-danger-text" /> Heart Rate
+              <Heart className="h-3.5 w-3.5 text-danger-text" /> Heart Rate (est.)
             </span>
             <p className="text-lg font-bold text-white">
               {metrics.heartRateBpm} <span className="text-xs font-normal text-faint">BPM</span>
@@ -438,7 +443,7 @@ export function BreathingCoherenceStudio({
 
           <div className="space-y-1">
             <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
-              <Activity className="h-3.5 w-3.5 text-status-info-text" /> Vagal RMSSD
+              <Activity className="h-3.5 w-3.5 text-status-info-text" /> RMSSD (est.)
             </span>
             <p className="text-lg font-bold text-status-info-text">
               {metrics.rmssd} <span className="text-xs font-normal text-faint">ms</span>
@@ -448,7 +453,7 @@ export function BreathingCoherenceStudio({
 
           <div className="space-y-1">
             <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
-              <Sparkles className="h-3.5 w-3.5 text-status-success-text" /> Coherence Ratio
+              <Sparkles className="h-3.5 w-3.5 text-status-success-text" /> Coherence (est.)
             </span>
             <p className="text-lg font-bold text-status-success-text">
               {Math.round(metrics.coherenceRatio * 100)}%
@@ -460,7 +465,7 @@ export function BreathingCoherenceStudio({
 
           <div className="space-y-1">
             <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
-              <Zap className="h-3.5 w-3.5 text-indigo-400" /> Cognitive Readiness
+              <Zap className="h-3.5 w-3.5 text-indigo-400" /> Readiness (est.)
             </span>
             <p className="text-lg font-bold text-indigo-300">
               {metrics.cognitiveReadinessScore}/100
@@ -482,13 +487,12 @@ export function BreathingCoherenceStudio({
               <div className="flex items-center gap-3">
                 <CheckCircle2 className="h-8 w-8 text-status-success-text shrink-0" />
                 <div>
-                  <h3 className="text-sm font-bold text-white">
-                    Pre-Study Resonance Priming Complete!
-                  </h3>
+                  <h3 className="text-sm font-bold text-white">Paced breathing complete</h3>
                   <p className="text-xs text-emerald-200/90 leading-relaxed">
-                    Your vagal tone is activated and cardiac coherence is at{' '}
-                    {Math.round(metrics.coherenceRatio * 100)}%. Your prefrontal working memory
-                    bandwidth is primed.
+                    You finished {Math.round(targetDurationSeconds / 60)} min of{' '}
+                    {BREATHING_PROTOCOLS[protocol].breathsPerMinute.toFixed(1)} breaths a minute
+                    with the pacer. Nothing here measured your heart; the figures below are
+                    estimated from the pace you kept and any taps you entered.
                   </p>
                 </div>
               </div>

@@ -97,7 +97,6 @@ import {
   BreathingCoherenceStudio,
   type CompletedPrimingSession,
 } from '@/components/BreathingCoherenceStudio'
-import type { HrvMetrics } from '@learning-hub/core/coherence'
 import { Wind } from 'lucide-react'
 import { WorkloadBalancerModal } from '@/components/WorkloadBalancerModal'
 import {
@@ -472,7 +471,7 @@ function ReviewPageInner() {
   const [primingState, setPrimingState] = useState<
     | { status: 'idle' }
     | { status: 'saving' }
-    | { status: 'saved'; readiness: number }
+    | { status: 'saved' }
     | { status: 'failed'; message: string }
   >({ status: 'idle' })
   const primingStartedAtRef = useRef<string | null>(null)
@@ -492,33 +491,21 @@ function ReviewPageInner() {
     setCoherenceModalOpen(true)
   }, [])
 
-  /**
-   * Store the finished session, then say it counted. The metrics are a derived measurement of one
-   * breathing session, so the copy says "readiness from this session", never a verdict on health.
-   */
-  const savePriming = useCallback(async (metrics: HrvMetrics, session: CompletedPrimingSession) => {
+  /** Store the finished session, then say it counted. */
+  const savePriming = useCallback(async (session: CompletedPrimingSession) => {
     setPrimingState({ status: 'saving' })
     const startedAt = primingStartedAtRef.current ?? new Date().toISOString()
     try {
+      // Only what the session establishes: the pacer, the window and the length. The studio's
+      // HRV figures are estimates from a breath-generated interval stream, so they are not stored.
       await apiSend<{ session: { id: number } }>('/api/coherence/priming', 'POST', {
         protocol: session.protocol,
         startedAt,
         completedAt: new Date().toISOString(),
         durationSeconds: session.durationSeconds,
         source: 'review',
-        metrics: {
-          meanIbiMs: metrics.meanIbiMs,
-          heartRateBpm: metrics.heartRateBpm,
-          rmssd: metrics.rmssd,
-          sdnn: metrics.sdnn,
-          pnn50: metrics.pnn50,
-          coherenceRatio: metrics.coherenceRatio,
-          coherenceTier: metrics.coherenceTier,
-          autonomicState: metrics.autonomicState,
-          cognitiveReadinessScore: metrics.cognitiveReadinessScore,
-        },
       })
-      setPrimingState({ status: 'saved', readiness: metrics.cognitiveReadinessScore })
+      setPrimingState({ status: 'saved' })
     } catch (err) {
       setPrimingState({ status: 'failed', message: writeFailureText(err, 'this priming session') })
     }
@@ -2115,12 +2102,12 @@ function ReviewPageInner() {
           className="max-w-2xl"
         >
           <BreathingCoherenceStudio
-            onCompleteSession={(metrics, session) => void savePriming(metrics, session)}
+            onCompleteSession={(_metrics, session) => void savePriming(session)}
             onNavigateToReview={() => setCoherenceModalOpen(false)}
           />
           {primingState.status === 'saved' && (
             <p role="status" className="text-xs text-status-success-text">
-              {t('l7.review.breathing.saved', { readiness: primingState.readiness })}
+              {t('l7.review.breathing.saved')}
             </p>
           )}
           {primingState.status === 'saving' && (

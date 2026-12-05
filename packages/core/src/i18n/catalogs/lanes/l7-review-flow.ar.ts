@@ -93,8 +93,7 @@ export const ar: Record<string, string> = {
   'l7.review.breathing.dialogDesc': 'تنفّس 0.1 هرتز قبل المراجعة أو بين الجلسات',
   'l7.review.breathing.close': 'اقفل وارجع للمراجعة',
   'l7.review.breathing.saving': 'بيتحفظ تمرين التنفّس…',
-  'l7.review.breathing.saved':
-    'التمرين اتسجل. جاهزية الجلسة دي: {readiness}/100، محسوبة من الفواصل اللي اتجمعت فيها.',
+  'l7.review.breathing.saved': 'التمرين اتسجل: الجلسة دي محفوظة.',
   'l7.review.breathing.saveFailed': 'تمرين التنفّس ما اتسجلش: {reason}',
   'l7.review.endSession': 'انهي الجلسة',
   'l7.review.confidence': 'الثقة',

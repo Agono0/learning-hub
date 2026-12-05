@@ -1,16 +1,14 @@
 /**
  * Coherence priming repository.
  *
- * One row per completed 0.1 Hz baroreflex-resonance session. The studio in
- * `apps/web/src/components/BreathingCoherenceStudio.tsx` computes the metrics with
- * `@learning-hub/core/coherence`; this repo is the only place they are stored, and it keeps the
- * table append-only — a finished session is history, not state to be edited.
+ * One row per completed paced-breathing session: the protocol, the window, the duration and the
+ * surface that ran it. The studio's HRV figures are not stored — they are estimated from a
+ * breath-generated interval stream, so they describe the pacing and not the heart, and a history
+ * is the worst place for an estimate to be mistaken for a measurement.
  *
- * The numbers describe a breathing session (inter-beat intervals collected while the pacer ran).
- * They are a derived measurement, not a diagnosis, and nothing here ranks a person by them.
+ * The table is append-only: a session that happened is history, not state to be edited.
  */
 import { desc, sql } from 'drizzle-orm'
-import type { HrvMetrics } from '@learning-hub/core/coherence'
 import { getDb, type LearningHubDB } from '../client'
 import { coherencePrimingSessions } from '../schema'
 
@@ -27,16 +25,14 @@ export interface SavePrimingSessionInput {
   completedAt: string
   durationSeconds: number
   source: PrimingSource
-  metrics: HrvMetrics
 }
 
-/** Store one completed priming session and return the row it wrote. */
+/** Store one completed session and return the row it wrote. */
 export function savePrimingSession(
   input: SavePrimingSessionInput,
   database?: LearningHubDB,
 ): PrimingSessionRow {
   const conn = database ?? getDb()
-  const m = input.metrics
   return conn
     .insert(coherencePrimingSessions)
     .values({
@@ -45,15 +41,6 @@ export function savePrimingSession(
       completedAt: input.completedAt,
       durationSeconds: Math.max(0, Math.round(input.durationSeconds)),
       source: input.source,
-      meanIbiMs: m.meanIbiMs,
-      heartRateBpm: m.heartRateBpm,
-      rmssd: m.rmssd,
-      sdnn: m.sdnn,
-      pnn50: m.pnn50,
-      coherenceRatio: m.coherenceRatio,
-      coherenceTier: m.coherenceTier,
-      autonomicState: m.autonomicState,
-      cognitiveReadinessScore: m.cognitiveReadinessScore,
     })
     .returning()
     .get()

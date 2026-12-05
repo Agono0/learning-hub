@@ -3,13 +3,15 @@ import type { Migration } from './runner'
 /**
  * 714, coherence priming sessions.
  *
- * `packages/core/src/coherence` already computes the HRV metrics of a resonance-breathing
- * session, and the studio hands them back through `onCompleteSession` — but no surface stored
- * them, so every completed session was thrown away. This table is where they land: one row per
- * completed session, append-only, with the protocol, the window and the derived metrics.
+ * A paced-breathing session used to be computed and thrown away: the studio handed its result to
+ * `onCompleteSession`, which every caller left empty. This table is where a finished session is
+ * remembered — the protocol, the window, the duration and the surface that ran it.
  *
- * Nothing existing changes shape, and the table is additive, so a database from before this
- * migration simply has no priming history.
+ * It deliberately holds no HRV figures. The studio's interval stream is generated from the breath
+ * phase, so those numbers describe the pacing rather than the heart; storing them would turn an
+ * estimate into a measurement the moment a later surface read the row.
+ *
+ * Additive: a database from before this migration simply has no priming history.
  */
 export const coherencePrimingMigration: Migration = {
   id: 714,
@@ -22,16 +24,7 @@ export const coherencePrimingMigration: Migration = {
         started_at TEXT NOT NULL,
         completed_at TEXT NOT NULL,
         duration_seconds INTEGER NOT NULL,
-        source TEXT NOT NULL,
-        mean_ibi_ms REAL NOT NULL,
-        heart_rate_bpm REAL NOT NULL,
-        rmssd REAL NOT NULL,
-        sdnn REAL NOT NULL,
-        pnn50 REAL NOT NULL,
-        coherence_ratio REAL NOT NULL,
-        coherence_tier TEXT NOT NULL,
-        autonomic_state TEXT NOT NULL,
-        cognitive_readiness_score INTEGER NOT NULL
+        source TEXT NOT NULL
       );
       CREATE INDEX IF NOT EXISTS coherence_priming_completed_idx
         ON coherence_priming_sessions (completed_at);

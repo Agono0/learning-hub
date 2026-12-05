@@ -108,8 +108,7 @@ export const en: Record<string, string> = {
     '0.1 Hz baroreflex resonance breathing before or between reviews',
   'l7.review.breathing.close': 'Close and return to review',
   'l7.review.breathing.saving': 'Saving this priming session…',
-  'l7.review.breathing.saved':
-    'Priming saved. Readiness from this session: {readiness}/100, derived from the intervals it collected.',
+  'l7.review.breathing.saved': 'Priming saved: this session is on record.',
   'l7.review.breathing.saveFailed': 'The priming session did not save: {reason}',
   'l7.review.endSession': 'End session',
   'l7.review.confidence': 'confidence',

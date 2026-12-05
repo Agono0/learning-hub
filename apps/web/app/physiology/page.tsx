@@ -15,7 +15,6 @@ import {
   BreathingCoherenceStudio,
   type CompletedPrimingSession,
 } from '@/components/BreathingCoherenceStudio'
-import type { HrvMetrics } from '@learning-hub/core/coherence'
 import { CircadianAlertnessStudio } from '@/components/CircadianAlertnessStudio'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -81,7 +80,7 @@ export default function PhysiologyPage() {
   const [primingState, setPrimingState] = useState<
     | { status: 'idle' }
     | { status: 'saving' }
-    | { status: 'saved'; readiness: number }
+    | { status: 'saved' }
     | { status: 'failed'; message: string }
   >({ status: 'idle' })
   const priming = useQuery({
@@ -89,7 +88,7 @@ export default function PhysiologyPage() {
     queryFn: () =>
       apiGet<{
         total: number
-        last: { completedAt: string; cognitiveReadinessScore: number } | null
+        last: { completedAt: string; protocol: string; durationSeconds: number } | null
       }>('/api/coherence/priming?limit=5'),
   })
 
@@ -103,29 +102,19 @@ export default function PhysiologyPage() {
   }, [])
 
   const savePriming = useCallback(
-    async (metrics: HrvMetrics, session: CompletedPrimingSession) => {
+    async (session: CompletedPrimingSession) => {
       setPrimingState({ status: 'saving' })
       const startedAt = primingStartedAtRef.current ?? new Date().toISOString()
       try {
+        // What the session establishes only: pacer, window, length. No estimated HRV is stored.
         await apiSend('/api/coherence/priming', 'POST', {
           protocol: session.protocol,
           startedAt,
           completedAt: new Date().toISOString(),
           durationSeconds: session.durationSeconds,
           source: 'physiology',
-          metrics: {
-            meanIbiMs: metrics.meanIbiMs,
-            heartRateBpm: metrics.heartRateBpm,
-            rmssd: metrics.rmssd,
-            sdnn: metrics.sdnn,
-            pnn50: metrics.pnn50,
-            coherenceRatio: metrics.coherenceRatio,
-            coherenceTier: metrics.coherenceTier,
-            autonomicState: metrics.autonomicState,
-            cognitiveReadinessScore: metrics.cognitiveReadinessScore,
-          },
         })
-        setPrimingState({ status: 'saved', readiness: metrics.cognitiveReadinessScore })
+        setPrimingState({ status: 'saved' })
         void qc.invalidateQueries({ queryKey: ['coherence-priming'] })
       } catch (err) {
         setPrimingState({ status: 'failed', message: failureText(err) })
@@ -288,20 +277,20 @@ export default function PhysiologyPage() {
           <CardiacCoherenceHUD onOpenStudio={focusStudio} isBreathingActive={true} />
           <p className="text-xs text-tertiary" role="status">
             {priming.data && priming.data.total > 0 && priming.data.last
-              ? `Priming sessions recorded: ${priming.data.total}. Last one ${new Date(
+              ? `Paced-breathing sessions recorded: ${priming.data.total}. Last one ${new Date(
                   priming.data.last.completedAt,
-                ).toLocaleString()} at ${priming.data.last.cognitiveReadinessScore}/100 readiness, derived from that session's inter-beat intervals.`
-              : 'No priming sessions recorded yet. A finished session is stored here, not thrown away.'}
+                ).toLocaleString()} — ${Math.round(priming.data.last.durationSeconds / 60)} min at 0.1 Hz.`
+              : 'No paced-breathing sessions recorded yet. A finished session is stored here, not thrown away.'}
           </p>
           <div ref={studioRef}>
             <BreathingCoherenceStudio
               onNavigateToReview={() => router.push('/review')}
-              onCompleteSession={(metrics, session) => void savePriming(metrics, session)}
+              onCompleteSession={(_metrics, session) => void savePriming(session)}
             />
           </div>
           {primingState.status === 'saved' && (
             <p className="text-xs text-status-success-text" role="status">
-              Priming saved. Readiness from this session: {primingState.readiness}/100.
+              Priming saved: this session is on record.
             </p>
           )}
           {primingState.status === 'saving' && (

@@ -1911,12 +1911,14 @@ export const physioLog = table(
 )
 
 /**
- * Coherence priming sessions: one row per completed 0.1 Hz baroreflex-resonance session.
+ * Coherence priming sessions: one row per completed paced-breathing session.
  *
- * The numbers are derived from the inter-beat intervals the session collected (the studio's
- * tap input plus the resonance pacer), and they describe the session — they are not a clinical
- * reading and nothing else in the app may treat them as one. Kept append-only: a session that
- * happened is not edited afterwards, and the surface reads the newest row for "last priming".
+ * What is stored is what happened: which pacer ran, when, for how long, and from which surface.
+ * The studio's HRV figures are deliberately NOT stored. Its interval stream is generated from the
+ * breath phase (plus whatever the person taps), so a coherence ratio computed from it describes
+ * the pacing, not the heart — storing it under a name like "cardiac coherence" would put an
+ * invented measurement into a history that later surfaces read as fact. A real signal (camera PPG
+ * or a heart-rate sensor) is a separate decision, and this table has room for it when it exists.
  */
 export const coherencePrimingSessions = table(
   'coherence_priming_sessions',
@@ -1930,15 +1932,6 @@ export const coherencePrimingSessions = table(
     durationSeconds: integer('duration_seconds').notNull(),
     /** Which surface ran it: 'review' or 'physiology'. */
     source: text('source').notNull(),
-    meanIbiMs: real('mean_ibi_ms').notNull(),
-    heartRateBpm: real('heart_rate_bpm').notNull(),
-    rmssd: real('rmssd').notNull(),
-    sdnn: real('sdnn').notNull(),
-    pnn50: real('pnn50').notNull(),
-    coherenceRatio: real('coherence_ratio').notNull(),
-    coherenceTier: text('coherence_tier').notNull(),
-    autonomicState: text('autonomic_state').notNull(),
-    cognitiveReadinessScore: integer('cognitive_readiness_score').notNull(),
   },
   (t) => [index('coherence_priming_completed_idx').on(t.completedAt)],
 )

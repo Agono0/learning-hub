@@ -1,15 +1,12 @@
 import os from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { calculateHrvMetrics } from '@learning-hub/core/coherence'
 import { initDb } from '../src/client'
 import {
   listPrimingSessions,
   primingSummary,
   savePrimingSession,
 } from '../src/repos/coherence-priming'
-
-const metrics = calculateHrvMetrics([810, 840, 800, 850, 810, 860, 820])
 
 // Hermetic: an in-memory database built from the real schema, never the dev db.
 type TestDb = Awaited<ReturnType<typeof initDb>>
@@ -27,7 +24,6 @@ const session = (overrides: Partial<Parameters<typeof savePrimingSession>[0]> = 
   completedAt: '2026-12-05T03:02:00.000Z',
   durationSeconds: 120,
   source: 'review' as const,
-  metrics,
   ...overrides,
 })
 
@@ -37,8 +33,9 @@ describe('coherence priming sessions', () => {
     const row = savePrimingSession(session(), db)
     expect(row.id).toBeGreaterThan(0)
     expect(row.protocol).toBe('resonance_0_1hz')
-    expect(row.coherenceRatio).toBe(metrics.coherenceRatio)
-    expect(row.cognitiveReadinessScore).toBe(metrics.cognitiveReadinessScore)
+    expect(row.durationSeconds).toBe(120)
+    // The row holds what the session establishes; no estimated HRV figure is stored.
+    expect(Object.keys(row)).not.toContain('coherenceRatio')
 
     const summary = primingSummary(db)
     expect(summary.total).toBe(1)

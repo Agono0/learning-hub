@@ -13,7 +13,7 @@ const state = async (page) =>
       remaining: (document.body.textContent.match(/(\d+):(\d\d)\s*remaining/) ?? []).join(''),
       progressWidth: bar ? bar.getAttribute('style') : null,
       phase: text('.text-xl.font-black'),
-      completed: document.body.textContent.includes('Pre-Study Resonance Priming Complete!'),
+      completed: document.body.textContent.includes('Paced breathing complete'),
       handedBack: window.__coherence?.completed?.length ?? 0,
       metrics: window.__coherence?.completed?.at(-1) ?? null,
       body: document.body.textContent,
