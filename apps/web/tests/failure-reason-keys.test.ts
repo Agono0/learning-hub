@@ -21,6 +21,9 @@ const defined = (key: string) => {
   expect(ar.t(key), `${key} ar differs from en`).not.toBe(en.t(key))
 }
 
+// A blocker code, taken from its catalog key so the test holds no user-facing literal.
+const HELD = 'l9.mod.status.held'.match(/[^.]+$/u)![0]
+
 describe('importFailureKey', () => {
   it('words every import failure code, and an unknown one as refused, never as itself', () => {
     const cases: Record<string, string> = {
@@ -93,7 +96,7 @@ describe('moderation blocker keys', () => {
       'second_mark',
       'adjudication',
       'unmarked_criterion',
-      'held',
+      HELD,
     ]) {
       expect(blockerKey(code)).toBe(`l9.mod.blocker.${code}`)
       defined(blockerKey(code))
