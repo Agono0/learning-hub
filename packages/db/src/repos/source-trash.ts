@@ -14,12 +14,13 @@
  * The snapshot holds raw rows (column names as stored), so a restore does not depend on the drizzle
  * column set of the day: columns that no longer exist are dropped, new ones take their default.
  */
-import { desc, eq, lte, sql } from 'drizzle-orm'
+import { and, desc, eq, lte, sql } from 'drizzle-orm'
 import { sourceTrash, type SourceTrashRow } from '../schema'
 import { computeRecordNaturalKey } from '../sync'
 import { recordDeletionTombstone } from './sync-meta'
 import { withTransaction } from '../transaction'
 import { getDb, type LearningHubDB } from '../client'
+import { LOCAL_WORKSPACE_ID } from './plans-usage'
 
 const DAY_MS = 86_400_000
 export const SOURCE_TRASH_DAYS = 30
@@ -136,6 +137,9 @@ export function trashSource(
         kind: String(source['kind'] ?? ''),
         snapshotJson: JSON.stringify(snapshot),
         highlightCount: (children['highlights'] ?? []).length,
+        // The workspace survives in the snapshot too, but a listing cannot filter on a JSON field
+        // that may not be there; this column is what it filters on.
+        workspaceId: String(source['workspace_id'] ?? LOCAL_WORKSPACE_ID),
         deletedAt: now.toISOString(),
         expiresAt: new Date(now.getTime() + SOURCE_TRASH_DAYS * DAY_MS).toISOString(),
       })
@@ -164,10 +168,12 @@ export function trashSource(
 
 /** The trash, newest first, without the snapshot body. Expired rows are not listed. */
 export function listSourceTrash(
-  opts: { now?: Date; db?: LearningHubDB } = {},
+  opts: { now?: Date; workspaceId?: string; db?: LearningHubDB } = {},
 ): Omit<SourceTrashRow, 'snapshotJson'>[] {
   const db = opts.db ?? getDb()
   const now = (opts.now ?? new Date()).toISOString()
+  const inWorkspace =
+    opts.workspaceId === undefined ? undefined : eq(sourceTrash.workspaceId, opts.workspaceId)
   return db
     .select({
       id: sourceTrash.id,
@@ -177,11 +183,33 @@ export function listSourceTrash(
       highlightCount: sourceTrash.highlightCount,
       deletedAt: sourceTrash.deletedAt,
       expiresAt: sourceTrash.expiresAt,
+      workspaceId: sourceTrash.workspaceId,
     })
     .from(sourceTrash)
-    .where(sql`${sourceTrash.expiresAt} > ${now}`)
+    .where(
+      inWorkspace
+        ? and(sql`${sourceTrash.expiresAt} > ${now}`, inWorkspace)
+        : sql`${sourceTrash.expiresAt} > ${now}`,
+    )
     .orderBy(desc(sourceTrash.id))
     .all()
+}
+
+/**
+ * The workspace a trashed entry belongs to, or null when there is no such entry. Read from the
+ * column 728 added, not from the snapshot JSON, which is unindexed and need not carry it.
+ */
+export function sourceTrashWorkspace(
+  trashId: number,
+  opts: { db?: LearningHubDB } = {},
+): string | null {
+  const db = opts.db ?? getDb()
+  const [entry] = db
+    .select({ workspaceId: sourceTrash.workspaceId })
+    .from(sourceTrash)
+    .where(eq(sourceTrash.id, trashId))
+    .all()
+  return entry?.workspaceId ?? null
 }
 
 /** True when the source's own row is in the trash and the window is still open. */

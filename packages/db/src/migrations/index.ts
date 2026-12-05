@@ -133,6 +133,7 @@ import { linkCardTargetsMigration } from './712-link-card-targets'
 import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
+import { sourceTrashWorkspaceMigration } from './728-source-trash-workspace'
 import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -1009,6 +1010,10 @@ export const MIGRATIONS: readonly Migration[] = [
   teachingSystemsMigration,
   // The workspace a reading source belongs to. Number 716: one defaulted column on `sources`.
   sourcesWorkspaceMigration,
+  // The workspace a trashed source belonged to. Number 728: one defaulted, indexed column on
+  // `source_trash`, backfilled from the snapshot where the snapshot carries the value. It exists so
+  // a trash listing filters on a column instead of reading `snapshot.source.workspaceId`.
+  sourceTrashWorkspaceMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -105,10 +105,15 @@ export const sourceTrash = table(
     highlightCount: integer('highlight_count').notNull().default(0),
     deletedAt: text('deleted_at').notNull(),
     expiresAt: text('expires_at').notNull(),
+    // The workspace the source was in when it was trashed (migration 728). The snapshot keeps the
+    // same value inside its JSON, where it is unindexed and not guaranteed to be present; this is
+    // the column a listing filters on.
+    workspaceId: text('workspace_id').notNull().default('local'),
   },
   (t) => [
     index('source_trash_expires_idx').on(t.expiresAt),
     index('source_trash_source_idx').on(t.sourceId),
+    index('source_trash_workspace_idx').on(t.workspaceId),
   ],
 )
 export type SourceTrashRow = typeof sourceTrash.$inferSelect

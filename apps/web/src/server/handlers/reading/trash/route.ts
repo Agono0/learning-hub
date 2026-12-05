@@ -7,7 +7,14 @@
  * window for good. Sync tombstones are never touched by a purge.
  */
 import { z } from 'zod'
-import { listSourceTrash, purgeSource, purgeSourceTrash, restoreSource } from '@learning-hub/db'
+import {
+  LOCAL_WORKSPACE_ID,
+  listSourceTrash,
+  purgeSource,
+  purgeSourceTrash,
+  restoreSource,
+  sourceTrashWorkspace,
+} from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -16,14 +23,20 @@ const restoreSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // The trash is listed for the caller's workspace, not for the install: an entry belongs to the
+  // workspace its source was in, which the row now carries as a column (728).
+  const principal = requirePrincipal(req)
   purgeSourceTrash()
-  return Response.json({ sources: listSourceTrash() })
+  const workspaceId = principal.workspaceId ?? LOCAL_WORKSPACE_ID
+  return Response.json({ sources: listSourceTrash({ workspaceId }) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, restoreSchema)
+  const workspaceId = principal.workspaceId ?? LOCAL_WORKSPACE_ID
+  if ((sourceTrashWorkspace(body.restoreTrashId) ?? LOCAL_WORKSPACE_ID) !== workspaceId)
+    return Response.json({ error: 'not found' }, { status: 404 })
   const result = restoreSource(body.restoreTrashId)
   if (result.ok) return Response.json(result)
   if (result.reason === 'not-found') return Response.json({ error: 'not found' }, { status: 404 })
@@ -34,13 +47,17 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
+  const workspaceId = principal.workspaceId ?? LOCAL_WORKSPACE_ID
   const params = new URL(req.url).searchParams
   if (params.get('expired') === '1') {
     return Response.json({ ok: true, purged: purgeSourceTrash() })
   }
   const id = Number(params.get('id'))
   if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'id required')
+  // "Not yours" and "does not exist" are the same answer.
+  if ((sourceTrashWorkspace(id) ?? LOCAL_WORKSPACE_ID) !== workspaceId)
+    return Response.json({ error: 'not found' }, { status: 404 })
   if (!purgeSource(id)) return Response.json({ error: 'not found' }, { status: 404 })
   return Response.json({ ok: true })
 })
