@@ -616,6 +616,8 @@ export const NAV: NavGroup[] = [
       // The sub-processor list is public to every member, and until this entry existed nothing
       // in the app linked to it, so the page was unreachable however finished it was.
       { href: '/settings/sub-processors', label: 'Sub-processors', icon: ServerCog },
+      // The compliance checklist had no entry and no link from anywhere in the app (#3110).
+      { href: '/settings/compliance', label: 'Compliance checklist', icon: ShieldCheck },
       { href: '/settings/log-redaction', label: 'Log contents', icon: ScrollText },
       { href: '/settings/vault-metadata', label: 'Vault metadata', icon: Eye },
       { href: '/settings/capture', label: 'Capture settings', icon: Inbox },
