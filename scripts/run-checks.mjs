@@ -177,7 +177,10 @@ export function firstLines(output, n = 8) {
   const informative = lines.filter((l) => !runnerNoise.test(l.trim()))
   // Prefer the lines that say what went wrong over a run of report lines before them.
   const bad = informative.filter((l) => /\bFAIL\b|\bERROR\b|Error|not ok|error:|not found/.test(l))
-  const pick = bad.length ? bad : informative
+  // A verdict line ("FAIL 1 finding(s) are not in the baseline") is not the finding: the finding is
+  // the line the check printed about it. Keep the verdict first, then the lines around it, so a
+  // reader gets both the count and the thing counted.
+  const pick = bad.length ? [...bad, ...informative.filter((l) => !bad.includes(l))] : informative
   // A step that printed nothing must say so: an empty list under a FAIL reads as no reason at all.
   if (pick.length === 0) return ['(the step printed nothing before it exited)']
   // A finding is printed at the top (a list of offending files) or at the end (a count). Show both
