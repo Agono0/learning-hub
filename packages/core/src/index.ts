@@ -177,6 +177,7 @@ export * from './prototype-exemplar'
 export * from './categorization'
 export * from './complex-problem-solving'
 export * from './learner-profile'
+export * from './teaching-systems'
 
 // ── Design system (ui-signature §3.1 contrast lock) ──
 export * from './design-tokens'
