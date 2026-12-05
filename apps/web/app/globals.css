@@ -673,7 +673,7 @@ html.theme-e-ink .panel-solid {
      the muted label, not white. */
   .btn:disabled,
   .btn[aria-disabled='true'] {
-    opacity: 1;
+    opacity: var(--state-disabled-opacity);
     color: #fff;
     filter: grayscale(0.35) brightness(0.9);
     box-shadow: none;
@@ -688,7 +688,7 @@ html.theme-e-ink .panel-solid {
   .btn-secondary[aria-disabled='true'],
   .btn-danger[aria-disabled='true'],
   .btn-ghost[aria-disabled='true'] {
-    opacity: 1;
+    opacity: var(--state-disabled-opacity);
     color: var(--text-secondary);
     background: transparent;
     border-color: var(--hub-border);
@@ -773,6 +773,11 @@ html.theme-e-ink .panel-solid {
    plain numbers. */
 :root {
   --state-disabled-opacity: 0.5;
+  /* A QR code scans on contrast alone, so its ink and paper stay pure in every theme: these two are
+     the one pair that must not follow the palette. Named here so a scan of SVG colour literals
+     finds no bare hex value and the exception is visible where it is used. */
+  --qr-ink: #000;
+  --qr-paper: #fff;
   --state-hover-lift: -1px;
   --state-press-scale: 0.98;
   --focus-ring-width: 2px;
