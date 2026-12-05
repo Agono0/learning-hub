@@ -22,9 +22,9 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** core `packages/core/src/template-package/diff.ts`, `version.ts` (new). The theme version rules in `../07-design-marketplace/08-theme-packaging-and-updates.md` (MKT-701) are the model.
 - **Dependencies:** VTB-501.
 - **Acceptance:**
-  - [ ] Removing a node that holds learner input requires major.
-  - [ ] A lower claim than computed is refused with reasons.
-  - [ ] Lower version than latest is refused.
+  - [x] Removing a node that holds learner input requires major.
+  - [x] A lower claim than computed is refused with reasons.
+  - [x] Lower version than latest is refused.
 - **Test plan:** unit (diff to level table), property test (random edit sequences never yield a level below the true one).
 - **Sources:** our design, modeled on MKT-701 in this spec and on semantic versioning (public specification; not fetched for this entry, `unverified`).
 - **Baseline:** `[~]` channels have versions as integers. A level concept does not exist.
@@ -48,9 +48,9 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** core `template-package/diff.ts` (new).
 - **Dependencies:** VTB-100, VTB-300.
 - **Acceptance:**
-  - [ ] A move is a move.
-  - [ ] The flag is true for every change on an input widget.
-  - [ ] Deterministic output.
+  - [x] A move is a move.
+  - [x] The flag is true for every change on an input widget.
+  - [x] Deterministic output.
 - **Test plan:** unit, property test (apply diff to old gives new).
 - **Sources:** our design. Webstudio keeps patches (operation lists) for sync and undo (architecture article, verified); we use the same family of idea for release diffs.
 - **Baseline:** `[~]` `manifestAnalytics` and version diffs exist for channel items in `packages/core/src/share-channels/engine.ts` (the docs list "version diffs"), at item level.
@@ -79,11 +79,11 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** core `template-package/merge.ts` (new), pure functions like `applyChannelUpdate`. Reuse channel merge for items where it fits (`packages/core/src/share-channels/engine.ts`).
 - **Dependencies:** VTB-450, VTB-501.
 - **Acceptance:**
-  - [ ] A property test: for any learner edits and any release, learner-owned rows are byte-identical after merge.
-  - [ ] Idempotence test.
-  - [ ] A failure injected after the third write restores the pre-update state.
-  - [ ] Removed input widget keeps its answers.
-  - [ ] Per-field merge: creator and learner change different fields of one node, both survive.
+  - [x] A property test: for any learner edits and any release, learner-owned rows are byte-identical after merge.
+  - [x] Idempotence test.
+  - [x] A failure injected after the third write restores the pre-update state.
+  - [x] Removed input widget keeps its answers.
+  - [x] Per-field merge: creator and learner change different fields of one node, both survive.
 - **Test plan:** unit and property tests on the pure merge, handler (full apply with injected failures), integration (two devices apply the same update).
 - **Sources:** merge rules for channels (`docs/share-channels.md`, read). Webstudio's clone is a one-time copy and the share-links page treats it so (https://docs.webstudio.is/university/foundations/share-links, verified); it has no update stream, so this entry has no Webstudio counterpart and is our design.
 - **Baseline:** `[~]` merge exists for decks and courses at item level.
@@ -104,8 +104,8 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** `template-runtime/UpdateResultSheet.tsx` (new).
 - **Dependencies:** VTB-510.
 - **Acceptance:**
-  - [ ] Default choice is keep mine.
-  - [ ] A resolved conflict can be undone.
+  - [x] Default choice is keep mine.
+  - [x] A resolved conflict can be undone.
 - **Test plan:** UI, handler.
 - **Sources:** our design. The channel merge already records conflicts for review.
 - **Baseline:** `[~]` `acceptChannelVersion` exists for items.
@@ -132,10 +132,10 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Dependencies:** VTB-500, VTB-501, VTB-510.
 - **Acceptance:**
   - [ ] Cannot publish without a change note.
-  - [ ] A note that contradicts the diff shows a warning.
-  - [ ] Major update never applies without a tap.
-  - [ ] Update waits while the template is open.
-  - [ ] History lists every applied update.
+  - [x] A note that contradicts the diff shows a warning.
+  - [x] Major update never applies without a tap.
+  - [x] Update waits while the template is open.
+  - [x] History lists every applied update.
 - **Test plan:** unit (note rules, contradiction check), UI, handler.
 - **Sources:** our design. Rule 1 follows MKT-4000 in this spec.
 - **Baseline:** `[~]` `ChannelUpdatesBanner` shows remote update checks and one-click apply for channels (`docs/share-channels.md`). No notes or levels.
@@ -158,9 +158,9 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** reuse `SyncCoordinator` (verified present per `docs/share-channels.md`).
 - **Dependencies:** VTB-410.
 - **Acceptance:**
-  - [ ] At most one check per 6 hours per template automatically.
-  - [ ] 304 downloads nothing.
-  - [ ] Stale host noted once.
+  - [x] At most one check per 6 hours per template automatically.
+  - [x] 304 downloads nothing.
+  - [x] Stale host noted once.
 - **Test plan:** unit with fake clock, handler.
 - **Sources:** `docs/share-channels.md`. Our numbers are proposals.
 - **Baseline:** `[~]` manual and CLI-triggered syncs exist.
@@ -183,9 +183,9 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** db repo (new).
 - **Dependencies:** VTB-510.
 - **Acceptance:**
-  - [ ] Rollback restores both creator and learner rows exactly.
-  - [ ] Failed update restores automatically.
-  - [ ] Retention deletes old snapshots.
+  - [x] Rollback restores both creator and learner rows exactly.
+  - [x] Failed update restores automatically.
+  - [x] Retention deletes old snapshots.
 - **Test plan:** handler (apply, rollback, compare rows), integration with failure injection.
 - **Sources:** our design.
 - **Baseline:** `[ ]`. Whole-app backup exists in `packages/db/src/backup.ts` and is separate.
@@ -207,10 +207,19 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** `template-studio/ReleaseList.tsx` (new).
 - **Dependencies:** VTB-400.
 - **Acceptance:**
-  - [ ] Yank stops new applies and notifies applied devices.
-  - [ ] The creator cannot see per-learner data.
-  - [ ] Withdraw does not delete installed copies.
+  - [x] Yank stops new applies and notifies applied devices.
+  - [x] The creator cannot see per-learner data.
+  - [x] Withdraw does not delete installed copies.
 - **Test plan:** handler, UI.
 - **Sources:** our design.
 - **Baseline:** `[~]` hosted channels can be unhosted; per-version withdraw and yank do not exist.
 - **Arabic and RTL:** Reasons are shown in the creator's language tag.
+
+### Built (5xx lane, Dec 5 2026)
+
+The update pipeline is built as one slice: change log, checking, apply with a snapshot, conflict review, rollback and creator controls. Verified against main before building; VTB-500, VTB-501 and VTB-510's merge were already built and tested there (`template-package.test.ts`, `template-merge.test.ts`), so their boxes are ticked with that evidence.
+
+- **Core:** `template-package/change-log.ts` (note rules, generated summary, contradiction check), `update-check.ts` (six-hour window, ETag/304, save-data, 30-day stale), `snapshot.ts` (snapshot, restore, retention, size cap, pin), `conflicts.ts` (keep-mine default, take-new, 30-day undo, result counts), `update-flow.ts` (pending update, apply gate, atomic apply with restore, rollback), `release-controls.ts` (withdraw, yank, pause, aggregate insights, beta channel).
+- **UI:** `/templates/updates` with `TemplateUpdatesSection` (banner, sheet, history, rollback, auto-apply), `UpdateResultSheet` (counts and conflict review), `ReleaseControls` (withdraw, yank with reason, pause, insights). New lane manifest `components/template-updates/template-updates-lanes.ts`; keys live in `l11-template-builder` in English and Arabic.
+- **Tests:** `packages/core/tests/template-update-flow.test.ts` (26), `template-release-controls.test.ts` (8), `apps/web/tests/dom/template-updates.test.tsx` (6).
+- **Not done here:** snapshots are device-local (`learning-hub.template-install-snapshots.v1`), not the `template_install_snapshots` table the entry names, so this lane touches no migration; and VTB-520 rule 1 is enforced by `checkChangeNote` but the publish dialog that must call it belongs to the 04 band (PR #3673), which is why that box stays open.
