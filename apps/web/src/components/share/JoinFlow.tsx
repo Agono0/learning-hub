@@ -19,6 +19,7 @@ import { itemTitle, type ChannelManifestView } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './share-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
+import { loadFailureText } from '@/lib/load-failure'
 
 type Stage = 'loading' | 'error' | 'closed' | 'ready' | 'joining' | 'joined'
 
@@ -84,7 +85,7 @@ export function JoinFlow({
       setStage('ready')
     } catch (err) {
       setStage('error')
-      setMessage(writeFailureText(err, 'that change'))
+      setMessage(loadFailureText(err, 'this link'))
     }
   }, [channelId, hostBaseUrl, inviteToken])
 
