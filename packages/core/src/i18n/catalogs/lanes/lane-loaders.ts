@@ -241,6 +241,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'quotes-library': () => import('./quotes-library'),
   'relation-edges-S6-X': () => import('./relation-edges-S6-X'),
   'relations-S6-X': () => import('./relations-S6-X'),
+  'release-readiness': () => import('./release-readiness'),
   'remedial-panel': () => import('./remedial-panel'),
   'rfg-retrieval-page': () => import('./rfg-retrieval-page'),
   's39-settings-states': () => import('./s39-settings-states'),
