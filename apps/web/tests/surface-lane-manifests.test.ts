@@ -338,7 +338,11 @@ for (const file of catalogsFiles) {
   for (const block of text.matchAll(/registerLaneCatalogs\(\{([^}]*)\}\)/gs)) {
     for (const match of block[1].matchAll(/['"]([^'"]+)['"]\s*:/g)) registered.push(match[1])
   }
-  registrations.set(dirname(file), registered)
+  // A surface may split its registrations across more than one `-lane-catalogs.ts` module so a
+  // route that paints one lane does not pay for the surface's heaviest one. Merge, never overwrite:
+  // whichever file is read last used to hide every other file's lanes from the checks below.
+  const dir = dirname(file)
+  registrations.set(dir, [...(registrations.get(dir) ?? []), ...registered])
 }
 
 it('every lane catalogs file belongs to a surface with a manifest', () => {
