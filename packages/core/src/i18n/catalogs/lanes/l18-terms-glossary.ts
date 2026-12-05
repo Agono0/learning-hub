@@ -19,7 +19,8 @@ export const en: Record<string, string> = {
   'terms.filter.document': 'Document',
   'terms.filter.course': 'Course',
   'terms.filter.tag': 'Tag',
-  'terms.count': '{count} terms',
+  'terms.count':
+    '{count, plural, zero {no terms} one {# term} two {# terms} few {# terms} many {# terms} other {# terms}}',
   'terms.count.one': '1 term',
   'terms.add': 'Add a term',
   'terms.add.term': 'Term',

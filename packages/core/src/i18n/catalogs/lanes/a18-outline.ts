@@ -5,7 +5,8 @@
 export const en: Record<string, string> = {
   'outline.empty': 'This document has no contents. Headings will show here if it has any.',
   'outline.guessed': 'These titles were guessed from the type sizes. Rename one to keep it.',
-  'outline.truncated': 'Showing the first {count} entries.',
+  'outline.truncated':
+    'Showing the first {count, plural, zero {no entries} one {# entry} two {# entries} few {# entries} many {# entries} other {# entries}}.',
   'outline.pane.title': 'Contents',
   'outline.pane.expand': 'Open section',
   'outline.pane.collapse': 'Close section',

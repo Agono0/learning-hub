@@ -37,7 +37,8 @@ export const en: Record<string, string> = {
   'vaultkeys.atrest.status.converting': 'Converting',
   'vaultkeys.atrest.progress': 'Re-encrypting: {done} of {total}',
   'vaultkeys.atrest.failed': 'The conversion stopped. It will resume where it left off.',
-  'vaultkeys.atrest.error.short': 'Use at least {n} characters.',
+  'vaultkeys.atrest.error.short':
+    'Use at least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}.',
   'vaultkeys.atrest.error.mismatch': 'The two passphrases do not match.',
   'vaultkeys.atrest.error.typed': 'Type the confirmation word exactly.',
 }

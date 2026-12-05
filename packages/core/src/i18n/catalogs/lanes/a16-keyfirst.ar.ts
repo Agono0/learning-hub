@@ -14,7 +14,8 @@ export const ar: Record<string, string> = {
   'klm.flow.review.show': 'أظهر الإجابة',
   'klm.flow.review.grade': 'قيّم البطاقة',
   'klm.flow.review.undo': 'تراجع عن التقييم',
-  'klm.list.selected': 'المحدد {count}',
+  'klm.list.selected':
+    '{count, plural, zero {لم يحدد شيء} one {عنصر واحد محدد} two {عنصران محددان} few {# عناصر محددة} many {# عنصرًا محددًا} other {# عنصر محدد}}',
   'klm.list.allSelected': 'حُدّد الكل {count}',
   'klm.list.cleared': 'أُلغي التحديد',
   'klm.list.bulkMenu': 'إجراءات جماعية',

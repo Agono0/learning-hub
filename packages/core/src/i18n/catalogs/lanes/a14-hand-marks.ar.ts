@@ -9,7 +9,8 @@ export const ar: Record<string, string> = {
   'a14.hand.empty.body': 'افتح صفحة تأليف المقررات، الصق مقرر أو استورده، وبعدين ارجع هنا.',
   'a14.hand.empty.action': 'روح لتأليف المقررات',
   'a14.hand.error.title': 'مقدرناش نقرا المقرر ده',
-  'a14.hand.error.more': 'فيه {count} مشاكل تانية مش معروضة.',
+  'a14.hand.error.more':
+    'فيه {count, plural, zero {لا مشاكل تانية معروضة} one {مشكلة واحدة تانية معروضة} two {مشكلتين تانيتين معروضتين} few {# مشاكل تانية معروضة} many {# مشكلة تانية معروضة} other {# مشكلة تانية معروضة}}.',
   'a14.hand.copyFailed': 'تعذّر نسخ العلامات. حاول مرة أخرى.',
   'a14.hand.saveFailed': 'المتصفح منع الحفظ. علاماتك شغالة في الصفحة دي بس هتضيع لما تخرج.',
   'a14.hand.counts': '{matches} علامة مطابقة · {levels} علامة مستوى · {outcomes} علامة مخرجات',

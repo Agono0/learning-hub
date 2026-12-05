@@ -24,7 +24,7 @@ export const en: Record<string, string> = {
   'counter.saveFailed': 'That did not save. Try again.',
   'counter.skippedOne': '1 entry was skipped in the totals because the data looked wrong.',
   'counter.skippedMany':
-    '{count} entries were skipped in the totals because the data looked wrong.',
+    '{count, plural, zero {no entries} one {# entry} two {# entries} few {# entries} many {# entries} other {# entries}} were skipped in the totals because the data looked wrong.',
   'exam.profiles.title': 'Exam papers',
   'exam.profiles.subtitle': 'Describe the real paper once, then practise it as often as you like.',
   'exam.profiles.empty.title': 'No exam paper yet',

@@ -15,7 +15,8 @@ export const ar: Record<string, string> = {
   'counter.undo': 'تراجع عن آخر نقرة على {label}',
   'counter.saveFailed': 'لم يُحفظ ذلك. حاول مرة أخرى.',
   'counter.skippedOne': 'تم تخطي إدخال واحد في المجاميع لأن البيانات بدت خاطئة.',
-  'counter.skippedMany': 'تم تخطي {count} إدخالات في المجاميع لأن البيانات بدت خاطئة.',
+  'counter.skippedMany':
+    'تم تخطي {count, plural, zero {لا إدخالات} one {إدخال واحد} two {إدخالين} few {# إدخالات} many {# إدخالًا} other {# إدخال}} في المجاميع لأن البيانات بدت خاطئة.',
   'exam.profiles.title': 'أوراق الامتحان',
   'exam.profiles.subtitle': 'صِف الورقة الحقيقية مرة واحدة، ثم تدرّب عليها كما تشاء.',
   'exam.profiles.empty.title': 'لا توجد ورقة امتحان بعد',
