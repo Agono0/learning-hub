@@ -73,7 +73,8 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا منسيّات، والبحث ما زال يصل إليها.} one {منسيّة واحدة، والبحث ما زال يصل إليها.} two {منسيّتان، والبحث ما زال يصل إليهما.} few {# منسيّات، والبحث ما زال يصل إليها.} many {# منسيّة، والبحث ما زال يصل إليها.} other {# منسيّة، والبحث ما زال يصل إليها.}}',
   'capture.settings.findDestination': 'ابحث عن وجهة',
   'capture.settings.resetDestinations': 'أعد ضبط الوجهات',
-  'capture.settings.resetConfirm': 'هذا يغيّر {count, plural, zero {# قيم} one {قيمة واحدة} two {قيمتين} few {# قيم} many {# قيمة} other {# قيمة}} في هذا القسم فقط:',
+  'capture.settings.resetConfirm':
+    'هذا يغيّر {count, plural, zero {# قيم} one {قيمة واحدة} two {قيمتين} few {# قيم} many {# قيمة} other {# قيمة}} في هذا القسم فقط:',
   'capture.settings.reset': 'أعد الضبط',
   'capture.settings.cancel': 'إلغاء',
   'capture.settings.copyReport': 'انسخ التقرير',

@@ -345,7 +345,9 @@ describe('swept Arabic count messages', () => {
     expect(say('s57.toulminhud.30', 2)).toBe('ثغرتان جدليتان مكتشفتان')
     expect(say('cards.browser.applied', 2)).toBe('تم تغيير بطاقتين.')
     expect(say('cards.browser.undone', 11)).toBe('أُعيدت 11 بطاقة.')
-    expect(say('cards.browser.preview.coverage', 2)).toBe('سيتغيّر 7 من بطاقتين تشملهما هذه العملية.')
+    expect(say('cards.browser.preview.coverage', 2)).toBe(
+      'سيتغيّر 7 من بطاقتين تشملهما هذه العملية.',
+    )
     expect(say('collab.presence.tabs', 2)).toBe('علامتا تبويب')
     expect(say('collab.search.export.too-many', 2)).toContain('على صفين')
   })

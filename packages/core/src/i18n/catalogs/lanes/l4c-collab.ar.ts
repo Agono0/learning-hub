@@ -1,11 +1,14 @@
 export const ar: Record<string, string> = {
   'collab.presence.title': 'الموجودون في هذه الصفحة',
-  'collab.presence.stack-label': '{count, plural, zero {# أشخاص} one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}} في هذه الصفحة',
+  'collab.presence.stack-label':
+    '{count, plural, zero {# أشخاص} one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}} في هذه الصفحة',
   'collab.presence.only-you': 'أنت وحدك هنا.',
   'collab.presence.you': 'أنت',
   'collab.presence.more': '+{count}',
-  'collab.presence.devices': '{count, plural, zero {# أجهزة} one {جهاز واحد} two {جهازان} few {# أجهزة} many {# جهازًا} other {# جهاز}}',
-  'collab.presence.tabs': '{count, plural, zero {# علامات تبويب} one {علامة تبويب واحدة} two {علامتا تبويب} few {# علامات تبويب} many {# علامة تبويب} other {# علامة تبويب}}',
+  'collab.presence.devices':
+    '{count, plural, zero {# أجهزة} one {جهاز واحد} two {جهازان} few {# أجهزة} many {# جهازًا} other {# جهاز}}',
+  'collab.presence.tabs':
+    '{count, plural, zero {# علامات تبويب} one {علامة تبويب واحدة} two {علامتا تبويب} few {# علامات تبويب} many {# علامة تبويب} other {# علامة تبويب}}',
   'collab.presence.device.now': 'الآن',
   'collab.presence.device.seen': 'قبل {seconds} ث',
   'collab.presence.state.active': 'نشط',

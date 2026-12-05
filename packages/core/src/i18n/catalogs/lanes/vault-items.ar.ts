@@ -31,9 +31,12 @@ export const ar: Record<VaultItemsKey, string> = {
   'vaultitems.csv.review': 'سيُستورد {import} عنصرًا وسيُتخطى {skip} صفًا.',
   'vaultitems.csv.skipMissingTitle': 'السطر {line}: بلا عنوان.',
   'vaultitems.csv.skipInvalid': 'السطر {line}: لم تنجح الفحوص في {fields}.',
-  'vaultitems.csv.confirm': 'استيراد {n, plural, zero {# عناصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}}',
-  'vaultitems.csv.done': 'تم استيراد {n, plural, zero {# عناصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}}.',
-  'vaultitems.csv.stopped': 'تم استيراد {n, plural, zero {# عناصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}}، ثم امتلأت الخزنة أو قُفلت.',
+  'vaultitems.csv.confirm':
+    'استيراد {n, plural, zero {# عناصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}}',
+  'vaultitems.csv.done':
+    'تم استيراد {n, plural, zero {# عناصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}}.',
+  'vaultitems.csv.stopped':
+    'تم استيراد {n, plural, zero {# عناصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}}، ثم امتلأت الخزنة أو قُفلت.',
   'vaultitems.csv.sourceFile': 'ملف CSV ما زال على جهازك. احذفه بعد أن تراجع العناصر.',
   'vaultitems.csv.empty': 'لا توجد صفوف للاستيراد في هذا الملف.',
   'vaultitems.csv.unreadable': 'تعذّرت قراءة هذا الملف.',

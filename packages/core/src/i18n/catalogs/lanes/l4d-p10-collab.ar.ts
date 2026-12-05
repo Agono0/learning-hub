@@ -1,5 +1,6 @@
 export const ar: Record<string, string> = {
-  'diagnostics.table.caption': 'قيم الفهرس، {count, plural, zero {لا قيم مقيسة} one {قيمة واحدة مقيسة} two {قيمتان مقيستان} few {# قيم مقيسة} many {# قيمة مقيسة} other {# قيمة مقيسة}}',
+  'diagnostics.table.caption':
+    'قيم الفهرس، {count, plural, zero {لا قيم مقيسة} one {قيمة واحدة مقيسة} two {قيمتان مقيستان} few {# قيم مقيسة} many {# قيمة مقيسة} other {# قيمة مقيسة}}',
   'diagnostics.column.label': 'القيمة',
   'diagnostics.column.value': 'الرقم',
   'diagnostics.column.measured': 'وُقيس في',
@@ -14,8 +15,10 @@ export const ar: Record<string, string> = {
   'diagnostics.announce.done': 'تم. كُتبت {pages} صفحة.',
   'diagnostics.action.rebuild': 'أعد بناء الفهرس',
   'diagnostics.action.prune': 'احذف صفوف الصفحات المحذوفة',
-  'diagnostics.estimate.rebuild': '{count, plural, zero {لا يبني أي صفحة} one {يبني صفحة واحدة} two {يبني صفحتين} few {يبني # صفحات} many {يبني # صفحة} other {يبني # صفحة}}',
-  'diagnostics.estimate.prune': '{count, plural, zero {لا يحذف أي صفوف} one {يحذف صفوف صفحة واحدة محذوفة} two {يحذف صفوف صفحتين محذوفتين} few {يحذف صفوف # صفحات محذوفة} many {يحذف صفوف # صفحة محذوفة} other {يحذف صفوف # صفحة محذوفة}}',
+  'diagnostics.estimate.rebuild':
+    '{count, plural, zero {لا يبني أي صفحة} one {يبني صفحة واحدة} two {يبني صفحتين} few {يبني # صفحات} many {يبني # صفحة} other {يبني # صفحة}}',
+  'diagnostics.estimate.prune':
+    '{count, plural, zero {لا يحذف أي صفوف} one {يحذف صفوف صفحة واحدة محذوفة} two {يحذف صفوف صفحتين محذوفتين} few {يحذف صفوف # صفحات محذوفة} many {يحذف صفوف # صفحة محذوفة} other {يحذف صفوف # صفحة محذوفة}}',
   'diagnostics.prune.confirm.title': 'حذف صفوف الصفحات المحذوفة؟',
   'diagnostics.prune.confirm.body':
     'تُحذف صفوف الفهرس التي اختفت صفحاتها فقط. محتوى الصفحات لا يُمسّ.',
