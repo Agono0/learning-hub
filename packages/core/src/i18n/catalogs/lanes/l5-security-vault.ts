@@ -197,6 +197,7 @@ export const en: Record<string, string> = {
   'roles.error.server':
     'The role was not saved. Check that the member can manage roles, then try again.',
   'roles.error.load': 'The roles did not load.',
+  'roles.error.retry': 'Try again',
   'roles.nav': 'Roles',
   'sessions.title': 'Signed-in sessions',
   'sessions.subtitle':
@@ -641,6 +642,9 @@ export const en: Record<string, string> = {
   'telemetry.nav': 'Telemetry',
   'telemetry.error.title': 'The policy could not be read',
   'telemetry.error.body': 'Try again in a moment. Nothing was sent anywhere in the meantime.',
+  'residency.noWorkspace.title': 'No workspace on this device yet',
+  'residency.noWorkspace.body':
+    'Data residency is chosen when a workspace is created. Create one to choose where its content lives.',
   'residency.error.title': 'The region could not be read',
   'residency.error.body': 'Try again in a moment. Nothing about the workspace changed.',
   'residency.create.open': 'New workspace',

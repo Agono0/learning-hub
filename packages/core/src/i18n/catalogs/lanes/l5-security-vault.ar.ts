@@ -182,6 +182,7 @@ export const ar: Record<string, string> = {
   'roles.error.none': 'أبقِ قدرة واحدة على الأقل، وإلا لم يفعل الدور شيئًا.',
   'roles.error.server': 'لم يُحفظ الدور. تحقق أن العضو يدير الأدوار، ثم جرّب مرة أخرى.',
   'roles.error.load': 'لم تُحمَّل الأدوار.',
+  'roles.error.retry': 'أعد المحاولة',
   'roles.nav': 'الأدوار',
   'sessions.title': 'الجلسات المسجّلة',
   'sessions.subtitle': 'كل جهاز مسجّل الدخول إلى هذا الحساب، وآخر استخدام له، وما يمكن إنهاؤه منه.',
@@ -611,6 +612,9 @@ export const ar: Record<string, string> = {
   'telemetry.nav': 'القياسات',
   'telemetry.error.title': 'تعذّرت قراءة السياسة',
   'telemetry.error.body': 'أعد المحاولة بعد قليل. لم يُرسل شيء في الأثناء.',
+  'residency.noWorkspace.title': 'لا مساحة عمل على هذا الجهاز بعد',
+  'residency.noWorkspace.body':
+    'يُختار موقع تخزين البيانات عند إنشاء مساحة العمل. أنشئ واحدة لتختار أين يعيش محتواها.',
   'residency.error.title': 'تعذّرت قراءة المنطقة',
   'residency.error.body': 'أعد المحاولة بعد قليل. لم يتغير شيء في المساحة.',
   'residency.create.open': 'مساحة جديدة',

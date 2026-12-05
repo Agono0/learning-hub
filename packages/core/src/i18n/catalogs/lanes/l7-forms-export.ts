@@ -544,12 +544,24 @@ export const en: Record<string, string> = {
   'l7.inbound.created.once': 'Copy this address now. It is shown only once.',
   'l7.inbound.rotated.once': 'The new address, shown once.',
   'l7.inbound.rotated.warn': 'The old address stopped working. Update the sender now.',
+  'l7.inbound.copy': 'Copy address',
+  'l7.inbound.copied': 'Copied',
+  'l7.inbound.once.hint':
+    'The full address, origin included. It is shown once: the app keeps only a hash of it.',
   'l7.inbound.enabled': 'Enabled',
   'l7.inbound.test': 'Send a test call',
   'l7.inbound.rotate': 'Rotate address',
   'l7.inbound.delete': 'Delete',
   'l7.inbound.last.never': 'never called',
+  'l7.inbound.last.calledUnknown': 'last call {when}, outcome not recorded',
   'l7.inbound.last.called': 'last call {when}, {status}',
+  'l7.inbound.rotate.confirm.title': 'Rotate "{label}"?',
+  'l7.inbound.rotate.confirm.body':
+    'The address this endpoint answers on is replaced the moment you rotate, and the new one is shown only once. Anything still calling the old address starts failing.',
+  'l7.inbound.delete.confirm.title': 'Delete "{label}"?',
+  'l7.inbound.delete.confirm.body':
+    'Its address stops answering immediately, and anything still calling it starts failing. This cannot be undone.',
+  'l7.inbound.cancel': 'Cancel',
   'l7.wmg.title': 'Webhook subscriptions',
   'l7.wmg.body':
     'Every endpoint that receives events from this workspace, with its health and its delivery log.',

@@ -16,6 +16,7 @@ export const en: Record<string, string> = {
   'principal.handle.checking': 'Checking availability…',
   'principal.handle.available': 'Available',
   'principal.handle.taken': 'That handle is taken',
+  'principal.handle.invalid': 'That handle is not valid. 3 to 32 letters, digits or underscore.',
   'principal.handle.save': 'Save handle',
   'principal.handle.saved': 'Handle saved',
   'principal.email.label': 'Email address',
@@ -23,6 +24,7 @@ export const en: Record<string, string> = {
   'principal.email.save': 'Save email',
   'principal.email.unverified': 'Unverified',
   // States (PRM-108).
+  'principal.save.failed': 'That change was not saved. The server refused it and nothing changed.',
   'principal.state.pending': 'Pending',
   'principal.state.active': 'Active',
   'principal.state.suspended': 'Suspended',
@@ -40,6 +42,10 @@ export const en: Record<string, string> = {
   'principals.showRemoved': 'Show removed',
   'principals.hideRemoved': 'Hide removed',
   'principals.ceiling': 'You can grant up to {role}',
+  // A write the server refused for its shape, or one that failed for a reason this screen cannot
+  // classify. Neither is an authority refusal, so neither may borrow the ceiling sentence.
+  'principals.write.rejected': 'The server did not accept that change. Reload and try again.',
+  'principals.write.failed': 'That change did not go through.',
   'principals.action.suspend': 'Suspend',
   'principals.action.restore': 'Restore',
   'principals.action.merge': 'Merge duplicate account',
