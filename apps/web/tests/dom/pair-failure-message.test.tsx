@@ -22,6 +22,7 @@ vi.mock('../../src/lib/transport', async (importOriginal) => {
 })
 
 import { HubApiError } from '../../src/lib/transport'
+import { en as pairLaneEn } from '@learning-hub/core/i18n/catalogs/lanes/l5-owner-auth'
 import { pairFailureMessage } from '../../src/lib/pair-failure'
 import PairPage from '../../app/pair/page'
 
@@ -95,7 +96,8 @@ describe('the success line is on screen when the load starts', () => {
       fireEvent.click(screen.getByRole('button'))
 
       await waitFor(() => expect(assign).toHaveBeenCalledWith('/'), { timeout: 5_000 })
-      expect(statusAtNavigation).toContain('Paired')
+      // The sentence comes from the lane catalog, not typed here.
+      expect(statusAtNavigation).toContain(pairLaneEn['l5auth.done']!)
     } finally {
       assign.mockRestore()
     }
