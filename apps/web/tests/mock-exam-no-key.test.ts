@@ -10,6 +10,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { cards, decks, getDb, skills } from '@learning-hub/db'
+import { eq } from 'drizzle-orm'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-mock-no-key-')), 't.db')
@@ -101,5 +102,34 @@ describe('submitting a mock', () => {
     }).then((r) => r.json())
     expect(body.ok).toBe(true)
     expect(body.graded[0].pKnownAfter).toBeGreaterThan(0)
+  })
+})
+
+describe('a card edited between issue and submit', () => {
+  it('is scored against the card as it stands now, not as it was when the paper was issued', async () => {
+    // This is the documented behaviour of rebuilding the question from the stored card: the score
+    // follows the card, not the copy the taker was shown. Pinned here so it is a decision on the
+    // record rather than something a learner discovers.
+    const paper = await post({ action: 'mock', minutes: 20, formatMatch: true }).then((r) => r.json())
+    expect(paper.exam.questions.some((q: { cardId: number }) => q.cardId === rightCardId)).toBe(true)
+
+    // The author fixes a mistake in the card: 'N' becomes the right answer, 'Z' the wrong one.
+    getDb()
+      .update(cards)
+      .set({
+        content: {
+          mcq: { question: 'Which is a group under +?', options: ['N', 'Z', 'Q+'], correctIndex: 0 },
+        } as never,
+      })
+      .where(eq(cards.id, rightCardId))
+      .run()
+
+    // The taker answers what they were shown as correct.
+    const graded = await post({
+      action: 'submit',
+      formatMatch: true,
+      results: [{ cardId: rightCardId, answer: 'Z' }],
+    }).then((r) => r.json())
+    expect(graded.graded[0].pKnownAfter).toBeLessThan(0.5)
   })
 })
