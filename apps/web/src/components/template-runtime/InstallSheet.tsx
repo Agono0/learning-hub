@@ -59,7 +59,6 @@ export function InstallSheet({
       ref={sheetRef}
       tabIndex={-1}
       role="dialog"
-      aria-modal="true"
       aria-labelledby={headingId}
       aria-busy={busy}
       data-testid="install-sheet"

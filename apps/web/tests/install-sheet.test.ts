@@ -58,7 +58,9 @@ describe('InstallSheet in English (VTB-440 rules 1 to 3, 7)', () => {
     expect(html).toContain(en('template.install.confirm'))
     expect(html).toContain('data-status="idle"')
     expect(html).toContain('role="dialog"')
-    expect(html).toContain('aria-modal="true"')
+    // It takes focus and closes on Escape, but nothing traps the Tab key or inerts the page, so it
+    // must not tell a screen reader the rest of the page is inert.
+    expect(html).not.toContain('aria-modal')
     expect(html).not.toContain(en('template.install.saveFailed'))
   })
 

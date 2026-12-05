@@ -280,7 +280,6 @@ export function VoiceCapturePanel() {
         {asking && (
           <div
             role="dialog"
-            aria-modal="true"
             aria-label={t('capture.consent.title')}
             data-testid="microphone-consent"
             className="space-y-2 rounded-[16px] border border-white/10 p-3"

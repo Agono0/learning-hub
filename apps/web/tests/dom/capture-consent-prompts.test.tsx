@@ -113,6 +113,17 @@ describe('the microphone', () => {
     expect(screen.queryByTestId('microphone-consent')).toBeNull()
   })
 
+  it('asks the microphone question in place, without claiming to be modal', async () => {
+    mockMicrophone(async () => ({ getTracks: () => [{ stop: vi.fn() }] }))
+    render(<VoiceCapturePanel />)
+    fireEvent.click(screen.getByText('Record'))
+    const block = screen.getByTestId('microphone-consent')
+    // A panel in the page: nothing traps the Tab key or inerts what is behind it, so it must not
+    // tell a screen reader that the rest of the page is unreachable.
+    expect(block.getAttribute('role')).toBe('dialog')
+    expect(block.getAttribute('aria-modal')).toBeNull()
+  })
+
   it('leaves one control off after "not now", and turns it back on from here', async () => {
     const spy = mockMicrophone(async () => ({ getTracks: () => [{ stop: vi.fn() }] }))
     render(<VoiceCapturePanel />)

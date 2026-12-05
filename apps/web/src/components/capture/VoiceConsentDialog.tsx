@@ -7,6 +7,9 @@
  * speech service, while the on-device model is a one-time download of whisper-tiny.en at about
  * 43 MB. The model name and the size stay in Latin script in both locales. Answering Not now
  * downloads nothing and opens no microphone.
+ *
+ * It renders inline in the capture panel, so it is a non-modal dialog: no focus trap, no inert
+ * background, and therefore no `aria-modal` claim to match them.
  */
 import React from 'react'
 import { Mic } from 'lucide-react'
@@ -32,7 +35,6 @@ export function VoiceConsentDialog({ engine, onAnswer }: VoiceConsentDialogProps
   return (
     <div
       role="dialog"
-      aria-modal="true"
       aria-label={t('capture.dictation.consentTitle')}
       className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4 text-start dark:border-(--hub-border) dark:bg-(--hub-panel)"
     >

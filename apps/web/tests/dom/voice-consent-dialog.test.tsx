@@ -57,6 +57,18 @@ describe('VoiceConsentDialog', () => {
     expect(onAnswer).toHaveBeenCalledWith('declined')
   })
 
+  it('describes itself as the inline question it is, not a modal', () => {
+    render(<VoiceConsentDialog engine="webspeech" onAnswer={() => {}} />)
+
+    const dialog = screen.getByRole('dialog', { name: 'Use the microphone for dictation?' })
+    // Nothing here traps focus or makes the page behind inert, so claiming modality would tell a
+    // screen reader the rest of the page is inert while Tab walks straight out of the panel.
+    expect(dialog.getAttribute('aria-modal')).toBeNull()
+    // Both answers stay reachable, which is the point of asking in place.
+    expect(screen.getByRole('button', { name: 'Use the microphone' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Not now' })).toBeTruthy()
+  })
+
   it('speaks Arabic in the Arabic interface and keeps the model name in Latin', () => {
     window.localStorage.setItem('language.locale', JSON.stringify('ar'))
     render(<VoiceConsentDialog engine="whisper" onAnswer={() => {}} />)
