@@ -240,6 +240,10 @@ export default function ResurfacePage() {
     'rounded-lg border border-neutral-300 bg-transparent px-2 py-1 text-sm dark:border-(--hub-border)'
   const why = current ? explain(currentRow ?? {}, new Date()) : null
 
+  // One value for the count line and the button, so the two cannot disagree about whether
+  // there is anything to save (#2971).
+  const tickedCount = selected(suggestionList).length
+
   return (
     <MotionSurface
       id="resurface.queue"
@@ -362,9 +366,18 @@ export default function ResurfacePage() {
                   ))}
                 </ul>
                 <p className="mt-1 text-11 text-tertiary">
-                  {t('resurface.suggest.ticked', { count: selected(suggestionList).length })}
+                  {tickedCount === 0
+                    ? t('resurface.suggest.none')
+                    : t('resurface.suggest.ticked', { count: tickedCount })}
                 </p>
-                <Button variant="secondary" className="mt-1" onClick={saveSuggestions}>
+                {/* Disabled at zero, and the line above says why: an enabled button that sends
+                    nothing teaches the reader the page ignores them (#2971). */}
+                <Button
+                  variant="secondary"
+                  className="mt-1"
+                  disabled={tickedCount === 0}
+                  onClick={saveSuggestions}
+                >
                   {t('resurface.suggest.save')}
                 </Button>
               </div>
