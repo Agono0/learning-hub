@@ -99,6 +99,7 @@ import { ar as ar_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U.ar'
 import { ar as ar_editor_mixed_S6_V } from './editor-mixed-S6-V.ar'
 import { ar as ar_editor_prefs_S6_C } from './editor-prefs-S6-C.ar'
 import { ar as ar_ext_render } from './ext-render.ar'
+import { ar as ar_failure_what } from './failure-what.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
 import { ar as ar_foc_notes } from './foc-notes.ar'
@@ -264,6 +265,7 @@ import { ar as ar_s57_hud_keys } from './s57-hud-keys.ar'
 import { ar as ar_s58_hud_states } from './s58-hud-states.ar'
 import { ar as ar_s5ink_layers } from './s5ink-layers.ar'
 import { ar as ar_s60_metrics } from './s60-metrics.ar'
+import { ar as ar_s61_coherence_studio } from './s61-coherence-studio.ar'
 import { ar as ar_s6a_settings } from './s6a-settings.ar'
 import { ar as ar_s6ad_library_copy } from './s6ad-library-copy.ar'
 import { ar as ar_s6aj_home_links } from './s6aj-home-links.ar'
@@ -388,6 +390,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_editor_mixed_S6_V,
   ar_editor_prefs_S6_C,
   ar_ext_render,
+  ar_failure_what,
   ar_foc_block_start,
   ar_foc_end,
   ar_foc_notes,
@@ -553,6 +556,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_s58_hud_states,
   ar_s5ink_layers,
   ar_s60_metrics,
+  ar_s61_coherence_studio,
   ar_s6a_settings,
   ar_s6ad_library_copy,
   ar_s6aj_home_links,

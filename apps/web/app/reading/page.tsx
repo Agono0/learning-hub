@@ -511,7 +511,7 @@ export default function ReadingPage() {
   })
 
   const patchSource = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your reading session'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.readingSession'),
     mutationFn: (patch: Record<string, unknown>) =>
       apiSend(`/api/reading/${activeId}`, 'PATCH', patch),
     onSuccess: invalidate,
@@ -559,7 +559,7 @@ export default function ReadingPage() {
   })
 
   const triage = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your reading session'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.readingSession'),
     mutationFn: async ({ id, action }: { id: number; action: 'keep' | 'discard' }) => {
       if (id < 0) return { action }
       return apiSend(`/api/reading/highlights`, 'PATCH', { id, action })
@@ -568,7 +568,7 @@ export default function ReadingPage() {
   })
 
   const markSeen = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your reading session'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.readingSession'),
     mutationFn: async (ids: number[]) => {
       if (ids.length === 0) return { ok: true, seen: [] as number[] }
       return apiSend<{ ok: boolean; seen?: number[]; error?: string }>(
@@ -581,7 +581,7 @@ export default function ReadingPage() {
   })
 
   const saveSq3r = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your reading session'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.readingSession'),
     mutationFn: (patch: {
       questions?: Sq3rQuestion[]
       reciteNotes?: string

@@ -76,14 +76,14 @@ export default function FinishDayPage() {
       setResult(res)
       invalidate()
     },
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const rescheduleM = useMutation({
     mutationFn: (args: { id: number; due: string }) =>
       apiSend(`/api/tasks/${args.id}`, 'PATCH', { due: args.due, dueWithTime: false }),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const tomorrow = useMemo(() => (today === '' ? '' : tomorrowOf(today)), [today])

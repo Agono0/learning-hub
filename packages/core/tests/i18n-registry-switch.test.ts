@@ -21,9 +21,14 @@ const imports = (file: string): string[] =>
 
 describe('English registry switch', () => {
   it('has no static edge from the registry or the core to the whole catalog or the lane table', () => {
-    // `../locales` is the locale manifest (3 KB: codes, names, directions), which the registry reads to
-    // make one placeholder per language. It is not the whole catalog and not the lane table.
-    expect(imports('registry.ts')).toEqual(['../locales', './en-core'])
+    // The registry may import the English core and the locale manifest (`../locales`: codes, names,
+    // directions, 3 KB, read to make one placeholder per language). Anything else is a new static
+    // edge, and the pattern below names the ones that would pull in the whole catalog or the lane table.
+    const registryImports = imports('registry.ts')
+    for (const spec of registryImports) {
+      expect(spec).not.toMatch(/(^\.\/en$|lanes$|lanes\/index|en-lanes|lane-loaders|\.ar)/)
+    }
+    expect([...registryImports].sort()).toEqual(['../locales', './en-core'])
     for (const file of ['en-core.ts', 'legacy-en.ts']) {
       for (const spec of imports(file)) {
         expect(spec).not.toMatch(/(^\.\/en$|lanes$|lanes\/index|en-lanes|lane-loaders|\.ar)/)

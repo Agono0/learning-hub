@@ -165,7 +165,7 @@ export default function TasksPage() {
       }
       invalidate()
     } catch (e) {
-      setPageError(writeFailureText(e, 'that change'))
+      setPageError(writeFailureText(e, 'failure.what.change'))
     }
   }
 
@@ -182,13 +182,13 @@ export default function TasksPage() {
       // The same entry the toast shows is the one Ctrl+Z reads (S3-13).
       remember({ op: { op: 'complete', taskId: id }, label: `Completed "${titleOf(id)}"` })
     },
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const duplicateM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks/${id}/duplicate`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const deleteM = useMutation({
@@ -208,7 +208,7 @@ export default function TasksPage() {
         })
       }
     },
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const bulkM = useMutation({
@@ -227,14 +227,14 @@ export default function TasksPage() {
         )
       }
     },
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const orderM = useMutation({
     mutationFn: (body: { id: number; targetIndex: number; listIds: number[] }) =>
       apiSend('/api/tasks/order', 'POST', body),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const sectionM = useMutation({
@@ -243,27 +243,27 @@ export default function TasksPage() {
       setSectionName('')
       void qc.invalidateQueries({ queryKey: ['tasks-sections'] })
     },
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const sectionAssignM = useMutation({
     mutationFn: (args: { id: number; sectionId: number | null }) =>
       apiSend(`/api/tasks/${args.id}/section`, 'PUT', { sectionId: args.sectionId }),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const archiveM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks/${id}/archive`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const scheduleTodayM = useMutation({
     mutationFn: (id: number) =>
       apiSend(`/api/tasks/${id}`, 'PATCH', { due: today, dueWithTime: false }),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const tasks = tasksQ.data?.tasks ?? []

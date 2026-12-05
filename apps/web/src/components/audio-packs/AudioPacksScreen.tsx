@@ -217,6 +217,9 @@ export function AudioPacksScreen() {
         }}
       />
       <Panel title={t('audioPacks.listings.title')} description={t('audioPacks.catalogue')}>
+        {rows.length > 0 && (
+          <p className="mb-2 text-xs text-tertiary">{t('audioPacks.install.hint')}</p>
+        )}
         {listings.isError ? (
           <Callout tone="danger" title={t('audioPacks.listings.failed')}>
             <Button variant="ghost" onClick={() => void listings.refetch()}>
