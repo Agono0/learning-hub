@@ -66,6 +66,7 @@ jobs:
           sparse-checkout: |
             scripts/ux-shots.mjs
             apps/web/tests/ui/setup/pair-owner.ts
+            apps/web/render-preview/seed-harness-data.ts
           sparse-checkout-cone-mode: false
 
       - name: Use the dispatching commit's shot script
@@ -76,6 +77,9 @@ jobs:
           test -s harness/apps/web/tests/ui/setup/pair-owner.ts
           mkdir -p apps/web/tests/ui/setup
           cp harness/apps/web/tests/ui/setup/pair-owner.ts apps/web/tests/ui/setup/pair-owner.ts
+          test -s harness/apps/web/render-preview/seed-harness-data.ts
+          mkdir -p apps/web/render-preview
+          cp harness/apps/web/render-preview/seed-harness-data.ts apps/web/render-preview/seed-harness-data.ts
           node scripts/ux-shots.mjs --list --only "$SHOT_ONLY"
 
       - name: Setup Node 24
@@ -151,10 +155,39 @@ jobs:
           grep -q 'Pair this browser' "$RUNNER_TEMP/unpaired.log" || { echo "the unpaired run failed, but not on the pairing gate" >&2; exit 1; }
           echo "guard fired on the unpaired session, as it must"
 
-      - name: Shoot the named routes (paired owner, strict)
+      # The same guard, on the other defect: a paired run on a database with no course or lesson shows
+      # each page's empty state. `db:seed` makes no course and no lesson. This shoots the courses
+      # list seeded-mode on the unseeded database and requires the empty-list string in the log.
+      - name: Prove the empty-state guard fails on an unseeded database
+        run: |
+          set +e
+          printf '{"courseId":9001,"lessonId":9003}' > "$RUNNER_TEMP/unseeded-ids.json"
+          node scripts/ux-shots.mjs http://localhost:3105 "$RUNNER_TEMP/unseeded-proof" --only courses --strict \
+            --storage-state "$RUNNER_TEMP/owner.json" --seeded "$RUNNER_TEMP/unseeded-ids.json" \
+            --manifest "$RUNNER_TEMP/unseeded-manifest.json" > "$RUNNER_TEMP/unseeded.log" 2>&1
+          code=$?
+          set -e
+          tail -n 12 "$RUNNER_TEMP/unseeded.log"
+          if [ "$code" -eq 0 ]; then echo "the guard passed an unseeded database" >&2; exit 1; fi
+          grep -q 'Start in one click with the built-in starter library' "$RUNNER_TEMP/unseeded.log" || { echo "the unseeded run failed, but not on the empty courses list" >&2; exit 1; }
+          echo "guard fired on the unseeded database, as it must"
+
+      # Rows the pages read: one track, a course, a unit, five lessons (the middle is 9003), cards and
+      # skills, written with fixed ids, idempotent, through the repo's own functions. It writes
+      # harness-seeded.json with the ids, and the shots read that file.
+      - name: Seed the course and lesson rows
+        run: |
+          set -euo pipefail
+          cd apps/web
+          node "$(node -p "require.resolve('tsx/cli')")" render-preview/seed-harness-data.ts
+          test -s render-preview/harness-seeded.json
+          cat render-preview/harness-seeded.json
+
+      - name: Shoot the named routes (paired owner, seeded, strict)
         run: |
           node scripts/ux-shots.mjs http://localhost:3105 "$RUNNER_TEMP/route-shots" \
-            --only "$SHOT_ONLY" --strict --storage-state "$RUNNER_TEMP/owner.json"
+            --only "$SHOT_ONLY" --strict --storage-state "$RUNNER_TEMP/owner.json" \
+            --seeded apps/web/render-preview/harness-seeded.json
 
       - name: Upload the shots
         if: always()
@@ -164,5 +197,6 @@ jobs:
           path: |
             ${{ runner.temp }}/route-shots
             docs/render-shots.json
+            apps/web/render-preview/harness-seeded.json
           if-no-files-found: error
           retention-days: 14
