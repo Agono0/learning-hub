@@ -1,5 +1,7 @@
 # 08.224 Ambient focus: a scene whose sound the user records over a chime
 
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene built from the user's own recording is AMB-19900, the chime at the end of a session is AMB-11100, and sounds are held by `packages/db/src/repos/audio.ts`.
 
 ### AMB-22400 A scene whose sound the user records over a chime

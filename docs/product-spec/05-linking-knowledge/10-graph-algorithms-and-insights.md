@@ -1,5 +1,7 @@
 # 05.10 Graph algorithms and insights
 
+**Status:** reachable - `apps/web/app/graph/page.tsx` exists and the import graph reaches it; `packages/core/tests/insight-export.test.ts` imports it; not driven in a browser.
+
 What the app computes over the link graph beyond drawing it: metrics, communities, paths, bridges, learning paths and the insight cards that surface them. KNW-080 owns the graph data contract, KNW-081 to KNW-094 the graph view, KNW-103 to KNW-112 the constellation and knowledge space, KNW-160 the link analytics report. This file specifies the computations and their outputs.
 
 Research: `../research/obsidian-inventory-04-graph.md` (graph display and local graph), `../research/capacities-inventory-02-linking-graph-dates.md` (object graph surfaces), `../research/anytype-inventory-02-queries-collections-views-graph.md` (graph and relation views), `../research/logseq-inventory-03-journals-graph-search.md` (graph and journal structure). Behavior sources only; no vendor algorithm or threshold is adopted.

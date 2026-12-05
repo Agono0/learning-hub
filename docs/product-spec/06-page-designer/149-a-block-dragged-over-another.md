@@ -1,5 +1,7 @@
 # 06.149 Page designer: a block dragged over another
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Moving a block with the arrow keys is DSG-12200 and a locked page is DSG-13800. Blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-14900 A block dragged to a new place

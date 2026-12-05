@@ -1,5 +1,7 @@
 # 07.263 Design marketplace: an item a reader installs on a device with two accounts
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item installed on a second account is MKT-19600, an item installed twice on one device is MKT-17900, and installs live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-26300 An item a reader installs on a device with two accounts

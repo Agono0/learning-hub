@@ -858,7 +858,9 @@ vendored.** Every item below is a pattern to re-implement, which rule 1 requires
 | Carousels (Circular, Flex)                                                                        | No                  | The product has no hero carousel and should not grow one; horizontal scroll on a reading page is a trap.                                                    |
 | Micro-slats / accordion-style image strips                                                        | No                  | No image-led composition exists in `apps/web`.                                                                                                              |
 
-**Net from React Bits: nothing to install and nothing to copy.** Three patterns it names are
+**Superseded on 2026-12-05.** The owner instructed that these sources be installed and used, so
+the "nothing to install" conclusion below no longer holds; see §12.6 for what was adopted and
+what still may not be taken. Three patterns it names were
 already in the system, and the rest are the genre this blueprint exists to refuse.
 
 ### 12.3 Awwwards (`awwwards.com`)
@@ -887,11 +889,61 @@ visit. A tool a learner opens four times a day cannot afford a poster; it needs 
 
 ### 12.5 What this changes in the system
 
-Nothing structural, and that is the finding: the primitives this product needs (entrance,
-list-stagger, masked reveal, shared-layout, press, static) already cover every pattern from
-these sources that fits. The study produced one concrete constraint instead: **no vendored
-component code from any of the three**, because React Bits carries the Commons Clause and the
-other two carry no code at all.
+**Superseded on 2026-12-05** by §12.6: vendored component code from React Bits and Magic UI is
+now in `apps/web`, on the owner's instruction. The design refusals in §12.1-§12.4 stand as
+rules and are restated in §12.6.3.
+
+### 12.6 Adoption record, 2026-12-05
+
+The owner instructed that React Bits, Magic UI and Motion Primitives be installed and used, not
+merely studied. This section is the record: what was taken, under which licence, where it
+renders, and what the earlier refusals still forbid.
+
+#### 12.6.1 Sources and licences (verified, not assumed)
+
+| Source | Licence | How it arrives | Verified from |
+|---|---|---|---|
+| React Bits | MIT **+ Commons Clause License Condition v1.0** | copy-in registry: `npx shadcn@latest add @react-bits/<Name>-TS-TW`, or the registry JSON at `reactbits.dev/r/<Name>.json` | `reactbits.dev/get-started/introduction`; the Commons Clause forbids selling the software |
+| Magic UI | MIT | copy-in registry: `npx shadcn@latest add @magicui/<name>` | `magicuidesign/magicui` `LICENSE.md` |
+| Motion Primitives | MIT | CLI: `npx motion-primitives@latest add <name>`; needs the `motion` package | `ibelick/motion-primitives` `LICENSE.md` |
+
+The Commons Clause is the one that matters: React Bits code may ship in this app while the app
+is free, and the app cannot be sold while it is inside. That sentence is also in the commit that
+added it.
+
+#### 12.6.2 What is installed, and where it renders
+
+| Component | Source | File | Renders on |
+|---|---|---|---|
+| `SplitText` (TS-TW) | React Bits | `apps/web/src/components/reactbits/SplitText/SplitText.tsx` | the lesson title in the A direction render (`render-preview/directions2-entry.tsx`) |
+| `BlurFade` | Magic UI | `apps/web/src/components/magicui/blur-fade.tsx` | the C index shelf tiles in the same harness |
+
+Supporting files added with them: `apps/web/components.json` (shadcn config so further
+components can be added by the same route) and `apps/web/src/lib/utils.ts`, which re-exports the
+app's own `cx` as `cn` so copied components resolve classes the same way the kit does.
+`motion@^15.0.1` was added as the peer both registries assume (React 19 compatible).
+`@gsap/react@2.1.2` had been declared and unused; `SplitText` is its first consumer.
+
+#### 12.6.3 Refusals that still apply to every component taken
+
+1. **Readability first.** No high-frequency text treatment at body size: no glitch, scramble,
+   shred, dither, ASCII or neon glyphs. These stay banned regardless of source.
+2. **No flashing, no strobe.** Nothing above the existing motion law.
+3. **No full-bleed shaders or animated backgrounds behind reading text.** The decorative layer
+   stays the static aura.
+4. **No decoration in dead space.** A component earns its place by doing a job: a reveal on the
+   one heading, a blur where a list continues under fixed chrome, a counter on a number that
+   changes. A border beam on a stat tile is not a job.
+5. **Tokens, not defaults.** Every component is re-pointed at this app's tokens and checked in
+   dark mode before it is claimed. A component that cannot survive them is dropped and named.
+6. **Intensity down 30-50%** as in §12.1.
+
+#### 12.6.4 What this does not cover
+
+Vendored files are not npm packages, so `scripts/check-supply-chain.mjs` (which walks
+`package-lock.json`) cannot see them. Recording the three licences in the policy file needs a
+`vendored` section plus a test that reads it; that change is not in yet, and until it is, this
+section is the only record of the licences.
 
 ## 13. Deleted motion rules (do not re-invent)
 

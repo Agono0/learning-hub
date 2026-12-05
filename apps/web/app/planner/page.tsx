@@ -235,7 +235,7 @@ export default function PlannerPage() {
   }, [data, touched])
 
   const buildMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your study plan'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.studyPlan'),
     mutationFn: () =>
       apiSend<{ ok: boolean; plan: WeeklyPlanShape }>('/api/study-plan', 'POST', {
         weeklyMinutes,
@@ -245,7 +245,7 @@ export default function PlannerPage() {
   })
 
   const removeMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your study plan'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.studyPlan'),
     mutationFn: () => apiSend('/api/study-plan', 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['study-plan'] }),
   })

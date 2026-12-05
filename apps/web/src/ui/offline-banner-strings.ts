@@ -9,7 +9,6 @@
  */
 import { layerCatalogs, type Translator } from '@learning-hub/core/i18n/index'
 import { createAppTranslator } from '@/lib/app-translator'
-import './ui-lane-catalogs'
 
 export const offlineBannerEn: Record<string, string> = {
   'offlineBanner.title': "You're offline.",

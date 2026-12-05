@@ -1,5 +1,7 @@
 # 07.37 Design marketplace: browsing and categories for users
 
+**Status:** reachable - `apps/web/src/lib/plugins.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/plugins.ts` and `packages/core/src/plugin.ts`. Everything below is our design unless a Sources line says otherwise. The publisher side of categories is MKT-2600; this is the reader side.
 
 ### MKT-3600 The marketplace front page

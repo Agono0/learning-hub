@@ -1,5 +1,7 @@
 # Quote gaps and cross-cutting behavior
 
+**Status:** reachable - `apps/web/app/quotes/page.tsx` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
+
 Folder 34 owns the quote library. Folder 19 (PLN-244 rewards, PLN-245 motivation dip) does not cover it.
 
 Covers sync, search and the capabilities the library lacks. Entries here are about behavior that spans the earlier files or is not built.

@@ -1,5 +1,7 @@
 # 12.82 History of merge reports
 
+**Status:** reachable - `packages/db/src/sync.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
+
 Repo facts checked at commit 37105ab by reading packages/db/src/sync.ts (MergeResult, mergeBackup, ValidationError). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. The report holds numbers, never row content.
 
 ### HIS-880 Merge counters shown after a sync

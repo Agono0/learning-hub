@@ -9,7 +9,7 @@
  * render one answer instead of two guesses.
  */
 import { z } from 'zod'
-import { listPrincipals } from '@learning-hub/db'
+import { listPrincipals, memberIdForActor } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -19,10 +19,14 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const query = readQuery(req, querySchema)
   const principals = listPrincipals(query.workspaceId, {
     includeRemoved: query.includeRemoved === '1',
   })
-  return Response.json({ principals })
+  // The role and remove routes require the caller's own member id as `actorId` and check it
+  // against the session (assertMemberClaim). This page had no way to know it, which is how both
+  // of its writes came to be sent without one and rejected as invalid bodies.
+  const selfMemberId = memberIdForActor(query.workspaceId, principal.actorId)
+  return Response.json({ principals, selfMemberId })
 })
