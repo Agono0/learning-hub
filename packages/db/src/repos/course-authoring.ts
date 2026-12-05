@@ -169,7 +169,9 @@ function writeReleaseNote(workspaceId: string, id: string, note: ReleaseNote, db
         courseReleaseNotes.courseId,
         courseReleaseNotes.edition,
       ],
-      set: values,
+      // The id is left out of the update: it is the note's public id and stays what the first write
+      // gave it (#3839). An edit used to overwrite it with a recomputed one.
+      set: { ...values, id: undefined },
     })
     .run()
 }
