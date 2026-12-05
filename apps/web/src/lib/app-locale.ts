@@ -84,28 +84,3 @@ export function formatMoment(
   if (kind === 'time') return formatTime(date, locale, zone, options.numerals)
   return `${formatDate(date, locale, zone, options.numerals)}, ${formatTime(date, locale, zone, options.numerals)}`
 }
-
-/**
- * A calendar day (`YYYY-MM-DD`) in the app's language.
- *
- * A calendar day is not an instant: the value is read in UTC, because formatting `2026-12-05` in
- * the reader's own zone prints December 4 for anyone west of UTC. The shape and the digits come
- * from `formatMoment`, so the day agrees with every other date on the screen and follows the
- * numeral preference the caller passes. `numerals` is an argument rather than a store read, so a
- * helper or a test can format a day without a component.
- */
-export function formatCalendarDay(
-  day: string | null | undefined,
-  locale: AppLocale | string,
-  numerals?: string | null,
-): string {
-  if (day === null || day === undefined || day === '') return ''
-  const key = day.slice(0, 10)
-  return (
-    formatMoment(key, locale, 'date', {
-      timeZone: 'UTC',
-      numerals,
-      format: { dateStyle: 'medium' },
-    }) ?? key
-  )
-}

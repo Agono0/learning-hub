@@ -37,7 +37,8 @@
     "api/share/[token]",
     "api/share/plan/view",
     "api/verify/certificate",
-    "api/verify/exam-certificate"
+    "api/verify/exam-certificate",
+    "capture/share-target"
   ],
   "undeclared": [
     "api/academic-calendars",
@@ -134,7 +135,6 @@
     "api/automations/templates",
     "api/automations/usage",
     "api/backup",
-    "api/backup/due",
     "api/backup/health",
     "api/backup/legacy-scan",
     "api/backup/restore-plan",
@@ -271,7 +271,6 @@
     "api/courses/[id]/preview",
     "api/courses/shared/[token]/enrol",
     "api/courses/shared/[token]/withdraw",
-    "api/courses/teaching",
     "api/curiosity",
     "api/curriculum",
     "api/curriculum/accommodations",
@@ -782,7 +781,6 @@
     "api/review",
     "api/review/ahead",
     "api/review/attempt-image",
-    "api/review/heatmap",
     "api/review/practice",
     "api/review/search-session",
     "api/review/stats",

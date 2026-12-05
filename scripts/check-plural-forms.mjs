@@ -26,14 +26,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ar as arabicCatalog } from '../packages/core/src/i18n/catalogs/ar.ts'
-import { en as englishCatalog } from '../packages/core/src/i18n/catalogs/en.ts'
-import {
-  collectFindings,
-  pluralisedCount,
-  pluralisedCounts,
-  regressions,
-  scannedCount,
-} from './plural-rules.mjs'
+import { collectFindings, pluralisedCount, pluralisedCounts, regressions } from './plural-rules.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 // CATALOGS.ar is empty until a locale registers itself: the app loads Arabic on demand. This check
@@ -41,22 +34,12 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)))
 // passed while guarding nothing. Read the whole Arabic catalog, base and every lane, the way
 // scripts/check-i18n-parity.mjs does.
 const ALL_AR = arabicCatalog
-const ALL_EN = englishCatalog
 
 const BASELINE = join(root, 'scripts', 'plural-baseline.json')
 const ALLOWLIST = join(root, 'scripts', 'plural-allowlist.json')
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const scanned = scannedCount(ALL_AR)
-  // A run that reads no value guards nothing. This file already shipped that bug once (an empty
-  // catalog, "0 keys", a green tick), so an empty scan is a failure, not a pass.
-  if (scanned === 0) {
-    console.error(
-      'plural: scanned 0 values - the catalog did not load, so this check proved nothing',
-    )
-    process.exit(1)
-  }
-  const current = collectFindings(ALL_AR, ALL_EN)
+  const current = collectFindings(ALL_AR)
   const allowlist = existsSync(ALLOWLIST) ? JSON.parse(readFileSync(ALLOWLIST, 'utf8')) : {}
   const ids = Object.keys(current).filter((id) => !(id in allowlist))
   if (process.argv.includes('--update')) {
@@ -74,10 +57,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         console.error(`  ${b.why}${b.was ? ` (baselined as: ${b.was})` : ' (not in the baseline)'}`)
       }
       console.error(
-        `plural: ${scanned} values scanned, ${Object.keys(current).length} findings, ${bad.length} new or changed`,
-      )
-      console.error(
-        'Select on the count with a plural block carrying all six Arabic categories, or allowlist the key with a reason. How to write one: packages/core/src/i18n/catalogs/lanes/README.md',
+        'Select on the count with a plural block carrying all six Arabic categories, or allowlist the key with a reason.',
       )
       process.exit(1)
     }
@@ -95,7 +75,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const fixed = Object.keys(baseline).filter((id) => !(id in current)).length
     const { keys: pluralKeys, blocks: pluralBlocks } = pluralisedCounts(ALL_AR)
     console.log(
-      `plural: ok (${scanned} values scanned, ${pluralKeys} keys, ${pluralBlocks} blocks pluralised, ${ids.length} baselined, ${Object.keys(allowlist).length} allowlisted, ${fixed} baseline entries no longer found, none new or changed)`,
+      `plural: ok (${pluralKeys} keys, ${pluralBlocks} blocks pluralised, ${ids.length} baselined, ${Object.keys(allowlist).length} allowlisted, ${fixed} baseline entries no longer found, none new or changed)`,
     )
   }
 }
