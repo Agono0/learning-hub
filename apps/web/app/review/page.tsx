@@ -1817,10 +1817,7 @@ function ReviewPageInner() {
                         <p className="font-semibold text-status-warning-text">
                           {t('l7.review.hypercorrection')}
                         </p>
-                        <p
-                          dir="ltr"
-                          className="text-[11px] font-normal text-secondary rtl:text-end"
-                        >
+                        <p dir="ltr" className="text-11 font-normal text-secondary rtl:text-end">
                           {t('l7.review.hypercorrection.cite')}
                         </p>
                       </div>
@@ -1895,7 +1892,7 @@ function ReviewPageInner() {
                           so Arabic "مسافة" was shaped across two fonts and the word came out with
                           a gap inside it. The hint is a word in Arabic, not a keycap. */}
                       {!keyHintsDismissed && (
-                        <kbd className="rounded border border-neutral-200 px-1.5 py-0.5 font-mono text-[11px] text-tertiary rtl:font-sans dark:border-(--hub-border)">
+                        <kbd className="rounded border border-neutral-200 px-1.5 py-0.5 font-mono text-11 text-tertiary rtl:font-sans dark:border-(--hub-border)">
                           {t('l7.review.key.space')}
                         </kbd>
                       )}
