@@ -438,7 +438,6 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
       void queryClient.invalidateQueries({ queryKey: queryKeys.focus })
     },
     // settleSession is recreated every render; the refs it reads are current.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [queryClient, toast],
   )
 

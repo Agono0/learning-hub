@@ -26,9 +26,12 @@ your branch for you and `main`'s run after the merge is the first one. The comma
 npm run typecheck          # every workspace's tsc --noEmit
 npm run lint               # ESLint
 npm run format:check       # Prettier
+npm test                   # every workspace's unit suite, the same set the local gate allows
 ```
 
-Tests run per workspace and per file, not from the root:
+`npm test` is the whole unit set and takes a while; while you iterate, run the workspace and file
+you touched instead, which is also in the gate. Either form satisfies it, and CI is not going to run
+the other one for you:
 
 ```bash
 npm run test --workspace @learning-hub/web -- tests/<file>.test.ts
