@@ -122,7 +122,10 @@ export function SubscriptionSection({ workspaceId }: { workspaceId?: string }) {
       await apiSend('/api/auth/step-up', 'POST', {
         sessionId,
         action: query.data?.stepUp.action ?? 'billing.subscription',
-        method: proofCode.trim() ? 'totp' : 'passkey',
+        // 'totp' is not one of the methods the route accepts (password | passkey |
+        // second-factor), so every code-backed attempt was refused before it was read.
+        method: proofCode.trim() ? 'second-factor' : 'passkey',
+        credential: proofCode.trim(),
         outcome: proofCode.trim() ? 'success' : 'failure',
       })
       setProofCode('')
