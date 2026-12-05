@@ -23,7 +23,8 @@
  */
 
 /** A control or a claim that means the preset is about a write. */
-const WRITE_CONTROL = /(apply|save|delete|remove|add (a )?card|add task|send|submit|create|confirm|accept|suspend|reopen|complete)/i
+const WRITE_CONTROL =
+  /(apply|save|delete|remove|add (a )?card|add task|send|submit|create|confirm|accept|suspend|reopen|complete)/i
 const WRITE_CLAIM = /(saved|applied|deleted|removed|created|accepted|added|suspended|confirmed)/i
 
 /** Where the page's recorded requests live, in the page. Runs in the browser. */
@@ -100,9 +101,13 @@ export function unbackedWrites(preset, state, calls) {
     }
     const sent = calls.filter((c) => matches(w, c))
     if (sent.length === 0)
-      failures.push(`write ${w.method} ${w.path}: no matching request was sent (${calls.length} recorded)`)
+      failures.push(
+        `write ${w.method} ${w.path}: no matching request was sent (${calls.length} recorded)`,
+      )
     else if (!sent.some((c) => c.status === undefined || c.status < 400))
-      failures.push(`write ${w.method} ${w.path}: every matching request was refused (${sent.map((c) => c.status)})`)
+      failures.push(
+        `write ${w.method} ${w.path}: every matching request was refused (${sent.map((c) => c.status)})`,
+      )
   }
   const checked = (preset.writes && preset.writes.length > 0) || preset.readOnly === true
   if (checked && calls !== null) {

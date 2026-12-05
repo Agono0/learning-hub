@@ -74,10 +74,7 @@ function commonProbe() {
         x: rect.left + rect.width / 2 + window.scrollX,
         y: rect.top + rect.height / 2 + window.scrollY,
         visible:
-          rect.width > 0 &&
-          rect.height > 0 &&
-          rect.bottom > 0 &&
-          rect.top < window.innerHeight,
+          rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight,
       }
     })(),
     text: (document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 200),
@@ -157,7 +154,11 @@ async function sampleFrame(page, png, panelBox, fullPage) {
         panel,
       }
     },
-    { dataUrl: `data:image/png;base64,${png.toString('base64')}`, box: panelBox, whole: Boolean(fullPage) },
+    {
+      dataUrl: `data:image/png;base64,${png.toString('base64')}`,
+      box: panelBox,
+      whole: Boolean(fullPage),
+    },
   )
 }
 
