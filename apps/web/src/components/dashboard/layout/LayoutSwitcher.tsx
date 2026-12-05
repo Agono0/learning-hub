@@ -16,7 +16,12 @@ import { Check, ChevronDown, Copy, LayoutTemplate, Pencil, RotateCcw, Trash2 } f
 import { focusAfterDeletion } from '@learning-hub/core/platform-accessibility'
 import { Button, TextField } from '@/ui'
 import { cx } from '@/ui/cx'
-import { duplicateName, freeName, templateChoices, type LayoutSummaryRow } from '@/lib/layout-switcher'
+import {
+  duplicateName,
+  freeName,
+  templateChoices,
+  type LayoutSummaryRow,
+} from '@/lib/layout-switcher'
 import '../dashboard-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
@@ -369,7 +374,7 @@ export function LayoutSwitcher({
             setOpen(true)
           }
         }}
-        className="btn-ghost inline-flex min-h-[44px] max-w-[14rem] items-center gap-1.5"
+        className="btn-ghost inline-flex min-h-[44px] min-w-0 max-w-full items-center gap-1.5 sm:max-w-[14rem]"
       >
         <LayoutTemplate className="h-4 w-4 shrink-0" aria-hidden />
         <span className="truncate">{currentLabel}</span>
