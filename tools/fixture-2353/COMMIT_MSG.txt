@@ -1,0 +1,15 @@
+test(db): capture the pre-#2353 reading fixture
+
+old-shape.db is a SQLite database produced by initDb at
+925a9e955879fc9e283aaba103c3bc0e43ac7974, before workspace_id is added to
+sources and its dependents. It cannot be regenerated once that migration
+lands, which is why it is committed now.
+
+Covers all 17 tables in the blast radius (sources + 16 dependents), with
+Arabic text carrying combining marks, a deleted source whose trash row
+outlives it, and an FTS row count that would go stale if the table were
+rebuilt instead of altered.
+
+sha256 7cf52cccabaf27c0cc152dce8f897c2fd08a93093491718df60d80e180d5c21a
+7303168 bytes; integrity_check ok; 424 migrations applied, highest 713.
+Rebuild: npx tsx tools/fixture-2353/build-fixture.mts <out.db>
