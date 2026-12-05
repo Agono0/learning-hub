@@ -933,7 +933,7 @@ function ReviewPageInner() {
           return
         }
 
-        setSpeechFeedback(`Heard: "${spoken}". Evaluating…`)
+        setSpeechFeedback(t('m1.review.speech.heard', { spoken }))
         const expectedText = getCardVoiceAnswer(card) || 'done'
 
         const evalRes = await apiSend<{

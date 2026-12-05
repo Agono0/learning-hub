@@ -11,6 +11,7 @@ export const en: Record<string, string> = {
   'm1.review.speech.listening': 'Listening for your answer…',
   'm1.review.speech.noAnswer': 'No answer heard. Tap a grade or speak.',
   'm1.review.speech.error': 'Voice recognition error. You can answer manually.',
+  'm1.review.speech.heard': 'Heard: "{spoken}". Evaluating…',
   'm1.operator.workspaceListUnreadable': 'The workspace list could not be read.',
   'm1.operator.workspaceUnreadable': 'The console could not read this workspace.',
   'm1.hud.semanticUnavailable':
