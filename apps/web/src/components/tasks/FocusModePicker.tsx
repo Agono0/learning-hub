@@ -15,7 +15,7 @@ import {
   defaultFocusModeState,
   FOCUS_STRATEGIES,
   type FocusStrategy,
-} from '@learning-hub/core'
+} from '@learning-hub/core/tasks'
 import { Button } from '@/ui'
 
 /** How each strategy reads on the chip (calm, verb-first). */

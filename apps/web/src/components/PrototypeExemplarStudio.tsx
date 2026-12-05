@@ -22,23 +22,25 @@ import React, { useMemo, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  CANONICAL_CATEGORIZATION_SETS,
   buildCategorizationDiagnostics,
   buildCategorizationMap,
+  type CategorizationDiagnostics,
+  type CategorizationMap,
+} from '@learning-hub/core/categorization'
+import {
+  CANONICAL_CATEGORIZATION_SETS,
   evaluateCategorizationSession,
   generateCategorizationDeck,
   planCategorizationStudy,
   planDiscriminatingBlock,
   type CategorizationDeck,
-  type CategorizationDiagnostics,
   type CategorizationEvaluation,
-  type CategorizationMap,
   type CategorizationSubmissionInput,
   type Category,
   type CategorySet,
   type DiscriminatingTrialPlan,
   type StudyPlan,
-} from '@learning-hub/core'
+} from '@learning-hub/core/prototype-exemplar'
 import type { StoredPrototypeExemplarSession } from '@learning-hub/db'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton, Tabs } from '@/ui'

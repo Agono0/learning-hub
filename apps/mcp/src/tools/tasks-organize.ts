@@ -5,7 +5,7 @@
  * `{ ok: false, error }`.
  */
 import { z } from 'zod'
-import { TaskDomainError, dayKeySchema } from '@learning-hub/core'
+import { TaskDomainError, dayKeySchema } from '@learning-hub/core/tasks'
 import {
   archiveTaskProjectRow,
   createCounterRow,

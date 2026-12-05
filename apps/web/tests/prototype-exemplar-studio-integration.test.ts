@@ -21,7 +21,7 @@ import {
   planCategorizationStudy,
   type CategorizationSubmission,
   type StudyPlanSession,
-} from '@learning-hub/core'
+} from '@learning-hub/core/prototype-exemplar'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

@@ -12,7 +12,7 @@
 import React from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, RotateCcw } from 'lucide-react'
-import type { ArchiveTier } from '@learning-hub/core'
+import { ArchiveTier } from '@learning-hub/core/tasks'
 import { apiGet, apiSend } from '@/lib/transport'
 import { loadFailureText } from '@/lib/load-failure'
 import { Badge, Button, EmptyState } from '@/ui'

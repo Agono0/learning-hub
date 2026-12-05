@@ -24,7 +24,7 @@ import {
   suggestAt,
   type ShortSyntaxSuggestion,
   type ShortSyntaxTokenKind,
-} from '@learning-hub/core'
+} from '@learning-hub/core/tasks'
 import { apiSend } from '@/lib/transport'
 import { Badge, Button, TextField } from '@/ui'
 

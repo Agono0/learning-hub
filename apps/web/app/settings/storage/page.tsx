@@ -20,14 +20,13 @@ import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import { Trash2, Upload } from 'lucide-react'
+import { formatNumber, type Scene } from '@learning-hub/core'
 import {
   fallbackMixerForPackRemoval,
-  formatNumber,
   packStorageSummary,
   type InstalledPackRecord,
   type PackImportReport,
-  type Scene,
-} from '@learning-hub/core'
+} from '@learning-hub/core/audio'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Button } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'

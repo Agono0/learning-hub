@@ -28,7 +28,7 @@ import {
   BIRD_TYPICALITY_SET,
   evaluateCategorizationSession,
   type CategorizationSubmission,
-} from '@learning-hub/core'
+} from '@learning-hub/core/prototype-exemplar'
 import { ownerHeaders } from './helpers/principal'
 import { OwnerRequest as Request } from './helpers/principal'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'pe-parity-')), 'db.sqlite')

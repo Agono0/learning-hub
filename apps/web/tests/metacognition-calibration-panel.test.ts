@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
-import { createTranslator, evaluateMetacognitiveCalibrationProfile } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core'
+import { evaluateMetacognitiveCalibrationProfile } from '@learning-hub/core/metacognition'
 import {
   MIN_CALIBRATION_SAMPLE,
   calibrationViewState,

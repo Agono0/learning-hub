@@ -13,7 +13,7 @@ import {
   type CalibratedCollaborativeDeck,
   type TransactiveAct,
   type KingQuestionStem,
-} from '@learning-hub/core'
+} from '@learning-hub/core/collaborative'
 import { apiSend } from '@/lib/transport'
 import { Panel } from '../ui/Panel'
 import { Button } from '../ui/Button'

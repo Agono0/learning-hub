@@ -17,14 +17,14 @@ import {
   withTransaction,
   applySkillResponse,
 } from '@learning-hub/db'
+import { outcomeFrom } from '@learning-hub/core'
 import {
   buildMockExam,
   examCountdownPlan,
   gradeMockAnswer,
-  outcomeFrom,
   publicMockExam,
   type MockCard,
-} from '@learning-hub/core'
+} from '@learning-hub/core/curriculum'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -14,13 +14,8 @@
  * the note above the list says so.
  */
 import { useCallback, useEffect, useState } from 'react'
-import type {
-  DiscoveredPeer,
-  DiscoveryController,
-  DiscoveryState,
-  LanSessionHost,
-  StartedSession,
-} from '@learning-hub/core'
+import { LanSessionHost, StartedSession } from '@learning-hub/core'
+import { DiscoveredPeer, DiscoveryController, DiscoveryState } from '@learning-hub/core/discovery'
 import { Radar } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, Toggle } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'

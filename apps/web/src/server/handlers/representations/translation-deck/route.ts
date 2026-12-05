@@ -11,12 +11,11 @@
 import { eq, inArray } from 'drizzle-orm'
 import { z } from 'zod'
 import { db, cards, decks, withTransaction } from '@learning-hub/db'
+import { eventBus, validateCardContent } from '@learning-hub/core'
 import {
   CALIBRATED_REPRESENTATIONAL_PROBLEMS,
-  eventBus,
   generateFSRSTranslationDeck,
-  validateCardContent,
-} from '@learning-hub/core'
+} from '@learning-hub/core/representation'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

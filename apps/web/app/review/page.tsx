@@ -53,13 +53,13 @@ import {
 } from '@/platform/haptics'
 import {
   applyMistake,
-  evaluateMetacognitiveProfile,
-  evaluateSpokenAnswer,
   initialEnergy,
   MAX_ENERGY,
   stepsToShow,
   workedExampleFade,
 } from '@learning-hub/core'
+import { evaluateSpokenAnswer } from '@learning-hub/core/audio'
+import { evaluateMetacognitiveProfile } from '@learning-hub/core/metacognition'
 import {
   DEFAULT_SR_CRITERION,
   initialSrState,
@@ -76,7 +76,16 @@ import { ExercisePractice, type PracticeResponse } from '@/ui/exercises'
 import { CognitiveLoadMeter } from '@/ui/CognitiveLoadMeter'
 import { MetacognitionRadar } from '@/ui/MetacognitionRadar'
 import { MetacognitiveCalibrationCard } from '@/ui/MetacognitiveCalibrationCard'
-import { Button, EmptyState, InkPad, PageHeader, SelectField, LoadFailure, Skeleton, useAnnounce } from '@/ui'
+import {
+  Button,
+  EmptyState,
+  InkPad,
+  PageHeader,
+  SelectField,
+  LoadFailure,
+  Skeleton,
+  useAnnounce,
+} from '@/ui'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
 import { CardExplanation } from '@/components/cards/CardExplanation'
 import { resolveReviewKey, REVIEW_KEY_ROWS } from './keymap'
