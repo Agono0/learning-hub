@@ -513,11 +513,11 @@ const WORD_FORMATS = new Set(['basic', 'cloze', 'typein', 'grammar', 'matching']
  * a session with nothing recognisable reports `unknown` — which interleaves, because the overall
  * effect favours interleaving.
  */
-function materialOf(rows: { format?: string | null }[]): TeachingMaterial {
+function materialOf(rows: { type?: string | null }[]): TeachingMaterial {
   let words = 0
   let problems = 0
   for (const row of rows) {
-    const format = row.format ?? ''
+    const format = row.type ?? ''
     if (WORD_FORMATS.has(format)) words += 1
     else if (format) problems += 1
   }
