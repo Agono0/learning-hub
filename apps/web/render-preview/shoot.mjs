@@ -32,6 +32,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright'
 import { PRESETS } from './presets.mjs'
+import { lintPreset, readRecordedCalls, unbackedWrites } from './write-proofs.mjs'
 
 const here = import.meta.dirname
 
@@ -200,11 +201,15 @@ async function shootOne(browser, job, preset, state, size, theme) {
       afterFailure = `afterShot: ${String(error).split('\n')[0]}`
     }
   }
+  // The requests the page sent, read before the page goes away: a write a preset claims is asserted
+  // against these (write-proofs.mjs), not against what the page drew.
+  const recorded = await page.evaluate(readRecordedCalls).catch(() => null)
   await context.close()
 
   const failures = []
   if (pageErrors.length) failures.push(...pageErrors)
   if (afterFailure) failures.push(afterFailure)
+  failures.push(...unbackedWrites(preset, state.label, recorded))
   if (probe.overflow > 1) failures.push(`sideways scroll: ${probe.overflow}px`)
   if (preset.check) failures.push(...((await preset.check(probe, ctx)) || []))
 
@@ -264,6 +269,10 @@ async function runJob(job, preset = {}) {
 function presetJob(name, overrides = {}) {
   const preset = PRESETS[name]
   if (!preset) throw new Error(`unknown preset ${name}; see --list`)
+  // A preset that writes has to say which requests it asserts (write-proofs.mjs); one that does not
+  // is refused before it shoots anything, rather than passing on what the page drew.
+  const unasserted = lintPreset(name, preset)
+  if (unasserted.length) throw new Error(`write-proof rule: ${unasserted.join('; ')}`)
   const job = { ...DEFAULTS, ...preset, ...overrides, name0: name }
   job.states = (preset.states || DEFAULTS.states).map((state) =>
     typeof state === 'string' ? { label: state } : state,

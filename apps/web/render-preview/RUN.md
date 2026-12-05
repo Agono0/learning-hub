@@ -185,6 +185,36 @@ untranslated `s6ak.` keys, controls under 44px tall and overflowing elements.
 - `seed-book.ts` — seeds a book + two unplaceable marks into a throwaway `LEARNING_HUB_DB`
   (`npm run db:push`, `npm run db:seed`, then `LEARNING_HUB_DB=/tmp/x.db npx tsx render-preview/seed-book.ts`).
 
+## What a shot may claim about a write
+
+A picture taken after a click proves the page drew something. It does not prove the write happened.
+Whether a request went out, and what it carried, is the only thing every stub can back, so a preset
+that presses a write control or checks for "saved", "applied", "deleted", "added" or "accepted" must
+declare the requests it asserts (`write-proofs.mjs`):
+
+```js
+writes: [{ state: 'delete', method: 'POST', path: '/api/cards/bulk',
+           where: (body) => body.mode === 'apply' && body.action?.action === 'delete' }]
+```
+
+`shoot.mjs` reads the page's recorded requests after the shot and fails the run when a declared write
+was never sent, was refused (400 or above) or did not match `where`. A preset with a write control and
+no `writes` is refused before it shoots; one that makes no write claim says `readOnly: true`.
+
+Say in a report only what the stub behind it can back:
+
+| the fixture behind the page      | the run can claim                                                              |
+| -------------------------------- | ------------------------------------------------------------------------------ |
+| answers every request one body   | the page rendered. Nothing about any request                                   |
+| records requests, holds no state | "the page sent `POST /api/x` with this body". Not that anything changed        |
+| records and holds state          | the above, and "the next read showed the change" for the collections it holds  |
+
+The two sweep transports follow this. `stub-transport-full` holds `POST` (append), `PATCH`/`PUT` (merge
+by id) and `DELETE` (remove) and records every call; a write for an id it does not hold is a 404 and an
+upload is a 501. `stub-transport-lenient` answers reads with a placeholder but records and refuses
+every write with a 501, so a placeholder can no longer stand in for a save. Both expose
+`globalThis.__sweepServer.calls()`. A fixture of your own exposes its log as `window.__harnessCalls`.
+
 ## Limits worth knowing
 
 - No HTTP layer is exercised: the transport stub means a broken handler, a missing capability check or
