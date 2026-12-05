@@ -4,6 +4,11 @@
  * A flat catalog template may contain `{name}` placeholders and ICU-style
  * plural blocks: `{n, plural, one {# item} other {# items}}`. `#` stands for
  * the counted number. No dependency: categories come from Intl.PluralRules.
+ *
+ * A `#` that begins a placeholder (`#{tag}`) is not a count and is left alone:
+ * substituting it would turn a tag into a number, silently. ICU's apostrophe
+ * quoting is not implemented here, so `'#'` does not print a hash; a literal
+ * hash inside a plural case has to stay outside the block instead.
  */
 import { isolate } from './isolate'
 
@@ -150,15 +155,22 @@ function render(
 ): string {
   const iso = (text: string): string => (isolateValues ? isolate(text) : text)
   let out = ''
-  for (const piece of pieces) {
+  for (const [index, piece] of pieces.entries()) {
     if (piece.kind === 'text') {
+      // A `#` that begins a placeholder (`#{tag}`) is a literal hash, not the count. The parser
+      // splits that into a text piece ending in `#` followed by an argument piece, so the one to
+      // protect is the trailing hash of a text piece whose neighbour is an argument.
+      const startsPlaceholder = pieces[index + 1]?.kind === 'arg' && piece.text.endsWith('#')
+      const text = startsPlaceholder ? `${piece.text.slice(0, -1)}\u0000` : piece.text
       out +=
         counted === undefined
           ? piece.text
-          : piece.text.replace(
-              /#/g,
-              iso(write ? write(counted) : formatNumber(counted, locale, undefined, numerals)),
-            )
+          : text
+              .replace(
+                /#/g,
+                iso(write ? write(counted) : formatNumber(counted, locale, undefined, numerals)),
+              )
+              .replace(/\u0000/g, '#')
     } else if (piece.kind === 'arg') {
       const value = params[piece.name]
       if (value === undefined) out += piece.raw
