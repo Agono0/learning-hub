@@ -457,10 +457,16 @@ export function publicMockExam(exam: MockExam): PublicMockExam {
   return {
     ...exam,
     questions: exam.questions.map((question) => {
-      const copy = { ...question } as MockQuestion & { answers?: string[]; correctIndex?: number }
-      delete copy.answers
-      delete copy.correctIndex
-      return copy as PublicMockQuestion
+      // Rest-spread drops the grading keys without a `delete` on a required property.
+      const {
+        answers: _answers,
+        correctIndex: _correctIndex,
+        ...rest
+      } = question as MockQuestion & {
+        answers?: string[]
+        correctIndex?: number
+      }
+      return rest as PublicMockQuestion
     }),
   }
 }
