@@ -86,7 +86,6 @@ export function SettingsStateShell() {
   const tRef = useRef(t)
   tRef.current = t
   const snapshot = useRef<Record<string, SettingValue>>({})
-  const quiet = useRef(false)
   const ledger = useRef<Map<string, SettingWrite>>(new Map())
   const baseline = useRef<Record<string, SettingValue>>({})
   const [message, setMessage] = useState('')
@@ -100,12 +99,7 @@ export function SettingsStateShell() {
 
   /** Writes without announcing it as a reader's own change; the caller says what happened. */
   const writeQuietly = useCallback((id: string, value: SettingValue) => {
-    quiet.current = true
-    try {
-      writeStoredSetting(id, value)
-    } finally {
-      quiet.current = false
-    }
+    writeStoredSetting(id, value, { quiet: true })
     snapshot.current[id] = readStoredSetting(id)
   }, [])
 
@@ -123,13 +117,16 @@ export function SettingsStateShell() {
   // A change made on this screen.
   useEffect(() => {
     const onChange = (event: Event) => {
-      const id = (event as CustomEvent<{ id: string }>).detail?.id
+      const detail = (event as CustomEvent<{ id: string; quiet?: boolean }>).detail
+      const id = detail?.id
       const def = id ? SETTINGS_REGISTRY.get(id) : undefined
       if (!id || !def) return
       const previous = snapshot.current[id] ?? def.default
       const next = readStoredSetting(id)
       snapshot.current[id] = next
-      if (quiet.current || sameValue(previous, next)) return
+      // A quiet write belongs to a batch the caller announces itself. Speaking for each one would
+      // bury that single sentence under one announcement per row.
+      if (detail?.quiet || sameValue(previous, next)) return
       const text = tRef.current
       const at = Date.now()
       const announcement = changeAnnouncement({
