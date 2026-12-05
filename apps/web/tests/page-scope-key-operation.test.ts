@@ -183,17 +183,10 @@ describe('the guard itself: the declared need cannot lower the operation', () =>
     ).not.toThrow()
   })
 
-  it('TEMPORARY allowance: keys are judged on sharing, publish and settings routes as before need was required', () => {
+  it('a write-only key is refused on sharing, publish and settings routes', () => {
     for (const need of ['sharing.invite', 'sharing.publish', 'settings.workspace'] as const) {
-      // Same as before: a page:write key reaches them, a page:read key still cannot write.
       expect(() =>
         PAGES.requirePageAccess(principalFor(['page:write']), workspaceId, null, need, WRITE),
-      ).not.toThrow()
-      expect(() =>
-        PAGES.requirePageAccess(principalFor(['page:read']), workspaceId, null, need, READ),
-      ).not.toThrow()
-      expect(() =>
-        PAGES.requirePageAccess(principalFor(['page:read']), workspaceId, null, need, WRITE),
       ).toThrow()
     }
   })
