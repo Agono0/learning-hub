@@ -453,4 +453,34 @@ export const en: Record<string, string> = {
     'Formulate the integrated rule coordinating both opposing forces...',
   'studios.cscri.transferLabel': 'Transfer Application Solution',
   'studios.cscri.transferPlaceholder': 'Explain the transfer application in your own words...',
+
+  // ---- Complex-problem-solving and self-regulated-learning studios ----
+  'studios.cps.title': 'Dietrich Dörner Complex Problem Solving (CPS) Micro-World Studio',
+  'studios.cps.groundingOpen': 'Grounded in Dörner (1996',
+  'studios.cps.groundingRest':
+    ') and Jens Rasmussen (1983 SRK framework). Manage complex dynamic systems with delayed non-linear side effects, avoiding ballistic action, thematic vagabonding, and repair-service traps.',
+  'studios.cps.remediation': 'Dörner Remediation Principle:',
+  'studios.cps.params':
+    'Observable parameters monitored across decision cycles. Breaching critical bounds triggers immediate systemic collapse.',
+  'studios.cps.interventions':
+    'Interventions have direct primary impacts and trigger delayed second-order side effects that cascade across subsequent cycles.',
+  'studios.cps.noCascades':
+    'No delayed cascades currently queued. Future policy side-effects will appear here.',
+  'studios.cps.advanceHint':
+    'Advance a decision cycle to inspect execution and delayed cascade resolution.',
+  'studios.cps.deckTitle': 'Dörner Practice Deck (FSRS-6)',
+  'studios.cps.deckNote':
+    'Converts micro-world failures and systemic insights into calibrated FSRS spaced repetition cards.',
+  'studios.srl.weiner':
+    'Weiner (1985, 1986): Causal attribution determines subsequent self-efficacy, affective persistence, and adaptive strategy revision.',
+  'studios.srl.copes': 'Self-Evaluation against COPES Standard:',
+  'studios.srl.attribution': 'Select Your Causal Attribution for Session Impasses:',
+  'studios.srl.adaptive': 'Adaptive Strategic Inference for Next Learning Cycle (Zimmerman 2002):',
+  'studios.srl.prompts':
+    'Metacognitive regulatory prompts to consolidate closed-loop self-regulation into automatic habits.',
+  'studios.srl.resetSession': 'Reset session',
+  'studios.srl.proximalPlaceholder':
+    'Formulate a specific, measurable proximal target for this study session...',
+  'studios.srl.adaptationPlaceholder':
+    'Detail the exact tactical adaptation you will apply in the next Forethought phase...',
 }

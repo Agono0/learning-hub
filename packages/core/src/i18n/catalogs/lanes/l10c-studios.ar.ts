@@ -431,4 +431,32 @@ export const ar: Record<string, string> = {
   'studios.cscri.jointPlaceholder': 'صُغ القاعدة المتكاملة التي تنسّق بين القوتين المتعارضتين...',
   'studios.cscri.transferLabel': 'حل تطبيق النقل',
   'studios.cscri.transferPlaceholder': 'اشرح تطبيق النقل بكلماتك...',
+
+  // ---- Complex-problem-solving and self-regulated-learning studios ----
+  'studios.cps.title': 'استوديو العالم المصغّر لحل المشكلات المعقّدة ⁨(Dörner)⁩',
+  'studios.cps.groundingOpen': 'استنادًا إلى ⁨Dörner⁩ (1996',
+  'studios.cps.groundingRest':
+    ') و⁨Jens Rasmussen⁩ (إطار ⁨SRK⁩ 1983). أدِر أنظمة ديناميكية معقّدة بآثار جانبية غير خطية مؤجلة، متجنّبًا الفعل القذفي والتشرّد الموضوعي وأفخاخ خدمة الإصلاح.',
+  'studios.cps.remediation': 'مبدأ المعالجة عند ⁨Dörner⁩:',
+  'studios.cps.params':
+    'معاملات قابلة للملاحظة تُراقَب عبر دورات القرار. تجاوز الحدود الحرجة يسبّب انهيارًا نظاميًا فوريًا.',
+  'studios.cps.interventions':
+    'للتدخّلات آثار أولية مباشرة، وهي تطلق آثارًا جانبية من الدرجة الثانية مؤجلة تنتشر عبر الدورات التالية.',
+  'studios.cps.noCascades':
+    'لا توجد سلاسل مؤجلة في الانتظار الآن. ستظهر الآثار الجانبية المستقبلية للسياسات هنا.',
+  'studios.cps.advanceHint': 'تقدّم بدورة قرار لفحص التنفيذ وحلّ السلاسل المؤجلة.',
+  'studios.cps.deckTitle': 'حزمة تدريب ⁨Dörner⁩ ⁨(FSRS-6)⁩',
+  'studios.cps.deckNote':
+    'يحوّل إخفاقات العالم المصغّر والاستبصارات النظامية إلى بطاقات تكرار متباعد ⁨FSRS⁩ معايَرة.',
+  'studios.srl.weiner':
+    '⁨Weiner (1985, 1986)⁩: يُحدّد الإسناد السببي الكفاءة الذاتية اللاحقة، والثبات الوجداني، ومراجعة الاستراتيجية التكيفية.',
+  'studios.srl.copes': 'التقييم الذاتي مقابل معيار ⁨COPES⁩:',
+  'studios.srl.attribution': 'اختر إسنادك السببي لمآزق الجلسة:',
+  'studios.srl.adaptive': 'الاستدلال الاستراتيجي التكيفي لدورة التعلّم التالية ⁨(Zimmerman 2002)⁩:',
+  'studios.srl.prompts': 'مطالبات تنظيمية فوق-معرفية لترسيخ التنظيم الذاتي المغلق كعادات تلقائية.',
+  'studios.srl.resetSession': 'أعد ضبط الجلسة',
+  'studios.srl.proximalPlaceholder':
+    'صُغ هدفًا قريبًا محدّدًا وقابلًا للقياس لهذه الجلسة الدراسية...',
+  'studios.srl.adaptationPlaceholder':
+    'فصّل التكيّف التكتيكي الدقيق الذي ستطبّقه في مرحلة التمهيد التالية...',
 }
