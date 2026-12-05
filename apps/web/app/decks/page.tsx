@@ -60,9 +60,9 @@ import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend, apiUpload } from '@/lib/transport'
 import {
   Button,
-  Callout,
   IconButton,
   LeitnerProgression,
+  LoadFailure,
   Menu,
   PageHeader,
   SelectField,
@@ -413,14 +413,11 @@ export default function DecksPage() {
     return (
       <div className="space-y-4">
         <PageHeader title={t('l7.decks.title')} />
-        <Callout tone="danger" title={t('l7.decks.loadError')}>
-          <div className="mt-1 flex items-center gap-3">
-            <span>{(decks.error as Error).message}</span>
-            <Button variant="secondary" onClick={() => void decks.refetch()}>
-              {t('l7.decks.retry')}
-            </Button>
-          </div>
-        </Callout>
+        <LoadFailure
+          error={decks.error}
+          what={t('l7.decks.title')}
+          onRetry={() => void decks.refetch()}
+        />
       </div>
     )
   }

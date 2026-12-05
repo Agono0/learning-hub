@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query'
 import { BarChart3, Route, Target } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { InsightsSection } from '@/components/InsightsSection'
-import { Button, Callout, PageHeader, Skeleton } from '@/ui'
+import { LoadFailure, PageHeader, Skeleton } from '@/ui'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { MotionSurface } from '@/motion'
@@ -158,14 +158,11 @@ export default function AnalyticsPage() {
           title={t('s4.el.analytics.title')}
           subtitle={t('s4.el.analytics.subtitle')}
         />
-        <Callout tone="danger" title={t('s4.el.analytics.loadError.title')}>
-          <div className="mt-1 flex items-center gap-3">
-            <span>{(q.error as Error).message}</span>
-            <Button variant="secondary" onClick={() => void q.refetch()}>
-              {t('s4.el.shared.loadFailure.tryAgain')}
-            </Button>
-          </div>
-        </Callout>
+        <LoadFailure
+          error={q.error}
+          what={t('s4.el.analytics.title')}
+          onRetry={() => void q.refetch()}
+        />
       </div>
     )
   }
