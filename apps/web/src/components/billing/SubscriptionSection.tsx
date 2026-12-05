@@ -89,7 +89,6 @@ export function SubscriptionSection({ workspaceId }: { workspaceId?: string }) {
     onSuccess: () => {
       setResult(null)
       setNeedsProof(false)
-      setPending(null)
       void query.refetch()
     },
     onError: (error: unknown) => {

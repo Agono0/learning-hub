@@ -41,7 +41,6 @@ registerLaneCatalogs({
   's4-ar-leftovers': en_s4_ar_leftovers,
   's4-ar-studios': en_s4_ar_studios,
 })
-import './audio-commute-lane-catalogs'
 
 interface AudioCue {
   cardId: number
