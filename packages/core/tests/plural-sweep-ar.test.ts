@@ -256,6 +256,13 @@ const SWEPT = [
   'planner.day.energyNeeds',
   'planner.day.energyUnplaced',
   'planner.day.windowDeferred',
+  'designerPanels.a11y.advisory',
+  'designerPanels.a11y.blocking',
+  'designerPanels.history.queue',
+  'designerPanels.lint.errors',
+  'designerPanels.lint.repaired',
+  'designerPanels.lint.warnings',
+  'designerPanels.print.pages',
 ]
 
 const arabic = (key: string): string => {
@@ -403,5 +410,42 @@ describe('swept Arabic count messages', () => {
     expect(say('planner.day.windowDeferred', 2)).toBe('انتقل عنصران إلى 7')
     expect(say('planner.day.windowDeferred', 11)).toBe('انتقل 11 عنصرًا إلى 7')
     expect(say('planner.day.windowDeferred', 100)).toBe('انتقل 100 عنصر إلى 7')
+  })
+  it('agrees the noun in the designer panels lane', () => {
+    expect(say('designerPanels.a11y.blocking', 0)).toBe('لا مشكلات حاجزة')
+    expect(say('designerPanels.a11y.blocking', 1)).toBe('مشكلة حاجزة واحدة')
+    expect(say('designerPanels.a11y.blocking', 2)).toBe('مشكلتان حاجزتان')
+    expect(say('designerPanels.a11y.blocking', 3)).toBe('3 مشكلات حاجزة')
+    expect(say('designerPanels.a11y.blocking', 11)).toBe('11 مشكلةً حاجزةً')
+    expect(say('designerPanels.a11y.blocking', 100)).toBe('100 مشكلة حاجزة')
+    expect(say('designerPanels.a11y.advisory', 0)).toBe('لا مشكلات استشارية')
+    expect(say('designerPanels.a11y.advisory', 2)).toBe('مشكلتان استشاريتان')
+    expect(say('designerPanels.a11y.advisory', 11)).toBe('11 مشكلةً استشاريةً')
+    expect(say('designerPanels.a11y.advisory', 100)).toBe('100 مشكلة استشارية')
+    expect(say('designerPanels.lint.errors', 0)).toBe('لا أخطاء')
+    expect(say('designerPanels.lint.errors', 1)).toBe('خطأ واحد')
+    expect(say('designerPanels.lint.errors', 2)).toBe('خطآن')
+    expect(say('designerPanels.lint.errors', 11)).toBe('11 خطأً')
+    expect(say('designerPanels.lint.errors', 100)).toBe('100 خطأ')
+    expect(say('designerPanels.lint.warnings', 0)).toBe('لا تنبيهات')
+    expect(say('designerPanels.lint.warnings', 2)).toBe('تنبيهان')
+    expect(say('designerPanels.lint.warnings', 11)).toBe('11 تنبيهًا')
+    expect(say('designerPanels.lint.warnings', 100)).toBe('100 تنبيه')
+    expect(say('designerPanels.lint.repaired', 0)).toBe('لم يُصلح أي عنصر')
+    expect(say('designerPanels.lint.repaired', 1)).toBe('أُصلح عنصر واحد')
+    expect(say('designerPanels.lint.repaired', 2)).toBe('أُصلح عنصران')
+    expect(say('designerPanels.lint.repaired', 11)).toBe('أُصلح 11 عنصرًا')
+    expect(say('designerPanels.lint.repaired', 100)).toBe('أُصلح 100 عنصر')
+    expect(say('designerPanels.history.queue', 0)).toBe('لا عناصر في انتظار الإرسال')
+    expect(say('designerPanels.history.queue', 1)).toBe('عنصر واحد في انتظار الإرسال')
+    expect(say('designerPanels.history.queue', 2)).toBe('عنصران في انتظار الإرسال')
+    expect(say('designerPanels.history.queue', 11)).toBe('11 عنصرًا في انتظار الإرسال')
+    expect(say('designerPanels.history.queue', 100)).toBe('100 عنصر في انتظار الإرسال')
+    expect(say('designerPanels.print.pages', 0)).toBe('لا صفحات')
+    expect(say('designerPanels.print.pages', 1)).toBe('صفحة واحدة')
+    expect(say('designerPanels.print.pages', 2)).toBe('صفحتان')
+    expect(say('designerPanels.print.pages', 3)).toBe('3 صفحات')
+    expect(say('designerPanels.print.pages', 11)).toBe('11 صفحةً')
+    expect(say('designerPanels.print.pages', 100)).toBe('100 صفحة')
   })
 })
