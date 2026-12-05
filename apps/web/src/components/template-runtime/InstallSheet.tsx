@@ -59,6 +59,8 @@ export function InstallSheet({
   }, [])
   const canInstall = level !== 'view' && status !== 'duplicate'
 
+  // Inline, not modal: the sheet renders where the template was chosen and the page behind it stays
+  // usable, so it is a non-modal dialog and says so.
   return (
     <FocusTrap
       as="section"
@@ -69,7 +71,6 @@ export function InstallSheet({
       }}
       tabIndex={-1}
       role="dialog"
-      aria-modal="true"
       aria-labelledby={headingId}
       aria-busy={busy}
       data-testid="install-sheet"
