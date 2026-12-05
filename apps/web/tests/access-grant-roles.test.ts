@@ -125,4 +125,57 @@ describe('POST /api/pages/[id]/access-requests/[requestId]/decide', () => {
     )
     expect(allowed.status).toBe(201)
   })
+
+  it('stops an editor from approving a request above their own role', async () => {
+    const owner = (path: string, method = 'GET', body?: unknown) =>
+      new Request(`http://localhost/api/${path}`, {
+        method,
+        headers: {
+          ...ownerHeaders(),
+          ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      })
+    const { workspace } = await (
+      await workspaces.POST(owner('workspaces', 'POST', { action: 'create', name: 'Ceiling' }))
+    ).json()
+    const workspaceId = workspace.id as string
+    const s = `workspaceId=${workspaceId}`
+    const pageId = (await (await pages.POST(owner(`pages?${s}`, 'POST', { title: 'C' }))).json())
+      .page.id as string
+    const editorId = 'actor-ceiling-editor'
+    addPageWorkspaceMember({ workspaceId, principalId: editorId, role: 'editor' })
+    const token = issueMemberSession({ workspaceId, principalId: editorId }).token
+    const editor = (path: string, method: string, body: unknown) =>
+      new Request(`http://localhost/api/${path}`, {
+        method,
+        headers: {
+          cookie: `lh_session=${encodeURIComponent(token)}`,
+          host: 'localhost',
+          'sec-fetch-site': 'same-origin',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      })
+    const requestId = (
+      await (
+        await requests.POST(
+          owner(`pages/${pageId}/access-requests?${s}`, 'POST', { level: 'view' }),
+          ctx({ id: pageId }),
+        )
+      ).json()
+    ).request.id as string
+    const path = `pages/${pageId}/access-requests/${requestId}/decide?${s}`
+    const params = { id: pageId, requestId }
+    const tooHigh = await decide.POST(
+      editor(path, 'POST', { approve: true, level: 'full' }),
+      ctx(params),
+    )
+    expect(tooHigh.status).toBe(403)
+    const atOwn = await decide.POST(
+      editor(path, 'POST', { approve: true, level: 'edit' }),
+      ctx(params),
+    )
+    expect(atOwn.status).toBe(200)
+  })
 })
