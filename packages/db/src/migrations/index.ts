@@ -133,6 +133,8 @@ import { linkCardTargetsMigration } from './712-link-card-targets'
 import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
+import { accountDeletionMigration } from './723-account-deletion'
+import { courseOwnerMigration } from './726-course-owner'
 import { partyRaidsWorkspaceMigration } from './718-party-raids-workspace'
 import { inviteAcceptedIdentityMigration } from './725-invite-accepted-identity'
 import { sourceTrashWorkspaceMigration } from './728-source-trash-workspace'
@@ -1014,9 +1016,14 @@ export const MIGRATIONS: readonly Migration[] = [
   sourcesWorkspaceMigration,
   // The workspace a party raid belongs to. Number 718 (provisional): one defaulted column on `party_raids`.
   partyRaidsWorkspaceMigration,
+  // Account deletion: requests, runs, pauses and the audit row (spec 22.17). Number 723,
+  // provisional: the lanes in flight took 717 to 722.
+  accountDeletionMigration,
   // Who accepted a workspace invite, from what the server knew (issue #3934). Number 725, provisional:
   // three nullable columns and a backfill that marks what it cannot resolve instead of guessing.
   inviteAcceptedIdentityMigration,
+  // Course owner for the deletion pause. Number 726, provisional, after 723.
+  courseOwnerMigration,
   // The workspace a trashed source belonged to. Number 728: one defaulted, indexed column on
   // `source_trash`, backfilled from the snapshot where the snapshot carries the value. It exists so
   // a trash listing filters on a column instead of reading `snapshot.source.workspace_id`.
