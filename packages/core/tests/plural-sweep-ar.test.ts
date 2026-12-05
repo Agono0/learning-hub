@@ -424,6 +424,14 @@ const SWEPT = [
   'settings.fsrs.msg.rescheduled',
   'settings.fsrs.msg.personalizedRescheduled',
   'dash.loop.pastTarget',
+  // batch 6 of the count transform: the base catalog (ar.ts).
+  'breathing.minutesValue',
+  'database.xlsx.warn.error_cell',
+  'database.xlsx.warn.merged',
+  'database.xlsx.warn.fake_leap_day',
+  'database.importNew.warnings',
+  'habits.insights.repair',
+  'habits.practice.removed',
 ]
 
 const arabic = (key: string): string => {
@@ -782,6 +790,30 @@ describe('swept Arabic count messages', () => {
       expect(say('settings.fsrs.msg.personalizedRescheduled', 1)).toBe(' وأُعيدت جدولة بطاقة واحدة')
       expect(say('dash.loop.pastTarget', 2)).toBe('مراجعتان اليوم، تجاوزت الهدف وهو 7')
       expect(say('dash.loop.pastTarget', 3)).toBe('3 مراجعات اليوم، تجاوزت الهدف وهو 7')
+    })
+  })
+  describe('batch 6: the base catalog', () => {
+    it('agrees the noun in the base catalog messages', () => {
+      expect(say('breathing.minutesValue', 1)).toBe('دقيقة واحدة')
+      expect(say('breathing.minutesValue', 2)).toBe('دقيقتان')
+      expect(say('breathing.minutesValue', 15)).toBe('15 دقيقة')
+      expect(say('database.xlsx.warn.error_cell', 2)).toBe('تُركت خليتان فيهما أخطاء Excel فارغة.')
+      expect(say('database.xlsx.warn.error_cell', 0)).toBe('لم تُترك أي خلية فيها أخطاء Excel.')
+      expect(say('database.xlsx.warn.merged', 1)).toBe(
+        'أُلغي دمج نطاق واحد: تبقى القيمة في الخلية العلوية اليسرى.',
+      )
+      expect(say('database.xlsx.warn.merged', 0)).toBe('لم يُلغَ دمج أي نطاق.')
+      expect(say('database.importNew.warnings', 0)).toBe(
+        'لا ملاحظات: بعض الإعدادات أشارت إلى عناصر غير موجودة وأُسقطت.',
+      )
+      expect(say('database.xlsx.warn.fake_leap_day', 2)).toBe(
+        'خليتان تحملان 29 فبراير 1900، وهو تاريخ اخترعه Excel. استُوردتا كرقمين.',
+      )
+      expect(say('habits.insights.repair', 2)).toBe('إصلاح يومين فائتين')
+      expect(say('habits.insights.repair', 11)).toBe('إصلاح 11 يومًا فائتًا')
+      expect(say('habits.practice.removed', 1)).toBe(
+        'أُزيلت مراسي الصلاة من عادة واحدة. العادات وسجلها باقية.',
+      )
     })
   })
 })
