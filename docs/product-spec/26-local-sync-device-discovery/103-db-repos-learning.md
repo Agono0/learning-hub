@@ -1,5 +1,7 @@
 # Database repositories: ideas, goals, reading, study sessions, stats
 
+**Status:** reachable - `packages/db/src/repos/goals.ts` exists and the import graph reaches it; `packages/db/tests/natural-key-goals-commitments.test.ts` imports it; not driven in a browser.
+
 Grounded in `packages/db/src/repos/{ideas,goals,reading,study-session,stats}.ts` (headers and interfaces read this session).
 
 ### DISC-394 Ideas incubator repository

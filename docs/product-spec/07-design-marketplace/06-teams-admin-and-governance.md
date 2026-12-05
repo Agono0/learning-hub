@@ -1,5 +1,7 @@
 # 07.06 Design marketplace: teams, admin and governance
 
+**Status:** reachable - `apps/web/app/online/page.tsx` exists and the import graph reaches it; `packages/core/tests/design-systems-policy.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/worker/src/index.ts` (library routes), `packages/core/src/permissions/index.ts` (device permission catalog only, no roles) and `packages/core/src/share/index.ts` (share envelope). Entries below are our design unless a Sources line says otherwise.
 
 ### MKT-500 Private design library for a team

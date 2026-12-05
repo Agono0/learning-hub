@@ -1,5 +1,7 @@
 # Platform: online proxy and reading root routes
 
+**Status:** reachable - `apps/web/src/server/handlers/online/library/route.ts` exists and the import graph reaches it; `apps/web/tests/reading-route-shims.test.ts` imports it; not driven in a browser.
+
 Grounded in `apps/web/src/server/handlers/{online/library,online/raids,online/rooms,palace,reading}/route.ts` (read this session).
 
 ### PLAT-1570 Online library route contract

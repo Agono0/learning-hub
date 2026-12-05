@@ -1,5 +1,7 @@
 # 08.277 Ambient focus: a session while the phone's screen is being recorded
 
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The record on a phone is AMB-18001, a scene the user hears through the home's own speakers is AMB-25300, and the app's own output is `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-27700 A session while the phone's screen is being recorded

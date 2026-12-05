@@ -1,5 +1,7 @@
 # 27.48 Checking that stored ciphertext is intact
 
+**Status:** reachable - `packages/core/src/sync-crypto.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
+
 A vault can be intact and still be corrupt. These entries define the checks that find damage before a person needs the item.
 
 ### ENC-470 What an integrity check covers

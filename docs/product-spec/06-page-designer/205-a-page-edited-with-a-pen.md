@@ -1,5 +1,7 @@
 # 06.205 Page designer: a page edited with a pen
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The block kinds are DSG-8800, moving a block by keyboard is DSG-7901, and the undo step is DSG-11700.
 
 ### DSG-20500 A page edited with a pen

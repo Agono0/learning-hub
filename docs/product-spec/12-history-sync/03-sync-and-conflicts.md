@@ -1,5 +1,7 @@
 # 12.03 Sync model, devices and conflicts
 
+**Status:** reachable - `apps/web/src/components/pages/SyncStatusBar.tsx` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
+
 Baseline read at commit 37105ab: `packages/db/src/sync.ts` (`mergeBackup`, `computeRecordNaturalKey`, `pendingTombstone`, device rows, append-only table set), `packages/db/src/cloud-sync.ts` (`executeCloudSync`, providers dropbox, github, gdrive, webdav, AES-256-GCM with PBKDF2-SHA256 at 210k iterations), `packages/db/src/backup.ts` (`BACKUP_VERSION = 1`, device-local tables, `AI_ENDPOINT_COLUMNS`), and `apps/web/src/server/handlers/sync/route.ts` (actions `test`, `pull`, `push`, `sync`, device descriptor 8 to 64 characters). Today sync is a whole-snapshot merge with row-level last-write-wins, tombstones and append-only union. There is no operation log, no per-field clock, no conflict surface and no scheduled sync.
 
 ### HIS-030 What the sync model does today

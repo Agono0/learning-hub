@@ -1,5 +1,7 @@
 # Device & Sync Spec Entries - Web Lib F
 
+**Status:** reachable - `apps/web/src/lib/plugins.ts` exists and the import graph reaches it; `apps/web/tests/sp-project-bookmarks.test.ts` imports it; not driven in a browser.
+
 Device-sync lane entries for local-sync and device-discovery concerns. Batch 153, file 1 of 3: apps/web/src/lib modules (plugins, project-bookmarks, query-keys, query-params, recent-searches). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---
