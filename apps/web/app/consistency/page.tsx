@@ -11,7 +11,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
-import { Flame } from 'lucide-react'
+import { ArrowLeft, Flame } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { LoadFailure, PageHeader, Skeleton } from '@/ui'
 import { ConsistencyView, type ConsistencyReport } from '@/components/consistency/ConsistencyView'
@@ -43,7 +43,8 @@ export default function ConsistencyPage() {
           onRetry={() => void q.refetch()}
         />
         <Link href="/metrics" className="btn-ghost w-fit">
-          Metrics
+          <ArrowLeft aria-hidden className="h-4 w-4 rtl:-scale-x-100" />
+          Back to Metrics
         </Link>
       </div>
     )
