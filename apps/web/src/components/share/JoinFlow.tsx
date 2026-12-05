@@ -87,7 +87,7 @@ export function JoinFlow({
       setStage('error')
       setMessage(loadFailureText(err, 'failure.what.link'))
     }
-  }, [channelId, hostBaseUrl, inviteToken])
+  }, [channelId, hostBaseUrl, inviteToken, t.t])
 
   useEffect(() => {
     void load()

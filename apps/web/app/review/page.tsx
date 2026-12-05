@@ -962,7 +962,7 @@ function ReviewPageInner() {
         setSpeechFeedback(t('m1.review.speech.error'))
       }
     },
-    [gradeMutation],
+    [gradeMutation, t],
   )
 
   useEffect(() => {

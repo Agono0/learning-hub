@@ -676,7 +676,7 @@ export function FocusLifecycle({
         // The count, not a formatted string: the Arabic entry is an ICU plural and needs a number.
         n: Math.max(1, Math.ceil(seconds / 60)),
       }),
-    [t, locale],
+    [t],
   )
 
   const buildController = useCallback(
