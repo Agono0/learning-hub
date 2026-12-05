@@ -12,8 +12,12 @@ const SHARE_HOST = 'gist.github.com'
 const API_HOST = 'api.github.com'
 /** Gist ids are lowercase hex. */
 const GIST_ID = /^[0-9a-f]{5,64}$/
-/** A raw gist path is /<user>/<id>/raw/<ref>/<file>. */
-const RAW_PATH = /^\/[A-Za-z0-9-]+\/[0-9a-f]{5,64}\/raw\//
+/**
+ * A raw gist path is /<user>/<id>/raw/<ref>/<file>, and the bare /<user>/<id>/raw is the same file:
+ * GitHub answers it with the content itself, no redirect, which is the shape the Add Friend field
+ * suggests. Both are accepted; anything else on the raw host is not a raw gist.
+ */
+const RAW_PATH = /^\/[A-Za-z0-9-]+\/[0-9a-f]{5,64}\/raw(?:\/|$)/
 
 export function gistSource(raw: string): GistSource | null {
   let url: URL
