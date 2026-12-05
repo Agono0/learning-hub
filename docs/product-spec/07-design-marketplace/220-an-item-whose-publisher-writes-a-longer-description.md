@@ -1,5 +1,7 @@
 # 07.220 Design marketplace: an item whose publisher writes a longer description
 
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A description says what the item does in MKT-5000, an item a publisher lists with no description is MKT-14600, and a listing's record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-22000 An item whose publisher writes a longer description

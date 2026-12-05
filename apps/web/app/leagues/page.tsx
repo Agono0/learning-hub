@@ -19,6 +19,7 @@ import {
   TextField,
   Bidi,
 } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet, apiSend } from '@/lib/transport'
 import { RemoteLeaguesPanel } from '@/components/RemoteLeaguesPanel'
 
@@ -911,11 +912,14 @@ function PlayerProfilePanel({
     { achievementId: string; title: string; description: string; earnedAt: string }[]
   >([])
   const [error, setError] = useState<string | null>(null)
+  const [achievementsError, setAchievementsError] = useState<unknown>(null)
+  const [achievementsAttempt, setAchievementsAttempt] = useState(0)
 
   useEffect(() => {
     setProfile(null)
     setAchievements([])
     setError(null)
+    setAchievementsError(null)
     apiGet<{ ok: boolean; profile: PlayerProfile }>(
       `/api/leagues?view=player&slug=${encodeURIComponent(slug)}&handle=${encodeURIComponent(handle)}`,
     )
@@ -933,8 +937,8 @@ function PlayerProfilePanel({
       `/api/leagues?view=achievements&slug=${encodeURIComponent(slug)}&handle=${encodeURIComponent(handle)}`,
     )
       .then((res) => setAchievements(res.achievements))
-      .catch(() => setAchievements([]))
-  }, [slug, handle])
+      .catch((e) => setAchievementsError(e))
+  }, [slug, handle, achievementsAttempt])
 
   if (error) {
     return (
@@ -991,7 +995,13 @@ function PlayerProfilePanel({
             </div>
           )}
         </div>
-        {achievements.length > 0 && (
+        {achievementsError ? (
+          <LocalizedLoadFailure
+            error={achievementsError}
+            what="achievements"
+            onRetry={() => setAchievementsAttempt((n) => n + 1)}
+          />
+        ) : achievements.length > 0 ? (
           <div data-testid="profile-achievements">
             <p className="mb-1 text-xs text-neutral-500 dark:text-neutral-400">
               Achievements ({achievements.length})
@@ -1008,7 +1018,7 @@ function PlayerProfilePanel({
               ))}
             </div>
           </div>
-        )}
+        ) : null}
         {recentDuels.length > 0 && (
           <ul className="space-y-1" data-testid="profile-duels">
             {recentDuels.map((d) => (

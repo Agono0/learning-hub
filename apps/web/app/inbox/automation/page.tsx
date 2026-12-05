@@ -105,13 +105,13 @@ export default function InboxAutomationPage() {
     onError: (e) => setError(errorText(e instanceof Error ? e.message : '')),
   })
   const toggle = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that automation rule'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.automationRule'),
     mutationFn: (input: { patternKey: string; enabled: boolean }) =>
       apiSend('/api/capture/auto-tags', 'PATCH', input),
     onSuccess: refresh,
   })
   const remove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that automation rule'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.automationRule'),
     mutationFn: (patternKey: string) => apiSend('/api/capture/auto-tags', 'DELETE', { patternKey }),
     onSuccess: refresh,
   })

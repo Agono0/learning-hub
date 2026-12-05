@@ -1,5 +1,7 @@
 # 08.216 Ambient focus: a scene the user hears on a laptop speaker
 
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A device with no speaker is AMB-17300, a device whose speaker is louder than the setting suggests is AMB-20002, and the app's own volume is AMB-21200.
 
 ### AMB-21600 A scene the user hears on a laptop's own speaker

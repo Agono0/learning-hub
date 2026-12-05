@@ -1,5 +1,7 @@
 # 35-05 Agenda and planner boundary
 
+**Status:** reachable - `apps/web/src/server/handlers/calendar/route.ts` exists and the import graph reaches it; `packages/core/tests/agenda.test.ts` imports it; not driven in a browser.
+
 ### AGD-109 The briefing feed does not read planner state
 
 - **Parent / sub-features:** Parent: area 35. Neighbour: the planner, calendar and reminders area (folder 19, owned elsewhere, compared by content in the manifest where readable).

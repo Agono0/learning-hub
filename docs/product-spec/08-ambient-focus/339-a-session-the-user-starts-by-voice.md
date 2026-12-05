@@ -1,5 +1,7 @@
 # 08.339 Ambient focus: a session the user starts by voice
 
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session the user starts from a key press is AMB-32000, a session the user starts from the home screen is AMB-32700, and a session's own settings live in `packages/db/src/repos/focus-extras.ts`.
 
 ### AMB-33900 A session the user starts by voice

@@ -1,5 +1,7 @@
 # Network bridge, handler registry, and plugin bootstrap contracts
 
+**Status:** reachable - `apps/web/src/hub/handlers-registry.ts` exists and the import graph reaches it; `apps/web/tests/net-bridge.test.ts` imports it; not driven in a browser.
+
 Grounded in `apps/web/src/hub/net-bridge.ts`, `apps/web/src/lib/net-host.ts`, `apps/web/src/hub/handlers-registry.ts`, and `apps/web/src/lib/plugins.ts` (read this session).
 
 ### PLAT-950 Worker-side bridged fetch contract

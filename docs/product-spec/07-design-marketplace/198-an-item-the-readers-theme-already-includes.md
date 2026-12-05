@@ -1,5 +1,7 @@
 # 07.198 Design marketplace: an item the reader's theme already includes
 
+**Status:** reachable - `packages/core/src/plugin-loader.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An installed item is loaded by `packages/core/src/plugin-loader.ts` and a theme's own package format is MKT-700. A collection's own limits are MKT-1404.
 
 ### MKT-19800 An item the reader's theme already includes

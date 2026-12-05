@@ -9,6 +9,9 @@ export const en: Record<string, string> = {
   'focWeek.title': 'Weekly review',
   'focWeek.subtitle': 'Three numbers from the week that just ended, and one optional question.',
   'focWeek.weekOf': 'Week of {from} to {to}',
+  'focWeek.due': 'This review is open now.',
+  'focWeek.nextReview': 'Next review: {date}.',
+  'focWeek.weeklyLink': 'The week’s totals and trend are on the weekly review page.',
   'focWeek.loading': 'Loading your week',
   'focWeek.loadFailed': 'your weekly review',
 

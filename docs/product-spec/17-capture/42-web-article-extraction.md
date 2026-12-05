@@ -1,5 +1,7 @@
 # 17.42 Web article extraction
 
+**Status:** reachable - `packages/core/src/ingest.ts` exists and the import graph reaches it; `packages/core/tests/ingest.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover turning a saved web page into a clean reader copy. Core capture is 17.1 to 17.16.
 
 ### WKM-001 Readable article extraction

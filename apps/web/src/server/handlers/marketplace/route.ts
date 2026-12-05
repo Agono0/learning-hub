@@ -56,7 +56,7 @@ import {
   withdrawListing,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { safeMessage } from '../errors'
 
 const bool = (v: string | null) => v === '1' || v === 'true'
@@ -90,7 +90,9 @@ function parseQuery(url: URL): ListingQuery {
 }
 
 export const GET = withRoute(async (request: Request) => {
-  requirePrincipal(request)
+  const principal = requirePrincipal(request, { allowMember: true })
+  // A member reads with a seat in the workspace they joined; the owner already has one everywhere.
+  if (!principal.isOwner) requireWorkspaceMember(principal, principal.workspaceId ?? '')
   const url = new URL(request.url)
   const id = url.searchParams.get('id')
   if (id) return itemResponse(id)

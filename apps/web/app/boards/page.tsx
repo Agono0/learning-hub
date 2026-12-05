@@ -30,11 +30,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Columns3, GripVertical, Plus, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, PageHeader, Sheet, Skeleton, Tabs } from '@/ui'
-import {
-  AddTaskBar,
-  type ProjectRow,
-  type TagRow,
-} from '@/components/tasks/AddTaskBar'
+import { AddTaskBar, type ProjectRow, type TagRow } from '@/components/tasks/AddTaskBar'
 import {
   buildBoard,
   eisenhowerBoardView,
@@ -208,7 +204,7 @@ export default function BoardsPage() {
 
   /** Apply a chip and PATCH the row — optimistic core patch first. */
   const applyMove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your board change'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.boardChange'),
     mutationFn: async ({
       task,
       chip,

@@ -1,5 +1,7 @@
 # 26. Cloud sync: provider adapters as implemented
 
+**Status:** reachable - `apps/web/app/api/sync/route.ts` exists and the import graph reaches it; `packages/db/tests/cloud-sync-no-credentials.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries document the cloud sync engine that ships today in `packages/db/src/cloud-sync.ts`, so the local sync work in this folder integrates with it instead of inventing a parallel design. Every baseline below was read in code.
 
 ### DISC-348 Cloud sync orchestrator actions
