@@ -542,6 +542,8 @@ export const ar: Record<string, string> = {
   'notif.dnd.until_tomorrow_morning': 'حتى صباح الغد',
   'notif.left.m': '{m} د',
   'notif.left.hm': '{h} س {m} د',
+  'notif.counts.line': 'سُلّم {delivered} · حُجب {suppressed}',
+  'notif.counts.lineAsOf': 'سُلّم {delivered} · حُجب {suppressed} حتى {at}',
   'notif.quiet.label': 'ساعات الهدوء',
   'notif.quiet.description':
     'تُحجب إشعارات النظام خلال هذه الفترة. لا تتراكم ليلًا، فلا ينتظرك شيء في الصباح.',
