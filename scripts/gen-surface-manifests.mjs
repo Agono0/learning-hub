@@ -35,7 +35,17 @@ const WEB = join(root, 'apps', 'web')
 const ROOTS = [join(WEB, 'src'), join(WEB, 'app')]
 const SOURCE = /\.(ts|tsx)$/
 const MANIFEST = /-lanes\.ts$/
-const SKIP = new Set(['node_modules', '.next', 'dist', '.git', 'coverage', '.render-preview'])
+const SKIP = new Set([
+  'node_modules',
+  '.next',
+  'dist',
+  '.git',
+  'coverage',
+  '.render-preview',
+  // The generated per-surface subsets live under `src/ui/lane-catalogs/subsets` and register catalogs
+  // rather than paint keys. Scanning them credits every lane in the repo to `src/ui`.
+  'subsets',
+])
 const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 const LITERALS = [/'([^'\\\n]{1,120})'/g, /"([^"\\\n]{1,120})"/g]
 const check = process.argv.includes('--check')

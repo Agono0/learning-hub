@@ -30,7 +30,16 @@ const WEB = join(root, 'apps/web')
 const OUT = join(WEB, 'src/ui/lane-catalogs/subsets')
 const ROOTS = [join(WEB, 'app'), join(WEB, 'src')]
 const MANIFEST = /-lanes\.ts$/
-const SKIP = new Set(['node_modules', '.next', '.next-route-bytes', '.rbx', '.next-rb-chunks'])
+const SKIP = new Set([
+  'node_modules',
+  '.next',
+  '.next-route-bytes',
+  '.rbx',
+  '.next-rb-chunks',
+  // Its own output. Counting the generated subsets as surface source would credit every lane in the
+  // repo to `src/ui`, which is where they all live.
+  'subsets',
+])
 
 const walk = (dir, out = []) => {
   for (const name of readdirSync(dir)) {
