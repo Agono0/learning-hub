@@ -13,7 +13,7 @@ import {
   PlanImportPanel,
   type BatchView,
   type PreviewView,
-} from '@/components/plan-sharing/PlanImportPanel'
+} from '@/components/tasks/PlanImportPanel'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
