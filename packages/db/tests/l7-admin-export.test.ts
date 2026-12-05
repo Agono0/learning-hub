@@ -15,6 +15,7 @@ import {
   initDb,
   workspaceAuditLog,
   workspaceMembers,
+  workspaceRoles,
   workspaces,
   type LearningHubDB,
 } from '../src/index'
@@ -205,27 +206,49 @@ describe('the export context picker (spec 15.42, the Exports tab)', () => {
     seat(ws, 'ctx-admin', 'admin', 'actor-ctx-admin')
     const editorId = seat(ws, 'ctx-editor', 'editor', 'actor-ctx-editor')
     seat(ws, 'ctx-viewer', 'viewer', 'actor-ctx-viewer')
+    // A custom role, narrowed from admin to the member-list read alone. Custom capabilities can
+    // only narrow the base role, so this is the one way a seat holds `members.read` without being
+    // a built-in owner or admin, which is what gives the narrowing below something to prove.
+    const rosterRole = `ctx-roster-${ws}`
+    db.insert(workspaceRoles)
+      .values({
+        id: rosterRole,
+        workspaceId: ws,
+        name: 'Roster reader',
+        baseRole: 'admin',
+        capabilities: ['members.read'],
+        createdBy: 'owner@team.com',
+      })
+      .run()
+    const rosterId = seat(ws, 'ctx-roster', rosterRole, 'actor-ctx-roster')
 
+    // Owner-level role: the workspace is offered with its whole roster.
     const admin = adminExportRepo.listExportContext(
       { actorId: 'actor-ctx-admin', isOwner: false },
       { db },
     )
     expect(admin.find((w) => w.id === ws)!.members.map((m) => m.id)).toContain(editorId)
 
-    // An editor holds members.read, so the workspace is theirs to pick, but the whole roster is
-    // not: only their own row comes back, the same rule the roster export applies.
-    const editor = adminExportRepo.listExportContext(
-      { actorId: 'actor-ctx-editor', isOwner: false },
+    // Holds `members.read` through a custom role but is not an owner or admin: the workspace is
+    // theirs to pick, the roster is not. Their own row only, which is the rule `scopeRoster`
+    // applies to the roster export itself.
+    const roster = adminExportRepo.listExportContext(
+      { actorId: 'actor-ctx-roster', isOwner: false },
       { db },
     )
-    expect(editor.find((w) => w.id === ws)!.members.map((m) => m.id)).toEqual([editorId])
+    expect(roster.find((w) => w.id === ws)!.members.map((m) => m.id)).toEqual([rosterId])
 
-    // A viewer holds no members.read, so no workspace is offered at all.
+    // Holds no `members.read`: no workspace at all.
     const viewer = adminExportRepo.listExportContext(
       { actorId: 'actor-ctx-viewer', isOwner: false },
       { db },
     )
     expect(viewer).toEqual([])
+
+    // `editor` is deliberately not asserted here. Whether an editor may read a member list is a
+    // permissions decision that lives in `BUILTIN_ROLE_CAPABILITIES`, and this block asserts the
+    // rule - holds the read, gets the workspace - not one role's place in that table. As of
+    // #2913 an editor holds no `members.read` and therefore gets nothing.
   })
 
   it('does not offer a deleted workspace, or its members', () => {
