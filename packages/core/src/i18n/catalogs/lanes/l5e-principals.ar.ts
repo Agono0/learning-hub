@@ -26,6 +26,8 @@ export const ar: Record<string, string> = {
   'principals.showRemoved': 'إظهار المحذوفين',
   'principals.hideRemoved': 'إخفاء المحذوفين',
   'principals.ceiling': 'يمكنك المنح حتى {role}',
+  'principals.write.rejected': 'لم يقبل الخادم هذا التغيير. أعد التحميل وحاول مرة أخرى.',
+  'principals.write.failed': 'لم يتم هذا التغيير.',
   'principals.action.suspend': 'إيقاف',
   'principals.action.restore': 'استعادة',
   'principals.action.merge': 'دمج حساب مكرر',

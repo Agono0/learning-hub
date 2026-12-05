@@ -40,6 +40,10 @@ export const en: Record<string, string> = {
   'principals.showRemoved': 'Show removed',
   'principals.hideRemoved': 'Hide removed',
   'principals.ceiling': 'You can grant up to {role}',
+  // A write the server refused for its shape, or one that failed for a reason this screen cannot
+  // classify. Neither is an authority refusal, so neither may borrow the ceiling sentence.
+  'principals.write.rejected': 'The server did not accept that change. Reload and try again.',
+  'principals.write.failed': 'That change did not go through.',
   'principals.action.suspend': 'Suspend',
   'principals.action.restore': 'Restore',
   'principals.action.merge': 'Merge duplicate account',
