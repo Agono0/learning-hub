@@ -38,6 +38,25 @@ npm run db:seed    # quotes, achievements, defaults — idempotent
 npm run dev        # http://localhost:3000
 ```
 
+### When the install is killed on a small box
+
+`npm ci` - with or without `--omit=optional` - dies on a 2 GB box before it finishes: measured
+`oom-kill ... task=npm ci` at 1.46 GB anon RSS, with `node_modules` left at 1.5 GB and looking
+installed. What it leaves is one optional native binary short, and the symptom shows up at the run
+rather than at the install: vitest exits with `Cannot find module '@rollup/rollup-linux-x64-gnu'`,
+required from `node_modules/rollup/dist/native.js`.
+
+One package repairs it, with no reinstall:
+
+```bash
+npm i --no-save @rollup/rollup-linux-x64-gnu    # 8 s on this box
+```
+
+Measured on 2026-12-05 against `main` `02520e002`: after that command the DOM suite ran from a tree
+whose `npm ci` had been killed - 4 files, 120 tests, vitest 5.1.0. `--omit=optional` is exactly
+what drops this binary, so the two facts belong together: if you omit optional dependencies to fit
+in memory, expect to add this one back before you run anything.
+
 `data/learning-hub.db` is your dev database. The test suites never touch it: each E2E file clones
 it into `data/test-dbs/` before module imports run (`tests/e2e/helpers/setup.ts`), and deletes
 the clone afterwards.
