@@ -106,6 +106,9 @@ export default function HighlightTriagePage() {
   // The effect, not the request's `finally`, is what applies it: `decide` closes over the
   // queue and the index, and those only change on the next render.
   useEffect(() => {
+    // `settled` is the trigger, not a value this reads: the drain runs after a save comes back,
+    // and the counter is how this render knows one did.
+    void settled
     if (busy.current) return
     const next = pending.current
     if (next === null) return
