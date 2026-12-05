@@ -584,6 +584,7 @@ import * as curriculumTeaching from '../server/handlers/curriculum/teaching/rout
 import * as curriculumAccommodations from '../server/handlers/curriculum/accommodations/route'
 import * as curriculumCourseLifecycle from '../server/handlers/curriculum/course-lifecycle/route'
 import * as courseByIdRoute from '../server/handlers/courses/[id]/route'
+import * as coursesTeachingRoute from '../server/handlers/courses/teaching/route'
 import * as curriculumEnrolments from '../server/handlers/curriculum/enrolments/route'
 import * as curriculumCourses from '../server/handlers/curriculum/courses/route'
 import * as curriculumCourseIdOutline from '../server/handlers/curriculum/courses/[id]/outline/route'
@@ -1293,6 +1294,7 @@ add('curriculum/teaching', curriculumTeaching)
 add('curriculum/accommodations', curriculumAccommodations)
 add('curriculum/course-lifecycle', curriculumCourseLifecycle)
 add('courses/[id]', courseByIdRoute)
+add('courses/teaching', coursesTeachingRoute)
 add('curriculum/courses', curriculumCourses)
 add('curriculum/courses/[id]/outline', curriculumCourseIdOutline)
 add('curriculum/courses/[id]/outline/preview', curriculumCourseIdOutlinePreview)

@@ -182,9 +182,7 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
         // the fields below, with the name as the value and not as another line of helper text.
         <div className="space-y-1">
           <span className="label block">{t('account.workspace.label')}</span>
-          <p className="text-sm font-medium">
-            {seats[0]!.name}
-          </p>
+          <p className="text-sm font-medium">{seats[0]!.name}</p>
         </div>
       ) : null}
       <div className="grid gap-2">
