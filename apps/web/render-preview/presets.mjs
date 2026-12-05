@@ -1581,7 +1581,12 @@ export const PRESETS = {
         await page.getByText('What does the mitochondrion make?').first().waitFor()
       }
       if (ctx.state.label === 'list') {
-        await page.getByRole('checkbox', { name: 'Select this card' }).first().check()
+        const row = page.getByRole('checkbox', { name: 'Select this card' }).first()
+        await row.check()
+        // A tick is a state, not a click: assert the box holds the state and that the page counted
+        // it, so a bar printing a number from somewhere else cannot pass this.
+        probe.rowChecked = await row.isChecked()
+        probe.checkedRows = await page.locator('tbody input[type="checkbox"]:checked').count()
         const bar = page.getByRole('toolbar', { name: 'Bulk actions for the selected cards' })
         await bar.waitFor()
         probe.bulkBar = (await bar.innerText()).replace(/\s+/g, ' ')
@@ -1614,6 +1619,11 @@ export const PRESETS = {
           path: ctx.shotPath('cards/preview-{width}-{theme}.png'),
           fullPage: true,
         })
+        // The shot that answers "can a person see that they ticked it": the checked row in frame,
+        // not the bar's own sentence about it. The element is scrolled to first because at 390 the
+        // bulk bar sits between the filters and the list.
+        await page.getByRole('checkbox', { name: 'Select this card' }).first().scrollIntoViewIfNeeded()
+        await page.screenshot({ path: ctx.shotPath('cards/ticked-row-{width}-{theme}.png') })
       }
       if (ctx.state.label === 'add') {
         await page.getByRole('dialog').getByRole('button', { name: 'Add card' }).click()
@@ -1647,8 +1657,19 @@ export const PRESETS = {
             .filter(Boolean),
         }
       }),
-    check: (probe) => {
+    check: (probe, ctx) => {
       const problems = []
+      // The two things the page could not do before: a row a person can tick, and an action that runs
+      // on the selection. Both are read after the interaction, so a page that merely loaded is not
+      // this check's subject.
+      if (ctx.state.label === 'list') {
+        if (probe.rowChecked !== true) problems.push('the row did not stay checked after the click')
+        if (probe.checkedRows !== 1) problems.push(`${probe.checkedRows} checked rows, expected 1`)
+        if (probe.bulkBar && !/1 card/.test(probe.bulkBar))
+          problems.push(`the bulk bar did not name the one selected card: ${probe.bulkBar}`)
+        if (probe.preview !== 'This will change 1 card')
+          problems.push(`the bulk action opened no count-first preview: ${probe.preview}`)
+      }
       if (probe.rawKeys > 0) problems.push('a raw catalog key is on screen')
       if (probe.checkboxOverlapsTitle) problems.push('the row checkbox runs under the card text')
       if (typeof probe.checkboxGap === 'number' && probe.checkboxGap < 8)

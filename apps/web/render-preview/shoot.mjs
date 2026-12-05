@@ -133,10 +133,18 @@ async function shootOne(browser, job, preset, state, size, theme) {
   const page = await context.newPage()
   page.setDefaultTimeout(job.timeout)
   const errors = []
+  // An uncaught exception is not console noise: the page broke while it was being driven. It is kept
+  // apart from the console chatter and turned into a failure below, so a run cannot report "clean"
+  // over a page that threw.
+  const pageErrors = []
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text().slice(0, 200))
   })
-  page.on('pageerror', (error) => errors.push('pageerror: ' + String(error).slice(0, 240)))
+  page.on('pageerror', (error) => {
+    const text = 'pageerror: ' + String(error).slice(0, 240)
+    errors.push(text)
+    pageErrors.push(text)
+  })
 
   const pagePath = state.page || job.page
   const query = queryFor(job, state, theme)
@@ -193,6 +201,7 @@ async function shootOne(browser, job, preset, state, size, theme) {
   await context.close()
 
   const failures = []
+  if (pageErrors.length) failures.push(...pageErrors)
   if (afterFailure) failures.push(afterFailure)
   if (probe.overflow > 1) failures.push(`sideways scroll: ${probe.overflow}px`)
   if (preset.check) failures.push(...((await preset.check(probe, ctx)) || []))
@@ -210,7 +219,7 @@ async function shootOne(browser, job, preset, state, size, theme) {
   if (errors.length) console.log(`  errors: ${JSON.stringify(errors.slice(0, 4))}`)
   for (const failure of failures) console.log(`  FAIL  ${failure}`)
 
-  return { label, file, probe, errors, failures }
+  return { label, file, probe, errors, pageErrors, failures }
 }
 
 async function runJob(job, preset = {}) {
