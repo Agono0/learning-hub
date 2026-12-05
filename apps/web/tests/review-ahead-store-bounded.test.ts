@@ -159,7 +159,12 @@ describe('the store is written to stay bounded', () => {
 
   it('no longer reads the queue to count it', () => {
     const text = source()
-    expect(text).not.toContain('dueQueueSelector')
+    // The doc comment names the selector it mirrors; the code may not import or call it.
+    const code = text
+      .split('\n')
+      .filter((line) => !line.trim().startsWith('*') && !line.trim().startsWith('/*'))
+      .join('\n')
+    expect(code).not.toContain('dueQueueSelector')
     expect(text).toContain('count(*)')
   })
 
