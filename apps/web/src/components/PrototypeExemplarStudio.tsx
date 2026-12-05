@@ -17,6 +17,7 @@
  * rule 9). All transport goes through `@/lib/transport` only.
  */
 
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useMemo, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -116,6 +117,7 @@ const MATURITY_BAND_LABELS: Record<string, string> = {
 }
 
 export function PrototypeExemplarStudio() {
+  const { t } = useAppTranslator()
   // Canonical sets ship with the bundle; the GET call keeps the API surface
   // exercised and picks up server-side scenario data when available.
   const setsQuery = useQuery({
@@ -358,10 +360,10 @@ export function PrototypeExemplarStudio() {
               <Badge tone="accent">
                 Rosch (1975) · Rosch &amp; Mervis (1975) · Nosofsky (1986)
               </Badge>
-              <span className="text-xs text-tertiary">Categorization Studio</span>
+              <span className="text-xs text-tertiary">{t('s4m.categorization.02')}</span>
             </div>
             <h1 className="mt-1 text-lg font-bold text-strong sm:text-xl">
-              Prototype &amp; Exemplar Categorization Studio
+              {t('s4m.categorization.01')}
             </h1>
           </div>
           <Button

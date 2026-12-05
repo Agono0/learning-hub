@@ -1,5 +1,6 @@
 'use client'
 
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useState } from 'react'
 import {
   CANONICAL_COLLABORATIVE_SCENARIOS,
@@ -33,6 +34,7 @@ import { MotionSurface } from '@/motion'
 import { MathText } from '@/ui/MathText'
 
 export function CollaborativeScriptsStudio() {
+  const { t } = useAppTranslator()
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>(
     CANONICAL_COLLABORATIVE_SCENARIOS[0]!.id,
   )
@@ -213,10 +215,10 @@ export function CollaborativeScriptsStudio() {
               <span className="px-2 py-0.5 rounded text-11 font-semibold bg-indigo-500/15 text-indigo-800 dark:text-indigo-300 border border-indigo-500/30">
                 King (1997, 1999) · Weinberger &amp; Fischer (2006) · Berkowitz &amp; Gibbs (1983)
               </span>
-              <span className="text-xs text-tertiary">CSCL Collaborative Scripts Studio</span>
+              <span className="text-xs text-tertiary">{t('s4m.collaborative.02')}</span>
             </div>
             <h1 className="text-xl font-bold text-strong mt-1">
-              Collaborative Scripts &amp; Transactive Discourse Studio
+              {t('s4m.collaborative.01')}
             </h1>
           </div>
 

@@ -802,4 +802,8 @@ export const en: Record<string, string> = {
   's4m.analogy.01': 'Analogical Transfer & Schema Induction Studio',
   's4m.causal.01': 'Structural Causal & Counterfactual Studio',
   's4m.apprenticeship.01': 'Cognitive Apprenticeship & Expert Modeling Studio',
+  's4m.categorization.01': 'Prototype & Exemplar Categorization Studio',
+  's4m.categorization.02': 'Categorization Studio',
+  's4m.collaborative.01': 'Collaborative Scripts & Transactive Discourse Studio',
+  's4m.collaborative.02': 'CSCL Collaborative Scripts Studio',
 }
