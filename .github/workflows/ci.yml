@@ -63,8 +63,15 @@ concurrency:
   # Pull requests keep one group per ref with cancel-in-progress, which is the whole point there: a
   # newer push to a PR makes the older run worthless. A manual run gets a group of its own so a push
   # can never cancel it; two manual runs on the same ref still supersede each other, which is fine.
-  group: ${{ github.event_name == 'push' && format('ci-push-{0}', github.sha) || (github.event_name == 'workflow_dispatch' && format('ci-manual-{0}', github.ref) || format('ci-{0}', github.ref)) }}
-  cancel-in-progress: ${{ github.event_name != 'push' }}
+  #
+  # 2026-12-05, later: a title or body edit gets a group of its own as well, and cancels nothing. An
+  # `edited` run verifies nothing by design (CI_BASE is the checked-out commit, so the plan resolves
+  # to zero changed files and every path-gated job skips), and that night one of them took the pull
+  # request's group and cancelled the code run for the same commit one second earlier. The only green
+  # on that pull request was the run that checked nothing, and it was read as a verdict. A run that
+  # cannot be a verdict must never cancel a run that can.
+  group: ${{ github.event_name == 'push' && format('ci-push-{0}', github.sha) || (github.event_name == 'workflow_dispatch' && format('ci-manual-{0}', github.ref) || (github.event.action == 'edited' && format('ci-title-{0}', github.ref) || format('ci-{0}', github.ref))) }}
+  cancel-in-progress: ${{ github.event_name != 'push' && github.event.action != 'edited' }}
 
 env:
   # PAUSED TO TYPECHECK-ONLY by the owner's instruction on 2026-12-03 at 01:25 and 01:30 EET (and
@@ -101,7 +108,9 @@ jobs:
   #                   (manual dispatch only, never in gate, so never required for merge)
   #   gate          : single required check
   changes:
-    name: Plan changed checks
+    # A title or body edit plans no files by design, and the job that verifies nothing should say so
+    # where a reader sees the green: in the name of the check beside it.
+    name: ${{ github.event.action == 'edited' && 'Plan changed checks (title edit, verified nothing)' || 'Plan changed checks' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
