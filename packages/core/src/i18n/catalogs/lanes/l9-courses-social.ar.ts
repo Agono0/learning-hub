@@ -21,7 +21,6 @@ export const ar: Record<string, string> = {
   'l9.raid.loading': 'جارٍ تحميل الغارة',
   'l9.raid.missing': 'هذه الغارة غير موجودة. ربما أُغلقت.',
   'l9.raid.noId': 'لم تُحدَّد غارة. افتح واحدة من قائمة المجتمع.',
-  'l9.raid.noId': 'لم تُحدَّد غارة. افتح واحدة من قائمة المجتمع.',
   'l9.raid.places': '{joined} من {limit} مكانًا مشغول، والباقي {left}',
   'l9.raid.targetTitle': 'الهدف',
   'l9.raid.target': '{total} من {target} حتى الآن',
