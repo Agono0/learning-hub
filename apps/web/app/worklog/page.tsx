@@ -25,6 +25,8 @@ import { Badge, Button, EmptyState, PageHeader, Tabs } from '@/ui'
 import { useAppFormatters } from '@/lib/format'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { useStoredSetting } from '@/lib/settings-store'
 
 /** The `GET /api/tasks-worklog` rollup shape (S3-18). */
 export interface WorklogRollup {
@@ -69,6 +71,9 @@ export function formatMs(ms: number): string {
 
 export default function WorklogPage() {
   const qc = useQueryClient()
+  const locale = useStoredSetting<string>('language.locale')
+  const tr = useAppTranslator(locale)
+  const t = (key: string, vars?: Record<string, string>) => tr.t(key, vars)
   const [range, setRange] = useState<RangeKey>('day')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
@@ -97,8 +102,8 @@ export default function WorklogPage() {
   /** Task titles for the session rows (the /api/tasks-time rows carry ids). */
   const titleByTask = useMemo(() => {
     const map = new Map<number, string>()
-    for (const t of rollup.data?.perTask ?? []) {
-      if (t.title) map.set(t.taskId, t.title)
+    for (const task of rollup.data?.perTask ?? []) {
+      if (task.title) map.set(task.taskId, task.title)
     }
     return map
   }, [rollup.data])
@@ -151,51 +156,55 @@ export default function WorklogPage() {
       <MotionSurface id="worklog.page">
         <PageHeader
           icon={<History className="h-6 w-6 text-indigo-400" />}
-          title="Worklog"
-          subtitle="Where your tracked time actually went — day by day, task by task"
+          title={t('s4l.worklog.title')}
+          subtitle={t('s4l.worklog.subtitle')}
         />
       </MotionSurface>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tabs<RangeKey>
-          label="Worklog range"
+          label={t('s4l.worklog.rangeLabel')}
           value={range}
           onChange={setRange}
           items={[
-            { key: 'day', label: 'Today' },
-            { key: 'week', label: 'This week' },
+            { key: 'day', label: t('s4l.worklog.range.day') },
+            { key: 'week', label: t('s4l.worklog.range.week') },
           ]}
         />
         <Button variant="secondary" onClick={() => void exportCsv()} loading={exporting}>
-          <Download className="h-4 w-4" aria-hidden /> Export CSV
+          <Download className="h-4 w-4" aria-hidden /> {t('s4l.worklog.export')}
         </Button>
       </div>
 
       {rollup.isLoading || sessions.isLoading ? (
-        <p className="text-sm text-tertiary">Loading your tracked time…</p>
+        <p className="text-sm text-tertiary">{t('s4l.worklog.loading')}</p>
       ) : !hasActivity ? (
         <EmptyState
           icon={<CalendarDays className="h-8 w-8" aria-hidden />}
-          title="No tracked time yet"
+          title={t('s4l.worklog.empty.title')}
         >
-          Start tracking from a task (Today) or a focus session — the sessions land here.
+          {t('s4l.worklog.empty.body')}
         </EmptyState>
       ) : (
         <>
-          <section className="panel space-y-4" aria-label="Time rollups">
+          <section className="panel space-y-4" aria-label={t('s4l.worklog.rollupsLabel')}>
             <div className="flex flex-wrap items-baseline gap-2">
               <p className="text-2xl font-semibold text-strong">{formatMs(data?.totalMs ?? 0)}</p>
               <Badge tone="neutral">
-                {range === 'day' ? 'today' : `${data?.from ?? from} → ${data?.to ?? to}`}
+                {range === 'day'
+                  ? t('s4l.worklog.today')
+                  : `${data?.from ?? from} → ${data?.to ?? to}`}
               </Badge>
               <span className="text-xs text-tertiary">
-                {data?.logCount ?? 0} session{(data?.logCount ?? 0) === 1 ? '' : 's'}
+                {(data?.logCount ?? 0) === 1
+                  ? t('s4l.worklog.sessions.one')
+                  : t('s4l.worklog.sessions.other', { n: String(data?.logCount ?? 0) })}
               </span>
             </div>
 
             {(data?.perDay.length ?? 0) > 0 ? (
               <div className="space-y-2">
-                <h3 className="text-xs font-semibold text-secondary">Per day</h3>
+                <h3 className="text-xs font-semibold text-secondary">{t('s4l.worklog.perDay')}</h3>
                 {data?.perDay.map((d) => (
                   <div key={d.day} className="flex items-center gap-2">
                     <span className="w-24 shrink-0 text-xs text-tertiary">{dayLabel(d.day)}</span>
@@ -213,14 +222,19 @@ export default function WorklogPage() {
 
             {(data?.perTask.length ?? 0) > 0 ? (
               <div className="space-y-2">
-                <h3 className="text-xs font-semibold text-secondary">Per task</h3>
+                <h3 className="text-xs font-semibold text-secondary">{t('s4l.worklog.perTask')}</h3>
                 <ul className="space-y-1">
-                  {data?.perTask.map((t) => (
-                    <li key={t.taskId} className="flex items-center justify-between gap-2 text-sm">
+                  {data?.perTask.map((task) => (
+                    <li
+                      key={task.taskId}
+                      className="flex items-center justify-between gap-2 text-sm"
+                    >
                       <span className="min-w-0 truncate text-secondary">
-                        {t.title ?? `Task #${t.taskId}`}
+                        {task.title ?? t('s4l.worklog.taskFallback', { id: String(task.taskId) })}
                       </span>
-                      <span className="shrink-0 text-xs text-tertiary">{formatMs(t.totalMs)}</span>
+                      <span className="shrink-0 text-xs text-tertiary">
+                        {formatMs(task.totalMs)}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -228,14 +242,11 @@ export default function WorklogPage() {
             ) : null}
           </section>
 
-          <section className="panel space-y-3" aria-label="Tracked sessions">
+          <section className="panel space-y-3" aria-label={t('s4l.worklog.sessionsLabel')}>
             <h2 className="text-sm font-semibold text-strong">
-              Sessions ({sessions.data?.logs.length ?? 0})
+              {t('s4l.worklog.sessions.title', { n: String(sessions.data?.logs.length ?? 0) })}
             </h2>
-            <p className="text-xs text-tertiary">
-              Logged something twice? Delete the wrong session — the task&apos;s per-day map is
-              re-derived automatically.
-            </p>
+            <p className="text-xs text-tertiary">{t('s4l.worklog.sessions.hint')}</p>
             <ul className="space-y-2">
               {sessions.data?.logs.map((log) => (
                 <li
@@ -244,11 +255,14 @@ export default function WorklogPage() {
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm text-strong">
-                      {titleByTask.get(log.taskId) ?? `Task #${log.taskId}`}
+                      {titleByTask.get(log.taskId) ??
+                        t('s4l.worklog.taskFallback', { id: String(log.taskId) })}
                     </p>
                     <p className="text-xs text-tertiary">
                       {dayLabel(log.day)} · {formatMs(log.sessionMs)} · {log.source}
-                      {log.startedAt ? ` · started ${startedLabel(log.startedAt)}` : ''}
+                      {log.startedAt
+                        ? ` · ${t('s4l.worklog.started', { time: startedLabel(log.startedAt) })}`
+                        : ''}
                     </p>
                   </div>
                   {confirmingId === log.id ? (
@@ -258,17 +272,20 @@ export default function WorklogPage() {
                         onClick={() => deleteSession.mutate(log.id)}
                         loading={deleteSession.isPending}
                       >
-                        Confirm delete
+                        {t('s4l.worklog.confirmDelete')}
                       </Button>
                       <Button variant="ghost" onClick={() => setConfirmingId(null)}>
-                        Keep
+                        {t('s4l.worklog.keep')}
                       </Button>
                     </div>
                   ) : (
                     <Button
                       variant="ghost"
                       onClick={() => setConfirmingId(log.id)}
-                      aria-label={`Delete the ${formatMs(log.sessionMs)} session on ${dayLabel(log.day)}`}
+                      aria-label={t('s4l.worklog.deleteAria', {
+                        duration: formatMs(log.sessionMs),
+                        day: dayLabel(log.day),
+                      })}
                     >
                       <Trash2 className="h-4 w-4" aria-hidden />
                     </Button>
@@ -278,7 +295,7 @@ export default function WorklogPage() {
             </ul>
             {deleteSession.isError ? (
               <p role="alert" className="text-sm text-secondary">
-                That correction didn&apos;t stick — try again.
+                {t('s4l.worklog.deleteFailed')}
               </p>
             ) : null}
           </section>
