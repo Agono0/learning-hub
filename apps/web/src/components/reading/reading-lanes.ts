@@ -22,6 +22,7 @@
  * 194 the catalog holds.
  */
 export const READING_LANES = [
+  'l18-review-mode',
   'l6-learning-capture',
   'l6-reading-literals',
   'l6-source-trash',

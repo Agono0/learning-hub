@@ -29,12 +29,14 @@ import { en as en_s5_reading_callers } from '@learning-hub/core/i18n/catalogs/la
 import { en as en_l6_reading_literals } from '@learning-hub/core/i18n/catalogs/lanes/l6-reading-literals'
 import { en as en_s5_reading_pen } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-pen'
 import { en as en_s5_reading_welcome } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-welcome'
+import { en as en_l18_review_mode } from '@learning-hub/core/i18n/catalogs/lanes/l18-review-mode'
 import { en as en_l18_ocr_text_layer } from '@learning-hub/core/i18n/catalogs/lanes/l18-ocr-text-layer'
 import { en as en_s5_rv5a_textsearch } from '@learning-hub/core/i18n/catalogs/lanes/s5-rv5a-textsearch'
 import { en as en_s5_rv5x_importer } from '@learning-hub/core/i18n/catalogs/lanes/s5-rv5x-importer'
 import { en as en_s5_rv5y_reading } from '@learning-hub/core/i18n/catalogs/lanes/s5-rv5y-reading'
 
 registerLaneCatalogs({
+  'l18-review-mode': en_l18_review_mode,
   'l6-learning-capture': en_l6_learning_capture,
   'l6b-reading-panels': en_l6b_reading_panels,
   'l6d-reading-studio': en_l6d_reading_studio,
