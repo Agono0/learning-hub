@@ -90,7 +90,7 @@ describe('bookmarks', () => {
   it('adds one, keeps its label trimmed, and is a no-op for the same key', () => {
     const first = mark('b1', 4, 0.2, '  Chapter 2  ')
     expect(first.created).toBe(true)
-    expect(first.bookmark.label).toBe('Chapter 2')
+    expect(first.bookmark?.label).toBe('Chapter 2')
     expect(mark('b1', 9).created).toBe(false)
     expect(readingStateRepo.listBookmarks(1, 'u1')).toHaveLength(1)
     expect(readingStateRepo.listBookmarks(1, 'u1')[0]?.page).toBe(4)
@@ -121,10 +121,22 @@ describe('bookmarks', () => {
     expect(readingStateRepo.listBookmarks(1, 'u2')).toHaveLength(1)
   })
 
+  it('refuses a key another reader already holds instead of answering with their mark', () => {
+    mark('b1', 4, 0.2, 'mine')
+    const clash = readingStateRepo.addBookmark(
+      { key: 'b1', documentId: 1, page: 9, label: 'theirs', authorId: 'u2' },
+      { now },
+    )
+    expect(clash.conflict).toBe(true)
+    expect(clash.bookmark).toBeNull()
+    expect(readingStateRepo.listBookmarks(1, 'u1').map((b) => b.label)).toEqual(['mine'])
+    expect(readingStateRepo.listBookmarks(1, 'u2')).toHaveLength(0)
+  })
+
   it('clamps a page and a fraction that make no sense', () => {
     const b = mark('b1', -3, 4)
-    expect(b.bookmark.page).toBe(1)
-    expect(b.bookmark.fraction).toBe(1)
+    expect(b.bookmark?.page).toBe(1)
+    expect(b.bookmark?.fraction).toBe(1)
   })
 })
 

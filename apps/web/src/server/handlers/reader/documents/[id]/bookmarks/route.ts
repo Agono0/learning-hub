@@ -3,7 +3,9 @@
  *
  * GET -> { bookmarks }: the reader's own marks in reading order.
  * POST { key, page, fraction?, label? } -> { ok, bookmark, created }: the same key twice changes nothing,
- *      so a retried save never doubles a mark. 201 the first time, 200 after.
+ *      so a retried save never doubles a mark. 201 the first time, 200 after. 409 when the key already
+ *      belongs to another reader, because `bookmark_key` is unique across readers and answering with
+ *      that row would hand this reader someone else's mark.
  * DELETE { key } -> { ok }: 404 when it was already gone.
  *
  * Owner-only (requirePrincipal first). The author is the verified actor.
@@ -45,7 +47,7 @@ export const POST = withRoute(async (req: Request, ctx: Ctx) => {
   const principal = requirePrincipal(req, { capability: 'reading.write' })
   const { id: documentId } = await ctx.params
   const body = await readJson(req, postSchema)
-  const { bookmark, created } = readingStateRepo.addBookmark({
+  const { bookmark, created, conflict } = readingStateRepo.addBookmark({
     key: body.key,
     documentId: documentIdOf(documentId),
     page: body.page,
@@ -53,6 +55,8 @@ export const POST = withRoute(async (req: Request, ctx: Ctx) => {
     label: body.label ?? null,
     authorId: principal.actorId,
   })
+  if (conflict)
+    throw new ApiError(409, 'That bookmark key belongs to another reader', undefined, 'key_taken')
   return Response.json(
     { ok: true, bookmark, created },
     { status: created ? 201 : 200, headers: noStore },

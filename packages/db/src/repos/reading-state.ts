@@ -170,11 +170,17 @@ export function listBookmarks(documentId: number, actorId: string, opts: Opts = 
   )
 }
 
-/** Add a bookmark. The same key twice changes nothing, so a retried save never doubles a mark. */
+/**
+ * Add a bookmark. The same key twice changes nothing, so a retried save never doubles a mark.
+ *
+ * `bookmark_key` is globally unique (`reading_bookmarks_key_uq`), so a key already held by another
+ * reader is a conflict rather than a retry: answering with that row would hand this reader someone
+ * else's mark, page and label included.
+ */
 export function addBookmark(
   input: SaveBookmarkInput,
   opts: Opts = {},
-): { bookmark: Bookmark; created: boolean } {
+): { bookmark: Bookmark | null; created: boolean; conflict: boolean } {
   const db = opts.db ?? getDb()
   const at = (opts.now ?? new Date()).toISOString()
   const label = input.label?.trim() ? input.label.trim().slice(0, 200) : null
@@ -186,6 +192,7 @@ export function addBookmark(
     .where(eq(readingBookmarks.bookmarkKey, input.key))
     .get()
   if (same) {
+    if (same.authorId !== input.authorId) return { bookmark: null, created: false, conflict: true }
     return {
       bookmark: {
         id: same.id,
@@ -195,6 +202,7 @@ export function addBookmark(
         createdAt: same.createdAt,
       },
       created: false,
+      conflict: false,
     }
   }
   db.insert(readingBookmarks)
@@ -222,6 +230,7 @@ export function addBookmark(
       createdAt: row.createdAt,
     },
     created: true,
+    conflict: false,
   }
 }
 
