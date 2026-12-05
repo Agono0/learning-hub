@@ -454,6 +454,7 @@ export const NAV: NavGroup[] = [
       { href: '/search', label: 'Search', icon: SearchIcon },
       { href: '/collections', label: 'Collections', icon: ListOrdered },
       { href: '/bookmarks', label: 'Bookmarks', icon: Bookmark },
+      { href: '/themes/collections', label: 'Theme collections', icon: ListOrdered },
       { href: '/notes', label: 'Notes', icon: PenTool },
       { href: '/notes/paths', label: 'Note paths', icon: ListOrdered },
       { href: '/inbox', label: 'Inbox', icon: Inbox },
