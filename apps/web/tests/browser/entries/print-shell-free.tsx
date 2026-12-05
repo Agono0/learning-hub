@@ -79,7 +79,11 @@ const root = createRoot(document.getElementById('root')!)
   }))
   root.render(
     <article className="lh-psheet lh-psheet--0" dir={fixture.dir} data-testid="print-sheet">
-      <PrintBlocks blocks={blocks as never} locale={fixture.dir === 'rtl' ? 'ar' : 'en'} />
+      <PrintBlocks
+        blocks={blocks as never}
+        locale={fixture.dir === 'rtl' ? 'ar' : 'en'}
+        t={(key: string) => (key === 'publish.reader.cardEmbedMissing' ? 'Card embed' : key)}
+      />
     </article>,
   )
 }

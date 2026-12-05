@@ -1,5 +1,7 @@
 # 02.10 Inline rich text details (full template entries)
 
+**Status:** reachable - `apps/web/src/lib/search-kinds.ts` exists and the import graph reaches it; `packages/core/tests/blocks-footnotes.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/obsidian-inventory-11-editing-syntax.md` (inline syntax, verified), `../research/notion-inventory-02-blocks.md` (rich text structure and mentions, sections 5 and 7, verified).
 
 These entries deepen BLK-020 to BLK-029 with combination rules, editor flows, states and validations for inline content. The run model is BLK-020; the auto-format triggers are BLK-126 to BLK-128; this file owns editing behavior after the text exists.

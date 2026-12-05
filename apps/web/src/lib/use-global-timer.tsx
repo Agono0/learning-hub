@@ -19,22 +19,29 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { cancelSettlement } from './timer-settle'
 import {
   advance,
+  addTimerLeak,
+  canAdoptRunningSession,
   cancelTimer,
   channelForEvent,
   deserializeTimerState,
+  extendFocus,
   formatClock,
   idleTimerState,
+  isFocusing,
   pauseTimer,
   remainingSeconds,
   resumeTimer,
   serializeTimerState,
+  setTimerTask,
   startBreak,
   startFocus,
   timerStartConfigSchema,
   describePhase,
   type FocusTimerState,
+  type RunningSessionRow,
   type TimerStartConfigInput,
 } from '@learning-hub/core/focus-timer'
+import { queryKeys } from '@/lib/query-keys'
 import {
   defaultNotificationPrefs,
   evaluateDelivery,
@@ -55,6 +62,16 @@ interface GlobalTimerApi {
   remaining: number
   clock: string
   phaseLabel: string
+  /** The block's planned length, extensions included. */
+  plannedMinutes: number
+  /** The block's task label, or null. */
+  task: string | null
+  /** Tab switches counted during this block. */
+  leaks: number
+  /** The server session this block settles into, or null while it never got one. */
+  sessionId: number | null
+  /** A focus block is running or paused (not a break, not idle). */
+  focusing: boolean
   /** Start a focus block (creates the server session; returns its id). */
   start: (config: TimerStartConfigInput) => Promise<void>
   pause: () => void
@@ -62,6 +79,28 @@ interface GlobalTimerApi {
   cancel: () => void
   /** Continue manually when autoBreak is off. */
   continueToBreak: () => void
+  /**
+   * Move the end of the running block (spec 08 file 17, AMB-1702). The limits are the core
+   * rules, so the scene screen and the focus page refuse the same extensions.
+   */
+  extend: (minutes: number) => { ok: true } | { ok: false; refused: string }
+  /** The block's task, set from either screen that runs it. */
+  setTask: (task: string) => void
+  /** One more hidden document during the block. */
+  addLeak: () => void
+  /** End the block now, keeping the minutes spent. */
+  end: (options?: { completed?: boolean; keepElapsed?: boolean }) => Promise<void>
+  /**
+   * Attach a session the server already created (Max Focus starts its own) to the timer, so the
+   * one timer shows it and settles it instead of a second one running beside it.
+   */
+  adopt: (input: {
+    sessionId: number
+    plannedMinutes: number
+    task?: string | null
+    startedAt: string
+    type?: 'pomodoro' | 'deep' | 'custom'
+  }) => void
 }
 
 const TimerContext = createContext<GlobalTimerApi | null>(null)
@@ -174,17 +213,19 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
   const settleSession = async (
     from: FocusTimerState,
     completed: boolean,
+    at: Date = from.endsAt ? new Date(from.endsAt) : new Date(),
+    actualOverride?: number,
   ): Promise<FocusSettlement> => {
-    const actualMinutes = Math.max(
-      0,
-      Math.round((from.plannedMinutes * 60 - remainingSeconds(from, from.endsAt)) / 60),
-    )
+    const actualMinutes =
+      actualOverride ??
+      Math.max(0, Math.round((from.plannedMinutes * 60 - remainingSeconds(from, at)) / 60))
     // A settlement that cannot reach the server is queued, not dropped: these minutes are
     // the only record of a block the person actually sat through.
     return settleFocusSession({
       sessionId: from.serverSessionId ?? null,
       actualMinutes,
       completed,
+      leaks: from.leaks,
     })
   }
 
@@ -240,6 +281,15 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
   const start = useCallback(
     async (config: TimerStartConfigInput) => {
       const cfg = timerStartConfigSchema.parse(config)
+      // One timer: a block that is already running is replaced, never started beside (the core
+      // engine refuses a second start, and a screen that asked for one must not crash on it).
+      if (
+        stateRef.current.phase === 'focusing' ||
+        stateRef.current.phase === 'breaking' ||
+        stateRef.current.phase === 'paused'
+      ) {
+        setState((prev) => cancelTimer(prev))
+      }
       let serverSessionId: number | null = null
       try {
         const created = await apiSend<{ session: { id: number } }>('/api/focus', 'POST', {
@@ -283,6 +333,125 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
   }, [queryClient, toast])
   const continueToBreak = useCallback(() => setState((prev) => startBreak(prev, new Date())), [])
 
+  /**
+   * Move the end of the running block. The limits are core rules, so both screens refuse the same
+   * extensions, and the server row's planned length follows so the record and the timer agree.
+   */
+  const extend = useCallback((minutes: number): { ok: true } | { ok: false; refused: string } => {
+    const result = extendFocus(stateRef.current, minutes, new Date())
+    if ('refused' in result) return { ok: false, refused: result.refused }
+    setState(result.state)
+    const sessionId = result.state.serverSessionId
+    if (sessionId !== null) {
+      void apiSend(`/api/focus/${sessionId}`, 'PATCH', {
+        plannedMinutes: result.state.plannedMinutes,
+      }).catch(() => {
+        /* the block keeps its new end on this device; the record catches up on the next write */
+      })
+    }
+    return { ok: true }
+  }, [])
+
+  /** The block's task label, set from whichever screen is showing the block. */
+  const setTask = useCallback((task: string) => {
+    const next = setTimerTask(stateRef.current, task)
+    setState(next)
+    if (next.serverSessionId !== null) {
+      void apiSend(`/api/focus/${next.serverSessionId}`, 'PATCH', { task: next.task ?? '' }).catch(
+        () => {
+          /* best effort: the settlement writes the rest */
+        },
+      )
+    }
+  }, [])
+
+  /** One more hidden document during this block (counted on the timer, not on a page). */
+  const addLeak = useCallback(() => setState((prev) => addTimerLeak(prev)), [])
+
+  /**
+   * End the block now. The minutes spent are kept unless the caller says otherwise, and the
+   * session is settled exactly as a completion is, so ending from the scene screen records the
+   * same row the focus page would have written.
+   */
+  const end = useCallback(
+    async (options?: { completed?: boolean; keepElapsed?: boolean }) => {
+      const prev = stateRef.current
+      if (prev.phase === 'idle') return
+      const completed = options?.completed ?? false
+      const keepElapsed = options?.keepElapsed ?? true
+      const at = new Date()
+      const settlement = await settleSession(prev, completed, at, keepElapsed ? undefined : 0)
+      setState((p) => cancelTimer(p))
+      if (settlement === 'queued') {
+        toast({
+          title: 'Stopped time saved on this device',
+          description: 'It will sync when the connection is back.',
+          tone: 'neutral',
+        })
+      }
+      void queryClient.invalidateQueries({ queryKey: ['focus'] })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.focus })
+    },
+    // settleSession is recreated every render; the refs it reads are current.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [queryClient, toast],
+  )
+
+  /**
+   * Attach a session the server created (Max Focus) to the one timer, so the timer shows it and
+   * settles it instead of a second countdown running beside the lock.
+   */
+  const adopt = useCallback(
+    (input: {
+      sessionId: number
+      plannedMinutes: number
+      task?: string | null
+      startedAt: string
+      type?: 'pomodoro' | 'deep' | 'custom'
+    }) => {
+      setState((prev) => {
+        const base =
+          prev.phase === 'focusing' || prev.phase === 'breaking' ? cancelTimer(prev) : prev
+        return startFocus(
+          base,
+          {
+            plannedMinutes: Math.min(180, Math.max(1, Math.round(input.plannedMinutes))),
+            type: input.type ?? 'custom',
+            task: input.task ?? null,
+            serverSessionId: input.sessionId,
+          },
+          new Date(input.startedAt),
+        )
+      })
+    },
+    [],
+  )
+
+  // A block the server says is still open (started on another screen, tab or device before this
+  // one opened) becomes this device's timer, so one session is shown and settled everywhere. A row
+  // that outlived its own length by hours is stale, not running, and is left alone.
+  const adoptedFromServer = useRef(false)
+  useEffect(() => {
+    if (adoptedFromServer.current) return
+    adoptedFromServer.current = true
+    if (stateRef.current.phase !== 'idle') return
+    void apiGet<{ running?: RunningSessionRow | null }>('/api/focus')
+      .then((answer) => {
+        const row = answer?.running
+        if (!row || stateRef.current.phase !== 'idle') return
+        if (!canAdoptRunningSession(row, Date.now())) return
+        adopt({
+          sessionId: row.id,
+          plannedMinutes: row.plannedMinutes,
+          task: row.task,
+          startedAt: row.startedAt,
+        })
+      })
+      .catch(() => {
+        /* no answer is not a session: the timer stays idle */
+      })
+  }, [adopt])
+
   const remaining = remainingSeconds(state, new Date())
   const api = useMemo<GlobalTimerApi>(
     () => ({
@@ -290,13 +459,36 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
       remaining,
       clock: formatClock(remaining),
       phaseLabel: describePhase(state),
+      plannedMinutes: state.plannedMinutes,
+      task: state.task,
+      leaks: state.leaks,
+      sessionId: state.serverSessionId,
+      focusing: isFocusing(state),
       start,
       pause,
       resume,
       cancel,
       continueToBreak,
+      extend,
+      setTask,
+      addLeak,
+      end,
+      adopt,
     }),
-    [state, remaining, start, pause, resume, cancel, continueToBreak],
+    [
+      state,
+      remaining,
+      start,
+      pause,
+      resume,
+      cancel,
+      continueToBreak,
+      extend,
+      setTask,
+      addLeak,
+      end,
+      adopt,
+    ],
   )
 
   return <TimerContext.Provider value={api}>{children}</TimerContext.Provider>

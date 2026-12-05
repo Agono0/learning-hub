@@ -1,5 +1,7 @@
 # 25. Platform-specific: Windows
 
+**Status:** reachable - `packages/core/src/tasks/idle.ts` exists and the import graph reaches it; `packages/core/tests/tasks-idle.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Windows is the most-built desktop target: NSIS installer, the official updater plugin, window-state persistence, idle detection and the full Max Focus enforcement stack (`focus.rs`, `lock_win.rs`, `lock_watchdog.rs`, `loopback_http.rs`). Existing code is cited per entry.
 
 ### PLAT-040 Windows installer and WebView2 bootstrapper

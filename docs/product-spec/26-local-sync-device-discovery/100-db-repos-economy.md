@@ -1,5 +1,7 @@
 # Database repositories: FSRS, XP, quotes, cards, notification center
 
+**Status:** reachable - `packages/db/src/repos/cards.ts` exists and the import graph reaches it; `packages/db/tests/fsrs-repo.test.ts` imports it; not driven in a browser.
+
 Grounded in `packages/db/src/repos/{fsrs,xp,quotes,cards,notification-center}.ts` (headers and interfaces read this session).
 
 ### DISC-379 FSRS repository and append-only Undo

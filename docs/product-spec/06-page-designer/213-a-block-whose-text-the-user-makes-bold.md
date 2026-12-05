@@ -1,5 +1,7 @@
 # 06.213 Page designer: a block whose text the user makes bold
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A mark on a word is DSG-17403, a block's own font is DSG-19502, and a block's stored text lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-21300 A block whose text the user makes bold

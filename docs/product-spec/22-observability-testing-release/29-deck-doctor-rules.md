@@ -1,5 +1,7 @@
 # 22.29 Deck doctor rules and score
 
+**Status:** reachable - `packages/core/src/doctor.ts` exists and the import graph reaches it; `packages/core/tests/doctor.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Grounded in `packages/core/src/doctor.ts` (406 lines): `DoctorAction` kinds delete-card, suspend-card, rename-deck, regenerate-cloze and manual (line 14); `LEECH_LAPSE_THRESHOLD` 8 (line 85); manual hints for rules W1 minimum information, W2 avoid sets, W3 answer length, W9 source missing, W10 imagery, W14 context cue, W18 date stamp and W19 priority stamp; `calculateHealthScore` at line 121 (start 100, minus 5 per error, 2 per warning, 0.5 per info, 4 per leech, clamped 0 to 100 and rounded, an empty deck is 100); `diagnoseDeck` at line 137; `applyDoctorAction` at line 309; `suggestGenerationLadderForCard` at line 357. The doctor is pure and does no I/O. This file states test and release rules for the doctor, and the learner-facing behaviour sits in other lanes.
 
 ### REL-2631 The health score formula

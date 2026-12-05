@@ -26,7 +26,6 @@ export const en: Record<string, string> = {
   'designer.layout.removed': '{name} removed from the dashboard.',
   'designer.layout.grip': 'Move {name}',
   'designer.layout.remove': 'Remove {name}',
-  'designer.layout.size': '{w} by {h}',
   'designer.layout.catalog': 'Widgets',
   'designer.layout.search': 'Search widgets',
   'designer.layout.catalog.empty': 'Every widget is already on the dashboard.',

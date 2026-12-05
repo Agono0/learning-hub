@@ -1,5 +1,7 @@
 # 14.91 The form's link preview
 
+**Status:** reachable - `packages/core/src/forms/publish.ts` exists and the import graph reaches it; `packages/core/tests/forms-publish.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `54342bd4` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns what a chat app or social site shows when someone pastes the form's link: the title, the description, the image. The public link is FRS-004's family; the slug is FSL-001's family; sites' previews are 04's family.
 
 Read in the tree before writing:

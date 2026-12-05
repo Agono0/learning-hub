@@ -221,8 +221,8 @@ function Exam() {
                   {r.feedback.map((f, j) => (
                     <p key={j}>{f}</p>
                   ))}
-                  {exercise.explanation && (
-                    <Markdown className="text-secondary">{exercise.explanation}</Markdown>
+                  {r.explanation && (
+                    <Markdown className="text-secondary">{r.explanation}</Markdown>
                   )}
                   {data.itemKeys?.[i] ? <ReportMarkedAnswer itemId={data.itemKeys[i]!} /> : null}
                 </div>
@@ -242,7 +242,6 @@ function Exam() {
               {unanswered} question(s) unanswered — they count as wrong.
             </span>
           )}
-          {submit.error && <Callout tone="danger">{submit.error.message}</Callout>}
         </div>
       ) : (
         <Button

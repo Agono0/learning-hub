@@ -1,5 +1,7 @@
 # 18.9 Reading data, retention and privacy
 
+**Status:** reachable - `packages/core/src/reading/data-map.ts` exists and the import graph reaches it; `packages/core/tests/data-map.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover what reading surfaces store, how long, who can see it and how it leaves the app. Encryption itself is owned by area 27. Research: `../research/onenote-inventory-01-ink-audio-search-ocr.md` (docs only).
 
 ### RDX-001 What a reading item stores

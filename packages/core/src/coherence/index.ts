@@ -80,7 +80,17 @@ export const BREATHING_PROTOCOLS: Record<BreathingProtocol, BreathingPhaseConfig
   },
 }
 
-export interface HrvMetrics {
+/** Why a measurement produced no numbers. */
+export type HrvNoSignalReason = 'too_few_intervals'
+
+/**
+ * A real measurement: every number below came from the intervals the caller passed in.
+ */
+export interface MeasuredHrvMetrics {
+  /** This result is a measurement. Narrow on it before reading the numbers below. */
+  signal: 'measured'
+  /** How many intervals survived the physiological filter. */
+  intervalCount: number
   /** Mean Inter-Beat Interval in milliseconds */
   meanIbiMs: number
   /** Estimated Heart Rate in Beats Per Minute (BPM) */
@@ -104,6 +114,37 @@ export interface HrvMetrics {
 }
 
 /**
+ * No measurement: fewer than three valid intervals. Every number is null on purpose. A caller that
+ * renders a heart rate, a coherence ratio or a readiness score from this result would be showing
+ * the reader a number their body did not produce, and a plausible invented number is worse than a
+ * visible gap because nothing about it announces itself. `recommendation` stays a string: telling
+ * someone how to get a reading is not a measurement.
+ */
+export interface NoSignalHrvMetrics {
+  signal: 'none'
+  reason: HrvNoSignalReason
+  /** How many intervals survived the physiological filter (fewer than the two a measurement needs). */
+  intervalCount: number
+  meanIbiMs: null
+  heartRateBpm: null
+  rmssd: null
+  sdnn: null
+  pnn50: null
+  coherenceRatio: null
+  coherenceTier: null
+  autonomicState: null
+  cognitiveReadinessScore: null
+  recommendation: string
+}
+
+/**
+ * The result of {@link calculateHrvMetrics}. It is a union so that a consumer has to say what it
+ * does when there is no signal: the fields a screen shows are numbers on one arm and null on the
+ * other, and the compiler names every site that reads them without narrowing.
+ */
+export type HrvMetrics = MeasuredHrvMetrics | NoSignalHrvMetrics
+
+/**
  * Computes comprehensive Heart Rate Variability (HRV) metrics and coherence score
  * from a raw series of Inter-Beat Intervals (IBI/RR intervals in milliseconds).
  *
@@ -113,19 +154,27 @@ export function calculateHrvMetrics(rawIbis: number[]): HrvMetrics {
   // Filter valid physiological range (300ms to 2000ms)
   const ibis = rawIbis.filter((val) => Number.isFinite(val) && val >= 300 && val <= 2000)
 
-  if (ibis.length < 2) {
+  if (ibis.length < 3) {
+    // Nothing was measured. Reporting a resting heart rate of 75 here made an empty screen look
+    // like a reading of the reader's own body, so the numbers are null and the caller must show a
+    // gap instead of them. Two intervals are not enough either: coherence is a property of the
+    // rhythm, and the ratio below used to stand in a constant for the rhythm term when there were
+    // only two.
     return {
-      meanIbiMs: 800,
-      heartRateBpm: 75,
-      rmssd: 0,
-      sdnn: 0,
-      pnn50: 0,
-      coherenceRatio: 0.3,
-      coherenceTier: 'low',
-      autonomicState: 'balanced_readiness',
-      cognitiveReadinessScore: 50,
+      signal: 'none',
+      reason: 'too_few_intervals',
+      intervalCount: ibis.length,
+      meanIbiMs: null,
+      heartRateBpm: null,
+      rmssd: null,
+      sdnn: null,
+      pnn50: null,
+      coherenceRatio: null,
+      coherenceTier: null,
+      autonomicState: null,
+      cognitiveReadinessScore: null,
       recommendation:
-        'Collect at least 5 pulse intervals or breath cycles to establish an autonomic baseline.',
+        'No pulse readings yet. Collect at least 5 pulse intervals or breath cycles to establish an autonomic baseline; nothing is measured until then.',
     }
   }
 
@@ -161,7 +210,7 @@ export function calculateHrvMetrics(rawIbis: number[]): HrvMetrics {
     const secondDiff = Math.abs(ibis[i] - 2 * ibis[i - 1] + ibis[i - 2])
     smoothnessSum += secondDiff
   }
-  const meanSecondDiff = n > 2 ? smoothnessSum / (n - 2) : 20
+  const meanSecondDiff = smoothnessSum / (n - 2)
 
   // Coherence is primarily driven by sinusoidal rhythmicity (0.1 Hz oscillation) and healthy vagal tone
   const rmssdScore = Math.min(1.0, Math.max(0, (rmssd - 10) / 45))
@@ -212,6 +261,8 @@ export function calculateHrvMetrics(rawIbis: number[]): HrvMetrics {
   )
 
   return {
+    signal: 'measured',
+    intervalCount: n,
     meanIbiMs: Math.round(meanIbi),
     heartRateBpm: bpm,
     rmssd,

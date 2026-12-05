@@ -1,5 +1,7 @@
 # 27.16 Emergency access for a nominee
 
+**Status:** reachable - `packages/core/src/private-vault/emergency.ts` exists and the import graph reaches it; `packages/core/tests/private-vault-emergency.test.ts` imports it; not driven in a browser.
+
 A person may want someone to reach the vault when they cannot. This is the only path in this folder where a second person gets a key, and it is bounded at every step.
 
 ### ENC-150 The emergency access model

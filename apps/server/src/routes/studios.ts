@@ -6,35 +6,12 @@
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import {
-  CANONICAL_MACROCONTEXT_CASES,
-  evaluateAnchoredSolution,
-  simulateAnchoredSensitivity,
-  generateAnchoredFSRSDeck,
-  LearnerSolutionSubmission,
-  LearnerSolutionSubmissionSchema,
-  CANONICAL_CONTRASTING_SETS,
-  evaluateContrastingAttempt,
-  generateContrastingFSRSDeck,
-  InventedMetricSubmission,
-  InventedMetricSubmissionSchema,
   CANONICAL_COLLABORATIVE_SCENARIOS,
   evaluateCollaborativeDiscourse,
   generateCollaborativePeerTurn,
   generateCollaborativeFSRSDeck,
   DiscourseSubmission,
   DiscourseSubmissionSchema,
-  CANONICAL_SYSTEM_DYNAMICS_SCENARIOS,
-  evaluateLearnerModel,
-  generateSystemDynamicsFSRSDeck,
-  runEulerSimulation,
-  LearnerModelHypothesis,
-  listGedankenScenarios,
-  perturbExtremeCase,
-  simulateMentalAnimation,
-  evaluateInquirySession,
-  generateModelInquiryFsrsDeck,
-  InquirySessionInput,
-  InquirySessionInputSchema,
   CANONICAL_CATEGORIZATION_SETS,
   categorizationSubmissionSchema,
   evaluateCategorizationSession,
@@ -53,12 +30,45 @@ import {
   generateKSTCalibratedDeck,
   auditCurriculumStructure,
   AdaptiveAssessmentSessionSchema,
+} from '@learning-hub/core'
+import {
   listMicroWorldScenarios,
   simulateMicroWorldStep,
   evaluateCPSSession,
   generateCPSFSRSDeck,
   MicroWorldStateSchema,
-} from '@learning-hub/core'
+} from '@learning-hub/core/complex-problem-solving'
+import {
+  CANONICAL_SYSTEM_DYNAMICS_SCENARIOS,
+  evaluateLearnerModel,
+  generateSystemDynamicsFSRSDeck,
+  runEulerSimulation,
+  LearnerModelHypothesis,
+} from '@learning-hub/core/system-dynamics'
+import {
+  CANONICAL_MACROCONTEXT_CASES,
+  evaluateAnchoredSolution,
+  simulateAnchoredSensitivity,
+  generateAnchoredFSRSDeck,
+  LearnerSolutionSubmission,
+  LearnerSolutionSubmissionSchema,
+} from '@learning-hub/core/anchored'
+import {
+  CANONICAL_CONTRASTING_SETS,
+  evaluateContrastingAttempt,
+  generateContrastingFSRSDeck,
+  InventedMetricSubmission,
+  InventedMetricSubmissionSchema,
+} from '@learning-hub/core/contrasting'
+import {
+  listGedankenScenarios,
+  perturbExtremeCase,
+  simulateMentalAnimation,
+  evaluateInquirySession,
+  generateModelInquiryFsrsDeck,
+  InquirySessionInput,
+  InquirySessionInputSchema,
+} from '@learning-hub/core/model-inquiry'
 import { sendJson, readJson } from '../http'
 import type { Route } from './shared'
 
