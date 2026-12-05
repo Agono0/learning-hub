@@ -9,7 +9,7 @@
  * an empty label is refused and the tab bar shakes rather than deleting anything; add a tab up to
  * eight; remove a tab after a confirm that names it, its content moving to the previous tab.
  */
-import React, { useRef, useState } from 'react'
+import React, { useId, useRef, useState } from 'react'
 import {
   TABS_MAX,
   TABS_MIN,
@@ -33,11 +33,12 @@ export function TabsBlock({ dir, meta, source, readOnly, setSource }: BlockRende
   const [requested, setRequested] = useState<number | null>(null)
   const [editing, setEditing] = useState<number | null>(null)
   const [refused, setRefused] = useState(false)
+  const instanceId = useId()
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
   if (meta.kind !== 'tabs') return null
   const tabs = meta.tabs
   const active = activeIndex(tabs.length, requested)
-  const blockId = `tabs-${source.length}-${tabs.length}`
+  const blockId = `tabs-${instanceId.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const select = (i: number) => {
     setRequested(i)
     buttons.current[i]?.focus()
