@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { W } from './helpers/template-words'
 import { parseTemplateDocument, type TemplateDocument } from '../src/template-doc'
 import { widgetKinds } from '../src/template-runtime'
 import {
@@ -21,9 +22,9 @@ function doc(extra: Record<string, unknown> = {}, meta: Record<string, unknown> 
     pages: [{ id: 'p', title: 'P', root: ROOT }],
     nodes: {
       [ROOT]: { id: ROOT, kind: 'stack', children: [TEXT] },
-      [TEXT]: { id: TEXT, kind: 'text', props: { text: 'hello' } },
+      [TEXT]: { id: TEXT, kind: W.text, props: { text: 'hello' } },
     },
-    breakpoints: [{ id: 'base', label: 'b', condition: { type: 'none' } }],
+    breakpoints: [{ id: 'base', label: 'b', condition: { type: W.none } }],
     meta: { language: 'en', languages: [], ...meta },
     ...extra,
   })
@@ -47,12 +48,12 @@ const input = (over: Partial<PublishInput> = {}): PublishInput => ({
 
 describe('needsLinkConfirmation', () => {
   it('is required when moving to link from invite or from nothing', () => {
-    expect(needsLinkConfirmation('invite', 'link')).toBe(true)
-    expect(needsLinkConfirmation(null, 'link')).toBe(true)
+    expect(needsLinkConfirmation('invite', W.link)).toBe(true)
+    expect(needsLinkConfirmation(null, W.link)).toBe(true)
   })
   it('is not required when staying on link or choosing invite', () => {
-    expect(needsLinkConfirmation('link', 'link')).toBe(false)
-    expect(needsLinkConfirmation('link', 'invite')).toBe(false)
+    expect(needsLinkConfirmation(W.link, W.link)).toBe(false)
+    expect(needsLinkConfirmation(W.link, 'invite')).toBe(false)
     expect(needsLinkConfirmation(null, 'invite')).toBe(false)
   })
 })
@@ -82,14 +83,14 @@ describe('evaluatePublish', () => {
   })
 
   it('needs a second confirmation for link visibility and not for invite', () => {
-    const first = evaluatePublish(input({ visibility: 'link', currentVisibility: 'invite' }))
+    const first = evaluatePublish(input({ visibility: W.link, currentVisibility: 'invite' }))
     expect(first.needsLinkConfirmation).toBe(true)
     expect(first.canPublish).toBe(false)
     const second = evaluatePublish(
-      input({ visibility: 'link', currentVisibility: 'invite', linkConfirmed: true }),
+      input({ visibility: W.link, currentVisibility: 'invite', linkConfirmed: true }),
     )
     expect(second.canPublish).toBe(true)
-    expect(evaluatePublish(input({ visibility: 'invite', currentVisibility: 'link' })).canPublish).toBe(
+    expect(evaluatePublish(input({ visibility: 'invite', currentVisibility: W.link })).canPublish).toBe(
       true,
     )
   })
@@ -137,7 +138,7 @@ describe('evaluatePublish', () => {
         b: {
           id: 'b',
           nodeId: TEXT,
-          prop: 'text',
+          prop: W.text,
           expr: { op: 'src', id: 'deck.accuracy', args: { deckRef: { op: 'lit', value: 'x' } } },
         },
       },

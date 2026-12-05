@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { W } from './helpers/template-words'
 import { parseTemplateDocument, type TemplateDocument } from '../src/template-doc'
 import { WIDGETS } from '../src/template-runtime/widgets'
 import { DATA_SOURCES } from '../src/template-runtime/data-sources'
@@ -44,7 +45,7 @@ function docWith(spec: Spec): TemplateDocument {
     children.push(nid)
     nodes[nid] = {
       id: nid,
-      kind: 'text',
+      kind: W.text,
       actions: spec.actions.map((a) => ({ event: 'tap', ...a })),
     }
   }
@@ -60,7 +61,7 @@ function docWith(spec: Spec): TemplateDocument {
     pages: [{ id: 'p', title: 'P', root: ROOT }],
     nodes,
     bindings,
-    breakpoints: [{ id: 'base', label: 'b', condition: { type: 'none' } }],
+    breakpoints: [{ id: 'base', label: 'b', condition: { type: W.none } }],
     meta: { language: 'en', languages: [], ...(spec.minAppVersion ? { minAppVersion: spec.minAppVersion } : {}) },
   })
   if (!r.ok) throw new Error(JSON.stringify(r.issues))
@@ -91,12 +92,12 @@ describe('computeNeeds', () => {
     })
     const { needs, dynamicRefs } = computeNeeds(doc)
     expect(dynamicRefs).toEqual([])
-    expect(needs.widgets.map((w) => w.kind)).toEqual(['dueCount', 'stack', 'text'])
+    expect(needs.widgets.map((w) => w.kind)).toEqual(['dueCount', 'stack', W.text])
     expect(needs.dataSources).toEqual(['deck.accuracy'])
     expect(needs.capabilities).toEqual(['readLearnerData', 'openExternalLink', 'startStudy'])
     expect(needs.content).toEqual([
       { ref: 'exam-week', kind: 'blueprint' },
-      { ref: 'biology', kind: 'deck' },
+      { ref: 'biology', kind: W.deck },
     ])
   })
 
@@ -226,25 +227,25 @@ describe('content mapping', () => {
     docWith({ actions: [{ action: 'startReview', args: { scope: 'bio' } }] }),
   ).needs
   it('gives an empty state, not an error, for an unmapped or skipped reference', () => {
-    expect(resolveContentRef(needs, {}, 'deck', 'bio')).toEqual({ access: 'empty' })
-    expect(resolveContentRef(needs, { 'deck:bio': null }, 'deck', 'bio')).toEqual({
-      access: 'empty',
+    expect(resolveContentRef(needs, {}, W.deck, 'bio')).toEqual({ access: W.empty })
+    expect(resolveContentRef(needs, { 'deck:bio': null }, W.deck, 'bio')).toEqual({
+      access: W.empty,
     })
   })
   it('returns the learner deck only for a mapped, declared reference', () => {
-    expect(resolveContentRef(needs, { 'deck:bio': 'deck-7' }, 'deck', 'bio')).toEqual({
+    expect(resolveContentRef(needs, { 'deck:bio': 'deck-7' }, W.deck, 'bio')).toEqual({
       access: 'mapped',
       target: 'deck-7',
     })
   })
   it('refuses a deck the template never declared, even if the learner has it mapped', () => {
-    expect(resolveContentRef(needs, { 'deck:secret': 'deck-9' }, 'deck', 'secret')).toEqual({
-      access: 'refused',
+    expect(resolveContentRef(needs, { 'deck:secret': 'deck-9' }, W.deck, 'secret')).toEqual({
+      access: W.refused,
     })
   })
   it('asks only about unmapped references and drops mappings an update removed', () => {
-    expect(unmappedRefs(needs, {})).toEqual([{ ref: 'bio', kind: 'deck' }])
-    expect(unmappedRefs(needs, { [contentMapKey({ ref: 'bio', kind: 'deck' })]: null })).toEqual([])
+    expect(unmappedRefs(needs, {})).toEqual([{ ref: 'bio', kind: W.deck }])
+    expect(unmappedRefs(needs, { [contentMapKey({ ref: 'bio', kind: W.deck })]: null })).toEqual([])
     expect(pruneMapping(needs, { 'deck:bio': 'd1', 'deck:old': 'd2' })).toEqual({ 'deck:bio': 'd1' })
   })
 })
