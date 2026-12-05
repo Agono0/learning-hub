@@ -180,7 +180,7 @@ Two properties that matter for reviewers:
 **The bug this closes.** An APK install or an installer run replaces the shell and the
 `.next-tauri` export bundled inside it, but the OS keeps app data across that update. So
 `<app_data_dir>/updates/slots/` survives it — and because the serving seam prefers a
-complete slot over the bundled export, a payload downloaded by the *previous* app version
+complete slot over the bundled export, a payload downloaded by the _previous_ app version
 kept shadowing the bundle the user had just installed. Symptom: install the new APK over
 an older one and the app still renders the old build (fresh install looks correct, because
 there is no app data to inherit).
@@ -189,7 +189,11 @@ there is no app data to inherit).
 writes `<app_data_dir>/updates/slot-owner.json`:
 
 ```json
-{ "shellVersion": "0.1.261205", "bundleVersion": "0.1.261205", "bundleFingerprint": "<sha256 of the bundled index.html>" }
+{
+  "shellVersion": "0.1.261205",
+  "bundleVersion": "0.1.261205",
+  "bundleFingerprint": "<sha256 of the bundled index.html>"
+}
 ```
 
 - `shellVersion` — `tauri.conf.json` `version`, which CI bakes per build.
@@ -200,7 +204,7 @@ writes `<app_data_dir>/updates/slot-owner.json`:
   is absent (a local `tauri build` without `LH_APP_VERSION`).
 
 Both halves are read through the asset resolver, never from a slot: the stamp describes
-what *this* build shipped. At boot, `reconcile_slot_owner` (`update.rs`, called from the
+what _this_ build shipped. At boot, `reconcile_slot_owner` (`update.rs`, called from the
 setup hook in `lib.rs` **before** `boot_reconcile`) compares the stamp with the running
 build and, on any difference, clears `slots/`, the pointer and the stamp, so the webview
 falls back to the bundled export for that launch. The boot counter then starts from a
@@ -220,7 +224,7 @@ left on disk — they are never served, and an install the user already started 
 hold the APK open.
 
 **Version skew it also removes.** While a stale payload served, `getInstalledVersion()`
-(`apps/web/src/lib/updates.ts`) reported the *slot's* version, not the installed shell's, so
+(`apps/web/src/lib/updates.ts`) reported the _slot's_ version, not the installed shell's, so
 the updater kept offering an update the app could not visibly take, and `pickPatch` matched
 patches against a version the device was not actually running. The payload also carries its
 own build-time gates — `LH_UPDATE_CHANNEL` decides `SELF_UPDATE_ENABLED` in the web bundle
