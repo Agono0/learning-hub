@@ -962,7 +962,9 @@ function ReviewPageInner() {
         setSpeechFeedback(t('m1.review.speech.error'))
       }
     },
-    [gradeMutation],
+    // Every line the loop speaks or shows comes from `t`, so the callback has to rebuild when the
+    // language does. Without it the feedback stayed in whatever language the loop started in.
+    [gradeMutation, t],
   )
 
   useEffect(() => {
