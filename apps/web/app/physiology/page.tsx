@@ -11,10 +11,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { CardiacCoherenceHUD, PageHeader } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import {
-  BreathingCoherenceStudio,
-  type CompletedPrimingSession,
-} from '@/components/BreathingCoherenceStudio'
+import { BreathingCoherenceStudio } from '@/components/BreathingCoherenceStudio'
 import { CircadianAlertnessStudio } from '@/components/CircadianAlertnessStudio'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -73,24 +70,8 @@ export default function PhysiologyPage() {
   const qc = useQueryClient()
   const router = useRouter()
   const [activeView, setActiveView] = useState<'circadian' | 'coherence' | 'log'>('circadian')
-  // The studio is the page's own surface, and its finished sessions are stored: a priming that
-  // saves silently and shows nothing is indistinguishable from one that was thrown away.
+  // The studio is the page's own surface; the HUD's "open studio" action scrolls to it.
   const studioRef = useRef<HTMLDivElement | null>(null)
-  const primingStartedAtRef = useRef<string | null>(null)
-  const [primingState, setPrimingState] = useState<
-    | { status: 'idle' }
-    | { status: 'saving' }
-    | { status: 'saved' }
-    | { status: 'failed'; message: string }
-  >({ status: 'idle' })
-  const priming = useQuery({
-    queryKey: ['coherence-priming'],
-    queryFn: () =>
-      apiGet<{
-        total: number
-        last: { completedAt: string; protocol: string; durationSeconds: number } | null
-      }>('/api/coherence/priming?limit=5'),
-  })
 
   /** The HUD's "open studio" action: bring the page's own studio into view and focus its start. */
   const focusStudio = useCallback(() => {
@@ -101,27 +82,6 @@ export default function PhysiologyPage() {
     window.setTimeout(() => begin?.focus(), 350)
   }, [])
 
-  const savePriming = useCallback(
-    async (session: CompletedPrimingSession) => {
-      setPrimingState({ status: 'saving' })
-      const startedAt = primingStartedAtRef.current ?? new Date().toISOString()
-      try {
-        // What the session establishes only: pacer, window, length. No estimated HRV is stored.
-        await apiSend('/api/coherence/priming', 'POST', {
-          protocol: session.protocol,
-          startedAt,
-          completedAt: new Date().toISOString(),
-          durationSeconds: session.durationSeconds,
-          source: 'physiology',
-        })
-        setPrimingState({ status: 'saved' })
-        void qc.invalidateQueries({ queryKey: ['coherence-priming'] })
-      } catch (err) {
-        setPrimingState({ status: 'failed', message: failureText(err) })
-      }
-    },
-    [qc],
-  )
   const [form, setForm] = useState({
     sleepHours: '',
     sleepQuality: '',
@@ -275,34 +235,9 @@ export default function PhysiologyPage() {
       ) : activeView === 'coherence' ? (
         <div className="space-y-4">
           <CardiacCoherenceHUD onOpenStudio={focusStudio} isBreathingActive={true} />
-          <p className="text-xs text-tertiary" role="status">
-            {priming.data && priming.data.total > 0 && priming.data.last
-              ? `Paced-breathing sessions recorded: ${priming.data.total}. Last one ${new Date(
-                  priming.data.last.completedAt,
-                ).toLocaleString()} — ${Math.round(priming.data.last.durationSeconds / 60)} min at 0.1 Hz.`
-              : 'No paced-breathing sessions recorded yet. A finished session is stored here, not thrown away.'}
-          </p>
           <div ref={studioRef}>
-            <BreathingCoherenceStudio
-              onNavigateToReview={() => router.push('/review')}
-              onCompleteSession={(session) => void savePriming(session)}
-            />
+            <BreathingCoherenceStudio onNavigateToReview={() => router.push('/review')} />
           </div>
-          {primingState.status === 'saved' && (
-            <p className="text-xs text-status-success-text" role="status">
-              Priming saved: this session is on record.
-            </p>
-          )}
-          {primingState.status === 'saving' && (
-            <p className="text-xs text-tertiary" role="status">
-              Saving this priming session…
-            </p>
-          )}
-          {primingState.status === 'failed' && (
-            <p className="text-xs text-rose-700 dark:text-rose-400" role="alert">
-              The priming session did not save: {primingState.message}
-            </p>
-          )}
         </div>
       ) : (
         <>

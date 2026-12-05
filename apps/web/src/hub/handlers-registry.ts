@@ -471,7 +471,6 @@ import * as onlineRooms from '../server/handlers/online/rooms/route'
 import * as palaceId from '../server/handlers/palace/[id]/route'
 import * as palace from '../server/handlers/palace/route'
 import * as physio from '../server/handlers/physio/route'
-import * as coherencePriming from '../server/handlers/coherence/priming/route'
 import * as quests from '../server/handlers/quests/route'
 import * as quotes from '../server/handlers/quotes/route'
 import * as quotesId from '../server/handlers/quotes/[id]/route'
@@ -1180,7 +1179,6 @@ add('online/rooms', onlineRooms)
 add('palace', palace)
 add('palace/[id]', palaceId)
 add('physio', physio)
-add('coherence/priming', coherencePriming)
 add('quests', quests)
 add('quotes', quotes)
 add('quotes/[id]', quotesId)

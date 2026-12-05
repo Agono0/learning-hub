@@ -1910,32 +1910,6 @@ export const physioLog = table(
   (t) => [uniqueIndex('physio_date_idx').on(t.date)],
 )
 
-/**
- * Coherence priming sessions: one row per completed paced-breathing session.
- *
- * What is stored is what happened: which pacer ran, when, for how long, and from which surface.
- * The studio's HRV figures are deliberately NOT stored. Its interval stream is generated from the
- * breath phase (plus whatever the person taps), so a coherence ratio computed from it describes
- * the pacing, not the heart — storing it under a name like "cardiac coherence" would put an
- * invented measurement into a history that later surfaces read as fact. A real signal (camera PPG
- * or a heart-rate sensor) is a separate decision, and this table has room for it when it exists.
- */
-export const coherencePrimingSessions = table(
-  'coherence_priming_sessions',
-  {
-    id: integer('id').primaryKey({ autoIncrement: true }),
-    /** Breathing protocol key from core `BREATHING_PROTOCOLS` (e.g. resonance_0_1hz). */
-    protocol: text('protocol').notNull(),
-    /** ISO timestamps of the session window, written by the client that ran it. */
-    startedAt: text('started_at').notNull(),
-    completedAt: text('completed_at').notNull(),
-    durationSeconds: integer('duration_seconds').notNull(),
-    /** Which surface ran it: 'review' or 'physiology'. */
-    source: text('source').notNull(),
-  },
-  (t) => [index('coherence_priming_completed_idx').on(t.completedAt)],
-)
-
 // ─── AI, canvas, chat ───────────────────────────────────────────────────────
 
 export const userSettings = table('user_settings', {

@@ -1,7 +1,7 @@
 /**
  * Coherence Priming, driven in real Chromium: does the button start a session,
  * does the countdown and the breath phase actually move, does Pause hold it,
- * does the session finish, and does the result reach the page?
+ * and does the session finish with a control to run it again?
  */
 const state = async (page) =>
   page.evaluate(() => {
@@ -14,8 +14,6 @@ const state = async (page) =>
       progressWidth: bar ? bar.getAttribute('style') : null,
       phase: text('.text-xl.font-black'),
       completed: document.body.textContent.includes('Paced breathing complete'),
-      handedBack: window.__coherence?.completed?.length ?? 0,
-      session: window.__coherence?.completed?.at(-1) ?? null,
       body: document.body.textContent,
     }
   })
@@ -78,17 +76,13 @@ export default {
       },
     },
     {
-      name: 'the session finishes and hands back the pacer it ran',
+      name: 'the session finishes and offers to run again',
       run: async ({ page, check }) => {
         await page.getByRole('button', { name: /Begin Resonance|Repeat Priming/ }).click()
         await page.waitForTimeout(13000)
         const s = await state(page)
         check(s.completed, 'the completion banner never appeared')
-        check(s.handedBack === 1, `onCompleteSession fired ${s.handedBack} times`)
-        check(
-          s.session?.protocol === 'resonance_0_1hz' && s.session?.durationSeconds === 12,
-          `the handed-back session does not name the pacer that ran: ${JSON.stringify(s.session)}`,
-        )
+        check(s.buttons.includes('Repeat Priming'), 'no Repeat Priming control after the session finished')
       },
     },
     {

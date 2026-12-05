@@ -27,19 +27,7 @@ import { getSharedAudioContext } from '../lib/audio-graph'
 import { cx } from '../ui/cx'
 import { MotionSurface } from '@/motion'
 
-/** What a completed session hands back: the pacer that ran and how long it ran for. */
-export interface CompletedPrimingSession {
-  protocol: BreathingProtocol
-  durationSeconds: number
-}
-
 export interface BreathingCoherenceStudioProps {
-  /**
-   * Called once when a session reaches its target duration, with what the session establishes:
-   * which pacer ran and for how long. There is no metric argument — this studio has no heart-rate
-   * signal, so it has nothing measured to report.
-   */
-  onCompleteSession?: (session: CompletedPrimingSession) => void
   onNavigateToReview?: () => void
   initialProtocol?: BreathingProtocol
   targetDurationSeconds?: number
@@ -47,7 +35,6 @@ export interface BreathingCoherenceStudioProps {
 }
 
 export function BreathingCoherenceStudio({
-  onCompleteSession,
   onNavigateToReview,
   initialProtocol = 'resonance_0_1hz',
   targetDurationSeconds = 120, // 2 minutes default pre-study priming
@@ -137,7 +124,6 @@ export function BreathingCoherenceStudio({
         setIsRunning(false)
         setIsCompleted(true)
         void hapticMedium()
-        onCompleteSession?.({ protocol, durationSeconds: targetDurationSeconds })
         return
       }
 
@@ -148,7 +134,7 @@ export function BreathingCoherenceStudio({
     return () => {
       if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current)
     }
-  }, [isRunning, protocol, targetDurationSeconds, playPhaseChime, onCompleteSession, elapsedMs])
+  }, [isRunning, protocol, targetDurationSeconds, playPhaseChime, elapsedMs])
 
   // Tap Pulse Handler (manual beat input to calibrate live coherence)
   const handlePulseTap = () => {

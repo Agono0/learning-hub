@@ -20,7 +20,6 @@ function Host() {
         >
           <BreathingCoherenceStudio
             targetDurationSeconds={8}
-            onCompleteSession={() => {}}
             onNavigateToReview={() => setOpen(false)}
           />
           <DialogFooter>

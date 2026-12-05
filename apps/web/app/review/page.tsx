@@ -69,7 +69,7 @@ import {
   type SuccessiveState,
 } from '@learning-hub/core/practice'
 import { apiGet, apiSend } from '@/lib/transport'
-import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { CardNoteDisclosure } from '@/components/cards/CardNote'
 import { ReviewCapNotice } from '@/components/ReviewCapNotice'
 import { ExercisePractice, type PracticeResponse } from '@/ui/exercises'
@@ -93,10 +93,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { GenerationPracticeModal } from '@/components/GenerationPracticeModal'
-import {
-  BreathingCoherenceStudio,
-  type CompletedPrimingSession,
-} from '@/components/BreathingCoherenceStudio'
+import { BreathingCoherenceStudio } from '@/components/BreathingCoherenceStudio'
 import { Wind } from 'lucide-react'
 import { WorkloadBalancerModal } from '@/components/WorkloadBalancerModal'
 import {
@@ -466,15 +463,6 @@ function ReviewPageInner() {
   const [showWorkloadModal, setShowWorkloadModal] = useState(false)
   const [generationModalOpen, setGenerationModalOpen] = useState(false)
   const [coherenceModalOpen, setCoherenceModalOpen] = useState(false)
-  // A completed priming session is stored, and the dialog says so: a session that saves silently
-  // is indistinguishable from one that was thrown away, which is what this used to do.
-  const [primingState, setPrimingState] = useState<
-    | { status: 'idle' }
-    | { status: 'saving' }
-    | { status: 'saved' }
-    | { status: 'failed'; message: string }
-  >({ status: 'idle' })
-  const primingStartedAtRef = useRef<string | null>(null)
   // Spec 10.93: the key reference overlay, and the per-device dismissal of the on-button hints.
   const [keyReferenceOpen, setKeyReferenceOpen] = useState(false)
   const [keyHintsDismissed, setKeyHintsDismissed] = useState(false)
@@ -484,32 +472,8 @@ function ReviewPageInner() {
   // A blocking notice means the learner cannot see the card, so no key may act on it (RVK-001.7).
   const keysBlocked = showWorkloadModal || generationModalOpen || coherenceModalOpen
 
-  /** Open the priming studio and remember when the session window started. */
-  const openPriming = useCallback(() => {
-    primingStartedAtRef.current = new Date().toISOString()
-    setPrimingState({ status: 'idle' })
-    setCoherenceModalOpen(true)
-  }, [])
-
-  /** Store the finished session, then say it counted. */
-  const savePriming = useCallback(async (session: CompletedPrimingSession) => {
-    setPrimingState({ status: 'saving' })
-    const startedAt = primingStartedAtRef.current ?? new Date().toISOString()
-    try {
-      // Only what the session establishes: the pacer, the window and the length. The studio's
-      // HRV figures are estimates from a breath-generated interval stream, so they are not stored.
-      await apiSend<{ session: { id: number } }>('/api/coherence/priming', 'POST', {
-        protocol: session.protocol,
-        startedAt,
-        completedAt: new Date().toISOString(),
-        durationSeconds: session.durationSeconds,
-        source: 'review',
-      })
-      setPrimingState({ status: 'saved' })
-    } catch (err) {
-      setPrimingState({ status: 'failed', message: writeFailureText(err, 'this priming session') })
-    }
-  }, [])
+  /** Open the priming studio. The studio runs the pacer; nothing is stored from it. */
+  const openPriming = useCallback(() => setCoherenceModalOpen(true), [])
 
   useEffect(() => {
     try {
@@ -2101,25 +2065,7 @@ function ReviewPageInner() {
           description={t('l7.review.breathing.dialogDesc')}
           className="max-w-2xl"
         >
-          <BreathingCoherenceStudio
-            onCompleteSession={(session) => void savePriming(session)}
-            onNavigateToReview={() => setCoherenceModalOpen(false)}
-          />
-          {primingState.status === 'saved' && (
-            <p role="status" className="text-xs text-status-success-text">
-              {t('l7.review.breathing.saved')}
-            </p>
-          )}
-          {primingState.status === 'saving' && (
-            <p role="status" className="text-xs text-tertiary">
-              {t('l7.review.breathing.saving')}
-            </p>
-          )}
-          {primingState.status === 'failed' && (
-            <p role="alert" className="text-xs text-danger-text">
-              {t('l7.review.breathing.saveFailed', { reason: primingState.message })}
-            </p>
-          )}
+          <BreathingCoherenceStudio onNavigateToReview={() => setCoherenceModalOpen(false)} />
           <DialogFooter>
             <Button variant="secondary" onClick={() => setCoherenceModalOpen(false)}>
               {t('l7.review.breathing.close')}
