@@ -36,7 +36,7 @@ const ROOTS = [join(WEB, 'src'), join(WEB, 'app')]
 const SOURCE = /\.(ts|tsx)$/
 const MANIFEST = /-lanes\.ts$/
 const SKIP = new Set(['node_modules', '.next', 'dist', '.git', 'coverage', '.render-preview'])
-const KEY = /^[a-z][a-z0-9]*(\.[a-z0-9][a-z0-9_-]*)+$/
+const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 const LITERALS = [/'([^'\\\n]{1,120})'/g, /"([^"\\\n]{1,120})"/g]
 const check = process.argv.includes('--check')
 

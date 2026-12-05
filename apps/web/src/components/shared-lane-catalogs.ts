@@ -19,20 +19,25 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_a11_calibration_panel } from '@learning-hub/core/i18n/catalogs/lanes/a11-calibration-panel'
+import { en as en_a11_metacognition } from '@learning-hub/core/i18n/catalogs/lanes/a11-metacognition'
+import { en as en_a11_weakness_history } from '@learning-hub/core/i18n/catalogs/lanes/a11-weakness-history'
 import { en as en_a16_capture_quick } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-quick'
 import { en as en_a16_privacy_lock } from '@learning-hub/core/i18n/catalogs/lanes/a16-privacy-lock'
 import { en as en_a16_shared_device } from '@learning-hub/core/i18n/catalogs/lanes/a16-shared-device'
 import { en as en_a16_support_surface } from '@learning-hub/core/i18n/catalogs/lanes/a16-support-surface'
 import { en as en_a17_shell_mobile } from '@learning-hub/core/i18n/catalogs/lanes/a17-shell-mobile'
 import { en as en_a8_vault_keys } from '@learning-hub/core/i18n/catalogs/lanes/a8-vault-keys'
+import { en as en_audio_packs_S6_AC } from '@learning-hub/core/i18n/catalogs/lanes/audio-packs-S6-AC'
 import { en as en_c1_capture_intake } from '@learning-hub/core/i18n/catalogs/lanes/c1-capture-intake'
 import { en as en_c6_platform_server } from '@learning-hub/core/i18n/catalogs/lanes/c6-platform-server'
+import { en as en_cognitive_prefs_S6_U } from '@learning-hub/core/i18n/catalogs/lanes/cognitive-prefs-S6-U'
 import { en as en_insights_method } from '@learning-hub/core/i18n/catalogs/lanes/insights-method'
 import { en as en_l10b_inbox_insights } from '@learning-hub/core/i18n/catalogs/lanes/l10b-inbox-insights'
 import { en as en_l10c_studios } from '@learning-hub/core/i18n/catalogs/lanes/l10c-studios'
 import { en as en_l11_access_notice } from '@learning-hub/core/i18n/catalogs/lanes/l11-access-notice'
 import { en as en_l11b_deck_history } from '@learning-hub/core/i18n/catalogs/lanes/l11b-deck-history'
 import { en as en_l12_device_discovery } from '@learning-hub/core/i18n/catalogs/lanes/l12-device-discovery'
+import { en as en_l14_first_run } from '@learning-hub/core/i18n/catalogs/lanes/l14-first-run'
 import { en as en_l15_security_settings } from '@learning-hub/core/i18n/catalogs/lanes/l15-security-settings'
 import { en as en_l15b_admin_console } from '@learning-hub/core/i18n/catalogs/lanes/l15b-admin-console'
 import { en as en_l15c_c8_workspace_admin } from '@learning-hub/core/i18n/catalogs/lanes/l15c-c8-workspace-admin'
@@ -44,7 +49,9 @@ import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/
 import { en as en_l4_sync_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4-sync-collab'
 import { en as en_l4c_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4c-collab'
 import { en as en_l5_access_overview } from '@learning-hub/core/i18n/catalogs/lanes/l5-access-overview'
+import { en as en_l5_owner_auth } from '@learning-hub/core/i18n/catalogs/lanes/l5-owner-auth'
 import { en as en_l5_security_vault } from '@learning-hub/core/i18n/catalogs/lanes/l5-security-vault'
+import { en as en_l5c_permissions_audit } from '@learning-hub/core/i18n/catalogs/lanes/l5c-permissions-audit'
 import { en as en_l5d_invites } from '@learning-hub/core/i18n/catalogs/lanes/l5d-invites'
 import { en as en_l5e_principals } from '@learning-hub/core/i18n/catalogs/lanes/l5e-principals'
 import { en as en_l5s_billing_settle } from '@learning-hub/core/i18n/catalogs/lanes/l5s-billing-settle'
@@ -58,6 +65,11 @@ import { en as en_l9b_tutor_attendance } from '@learning-hub/core/i18n/catalogs/
 import { en as en_l9c_tutor_counter } from '@learning-hub/core/i18n/catalogs/lanes/l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from '@learning-hub/core/i18n/catalogs/lanes/l9d-tutor-lifecycle'
 import { en as en_remedial_panel } from '@learning-hub/core/i18n/catalogs/lanes/remedial-panel'
+import { en as en_s4_ar_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-leftovers'
+import { en as en_s61_coherence_studio } from '@learning-hub/core/i18n/catalogs/lanes/s61-coherence-studio'
+import { en as en_s6ad_library_copy } from '@learning-hub/core/i18n/catalogs/lanes/s6ad-library-copy'
+import { en as en_s6an_placement } from '@learning-hub/core/i18n/catalogs/lanes/s6an-placement'
+import { en as en_t2_plan_sharing } from '@learning-hub/core/i18n/catalogs/lanes/t2-plan-sharing'
 import { en as en_t7_ambient_resurface } from '@learning-hub/core/i18n/catalogs/lanes/t7-ambient-resurface'
 import { en as en_transport_panel } from '@learning-hub/core/i18n/catalogs/lanes/transport-panel'
 import { en as en_a15_route_focus } from '@learning-hub/core/i18n/catalogs/lanes/a15-route-focus'
@@ -88,20 +100,25 @@ import { en as en_vault_items } from '@learning-hub/core/i18n/catalogs/lanes/vau
 
 registerLaneCatalogs({
   'a11-calibration-panel': en_a11_calibration_panel,
+  'a11-metacognition': en_a11_metacognition,
+  'a11-weakness-history': en_a11_weakness_history,
   'a16-capture-quick': en_a16_capture_quick,
   'a16-privacy-lock': en_a16_privacy_lock,
   'a16-shared-device': en_a16_shared_device,
   'a16-support-surface': en_a16_support_surface,
   'a17-shell-mobile': en_a17_shell_mobile,
   'a8-vault-keys': en_a8_vault_keys,
+  'audio-packs-S6-AC': en_audio_packs_S6_AC,
   'c1-capture-intake': en_c1_capture_intake,
   'c6-platform-server': en_c6_platform_server,
+  'cognitive-prefs-S6-U': en_cognitive_prefs_S6_U,
   'insights-method': en_insights_method,
   'l10b-inbox-insights': en_l10b_inbox_insights,
   'l10c-studios': en_l10c_studios,
   'l11-access-notice': en_l11_access_notice,
   'l11b-deck-history': en_l11b_deck_history,
   'l12-device-discovery': en_l12_device_discovery,
+  'l14-first-run': en_l14_first_run,
   'l15-security-settings': en_l15_security_settings,
   'l15b-admin-console': en_l15b_admin_console,
   'l15c-c8-workspace-admin': en_l15c_c8_workspace_admin,
@@ -113,7 +130,9 @@ registerLaneCatalogs({
   'l4-sync-collab': en_l4_sync_collab,
   'l4c-collab': en_l4c_collab,
   'l5-access-overview': en_l5_access_overview,
+  'l5-owner-auth': en_l5_owner_auth,
   'l5-security-vault': en_l5_security_vault,
+  'l5c-permissions-audit': en_l5c_permissions_audit,
   'l5d-invites': en_l5d_invites,
   'l5e-principals': en_l5e_principals,
   'l5s-billing-settle': en_l5s_billing_settle,
@@ -127,6 +146,11 @@ registerLaneCatalogs({
   'l9c-tutor-counter': en_l9c_tutor_counter,
   'l9d-tutor-lifecycle': en_l9d_tutor_lifecycle,
   'remedial-panel': en_remedial_panel,
+  's4-ar-leftovers': en_s4_ar_leftovers,
+  's61-coherence-studio': en_s61_coherence_studio,
+  's6ad-library-copy': en_s6ad_library_copy,
+  's6an-placement': en_s6an_placement,
+  't2-plan-sharing': en_t2_plan_sharing,
   't7-ambient-resurface': en_t7_ambient_resurface,
   'transport-panel': en_transport_panel,
   'a15-route-focus': en_a15_route_focus,

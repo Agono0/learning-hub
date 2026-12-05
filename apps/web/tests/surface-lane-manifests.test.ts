@@ -294,6 +294,18 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
     'l6-reading-literals':
       'l6x.* keys are camelCase (l6x.page.addSource and friends) and invisible to the derivation; the reading library calls them through its idle translator',
   },
+  'app/settings': {
+    'a15-settings-a11y':
+      'no key from this lane appears in the surface any more; kept registered pending owner review rather than risk a runtime-built key',
+    'a16-capture-scan':
+      'no key from this lane appears in the surface any more; kept registered pending owner review rather than risk a runtime-built key',
+    'c4-focus-scene':
+      'no key from this lane appears in the surface any more; kept registered pending owner review rather than risk a runtime-built key',
+    'editor-mixed-S6-V':
+      'no key from this lane appears in the surface any more; kept registered pending owner review rather than risk a runtime-built key',
+    's6am-surgery-prefs':
+      'no key from this lane appears in the surface any more; kept registered pending owner review rather than risk a runtime-built key',
+  },
   'app/workspace-admin': {
     'l7-forms-export':
       'no key is visibly called under app/workspace-admin; kept pending owner review rather than risk a runtime-built key',
@@ -308,6 +320,12 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
     'a16-capture-ocr':
       'the render sweep found capture.ocr.* keys raw on /ingest; most of them are camelCase',
   },
+  'src/components/focus': {
+    'a15-settings-a11y':
+      'no key from this lane appears in the surface any more; kept registered pending owner review rather than risk a runtime-built key',
+    'foc-room':
+      'no key from this lane appears in the surface any more; kept registered pending owner review rather than risk a runtime-built key',
+  },
   'src/components/designer': {
     'a15-route-focus':
       'shell.skipNav fails the scan key shape (camelCase); the skip link FocusManager paints, documented in the catalogs file',
@@ -320,12 +338,7 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
     's5-rv5x-importer':
       's5-rv5x-importer.contents.sectionCount fails the scan key shape (hyphenated first segment); ReaderBook renders it',
   },
-  'src/ui': {
-    'a15-settings-a11y':
-      'ui.toggle.on/off are built at runtime as t(toggleStateKey(checked)) in Toggle.tsx, documented in the catalogs file',
-    'l18-ocr-text-layer':
-      'no key is visibly called under src/ui; kept pending owner review rather than risk a runtime-built key',
-  },
+  'src/ui': {},
 }
 
 const catalogsFiles = files.filter((file) =>

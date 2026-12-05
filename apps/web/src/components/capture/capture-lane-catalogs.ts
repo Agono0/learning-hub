@@ -23,10 +23,12 @@ import { en as en_a16_capture_clipper } from '@learning-hub/core/i18n/catalogs/l
 import { en as en_a16_capture_quick } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-quick'
 import { en as en_a16_capture_scan } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-scan'
 import { en as en_a16_capture_settings } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-settings'
+import { en as en_a16_capture_share } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-share'
 import { en as en_a16_capture_storage } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-storage'
 import { en as en_a16_capture_templates } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-templates'
 import { en as en_a16_conversion_fidelity } from '@learning-hub/core/i18n/catalogs/lanes/a16-conversion-fidelity'
 import { en as en_c1_capture_intake } from '@learning-hub/core/i18n/catalogs/lanes/c1-capture-intake'
+import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
 import { en as en_l6c_capture_surfaces } from '@learning-hub/core/i18n/catalogs/lanes/l6c-capture-surfaces'
 import { en as en_a16_capture_routing } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-routing'
 import { en as en_cap_consent } from '@learning-hub/core/i18n/catalogs/lanes/cap-consent'
@@ -35,6 +37,7 @@ import { en as en_cap_provenance } from '@learning-hub/core/i18n/catalogs/lanes/
 import { en as en_cap_settings } from '@learning-hub/core/i18n/catalogs/lanes/cap-settings'
 import { en as en_l6_capture_triage_S6 } from '@learning-hub/core/i18n/catalogs/lanes/l6-capture-triage-S6'
 import { en as en_a16_capture_ocr } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-ocr'
+import { en as en_s6l_billing_snapshot } from '@learning-hub/core/i18n/catalogs/lanes/s6l-billing-snapshot'
 
 registerLaneCatalogs({
   'a16-capture-accessibility': en_a16_capture_accessibility,
@@ -42,10 +45,12 @@ registerLaneCatalogs({
   'a16-capture-quick': en_a16_capture_quick,
   'a16-capture-scan': en_a16_capture_scan,
   'a16-capture-settings': en_a16_capture_settings,
+  'a16-capture-share': en_a16_capture_share,
   'a16-capture-storage': en_a16_capture_storage,
   'a16-capture-templates': en_a16_capture_templates,
   'a16-conversion-fidelity': en_a16_conversion_fidelity,
   'c1-capture-intake': en_c1_capture_intake,
+  'l6-learning-capture': en_l6_learning_capture,
   'l6c-capture-surfaces': en_l6c_capture_surfaces,
   'a16-capture-routing': en_a16_capture_routing,
   'cap-consent': en_cap_consent,
@@ -54,4 +59,5 @@ registerLaneCatalogs({
   'cap-settings': en_cap_settings,
   'l6-capture-triage-S6': en_l6_capture_triage_S6,
   'a16-capture-ocr': en_a16_capture_ocr,
+  's6l-billing-snapshot': en_s6l_billing_snapshot,
 })

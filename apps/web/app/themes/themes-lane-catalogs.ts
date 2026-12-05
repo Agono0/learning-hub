@@ -18,8 +18,10 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lanes/l9-courses-social'
 
 registerLaneCatalogs({
+  'failure-what': en_failure_what,
   'l9-courses-social': en_l9_courses_social,
 })

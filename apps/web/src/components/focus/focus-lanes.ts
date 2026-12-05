@@ -14,7 +14,6 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const COMPONENT_FOCUS_LANES = [
-  'a15-settings-a11y',
   'a6-ambient-blocklist',
   'a6f-focus-goal',
   'c4-focus-scene',
@@ -25,7 +24,6 @@ export const COMPONENT_FOCUS_LANES = [
   'foc-end',
   'foc-notes',
   'foc-phone',
-  'foc-room',
   'foc-start',
   'foc-strip',
   'foc-week',

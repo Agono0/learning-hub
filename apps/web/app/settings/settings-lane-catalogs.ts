@@ -19,6 +19,7 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_a16_shared_device } from '@learning-hub/core/i18n/catalogs/lanes/a16-shared-device'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 import { en as en_l11b_calendar_feed } from '@learning-hub/core/i18n/catalogs/lanes/l11b-calendar-feed'
 import { en as en_l12_asset_credits } from '@learning-hub/core/i18n/catalogs/lanes/l12-asset-credits'
 import { en as en_l12_device_discovery } from '@learning-hub/core/i18n/catalogs/lanes/l12-device-discovery'
@@ -47,6 +48,7 @@ import { en as en_a15_settings_a11y } from '@learning-hub/core/i18n/catalogs/lan
 
 registerLaneCatalogs({
   'a16-shared-device': en_a16_shared_device,
+  'failure-what': en_failure_what,
   'l11b-calendar-feed': en_l11b_calendar_feed,
   'l12-asset-credits': en_l12_asset_credits,
   'l12-device-discovery': en_l12_device_discovery,

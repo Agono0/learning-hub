@@ -14,7 +14,9 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const APP_READING_LANES = [
+  'failure-what',
   'l6-learning-capture',
+  'l6-reading-literals',
   'l6-reading-sq3r',
   'l6d-reading-studio',
   'l6m-multidoc',

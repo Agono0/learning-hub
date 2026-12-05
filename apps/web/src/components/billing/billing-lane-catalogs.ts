@@ -21,11 +21,15 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_bil_documents } from '@learning-hub/core/i18n/catalogs/lanes/bil-documents'
 import { en as en_l20_billing } from '@learning-hub/core/i18n/catalogs/lanes/l20-billing'
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en as en_l5_security_vault } from '@learning-hub/core/i18n/catalogs/lanes/l5-security-vault'
+import { en as en_s6al_pause_notes } from '@learning-hub/core/i18n/catalogs/lanes/s6al-pause-notes'
 import { en as en_s6l_billing_snapshot } from '@learning-hub/core/i18n/catalogs/lanes/s6l-billing-snapshot'
 
 registerLaneCatalogs({
   'bil-documents': en_bil_documents,
   'l20-billing': en_l20_billing,
   'l3-designer-settings': en_l3_designer_settings,
+  'l5-security-vault': en_l5_security_vault,
+  's6al-pause-notes': en_s6al_pause_notes,
   's6l-billing-snapshot': en_s6l_billing_snapshot,
 })

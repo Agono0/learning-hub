@@ -18,10 +18,12 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 import { en as en_online_hub } from '@learning-hub/core/i18n/catalogs/lanes/online-hub'
 
 registerLaneCatalogs({
+  'failure-what': en_failure_what,
   'l3-designer-settings': en_l3_designer_settings,
   'online-hub': en_online_hub,
 })

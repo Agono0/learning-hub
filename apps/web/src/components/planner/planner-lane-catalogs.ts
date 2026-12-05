@@ -24,7 +24,6 @@ import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/l
 import { en as en_foc_week } from '@learning-hub/core/i18n/catalogs/lanes/foc-week'
 import { en as en_foc_writeback } from '@learning-hub/core/i18n/catalogs/lanes/foc-writeback'
 import { en as en_foc_block_start } from '@learning-hub/core/i18n/catalogs/lanes/foc-block-start'
-import { en as en_axs_planner_keyboard } from '@learning-hub/core/i18n/catalogs/lanes/axs-planner-keyboard'
 
 registerLaneCatalogs({
   'pln-workload': en_pln_workload,
@@ -33,5 +32,4 @@ registerLaneCatalogs({
   'foc-week': en_foc_week,
   'foc-writeback': en_foc_writeback,
   'foc-block-start': en_foc_block_start,
-  'axs-planner-keyboard': en_axs_planner_keyboard,
 })

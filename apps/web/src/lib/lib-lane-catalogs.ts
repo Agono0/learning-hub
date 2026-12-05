@@ -23,10 +23,13 @@ import { en as en_a16_capture_accessibility } from '@learning-hub/core/i18n/cata
 import { en as en_a16_capture_quick } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-quick'
 import { en as en_a16_shared_device } from '@learning-hub/core/i18n/catalogs/lanes/a16-shared-device'
 import { en as en_a16_support_surface } from '@learning-hub/core/i18n/catalogs/lanes/a16-support-surface'
+import { en as en_a6f_focus_goal } from '@learning-hub/core/i18n/catalogs/lanes/a6f-focus-goal'
 import { en as en_are_analytics } from '@learning-hub/core/i18n/catalogs/lanes/are-analytics'
 import { en as en_are_board } from '@learning-hub/core/i18n/catalogs/lanes/are-board'
 import { en as en_are_disputes } from '@learning-hub/core/i18n/catalogs/lanes/are-disputes'
+import { en as en_bulk_share_S6_U } from '@learning-hub/core/i18n/catalogs/lanes/bulk-share-S6-U'
 import { en as en_cap_capture_organize } from '@learning-hub/core/i18n/catalogs/lanes/cap-capture-organize'
+import { en as en_foc_week } from '@learning-hub/core/i18n/catalogs/lanes/foc-week'
 import { en as en_interference_page } from '@learning-hub/core/i18n/catalogs/lanes/interference-page'
 import { en as en_l10c_studios } from '@learning-hub/core/i18n/catalogs/lanes/l10c-studios'
 import { en as en_l11b_consistency } from '@learning-hub/core/i18n/catalogs/lanes/l11b-consistency'
@@ -45,11 +48,20 @@ import { en as en_l5_security_vault } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
 import { en as en_l6c_capture_surfaces } from '@learning-hub/core/i18n/catalogs/lanes/l6c-capture-surfaces'
 import { en as en_l6d_reading_studio } from '@learning-hub/core/i18n/catalogs/lanes/l6d-reading-studio'
+import { en as en_l6m_multidoc } from '@learning-hub/core/i18n/catalogs/lanes/l6m-multidoc'
+import { en as en_l6u_reading_lists } from '@learning-hub/core/i18n/catalogs/lanes/l6u-reading-lists'
 import { en as en_l7_forms_export } from '@learning-hub/core/i18n/catalogs/lanes/l7-forms-export'
 import { en as en_l8_platform_a11y } from '@learning-hub/core/i18n/catalogs/lanes/l8-platform-a11y'
 import { en as en_l8d_platform } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform'
 import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lanes/l9-courses-social'
+import { en as en_l9b_tutor_attendance } from '@learning-hub/core/i18n/catalogs/lanes/l9b-tutor-attendance'
+import { en as en_p1_designer_panels } from '@learning-hub/core/i18n/catalogs/lanes/p1-designer-panels'
 import { en as en_remedial_panel } from '@learning-hub/core/i18n/catalogs/lanes/remedial-panel'
+import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
+import { en as en_s6j_product_areas } from '@learning-hub/core/i18n/catalogs/lanes/s6j-product-areas'
+import { en as en_t2_plan_sharing } from '@learning-hub/core/i18n/catalogs/lanes/t2-plan-sharing'
+import { en as en_t4_reachability } from '@learning-hub/core/i18n/catalogs/lanes/t4-reachability'
+import { en as en_t5_platform_edges } from '@learning-hub/core/i18n/catalogs/lanes/t5-platform-edges'
 import { en as en_transport_panel } from '@learning-hub/core/i18n/catalogs/lanes/transport-panel'
 import { en as en_vlt_epoch } from '@learning-hub/core/i18n/catalogs/lanes/vlt-epoch'
 
@@ -59,10 +71,13 @@ registerLaneCatalogs({
   'a16-capture-quick': en_a16_capture_quick,
   'a16-shared-device': en_a16_shared_device,
   'a16-support-surface': en_a16_support_surface,
+  'a6f-focus-goal': en_a6f_focus_goal,
   'are-analytics': en_are_analytics,
   'are-board': en_are_board,
   'are-disputes': en_are_disputes,
+  'bulk-share-S6-U': en_bulk_share_S6_U,
   'cap-capture-organize': en_cap_capture_organize,
+  'foc-week': en_foc_week,
   'interference-page': en_interference_page,
   'l10c-studios': en_l10c_studios,
   'l11b-consistency': en_l11b_consistency,
@@ -81,11 +96,20 @@ registerLaneCatalogs({
   'l6-learning-capture': en_l6_learning_capture,
   'l6c-capture-surfaces': en_l6c_capture_surfaces,
   'l6d-reading-studio': en_l6d_reading_studio,
+  'l6m-multidoc': en_l6m_multidoc,
+  'l6u-reading-lists': en_l6u_reading_lists,
   'l7-forms-export': en_l7_forms_export,
   'l8-platform-a11y': en_l8_platform_a11y,
   'l8d-platform': en_l8d_platform,
   'l9-courses-social': en_l9_courses_social,
+  'l9b-tutor-attendance': en_l9b_tutor_attendance,
+  'p1-designer-panels': en_p1_designer_panels,
   'remedial-panel': en_remedial_panel,
+  's4-english-leftovers': en_s4_english_leftovers,
+  's6j-product-areas': en_s6j_product_areas,
+  't2-plan-sharing': en_t2_plan_sharing,
+  't4-reachability': en_t4_reachability,
+  't5-platform-edges': en_t5_platform_edges,
   'transport-panel': en_transport_panel,
   'vlt-epoch': en_vlt_epoch,
 })
