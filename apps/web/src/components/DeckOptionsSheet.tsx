@@ -145,10 +145,8 @@ export function DeckOptionsSheet({
       await apiSend(`/api/decks/${deckId}`, 'PATCH', { options: checked.options })
       onSaved()
       onClose()
-    } catch (e) {
-      setError({
-        message: e instanceof Error && e.message ? e.message : t('l6.deckOptions.saveFailed'),
-      })
+    } catch {
+      setError({ message: t('l6.deckOptions.saveFailed') })
     } finally {
       setSaving(false)
     }
