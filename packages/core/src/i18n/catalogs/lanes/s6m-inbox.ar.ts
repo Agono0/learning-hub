@@ -22,7 +22,7 @@ export const ar: Record<string, string> = {
   's6m.inbox.front': 'الوجه الأمامي',
   's6m.inbox.back': 'الوجه الخلفي',
   's6m.inbox.bringBackOn': 'أعدها في',
-  's6m.inbox.bringBackHint': 'من الغد حتى 30 يومًا من اليوم.',
+  's6m.inbox.bringBackHint': 'من الغد حتى {days} يومًا من اليوم.',
   's6m.inbox.title': 'صندوق الوارد',
   's6m.inbox.subtitle':
     'التقاطات تنتظر قرارًا: حوّلها إلى ملاحظة أو بطاقة، أو أعدها لاحقًا، أو تجاهلها.',

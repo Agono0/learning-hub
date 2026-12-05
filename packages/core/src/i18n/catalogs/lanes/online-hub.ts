@@ -99,7 +99,7 @@ export const en: Record<string, string> = {
     'The clan roster could not be loaded. Founding a clan still works once the service is back.',
   'online.hub.clans.empty.title': 'No clans yet',
   'online.hub.clans.empty.body': 'Found the first study clan and invite your buddies to pool XP.',
-  'online.hub.clans.contribute': 'Contribute 100 XP',
+  'online.hub.clans.contribute': 'Contribute {n} XP',
   'online.hub.clans.join': 'Join Clan',
   'online.hub.clans.level': 'Level {level} Clan',
   'online.hub.clans.xpBonus': '+{pct}% XP',

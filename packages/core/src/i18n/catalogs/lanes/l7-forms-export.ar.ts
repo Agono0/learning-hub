@@ -181,7 +181,7 @@ export const ar: Record<string, string> = {
   'l7.hooks.secret.title': 'سر التوقيع الخاص بك',
   'l7.hooks.secret.body': 'انسخه الآن. يظهر مرة واحدة ولا يمكن عرضه مجددًا.',
   'l7.hooks.rotate': 'تدوير السر',
-  'l7.hooks.rotating': 'السر القديم يعمل لمدة 24 ساعة',
+  'l7.hooks.rotating': 'السر القديم يعمل لمدة {hours} ساعة',
   'l7.hooks.disable': 'إيقاف',
   'l7.hooks.enable': 'تشغيل',
   'l7.hooks.disabled': 'أُوقفت بعد إخفاقات متكررة. شغّلها للاستئناف. لا تُعاد الأحداث الفائتة.',
@@ -287,7 +287,7 @@ export const ar: Record<string, string> = {
   'l7.ov.paused.owner-left': 'موقوفة: غادر مالكها',
   'l7.export.bundle.title': 'تصدير كامل',
   'l7.export.bundle.body':
-    'ملف مضغوط واحد فيه قائمة الأعضاء وسجل التدقيق وبيان المحتوى. الرسوم غير مشمولة. تُحفظ الملفات 7 أيام.',
+    'ملف مضغوط واحد فيه قائمة الأعضاء وسجل التدقيق وبيان المحتوى. الرسوم غير مشمولة. تُحفظ الملفات {days} أيام.',
   'l7.export.bundle.run': 'شغّل تصديرًا الآن',
   'l7.export.bundle.running': 'جارٍ إعداد التصدير',
   'l7.export.bundle.empty': 'لا توجد تصديرات بعد. شغّل واحدًا أو فعّل جدولًا بالأسفل.',

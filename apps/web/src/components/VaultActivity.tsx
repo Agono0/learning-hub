@@ -50,7 +50,7 @@ export function VaultActivity({ ctl, t }: { ctl: PrivateVaultController; t: T })
       <h4 id="pv-activity-h" className="text-sm font-semibold text-strong">
         {t('privatevault.activity.heading')}
       </h4>
-      <p className="text-xs text-tertiary">{t('privatevault.activity.retention')}</p>
+      <p className="text-xs text-tertiary">{t('privatevault.activity.retention', { days: 90 })}</p>
       <div aria-live="polite" aria-busy={rows === null}>
         {recent === null ? (
           <Skeleton className="h-12 w-full" />

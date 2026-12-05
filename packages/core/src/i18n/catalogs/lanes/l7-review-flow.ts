@@ -106,7 +106,7 @@ export const en: Record<string, string> = {
   'l7.review.load.optimal':
     'High schema integration achieved. Your working memory was in an optimal consolidation window.',
   'l7.review.load.overload':
-    'High cognitive friction detected. Consider taking a 10-minute restorative pause before continuing.',
+    'High cognitive friction detected. Consider taking a {n}-minute restorative pause before continuing.',
   'l7.review.load.moderate':
     'Moderate friction. Target retrieval cues for lapsed cards in your next session.',
   'l7.review.session.building': 'Building session',
@@ -259,9 +259,9 @@ export const en: Record<string, string> = {
   'l7.decks.box.chipTitle': 'Leitner box {box} ({label})',
   'l7.decks.interval.d1': '1 day',
   'l7.decks.interval.d3': '3 days',
-  'l7.decks.interval.d7': '7 days',
-  'l7.decks.interval.d14': '14 days',
-  'l7.decks.interval.d30': '30+ days',
+  'l7.decks.interval.d7': '{days} days',
+  'l7.decks.interval.d14': '{days} days',
+  'l7.decks.interval.d30': '{n}+ days',
   'l7.decks.field.front': 'front (question)',
   'l7.decks.field.back': 'back (answer)',
   'l7.decks.field.variantsBasic':

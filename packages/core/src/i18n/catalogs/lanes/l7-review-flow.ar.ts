@@ -94,7 +94,7 @@ export const ar: Record<string, string> = {
   'l7.review.summary.workloadForecast': 'العبء والتوقعات',
   'l7.review.dashboard': 'الرئيسية',
   'l7.review.load.optimal': 'دمج المعلومة تم كويس. ذاكرتك العاملة كانت في أحسن وقت للتثبيت.',
-  'l7.review.load.overload': 'في مقاومة ذهنية عالية. خد راحة 10 دقايق ترجّعلك طاقتك قبل ما تكمّل.',
+  'l7.review.load.overload': 'في مقاومة ذهنية عالية. خد راحة {n} دقايق ترجّعلك طاقتك قبل ما تكمّل.',
   'l7.review.load.moderate':
     'مقاومة متوسطة. ركّز على إشارات الاسترجاع للكروت اللي فاتتك في الجلسة الجاية.',
   'l7.review.session.building': 'بنجهّز الجلسة',
@@ -244,9 +244,9 @@ export const ar: Record<string, string> = {
   'l7.decks.box.chipTitle': 'صندوق Leitner {box} ({label})',
   'l7.decks.interval.d1': 'يوم',
   'l7.decks.interval.d3': '3 أيام',
-  'l7.decks.interval.d7': '7 أيام',
-  'l7.decks.interval.d14': '14 يوم',
-  'l7.decks.interval.d30': 'أكتر من 30 يوم',
+  'l7.decks.interval.d7': '{days} أيام',
+  'l7.decks.interval.d14': '{days} يوم',
+  'l7.decks.interval.d30': 'أكتر من {n} يوم',
   'l7.decks.field.front': 'الوجه (السؤال)',
   'l7.decks.field.back': 'الظهر (الإجابة)',
   'l7.decks.field.variantsBasic':

@@ -23,7 +23,7 @@ export const en: Record<string, string> = {
   's4.el.analytics.hour.sparse': '⁨{hour}:00⁩ — not enough data ({count} reviews)',
   's4.el.analytics.hour.rate': '⁨{hour}:00⁩ — {pct}% correct ({count} reviews)',
   's4.el.analytics.bestHours.insufficient':
-    'Not enough data yet — an hour shows its accuracy once it has 10 reviews.',
+    'Not enough data yet — an hour shows its accuracy once it has {n} reviews.',
   's4.el.analytics.bestHours.single': 'So far only ⁨{window}⁩ has enough reviews ({pct}% correct).',
   's4.el.analytics.bestHours.steady':
     'Recall is steady across your active hours (around {pct}% correct).',
@@ -33,9 +33,9 @@ export const en: Record<string, string> = {
   's4.el.analytics.retention.footnote':
     '{count, plural, one {# mature review} other {# mature reviews}} · target 90%',
   's4.el.analytics.score.label': 'Learning score (this week)',
-  's4.el.analytics.score.retention': 'retention 40%',
-  's4.el.analytics.score.focus': 'focus 30%',
-  's4.el.analytics.score.volume': 'volume 30%',
+  's4.el.analytics.score.retention': 'retention {n}%',
+  's4.el.analytics.score.focus': 'focus {n}%',
+  's4.el.analytics.score.volume': 'volume {n}%',
   's4.el.analytics.forecast.label': 'Forecast — cards due, next 30 days',
   's4.el.analytics.forecast.axisToday': 'today',
   's4.el.analytics.forecast.axisLater': 'later →',
@@ -96,7 +96,7 @@ export const en: Record<string, string> = {
   's4.el.analytics.timeOfDay.cell': '⁨{hour}:00⁩ — {count} reviews, {pct} correct',
   's4.el.analytics.timeOfDay.legend': 'bar height = correct rate · green = your prime hours (≥90%)',
   's4.el.analytics.bestHours.label': 'Your best hours — recall accuracy by local hour',
-  's4.el.analytics.bestHours.grey': 'grey slots have under 10 reviews — not enough data',
+  's4.el.analytics.bestHours.grey': 'grey slots have under {n} reviews — not enough data',
   's4.el.analytics.leaks.label': 'Focus leaks — tab switches per day (honesty first)',
   's4.el.analytics.leaks.empty': 'No focus sessions yet.',
   's4.el.analytics.leaks.cell': '⁨{date}⁩: {leaks} leaks in {sessions} sessions',

@@ -78,7 +78,7 @@ export function BundlesCard({
   return (
     <section className="space-y-3 rounded-3xl border border-neutral-200 bg-white/60 p-5 backdrop-blur dark:border-(--hub-border) dark:bg-white/5">
       <h2 className="text-base font-semibold">{t('l7.export.bundle.title')}</h2>
-      <p className="text-sm text-tertiary">{t('l7.export.bundle.body')}</p>
+      <p className="text-sm text-tertiary">{t('l7.export.bundle.body', { days: 7 })}</p>
       {!isOwner && <Callout tone="neutral">{t('l7.export.bundle.owner')}</Callout>}
       {error && <Callout tone="danger">{error}</Callout>}
       {isOwner && (

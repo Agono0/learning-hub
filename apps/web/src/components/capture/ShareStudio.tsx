@@ -657,7 +657,7 @@ export function ShareStudio() {
               <p className="text-xs text-tertiary">{t('capture.i18n.share.mixesDirection')}</p>
             )}
             {trimmedTitle.truncated && (
-              <Callout tone="warning">{t('capture.i18n.share.titleCut')}</Callout>
+              <Callout tone="warning">{t('capture.i18n.share.titleCut', { characters: 300 })}</Callout>
             )}
           </>
         )}

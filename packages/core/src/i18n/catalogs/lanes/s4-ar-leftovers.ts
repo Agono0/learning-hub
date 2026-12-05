@@ -104,7 +104,7 @@ export const en: Record<string, string> = {
   's4l.workload.01': 'Workload Balancer & Review Forecaster',
   's4l.workload.02':
     'Forecast 14 to 90-day review loads, smooth spike volumes with safe interval fuzzing, schedule rest days, and recover overdue backlogs gently.',
-  's4l.workload.03': '90-Day Forecast',
+  's4l.workload.03': '{days}-Day Forecast',
   's4l.workload.04': 'Safe Fuzz Smoothing',
   's4l.workload.05': 'Easy Days',
   's4l.workload.06': 'Spaced Repetition & Cognitive Capacity Principles',
@@ -131,7 +131,7 @@ export const en: Record<string, string> = {
   's4l.weekly.11': 'XP earned',
   's4l.weekly.12': 'this week',
   's4l.weekly.13': 'Streak',
-  's4l.weekly.14': 'Due next 7 days',
+  's4l.weekly.14': 'Due next {days} days',
   's4l.weekly.15': 'upcoming load',
   's4l.weekly.16': 'Trend — reviews & retention per day',
   's4l.weekly.17': 'day',
@@ -148,7 +148,7 @@ export const en: Record<string, string> = {
   's4l.weekly.28': 'Prompt transport — paste into any AI, no provider needed',
   's4l.weekly.29': 'Expected reply shape:',
   's4l.weekly.range': '{start} to {end} · your last 7 local days',
-  's4l.weekly.rangeShort': 'Your last 7 local days',
+  's4l.weekly.rangeShort': 'Your last {n} local days',
   's4l.weekly.transportEmpty': 'The reply was read and it listed no suggestions.',
   's4l.weekly.transportMissing':
     'The reply came back without a suggestions list, so nothing was added. Paste it again.',

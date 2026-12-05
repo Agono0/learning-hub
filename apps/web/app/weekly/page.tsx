@@ -184,7 +184,7 @@ export default function WeeklyPage() {
           m
             ? t('s4l.weekly.range', { start: m.weekStart, end: m.weekEnd })
             : q.isError
-              ? t('s4l.weekly.rangeShort')
+              ? t('s4l.weekly.rangeShort', { n: 7 })
               : t('s4l.weekly.loading')
         }
       />
@@ -230,7 +230,7 @@ export default function WeeklyPage() {
           },
           {
             k: 'upcoming' as const,
-            label: t('s4l.weekly.14'),
+            label: t('s4l.weekly.14', { days: 7 }),
             value: m?.upcomingTotal ?? '—',
             sub: t('s4l.weekly.15'),
           },

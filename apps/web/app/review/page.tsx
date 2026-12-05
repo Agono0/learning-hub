@@ -1592,7 +1592,7 @@ function ReviewPageInner() {
                 stats.accuracy >= 80
                   ? t('l7.review.load.optimal')
                   : stats.accuracy <= 55
-                    ? t('l7.review.load.overload')
+                    ? t('l7.review.load.overload', { n: 10 })
                     : t('l7.review.load.moderate')
               }
             />

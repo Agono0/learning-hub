@@ -39,7 +39,7 @@ export const en: Record<string, string> = {
   'capture.i18n.share.mixesDirection':
     'This text mixes Arabic and Latin letters, so each run keeps its own direction.',
   'capture.i18n.share.titleCut':
-    'The title was cut at 300 characters; the cut never splits a character.',
+    'The title was cut at {characters} characters; the cut never splits a character.',
   'capture.i18n.share.lastDecks':
     'The last decks you used. A deck gets a note unless you ask for a card.',
   'capture.i18n.share.readOnlyChip': '(read only)',
