@@ -1,7 +1,5 @@
 # 07.369 Design marketplace: a reader on a weak connection
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A buyer who downloads again a year later is MKT-35900, a buyer's own library is MKT-31000, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-36900 A reader on a weak connection

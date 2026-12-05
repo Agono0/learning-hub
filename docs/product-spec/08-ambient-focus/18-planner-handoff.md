@@ -1,7 +1,5 @@
 # 08.18 Ambient focus: from the plan to the session
 
-**Status:** reachable - `apps/web/app/focus/page.tsx` exists and the import graph reaches it; `apps/web/tests/sp-schedule-page-integration.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/planner/page.tsx`, `apps/web/app/schedule/page.tsx`, `apps/web/app/focus/page.tsx` and `packages/core/src/habits.ts`. Everything below is our design unless a Sources line says otherwise.
 
 ### AMB-1800 What the ambient screen reads from the plan

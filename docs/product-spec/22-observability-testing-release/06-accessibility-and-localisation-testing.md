@@ -1,7 +1,5 @@
 # 22.6 Accessibility and localisation testing
 
-**Status:** reachable - `packages/core/src/metrics.ts` exists and the import graph reaches it; `packages/core/tests/metrics.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on REL-201..208 and PLN-167. Grounded in the existing test layout, which holds 276 test files under `packages/core/tests`, 236 under `apps/web/tests` and 11 under `apps/worker/tests` at this commit, and in the CI workflow `.github/workflows/ci.yml`, which runs static, unit, e2e, ui and prod jobs with timeouts of 20, 30, 30, 40 and 45 minutes. No accessibility or localisation test exists in the repo today; every entry states what is missing.
 
 ### REL-701 Static accessibility rules in the pipeline

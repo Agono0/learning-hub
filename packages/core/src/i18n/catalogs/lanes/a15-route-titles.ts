@@ -5,7 +5,6 @@
  */
 export const en: Record<string, string> = {
   'route.title.blueprints': 'Blueprints',
-  'route.title.card-schedule': 'Card schedule',
   'route.title.categorization': 'Categorization',
   'route.title.course-authoring': 'Course authoring',
   'route.title.course-path': 'Course path',

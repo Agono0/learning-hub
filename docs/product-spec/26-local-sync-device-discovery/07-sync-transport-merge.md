@@ -1,7 +1,5 @@
 # 26. Local sync: transport, sessions and merge rules
 
-**Status:** reachable - `apps/web/src/platform/reminders.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-errors.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries bind the discovery and pairing work (files 01 to 06) to the existing merge machinery: `mergeBackup` in `packages/db/src/sync.ts` (natural keys, tombstones, LWW, ID remapping, FSRS replay), the E2EE envelope in `packages/core/src/sync-crypto.ts`, and the channel transport architecture in `packages/core/src/share-channels/transport.ts` (`SyncCoordinator`, `HttpChannelTransport`, `TransportError` codes, retry policy, host policy). Existing behavior is cited with its file; new behavior is marked.
 
 ### LSYN-001 LAN sync transport over loopback-free HTTP with TLS

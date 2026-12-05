@@ -243,19 +243,12 @@ export function createDesign(
  */
 export function updateDesign(
   designId: string,
-  input: { doc: unknown; expectedUpdatedAt?: string },
+  input: { doc: unknown },
   db: Db = getDb(),
 ): { design: DesignSystem; summary: DesignSummary } {
   const id = requireId(designId)
   const row = findRow(db, id)
   if (!row) throw new DesignConflictError(`No design with id "${id}".`)
-  // `expectedUpdatedAt` is the stamp the editor loaded; a mismatch means another
-  // device saved in between, and writing anyway would drop that edit silently.
-  if (input.expectedUpdatedAt && input.expectedUpdatedAt !== row.updatedAt) {
-    throw new DesignConflictError(
-      'This design was changed on another device. Reload to see the newer version.',
-    )
-  }
   const doc = coerceDocument(input.doc)
   if (doc.id !== id) {
     throw new DesignValidationError('A design cannot change its id; create a new one instead.', [

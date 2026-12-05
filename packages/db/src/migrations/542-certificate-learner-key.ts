@@ -17,7 +17,7 @@
  * file), `ctx.createIndex` emits IF NOT EXISTS, and the raw DROP below carries IF EXISTS. The row
  * pass skips a learner who already holds a row, so a second run adds nothing.
  */
-import { certificateCode } from '@learning-hub/core/curriculum/progress'
+import { certificateCode } from '@learning-hub/core/curriculum'
 import type { Migration, MigrationContext } from './runner'
 
 /** What a row belongs to when no enrolment says otherwise: the one learner of a single-learner database. */

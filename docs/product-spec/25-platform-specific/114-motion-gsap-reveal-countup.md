@@ -1,7 +1,5 @@
 # Motion system: lazy GSAP, clay springs and the reduced-motion gates
 
-**Status:** reachable - `apps/web/src/lib/gsap.ts` exists and the import graph reaches it; `apps/web/tests/motion-tokens.test.ts` imports it; not driven in a browser.
-
 Grounded in `apps/web/src/lib/{gsap.ts,motion.tsx,useReducedMotion.ts,useGsapReveal.ts,useGsapCountUp.ts}` (headers and bodies read this session).
 
 ### PLAT-986 Lazy GSAP loader contract

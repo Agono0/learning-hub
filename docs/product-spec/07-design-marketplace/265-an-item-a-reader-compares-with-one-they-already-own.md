@@ -1,7 +1,5 @@
 # 07.265 Design marketplace: an item a reader compares with one they already own
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Comparing two items is MKT-22100, an item's last update and version is MKT-6400, and the listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-26500 An item a reader compares with one they already own

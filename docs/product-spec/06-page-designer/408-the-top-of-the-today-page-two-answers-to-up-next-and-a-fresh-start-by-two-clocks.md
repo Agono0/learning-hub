@@ -1,7 +1,5 @@
 # 06.408 Page designer: the top of the Today page, two answers to up next and a fresh start by two clocks
 
-**Status:** reachable - `apps/web/app/page.tsx` exists and the import graph reaches it; `packages/core/tests/agenda.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The page is `apps/web/app/page.tsx` (header at line 200, the bento block at line 219, the banner at line 228 and the nudge at line 160). The hero and the stat tiles are `apps/web/src/components/dashboard/TodayHero.tsx` (161 lines), the next up card is `apps/web/src/components/dashboard/NextUpCard.tsx` (90 lines), and the fresh start maths is `packages/core/src/freshStart.ts` and the handler in `apps/web/src/server/handlers/dashboard/route.ts` (line 90). The widgets under the top block are `403` to `407` in this folder, and the agenda ordering is `405` (DSG-40500). All claims are a reading of the code and nothing was run.
 
 ### DSG-40800 Two blocks that both say what to do next and can disagree

@@ -1,7 +1,5 @@
 # 27.106 Wrong passphrase attempts
 
-**Status:** reachable - `apps/web/src/lib/private-vault-controller.ts` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
-
 A passphrase can be guessed by hand or by a program. These entries say how failed tries are counted and what the vault does.
 
 ### ENC-1044 Failed tries slow down

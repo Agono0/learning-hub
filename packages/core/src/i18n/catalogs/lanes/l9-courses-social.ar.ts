@@ -56,18 +56,6 @@ export const ar: Record<string, string> = {
   'l9.shared.withdrawn': 'سُحب هذا الرابط. إن كنت قد سجلت عبره فدورتك باقية لك.',
   'l9.shared.missing': 'هذا الرابط لا يفتح شيئًا.',
   'l9.shared.loading': 'جارٍ تحميل الدورة',
-  'l9.shared.incomplete': 'وصل هذا الرابط بدون رمزه، فلا شيء يُفتح. اطلب الرابط مرة أخرى.',
-  'l9.shared.notFoundBody':
-    'قد يكون سُحب، أو قد لا يكون موجودًا أصلًا. إن كنت سجلت عبره فدورتك باقية لك.',
-  'l9.shared.inviteBody': 'الدعوة هي ما يفتح هذا الرابط. اطلب من صاحبه أن يرسلها لك.',
-  'l9.shared.readFailed': 'تعذّرت قراءة الرابط',
-  'l9.shared.readFailedBody': 'لم يتغير شيء. إعادة المحاولة آمنة.',
-  'l9.shared.tryAgain': 'حاول مرة أخرى',
-  'l9.shared.browse': 'تصفح الدورات',
-  'l9.shared.enrolFailed': 'لم تبدأ الدورة',
-  'l9.shared.enrolFailedBody':
-    'لم يتغير شيء، فيمكنك المحاولة مرة أخرى. إن لم تكن مسجلًا للدخول فسجّل أولًا.',
-
   'l9.harness.title': 'فحص القالب قبل النشر',
   'l9.harness.run': 'شغّل الفحوص',
   'l9.harness.counts': '{pass} ناجح، {warn} تحذير، {fail} فاشل، {skipped} متجاوز',

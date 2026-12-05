@@ -1,7 +1,5 @@
 # 04.07 Workspace settings, templates and databases inside pages
 
-**Status:** reachable - `apps/web/app/settings/page.tsx` exists and the import graph reaches it; `apps/web/tests/settings-page-anchors.test.ts` imports it; not driven in a browser.
-
 Three page lane surfaces that touch other lanes: the workspace settings page, the template system beyond the creation flow, and the rules for a database that lives inside a page. PGS-007 defines workspaces, PGS-006 defines template creation, PGS-010 defines page properties, and PGS-034 defines the settings store. This file specifies the screens and the placement rules so the page lane is complete without taking over the databases lane.
 
 Research: `../research/notion-inventory-03-templates.md` (templates, database templates and repeating templates, fetched 2026-11-29), `../research/appflowy-inventory-05-templates.md`, `../research/appflowy-inventory-11-settings.md` and `../research/notion-inventory-01-databases.md` (inline and full page databases). Behavior sources only.

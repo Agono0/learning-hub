@@ -1,7 +1,5 @@
 # 08.304 Ambient focus: the record of sessions the user deleted
 
-**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A note the user writes during a session is AMB-27600, a session's own record a family member sees is AMB-26600, and the record lives in `packages/db/src/repos/focus-extras.ts`.
 
 ### AMB-30400 The record of sessions the user deleted

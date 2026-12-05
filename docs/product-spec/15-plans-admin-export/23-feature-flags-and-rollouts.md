@@ -1,7 +1,5 @@
 # 15.23 Feature flags and rollouts
 
-**Status:** reachable - `packages/core/src/flags/evaluate.ts` exists and the import graph reaches it; `packages/core/tests/flags-evaluate.test.ts` imports it; not driven in a browser.
-
 Header: repo read at branch head `1dcc051d` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the feature-flag surface: how a new capability is gated, rolled out to a share of workspaces, and turned off safely, plus what the operator sees while a rollout runs. Operator surfaces are `18-operator-dashboard.md` (OPS-001 to OPS-003); the kill switch for a misbehaving integration is OPS-003; audit is `19-audit-log.md` (PRM-040).
 
 Read in the tree before writing:

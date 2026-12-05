@@ -1,7 +1,5 @@
 # 10.17 Card browser and search
 
-**Status:** reachable - `packages/core/src/browser/bulk.ts` exists and the import graph reaches it; `packages/core/tests/browser-bulk.test.ts` imports it; not driven in a browser.
-
 Header: repo read at branch head `67bb4ebe` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the surface that three other entries already point at: the card browser. `04-review-session-and-card-state.md` rule 8 refers to bulk suspend from it, `02-scheduling-comparison.md` SCH-007.4 wants a leech filter in it, and SCH-010 wants a link to its filter from the deck screen. None of them define it, so this file does.
 
 Read in the tree before writing:

@@ -35,7 +35,7 @@ export function formatQuietHours(quiet: QuietHours | null): string {
   return quiet === null ? '' : `${quiet.fromHour}-${quiet.toHour}`
 }
 
-export function NotificationPrivacyPanel({ locale }: { locale?: string }) {
+export function NotificationPrivacyPanel({ locale = 'en' }: { locale?: string }) {
   const translator = useAppTranslator(locale)
   const { t, dir } = translator
   const showTitles = useStoredSetting<boolean>('privacy.notify.show-titles')

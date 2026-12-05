@@ -1,7 +1,5 @@
 # Platform Spec Entries - Core Modules W and Repos A
 
-**Status:** reachable - `packages/core/src/weekly.ts` exists and the import graph reaches it; `packages/core/tests/weekly.test.ts` imports it; not driven in a browser.
-
 Platform-specific entries for the platform-specific lane. Batch 146, file 2 of 3: the last three core modules (weekly, workload, world), then the packages/db repositories vein opens. Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

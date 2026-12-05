@@ -1,7 +1,5 @@
 # 22.31 Safe exports and spreadsheet formulas
 
-**Status:** reachable - `packages/core/src/arena/export.ts` exists and the import graph reaches it; `packages/core/tests/arena-export.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Grounded in `packages/core/src/arena/export.ts` (122 lines; header, columns and CSV functions read): pure serialization of settled arena runs; the CSV follows RFC 4180 quoting plus spreadsheet formula neutralization, where a text cell starting with = + - @ tab or CR is prefixed with an apostrophe unless it is a number (`csvCell` at line 51); the JSON form carries a schema version (`ARENA_EXPORT_VERSION` 1) and an explicit `selfReported` marker; 15 columns from `run_id` to `deck_ids`; rows end with CRLF; accuracy is shown as a percent with one decimal; `buildArenaExport` at line 100. The same rules apply to every export the product makes, and this file states them as release tests.
 
 ### REL-2643 Formulas in cells cannot run

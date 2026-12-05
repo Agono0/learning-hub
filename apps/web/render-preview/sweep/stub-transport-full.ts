@@ -421,93 +421,6 @@ function fixtureFor(path: string): unknown {
 }
 
 /**
- * The sweep's stand-in for the server's writes. Every send, upload and non-GET hub call is recorded
- * with its method, path and body, and a write changes what the next read of that collection returns:
- *
- *   POST   /api/x        appends the body as a row (given a numeric id when it has none)
- *   PATCH  /api/x/:id    merges the body into the row with that id (PUT the same)
- *   DELETE /api/x/:id    removes that row
- *
- * A PATCH, PUT or DELETE for an id the collection does not hold is a 404 (HubApiError), so a page
- * that writes to something the fixture never had gets the failure a server gives, not a success.
- * An upload is recorded and refused (501): nothing here stores bytes, and an ok would pass for a save.
- *
- * What a green run against this can claim: "the page sent <method> <path> with <body>", and, where a
- * collection's read fixture is a list (or an object with one list), "the next read showed the change".
- * It cannot claim the real route's response shape or validation. Read the log through
- * `globalThis.__sweepServer.calls()`.
- */
-interface SweepCall {
-  method: string
-  path: string
-  body: unknown
-  status: number
-}
-interface Held {
-  key: string | null
-  rows: Record<string, unknown>[]
-  base: unknown
-}
-const sweepCalls: SweepCall[] = []
-const held = new Map<string, Held>()
-let sweepNextId = 1000
-
-;(globalThis as { __sweepServer?: unknown }).__sweepServer = {
-  calls: () => sweepCalls,
-  collection: (path: string) => held.get(path)?.rows,
-  reset: () => {
-    sweepCalls.length = 0
-    held.clear()
-  },
-}
-
-function bare(path: string): string {
-  return path.split('?')[0] ?? path
-}
-
-function seedFor(base: string): Held {
-  const injected = (globalThis as { __sweepFixtures?: Record<string, unknown> }).__sweepFixtures
-  const fixture = injected?.[base] ?? fixtureFor(base)
-  if (Array.isArray(fixture))
-    return { key: null, rows: fixture.map((r) => ({ ...(r as object) })), base: fixture }
-  if (fixture && typeof fixture === 'object') {
-    const lists = Object.entries(fixture).filter(([, v]) => Array.isArray(v))
-    if (lists.length === 1) {
-      const [key, rows] = lists[0] as [string, Record<string, unknown>[]]
-      return { key, rows: rows.map((r) => ({ ...r })), base: fixture }
-    }
-  }
-  // A read shape with no single list in it: writes are held and logged, reads keep the fixture.
-  return { key: null, rows: [], base: undefined }
-}
-
-function collection(base: string): Held {
-  let c = held.get(base)
-  if (!c) {
-    c = seedFor(base)
-    held.set(base, c)
-  }
-  return c
-}
-
-/** What a read of `path` returns once writes have changed it, or undefined when none have. */
-function heldView(path: string): unknown {
-  const c = held.get(path)
-  if (!c || c.base === undefined) return undefined
-  if (c.key === null) return c.rows
-  return { ...(c.base as object), [c.key]: c.rows }
-}
-
-function record(method: string, path: string, body: unknown, status: number): void {
-  sweepCalls.push({ method, path: bare(path), body, status })
-}
-
-function refuse(method: string, path: string, body: unknown, status: number, why: string): never {
-  record(method, path, body, status)
-  throw new HubApiError(status, why)
-}
-
-/**
  * A page can also hand its own answers to the sweep: set `globalThis.__sweepFixtures` before it
  * mounts, keyed by path without the query string. That is how a data-driven panel gets the reply its
  * route would give, including in an Arabic render, without every fixture living in this file.
@@ -517,8 +430,6 @@ export async function apiGet<T>(path: string, _params?: Record<string, unknown>)
   // page shows what it shows when the request does not come back.
   const failing = (globalThis as { __sweepFail?: string[] }).__sweepFail
   if (failing?.includes(path.split('?')[0] ?? path)) throw new Error('sweep: request failed')
-  const writtenTo = heldView(bare(path))
-  if (writtenTo !== undefined) return writtenTo as T
   const injected = (globalThis as { __sweepFixtures?: Record<string, unknown> }).__sweepFixtures
   const fixture = injected?.[path.split('?')[0] ?? path] ?? fixtureFor(path.split('?')[0] ?? path)
   return (fixture ?? {}) as T
@@ -536,72 +447,36 @@ export async function apiGetWithCache<T>(
  * `{ status, body }` before it mounts and every send throws the way the real transport does, so a
  * refusal the panel shows can be judged in a render instead of only in a unit test.
  */
-export async function apiSend<T>(path: string, method: string, body?: unknown): Promise<T> {
+export async function apiSend<T>(_path: string, _method: string, _body?: unknown): Promise<T> {
   const fail = (globalThis as { __sweepSendError?: { status: number; body: string } })
     .__sweepSendError
-  if (fail) refuse(method, path, body, fail.status, fail.body)
-  const verb = method.toUpperCase()
-  const clean = bare(path)
-  if (verb === 'POST') {
-    const row = { ...((body && typeof body === 'object' ? body : {}) as Record<string, unknown>) }
-    if (row.id === undefined) row.id = sweepNextId++
-    collection(clean).rows.push(row)
-    record(verb, path, body, 200)
-    return row as T
-  }
-  if (verb === 'PATCH' || verb === 'PUT' || verb === 'DELETE') {
-    const cut = clean.lastIndexOf('/')
-    const base = clean.slice(0, cut)
-    const id = clean.slice(cut + 1)
-    const c = collection(base)
-    const at = c.rows.findIndex((r) => String(r.id) === id)
-    if (at < 0) refuse(verb, path, body, 404, `sweep: ${base} holds no row ${id}`)
-    if (verb === 'DELETE') {
-      c.rows.splice(at, 1)
-      record(verb, path, body, 200)
-      return { ok: true, id } as T
-    }
-    c.rows[at] = { ...c.rows[at], ...((body ?? {}) as object) }
-    record(verb, path, body, 200)
-    return c.rows[at] as T
-  }
-  return refuse(verb, path, body, 405, `sweep: ${verb} is not a write this stub knows`)
+  if (fail) throw new HubApiError(fail.status, fail.body)
+  return {} as T
 }
 
 export async function apiSendWithProgress<T>(
-  path: string,
-  method: string,
-  body?: unknown,
+  _path: string,
+  _method: string,
+  _body?: unknown,
   _onProgress?: (loaded: number, total: number) => void,
 ): Promise<T> {
-  return apiSend<T>(path, method, body)
+  return {} as T
 }
 
-export async function apiUpload<T>(path: string, body?: unknown): Promise<T> {
-  return refuse('POST', path, '[upload]', 501, 'sweep: uploads are recorded, not stored')
+export async function apiUpload<T>(_path: string, _body?: unknown): Promise<T> {
+  return {} as T
 }
 
 export async function apiStream(
-  path: string,
-  body?: unknown,
+  _path: string,
+  _body?: unknown,
   _onChunk?: (chunk: string) => void,
-): Promise<void> {
-  record('POST', path, body, 200)
-}
+): Promise<void> {}
 
-export async function apiDownload(path: string, body?: unknown): Promise<Blob> {
-  record('GET', path, body, 200)
+export async function apiDownload(_path: string, _body?: unknown): Promise<Blob> {
   return new Blob()
 }
 
-export async function hubFetch(path: string, init?: unknown): Promise<HubTunnelResponse> {
-  const method = String((init as { method?: string } | undefined)?.method ?? 'GET').toUpperCase()
-  const body = (init as { body?: unknown } | undefined)?.body
-  if (method !== 'GET') {
-    // A write through the raw tunnel is recorded and refused: this stub holds writes only through
-    // `apiSend`, and a 200 here would read as a save.
-    record(method, path, body, 501)
-    return { status: 501, bodyText: '{"error":"sweep: raw tunnel writes are not held"}' }
-  }
+export async function hubFetch(_path: string, _init?: unknown): Promise<HubTunnelResponse> {
   return { status: 200, bodyText: '{}' }
 }

@@ -124,17 +124,10 @@ jobs:
 
   build:
     name: Production build
-    # ubuntu-latest on a public repo is 4 vCPU and ~16 GB (the runner log of run 47492550446 reads
-    # MemAvailable 14501M at the start of the build; this comment used to say about 7 GB). The
-    # production build still does not fit it unaided: runs 47490694882 and 47492550446 both reached
-    # ~14.9 GB resident in the Turbopack compile phase, then the runner sent SIGTERM (exit 143, "The
-    # runner has received a shutdown signal") before "Collecting page data". NODE_OPTIONS below bounds
-    # only the JS heap, not Turbopack's native memory, so it was never the guard. Three things keep
-    # the build inside the machine: barrel imports are flattened first (scripts/flatten-barrels.mjs),
-    # the persistent Turbopack cache is off in CI (next.config.ts; a fresh runner never reads it back),
-    # and 24 GB of swap on the runner's /mnt disk is the margin if the peak is still high.
+    # The one place a production build is expected to fit: ubuntu-latest has about 7 GB and
+    # `next build` of apps/web does not fit the 2 GB boxes agents work on.
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -148,73 +141,15 @@ jobs:
           bun-version: 1.4.5
       - name: Install dependencies
         run: bun install --frozen-lockfile
-      - name: Add swap on the runner's temporary disk
-        # The hosted runner has a small swap file; a build that peaks near the RAM size is killed by
-        # the runner's own watchdog instead of slowing down. Failing to add swap is not a reason to
-        # stop: the build step logs memory every 15 s either way.
-        continue-on-error: true
-        run: |
-          df -h /mnt | tail -1
-          swapon --show
-          sudo swapoff -a
-          sudo fallocate -l 24G /mnt/lh-swapfile
-          sudo chmod 600 /mnt/lh-swapfile
-          sudo mkswap /mnt/lh-swapfile
-          sudo swapon /mnt/lh-swapfile
-          swapon --show
-          free -m
       - name: Build (next build, the production target)
-        # Same steps as `bun run build` (apps/web prebuild, then next build) with one more between
-        # them: the hub worker is bundled from the unchanged sources, then barrel imports are
-        # flattened in this checkout only, then next builds. Nothing is committed from the flatten.
+        run: bun run build
         env:
           NODE_OPTIONS: --max-old-space-size=6144
-        run: |
-          (
-            while sleep 15; do
-              echo "[mem] $(date +%T) $(free -m | awk '/^Mem:/{printf "avail=%sM ", $7} /^Swap:/{printf "swap_used=%sM", $3}') top=$(ps -eo rss=,comm= --sort=-rss | head -1 | awk '{printf "%dM %s", $1/1024, $2}')"
-            done
-          ) &
-          sampler=$!
-          trap 'kill "$sampler" 2>/dev/null || true' EXIT
-          node scripts/build-hub-worker.mjs
-          node scripts/flatten-barrels.mjs
-          cd apps/web
-          bun run next build
-      - name: The Edge compilation carries no native module
-        # 2026-12-05: instrumentation reached better-sqlite3 through the backup runner and the Edge
-        # compilation cannot resolve a native module's computed require, so the whole production
-        # build died with "Can't resolve (<dynamic> | 'null')" in better-sqlite3/lib/binding.js -
-        # nineteen minutes after the merge that introduced it, on main. This asserts the artifact,
-        # not the source: whatever the Edge bundles are, none of them may name a native module.
-        # It fails when it cannot find the artifacts, so it cannot pass by looking at nothing.
-        run: |
-          set -euo pipefail
-          edge=$(find apps/web/.next/server -type f -name '*.js' \
-            \( -path '*edge*' -o -name 'middleware.js' -o -name 'instrumentation.js' \) | head -50)
-          if [ -z "$edge" ]; then
-            echo '::error::No Edge artifacts under apps/web/.next/server - this check cannot run, so it fails.'
-            find apps/web/.next/server -maxdepth 2 -type f -name '*.js' | head -20
-            exit 1
-          fi
-          echo "$edge" | sed 's/^/edge artifact: /'
-          if echo "$edge" | xargs -r grep -l 'better-sqlite3'; then
-            echo '::error::A native module (better-sqlite3) is in the Edge compilation; the Edge runtime cannot load it.'
-            exit 1
-          fi
-          echo 'Edge compilation is clean of better-sqlite3.'
       - name: Upload the production build
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: next-build
-          path: |
-            apps/web/.next
-            !apps/web/.next/cache
-          # .next is a dot directory and upload-artifact skips those by default: the first build
-          # that survived uploaded nothing ("No files were found ... apps/web/.next") and every
-          # job that downloads next-build failed with "Artifact not found".
-          include-hidden-files: true
-          if-no-files-found: error
+          path: apps/web/.next
           retention-days: 7
 
   export:

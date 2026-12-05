@@ -1,7 +1,5 @@
 # 04.02 Search, tags, bookmarks, outline and navigation
 
-**Status:** reachable - `apps/web/app/search/page.tsx` exists and the import graph reaches it; `apps/web/tests/dom/search-page-marks.test.tsx` imports it; not driven in a browser.
-
 Research: `../research/obsidian-inventory-12-tags-navigation.md` (tags, folders, bookmarks, outline), `../research/obsidian-inventory-08-search.md`, `../research/logseq-inventory-03-journals-graph-search.md`, and the AppFlowy inventory for workspace search. Nested tag rules differ by surface in the sources (tag search, text, Bases) and are not universal; this file therefore pins one rule per surface of our own. Repeated alias, link rename and delete, and loose file material are covered by KNW and PGS-030 and are not re-specified here.
 
 Merge note: PGS-053 (quick switcher) and PGS-054 (breadcrumbs, back and forward, tabs) are superseded by the dedicated files in this folder. Their ids are kept so old references still resolve, and their entries now only record the merge. The live specifications are PGS-063 and PGS-064 (palette jump and create), PGS-080 to PGS-082 (breadcrumbs, history, session restore) and PGS-008 (tabs and split view).

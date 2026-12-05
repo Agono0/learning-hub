@@ -1,7 +1,5 @@
 # Platform Spec Entries - Web Lib E
 
-**Status:** reachable - `apps/web/src/lib/embeddings-client.ts` exists and the import graph reaches it; `apps/web/tests/import-summary.test.ts` imports it; not driven in a browser.
-
 Platform-specific entries for the platform-specific lane. Batch 152, file 3 of 3: apps/web/src/lib modules (embeddings-client, gsap, html-limit, import-summary, motion). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

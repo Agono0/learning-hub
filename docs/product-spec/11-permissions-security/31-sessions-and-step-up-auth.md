@@ -1,7 +1,5 @@
 # 11.31 Sessions and proving it is still you
 
-**Status:** reachable - `apps/web/src/server/handlers/sessions/route.ts` exists and the import graph reaches it; `packages/core/tests/auth-region-challenge.test.ts` imports it; not driven in a browser.
-
 A signed-in session is the unit every permission check starts from. These entries set how long it lasts, when the product asks for proof again, and how a person can end one.
 
 ### PRM-350 Session lifetime and idle timeout
@@ -57,7 +55,7 @@ A signed-in session is the unit every permission check starts from. These entrie
   - [x] The expiry test exists.
 - **Test plan:** handler tests per route, unit test for the lockout.
 - **Sources:** our design; `research/webauthn-passkeys-21.md` for passkey behavior, cited as an idea only and marked unverified by its own banner.
-- **Baseline:** `[x]` `step_up_proofs` and `step_up_failures` (migration 090), the constant and the decision in `packages/core/src/auth/step-up.ts`, `GET/POST /api/auth/step-up`, and the `/step-up` screen. As built: the rules, the lock and the record are live and tested; no route calls the check yet, so a sensitive route must call `checkStepUp` before doing its work, and no audit event is emitted because there is no audit writer for auth events. Fail-closed interim: nothing in the tree can verify a credential, so `POST /api/auth/step-up` refuses every request with `stepup.verification_unavailable` and records neither a proof nor a failure, the three proof screens say so instead of offering a field, and every money write that needs a proof stays refused until the verifier ships (#2950).
+- **Baseline:** `[x]` `step_up_proofs` and `step_up_failures` (migration 090), the constant and the decision in `packages/core/src/auth/step-up.ts`, `GET/POST /api/auth/step-up`, and the `/step-up` screen. As built: the rules, the lock and the record are live and tested; no route calls the check yet, so a sensitive route must call `checkStepUp` before doing its work, and no audit event is emitted because there is no audit writer for auth events.
 - **Arabic and RTL:** The dialog names the action in Arabic and the proof field follows the interface direction.
 
 ### PRM-352 Binding a session to something

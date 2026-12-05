@@ -1,7 +1,5 @@
 # 26. Local sync: poor network behavior
 
-**Status:** reachable - `packages/core/src/local-sync/session.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-session.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per degraded-network failure mode. Session pause and resume semantics: LSYN-011. Byte budgets: LSYN-012. Duty cycling and radio cost: DISC-015 and DISC-061. These entries cover degraded networks, not offline-first rules.
 
 ### LSYN-076 High-latency link behavior

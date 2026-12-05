@@ -83,7 +83,7 @@ interface InvoiceListPayload {
 
 /** One cell: a plain table cell on wide screens, a labelled block inside the invoice card on phones. */
 const CELL =
-  'py-1 max-sm:py-0 max-sm:before:block max-sm:before:text-xs max-sm:before:text-secondary max-sm:before:content-[attr(data-label)]'
+  'py-1 max-sm:py-0 max-sm:before:block max-sm:before:text-xs max-sm:before:text-neutral-500 max-sm:before:content-[attr(data-label)]'
 
 const STATUSES = ['draft', 'open', 'paid', 'void', 'corrected', 'past-due'] as const
 
@@ -130,21 +130,14 @@ export function BillingScreen() {
   const [error, setError] = useState<string | null>(null)
   const [year, setYear] = useState(new Date().getFullYear())
   const [status, setStatus] = useState('')
-  const [searchTerm, setSearchTerm] = useState('')
   const [search, setSearch] = useState('')
-  // Typing used to fetch on every keystroke, one request per letter and out of order (#2564): the
-  // term settles here first and the fetch keys off the settled value.
-  useEffect(() => {
-    const timer = setTimeout(() => setSearch(searchTerm), 250)
-    return () => clearTimeout(timer)
-  }, [searchTerm])
   const [page, setPage] = useState(1)
 
   useEffect(() => {
     setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY))
   }, [])
 
-  const filtered = Boolean(status || searchTerm)
+  const filtered = Boolean(status || search)
 
   // `quiet` refreshes the numbers without swapping the screen for the loading state, so a panel that
   // just changed something keeps its own confirmation on screen.
@@ -210,7 +203,7 @@ export function BillingScreen() {
         <PageHeader title={t('billing.title')} subtitle={t('billing.subtitle')} />
         <Skeleton className="h-24 w-full" />
         <Skeleton className="h-40 w-full" />
-        <p className="text-sm text-secondary">{t('billing.loading')}</p>
+        <p className="text-sm text-neutral-500">{t('billing.loading')}</p>
       </div>
     )
   }
@@ -262,21 +255,21 @@ export function BillingScreen() {
       <Panel className="space-y-2">
         <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
           <div>
-            <dt className="text-secondary">{t('billing.currency')}</dt>
+            <dt className="text-neutral-500">{t('billing.currency')}</dt>
             <dd className="font-medium">{summary?.currency}</dd>
           </div>
           <div>
-            <dt className="text-secondary">{t('billing.timezone')}</dt>
+            <dt className="text-neutral-500">{t('billing.timezone')}</dt>
             <dd className="font-medium">{summary?.timeZone}</dd>
           </div>
           <div>
-            <dt className="text-secondary">{t('billing.plan')}</dt>
+            <dt className="text-neutral-500">{t('billing.plan')}</dt>
             <dd className="font-medium">
               {summary?.plan === 'paid' ? t('billing.plan.paid') : t('billing.plan.free')}
             </dd>
           </div>
           <div>
-            <dt className="text-secondary">{t('billing.seats')}</dt>
+            <dt className="text-neutral-500">{t('billing.seats')}</dt>
             <dd className="font-medium">
               {summary?.seats.limit === null
                 ? t('billing.seats.unlimited', { used: summary?.seats.used ?? 0 })
@@ -287,11 +280,11 @@ export function BillingScreen() {
             </dd>
           </div>
           <div>
-            <dt className="text-secondary">{t('billing.next-due')}</dt>
+            <dt className="text-neutral-500">{t('billing.next-due')}</dt>
             <dd className="font-medium">{summary?.nextDueOn ?? t('billing.next-due.none')}</dd>
           </div>
           <div>
-            <dt className="text-secondary">{t('billing.filter.status')}</dt>
+            <dt className="text-neutral-500">{t('billing.filter.status')}</dt>
             <dd className="font-medium">
               {t('billing.count.due', { count: summary?.counts.due ?? 0 })} ·{' '}
               {t('billing.count.overdue', { count: summary?.counts.overdue ?? 0 })}
@@ -306,7 +299,7 @@ export function BillingScreen() {
       <Panel className="space-y-2">
         <div className="flex flex-wrap items-end gap-2">
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-secondary">{t('billing.year')}</span>
+            <span className="text-neutral-500">{t('billing.year')}</span>
             <select
               aria-label={t('billing.year')}
               className="input w-auto px-2 py-1"
@@ -324,7 +317,7 @@ export function BillingScreen() {
             </select>
           </label>
           <label className="flex flex-col gap-1 text-sm">
-            <span className="text-secondary">{t('billing.filter.status')}</span>
+            <span className="text-neutral-500">{t('billing.filter.status')}</span>
             <select
               aria-label={t('billing.filter.status')}
               className="input w-auto px-2 py-1"
@@ -348,10 +341,10 @@ export function BillingScreen() {
               aria-label={t('billing.search')}
               className="input"
               placeholder={t('billing.search.placeholder')}
-              value={searchTerm}
+              value={search}
               onChange={(event) => {
                 setPage(1)
-                setSearchTerm(event.target.value)
+                setSearch(event.target.value)
               }}
             />
           </label>
@@ -360,7 +353,6 @@ export function BillingScreen() {
               variant="ghost"
               onClick={() => {
                 setStatus('')
-                setSearchTerm('')
                 setSearch('')
                 setPage(1)
               }}
@@ -375,12 +367,12 @@ export function BillingScreen() {
         <Panel className="space-y-2">
           <h2 className="text-sm font-medium">{t('billing.totals')}</h2>
           {totals.subtotals.length === 0 ? (
-            <p className="text-sm text-secondary">{t('billing.totals.none')}</p>
+            <p className="text-sm text-neutral-500">{t('billing.totals.none')}</p>
           ) : (
             <ul className="space-y-1 text-sm">
               {totals.subtotals.map((subtotal) => (
                 <li key={subtotal.currency} className="flex flex-wrap gap-4">
-                  <span className="text-secondary">{subtotal.currency}</span>
+                  <span className="text-neutral-500">{subtotal.currency}</span>
                   <span>
                     {t('billing.totals.net')}: <bdi dir="auto">{subtotal.net}</bdi>
                   </span>
@@ -417,7 +409,6 @@ export function BillingScreen() {
                 variant="secondary"
                 onClick={() => {
                   setStatus('')
-                  setSearchTerm('')
                   setSearch('')
                   setPage(1)
                 }}
@@ -439,7 +430,7 @@ export function BillingScreen() {
           <div className="sm:min-w-[34rem]">
             <table role="table" className="w-full text-sm max-sm:block">
               <thead role="rowgroup" className="max-sm:sr-only">
-                <tr role="row" className="text-start text-secondary">
+                <tr role="row" className="text-start text-neutral-500">
                   <th role="columnheader" scope="col" className="py-1 text-start">
                     {t('billing.col.number')}
                   </th>

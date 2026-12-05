@@ -1,7 +1,5 @@
 # 11.2 Share links and invitations
 
-**Status:** reachable - `apps/web/src/server/handlers/workspaces/invites/route.ts` exists and the import graph reaches it; `apps/web/tests/every-route-honest-refusal.test.ts` imports it; not driven in a browser.
-
 Every entry here assumes the principal model in `01-roles-sharing-privacy.md` (PRM-001 to PRM-009, PRM-100 to PRM-108) and the capability table in PRM-003. Repo paths were checked at branch head `472d86fa`. Nothing in this section exists in the repo today: `packages/core/src/share/index.ts` carries a portable envelope with no audience field, and `packages/core/src/share-channels/engine.ts` has channel visibility `link` or `invite` with invite tokens prefixed `lh2.` and a minimum secret length of 8 (`MIN_INVITE_SECRET_LENGTH`), which is a publishing concept for decks and courses, not a page grant.
 
 ### PRM-010 A share link is private until the owner turns it on

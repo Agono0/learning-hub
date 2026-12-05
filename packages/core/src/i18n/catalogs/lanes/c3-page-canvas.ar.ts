@@ -82,5 +82,4 @@ export const ar: Record<string, string> = {
   'pageCanvas.type.date': 'تاريخ',
   'pageCanvas.type.links': 'قائمة روابط',
   'publish.reader.widget': 'هذا الجزء من الصفحة لا يظهر للزوار.',
-  'publish.reader.cardEmbedMissing': 'تضمين بطاقة (البطاقة غير محمّلة)',
 }

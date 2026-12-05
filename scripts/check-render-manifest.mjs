@@ -12,14 +12,11 @@
  * "captured" (the sweep has a shot at the recorded sha). Everything else -
  * "unrun", "failed", "not rendered", or no row at all - counts as not seen.
  *
- * Primary signal is git: the page files in `<base>..HEAD`, where `<base>` is the later of the last
- * commit that touched `docs/render-shots.json` and this branch's point against `origin/main`. The
- * branch point is what keeps the gate about the change under review: counting from the manifest
- * commit alone made `main` red for every page changed since the manifest was last written, so a
- * branch could not tell its own unrendered page from that standing backlog. When no such commit
- * exists (shallow clone, manifest not committed yet) it falls back to comparing each row's recorded
- * page-file blob sha with the file on disk, which carries the same meaning: the verdict does not
- * describe this page.
+ * Primary signal is git: the page files in
+ * `<last commit touching docs/render-shots.json>..HEAD`. When no such commit
+ * exists (shallow clone, manifest not committed yet) it falls back to
+ * comparing each row's recorded page-file blob sha with the file on disk,
+ * which carries the same meaning: the verdict does not describe this page.
  *
  * Usage:
  *   node scripts/check-render-manifest.mjs [--manifest PATH] [--base SHA] [--json]
@@ -95,42 +92,6 @@ export function manifestCommit(root, manifestPath = DEFAULT_MANIFEST) {
   }
 }
 
-/** Where this branch left `origin/main`, or '' when there is no such point to compare against. */
-export function branchPoint(root) {
-  try {
-    return git(['merge-base', 'HEAD', 'origin/main'], root)
-  } catch {
-    return ''
-  }
-}
-
-/** True when `ancestor` is an ancestor of `descendant`. */
-function isAncestor(root, ancestor, descendant) {
-  try {
-    git(['merge-base', '--is-ancestor', ancestor, descendant], root)
-    return true
-  } catch {
-    return false
-  }
-}
-
-/**
- * Which commit the changed pages are counted from: whichever of the manifest commit and the branch
- * point is later.
- *
- * Pure, with the ancestry question passed in, so the choice is unit-tested without a repository.
- * Counting from the manifest commit alone made the gate red on `main` for every page changed since
- * the manifest was last written - 52 standing rows - so a branch could not tell its own unrendered
- * page from that backlog. Counting from the branch point on `main` is counting from `HEAD`, which
- * leaves the gate green there and judging only the pages the branch itself changed.
- */
-export function baseOf(manifestSha, point, ancestor) {
-  if (!manifestSha) return point
-  if (!point) return manifestSha
-  if (manifestSha === point) return manifestSha
-  return ancestor(manifestSha, point) ? point : manifestSha
-}
-
 /** Page files added/changed in base..HEAD (deletions excluded: nothing to render). */
 export function changedSince(root, base) {
   const out = git(
@@ -174,9 +135,7 @@ export function run({ root = ROOT, manifestPath = DEFAULT_MANIFEST, base } = {})
   const rows = manifest.routes ?? []
   const routeFiles = liveRouteFiles(root)
 
-  const commit =
-    base ??
-    baseOf(manifestCommit(root, manifestPath), branchPoint(root), (a, b) => isAncestor(root, a, b))
+  const commit = base ?? manifestCommit(root, manifestPath)
   if (commit) {
     return {
       stale: staleRoutes(rows, routeFiles, changedSince(root, commit)),

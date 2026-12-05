@@ -1,7 +1,5 @@
 # 14.14 Automation actions and templates
 
-**Status:** reachable - `packages/core/src/automations/actions.ts` exists and the import graph reaches it; `packages/core/tests/events.test.ts` imports it; not driven in a browser.
-
 Header: repo read at branch head `23bd383f` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns what a rule can actually do once its trigger fires and conditions hold: the closed list of actions and the contract each one has, the field mapping a create action needs, and the template that starts a rule from a known shape. The rule model, the run-as principal and the pause-on-owner-leave rule are `05-automation-engine.md` (AUE-001); ordering, retries and loop protection are AUE-004 to AUE-006; outgoing webhooks are `06-webhooks-and-events.md`; the dry run is AUE-007.
 
 Read in the tree before writing:

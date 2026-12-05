@@ -1,7 +1,5 @@
 # 05.34 Note ids, hub pages and maps of content
 
-**Status:** reachable - `packages/core/src/pages/hub-starters/index.ts` exists and the import graph reaches it; `packages/core/tests/hub-starters.test.ts` imports it; not driven in a browser.
-
 Stable ids for notes and hub pages that gather links on a topic. Aliases and titles name pages (KNW-290); this file owns optional numbered ids and the hub page pattern, including hub pages that build part of their list automatically.
 
 Research: `../research/obsidian-inventory-01-links.md` (links by name), `../research/roam-inventory-01-core-model.md` (page uids), `../research/logseq-inventory-03-journals-graph-search.md` (hub pages). Behavior sources only.

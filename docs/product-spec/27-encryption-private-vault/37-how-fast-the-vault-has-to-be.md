@@ -1,7 +1,5 @@
 # 27.37 How fast the vault has to be
 
-**Status:** reachable - `apps/web/src/components/PrivateVaultStudio.tsx` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
-
 A private vault is judged on speed as much as on secrecy, because a slow vault gets turned off. These entries set budgets, how they are measured, and what happens when one is missed.
 
 ### ENC-360 Budgets are stated per action, not per vault

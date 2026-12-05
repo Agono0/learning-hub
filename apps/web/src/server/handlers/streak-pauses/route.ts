@@ -2,17 +2,15 @@
  * /api/streak-pauses (CAL-005). GET lists live pauses. POST adds one: the
  * server works out "today" in the caller's named zone and applies the core
  * rules, so a client cannot bypass the no-retroactive-pause or length limits.
- * DELETE ?id= ends a pause (soft delete). PUT { id } clears that tombstone,
- * so an ended pause can come back.
+ * DELETE ?id= ends a pause (soft delete).
  */
 import { z } from 'zod'
 import { dayKeyInZone, isValidZone } from '@learning-hub/core'
-import { addPause, listPauses, removePause, restorePause } from '@learning-hub/db'
+import { addPause, listPauses, removePause } from '@learning-hub/db'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 const dayKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
-const restoreSchema = z.object({ id: z.number().int().positive() })
 const addSchema = z.object({
   startDate: dayKey,
   endDate: dayKey,
@@ -41,11 +39,4 @@ export const DELETE = withRoute(async (req: Request) => {
   const id = Number(new URL(req.url).searchParams.get('id'))
   if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'id is required')
   return Response.json({ ok: removePause(id), pauses: listPauses() })
-})
-
-export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const body = await readJson(req, restoreSchema)
-  const restored = restorePause(body.id)
-  return Response.json({ ok: restored, pauses: listPauses() }, { status: restored ? 200 : 404 })
 })

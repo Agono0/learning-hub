@@ -1,7 +1,5 @@
 # 18.57 Glossary and terms in the reader
 
-**Status:** reachable - `packages/core/src/terms/cards.ts` exists and the import graph reaches it; `packages/core/tests/cards.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Built in `feat/L7j`: `packages/core/src/terms/` with the eight entries' pure functions and 35 tests. No screen, no route and no table yet; those wait on the migration and the reading UI head. Template: `../00-entry-template.md`. These entries cover user kept term lists and definitions linked to text. Core reading is 18.4.
 
 ### TXM-001 Term list per document

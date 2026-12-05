@@ -167,9 +167,6 @@ export function WorkspaceRolesStudio() {
             aria-expanded={formOpen}
             aria-controls="roles-create"
             className="gap-2"
-            // A list that could not be read is not a list that is empty. Until it loads, offering
-            // to add to it invites a write against a state nobody has seen.
-            disabled={failed}
           >
             <Plus aria-hidden className="size-4" />
             {t('roles.create.action')}
@@ -216,7 +213,7 @@ export function WorkspaceRolesStudio() {
 
       {savedName && <Callout tone="success">{t('roles.create.done', { name: savedName })}</Callout>}
 
-      {formOpen && !failed && (
+      {formOpen && (
         <section id="roles-create" className="glass space-y-4 rounded-3xl p-4 sm:p-5">
           <div>
             <h2 className="text-base font-medium">{t('roles.create.heading')}</h2>
@@ -297,17 +294,7 @@ export function WorkspaceRolesStudio() {
           <h2 className="text-base font-medium">{t('roles.custom.heading')}</h2>
           <p className="text-sm text-faint">{t('roles.custom.body')}</p>
         </div>
-        {failed ? (
-          // Not the empty state with different words: a failed read says it failed, and offers the
-          // one action that can change the answer. "No custom roles yet" claims a fact the page
-          // does not have.
-          <div className="space-y-3">
-            <Callout tone="danger">{t('roles.error.load')}</Callout>
-            <Button variant="ghost" onClick={() => void loadRoles()}>
-              {t('roles.error.retry')}
-            </Button>
-          </div>
-        ) : customRoles === null ? (
+        {customRoles === null ? (
           <Skeleton className="h-24 w-full" />
         ) : customRoles.length === 0 ? (
           <EmptyState

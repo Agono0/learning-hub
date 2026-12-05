@@ -29,7 +29,6 @@ export const en: Record<string, string> = {
   'grantPanel.level.edit': 'Can edit',
   'grantPanel.level.comment': 'Can comment',
   'grantPanel.level.view': 'Can view',
-  'grantPanel.group': 'Group',
   'grantPanel.deny': 'Blocked',
   'grantPanel.tree': 'Includes sub-pages',
   'grantPanel.noEnd': 'No end date',

@@ -1,7 +1,5 @@
 # 08.214 Ambient focus: a scene the user rates
 
-**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene the user has heard too often is AMB-20700, the order scenes are listed in is AMB-13300, and a scene is described in `packages/core/src/focus-soundscape.ts`.
 
 ### AMB-21400 A scene the user rates

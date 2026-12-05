@@ -122,7 +122,7 @@ const COMPONENTS_DIR = new URL('../src/components', import.meta.url).pathname
 describe('write failures are reported', () => {
   it('the review page reports a grade that did not reach the server', () => {
     const page = read('../app/review/page.tsx')
-    expect(page).toContain("reportWriteFailure(err, 'failure.what.grade')")
+    expect(page).toContain("reportWriteFailure(err, 'your grade')")
     // Nothing advances on a failure: the card stays until the grade is stored.
     const gradeBlock = page.slice(page.indexOf('const gradeMutation = useMutation({'))
     expect(gradeBlock.slice(0, 4000)).toContain('onError')
@@ -136,8 +136,8 @@ describe('write failures are reported', () => {
 
   it('the quotes page reports a quote and a favourite that did not save', () => {
     const page = read('../app/quotes/page.tsx')
-    expect(page).toContain("reportWriteFailure(err, 'failure.what.quote')")
-    expect(page).toContain("reportWriteFailure(err, 'failure.what.favourite')")
+    expect(page).toContain("reportWriteFailure(err, 'your quote')")
+    expect(page).toContain("reportWriteFailure(err, 'that favourite')")
   })
 
   it('every mutation under app/ and src/components/ declares an onError', () => {

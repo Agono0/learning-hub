@@ -1,7 +1,5 @@
 # Database repositories: audio, canvas, duel internals, round closing and time logs
 
-**Status:** reachable - `packages/db/src/repos/audio.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Grounded in `packages/db/src/repos/{audio,canvas}.ts` and in the duel, round-closing and time-log internals of `repos/{leagues,tasks}.ts` (bodies read this session).
 
 ### DISC-444 Audio sessions repository

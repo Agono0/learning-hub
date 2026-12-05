@@ -5,24 +5,23 @@
  * matching events, or someone who is not a member, gets an empty list and never a refusal.
  */
 import { z } from 'zod'
-import { memberIdForActor, queryWorkspaceAudit } from '@learning-hub/db'
+import { queryWorkspaceAudit } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
+  memberId: z.string().trim().min(1).max(200),
   cursor: z.string().max(200).optional(),
   limit: z.coerce.number().int().min(1).max(200).default(50),
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  requirePrincipal(req)
   const q = readQuery(req, querySchema)
-  // The self view asks about the caller's own seat. A named member is not read, so naming one
-  // answers the caller's events and never that member's; no seat answers an empty page.
   const out = queryWorkspaceAudit({
     workspaceId: q.workspaceId,
-    viewerMemberId: memberIdForActor(q.workspaceId, principal.actorId),
+    viewerMemberId: q.memberId,
     cursor: q.cursor,
     limit: q.limit,
     selfOnly: true,

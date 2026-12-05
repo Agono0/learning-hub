@@ -314,7 +314,7 @@ export default function WorldPage() {
       console.error('Session complete error:', err)
       toast({
         title: 'Could not save this focus block',
-        description: writeFailureText(err, 'failure.what.change'),
+        description: writeFailureText(err, 'that change'),
         tone: 'danger',
       })
     }

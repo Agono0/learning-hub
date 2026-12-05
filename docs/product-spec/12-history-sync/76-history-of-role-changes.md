@@ -1,7 +1,5 @@
 # 12.76 History of role changes
 
-**Status:** reachable - `packages/db/src/sync.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab against HIS-480 and packages/db/src/sync.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. The record is read only.
 
 ### HIS-820 Member role change record

@@ -2,7 +2,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { DebateTurn } from '@learning-hub/core/dialectic/index'
+import type { DebateTurn } from '@learning-hub/core'
 import {
   MAX_DEBATE_TRANSCRIPT_TURNS,
   appendDialecticTurn,

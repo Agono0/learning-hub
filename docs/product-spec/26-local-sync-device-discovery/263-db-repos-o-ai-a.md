@@ -1,7 +1,5 @@
 # Device & Sync Spec Entries - DB Repos O and AI Adapters
 
-**Status:** reachable - `packages/ai-adapters/src/index.ts` exists and the import graph reaches it; `packages/core/tests/ai-registry.test.ts` imports it; not driven in a browser.
-
 Device-sync lane entries for local-sync and device-discovery concerns. Batch 151, file 1 of 3: the last two packages/db repositories (world, xp), then the packages/ai-adapters vein opens. Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

@@ -1,7 +1,5 @@
 # 07.22 Design marketplace: publisher support and disputes
 
-**Status:** reachable - `apps/web/src/lib/plugins.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/plugin.ts`, `plugin-loader.ts` and `apps/web/src/lib/plugins.ts`. Everything below is our design unless a Sources line says otherwise.
 
 ### MKT-2100 A support channel that names its owner

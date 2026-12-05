@@ -1,7 +1,5 @@
 # 06.372 Page designer: a page whose links the user checks
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A link from one page to a block on another is DSG-35900, a page shared for a few days is DSG-31300, and page blocks live in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-37200 A page whose links the user checks

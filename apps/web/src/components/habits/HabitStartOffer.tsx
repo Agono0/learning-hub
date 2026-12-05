@@ -28,7 +28,7 @@ export function HabitStartOffer({
   const href = `/focus?${habitStartQuery(habitId, minutes)}&name=${encodeURIComponent(habitName.slice(0, 200))}`
   return (
     <div className="flex flex-wrap items-center gap-3 text-sm" dir="auto">
-      <span>{t('habits.offer.line', { minutes })}</span>
+      <span>{t('habits.offer.line', { minutes: formatNumber(minutes, locale) })}</span>
       <Link href={href} className="text-ac-text underline-offset-2 hover:underline">
         {t('habits.offer.open')}
       </Link>

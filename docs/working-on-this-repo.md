@@ -378,14 +378,13 @@ they are, because they are written as owner rules and editing them is not a lane
 - **`docs/known-red-baseline.md`** reads as a standing gate ("no new failures beyond this list").
   The list is one full run (2026-12-02, main `99533427c`, run 46782138836), and nothing
   re-measures it on a branch.
-- **`README.md`** used to state "94 tables, 29 idempotent migrations". The rewrite that removed
-  those figures was checked against the tree: `packages/db/src/schema.ts` declares 606 tables through
-  the drizzle alias, and `packages/db/src/migrations/` holds 424 numbered files with the counter at 713. Neither figure has to be taken on trust, and the README now prints these commands beside its
-  counts instead of a number with no way to check it:
+- **`README.md`** says "94 tables, 29 idempotent migrations". `packages/db/src/schema.ts` declares
+  506 tables through the drizzle alias, and `packages/db/src/migrations/` holds 325 numbered files
+  with the counter at 534. Neither figure has to be taken on trust:
 
   ```bash
-  grep -cE '= table\(' packages/db/src/schema.ts                  # 606
-  ls packages/db/src/migrations | grep -cE '^[0-9]{3}-.*\.ts$'    # 424
+  grep -cE '= table\(' packages/db/src/schema.ts                  # 506
+  ls packages/db/src/migrations | grep -cE '^[0-9]{3}-.*\.ts$'    # 325
   ```
 
   The schema imports `sqliteTable as table`, so there is no `pgTable(` left in it to grep for.

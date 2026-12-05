@@ -1,7 +1,5 @@
 # 27.61 Links between encrypted items
 
-**Status:** reachable - `packages/core/src/knowledge-graph/link-stats.ts` exists and the import graph reaches it; `packages/core/tests/link-stats.test.ts` imports it; not driven in a browser.
-
 Content often points at other content. These entries say how a link works when the target is encrypted, and what it reveals.
 
 ### ENC-600 A link stores an id, not a path

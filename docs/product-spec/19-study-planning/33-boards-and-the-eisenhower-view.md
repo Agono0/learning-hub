@@ -1,7 +1,5 @@
 # 19.33 Boards and the Eisenhower view
 
-**Status:** reachable - `packages/core/src/boards.ts` exists and the import graph reaches it; `packages/core/tests/boards.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Grounded in `packages/core/src/boards.ts` (381 lines): a board view is ordered columns, each with a rule chip holding a filter and an apply patch, so a drop applies `applyChip` (header); built-ins Kanban (Backlog, Low, Medium, High, Done) and Eisenhower; `URGENT_WINDOW_DAYS` 7 at line 126; `addDays` at line 132; `isUrgent` at line 160 (overdue, or due or deadline within 7 days inclusive, data driven and never a manual flag); `isImportant` at line 171 (priority high or medium); `eisenhowerQuadrant` q1 to q4 for open tasks only (done and won't-do have none). Custom views persist in `task_views` per the header.
 
 ### PLN-374 A drop applies a rule

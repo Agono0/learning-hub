@@ -1,7 +1,5 @@
 # 06.173 Page designer: a page opened from a notification
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page opened from a widget is DSG-12000 and comments are DSG-2100. Pages are read through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-17300 A page opened from a notification

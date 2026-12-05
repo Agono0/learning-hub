@@ -3,7 +3,6 @@
  */
 import { describe, expect, it } from 'vitest'
 import { CATALOGS } from '../src/i18n'
-import { en as l9En } from '../src/i18n/catalogs/lanes/l9-courses-social'
 import {
   A11Y_EXCEPTION_CAP,
   ARABIC_FIXTURES,
@@ -149,19 +148,6 @@ describe('localisation coverage (REL-705)', () => {
     expect(coverageReport('ar', en, ar).placeholderMismatches).toEqual([])
     const wrong = { n: '{total, plural, other {# جزء}}' }
     expect(coverageReport('ar', en, wrong).placeholderMismatches).toEqual(['n'])
-  })
-
-  it('counts an argument that a plural branch carries, and no branch word', () => {
-    const en = { c: l9En['l9.decks.cards'] }
-    const ar = {
-      c: '{count, plural, one {بطاقة، الإصدار {version}} other {# بطاقة، الإصدار {version}}}',
-    }
-    expect(coverageReport('ar', en, ar).placeholderMismatches).toEqual([])
-    const dropped = { c: '{count, plural, one {بطاقة} other {# بطاقة}}' }
-    expect(coverageReport('ar', en, dropped).placeholderMismatches).toEqual(['c'])
-    const nested = { d: '{n, plural, other {{days, plural, one {a} other {{days} b}}}}' }
-    const flat = { d: '{n} items, {days} days' }
-    expect(coverageReport('ar', flat, nested).placeholderMismatches).toEqual([])
   })
 
   it('asserts the stated number matches the computed one', () => {

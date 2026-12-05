@@ -1,7 +1,5 @@
 # Favourites and user-added quotes
 
-**Status:** reachable - `apps/web/app/quotes/page.tsx` exists and the import graph reaches it; `packages/db/tests/quotes-source-rotation.test.ts` imports it; not driven in a browser.
-
 Folder 34 owns the quote library. Folder 19 (PLN-244 rewards, PLN-245 motivation dip) does not cover it.
 
 Covers what the user owns inside the library: starring quotes and adding their own.

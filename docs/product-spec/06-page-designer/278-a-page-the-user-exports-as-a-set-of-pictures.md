@@ -1,7 +1,5 @@
 # 06.278 Page designer: a page the user exports as a set of pictures
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page exported as plain text is DSG-17800, print and PDF output is DSG-4500, and picture files live in `packages/db/src/repos/images.ts`.
 
 ### DSG-27800 A page the user exports as a set of pictures

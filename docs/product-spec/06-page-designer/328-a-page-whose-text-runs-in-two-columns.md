@@ -1,7 +1,5 @@
 # 06.328 Page designer: a page whose own text runs in two columns
 
-**Status:** reachable - `packages/core/src/a11y.ts` exists and the import graph reaches it; `packages/core/tests/a11y-wcag.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page that keeps its own text readable is DSG-9300, a page the user opens on a phone held sideways is DSG-27000, and the page's own style lives in `packages/core/src/design-tokens/index.ts`.
 
 ### DSG-32800 A page whose own text runs in two columns

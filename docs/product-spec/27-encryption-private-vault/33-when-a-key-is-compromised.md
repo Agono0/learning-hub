@@ -1,7 +1,5 @@
 # 27.33 When a key may be compromised
 
-**Status:** reachable - `packages/core/src/i18n/catalogs/lanes/l5-security-vault.ts` exists and the import graph reaches it; `packages/core/tests/security-quarantine.test.ts` imports it; not driven in a browser.
-
 A lost key is a recovery problem. A leaked key is a different problem, and the difference matters. These entries set the signals, the response and the honest limits.
 
 ### ENC-320 Signals that a key may be exposed

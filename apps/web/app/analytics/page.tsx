@@ -6,7 +6,6 @@ import { useQuery } from '@tanstack/react-query'
 import { BarChart3, Route, Target } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { InsightsSection } from '@/components/InsightsSection'
-import { ReviewHeatmap } from '@/components/analytics/ReviewHeatmap'
 import { Button, Callout, PageHeader, Skeleton } from '@/ui'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
@@ -191,6 +190,7 @@ export default function AnalyticsPage() {
   }
 
   const forecastMax = Math.max(1, ...(d?.forecast ?? []).map((f) => f.count))
+  const heatMax = Math.max(1, ...(d?.heatmap ?? []).map((h) => h.count))
   const leakMax = Math.max(1, ...(d?.focusLeakTrend ?? []).map((l) => l.leaks))
   const score = d?.learningScore.score ?? 0
 
@@ -294,9 +294,24 @@ export default function AnalyticsPage() {
         </div>
       </MotionSurface>
 
-      {/* review heatmap — year / month / week (RH-001) */}
-      <MotionSurface id="analytics.page" when="view">
-        <ReviewHeatmap />
+      {/* heatmap */}
+      <MotionSurface id="analytics.page" when="view" className="panel space-y-2">
+        <p className="label">{t('s4.el.analytics.heatmap.label')}</p>
+        <div className="flex flex-wrap gap-1">
+          {(d?.heatmap ?? []).map((h) => (
+            <span
+              key={h.date}
+              title={t('s4.el.analytics.heatmap.cell', { date: h.date, count: h.count })}
+              className="h-5 w-5 rounded-[3px]"
+              style={{
+                backgroundColor: `color-mix(in oklab, var(--ac-strong) ${Math.round((0.15 + 0.85 * (h.count / heatMax)) * 100)}%, transparent)`,
+              }}
+            />
+          ))}
+          {(d?.heatmap.length ?? 0) === 0 && (
+            <p className="text-sm text-tertiary">{t('s4.el.analytics.heatmap.empty')}</p>
+          )}
+        </div>
       </MotionSurface>
 
       {/* calibration */}

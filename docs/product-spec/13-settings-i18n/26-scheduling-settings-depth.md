@@ -1,7 +1,5 @@
 # 13.26 Review scheduling settings depth (detailed entries)
 
-**Status:** reachable - `packages/core/src/fsrs-optimizer.ts` exists and the import graph reaches it; `packages/core/tests/fsrs-optimizer.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from `05-settings-registry-detailed.md` (SET block, next SET-039). Anchors: `packages/core/src/fsrs.ts` (verified: FSRS6_DEFAULT_DECAY 0.1542, FSRS6_DEFAULT_FACTOR derived at 0.9 retention, `calculateRetrievability`, `formatInterval`, `dueQueueSelector`, `forecastNext30Days`), `packages/core/src/fsrs-optimizer.ts` (verified to exist).
 
 ### SET-039 Desired retention setting

@@ -58,20 +58,6 @@ export const en: Record<string, string> = {
     'This link has been withdrawn. If you enrolled through it, your course is still yours.',
   'l9.shared.missing': 'That link does not open anything.',
   'l9.shared.loading': 'Loading the course',
-  'l9.shared.incomplete':
-    'This link arrived without its token, so there is nothing to open. Ask for the link again.',
-  'l9.shared.notFoundBody':
-    'It may have been withdrawn, or it may never have existed. If you enrolled through it, your course is still yours.',
-  'l9.shared.inviteBody':
-    'An invite is what makes this link open. Ask the person who shared it to send you one.',
-  'l9.shared.readFailed': 'The link could not be read',
-  'l9.shared.readFailedBody': 'Nothing was changed. Trying again is safe.',
-  'l9.shared.tryAgain': 'Try again',
-  'l9.shared.browse': 'Browse courses',
-  'l9.shared.enrolFailed': 'The course did not start',
-  'l9.shared.enrolFailedBody':
-    'Nothing was changed, so you can try again. If you are not signed in, sign in first.',
-
   'l9.harness.title': 'Theme check before publishing',
   'l9.harness.run': 'Run the checks',
   'l9.harness.counts': '{pass} pass, {warn} warn, {fail} fail, {skipped} skipped',

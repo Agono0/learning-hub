@@ -1,7 +1,5 @@
 # 05.50 Split a note
 
-**Status:** reachable - `packages/core/src/knowledge/split.ts` exists and the import graph reaches it; `packages/core/tests/split.test.ts` imports it; not driven in a browser.
-
 Extracting part of a note into a new linked note.
 
 Research: `../research/obsidian-inventory-04-graph.md`. Behavior sources only.

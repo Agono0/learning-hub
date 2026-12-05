@@ -1,7 +1,5 @@
 # 09.179 Same item across devices, more areas
 
-**Status:** reachable - `packages/db/src/sync.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab by reading computeRecordNaturalKey in packages/db/src/sync.ts in full.
 
 ### COL-1820 Same review, xp or ledger event across devices

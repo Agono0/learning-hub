@@ -17,9 +17,5 @@ export const en: Record<string, string> = {
   'share.reader.onlyRead': 'You can read this page. Nothing you do here is saved.',
   'share.reader.error': 'This page did not load. Check your connection and try again.',
   'share.reader.retry': 'Try again',
-  'share.reader.caps.title': 'What this link lets you do',
-  'share.reader.caps.read': 'Read the page',
-  'share.reader.caps.comment': 'Comment',
-  'share.reader.caps.commentLocked': 'Comment (sign in first)',
   'share.comment.signIn': 'Sign in to comment on this page',
 }

@@ -50,7 +50,7 @@ const TONES: Record<ChecklistRow['state'], 'success' | 'warning' | 'neutral'> = 
   unavailable: 'neutral',
 }
 
-export function ComplianceChecklistPanel({ locale }: { locale?: string }) {
+export function ComplianceChecklistPanel({ locale = 'en' }: { locale?: string }) {
   const { t } = useAppTranslator(locale)
   const [body, setBody] = useState<ComplianceBody | null>(null)
   const [failed, setFailed] = useState(false)

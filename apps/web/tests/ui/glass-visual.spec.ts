@@ -3,16 +3,8 @@
  *
  * The CSS contrast test measures the tokens; this one proves the tokens actually reach the
  * screen: a card computes a `backdrop-filter`, the ambient wash is mounted once, and every
- * decorative shape is out of the accessibility tree. That check runs on `/` only.
- *
- * The rest of the file is what the design review reads, and this is the whole of it: light and
- * dark screenshots of eight routes at 1280x900 - `/`, `/courses`, `/decks`, `/settings`,
- * `/reading`, `/planner`, `/metrics`, `/review` - six of those eight again at 390x844, where the
- * assertion is that nothing scrolls sideways, and one motion test that the page fade runs and that
- * reduced motion collapses it.
- *
- * Not checked here: overlays and hover states, RTL, viewports other than the two above, and any
- * contrast ratio - the token contrast test owns the numbers, this file only proves they arrive.
+ * decorative shape is out of the accessibility tree. It also writes the two screenshots the
+ * design review reads (light and dark) so a regression in the look is visible, not inferred.
  */
 import { test, expect } from '@playwright/test'
 

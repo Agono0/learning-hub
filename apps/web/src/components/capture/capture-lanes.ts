@@ -14,7 +14,6 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const COMPONENT_CAPTURE_LANES = [
-  'a16-capture-clipper',
   'a16-capture-quick',
   'a16-capture-routing',
   'a16-capture-scan',

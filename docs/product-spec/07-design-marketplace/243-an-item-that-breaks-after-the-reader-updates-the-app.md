@@ -1,7 +1,5 @@
 # 07.243 Design marketplace: an item that breaks after the reader updates the app
 
-**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. What an installed item contains is MKT-3000, an item's own version is MKT-6400, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-24300 An item that breaks after the reader updates the app

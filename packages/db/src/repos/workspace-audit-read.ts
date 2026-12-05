@@ -8,7 +8,7 @@
  * gets an empty list, never a refusal, so the page cannot confirm that events exist (PRM-046
  * rule 3). Full-log reads need the `audit.read` capability, held by admin and owner.
  */
-import { and, desc, eq, gte, isNull, lte } from 'drizzle-orm'
+import { and, desc, eq, gte, lte } from 'drizzle-orm'
 import {
   AUDIT_PAGE_DEFAULT,
   checkExportSize,
@@ -26,7 +26,7 @@ import {
 } from '@learning-hub/core/access/index'
 import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
-import { workspaceAuditLog, workspaceMembers, workspaces } from '../schema'
+import { workspaceAuditLog, workspaces } from '../schema'
 import {
   appendAuditEvent,
   auditRetentionDays,
@@ -37,64 +37,12 @@ import {
 /** Rows read per request, after the range is applied in SQL. A larger log is cut and says so. */
 export const AUDIT_SCAN_LIMIT = 50_000
 
-/** One row of the workspace picker: id, name and slug, and nothing else. */
-export interface AuditableWorkspace {
-  id: string
-  name: string
-  slug: string
-}
-
-/**
- * The workspaces a caller may point the audit screens at (PRM-041).
- *
- * Scoped in the query rather than filtered after it: a member's rows are joined to their own live
- * seat, so a workspace they hold no seat in is never read, and a deleted workspace is not offered
- * at all. The permission is the one the audited surfaces themselves require, `audit.read`: a
- * member's list is the workspaces where their role holds it. The install owner holds every
- * capability and is seated in every live workspace (`principalActive` in ./owner-auth), so their
- * list is the live workspaces.
- *
- * The previous version took no caller at all and returned every row in the table, deleted
- * workspaces included, to whoever reached the route.
- */
-export function listAuditableWorkspaces(
-  input: { actorId: string; isOwner: boolean },
-  opts: { db?: LearningHubDB } = {},
-): AuditableWorkspace[] {
+export function listWorkspacesForAdmin(opts: { db?: LearningHubDB } = {}) {
   const db = opts.db ?? getDb()
-  const live = isNull(workspaces.deletedAt)
-  if (input.isOwner) {
-    return db
-      .select({ id: workspaces.id, name: workspaces.name, slug: workspaces.slug })
-      .from(workspaces)
-      .where(live)
-      .all()
-      .sort((a, b) => a.name.localeCompare(b.name))
-  }
-  const seats = db
-    .select({
-      id: workspaces.id,
-      name: workspaces.name,
-      slug: workspaces.slug,
-      memberId: workspaceMembers.id,
-    })
+  return db
+    .select({ id: workspaces.id, name: workspaces.name, slug: workspaces.slug })
     .from(workspaces)
-    .innerJoin(
-      workspaceMembers,
-      and(
-        eq(workspaceMembers.workspaceId, workspaces.id),
-        eq(workspaceMembers.actorId, input.actorId),
-        eq(workspaceMembers.state, 'active'),
-        isNull(workspaceMembers.removedAt),
-      ),
-    )
-    .where(live)
     .all()
-  return seats
-    .filter((row) =>
-      loadMemberCapabilities(row.id, row.memberId, { db }).capabilities.includes('audit.read'),
-    )
-    .map((row) => ({ id: row.id, name: row.name, slug: row.slug }))
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 

@@ -1,7 +1,5 @@
 # 07.193 Design marketplace: the install count on an item
 
-**Status:** reachable - `apps/web/src/lib/plugins.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing is held in `packages/core/src/plugin.ts` and an install is recorded by `apps/web/src/lib/plugins.ts`. What is stored about a publisher is MKT-4700.
 
 ### MKT-19300 The install count on an item

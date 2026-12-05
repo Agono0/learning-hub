@@ -1,7 +1,5 @@
 # 06.159 Page designer: a block whose text is too long for its box
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block longer than the screen is DSG-12800 and text editing is DSG-3400. Text is stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-15900 A block whose text is too long for its box

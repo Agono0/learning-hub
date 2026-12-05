@@ -1,7 +1,5 @@
 # 71.2 Exam readiness handler (AS-BUILT)
 
-**Status:** reachable - `apps/web/app/api/readiness/route.ts` exists and the import graph reaches it; `tests/e2e/tier1-features/server-planning-routes.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 16a06ea13e61649d8dfd4b29c2e7480225160483 of `main`. Template: `../00-entry-template.md`. Grounded in `apps/web/src/server/handlers/readiness/route.ts` (62 lines, read in full) and the shim `apps/web/app/api/readiness/route.ts` (re-export plus `export const runtime = 'nodejs'`). The route contract DISC-987 covers structure only; the readiness runner and exam listing live in `packages/db/src/repos/readiness.ts` (`listReadinessExams` at line 55, `runReadiness` at line 156) and are not restated here; the studio surface (`ReadinessStudio`, `ReadinessGauge`, `ReadinessTable`, `AssumptionsBlock` under `apps/web/src/components/readiness/`) is owned by `../26-local-sync-device-discovery/208-exam-readiness-tasks.md` and `../25-platform-specific/144-web-test-readiness.md`. This file covers only the API handler, which no existing entry describes in depth.
 
 Reading, not running: every claim comes from reading the code. Anything only a run can settle is `[unverified]` and is a note for review, not a finding.

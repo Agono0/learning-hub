@@ -36,14 +36,8 @@ export interface DeviceSignals {
   memoryGb: number | null
   /** `navigator.hardwareConcurrency`, or null where it is withheld. */
   cores: number | null
-  /**
-   * Free bytes: `navigator.storage.estimate().quota` minus its `usage`, or null when the browser
-   * withholds the estimate. This is the number the cache ceiling and the prefetch gate are stated
-   * in, so it is the space that is left, never the allowance.
-   */
+  /** Free bytes from `navigator.storage.estimate()`, or null when it is unavailable. */
   freeBytes: number | null
-  /** `navigator.storage.estimate().quota`: the allowance this origin may use, or null. */
-  quotaBytes: number | null
   /** Viewport width in CSS pixels. */
   viewportPx: number
   /** Whether the primary pointer is fine (a mouse or trackpad). */

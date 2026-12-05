@@ -1,7 +1,5 @@
 # 06.160 Page designer: a picture the user swaps for another
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A picture block is DSG-11700 and cropping one is DSG-6400. Blocks are written through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-16000 A picture the user swaps for another

@@ -25,7 +25,7 @@ export const GUEST_MODE_KEYS = {
   workspaces: ['guest-mode', 'workspaces'] as const,
 }
 
-export function GuestModePanel({ locale }: { locale?: string }) {
+export function GuestModePanel({ locale = 'en' }: { locale?: string }) {
   const translator = useAppTranslator(locale)
   const { t, dir } = translator
   const client = useQueryClient()

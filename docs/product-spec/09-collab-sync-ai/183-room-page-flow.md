@@ -1,7 +1,5 @@
 # 09.183 The room page flow
 
-**Status:** reachable - `apps/web/app/online/page.tsx` exists and the import graph reaches it; `apps/web/tests/online-socket-lifecycle.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab by reading apps/web/app/online/page.tsx lines 150 to 260 and apps/web/src/lib/online-socket.ts.
 
 ### COL-1860 Creating a room from the page

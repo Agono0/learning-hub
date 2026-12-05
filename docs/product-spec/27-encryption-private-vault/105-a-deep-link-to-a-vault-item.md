@@ -1,7 +1,5 @@
 # 27.105 A deep link to a vault item
 
-**Status:** reachable - `packages/core/src/forms/ratelimit.ts` exists and the import graph reaches it; `packages/core/tests/groups-invites.test.ts` imports it; not driven in a browser.
-
 A link that opens a vault item raises the questions of what it contains and who can follow it.
 
 ### ENC-1036 A link names an item and holds no secret

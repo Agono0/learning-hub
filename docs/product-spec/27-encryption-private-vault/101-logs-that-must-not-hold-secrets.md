@@ -1,7 +1,5 @@
 # 27.101 Logs that must not hold secrets
 
-**Status:** reachable - `apps/web/src/components/LogRedactionAudit.tsx` exists and the import graph reaches it; `apps/web/tests/api-helpers.test.ts` imports it; not driven in a browser.
-
 The product keeps logs. These entries say what a log may contain and how a secret is kept out of it.
 
 ### ENC-1000 A log line names an item and never its value

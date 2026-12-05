@@ -64,6 +64,8 @@ export function RetentionPlannerStudio() {
         </p>
       </Panel>
 
+      {run.isError ? <Callout tone="danger">{run.error.message}</Callout> : null}
+
       {r ? (
         <>
           <Panel className="space-y-4" data-testid="rp-result">

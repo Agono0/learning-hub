@@ -1,7 +1,5 @@
 # 06.231 Page designer: a block that holds a video
 
-**Status:** reachable - `apps/web/src/lib/use-api-error.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An image in a block is DSG-11803, a block that holds a file is DSG-15000, and images are stored through `packages/db/src/repos/images.ts`.
 
 ### DSG-23100 A block that holds a video

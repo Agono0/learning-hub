@@ -1,7 +1,5 @@
 # 21.18 Group roles, officers and the limits of delegation
 
-**Status:** reachable - `packages/core/src/guilds/index.ts` exists and the import graph reaches it; `packages/db/tests/guild-leaving-repo.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on SOC-1601..1708. Grounded in `packages/db/src/schema.ts` (`guildMembers` with `role` typed as `'leader' | 'officer' | 'member'` and `alias`/`xpContributed`/`joinedAt`, `guilds.totalXp` and `guilds_total_xp_idx`), `packages/core/src/guilds/index.ts` (`guildRoleSchema`, milestone thresholds 0/1000/3500/8000/16000/30000 and bonuses 0/2/5/8/12/15%), the invites rules in SOC-1604, the moderation path in SOC-1507 and the leadership transfer in SOC-1606. There is no custom-role table, no per-action permission matrix and no role-scoped audit beyond the moderation log; those absences are stated here rather than invented.
 
 ### SOC-1801 Three roles, and the one thing each may do that the one below cannot

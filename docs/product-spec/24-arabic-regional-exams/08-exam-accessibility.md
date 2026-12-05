@@ -1,7 +1,5 @@
 # 24.8 Exam accessibility in detail (detailed entries)
 
-**Status:** reachable - `packages/core/src/exam-rules/aids.ts` exists and the import graph reaches it; `packages/core/tests/exam-aids.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry in `00-index.md` (new block ARE-120+ for this file). Expands ARE-035 into per-capability entries. The app-wide rules live in folder 13 (ACC-001..006); this file covers what changes inside a timed exam.
 
 ### ARE-120 Screen reader exam flow

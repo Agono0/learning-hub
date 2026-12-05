@@ -99,7 +99,7 @@ export function RoleRow({
 export function GuildRolesPanel({
   guildId,
   alias,
-  locale,
+  locale = 'en',
 }: {
   guildId: number | null
   alias: string
