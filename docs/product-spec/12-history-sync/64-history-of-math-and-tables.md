@@ -1,5 +1,7 @@
 # 12.64 History of formulas and tables
 
+**Status:** reachable - `packages/db/src/sync.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
+
 Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` and HIS-010 to HIS-019 (undo). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States how COL-930 formulas and COL-940 tables are recorded, undone and restored.
 
 ### HIS-700 Formula history

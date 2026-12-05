@@ -42,7 +42,7 @@ interface ShredView {
   proof: ShredChainCheck
 }
 
-export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
+export function VaultErasurePanel({ locale }: { locale?: string }) {
   const { t } = useAppTranslator(locale)
   const [entries, setEntries] = useState<ShredEntry[] | null>(null)
   const [proof, setProof] = useState<ShredChainCheck | null>(null)

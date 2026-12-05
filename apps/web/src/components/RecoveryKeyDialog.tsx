@@ -34,7 +34,7 @@ export interface RecoveryKeyDialogProps {
 export function RecoveryKeyDialog({
   open,
   recoveryKey,
-  locale = 'en',
+  locale,
   onClose,
   onPrint,
   onCopy,
@@ -130,7 +130,7 @@ export function RecoveryKeyDialog({
 }
 
 /** The settings warning shown while `recovery_confirmed` is false (ENC-060 rule 5). */
-export function RecoveryKeyWarning({ locale = 'en' }: { locale?: string }) {
+export function RecoveryKeyWarning({ locale }: { locale?: string }) {
   const { t } = useAppTranslator(locale)
   return (
     <Callout tone="warning" title={t('vaultkeys.recovery.warning.title')}>

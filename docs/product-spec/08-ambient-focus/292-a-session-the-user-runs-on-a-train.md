@@ -1,5 +1,7 @@
 # 08.292 Ambient focus: a session the user runs on a train
 
+**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene the user hears in a car is AMB-21300, a session that crosses a time zone is AMB-28600, and the audio engine is `apps/web/src/lib/audio-engine.ts`.
 
 ### AMB-29200 A session the user runs on a train

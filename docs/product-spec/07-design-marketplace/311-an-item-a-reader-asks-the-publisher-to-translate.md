@@ -1,5 +1,7 @@
 # 07.311 Design marketplace: an item a reader asks the publisher to translate
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing in another language is MKT-9200, an answer a reader cannot read is MKT-29100, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-31100 An item a reader asks the publisher to translate

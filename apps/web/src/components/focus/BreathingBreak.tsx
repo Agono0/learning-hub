@@ -23,7 +23,6 @@ import {
   BREATHING_PATTERNS,
   BreathingExercise,
   buildCustomPattern,
-  formatNumber,
   groundingStepKey,
   shortenToRemaining,
   type BreathingPattern,
@@ -253,7 +252,7 @@ export function BreathingBreak({
           {t(`breathing.phase.${snap.phase}`)}
         </p>
         <p className="text-sm tabular-nums text-tertiary">
-          {t('breathing.secondsLeft', { n: formatNumber(snap.secondsLeft, locale) })}
+          {t('breathing.secondsLeft', { n: snap.secondsLeft })}
         </p>
         {voiceFallback && (
           <p className="text-xs text-tertiary" role="status">
@@ -309,7 +308,7 @@ export function BreathingBreak({
                 : 'border border-neutral-300 dark:border-neutral-700'
             }`}
           >
-            {t('breathing.minutesValue', { n: formatNumber(m, locale) })}
+            {t('breathing.minutesValue', { n: m })}
           </button>
         ))}
       </div>

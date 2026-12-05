@@ -20,6 +20,7 @@ import {
   type DocumentRow,
   type HighlightRow,
 } from '../src/search/unified'
+import { placeholders } from '../../../scripts/i18n-placeholders.mjs'
 
 const doc = (over: Partial<DocumentRow>): DocumentRow => ({
   id: '1',
@@ -308,7 +309,7 @@ describe('the extra source hook', () => {
 describe('the slice catalog', () => {
   it('has the same keys in English and Arabic, with the same placeholders', () => {
     expect(Object.keys(arS6b).sort()).toEqual(Object.keys(enS6b).sort())
-    const holes = (s: string) => [...s.matchAll(/\{(\w+)[,}]/g)].map((m) => m[1]).sort()
+    const holes = placeholders
     for (const key of Object.keys(enS6b)) expect(holes(arS6b[key]!)).toEqual(holes(enS6b[key]!))
   })
 })

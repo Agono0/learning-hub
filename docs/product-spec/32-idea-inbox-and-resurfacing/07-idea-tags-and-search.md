@@ -1,5 +1,7 @@
 # 32.7 Idea tags and search
 
+**Status:** reachable - `apps/web/app/ideas/page.tsx` exists and the import graph reaches it; `apps/web/tests/malformed-input-routes.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 57ec4eb of `docs/product-spec-1`. Template: `../00-entry-template.md`. Grounded in `packages/db/src/schema.ts` (tags column), `packages/db/src/repos/ideas.ts` (ideaSearch), `packages/db/src/repos/search.ts` (unified search kind idea), `packages/db/src/migrations/003-fts-search.ts` (fts_ideas), and `apps/server/src/routes/ideas.ts`.
 
 ### IDE-112 Idea tags as stored metadata

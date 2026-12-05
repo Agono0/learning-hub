@@ -1,5 +1,7 @@
 # 06.291 Page designer: a page that tells a reader how long it takes to read
 
+**Status:** reachable - `packages/core/src/design-tokens/index.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page's own outline is DSG-14500, a block the user hides from the page is DSG-14100, and page data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-29100 A page that tells a reader how long it takes to read
