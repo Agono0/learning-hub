@@ -22,6 +22,7 @@ export const en: Record<string, string> = {
     'This publisher has said they do not read reports, so nothing here is likely to be seen.',
   'l11b.report.rateLimited':
     'You have sent a lot of reports on this deck today. Try again tomorrow.',
+  'l11b.report.failed': 'Your report did not send. Try again in a moment.',
   'l11b.report.mine.title': 'Your reports on this deck',
   'l11b.report.mine.empty': 'You have not reported anything on this deck.',
   'l11b.report.state.open': 'Open',
