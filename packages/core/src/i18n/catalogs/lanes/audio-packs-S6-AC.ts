@@ -10,6 +10,9 @@ export const en: Record<string, string> = {
   'audioPacks.listings.empty.title': 'No packs published yet',
   'audioPacks.listings.empty.body':
     'Submit a pack below. It is stored only when every rule passes.',
+  'audioPacks.listings.failed':
+    'The published packs could not be read. This is not an empty list: the request failed.',
+  'audioPacks.listings.retry': 'Try again',
   'audioPacks.listings.row': '{name} by {author}, version {version}, licence {license}',
   'audioPacks.listings.kind.sound': 'Sound pack',
   'audioPacks.listings.kind.scene': 'Scene pack',

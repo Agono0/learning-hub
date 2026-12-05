@@ -648,6 +648,7 @@ export const en: Record<string, string> = {
   'l7.admin.common.workspace': 'Workspace',
   'l7.admin.common.loading': 'Loading...',
   'l7.admin.common.error': 'That did not load. Try again.',
+  'l7.admin.common.retry': 'Try again',
   'l7.admin.common.cancel': 'Cancel',
   'l7.admin.common.actingAs': 'Acting as {name}',
   'l7.admin.common.noSeat':

@@ -40,6 +40,7 @@ export const ar: Record<string, string> = {
   'grantPanel.cancel': 'إلغاء',
   'grantPanel.revokeFailed': 'تعذّر سحب الصلاحية. تبقى للصفحة دائمًا جهة واحدة على الأقل بوصول كامل.',
   'grantPanel.failed': 'تعذّر تحميل الصلاحيات.',
+  'grantPanel.retry': 'أعد المحاولة',
   'grantPanel.noWorkspace': 'لم تُحدَّد مساحة عمل',
   'grantPanel.noWorkspaceBody': 'افتح مساحة عمل أولًا، ثم عد لترى صلاحياتها.',
 }
