@@ -532,7 +532,8 @@ export const ar: Record<string, string> = {
   'insights.health.none': 'لم يُعثر على شيء.',
   'insights.health.jump': 'انتقال إلى',
   'insights.health.dismiss': 'تجاهل',
-  'insights.health.more': '{count} أخرى غير معروضة.',
+  'insights.health.more':
+    '{count, plural, zero {لا عناصر أخرى غير معروضة.} one {عنصر آخر غير معروض.} two {عنصران آخران غير معروضين.} few {# عناصر أخرى غير معروضة.} many {# عنصرًا آخر غير معروض.} other {# عنصر آخر غير معروض.}}',
   // /search page chrome (#2573)
   'search.nl.failed.title': 'فشل تخطيط السؤال',
   'search.nl.note': 'الأسئلة تُخطَّط إلى كلمات مفتاحية، وليست إجابة ولا مجموعة نتائج مدمجة كاملة.',

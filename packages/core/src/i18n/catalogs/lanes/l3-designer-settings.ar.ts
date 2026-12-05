@@ -1149,9 +1149,12 @@ export const ar: Record<string, string> = {
   'designer.checklist.empty': 'لا شيء في هذه القائمة بعد.',
   'designer.checklist.addItem': 'إضافة عنصر',
   'designer.checklist.itemPlaceholder': 'عنصر',
-  'designer.checklist.itemLabel': 'العنصر {n}',
-  'designer.checklist.toggleLabel': 'تأشير العنصر {n}',
-  'designer.checklist.full': 'تحتوي قائمة التحقق على {max} عنصرًا كحد أقصى.',
+  'designer.checklist.itemLabel':
+    '{n, plural, zero {لا عنصر} one {العنصر} two {العنصران} few {العناصر #} many {العنصر #} other {العنصر #}}',
+  'designer.checklist.toggleLabel':
+    '{n, plural, zero {لا عنصر لتأشيره} one {تأشير العنصر} two {تأشير العنصرين} few {تأشير # عناصر} many {تأشير # عنصرًا} other {تأشير # عنصر}}',
+  'designer.checklist.full':
+    'تحتوي قائمة التحقق على {max, plural, zero {لا عناصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}} كحد أقصى.',
   'designer.checklist.readOnly': 'هذه الصفحة للقراءة فقط، لذا لا تستجيب المربعات.',
   'designer.checklist.loadFailed': 'لم يتم تحميل القائمة.',
   'designer.checklist.writeFailed': 'لم يُحفظ هذا التغيير.',
@@ -1955,8 +1958,10 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا بطاقات مستحقة} one {بطاقة واحدة مستحقة} two {بطاقتان مستحقتان} few {# بطاقات مستحقة} many {# بطاقة مستحقة} other {# بطاقة مستحقة}}',
   'dash.loop.allClearRing': 'كل شيء جاهز، لا بطاقات مستحقة الآن',
   'dash.loop.reviewsToday': 'مراجعات اليوم',
-  'dash.loop.pastTarget': '{count} مراجعة اليوم، تجاوزت الهدف وهو {target}',
-  'dash.loop.ofTarget': '{count} من {target} مراجعة اليوم',
+  'dash.loop.pastTarget':
+    '{count, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}} اليوم، تجاوزت الهدف وهو {target}',
+  'dash.loop.ofTarget':
+    '{count} من {target, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعة} other {# مراجعة}} اليوم',
   'dash.focusBadge.planned': 'التركيز جارٍ · {minutes} د',
   'dash.focusBadge.overrun': 'التركيز جارٍ · تجاوز الوقت',
   'dash.focusBadge.left': 'التركيز جارٍ · متبقي {minutes} د',

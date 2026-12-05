@@ -23,7 +23,7 @@ export const en: Record<string, string> = {
   'about.licence.original': 'Original work',
   'about.notices.title': 'Software this app is built on',
   'about.notices.intro':
-    'Packages whose licence asks something of us, such as keeping a notice or letting a library be replaced. The rest are permissive and are not listed one by one. Checked against the lockfile: {count} packages.',
+    'Packages whose licence asks something of us, such as keeping a notice or letting a library be replaced. The rest are permissive and are not listed one by one. Checked against the lockfile: {count, plural, zero {no packages} one {# package} two {# packages} few {# packages} many {# packages} other {# packages}}.',
   'about.notices.empty': 'No packages with extra licence terms.',
   'about.notices.scope.prod': 'Ships in the app',
   'about.notices.scope.dev': 'Build and test only',
