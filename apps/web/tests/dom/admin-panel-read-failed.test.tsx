@@ -39,20 +39,20 @@ beforeEach(() => {
 afterEach(cleanup)
 
 const cases: { name: string; node: React.ReactElement }[] = [
-  { name: 'restore points', node: <RestorePointsPanel workspaceId="ws-1" t={t} /> },
-  { name: 'limit warnings', node: <LimitWarningsPanel workspaceId="ws-1" t={t} /> },
-  { name: 'workspace rules', node: <WorkspaceRulesPanel workspaceId="ws-1" t={t} /> },
-  { name: 'storage', node: <StoragePanel workspaceId="ws-1" t={t} /> },
-  { name: 'invite mail', node: <InviteMailPanel workspaceId="ws-1" t={t} /> },
-  { name: 'managed policy', node: <ManagedPolicyPanel workspaceId="ws-1" t={t} /> },
+  { name: 'RestorePointsPanel', node: <RestorePointsPanel workspaceId="ws-1" t={t} /> },
+  { name: 'LimitWarningsPanel', node: <LimitWarningsPanel workspaceId="ws-1" t={t} /> },
+  { name: 'WorkspaceRulesPanel', node: <WorkspaceRulesPanel workspaceId="ws-1" t={t} /> },
+  { name: 'StoragePanel', node: <StoragePanel workspaceId="ws-1" t={t} /> },
+  { name: 'InviteMailPanel', node: <InviteMailPanel workspaceId="ws-1" t={t} /> },
+  { name: 'ManagedPolicyPanel', node: <ManagedPolicyPanel workspaceId="ws-1" t={t} /> },
   {
-    name: 'handover',
+    name: 'HandoverPanel',
     node: (
       <HandoverPanel workspaceId="ws-1" members={[]} selfMemberId={null} t={t} reload={() => {}} />
     ),
   },
   {
-    name: 'announcements',
+    name: 'AnnouncementsPanel',
     node: (
       <AnnouncementsPanel
         workspaceId="ws-1"
