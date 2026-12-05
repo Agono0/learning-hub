@@ -20,7 +20,8 @@ export const en: Record<string, string> = {
   'dayclose.stillOpenBody':
     'The summary counts what you completed and tracked, the auto-archive pass files finished tasks away, and tomorrow gets planned below.',
   'dayclose.completedToday': 'Completed today',
-  'dayclose.completedNone': 'Nothing completed today — that is honest information too, not a failure.',
+  'dayclose.completedNone':
+    'Nothing completed today — that is honest information too, not a failure.',
   'dayclose.stillOpenSection': 'Still open for today',
   'dayclose.clear': 'Today is fully clear.',
   'dayclose.tomorrow': '→ tomorrow',
