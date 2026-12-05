@@ -187,7 +187,9 @@ export function useInkRegions(opts: {
     void (async () => {
       try {
         const body = await apiGet<{ regions: Region[] }>(url, { page: pageNo })
-        if (alive) apply(body.regions)
+        // A body that parses but carries no array (an error envelope, a redirect, an empty
+        // response) must not reach the panel: every consumer below iterates this value.
+        if (alive) apply(Array.isArray(body?.regions) ? body.regions : [])
       } catch {
         if (alive) setError(t('l6.ink.regions.loadError'))
       } finally {
@@ -808,7 +810,7 @@ function KindOptions({ t }: { t: Translate }) {
 
 export function RegionsPanel({ state, t }: { state: InkRegionsState; t: Translate }) {
   const [query, setQuery] = useState('')
-  const { regions, mode, filter, draft, selectedId } = state
+  const { regions = [], mode, filter, draft, selectedId } = state
   const hits = useMemo(
     () => (query.trim() ? searchRegions(regions, query) : null),
     [regions, query],

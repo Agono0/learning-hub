@@ -184,6 +184,8 @@ export const en: Record<string, string> = {
     'Write or sketch with a pen. Strokes stay editable, and everything saves on this device.',
   'l6.ink.download': 'Download SVG',
   'l6.ink.clear': 'Clear page',
+  'l6.ink.cleared': 'Page cleared.',
+  'l6.ink.undoClear': 'Undo clear',
   'l6.ink.readError': 'Your saved page could not be read, so you are starting with a blank one.',
   'l6.ink.saveError':
     'This device has no room left to save the page. Download it as SVG to keep it.',
