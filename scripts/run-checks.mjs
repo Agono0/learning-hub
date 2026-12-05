@@ -92,6 +92,7 @@ export const MEMBERS = [
   'check:assets',
   'check:conflict-markers',
   'test:conflict-markers',
+  'test:shot-manifest',
   'check:copy-literals',
   'check:deps',
   'check:hub-registry',
