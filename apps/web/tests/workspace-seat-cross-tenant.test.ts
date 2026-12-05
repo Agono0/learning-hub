@@ -72,8 +72,22 @@ const modules: Record<
   () => Promise<{ GET: (r: Request, c?: unknown) => Promise<Response> }>
 > = {
   'webhooks list': () => import('@/server/handlers/webhooks/route'),
-  'webhook read': () => import('@/server/handlers/webhooks/[id]/route'),
-  'webhook deliveries': () => import('@/server/handlers/webhooks/[id]/deliveries/route'),
+  // These two take their id from the path, so their GET requires a context where the other
+  // seventeen take it from the query. The map's shared type has the context optional because that
+  // is what seventeen of them are, so these two bind the context they actually receive instead of
+  // the map being widened to a shape no route has.
+  'webhook read': async () => {
+    const mod = await import('@/server/handlers/webhooks/[id]/route')
+    return {
+      GET: (r: Request, c?: unknown) => mod.GET(r, c as { params: Promise<{ id: string }> }),
+    }
+  },
+  'webhook deliveries': async () => {
+    const mod = await import('@/server/handlers/webhooks/[id]/deliveries/route')
+    return {
+      GET: (r: Request, c?: unknown) => mod.GET(r, c as { params: Promise<{ id: string }> }),
+    }
+  },
   'webhook events': () => import('@/server/handlers/webhooks/events/route'),
   'automations list': () => import('@/server/handlers/automations/route'),
   'automation date sources': () => import('@/server/handlers/automations/date-sources/route'),

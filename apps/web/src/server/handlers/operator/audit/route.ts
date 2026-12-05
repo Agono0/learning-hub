@@ -13,8 +13,12 @@ import { listOperatorActions, operatorActionCounts } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 
+// The workspace is required, not optional. It was optional while this route listed every workspace
+// at once, which meant the seat check below could only run when the caller happened to pass one - a
+// guard with a hole in front of it. A request that names no workspace is refused here, before the
+// seat check, rather than answered with every workspace's log.
 const querySchema = z.object({
-  workspaceId: z.string().trim().min(1).max(200).optional(),
+  workspaceId: z.string().trim().min(1).max(200),
   limit: z.coerce.number().int().min(1).max(200).optional(),
 })
 
@@ -26,7 +30,7 @@ export const GET = withRoute(async (req: Request) => {
   return Response.json(
     {
       rows,
-      counts: query.workspaceId ? operatorActionCounts({ target: query.workspaceId }) : null,
+      counts: operatorActionCounts({ target: query.workspaceId }),
     },
     { headers: { 'cache-control': 'no-store' } },
   )
