@@ -147,5 +147,9 @@
   "collab.search.toolbar.rows": "a count that follows a colon after a label; no counted noun in the sentence",
   "s4m.chrome.step": "position in a sequence: Step {n}; the number is the step's position, not a quantity of anything",
   "s4m.chrome.analogN": "position in a sequence: Analog {n} of a set of named domains; the number labels the entry and no counted noun agrees with it",
-  "planner.day.blocksCountOne": "only rendered when the count is exactly 1: the call site picks this key for the singular, so no other category reaches it"
+  "planner.day.blocksCountOne": "only rendered when the count is exactly 1: the call site picks this key for the singular, so no other category reaches it",
+  "l6b.nav.of": "position in a sequence: {label} of {count}; the number is a slot number, not a quantity",
+  "l6b.nav.slot.none": "position in a sequence: Position {n} with no marks; the number is a slot number",
+  "l6b.notes.background": "the number follows the noun in an idafa with عدد, so the noun does not inflect for it (\"عدد الملاحظات 3\")",
+  "l6b.nav.slot.marks": "the message carries two numbers: {n} is a slot position, not a count, and the marks count {count} does select on the count with six categories. The ratchet judges a key as a whole, so the position is the reason for the allowlist; the plural block is asserted at 0, 1, 2, 3, 11 and 100 in plural-sweep-ar.test.ts"
 }
