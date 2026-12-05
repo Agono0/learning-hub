@@ -19,7 +19,7 @@
  *   state, with the way to ask for access again.
  */
 import { useCallback } from 'react'
-import { OVERVIEW_ITEM_CAP, capabilityLabel } from '@learning-hub/core/access/overview'
+import { capabilityLabel } from '@learning-hub/core/access/overview'
 import { Download, FolderOpen, ShieldCheck } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -85,7 +85,6 @@ export interface AccessOverviewViewProps {
   locale: string
   data: OverviewPayload | null
   failed: boolean
-  loading?: boolean
   forMember: string | null
   selected: string | null
   manageOnly: boolean
@@ -105,7 +104,6 @@ export function AccessOverviewView({
   locale,
   data,
   failed,
-  loading = false,
   forMember,
   selected,
   manageOnly,
@@ -122,26 +120,8 @@ export function AccessOverviewView({
     [t, translator],
   )
 
-  // The lists are joined with the locale's own separator. A hardcoded Arabic comma showed up in
-  // English too, and a hardcoded cap would lie the day the server's cap changed.
-  const joinPowers = useCallback(
-    (ids: string[]) => {
-      const labels = ids.map((id) => powerLabel(id))
-      try {
-        return new Intl.ListFormat(locale, { style: 'long', type: 'unit' }).format(labels)
-      } catch {
-        return labels.join(', ')
-      }
-    },
-    [locale, powerLabel],
-  )
-
   const rows = data?.rows ?? []
   const detail = data?.detail ?? null
-  // The ring follows the detail that is actually rendered, not the row that was just pressed: while
-  // a switch is in flight the two differ, and a ring on the new row would claim a panel it is not
-  // showing.
-  const shownWorkspaceId = detail?.workspaceId ?? selected
   const empty = data !== null && rows.length === 0
 
   return (
@@ -184,7 +164,7 @@ export function AccessOverviewView({
         <section className="mt-4 space-y-3" aria-label={t('access.overview.rows.label')}>
           {rows.map((row) => {
             const roleKey = row.role ? ROLE_KEYS[row.role] : null
-            const active = row.workspaceId === shownWorkspaceId
+            const active = row.workspaceId === selected
             return (
               <article
                 key={row.workspaceId}
@@ -221,18 +201,8 @@ export function AccessOverviewView({
         </section>
       )}
 
-      {loading && data && (
-        <p className="mt-4 text-sm text-faint" role="status" data-testid="access-overview-busy">
-          {t('access.overview.loading')}
-        </p>
-      )}
-
       {detail && (
-        <section
-          className="mt-6 space-y-4"
-          aria-busy={loading}
-          aria-label={t('access.overview.powers.heading')}
-        >
+        <section className="mt-6 space-y-4" aria-label={t('access.overview.powers.heading')}>
           <div className="glass rounded-3xl p-4 sm:p-5">
             <h2 className="flex items-center gap-2 text-base font-medium">
               <ShieldCheck aria-hidden className="h-4 w-4" />
@@ -246,14 +216,17 @@ export function AccessOverviewView({
             {detail.powers.readOnly && (
               <p className="mt-2 text-sm text-faint">{t('access.overview.powers.readonly')}</p>
             )}
-            <p className="mt-2 text-sm text-faint" data-testid="access-powers-cannot">
+            <p className="mt-2 text-sm text-faint">
               {t('access.overview.powers.cannot', {
-                list: joinPowers(detail.powers.missing.slice(0, 3)),
+                list: detail.powers.missing
+                  .slice(0, 3)
+                  .map((id) => powerLabel(id))
+                  .join('، '),
               })}
             </p>
-            <p className="mt-1 text-sm text-faint" data-testid="access-powers-owner">
+            <p className="mt-1 text-sm text-faint">
               {t('access.overview.powers.owner', {
-                list: joinPowers(detail.powers.ownerExclusive),
+                list: detail.powers.ownerExclusive.map((id) => powerLabel(id)).join('، '),
               })}
             </p>
           </div>
@@ -317,8 +290,8 @@ export function AccessOverviewView({
             <Download aria-hidden className="h-4 w-4" />
             {t('access.overview.export.action')}
           </a>
-          <p className="text-sm text-faint" data-testid="access-export-warning">
-            {t('access.overview.export.warning', { cap: String(OVERVIEW_ITEM_CAP) })}
+          <p className="text-sm text-faint">
+            {t('access.overview.export.warning', { cap: '200' })}
           </p>
         </div>
       )}
