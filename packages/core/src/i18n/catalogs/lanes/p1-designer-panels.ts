@@ -90,6 +90,8 @@ export const en: Record<string, string> = {
   'designerPanels.preview.retry': 'Retry',
   'designerPanels.preview.budgetOk': 'Within the performance budget.',
   'designerPanels.preview.budgetOver': 'Over the performance budget: {metric}',
+  'designerPanels.preview.notMeasured':
+    'Not measured. Nothing on this surface has timed the layout yet, so no budget verdict is shown.',
   'designerPanels.preview.degraded': 'Degraded to a static preview.',
   'designerPanels.preview.slowest': 'Slowest widgets',
   'designerPanels.history.title': 'Saved changes',

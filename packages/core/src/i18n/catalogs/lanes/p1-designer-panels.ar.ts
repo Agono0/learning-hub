@@ -80,6 +80,8 @@ export const ar: Record<string, string> = {
   'designerPanels.preview.retry': 'أعد المحاولة',
   'designerPanels.preview.budgetOk': 'داخل ميزانية الأداء.',
   'designerPanels.preview.budgetOver': 'تجاوز ميزانية الأداء: {metric}',
+  'designerPanels.preview.notMeasured':
+    'لم يُقس. لم يقس هذا السطح توقيت التخطيط بعد، لذلك لا يُعرض حكم على الميزانية.',
   'designerPanels.preview.degraded': 'خُفّض إلى معاينة ثابتة.',
   'designerPanels.preview.slowest': 'أبطأ الأدوات',
   'designerPanels.history.title': 'التغييرات المحفوظة',
