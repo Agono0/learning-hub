@@ -84,8 +84,15 @@ function Brand({ compact = false }: { compact?: boolean }) {
   const t = useShellT()
   return (
     <div className="flex items-center gap-2">
-      {/* The product mark: a self-contained clay tile, so it reads on the dark and the light header. */}
-      <img src="/icon.svg" alt="" aria-hidden="true" width={32} height={32} className="h-8 w-8 shrink-0" />
+      {/* The product mark: a clay tile that reads on the dark and the light header. */}
+      <img
+        src="/icon.svg"
+        alt=""
+        aria-hidden="true"
+        width={32}
+        height={32}
+        className="h-8 w-8 shrink-0"
+      />
       {!compact && (
         <div>
           <div className="text-sm font-bold leading-tight">Learning HUB</div>
