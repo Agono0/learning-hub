@@ -468,10 +468,18 @@ export function CollaborativeScriptsStudio() {
                   onChange={(e) => setSelectedSpeechAct(e.target.value as TransactiveAct)}
                   className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface px-2 py-1 text-xs text-strong"
                 >
-                  <option value="transactive_critique">Transactive Critique</option>
-                  <option value="transactive_extension">Transactive Extension</option>
-                  <option value="transactive_synthesis">Transactive Synthesis</option>
-                  <option value="transactive_justification">Transactive Justification</option>
+                  <option value="transactive_critique">
+                    {t('s4m.chrome.transactiveCritique')}
+                  </option>
+                  <option value="transactive_extension">
+                    {t('s4m.chrome.transactiveExtension')}
+                  </option>
+                  <option value="transactive_synthesis">
+                    {t('s4m.chrome.transactiveSynthesis')}
+                  </option>
+                  <option value="transactive_justification">
+                    {t('s4m.chrome.transactiveJustification')}
+                  </option>
                   <option value="non_transactive">Non-Transactive Parallel</option>
                 </select>
               </div>

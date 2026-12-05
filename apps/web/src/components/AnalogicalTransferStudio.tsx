@@ -256,7 +256,7 @@ export function AnalogicalTransferStudio({
             }`}
           >
             <GitCompare className="h-3.5 w-3.5 text-status-info-text" />
-            <span>Isomorphic Mapping</span>
+            <span>{t('s4m.chrome.isomorphicMapping')}</span>
           </button>
           <button
             type="button"
@@ -271,7 +271,7 @@ export function AnalogicalTransferStudio({
             }`}
           >
             <Layers className="h-3.5 w-3.5 text-indigo-400" />
-            <span>Convergence Schema</span>
+            <span>{t('s4m.chrome.convergenceSchema')}</span>
           </button>
           <button
             type="button"
@@ -839,7 +839,7 @@ export function AnalogicalTransferStudio({
                 className="gap-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs py-2"
               >
                 <Download className="h-3.5 w-3.5" />
-                <span>Export to Review Engine</span>
+                <span>{t('s4m.chrome.exportToReview')}</span>
               </Button>
             </div>
           </div>

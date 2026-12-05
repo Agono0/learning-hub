@@ -41,11 +41,11 @@ export default function CognitiveApprenticeshipPage() {
             </div>
             <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1 text-xs text-tertiary">
               <Brain className="h-3.5 w-3.5 text-status-success-text" />
-              <span>Tacit Extraction</span>
+              <span>{t('s4m.chrome.tacitExtraction')}</span>
             </div>
             <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1 text-xs text-tertiary">
               <Layers className="h-3.5 w-3.5 text-ac-text" />
-              <span>Scaffold Fading</span>
+              <span>{t('s4m.chrome.scaffoldFading')}</span>
             </div>
           </div>
         }

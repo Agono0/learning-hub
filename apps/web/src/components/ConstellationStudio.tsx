@@ -810,7 +810,7 @@ export function ConstellationStudio({
               </div>
               <div className="space-y-1">
                 <div className="flex justify-between text-11 text-faint">
-                  <span>Spring Tension</span>
+                  <span>{t('s4m.chrome.springTension')}</span>
                   <span className="font-mono text-slate-200">
                     {physicsConfig.springStiffness.toFixed(3)}
                   </span>
@@ -832,7 +832,7 @@ export function ConstellationStudio({
               </div>
               <div className="space-y-1">
                 <div className="flex justify-between text-11 text-faint">
-                  <span>Friction Damping</span>
+                  <span>{t('s4m.chrome.frictionDamping')}</span>
                   <span className="font-mono text-slate-200">
                     {physicsConfig.dampingRatio.toFixed(2)}
                   </span>
