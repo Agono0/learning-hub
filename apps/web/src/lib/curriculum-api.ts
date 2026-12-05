@@ -60,7 +60,11 @@ export interface ExamResult {
   score: number
   passed: boolean
   passScore: number
-  results: (Pick<GradeResult, 'score' | 'correct' | 'feedback'> & { pending: boolean })[]
+  results: (Pick<GradeResult, 'score' | 'correct' | 'feedback'> & {
+    pending: boolean
+    /** Sent with the graded result, not with the questions. */
+    explanation: string | null
+  })[]
   certificate: { eligible: boolean; missing: string[] } | null
 }
 
