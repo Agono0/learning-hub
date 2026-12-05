@@ -12,6 +12,7 @@ import React, { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_s6ad_library_copy } from '@learning-hub/core/i18n/catalogs/lanes/s6ad-library-copy'
@@ -25,8 +26,6 @@ import { en as en_s6ad_library_copy } from '@learning-hub/core/i18n/catalogs/lan
 registerLaneCatalogs({
   's6ad-library-copy': en_s6ad_library_copy,
 })
-
-const WORKSPACE_KEY = 'pages-active-workspace'
 
 export interface GrantRowView {
   pageId: string
@@ -137,8 +136,23 @@ export function AccessGrantPanel() {
   const [workspaceId, setWorkspaceId] = useState<string | null | undefined>(undefined)
   const [confirming, setConfirming] = useState<string | null>(null)
 
+  // The workspace comes from the house resolver (`lib/active-workspace.ts`), the same one the sites
+  // and automations screens use: the remembered workspace when the account can still see it, else
+  // the first visible one. Reading `pages-active-workspace` alone dead-ended the panel, because
+  // nothing in the app writes that key, so an owner with a workspace was told there is none
+  // (#2444).
   useEffect(() => {
-    setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY))
+    let alive = true
+    void loadActiveWorkspaceId()
+      .then((id) => {
+        if (alive) setWorkspaceId(id || null)
+      })
+      .catch(() => {
+        if (alive) setWorkspaceId(null)
+      })
+    return () => {
+      alive = false
+    }
   }, [])
 
   const grants = useQuery<GrantsResponse>({
