@@ -5,6 +5,7 @@ import {
   NAV,
   PRIMARY_NAV_ITEMS,
   activeNavGroup,
+  expandActiveGroup,
   isActive,
 } from '../src/components/nav'
 import { normalizeThemePreference } from '../src/components/ThemeSync'
@@ -108,6 +109,18 @@ describe('a route a person can actually reach', () => {
       '/settings/admin',
     ])
       expect(ALL_NAV_ITEMS.some((item) => item.href === href)).toBe(true)
+  })
+
+  it('expands the collapsed group that holds the active route, and only that one', () => {
+    const collapsed = [...DEFAULT_COLLAPSED_GROUPS]
+    expect(collapsed).toContain('Create & Analyze')
+    const after = expandActiveGroup(collapsed, '/workspace-admin')
+    expect(after).not.toContain('Create & Analyze')
+    expect(after).toHaveLength(collapsed.length - 1)
+    // A route in a group that is open by default leaves the state alone.
+    expect(expandActiveGroup(collapsed, '/')).toEqual(collapsed)
+    // And a collapsed group that holds the route does come open.
+    expect(expandActiveGroup(collapsed, '/inbox')).not.toContain('Explore')
   })
 
   it('names the group that holds a route, and answers nothing for an unknown path', () => {
