@@ -15,6 +15,7 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-cards-bulk-'))
 
 let PUT: typeof import('../src/server/handlers/cards/route').PUT
 let bulkPost: typeof import('../src/server/handlers/cards/bulk/route').POST
+let createPost: typeof import('../src/server/handlers/cards/route').POST
 let deckRefusal: typeof import('../src/server/handlers/cards/route').deckRefusal
 let D: typeof import('@learning-hub/db')
 
@@ -22,6 +23,7 @@ beforeAll(async () => {
   D = await import('@learning-hub/db')
   ;({ PUT, deckRefusal } = await import('../src/server/handlers/cards/route'))
   ;({ POST: bulkPost } = await import('../src/server/handlers/cards/bulk/route'))
+  ;({ POST: createPost } = await import('../src/server/handlers/cards/route'))
 })
 
 function bulk(deckId: number) {
@@ -91,5 +93,30 @@ describe('PUT /api/cards?bulk=1', () => {
       .all()
       .find((c) => c.id === card!.id)
     expect(stored?.deckId).toBe(deck!.id)
+  })
+})
+
+/**
+ * The single create had the same hole, and a worse one: cards.deck_id carries no foreign key in the
+ * ORM (schema.ts:81 has no .references(), unlike :207) and no migration adds one, so an unknown deck
+ * here wrote a card pointing at a deck that does not exist rather than failing.
+ */
+describe('POST /api/cards (single create)', () => {
+  it('refuses a deck that does not exist with 404 deck_not_found and writes nothing', async () => {
+    const before = D.db.select().from(D.cards).all().length
+    const res = await createPost(
+      new Request('http://localhost/api/cards', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          deckId: 999999,
+          type: 'basic',
+          content: { front: 'q', back: 'a' },
+        }),
+      }),
+    )
+    expect(res.status).toBe(404)
+    expect(await res.json()).toMatchObject({ code: 'deck_not_found' })
+    expect(D.db.select().from(D.cards).all().length).toBe(before)
   })
 })

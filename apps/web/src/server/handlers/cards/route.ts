@@ -122,6 +122,13 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({ error: 'invalid content', issues: validated.errors }, { status: 400 })
   }
 
+  // The deck must exist before the insert. cards.deck_id carries no foreign key in the ORM
+  // (schema.ts:81 declares the column without .references(), unlike :207) and no migration adds
+  // one, so an unknown id here does not fail loudly: it writes a card pointing at a deck that does
+  // not exist. Same check and same coded answer as the bulk path below.
+  const deck = db.select({ id: decks.id }).from(decks).where(eq(decks.id, body.deckId)).get()
+  if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
+
   const [card] = await db
     .insert(cards)
     .values({
