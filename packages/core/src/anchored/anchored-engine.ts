@@ -235,7 +235,8 @@ export function evaluateAnchoredSolution(
   })
 
   // Precision and recall on embedded data
-  const recallPct = (extractedRelevantCount / relevantData.length) * 100
+  const recallPct =
+    relevantData.length > 0 ? (extractedRelevantCount / relevantData.length) * 100 : 0
   const distractorPenalty = extractedDistractorCount * 20
   const eier = Math.max(0, Math.min(100, Math.round(recallPct - distractorPenalty)))
 
@@ -314,8 +315,8 @@ export function evaluateAnchoredSolution(
   }
 
   const totalSubGoals = macroCase.subGoalHierarchy.length
-  const sequenceRatio = correctlySequencedCount / totalSubGoals
-  const calculationRatio = calculationAccurateCount / totalSubGoals
+  const sequenceRatio = totalSubGoals > 0 ? correctlySequencedCount / totalSubGoals : 0
+  const calculationRatio = totalSubGoals > 0 ? calculationAccurateCount / totalSubGoals : 0
   const sgai = Math.round((sequenceRatio * 0.5 + calculationRatio * 0.5) * 100)
 
   if (sgai >= 85) {
@@ -338,9 +339,21 @@ export function evaluateAnchoredSolution(
     }
   }
 
+  // Length credit counts reasoning words only. Constraint keywords are scored above, so a
+  // justification that is nothing but those keywords earns no length credit (keyword stuffing).
+  const constraintKeywords = new Set(
+    macroCase.constraints.flatMap((c) =>
+      c.name
+        .toLowerCase()
+        .split(/\s+/)
+        .filter((w) => w.length > 4),
+    ),
+  )
   const decisionWordCount = (submission.decisionJustification ?? '')
+    .toLowerCase()
     .split(/\s+/)
-    .filter(Boolean).length
+    .filter(Boolean)
+    .filter((w) => !constraintKeywords.has(w.replace(/[^\p{L}\p{N}]/gu, ''))).length
   const cpr = Math.max(
     0,
     Math.min(
@@ -437,6 +450,8 @@ export function simulateAnchoredSensitivity(
   }>
   /** False when this case has no what-if model: the outputs are then empty, not invented. */
   supported: boolean
+  /** False when `parameterId` is not a data item of the case: `originalValue` is then 0 by default, not read. */
+  parameterKnown: boolean
   note?: string
 } {
   const dataPoint = macroCase.embeddedData.find((d) => d.id === parameterId)
@@ -504,6 +519,7 @@ export function simulateAnchoredSensitivity(
       simulatedOutputs,
       constraintImpacts,
       supported: false,
+      parameterKnown: dataPoint !== undefined,
       note: 'No what-if model exists for this case yet; only the Jasper flight case can be simulated.',
     }
   }
@@ -516,6 +532,10 @@ export function simulateAnchoredSensitivity(
     simulatedOutputs,
     constraintImpacts,
     supported: true,
+    parameterKnown: dataPoint !== undefined,
+    ...(dataPoint === undefined
+      ? { note: `Unknown parameter "${parameterId}": the baseline numbers are shown unchanged.` }
+      : {}),
   }
 }
 
@@ -570,7 +590,7 @@ export function generateAnchoredFSRSDeck(
       id: `anchored-card-${macroCase.id}-3`,
       cardType: 'constraint_tradeoff',
       front: `[Constraint Trade-Off: ${macroCase.title}]\nWhat physical or operational boundary constraints govern this scenario, and what is the limiting bottleneck?`,
-      back: `${macroCase.constraints.map((c) => `• ${c.name}: Nominal ${c.nominalValue} ${c.unit} (Bound: ${c.minSafeValue ?? c.maxSafeValue} ${c.unit})\n  ${c.description}`).join('\n\n')}\n\nOptimal Resolution:\n${macroCase.optimalDecisionSummary}`,
+      back: `${macroCase.constraints.map((c) => `• ${c.name}: Nominal ${c.nominalValue} ${c.unit} (Bound: ${c.minSafeValue ?? c.maxSafeValue ?? 'not set'} ${c.unit})\n  ${c.description}`).join('\n\n')}\n\nOptimal Resolution:\n${macroCase.optimalDecisionSummary}`,
       targetConcept: 'Multi-Constraint Boundary Optimization',
       fsrsParameters: {
         stability: baseStability,
