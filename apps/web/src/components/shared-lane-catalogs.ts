@@ -18,6 +18,7 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_pln_page } from '@learning-hub/core/i18n/catalogs/lanes/pln-page'
 import { en as en_a11_calibration_panel } from '@learning-hub/core/i18n/catalogs/lanes/a11-calibration-panel'
 import { en as en_a16_capture_quick } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-quick'
 import { en as en_a16_privacy_lock } from '@learning-hub/core/i18n/catalogs/lanes/a16-privacy-lock'
@@ -154,6 +155,7 @@ registerLaneCatalogs({
   'reliability-panel': en_reliability_panel,
   'tch-teaching': en_tch_teaching,
   'vault-items': en_vault_items,
+  'pln-page': en_pln_page,
 })
 
 // 'a15-route-focus' holds shell.skipNav, the skip link AppShell paints on every route. The
