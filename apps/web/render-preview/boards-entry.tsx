@@ -12,6 +12,7 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import BoardsPage from '../app/boards/page'
+import { ensureAllLanes, ensureCatalog } from '@learning-hub/core/i18n'
 import {
   describeChip,
   eisenhowerBoardView,
@@ -115,7 +116,10 @@ const SAMPLES: BoardRuleChip[] = [
     apply: {},
   },
 ]
-;(window as unknown as { __sentences: string[] }).__sentences = SAMPLES.map((c) => describeChip(c))
+;(window as unknown as { __sentences: string[] }).__sentences = SAMPLES.map((c) => {
+  const caption = describeChip(c)
+  return `${caption.key} ${JSON.stringify(caption.values)}`
+})
 
 ;(window as unknown as { __boards: typeof state }).__boards = state
 
@@ -164,8 +168,19 @@ if (params.get('lang') === 'ar') {
 }
 document.documentElement.dir = params.get('lang') === 'ar' ? 'rtl' : 'ltr'
 
-createRoot(document.getElementById('root') as HTMLElement).render(
-  <QueryClientProvider client={client}>
-    <BoardsPage />
-  </QueryClientProvider>,
-)
+/**
+ * Catalogs before first paint. In the app the English lanes and the Arabic catalog are `import()`
+ * chunks, so a page that renders before they land paints keys or English. The harness awaits them,
+ * so a frame proves the copy a reader would actually see rather than the fallback.
+ */
+const boot = async (): Promise<void> => {
+  await ensureAllLanes().catch(() => undefined)
+  if (params.get('lang') === 'ar') await ensureCatalog('ar').catch(() => undefined)
+  createRoot(document.getElementById('root') as HTMLElement).render(
+    <QueryClientProvider client={client}>
+      <BoardsPage />
+    </QueryClientProvider>,
+  )
+}
+
+void boot()

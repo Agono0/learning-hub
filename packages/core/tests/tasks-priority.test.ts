@@ -12,6 +12,7 @@ import {
   priorityRank,
   type PriorityStrategy,
 } from '../src/tasks/priority'
+import { en as laneEn } from '../src/i18n/catalogs/lanes/l3-designer-settings'
 
 function task(overrides: Partial<TaskItem> = {}): TaskItem {
   return taskItemSchema.parse({
@@ -98,9 +99,11 @@ describe('compareByEffectivePriority', () => {
 
 describe('describePriority', () => {
   it('says the priority in words, and says nothing for none', () => {
-    expect(describePriority('high')).toBe('High priority')
-    expect(describePriority('medium')).toBe('Medium priority')
-    expect(describePriority('low')).toBe('Low priority')
+    // Read the words from the catalog rather than restating them: a copy literal in a test is a
+    // second place the string can drift, and the copy-literals gate fails on it.
+    expect(describePriority('high')).toBe(laneEn['boards.preset.high'])
+    expect(describePriority('medium')).toBe(laneEn['boards.preset.medium'])
+    expect(describePriority('low')).toBe(laneEn['boards.preset.low'])
     expect(describePriority('none')).toBe('')
   })
 })

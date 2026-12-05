@@ -120,6 +120,24 @@ const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
   },
 ]
 
+/** The built-in columns' labels live in the catalog; a custom view's own label is used as it is. */
+const COLUMN_KEYS: Record<string, string> = {
+  'kanban-none': 'boards.column.none',
+  'kanban-low': 'boards.column.low',
+  'kanban-medium': 'boards.column.medium',
+  'kanban-high': 'boards.column.high',
+  'kanban-done': 'boards.column.done',
+  'eisenhower-q1': 'boards.column.q1',
+  'eisenhower-q2': 'boards.column.q2',
+  'eisenhower-q3': 'boards.column.q3',
+  'eisenhower-q4': 'boards.column.q4',
+}
+
+function columnLabel(t: (key: string) => string, id: string, fallback: string): string {
+  const key = COLUMN_KEYS[id]
+  return key === undefined ? fallback : t(key)
+}
+
 /** Device-local flag for the board-only view (same storage family as the custom views). */
 const BOARD_ONLY_KEY = 'boards.only'
 
@@ -425,6 +443,7 @@ export default function BoardsPage() {
           ) : null}
           {board.columns.map(({ column, tasks: colTasks }) => {
             const focused = tab === 'eisenhower' && quadrantCursor === column.id
+            const label = columnLabel(t, column.id, column.label)
             return (
               <section
                 key={column.id}
@@ -450,10 +469,13 @@ export default function BoardsPage() {
                     ? 'border-indigo-500 dark:border-indigo-400'
                     : 'border-neutral-200 dark:border-(--hub-border)'
                 } bg-neutral-50 dark:bg-(--hub-panel)`}
-                aria-label={`${column.label} column, ${colTasks.length} task${colTasks.length === 1 ? '' : 's'}${focused ? ', focused' : ''}`}
+                aria-label={t('boards.column.aria', {
+                  column: label,
+                  count: String(colTasks.length),
+                })}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-strong">{column.label}</h2>
+                  <h2 className="text-sm font-semibold text-strong">{label}</h2>
                   <Badge tone="neutral">{colTasks.length}</Badge>
                 </div>
                 {boardOnly ? null : (
@@ -487,7 +509,7 @@ export default function BoardsPage() {
                   </p>
                 ) : null}
                 <select
-                  aria-label={t('boards.move.aria', { column: column.label })}
+                  aria-label={t('boards.move.aria', { column: label })}
                   value=""
                   onChange={(e) => {
                     const task = tasks.find((t) => t.id === Number(e.target.value))
