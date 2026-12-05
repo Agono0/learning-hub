@@ -92,7 +92,9 @@ class GpuAccelerationPlugin(private val activity: Activity) : Plugin(activity) {
         invoke.resolve(data)
       } catch (e: Exception) {
         Log.e(TAG, "could not apply the GPU preference", e)
-        invoke.reject(e.message ?: "could not apply the GPU preference", e)
+        // The message alone: the stack is already in logcat on the line above, and the
+        // single-argument form compiles under every Tauri Android version we target.
+        invoke.reject(e.message ?: "could not apply the GPU preference")
       }
     }
   }
