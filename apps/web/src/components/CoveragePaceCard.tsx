@@ -143,7 +143,7 @@ export function CoveragePaceCard({ courseId }: { courseId: number }) {
         </p>
       )}
       {q.isError ? (
-        <div className="flex items-center gap-3 text-sm text-danger-text">
+        <div role="alert" className="flex items-center gap-3 text-sm text-danger-text">
           <span>{t('l6.pace.error')}</span>
           <Button variant="secondary" onClick={() => void q.refetch()}>
             {t('l6.pace.retry')}

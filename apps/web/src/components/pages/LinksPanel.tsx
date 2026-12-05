@@ -352,7 +352,11 @@ export function LinksPanel({
   const positions = layoutLocalGraph(graph, pageId)
   return (
     <div className="mt-6 space-y-6 border-t pt-4" data-testid="links-panel">
-      {failed && <p className="text-sm text-rose-600">Links could not be loaded.</p>}
+      {failed && (
+        <p role="alert" className="text-sm text-rose-600">
+          Links could not be loaded.
+        </p>
+      )}
       {linkError && (
         <p role="alert" className="text-sm text-rose-600">
           {linkError}

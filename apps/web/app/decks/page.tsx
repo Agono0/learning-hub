@@ -1232,7 +1232,10 @@ function CardEditorModal({
         </div>
 
         {errors.length > 0 && (
-          <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-danger-text">
+          <div
+            role="alert"
+            className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-danger-text"
+          >
             {errors.map((e, i) => (
               <div key={i}>{e}</div>
             ))}
@@ -1672,7 +1675,7 @@ function OcclusionEditor({
           </span>
         )}
         {uploadError && (
-          <span dir="auto" className="text-xs text-danger-text">
+          <span role="alert" dir="auto" className="text-xs text-danger-text">
             {uploadError}
           </span>
         )}
@@ -1845,7 +1848,7 @@ function BasicImageAttach({
         />
       )}
       {error && (
-        <p dir="auto" className="text-xs text-danger-text">
+        <p role="alert" dir="auto" className="text-xs text-danger-text">
           {error}
         </p>
       )}

@@ -83,7 +83,9 @@ export function PushSettingsPanel() {
         <PermissionGate permission="notifications" reason={t('push.reason')} />
       )}
       {enable.isError && (
-        <p className="text-xs text-danger-text">{(enable.error as Error).message}</p>
+        <p role="alert" className="text-xs text-danger-text">
+          {(enable.error as Error).message}
+        </p>
       )}
     </section>
   )
