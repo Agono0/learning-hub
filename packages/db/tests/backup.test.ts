@@ -40,10 +40,19 @@ function createTestDb(): Database.Database {
   return sqlite
 }
 
+/**
+ * The tables a backup is expected to carry: the schema's own tables.
+ *
+ * `schema_ensure_stamp` is left out on purpose. It is not data — client.ts (SCHEMA_STAMP_TABLE)
+ * writes the shape it last ensured into that one row — and a restore re-ensures the schema rather
+ * than trusting a stamp copied from another machine, so the backup does not carry it.
+ */
 const TABLES = (db: Database.Database): string[] =>
   (
     db
-      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
+      .prepare(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name <> 'schema_ensure_stamp'",
+      )
       .all() as { name: string }[]
   ).map((r) => r.name)
 
