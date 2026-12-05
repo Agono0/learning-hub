@@ -194,7 +194,7 @@ export function ArgumentationStudio() {
       {/* Studio Navigation Tabs */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Tabs
-          label="Scientific Argumentation Phases"
+          label={t('s4m.argumentation.27')}
           value={activeTab}
           onChange={(val) =>
             setActiveTab(val as 'phenomenon' | 'evidence' | 'reasoning' | 'synthesis')
@@ -226,7 +226,7 @@ export function ArgumentationStudio() {
             onClick={() => handleDebateChange(currentDebate.id)}
             className="flex items-center gap-1.5 text-xs py-1.5 px-3"
           >
-            <RotateCcw className="h-3.5 w-3.5" /> Reset Case
+            <RotateCcw className="h-3.5 w-3.5" /> {t('s4m.argumentation.01')}
           </Button>
           <Button
             variant="primary"
@@ -257,7 +257,7 @@ export function ArgumentationStudio() {
 
                 {/* Case Switcher */}
                 <select
-                  aria-label="Select Scientific Debate Case"
+                  aria-label={t('s4m.argumentation.28')}
                   value={selectedDebateId}
                   onChange={(e) => handleDebateChange(e.target.value)}
                   className="w-full min-w-0 sm:w-auto sm:max-w-[14rem] sm:shrink-0 truncate rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface px-3 py-1.5 text-xs text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
@@ -274,7 +274,7 @@ export function ArgumentationStudio() {
               <div className="rounded-lg border border-(--hub-primary-soft,rgba(59,130,246,0.3)) bg-(--hub-primary-soft,rgba(59,130,246,0.06)) p-3.5 space-y-1">
                 <div className="text-xs font-semibold text-strong flex items-center gap-1.5">
                   <Scale className="h-4 w-4 text-(--hub-primary,#2563eb)" />
-                  Focal Scientific Question
+                  {t('s4m.argumentation.02')}
                 </div>
                 <p className="text-xs sm:text-sm font-medium text-strong">
                   "{currentDebate.focalQuestion}"
@@ -283,7 +283,7 @@ export function ArgumentationStudio() {
 
               {/* Empirical Context */}
               <div className="space-y-1.5">
-                <h4 className="text-xs font-medium text-strong">Phenomenon Context:</h4>
+                <h4 className="text-xs font-medium text-strong">{t('s4m.argumentation.03')}</h4>
                 <p className="text-xs sm:text-sm text-secondary leading-relaxed whitespace-pre-line">
                   {currentDebate.phenomenonContext}
                 </p>
@@ -291,9 +291,7 @@ export function ArgumentationStudio() {
 
               {/* Competing Claims Selector */}
               <div className="space-y-3 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
-                <h4 className="text-xs font-semibold text-strong">
-                  Select Theoretical Position to Champion:
-                </h4>
+                <h4 className="text-xs font-semibold text-strong">{t('s4m.argumentation.04')}</h4>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {currentDebate.competingClaims.map((claim) => {
                     const isSelected = selectedClaimId === claim.id
@@ -330,23 +328,20 @@ export function ArgumentationStudio() {
               <div className="border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <h4 className="text-sm font-semibold text-strong flex items-center gap-1.5">
                   <FileCheck className="h-4 w-4 text-(--hub-primary,#2563eb)" />
-                  Claim Articulation (McNeill CER Step 1)
+                  {t('s4m.argumentation.05')}
                 </h4>
-                <p className="text-xs text-secondary mt-1">
-                  Ensure your claim directly answers the focal scientific question without vague
-                  assertions.
-                </p>
+                <p className="text-xs text-secondary mt-1">{t('s4m.argumentation.06')}</p>
               </div>
 
               <div className="space-y-2">
                 <label className="text-xs font-medium text-strong">
-                  Your Focal Claim Statement:
+                  {t('s4m.argumentation.07')}
                 </label>
                 <textarea
                   rows={4}
                   value={claimStatement}
                   onChange={(e) => setClaimStatement(e.target.value)}
-                  placeholder="Articulate your precise scientific claim..."
+                  placeholder={t('s4m.argumentation.29')}
                   className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 text-xs sm:text-sm text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
                 />
               </div>
@@ -356,7 +351,7 @@ export function ArgumentationStudio() {
                 className="w-full text-xs py-2"
                 onClick={() => setActiveTab('evidence')}
               >
-                Proceed to Evidence Pool
+                {t('s4m.argumentation.08')}
               </Button>
             </Panel>
           </div>
@@ -371,13 +366,9 @@ export function ArgumentationStudio() {
               <div>
                 <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
                   <Target className="h-4 w-4 text-(--hub-primary,#2563eb)" />
-                  Evidence Pool & Epistemic Discrimination (Kuhn 1991)
+                  {t('s4m.argumentation.09')}
                 </h3>
-                <p className="text-xs text-secondary mt-0.5">
-                  Select genuine empirical and statistical evidence to support your claim. Avoid
-                  anecdotal assertions or pseudo-evidence that degrade your Evidence Quality Index
-                  (EQI).
-                </p>
+                <p className="text-xs text-secondary mt-0.5">{t('s4m.argumentation.10')}</p>
               </div>
               <Badge tone={selectedEvidenceIds.length > 0 ? 'success' : 'warning'}>
                 {selectedEvidenceIds.length} Selected
@@ -445,14 +436,12 @@ export function ArgumentationStudio() {
 
             {/* Evidence Synthesis Textarea */}
             <div className="space-y-2 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
-              <label className="text-xs font-medium text-strong">
-                Evidence Synthesis & Multi-Source Triangulation:
-              </label>
+              <label className="text-xs font-medium text-strong">{t('s4m.argumentation.11')}</label>
               <textarea
                 rows={3}
                 value={userEvidenceSynthesis}
                 onChange={(e) => setUserEvidenceSynthesis(e.target.value)}
-                placeholder="Synthesize how your selected evidence sources triangulate and substantiate the claim..."
+                placeholder={t('s4m.argumentation.30')}
                 className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 text-xs sm:text-sm text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
               />
             </div>
@@ -463,7 +452,7 @@ export function ArgumentationStudio() {
                 className="text-xs py-1.5 px-4"
                 onClick={() => setActiveTab('reasoning')}
               >
-                Proceed to Causal Reasoning & Rebuttal
+                {t('s4m.argumentation.12')}
               </Button>
             </div>
           </Panel>
@@ -477,19 +466,14 @@ export function ArgumentationStudio() {
             <div className="border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
                 <Flame className="h-4 w-4 text-(--hub-warning,#f59e0b)" />
-                Mechanistic Reasoning & Scientific Warrants (McNeill CER Step 3)
+                {t('s4m.argumentation.13')}
               </h3>
-              <p className="text-xs text-secondary mt-0.5">
-                Connect your empirical evidence to the claim by explicitly invoking governing
-                scientific principles and causal laws.
-              </p>
+              <p className="text-xs text-secondary mt-0.5">{t('s4m.argumentation.14')}</p>
             </div>
 
             {/* Scientific Principles Selector */}
             <div className="space-y-2">
-              <div className="text-xs font-medium text-strong">
-                Select Scientific Principles / Warrants:
-              </div>
+              <div className="text-xs font-medium text-strong">{t('s4m.argumentation.15')}</div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {currentDebate.scientificPrinciples.map((pr) => {
                   const isSelected = selectedPrincipleIds.includes(pr.id)
@@ -505,7 +489,7 @@ export function ArgumentationStudio() {
                     >
                       <div className="flex items-center justify-between text-xs font-semibold text-strong">
                         <span>{pr.principle}</span>
-                        {isSelected && <Badge tone="accent">Active Warrant</Badge>}
+                        {isSelected && <Badge tone="accent">{t('s4m.argumentation.16')}</Badge>}
                       </div>
                       <p className="text-xs text-secondary font-mono">{pr.domainAxiom}</p>
                       <p className="text-11 text-secondary">
@@ -521,10 +505,8 @@ export function ArgumentationStudio() {
             {/* Causal Connector Toolbar */}
             <div className="space-y-2 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-strong">Causal Connectors:</span>
-                <span className="text-secondary text-11">
-                  Click to insert into your reasoning statement
-                </span>
+                <span className="font-medium text-strong">{t('s4m.argumentation.17')}</span>
+                <span className="text-secondary text-11">{t('s4m.argumentation.18')}</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {[
@@ -550,14 +532,12 @@ export function ArgumentationStudio() {
 
             {/* Reasoning Textarea */}
             <div className="space-y-2">
-              <label className="text-xs font-medium text-strong">
-                Your Mechanistic Reasoning Statement:
-              </label>
+              <label className="text-xs font-medium text-strong">{t('s4m.argumentation.19')}</label>
               <textarea
                 rows={3}
                 value={userReasoningStatement}
                 onChange={(e) => setUserReasoningStatement(e.target.value)}
-                placeholder="Explain the causal mechanism linking your evidence to the claim..."
+                placeholder={t('s4m.argumentation.31')}
                 className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 text-xs sm:text-sm text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
               />
             </div>
@@ -567,7 +547,7 @@ export function ArgumentationStudio() {
               <div className="flex items-center gap-2">
                 <Swords className="h-4 w-4 text-status-warning-text dark:text-status-warning-text" />
                 <h4 className="text-xs sm:text-sm font-semibold text-strong">
-                  Adversarial Rebuttal Crucible (Level 4/5 TAP Requirement)
+                  {t('s4m.argumentation.20')}
                 </h4>
               </div>
 
@@ -582,13 +562,13 @@ export function ArgumentationStudio() {
 
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-strong">
-                  Your Dialectic Rebuttal Statement:
+                  {t('s4m.argumentation.21')}
                 </label>
                 <textarea
                   rows={3}
                   value={userRebuttalStatement}
                   onChange={(e) => setUserRebuttalStatement(e.target.value)}
-                  placeholder="Dismantle the counter-argument by explaining why their evidence is flawed, limited, or explained by an alternate mechanism..."
+                  placeholder={t('s4m.argumentation.32')}
                   className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 text-xs sm:text-sm text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
                 />
               </div>
@@ -600,7 +580,7 @@ export function ArgumentationStudio() {
                 className="text-xs py-1.5 px-4"
                 onClick={handleGenerateDeck}
               >
-                Evaluate Argument & View Deck
+                {t('s4m.argumentation.22')}
               </Button>
             </div>
           </Panel>
@@ -615,7 +595,7 @@ export function ArgumentationStudio() {
               <div>
                 <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
                   <Sparkles className="h-4 w-4 text-(--hub-primary,#2563eb)" />
-                  Calibrated FSRS-6 Spaced Repetition Deck
+                  {t('s4m.argumentation.23')}
                 </h3>
                 <p className="text-xs text-secondary mt-0.5">
                   Synthesized directly from your epistemic argument submission. Card retrieval
@@ -674,12 +654,9 @@ export function ArgumentationStudio() {
             ) : (
               <div className="rounded-lg border border-dashed border-neutral-300 dark:border-neutral-700 p-8 text-center space-y-3">
                 <Layers className="h-8 w-8 text-secondary mx-auto" />
-                <div className="text-sm font-semibold text-strong">
-                  No Calibrated Cards Generated Yet
-                </div>
+                <div className="text-sm font-semibold text-strong">{t('s4m.argumentation.24')}</div>
                 <p className="text-xs text-secondary max-w-md mx-auto">
-                  Complete your Claim, Evidence, Reasoning, and Rebuttal articulation, then click
-                  below to generate your calibrated FSRS-6 review deck.
+                  {t('s4m.argumentation.25')}
                 </p>
                 <Button
                   variant="primary"
@@ -687,7 +664,7 @@ export function ArgumentationStudio() {
                   disabled={isGeneratingDeck}
                   className="text-xs py-1.5 px-3 mx-auto"
                 >
-                  Generate FSRS Deck Now
+                  {t('s4m.argumentation.26')}
                 </Button>
               </div>
             )}
