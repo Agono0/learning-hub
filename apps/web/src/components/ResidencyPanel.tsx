@@ -33,7 +33,7 @@ interface RegionBody {
   movePath: boolean
 }
 
-export function ResidencyPanel({ locale = 'en' }: { locale?: string }) {
+export function ResidencyPanel({ locale }: { locale?: string }) {
   const { t } = useAppTranslator(locale)
   const [body, setBody] = useState<RegionBody | null>(null)
   const [failed, setFailed] = useState(false)
