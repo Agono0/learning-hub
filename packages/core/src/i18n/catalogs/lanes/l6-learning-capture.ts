@@ -1009,7 +1009,8 @@ export const en: Record<string, string> = {
   'l6.data.category.cachedImages': 'Cached images',
   'l6.rcopy.srcStores': 'What this item stores',
   'l6.rcopy.srcNothingStored': 'nothing stored',
-  'l6.rcopy.srcFieldCount': '{count} stored fields',
+  'l6.rcopy.srcFieldCount':
+    '{count, plural, zero {no stored fields} one {# stored field} other {# stored fields}}',
   'l6.rcopy.srcEmpty': 'empty',
   'l6.rcopy.srcSizeKb': '{size} KB',
   'l6.rcopy.srcMarks': 'This document’s marks',
