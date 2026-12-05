@@ -101,10 +101,12 @@ than the verdict:
    directly under a line saying a file was dirty (run 47527619135). Both paths were blind: the
    changed-files path on a pull request, and the `--all` path on a push, which would have called
    every tracked file clean while 128 were dirty (#3308).
-3. **The untranslated sweep only knows one shape.** `scripts/check-arabic-quality.mjs` reports an
-   Arabic value as untranslated when it has no Arabic letters and carries a Latin word. A value
-   that is untranslated and made of digits, punctuation or another script matches nothing, so the
-   rule cannot see it.
+3. **The Latin-only sweep counted 7 of a panel's 12 strings.** The sweep mounted each capture
+   panel in Arabic and collected the Latin-only text nodes, but its filter wanted two Latin words in
+   a text node. The scan-to-cards panel held twelve visible English strings and the sweep counted
+   seven; the five it did not count were a single word or sat inside braces (`Deck`, `Page id`,
+   `Make a card`, `Make a cloze`, `Not this one`). The panel was then fixed from the full list
+   rather than from the sweep's seven (localization lane, 2026-12-05).
 
 The pattern is the same in all three: the gate could not see what it was gating, and the verdict
 stayed green. So a gate's own test is a case that must fail, read back from the artifact; and a
