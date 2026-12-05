@@ -9,6 +9,7 @@ export const en: Record<string, string> = {
     'Publish a page tree as a small public site, and decide who can read it.',
   'l7.sites.empty.title': 'No sites yet',
   'l7.sites.empty.body': 'Publish a page as a public site.',
+  'l7.sites.empty.action': 'Create your first site',
   'l7.sites.new': 'New site',
   'l7.sites.load.failed': 'The workspace did not load.',
   'l7.sites.no.workspace': 'A site belongs to a workspace, and this account has none yet.',

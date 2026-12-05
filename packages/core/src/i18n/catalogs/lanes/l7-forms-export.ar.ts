@@ -3,6 +3,7 @@ export const ar: Record<string, string> = {
   'l7.sites.page.subtitle': 'انشر شجرة صفحات كموقع صغير عام، وحدد من يمكنه قراءته.',
   'l7.sites.empty.title': 'لا مواقع بعد',
   'l7.sites.empty.body': 'انشر صفحة كموقع عام.',
+  'l7.sites.empty.action': 'أنشئ أول موقع لك',
   'l7.sites.new': 'موقع جديد',
   'l7.sites.load.failed': 'لم يتم تحميل مساحة العمل.',
   'l7.sites.no.workspace': 'الموقع ينتمي إلى مساحة عمل، ولا توجد مساحة عمل في هذا الحساب بعد.',

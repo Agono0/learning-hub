@@ -76,23 +76,31 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
 
   return (
     <div
-      className="space-y-4 pb-20"
+      // pb-28 (112px) clears the floating add action when the list is scrolled to its end: the
+      // button is 56px tall and sits 20px off the bottom, so it owns the last 76px of the window.
+      className="space-y-4 pb-28"
       data-empty-page={list !== null && list.length === 0 ? '' : undefined}
     >
       {error && <Callout tone="danger">{t('l7.common.error')}</Callout>}
       {list === null && !error && <p className="text-sm text-tertiary">{t('l7.common.loading')}</p>}
       <ul className="space-y-2">
         {list !== null && list.length === 0 && (
-          // An empty list keeps the list: one muted row where a site would sit, rather than a panel
-          // that replaces the list and hides what the page is for. It is a registered motion
-          // surface (`sites.empty`) so the row is noticed once and then stays put.
+          // An empty list keeps the list: one muted row where a site would sit, sized to its own
+          // content and aligned with the rows it stands in for, rather than a panel that replaces
+          // the list. It carries the create action. It is a registered motion surface
+          // (`sites.empty`) so the row is noticed once and then stays put.
           <MotionSurface
             id="sites.empty"
             as="li"
-            className="rounded-xl border border-dashed border-neutral-300 p-3 text-center dark:border-(--hub-border)"
+            className="rounded-xl border border-dashed border-neutral-300 p-4 text-start dark:border-(--hub-border)"
           >
             <span className="block text-sm text-secondary">{t('l7.sites.empty.title')}</span>
             <span className="mt-1 block text-xs text-tertiary">{t('l7.sites.empty.body')}</span>
+            {/* The row carries the action itself, under the sentence that explains it. A corner
+                button alone left the empty screen with nothing to act on where the reader looks. */}
+            <Button className="mt-3" onClick={() => setCreating(true)}>
+              {t('l7.sites.empty.action')}
+            </Button>
           </MotionSurface>
         )}
         {(list ?? []).map((site) => (
