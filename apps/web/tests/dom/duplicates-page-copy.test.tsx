@@ -49,9 +49,7 @@ afterEach(() => {
 })
 
 it('gives a known reason in the reader language, not the server sentence', async () => {
-  apiGet.mockResolvedValue(
-    report([{ key: 'accepted-answer-per-question', reason: SERVER_REASON }]),
-  )
+  apiGet.mockResolvedValue(report([{ key: 'accepted-answer-per-question', reason: SERVER_REASON }]))
   renderPage()
 
   expect(await screen.findByText(/مفيش جدول بيحفظ إجابة/)).toBeTruthy()
@@ -60,7 +58,9 @@ it('gives a known reason in the reader language, not the server sentence', async
 
 it('shows a reason it does not know in the server words rather than dropping it', async () => {
   apiGet.mockResolvedValue(
-    report([{ key: 'a-set-this-page-has-never-seen', reason: 'the table is missing on this install' }]),
+    report([
+      { key: 'a-set-this-page-has-never-seen', reason: 'the table is missing on this install' },
+    ]),
   )
   renderPage()
 
