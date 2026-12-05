@@ -46,9 +46,13 @@ export const MEMBERS = [
   'check:barrel-imports',
   'check:scripts',
   'check:api',
-  // check:i18n is three scripts chained with &&; each is its own step so one that cannot start
-  // does not hide the other two.
+  // check:i18n is four scripts chained with &&; each is its own step so one that cannot start
+  // does not hide the others. check:i18n-coverage arrived with #3001 and was never registered here,
+  // so check:members failed on its absence and the coverage gate never ran in CI; it is a gate, not
+  // a report - scripts/i18n-coverage.mjs exits 1 on a malformed manifest, a missing key in a
+  // complete locale, an empty value, a stale key or a placeholder set that differs from English.
   'check:i18n-parity',
+  'check:i18n-coverage',
   'check:i18n-keys-used',
   'check:surface-lanes',
   'check:route-baseline',
