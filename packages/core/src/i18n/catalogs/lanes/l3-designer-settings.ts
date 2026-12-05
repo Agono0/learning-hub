@@ -1188,9 +1188,12 @@ export const en: Record<string, string> = {
   'designer.checklist.empty': 'Nothing on this list yet.',
   'designer.checklist.addItem': 'Add an item',
   'designer.checklist.itemPlaceholder': 'Item',
-  'designer.checklist.itemLabel': 'Item {n}',
-  'designer.checklist.toggleLabel': 'Tick item {n}',
-  'designer.checklist.full': 'A checklist holds at most {max} items.',
+  'designer.checklist.itemLabel':
+    '{n, plural, zero {no item} one {Item #} two {Items #} few {Items #} many {Items #} other {Items #}}',
+  'designer.checklist.toggleLabel':
+    '{n, plural, zero {no item to tick} one {Tick item #} two {Tick items #} few {Tick items #} many {Tick items #} other {Tick items #}}',
+  'designer.checklist.full':
+    'A checklist holds at most {max, plural, zero {no items} one {# item} two {# items} few {# items} many {# items} other {# items}}.',
   'designer.checklist.readOnly': 'This page is read only, so the boxes do not respond.',
   'designer.checklist.loadFailed': 'The list did not load.',
   'designer.checklist.writeFailed': 'That change did not save.',
@@ -1536,10 +1539,14 @@ export const en: Record<string, string> = {
   'rooms.field.workInterval': 'Work interval',
   'rooms.field.code': 'Room code',
   'rooms.field.codePlaceholder': 'e.g. 7K4W9M',
-  'rooms.option.minutes': '{count} minutes',
-  'rooms.option.minutesStandard': '{count} minutes (standard pomodoro)',
-  'rooms.option.minutesDeep': '{count} minutes (deep work)',
-  'rooms.option.minutesIntensive': '{count} minutes (intensive)',
+  'rooms.option.minutes':
+    '{count, plural, zero {no minutes} one {# minute} two {# minutes} few {# minutes} many {# minutes} other {# minutes}}',
+  'rooms.option.minutesStandard':
+    '{count, plural, zero {no minutes (standard pomodoro)} one {# minute (standard pomodoro)} two {# minutes (standard pomodoro)} few {# minutes (standard pomodoro)} many {# minutes (standard pomodoro)} other {# minutes (standard pomodoro)}}',
+  'rooms.option.minutesDeep':
+    '{count, plural, zero {no minutes (deep work)} one {# minute (deep work)} two {# minutes (deep work)} few {# minutes (deep work)} many {# minutes (deep work)} other {# minutes (deep work)}}',
+  'rooms.option.minutesIntensive':
+    '{count, plural, zero {no minutes (intensive)} one {# minute (intensive)} two {# minutes (intensive)} few {# minutes (intensive)} many {# minutes (intensive)} other {# minutes (intensive)}}',
   'rooms.create.action': 'Create room',
   'rooms.join.title': 'Join existing room',
   'rooms.join.description': 'Enter the 6-character room code from your study buddy or group.',
@@ -2041,10 +2048,13 @@ export const en: Record<string, string> = {
   'dash.timeline.empty':
     'Nothing logged in the last {days} days — your reviews, focus sessions and planted trees will appear here.',
   'dash.timeline.showLess': 'Show less',
-  'dash.timeline.showAll': 'Show all {count}',
+  'dash.timeline.showAll':
+    'Show all {count, plural, zero {none} one {# item} two {# items} few {# items} many {# items} other {# items}}',
   'dash.time.justNow': 'just now',
-  'dash.time.minAgo': '{count}m ago',
-  'dash.time.hourAgo': '{count}h ago',
+  'dash.time.minAgo':
+    '{count, plural, zero {just now} one {#m ago} two {#m ago} few {#m ago} many {#m ago} other {#m ago}}',
+  'dash.time.hourAgo':
+    '{count, plural, zero {just now} one {#h ago} two {#h ago} few {#h ago} many {#h ago} other {#h ago}}',
   'dash.time.minutesAgo': '{count, plural, one {# minute ago} other {# minutes ago}}',
   'dash.time.hoursAgo': '{count, plural, one {# hour ago} other {# hours ago}}',
   'dash.time.daysAgo': '{count, plural, one {# day ago} other {# days ago}}',
@@ -2117,7 +2127,8 @@ export const en: Record<string, string> = {
   'dash.glimpse.today': 'today',
   'dash.glimpse.plus7': '+{days}d',
   'dash.quick.title': '{seconds}-second review',
-  'dash.quick.graded': '{count} graded',
+  'dash.quick.graded':
+    '{count, plural, zero {none graded} one {# graded} two {# graded} few {# graded} many {# graded} other {# graded}}',
   'dash.quick.error': 'Could not load due cards.',
   'dash.quick.allDone': 'All done for this minute. Check back after your next session.',
   'dash.quick.clear': 'Nothing due — the queue is clear. Check back after your next session.',
