@@ -96,6 +96,8 @@ export const GET = withRoute(async (req: Request) => {
   return Response.json({
     ok: true,
     ...state,
+    // Changing the course's system is the course staff capability, derived from the principal.
+    canManage: actor.role === 'publisher',
     systems: TEACHING_SYSTEMS,
     rejected: REJECTED_APPROACHES,
     profiles: TEACHING_PROFILES,

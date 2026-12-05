@@ -55,6 +55,8 @@ interface TeachingView {
     notYet: string[]
   }[]
   rejected: { id: string; label: string; reason: string }[]
+  /** The server's own staff answer for this caller: the same check its write path enforces. */
+  canManage?: boolean
 }
 
 const FIELDS: { key: string; label: string }[] = [
@@ -84,6 +86,9 @@ export function CourseTeachingSystemPanel({
   const [newItems, setNewItems] = useState<string>('')
   const [order, setOrder] = useState<string>('')
   const [recognition, setRecognition] = useState<boolean>(true)
+  // Staff state is read from the server that enforces it, so the selector is reachable without the
+  // page having to know the viewer's role. A page that does know still wins through the prop.
+  const canEdit = canEditCourse || view?.canManage === true
 
   const load = useCallback(async () => {
     if (courseId == null) return
@@ -233,7 +238,7 @@ export function CourseTeachingSystemPanel({
           id="tch-system"
           className="w-full rounded-2xl border border-neutral-300 bg-white px-3 py-2 text-sm"
           value={systemId}
-          disabled={!canEditCourse || saving}
+          disabled={!canEdit || saving}
           onChange={(event) => void saveCourse(event.target.value)}
         >
           <option value="">{t.t('tch.default')}</option>
