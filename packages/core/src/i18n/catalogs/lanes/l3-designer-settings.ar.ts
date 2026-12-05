@@ -44,6 +44,7 @@ export const ar: Record<string, string> = {
   'shell.navShort.readiness': 'الجاهزية',
   'shell.nav.exam-prep': 'التحضير للاختبار',
   'shell.navShort.exam-prep': 'التحضير',
+  'shell.nav.practice-studio': 'استوديو التمرين',
   'shell.nav.study-session': 'جلسة دراسة',
   'shell.navShort.study-session': 'الجلسة',
   'shell.nav.elaborative-interrogation': 'الاستجواب التفصيلي',

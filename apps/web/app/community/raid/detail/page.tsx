@@ -32,11 +32,15 @@ function Raid() {
 
   const [raid, setRaid] = useState<RaidView | null>(null)
   const [result, setResult] = useState<RaidResultView | null>(null)
-  const [status, setStatus] = useState<'loading' | 'ready' | 'missing'>('loading')
+  const [status, setStatus] = useState<'loading' | 'ready' | 'missing' | 'none'>('loading')
   const [busy, setBusy] = useState(false)
   const [refusal, setRefusal] = useState<RaidRefusal | null>(null)
 
   const load = useCallback(async () => {
+    if (!id) {
+      setStatus('none')
+      return
+    }
     try {
       setRaid(await apiGet<RaidView>(`/api/raids/${id}`))
       setResult(await apiGet<RaidResultView>(`/api/raids/${id}/result`).catch(() => null))
@@ -70,12 +74,14 @@ function Raid() {
     setBusy(false)
   }
 
-  if (status === 'loading' || status === 'missing' || !raid) {
+  if (status === 'loading' || status === 'missing' || status === 'none' || !raid) {
     return (
       <div role="status" className="mx-auto flex max-w-3xl flex-col gap-2 p-6">
         <h1 className="text-xl font-semibold">{t.t('l9.raid.title')}</h1>
         <p className="text-sm">
-          {t.t(status === 'loading' ? 'l9.raid.loading' : 'l9.raid.missing')}
+          {t.t(
+            status === 'loading' ? 'l9.raid.loading' : status === 'none' ? 'l9.raid.none' : 'l9.raid.missing',
+          )}
         </p>
       </div>
     )
