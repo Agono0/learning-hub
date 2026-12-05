@@ -79,6 +79,7 @@
     "check:surface-lanes": "tsx scripts/check-surface-lanes.mjs",
     "check:copy-literals": "node scripts/check-copy-literals.mjs",
     "check:ui-strings": "node scripts/check-ui-hardcoded-strings.mjs",
+    "write:ui-strings": "node scripts/write-ui-hardcoded-strings-baseline.mjs",
     "check:motion-numbers": "node scripts/check-motion-numbers.mjs",
     "check:scope-order": "node scripts/check-scope-order.mjs",
     "check:direction": "node scripts/check-logical-direction.mjs",

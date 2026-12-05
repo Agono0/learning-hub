@@ -30,10 +30,15 @@
  *
  * Usage:
  *   node scripts/check-ui-hardcoded-strings.mjs            check against the baseline
- *   node scripts/check-ui-hardcoded-strings.mjs --write    rewrite the baseline from this tree
  *   node scripts/check-ui-hardcoded-strings.mjs --list     print every file and its count
+ *
+ * There is deliberately no `--write` here. A check that can rewrite its own baseline turns a
+ * branch's failure green from inside the pipeline that is supposed to catch it, so the writer is a
+ * separate entry point (`scripts/write-ui-hardcoded-strings-baseline.mjs`, `npm run write:ui-strings`)
+ * that refuses to run on anything but main and is not a step of check:members. `--write` reaching
+ * this file is an error, not a no-op.
  */
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -123,16 +128,16 @@ export function survey(surface = SURFACE) {
 
 function main() {
   const args = process.argv.slice(2)
+  const unknown = args.filter((a) => a !== '--list')
+  if (unknown.length) {
+    console.error(
+      `ui copy: refusing ${unknown.join(' ')}: this check does not write its own baseline. The baseline is written only by \`npm run write:ui-strings\`, which refuses to run on anything but main and is not a step of check:members.`,
+    )
+    process.exit(2)
+  }
   const { counts, hits } = survey()
   const names = Object.keys(counts).sort()
 
-  if (args.includes('--write')) {
-    const next = Object.fromEntries(names.map((n) => [n, counts[n]]))
-    writeFileSync(BASELINE, `${JSON.stringify(next, null, 2)}\n`)
-    const total = names.reduce((a, n) => a + counts[n], 0)
-    console.log(`ui copy: baseline written, ${names.length} file(s), ${total} literal(s)`)
-    return
-  }
   if (args.includes('--list')) {
     for (const n of names) console.log(`${String(counts[n]).padStart(4)}  ${n}`)
     return
