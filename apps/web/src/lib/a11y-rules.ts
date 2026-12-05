@@ -163,9 +163,7 @@ export const KNOWN_EXCEPTIONS: readonly KnownException[] = []
  * KNOWN_EXCEPTIONS, which is a short capped list of accepted cases.
  */
 export const BASELINE: Readonly<Record<string, Readonly<Record<string, number>>>> = {
-  'app/canvas/page.tsx': { 'click-needs-keyboard': 1 },
   'app/decks/page.tsx': { 'error-text-needs-alert': 3 },
-  'app/schedule/page.tsx': { 'click-needs-keyboard': 2 },
   'app/settings/page.tsx': { 'error-text-needs-alert': 1, 'external-link-rel': 1 },
   'app/settings/storage/page.tsx': { 'error-text-needs-alert': 1 },
   'app/sleep-tmr/page.tsx': { 'error-text-needs-alert': 1 },
@@ -186,5 +184,4 @@ export const BASELINE: Readonly<Record<string, Readonly<Record<string, number>>>
   'src/components/exam-profiles/ExamSittingStudio.tsx': { 'error-text-needs-alert': 1 },
   'src/components/pages/LinksPanel.tsx': { 'error-text-needs-alert': 1 },
   'src/components/pages/designer/ChecklistBlock.tsx': { 'smooth-scroll-needs-guard': 1 },
-  'src/components/template-studio/TemplateEditor.tsx': { 'click-needs-keyboard': 1 },
 }
