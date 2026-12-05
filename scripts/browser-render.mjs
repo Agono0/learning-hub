@@ -43,7 +43,7 @@
  * .artifacts/browser-render) whether the step passed or failed.
  */
 import { createServer } from 'node:http'
-import { mkdirSync, readFileSync, rmSync, existsSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, rmSync, existsSync } from 'node:fs'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -103,9 +103,19 @@ async function serve(entry, options = {}) {
   })
   // The entry renders into #root; this page is the smallest thing that can host it, wearing the
   // shell's own attributes so the tokens, the palette and `color-scheme` are the app's.
+  // A spec may name stylesheets to link. Without one the entry renders as unstyled DOM: the
+  // component classes are all Tailwind and tokens from app/globals.css, and a bundle of a
+  // component on its own carries none of them.
+  const links = (options.css ?? [])
+    .map((cssPath, index) => {
+      const name = `style-${index}.css`
+      copyFileSync(path.resolve(repoRoot, cssPath), path.join(dir, name))
+      return `<link rel="stylesheet" href="/${name}">`
+    })
+    .join('')
   const html =
     `<!doctype html><html class="dark" data-theme="${shellPalette}" style="color-scheme:dark">` +
-    '<head><meta charset="utf-8"><title>browser-render</title></head>' +
+    '<head><meta charset="utf-8"><title>browser-render</title>' + links + '</head>' +
     '<body style="margin:0"><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>'
   const server = createServer((req, res) => {
     const name = (req.url ?? '/').split('?')[0]
