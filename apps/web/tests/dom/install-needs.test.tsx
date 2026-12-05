@@ -13,6 +13,7 @@ import { ar as builderAr } from '@learning-hub/core/i18n/catalogs/lanes/l11-temp
 import type { ReleaseNeeds } from '@learning-hub/core/template-package'
 import { InstallSheet } from '@/components/template-runtime/InstallSheet'
 import { NeedsMapping } from '@/components/template-runtime/NeedsMapping'
+import { W } from '../helpers/template-words'
 
 const catalogs = {
   en: { ...builderEn, ...publishEn },
@@ -27,7 +28,7 @@ const needs = (over: Partial<ReleaseNeeds> = {}): ReleaseNeeds => ({
   widgets: [],
   dataSources: [],
   capabilities: [],
-  content: [{ kind: 'deck', ref: 'biology' }],
+  content: [{ kind: W.deck, ref: 'biology' }],
   ...over,
 })
 const decks = [

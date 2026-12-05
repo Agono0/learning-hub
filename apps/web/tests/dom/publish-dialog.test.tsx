@@ -11,6 +11,7 @@ import { ar as laneAr } from '@learning-hub/core/i18n/catalogs/lanes/l11d-templa
 import { parseTemplateDocument } from '@learning-hub/core/template-doc'
 import type { StoredRelease } from '@learning-hub/core/template-editor'
 import { PublishDialog } from '@/components/template-studio/PublishDialog'
+import { W } from '../helpers/template-words'
 
 const tr = createTranslator('en', { en: laneEn, ar: laneAr })
 const t = (key: string, params?: Record<string, string | number>) => tr.t(key, params)
@@ -25,9 +26,9 @@ const parsed = parseTemplateDocument({
   pages: [{ id: 'p', title: 'P', root: ROOT }],
   nodes: {
     [ROOT]: { id: ROOT, kind: 'stack', children: [LEAF] },
-    [LEAF]: { id: LEAF, kind: 'text', props: { text: 'hi' } },
+    [LEAF]: { id: LEAF, kind: W.text, props: { text: 'hi' } },
   },
-  breakpoints: [{ id: 'base', label: 'b', condition: { type: 'none' } }],
+  breakpoints: [{ id: 'base', label: 'b', condition: { type: W.none } }],
 })
 if (!parsed.ok) throw new Error('fixture doc did not parse')
 const release: StoredRelease = { version: '1.0.0', createdAt: 1, hash: 'h', doc: parsed.doc }

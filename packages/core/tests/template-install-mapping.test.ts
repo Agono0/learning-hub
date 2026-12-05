@@ -2,6 +2,7 @@
  * VTB-440: the content mapping a learner chose at install survives storage and updates, and an
  * update the app cannot draw is refused with the installed copy untouched (VTB-420 rule 6).
  */
+import { W } from './helpers/template-words'
 import { describe, expect, it } from 'vitest'
 import { parseTemplateDocument, type TemplateDocument } from '../src/template-doc'
 import {
@@ -25,9 +26,9 @@ function doc(extra: Record<string, unknown> = {}, meta: Record<string, unknown> 
     pages: [{ id: 'p', title: 'P', root: R }],
     nodes: {
       [R]: { id: R, kind: 'stack', children: [A] },
-      [A]: { id: A, kind: 'text', props: { text: 'hi' } },
+      [A]: { id: A, kind: W.text, props: { text: 'hi' } },
     },
-    breakpoints: [{ id: 'base', label: 'b', condition: { type: 'none' } }],
+    breakpoints: [{ id: 'base', label: 'b', condition: { type: W.none } }],
     ...extra,
   })
   if (!parsed.ok) throw new Error('fixture doc did not parse')

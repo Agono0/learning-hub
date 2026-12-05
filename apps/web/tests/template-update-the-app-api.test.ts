@@ -8,6 +8,7 @@
  * so this suite runs without the SQLite driver. The SQLite repo itself is not exercised here.
  */
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { W } from './helpers/template-words'
 
 const store = vi.hoisted(
   () => new Map<string, { id: string; installedAt: number; updatedAt: number; install: unknown }>(),
@@ -22,7 +23,7 @@ vi.mock('@learning-hub/db', () => ({
   },
   removeTemplateInstall: (id: string) => store.delete(id),
 }))
-vi.mock('@/lib/auth', () => ({ requirePrincipal: () => ({ actorId: 'owner' }) }))
+vi.mock('@/lib/auth', () => ({ requirePrincipal: () => ({ actorId: W.owner }) }))
 
 const id = (c: string) => c.repeat(21)
 const R = id('r')
@@ -34,9 +35,9 @@ const doc = (templateId: string) => ({
   pages: [{ id: 'p', title: 'P', root: R }],
   nodes: {
     [R]: { id: R, kind: 'stack', children: [A] },
-    [A]: { id: A, kind: 'text', props: { text: 'hi' }, lock: 'input' },
+    [A]: { id: A, kind: W.text, props: { text: 'hi' }, lock: 'input' },
   },
-  breakpoints: [{ id: 'base', label: 'b', condition: { type: 'none' } }],
+  breakpoints: [{ id: 'base', label: 'b', condition: { type: W.none } }],
 })
 
 // Shape of an installed copy as the studio sends it (see installFromRelease in core).

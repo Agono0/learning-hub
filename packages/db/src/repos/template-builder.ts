@@ -43,6 +43,8 @@ export interface ReleaseRecord {
   version: string
   hash: string
   createdAt: number
+  /** When the creator confirmed rights before publishing (VTB-430); absent until then. */
+  rightsConfirmedAt?: number
   doc: TemplateDocument
 }
 export interface InstallRecord {
@@ -147,6 +149,36 @@ export function addTemplateRelease(
   }, db)
 }
 
+/**
+ * Record that the creator confirmed rights on a release. Set once: a second call keeps the first
+ * time, so the stored value is when the creator first confirmed. Returns false when the release
+ * does not exist.
+ */
+export function confirmTemplateReleaseRights(
+  input: { templateId: string; version: string; at?: number },
+  database?: LearningHubDB,
+): { ok: boolean; rightsConfirmedAt?: number } {
+  const db = database ?? getDb()
+  const row = db
+    .select()
+    .from(templateReleases)
+    .where(
+      and(
+        eq(templateReleases.templateId, input.templateId),
+        eq(templateReleases.version, input.version),
+      ),
+    )
+    .get()
+  if (!row) return { ok: false }
+  if (row.rightsConfirmedAt !== null) return { ok: true, rightsConfirmedAt: row.rightsConfirmedAt }
+  const at = input.at ?? Date.now()
+  db.update(templateReleases)
+    .set({ rightsConfirmedAt: at })
+    .where(eq(templateReleases.id, row.id))
+    .run()
+  return { ok: true, rightsConfirmedAt: at }
+}
+
 export function listTemplateReleases(
   templateId: string,
   database?: LearningHubDB,
@@ -166,6 +198,7 @@ export function listTemplateReleases(
         version: r.version,
         hash: r.hash,
         createdAt: r.createdAt,
+        ...(r.rightsConfirmedAt !== null ? { rightsConfirmedAt: r.rightsConfirmedAt } : {}),
         doc,
       })
   }

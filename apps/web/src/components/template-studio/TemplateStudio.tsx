@@ -43,6 +43,7 @@ import {
   saveServerDraft,
   saveServerInstall,
   saveServerRelease,
+  confirmServerReleaseRights,
   mergeSyncedDrafts,
   syncTemplateStoreFromServer,
 } from '@/lib/templates-api'
@@ -343,6 +344,15 @@ export function TemplateStudio() {
     (release: StoredRelease) => {
       const existing = latest.current.find((d) => d.id === release.doc.templateId)
       if (existing) commit(upsertDraft(latest.current, replaceRelease(existing, release)), true)
+      // The server keeps the same confirmation, set once. A release the server already has answers
+      // 409 on save, which is fine: the confirmation is the part that matters here.
+      if (serverOk.current && release.rightsConfirmedAt !== undefined) {
+        const at = release.rightsConfirmedAt
+        void saveServerRelease(release)
+          .catch(() => undefined)
+          .then(() => confirmServerReleaseRights(release, at))
+          .catch(() => setServerFailure('save'))
+      }
     },
     [commit],
   )

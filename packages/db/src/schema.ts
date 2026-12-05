@@ -8844,6 +8844,8 @@ export const templateReleases = table(
     hash: text('hash').notNull(),
     docJson: text('doc_json').notNull(),
     createdAt: integer('created_at').notNull(),
+    /** When the creator confirmed rights and no personal data (VTB-430); null until then. */
+    rightsConfirmedAt: integer('rights_confirmed_at'),
   },
   (t) => [uniqueIndex('template_releases_version_idx').on(t.templateId, t.version)],
 )
