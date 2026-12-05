@@ -370,3 +370,81 @@ test('fails an owner-authored commit whose committer is a placeholder', () => {
   assert.equal(result.status, 1)
   assert.match(result.stderr, /committer email "agent@instinct\.com" is a placeholder/)
 })
+
+/** Point origin/main at a commit, which is what makes a merge a forward merge of main. */
+function setOriginMain(dir, sha) {
+  execFileSync('git', ['update-ref', 'refs/remotes/origin/main', sha], { cwd: dir })
+}
+
+/**
+ * A branch that has fallen behind main and merges it back in, which is how a conflict gets
+ * resolved without rewriting a pushed head.
+ */
+function forwardMergeFixture(identity) {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const base = head(dir)
+  const trunk = execFileSync('git', ['branch', '--show-current'], { cwd: dir, encoding: 'utf8' }).trim()
+  execFileSync('git', ['checkout', '-q', '-b', 'feature'], { cwd: dir })
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'feature work')
+  execFileSync('git', ['checkout', '-q', trunk], { cwd: dir })
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'main moves on')
+  setOriginMain(dir, head(dir))
+  execFileSync('git', ['checkout', '-q', 'feature'], { cwd: dir })
+  execFileSync('git', ['merge', '-q', '--no-ff', '-m', 'merge main into the branch', trunk], {
+    cwd: dir,
+    env: {
+      ...process.env,
+      GIT_AUTHOR_NAME: identity.name,
+      GIT_AUTHOR_EMAIL: identity.email,
+      GIT_COMMITTER_NAME: identity.name,
+      GIT_COMMITTER_EMAIL: identity.email,
+    },
+  })
+  return { dir, base }
+}
+
+test('allows a forward merge of main, and says so in the passing line', () => {
+  const { dir, base } = forwardMergeFixture({ name: REQUIRED.name, email: REQUIRED.email })
+  const result = check(dir, {}, ['--range', `${base}..HEAD`])
+  assert.equal(result.status, 0)
+  assert.match(result.stdout, /1 forward merge\(s\) of main into the branch allowed/)
+  assert.match(result.stdout, /no merge commit into main/)
+})
+
+test('checks the identity on a forward merge instead of exempting it', () => {
+  const { dir, base } = forwardMergeFixture({
+    name: 'Instinct Agent',
+    email: 'agent@instinct.local',
+  })
+  const result = check(dir, {}, ['--range', `${base}..HEAD`])
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /author email "agent@instinct\.local" is a placeholder/)
+  assert.match(result.stderr, /1 of 3 commit\(s\) in/)
+  assert.doesNotMatch(result.stderr, /merge commit\(s\) among/)
+})
+
+test('a merge whose second parent is not on main is still refused', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const base = head(dir)
+  const trunk = execFileSync('git', ['branch', '--show-current'], { cwd: dir, encoding: 'utf8' }).trim()
+  setOriginMain(dir, base)
+  execFileSync('git', ['checkout', '-q', '-b', 'side'], { cwd: dir })
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'side work')
+  execFileSync('git', ['checkout', '-q', trunk], { cwd: dir })
+  execFileSync('git', ['merge', '-q', '--no-ff', '-m', 'merge side', 'side'], {
+    cwd: dir,
+    env: {
+      ...process.env,
+      GIT_AUTHOR_NAME: REQUIRED.name,
+      GIT_AUTHOR_EMAIL: REQUIRED.email,
+      GIT_COMMITTER_NAME: REQUIRED.name,
+      GIT_COMMITTER_EMAIL: REQUIRED.email,
+    },
+  })
+  const result = check(dir, {}, ['--range', `${base}..HEAD`])
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /1 merge commit\(s\) among/)
+  assert.doesNotMatch(result.stdout, /forward merge/)
+})
