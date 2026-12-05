@@ -1,0 +1,71 @@
+/**
+ * The raw-key check has one job: catch a translation key that reached the prerendered HTML as text.
+ * These cases pin the two ways it could go wrong in the other direction - a page that legitimately
+ * carries a key in its hydration payload, and prose that looks dotted but is not a key - plus the
+ * empty-tree case, which must fail rather than pass on nothing.
+ */
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+
+const root = dirname(dirname(fileURLToPath(import.meta.url)))
+const script = resolve(root, 'scripts/check-prerender-raw-keys.mjs')
+
+/** A key the catalogs really define, so the fixtures do not drift from the catalog. */
+const RAW_KEY = 's4.el.probe.title'
+
+function run(pages) {
+  const dir = mkdtempSync(join(tmpdir(), 'raw-keys-'))
+  try {
+    for (const [name, html] of Object.entries(pages)) {
+      const file = join(dir, name)
+      mkdirSync(dirname(file), { recursive: true })
+      writeFileSync(file, html)
+    }
+    const result = spawnSync(process.execPath, [script, dir], { encoding: 'utf8' })
+    return { status: result.status, stdout: result.stdout, stderr: result.stderr }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+
+test('a key in the page text fails the check and is named', () => {
+  const result = run({
+    'index.html': `<!doctype html><html><body><h1>${RAW_KEY}</h1></body></html>`,
+  })
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, new RegExp(RAW_KEY))
+  assert.match(result.stderr, /1 raw key/)
+})
+
+test('a key in an attribute fails the check, because it is read out loud', () => {
+  const result = run({
+    'a.html': `<!doctype html><html><body><button aria-label="${RAW_KEY}">x</button></body></html>`,
+  })
+  assert.equal(result.status, 1)
+})
+
+test('a key inside the hydration payload is not text and does not fail', () => {
+  const result = run({
+    'index.html': `<!doctype html><html><body><p>ok</p><script>self.__next_f.push([1,"${RAW_KEY}"])</script></body></html>`,
+  })
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /0 raw keys/)
+})
+
+test('dotted prose and versions are not keys', () => {
+  const result = run({
+    'index.html': `<!doctype html><html><body><p>www.example.com, e.g. this, v1.2.3, next.config.ts</p></body></html>`,
+  })
+  assert.equal(result.status, 0, result.stderr)
+})
+
+test('an empty tree fails instead of passing on nothing', () => {
+  const result = run({})
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /nothing to scan/)
+})
