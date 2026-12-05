@@ -374,6 +374,23 @@ const SWEPT = [
   'collections.hidden',
   'collections.removed',
   'duplicate.done',
+  // batch 3 of the count transform: the collaboration, metrics and path lane (l2-pages-collab).
+  'synthesis.count',
+  'synthesis.pair',
+  'path.steps',
+  'path.mastered',
+  'path.plan-count',
+  'sync.clear-warning',
+  'metrics.pages',
+  'metrics.components',
+  'metrics.topic-row',
+  'metrics.pairs',
+  'metrics.singletons',
+  'metrics.bridge-row',
+  'report.pair',
+  'index.build.progress',
+  'backup.workspace.restored',
+  'a11y.panel.total',
 ]
 
 const arabic = (key: string): string => {
@@ -616,6 +633,21 @@ describe('swept Arabic count messages', () => {
     expect(say('collections.hidden', 11)).toBe('11 ملاحظة لا يمكنك قراءتها')
     expect(say('collections.removed', 0)).toBe('لا ملاحظات محذوفة')
     expect(say('duplicate.done', 2)).toBe('تم تكرار صفحتين.')
+  })
+
+  it('agrees the noun in the collaboration, metrics and path lane', () => {
+    expect(say('path.steps', 2)).toBe('خطوتان')
+    expect(say('path.steps', 11)).toBe('11 خطوة')
+    expect(say('metrics.pairs', 3)).toBe('3 أزواج')
+    expect(say('metrics.pairs', 11)).toBe('11 زوجًا')
+    expect(say('metrics.components', 2)).toBe('مجموعتان منفصلتان')
+    expect(say('metrics.singletons', 2)).toBe('صفحتان وحدهما')
+    expect(say('report.pair', 2)).toBe('7 و7 يشتركان في جارين')
+    expect(say('a11y.panel.total', 2)).toBe('ملاحظتان')
+    expect(say('backup.workspace.restored', 0)).toBe('لم تُستعد أي صفحة.')
+    expect(say('index.build.progress', 2)).toBe('7 من صفحتين')
+    expect(say('sync.clear-warning', 11)).toBe('مسح بيانات الموقع الآن يفقد 11 تعديلًا لم يُرسل.')
+    expect(say('synthesis.count', 2)).toBe('زوجان يشتركان في جيران دون رابط')
   })
 
   it('agrees the noun in the s4l audio-commute studio', () => {
