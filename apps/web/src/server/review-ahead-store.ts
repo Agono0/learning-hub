@@ -3,12 +3,13 @@
  * which cards sit inside the window. Nothing is written here; the ahead session grades through the
  * ordinary review path.
  *
- * The due count uses the same selector the review queue uses, so "empty" means empty by the queue's
- * own rules, not by a second definition that could disagree with it.
+ * The due count uses the same rules as the review queue's selector (`dueQueueSelector` in
+ * `@learning-hub/core/fsrs`), asked as a count instead of read row by row: a backlog must not cost
+ * the request a copy of every due card. `tests/review-ahead-count-first.test.ts` pins the count to
+ * the selector, boundary rows included, so "empty" still means empty by the queue's own rules.
  */
-import { and, gt, lt, lte } from 'drizzle-orm'
+import { and, eq, gt, isNull, lt, lte, or, sql } from 'drizzle-orm'
 import { cards, db } from '@learning-hub/db'
-import { dueQueueSelector } from '@learning-hub/core/fsrs'
 import {
   planAheadSession,
   type AheadCandidate,
@@ -34,19 +35,41 @@ function frontOf(content: unknown): string {
   return typeof front === 'string' ? front : ''
 }
 
+/**
+ * How many cards the queue would call due at `nowIso`: not suspended, not buried past `nowIso`, and
+ * due at or before it - `dueQueueSelector`'s filter as an aggregate, so the size of the backlog is
+ * one count instead of one materialised row per due card.
+ */
+function dueCountAt(nowIso: string): number {
+  const [row] = db
+    .select({ count: sql<number>`count(*)` })
+    .from(cards)
+    .where(
+      and(
+        lte(cards.due, nowIso),
+        eq(cards.suspended, false),
+        or(isNull(cards.buryUntil), lte(cards.buryUntil, nowIso)),
+      ),
+    )
+    .all()
+  return Number(row?.count ?? 0)
+}
+
 export function readAhead(now: Date, windowDays: number): AheadView {
   const nowIso = now.toISOString()
-  const dueRows = db
-    .select({
-      id: cards.id,
-      due: cards.due,
-      suspended: cards.suspended,
-      buryUntil: cards.buryUntil,
-    })
-    .from(cards)
-    .where(lte(cards.due, nowIso))
-    .all()
-  const dueCount = dueQueueSelector(dueRows, now).length
+  const dueCount = dueCountAt(nowIso)
+
+  // The offer only exists on an empty queue, and `planAheadSession` refuses on a non-empty one
+  // without looking at the rows, so a backlog would otherwise pay for the 8-day slice and then
+  // throw it away. The route answers a refusal before it reads `deckIds`, so the response is
+  // unchanged; only work that could not have changed the answer is skipped.
+  if (dueCount > 0) {
+    return {
+      dueCount,
+      plan: planAheadSession({ rows: [], now, windowDays, dueCount }),
+      deckIds: {},
+    }
+  }
 
   const windowRows = db
     .select({
