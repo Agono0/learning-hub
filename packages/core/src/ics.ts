@@ -76,6 +76,13 @@ export function toICS(events: IcsEvent[], calendarName = 'Learning HUB'): string
   return lines.map(fold).join('\r\n') + '\r\n'
 }
 
+/**
+ * The text helpers the planner's calendar file shares with this module, exported under names that
+ * say what they are so `planner/ics.ts` escapes and reads exactly what `toICS` and the feed parser do.
+ * (Folding is not shared: `fold` counts UTF-16 units, which is not the octet limit the format sets.)
+ */
+export const icsEscapeText = esc
+
 /** Next calendar day of a compact (YYYYMMDD) date, month/year aware. */
 export function nextDay(compact: string): string {
   const y = Number(compact.slice(0, 4))
@@ -160,6 +167,10 @@ function unfoldLines(text: string): string[] {
   return out
 }
 
+/** Unfolded content lines and one split content line, exported for the planner's own file reader. */
+export const icsUnescapeText = unesc
+export const icsUnfoldLines = unfoldLines
+
 /**
  * Split `NAME;PARAM=V;PARAM=V:value` into name (uppercased), params and
  * value. Quoted parameter values may contain colons — the split uses the
@@ -181,6 +192,8 @@ function parseContentLine(line: string): { name: string; params: string; value: 
     ? { name: head.toUpperCase(), params: '', value }
     : { name: head.slice(0, semi).toUpperCase(), params: head.slice(semi + 1), value }
 }
+
+export const icsContentLine = parseContentLine
 
 /** True when the DTSTART/DTEND line declared `VALUE=DATE` (all-day). */
 function isDateOnly(params: string): boolean {
