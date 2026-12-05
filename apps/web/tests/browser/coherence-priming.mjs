@@ -15,7 +15,7 @@ const state = async (page) =>
       phase: text('.text-xl.font-black'),
       completed: document.body.textContent.includes('Paced breathing complete'),
       handedBack: window.__coherence?.completed?.length ?? 0,
-      metrics: window.__coherence?.completed?.at(-1) ?? null,
+      session: window.__coherence?.completed?.at(-1) ?? null,
       body: document.body.textContent,
     }
   })
@@ -27,7 +27,7 @@ export default {
     {
       name: 'the priming studio renders its protocol and its numbers',
       run: async ({ page, check }) => {
-        await page.goto(page.url() + '?duration=8&silent=1')
+        await page.goto(page.url() + '?duration=12&silent=1')
         await page.waitForSelector('#root > *')
         const s = await state(page)
         check(
@@ -39,10 +39,7 @@ export default {
           s.body.includes('0.1 Hz Baroreflex Resonance'),
           'the 0.1 Hz resonance protocol is missing from the selector',
         )
-        check(
-          !/NaN|undefined%/.test(s.body),
-          'the metrics dock shows NaN/undefined before starting',
-        )
+        check(!/NaN|undefined%/.test(s.body), 'the dock shows NaN/undefined before starting')
       },
     },
     {
@@ -51,7 +48,7 @@ export default {
         await page.getByRole('button', { name: 'Begin Resonance' }).click()
         await page.waitForTimeout(300)
         const first = await state(page)
-        await page.waitForTimeout(2500)
+        await page.waitForTimeout(2000)
         const later = await state(page)
         check(
           first.remaining !== later.remaining,
@@ -68,7 +65,7 @@ export default {
         await page.getByRole('button', { name: 'Pause' }).click()
         await page.waitForTimeout(200)
         const a = await state(page)
-        await page.waitForTimeout(1500)
+        await page.waitForTimeout(900)
         const b = await state(page)
         check(
           a.remaining === b.remaining,
@@ -81,22 +78,21 @@ export default {
       },
     },
     {
-      name: 'the session finishes and hands its metrics to the page',
+      name: 'the session finishes and hands back the pacer it ran',
       run: async ({ page, check }) => {
         await page.getByRole('button', { name: /Begin Resonance|Repeat Priming/ }).click()
-        await page.waitForTimeout(9000)
+        await page.waitForTimeout(13000)
         const s = await state(page)
         check(s.completed, 'the completion banner never appeared')
         check(s.handedBack === 1, `onCompleteSession fired ${s.handedBack} times`)
         check(
-          typeof s.metrics?.coherenceRatio === 'number' &&
-            Number.isFinite(s.metrics.coherenceRatio),
-          `the handed-back metrics are unusable: ${JSON.stringify(s.metrics)}`,
+          s.session?.protocol === 'resonance_0_1hz' && s.session?.durationSeconds === 12,
+          `the handed-back session does not name the pacer that ran: ${JSON.stringify(s.session)}`,
         )
       },
     },
     {
-      name: 'Tap Pulse feeds the heart-rate metrics',
+      name: 'Tap Pulse is counted on the dock',
       run: async ({ page, check }) => {
         const before = await state(page)
         // One tap per ~0.8 s: the studio rejects an interval under 350 ms as unphysiological

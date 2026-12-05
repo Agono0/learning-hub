@@ -17,12 +17,14 @@ describe('Coherence, Audio Commute & Sleep TMR Integration Surfaces', () => {
 
       expect(html).toContain('Autonomic Resonance &amp; Cardiac Coherence Studio')
       expect(html).toContain('0.1 Hz Baroreflex Resonance')
-      // The dock's figures are estimates from the breath-generated interval stream, and the
-      // labels say so: a "Vagal RMSSD" reading from synthesised intervals would be a measurement
-      // the studio cannot make.
-      expect(html).toContain('RMSSD (est.)')
-      expect(html).toContain('Readiness (est.)')
-      expect(html).toContain('Estimated from your breathing pace and taps, not measured from your heart.')
+      // The dock shows only what the session can vouch for. There is no heart-rate signal, so
+      // there is no heart-rate, RMSSD, coherence or readiness tile to read as a measurement.
+      expect(html).toContain('Breath cycles')
+      expect(html).toContain('Time at pace')
+      expect(html).toContain('Taps captured')
+      expect(html).toContain('No heart-rate signal is used.')
+      expect(html).not.toContain('RMSSD')
+      expect(html).not.toContain('Coherence (est.)')
       expect(html).toContain('Begin Resonance')
     })
 

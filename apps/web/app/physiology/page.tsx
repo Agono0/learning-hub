@@ -285,7 +285,7 @@ export default function PhysiologyPage() {
           <div ref={studioRef}>
             <BreathingCoherenceStudio
               onNavigateToReview={() => router.push('/review')}
-              onCompleteSession={(_metrics, session) => void savePriming(session)}
+              onCompleteSession={(session) => void savePriming(session)}
             />
           </div>
           {primingState.status === 'saved' && (

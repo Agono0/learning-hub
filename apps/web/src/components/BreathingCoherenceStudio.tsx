@@ -5,7 +5,6 @@ import {
   Activity,
   CheckCircle2,
   ChevronRight,
-  Heart,
   Maximize2,
   Minimize2,
   Play,
@@ -20,17 +19,15 @@ import {
 import { IconButton } from '@/ui'
 import {
   BREATHING_PROTOCOLS,
-  calculateHrvMetrics,
   evaluateBreathCycle,
   type BreathingProtocol,
-  type HrvMetrics,
 } from '@learning-hub/core/coherence'
 import { hapticLight, hapticMedium } from '../platform/haptics'
 import { getSharedAudioContext } from '../lib/audio-graph'
 import { cx } from '../ui/cx'
 import { MotionSurface } from '@/motion'
 
-/** What a completed session hands back besides its metrics: the pacer and how long it ran. */
+/** What a completed session hands back: the pacer that ran and how long it ran for. */
 export interface CompletedPrimingSession {
   protocol: BreathingProtocol
   durationSeconds: number
@@ -38,11 +35,11 @@ export interface CompletedPrimingSession {
 
 export interface BreathingCoherenceStudioProps {
   /**
-   * Called once when a session reaches its target duration. The metrics describe the session's
-   * inter-beat intervals; the second argument says which pacer produced them, so a caller can
-   * store the session as it happened rather than guessing.
+   * Called once when a session reaches its target duration, with what the session establishes:
+   * which pacer ran and for how long. There is no metric argument — this studio has no heart-rate
+   * signal, so it has nothing measured to report.
    */
-  onCompleteSession?: (metrics: HrvMetrics, session: CompletedPrimingSession) => void
+  onCompleteSession?: (session: CompletedPrimingSession) => void
   onNavigateToReview?: () => void
   initialProtocol?: BreathingProtocol
   targetDurationSeconds?: number
@@ -63,12 +60,10 @@ export function BreathingCoherenceStudio({
   const [isFullScreen, setIsFullScreen] = useState(false)
   const [elapsedMs, setElapsedMs] = useState(0)
 
-  // Heart rate & IBI pulse tracking state
-  const [pulseIbis, setPulseIbis] = useState<number[]>([810, 840, 800, 850, 810, 860, 820])
+  // Taps are the only input a person gives beyond following the pacer, so they are counted and
+  // kept as intervals — never converted into a figure about the heart.
+  const [pulseIbis, setPulseIbis] = useState<number[]>([])
   const [lastTapTime, setLastTapTime] = useState<number | null>(null)
-  const [metrics, setMetrics] = useState<HrvMetrics>(() =>
-    calculateHrvMetrics([810, 840, 800, 850, 810, 860, 820]),
-  )
 
   const containerRef = useRef<HTMLDivElement>(null)
   const animationFrameRef = useRef<number | null>(null)
@@ -142,9 +137,7 @@ export function BreathingCoherenceStudio({
         setIsRunning(false)
         setIsCompleted(true)
         void hapticMedium()
-        const finalMetrics = calculateHrvMetrics(pulseIbis)
-        setMetrics(finalMetrics)
-        onCompleteSession?.(finalMetrics, { protocol, durationSeconds: targetDurationSeconds })
+        onCompleteSession?.({ protocol, durationSeconds: targetDurationSeconds })
         return
       }
 
@@ -155,15 +148,7 @@ export function BreathingCoherenceStudio({
     return () => {
       if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current)
     }
-  }, [
-    isRunning,
-    protocol,
-    targetDurationSeconds,
-    playPhaseChime,
-    pulseIbis,
-    onCompleteSession,
-    elapsedMs,
-  ])
+  }, [isRunning, protocol, targetDurationSeconds, playPhaseChime, onCompleteSession, elapsedMs])
 
   // Tap Pulse Handler (manual beat input to calibrate live coherence)
   const handlePulseTap = () => {
@@ -173,36 +158,11 @@ export function BreathingCoherenceStudio({
     if (lastTapTime !== null) {
       const ibi = now - lastTapTime
       if (ibi >= 350 && ibi <= 1800) {
-        setPulseIbis((prev) => {
-          const updated = [...prev.slice(-19), ibi]
-          const updatedMetrics = calculateHrvMetrics(updated)
-          setMetrics(updatedMetrics)
-          return updated
-        })
+        setPulseIbis((prev) => [...prev.slice(-49), ibi])
       }
     }
     setLastTapTime(now)
   }
-
-  // Generate simulated smooth resonance pulse stream during session
-  useEffect(() => {
-    if (!isRunning) return
-    const interval = setInterval(() => {
-      setPulseIbis((prev) => {
-        // Generate sinusoidal respiratory sinus arrhythmia matching breath phase
-        const phaseVal = cycleState.phase === 'inhale' ? 1 : -1
-        const naturalJitter = (Math.random() - 0.5) * 15
-        const lastIbi = prev[prev.length - 1] ?? 800
-        const targetIbi = phaseVal > 0 ? 760 : 880 // Inhale accelerates HR (lower IBI), Exhale decelerates HR
-        const nextIbi = Math.round(lastIbi + (targetIbi - lastIbi) * 0.25 + naturalJitter)
-        const updated = [...prev.slice(-24), nextIbi]
-        setMetrics(calculateHrvMetrics(updated))
-        return updated
-      })
-    }, 1200)
-
-    return () => clearInterval(interval)
-  }, [isRunning, cycleState.phase])
 
   const toggleRun = () => {
     if (isCompleted) {
@@ -248,6 +208,14 @@ export function BreathingCoherenceStudio({
   }
 
   const totalProgress = Math.min(1.0, elapsedMs / (targetDurationSeconds * 1000))
+  const protocolConfig = BREATHING_PROTOCOLS[protocol]
+  const cycleMs =
+    protocolConfig.inhaleMs +
+    protocolConfig.holdMs +
+    protocolConfig.exhaleMs +
+    protocolConfig.pauseMs
+  /** Breath cycles the pacer itself has run: counted, not inferred. */
+  const completedCycles = Math.floor(elapsedMs / cycleMs)
   const remainingSeconds = Math.max(0, targetDurationSeconds - Math.floor(elapsedMs / 1000))
 
   // Visual phase theme colors
@@ -424,52 +392,53 @@ export function BreathingCoherenceStudio({
           </p>
         </div>
 
-        {/* Estimates, not measurements: the interval stream is generated from the breath phase
-            (plus whatever the person taps), so every figure below describes the pacing, not the
-            heart. The label is part of the surface, not a footnote. */}
+        {/* Feedback the session can actually vouch for: the pacer's own count, the time it ran,
+            and what the person tapped. Nothing here is inferred about the heart — there is no
+            signal for that, so there is no tile for it. */}
         <div className="relative z-10 mb-2 text-10 leading-relaxed text-faint">
-          Estimated from your breathing pace and taps, not measured from your heart.
+          Counted from this session's pacer and your taps. No heart-rate signal is used.
         </div>
         <div className="panel relative z-10 grid gap-4 p-4 sm:grid-cols-4">
           <div className="space-y-1">
             <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
-              <Heart className="h-3.5 w-3.5 text-danger-text" /> Heart Rate (est.)
+              <Wind className="h-3.5 w-3.5 text-status-info-text" /> Breath cycles
             </span>
             <p className="text-lg font-bold text-white">
-              {metrics.heartRateBpm} <span className="text-xs font-normal text-faint">BPM</span>
+              {completedCycles} <span className="text-xs font-normal text-faint">at pace</span>
             </p>
-            <p className="text-10 text-faint">IBI: {metrics.meanIbiMs} ms</p>
+            <p className="text-10 text-faint">
+              {protocolConfig.breathsPerMinute.toFixed(1)} per min
+            </p>
           </div>
 
           <div className="space-y-1">
             <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
-              <Activity className="h-3.5 w-3.5 text-status-info-text" /> RMSSD (est.)
+              <Activity className="h-3.5 w-3.5 text-status-info-text" /> Time at pace
             </span>
-            <p className="text-lg font-bold text-status-info-text">
-              {metrics.rmssd} <span className="text-xs font-normal text-faint">ms</span>
+            <p className="text-lg font-bold text-white">
+              {Math.floor(elapsedMs / 60000)}:
+              {String(Math.floor((elapsedMs % 60000) / 1000)).padStart(2, '0')}
             </p>
-            <p className="text-10 text-faint">SDNN: {metrics.sdnn} ms</p>
+            <p className="text-10 text-faint">of {Math.round(targetDurationSeconds / 60)} min</p>
           </div>
 
           <div className="space-y-1">
             <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
-              <Sparkles className="h-3.5 w-3.5 text-status-success-text" /> Coherence (est.)
+              <Sparkles className="h-3.5 w-3.5 text-status-success-text" /> Follow-through
             </span>
             <p className="text-lg font-bold text-status-success-text">
-              {Math.round(metrics.coherenceRatio * 100)}%
+              {Math.round(totalProgress * 100)}%
             </p>
-            <span className="inline-block rounded-full bg-emerald-500/10 px-2 py-0.5 text-9 font-semibold text-status-success-text uppercase">
-              {metrics.coherenceTier}
-            </span>
+            <p className="text-10 text-faint">
+              {isCompleted ? 'session finished' : isRunning ? 'pacer running' : 'paused'}
+            </p>
           </div>
 
           <div className="space-y-1">
             <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
-              <Zap className="h-3.5 w-3.5 text-indigo-400" /> Readiness (est.)
+              <Zap className="h-3.5 w-3.5 text-indigo-400" /> Taps captured
             </span>
-            <p className="text-lg font-bold text-indigo-300">
-              {metrics.cognitiveReadinessScore}/100
-            </p>
+            <p className="text-lg font-bold text-indigo-300">{pulseIbis.length}</p>
             <button
               type="button"
               onClick={handlePulseTap}
@@ -489,10 +458,10 @@ export function BreathingCoherenceStudio({
                 <div>
                   <h3 className="text-sm font-bold text-white">Paced breathing complete</h3>
                   <p className="text-xs text-emerald-200/90 leading-relaxed">
-                    You finished {Math.round(targetDurationSeconds / 60)} min of{' '}
-                    {BREATHING_PROTOCOLS[protocol].breathsPerMinute.toFixed(1)} breaths a minute
-                    with the pacer. Nothing here measured your heart; the figures below are
-                    estimated from the pace you kept and any taps you entered.
+                    You kept the pacer for {Math.round(targetDurationSeconds / 60)} min at{' '}
+                    {BREATHING_PROTOCOLS[protocol].breathsPerMinute.toFixed(1)} breaths a minute.
+                    Nothing here measured your heart; the tiles below count the pacer's cycles, the
+                    time it ran and the taps you entered.
                   </p>
                 </div>
               </div>

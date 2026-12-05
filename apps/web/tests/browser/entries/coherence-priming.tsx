@@ -8,19 +8,17 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { BreathingCoherenceStudio } from '@/components/BreathingCoherenceStudio'
-import type { HrvMetrics } from '@learning-hub/core/coherence'
-
 const params = new URLSearchParams(location.search)
 const duration = Number(params.get('duration') ?? 8)
-const completed: HrvMetrics[] = []
+const completed: Array<{ protocol: string; durationSeconds: number }> = []
 ;(window as unknown as { __coherence: unknown }).__coherence = { completed }
 
 createRoot(document.getElementById('root')!).render(
   <div style={{ padding: 16, fontFamily: 'system-ui' }}>
     <BreathingCoherenceStudio
       targetDurationSeconds={duration}
-      onCompleteSession={(m) => {
-        completed.push(m)
+      onCompleteSession={(session) => {
+        completed.push(session)
       }}
     />
   </div>,

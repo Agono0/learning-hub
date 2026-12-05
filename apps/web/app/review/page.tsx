@@ -2102,7 +2102,7 @@ function ReviewPageInner() {
           className="max-w-2xl"
         >
           <BreathingCoherenceStudio
-            onCompleteSession={(_metrics, session) => void savePriming(session)}
+            onCompleteSession={(session) => void savePriming(session)}
             onNavigateToReview={() => setCoherenceModalOpen(false)}
           />
           {primingState.status === 'saved' && (
