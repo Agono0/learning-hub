@@ -44,8 +44,8 @@ export function CollectionPanel({ collections, busy, onInstall, t }: CollectionP
           ) : null}
           <p className="mt-1 text-sm opacity-70">
             {t.t('l9.collections.count', {
-              n: String(collection.itemCount),
-              installs: String(collection.installs),
+              n: collection.itemCount,
+              installs: collection.installs,
             })}
           </p>
           <ol className="mt-3 space-y-1">
