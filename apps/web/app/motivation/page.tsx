@@ -237,6 +237,311 @@ export default function MotivationPage() {
         </div>
       )}
 
+      {/* WOOP goals */}
+      <div className="panel space-y-3">
+        <SectionHeader
+          icon={ScrollText}
+          title="WOOP goals"
+          action={
+            <span className="hidden text-xs normal-case text-faint sm:inline">
+              wish · outcome · obstacle · plan
+            </span>
+          }
+        />
+        <div className="grid gap-2 sm:grid-cols-2">
+          <div className="space-y-1 sm:col-span-2">
+            <label className="label" htmlFor="motivation-goal-wish">
+              Wish
+            </label>
+            <input
+              id="motivation-goal-wish"
+              className="input w-full"
+              placeholder="Challenging but feasible"
+              value={goalForm.wish}
+              onChange={(e) => setGoalForm({ ...goalForm, wish: e.target.value })}
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="label" htmlFor="motivation-goal-outcome">
+              Outcome
+            </label>
+            <input
+              id="motivation-goal-outcome"
+              className="input w-full"
+              placeholder="The best result"
+              value={goalForm.outcome}
+              onChange={(e) => setGoalForm({ ...goalForm, outcome: e.target.value })}
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="label" htmlFor="motivation-goal-obstacle">
+              Obstacle
+            </label>
+            <input
+              id="motivation-goal-obstacle"
+              className="input w-full"
+              placeholder="The INNER barrier"
+              value={goalForm.obstacle}
+              onChange={(e) => setGoalForm({ ...goalForm, obstacle: e.target.value })}
+            />
+          </div>
+          {/* If–then section: an implementation intention pairs the cue with a
+              concrete action (Gollwitzer & Sheeran 2006 meta-analysis, d = 0.65). */}
+          <div className="space-y-2 rounded-lg border border-neutral-200 p-3 sm:col-span-2 dark:border-(--hub-border)">
+            <p className="label">If … then …</p>
+            <div className="space-y-1">
+              <label className="label" htmlFor="motivation-goal-if">
+                If (the cue)
+              </label>
+              <input
+                id="motivation-goal-if"
+                className="input w-full"
+                placeholder="It's 21:00 and I haven't studied"
+                maxLength={200}
+                value={goalForm.ifCondition}
+                onChange={(e) => setGoalForm({ ...goalForm, ifCondition: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="label" htmlFor="motivation-goal-then">
+                Then (the action)
+              </label>
+              <input
+                id="motivation-goal-then"
+                className="input w-full"
+                placeholder="I open the review queue first"
+                maxLength={200}
+                value={goalForm.thenAction}
+                onChange={(e) => setGoalForm({ ...goalForm, thenAction: e.target.value })}
+              />
+            </div>
+            <p className="text-xs text-tertiary">
+              Naming the cue and the action in advance roughly doubles follow-through — Gollwitzer
+              &amp; Sheeran 2006 meta-analysis (d&nbsp;=&nbsp;0.65).
+            </p>
+          </div>
+          <div className="space-y-1 sm:col-span-2">
+            <label className="label" htmlFor="motivation-goal-plan">
+              Plan in your own words (optional)
+            </label>
+            <input
+              id="motivation-goal-plan"
+              className="input w-full"
+              placeholder="If <obstacle>, then I will <action>"
+              value={goalForm.ifThenPlan}
+              onChange={(e) => setGoalForm({ ...goalForm, ifThenPlan: e.target.value })}
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="label" htmlFor="motivation-goal-due">
+              Due date
+            </label>
+            <input
+              id="motivation-goal-due"
+              className="input w-full"
+              type="date"
+              value={goalForm.dueDate}
+              onChange={(e) => setGoalForm({ ...goalForm, dueDate: e.target.value })}
+            />
+          </div>
+          <button
+            className="btn justify-self-start"
+            onClick={() => createGoal.mutate()}
+            disabled={createGoal.isPending}
+          >
+            Create goal
+          </button>
+        </div>
+        {goalError && (
+          <Callout tone="danger" title="Couldn't save goal">
+            <Bidi>{goalError}</Bidi>
+          </Callout>
+        )}
+        {goals.isError && (
+          <LocalizedLoadFailure
+            error={goals.error}
+            what={t('s4.failure.what.goals')}
+            onRetry={() => void goals.refetch()}
+          />
+        )}
+        <ul className="space-y-2">
+          {goals.data?.goals.map((g) => (
+            <li
+              key={g.id}
+              className="rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-neutral-700 dark:text-neutral-200">
+                    {g.wish}
+                  </p>
+                  {(g.ifCondition || g.thenAction) && (
+                    <p className="mt-0.5 text-xs text-indigo-300">
+                      {g.ifCondition ? `If ${g.ifCondition}` : 'If …'}
+                      {g.thenAction ? ` — then ${g.thenAction}` : ' — then …'}
+                    </p>
+                  )}
+                  {g.ifThenPlan && <p className="mt-0.5 text-xs text-indigo-300">{g.ifThenPlan}</p>}
+                  {g.obstacle && <p className="text-xs text-tertiary">obstacle: {g.obstacle}</p>}
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <button
+                    className="btn-ghost text-xs"
+                    onClick={() =>
+                      updateGoal.mutate({
+                        id: g.id,
+                        body: { progressPct: Math.min(100, g.progressPct + 10) },
+                      })
+                    }
+                  >
+                    +10%
+                  </button>
+                  <button
+                    className="btn-ghost text-xs"
+                    onClick={() =>
+                      updateGoal.mutate({
+                        id: g.id,
+                        body: {
+                          status: g.status === 'done' ? 'active' : 'done',
+                          progressPct: g.status === 'done' ? g.progressPct : 100,
+                        },
+                      })
+                    }
+                  >
+                    {g.status === 'done' ? 'reopen' : 'done'}
+                  </button>
+                  <button
+                    className="btn-ghost text-xs text-danger-text"
+                    onClick={() => setDeleteGoalId(g.id)}
+                  >
+                    del
+                  </button>
+                </div>
+              </div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-border)">
+                {/* Transform-only motion law: progress scales along X instead
+                    of animating layout width. */}
+                <div
+                  className="h-full w-full origin-left rtl:origin-right rounded-full bg-gradient-to-r rtl:bg-gradient-to-l from-indigo-500 to-emerald-500 transition-transform"
+                  style={{
+                    transform: `scaleX(${Math.min(100, Math.max(0, g.progressPct)) / 100})`,
+                  }}
+                />
+              </div>
+              <p className="mt-1 text-end text-xs text-tertiary">
+                {g.progressPct}% {g.dueDate ? `· due ${g.dueDate}` : ''}
+              </p>
+              <GoalQuotePins goalId={g.id} />
+            </li>
+          ))}
+        </ul>
+      </div>
+      {/* commitment contracts */}
+      <div className="panel space-y-3">
+        <SectionHeader
+          title="Commitment contracts"
+          action={
+            <span className="hidden text-xs normal-case text-faint sm:inline">
+              stakes you chose on purpose
+            </span>
+          }
+        />
+        <div className="grid gap-2 sm:grid-cols-4">
+          <div className="space-y-1 sm:col-span-2">
+            <label className="label" htmlFor="motivation-contract-title">
+              Contract
+            </label>
+            <input
+              id="motivation-contract-title"
+              className="input w-full"
+              placeholder="100 reviews this week"
+              value={commitForm.title}
+              onChange={(e) => setCommitForm({ ...commitForm, title: e.target.value })}
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="label" htmlFor="motivation-contract-metric">
+              Metric
+            </label>
+            <select
+              id="motivation-contract-metric"
+              className="input w-full"
+              value={commitForm.metric}
+              onChange={(e) => setCommitForm({ ...commitForm, metric: e.target.value })}
+            >
+              <option value="reviews">reviews</option>
+              <option value="focus_minutes">focus minutes</option>
+              <option value="lessons">lessons</option>
+            </select>
+          </div>
+          <div className="space-y-1">
+            <label className="label" htmlFor="motivation-contract-target">
+              Target
+            </label>
+            <input
+              id="motivation-contract-target"
+              className="input w-full"
+              type="number"
+              min={1}
+              value={commitForm.threshold}
+              onChange={(e) =>
+                setCommitForm({ ...commitForm, threshold: Number(e.target.value) || 1 })
+              }
+            />
+          </div>
+          <div className="space-y-1 sm:col-span-3">
+            <label className="label" htmlFor="motivation-contract-stakes">
+              Stakes
+            </label>
+            <input
+              id="motivation-contract-stakes"
+              className="input w-full"
+              placeholder="Visible and honest; integrity stakes work"
+              value={commitForm.stakes}
+              onChange={(e) => setCommitForm({ ...commitForm, stakes: e.target.value })}
+            />
+          </div>
+          <button
+            className="btn"
+            onClick={() => createCommitment.mutate()}
+            disabled={createCommitment.isPending}
+          >
+            Sign contract
+          </button>
+        </div>
+        {commitments.isError && (
+          <LocalizedLoadFailure
+            error={commitments.error}
+            what={t('s4.failure.what.commitments')}
+            onRetry={() => void commitments.refetch()}
+          />
+        )}
+        <ul className="space-y-2">
+          {commitments.data?.report.map((r) => (
+            <li
+              key={r.commitment.id}
+              className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200 p-3 text-sm dark:border-(--hub-border)"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-neutral-700 dark:text-neutral-200">
+                  {r.commitment.title}
+                </p>
+                <p className="text-xs text-tertiary">
+                  {r.week.start} → {r.week.end} · {r.commitment.stakes ?? 'no stakes declared'}
+                </p>
+              </div>
+              <span
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${r.met ? 'bg-emerald-500/15 text-status-success-text' : 'bg-amber-500/15 text-status-warning-text'}`}
+              >
+                <bdi dir="ltr">
+                  {r.value}/{r.threshold}
+                </bdi>{' '}
+                {r.met ? '· kept' : '· pending'}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
       {status.isError && (
         <LocalizedLoadFailure
           error={status.error}
@@ -341,163 +646,6 @@ export default function MotivationPage() {
         )}
       </div>
 
-      {/* WOOP goals */}
-      <div className="panel space-y-3">
-        <SectionHeader
-          icon={ScrollText}
-          title="WOOP goals"
-          action={
-            <span className="hidden text-xs normal-case text-faint sm:inline">
-              wish · outcome · obstacle · plan
-            </span>
-          }
-        />
-        <div className="grid gap-2 sm:grid-cols-2">
-          <input
-            className="input sm:col-span-2"
-            placeholder="Wish — challenging but feasible"
-            value={goalForm.wish}
-            onChange={(e) => setGoalForm({ ...goalForm, wish: e.target.value })}
-          />
-          <input
-            className="input"
-            placeholder="Outcome — the best result"
-            value={goalForm.outcome}
-            onChange={(e) => setGoalForm({ ...goalForm, outcome: e.target.value })}
-          />
-          <input
-            className="input"
-            placeholder="Obstacle — the INNER barrier"
-            value={goalForm.obstacle}
-            onChange={(e) => setGoalForm({ ...goalForm, obstacle: e.target.value })}
-          />
-          {/* If–then section: an implementation intention pairs the cue with a
-              concrete action (Gollwitzer & Sheeran 2006 meta-analysis, d = 0.65). */}
-          <div className="space-y-2 rounded-lg border border-neutral-200 p-3 sm:col-span-2 dark:border-(--hub-border)">
-            <p className="label">If … then … — plan the moment, not the goal</p>
-            <input
-              className="input"
-              placeholder="If — the cue: 'it's 21:00 and I haven't studied'"
-              maxLength={200}
-              value={goalForm.ifCondition}
-              onChange={(e) => setGoalForm({ ...goalForm, ifCondition: e.target.value })}
-            />
-            <input
-              className="input"
-              placeholder="Then — the action: 'I open the review queue first'"
-              maxLength={200}
-              value={goalForm.thenAction}
-              onChange={(e) => setGoalForm({ ...goalForm, thenAction: e.target.value })}
-            />
-            <p className="text-xs text-tertiary">
-              Naming the cue and the action in advance roughly doubles follow-through — Gollwitzer
-              &amp; Sheeran 2006 meta-analysis (d&nbsp;=&nbsp;0.65).
-            </p>
-          </div>
-          <input
-            className="input sm:col-span-2"
-            placeholder="Free-text if-then plan (optional) — 'If <obstacle>, then I will <action>'"
-            value={goalForm.ifThenPlan}
-            onChange={(e) => setGoalForm({ ...goalForm, ifThenPlan: e.target.value })}
-          />
-          <input
-            className="input"
-            type="date"
-            value={goalForm.dueDate}
-            onChange={(e) => setGoalForm({ ...goalForm, dueDate: e.target.value })}
-          />
-          <button
-            className="btn justify-self-start"
-            onClick={() => createGoal.mutate()}
-            disabled={createGoal.isPending}
-          >
-            Create goal
-          </button>
-        </div>
-        {goalError && (
-          <Callout tone="danger" title="Couldn't save goal">
-            <Bidi>{goalError}</Bidi>
-          </Callout>
-        )}
-        {goals.isError && (
-          <LocalizedLoadFailure
-            error={goals.error}
-            what={t('s4.failure.what.goals')}
-            onRetry={() => void goals.refetch()}
-          />
-        )}
-        <ul className="space-y-2">
-          {goals.data?.goals.map((g) => (
-            <li
-              key={g.id}
-              className="rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-neutral-700 dark:text-neutral-200">
-                    {g.wish}
-                  </p>
-                  {(g.ifCondition || g.thenAction) && (
-                    <p className="mt-0.5 text-xs text-indigo-300">
-                      {g.ifCondition ? `If ${g.ifCondition}` : 'If …'}
-                      {g.thenAction ? ` — then ${g.thenAction}` : ' — then …'}
-                    </p>
-                  )}
-                  {g.ifThenPlan && <p className="mt-0.5 text-xs text-indigo-300">{g.ifThenPlan}</p>}
-                  {g.obstacle && <p className="text-xs text-tertiary">obstacle: {g.obstacle}</p>}
-                </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  <button
-                    className="btn-ghost text-xs"
-                    onClick={() =>
-                      updateGoal.mutate({
-                        id: g.id,
-                        body: { progressPct: Math.min(100, g.progressPct + 10) },
-                      })
-                    }
-                  >
-                    +10%
-                  </button>
-                  <button
-                    className="btn-ghost text-xs"
-                    onClick={() =>
-                      updateGoal.mutate({
-                        id: g.id,
-                        body: {
-                          status: g.status === 'done' ? 'active' : 'done',
-                          progressPct: g.status === 'done' ? g.progressPct : 100,
-                        },
-                      })
-                    }
-                  >
-                    {g.status === 'done' ? 'reopen' : 'done'}
-                  </button>
-                  <button
-                    className="btn-ghost text-xs text-danger-text"
-                    onClick={() => setDeleteGoalId(g.id)}
-                  >
-                    del
-                  </button>
-                </div>
-              </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-border)">
-                {/* Transform-only motion law: progress scales along X instead
-                    of animating layout width. */}
-                <div
-                  className="h-full w-full origin-left rtl:origin-right rounded-full bg-gradient-to-r rtl:bg-gradient-to-l from-indigo-500 to-emerald-500 transition-transform"
-                  style={{
-                    transform: `scaleX(${Math.min(100, Math.max(0, g.progressPct)) / 100})`,
-                  }}
-                />
-              </div>
-              <p className="mt-1 text-end text-xs text-tertiary">
-                {g.progressPct}% {g.dueDate ? `· due ${g.dueDate}` : ''}
-              </p>
-              <GoalQuotePins goalId={g.id} />
-            </li>
-          ))}
-        </ul>
-      </div>
 
       {/* achievements grid */}
       <div className="panel space-y-3">
@@ -553,88 +701,6 @@ export default function MotivationPage() {
         </div>
       </div>
 
-      {/* commitment contracts */}
-      <div className="panel space-y-3">
-        <SectionHeader
-          title="Commitment contracts"
-          action={
-            <span className="hidden text-xs normal-case text-faint sm:inline">
-              stakes you chose on purpose
-            </span>
-          }
-        />
-        <div className="grid gap-2 sm:grid-cols-4">
-          <input
-            className="input sm:col-span-2"
-            placeholder="Contract — e.g. 100 reviews this week"
-            value={commitForm.title}
-            onChange={(e) => setCommitForm({ ...commitForm, title: e.target.value })}
-          />
-          <select
-            className="input"
-            value={commitForm.metric}
-            onChange={(e) => setCommitForm({ ...commitForm, metric: e.target.value })}
-          >
-            <option value="reviews">reviews</option>
-            <option value="focus_minutes">focus minutes</option>
-            <option value="lessons">lessons</option>
-          </select>
-          <input
-            className="input"
-            type="number"
-            min={1}
-            value={commitForm.threshold}
-            onChange={(e) =>
-              setCommitForm({ ...commitForm, threshold: Number(e.target.value) || 1 })
-            }
-          />
-          <input
-            className="input sm:col-span-3"
-            placeholder="Stakes — visible, honest (integrity stakes work)"
-            value={commitForm.stakes}
-            onChange={(e) => setCommitForm({ ...commitForm, stakes: e.target.value })}
-          />
-          <button
-            className="btn"
-            onClick={() => createCommitment.mutate()}
-            disabled={createCommitment.isPending}
-          >
-            Sign contract
-          </button>
-        </div>
-        {commitments.isError && (
-          <LocalizedLoadFailure
-            error={commitments.error}
-            what={t('s4.failure.what.commitments')}
-            onRetry={() => void commitments.refetch()}
-          />
-        )}
-        <ul className="space-y-2">
-          {commitments.data?.report.map((r) => (
-            <li
-              key={r.commitment.id}
-              className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200 p-3 text-sm dark:border-(--hub-border)"
-            >
-              <div className="min-w-0">
-                <p className="truncate text-neutral-700 dark:text-neutral-200">
-                  {r.commitment.title}
-                </p>
-                <p className="text-xs text-tertiary">
-                  {r.week.start} → {r.week.end} · {r.commitment.stakes ?? 'no stakes declared'}
-                </p>
-              </div>
-              <span
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${r.met ? 'bg-emerald-500/15 text-status-success-text' : 'bg-amber-500/15 text-status-warning-text'}`}
-              >
-                <bdi dir="ltr">
-                  {r.value}/{r.threshold}
-                </bdi>{' '}
-                {r.met ? '· kept' : '· pending'}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
 
       {/* ── 30-Tier Seasonal Study Pass ── */}
       <SeasonalStudyPassSection />
