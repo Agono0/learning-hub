@@ -71,7 +71,8 @@ export const ar: Record<string, string> = {
   'cls.lesson.markComplete': 'علّم الدرس كمكتمل',
   'cls.lesson.previous': 'السابق',
   'cls.lesson.next': 'الدرس التالي',
-  'cls.lesson.courseProgress': 'أنهيت {done} من {total} دروس',
+  'cls.lesson.courseProgress':
+    'أنهيت {done} من {total, plural, zero {# دروس} one {# درسًا} two {# درسين} few {# دروس} many {# درسًا} other {# درس}}',
   'cls.lesson.trackLabel': 'دروس هذه الدورة',
   'cls.lesson.nextStep': 'الخطوة التالية',
   'cls.lesson.nextMark': 'عندما تقرأ هذا الدرس وتتدرّب عليه، ضع علامة على أنه مكتمل.',

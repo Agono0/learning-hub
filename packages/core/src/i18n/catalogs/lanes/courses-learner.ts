@@ -74,7 +74,7 @@ export const en: Record<string, string> = {
   'cls.lesson.markComplete': 'Mark lesson complete',
   'cls.lesson.previous': 'Previous',
   'cls.lesson.next': 'Next lesson',
-  'cls.lesson.courseProgress': '{done} of {total} lessons done',
+  'cls.lesson.courseProgress': '{done} of {total, plural, one {# lesson} other {# lessons}} done',
   'cls.lesson.trackLabel': 'Lessons in this course',
   'cls.lesson.nextStep': 'Next step',
   'cls.lesson.nextMark': 'When you have read and practised this lesson, mark it complete.',
