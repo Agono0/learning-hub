@@ -18,18 +18,18 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - 7. The file is generated on demand and not stored, and the download is one request.
   - 8. The exam-day checklist from PLN-160 is not exported as events; only the sitting is.
 - **Data:** none new.
-- **API and events:** `GET /api/planner/export.ics?from=&to=`. Events: none.
-- **UI:** export action in planner settings.
-- **Repo placement:** `packages/core/src/planner/ics.ts` (`new`, pure builder with tests).
+- **API and events:** `GET /api/planner/export.ics?zone=&from=&to=&preview=1`. Events: none.
+- **UI:** the export card on `/planner`, which previews the counts and the range before offering the file; not in planner settings.
+- **Repo placement:** `packages/core/src/planner/ics.ts` (`new`, pure builder and parser with tests); `apps/web/src/server/handlers/planner/export.ics/route.ts` and `apps/web/src/components/planner/PlanExportCard.tsx` (`new`).
 - **Dependencies:** PLN-110, CAL-004, REL-202.
 - **Acceptance:**
-  - [ ] The file parses in two independent calendar clients.
-  - [ ] Re-importing an updated file replaces the events instead of duplicating them.
-  - [ ] A title with a comma or newline survives a round trip.
-  - [ ] Over the cap the user is offered a range and told why.
+  - [~] The file parses in two independent calendar clients. It parses with this repo's own `parsePlanIcs`; no outside client is installed here, so the two-client check is unrun.
+  - [~] Re-importing an updated file replaces the events instead of duplicating them. The uid is stable across rebuilds (`planItemUid`); what a second client does with it is not observable here.
+  - [x] A title with a comma or newline survives a round trip.
+  - [x] Over the cap the user is offered a range and told why.
 - **Test plan:** unit tests for the builder, including escaping and the all day case; a parse check against a fixture client library in the test suite; a test that the cap message appears.
 - **Sources:** our design; the format rules are restated from the published iCalendar specification, which is not fetched here and is marked unverified against a current copy.
-- **Baseline:** `[ ]` no export exists.
+- **Baseline:** `[~]` built: `buildPlanIcs` writes one VEVENT per dated block and per exam, timed in UTC with an `X-WR-TIMEZONE` display zone and a `VTIMEZONE` block, a stable `planItemUid` per item, escaped text, and line folding counted in UTF-8 octets (`foldPlanLine`); over `MAX_PLAN_EVENTS` (5000) it writes nothing and answers with the day range that fits. `GET /api/planner/export.ics` reads `planned_blocks` (the rows the week view reads) plus live exam dates, and `preview=1` answers the counts without a file, including over the cap. `PlanExportCard` on `/planner` shows the range, the event count, the skipped count, the privacy line and the download, in English and Arabic (`pln-export` lane). Tests: `packages/core/tests/planner-ics.test.ts`, `apps/web/tests/planner-export-ics-route.test.ts`, `apps/web/tests/planner-export-card.test.ts`. Not built: deadlines as events (no timed deadline rows in the plan query), the import half (PLN-171), and the two-client parse check.
 - **Arabic and RTL:** Arabic titles are written as UTF-8 text and keep their direction in the client; the file itself carries no layout.
 
 ### PLN-171 Import an outside calendar as busy time
@@ -169,7 +169,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The exception cap splits the series instead of dropping one.
 - **Test plan:** round trip tests in both directions comparing exception sets; a test for the orphan case; a test at the cap boundary.
 - **Sources:** our design; the exception model is restated from the published iCalendar recurrence rules, which are not fetched here and are marked unverified against a current copy.
-- **Baseline:** `[ ]` recurrence exists in the planner; exceptions and their export are `[ ]`.
+- **Baseline:** `[~]` built in core: `packages/core/src/planner/recurrence-exceptions.ts` (`occursOn`, `occurrenceDays`, `normalizeExceptions`, `splitAtCap`, `applyPlanRuleEdit` with keep, drop or reset, `completeException`) and the exception half of `buildPlanIcs`/`parsePlanIcs` (edited occurrence as its own event under the series uid, skipped occurrence as an exclusion, orphan exception becoming a single block with a count), with round trips both ways in `packages/core/tests/planner-ics.test.ts` and `planner-recurrence-exceptions.test.ts`. Not built: the `series_exceptions` table, stored series, the keep/drop/reset question on the edit sheet, and the import preview line, so no plan in the app holds an exception yet.
 - **Arabic and RTL:** No text of its own; the edit sheet reads right to left and its three options are stated in words, not icons only.
 
 ### PLN-176 Crossing time zones with a plan
