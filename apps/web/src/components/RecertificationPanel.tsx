@@ -16,7 +16,6 @@ import {
 } from '@learning-hub/core/courses'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
-import { formatAppNumber } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 
@@ -136,9 +135,7 @@ export function RecertificationPanel({ locale }: { locale?: string }) {
     <Panel className="space-y-3 rounded-3xl" dir={t.dir} data-testid="recertification">
       <div className="space-y-1">
         <h2 className="text-base font-semibold">{t.t('l9.recert.title')}</h2>
-        <p className="text-xs text-faint">
-          {t.t('l9.recert.intro', { count: formatAppNumber(RECERT_BATCH) })}
-        </p>
+        <p className="text-xs text-faint">{t.t('l9.recert.intro', { count: RECERT_BATCH })}</p>
       </div>
       {load === 'loading' || !data ? (
         <p role="status" className="text-sm text-faint">

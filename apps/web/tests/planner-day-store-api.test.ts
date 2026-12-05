@@ -37,8 +37,15 @@ describe('the planner day store', () => {
     const prefs = { enabled: true, from: '22:00', to: '06:00' }
     const written = await put({ key: 'guard', value: prefs })
     expect(written.status).toBe(200)
-    const body = (await (await get()).json()) as { entries: { key: string; value: unknown }[] }
-    expect(body.entries).toContainEqual({ key: 'guard', value: prefs })
+    const body = (await (await get()).json()) as {
+      entries: { key: string; value: unknown; updatedAt?: string }[]
+    }
+    // The entry also carries `updatedAt`, which the route returns on purpose and
+    // `planner-day.ts` compares with its own write before letting the server copy win, so this
+    // asserts the document by key rather than demanding the entry have only two properties.
+    const guard = body.entries.find((entry) => entry.key === 'guard')
+    expect(guard?.value).toEqual(prefs)
+    expect(typeof guard?.updatedAt).toBe('string')
   })
 
   it('writes the same key again instead of adding a second row', async () => {

@@ -133,7 +133,8 @@ export function WeeklyReviewCard() {
   // When the review is not open, the page said nothing at all about why: a reader could not tell
   // whether it was skipped, not due yet, or broken (#2713).
   const nextAt = useMemo(
-    () => (now === null ? null : nextReviewAt(now, defaultReviewSchedule(REVIEW_FIRST_DAY_OF_WEEK))),
+    () =>
+      now === null ? null : nextReviewAt(now, defaultReviewSchedule(REVIEW_FIRST_DAY_OF_WEEK)),
     [now],
   )
   const tooLong = question.trim().length > QUESTION_MAX_LENGTH
@@ -191,7 +192,8 @@ export function WeeklyReviewCard() {
         {open
           ? t('focWeek.due')
           : t('focWeek.nextReview', {
-              date: nextAt === null ? '' : nextAt.toLocaleDateString(locale, { dateStyle: 'medium' }),
+              date:
+                nextAt === null ? '' : nextAt.toLocaleDateString(locale, { dateStyle: 'medium' }),
             })}
       </p>
 

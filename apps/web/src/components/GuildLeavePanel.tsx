@@ -40,7 +40,7 @@ export function leavingErrorKey(code: unknown): string {
 export function ClosureNotice({ closure, t }: { closure: ClosureView; t: Translator }) {
   return (
     <p className="text-sm" role="status" data-testid="closure-notice">
-      {t.t('l9.leaving.closedNotice').replace('{n}', String(closure.memberCount))}
+      {t.t('l9.leaving.closedNotice', { n: closure.memberCount })}
     </p>
   )
 }

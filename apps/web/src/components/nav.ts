@@ -546,6 +546,11 @@ export const NAV: NavGroup[] = [
       { href: '/schedule', label: 'Schedule', icon: CalendarRange, shortLabel: 'Schedule' },
       { href: '/tasks/projects', label: 'Projects', icon: FolderKanban, shortLabel: 'Projects' },
       { href: '/tasks/tags', label: 'Tags', icon: TagsIcon, shortLabel: 'Tags' },
+      // The tag registry (spec 04.02 PGS-050) is a different surface from the task tag list
+      // above: a tree with usage counts, rename and merge. It had no entry point at all, so its
+      // page was only reachable by URL; this is the nav link that page's header has been waiting
+      // for.
+      { href: '/tags', label: 'Tag registry', icon: TagsIcon, shortLabel: 'Registry' },
       { href: '/habits', label: 'Habits', icon: CalendarCheck },
       { href: '/motivation', label: 'Motivation', icon: Flame },
       { href: '/journal', label: 'Journal', icon: Sparkles },

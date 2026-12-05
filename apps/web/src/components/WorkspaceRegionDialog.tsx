@@ -30,7 +30,7 @@ import './shared-lane-catalogs'
  */
 export function createFailureCopy(
   error: unknown,
-  t: (key: string, vars?: Record<string, string>) => string,
+  t: (key: string, vars?: Record<string, string | number>) => string,
 ): string {
   const code = error instanceof HubApiError ? error.code : undefined
   return code === 'workspace_limit'

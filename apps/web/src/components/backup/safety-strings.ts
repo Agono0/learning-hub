@@ -46,6 +46,14 @@ export const SAFETY_STRINGS: Record<SafetyLocale, Record<string, string>> = {
   },
 }
 
-export function fill(template: string, n: number): string {
-  return template.replace('{n}', String(n))
+/**
+ * Writes one number into a template. The caller passes the app's number formatter so the digits
+ * follow the member's numerals preference; left out, the number is written as it always was.
+ */
+export function fill(
+  template: string,
+  n: number,
+  format: (value: number) => string = String,
+): string {
+  return template.replace('{n}', format(n))
 }

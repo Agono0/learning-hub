@@ -104,7 +104,7 @@ export function HabitPlanEditor({
       setMessage(t('habits.plan.saved'))
       void qc.invalidateQueries({ queryKey: ['habit-insights', habitId] })
     },
-    onError: (e) => setMessage(writeFailureText(e, 'that change')),
+    onError: (e) => setMessage(writeFailureText(e, 'failure.what.change')),
   })
 
   const set = (patch: Partial<PlanDto>) => setPlan((p) => ({ ...p, ...patch }))

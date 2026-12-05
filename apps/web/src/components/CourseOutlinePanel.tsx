@@ -235,7 +235,7 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
                   : t.t('l9.outline.progress.summary', {
                       percent: String(data.progress.percent),
                       done: String(data.progress.completed),
-                      total: String(data.progress.lessons),
+                      total: data.progress.lessons,
                     })}
               </span>
             </div>
@@ -467,7 +467,7 @@ export function OutlineListView({
         <p className="text-xs text-tertiary" data-testid="outline-search-count">
           {t.t('l9.outline.search.matches', {
             shown: String(shown),
-            total: String(outline.lessonCount),
+            total: outline.lessonCount,
           })}
         </p>
       ) : null}

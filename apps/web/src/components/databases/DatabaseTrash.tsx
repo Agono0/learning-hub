@@ -33,7 +33,7 @@ export function DatabaseTrash({
         }
       })
       .catch((e) => {
-        if (alive) setError(writeFailureText(e, 'that change'))
+        if (alive) setError(writeFailureText(e, 'failure.what.change'))
       })
     return () => {
       alive = false

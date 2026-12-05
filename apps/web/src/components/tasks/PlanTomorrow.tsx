@@ -140,7 +140,7 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
       )}
       {add.isError && (
         <p className="text-xs text-danger-text" role="alert">
-          {writeFailureText(add.error, 'that change')}
+          {writeFailureText(add.error, 'failure.what.change')}
         </p>
       )}
 

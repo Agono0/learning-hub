@@ -26,12 +26,7 @@ import {
 } from '@/lib/database-view-drafts'
 import { DatabaseViewSettings } from './DatabaseViewSettings'
 import { databaseRequest, queryDatabaseDraft, databaseViewPayload } from '@/lib/databases-api'
-import {
-  mergeDuplicateGroup,
-  mergeSummaryLines,
-  undoMerge,
-  type MergeResponse,
-} from './merge-flow'
+import { mergeDuplicateGroup, mergeSummaryLines, undoMerge, type MergeResponse } from './merge-flow'
 import { DatabaseTimeline } from './DatabaseTimeline'
 import { DatabaseChart } from './DatabaseChart'
 import { DatabaseFeed } from './DatabaseFeed'
@@ -54,7 +49,7 @@ import {
 } from '@/lib/database-selection'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './databases-lane-catalogs'
-import { writeFailureText } from '@/lib/write-failure'
+import { loadFailureText, writeFailureText } from '@/lib/write-failure'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 type Summary = { id: string; title: string; pageId: string }
@@ -115,7 +110,7 @@ export function DatabaseWorkspace() {
         }
       })
       .catch((e) => {
-        if (alive) setError(writeFailureText(e, 'that change'))
+        if (alive) setError(loadFailureText(e, 'failure.what.workspaces'))
       })
     return () => {
       alive = false
@@ -140,7 +135,7 @@ export function DatabaseWorkspace() {
         }
       })
       .catch((e) => {
-        if (alive) setError(writeFailureText(e, 'that change'))
+        if (alive) setError(loadFailureText(e, 'failure.what.databases'))
       })
     return () => {
       alive = false
@@ -187,7 +182,7 @@ export function DatabaseWorkspace() {
       .catch((e: unknown) => {
         // A refused row query is a state of this surface, not a blank grid: name it, in the
         // reader's language, even when the rejection carries no message of its own.
-        const message = writeFailureText(e, 'that change')
+        const message = loadFailureText(e, 'failure.what.databaseRows')
         if (alive && n === sequence.current) setError(message)
       })
       .finally(() => {
@@ -204,7 +199,7 @@ export function DatabaseWorkspace() {
       await fn()
       setRevision((r) => r + 1)
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -250,7 +245,7 @@ export function DatabaseWorkspace() {
       setMergeUndo(outcome.result.undoToken)
       setRevision((n) => n + 1)
     } catch (failure) {
-      setError(writeFailureText(failure, 'that change'))
+      setError(writeFailureText(failure, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -267,7 +262,7 @@ export function DatabaseWorkspace() {
       setMergeUndo(null)
       setRevision((n) => n + 1)
     } catch (failure) {
-      setError(writeFailureText(failure, 'that change'))
+      setError(writeFailureText(failure, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -335,7 +330,7 @@ export function DatabaseWorkspace() {
       setOffset(0)
       setRevision((r) => r + 1)
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     }
   }
 

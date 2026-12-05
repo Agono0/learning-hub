@@ -7,16 +7,30 @@
  * Digits stay Latin in UI chrome (spec 13.11) via the core helpers.
  */
 
-import { formatDate, formatMinutes, formatNumber, formatTime } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { formatDate, formatMinutes, formatTime } from '@learning-hub/core/i18n/format-dates'
 import { readStoredSetting, useStoredSetting } from '@/lib/settings-store'
+
+/**
+ * Re-exported for `lib/count-format`, which formats a count for a reader whose locale is passed
+ * in rather than read from the store. It comes from `i18n/format-options` and not the
+ * `@learning-hub/core` barrel: the barrel's `i18n/index` imports the catalog registry at module
+ * scope, and these helpers are reached by 65 files.
+ */
+export { formatNumber }
 
 /** Active interface locale from `language.locale` (always registry-valid). */
 export function currentLocale(): string {
   return readStoredSetting<string>('language.locale')
 }
 
-/** Active numeral preference from `language.numerals` ('auto' | 'latn' | 'arab'). */
-function currentNumerals(): string {
+/**
+ * Active numeral preference from `language.numerals` ('auto' | 'latn' | 'arab').
+ *
+ * Exported for `lib/count-format`, which formats a count for a reader whose locale is passed in
+ * rather than read from the store: the numerals still belong to the reader.
+ */
+export function currentNumerals(): string {
   return readStoredSetting<string>('language.numerals')
 }
 

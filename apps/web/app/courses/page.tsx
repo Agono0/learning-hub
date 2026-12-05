@@ -29,14 +29,13 @@ import { apiGet, apiSend } from '@/lib/transport'
 import {
   BentoTile,
   Badge,
-  Callout,
   EmptyState,
+  LoadFailure,
   PageHeader,
   Panel,
   ProgressRing,
   Sheet,
   Skeleton,
-  Bidi,
 } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
 import { staggerDelay } from '@/lib/motion'
@@ -85,22 +84,24 @@ function CourseCard({ course, t }: { course: CatalogCourse; t: Translator }) {
         {course.emoji ?? '📘'}
       </span>
       <div className="min-w-0 flex-1">
-        <div dir="auto" className="truncate font-medium">
+        <div dir="auto" className="truncate font-medium" title={course.title}>
           {course.title}
         </div>
         {course.subtitle && <div className="truncate text-xs text-tertiary">{course.subtitle}</div>}
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-tertiary">
           {course.level && <Badge>{course.level}</Badge>}
           <span>
-            <bdi dir="ltr">
-              {course.progress.completed}/{course.progress.total}
-            </bdi>{' '}
-            lessons
+            {t.t('cls.courses.lessonsCount', {
+              done: course.progress.completed,
+              total: course.progress.total,
+            })}
           </span>
-          {course.estHours ? <span>· ~{course.estHours} h</span> : null}
+          {course.estHours ? (
+            <span>· {t.t('cls.courses.hours', { n: course.estHours })}</span>
+          ) : null}
           {course.certified && (
             <Badge tone="success">
-              <Award className="h-3 w-3" /> Certified
+              <Award className="h-3 w-3" /> {t.t('cls.courses.certified')}
             </Badge>
           )}
           {/* No teacher is left: the card says so and the course takes no new learner (LMS-205). */}
@@ -109,14 +110,17 @@ function CourseCard({ course, t }: { course: CatalogCourse; t: Translator }) {
       </div>
       <ProgressRing
         value={course.progress.fraction}
-        label={`${course.title}: ${Math.round(course.progress.fraction * 100)}% complete`}
+        label={t.t('cls.courses.ringLabel', {
+          title: course.title,
+          pct: Math.round(course.progress.fraction * 100),
+        })}
       />
     </Link>
   )
 }
 
 /** The courses hero: the one lesson to resume, large, with progress as a number and a ring. */
-function ContinueHero({ course }: { course: CatalogCourse }) {
+function ContinueHero({ course, t }: { course: CatalogCourse; t: Translator }) {
   const pct = Math.round(course.progress.fraction * 100)
   return (
     <BentoTile
@@ -128,7 +132,7 @@ function ContinueHero({ course }: { course: CatalogCourse }) {
     >
       <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-ac-text">
         <span aria-hidden>{course.emoji ?? '📘'}</span>
-        Continue learning · {course.title}
+        {t.t('cls.courses.continue', { title: course.title })}
       </p>
       <h2
         id="courses-continue-title"
@@ -139,15 +143,13 @@ function ContinueHero({ course }: { course: CatalogCourse }) {
       <div className="mt-4 flex items-center gap-4">
         <ProgressRing
           value={course.progress.fraction}
-          label={`${course.title}: ${pct}% complete`}
+          label={t.t('cls.courses.ringLabel', { title: course.title, pct })}
         />
         <p className="text-sm text-secondary">
-          <span className="tnum text-lg font-semibold text-strong">
-            <bdi dir="ltr">
-              {course.progress.completed}/{course.progress.total}
-            </bdi>
-          </span>{' '}
-          lessons done
+          {t.t('cls.courses.lessonsDone', {
+            done: course.progress.completed,
+            total: course.progress.total,
+          })}
         </p>
       </div>
       {course.nextLesson && (
@@ -156,7 +158,7 @@ function ContinueHero({ course }: { course: CatalogCourse }) {
             href={`/courses/lesson?id=${course.nextLesson.id}`}
             className="btn h-12 px-6 text-base"
           >
-            <Play className="h-4 w-4" /> Resume
+            <Play className="h-4 w-4 rtl:-scale-x-100" /> {t.t('cls.courses.resume')}
           </Link>
         </div>
       )}
@@ -188,7 +190,9 @@ function CourseStatTile({
 function StarterRow({
   sc,
   installMutation,
+  t,
 }: {
+  t: Translator
   sc: StarterCourseItem
   installMutation: { isPending: boolean; mutate: (slugs: string[]) => void }
 }) {
@@ -207,15 +211,19 @@ function StarterRow({
             <Badge>{sc.track}</Badge>
             <Badge>{sc.level}</Badge>
             <span>
-              {sc.lessonsCount} lessons · {sc.exercisesCount} exercises
-              {sc.estHours ? ` · ~${sc.estHours}h` : ''}
+              {t.t('cls.courses.starterCounts', {
+                lessons: sc.lessonsCount,
+                exercises: sc.exercisesCount,
+              })}
+              {sc.estHours ? ` · ${t.t('cls.courses.hours', { n: sc.estHours })}` : ''}
             </span>
           </div>
         </div>
       </div>
       {sc.installed && sc.courseId ? (
         <Link href={`/courses/course?id=${sc.courseId}`} className="btn-ghost text-xs">
-          <CheckCircle2 className="h-3.5 w-3.5 text-status-success-text" /> Open course
+          <CheckCircle2 className="h-3.5 w-3.5 text-status-success-text" />{' '}
+          {t.t('cls.courses.openCourse')}
         </Link>
       ) : (
         <button
@@ -223,7 +231,7 @@ function StarterRow({
           disabled={installMutation.isPending}
           onClick={() => installMutation.mutate([sc.slug])}
         >
-          <Download className="h-3.5 w-3.5" /> Install
+          <Download className="h-3.5 w-3.5" /> {t.t('cls.courses.install')}
         </button>
       )}
     </div>
@@ -239,7 +247,9 @@ function StarterRow({
 function StarterGrid({
   courses,
   installMutation,
+  t,
 }: {
+  t: Translator
   courses: StarterCourseItem[]
   installMutation: { isPending: boolean; mutate: (slugs: string[]) => void }
 }) {
@@ -247,7 +257,7 @@ function StarterGrid({
   return (
     <div ref={revealRef} className="space-y-3">
       {courses.map((sc) => (
-        <StarterRow key={sc.slug} sc={sc} installMutation={installMutation} />
+        <StarterRow key={sc.slug} sc={sc} installMutation={installMutation} t={t} />
       ))}
     </div>
   )
@@ -279,6 +289,7 @@ export default function CoursesPage() {
     data: courses,
     isLoading,
     error,
+    refetch,
   } = useQuery({ queryKey: curriculumKeys.courses(), queryFn: curriculumApi.courses })
 
   const starterQuery = useQuery<StarterStatusResponse>({
@@ -317,19 +328,19 @@ export default function CoursesPage() {
   const actions = (
     <>
       <button className="btn-ghost" onClick={() => setStarterOpen(true)}>
-        <Library className="h-4 w-4" /> Starter Library
+        <Library className="h-4 w-4" /> {t.t('cls.courses.starterLibrary')}
       </button>
       <Link href="/courses/new" className="btn">
-        <Sparkles className="h-4 w-4" /> Create with AI
+        <Sparkles className="h-4 w-4" /> {t.t('cls.courses.createAi')}
       </Link>
       <Link href="/courses/new?mode=import" className="btn-ghost">
-        <FileUp className="h-4 w-4" /> Import
+        <FileUp className="h-4 w-4" /> {t.t('cls.courses.import')}
       </Link>
     </>
   )
 
   const renderStarterGrid = () => (
-    <StarterGrid courses={starterCourses} installMutation={installMutation} />
+    <StarterGrid courses={starterCourses} installMutation={installMutation} t={t} />
   )
 
   return (
@@ -339,17 +350,15 @@ export default function CoursesPage() {
       <MotionSurface id="courses.page">
         <PageHeader
           icon={<GraduationCap className="h-6 w-6 text-ac-text" />}
-          title="Courses"
-          subtitle="Structured courses with theory, practice that sticks, projects and certificates."
+          title={t.t('cls.courses.title')}
+          subtitle={t.t('cls.courses.subtitle')}
           actions={actions}
         />
       </MotionSurface>
 
-      {error && (
-        <Callout tone="danger" title="Could not load courses">
-          <Bidi>{error.message}</Bidi>
-        </Callout>
-      )}
+      {error ? (
+        <LoadFailure error={error} what="your courses" onRetry={() => void refetch()} />
+      ) : null}
       {isLoading && <CatalogSkeleton />}
 
       {courses && courses.length === 0 && (
@@ -358,13 +367,8 @@ export default function CoursesPage() {
             <Panel className="space-y-3 border-indigo-500/30">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-base font-semibold">
-                    Start in 1 click — Built-in Starter Library
-                  </h2>
-                  <p className="text-xs text-tertiary">
-                    Offline, research-backed courses with interactive exercises, worked examples &
-                    certificates — no AI key needed.
-                  </p>
+                  <h2 className="text-base font-semibold">{t.t('cls.courses.starterTitle')}</h2>
+                  <p className="text-xs text-tertiary">{t.t('cls.courses.starterBody')}</p>
                 </div>
                 {uninstalledSlugs.length > 0 && (
                   <button
@@ -373,7 +377,9 @@ export default function CoursesPage() {
                     onClick={() => installMutation.mutate(uninstalledSlugs)}
                   >
                     <Download className="h-3.5 w-3.5" />{' '}
-                    {installMutation.isPending ? 'Installing…' : 'Install all 3 starter courses'}
+                    {installMutation.isPending
+                      ? t.t('cls.courses.installing')
+                      : t.t('cls.courses.installAll', { n: uninstalledSlugs.length })}
                   </button>
                 )}
               </div>
@@ -382,20 +388,19 @@ export default function CoursesPage() {
 
             <EmptyState
               icon={<BookOpen className="h-8 w-8" />}
-              title="Or build a custom course on any topic"
+              title={t.t('cls.courses.customTitle')}
               action={
                 <div className="flex flex-wrap justify-center gap-2">
                   <Link href="/courses/new" className="btn">
-                    <Sparkles className="h-4 w-4" /> Create with AI
+                    <Sparkles className="h-4 w-4" /> {t.t('cls.courses.createAi')}
                   </Link>
                   <Link href="/courses/new?mode=import" className="btn-ghost">
-                    <FileUp className="h-4 w-4" /> Import LHCF
+                    <FileUp className="h-4 w-4" /> {t.t('cls.courses.importLhcf')}
                   </Link>
                 </div>
               }
             >
-              Tell any AI what you want to learn — Learning HUB turns its answer into a full course
-              with lessons, exercises, projects and a certificate.
+              {t.t('cls.courses.customBody')}
             </EmptyState>
           </div>
         </MotionSurface>
@@ -404,16 +409,19 @@ export default function CoursesPage() {
       {active && (
         <MotionSurface id="courses.page" delayS={staggerDelay(1)}>
           <div className="bento">
-            <ContinueHero course={active} />
+            <ContinueHero course={active} t={t} />
             <CourseStatTile
-              label="Lessons done"
+              label={t.t('cls.courses.statDone')}
               value={(courses ?? []).reduce((n, c) => n + c.progress.completed, 0)}
-              detail="across every course"
+              detail={t.t('cls.courses.statDoneDetail')}
             />
             <CourseStatTile
-              label="In progress"
+              label={t.t('cls.courses.statProgress')}
               value={(courses ?? []).filter((c) => c.progress.completed > 0 && c.nextLesson).length}
-              detail={`of ${(courses ?? []).length} courses · ${(courses ?? []).filter((c) => c.certified).length} certified`}
+              detail={t.t('cls.courses.statProgressDetail', {
+                total: (courses ?? []).length,
+                certified: (courses ?? []).filter((c) => c.certified).length,
+              })}
             />
           </div>
         </MotionSurface>
@@ -454,18 +462,20 @@ export default function CoursesPage() {
 
       {courses && courses.length > 0 && (
         <p className="text-xs text-tertiary">
-          Looking for the skill tree and exam countdown? They live in{' '}
-          <Link href="/curriculum" className="underline underline-offset-2">
-            Skills &amp; exams
+          {t.t('cls.courses.skillsHint')}{' '}
+          <Link
+            href="/curriculum"
+            className="inline-flex items-center [@media(pointer:coarse)]:min-h-11 underline underline-offset-2"
+          >
+            {t.t('cls.courses.skillsLink')}
           </Link>
-          .
         </p>
       )}
 
       <Sheet
         open={starterOpen}
         onClose={() => setStarterOpen(false)}
-        title="Built-in Starter Course Library"
+        title={t.t('cls.courses.sheetTitle')}
         footer={
           uninstalledSlugs.length > 0 ? (
             <button
@@ -475,18 +485,14 @@ export default function CoursesPage() {
             >
               <Download className="h-4 w-4" />{' '}
               {installMutation.isPending
-                ? 'Installing…'
-                : `Install all (${uninstalledSlugs.length})`}
+                ? t.t('cls.courses.installing')
+                : t.t('cls.courses.installAllShort', { n: uninstalledSlugs.length })}
             </button>
           ) : undefined
         }
       >
         <div className="space-y-3">
-          <p className="text-xs text-faint">
-            Every starter course includes theory, worked examples, scheduled FSRS practice cards, a
-            project stage, and a final exam — plus curated learning-science quotes & Major/PAO
-            mnemonic tables.
-          </p>
+          <p className="text-xs text-faint">{t.t('cls.courses.sheetBody')}</p>
           {renderStarterGrid()}
         </div>
       </Sheet>

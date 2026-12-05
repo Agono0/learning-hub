@@ -60,7 +60,7 @@ export function NextSessionCard() {
       {isError && (
         <Callout tone="danger" className="mt-2">
           Could not work out the next session:{' '}
-          <bdi dir="auto">{writeFailureText(error, 'that change')}</bdi>.{' '}
+          <bdi dir="auto">{writeFailureText(error, 'failure.what.change')}</bdi>.{' '}
           <button type="button" className="underline" onClick={() => void refetch()}>
             Try again
           </button>

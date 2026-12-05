@@ -104,6 +104,7 @@ export * from './workspace-admin'
 
 export * from './pages'
 export * from './published-pages'
+export * from './exam-shuffle'
 export * from './workspaces'
 export * from './workspace-region'
 export * from './page-links'

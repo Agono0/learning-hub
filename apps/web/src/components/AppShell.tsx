@@ -20,7 +20,7 @@ import { SkipToNavigation } from './SkipToNavigation'
 import { usePathname, useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from '@/motion'
-import { ArrowLeft, Cloud, Home, Menu, RefreshCw, Search, Settings, X } from 'lucide-react'
+import { ArrowLeft, Cloud, Menu, RefreshCw, Search, Settings, X } from 'lucide-react'
 
 import { isShellFreeRoute } from '@learning-hub/core/print-route/shell'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -84,9 +84,15 @@ function Brand({ compact = false }: { compact?: boolean }) {
   const t = useShellT()
   return (
     <div className="flex items-center gap-2">
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-indigo-600 text-white">
-        <Home className="h-4 w-4" />
-      </span>
+      {/* The product mark: a clay tile that reads on the dark and the light header. */}
+      <img
+        src="/icon.svg"
+        alt=""
+        aria-hidden="true"
+        width={32}
+        height={32}
+        className="h-8 w-8 shrink-0"
+      />
       {!compact && (
         <div>
           <div className="text-sm font-bold leading-tight">Learning HUB</div>
@@ -751,7 +757,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return teardown
   }, [isPublicForm, isPaper])
 
-  if (isPublicForm || isPaper) return <>{children}</>
+  if (isPublicForm || isPaper) {
+    // The WebView's GPU preference is a device setting, not shell chrome: a public form or a
+    // sheet on paper opened on its own still gets the stored choice. Renders nothing.
+    return (
+      <>
+        <GpuAccelerationApplier />
+        {children}
+      </>
+    )
+  }
 
   return (
     <LiveAnnouncerProvider>

@@ -673,7 +673,7 @@ html.theme-e-ink .panel-solid {
      the muted label, not white. */
   .btn:disabled,
   .btn[aria-disabled='true'] {
-    opacity: 1;
+    opacity: var(--state-disabled-opacity);
     color: #fff;
     filter: grayscale(0.35) brightness(0.9);
     box-shadow: none;
@@ -689,7 +689,7 @@ html.theme-e-ink .panel-solid {
   .btn-danger[aria-disabled='true'],
   .btn-ghost[aria-disabled='true'] {
     opacity: 1;
-    color: var(--text-secondary);
+    color: var(--text-disabled);
     background: transparent;
     border-color: var(--hub-border);
     box-shadow: none;
@@ -773,6 +773,17 @@ html.theme-e-ink .panel-solid {
    plain numbers. */
 :root {
   --state-disabled-opacity: 0.5;
+  /* A QR code scans on contrast alone, so its ink and paper stay pure in every theme: these two are
+     the one pair that must not follow the palette. Named here so a scan of SVG colour literals
+     finds no bare hex value and the exception is visible where it is used. */
+  --qr-ink: #000;
+  --qr-paper: #fff;
+  /* The label of a disabled flat control. `--text-secondary` alone is not enough: measured from the
+     render harness, the disabled and enabled ghost labels were four levels apart in light and
+     identical in dark, so a disabled button read as a live one. Mixing the same token toward
+     transparent dims it against whatever surface it sits on, in both modes, and keeps the label
+     legible instead of hiding it. */
+  --text-disabled: color-mix(in oklab, var(--text-secondary) 55%, transparent);
   --state-hover-lift: -1px;
   --state-press-scale: 0.98;
   --focus-ring-width: 2px;
@@ -955,17 +966,20 @@ html.theme-e-ink .panel-solid {
   }
   /* A label that fits stays on one line; a label that does not wraps inside the button instead of
      spilling out of its card. This rule used to be `white-space: nowrap`, which stops a squeezed
-     button from breaking its text — so a long label (a teacher's name in a Remove action, an
+     button from breaking its text - so a long label (a teacher's name in a Remove action, an
      "Install all 3 starter courses") drew past the card edge and took the page's horizontal scroll
      with it: measured at 390, a 32-character name put 20px of sideways scroll on /courses/course.
-     No `whitespace-normal` utility could override it, because this block is unlayered and unlayered
-     CSS beats every utility. `text-wrap: balance` keeps a wrapped label from breaking one word off
-     on its own line. */
-  .btn,
-  .btn-ghost,
-  .btn-secondary {
-    white-space: normal;
-    text-wrap: balance;
+     It sits in the components layer, where the button family lives, because unlayered CSS beats
+     every utility: no `whitespace-normal` could override it. `text-wrap: balance` keeps a wrapped
+     label from breaking one word off on its own line. */
+  @layer components {
+    .btn,
+    .btn-ghost,
+    .btn-secondary {
+      white-space: normal;
+      text-wrap: balance;
+      overflow-wrap: break-word;
+    }
   }
   .panel:has(> table),
   .panel:has(> div > table) {

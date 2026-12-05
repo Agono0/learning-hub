@@ -887,7 +887,7 @@ export default function SettingsPage() {
           />
           {retention > 0.95 && (
             <p className="text-xs text-status-warning-text">
-              {t('settings.scheduler.retentionWarning')}
+              {t('settings.scheduler.retentionWarning', { high: 95, sweet: 90 })}
             </p>
           )}
           <Slider
@@ -1265,7 +1265,10 @@ export default function SettingsPage() {
                   {[
                     { id: 'daily_review', label: t('settings.reminders.kind.daily_review') },
                     { id: 'streak_saver', label: t('settings.reminders.kind.streak_saver') },
-                    { id: 'break_reminder', label: t('settings.reminders.kind.break_reminder') },
+                    {
+                      id: 'break_reminder',
+                      label: t('settings.reminders.kind.break_reminder', { minutes: 50 }),
+                    },
                     {
                       id: 'curriculum_nudge',
                       label: t('settings.reminders.kind.curriculum_nudge'),
@@ -1803,7 +1806,7 @@ function OnlineIdentitySection() {
       </AccordionTrigger>
       <AccordionContent>
         <div className="space-y-4 pt-3">
-          <p className="text-xs text-faint">{t('settings.online.intro')}</p>
+          <p className="text-xs text-faint">{t('settings.online.intro', { percent: 100 })}</p>
 
           <div className="space-y-3 pt-2">
             {/* Choose-one via ChipPicker (audit C6) — hints carry the mode copy. */}
