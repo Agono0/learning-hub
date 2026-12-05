@@ -133,6 +133,17 @@ try {
  * an empty state is not a render of the feature. `--seed-storage=<json file>` seeds localStorage from
  * a plain `{key: stringValue}` object before the bundle loads.
  */
+function apiScript(slug) {
+  // Per-page API fixtures: `seeds/<slug>.api.json` maps a request path to the reply its route
+  // would give. The stub transport already reads `globalThis.__sweepFixtures`; this publishes it,
+  // so a data-driven page can be rendered with its real blocks instead of an empty answer.
+  const auto = path.join(__dirname, 'seeds', `${slug}.api.json`)
+  if (!fs.existsSync(auto)) return ''
+  const api = JSON.parse(fs.readFileSync(auto, 'utf8'))
+  const payload = JSON.stringify(api).replace(/</g, '\\u003c')
+  return `    <script>window.__sweepFixtures = ${payload}</script>\n`
+}
+
 function seedScript(slug) {
   // `--seed-storage=<file>` wins; otherwise `seeds/<slug>.json` seeds its own page, so a baseline
   // run needs no per-page flags.
@@ -180,7 +191,7 @@ function writeHtml(slug, theme, params) {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${slug} ${theme}</title>
     <link rel="stylesheet" href="../../panel-sweep.css" />
-${seedScript(slug)}    <script>
+${seedScript(slug)}${apiScript(slug)}    <script>
       window.__SWEEP_PARAMS__ = ${JSON.stringify(params || {}).replace(/</g, '\\u003c')}
       window.__sweepFail = ${JSON.stringify((state && state.fail) || [])}
 ${batteryScript()}
