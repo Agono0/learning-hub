@@ -42,6 +42,7 @@ vi.mock('@/lib/pack-store', () => ({
 
 import { HubApiError } from '@/lib/transport'
 import { AudioPacksScreen } from '@/components/audio-packs/AudioPacksScreen'
+import { placeholders } from '../../../scripts/i18n-placeholders.mjs'
 
 const listing = {
   packId: 'rain-pack',
@@ -206,7 +207,7 @@ describe('the catalog for the sound pack screen', () => {
   })
 
   it('keeps the placeholders the same in Arabic, and writes Arabic', () => {
-    const names = (s: string) => [...s.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort()
+    const names = placeholders
     for (const key of Object.keys(en)) {
       expect(names(ar[key]!), key).toEqual(names(en[key]!))
       expect(ar[key], key).toMatch(/[\u0600-\u06FF]/)
