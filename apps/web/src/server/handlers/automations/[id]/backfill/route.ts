@@ -23,6 +23,8 @@ import {
 } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireRuleWorkspace } from '../../rule-guard'
+import type { Principal } from '@learning-hub/core/auth/index'
 import { l7Guard } from '../../../l7-errors'
 
 export const access = { public: false, scope: 'workspace-member' } as const
@@ -30,17 +32,19 @@ export const access = { public: false, scope: 'workspace-member' } as const
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 const postSchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
-function loadRule(id: string, workspaceId: string) {
+function loadRule(principal: Principal, id: string, workspaceId: string) {
+  // The rule's workspace matching the one named is not the same as the caller belonging to it.
+  requireRuleWorkspace(principal, workspaceId)
   const cur = automationsRepo.getRule(id)
   if (!cur || cur.workspaceId !== workspaceId) throw new ApiError(404, 'Rule not found')
   return cur
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { id } = await ctx.params
   const { workspaceId } = readQuery(req, querySchema)
-  const cur = loadRule(id, workspaceId)
+  const cur = loadRule(principal, id, workspaceId)
   const rule = toRule(cur)
   if (!canBackfill(rule)) return Response.json({ eligible: false as const })
   const plan = l7Guard(() => planRuleBackfill(cur))
@@ -55,10 +59,10 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
 })
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { id } = await ctx.params
   const body = await readJson(req, postSchema)
-  const cur = loadRule(id, body.workspaceId)
+  const cur = loadRule(principal, id, body.workspaceId)
   const rule = toRule(cur)
   if (!canBackfill(rule))
     throw new ApiError(422, 'Only a rule that fires on a form submission can backfill')
