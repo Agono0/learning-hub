@@ -20,11 +20,12 @@ export function LoadFailure({
   what: string
   onRetry?: () => void
 }) {
+  const { t } = useAppTranslator()
   const notice = loadFailureNotice(error, {
     what,
     online: typeof navigator === 'undefined' ? true : navigator.onLine,
+    t,
   })
-  const { t } = useAppTranslator()
   return (
     <Callout tone={notice.tone} title={notice.title}>
       <div className="flex flex-wrap items-center gap-2">
