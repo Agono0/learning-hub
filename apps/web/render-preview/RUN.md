@@ -81,6 +81,8 @@ document scrolls sideways, the width of each table, the frame's own `bg=` and `p
 preset's own probe, and any console or page error. It exits non-zero on a sideways scroll or a
 failed check, so a shot can gate a lane.
 
+A full-page screenshot is not a real viewport at its bottom: fixed chrome is painted at the viewport position while the page content is extended, so a long full-page PNG can place the fixed bottom bar over content even when a person can scroll that content clear of it. Check the actual viewport at maximum scroll before filing an overlap. For example, the course catalogue at 390×844 has document height 920px and max scrollY 76px; at that position the last card ends at y=731.6px and the fixed nav starts at y=787px, leaving 55.4px clearance. The full-page frame looked overlapped, but the viewport capture confirmed no obstruction.
+
 `bg=` and `panel=` are read back from the PNG the shot just wrote: `bg` is the most common pixel of
 the picture and `panel` the pixel at the centre of the first `.panel` box (no `.panel`, no `panel=`).
 They used to print `--hub-bg`/`--hub-panel`, which are tokens: `--hub-bg` resolves on `:root` in both
