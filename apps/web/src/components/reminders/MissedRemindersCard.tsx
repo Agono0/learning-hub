@@ -143,6 +143,8 @@ export function MissedRemindersCard() {
       if (payload?.plan) qc.setQueryData(KEY, payload)
       void qc.invalidateQueries({ queryKey: KEY })
     },
+    // The card's failed flag (dismiss.isError) is what tells the reader.
+    onError: () => undefined,
   })
 
   const plan = data?.plan

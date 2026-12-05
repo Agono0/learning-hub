@@ -100,6 +100,8 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
       setCopied(false)
       refresh()
     },
+    // The callout under the button (create.isError) is what tells the reader.
+    onError: () => undefined,
   })
 
   const withdraw = useMutation({
