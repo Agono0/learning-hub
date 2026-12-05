@@ -24,11 +24,12 @@ Returns: number Priority: P0 Depends on: DBS-050
 Rule: Code point count for text (not UTF-16 units) and item count for lists.
 Edge cases and acceptance: An emoji with a skin-tone modifier counts as 2 code points; document this and offer graphemes() for display length.
 
-### FN-004 [ ] `graphemes(text)`
+### FN-004 [x] `graphemes(text)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: User-perceived character count using Unicode extended grapheme clusters.
 Edge cases and acceptance: Arabic text with combining marks counts the base letter plus its marks as one.
+- **Baseline:** [x] `graphemes` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`, counting extended grapheme clusters through `Intl.Segmenter` with a combining-mark fallback; Arabic letter-plus-marks counts as one. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
 ### FN-005 [ ] `lower(text)`
 
@@ -60,11 +61,12 @@ Returns: text Priority: P0 Depends on: DBS-050
 Rule: Replaces every non-overlapping literal occurrence, left to right.
 Edge cases and acceptance: Replacing 'aa' in 'aaa' yields one replacement, leaving the last 'a'.
 
-### FN-010 [ ] `regexReplace(text, pattern, with)`
+### FN-010 [x] `regexReplace(text, pattern, with)`
 
 Returns: text Priority: P0 Depends on: DBS-050
 Rule: Replaces matches of an RE2-style pattern; capture groups are referenced as $1.
 Edge cases and acceptance: Patterns that need backtracking are rejected at save time, not at evaluation (ReDoS safety). Pattern length max 500.
+- **Baseline:** [x] `regexReplace` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`; it rejects a pattern over 500 characters, a backreference, a lookbehind or a quantified group, both when the property is saved (`assertFormulaSaveable` in `packages/core/src/databases/formula-bridge.ts`) and before matching, and supports `$1` groups. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
 ### FN-011 [ ] `test(text, pattern)`
 
@@ -78,17 +80,19 @@ Returns: boolean Priority: P0 Depends on: DBS-050
 Rule: Substring test for text, membership test for lists.
 Edge cases and acceptance: Case-sensitive. A containsIgnoreCase helper exists for text; Arabic letter variants (alef forms) are NOT folded unless normalizeAr() is applied first.
 
-### FN-013 [ ] `startsWith(text, prefix)`
+### FN-013 [x] `startsWith(text, prefix)`
 
 Returns: boolean Priority: P0 Depends on: DBS-050
 Rule: Prefix test, case-sensitive.
 Edge cases and acceptance: Empty prefix returns true.
+- **Baseline:** [x] `startsWith` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`, case sensitive and true for an empty prefix. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-014 [ ] `endsWith(text, suffix)`
+### FN-014 [x] `endsWith(text, suffix)`
 
 Returns: boolean Priority: P0 Depends on: DBS-050
 Rule: Suffix test, case-sensitive.
 Edge cases and acceptance: Empty suffix returns true.
+- **Baseline:** [x] `endsWith` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`, case sensitive and true for an empty suffix. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
 ### FN-015 [ ] `slice(text|list, start, end?)`
 
@@ -102,17 +106,19 @@ Returns: list<text> Priority: P0 Depends on: DBS-050
 Rule: Splits on a literal separator.
 Edge cases and acceptance: split('', ',') returns an empty list, not a list with ''.
 
-### FN-017 [ ] `repeat(text, n)`
+### FN-017 [x] `repeat(text, n)`
 
 Returns: text Priority: P0 Depends on: DBS-050
 Rule: Repeats n times; n capped at 1000 and result capped at 100,000 characters.
 Edge cases and acceptance: Exceeding the cap is an error, never silent truncation.
+- **Baseline:** [x] `repeat` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`: more than 1000 repetitions or more than 100,000 characters is a `#VALUE` error, never a truncated string. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-018 [ ] `padStart(text, length, pad)`
+### FN-018 [x] `padStart(text, length, pad)`
 
 Returns: text Priority: P0 Depends on: DBS-050
 Rule: Left-pads to length using the pad string.
 Edge cases and acceptance: pad='' is an error.
+- **Baseline:** [x] `padStart` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`; an empty pad string is a `#VALUE` error. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
 ### FN-019 [ ] `format(value, pattern)`
 
@@ -120,11 +126,12 @@ Returns: text Priority: P0 Depends on: DBS-050
 Rule: Formats numbers and dates with a pattern such as '0,0.00' or 'YYYY-MM-DD'.
 Edge cases and acceptance: The pattern language is documented in one table; unknown tokens are errors.
 
-### FN-020 [ ] `normalizeAr(text)`
+### FN-020 [x] `normalizeAr(text)`
 
 Returns: text Priority: P0 Depends on: DBS-050
 Rule: Arabic search normalization: unify alef forms, ya and alef maksura, ta marbuta and ha, strip tashkeel and tatweel, map Arabic-Indic digits to ASCII.
 Edge cases and acceptance: Used by search and by comparisons the user opts into. Idempotent.
+- **Baseline:** [x] `normalizeAr` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`: unifies alef, ya and ta marbuta, strips tashkeel and tatweel, maps Arabic-Indic digits to ASCII, and is idempotent. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
 ### FN-021 [ ] `toNumber(text)`
 
@@ -132,13 +139,14 @@ Returns: number Priority: P0 Depends on: DBS-050
 Rule: Parses decimal text including Arabic-Indic and Persian digits and the Arabic decimal separator.
 Edge cases and acceptance: '1,234.5' parses; '1.234,5' parses only when locale is given; non-numeric returns an error value, not 0.
 
-### FN-022 [ ] `slug(text)`
+### FN-022 [x] `slug(text)`
 
 Returns: text Priority: P0 Depends on: DBS-050
 Rule: Lowercase, ASCII where transliteration is defined, hyphen separated, keeps Arabic letters.
 Edge cases and acceptance: Used for page link anchors (BLK-023).
 
 ## Number functions
+- **Baseline:** [x] `slug` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`: lowercases, folds Latin accents through NFKD, hyphen separates and keeps Arabic letters. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
 ### FN-023 [ ] `abs(n)`
 
@@ -247,13 +255,14 @@ Returns: number Priority: P1 Depends on: DBS-050
 Rule: part/whole*100, null when whole is 0.
 Edge cases and acceptance: Avoids a division error in progress formulas.
 
-### FN-041 [ ] `random()`
+### FN-041 [x] `random()`
 
 Returns: number Priority: P1 Depends on: DBS-050
 Rule: A value in [0,1) re-evaluated only on user request.
 Edge cases and acceptance: Never recomputed on load, so a page does not change by itself; stored in the cell until refreshed.
 
 ## Date functions
+- **Baseline:** [x] `random` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts` and draws inside [0, 1) on each evaluation; keeping the value a cell shows until a refresh is the recompute cache (DBS-064), not the function. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
 ### FN-042 [ ] `now()`
 
@@ -267,11 +276,12 @@ Returns: date Priority: P1 Depends on: DBS-050
 Rule: The current local date in the workspace timezone.
 Edge cases and acceptance: Cairo has no fixed DST rule in some years; use IANA data, never fixed offsets.
 
-### FN-044 [ ] `date(y, m, d)`
+### FN-044 [x] `date(y, m, d)`
 
 Returns: date Priority: P1 Depends on: DBS-050
 Rule: Builds a date.
 Edge cases and acceptance: Invalid dates (Feb 30) are an error, not rolled over.
+- **Baseline:** [x] `date` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts` and builds a real calendar day: Feb 30 and April 31 are `#VALUE` errors, never rolled over. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
 ### FN-045 [ ] `year(d)`
 
@@ -335,24 +345,27 @@ Returns: date Priority: P1 Depends on: DBS-050
 Rule: Parses dates; without a pattern accepts ISO 8601 only.
 Edge cases and acceptance: Ambiguous 03/04/2026 is never guessed.
 
-### FN-056 [ ] `timestamp(d)`
+### FN-056 [x] `timestamp(d)`
 
 Returns: number Priority: P1 Depends on: DBS-050
 Rule: Milliseconds since epoch.
+- **Baseline:** [x] `timestamp` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`, returning epoch milliseconds. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-057 [ ] `daysUntil(d)`
+### FN-057 [x] `daysUntil(d)`
 
 Returns: number Priority: P1 Depends on: DBS-050
 Rule: Whole calendar days from today to d, negative if past.
 Edge cases and acceptance: Used by exam countdowns (LRN-003.2).
+- **Baseline:** [x] `daysUntil` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`, counting whole calendar days from today in the evaluation time zone. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-058 [ ] `hijri(d)`
+### FN-058 [~] `hijri(d)`
 
 Returns: record Priority: P1 Depends on: DBS-050
 Rule: Returns {year, month, day, monthName} in the Umm al-Qura calendar.
 Edge cases and acceptance: Fixed table range 1300-1600 AH; outside the table is an error.
 
 ## Logic and list functions
+- **Baseline:** [~] `hijri` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts` and reads the Umm al-Qura calendar through ICU, refusing a year outside 1300 to 1600 AH. The value model has no record type, so it returns the four fields as a list: year, month, day, month name. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
 ### FN-059 [ ] `if(cond, a, b)`
 
@@ -387,42 +400,49 @@ Returns: boolean Priority: P1 Depends on: DBS-050
 Rule: True for null, '', empty list.
 Edge cases and acceptance: 0 and false are not empty.
 
-### FN-065 [ ] `coalesce(a, b, ...)`
+### FN-065 [x] `coalesce(a, b, ...)`
 
 Returns: any Priority: P1 Depends on: DBS-050
 Rule: First non-empty argument.
+- **Baseline:** [x] `coalesce` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`: the first argument that is not null, not blank text and not an empty list, else null. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-066 [ ] `map(list, x => expr)`
+### FN-066 [x] `map(list, x => expr)`
 
 Returns: list Priority: P1 Depends on: DBS-050
 Rule: Transforms each item.
 Edge cases and acceptance: Lambda sees only its parameter and read-only row properties.
+- **Baseline:** [x] `map` was already implemented in the evaluator in `packages/core/src/databases/formula/evaluate.ts` and is now also in `REGISTRY` in `packages/core/src/databases/formula/functions.ts` so `hasFunction` and the editor catalogue see it; the lambda sees only its parameter and read-only row properties. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-067 [ ] `filter(list, x => cond)`
+### FN-067 [x] `filter(list, x => cond)`
 
 Returns: list Priority: P1 Depends on: DBS-050
 Rule: Keeps matching items.
+- **Baseline:** [x] `filter` was already implemented in the evaluator in `packages/core/src/databases/formula/evaluate.ts` and is now also in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-068 [ ] `find(list, x => cond)`
+### FN-068 [x] `find(list, x => cond)`
 
 Returns: any Priority: P1 Depends on: DBS-050
 Rule: First match or null.
+- **Baseline:** [x] `find` was already implemented in the evaluator in `packages/core/src/databases/formula/evaluate.ts` and is now also in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`, returning the first match or null. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-069 [ ] `some(list, x => cond)`
+### FN-069 [x] `some(list, x => cond)`
 
 Returns: boolean Priority: P1 Depends on: DBS-050
 Rule: True if any item matches.
+- **Baseline:** [x] `some` was already implemented in the evaluator in `packages/core/src/databases/formula/evaluate.ts` and is now also in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-070 [ ] `every(list, x => cond)`
+### FN-070 [x] `every(list, x => cond)`
 
 Returns: boolean Priority: P1 Depends on: DBS-050
 Rule: True if all items match; true for empty list.
+- **Baseline:** [x] `every` was already implemented in the evaluator in `packages/core/src/databases/formula/evaluate.ts` and is now also in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`, true for an empty list. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-071 [ ] `sort(list, x => key?)`
+### FN-071 [x] `sort(list, x => key?)`
 
 Returns: list Priority: P1 Depends on: DBS-050
 Rule: Stable ascending sort; keys compared by type.
 Edge cases and acceptance: Mixed types sort by type order: number, text, date, boolean, null last.
+- **Baseline:** [x] `sort` keeps its direction form and now also takes a key lambda, `sort(list, x => key)`, in `packages/core/src/databases/formula/evaluate.ts`: stable, keys compared by type through `compareValues`. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
 ### FN-072 [ ] `unique(list)`
 
@@ -451,23 +471,26 @@ Returns: any Priority: P1 Depends on: DBS-050
 Rule: Item at index; negative counts from the end.
 Edge cases and acceptance: Out-of-range returns null.
 
-### FN-077 [ ] `count(list)`
+### FN-077 [x] `count(list)`
 
 Returns: number Priority: P1 Depends on: DBS-050
 Rule: Number of items.
+- **Baseline:** [x] `count` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`, counting list items. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-078 [ ] `countIf(list, x => cond)`
+### FN-078 [x] `countIf(list, x => cond)`
 
 Returns: number Priority: P1 Depends on: DBS-050
 Rule: Items matching.
+- **Baseline:** [x] `countIf` runs in the evaluator in `packages/core/src/databases/formula/evaluate.ts` as a lambda over the list, and is registered in `packages/core/src/databases/formula/functions.ts`. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-079 [ ] `reduce(list, (acc, x) => expr, init)`
+### FN-079 [x] `reduce(list, (acc, x) => expr, init)`
 
 Returns: any Priority: P1 Depends on: DBS-050
 Rule: Fold with a step limit.
 Edge cases and acceptance: Step budget 100,000 per evaluation; over it is an error (DBS-063).
 
 ## Row and database functions
+- **Baseline:** [x] `reduce` runs in the evaluator in `packages/core/src/databases/formula/evaluate.ts` with a two-parameter lambda and the shared 100,000 step budget, so an expensive fold returns `#BUDGET` rather than hanging. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
 ### FN-080 [ ] `prop('Name')`
 
@@ -475,60 +498,70 @@ Returns: any Priority: P1 Depends on: DBS-050
 Rule: Reads a property of this row by name.
 Edge cases and acceptance: Renaming a property rewrites formulas that reference it (DBS-064).
 
-### FN-081 [ ] `id()`
+### FN-081 [x] `id()`
 
 Returns: text Priority: P1 Depends on: DBS-050
 Rule: The row's stable id.
+- **Baseline:** [x] `id` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`, reading the row id the evaluator passes in `RuntimeOptions.row`. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-082 [ ] `created()`
+### FN-082 [x] `created()`
 
 Returns: date-time Priority: P1 Depends on: DBS-050
 Rule: Row creation time.
+- **Baseline:** [x] `created` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`, reading the row creation time. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-083 [ ] `edited()`
+### FN-083 [x] `edited()`
 
 Returns: date-time Priority: P1 Depends on: DBS-050
 Rule: Last edit time of the row.
 Edge cases and acceptance: Does not change when only formula results change.
+- **Baseline:** [x] `edited` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`, reading the row edit time; a formula result changing does not touch it. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-084 [ ] `rel('Course')`
+### FN-084 [~] `rel('Course')`
 
 Returns: list<row> Priority: P1 Depends on: DBS-050
 Rule: Rows referenced through a relation property.
 Edge cases and acceptance: Missing target page (deleted) is skipped and counted in a hidden 'missing' number.
+- **Baseline:** [~] `rel` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts` and resolves through the relation resolver `localRelations` in `packages/core/src/databases/formula-bridge.ts`. Deleted targets are skipped; the hidden `missing` count the entry asks for is not exposed, and a row has no value type of its own, so the list holds row ids. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-085 [ ] `lookup(relation, 'Property')`
+### FN-085 [x] `lookup(relation, 'Property')`
 
 Returns: list Priority: P1 Depends on: DBS-050
 Rule: Reads a property from each related row.
+- **Baseline:** [x] `lookup` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`, reading a property by name from each related row through the same resolver. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-086 [ ] `rollup(relation, 'Property', fn)`
+### FN-086 [x] `rollup(relation, 'Property', fn)`
 
 Returns: any Priority: P1 Depends on: DBS-050
 Rule: Aggregates a related property with fn: sum, mean, count, min, max, earliest, latest, unique, percentChecked.
 Edge cases and acceptance: Rollups form a dependency graph; cycles are rejected at save time.
+- **Baseline:** [x] `rollup` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts` with sum, mean, count, min, max, earliest, latest, unique and percentChecked. Relation reads go through the resolver and read stored cells, so a rollup cannot form a cycle; `prop` cycles are still refused at save time by `detectCycles`. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-087 [ ] `link(page)`
+### FN-087 [~] `link(page)`
 
 Returns: page-ref Priority: P1 Depends on: DBS-050
 Rule: Makes a clickable page link value.
+- **Baseline:** [~] `link` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts` and returns the page as text. The value model has no page-ref kind, so a cell cannot render it as a clickable link yet. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-088 [ ] `url(text)`
+### FN-088 [x] `url(text)`
 
 Returns: url Priority: P1 Depends on: DBS-050
 Rule: Validates and returns a URL value.
 Edge cases and acceptance: Only http, https and mailto are valid.
+- **Baseline:** [x] `url` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts` and rejects anything but http, https and mailto as `#VALUE`; it returns the URL as text. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-089 [ ] `style(text, color?, weight?)`
+### FN-089 [~] `style(text, color?, weight?)`
 
 Returns: styled text Priority: P1 Depends on: DBS-050
 Rule: Renders text with limited styling for the cell.
 Edge cases and acceptance: No HTML; only theme tokens are accepted so dark mode stays readable.
+- **Baseline:** [~] `style` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts` and accepts only theme tokens (ten colours, four weights), rejecting a hex colour or an unknown weight. The value model carries no style, so it returns plain text and a cell does not yet render the colour or weight. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
-### FN-090 [ ] `bar(value, max)`
+### FN-090 [x] `bar(value, max)`
 
 Returns: visual Priority: P1 Depends on: DBS-050
 Rule: A progress bar cell.
 Edge cases and acceptance: Clamps between 0 and max; max=0 renders empty.
+- **Baseline:** [x] `bar` is in `REGISTRY` in `packages/core/src/databases/formula/functions.ts`, clamping between 0 and max and rendering an empty bar at max 0 as a ten-cell text bar. Covered by `packages/core/tests/database-formula-functions.test.ts`.
 
 Research inputs: `../research/coda-inventory-01-tables-formulas.md`, `../research/coda-inventory-02-automations-packs-pricing.md` and `../research/airtable-inventory-01-views-automations-interfaces.md`. A viewer-dependent filter is not row-level security, and a personal or locked view is not data isolation. Pack security docs were not retrieved, and pricing and quota are unsettled.

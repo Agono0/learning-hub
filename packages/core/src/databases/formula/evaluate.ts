@@ -29,10 +29,23 @@ import {
   type FormulaError,
   type FormulaNode,
   type FormulaProperty,
+  type FormulaRow,
   type FormulaType,
   type FormulaValue,
   type Position,
 } from './types'
+
+/** Functions whose second argument is a lambda; the evaluator runs them itself. */
+const LAMBDA_FUNCTIONS = new Set([
+  'map',
+  'filter',
+  'find',
+  'some',
+  'every',
+  'countif',
+  'reduce',
+  'sort',
+])
 
 const MAX_LIST_ITEMS = 10_000
 
@@ -51,6 +64,8 @@ function optionsOf(ctx: FormulaContext): RuntimeOptions {
     timeZone: ctx.timeZone || 'UTC',
     weekStart: ctx.weekStart ?? 'monday',
     locale: ctx.locale ?? 'en',
+    row: ctx.row,
+    relations: ctx.relations,
   }
 }
 
@@ -88,6 +103,56 @@ function dateFromCell(value: unknown): FormulaValue {
   return date
 }
 
+/**
+ * One stored cell as a formula value. Shared with the bridge's relation resolver
+ * so `lookup` reads a related row exactly as the row itself would (FN-085).
+ */
+export function storedCellValue(row: FormulaRow, property: FormulaProperty): FormulaValue {
+  if (property.type === 'title') return row.title
+  if (property.type === 'created_time') {
+    return { kind: 'date', start: new Date(row.createdAt).toISOString(), hasTime: true }
+  }
+  if (property.type === 'edited_time') {
+    return { kind: 'date', start: new Date(row.updatedAt).toISOString(), hasTime: true }
+  }
+  if (property.type === 'formula') return null
+  return storedValueOf(row.values[property.id] ?? null, property)
+}
+
+function storedValueOf(raw: unknown, property: FormulaProperty): FormulaValue {
+  if (raw === null || raw === undefined) return null
+  switch (property.type) {
+    case 'number':
+      return typeof raw === 'number' ? raw : Number.isFinite(Number(raw)) ? Number(raw) : null
+    case 'checkbox':
+      return raw === true
+    case 'select': {
+      const option = property.config?.options?.find((entry) => entry.id === raw)
+      return option ? option.label : String(raw)
+    }
+    case 'multi_select': {
+      const ids = Array.isArray(raw) ? raw : [raw]
+      return {
+        kind: 'list',
+        items: ids.map((id) => {
+          const option = property.config?.options?.find((entry) => entry.id === id)
+          return option ? option.label : String(id)
+        }),
+      }
+    }
+    case 'date':
+      return dateFromCell(raw)
+    default:
+      return typeof raw === 'string'
+        ? raw
+        : typeof raw === 'number'
+          ? raw
+          : typeof raw === 'boolean'
+            ? raw
+            : null
+  }
+}
+
 function cellOf(ctx: FormulaContext, property: FormulaProperty): FormulaValue {
   if (property.type === 'title') return ctx.row.title
   if (property.type === 'created_time') {
@@ -103,36 +168,7 @@ function cellOf(ctx: FormulaContext, property: FormulaProperty): FormulaValue {
     }
     return cached
   }
-  const raw = ctx.row.values[property.id] ?? null
-  if (raw === null || raw === undefined) return null
-  switch (property.type) {
-    case 'number':
-      return typeof raw === 'number' ? raw : Number.isFinite(Number(raw)) ? Number(raw) : null
-    case 'checkbox':
-      return raw === true
-    case 'select': {
-      const option = property.config?.options?.find((entry) => entry.id === raw)
-      return option ? option.label : String(raw)
-    }
-    case 'multi_select': {
-      const ids = Array.isArray(raw) ? raw : [raw]
-      const items = ids.map((id) => {
-        const option = property.config?.options?.find((entry) => entry.id === id)
-        return option ? option.label : String(id)
-      })
-      return { kind: 'list', items }
-    }
-    case 'date':
-      return dateFromCell(raw)
-    default:
-      return typeof raw === 'string'
-        ? raw
-        : typeof raw === 'number'
-          ? raw
-          : typeof raw === 'boolean'
-            ? raw
-            : null
-  }
+  return storedValueOf(ctx.row.values[property.id] ?? null, property)
 }
 
 function listOf(items: FormulaValue[]): FormulaValue {
@@ -187,7 +223,10 @@ class Evaluator {
         return this.state.scope.get(node.name) as FormulaValue
       }
       case 'lambda':
-        fail('type_error', 'A lambda is only valid as a function argument')
+        fail(
+          'type_error',
+          `The lambda ${node.params.join(', ')} => ... is only valid as a function argument`,
+        )
         break
       case 'unary':
         return this.evaluateUnary(node.op, this.evaluate(node.operand))
@@ -315,14 +354,10 @@ class Evaluator {
       return wants
     }
 
-    if (
-      name === 'map' ||
-      name === 'filter' ||
-      name === 'find' ||
-      name === 'some' ||
-      name === 'every'
-    ) {
-      return this.evaluateListLambda(name, node.args[0], node.args[1])
+    // sort(list, 'desc') is the direction form and still goes through the registry;
+    // only a lambda in the second position takes the key form (FN-071).
+    if (LAMBDA_FUNCTIONS.has(name) && node.args[1]?.kind === 'lambda') {
+      return this.evaluateListLambda(name, node.args[0], node.args[1], node.args[2])
     }
 
     const args = node.args.map((arg) => this.evaluate(arg))
@@ -332,53 +367,96 @@ class Evaluator {
   private evaluateMethod(node: Extract<FormulaNode, { kind: 'method' }>): FormulaValue {
     const receiver = this.evaluate(node.receiver)
     const name = node.name
-    if (
-      name === 'map' ||
-      name === 'filter' ||
-      name === 'find' ||
-      name === 'some' ||
-      name === 'every'
-    ) {
-      return this.evaluateListLambda(name, node.receiver, node.args[0])
+    if (LAMBDA_FUNCTIONS.has(name) && node.args[0]?.kind === 'lambda') {
+      return this.evaluateListLambda(name, node.receiver, node.args[0], node.args[1])
     }
     const args = node.args.map((arg) => this.evaluate(arg))
     return callFunction(name, [receiver, ...args], this.options)
   }
 
+  /**
+   * Runs a lambda over a list (FN-066 to FN-071, FN-078, FN-079).
+   *
+   * Parameters are bound in `state.scope` and restored afterwards, so a nested
+   * lambda that reuses a name shadows the outer one for its own body only.
+   */
   private evaluateListLambda(
     name: string,
     sourceNode: FormulaNode | undefined,
     lambdaNode: FormulaNode | undefined,
+    initialNode?: FormulaNode,
   ): FormulaValue {
     if (!sourceNode || !lambdaNode) fail('value_error', `${name} takes a list and a lambda`)
-    const source = toList(this.evaluate(sourceNode as FormulaNode))
     const lambda = lambdaNode as FormulaNode
-    if (lambda.kind !== 'lambda') fail('type_error', `${name} needs a lambda such as x => x + 1`)
+    if (lambda.kind !== 'lambda') {
+      fail('type_error', `${name} needs a lambda such as x => x + 1`)
+    }
+    const params = lambda.params
+    const arity = name === 'reduce' ? 2 : 1
+    if (params.length !== arity) {
+      fail(
+        'value_error',
+        arity === 2
+          ? `${name} needs a lambda with two parameters, for example (acc, x) => acc + x`
+          : `${name} needs a lambda with one parameter, for example x => x`,
+      )
+    }
+    if (name === 'reduce' && !initialNode) {
+      fail('value_error', 'reduce takes a list, a lambda and an initial value')
+    }
 
-    const run = (item: FormulaValue, index: number): FormulaValue => {
-      const previous = this.state.scope.get(lambda.param)
-      this.state.scope.set(lambda.param, item)
+    const source = toList(this.evaluate(sourceNode as FormulaNode))
+
+    const run = (values: FormulaValue[], body: () => FormulaValue): FormulaValue => {
+      const saved = params.map((param) => [param, this.state.scope.get(param)] as const)
+      params.forEach((param, index) => {
+        this.state.scope.set(param, values[index] ?? null)
+      })
       try {
-        void index
-        return this.evaluate(lambda.body)
+        return body()
       } finally {
-        if (previous === undefined) this.state.scope.delete(lambda.param)
-        else this.state.scope.set(lambda.param, previous)
+        for (const [param, previous] of saved) {
+          if (previous === undefined) this.state.scope.delete(param)
+          else this.state.scope.set(param, previous)
+        }
       }
     }
 
-    if (name === 'map') return listOf(source.map((item, index) => run(item, index)))
+    const call = (item: FormulaValue, index: number): FormulaValue => {
+      void index
+      return run([item], () => this.evaluate(lambda.body))
+    }
+
+    if (name === 'map') return listOf(source.map((item, index) => call(item, index)))
     if (name === 'filter') {
-      return listOf(source.filter((item, index) => toBoolean(run(item, index))))
+      return listOf(source.filter((item, index) => toBoolean(call(item, index))))
     }
     if (name === 'find') {
       for (const [index, item] of source.entries()) {
-        if (toBoolean(run(item, index))) return item
+        if (toBoolean(call(item, index))) return item
       }
       return null
     }
-    if (name === 'some') return source.some((item, index) => toBoolean(run(item, index)))
-    return source.every((item, index) => toBoolean(run(item, index)))
+    if (name === 'some') return source.some((item, index) => toBoolean(call(item, index)))
+    if (name === 'every') return source.every((item, index) => toBoolean(call(item, index)))
+    if (name === 'countif') {
+      return source.filter((item, index) => toBoolean(call(item, index))).length
+    }
+    if (name === 'reduce') {
+      let acc = this.evaluate(initialNode as FormulaNode)
+      for (const item of source) {
+        acc = run([acc, item], () => this.evaluate(lambda.body))
+      }
+      return acc
+    }
+
+    // sort(list, x => key): stable, keys compared by type (FN-071).
+    const keyed = source.map((item, index) => ({ item, index, key: call(item, index) }))
+    keyed.sort((a, b) => {
+      const delta = compareValues(a.key, b.key, this.options)
+      return delta !== 0 ? delta : a.index - b.index
+    })
+    return listOf(keyed.map((entry) => entry.item))
   }
 }
 
