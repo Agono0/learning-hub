@@ -17,7 +17,16 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Building2 } from 'lucide-react'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import type { MemberListEntry } from '@learning-hub/core/workspace'
-import { PageHeader, Button, Callout, SelectField, Skeleton, Tabs, EmptyState } from '@/ui'
+import {
+  PageHeader,
+  Button,
+  Callout,
+  SelectField,
+  Skeleton,
+  Tabs,
+  EmptyState,
+  TextField,
+} from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { ADMIN_TABS, type AdminTabKey, memberName } from '@/lib/workspace-admin-controller'
