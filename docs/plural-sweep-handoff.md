@@ -37,7 +37,9 @@ In the first run the share left alone was 1 of 31 (capture), 8 of 48 (l9), 2 of 
 
 **The `other` category at 100 and above.** In Arabic, `many` is 11 to 99 and `other` is 100, 101 and so on. Numerals from 11 to 99 take the noun in the accusative singular with tanwin ("11 درسًا"). From 100 up the noun is the genitive singular without it ("100 درس"). Giving `other` the same text as `many` renders "100 درسًا", which is wrong. This slipped into the l9 batch and was caught only by reading every string at 100. Write `other` explicitly. Drop the tanwin from the counted noun and from any adjective that agrees with it, and leave other tanwin in the sentence alone ("ويبقى السجل مقروءًا ٣٠ يومًا" keeps its own).
 
-**Selecting on a second variable.** If a message has two numbers, such as `{count}` of `{limit}`, or `{n}` of `{issued}`, and the plural block is on the second one, the ratchet still reports the first as a fixed form. The counted noun must be the one the selector variable governs. Restructure the sentence: `N مكانًا مشغولة من {limit}`, not `{count} من N مكانًا`. When one sentence has several real counts, give each its own block and join them.
+**Selecting on a second variable.** If a message has two numbers, such as `{count}` of `{limit}`, or `{n}` of `{issued}`, and the plural block is on the second one, the ratchet still reports the first as a fixed form. The counted noun must be the one the selector variable governs. Restructure the sentence: `N مكانًا مشغولة من {limit}`, not `{count} من N مكانًا`.
+
+**One sentence, several numbers: a block per number.** When a sentence carries several real counts, give each its own plural block and join them; never one block plus a bare numeral beside it. The shape is `{count, plural, ...} ({hidden, plural, ...})`, and `a16-capture-storage.ar.ts` is the reference. The English is often the tell, because it already branches on both ("{count} routes in the manifest, {matcher} plural routes"). Do not let a reviewer simplify two blocks back into one block and a numeral: the numeral is then frozen in a single Arabic form, which is the exact defect this sweep removes, and the ratchet cannot see it because it only checks `count`.
 
 ## 3. Lanes left, in the order to do them
 
@@ -57,7 +59,13 @@ Done so far: capture lanes (30 rewritten, 1 allowlisted), l9 (40 / 8), l7 forms 
 ## 4. Not this sweep's work
 
 - **Digit shaping.** Digits are inconsistent across the app: Latin on some screens (skill graph, review-ahead, reminders catch-up, aliases) and Arabic-Indic on others (translations report, diagnostics quality, the platform update panel). Some of this is pinned by tests. It is one product decision for the whole app. Do not change digits while fixing plurals, even where a string mixes them.
-- **Duration-argument keys.** Roughly 180 messages count `minutes`, `days`, `hours` and similar. The ratchet ignores them by design (`COUNT_ARGS` above), so they are not in the baseline and the ratchet cannot protect them. They are real defects ("{minutes} دقيقة" is wrong at 2 and at 3 to 10). A few that use `n` were caught and fixed in the first run. Closing the gap means widening `COUNT_ARGS` and baselining the result, which is its own change with its own review. Do not widen it inside a lane commit.
+- **Duration-argument keys.** About 212 messages count `minutes`, `days`, `hours` and similar. The ratchet ignores them by design (`COUNT_ARGS` above), so they are not in the baseline and the ratchet cannot protect them. They are real defects ("{minutes} دقيقة" is wrong at 2 and at 3 to 10). The durations branch rewrote 146 and allowlisted 66 with a reason each; `DURATION_SWEPT` in `packages/core/tests/plural-sweep-ar.test.ts` pins the rewritten ones at every category. Widening `COUNT_ARGS` to cover them is still its own change with its own review; do not widen it inside a lane commit.
+
+  Duration rules, learned on that branch:
+
+  - A span takes the same six categories as a count, and the dual takes the **accusative/genitive** form (`بعد يومين`, `يعمل ساعتين`, `احذف دقيقتين`) where the span is an adverbial or an object, and the **nominative** (`يتبقى دقيقتان`, `الوقت المستغرق: دقيقتان`) where it is a subject or a label. Read the sentence, not the argument name.
+  - `zero` renders as the singular with the digit (`0 دقيقة`), which is what CLDR does for a unit. Do not write "لا دقائق" inside a span.
+  - The unit word belongs inside the block. Never leave the old unit after it (`{block}ًا`), which is what a pattern that tries `يوم` before `يومًا` produces.
 
 ## 5. The decision that is the owner's
 
