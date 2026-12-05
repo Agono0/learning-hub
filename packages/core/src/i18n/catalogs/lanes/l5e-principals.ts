@@ -22,7 +22,7 @@ export const en: Record<string, string> = {
   'principal.email.label': 'Email address',
   'principal.email.help': 'Changing it keeps your history. The new address starts unverified.',
   'principal.email.save': 'Save email',
-  'principal.save.failed': 'Couldn\'t save that. Try again.',
+  'principal.save.failed': "Couldn't save that. Try again.",
   'principal.email.unverified': 'Unverified',
   // States (PRM-108).
   'principal.state.pending': 'Pending',
@@ -69,6 +69,19 @@ export const en: Record<string, string> = {
   'principals.remove.cancel': 'Cancel',
   'principals.role.self': 'Change my role',
   'principals.role.readOnly': 'Above your role, read only',
+  'principals.usage.count': '{used}',
+  'principals.workspace': 'Workspace',
+  'principals.workspace.named': 'Managing {name}',
+  'principals.refused.ownerOnly': 'Only the workspace owner can manage members.',
+  'principals.refused.capability': 'Your role does not include managing members.',
+  'principals.role.failed': 'The role was not changed. Try again.',
+  'principals.role.saved': 'Role changed to {role}',
+  'principals.role.confirm.title': 'Change {name} to {role}?',
+  'principals.role.confirm.body':
+    'Their access changes at once, in every open tab. You can change it back from this page.',
+  'principals.role.confirm.ok': 'Change role',
+  'principals.state.failed': 'That change did not go through. Try again.',
+  'principals.remove.failed': 'The member was not removed. Try again.',
   'principals.empty': 'No members yet',
   // Access changes (PRM-102).
   'access.downgrade.toast': 'Your role changed to {role}',
