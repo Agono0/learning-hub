@@ -1,4 +1,4 @@
-import { highlightSegments } from '@learning-hub/core'
+import { highlightSegments } from '@learning-hub/core/commands/fuzzy'
 
 /** Render `text` with matched characters emphasised (used by the switcher and palette). */
 export function Highlight({ text, indices }: { text: string; indices: readonly number[] }) {

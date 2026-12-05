@@ -32,15 +32,7 @@
  */
 
 import { z } from 'zod'
-import {
-  CALIBRATED_CURIOSITY_MYSTERIES,
-  calculateLoewensteinEpistemicTension,
-  calculateMemoryFacilitationMultiplier,
-  evaluateEpistemicDriveStatus,
-  InformationGapSession,
-  type CuriosityGapMystery,
-  type CuriosityMetrics,
-} from '@learning-hub/core'
+import { CALIBRATED_CURIOSITY_MYSTERIES, calculateLoewensteinEpistemicTension, calculateMemoryFacilitationMultiplier, evaluateEpistemicDriveStatus, InformationGapSession, type CuriosityGapMystery, type CuriosityMetrics } from '@learning-hub/core/curiosity/information-gap-engine'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

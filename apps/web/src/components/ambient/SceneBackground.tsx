@@ -18,7 +18,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createRandom } from '@learning-hub/core/audio/prng'
-import type { SceneBackground } from '@learning-hub/core'
+import { type SceneBackground } from '@learning-hub/core/ambient/scene'
 import { resolvePresetParams } from '@learning-hub/core/ambient/generated-presets'
 import { transitionPlan } from '@learning-hub/core/motion/transitions'
 import { useStillness } from '@/motion/capability'

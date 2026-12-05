@@ -40,7 +40,7 @@ import {
   type SearchPageState,
 } from '@/lib/scoped-search'
 import { staggerDelay } from '@/lib/motion'
-import type { createTranslator } from '@learning-hub/core'
+import { type createTranslator } from '@learning-hub/core/i18n'
 import { useStoredSetting } from '@/lib/settings-store'
 import { JournalSearchNotice } from '@/components/JournalSearchNotice'
 import { useAppTranslator } from '@/lib/use-app-translator'

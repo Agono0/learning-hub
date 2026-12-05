@@ -8,13 +8,7 @@
  * scene was deleted.
  */
 import { z } from 'zod'
-import {
-  SCENE_SLOTS,
-  resolveSceneForSlotAtMinute,
-  slotBoundariesValid,
-  slotForMinute,
-  type SlotBoundaries,
-} from '@learning-hub/core'
+import { SCENE_SLOTS, resolveSceneForSlotAtMinute, slotBoundariesValid, slotForMinute, type SlotBoundaries } from '@learning-hub/core/ambient/scene-catalog'
 import {
   listSceneSlotBoundaries,
   listSceneSlots,

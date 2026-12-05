@@ -15,7 +15,7 @@ import {
 import { Button, Panel, Badge } from '@/ui'
 import { EpistemicNetworkHUD } from '@/ui/EpistemicNetworkHUD'
 import { apiGet, apiSend } from '@/lib/transport'
-import type { EpistemicDiscourseModel, DiscourseUtterance } from '@learning-hub/core'
+import { type EpistemicDiscourseModel, type DiscourseUtterance } from '@learning-hub/core/epistemic/ena-engine'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**

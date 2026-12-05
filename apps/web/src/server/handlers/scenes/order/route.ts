@@ -6,7 +6,7 @@
  * routes resolve the owner from the session.
  */
 import { z } from 'zod'
-import { SCENE_LIMITS, canAddScene, orderScenes } from '@learning-hub/core'
+import { SCENE_LIMITS, canAddScene, orderScenes } from '@learning-hub/core/ambient/scene-catalog'
 import { listScenes, moveSceneTo, setSceneOrder } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

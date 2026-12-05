@@ -9,7 +9,7 @@
 import React from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { NEUTRAL_PRINT_SET, PRINT_INHERIT_NOTE } from '@learning-hub/core/design-tokens/print'
 import { PrintSetPanel, type PrintSetFacts } from '../../src/components/marketplace/PrintSetPanel'
 

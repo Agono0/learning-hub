@@ -9,7 +9,7 @@
  * changes what the badge and the plan do while it covers today.
  */
 import React, { useState } from 'react'
-import type { PlanWindow } from '@learning-hub/core'
+import { type PlanWindow } from '@learning-hub/core/planner/windows'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   dropWindow,

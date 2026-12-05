@@ -9,7 +9,7 @@
 import React from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { DEVICE_STATE_KEYS } from '@learning-hub/core/design-systems/export-meta'
 import { ExportMetaPanel, type ExportFacts } from '../../src/components/marketplace/ExportMetaPanel'
 
