@@ -12,7 +12,11 @@ import { ownerActorId } from './principal'
 
 export function seatWorkspace(id: string): void {
   const db = getDb()
-  const existing = db.select({ id: workspaces.id }).from(workspaces).where(eq(workspaces.id, id)).get()
+  const existing = db
+    .select({ id: workspaces.id })
+    .from(workspaces)
+    .where(eq(workspaces.id, id))
+    .get()
   if (existing) return
   db.insert(workspaces)
     .values({ id, name: id, slug: id, createdBy: ownerActorId(), createdWith: {} })
