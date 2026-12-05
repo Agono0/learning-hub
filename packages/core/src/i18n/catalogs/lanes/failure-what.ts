@@ -106,4 +106,5 @@ export const en: Record<string, string> = {
   'failure.what.consistency': 'your consistency data',
   'failure.what.analytics': 'your analytics',
   'failure.what.deckList': 'your decks',
+  'failure.what.oralAnswers': 'your oral answers',
 }
