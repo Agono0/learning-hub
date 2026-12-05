@@ -286,7 +286,18 @@ function writeNote(workspaceId: string, courseId: string, note: Note, db: Learni
     .values(values)
     .onConflictDoUpdate({
       target: [courseFeedbackNotes.workspaceId, courseFeedbackNotes.id],
-      set: values,
+      // A repeated client id is the same note, so an edit may change its words, its kind, its state
+      // and its read time. The columns that say whose note it is stay out of the update: a retry that
+      // arrives with another course, unit or learner cannot move the note into another course's inbox
+      // or hand it to someone else. The row it lands on keeps the course it was first stored under.
+      set: {
+        kind: values.kind,
+        body: values.body,
+        state: values.state,
+        at: values.at,
+        shareName: values.shareName,
+        readAt: values.readAt,
+      },
     })
     .run()
 }
@@ -469,7 +480,16 @@ function writeIssue(
     .values(values)
     .onConflictDoUpdate({
       target: [courseFeedbackIssues.workspaceId, courseFeedbackIssues.id],
-      set: values,
+      // Same rule as a note: an issue keeps the course and unit it was opened on, and only its
+      // contents move, so a replayed write can never file it under another course.
+      set: {
+        kind: values.kind,
+        edition: values.edition,
+        noteIds: values.noteIds,
+        state: values.state,
+        reason: values.reason,
+        at: values.at,
+      },
     })
     .run()
   return issue

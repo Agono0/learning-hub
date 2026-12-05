@@ -309,3 +309,46 @@ describe('LMS-219 reporting a wrong marked answer', () => {
     expect(pendingOutcomeReports(ws, 'learner-1', db)).toEqual([])
   })
 })
+
+describe('a repeated client id is one note, and cannot move it (LMS-216)', () => {
+  it('keeps the stored course, unit and learner while still taking the edit', () => {
+    const first = {
+      workspaceId: ws,
+      courseId: course,
+      id: 'n9',
+      unitId: 'unit-1',
+      edition,
+      learnerId: 'learner-1',
+      kind: 'unclear' as const,
+      body: 'The second paragraph is unclear.',
+      at: 1000,
+    }
+    addCourseFeedbackNote(first, db)
+    // The same client id arrives again from another course, unit and learner: it is the same note.
+    addCourseFeedbackNote(
+      {
+        ...first,
+        courseId: 'c2',
+        unitId: 'unit-2',
+        edition: 'e2',
+        learnerId: 'learner-2',
+        kind: 'error',
+        body: 'Edited: the answer is wrong.',
+        at: 2000,
+      },
+      db,
+    )
+    const mine = listCourseFeedback(ws, { courseId: course }, db)
+    expect(mine.map((n) => n.id)).toEqual(['n9'])
+    const stored = mine[0]!
+    expect(stored.unitId).toBe('unit-1')
+    expect(stored.learnerId).toBe('learner-1')
+    expect(stored.edition).toBe(edition)
+    // The words, the kind and the time of the note itself still move.
+    expect(stored.body).toBe('Edited: the answer is wrong.')
+    expect(stored.kind).toBe('error')
+    expect(stored.at).toBe(2000)
+    // Nothing was filed under the course the retry named.
+    expect(listCourseFeedback(ws, { courseId: 'c2' }, db)).toEqual([])
+  })
+})

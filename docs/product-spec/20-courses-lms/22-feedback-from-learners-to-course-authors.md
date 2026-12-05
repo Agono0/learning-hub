@@ -157,7 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The rules above each have a test.
 - **Test plan:** a duplicate-send test; a restart test; a refusal test..
 - **Sources:** LMS-216.
-- **Baseline:** `[~]` `feedback-queue.ts` (client id, edit, withdraw, refusal return, 30-day flag, restart round-trip) and the idempotent server write are built and tested; the panel keeps the queue in local storage and has not been driven in a browser or across a real restart.
+- **Baseline:** `[~]` `feedback-queue.ts` (client id, edit, withdraw, refusal return, 30-day flag, restart round-trip) and the idempotent server write are built and tested; the panel keeps the queue in local storage and has not been driven in a browser or across a real restart. The stored write also keeps the note's course, unit, learner and edition fixed when the same client id arrives again: a retry may edit the words, the kind, the state and the read time, but it cannot move the note into another course's inbox or hand it to another learner, and a test asserts that and fails when the guard is removed.
 - **Arabic and RTL:** Pending markers are text, not colour alone.
 
 ### LMS-222 What an author sees about a unit's confusion
