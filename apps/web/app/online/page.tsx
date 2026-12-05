@@ -1049,12 +1049,14 @@ function CommunityLibrarySection() {
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
                     <Badge tone={item.type === 'deck' ? 'accent' : 'success'}>
-                      {item.type === 'deck' ? 'Deck' : 'Course'}
+                      {item.type === 'deck'
+                        ? t('online.hub.library.panel.type.deck')
+                        : t('online.hub.library.panel.type.course')}
                     </Badge>
-                    <Badge tone="neutral">{licenceLabel(item.license)}</Badge>
+                    <Badge tone="neutral">{licenceLabel(item.license, t)}</Badge>
                   </span>
                   <span className="flex items-center gap-1 text-xs text-tertiary">
-                    By{' '}
+                    {t('online.hub.library.panel.by')}{' '}
                     <OnlineIdentityLabel
                       alias={item.author}
                       verified={item.authorVerified}
