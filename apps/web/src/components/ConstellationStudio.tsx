@@ -903,10 +903,12 @@ export function ConstellationStudio({
         <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-t border-white/5 bg-slate-950/80 px-6 py-3 text-xs text-tertiary">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-sky-400" /> Mastered (&gt;80%)
+              <span className="h-2 w-2 rounded-full bg-sky-400" />{' '}
+              {t('s4m.chrome.masteredBand', { threshold: 80 })}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" /> Learning (60-80%)
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />{' '}
+              {t('s4m.chrome.learningBand', { low: 60, high: 80 })}
             </span>
             <span className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-rose-400" />{' '}

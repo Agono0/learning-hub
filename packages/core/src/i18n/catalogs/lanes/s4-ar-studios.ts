@@ -879,4 +879,6 @@ export const en: Record<string, string> = {
   's4m.chrome.falseAnalogyDecoy': 'False Analogy Decoy',
   's4m.chrome.fsrsReviewDeck': 'FSRS Analogical Generalization Review Deck',
   's4m.chrome.gentnerPreservation': 'Gentner Higher-Order Predicate Preservation',
+  's4m.chrome.masteredBand': 'Mastered (> {threshold}%)',
+  's4m.chrome.learningBand': 'Learning ({low}-{high}%)',
 }

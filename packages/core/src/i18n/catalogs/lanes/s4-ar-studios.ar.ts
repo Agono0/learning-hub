@@ -878,4 +878,6 @@ export const ar: Record<string, string> = {
   's4m.chrome.falseAnalogyDecoy': 'طُعم التناظر الزائف',
   's4m.chrome.fsrsReviewDeck': 'حزمة مراجعة التعميم التناظري FSRS',
   's4m.chrome.gentnerPreservation': 'حفظ المحمولات عالية الرتبة عند جنتنر',
+  's4m.chrome.masteredBand': 'متقَن (> {threshold}٪)',
+  's4m.chrome.learningBand': 'قيد التعلم ({low}-{high}٪)',
 }
