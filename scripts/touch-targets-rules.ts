@@ -14,7 +14,11 @@ import { COARSE_TARGET_PX, WCAG_MIN_TARGET_PX } from '../packages/core/src/touch
 
 const CONTROL_TAGS = ['button', 'a', 'Link', 'summary', 'IconButton']
 
-export type TouchFindingKind = 'below-wcag-minimum' | 'below-coarse-target'
+export type TouchFindingKind =
+  | 'below-wcag-minimum'
+  | 'below-coarse-target'
+  /** A native checkbox or radio with no size of its own and no wrapping `<label>` to widen its hit box. */
+  | 'native-input-unwrapped'
 
 export interface TouchFinding {
   /** 1-based line of the opening tag. */
@@ -195,6 +199,53 @@ export function findSmallTouchTargets(source: string): TouchFinding[] {
         token: smallest.token,
       })
     }
+  }
+  findings.push(...findUnwrappedNativeInputs(source))
+  return findings.sort((a, b) => a.line - b.line)
+}
+
+/** Classes that mean the native input is drawn by something else, so its own box is not the target. */
+const CUSTOM_DRAWN = /^(sr-only|hidden|appearance-none|opacity-0|peer)$/
+
+/**
+ * Native `<input type="checkbox|radio">` that no wrapping `<label>` widens and no class sizes.
+ *
+ * The browser draws these at about 13px, below the 24px WCAG floor. A label around the input makes
+ * the whole label text the hit box, so a wrapped input is fine; a sibling `htmlFor` label is not
+ * counted, because the two are not one box. An input with an `h-*`/`w-*` of its own is judged by
+ * the same rules as any other control (`classTargetSize`), and one drawn by a sibling (`sr-only`,
+ * `peer`, `appearance-none`) is not the target. Source-text only: it reads whether the nearest
+ * `<label>` opened before the input is still open, so it can be wrong for a label built far from
+ * the input; the count is a candidate list, not a measurement.
+ */
+export function findUnwrappedNativeInputs(source: string): TouchFinding[] {
+  const findings: TouchFinding[] = []
+  const open = /<input(?=[\s>/])/g
+  let m: RegExpExecArray | null
+  while ((m = open.exec(source))) {
+    const end = tagEnd(source, m.index + m[0].length)
+    if (end < 0) continue
+    const tag = source.slice(m.index, end + 1)
+    if (!/\btype=(?:"|'|\{['"`])?(checkbox|radio)\b/.test(tag)) continue
+    const classes = stringLiterals(tag)
+      .flatMap((v) => v.split(/\s+/))
+      .filter(Boolean)
+    if (classes.some((c) => CUSTOM_DRAWN.test(c))) continue
+    const before = source.slice(0, m.index)
+    const labelsOpen = (before.match(/<label(?=[\s>])/g) ?? []).length
+    const labelsClosed = (before.match(/<\/label>/g) ?? []).length
+    if (labelsOpen > labelsClosed) continue
+    const { fine } = classTargetSize(classes)
+    const dims = [fine.h, fine.w].filter((d): d is Dim => !!d)
+    if (dims.length > 0 && Math.min(...dims.map((d) => d.px)) >= WCAG_MIN_TARGET_PX) continue
+    const smallest = dims.length ? dims.reduce((a, b) => (b.px < a.px ? b : a)) : null
+    findings.push({
+      line: before.split('\n').length,
+      tag: 'input',
+      kind: 'native-input-unwrapped',
+      px: smallest?.px ?? 13,
+      token: smallest?.token ?? 'native-default',
+    })
   }
   return findings
 }

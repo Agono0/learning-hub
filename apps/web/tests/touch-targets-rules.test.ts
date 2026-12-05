@@ -14,7 +14,10 @@ import { readFileSync } from 'node:fs'
 import { dirname, join, resolve as pathResolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { findSmallTouchTargets } from '../../../scripts/touch-targets-rules'
+import {
+  findSmallTouchTargets,
+  findUnwrappedNativeInputs,
+} from '../../../scripts/touch-targets-rules'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const REVIEW_PAGE = pathResolve(here, '../app/review/page.tsx')
@@ -43,5 +46,61 @@ describe('touch target parser', () => {
         '<button className="h-6 w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">x</button>',
       ),
     ).toEqual([])
+  })
+})
+
+describe('native checkbox and radio inputs (#3931)', () => {
+  it('flags a bare checkbox and a bare radio at the 13px browser default', () => {
+    expect(findUnwrappedNativeInputs('<input type="checkbox" checked={on} />')).toEqual([
+      { line: 1, tag: 'input', kind: 'native-input-unwrapped', px: 13, token: 'native-default' },
+    ])
+    expect(findUnwrappedNativeInputs('<input type=\'radio\' name="a" />')).toHaveLength(1)
+  })
+
+  it('clears an input inside a label, which makes the whole label the hit box', () => {
+    expect(
+      findUnwrappedNativeInputs(
+        '<label className="flex"><input type="checkbox" /> Remember</label>',
+      ),
+    ).toEqual([])
+  })
+
+  it('does not treat a closed label earlier in the file as wrapping a later input', () => {
+    const src = '<label>One <input type="checkbox" /></label>\n<input type="checkbox" />'
+    expect(findUnwrappedNativeInputs(src)).toEqual([
+      { line: 2, tag: 'input', kind: 'native-input-unwrapped', px: 13, token: 'native-default' },
+    ])
+  })
+
+  it('does not count a sibling htmlFor label as a wrapper', () => {
+    expect(
+      findUnwrappedNativeInputs('<input id="a" type="checkbox" /><label htmlFor="a">A</label>'),
+    ).toHaveLength(1)
+  })
+
+  it('reports an explicit small box and clears one at or above 24px', () => {
+    expect(
+      findUnwrappedNativeInputs('<input type="checkbox" className="h-4 w-4" />')[0],
+    ).toMatchObject({
+      px: 16,
+      token: 'h-4',
+    })
+    expect(findUnwrappedNativeInputs('<input type="checkbox" className="h-6 w-6" />')).toEqual([])
+  })
+
+  it('skips an input another element draws, and non-checkbox inputs', () => {
+    expect(findUnwrappedNativeInputs('<input type="checkbox" className="peer sr-only" />')).toEqual(
+      [],
+    )
+    expect(findUnwrappedNativeInputs('<input type="text" />')).toEqual([])
+    expect(findUnwrappedNativeInputs('<input />')).toEqual([])
+  })
+
+  it('findSmallTouchTargets includes them, in line order', () => {
+    const src = '<input type="checkbox" />\n<button className="h-3 w-3">x</button>'
+    expect(findSmallTouchTargets(src).map((f) => f.kind)).toEqual([
+      'native-input-unwrapped',
+      'below-wcag-minimum',
+    ])
   })
 })
