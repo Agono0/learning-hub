@@ -14,6 +14,7 @@ import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useStoredSetting } from '@/lib/settings-store'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import {
   ArrowRight,
   Battery,
@@ -272,6 +273,23 @@ const GRADES: { grade: Grade; labelKey: string; color: string }[] = [
 ]
 
 /** Front/prompt text of a card (voice review + the corrections restudy list). */
+/**
+ * The card's format label, keyed. The lane already carried these ten keys and nothing read them, so
+ * the card's metadata band showed the raw format id in every language.
+ */
+const REVIEW_FORMAT_KEYS: Record<string, string> = {
+  basic: 'l7.review.format.basic',
+  cloze: 'l7.review.format.cloze',
+  mcq: 'l7.review.format.mcq',
+  typein: 'l7.review.format.typein',
+  occlusion: 'l7.review.format.occlusion',
+  sketch: 'l7.review.format.sketch',
+  proof_step: 'l7.review.format.proof_step',
+  grammar: 'l7.review.format.grammar',
+  matching: 'l7.review.format.matching',
+  exercise: 'l7.review.format.exercise',
+}
+
 function getCardVoicePrompt(card: { content: CardContent; reps?: number }): string {
   const prompt = pickCardPrompt(card)
   if (prompt.text) return prompt.text
@@ -318,6 +336,9 @@ function useT() {
 
 function ReviewPageInner() {
   const locale = useStoredSetting<string>('language.locale')
+  // Digits come from the stored preference, like every other number on the screen: `toFixed` would
+  // print Latin digits even when the reader chose Arabic-Indic.
+  const numerals = useStoredSetting<string>('language.numerals')
   const { t } = useAppTranslator(locale)
   const qc = useQueryClient()
   // ?courseId=<id> → mixed practice across the whole course (auto-starts)
@@ -1757,15 +1778,24 @@ function ReviewPageInner() {
           transition={{ duration: duration.micro / 1000, ease: moveEase }}
         >
           <div className="panel min-h-[280px] space-y-4">
-            <div className="flex gap-2 text-xs uppercase tracking-widest text-tertiary">
+            <div className="flex flex-wrap gap-2 text-xs uppercase tracking-widest text-tertiary">
               <span className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
-                {current.type}
+                {REVIEW_FORMAT_KEYS[current.type]
+                  ? t(REVIEW_FORMAT_KEYS[current.type])
+                  : current.type}
               </span>
               <span className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
-                reps {current.reps}
+                {t('l7.review.meta.reps', { count: current.reps })}
               </span>
               <span className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
-                stability {current.stability.toFixed(1)}d
+                {t('l7.review.meta.stability', {
+                  days: formatNumber(
+                    current.stability,
+                    locale,
+                    { maximumFractionDigits: 1 },
+                    numerals,
+                  ),
+                })}
               </span>
             </div>
 
@@ -1901,6 +1931,7 @@ function ReviewPageInner() {
                       )}
                       <Button
                         variant={oralListening ? 'danger' : 'ghost'}
+                        className="min-h-11 min-w-11"
                         onClick={() => void handleOralRecall()}
                         title={t('l7.review.oral.title')}
                       >
@@ -1966,7 +1997,7 @@ function ReviewPageInner() {
                     onClick={() => setKeyReferenceOpen(true)}
                     aria-label={keys.t('l6.reviewKeys.open')}
                     title={keys.t('l6.reviewKeys.open')}
-                    className="rounded-md border border-subtle px-1.5 py-0.5 font-mono text-xs text-tertiary transition hover:text-ac-text"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-subtle px-1.5 py-0.5 font-mono text-xs text-tertiary transition hover:text-ac-text"
                   >
                     ?
                   </button>
@@ -2004,7 +2035,7 @@ function ReviewPageInner() {
                       className="flex items-center gap-1.5 text-xs text-indigo-400 hover:text-indigo-300"
                       title={t('l7.review.ladder.title')}
                     >
-                      <Sparkles className="h-3.5 w-3.5" /> Generation Practice
+                      <Sparkles className="h-3.5 w-3.5" /> {t('l7.review.generationPractice')}
                     </Button>
                   )}
                 </div>
@@ -2394,7 +2425,7 @@ function CardFront(props: {
           {isSpeechAvailable() && (
             <Button
               variant="ghost"
-              className="shrink-0 border p-2"
+              className="min-h-11 min-w-11 shrink-0 border p-2"
               aria-label={t('l7.review.readAloud.aria')}
               title={t('l7.review.readAloud')}
               onClick={() => speak(plainMathText(front))}
