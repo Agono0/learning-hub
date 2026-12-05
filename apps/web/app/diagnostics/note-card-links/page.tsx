@@ -63,7 +63,7 @@ export default function NoteCardLinksPage() {
   })
 
   const repair = useMutation({
-    onError: (err) => reportWriteFailure(err, 'that note link'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.noteLink'),
     mutationFn: () =>
       apiSend<RepairResult>('/api/diagnostics/note-card-links', 'POST', { confirm: true }),
     onSuccess: (result) => {

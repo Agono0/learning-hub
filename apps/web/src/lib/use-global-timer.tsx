@@ -56,6 +56,16 @@ import { deliverLocalNotification } from '@/platform/permissions'
 
 const STORAGE_KEY = 'lh-focus-timer-state'
 
+/**
+ * A wall clock that moves more than this against the monotonic clock did not move with the
+ * device's real time: it is a jump. Below it the two clocks differ only by tick jitter.
+ */
+const CLOCK_JUMP_TOLERANCE_MS = 2_000
+
+/** Real elapsed time, which a change of the wall clock cannot move. */
+const monotonicNow = (): number =>
+  typeof performance !== 'undefined' ? performance.now() : Date.now()
+
 interface GlobalTimerApi {
   state: FocusTimerState
   /** Live remaining seconds (recomputed on every tick). */
@@ -125,6 +135,8 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
   const queryClient = useQueryClient()
   const { toast } = useToast()
   const prefsRef = useRef<NotificationPrefs | null>(null)
+  /** The wall and monotonic readings the current deadline was written at. */
+  const clockRef = useRef<{ endsAt: string; wall: number; mono: number } | null>(null)
   /** Latest completion handler (avoids stale closures in the 1s interval). */
   const eventsHandlerRef = useRef<
     (from: FocusTimerState, to: FocusTimerState, events: string[]) => Promise<void>
@@ -149,22 +161,55 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
     }
   }, [state])
 
-  // 1Hz tick + visibility reconciliation (background tabs throttle intervals;
-  // wall-clock derivation makes the next visible frame exact anyway).
+  // The readings the current deadline was written at. A deadline an action just wrote (start,
+  // resume, extend, a break) is re-anchored, never corrected: it is correct at that moment.
   useEffect(() => {
-    const t = setInterval(() => {
-      const { state: next, events } = advance(stateRef.current, new Date())
-      if (events.length > 0) {
-        void eventsHandlerRef.current(stateRef.current, next, events)
-        setState(next)
+    clockRef.current = { endsAt: state.endsAt, wall: Date.now(), mono: monotonicNow() }
+  }, [state])
+
+  // 1Hz tick + visibility reconciliation (background tabs throttle intervals, so the next visible
+  // frame reconciles). A block's length is real elapsed time, not clock digits: when the wall clock
+  // jumps away from the monotonic clock the deadline moves with the jump, so a forward jump cannot
+  // end the block and a backward jump cannot lengthen it (AMB-5300 rules 1 and 2, AMB-5303 rules 1
+  // and 2). A state an action changed since the last tick re-anchors instead of correcting: that
+  // action already wrote a deadline from the wall clock at the moment the person pressed it.
+  useEffect(() => {
+    const reconcile = (writeBack: boolean) => {
+      const current = stateRef.current
+      const wall = Date.now()
+      const mono = monotonicNow()
+      const previous = clockRef.current
+      let base = current
+      if (
+        previous !== null &&
+        previous.endsAt === current.endsAt &&
+        (current.phase === 'focusing' || current.phase === 'breaking')
+      ) {
+        const drift = wall - previous.wall - (mono - previous.mono)
+        if (Math.abs(drift) > CLOCK_JUMP_TOLERANCE_MS) {
+          base = {
+            ...current,
+            endsAt: new Date(new Date(current.endsAt).getTime() + drift).toISOString(),
+          }
+          stateRef.current = base
+          setState(base)
+        }
       }
+      const { state: next, events } = advance(base, new Date(wall))
+      if (events.length > 0) {
+        void eventsHandlerRef.current(base, next, events)
+        setState(next)
+      } else if (writeBack) {
+        setState(next) // always write back: recompute keeps persisted endsAt fresh
+      }
+    }
+    const t = setInterval(() => {
+      reconcile(false)
       setTick((n) => n + 1)
     }, 1000)
     const onVisible = () => {
       if (document.visibilityState !== 'visible') return
-      const { state: next, events } = advance(stateRef.current, new Date())
-      setState(next) // always write back: recompute keeps persisted endsAt fresh
-      if (events.length > 0) void eventsHandlerRef.current(stateRef.current, next, events)
+      reconcile(true)
     }
     document.addEventListener('visibilitychange', onVisible)
     window.addEventListener('focus', onVisible)
@@ -392,8 +437,9 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
       void queryClient.invalidateQueries({ queryKey: ['focus'] })
       void queryClient.invalidateQueries({ queryKey: queryKeys.focus })
     },
-    // settleSession is recreated every render; the refs it reads are current.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // settleSession is recreated every render; the refs it reads are current. No lint directive
+    // here: this config does not define `react-hooks/exhaustive-deps`, so a disable comment would
+    // suppress nothing and the unused-directive check fails on it.
     [queryClient, toast],
   )
 

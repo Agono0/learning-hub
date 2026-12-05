@@ -185,7 +185,7 @@ describe('retention', () => {
 
 describe('saved filters', () => {
   it('saves a named query per member, lists it back and deletes it', async () => {
-    const { ws, add } = makeWorkspace()
+    const { ws, ownerId, add } = makeWorkspace()
     const admin = add('adm2', 'admin')
     const saved = await json(
       await H.filters.POST(

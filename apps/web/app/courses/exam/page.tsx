@@ -53,7 +53,7 @@ function Exam() {
   const [answers, setAnswers] = useState<(AnswerValue | undefined)[]>([])
   const [result, setResult] = useState<ExamResult | null>(null)
   const submit = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your exam'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.exam'),
     mutationFn: () =>
       curriculumApi.submitExam(
         id!,

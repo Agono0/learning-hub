@@ -201,3 +201,16 @@ takes under a second, and prints "(shared run reused)"). The cache lives in
 `check:wiring` exits 1 when dependency-cruiser reports an error-severity rule, which is the same
 list `check:deps` prints (8 errors on main at e1d55f0a9, e.g. `prod-not-to-tests`). Its 21 controls
 pass; a red exit with 21/21 controls is the dependency errors, not a broken checker.
+
+### What `knip` ignores, and why
+
+`knip.json`'s `ignore` list carries patterns, not paths, and each one names a class of file that no
+specifier can reach by construction. `**/*.d.mts` is the first of them. `**/*.css.d.ts` is the same
+shape one level down: a side-effect stylesheet import, `import './globals.css'`, resolves to
+`globals.css.d.ts` beside the stylesheet, so the declaration is read by the compiler and by nobody's
+import statement. A scan that reads specifiers sees an orphan and reports it as an unused file.
+
+The pattern stays narrow on purpose. A blanket `**/*.d.ts` ignore would silence the report for
+every declaration file, including one that really is orphaned, which buys a green with a blind
+spot. `apps/web/app/globals.css.d.ts`, `apps/web/app/exam-sim/result/print.css.d.ts` and
+`apps/web/app/s/[publicId]/print.css.d.ts` are the three that prompted it (#3050).
