@@ -365,6 +365,25 @@ const SWEPT = [
   'resurface.suggest.label',
   'resurface.suggest.ticked',
   's5ink.ink.heavy',
+  'about.assets.count',
+  'about.assets.folder',
+  'about.notices.intro',
+  'c8.rp.done',
+  'c8.rp.keep',
+  'c8.st.bound',
+  'graph.local.filter.matchCount',
+  'graph.local.filtered-count',
+  'report.pair',
+  'share.inheritance.restore.confirm',
+  'sync.clear-warning',
+  'sync.pending',
+  'synthesis.count',
+  'synthesis.pair',
+  'tags.count',
+  'tags.view.total',
+  'workflow.freshness.days',
+  'workflow.freshness.outdated',
+  'workflow.review.overdue',
 ]
 
 const arabic = (key: string): string => {
@@ -1433,5 +1452,123 @@ describe('swept Arabic duration messages', () => {
     expect(say('s5ink.ink.heavy', 3)).toBe('تحتوي الصفحة على 3 خطوط. يُعرض الحبر هنا كصورة لتبقى الصفحة سريعة.')
     expect(say('s5ink.ink.heavy', 11)).toBe('تحتوي الصفحة على 11 خطًا. يُعرض الحبر هنا كصورة لتبقى الصفحة سريعة.')
     expect(say('s5ink.ink.heavy', 100)).toBe('تحتوي الصفحة على 100 خط. يُعرض الحبر هنا كصورة لتبقى الصفحة سريعة.')
+  })
+
+
+  it('agrees the noun in the pages, sharing and workflow lanes', () => {
+    expect(say('about.assets.count', 0)).toBe('الملفات المنسوبة: لا شيء')
+    expect(say('about.assets.count', 1)).toBe('الملفات المنسوبة: واحد')
+    expect(say('about.assets.count', 2)).toBe('الملفات المنسوبة: اثنان')
+    expect(say('about.assets.count', 3)).toBe('الملفات المنسوبة: 3')
+    expect(say('about.assets.count', 11)).toBe('الملفات المنسوبة: 11')
+    expect(say('about.assets.count', 100)).toBe('الملفات المنسوبة: 100')
+    expect(say('about.assets.folder', 0)).toBe('عدد الملفات في هذا المجلد: لا شيء')
+    expect(say('about.assets.folder', 1)).toBe('عدد الملفات في هذا المجلد: واحد')
+    expect(say('about.assets.folder', 2)).toBe('عدد الملفات في هذا المجلد: اثنان')
+    expect(say('about.assets.folder', 3)).toBe('عدد الملفات في هذا المجلد: 3')
+    expect(say('about.assets.folder', 11)).toBe('عدد الملفات في هذا المجلد: 11')
+    expect(say('about.assets.folder', 100)).toBe('عدد الملفات في هذا المجلد: 100')
+    expect(say('about.notices.intro', 0)).toBe('حزم تطلب رخصتها منا شيئًا، مثل الإبقاء على إشعار أو السماح باستبدال مكتبة. أما الباقي فرخصه متساهلة ولا يُذكر كل منها على حدة. تمت المطابقة مع ملف القفل: لا حزم.')
+    expect(say('about.notices.intro', 1)).toBe('حزم تطلب رخصتها منا شيئًا، مثل الإبقاء على إشعار أو السماح باستبدال مكتبة. أما الباقي فرخصه متساهلة ولا يُذكر كل منها على حدة. تمت المطابقة مع ملف القفل: حزمة واحدة.')
+    expect(say('about.notices.intro', 2)).toBe('حزم تطلب رخصتها منا شيئًا، مثل الإبقاء على إشعار أو السماح باستبدال مكتبة. أما الباقي فرخصه متساهلة ولا يُذكر كل منها على حدة. تمت المطابقة مع ملف القفل: حزمتان.')
+    expect(say('about.notices.intro', 3)).toBe('حزم تطلب رخصتها منا شيئًا، مثل الإبقاء على إشعار أو السماح باستبدال مكتبة. أما الباقي فرخصه متساهلة ولا يُذكر كل منها على حدة. تمت المطابقة مع ملف القفل: 3 حزم.')
+    expect(say('about.notices.intro', 11)).toBe('حزم تطلب رخصتها منا شيئًا، مثل الإبقاء على إشعار أو السماح باستبدال مكتبة. أما الباقي فرخصه متساهلة ولا يُذكر كل منها على حدة. تمت المطابقة مع ملف القفل: 11 حزمةً.')
+    expect(say('about.notices.intro', 100)).toBe('حزم تطلب رخصتها منا شيئًا، مثل الإبقاء على إشعار أو السماح باستبدال مكتبة. أما الباقي فرخصه متساهلة ولا يُذكر كل منها على حدة. تمت المطابقة مع ملف القفل: 100 حزمة.')
+    expect(say('c8.rp.done', 0)).toBe('لم تُستعد أي صفحة.')
+    expect(say('c8.rp.done', 1)).toBe('استُعيدت صفحة واحدة.')
+    expect(say('c8.rp.done', 2)).toBe('استُعيدت صفحتان.')
+    expect(say('c8.rp.done', 3)).toBe('استُعيدت 3 صفحات.')
+    expect(say('c8.rp.done', 11)).toBe('استُعيدت 11 صفحةً.')
+    expect(say('c8.rp.done', 100)).toBe('استُعيدت 100 صفحة.')
+    expect(say('c8.rp.keep', 0)).toBe('يحتفظ بآخر 0 نقطة.')
+    expect(say('c8.rp.keep', 1)).toBe('يحتفظ بآخر نقطة واحدة.')
+    expect(say('c8.rp.keep', 2)).toBe('يحتفظ بآخر نقطتين.')
+    expect(say('c8.rp.keep', 3)).toBe('يحتفظ بآخر 3 نقاط.')
+    expect(say('c8.rp.keep', 11)).toBe('يحتفظ بآخر 11 نقطةً.')
+    expect(say('c8.rp.keep', 100)).toBe('يحتفظ بآخر 100 نقطة.')
+    expect(say('c8.st.bound', 0)).toBe('تتوقف القائمة عند 0 عنصر، والباقي محسوب في الإجماليات.')
+    expect(say('c8.st.bound', 1)).toBe('تتوقف القائمة عند عنصر واحد، والباقي محسوب في الإجماليات.')
+    expect(say('c8.st.bound', 2)).toBe('تتوقف القائمة عند عنصرين، والباقي محسوب في الإجماليات.')
+    expect(say('c8.st.bound', 3)).toBe('تتوقف القائمة عند 3 عناصر، والباقي محسوب في الإجماليات.')
+    expect(say('c8.st.bound', 11)).toBe('تتوقف القائمة عند 11 عنصرًا، والباقي محسوب في الإجماليات.')
+    expect(say('c8.st.bound', 100)).toBe('تتوقف القائمة عند 100 عنصر، والباقي محسوب في الإجماليات.')
+    expect(say('graph.local.filter.matchCount', 0)).toBe('لا ملاحظات مطابقة')
+    expect(say('graph.local.filter.matchCount', 1)).toBe('7 من ملاحظة واحدة مطابقة')
+    expect(say('graph.local.filter.matchCount', 2)).toBe('7 من ملاحظتين مطابقتين')
+    expect(say('graph.local.filter.matchCount', 3)).toBe('7 من 3 ملاحظات مطابقة')
+    expect(say('graph.local.filter.matchCount', 11)).toBe('7 من 11 ملاحظةً مطابقة')
+    expect(say('graph.local.filter.matchCount', 100)).toBe('7 من 100 ملاحظة مطابقة')
+    expect(say('graph.local.filtered-count', 0)).toBe('لا ملاحظات باهتة')
+    expect(say('graph.local.filtered-count', 1)).toBe('1 من ملاحظة واحدة باهتة')
+    expect(say('graph.local.filtered-count', 2)).toBe('2 من ملاحظتين باهتتين')
+    expect(say('graph.local.filtered-count', 3)).toBe('3 من 3 ملاحظات باهتة')
+    expect(say('graph.local.filtered-count', 11)).toBe('11 من 11 ملاحظةً باهتة')
+    expect(say('graph.local.filtered-count', 100)).toBe('100 من 100 ملاحظة باهتة')
+    expect(say('report.pair', 0)).toBe('7 و7 لا جيران مشتركون بينهما')
+    expect(say('report.pair', 1)).toBe('7 و7 يشتركان في جار واحد')
+    expect(say('report.pair', 2)).toBe('7 و7 يشتركان في جارين')
+    expect(say('report.pair', 3)).toBe('7 و7 يشتركان في 3 جيران')
+    expect(say('report.pair', 11)).toBe('7 و7 يشتركان في 11 جارًا')
+    expect(say('report.pair', 100)).toBe('7 و7 يشتركان في 100 جار')
+    expect(say('share.inheritance.restore.confirm', 0)).toBe('هل تريد استعادة الوراثة دون تغيير أي صف؟')
+    expect(say('share.inheritance.restore.confirm', 1)).toBe('هل تريد استعادة الوراثة وتغيير صف واحد؟')
+    expect(say('share.inheritance.restore.confirm', 2)).toBe('هل تريد استعادة الوراثة وتغيير صفين؟')
+    expect(say('share.inheritance.restore.confirm', 3)).toBe('هل تريد استعادة الوراثة وتغيير 3 صفوف؟')
+    expect(say('share.inheritance.restore.confirm', 11)).toBe('هل تريد استعادة الوراثة وتغيير 11 صفًا؟')
+    expect(say('share.inheritance.restore.confirm', 100)).toBe('هل تريد استعادة الوراثة وتغيير 100 صف؟')
+    expect(say('sync.clear-warning', 0)).toBe('مسح بيانات الموقع الآن لا يفقد أي تعديل لم يُرسل.')
+    expect(say('sync.clear-warning', 1)).toBe('مسح بيانات الموقع الآن يفقد تعديلًا واحدًا لم يُرسل.')
+    expect(say('sync.clear-warning', 2)).toBe('مسح بيانات الموقع الآن يفقد تعديلين لم يُرسلا.')
+    expect(say('sync.clear-warning', 3)).toBe('مسح بيانات الموقع الآن يفقد 3 تعديلات لم تُرسل.')
+    expect(say('sync.clear-warning', 11)).toBe('مسح بيانات الموقع الآن يفقد 11 تعديلًا لم يُرسل.')
+    expect(say('sync.clear-warning', 100)).toBe('مسح بيانات الموقع الآن يفقد 100 تعديل لم يُرسل.')
+    expect(say('sync.pending', 0)).toBe('لا شيء في انتظار المزامنة')
+    expect(say('sync.pending', 1)).toBe('واحد في انتظار المزامنة')
+    expect(say('sync.pending', 2)).toBe('اثنان في انتظار المزامنة')
+    expect(say('sync.pending', 3)).toBe('3 في انتظار المزامنة')
+    expect(say('sync.pending', 11)).toBe('11 في انتظار المزامنة')
+    expect(say('sync.pending', 100)).toBe('100 في انتظار المزامنة')
+    expect(say('synthesis.count', 0)).toBe('لا أزواج تشترك في جيران دون رابط')
+    expect(say('synthesis.count', 1)).toBe('زوج واحد يشترك في جيران دون رابط')
+    expect(say('synthesis.count', 2)).toBe('زوجان يشتركان في جيران دون رابط')
+    expect(say('synthesis.count', 3)).toBe('3 أزواج تشترك في جيران دون رابط')
+    expect(say('synthesis.count', 11)).toBe('11 زوجًا يشترك في جيران دون رابط')
+    expect(say('synthesis.count', 100)).toBe('100 زوج يشترك في جيران دون رابط')
+    expect(say('synthesis.pair', 0)).toBe('7 و7 لا صفحات مشتركة بينهما')
+    expect(say('synthesis.pair', 1)).toBe('7 و7 يشتركان في صفحة واحدة')
+    expect(say('synthesis.pair', 2)).toBe('7 و7 يشتركان في صفحتين')
+    expect(say('synthesis.pair', 3)).toBe('7 و7 يشتركان في 3 صفحات')
+    expect(say('synthesis.pair', 11)).toBe('7 و7 يشتركان في 11 صفحةً')
+    expect(say('synthesis.pair', 100)).toBe('7 و7 يشتركان في 100 صفحة')
+    expect(say('tags.count', 0)).toBe('لا استخدامات')
+    expect(say('tags.count', 1)).toBe('استخدام واحد')
+    expect(say('tags.count', 2)).toBe('استخدامان')
+    expect(say('tags.count', 3)).toBe('3 استخدامات')
+    expect(say('tags.count', 11)).toBe('11 استخدامًا')
+    expect(say('tags.count', 100)).toBe('100 استخدام')
+    expect(say('tags.view.total', 0)).toBe('لا استخدامات')
+    expect(say('tags.view.total', 1)).toBe('استخدام واحد')
+    expect(say('tags.view.total', 2)).toBe('استخدامان')
+    expect(say('tags.view.total', 3)).toBe('3 استخدامات')
+    expect(say('tags.view.total', 11)).toBe('11 استخدامًا')
+    expect(say('tags.view.total', 100)).toBe('100 استخدام')
+    expect(say('workflow.freshness.days', 0)).toBe('0 يوم')
+    expect(say('workflow.freshness.days', 1)).toBe('يوم واحد')
+    expect(say('workflow.freshness.days', 2)).toBe('يومين')
+    expect(say('workflow.freshness.days', 3)).toBe('3 أيام')
+    expect(say('workflow.freshness.days', 11)).toBe('11 يومًا')
+    expect(say('workflow.freshness.days', 100)).toBe('100 يوم')
+    expect(say('workflow.freshness.outdated', 0)).toBe('تجاوزت موعد مراجعتها بـ 0 يوم')
+    expect(say('workflow.freshness.outdated', 1)).toBe('تجاوزت موعد مراجعتها بـ يوم واحد')
+    expect(say('workflow.freshness.outdated', 2)).toBe('تجاوزت موعد مراجعتها بـ يومين')
+    expect(say('workflow.freshness.outdated', 3)).toBe('تجاوزت موعد مراجعتها بـ 3 أيام')
+    expect(say('workflow.freshness.outdated', 11)).toBe('تجاوزت موعد مراجعتها بـ 11 يومًا')
+    expect(say('workflow.freshness.outdated', 100)).toBe('تجاوزت موعد مراجعتها بـ 100 يوم')
+    expect(say('workflow.review.overdue', 0)).toBe('متأخرة 0 يوم')
+    expect(say('workflow.review.overdue', 1)).toBe('متأخرة يوم واحد')
+    expect(say('workflow.review.overdue', 2)).toBe('متأخرة يومين')
+    expect(say('workflow.review.overdue', 3)).toBe('متأخرة 3 أيام')
+    expect(say('workflow.review.overdue', 11)).toBe('متأخرة 11 يومًا')
+    expect(say('workflow.review.overdue', 100)).toBe('متأخرة 100 يوم')
   })
 })
