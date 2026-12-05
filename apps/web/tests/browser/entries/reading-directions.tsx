@@ -14,9 +14,30 @@ import {
 } from '../../../src/components/reading/ReadingDirections'
 
 const sources: DirectionSource[] = [
-  { id: 1, kind: 'markdown', title: 'The Shallows, chapter 3', position: 41, status: 'reading', lastReadAt: '2026-12-01T09:00:00Z' },
-  { id: 2, kind: 'epub', title: 'Deep Work', position: 12, status: 'reading', lastReadAt: '2026-11-28T18:30:00Z' },
-  { id: 3, kind: 'pdf', title: 'Attention and Memory (2004)', position: 100, status: 'done', lastReadAt: '2026-11-20T10:00:00Z' },
+  {
+    id: 1,
+    kind: 'markdown',
+    title: 'The Shallows, chapter 3',
+    position: 41,
+    status: 'reading',
+    lastReadAt: '2026-12-01T09:00:00Z',
+  },
+  {
+    id: 2,
+    kind: 'epub',
+    title: 'Deep Work',
+    position: 12,
+    status: 'reading',
+    lastReadAt: '2026-11-28T18:30:00Z',
+  },
+  {
+    id: 3,
+    kind: 'pdf',
+    title: 'Attention and Memory (2004)',
+    position: 100,
+    status: 'done',
+    lastReadAt: '2026-11-20T10:00:00Z',
+  },
 ]
 
 /**
@@ -47,8 +68,7 @@ function screen(fixture: ReadingFixture) {
           ? {
               source: sources[0],
               fragment: {
-                text:
-                  'The mind is not a vessel to be filled but a fire to be kindled, and a screen that keeps interrupting it never lets the fire catch. Reading on paper is slower and the slowness is the point.',
+                text: 'The mind is not a vessel to be filled but a fire to be kindled, and a screen that keeps interrupting it never lets the fire catch. Reading on paper is slower and the slowness is the point.',
                 nextPosition: 58,
                 done: false,
                 words: 41,

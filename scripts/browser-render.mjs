@@ -115,7 +115,9 @@ async function serve(entry, options = {}) {
     .join('')
   const html =
     `<!doctype html><html class="dark" data-theme="${shellPalette}" style="color-scheme:dark">` +
-    '<head><meta charset="utf-8"><title>browser-render</title>' + links + '</head>' +
+    '<head><meta charset="utf-8"><title>browser-render</title>' +
+    links +
+    '</head>' +
     '<body style="margin:0"><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>'
   const server = createServer((req, res) => {
     const name = (req.url ?? '/').split('?')[0]

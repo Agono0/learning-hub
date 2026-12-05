@@ -15,8 +15,7 @@ import {
 const excerpts: DirectionExcerpt[] = [
   {
     id: 1,
-    text:
-      'Reading on paper is slower, and the slowness is the point: a screen that keeps interrupting never lets the fire catch.',
+    text: 'Reading on paper is slower, and the slowness is the point: a screen that keeps interrupting never lets the fire catch.',
     lastReviewedAt: null,
   },
 ]

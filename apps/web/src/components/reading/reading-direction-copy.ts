@@ -164,7 +164,8 @@ export const RESURFACE_DIRECTION_COPY = {
     'c.cloze': 'أخفِ كلمة',
     'c.queue': 'بقي {left} اليوم',
     'c.emptyTitle': 'لا صفحة اليوم',
-    'c.emptyBody': 'المقتطفات المحفوظة تعود هنا يوماً بيوم. اليوم لا شيء ينتظر. ليكون له ما يعود به، احفظ مقتطفاً أثناء القراءة.',
+    'c.emptyBody':
+      'المقتطفات المحفوظة تعود هنا يوماً بيوم. اليوم لا شيء ينتظر. ليكون له ما يعود به، احفظ مقتطفاً أثناء القراءة.',
     'c.firstTime': 'أول مرة يُعرض',
     'c.lastSeen': 'آخر احتفاظ {date}',
   },
@@ -185,7 +186,9 @@ export function directionCopy(
       if (value === undefined) return `{${name}}`
       // A count is a number on screen like any other, so it takes its digits from the stored
       // `language.numerals` preference instead of always arriving in Latin.
-      return typeof value === 'number' ? formatNumber(value, locale, undefined, numerals) : String(value)
+      return typeof value === 'number'
+        ? formatNumber(value, locale, undefined, numerals)
+        : String(value)
     })
   }
 }
