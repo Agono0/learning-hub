@@ -1357,6 +1357,8 @@ export const LEGACY_EN: Record<string, string> = {
   'vault.print.pick': 'Choose a page',
   'vault.print.subpages': 'Include the sub-pages',
   'vault.print.title': 'Print a page',
+  'vault.print.blocksFailed':
+    '{count, plural, one {One page could not be read, so its sheet prints without its content.} other {# pages could not be read, so their sheets print without their content.}}',
   'command.notes.periodic.weekly.open': "Open this week's note",
   'command.notes.periodic.monthly.open': "Open this month's note",
   'command.notes.periodic.quarterly.open': "Open this quarter's note",
