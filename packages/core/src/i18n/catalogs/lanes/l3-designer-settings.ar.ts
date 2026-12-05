@@ -345,6 +345,10 @@ export const ar: Record<string, string> = {
   'diagnostics.links.bullets.body': 'النقطة تعرض رقم بطاقة لا يفتح شيئا.',
   'diagnostics.links.why':
     'مسح الرابط لا يحذف بطاقة ولا ملاحظة. يزيل المؤشر فقط، فيتوقف الصف عن ادعاء شيء غير موجود. حذف ملاحظة أو بطاقة أو مجموعة صار يمسح الجهة الأخرى بنفسه؛ هذه الشاشة للصفوف التي بقيت من قبل ذلك.',
+  'diagnostics.links.confirm.title': 'هل تمسح الروابط الميتة؟',
+  'diagnostics.links.confirm.body':
+    'يمسح هذا {cards} من مؤشرات البطاقات و{bullets} من مؤشرات النقاط. تبقى الملاحظات والبطاقات، ويذهب المؤشر وحده، ولا يمكن التراجع.',
+  'diagnostics.links.confirm.action': 'امسح المؤشرات',
   'diagnostics.links.fix': 'امسح الروابط الميتة',
   'diagnostics.links.fixing': 'جار المسح',
   'diagnostics.links.recheck': 'افحص مرة أخرى',
@@ -378,6 +382,12 @@ export const ar: Record<string, string> = {
   'diagnostics.integrity.repairable': 'قابلة للإصلاح',
   'diagnostics.integrity.reported': 'تُعرض فقط',
   'diagnostics.integrity.bytes': 'المساحة التي تشغلها',
+  'diagnostics.integrity.confirm.title': 'هل تصلح هذه الصفوف؟',
+  'diagnostics.integrity.confirm.all':
+    'يشغّل هذا {checks} عمليات إصلاح دفعة واحدة ويغيّر صفوفا مخزنة. لا يمكن التراجع.',
+  'diagnostics.integrity.confirm.one':
+    'يصلح هذا {count} صفا وجدها الفحص: {check}. لا يمكن التراجع.',
+  'diagnostics.integrity.confirm.action': 'أصلح',
   'diagnostics.integrity.fix': 'أصلح',
   'diagnostics.integrity.fixing': 'جار الإصلاح',
   'diagnostics.integrity.fixAll': 'أصلح كل ما يمكن إصلاحه',
