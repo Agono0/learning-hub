@@ -44,8 +44,36 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
     }
   }, [workspaceId])
   const scope = workspaceId ?? resolvedWorkspaceId
+
   const [handle, setHandle] = useState('')
   const [email, setEmail] = useState('')
+  // The two fields are the current values, so the section reads them. Without this read the screen
+  // that exists to change the handle and the address opened with both boxes empty and could not
+  // say what either one is (the issue's whole subject).
+  const [currentError, setCurrentError] = useState<unknown>(null)
+  const [currentAttempt, setCurrentAttempt] = useState(0)
+  // A value the reader has typed is never replaced by the read that lands after it.
+  const edited = useRef(false)
+  useEffect(() => {
+    if (scope === '') return
+    let alive = true
+    setCurrentError(null)
+    apiGet<{ member?: { handle?: string | null; email?: string } }>(
+      `/api/me?workspaceId=${encodeURIComponent(scope)}`,
+    )
+      .then((body) => {
+        if (!alive || edited.current || !body?.member) return
+        setHandle(body.member.handle ?? '')
+        setEmail(body.member.email ?? '')
+      })
+      .catch((err) => {
+        if (alive) setCurrentError(err)
+      })
+    return () => {
+      alive = false
+    }
+  }, [scope, currentAttempt])
+
   const [handleState, setHandleState] = useState<HandleState>('idle')
   const [checkError, setCheckError] = useState<unknown>(null)
   const [saved, setSaved] = useState<'handle' | 'email' | null>(null)
@@ -121,6 +149,13 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
 
   return (
     <MotionSurface id="account.principal" as="section" className="grid gap-6">
+      {currentError ? (
+        <LocalizedLoadFailure
+          error={currentError}
+          what={t('account.title')}
+          onRetry={() => setCurrentAttempt((attempt) => attempt + 1)}
+        />
+      ) : null}
       <div className="grid gap-2">
         <TextField
           label={t('principal.handle.label')}
@@ -131,6 +166,7 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
           autoCapitalize="none"
           spellCheck={false}
           onChange={(event) => {
+            edited.current = true
             setHandle(event.target.value)
             setSaved(null)
             check(event.target.value)
@@ -159,6 +195,7 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
           style={{ unicodeBidi: 'isolate' }}
           value={email}
           onChange={(event) => {
+            edited.current = true
             setEmail(event.target.value)
             setSaved(null)
           }}
