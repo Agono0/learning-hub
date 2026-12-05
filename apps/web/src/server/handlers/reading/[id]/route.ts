@@ -12,6 +12,7 @@
 import { z } from 'zod'
 import { deleteSource, getSourceDetail, updateSource } from '@learning-hub/db'
 import { sourceFor } from '../guard'
+import { sourcesWorkspace } from '../_workspace'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -35,8 +36,13 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   const principal = requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const sourceId = parseId(id)
+  // Door then scope, and they answer different questions. `sourceFor` is the door: does this caller
+  // hold a seat where this row lives, and if not the answer is the 404 a missing row gets.
+  // `sourcesWorkspace` is the scope: which workspace THIS request acts in, which is the pin, or the
+  // install's own workspace for the unpinned owner, and nothing else. A row outside it is not found.
   sourceFor(principal, sourceId)
-  const detail = getSourceDetail(sourceId)
+  const workspaceId = sourcesWorkspace(principal)
+  const detail = getSourceDetail(sourceId, { workspaceId })
   if (!detail) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   return Response.json(detail)
 })
@@ -46,9 +52,10 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   const { id } = await ctx.params
   const sourceId = parseId(id)
   sourceFor(principal, sourceId)
+  const workspaceId = sourcesWorkspace(principal)
   const body = await readJson(req, patchSourceSchema)
 
-  const updated = updateSource(sourceId, body)
+  const updated = updateSource(sourceId, body, { workspaceId })
   if (!updated) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   return Response.json({ ok: true, source: updated })
 })
@@ -58,6 +65,6 @@ export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id
   const { id } = await ctx.params
   const sourceId = parseId(id)
   sourceFor(principal, sourceId)
-  deleteSource(sourceId)
+  deleteSource(sourceId, { workspaceId: sourcesWorkspace(principal) })
   return Response.json({ ok: true })
 })

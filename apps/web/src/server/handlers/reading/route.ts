@@ -9,7 +9,6 @@ import { extractEpubBytes } from '@learning-hub/core'
 import {
   createSource,
   deleteSource,
-  LOCAL_WORKSPACE_ID,
   listSourceLibrary,
   listSources,
   readingStateRepo,
@@ -18,6 +17,7 @@ import { codedHtmlLimit } from './_codes-html'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourceFor } from './guard'
+import { sourcesWorkspace } from './_workspace'
 import { outlineFromPdf, type PdfOutlineSource } from '@/server/pdf-outline'
 import { persistImportedBook } from '@/server/reading-book'
 import { configuredRecognizer, runRecognition, seedNativeLayers } from '@/server/page-text-layers'
@@ -41,10 +41,10 @@ const libraryQuerySchema = z.object({
   offset: z.coerce.number().int().min(0).max(100000).default(0),
 })
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const workspaceId = sourcesWorkspace(requirePrincipal(req))
   const params = new URL(req.url).searchParams
   const scoped = ['q', 'kind', 'status', 'limit', 'offset'].some((key) => params.has(key))
-  if (!scoped) return Response.json({ sources: listSources({ limit: 200 }) })
+  if (!scoped) return Response.json({ sources: listSources({ workspaceId, limit: 200 }) })
   const parsed = libraryQuerySchema.safeParse(Object.fromEntries(params))
   if (!parsed.success)
     throw new ApiError(
@@ -55,16 +55,16 @@ export const GET = withRoute(async (req: Request) => {
     )
   const { q, ...scope } = parsed.data
   return Response.json({
-    ...listSourceLibrary({ ...scope, query: q }),
+    ...listSourceLibrary({ ...scope, workspaceId, query: q }),
     scope: { query: q, kind: scope.kind, status: scope.status },
   })
 })
 
 export const POST = withRoute(async (req: Request) => {
   // A source is written into the caller's workspace. Without this the row took the schema
-  // default and a key pinned to a workspace created rows outside it.
-  const principal = requirePrincipal(req)
-  const workspaceId = principal.workspaceId ?? LOCAL_WORKSPACE_ID
+  // default and a key pinned to a workspace created rows outside it. One rule for the whole
+  // family: `sourcesWorkspace`, which is also what the reads pass to the repo.
+  const workspaceId = sourcesWorkspace(requirePrincipal(req))
   const contentType = req.headers.get('content-type') ?? ''
 
   if (contentType.includes('multipart/form-data')) {
@@ -163,6 +163,7 @@ export const POST = withRoute(async (req: Request) => {
         title,
         content: extracted.content,
         priority,
+        workspaceId,
       })
       // The book is stored chapter by chapter so the reader can be opened again without re-parsing the file.
       const persisted = persistImportedBook(source, extracted)
@@ -215,7 +216,10 @@ export const DELETE = withRoute(async (req: Request) => {
   if (id === null)
     return Response.json({ error: 'id required', code: 'id_required' }, { status: 400 })
 
+  // Door then scope: the guard decides whether this caller may act on this row at all, and
+  // `sourcesWorkspace` decides which workspace this request acts in - the pin, or the install's own
+  // workspace for the unpinned owner. A row outside it is a no-op, which keeps delete idempotent.
   sourceFor(principal, id)
-  deleteSource(id)
+  deleteSource(id, { workspaceId: sourcesWorkspace(principal) })
   return Response.json({ ok: true })
 })

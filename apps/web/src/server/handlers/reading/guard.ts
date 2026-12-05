@@ -15,7 +15,7 @@
  * caller's workspace yet. On a single-workspace install every source is `'local'` and every caller
  * is the owner's session, so nothing legitimate is refused there.
  */
-import { getSource, LOCAL_WORKSPACE_ID, type SourceRow } from '@learning-hub/db'
+import { getSource, LOCAL_WORKSPACE_ID, sourceWorkspaceOf, type SourceRow } from '@learning-hub/db'
 import { ApiError } from '@/lib/api'
 import { requireWorkspaceMember } from '@/lib/auth'
 
@@ -38,8 +38,13 @@ function mayActIn(principal: ActingPrincipal, workspaceId: string): boolean {
 
 /** The row the id names, or the same 404 a missing row gets. */
 export function sourceFor(principal: ActingPrincipal, sourceId: number): SourceRow {
-  const source = getSource(sourceId)
+  // Door then scope, in that order: the row's workspace is what the door decides on, and it is the
+  // workspace the content read below is scoped to. `sourceWorkspaceOf` reads the id's workspace and
+  // never its content, which is what lets `getSource` keep the workspace as a required argument.
+  const workspaceId = sourceWorkspaceOf(sourceId)
+  if (workspaceId === null) throw notFound()
+  if (!mayActIn(principal, workspaceId)) throw notFound()
+  const source = getSource(sourceId, { workspaceId })
   if (!source) throw notFound()
-  if (!mayActIn(principal, source.workspaceId)) throw notFound()
   return source
 }
