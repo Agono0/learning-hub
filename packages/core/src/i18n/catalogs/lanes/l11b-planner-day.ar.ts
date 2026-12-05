@@ -7,11 +7,13 @@ export const ar: Record<string, string> = {
   'planner.day.energyOn': 'ضع العمل الثقيل في ساعاتك الأفضل',
   'planner.day.energyReset': 'إرجاع المنحنى للافتراضي',
   'planner.day.energyResetDone': 'رجعت إلى المنحنى الافتراضي.',
-  'planner.day.energyNeeds': 'قيّم {count} جلسات أخرى ليبدأ المنحنى بضبط نفسه.',
+  'planner.day.energyNeeds':
+    '{count, plural, zero {لا حاجة إلى جلسات أخرى ليبدأ المنحنى بضبط نفسه.} one {قيّم جلسة واحدة أخرى ليبدأ المنحنى بضبط نفسه.} two {قيّم جلستين أخريين ليبدأ المنحنى بضبط نفسه.} few {قيّم # جلسات أخرى ليبدأ المنحنى بضبط نفسه.} many {قيّم # جلسةً أخرى ليبدأ المنحنى بضبط نفسه.} other {قيّم # جلسة أخرى ليبدأ المنحنى بضبط نفسه.}}',
   'planner.day.energyPeak': 'أعلى تركيز حوالي {time}',
   'planner.day.energyDip': 'أدنى تركيز حوالي {time}',
   'planner.day.energyChanged': 'الساعة {hour}:00 تحركت {delta} نقطة، من {ratings} تقييمًا',
-  'planner.day.energyUnplaced': '{count} عناصر لم تجد مكانًا في الدقائق الحرة اليوم',
+  'planner.day.energyUnplaced':
+    '{count, plural, zero {لم يبق عنصر بلا مكان في الدقائق الحرة اليوم} one {عنصر واحد لم يجد مكانًا في الدقائق الحرة اليوم} two {عنصران لم يجدا مكانًا في الدقائق الحرة اليوم} few {# عناصر لم تجد مكانًا في الدقائق الحرة اليوم} many {# عنصرًا لم يجد مكانًا في الدقائق الحرة اليوم} other {# عنصر لم يجد مكانًا في الدقائق الحرة اليوم}}',
   'planner.day.closeTitle': 'إغلاق اليوم',
   'planner.day.closeAdherence': 'المخطط {planned} دقيقة، المنجز {done} دقيقة',
   'planner.day.closeNoPlan': 'لا خطة لليوم، فلا نسبة التزام.',
@@ -19,11 +21,14 @@ export const ar: Record<string, string> = {
   'planner.day.closePartial': 'تم جزئيًا',
   'planner.day.closePending': 'لم يبدأ',
   'planner.day.closeCarry': 'ترحيل إلى الغد',
-  'planner.day.closeFlagged': 'رُحّل {count} مرات: جزّئه أو استغن عنه',
+  'planner.day.closeFlagged':
+    '{count, plural, zero {لم يُرحّل بعد: جزّئه أو استغن عنه} one {رُحّل مرة واحدة: جزّئه أو استغن عنه} two {رُحّل مرتين: جزّئه أو استغن عنه} few {رُحّل # مرات: جزّئه أو استغن عنه} many {رُحّل # مرةً: جزّئه أو استغن عنه} other {رُحّل # مرة: جزّئه أو استغن عنه}}',
   'planner.day.closeFlaggedOne': 'رُحّل مرة واحدة: جزّئه أو استغن عنه',
   'planner.day.closeReplan': 'أعد ترتيب الباقي',
-  'planner.day.closeReplanDone': 'الترتيب الجديد جاهز: {count} عناصر تناسب الوقت الباقي.',
-  'planner.day.closeDeferred': '{count} عناصر لا تناسب الوقت وانتقلت إلى الغد',
+  'planner.day.closeReplanDone':
+    'الترتيب الجديد جاهز: {count, plural, zero {لا عناصر تناسب الوقت الباقي.} one {عنصر واحد يناسب الوقت الباقي.} two {عنصران يناسبان الوقت الباقي.} few {# عناصر تناسب الوقت الباقي.} many {# عنصرًا يناسب الوقت الباقي.} other {# عنصر يناسب الوقت الباقي.}}',
+  'planner.day.closeDeferred':
+    '{count, plural, zero {لم ينتقل أي عنصر إلى الغد} one {عنصر واحد لا يناسب الوقت وانتقل إلى الغد} two {عنصران لا يناسبان الوقت وانتقلا إلى الغد} few {# عناصر لا تناسب الوقت وانتقلت إلى الغد} many {# عنصرًا لا يناسب الوقت وانتقل إلى الغد} other {# عنصر لا يناسب الوقت وانتقل إلى الغد}}',
   'planner.day.closeUndo': 'تراجع',
   'planner.day.closeEmpty': 'لا شيء مفتوح اليوم.',
   'planner.day.guardTitle': 'تجاوزت وقت التوقف',
@@ -34,13 +39,16 @@ export const ar: Record<string, string> = {
   'planner.day.guardOff': 'أوقف التنبيه',
   'planner.day.guardMoved': 'انتقلت إلى الغد. وأُغلق الليل.',
   'planner.day.guardQuiet': 'سيبقى التنبيه صامتًا فترة.',
-  'planner.day.conflictBanner': '{count} كتل انتقلت بعيدًا عن وقت مشغول',
+  'planner.day.conflictBanner':
+    '{count, plural, zero {لم تنتقل أي كتلة بعيدًا عن وقت مشغول} one {انتقلت كتلة واحدة بعيدًا عن وقت مشغول} two {انتقلت كتلتان بعيدًا عن وقت مشغول} few {انتقلت # كتل بعيدًا عن وقت مشغول} many {انتقلت # كتلةً بعيدًا عن وقت مشغول} other {انتقلت # كتلة بعيدًا عن وقت مشغول}}',
   'planner.day.conflictMoved': 'انتقلت من {from} إلى {to}',
-  'planner.day.conflictUnresolved': '{count} كتل لم تجد مكانًا بديلًا',
+  'planner.day.conflictUnresolved':
+    '{count, plural, zero {لم تتعذّر إزاحة أي كتلة} one {كتلة واحدة لم تجد مكانًا بديلًا} two {كتلتان لم تجدا مكانًا بديلًا} few {# كتل لم تجد مكانًا بديلًا} many {# كتلةً لم تجد مكانًا بديلًا} other {# كتلة لم تجد مكانًا بديلًا}}',
   'planner.day.conflictDegraded': 'لم نستطع قراءة التقويم. خطتك معروضة بدون أوقات الانشغال.',
   'planner.day.conflictNone': 'لا تعارض مع تقويمك.',
   'planner.day.blocksTitle': 'خطة اليوم',
-  'planner.day.blocksCount': '{count} كتل، {minutes} دقيقة مخططة',
+  'planner.day.blocksCount':
+    '{count, plural, zero {لا كتل} one {كتلة واحدة} two {كتلتان} few {# كتل} many {# كتلةً} other {# كتلة}}، {minutes} دقيقة مخططة',
   'planner.day.blocksCountOne': '{count} كتلة، {minutes} دقيقة مخططة',
   'planner.day.blocksRange': '{from}–{to}',
   'planner.day.blocksMinutes': '{minutes} دقيقة',
@@ -54,7 +62,8 @@ export const ar: Record<string, string> = {
   'planner.day.windowTitle': 'نافذة الامتحان',
   'planner.day.windowBadge': '{name}، حتى {date}',
   'planner.day.windowSplit': 'مادة الامتحان {exam} دقيقة، والباقي {other} دقيقة',
-  'planner.day.windowDeferred': '{count} عناصر انتقلت إلى {date}',
+  'planner.day.windowDeferred':
+    '{count, plural, zero {لم ينتقل أي عنصر إلى {date}} one {انتقل عنصر واحد إلى {date}} two {انتقل عنصران إلى {date}} few {انتقلت # عناصر إلى {date}} many {انتقل # عنصرًا إلى {date}} other {انتقل # عنصر إلى {date}}}',
   'planner.day.windowMerged': 'نافذتان متداخلتان، فتُقرآن كنافذة واحدة: {name}',
   'planner.day.windowNoMaterial': 'هذه النافذة بلا مادة امتحان بعد.',
   'planner.day.windowImport': 'استورد منهجًا',

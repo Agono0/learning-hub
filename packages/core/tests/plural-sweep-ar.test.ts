@@ -247,6 +247,15 @@ const SWEPT = [
   'collab.presence.tabs',
   'collab.search.export.left-out',
   'collab.search.export.too-many',
+  'planner.day.blocksCount',
+  'planner.day.closeDeferred',
+  'planner.day.closeFlagged',
+  'planner.day.closeReplanDone',
+  'planner.day.conflictBanner',
+  'planner.day.conflictUnresolved',
+  'planner.day.energyNeeds',
+  'planner.day.energyUnplaced',
+  'planner.day.windowDeferred',
 ]
 
 const arabic = (key: string): string => {
@@ -350,5 +359,49 @@ describe('swept Arabic count messages', () => {
     )
     expect(say('collab.presence.tabs', 2)).toBe('علامتا تبويب')
     expect(say('collab.search.export.too-many', 2)).toContain('على صفين')
+  })
+  it('agrees the noun in the l11b planner day', () => {
+    expect(say('planner.day.blocksCount', 1)).toMatch(/^كتلة واحدة، /)
+    expect(say('planner.day.blocksCount', 2)).toMatch(/^كتلتان، /)
+    expect(say('planner.day.blocksCount', 11)).toMatch(/^11 كتلةً، /)
+    expect(say('planner.day.blocksCount', 100)).toMatch(/^100 كتلة، /)
+    expect(say('planner.day.conflictBanner', 1)).toBe('انتقلت كتلة واحدة بعيدًا عن وقت مشغول')
+    expect(say('planner.day.conflictBanner', 2)).toBe('انتقلت كتلتان بعيدًا عن وقت مشغول')
+    expect(say('planner.day.conflictBanner', 11)).toBe('انتقلت 11 كتلةً بعيدًا عن وقت مشغول')
+    expect(say('planner.day.conflictBanner', 100)).toBe('انتقلت 100 كتلة بعيدًا عن وقت مشغول')
+    expect(say('planner.day.conflictUnresolved', 2)).toBe('كتلتان لم تجدا مكانًا بديلًا')
+    expect(say('planner.day.conflictUnresolved', 11)).toBe('11 كتلةً لم تجد مكانًا بديلًا')
+    expect(say('planner.day.conflictUnresolved', 100)).toBe('100 كتلة لم تجد مكانًا بديلًا')
+    expect(say('planner.day.closeDeferred', 2)).toBe('عنصران لا يناسبان الوقت وانتقلا إلى الغد')
+    expect(say('planner.day.closeDeferred', 11)).toBe('11 عنصرًا لا يناسب الوقت وانتقل إلى الغد')
+    expect(say('planner.day.closeDeferred', 100)).toBe('100 عنصر لا يناسب الوقت وانتقل إلى الغد')
+    expect(say('planner.day.closeReplanDone', 2)).toBe(
+      'الترتيب الجديد جاهز: عنصران يناسبان الوقت الباقي.',
+    )
+    expect(say('planner.day.closeReplanDone', 11)).toBe(
+      'الترتيب الجديد جاهز: 11 عنصرًا يناسب الوقت الباقي.',
+    )
+    expect(say('planner.day.closeReplanDone', 100)).toBe(
+      'الترتيب الجديد جاهز: 100 عنصر يناسب الوقت الباقي.',
+    )
+    expect(say('planner.day.closeFlagged', 1)).toBe('رُحّل مرة واحدة: جزّئه أو استغن عنه')
+    expect(say('planner.day.closeFlagged', 2)).toBe('رُحّل مرتين: جزّئه أو استغن عنه')
+    expect(say('planner.day.closeFlagged', 100)).toBe('رُحّل 100 مرة: جزّئه أو استغن عنه')
+    expect(say('planner.day.energyNeeds', 1)).toBe('قيّم جلسة واحدة أخرى ليبدأ المنحنى بضبط نفسه.')
+    expect(say('planner.day.energyNeeds', 2)).toBe('قيّم جلستين أخريين ليبدأ المنحنى بضبط نفسه.')
+    expect(say('planner.day.energyNeeds', 11)).toBe('قيّم 11 جلسةً أخرى ليبدأ المنحنى بضبط نفسه.')
+    expect(say('planner.day.energyNeeds', 100)).toBe('قيّم 100 جلسة أخرى ليبدأ المنحنى بضبط نفسه.')
+    expect(say('planner.day.energyUnplaced', 2)).toBe(
+      'عنصران لم يجدا مكانًا في الدقائق الحرة اليوم',
+    )
+    expect(say('planner.day.energyUnplaced', 11)).toBe(
+      '11 عنصرًا لم يجد مكانًا في الدقائق الحرة اليوم',
+    )
+    expect(say('planner.day.energyUnplaced', 100)).toBe(
+      '100 عنصر لم يجد مكانًا في الدقائق الحرة اليوم',
+    )
+    expect(say('planner.day.windowDeferred', 2)).toBe('انتقل عنصران إلى 7')
+    expect(say('planner.day.windowDeferred', 11)).toBe('انتقل 11 عنصرًا إلى 7')
+    expect(say('planner.day.windowDeferred', 100)).toBe('انتقل 100 عنصر إلى 7')
   })
 })
