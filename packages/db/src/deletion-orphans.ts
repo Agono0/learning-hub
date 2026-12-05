@@ -21,7 +21,7 @@
  *   unreviewed              names a person, has no account key, and nobody has decided. Listed so it
  *                           is visible; not assumed safe.
  *
- * Counts today: 23 go with the database, 3 need revocation, 11 are unreviewed. The unreviewed ones
+ * Counts today: 23 go with the database, 5 need revocation, 9 are unreviewed. The unreviewed ones
  * are the honest part: this file does not claim they are fine, only that they are known.
  */
 
@@ -46,9 +46,9 @@ export const ORPHAN_PERSONAL_TABLES: readonly OrphanPersonalTable[] = [
   {
     table: 'buddy_pairings',
     columns: ['invitee'],
-    decision: 'unreviewed',
+    decision: 'needs-revocation',
     reason:
-      'Names a person and has no account key, and nobody has decided yet whether the row must be revoked when that person leaves. Listed so it is visible rather than assumed safe; the decision is not made here.',
+      "Fixed by `revokeAccountAccess` (deletion-revoke.ts) for the owner account: pairings name people by the online identity alias, which only the owner account owns. The owner's side becomes `deleted` and the pairing ends. Counted as `buddy_pairings_ended`. A member account does not own the alias, so nothing is matched for it.",
   },
   {
     table: 'buddy_peer_checks',
@@ -193,9 +193,9 @@ export const ORPHAN_PERSONAL_TABLES: readonly OrphanPersonalTable[] = [
   {
     table: 'page_workspace_presence',
     columns: ['display_name'],
-    decision: 'unreviewed',
+    decision: 'needs-revocation',
     reason:
-      'Names a person and has no account key, and nobody has decided yet whether the row must be revoked when that person leaves. Listed so it is visible rather than assumed safe; the decision is not made here.',
+      "Fixed by `revokeAccountAccess` (deletion-revoke.ts): `member_id` is `workspace_members.id`, so the rows are deleted through the account's member rows, inside its transaction. Counted as `presence_rows_removed`.",
   },
   {
     table: 'peer_identity',
@@ -209,7 +209,7 @@ export const ORPHAN_PERSONAL_TABLES: readonly OrphanPersonalTable[] = [
     columns: ['recipient_handle', 'accepted_by'],
     decision: 'needs-revocation',
     reason:
-      "The column names a person on an object that belongs to someone else, so the row can outlive the account that accepted it. It needs an explicit revocation in the account's transaction (`DeletionStore.revokeAccount`), not a registry line.",
+      "Revoked by `revokeAccountAccess` (deletion-revoke.ts) inside the account's transaction: invites naming the account's workspace handles (or the owner alias) are voided and scrubbed, and invites on shares it owns are voided. Counted in `plan_invites_voided`.",
   },
   {
     table: 'quotes',
@@ -286,14 +286,14 @@ export const ORPHAN_PERSONAL_TABLES: readonly OrphanPersonalTable[] = [
     columns: ['email', 'accepted_by'],
     decision: 'needs-revocation',
     reason:
-      "The column names a person on an object that belongs to someone else, so the row can outlive the account that accepted it. It needs an explicit revocation in the account's transaction (`DeletionStore.revokeAccount`), not a registry line.",
+      "Revoked by `revokeAccountAccess` (deletion-revoke.ts): invites whose email matches the account's member emails, or whose free-text `accepted_by` matches its id, member ids or member emails, are voided and scrubbed; unused invites it issued are revoked. A name-only `accepted_by` with no matching email is not matched (see the accepted_by issue). Counted in `plan_invites_voided`.",
   },
   {
     table: 'workspace_members',
     columns: ['email', 'display_name', 'handle'],
     decision: 'needs-revocation',
     reason:
-      "The column names a person on an object that belongs to someone else, so the row can outlive the account that accepted it. It needs an explicit revocation in the account's transaction (`DeletionStore.revokeAccount`), not a registry line.",
+      'Revoked by `revokeAccountAccess` (deletion-revoke.ts): rows linked by `actor_id` are set to `deleted`, their email, name and handle are scrubbed and the account link is cleared. The row keeps its id for audit history. Counted as `workspace_memberships_removed`.',
   },
 ]
 

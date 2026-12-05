@@ -97,6 +97,8 @@ describe('revoking what a deleted account holds on other people\'s objects', () 
 
     expect(summary.counts.plan_shares_withdrawn).toBe(1)
     expect(summary.counts.workspace_memberships_removed).toBe(1)
+    expect(summary.counts.presence_rows_removed).toBe(1)
+    expect(summary.counts.buddy_pairings_ended).toBe(0)
     expect(summary.counts.plan_invites_voided).toBeGreaterThanOrEqual(3)
   })
 
