@@ -63,12 +63,83 @@ function unescape(s) {
   return s.replace(/\\(['"\\`])/g, '$1').replace(/\\n/g, '\n')
 }
 
+/**
+ * Blank every comment, keeping the source's length and line breaks so line numbers still line up.
+ *
+ * A `//` strip per line is not enough: the ratchet counted `{n}` inside a JSDoc paragraph and
+ * reported it as a typed assertion. Strings are walked so a `//` inside one is not a comment.
+ */
+export function stripComments(src) {
+  const out = src.split('')
+  const blank = (from, to) => {
+    for (let k = from; k < to && k < out.length; k += 1) if (out[k] !== '\n') out[k] = ' '
+  }
+  let i = 0
+  while (i < src.length) {
+    const c = src[i]
+    const n = src[i + 1]
+    if (c === '/' && n === '/') {
+      const start = i
+      while (i < src.length && src[i] !== '\n') i += 1
+      blank(start, i)
+      continue
+    }
+    if (c === '/' && n === '*') {
+      const start = i
+      i += 2
+      while (i < src.length && !(src[i] === '*' && src[i + 1] === '/')) i += 1
+      i = Math.min(i + 2, src.length)
+      blank(start, i)
+      continue
+    }
+    if (c === "'" || c === '"' || c === '`') {
+      const quote = c
+      i += 1
+      while (i < src.length) {
+        if (src[i] === '\\') {
+          i += 2
+          continue
+        }
+        if (src[i] === quote) {
+          i += 1
+          break
+        }
+        // A single or double quoted string cannot span a line; an unpaired apostrophe in JSX
+        // text must not swallow the rest of the file.
+        if (quote !== '`' && src[i] === '\n') break
+        i += 1
+      }
+      continue
+    }
+    i += 1
+  }
+  return out.join('')
+}
+
+/**
+ * Whether a literal is shaped like copy the catalog could own.
+ *
+ * Three things equal a catalog value without being copy, and counting them is noise that gets the
+ * gate muted:
+ * - a bare enum or status word: one lowercase token, no whitespace (`'failed'`, `'failing'`);
+ * - a pure placeholder: the whole literal is one `{token}` (`'{n}'`);
+ * - anything in a comment, which `stripComments` has already removed.
+ *
+ * A placeholder with words around it is copy and still counts: `'{n} due'` is a sentence the
+ * catalog owns, and it must trip. So must any string with a space in it that is not a placeholder.
+ */
+export function isCopyShaped(text) {
+  if (/^[a-z][a-z0-9_-]*$/.test(text)) return false
+  if (/^\{[a-zA-Z0-9_.]+\}$/.test(text)) return false
+  return true
+}
+
 /** String literals in a test file, with the line they start on. */
 export function literalsIn(src) {
   const out = []
-  const lines = src.split('\n')
-  lines.forEach((line, i) => {
-    // Skip comments: prose about the law is not an assertion of it.
+  const stripped = stripComments(src)
+  stripped.split('\n').forEach((line, i) => {
+    // Second pass, unchanged from before: a line comment is prose about the law, not the law.
     const code = line.replace(/\/\/.*$/, '')
     for (const m of code.matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)) {
       out.push({ line: i + 1, text: unescape(m[2]) })
@@ -127,6 +198,7 @@ export function newFindings(file, src, catalogs, baseline, lines) {
   const found = []
   for (const { line, text } of literalsIn(src)) {
     if (lines && !lines.has(line)) continue
+    if (!isCopyShaped(text)) continue
     const key = catalogs.get(text)
     if (key === undefined) continue
     if (`${file}:${line}|${text}` in baseline) continue
