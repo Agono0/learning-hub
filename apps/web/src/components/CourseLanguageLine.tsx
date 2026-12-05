@@ -13,7 +13,7 @@ import './shared-lane-catalogs'
 export function CourseLanguageLine({
   language,
   appLanguage = 'en',
-  locale,
+  locale = 'en',
   showStance = true,
   testId = 'course-language',
 }: {

@@ -13,7 +13,6 @@
 import { z } from 'zod'
 import { inkSearchRepo } from '@learning-hub/db'
 import { MAX_OWNER_ID, isInkOwnerType } from '@learning-hub/core/ink/page'
-import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -33,7 +32,7 @@ const postSchema = owner.extend({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: ROUTE_CAPABILITIES.inkRead })
+  requirePrincipal(req, { capability: 'ink.read' })
   return Response.json(
     {
       ok: true,
@@ -45,13 +44,13 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: ROUTE_CAPABILITIES.inkWrite })
+  requirePrincipal(req, { capability: 'ink.write' })
   const result = inkSearchRepo.setInkSearchOptIn(await readJson(req, putSchema))
   return Response.json({ ok: true, ...result }, { headers: noStore })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: ROUTE_CAPABILITIES.inkWrite })
+  requirePrincipal(req, { capability: 'ink.write' })
   const result = inkSearchRepo.saveRecognizedPage(await readJson(req, postSchema))
   if (result.ok) return Response.json({ ok: true, replaced: result.replaced }, { headers: noStore })
   const status = result.reason === 'no-such-page' ? 404 : result.reason === 'empty-text' ? 422 : 409

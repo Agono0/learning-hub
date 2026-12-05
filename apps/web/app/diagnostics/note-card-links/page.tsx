@@ -20,7 +20,6 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
-import { useConfirm } from '@/components/ui/use-confirm'
 import '../diagnostics-lane-catalogs'
 
 interface LinkSummary {
@@ -55,7 +54,6 @@ export default function NoteCardLinksPage() {
   const { t } = useAppTranslator(locale)
   const queryClient = useQueryClient()
   const [fixed, setFixed] = useState<RepairResult | null>(null)
-  const { ask, confirmDialog } = useConfirm()
 
   const report = useQuery({
     queryKey: ['diagnostics', 'note-card-links'],
@@ -63,7 +61,7 @@ export default function NoteCardLinksPage() {
   })
 
   const repair = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.noteLink'),
+    onError: (err) => reportWriteFailure(err, 'that note link'),
     mutationFn: () =>
       apiSend<RepairResult>('/api/diagnostics/note-card-links', 'POST', { confirm: true }),
     onSuccess: (result) => {
@@ -74,22 +72,6 @@ export default function NoteCardLinksPage() {
 
   const summary = report.data?.summary
   const dirty = (summary?.total ?? 0) > 0
-
-  // The route takes `confirm: true` so a client cannot clear pointers by accident. Sending it on the
-  // first click fills that guard in on the reader's behalf; the question goes to them instead.
-  const onRepair = async () => {
-    const ok = await ask({
-      title: t('diagnostics.links.confirm.title'),
-      description: t('diagnostics.links.confirm.body', {
-        cards: summary?.cards ?? 0,
-        bullets: summary?.bullets ?? 0,
-      }),
-      confirmLabel: t('diagnostics.links.confirm.action'),
-      cancelLabel: t('destructive.confirm.cancel'),
-      destructive: true,
-    })
-    if (ok) repair.mutate()
-  }
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 px-4 py-6 sm:px-6">
@@ -148,7 +130,7 @@ export default function NoteCardLinksPage() {
 
               <div className="flex flex-wrap items-center gap-2">
                 <Button
-                  onClick={() => void onRepair()}
+                  onClick={() => repair.mutate()}
                   disabled={repair.isPending}
                   data-testid="note-card-links-fix"
                 >
@@ -196,8 +178,6 @@ export default function NoteCardLinksPage() {
           )}
         </>
       )}
-
-      {confirmDialog}
     </div>
   )
 }

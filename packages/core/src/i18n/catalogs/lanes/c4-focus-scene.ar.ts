@@ -96,7 +96,4 @@ export const ar: Record<string, string> = {
   'settings.focus.scene.window-night.label': 'يبدأ الليل عند',
   'settings.focus.scene.window-night.description':
     'الساعة المحلية التي تبدأ عندها نافذة الليل، وتمتد بعد منتصف الليل. إعداد عرض فقط: لا يغيّر شيئًا في الجلسة.',
-  // المشهد الذي تسمّيه صفحة وقت التركيز وتفتحه (المواصفة 08 ملف 46).
-  'focScene.handoff.current': 'المشهد: {name}',
-  'focScene.handoff.none': 'لم يُختر مشهد على هذا الجهاز بعد.',
 }

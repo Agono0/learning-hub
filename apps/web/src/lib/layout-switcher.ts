@@ -55,17 +55,6 @@ export function activeAfterDelete(
   return sorted[0]!.id
 }
 
-/**
- * The name a new dashboard takes: the label itself when nothing holds it, otherwise the duplicate
- * name. A first template used to land as "Exam prep copy", which reads like a copy of something the
- * learner never made.
- */
-export function freeName(label: string, existing: readonly string[]): string {
-  const base = label.trim() || 'Dashboard'
-  const taken = new Set(existing.map((n) => n.trim().toLowerCase()))
-  return taken.has(base.toLowerCase()) ? duplicateName(base, existing) : base
-}
-
 /** "Focus 2" for a duplicate, so two dashboards never share a name. */
 export function duplicateName(name: string, existing: readonly string[]): string {
   const base = `${name.trim() || 'Dashboard'} copy`.slice(0, 72)

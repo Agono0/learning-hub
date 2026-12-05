@@ -1,7 +1,5 @@
 # 12.48 History of ratings and goals
 
-**Status:** reachable - `packages/db/src/backup.ts` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `revlog` (`packages/db/src/schema.ts:254`) and `revlogUndos` (`:276`), the append-only merge list and keys (`packages/db/src/sync.ts:81`-`:82`, `:426`-`:429`), `goals` (`schema.ts:788`) with its repo (`packages/db/src/repos/goals.ts`: `updateGoal` at :118, `deleteGoal` at :156, `reconcileGoal` at :228), `sync_tombstones` (`schema.ts:1637`) and `pendingTombstone` (`sync.ts:1564`), `mergeBackup` (`sync.ts:725`) and `restoreAll` (`packages/db/src/backup.ts:313`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States how COL-610 ratings and COL-600 goals sync, restore and age.
 
 ### HIS-540 Syncing a rating

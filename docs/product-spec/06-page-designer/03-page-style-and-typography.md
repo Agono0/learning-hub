@@ -1,7 +1,5 @@
 # 06.03 Page designer: page style, typography and covers
 
-**Status:** reachable - `apps/web/app/layout.tsx` exists and the import graph reaches it; `apps/web/tests/settings-page-anchors.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/globals.css` (six palettes: calm, forest, ocean, sunset, blossom, midnight, plus token families `--color-hub-*`, `--ac-*`, `--clay-*`), `apps/web/app/layout.tsx` (single font stack) and `apps/web/app/settings/page.tsx` (palette list). Entries below are our design unless a Sources line says otherwise.
 
 ## Page level style

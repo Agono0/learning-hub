@@ -10,7 +10,6 @@
 import { z } from 'zod'
 import {
   getPagePermissionSettings,
-  grantPrincipalNames,
   listPageGrants,
   removePageGrant,
   setPageInheritance,
@@ -43,8 +42,6 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
     const settings = getPagePermissionSettings(pageId)
     const broken = brokenBadge({ inheritsPermissions: settings.inheritPermissions })
     const people = listPageGrants(pageId)
-    // A grant stores an actor id: resolve the name, or the dialog shows "usr_01H…" to the owner.
-    const names = grantPrincipalNames(workspaceId)
     return Response.json({
       pageId,
       title: page.title,
@@ -59,7 +56,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
       linkStates: availableStates({ hasPrivateVaultItem: false }),
       people: people.map((grant) => ({
         id: grant.principalId,
-        displayName: names.get(grant.principalId) ?? grant.principalId,
+        displayName: grant.principalId,
         level: grant.level,
         source: { kind: 'direct' as const },
         isOwner: grant.level === 'full',

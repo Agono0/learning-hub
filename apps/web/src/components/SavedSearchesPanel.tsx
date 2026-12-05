@@ -12,7 +12,6 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { Bookmark, History, Play, Trash2, X } from 'lucide-react'
 import {
   MAX_SAVED_NAME,
-  MAX_QUERY_LENGTH,
   addSavedSearch,
   findByQuery,
   parseHistory,
@@ -150,7 +149,7 @@ export function SavedSearchesPanel({
     'empty-name': t('l6.savedSearch.errEmptyName'),
     'name-too-long': t('l6.savedSearch.errNameLong', { max: MAX_SAVED_NAME }),
     'empty-query': t('l6.savedSearch.errEmptyQuery'),
-    'query-too-long': t('l6.savedSearch.errQueryLong', { max: MAX_QUERY_LENGTH }),
+    'query-too-long': t('l6.savedSearch.errQueryLong'),
     'duplicate-name': t('l6.savedSearch.errDuplicate'),
     limit: t('l6.savedSearch.errLimit'),
     'not-found': t('l6.savedSearch.errStorage'),
@@ -246,7 +245,7 @@ export function SavedSearchesPanel({
             autoFocus
             value={name}
             maxLength={MAX_SAVED_NAME * 2}
-            placeholder={t('l6.savedSearch.namePlaceholder', { max: MAX_SAVED_NAME })}
+            placeholder={t('l6.savedSearch.namePlaceholder')}
             aria-label={t('l6.savedSearch.nameLabel')}
             aria-invalid={error ? true : undefined}
             onChange={(e) => setName(e.target.value)}

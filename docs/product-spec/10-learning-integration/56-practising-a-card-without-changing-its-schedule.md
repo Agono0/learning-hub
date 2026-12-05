@@ -1,7 +1,5 @@
 # 10.56 Practising a card without changing its schedule
 
-**Status:** reachable - `packages/core/src/cards/practice.ts` exists and the import graph reaches it; `packages/core/tests/card-practice.test.ts` imports it; not driven in a browser.
-
 Header: repo read at branch head `7566b517` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the "try this card now" preview: answering a card outside the review queue with no effect on scheduling. The review session and its grading are `04-review-session-and-card-state.md` (SES-001's family); the interval preview is SES-003, which previews what a real grade would do, the opposite of this file.
 
 Read in the tree before writing:

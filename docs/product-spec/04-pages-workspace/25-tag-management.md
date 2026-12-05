@@ -1,7 +1,5 @@
 # 04.25 Tag management
 
-**Status:** reachable - `packages/core/src/tags/normalize.ts` exists and the import graph reaches it; `packages/core/tests/tags-normalize.test.ts` imports it; not driven in a browser.
-
 Managing tags as objects: the tag list, rename, merge, nesting, colors, cleanup and tag pages. PGS-020 to 022 own basic tags and search by tag; this file owns the management surface and the rules that keep tags clean.
 
 Research: `../research/obsidian-inventory-06-properties.md` (tags as properties), `../research/logseq-inventory-03-journals-graph-search.md` (tag pages), `../research/capacities-inventory-01-core-model.md` (tags and types). Behavior sources only.

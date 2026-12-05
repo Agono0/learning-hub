@@ -1,4 +1,4 @@
-import { normalizePageTarget } from '@learning-hub/core/pages/normalize'
+import { normalizePageTarget } from '@learning-hub/core/pages/links'
 import type { Migration } from './runner'
 
 /**

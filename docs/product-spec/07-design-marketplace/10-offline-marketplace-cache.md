@@ -1,7 +1,5 @@
 # 07.10 Design marketplace: offline browsing and queued installs
 
-**Status:** reachable - `packages/core/src/online/index.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/online/index.ts` (`communityItemSchema`), `apps/worker/src/index.ts` (signed publish, 512 KB body cap) and `packages/core/src/plugin-loader.ts` (local plugin loading). Everything below is our design unless a Sources line says otherwise. All of it is local-first: nothing here needs a paid service.
 
 ### MKT-900 Offline browse cache

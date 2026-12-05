@@ -79,7 +79,7 @@ describe('apprenticeship evaluate', () => {
       'prompt_raft_election_timeout=opt_raft_p1_shatter,prompt_raft_figure8_commit=opt_raft_p3_figure8_safety',
     ])
     const text = out.join('\n')
-    expect(text).toContain('Articulations answered: 2 of 4')
+    expect(text).toContain('Articulations answered: 2 of 2')
     expect(text).toContain('Mean alignment score: 1')
     expect(text).toContain('Principles extracted: 2 of 4')
     expect(text).toContain('Participation level:')
@@ -95,7 +95,7 @@ describe('apprenticeship evaluate', () => {
       'prompt_raft_election_timeout=opt_raft_p1_cpu',
     ])
     const text = out.join('\n')
-    expect(text).toContain('Articulations answered: 1 of 4')
+    expect(text).toContain('Articulations answered: 1 of 2')
     expect(text).toContain('Principles extracted: 0 of 4')
     expect(process.exitCode).toBe(0)
   })

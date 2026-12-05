@@ -1,7 +1,5 @@
 # 12.92 History of channel transport
 
-**Status:** reachable - `packages/core/src/share-channels/transport.ts` exists and the import graph reaches it; `packages/core/tests/share-channels-transport-limits.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab by reading HttpChannelTransport in packages/core/src/share-channels/transport.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 ### HIS-980 Retry rules for channel pulls

@@ -1,7 +1,5 @@
 # 22.7 Mobile release and store submission
 
-**Status:** reachable - `apps/web/src/lib/telemetry.ts` exists and the import graph reaches it; `apps/web/tests/telemetry.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on REL-401..408 and REL-701..708. Grounded in the workflows read in the repo: `.github/workflows/native.yml` and `.github/workflows/native-check.yml`, which pin action SHAs, and `.github/workflows/ci.yml`, which uses tags (recorded as the REL-402 gap), plus `docs/updates.md`, which describes channel pointers, Ed25519 minisign signing, A/B slots, ask first apply, boot confirm rollback and re-signing on promotion. No store listing, store account or submission automation exists in the repo; those parts are marked plainly.
 
 ### REL-801 Mobile release channels and who gets a build

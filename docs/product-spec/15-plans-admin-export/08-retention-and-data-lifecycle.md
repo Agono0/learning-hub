@@ -1,7 +1,5 @@
 # 15.8 Retention, deletion and data lifecycle
 
-**Status:** reachable - `packages/core/src/retention/settings.ts` exists and the import graph reaches it; `packages/core/tests/workspace-retention-settings.test.ts` imports it; not driven in a browser.
-
 Header: repo read at branch head `f5719ef6` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns what happens to data over time: the retention settings an owner can set, the jobs that enforce them, the tombstone that keeps a deletion honest, the export that has to be cleaned up, and the two cases where deletion must wait. The settings surface is `04-admin-and-workspace-controls.md` (ADX-005 rule 5) and the export job is `05-export-and-archive.md` (XAR-003).
 
 Read in the tree before writing:

@@ -53,7 +53,16 @@ import {
   computeSequenceMetrics,
   exportFSRSInterleavingDeck,
   generateContrastSchedule,
+  CALIBRATED_ANALOGICAL_SUITES,
+  CALIBRATED_APPRENTICESHIP_SUITES,
+  calculateFadingIndex,
+  calculateTacitExtractionRate,
+  determineParticipationLevel,
   CALIBRATED_FLEXIBILITY_SUITES,
+  analogySuiteKeys,
+  structureMappingAttemptSchema,
+  unknownBaseAnalogError,
+  evaluateStructureMappingAttempt,
   evaluateCognitiveFlexibility,
   exportFlexibilityToFSRSCards,
   CALIBRATED_INTERACTIVITY_SUITES,
@@ -63,19 +72,6 @@ import {
   analyzeElementInteractivity,
   calculateInstructionalEfficiency,
 } from '@learning-hub/core'
-import {
-  CALIBRATED_ANALOGICAL_SUITES,
-  analogySuiteKeys,
-  structureMappingAttemptSchema,
-  unknownBaseAnalogError,
-  evaluateStructureMappingAttempt,
-} from '@learning-hub/core/analogy'
-import {
-  CALIBRATED_APPRENTICESHIP_SUITES,
-  calculateFadingIndex,
-  calculateTacitExtractionRate,
-  determineParticipationLevel,
-} from '@learning-hub/core/apprenticeship'
 import { json, tool, type RegisteredTool } from '../tool-kit'
 
 export const cognitiveTools: RegisteredTool[] = [

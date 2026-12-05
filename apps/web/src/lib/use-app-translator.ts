@@ -53,14 +53,8 @@ function catalogsVersionAtFirstPaint(): number {
 export function announceCatalogsChanged(): void {
   catalogsVersion += 1
   for (const listener of [...catalogsListeners]) listener()
-  // `source: 'catalog'` says what this event is: no setting was written. The settings sync
-  // listens on the same event and would otherwise queue the interface language it happens to
-  // see for sending to the server, which pushed the default "en" from every English page and
-  // then pulled it over a device that had stored "ar" (settings-sync.ts, onChanged).
   window.dispatchEvent(
-    new CustomEvent(SETTINGS_CHANGED_EVENT, {
-      detail: { id: 'language.locale', source: 'catalog' as const },
-    }),
+    new CustomEvent(SETTINGS_CHANGED_EVENT, { detail: { id: 'language.locale' } }),
   )
 }
 

@@ -93,7 +93,6 @@ export function Bookmarks() {
   const [groupDraft, setGroupDraft] = useState('')
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
   const [confirmDeleteGroup, setConfirmDeleteGroup] = useState<string | null>(null)
-  const [removed, setRemoved] = useState<{ id: string; title: string } | null>(null)
   const dragId = useRef<string | null>(null)
 
   useEffect(() => {
@@ -128,7 +127,7 @@ export function Bookmarks() {
   }, [reload])
 
   const api = useCallback(
-    async <T,>(path: string, method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', body?: unknown) => {
+    async <T,>(path: string, method: 'POST' | 'PATCH' | 'DELETE', body?: unknown) => {
       if (!workspaceId) return null
       const joiner = path.includes('?') ? '&' : '?'
       const result = await apiSend<T>(
@@ -141,31 +140,6 @@ export function Bookmarks() {
     },
     [workspaceId, refresh],
   )
-
-  /**
-   * Removes one bookmark and keeps what the row said, so the page can offer the
-   * door back. A failed remove is stated instead of swallowed: the old code
-   * dropped the promise, so a refusal looked exactly like a success.
-   */
-  async function removeOne(b: BookmarkRow) {
-    setRemoved(null)
-    try {
-      await api(`/api/bookmarks/${encodeURIComponent(b.id)}`, 'DELETE')
-      setRemoved({ id: b.id, title: b.title?.trim() || b.target })
-    } catch (err) {
-      setError(writeFailureText(err, 'that bookmark'))
-    }
-  }
-
-  async function undoRemove() {
-    if (!removed) return
-    try {
-      await api(`/api/bookmarks/${encodeURIComponent(removed.id)}`, 'PUT')
-      setRemoved(null)
-    } catch (err) {
-      setError(writeFailureText(err, 'that bookmark'))
-    }
-  }
 
   async function addLink() {
     const target = linkDraft.trim()
@@ -258,7 +232,7 @@ export function Bookmarks() {
         )}
         <IconButton
           label={t('bookmarks.remove')}
-          onClick={() => void removeOne(b)}
+          onClick={() => void api(`/api/bookmarks/${encodeURIComponent(b.id)}`, 'DELETE')}
         >
           <Trash2 className="h-4 w-4" />
         </IconButton>
@@ -308,20 +282,6 @@ export function Bookmarks() {
   return (
     <div className="space-y-5">
       <PageHeader title={t('bookmarks.title')} subtitle={t('bookmarks.subtitle')} />
-
-      {removed && (
-        <Callout tone="neutral">
-          <p className="text-sm">{t('bookmarks.removed', { title: removed.title })}</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={() => void undoRemove()}>
-              {t('bookmarks.removed.undo')}
-            </Button>
-            <button type="button" className="btn-ghost" onClick={() => setRemoved(null)}>
-              {t('bookmarks.group.delete.cancel')}
-            </button>
-          </div>
-        </Callout>
-      )}
 
       <Panel>
         <div className="flex flex-col gap-2 sm:flex-row">

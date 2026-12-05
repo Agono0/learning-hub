@@ -1,7 +1,5 @@
 # Platform persistence: db repositories I (channel publish, channels store, social, stats, study plan)
 
-**Status:** reachable - `packages/db/src/repos/share-channel-publish.ts` exists and the import graph reaches it; `packages/db/tests/share-channel-publish.test.ts` imports it; not driven in a browser.
-
 Grounded in `packages/db/src/repos/{share-channel-publish,share-channels,social,stats,study-plan}.ts` (read this session).
 
 ### PLAT-1326 Channel publish-from-library repository contract

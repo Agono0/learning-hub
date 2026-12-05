@@ -1,7 +1,5 @@
 # 39-02 Analogy content and generation
 
-**Status:** reachable - `apps/web/app/analogy/page.tsx` exists and the import graph reaches it; `packages/core/tests/structure-mapping-engine.test.ts` imports it; not driven in a browser.
-
 Scope: where analogy content comes from and how it leaves the studio. The code in `packages/core/src/analogy/structure-mapping-engine.ts` does not generate analogies; it ships a hand-written bank and exports review cards from evaluated attempts. Entry IDs APT-201 to APT-203. Verified against branch `docs/product-spec-1`.
 
 Boundary: spec 28 owns protege explanation and spec 21 owns tutoring. ELB-005 owns the analogy block and its limit sentence on a card. This file does not describe model-written analogies because no such code exists (see APT-801).

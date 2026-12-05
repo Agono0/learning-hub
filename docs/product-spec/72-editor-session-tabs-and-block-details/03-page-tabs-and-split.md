@@ -1,7 +1,5 @@
 # 72.3 Page tabs and the split pane (AS BUILT)
 
-**Status:** reachable - `apps/web/src/components/pages/PageTabs.tsx` exists and the import graph reaches it; `apps/web/tests/page-tabs.test.ts` imports it; not driven in a browser.
-
 Header: read at `origin/main` `16a06ea13e61649d8dfd4b29c2e7480225160483`. Files: `apps/web/src/lib/page-tabs.ts` (112 lines), `apps/web/src/components/pages/PageTabs.tsx` (87), `apps/web/src/components/pages/SplitPane.tsx` (63), wiring in `apps/web/src/components/pages/PageWorkspace.tsx` (810). Nothing was run.
 
 ### EDX-104 Page tabs and the read-only split pane

@@ -1,7 +1,5 @@
 # 04.28 Page notifications and following
 
-**Status:** reachable - `packages/core/src/tasks/mentions.ts` exists and the import graph reaches it; `packages/core/tests/tasks-mentions.test.ts` imports it; not driven in a browser.
-
 How a person is told about a page: following, what triggers a notice, batching, quiet hours and the inbox. Delivery channels are lane 13 and lane 09; this file owns page level rules.
 
 Research: `../research/notion-inventory-04-sharing.md` (updates and notifications), `../research/appflowy-inventory-07-collaboration-sharing.md` (notification inbox), `../research/capacities-inventory-04-ai.md` (digest ideas, behavior only). Behavior sources only.

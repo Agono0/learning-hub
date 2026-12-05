@@ -1,7 +1,5 @@
 # 18.56 Viewer formats and rendering fidelity
 
-**Status:** reachable - `packages/core/src/archive-limits.ts` exists and the import graph reaches it; `packages/core/tests/ingest.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover which formats the reader opens and how faithfully. Core reading is 18.4.
 
 ### VWR-001 Format support table

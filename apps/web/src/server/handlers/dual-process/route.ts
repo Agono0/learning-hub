@@ -38,7 +38,7 @@ import {
   type DiagnosticScenario,
   type DualProcessSessionMetrics,
   type ReflectiveMindTier,
-} from '@learning-hub/core/dualprocess'
+} from '@learning-hub/core'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

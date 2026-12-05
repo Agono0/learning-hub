@@ -1,7 +1,5 @@
 # 26. Local sync: pairing links
 
-**Status:** reachable - `packages/core/src/local-sync/pairing-qr.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-pairing-qr.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per pairing-link concern: starting pairing through a link sent over another channel.
 
 ### DISC-078 Pairing link format and security

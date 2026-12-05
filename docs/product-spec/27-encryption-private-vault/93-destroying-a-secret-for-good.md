@@ -1,7 +1,5 @@
 # 27.93 Destroying a secret for good
 
-**Status:** reachable - `packages/core/src/private-vault/clipboard.ts` exists and the import graph reaches it; `apps/web/tests/vault-shred-api.test.ts` imports it; not driven in a browser.
-
 A person deletes a secret and expects it gone. These entries say what the product can erase and what it cannot.
 
 ### ENC-920 A delete removes the secret from the current state

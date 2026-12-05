@@ -1,7 +1,5 @@
 # 04.62 Error and state detail for the page entity, favorites, trash, templates and workspaces
 
-**Status:** reachable - `packages/core/src/workspace/identity.ts` exists and the import graph reaches it; `packages/core/tests/workspace-identity.test.ts` imports it; not driven in a browser.
-
 Per state and per error detail that deepens PGS-001, PGS-003, PGS-004, PGS-006 and PGS-007. Where this file and a parent differ, this file governs and the parent is the summary.
 
 Research: `../research/gap2a-notion-airtable-recovery-conflict-offline.md`. Behavior sources only.

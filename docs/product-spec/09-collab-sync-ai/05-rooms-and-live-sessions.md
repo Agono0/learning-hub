@@ -1,7 +1,5 @@
 # 09.05 Live rooms and collaboration reuse
 
-**Status:** reachable - `apps/web/app/collaborative/page.tsx` exists and the import graph reaches it; `packages/core/tests/identity-crypto.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab against `apps/worker/src/study-room.ts`, `apps/worker/src/validation.ts` (`ROOM_MAX_PARTICIPANTS = 50`, `WS_MAX_MESSAGE_CHARS = 4096`), `apps/worker/src/signed-request.ts`, `packages/core/src/identity-crypto.ts` (`JOIN_ASSERTION_MAX_TTL_MS`) and `packages/core/src/online/index.ts` (`filterContentSafety`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A room today is one Durable Object per code, a WebSocket per participant, a shared pomodoro timer, a presence list and room chat. Identity is a device key plus a single-use join assertion. What follows reuses that machinery for collaboration sessions and closes the gaps a study room shows once more than two people use it.

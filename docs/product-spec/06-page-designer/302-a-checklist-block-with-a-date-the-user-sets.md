@@ -1,7 +1,5 @@
 # 06.302 Page designer: a checklist block with a date the user sets
 
-**Status:** reachable - `packages/core/src/design-tokens/index.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A checklist inside a block is DSG-9700, a checklist a guest ticks is DSG-19400, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-30200 A checklist block with a date the user sets

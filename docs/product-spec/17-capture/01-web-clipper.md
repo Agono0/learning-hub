@@ -1,7 +1,5 @@
 # 17. Capture: web clipper, quick capture, share extension, email-in, OCR and voice
 
-**Status:** reachable - `apps/web/app/ingest/page.tsx` exists and the import graph reaches it; `apps/web/tests/reading-route-shims.test.ts` imports it; not driven in a browser.
-
 Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built, `[unverified]` not backed by research. Research input: `../research/gap5-templates-clipping-capture-v2.md` (provisional, dated, overlap notes inside), `../research/obsidian-inventory-14-web-clipper.md` (docs only, nothing run), `../research/evernote-inventory-01-notes.md` (docs only), `../research/google-keep-inventory-04.md` (docs only), `../research/apple-notes-inventory-05.md` (docs only). Every entry is a test for our design. Competitor behavior is cited as an idea only and never asserted as parity.
 
 ## 17.0 What the repo has today

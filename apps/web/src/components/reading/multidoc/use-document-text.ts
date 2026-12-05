@@ -9,48 +9,37 @@
  * document's text and answers empty when the document has none stored, which is a real case for a
  * link with no captured text.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { apiGet } from '@/lib/transport'
 
 export interface DocumentText {
   text: string
   loading: boolean
-  /** The load failed. A caller must say so rather than render the empty text as the document. */
-  error: boolean
-  /** Ask again. A failed read is retryable: nothing in it depends on what the reader typed. */
-  retry: () => void
 }
 
 export function useDocumentText(documentId: string | null): DocumentText {
-  const [attempt, setAttempt] = useState(0)
-  const [state, setState] = useState<Omit<DocumentText, 'retry'>>({
-    text: '',
-    loading: false,
-    error: false,
-  })
-  const retry = useCallback(() => setAttempt((n) => n + 1), [])
+  const [state, setState] = useState<DocumentText>({ text: '', loading: false })
 
   useEffect(() => {
     if (documentId === null || documentId === '') {
-      setState({ text: '', loading: false, error: false })
+      setState({ text: '', loading: false })
       return
     }
     let live = true
-    setState({ text: '', loading: true, error: false })
+    setState({ text: '', loading: true })
     apiGet<{ source?: { content?: string | null } }>(`/api/reading/${documentId}`)
       .then((result) => {
         if (!live) return
-        setState({ text: result.source?.content ?? '', loading: false, error: false })
+        setState({ text: result.source?.content ?? '', loading: false })
       })
       .catch(() => {
         if (!live) return
-        // A refused or failed read is not an empty document: the pane has to say which it is.
-        setState({ text: '', loading: false, error: true })
+        setState({ text: '', loading: false })
       })
     return () => {
       live = false
     }
-  }, [documentId, attempt])
+  }, [documentId])
 
-  return { ...state, retry }
+  return state
 }

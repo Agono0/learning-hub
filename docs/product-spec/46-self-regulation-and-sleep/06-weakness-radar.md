@@ -1,7 +1,5 @@
 # 46.06 Weakness radar
 
-**Status:** reachable - `apps/web/app/weakness/page.tsx` exists and the import graph reaches it; `apps/web/tests/weakness-history-route.test.ts` imports it; not driven in a browser.
-
 Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `../00-entry-template.md`. This file owns `/weakness` and its two data sources: Weakness Radar v2 at `/api/curriculum/skills/weakness-v2` and the skill-level radar inside `/api/curriculum/skills`. Leech handling at deck and browser level is 10.06 and 10.17 and is not repeated.
 
 ### MTC-601 Confusion pairs from failed neighbouring reviews

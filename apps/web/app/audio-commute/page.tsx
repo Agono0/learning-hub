@@ -27,20 +27,6 @@ import { ChipPicker } from '@/components/ui/chip-picker'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { registerLaneCatalogs } from '@learning-hub/core/i18n'
-import { en as en_s4_ar_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-leftovers'
-import { en as en_s4_ar_studios } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-studios'
-
-/**
- * The lanes this page paints, registered in the page's own module graph: the prerender renders the
- * client graph, and a lane the server registered alone never reaches it, so without this the served
- * HTML carries the keys as text. `registerLaneCatalogs` marks each lane loaded, so a later
- * `ensureLanes` for the same lane resolves without fetching a chunk this graph already carries.
- */
-registerLaneCatalogs({
-  's4-ar-leftovers': en_s4_ar_leftovers,
-  's4-ar-studios': en_s4_ar_studios,
-})
 
 interface AudioCue {
   cardId: number
@@ -77,14 +63,17 @@ interface GradedInput {
   timestamp: string
 }
 
-// The words come from `s4l.audio-commute.grade.*`; a label field here was dead and read like copy.
-const GRADES: Array<{ grade: Grade }> = [{ grade: 1 }, { grade: 2 }, { grade: 3 }, { grade: 4 }]
+const GRADES: Array<{ grade: Grade; label: string }> = [
+  { grade: 1, label: 'Again' },
+  { grade: 2, label: 'Hard' },
+  { grade: 3, label: 'Good' },
+  { grade: 4, label: 'Easy' },
+]
 
-// Words: `s4l.audio-commute.beat.*`, in both locales.
-const BINAURAL_OPTIONS: Array<{ value: BinauralMode }> = [
-  { value: 'none' },
-  { value: 'gamma_40hz' },
-  { value: 'alpha_10hz' },
+const BINAURAL_OPTIONS: Array<{ value: BinauralMode; label: string }> = [
+  { value: 'none', label: 'No beats' },
+  { value: 'gamma_40hz', label: '40 Hz gamma (focus)' },
+  { value: 'alpha_10hz', label: '10 Hz alpha (calm)' },
 ]
 
 function getAudioContext(ref: { current: AudioContext | null }): AudioContext | null {
@@ -113,20 +102,10 @@ export default function AudioCommutePage() {
 
   const audioCtxRef = useRef<AudioContext | null>(null)
   const sessionStartRef = useRef<number | null>(null)
-  /** When the card now on screen was first shown: the latency a grade carries. */
-  const shownAtRef = useRef<number>(0)
-  /** The card the studio is on, so an earbud key grades the card the reader is hearing. */
-  const studioCardRef = useRef<number | null>(null)
-  /** The studio's own grade handler, so media keys work in either view. */
-  const studioGradeRef = useRef<((grade: Grade) => void) | null>(null)
-  /** This round's grades, readable synchronously so the last one is never missed. */
-  const inputsRef = useRef<GradedInput[]>([])
+  const promptStartRef = useRef<number>(0)
   /** How many grades the last successful POST carried; anything past it is still owed. */
   const sentCountRef = useRef(0)
   const flushingRef = useRef(false)
-  /** One POST per round: both engines end in `finishSession`, so a round cannot post twice. */
-  const postedRef = useRef(false)
-  const [studioPlaying, setStudioPlaying] = useState(false)
 
   // The queue is a snapshot for the whole session: it does not depend on the beat
   // setting and never refetches in the background (a focus refetch would swap the
@@ -142,7 +121,7 @@ export default function AudioCommutePage() {
   const isCompleted = cues.length > 0 && currentIndex >= cues.length
 
   const saveSession = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.commuteSession'),
+    onError: (err) => reportWriteFailure(err, 'your commute session'),
     mutationFn: (graded: GradedInput[]) =>
       apiSend<SaveResponse>('/api/audio/circadian/commute', 'POST', {
         sessionMode: 'commute',
@@ -240,7 +219,7 @@ export default function AudioCommutePage() {
       }
     }
 
-    shownAtRef.current = Date.now()
+    promptStartRef.current = Date.now()
     setPhase('prompt')
     speak(card.spokenPrompt ?? card.promptText, () => {
       setPhase('pause')
@@ -266,63 +245,33 @@ export default function AudioCommutePage() {
     }
   }, [isPlaying, currentIndex, cues])
 
-  /**
-   * Record one grade against the card it was given for (MTC-404). The studio passes the id of the
-   * card it graded, so a skip - which advances the studio without grading - can no longer shift
-   * every later grade onto the card before it.
-   */
-  const recordGrade = useCallback(
-    (cardId: number, grade: Grade, inputType: InputType) => {
-      if (!cues.some((c) => c.cardId === cardId)) return null
-      const next: GradedInput[] = [
-        ...inputsRef.current,
-        {
-          cardId,
-          inputType,
-          grade,
-          latencyMs: Math.max(0, Date.now() - shownAtRef.current),
-          timestamp: new Date().toISOString(),
-        },
-      ]
-      inputsRef.current = next
-      setInputs(next)
-      setPhase('idle')
-      return next
-    },
-    [cues],
-  )
-
-  /** Post the round once, whichever engine ended it. */
-  const finishSession = useCallback(() => {
-    if (postedRef.current) return
-    const graded = inputsRef.current
-    if (graded.length === 0) return
-    postedRef.current = true
-    saveSession.mutate(graded, {
-      onSuccess: () => {
-        sentCountRef.current = graded.length
-      },
-      onError: () => {
-        // Let the retry button post the same round again.
-        postedRef.current = false
-      },
-    })
-  }, [saveSession])
-
-  /** The classic engine owns the card order, so it advances the index and ends its own round. */
   const submitGrade = useCallback(
     (grade: Grade, inputType: InputType) => {
       const card = cues[currentIndex]
       if (!card) return
-      recordGrade(card.cardId, grade, inputType)
-      const nextIndex = currentIndex + 1
-      setCurrentIndex(nextIndex) // past the last card = completed
-      if (nextIndex >= cues.length) {
+      const next: GradedInput[] = [
+        ...inputs,
+        {
+          cardId: card.cardId,
+          inputType,
+          grade,
+          latencyMs: Math.max(0, Date.now() - promptStartRef.current),
+          timestamp: new Date().toISOString(),
+        },
+      ]
+      setInputs(next)
+      setPhase('idle')
+      setCurrentIndex(currentIndex + 1) // past the last card = completed
+      if (currentIndex + 1 >= cues.length) {
         setIsPlaying(false)
-        finishSession()
+        saveSession.mutate(next, {
+          onSuccess: () => {
+            sentCountRef.current = next.length
+          },
+        })
       }
     },
-    [cues, currentIndex, recordGrade, finishSession],
+    [cues, currentIndex, inputs, saveSession],
   )
 
   // ── Partial save (MTC-404) ────────────────────────────────────────────────
@@ -334,10 +283,10 @@ export default function AudioCommutePage() {
     const durationSeconds = sessionStartRef.current
       ? (Date.now() - sessionStartRef.current) / 1000
       : 0
-    const body = partialRoundBody(inputsRef.current, sentCountRef.current, durationSeconds, binauralMode)
+    const body = partialRoundBody(inputs, sentCountRef.current, durationSeconds, binauralMode)
     if (!body) return
     flushingRef.current = true
-    sentCountRef.current = inputsRef.current.length
+    sentCountRef.current = inputs.length
     void apiSend('/api/audio/circadian/commute', 'POST', body)
       .catch(() => {
         // Hand the grades back, so a later flush (or a return to the page) can try again.
@@ -346,7 +295,7 @@ export default function AudioCommutePage() {
       .finally(() => {
         flushingRef.current = false
       })
-  }, [binauralMode])
+  }, [inputs, binauralMode])
 
   useEffect(() => {
     const onHide = () => {
@@ -364,8 +313,7 @@ export default function AudioCommutePage() {
   const submitRef = useRef(submitGrade)
   submitRef.current = submitGrade
   useEffect(() => {
-    if (!(isPlaying || studioPlaying) || typeof navigator === 'undefined') return
-    if (!('mediaSession' in navigator)) return
+    if (!isPlaying || typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
     const ms = navigator.mediaSession
     const set = (action: MediaSessionAction, handler: MediaSessionActionHandler | null) => {
       try {
@@ -374,21 +322,15 @@ export default function AudioCommutePage() {
         /* action unsupported on this browser */
       }
     }
-    // In the studio the reader is on the studio's card, not the classic index: grade through the
-    // studio's own handler so the key lands on the card being heard.
-    const grade = (value: Grade) => {
-      if (studioGradeRef.current) studioGradeRef.current(value)
-      else submitRef.current(value, 'earbud_media_key')
-    }
-    set('nexttrack', () => grade(3))
-    set('previoustrack', () => grade(1))
+    set('nexttrack', () => submitRef.current(3, 'earbud_media_key'))
+    set('previoustrack', () => submitRef.current(1, 'earbud_media_key'))
     set('pause', () => setIsPlaying(false))
     return () => {
       set('nexttrack', null)
       set('previoustrack', null)
       set('pause', null)
     }
-  }, [isPlaying, studioPlaying])
+  }, [isPlaying])
 
   const start = () => {
     // Create/resume the AudioContext inside the click (browser autoplay policy).
@@ -401,10 +343,6 @@ export default function AudioCommutePage() {
     // Starting another round abandons this one, so record what was graded before clearing it.
     flushPartial()
     sentCountRef.current = 0
-    inputsRef.current = []
-    postedRef.current = false
-    studioCardRef.current = null
-    setStudioPlaying(false)
     setCurrentIndex(0)
     setInputs([])
     setPhase('idle')
@@ -414,23 +352,6 @@ export default function AudioCommutePage() {
   }
 
   const current = cues[currentIndex]
-  const registerStudioGrade = useCallback((grade: (value: Grade) => void) => {
-    studioGradeRef.current = grade
-  }, [])
-  /** The studio is the default view, so it gets the three states the classic view already had. */
-  const cueGate = isLoading ? (
-    <Skeleton className="h-64" />
-  ) : isError ? (
-    <Callout tone="danger" title={t('s4l.audio-commute.04')}>
-      <Button variant="ghost" onClick={() => void refetch()}>
-        {t('s4l.audio-commute.10')}
-      </Button>
-    </Callout>
-  ) : cues.length === 0 ? (
-    <EmptyState icon={<CheckCircle2 className="h-6 w-6" />} title={t('s4l.audio-commute.05')}>
-      {t('s4l.audio-commute.11')}
-    </EmptyState>
-  ) : null
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -476,26 +397,20 @@ export default function AudioCommutePage() {
 
       {viewMode === 'studio' ? (
         <MotionSurface id="audio-commute.page" delayS={staggerDelay(3)}>
-          {cueGate ?? (
-            <AudioCommuteStudio
-              cards={cues.map((c) => ({
-                id: c.cardId,
-                front: c.promptText,
-                back: c.answerText,
-                deckName: c.deckName,
-              }))}
-              onGradeCard={(cardId, grade) => {
-                recordGrade(cardId, grade, 'manual_tap')
-              }}
-              onSessionFinish={finishSession}
-              onCardShown={(cardId) => {
-                studioCardRef.current = cardId
-                shownAtRef.current = Date.now()
-              }}
-              onPlayingChange={setStudioPlaying}
-              registerGrade={registerStudioGrade}
-            />
-          )}
+          <AudioCommuteStudio
+            cards={cues.map((c) => ({
+              id: c.cardId,
+              front: c.promptText,
+              back: c.answerText,
+              deckName: c.deckName,
+            }))}
+            onGradeCard={(cardId, grade) => {
+              submitGrade(grade, 'manual_tap')
+            }}
+            onSessionFinish={() => {
+              if (inputs.length > 0) saveSession.mutate(inputs)
+            }}
+          />
         </MotionSurface>
       ) : (
         <MotionSurface id="audio-commute.page">
@@ -518,26 +433,26 @@ export default function AudioCommutePage() {
             ) : isCompleted ? (
               <Panel title={t('s4l.audio-commute.06')}>
                 <div className="space-y-3 text-sm">
-                  <p>{t('s4l.audio-commute.graded', { count: inputs.length })}</p>
+                  <p>You graded {inputs.length} cards hands-free.</p>
                   {saveSession.isPending ? (
                     <p className="text-tertiary">{t('s4l.audio-commute.12')}</p>
                   ) : saveSession.isError ? (
                     <Callout tone="danger" title={t('s4l.audio-commute.07')}>
-                      <Button variant="ghost" onClick={finishSession}>
+                      <Button variant="ghost" onClick={() => saveSession.mutate(inputs)}>
                         {t('s4l.audio-commute.13')}
                       </Button>
                     </Callout>
                   ) : saveSession.data ? (
                     <Callout tone="success" title={t('s4l.audio-commute.08')}>
-                      {t('s4l.audio-commute.scheduled', { count: saveSession.data.gradedCount })}
+                      {saveSession.data.gradedCount} scheduled with FSRS
                       {saveSession.data.failed.length > 0
-                        ? ` · ${t('s4l.audio-commute.gradeFailed', { count: saveSession.data.failed.length })}`
+                        ? ` · ${saveSession.data.failed.length} could not be graded (card removed?)`
                         : ''}
                       {saveSession.data.tmrCuesMinted > 0
-                        ? ` · ${t('s4l.audio-commute.tmrQueued', { count: saveSession.data.tmrCuesMinted })}`
+                        ? ` · ${saveSession.data.tmrCuesMinted} queued for tonight's sleep replay`
                         : ''}
                       {saveSession.data.warnings?.length
-                        ? ` · ${t('s4l.audio-commute.warnings', { list: saveSession.data.warnings.join(', ') })}`
+                        ? ` · (${saveSession.data.warnings.join(', ')})`
                         : ''}
                     </Callout>
                   ) : null}
@@ -553,10 +468,7 @@ export default function AudioCommutePage() {
               </Panel>
             ) : (
               <Panel
-                title={t('s4l.audio-commute.cardOf', {
-                  index: currentIndex + 1,
-                  total: cues.length,
-                })}
+                title={`Card ${currentIndex + 1} of ${cues.length}`}
                 actions={
                   current?.deckName ? (
                     <span className="text-xs text-tertiary">{current.deckName}</span>
@@ -622,7 +534,7 @@ export default function AudioCommutePage() {
                   <div className="space-y-3">
                     <SelectField
                       label={t('s4l.audio-commute.09')}
-                      hint={t('s4l.audio-commute.beatsHint')}
+                      hint="Optional. Use headphones — binaural beats need separate left/right channels."
                       value={binauralMode}
                       onChange={(e) => setBinauralMode(e.target.value as BinauralMode)}
                     >
@@ -633,9 +545,7 @@ export default function AudioCommutePage() {
                       ))}
                     </SelectField>
                     <Button className="w-full" icon={<Play className="h-4 w-4" />} onClick={start}>
-                      {currentIndex === 0
-                        ? t('s4l.audio-commute.start')
-                        : t('s4l.audio-commute.resume')}
+                      {currentIndex === 0 ? 'Start audio commute' : 'Resume'}
                     </Button>
                   </div>
                 )}

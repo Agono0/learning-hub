@@ -10,7 +10,6 @@ export const ar: Record<string, string> = {
   's4.failure.what.quests': 'مهامك اليومية',
   's4.failure.what.goals': 'أهدافك',
   's4.failure.what.projects': 'مشاريعك',
-  's4.failure.what.tags': 'وسومك',
   's4.failure.what.achievements': 'إنجازاتك',
   's4.failure.what.commitments': 'عقود التزامك',
   's4.failure.what.season': 'تقدمك في الموسم',

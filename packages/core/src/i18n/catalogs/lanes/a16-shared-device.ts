@@ -97,5 +97,4 @@ export const en: Record<string, string> = {
   'subprocessors.data': 'Data they touch',
   'subprocessors.location': 'Where',
   'subprocessors.dpaLink': 'Read the data processing agreement',
-  'subprocessors.noticeDays': 'A change is announced {days} days before it takes effect.',
 }

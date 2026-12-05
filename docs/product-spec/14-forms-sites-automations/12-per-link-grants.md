@@ -1,7 +1,5 @@
 # 14.12 Per-link grants for published pages
 
-**Status:** reachable - `packages/core/src/crypto-sync.ts` exists and the import graph reaches it; `packages/core/tests/crypto-sync.test.ts` imports it; not driven in a browser.
-
 Header: repo read at branch head `4a58da33` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file specifies the one access gap that `04-public-sites-and-wikis.md` touches but does not define: a single link that grants access to one published page or one site, with its own password, its own expiry and its own revocation, so access can be given and taken back without rotating the site's public link. SIT-002 (view, play and edit modes) and SIT-005 (unpublish, cache and link rotation) own the site-level rules and are not restated here.
 
 Read in the tree before writing:

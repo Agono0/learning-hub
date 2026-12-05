@@ -20,7 +20,6 @@ const COPY = {
   en: {
     title: 'Report a wrong marked answer',
     body: 'The item, and the answer you think is right. The owner checks it; nothing about your marks changes until they decide.',
-    final: 'A report cannot be withdrawn once it is sent.',
     item: 'Item id',
     answer: 'The answer you think is right',
     send: 'Send the report',
@@ -34,7 +33,6 @@ const COPY = {
   ar: {
     title: 'أبلغ عن إجابة مصححة خطأ',
     body: 'العنصر، والإجابة التي تراها صحيحة. يراجعها المالك، ولا يتغير شيء في درجاتك قبل قراره.',
-    final: 'لا يمكن سحب البلاغ بعد إرساله.',
     item: 'معرّف العنصر',
     answer: 'الإجابة التي تراها صحيحة',
     send: 'أرسل البلاغ',
@@ -120,16 +118,7 @@ export function ReportWrongAnswer({ itemId: fixedItemId }: { itemId?: string }) 
         <p className="text-sm font-semibold">{copy.title}</p>
       </div>
       <p className="text-xs text-tertiary">{copy.body}</p>
-      <p className="text-xs text-tertiary" data-testid="report-final">
-        {copy.final}
-      </p>
-      {fixedItemId ? (
-        // Mounted on an item view: the id is known, so the learner is told which item this is about
-        // instead of being shown a field they cannot edit.
-        <p className="text-xs text-tertiary" data-testid="report-item">
-          {copy.itemProp}: <span dir="ltr">{fixedItemId}</span>
-        </p>
-      ) : (
+      {!fixedItemId && (
         <TextField
           label={copy.item}
           value={itemId}

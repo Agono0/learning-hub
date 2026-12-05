@@ -1,7 +1,5 @@
 # 16.53 Focus order and landmarks
 
-**Status:** reachable - `apps/web/src/components/AppShell.tsx` exists and the import graph reaches it; `packages/core/tests/a11y-page-rules.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover landmarks, headings, skip links and focus order rules. Core accessibility is 16.1.
 
 ### TRF-001 Landmarks per screen

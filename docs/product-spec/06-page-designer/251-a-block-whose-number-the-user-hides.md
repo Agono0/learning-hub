@@ -1,7 +1,5 @@
 # 06.251 Page designer: a block whose own number the user hides
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block's own kind and text are DSG-9200, a block's own formatting is DSG-8700, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-25100 A block whose own number the user hides

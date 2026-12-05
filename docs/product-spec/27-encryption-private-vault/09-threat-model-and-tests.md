@@ -1,7 +1,5 @@
 # 27.9 Threat model, tests and review
 
-**Status:** reachable - `packages/core/src/crypto-sync.ts` exists and the import graph reaches it; `packages/core/tests/crypto-sync.test.ts` imports it; not driven in a browser.
-
 A threat model that lives only in a document rots. These entries turn it into an inventory, a table and a set of tests that run.
 
 ### ENC-080 Asset inventory

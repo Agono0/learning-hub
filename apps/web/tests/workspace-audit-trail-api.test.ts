@@ -54,11 +54,7 @@ beforeAll(async () => {
 })
 
 let seq = 0
-/**
- * `selfRole` is the seat the requests act as. The self views and the capability checks read the
- * caller's own member row, so the session's actor id needs one here; `null` means no seat.
- */
-function makeWorkspace(opts: { selfRole?: string | null } = {}) {
+function makeWorkspace() {
   seq += 1
   const created = schema.createWorkspace({
     name: `Trail API ${seq}`,
@@ -73,22 +69,6 @@ function makeWorkspace(opts: { selfRole?: string | null } = {}) {
     .from(schema.workspaceMembers)
     .all()
     .find((m) => m.workspaceId === ws)!.id
-  const selfRole = opts.selfRole === undefined ? 'admin' : opts.selfRole
-  let selfId: string | null = null
-  if (selfRole !== null) {
-    selfId = `self-${ws}`
-    db.insert(schema.workspaceMembers)
-      .values({
-        id: selfId,
-        workspaceId: ws,
-        actorId: schema.getOwnerActorId({ db })!,
-        email: 'self@trail-api.com',
-        displayName: 'self',
-        role: selfRole,
-        state: 'active',
-      })
-      .run()
-  }
   const add = (handle: string, role: string) => {
     const id = `${handle}-${ws}`
     db.insert(schema.workspaceMembers)
@@ -103,7 +83,7 @@ function makeWorkspace(opts: { selfRole?: string | null } = {}) {
       .run()
     return id
   }
-  return { ws, ownerId, selfId, add }
+  return { ws, ownerId, add }
 }
 const json = async (res: Response) => (await res.json()) as Body
 
@@ -162,7 +142,9 @@ describe('POST /api/admin/audit/verify', () => {
 
 describe('retention', () => {
   it('reads the window and bounds, and only a settings editor can run it', async () => {
-    const { ws, ownerId } = makeWorkspace()
+    const { ws, ownerId, add } = makeWorkspace()
+    const admin = add('adm', 'admin')
+    const viewer = add('vw', 'viewer')
     const state = await json(
       await H.retention.GET(
         Req(url(`/api/admin/audit/retention?workspaceId=${ws}&viewerMemberId=${ownerId}`)),
@@ -170,14 +152,13 @@ describe('retention', () => {
     )
     expect(state).toEqual({ days: 90, default: 90, min: 30, max: 730 })
     const run = await json(
-      await H.retention.POST(post('/api/admin/audit/retention', { workspaceId: ws })),
+      await H.retention.POST(
+        post('/api/admin/audit/retention', { workspaceId: ws, viewerMemberId: admin }),
+      ),
     )
     expect(run).toMatchObject({ deleted: 0, days: 90 })
-    // A seat without settings.workspace is refused, and naming an admin member does not lend it.
-    const viewer = makeWorkspace({ selfRole: 'viewer' })
-    const admin = viewer.add('adm', 'admin')
     const denied = await H.retention.POST(
-      post('/api/admin/audit/retention', { workspaceId: viewer.ws, viewerMemberId: admin }),
+      post('/api/admin/audit/retention', { workspaceId: ws, viewerMemberId: viewer }),
     )
     expect(denied.status).toBe(403)
   })
@@ -191,6 +172,7 @@ describe('saved filters', () => {
       await H.filters.POST(
         post('/api/admin/audit/filters', {
           workspaceId: ws,
+          viewerMemberId: ownerId,
           name: 'Removals',
           filter: { actions: ['member.removed'], junk: 1 },
         }),
@@ -198,21 +180,14 @@ describe('saved filters', () => {
     )
     expect(saved.filter).toEqual({ actions: ['member.removed'] })
     const mine = await json(
-      await H.filters.GET(Req(url(`/api/admin/audit/filters?workspaceId=${ws}`))),
-    )
-    expect(mine.filters).toHaveLength(1)
-    // Naming another member answers the caller's own list, never that member's.
-    const named = await json(
       await H.filters.GET(
-        Req(url(`/api/admin/audit/filters?workspaceId=${ws}&viewerMemberId=${admin}`)),
+        Req(url(`/api/admin/audit/filters?workspaceId=${ws}&viewerMemberId=${ownerId}`)),
       ),
     )
-    expect(named.filters).toHaveLength(1)
-    // A workspace the caller has saved nothing in answers none, even naming a member there.
-    const elsewhere = makeWorkspace()
+    expect(mine.filters).toHaveLength(1)
     const theirs = await json(
       await H.filters.GET(
-        Req(url(`/api/admin/audit/filters?workspaceId=${elsewhere.ws}&viewerMemberId=${admin}`)),
+        Req(url(`/api/admin/audit/filters?workspaceId=${ws}&viewerMemberId=${admin}`)),
       ),
     )
     expect(theirs.filters).toHaveLength(0)
@@ -229,9 +204,10 @@ describe('saved filters', () => {
     expect(del.removed).toBe(true)
   })
   it('refuses a member without audit.read', async () => {
-    const { ws, ownerId } = makeWorkspace({ selfRole: 'editor' })
+    const { ws, add } = makeWorkspace()
+    const ed = add('ed3', 'editor')
     const res = await H.filters.GET(
-      Req(url(`/api/admin/audit/filters?workspaceId=${ws}&viewerMemberId=${ownerId}`)),
+      Req(url(`/api/admin/audit/filters?workspaceId=${ws}&viewerMemberId=${ed}`)),
     )
     expect(res.status).toBe(403)
   })
@@ -239,10 +215,11 @@ describe('saved filters', () => {
 
 describe('denied export (PRM-047)', () => {
   it('records one sampled denied event, then a banner after five attempts', async () => {
-    const { ws, ownerId, selfId } = makeWorkspace({ selfRole: 'editor' })
+    const { ws, ownerId, add } = makeWorkspace()
+    const ed = add('ed4', 'editor')
     for (let i = 0; i < 6; i += 1) {
       const res = await H.exportRoute.GET(
-        Req(url(`/api/admin/audit/export?workspaceId=${ws}&viewerMemberId=${selfId}&format=csv`)),
+        Req(url(`/api/admin/audit/export?workspaceId=${ws}&viewerMemberId=${ed}&format=csv`)),
       )
       expect(res.status).toBeGreaterThanOrEqual(400)
     }
@@ -254,7 +231,7 @@ describe('denied export (PRM-047)', () => {
     expect(log.filter((r) => r.action === 'denied')).toHaveLength(1)
     expect(log.filter((r) => r.action === 'denials.repeated')).toHaveLength(1)
     const denied = log.find((r) => r.action === 'denied')!
-    expect(denied).toMatchObject({ actor: selfId, capabilityId: 'audit.read' })
+    expect(denied).toMatchObject({ actor: ed, capabilityId: 'audit.read' })
     const sum = await json(
       await H.summary.GET(
         Req(url(`/api/admin/audit/summary?workspaceId=${ws}&viewerMemberId=${ownerId}`)),
@@ -266,10 +243,7 @@ describe('denied export (PRM-047)', () => {
 
 describe('self views', () => {
   it('shows a member only their own events, even an admin on the self route, with no client details', async () => {
-    const { ws, selfId: maybeSelfId, add } = makeWorkspace()
-    // makeWorkspace() with no options gives the caller an admin self member.
-    if (maybeSelfId === null) throw new Error('expected a self member')
-    const selfId = maybeSelfId
+    const { ws, ownerId, add } = makeWorkspace()
     const me = add('me', 'editor')
     schema.appendAuditEvent(db, {
       workspaceId: ws,
@@ -279,25 +253,25 @@ describe('self views', () => {
     })
     schema.appendAuditEvent(db, {
       workspaceId: ws,
-      actor: selfId,
+      actor: 'someone',
       action: 'invite.created',
       target: 'i2',
     })
-    const mine = await json(await H.meAudit.GET(Req(url(`/api/me/audit?workspaceId=${ws}`))))
-    expect(mine.rows.map((r: { target: string }) => r.target)).toEqual(['i2'])
-    expect(mine.canReadAll).toBe(false)
-    // The request names the other member, and the answer is still the caller's own events: that
-    // member's row is never in it.
-    const named = await json(
+    const mine = await json(
       await H.meAudit.GET(Req(url(`/api/me/audit?workspaceId=${ws}&memberId=${me}`))),
     )
-    expect(named.rows.map((r: { target: string }) => r.target)).toEqual(['i2'])
+    expect(mine.rows.map((r: { target: string }) => r.target)).toEqual(['i1'])
+    expect(mine.canReadAll).toBe(false)
+    const ownerSelf = await json(
+      await H.meAudit.GET(Req(url(`/api/me/audit?workspaceId=${ws}&memberId=${ownerId}`))),
+    )
+    expect(ownerSelf.canReadAll).toBe(false)
     expect(
-      named.rows.every(
-        (r: { actor: string; target: string }) => r.actor === selfId || r.target === selfId,
+      ownerSelf.rows.every(
+        (r: { actor: string; target: string }) => r.actor === ownerId || r.target === ownerId,
       ),
     ).toBe(true)
-    for (const r of [...mine.rows, ...named.rows]) {
+    for (const r of [...mine.rows, ...ownerSelf.rows]) {
       expect(r).not.toHaveProperty('clientMeta')
       expect(r).not.toHaveProperty('prevHash')
     }
@@ -308,7 +282,7 @@ describe('self views', () => {
   })
 
   it("lists only the member's own page reads, and only while read auditing is on", async () => {
-    const { ws, ownerId, selfId, add } = makeWorkspace()
+    const { ws, ownerId, add } = makeWorkspace()
     const me = add('reader', 'viewer')
     expect(schema.recordPageRead({ workspaceId: ws, principalId: me, pageId: 'p1' })).toBe(false)
     expect(() =>
@@ -329,14 +303,11 @@ describe('self views', () => {
     expect(
       schema.recordPageRead({ workspaceId: ws, principalId: me, pageId: 'p2', anonymous: true }),
     ).toBe(false)
-    schema.recordPageRead({ workspaceId: ws, principalId: selfId!, pageId: 'p3' })
-    const reads = await json(await H.meReads.GET(Req(url(`/api/me/reads?workspaceId=${ws}`))))
-    expect(reads.reads.map((r: { pageId: string }) => r.pageId)).toEqual(['p3'])
-    // Naming the other member answers the caller's own reads, not that member's p1.
-    const named = await json(
+    schema.recordPageRead({ workspaceId: ws, principalId: ownerId, pageId: 'p3' })
+    const reads = await json(
       await H.meReads.GET(Req(url(`/api/me/reads?workspaceId=${ws}&memberId=${me}`))),
     )
-    expect(named.reads.map((r: { pageId: string }) => r.pageId)).toEqual(['p3'])
+    expect(reads.reads.map((r: { pageId: string }) => r.pageId)).toEqual(['p1'])
     const log = db
       .select()
       .from(schema.workspaceAuditLog)

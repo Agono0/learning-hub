@@ -7,8 +7,8 @@
  * - `user_world_settings` for camera mode, timer theme, and integration mode preferences.
  */
 import type { Migration } from './runner'
-import { DEFAULT_MARKET_CATALOG } from '@learning-hub/core/world/catalog'
-import { computeLedgerSignature, GENESIS_LEDGER_HASH } from '@learning-hub/core/world/ledger'
+import { DEFAULT_MARKET_CATALOG } from '@learning-hub/core/world'
+import { computeLedgerSignature, GENESIS_LEDGER_HASH } from '@learning-hub/core/world'
 
 export const forestWorldEconomy: Migration = {
   id: 16,

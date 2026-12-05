@@ -1,7 +1,5 @@
 # 22.2 Performance measurement and the test strategy
 
-**Status:** reachable - `packages/core/src/exam-prep/model.ts` exists and the import graph reaches it; `packages/core/tests/streaks-zone.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Prefix `REL`, range 2xx. Test counts are from the tree at this commit: 276 files in `packages/core/tests`, 236 in `apps/web/tests`, 11 in `apps/worker/tests`. Nothing was executed for this file, so every count is a count of files, not of passing tests.
 
 ### REL-201 The test pyramid as it exists, stated honestly

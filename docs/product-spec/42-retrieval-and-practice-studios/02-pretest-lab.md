@@ -1,7 +1,5 @@
 # 42.2 Pretest page and PretestingLab
 
-**Status:** reachable - `apps/web/app/pretest/page.tsx` exists and the import graph reaches it; `apps/web/tests/pretest-page.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-template.md`. Grounded in `apps/web/app/pretest/page.tsx` (71 lines) and `apps/web/src/components/PretestingLab.tsx` (360 lines), both read in full. The candidates endpoint is contracted in PLAT-1550 and PLAT-1061, and the technique framing in TEC-003; this file covers only the page wiring and the lab component, which no existing entry describes.
 
 ### RPR-105 Pretest page data wiring and its four render states

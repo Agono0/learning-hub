@@ -1,7 +1,5 @@
 # 16.36 Alternative output and cognitive access
 
-**Status:** reachable - `packages/core/src/a11y/error-prevention.ts` exists and the import graph reaches it; `packages/core/tests/error-prevention.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover braille support, captions, sign in access, simple mode, error prevention and assistive tech records. Core accessibility is 16.1.
 
 ### BRL-001 Braille display support

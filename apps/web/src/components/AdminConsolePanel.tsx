@@ -13,7 +13,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ImportRowResult } from '@learning-hub/core/admin/member-import'
-import { Button, Callout, Panel, SelectField, Skeleton, TextArea } from '@/ui'
+import { Button, Callout, Panel, Skeleton, TextArea } from '@/ui'
 import { formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useConsoleWorkspace } from '@/lib/console-workspace'
@@ -684,8 +684,7 @@ function AdminSessionSummaryPanel({ locale }: { locale: string }) {
 export function AdminConsolePanel({ locale = 'en' }: { locale?: string }) {
   const { t, dir } = useAppTranslator(locale)
   const [tab, setTab] = useState<'overview' | 'workspace'>('overview')
-  const { workspaceId, workspaces, select } = useConsoleWorkspace()
-  const acting = workspaces.find((w) => w.id === workspaceId)
+  const { workspaceId } = useConsoleWorkspace()
 
   const tabs = [
     { id: 'overview' as const, label: t('c8.tab.overview') },
@@ -694,29 +693,6 @@ export function AdminConsolePanel({ locale = 'en' }: { locale?: string }) {
 
   return (
     <div className="space-y-6" dir={dir}>
-      {/* Every panel below acts on one workspace, and the page used to say which one nowhere. The
-          picker and the sentence under it are the answer, and they read the same hook the panels
-          do, so what a reader sees is what the writes will use. */}
-      {workspaces.length > 0 && (
-        <div className="flex flex-wrap items-end gap-3">
-          <SelectField
-            label={t('c8.workspace.pick')}
-            className="max-w-sm"
-            value={workspaceId ?? ''}
-            onChange={(e) => select(e.target.value)}
-          >
-            {workspaces.map((workspace) => (
-              <option key={workspace.id} value={workspace.id}>
-                {workspace.name ?? workspace.id}
-              </option>
-            ))}
-          </SelectField>
-          <p className="text-sm text-neutral-600 dark:text-neutral-300">
-            {t('c8.workspace.acting')}{' '}
-            <strong>{acting?.name ?? workspaceId ?? t('c8.tab.noWorkspace')}</strong>
-          </p>
-        </div>
-      )}
       <div
         role="tablist"
         aria-label={t('c8.tab.list')}

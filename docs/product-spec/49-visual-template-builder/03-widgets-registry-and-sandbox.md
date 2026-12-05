@@ -1,7 +1,5 @@
 # 49.03 Visual template builder: widgets, data sources and the no-code sandbox
 
-**Status:** reachable - `apps/web/src/components/template-runtime/action-runner.ts` exists and the import graph reaches it; `apps/web/tests/template-action-runner.test.ts` imports it; not driven in a browser.
-
 Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-template.md`. Document model: `01-template-document-model.md`. Everything below is our design. The product rule is that shared templates are data and never script (`../00-README.md`, "No remote code"). Webstudio lets developers bring their own components and runs third party components in an iframe (architecture article, verified). We do not take that path: a template can only use widgets that ship inside the app. Creators extend the product by shipping a new app version or a plugin that the learner installs separately and approves (`../../plugins.md`), never by embedding code in a template.
 
 ### VTB-300 Widget registry

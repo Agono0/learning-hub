@@ -230,23 +230,6 @@ export const L3_SETTING_DEFS: readonly SettingDef[] = [
     keywords: { en: ['high contrast', 'low vision'], ar: ['تباين عالٍ', 'ضعف البصر'] },
   },
   {
-    // The Android WebView's rendering path (Settings → Appearance). Device scope
-    // because the two levers are per-view on one device, and `apply: 'live'`
-    // because both setters take effect on the next frame with no reload.
-    id: 'appearance.gpu-acceleration',
-    section: 'appearance',
-    labelKey: 'settings.appearance.gpuAcceleration.label',
-    descriptionKey: 'settings.appearance.gpuAcceleration.description',
-    type: 'boolean',
-    default: true,
-    scope: 'device',
-    apply: 'live',
-    keywords: {
-      en: ['gpu', 'hardware acceleration', 'smooth scrolling', 'webview', 'performance', 'lag'],
-      ar: ['تسريع', 'وحدة الرسوميات', 'تمرير', 'أداء', 'تهنيج'],
-    },
-  },
-  {
     id: 'appearance.landing-page',
     section: 'appearance',
     labelKey: 'settings.appearance.landingPage.label',

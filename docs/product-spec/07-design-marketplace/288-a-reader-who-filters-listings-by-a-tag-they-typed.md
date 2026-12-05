@@ -1,7 +1,5 @@
 # 07.288 Design marketplace: a reader who filters listings by a tag they typed
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Categories and taxonomy is MKT-2700, a category renamed is MKT-15600, and listings live in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-28800 A reader who filters listings by a tag they typed

@@ -14,7 +14,7 @@ export function CourseLanguageFilter({
   value,
   onChange,
   excluded,
-  locale,
+  locale = 'en',
 }: {
   value: string
   onChange: (next: string) => void

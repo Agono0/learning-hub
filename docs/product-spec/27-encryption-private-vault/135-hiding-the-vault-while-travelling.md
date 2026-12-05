@@ -1,7 +1,5 @@
 # 27.135 Hiding the vault while travelling
 
-**Status:** reachable - `packages/core/src/private-vault/key-ring.ts` exists and the import graph reaches it; `apps/web/tests/vault-shred-api.test.ts` imports it; not driven in a browser.
-
 A person may need to cross a border or a checkpoint with fewer secrets on the phone. These entries say what hiding can and cannot do.
 
 ### ENC-1276 Travel mode removes keys from the device

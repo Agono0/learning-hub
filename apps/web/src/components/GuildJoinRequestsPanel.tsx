@@ -77,7 +77,7 @@ export function JoinRequestRow({
       <p className="text-xs text-faint">{request.inviteId}</p>
       {canManage ? (
         <div className="flex flex-wrap items-end gap-2">
-          <label className="field-grow space-y-1 text-xs text-faint">
+          <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
             {t.t('l9.requests.reasonLabel')}
             <input
               value={reason}
@@ -101,7 +101,7 @@ export function GuildJoinRequestsPanel({
   guildId,
   alias,
   canManage,
-  locale,
+  locale = 'en',
 }: {
   guildId: number | null
   alias: string

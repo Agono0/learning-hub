@@ -287,7 +287,7 @@ export default function CoursesPage() {
   })
 
   const installMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.starterCourses'),
+    onError: (err) => reportWriteFailure(err, 'your starter courses'),
     mutationFn: (courseSlugs: string[]) =>
       apiSend('/api/starter', 'POST', { seedCore: true, courseSlugs }),
     onSuccess: () => {

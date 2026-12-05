@@ -1,7 +1,5 @@
 # 17.70 Import result, undo and preview
 
-**Status:** reachable - `apps/web/app/backup/page.tsx` exists and the import graph reaches it; `apps/web/tests/import-summary.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the real deck import contract and how undo and preview should work on it, grounded in `apps/web/src/server/handlers/import/route.ts`, `apps/web/src/lib/import-summary.ts`, `apps/web/tests/import-summary.test.ts` and `apps/web/app/backup/page.tsx` (read). Capture imports are 17.43.
 
 ### IRS-001 Deck import contract and result summary

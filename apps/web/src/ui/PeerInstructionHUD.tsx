@@ -27,7 +27,6 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react'
-import './lane-catalogs/s57-hud-keys'
 
 export interface PeerInstructionHUDProps {
   metrics: PIMetrics

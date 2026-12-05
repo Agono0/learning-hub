@@ -1,7 +1,5 @@
 # 27.123 When the phone key store fails
 
-**Status:** reachable - `apps/web/src/components/settings/DiagnosticsSection.tsx` exists and the import graph reaches it; `packages/core/tests/support-log-scrub.test.ts` imports it; not driven in a browser.
-
 The platform key store can fail or be reset. These entries say how the vault behaves when it does.
 
 ### ENC-1180 A key store error is not a wrong passphrase

@@ -1,7 +1,5 @@
 # 15.7 Billing hygiene and support access
 
-**Status:** reachable - `packages/core/src/support/session.ts` exists and the import graph reaches it; `packages/core/tests/support-session.test.ts` imports it; not driven in a browser.
-
 Header: repo read at branch head `faae3c10` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the money-adjacent and support-adjacent behavior that the other 15 files assume: invoices, a failed payment, cancellation and refund, the billing timezone and currency, and what support can see without being handed a key to the user's data. No price is written here (PLN-005); the plan rules are `02-entitlements-and-plan-limits.md`.
 
 Read in the tree before writing:

@@ -53,7 +53,6 @@ export const ar: Record<string, string> = {
   'arena.record.defeat': 'خسارة',
   'arena.record.correct': '{correct}/{rounds} صحيحة',
   'arena.record.score': 'النتيجة {score}',
-  'arena.record.log': 'سجل الجولات',
   'arena.record.loadingLog': 'جارٍ تحميل سجل الجولات…',
   'arena.record.noLog': 'لا يوجد سجل جولات محفوظ لهذه الجولة.',
   'arena.hud.yourHp': 'نقاط حياتك',

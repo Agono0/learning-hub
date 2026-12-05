@@ -1,7 +1,5 @@
 # 27.83 When a support agent has to look
 
-**Status:** reachable - `packages/core/src/admin/member-usage.ts` exists and the import graph reaches it; `packages/core/tests/member-usage.test.ts` imports it; not driven in a browser.
-
 Support sometimes needs to see what a person sees. These entries say how that access is granted, bounded, and recorded.
 
 ### ENC-820 Support access needs the person's agreement

@@ -19,8 +19,7 @@ name: Native apps
 on:
   # Release builds only: a version tag or a manual run. Pushes to main do not
   # build the apps any more (ci.yml tests the code; native-check.yml tests the
-  # Rust shell on the main push that lands the change - it has no pull_request
-  # trigger).
+  # Rust shell on pull requests that touch it).
   push:
     tags: ['v*']
   workflow_dispatch:

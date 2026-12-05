@@ -16,24 +16,15 @@ import {
 } from '@/components/plan-sharing/PlanImportPanel'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { useStoredSetting } from '@/lib/settings-store'
-import { Callout, Skeleton } from '@/ui'
 
 function TaskImportScreen() {
   const search = useSearchParams()
-  const storedLocale = useStoredSetting<string>('language.locale')
-  const queryLang = search.get('lang')
-  // The query parameter wins when it names a language; otherwise the reader's stored locale decides,
-  // so this page cannot render in English while the rest of the app is in Arabic.
-  const lang = queryLang === 'ar' || queryLang === 'en' ? queryLang : storedLocale === 'ar' ? 'ar' : 'en'
+  const lang = search.get('lang') === 'ar' ? 'ar' : 'en'
   const t = useAppTranslator(lang)
   const [preview, setPreview] = useState<PreviewView | null>(null)
   const [batches, setBatches] = useState<BatchView[]>([])
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
-  // The file text the last preview was made from; declared here so `commit` never reads a binding
-  // that is initialised later in the component body.
-  const currentCsv = React.useRef('')
 
   const loadBatches = useCallback(async () => {
     try {
@@ -89,6 +80,7 @@ function TaskImportScreen() {
     setBusy(false)
   }
 
+  const currentCsv = React.useRef('')
   const onPreview = (csv: string) => {
     currentCsv.current = csv
     void previewFile(csv)
@@ -96,13 +88,7 @@ function TaskImportScreen() {
 
   return (
     <>
-      {notice ? (
-        <div className="px-6 pt-4">
-          <Callout tone={notice === 'planShare.import.committed' ? 'success' : 'danger'}>
-            {t.t(notice)}
-          </Callout>
-        </div>
-      ) : null}
+      {notice ? <p className="px-6 pt-4 text-sm opacity-70">{t.t(notice)}</p> : null}
       <PlanImportPanel
         preview={preview}
         batches={batches}
@@ -119,14 +105,7 @@ function TaskImportScreen() {
 
 export default function TaskImportPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="px-6 pt-4" aria-busy="true">
-          <Skeleton className="h-24 w-full rounded-xl" />
-          <Skeleton className="mt-3 h-40 w-full rounded-xl" />
-        </div>
-      }
-    >
+    <Suspense fallback={null}>
       <TaskImportScreen />
     </Suspense>
   )

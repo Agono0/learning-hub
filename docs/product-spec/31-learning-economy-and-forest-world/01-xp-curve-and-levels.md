@@ -1,7 +1,5 @@
 # 31.01 XP curve and levels
 
-**Status:** reachable - `packages/core/src/motivation.ts` exists and the import graph reaches it; `packages/core/tests/elo-xp-journal.test.ts` imports it; not driven in a browser.
-
 FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
 
 Folder note. This folder describes code that has shipped, not an intended design. Where an entry's behaviour contradicts an entry in another area, the entry is labelled AS-BUILT and the divergence is named in its own text instead of being smoothed over. Those divergences stay open for later reconciliation, and the area 19 entries (PLN-240 to PLN-247) remain the intended-design authority until that reconciliation happens. Nothing in this folder proposes real money: the coins and the market are in-app virtual behaviour with no purchase, transfer or cash value anywhere in the code these entries cite.

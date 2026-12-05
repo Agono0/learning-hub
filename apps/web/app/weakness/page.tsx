@@ -125,7 +125,7 @@ export default function WeaknessRadarPage() {
     onError: (err) => {
       toast({
         title: tr('a11.weakness.toast.decomposeFailed'),
-        description: writeFailureText(err, 'failure.what.change'),
+        description: writeFailureText(err, 'that change'),
         tone: 'danger',
       })
     },

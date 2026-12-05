@@ -1,7 +1,5 @@
 # 08.377 Ambient focus: a session in a hotel room
 
-**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene built from a recording of the user's own room is AMB-34300, a session the user runs in a library is AMB-35500, and scenes live in `packages/core/src/focus-soundscape.ts`.
 
 ### AMB-37700 A session in a hotel room

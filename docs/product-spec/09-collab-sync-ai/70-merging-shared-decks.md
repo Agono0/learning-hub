@@ -1,7 +1,5 @@
 # 09.70 Merging shared decks
 
-**Status:** reachable - `packages/db/src/schema.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (decks, noteBullets with `cardId`) and `packages/db/src/sync.ts` (`mergeBackup`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. An owner combines two decks of one workspace into one. This is a person-driven merge, not the sync merge.
 
 ### COL-730 Choosing what to merge

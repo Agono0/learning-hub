@@ -41,15 +41,13 @@ import {
 } from '@learning-hub/db'
 import { DIVISION_ORDER } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { requirePrincipal } from '@/lib/auth'
 
 const tierEnum = z.enum(['bronze', 'silver', 'gold', 'platinum', 'diamond'])
 
 /** GET /api/leagues?view=…&slug=… — read surface for the leagues UI. */
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { allowMember: true })
-  // A member reads with a seat in the workspace they joined; the owner already has one everywhere.
-  if (!principal.isOwner) requireWorkspaceMember(principal, principal.workspaceId ?? '')
+  requirePrincipal(req)
   const url = new URL(req.url)
   const view = url.searchParams.get('view') ?? 'list'
 

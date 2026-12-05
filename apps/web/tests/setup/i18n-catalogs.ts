@@ -7,10 +7,8 @@
  */
 import { ar } from '@learning-hub/core/i18n/catalogs/ar'
 import { en } from '@learning-hub/core/i18n/catalogs/en'
-// new-locale:import
 import { registerCatalog, registerWholeEnglish } from '@learning-hub/core/i18n/catalogs/registry'
 
 registerCatalog('ar', ar)
-// new-locale:register
 // The registry starts from the eager core; the suite reads every English key, like the server.
 registerWholeEnglish(en)

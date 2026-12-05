@@ -1,7 +1,5 @@
 # Platform: API handlers F (dialectic arena, distractions, dual process, elaborative interrogation bank, embeddings index)
 
-**Status:** reachable - `apps/web/src/server/handlers/dialectic/arena/route.ts` exists and the import graph reaches it; `apps/web/tests/dual-process-route.test.ts` imports it; not driven in a browser.
-
 Grounded in `apps/web/src/server/handlers/{dialectic/arena/route.ts,distractions/route.ts,dual-process/route.ts,elaborative-interrogation/bank/route.ts,embeddings/index/route.ts}` (read this session).
 
 ### PLAT-1475 Dialectic arena route contract

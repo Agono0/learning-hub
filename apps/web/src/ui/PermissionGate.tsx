@@ -17,7 +17,7 @@ import { PERMISSION_CATALOG, isSettled, type PermissionId } from '@learning-hub/
 import { Button } from '@/ui/Button'
 import { usePermissionSnapshot, useRequestPermission } from '@/lib/use-permissions'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/l3-designer-settings'
+import './ui-lane-catalogs'
 
 export function PermissionGate({
   permission,

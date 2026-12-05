@@ -1,7 +1,5 @@
 # 12.62 History of member data requests and young mode
 
-**Status:** reachable - `packages/db/src/sync.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` and HIS-430 to HIS-435. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States what is recorded about COL-890 requests and COL-900 mode changes.
 
 ### HIS-680 Request record

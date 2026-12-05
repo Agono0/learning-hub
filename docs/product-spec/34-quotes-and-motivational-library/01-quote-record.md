@@ -1,7 +1,5 @@
 # Quote record and library storage
 
-**Status:** reachable - `apps/web/app/api/quotes/route.ts` exists and the import graph reaches it; `packages/core/tests/quotes-context-cap.test.ts` imports it; not driven in a browser.
-
 FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
 
 Folder 34 owns the quote library. Folder 19 (PLN-244 rewards, PLN-245 motivation dip) does not cover it.

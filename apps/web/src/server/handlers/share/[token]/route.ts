@@ -61,10 +61,6 @@ export const GET = withRoute(async (_req: Request, ctx: Context) => {
       workspaceName: resolved.workspaceName,
       title: resolved.title,
       text: shareBlocksToText(resolved.blocks),
-      // The page's own blocks, so the reader renders a heading as a heading instead of a line of
-      // text. `text` stays for a link made before this field existed and for any reader that only
-      // wants the flattened words.
-      blocks: resolved.blocks,
       direction: shareReaderDirection(resolved.language),
       role: resolved.role,
       capabilities: decision.capabilities,

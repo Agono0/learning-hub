@@ -60,11 +60,7 @@ export interface ExamResult {
   score: number
   passed: boolean
   passScore: number
-  results: (Pick<GradeResult, 'score' | 'correct' | 'feedback'> & {
-    pending: boolean
-    /** Sent with the graded result, not with the questions. */
-    explanation: string | null
-  })[]
+  results: (Pick<GradeResult, 'score' | 'correct' | 'feedback'> & { pending: boolean })[]
   certificate: { eligible: boolean; missing: string[] } | null
 }
 
@@ -169,7 +165,7 @@ export const curriculumApi = {
   lessonAction: (
     id: number,
     body: {
-      action: 'start' | 'time' | 'reflect' | 'complete' | 'reopen'
+      action: 'start' | 'time' | 'complete' | 'reopen'
       reflections?: string[]
     },
   ) =>

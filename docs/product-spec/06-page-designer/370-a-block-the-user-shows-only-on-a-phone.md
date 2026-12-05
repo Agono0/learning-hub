@@ -1,7 +1,5 @@
 # 06.370 Page designer: a block the user shows only on a phone
 
-**Status:** reachable - `packages/core/src/a11y.ts` exists and the import graph reaches it; `packages/core/tests/a11y-wcag.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A page the user reads on a very wide screen is DSG-34800, a page a reader hears with a screen reader is DSG-35800, and page blocks live in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-37000 A block the user shows only on a phone

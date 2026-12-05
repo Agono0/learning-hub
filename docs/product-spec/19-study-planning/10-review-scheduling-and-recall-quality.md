@@ -1,7 +1,5 @@
 # 19.10 Review scheduling and recall quality
 
-**Status:** reachable - `packages/core/src/doctor.ts` exists and the import graph reaches it; `packages/core/tests/doctor.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-130..187 and LMS-021. Grounded in `packages/core/src/exam-prep/model.ts` (`perDay` 30, `maxPerDay` 500, `minGain` 0.01, `maxReviewsPerCard` 3, `maxCards` 4000 and 8000, `maxHorizonDays` 366) and `packages/core/src/study-session/model.ts` (`maxCards` 100, `maxDueDays` 365, `maxLapses` 1000). The scheduler itself is not in these folders' scope to change; these entries state what the planner must do around it and what it must not claim.
 
 ### PLN-190 Due reviews come before new material

@@ -1,7 +1,5 @@
 # 07.260 Design marketplace: a reader who hides a category from their own results
 
-**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing a reader hides is MKT-23300, following a category is MKT-16700, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-26000 A reader who hides a category from their own results

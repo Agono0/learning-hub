@@ -9,7 +9,6 @@
  * catalogue is the same for everyone and nobody's progress reorders it.
  */
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
-import { z } from 'zod'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 
@@ -21,7 +20,6 @@ import type {
 } from '@learning-hub/core/course-path'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { LoadFailure } from '@/ui'
 import { MotionSurface } from '@/motion'
 import '../courses-lane-catalogs'
 
@@ -42,24 +40,6 @@ interface CatalogueResponse extends CatalogueResult {
   languages: string[]
 }
 
-/**
- * The catalogue's body, checked at the boundary (rule 5: zod at every boundary). `apiGet<T>` is a
- * type assertion, so a 200 was taken as a CatalogueResponse and the first render read `count` and
- * mapped `rows`: a body without `rows` threw inside the page and took the whole catalogue down
- * instead of landing on the page's own error line.
- *
- * Only the fields this page reads are modelled. Row shapes inside `rows` are not: the defect is the
- * top-level dereference, and a row contract that drifts is a different failure with a different fix.
- */
-const catalogueResponseSchema = z.object({
-  count: z.number(),
-  rows: z.array(z.unknown()),
-  levels: z.array(z.unknown()),
-  bands: z.array(z.unknown()),
-  languages: z.array(z.unknown()),
-  emptyReason: z.object({ kind: z.string() }).nullable().optional(),
-})
-
 function Catalogue() {
   const router = useRouter()
   const params = useSearchParams()
@@ -75,8 +55,6 @@ function Catalogue() {
   )
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [data, setData] = useState<CatalogueResponse | null>(null)
-  const [failure, setFailure] = useState<unknown>(null)
-  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let alive = true
@@ -88,24 +66,16 @@ function Catalogue() {
     apiGet<CatalogueResponse>('/api/curriculum/courses/catalogue', query)
       .then((res) => {
         if (!alive) return
-        if (!catalogueResponseSchema.safeParse(res).success) {
-          // A body the page cannot read is a failed load, not an empty catalogue.
-          setStatus('error')
-          return
-        }
         setData(res)
         setStatus('ready')
       })
-      .catch((err: unknown) => {
-        if (alive) {
-          setFailure(err)
-          setStatus('error')
-        }
+      .catch(() => {
+        if (alive) setStatus('error')
       })
     return () => {
       alive = false
     }
-  }, [filters, attempt])
+  }, [filters])
 
   const setFilter = useCallback(
     (key: keyof CatalogueFilters, value: string) => {
@@ -140,7 +110,6 @@ function Catalogue() {
           {t.t('l9.catalogue.level')}
           <select
             className="input ms-2"
-            disabled={status !== 'ready'}
             value={filters.level ?? ''}
             onChange={(event) => setFilter('level', event.target.value)}
           >
@@ -156,7 +125,6 @@ function Catalogue() {
           {t.t('l9.catalogue.language')}
           <select
             className="input ms-2"
-            disabled={status !== 'ready'}
             value={filters.language ?? ''}
             onChange={(event) => setFilter('language', event.target.value)}
           >
@@ -172,7 +140,6 @@ function Catalogue() {
           {t.t('l9.catalogue.hours')}
           <select
             className="input ms-2"
-            disabled={status !== 'ready'}
             value={filters.hours ?? ''}
             onChange={(event) => setFilter('hours', event.target.value)}
           >
@@ -192,13 +159,9 @@ function Catalogue() {
         </p>
       ) : null}
       {status === 'error' ? (
-        <div data-testid="catalogue-error">
-          <LoadFailure
-            error={failure}
-            what={t.t('l9.catalogue.title')}
-            onRetry={() => setAttempt((n) => n + 1)}
-          />
-        </div>
+        <p className="text-sm text-secondary" data-testid="catalogue-error">
+          {t.t('l9.catalogue.error')}
+        </p>
       ) : null}
 
       {status === 'ready' && data ? (

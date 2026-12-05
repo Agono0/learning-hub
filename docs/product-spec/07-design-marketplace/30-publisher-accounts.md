@@ -1,7 +1,5 @@
 # 07.30 Design marketplace: publisher accounts and verification
 
-**Status:** reachable - `apps/web/src/lib/plugins.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/plugin.ts`, `apps/web/src/lib/plugins.ts` and `apps/web/app/globals.css`. Everything below is our design unless a Sources line says otherwise. Verification here means confirming control of a publisher account, never a claim about a person's identity or their skill.
 
 ### MKT-2900 A publisher account

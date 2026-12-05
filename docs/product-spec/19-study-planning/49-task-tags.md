@@ -1,7 +1,5 @@
 # 19.49 Task tags and filters
 
-**Status:** reachable - `packages/core/src/tasks/tags.ts` exists and the import graph reaches it; `packages/core/tests/tasks-tags.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Grounded in `packages/core/src/tasks/tags.ts` (171 lines, fully read): `normalizeTagName` trims, collapses spaces and keeps case; `createTag` and `updateTag` are pure and immutable; virtual tags use ids -1 (Today) and -2 (No tags); `filterTasksByTags` supports OR and AND with virtual memberships. Findings: create validates length before normalizing so a blank name passes the schema and then fails the blank check; update does not run the schema; AND with No tags plus a real tag cannot match. The database unique column for names is cited by the code comment only and was not read.
 
 ### PLN-469 The task tag model

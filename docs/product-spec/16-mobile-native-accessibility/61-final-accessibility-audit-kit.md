@@ -1,7 +1,5 @@
 # 16.61 Accessibility audit kit
 
-**Status:** reachable - `packages/core/src/a11y/wcag.ts` exists and the import graph reaches it; `packages/core/tests/a11y-wcag.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover audit checklists and release gates for accessibility. Core accessibility is 16.1.
 
 ### FNL-001 Release gate checklist

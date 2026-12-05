@@ -110,17 +110,9 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
       : score.passed
         ? t('exam.result.passed')
         : t('exam.result.notPassed')
-  // A band named "Pass" already says it, so the band name is what gets dropped when the two names
-  // say the same thing - never the outcome, which comes from the stored `passed` field. This used to
-  // test the first four characters of the translated label against the band name, which hid the
-  // outcome whenever a band name happened to start with those characters and never matched at all
-  // in Arabic, where a band and the label share no four-character prefix.
-  const outcomeWord = passText.trim().toLowerCase()
-  const bandWord = bandName.trim().toLowerCase()
-  const bandRepeatsOutcome =
-    outcomeWord !== '' &&
-    bandWord !== '' &&
-    (outcomeWord.startsWith(bandWord) || bandWord.startsWith(outcomeWord))
+  // A band such as "Pass" already says it; do not print "Pass · Passed".
+  const bandCarriesPass =
+    bandName !== '' && bandName.toLowerCase().startsWith(passText.toLowerCase().slice(0, 4))
   const sectionName = (id: string) => {
     const section = sections.find((s) => s.id === id)
     return locale === 'ar' ? (section?.nameAr ?? id) : (section?.nameEn ?? id)
@@ -131,12 +123,7 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
     Math.round((new Date(closedAt).getTime() - new Date(attempt.startedAt).getTime()) / 60_000),
   )
   const certificates = certificatesQuery.data?.certificates ?? []
-  // Every live certificate, not the first one. The page printed one code and dropped the rest, so a
-  // second live row was invisible to the learner: the repo's one-live guard is a read-then-insert
-  // (packages/db/src/repos/exam-certificates.ts:132-133) with no unique index behind it, so two issue
-  // requests in flight can both pass it, and its own revoke path treats live rows as a set
-  // (exam-certificates.ts:195).
-  const live = certificates.filter((c) => c.state === 'issued')
+  const live = certificates.find((c) => c.state === 'issued')
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-6" data-testid="exam-result">
@@ -165,8 +152,8 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
             </p>
             <p className="text-sm text-secondary" data-testid="exam-result-percent">
               {t('exam.result.percent', { percent: Math.round(score.fraction * 100) })}
-              {bandName && !bandRepeatsOutcome ? ` · ${bandName}` : ''}
-              {passText ? ` · ${passText}` : ''}
+              {bandName ? ` · ${bandName}` : ''}
+              {passText && !bandCarriesPass ? ` · ${passText}` : ''}
             </p>
           </>
         ) : (
@@ -199,20 +186,18 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
 
       <Panel className="space-y-3 p-5" data-testid="exam-certificate-panel" data-print-page>
         <h2 className="text-sm font-semibold">{t('exam.certificate.title')}</h2>
-        {live.length > 0 ? (
-          live.map((certificate) => (
-            <div key={certificate.id} className="space-y-2" data-testid="exam-certificate-issued">
-              <p className="text-sm text-secondary">{t('exam.certificate.issued')}</p>
-              <p className="font-mono text-base" dir="ltr" data-testid="exam-certificate-code">
-                {formatVerificationCode(certificate.code)}
-              </p>
-              <p className="text-xs text-tertiary">{t('exam.certificate.notAccredited')}</p>
-              <p className="text-xs text-tertiary">{t('exam.certificate.checkRequired')}</p>
-              <Link href={`/verify/exam-certificate?code=${certificate.code}`} data-print-hide>
-                <Button variant="secondary">{t('exam.certificate.verify')}</Button>
-              </Link>
-            </div>
-          ))
+        {live ? (
+          <div className="space-y-2" data-testid="exam-certificate-issued">
+            <p className="text-sm text-secondary">{t('exam.certificate.issued')}</p>
+            <p className="font-mono text-base" dir="ltr" data-testid="exam-certificate-code">
+              {formatVerificationCode(live.code)}
+            </p>
+            <p className="text-xs text-tertiary">{t('exam.certificate.notAccredited')}</p>
+            <p className="text-xs text-tertiary">{t('exam.certificate.checkRequired')}</p>
+            <Link href={`/verify/exam-certificate?code=${live.code}`} data-print-hide>
+              <Button variant="secondary">{t('exam.certificate.verify')}</Button>
+            </Link>
+          </div>
         ) : (
           <>
             <p className="text-xs text-tertiary">{t('exam.certificate.notAccredited')}</p>

@@ -11,31 +11,26 @@ import {
   AUDIT_RETENTION_MAX_DAYS,
   AUDIT_RETENTION_MIN_DAYS,
 } from '@learning-hub/core/access/index'
-import {
-  auditRetentionDays,
-  loadMemberCapabilities,
-  memberIdForActor,
-  runAuditRetention,
-} from '@learning-hub/db'
+import { auditRetentionDays, loadMemberCapabilities, runAuditRetention } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
+  viewerMemberId: z.string().trim().min(1).max(200),
 })
 
-/** The capability is asked of the caller's own seat; a member named in the request is not read. */
-function need(workspaceId: string, actorId: string, capability: string) {
-  const who = loadMemberCapabilities(workspaceId, memberIdForActor(workspaceId, actorId))
+function need(workspaceId: string, memberId: string, capability: string) {
+  const who = loadMemberCapabilities(workspaceId, memberId)
   if (!who.capabilities.includes(capability)) {
     throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
   }
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  requirePrincipal(req)
   const q = readQuery(req, querySchema)
-  need(q.workspaceId, principal.actorId, 'audit.read')
+  need(q.workspaceId, q.viewerMemberId, 'audit.read')
   return Response.json({
     days: auditRetentionDays(q.workspaceId),
     default: AUDIT_RETENTION_DEFAULT_DAYS,
@@ -45,8 +40,8 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  requirePrincipal(req)
   const body = await readJson(req, querySchema)
-  need(body.workspaceId, principal.actorId, 'settings.workspace')
+  need(body.workspaceId, body.viewerMemberId, 'settings.workspace')
   return Response.json(runAuditRetention(body.workspaceId))
 })

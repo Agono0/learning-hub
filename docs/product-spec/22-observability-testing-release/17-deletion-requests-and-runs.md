@@ -1,7 +1,5 @@
 # 22.17 Deletion requests and the deletion run
 
-**Status:** reachable - `packages/core/src/deletion/registry.ts` exists and the import graph reaches it; `packages/core/tests/deletion-registry.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on REL-601..608 and REL-1501..1508. Grounded in the retention entries in this folder (REL-604 deletion, REL-605 logs), the account deletion order set out in PLN-236, the room record rule in SOC-1307, and the identifier replacement in LMS-136 for audit rows. The repo has no deletion request model and no deletion job, so this file is new work. A deletion is described here as a run with a record, not as a promise that data disappears from every copy instantly.
 
 ### REL-1901 A deletion request with a stated scope and a stated date

@@ -1,7 +1,5 @@
 # 27.10 Capture and screen protection
 
-**Status:** reachable - `apps/web/src/components/PrivateVaultStudio.tsx` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
-
 An unlocked secret on a screen can be photographed. These entries set what the app blocks, what it hides, and what it admits it cannot stop.
 
 **Citation check, 2026-12-02, main d1fefbaea:** 2 ticked entries in this file cite a path that does not resolve. Each is flagged in place under its Baseline line with what was checked and what the code actually does; no claim is corrected or deleted and every acceptance box is untouched.

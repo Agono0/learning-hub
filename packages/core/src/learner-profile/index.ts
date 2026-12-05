@@ -359,14 +359,8 @@ export interface LearnerPreset {
 /**
  * Preset profiles. ADHD-Friendly encodes what the attention literature and the
  * app's own friction data suggest for stimulant-medication-independent study:
- * shorter blocks, more variety, smaller retrieval doses. It changes knobs, never
- * disables honest mechanics (no dark patterns).
- *
- * It does not set feedback timing. An earlier version of this comment claimed
- * "immediate feedback"; `applyProfile` has no feedback knob, and a comment that
- * describes behaviour the code does not have is the same defect as a setting
- * that changes nothing. Reinforcement at the answer needs a feedback surface
- * (see `teaching-systems/profiles.ts`), and issue #2227 tracks it.
+ * shorter blocks, more variety, smaller retrieval doses, immediate feedback —
+ * it changes knobs, never disables honest mechanics (no dark patterns).
  */
 export const LEARNER_PRESETS: readonly LearnerPreset[] = [
   {

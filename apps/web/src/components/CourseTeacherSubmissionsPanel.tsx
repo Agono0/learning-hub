@@ -93,7 +93,7 @@ export function TeacherSubmissionList({
 export function CourseTeacherSubmissionsPanel({
   assignmentId,
   courseId,
-  locale,
+  locale = 'en',
 }: {
   assignmentId: number | null
   courseId: number | null
@@ -214,7 +214,7 @@ export function CourseTeacherSubmissionsPanel({
                 ))}
               </select>
             </label>
-            <label className="field-grow space-y-1 text-xs text-faint">
+            <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
               {t.t('l9.tch.extension')} · {t.t('l9.tch.newDue')}
               <input
                 type="datetime-local"

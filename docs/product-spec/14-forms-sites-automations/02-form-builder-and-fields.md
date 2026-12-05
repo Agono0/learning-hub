@@ -1,7 +1,5 @@
 # 14.2 Form builder, fields and validation
 
-**Status:** reachable - `apps/web/src/components/forms/PublishedForm.tsx` exists and the import graph reaches it; `packages/core/tests/boards.test.ts` imports it; not driven in a browser.
-
 Header: repo read at branch head `9fac79ef` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the form as a data entry surface: what a form is, which fields it can carry, how a submission is validated and what states the builder has. Publishing, spam control and the response inbox are in `03-form-publishing-and-responses.md`. The acceptance criteria in `01-forms-publishing-automations-api.md` (FRM-001 and after) stay as they are; this file expands them into full entries without repeating them.
 
 Read in the tree before writing:

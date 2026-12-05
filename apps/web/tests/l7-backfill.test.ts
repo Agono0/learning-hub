@@ -1,6 +1,5 @@
 /** Lane L7: the backfill route - counted, confirmed, idempotent, quota-bound (ARH-001). */
 import { ownerHeaders, ownerActorId } from './helpers/principal'
-import { seatWorkspace } from './helpers/workspace-fixture'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -22,7 +21,6 @@ let backfill: typeof import('@/server/handlers/automations/[id]/backfill/route')
 let runsRoute: typeof import('@/server/handlers/automations/[id]/runs/route')
 let db: typeof import('@learning-hub/db')
 beforeAll(async () => {
-  seatWorkspace(W)
   auto = await import('@/server/handlers/automations/route')
   backfill = await import('@/server/handlers/automations/[id]/backfill/route')
   runsRoute = await import('@/server/handlers/automations/[id]/runs/route')

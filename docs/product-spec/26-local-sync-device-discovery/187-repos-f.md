@@ -1,7 +1,5 @@
 # Core contracts: db repositories F (prototype-exemplar, quests, quotes, readiness, reading)
 
-**Status:** reachable - `packages/db/src/repos/prototype-exemplar.ts` exists and the import graph reaches it; `packages/db/tests/quotes-source-rotation.test.ts` imports it; not driven in a browser.
-
 Grounded in `packages/db/src/repos/{prototype-exemplar,quests,quotes,readiness,reading}.ts` (read this session).
 
 ### DISC-819 Prototype-exemplar session repository contract

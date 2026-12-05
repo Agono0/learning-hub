@@ -1,7 +1,5 @@
 # 16.32 Platform integration
 
-**Status:** reachable - `packages/core/src/ingest.ts` exists and the import graph reaches it; `packages/core/tests/ingest.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover share targets, tiles, handlers, OS settings sync, background work, notification channels and print. Core native work is 16.3.
 
 ### SYS-001 OS share target

@@ -1,7 +1,5 @@
 # 26. Local sync: rate limits and abuse resistance
 
-**Status:** reachable - `packages/core/src/discovery/querier.ts` exists and the import graph reaches it; `packages/core/tests/discovery-browse-responder.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per rate limit. Numbers are proposals unless a source is named.
 
 ### DISC-061 Advertisement rate limiting

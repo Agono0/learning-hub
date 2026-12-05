@@ -1,7 +1,5 @@
 # 27.13 Errors on encrypted surfaces
 
-**Status:** reachable - `packages/core/src/ambient/scene-codec.ts` exists and the import graph reaches it; `packages/core/tests/designer-config-migrations.test.ts` imports it; not driven in a browser.
-
 A crypto failure is a state, not a crash. These entries fix the codes, the sentences, and what an error may never say.
 
 ### ENC-120 One code per failure kind

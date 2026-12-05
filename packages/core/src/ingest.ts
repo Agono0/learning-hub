@@ -812,11 +812,6 @@ export function extractArticleFragment(
 
 /** Parse a YouTube URL or 11-character ID into its canonical video ID. */
 const VIDEO_ID = /^[a-zA-Z0-9_-]{11}$/
-/**
- * Caption cues are grouped into sections of this length, so a transcript reads as paragraphs and
- * SQ3R Survey has headings to work with. The ingest hint's "{minutes}-minute sections" names it.
- */
-export const YOUTUBE_SECTION_SECONDS = 60
 const YOUTUBE_HOSTS = new Set([
   'youtube.com',
   'www.youtube.com',
@@ -1060,7 +1055,7 @@ export function parseYoutubeCaptionPayload(payload: string): string {
 
   if (cues.length === 0) return ''
 
-  // Group cues into readable sections with ## [MM:SS] headings (feeds SQ3R Survey!)
+  // Group cues into ~60-second readable sections with ## [MM:SS] headings (feeds SQ3R Survey!)
   const sections: string[] = []
   let bucketStart = cues[0]!.sec
   let bucketWords: string[] = []
@@ -1072,7 +1067,7 @@ export function parseYoutubeCaptionPayload(payload: string): string {
   }
 
   for (const cue of cues) {
-    if (bucketWords.length > 0 && cue.sec - bucketStart >= YOUTUBE_SECTION_SECONDS) {
+    if (bucketWords.length > 0 && cue.sec - bucketStart >= 60) {
       flush()
       bucketStart = cue.sec
     }

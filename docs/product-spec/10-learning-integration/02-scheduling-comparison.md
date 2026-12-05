@@ -1,7 +1,5 @@
 # 10.02 Scheduling comparison with Anki (ideas only)
 
-**Status:** reachable - `packages/core/src/deck-options/interval-fuzz.ts` exists and the import graph reaches it; `packages/core/tests/interval-fuzz.test.ts` imports it; not driven in a browser.
-
 Research: `../research/anki-inventory-02-scheduling.md` (Anki deck options, daily limits, learning steps, lapses, SM-2, FSRS), commit-pinned Manual pages, no app tests. Anki's code is AGPL, so only ideas are taken. Numeric defaults in that file are examples, not guarantees: fuzz, versions and settings change them, and CMRR is documented only at the source pin with current availability unknown.
 
 The "Status" below comes from reading `packages/core/src` on `main` at the time of writing (`fsrs.ts`, `fsrs-optimizer.ts`, `review.ts`, `retention-planner/`). "Not found" means a search of `packages/core/src` found no such code, which is weaker than proving it is absent in the web or db packages; each such item must be confirmed before work starts.

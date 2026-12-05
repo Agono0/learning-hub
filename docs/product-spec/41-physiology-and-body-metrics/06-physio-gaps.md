@@ -1,7 +1,5 @@
 # 41.06 Physio log gaps and divergences
 
-**Status:** reachable - `apps/web/app/physiology/page.tsx` exists and the import graph reaches it; `apps/web/tests/query-params.test.ts` imports it; not driven in a browser.
-
 Boundary: this file lists defects and open decisions in the physio_log feature. Folder 38 (LSI) owns the correlation maths; the one entry here about its inputs (PHY-114) states only which columns reach it.
 
 ### PHY-111 Validation differs by surface and values change silently

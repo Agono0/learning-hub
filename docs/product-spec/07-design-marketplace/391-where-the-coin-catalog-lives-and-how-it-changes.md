@@ -1,7 +1,5 @@
 # 07.391 Design marketplace: where the coin catalog lives and how it changes
 
-**Status:** reachable - `packages/core/src/world/catalog.ts` exists and the import graph reaches it; `packages/db/tests/world-ledger-integrity.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The catalog is `DEFAULT_MARKET_CATALOG` in `packages/core/src/world/catalog.ts`, checked by `marketItemSchema` in `packages/core/src/world/types.ts`, copied into the `market_items` table by migrations 016 and 017 under `packages/db/src/migrations/`, and read by `getMarketCatalog` in `packages/db/src/repos/world.ts`. The purchase is MKT-38700, and the world page that shows it is MKT-38900.
 
 ### MKT-39100 A price change that never reaches an existing install

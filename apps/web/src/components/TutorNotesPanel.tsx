@@ -112,7 +112,7 @@ export function FollowupList({
 export function TutorNotesPanel({
   sessionId,
   role,
-  locale,
+  locale = 'en',
 }: {
   sessionId: string
   role: 'tutor' | 'learner'

@@ -1,7 +1,5 @@
 # Device sync: mindmaps, notes, notification prefs, online identity
 
-**Status:** reachable - `apps/web/src/server/handlers/mindmaps/[id]/cards/route.ts` exists and the import graph reaches it; `apps/web/tests/malformed-input-routes.test.ts` imports it; not driven in a browser.
-
 Grounded in `apps/web/src/server/handlers/{mindmaps,mindmaps/[id]/cards,notes,notifications/prefs,online/identity}/route.ts` (read this session).
 
 ### DISC-1061 Mindmaps route contract

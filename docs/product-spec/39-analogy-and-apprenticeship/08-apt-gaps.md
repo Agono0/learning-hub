@@ -1,7 +1,5 @@
 # 39-08 Gaps and open reconciliations
 
-**Status:** reachable - `apps/web/app/analogy/page.tsx` exists and the import graph reaches it; `tests/e2e/tier1-features/server-cognitive-routes.test.ts` imports it; not driven in a browser.
-
 Scope: what the analogy and apprenticeship features lack, and where the shipped code differs from an owned spec entry. Each entry is a gap found by reading the files named in Sources. Entry IDs APT-801 to APT-807. Verified against branch `docs/product-spec-1`.
 
 Boundary: spec 28 owns protege explanation and spec 21 owns tutoring. Gaps that belong to those folders are listed as pointers inside the entries, not written as separate features. Themes that ran out: there is no verified code for model-written analogies, learner-authored suites, analytics or MCP and CLI access to either studio, so those appear only as gap entries and no feature entries were written for them.

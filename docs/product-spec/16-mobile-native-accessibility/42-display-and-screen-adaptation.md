@@ -1,7 +1,5 @@
 # 16.42 Display and screen adaptation
 
-**Status:** reachable - `packages/core/src/display/dynamic-type.ts` exists and the import graph reaches it; `packages/core/tests/dynamic-type.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover safe areas, dynamic type, density, gamut, refresh and e-ink, canvas accessibility and print. Core mobile is 16.2.
 
 ### DSP-001 Safe areas and cutouts

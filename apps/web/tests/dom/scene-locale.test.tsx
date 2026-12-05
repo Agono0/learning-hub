@@ -10,7 +10,6 @@
  */
 import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { GlobalTimerProvider } from '../../src/lib/use-global-timer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { CATALOGS, registerCatalog } from '@learning-hub/core/i18n'
@@ -61,9 +60,7 @@ const wrap = () =>
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <GlobalTimerProvider>
-        <Page />
-      </GlobalTimerProvider>
+      <Page />
     </QueryClientProvider>,
   )
 

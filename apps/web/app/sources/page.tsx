@@ -354,7 +354,7 @@ export default function SourcesPage() {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium" dir="auto">
                     {s.title}
-                    {s.year ? t('capsrc.yearSuffix', { year: s.year }) : ''}
+                    {s.year ? ` (${s.year})` : ''}
                   </p>
                   <p className="text-xs text-tertiary" dir="auto">
                     {kindLabel(s.kind)}

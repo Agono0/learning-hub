@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { PageHeader } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { InboundEndpointsPanel } from '@/components/settings/InboundEndpointsPanel'
@@ -15,7 +14,6 @@ export default function DeveloperSettingsPage() {
   const { t } = useAppTranslator(locale)
   return (
     <div className="space-y-6">
-      <PageHeader title={t('s56.dev.title')} subtitle={t('s56.dev.subtitle')} />
       {/*
         The performance screen lives on its own route (/settings/performance) rather than inside this
         page, because it is read on its own and it is where the budgets are explained. This is its entry

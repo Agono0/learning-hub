@@ -1,7 +1,5 @@
 # 08.413 Ambient focus: the standard session friction gate, a timer that runs behind it and transitions that throw
 
-**Status:** reachable - `apps/web/app/focus/page.tsx` exists and the import graph reaches it; `packages/core/tests/focus.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The gate machine is `createFrictionGate`, `tickGate` and `tickBreath` in `packages/core/src/focus.ts` (constants at lines 18 to 25, the reducer at line 127, `tickBreath` at line 254). The page uses it in `apps/web/app/focus/page.tsx`: `armGate` (line 540), `finishGate` (line 555), the two buttons (lines 870 and 877) and the overlay (line 888 onward). The log route is `POST /api/friction` (`apps/web/src/server/handlers/friction/route.ts`) and the Max Focus gate is a separate component (`MaxFocusExitGate`, lane 37). The page timer is `411` and the blocked attempt report is `400`. All claims are a reading of the code and nothing was run.
 
 ### AMB-41300 A gate of about 68 seconds that the timer ignores

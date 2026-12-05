@@ -1,7 +1,5 @@
 # 12.32 Versions of a replaced file
 
-**Status:** reachable - `packages/db/src/backup.ts` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against the file store: `workspace_files` (id, workspaceId, name, mime, bytes, hash, createdAt, deletedAt) and `workspace_file_blobs` (hash primary key, bytes, dataBase64, createdAt) in `packages/db/src/schema.ts` (:4403), and the repo functions in `packages/db/src/repos/vault.ts` (`storeWorkspaceFile` at :138, `readWorkspaceFile` at :163, `deleteWorkspaceFile` at :191, `renameWorkspaceFile` at :216, `listFileUsage` at :250, `exportStoredVault` at :425), COL-114 (replacing a file), COL-115 (deleting an attachment), HIS-240 (attachment metadata), HIS-241 (content hash identity), HIS-021 (view, compare and restore a version). Correction to the earlier header: `task_attachments` (`packages/db/src/schema.ts:2596`) is the SP task attachment table, files, URLs and shell commands on a task, and is not the file store this file is about. No `attachment_versions` table and no replacement record exist anywhere in `packages` or `apps`. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 Replacing a file today overwrites the pointer. The earlier file is gone with no record, so a member who replaced a syllabus by mistake has nothing to go back to. These entries keep replaced files as versions with a stated cost and a stated lifetime.

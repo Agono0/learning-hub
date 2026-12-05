@@ -113,7 +113,7 @@ export function GraphHistory({ t: tProp, locale, initialRange, initialAt }: Grap
         void graph
         return id
       })
-      .catch(() => setFailed(true))
+      .catch(() => setFailed(false))
     return () => {
       live = false
     }

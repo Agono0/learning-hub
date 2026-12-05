@@ -1,7 +1,5 @@
 # 20.18 The language of a course and the language of the app
 
-**Status:** reachable - `apps/web/src/server/handlers/curriculum/glossary/route.ts` exists and the import graph reaches it; `packages/core/tests/courses-certificates.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-076 (authoring in Arabic and right to left) and LMS-160..175. Grounded in `packages/db/src/schema.ts` (`courses.language` as a plain text column with no default, `courses.level` for beginner/intermediate/advanced, `courses.spec` holding the validated LHCF document, `certificates` at line 569 with a JSON snapshot), the full-text table `fts_search` created in `packages/db/src/schema-ddl.ts`, and the import path that reads a course document by slug. The repo has no translation table, no per-course locale list, and no machine-translation call anywhere; those absences are stated here as findings.
 
 **As-built boundary (this build).** The language tag, the publish guard and the learner line hold through the import path and the enrolments route. Changing the language of an existing course through the app is refused with `403 authority_unavailable` (no verified caller), so a course takes its language from its own document and the panel's language field is turned off.
