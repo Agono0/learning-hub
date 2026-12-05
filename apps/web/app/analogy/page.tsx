@@ -14,11 +14,13 @@
 import React from 'react'
 import { Brain, GitCompare, Layers, Sparkles, Target } from 'lucide-react'
 import { PageHeader } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { AnalogicalTransferStudio } from '@/components/AnalogicalTransferStudio'
 import { MotionSurface } from '@/motion'
 
 export default function AnalogyPage() {
+  const { t } = useAppTranslator()
   // GSAP moment for this page: the studio workbench rises in with a capped
   // stagger when it scrolls into view (a different node from the ClayIn
   // container — one animation owner per element).
@@ -27,7 +29,7 @@ export default function AnalogyPage() {
     <MotionSurface id="analogy.page" as="div" className="space-y-6">
       {/* Page Header */}
       <PageHeader
-        title="Analogical Transfer & Schema Induction Studio"
+        title={t('s4m.analogy.01')}
         subtitle="Harness Gick & Holyoak's Convergence Induction (1980, 1983) and Gentner's Structure-Mapping Theory (1983): discover isomorphic relational systems across disparate domains, reject superficial false analogies, and synthesize enduring universal schemas."
         actions={
           <div className="flex items-center gap-2">

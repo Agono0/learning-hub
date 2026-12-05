@@ -799,4 +799,7 @@ export const en: Record<string, string> = {
   's4q.dd.q4': '(Low SS / High RS)',
   's4q.deck.deliberate': 'FSRS-6 Deliberate Micro-Repair Deck',
   's4q.deck.info': 'FSRS-6 Epistemic Curiosity Flashcards',
+  's4m.analogy.01': 'Analogical Transfer & Schema Induction Studio',
+  's4m.causal.01': 'Structural Causal & Counterfactual Studio',
+  's4m.apprenticeship.01': 'Cognitive Apprenticeship & Expert Modeling Studio',
 }

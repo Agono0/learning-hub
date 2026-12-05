@@ -13,11 +13,13 @@
 import React from 'react'
 import { GitFork, Sparkles, Layers, Compass } from 'lucide-react'
 import { PageHeader } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { CounterfactualStudio } from '@/components/CounterfactualStudio'
 import { MotionSurface } from '@/motion'
 
 export default function CausalCounterfactualPage() {
+  const { t } = useAppTranslator()
   // GSAP moment for this page: the studio workbench rises in with a capped
   // stagger when it scrolls into view (a different node from the ClayIn
   // container — one animation owner per element).
@@ -26,7 +28,7 @@ export default function CausalCounterfactualPage() {
     <MotionSurface id="causal.page" as="div" className="space-y-6">
       {/* Page Header */}
       <PageHeader
-        title="Structural Causal & Counterfactual Studio"
+        title={t('s4m.causal.01')}
         subtitle="Traverse Judea Pearl’s 3-level Ladder of Causation: Seeing (Association), Doing (Intervention via graph surgery), and Imagining (Counterfactuals via Abduction-Action-Prediction)."
         actions={
           <div className="flex flex-wrap items-center gap-2">

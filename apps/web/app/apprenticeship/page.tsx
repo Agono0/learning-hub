@@ -12,11 +12,13 @@
 import React from 'react'
 import { Brain, Compass, Layers, Users } from 'lucide-react'
 import { PageHeader } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { CognitiveApprenticeshipStudio } from '@/components/CognitiveApprenticeshipStudio'
 import { MotionSurface } from '@/motion'
 
 export default function CognitiveApprenticeshipPage() {
+  const { t } = useAppTranslator()
   // GSAP moment for this page: the studio workbench rises in with a capped
   // stagger when it scrolls into view (a different node from the ClayIn
   // container — one animation owner per element).
@@ -25,7 +27,7 @@ export default function CognitiveApprenticeshipPage() {
     <MotionSurface id="apprenticeship.page" as="div" className="space-y-6">
       {/* Page Header */}
       <PageHeader
-        title="Cognitive Apprenticeship & Expert Modeling Studio"
+        title={t('s4m.apprenticeship.01')}
         subtitle="Harness Allan Collins, John Seely Brown & Susan Newman's (1989) Cognitive Apprenticeship and Jean Lave & Etienne Wenger's (1991) Situated Learning: deconstruct invisible expert think-aloud heuristics, articulate tacit decision models, contrast novice pitfalls, and fade cognitive scaffolds as you progress from peripheral observer to master modeler."
         actions={
           <div className="flex flex-wrap items-center gap-2">
