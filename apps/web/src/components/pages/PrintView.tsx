@@ -46,6 +46,9 @@ export function PrintView() {
   const [error, setError] = useState('')
   // Pages whose block read failed: the sheet still prints, and says what it is missing.
   const [blocksFailed, setBlocksFailed] = useState<string[]>([])
+  // A file has no paper and no notice, so an export whose blocks did not load is refused instead
+  // of written out short (#3128).
+  const [exportRefused, setExportRefused] = useState(false)
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
@@ -69,6 +72,7 @@ export function PrintView() {
     let alive = true
     setError('')
     setBlocksFailed([])
+    setExportRefused(false)
     const blocksFailedIds: string[] = []
     Promise.all(
       ids.map(async (id) => {
@@ -136,6 +140,15 @@ export function PrintView() {
           onClick={() => {
             const root = loaded[0]
             if (!root) return
+            // An export is a deliberate copy the reader will trust and probably share. The print
+            // sheet can say what it is missing, because the person is looking at it; the file
+            // cannot, so a page whose blocks could not be read is refused here rather than written
+            // out with an empty body that looks like an empty page (#3128).
+            if (blocksFailed.includes(root.id)) {
+              setExportRefused(true)
+              return
+            }
+            setExportRefused(false)
             const file = pageExportFile(
               { id: root.id, title: root.title },
               blockBodies[root.id] ?? [],
@@ -158,6 +171,11 @@ export function PrintView() {
       {error && (
         <p dir="auto" role="alert" className="mb-3 text-rose-800 dark:text-rose-200">
           {error}
+        </p>
+      )}
+      {exportRefused && (
+        <p dir="auto" role="alert" className="mb-3 text-rose-800 dark:text-rose-200">
+          {t('vault.print.exportRefused')}
         </p>
       )}
       {blocksFailed.length > 0 && (
