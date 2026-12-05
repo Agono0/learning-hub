@@ -40,12 +40,20 @@ function createTestDb(): Database.Database {
   return sqlite
 }
 
+/**
+ * Every physical table the backup is expected to carry. `schema_ensure_stamp` is left out on
+ * purpose: client.ts creates it with raw SQL for schema bookkeeping, it is not in the drizzle
+ * schema, and `presentTables` filters the backup to known tables, so it never appears in an
+ * envelope. Comparing the raw sqlite_master list made the two lists differ by exactly that table.
+ */
 const TABLES = (db: Database.Database): string[] =>
   (
     db
       .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
       .all() as { name: string }[]
-  ).map((r) => r.name)
+  )
+    .map((r) => r.name)
+    .filter((name) => name !== 'schema_ensure_stamp')
 
 /** Seed a representative slice: content tables, FK chain, append-only events. */
 function seed(db: Database.Database): void {

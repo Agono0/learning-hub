@@ -6,7 +6,10 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import type * as Repo from '../src/repos/exam-attempts'
 import type * as Schema from '../src/schema'
 import { createTranslator } from '@learning-hub/core/i18n/index'
-const en = createTranslator('en').t
+import { en as wholeEn } from '@learning-hub/core/i18n/catalogs/en'
+// The base catalog holds the legacy keys only and lane keys load per surface; this helper is a
+// test-side lookup, so it reads the whole English catalog (legacy keys plus every lane).
+const en = createTranslator('en', { en: wholeEn }).t
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-exam-')), 'r.db')
 
