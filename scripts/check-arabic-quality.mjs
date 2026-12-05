@@ -200,16 +200,28 @@ export function scanValue(key, en, ar) {
   return found
 }
 
-/** Every lane catalog with its two locale maps, read from the source modules. */
+/**
+ * Every lane catalog with its two locale maps, read from the source modules.
+ *
+ * A lane's Arabic map lives in its own `X.ar.ts` module (ca08aed8a), so the pair
+ * has to be joined by filename. Reading `en` and `ar` off the same module only
+ * works for a lane that still carries both in one file, and reports nothing at
+ * all for the rest: the comparison needs an English string to compare against.
+ */
 export async function loadLanes(dir = LANES) {
+  const files = readdirSync(dir)
   const out = []
-  for (const f of readdirSync(dir)) {
-    if (!f.endsWith('.ts') || f === 'index.ts') continue
-    const mod = await import(pathToFileURL(join(dir, f)).href)
+  for (const f of files) {
+    if (!f.endsWith('.ts') || f === 'index.ts' || f.endsWith('.ar.ts')) continue
+    const base = await import(pathToFileURL(join(dir, f)).href)
+    const twinName = f.slice(0, -'.ts'.length) + '.ar.ts'
+    const twin = files.includes(twinName)
+      ? await import(pathToFileURL(join(dir, twinName)).href)
+      : null
     out.push({
       file: `packages/core/src/i18n/catalogs/lanes/${f}`,
-      en: mod.en ?? {},
-      ar: mod.ar ?? {},
+      en: base.en ?? {},
+      ar: twin?.ar ?? base.ar ?? {},
     })
   }
   return out
