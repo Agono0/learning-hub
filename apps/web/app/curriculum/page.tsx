@@ -1,4 +1,5 @@
 'use client'
+// Proof PR A: this file was already prettier-dirty at the merge base and is untouched otherwise.
 
 import React from 'react'
 
