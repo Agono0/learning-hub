@@ -55,6 +55,9 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
   const [state, setState] = useState<DeleteStateResponse | null>(null)
   const [pages, setPages] = useState<PageWorkspace[] | null>(null)
   const [typed, setTyped] = useState('')
+  // Executing a pending deletion early is as irreversible as scheduling it, and the typed name was
+  // only asked for when the deletion was scheduled.
+  const [confirmTyped, setConfirmTyped] = useState('')
   const [newName, setNewName] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -252,6 +255,13 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
                   days: daysLeft(pending.scheduledFor, new Date().toISOString()),
                 })}
               </Callout>
+              <TextField
+                label={t('l7.admin.danger.delete.typed')}
+                value={confirmTyped}
+                onChange={(e) => setConfirmTyped(e.target.value)}
+                hint={t('l7.admin.danger.delete.typedHint', { name: workspace?.name ?? '' })}
+                data-testid="admin-delete-now-name"
+              />
               <div className="flex flex-wrap gap-2">
                 <Button
                   variant="secondary"
@@ -271,15 +281,18 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
                 </Button>
                 <Button
                   variant="danger"
-                  disabled={busy !== null}
+                  data-testid="admin-delete-now"
+                  disabled={busy !== null || confirmTyped.trim() !== (workspace?.name ?? '')}
                   onClick={() =>
                     void run('confirm', async () => {
                       if (!self) return
                       await apiSend('/api/admin/workspace/delete/confirm', 'POST', {
                         workspaceId,
                         actorId: self.id,
+                        typedName: confirmTyped.trim(),
                         freshConfirmation: true,
                       })
+                      setConfirmTyped('')
                       setNotice(t('l7.admin.danger.delete.confirmed'))
                     })
                   }

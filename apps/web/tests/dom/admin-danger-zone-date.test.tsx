@@ -3,7 +3,7 @@
  */
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { MemberListEntry } from '@learning-hub/core/workspace'
 import { formatMoment } from '@/lib/app-locale'
 
@@ -40,5 +40,43 @@ describe('a pending deletion', () => {
     const expected = formatMoment(scheduledFor, 'en', 'date')
     expect(expected).toBeTruthy()
     expect((await screen.findAllByText(new RegExp(String(expected)))).length).toBeGreaterThan(0)
+  })
+})
+
+describe('deleting a pending workspace now', () => {
+  it('needs the workspace name typed again', async () => {
+    const { apiSend } = await import('@/lib/transport')
+    get.mockImplementation(async (url: string) => {
+      if (url === '/api/admin/workspace/delete') {
+        return {
+          workspace: { id: 'w1', name: 'Alpha', slug: 'alpha', planId: 'free', state: 'active' },
+          pending: { id: 'd1', scheduledAt: scheduledFor, scheduledFor, requestedBy: 'm1' },
+        }
+      }
+      return { workspaces: [] }
+    })
+    render(
+      <DangerZonePanel
+        workspaceId="w1"
+        workspaceName="Alpha"
+        members={[{ id: 'm1', role: 'owner', state: 'active' }] as unknown as MemberListEntry[]}
+        selfMemberId="m1"
+        t={((key: string) => key) as never}
+        reload={() => {}}
+      />,
+    )
+    const button = await screen.findByTestId('admin-delete-now')
+    expect((button as HTMLButtonElement).disabled).toBe(true)
+    const field = screen.getByTestId('admin-delete-now-name').querySelector('input') as HTMLInputElement
+    fireEvent.change(field, { target: { value: 'Alpha' } })
+    expect((button as HTMLButtonElement).disabled).toBe(false)
+    fireEvent.click(button)
+    await waitFor(() => expect(apiSend).toHaveBeenCalled())
+    expect(apiSend).toHaveBeenCalledWith('/api/admin/workspace/delete/confirm', 'POST', {
+      workspaceId: 'w1',
+      actorId: 'm1',
+      typedName: 'Alpha',
+      freshConfirmation: true,
+    })
   })
 })
