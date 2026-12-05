@@ -1,6 +1,9 @@
 /** Stand-in for @/lib/transport in the browser harness: plain fetch, no hub worker, no db. */
 export const isTauri = false
 
+/** The real transport's auth-required event name; the harness never dispatches it. */
+export const AUTH_REQUIRED_EVENT = 'lh:auth-required'
+
 /** The real transport's error type, so a component that branches on `status` behaves as it does. */
 export class HubApiError extends Error {
   status: number
