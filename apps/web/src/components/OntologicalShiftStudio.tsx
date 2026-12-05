@@ -18,22 +18,8 @@
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
-import {
-  CALIBRATED_MISCONCEPTION_SCENARIOS,
-  CANONICAL_ATTRIBUTE_CATALOG,
-  CANONICAL_PPRIM_CATALOG,
-  type ConceptualMisconceptionScenario,
-  type FSRSConceptualShiftCard,
-  type OntologicalBranch,
-  type OntologicalDiagnosisResult,
-  type PosnerConditions,
-  type ProcessAttribute,
-  type ProcessAttributeCategory,
-  calculateConceptualChangeReadiness,
-  calculateOntologicalDiscrepancyGap,
-  detectSyntheticCompromiseRisk,
-  generateFSRSConceptualShiftCards,
-} from '@learning-hub/core/conceptual-change'
+import { CALIBRATED_MISCONCEPTION_SCENARIOS, CANONICAL_ATTRIBUTE_CATALOG, CANONICAL_PPRIM_CATALOG, type ConceptualMisconceptionScenario, type FSRSConceptualShiftCard, type OntologicalBranch, type OntologicalDiagnosisResult, type PosnerConditions, type ProcessAttribute, type ProcessAttributeCategory, calculateConceptualChangeReadiness } from '@learning-hub/core/conceptual-change'
+
 import { Badge, Button, IconButton, OntologicalShiftHUD, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getSharedAudioContext } from '@/lib/audio-graph'
@@ -55,6 +41,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { calculateOntologicalDiscrepancyGap, detectSyntheticCompromiseRisk, generateFSRSConceptualShiftCards } from '@learning-hub/core/conceptual-change/ontological-shift-engine.schema'
 
 type StudioTab = 'attribute_crucible' | 'tree_remapping' | 'posner_refutation' | 'fsrs_deck'
 
