@@ -17,6 +17,7 @@ import { workContextTotals } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, Skeleton, TextField } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { cx } from '@/ui/cx'
 import { writeFailureText } from '@/lib/write-failure'
 
@@ -138,7 +139,21 @@ function TagDetailPageInner() {
   const todayMs = totals.perTag.get(tagId) ?? 0
 
   const loading = tagQ.isLoading
-  const missing = tagId <= 0 || (!tagQ.isLoading && tagQ.error !== null)
+  const failed = tagId > 0 && !tagQ.isLoading && tagQ.data === undefined && tagQ.error !== null
+  const missing =
+    tagId <= 0 || (!tagQ.isLoading && tagQ.data === undefined && tagQ.error === null)
+
+  if (failed) {
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
+        <LocalizedLoadFailure
+          error={tagQ.error}
+          what={t('s4.failure.what.tags')}
+          onRetry={() => void tagQ.refetch()}
+        />
+      </div>
+    )
+  }
 
   if (missing) {
     return (
