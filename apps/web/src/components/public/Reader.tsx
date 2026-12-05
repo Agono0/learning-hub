@@ -747,7 +747,7 @@ export function PublicReader({
   if (refused) {
     if (refused === 'gone') return <ReaderRefusal t={t} />
     const message = messageFor({
-      id: refused === 'denied' ? 'page.denied.view' : 'page.denied.view',
+      id: refused === 'leak' ? 'page.unavailable.view' : 'page.denied.view',
       language: locale === 'ar' ? 'ar' : 'en',
     })
     return (

@@ -197,6 +197,8 @@ export function AccessGrantPanel() {
       setConfirming(null)
       await queryClient.invalidateQueries({ queryKey: ['workspace-grants', workspaceId] })
     },
+    // The callout on the row (revoke.isError) is what tells the reader.
+    onError: () => undefined,
   })
 
   return (

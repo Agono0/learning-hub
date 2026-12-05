@@ -14,6 +14,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout, Panel } from '@/ui'
 import type { TipState, TipSummary } from '@learning-hub/core/onboarding-tips/tips'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface TipsResponse {
   tips: TipState[]
@@ -35,6 +36,7 @@ export function OnboardingTipsPanel({ locale }: { locale?: string | null }) {
     onSuccess: (next) => {
       qc.setQueryData(['onboarding-tips'], next)
     },
+    onError: (err) => reportWriteFailure(err, 'that tip change'),
   })
 
   if (isError) {
