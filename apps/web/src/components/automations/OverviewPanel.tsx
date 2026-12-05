@@ -232,7 +232,7 @@ export function OverviewPanel({
             )}
             {r.consecutiveFailures > 0 && (
               <div className="text-sm text-tertiary">
-                {t('l7.ov.streak', { n: String(r.consecutiveFailures) })}
+                {t('l7.ov.streak', { n: r.consecutiveFailures })}
               </div>
             )}
             {r.pausedReason !== null && (
@@ -242,7 +242,7 @@ export function OverviewPanel({
                 </Callout>
                 {r.missedTriggers > 0 && (
                   <p className="text-sm text-tertiary">
-                    {t('l7.ov.missed', { n: String(r.missedTriggers) })}
+                    {t('l7.ov.missed', { n: r.missedTriggers })}
                   </p>
                 )}
               </div>

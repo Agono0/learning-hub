@@ -415,9 +415,9 @@ export function FormFieldsEditor({
             setProposals(out.proposals)
             setPasteNote(
               tr.t('l7.forms.paste.preview', {
-                count: String(out.proposals.length),
-                dropped: String(out.dropped),
-                overflow: String(out.overflow),
+                count: out.proposals.length,
+                dropped: out.dropped,
+                overflow: out.overflow,
               }),
             )
           }}
@@ -475,7 +475,7 @@ export function FormFieldsEditor({
                       })
                     }
                   },
-                  tr.t('l7.forms.paste.added', { count: String(proposals.length) }),
+                  tr.t('l7.forms.paste.added', { count: proposals.length }),
                 ).then((ok) => {
                   if (ok) {
                     setPasted('')
@@ -485,7 +485,7 @@ export function FormFieldsEditor({
                 })
               }
             >
-              {tr.t('l7.forms.paste.confirm', { count: String(proposals.length) })}
+              {tr.t('l7.forms.paste.confirm', { count: proposals.length })}
             </Button>
           </div>
         ) : null}

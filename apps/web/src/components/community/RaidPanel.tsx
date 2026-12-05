@@ -80,7 +80,7 @@ export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: R
             {result.met ? t.t('l9.raid.resultMet') : t.t('l9.raid.resultMissed')}
           </p>
           <p className="mt-1 text-sm opacity-70">
-            {t.t('l9.raid.resultMembers', { count: String(result.membersJoined) })}
+            {t.t('l9.raid.resultMembers', { count: result.membersJoined })}
           </p>
           <p className="mt-1 text-sm opacity-70">
             {t.t('l9.raid.resultBonus', {
