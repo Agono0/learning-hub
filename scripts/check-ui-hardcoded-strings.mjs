@@ -22,7 +22,8 @@
  * What counts as user-visible copy:
  *   - a JSX text node with two or more letters in a row (`>Total Bandwidth<`),
  *   - a string literal in one of the attributes that reaches the reader or a screen reader
- *     (title, aria-label, placeholder, alt, label, description, heading).
+ *     (title, aria-label, placeholder, alt, label, description, heading),
+ *   - a string value under a copy key of a config object (`label: 'Optimal Flow Zone'`).
  * What does not: className, ids, keys, imports, `data-*`, numbers and units alone, and anything
  * inside a comment. Prose a component receives as a prop, or builds in packages/core, is not this
  * file's copy and is not counted here.
@@ -49,8 +50,25 @@ const COPY_ATTR =
 /** A JSX text node: what sits between `>` and the next `<`. */
 const JSX_TEXT = />([^<>{}]{2,})</g
 
+/**
+ * A string value under a copy key of a config object: `label: 'Optimal Flow Zone'`. This is where
+ * most of the kit's copy lived before the lane existed - a module-level map of zone and status
+ * words cannot call a hook, so the words sit in a literal and the render picks one. Without this
+ * pattern the check would have reported the three telemetry components at 44 of their literals and
+ * missed the rest.
+ */
+const COPY_KEY =
+  /\b(?:label|title|description|heading|ariaLabel|ariaDescription|placeholder|alt|summary|hint|note)\s*:\s*(?:"([^"\\]{2,})"|'([^'\\]{2,})')/g
+
 /** Two or more letters in a row. Numbers, units, punctuation and symbols alone are not copy. */
 const WORDS = /[A-Za-z]{2}/
+
+/**
+ * Code that a `>` from a comparison operator drags into a JSX-text match: `bias > 0.15 ? t('k') : ...`
+ * reads as text between two angle brackets. A sentence a reader sees does not carry a ternary, a
+ * statement or a hook call, so a candidate with one is not copy.
+ */
+const CODE = /^[),:;]|[?;]|=>|\b(?:const|let|var|return|useState|useMemo|useEffect|function)\b/
 
 /** Blanks out comments so a sentence in a docblock is not counted as copy. */
 export function stripComments(source) {
@@ -64,12 +82,12 @@ export function findCopy(source) {
   const text = stripComments(source)
   const hits = []
   const lineOf = (index) => text.slice(0, index).split('\n').length
-  for (const re of [JSX_TEXT, COPY_ATTR]) {
+  for (const re of [JSX_TEXT, COPY_ATTR, COPY_KEY]) {
     re.lastIndex = 0
     let m
     while ((m = re.exec(text)) !== null) {
-      const value = (m[1] ?? m[2] ?? m[3] ?? m[4] ?? '').trim()
-      if (!value || !WORDS.test(value)) continue
+      const value = (m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[5] ?? m[6] ?? '').trim()
+      if (!value || !WORDS.test(value) || CODE.test(value)) continue
       hits.push({ line: lineOf(m.index), text: value.replace(/\s+/g, ' ').slice(0, 90) })
     }
   }
