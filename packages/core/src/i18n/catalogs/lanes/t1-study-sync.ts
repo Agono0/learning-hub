@@ -89,6 +89,11 @@ export const en: Record<string, string> = {
   'resurface.item.heading': 'Today’s item: {why}',
   'resurface.item.line':
     '{left} left today, strength {strength}, counts as seen after {seconds}s on screen',
+  'resurface.item.lineNotMeasured':
+    '{left} left today, strength not measured yet, counts as seen after {seconds}s on screen',
+  'resurface.queue.heading': 'Today’s queue',
+  'resurface.queue.count': '{left} left today',
+  'resurface.queue.source': 'The queue is built once a day from excerpts you kept while reading.',
   'resurface.keep': 'Keep',
   'resurface.discard': 'Discard',
   'resurface.suggest.label': '{label}: {count}',

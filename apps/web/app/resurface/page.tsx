@@ -342,7 +342,19 @@ export default function ResurfacePage() {
           )}
 
           {!current ? (
-            <EmptyState title={t('l7d.resurface.empty')} description={t('resurface.empty.body')} />
+            <section className="panel rounded-xl p-4" aria-labelledby="item-title">
+              <h2
+                id="item-title"
+                className="text-xs font-semibold uppercase tracking-wide text-tertiary"
+              >
+                {t('resurface.queue.heading')}
+              </h2>
+              <p className="mt-1 text-11 text-tertiary">
+                {t('resurface.queue.count', { left: 0 })}
+              </p>
+              <EmptyState title={t('l7d.resurface.empty')} description={t('resurface.empty.body')} />
+              <p className="mt-2 text-11 text-tertiary">{t('resurface.queue.source')}</p>
+            </section>
           ) : (
             <section className="panel rounded-xl p-4" aria-labelledby="item-title">
               <h2
@@ -355,11 +367,16 @@ export default function ResurfacePage() {
                 {excerptCut(current.text)}
               </blockquote>
               <p className="mt-1 text-11 text-tertiary">
-                {t('resurface.item.line', {
-                  left: queue.items.length,
-                  strength: (currentRow?.strength ?? 0).toFixed(2),
-                  seconds: Math.round(SEEN_MIN_MS / 1000),
-                })}
+                {currentRow?.lastReviewedAt
+                  ? t('resurface.item.line', {
+                      left: queue.items.length,
+                      strength: currentRow.strength.toFixed(2),
+                      seconds: Math.round(SEEN_MIN_MS / 1000),
+                    })
+                  : t('resurface.item.lineNotMeasured', {
+                      left: queue.items.length,
+                      seconds: Math.round(SEEN_MIN_MS / 1000),
+                    })}
               </p>
 
               <div className="mt-3 flex flex-wrap gap-2">

@@ -79,6 +79,11 @@ export const ar: Record<string, string> = {
   'resurface.item.heading': 'عنصر اليوم: {why}',
   'resurface.item.line':
     'تبقّى {left} اليوم، القوة {strength}، يُحسب كمرئي بعد {seconds} ثوانٍ على الشاشة',
+  'resurface.item.lineNotMeasured':
+    'تبقّى {left} اليوم، لم تُقس القوة بعد، يُحسب كمرئي بعد {seconds} ثوانٍ على الشاشة',
+  'resurface.queue.heading': 'قائمة اليوم',
+  'resurface.queue.count': 'تبقّى {left} اليوم',
+  'resurface.queue.source': 'تُبنى القائمة مرة كل يوم من المقتطفات التي احتفظت بها أثناء القراءة.',
   'resurface.keep': 'احتفظ',
   'resurface.discard': 'استبعد',
   'resurface.suggest.label': '{label}: {count}',
