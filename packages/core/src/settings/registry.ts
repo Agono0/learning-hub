@@ -44,6 +44,7 @@ import { annotate } from './annotations'
 import { L3_SETTING_DEFS } from './l3-definitions'
 import { LOCAL_SYNC_SETTING_DEFS } from './local-sync-defaults'
 import { STUDY_DEFAULT_DEFS } from './study-defaults'
+import { DASHBOARD_SETTING_DEFS } from './dashboard-defaults'
 
 export const SETTINGS_SECTIONS = [
   'account',
@@ -416,6 +417,18 @@ export const SETTINGS_REGISTRY = defineRegistry(
       type: 'enum',
       options: ['off', 'gentle', 'moderate'],
       default: 'off',
+      scope: 'device',
+      apply: 'live',
+    },
+    // The immersive scene behind the Focus Time page (AMB-046). Device scope: whether the screen
+    // in front of the person plays a scene is a property of that device, so it never syncs.
+    {
+      id: 'focus.scene.immersive',
+      section: 'study',
+      labelKey: 'settings.focus.scene.immersive.label',
+      descriptionKey: 'settings.focus.scene.immersive.description',
+      type: 'boolean',
+      default: true,
       scope: 'device',
       apply: 'live',
     },
@@ -808,6 +821,7 @@ export const SETTINGS_REGISTRY = defineRegistry(
     },
     ...L3_SETTING_DEFS,
     ...STUDY_DEFAULT_DEFS,
+    ...DASHBOARD_SETTING_DEFS,
     // Lane L26: discovery and local sync settings (see local-sync-defaults.ts).
     // Device scope throughout, so SET-004 keeps them out of sync payloads.
     // Lane L12: discovery and local sync (spec 26, LSYN-021 to LSYN-028). Declared in

@@ -11,6 +11,7 @@
 import React from 'react'
 import { useParams } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { reportWriteFailure } from '@/lib/write-failure'
 import type { CopiedPlan, SharedPlanPayload } from '@learning-hub/core/share/plan-view'
 import { EmptyState, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -44,6 +45,7 @@ export function SharedPlanPage() {
     mutationFn: () =>
       apiSend<{ plan: CopiedPlan }>('/api/share/plan/copy', 'POST', { token, today }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['plan-copies'] }),
+    onError: (err) => reportWriteFailure(err, 'that plan copy'),
   })
   const copyState: CopyState = copy.isPending
     ? 'busy'

@@ -237,6 +237,10 @@ export default function InboxOrganizePage() {
     },
     onError: fail,
   })
+  // A bulk write with nothing in any of the three fields sends an empty change and then reports
+  // "0 changed", which reads as a broken button. The folder control below already requires its
+  // field; this is the same rule for the three that share one action.
+  const bulkHasAChange = Boolean(addTags.trim() || removeTags.trim() || course.trim())
 
   // ─── folders (MSC-003) ─────────────────────────────────────────────────────────────────────
   const foldersQuery = useQuery({
@@ -502,22 +506,30 @@ export default function InboxOrganizePage() {
                 dir="auto"
                 value={addTags}
                 onChange={(e) => setAddTags(e.target.value)}
+                data-testid="bulk-add-tags"
               />
               <TextField
                 label={t('caporg.bulkRemoveTags')}
                 dir="auto"
                 value={removeTags}
                 onChange={(e) => setRemoveTags(e.target.value)}
+                data-testid="bulk-remove-tags"
               />
               <TextField
                 label={t('caporg.bulkCourse')}
                 dir="auto"
                 value={course}
                 onChange={(e) => setCourse(e.target.value)}
+                data-testid="bulk-course"
               />
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button type="button" disabled={picked.length === 0} onClick={() => bulk.mutate()}>
+              <Button
+                type="button"
+                data-testid="bulk-apply"
+                disabled={picked.length === 0 || !bulkHasAChange}
+                onClick={() => bulk.mutate()}
+              >
                 {t('caporg.bulkApply')}
               </Button>
               {bulkUndo && (

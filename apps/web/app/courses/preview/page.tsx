@@ -96,8 +96,7 @@ function Preview() {
               {preview.units.map((unit) => (
                 <li key={unit.title}>
                   <p className="text-sm">
-                    {unit.title} —{' '}
-                    {t.t('l9.preview.unit.count', { count: String(unit.lessonCount) })}
+                    {unit.title} — {t.t('l9.preview.unit.count', { count: unit.lessonCount })}
                   </p>
                   <ul className="mt-1 space-y-1 ps-4">
                     {unit.lessons.map((lesson) => (

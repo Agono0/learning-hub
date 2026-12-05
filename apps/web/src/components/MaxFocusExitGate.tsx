@@ -103,7 +103,7 @@ export function MaxFocusExitGate({
         onChanged?.()
       } catch (err) {
         if (!unmounted.current) {
-          setError(writeFailureText(err, 'that change'))
+          setError(writeFailureText(err, 'failure.what.change'))
         }
       } finally {
         if (!unmounted.current) setPending(false)
@@ -199,7 +199,7 @@ export function MaxFocusExitGate({
                     setSetupPin('')
                     setSetupPin2('')
                   } catch (err) {
-                    setError(writeFailureText(err, 'that change'))
+                    setError(writeFailureText(err, 'failure.what.change'))
                   } finally {
                     setPending(false)
                   }

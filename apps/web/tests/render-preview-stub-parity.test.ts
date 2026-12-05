@@ -40,9 +40,15 @@ function importedTransportNames(): string[] {
   for (const file of files) {
     const source = readFileSync(file, 'utf8')
     if (!source.includes("'@/lib/transport'")) continue
-    for (const match of source.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*'@\/lib\/transport'/g)) {
+    for (const match of source.matchAll(
+      /import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*'@\/lib\/transport'/g,
+    )) {
       for (const raw of match[1]!.split(',')) {
-        const name = raw.trim().replace(/^type\s+/, '').split(/\s+as\s+/)[0]!.trim()
+        const name = raw
+          .trim()
+          .replace(/^type\s+/, '')
+          .split(/\s+as\s+/)[0]!
+          .trim()
         if (name) names.add(name)
       }
     }
@@ -126,13 +132,17 @@ describe('render-preview transport stub', () => {
       if (kind === 'value') continue
       const realKind = real.get(name)
       if (realKind !== kind) {
-        drifted.push(`${name}: stub is a ${kind}, real transport has ${realKind ?? 'no such export'}`)
+        drifted.push(
+          `${name}: stub is a ${kind}, real transport has ${realKind ?? 'no such export'}`,
+        )
         continue
       }
       const stubArity = declaredArity(stubSource, kind, name)
       const realArity = declaredArity(realSource, kind, name)
       if (stubArity !== realArity) {
-        drifted.push(`${name}: stub declares ${stubArity} parameters, real transport declares ${realArity}`)
+        drifted.push(
+          `${name}: stub declares ${stubArity} parameters, real transport declares ${realArity}`,
+        )
       }
     }
     expect(drifted).toEqual([])

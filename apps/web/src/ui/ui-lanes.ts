@@ -20,9 +20,11 @@ export const UI_SURFACE_LANES = [
   'l3-designer-settings',
   'l6-learning-capture',
   's4-ar-studios',
+  's4-english-leftovers',
   's5-rv5a-textsearch',
   's54-hud-keys',
   's57-hud-keys',
   's58-hud-states',
   's5ink-layers',
+  'ui-exercises',
 ] as const

@@ -27,6 +27,7 @@ import {
 } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { localizedFailureText } from '@/lib/localized-failure'
+import { sourceHref } from '@/lib/source-link'
 
 type SourceKind = 'web' | 'book' | 'article' | 'document'
 interface Source {
@@ -366,9 +367,9 @@ export default function SourcesPage() {
                       ? ` · ${t('capsrc.captureCount', { n: s.captureIds.length })}`
                       : ''}
                   </p>
-                  {s.url && (
+                  {sourceHref(s.url) && (
                     <a
-                      href={s.url}
+                      href={sourceHref(s.url) ?? undefined}
                       target="_blank"
                       rel="noreferrer"
                       className="block truncate text-xs underline"

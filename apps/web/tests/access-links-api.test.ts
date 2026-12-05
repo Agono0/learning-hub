@@ -11,7 +11,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-access-')), 'access.db')
 
@@ -57,7 +57,7 @@ function makeWorkspace(opts: { selfRole?: string } = {}) {
     .values({
       id: self,
       workspaceId: ws,
-      actorId: schema.getOwnerActorId({ db })!,
+      actorId: ownerActorId(),
       email: 'self@access.com',
       displayName: 'self',
       role: opts.selfRole ?? 'admin',
@@ -131,9 +131,7 @@ describe('share links', () => {
       await schema.resolveAccessLinkToken(made.token, { nowMs: Date.now() + 2 * 86_400_000 }),
     ).toEqual({ active: false })
     const list = await json(
-      await L.GET(
-        Req(`/api/access/links?workspaceId=${ws}&viewerMemberId=${admin}&pageId=p1`),
-      ),
+      await L.GET(Req(`/api/access/links?workspaceId=${ws}&viewerMemberId=${admin}&pageId=p1`)),
     )
     expect(list.links).toHaveLength(1)
     expect(JSON.stringify(list)).not.toContain(made.token)

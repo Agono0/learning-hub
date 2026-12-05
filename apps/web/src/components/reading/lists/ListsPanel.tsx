@@ -129,7 +129,7 @@ export function ListsPanel({ className }: { className?: string }) {
           >
             {lists.state.lists.map((list) => (
               <option key={list.id} value={list.id}>
-                {list.title} ({list.items.length})
+                {list.title} ({formatAppNumber(list.items.length)})
               </option>
             ))}
           </SelectField>

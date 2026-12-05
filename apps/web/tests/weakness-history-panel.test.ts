@@ -15,6 +15,7 @@ import {
   type WeaknessHistoryData,
   type WeaknessSnapshotRow,
 } from '../src/components/WeaknessHistoryPanel'
+import { formatCalendarDay } from '../src/lib/app-locale'
 
 const point = (over: Partial<WeaknessSnapshotRow> = {}): WeaknessSnapshotRow => ({
   day: '2026-12-01',
@@ -43,7 +44,7 @@ describe('weakness history panel', () => {
       history([point({ day: '2026-12-01' }), point({ day: '2026-11-30', leechCount: 10 })]),
     )
     expect(html).toContain('Last checked')
-    expect(html).toContain('2026-12-01')
+    expect(html).toContain(formatCalendarDay('2026-12-01', 'en'))
     expect(html).toContain('2 days recorded')
   })
 

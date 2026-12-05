@@ -165,7 +165,7 @@ export function SuccessiveRelearningStudio() {
         plan: updatedPlan,
       })
     } catch (err: unknown) {
-      const msg = writeFailureText(err, 'that change')
+      const msg = writeFailureText(err, 'failure.what.change')
       showToast(msg)
     }
   }, [plan, showToast])

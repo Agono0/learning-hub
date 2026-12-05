@@ -7,7 +7,7 @@
  * @/lib/transport only; nothing here changes a card or a schedule.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { z } from 'zod'
+import type { ZodType } from 'zod'
 import { ShieldAlert } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -36,23 +36,30 @@ interface AuditResponse {
  * are not: the defect is the top-level dereference, and a row contract that drifts is a different
  * failure with a different fix.
  */
-const auditResponseSchema = z.object({
-  audit: z.object({
-    scanned: z.number(),
-    clustered: z.number(),
-    meanRisk: z.number(),
-    truncatedScope: z.boolean(),
-    clusters: z.array(z.unknown()),
-  }),
-  report: z.object({
-    headline: z.string(),
-    advice: z.array(z.unknown()),
-    caveats: z.array(z.unknown()),
-  }),
-  rescue: z.array(z.unknown()),
-  dismissed: z.array(z.unknown()),
-  history: z.array(z.unknown()),
-})
+let schemaPromise: Promise<ZodType<Record<string, unknown>>> | null = null
+/** Built on first use: `zod` is heavy and this page renders before a body comes back. */
+function auditResponseSchema(): Promise<ZodType<Record<string, unknown>>> {
+  schemaPromise ??= import('zod').then(({ z }) =>
+    z.object({
+      audit: z.object({
+        scanned: z.number(),
+        clustered: z.number(),
+        meanRisk: z.number(),
+        truncatedScope: z.boolean(),
+        clusters: z.array(z.unknown()),
+      }),
+      report: z.object({
+        headline: z.string(),
+        advice: z.array(z.unknown()),
+        caveats: z.array(z.unknown()),
+      }),
+      rescue: z.array(z.unknown()),
+      dismissed: z.array(z.unknown()),
+      history: z.array(z.unknown()),
+    }),
+  )
+  return schemaPromise
+}
 
 const BAND_STYLE: Record<string, string> = {
   high: 'bg-rose-100 text-rose-800',
@@ -85,7 +92,8 @@ export default function RetrievalForgettingPage() {
         windowDays,
         deckId: deckId === '' ? undefined : deckId,
       })
-      if (!auditResponseSchema.safeParse(res).success) {
+      const schema = await auditResponseSchema()
+      if (!schema.safeParse(res).success) {
         // A body the page cannot read is a failed load, not an empty audit: the reader sees the
         // retry this page already offers instead of a blank guard.
         setData(null)

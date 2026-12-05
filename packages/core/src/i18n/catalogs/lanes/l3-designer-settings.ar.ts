@@ -701,7 +701,8 @@ export const ar: Record<string, string> = {
   'permission.center.readiness.all': 'كل الأذونات ممنوحة',
   'permission.center.readiness.partial': 'مُنحت {granted} من {total}',
   'permission.center.readiness.pending': 'مُنحت {granted} من {total} · {pending} قيد الانتظار',
-  'permission.center.readiness.progress': 'مُنحت {granted} من {total} أذونات',
+  'permission.center.readiness.progress':
+    'مُنحت {granted} من {total, plural, zero {لا أذونات} one {إذن واحد} two {إذنين} few {# أذونات} many {# إذنًا} other {# إذن}}',
   'permission.center.readiness.limited': 'مقيّد حاليًا: {features}.',
   'permission.center.needs': 'يحتاج إلى {name}',
   'permission.center.without': 'من دونه:',
@@ -749,7 +750,8 @@ export const ar: Record<string, string> = {
   'detox.loadError': 'تعذّر تحميل المعالج.',
   'detox.intro':
     'إعداد لمرة واحدة يجعل كل جلسة تركيز لاحقة أسهل. تُحفظ الخطوات هنا. لا سلاسل أيام ولا لوم إن تأخرت خطوة يومًا.',
-  'detox.progress': 'اكتملت {done} من {total} خطوات',
+  'detox.progress':
+    'اكتملت {done} من {total, plural, zero {لا خطوات} one {خطوة واحدة} two {خطوتين} few {# خطوات} many {# خطوة} other {# خطوة}}',
   'detox.step.why.label': 'اكتب سبَبك',
   'detox.step.why.detail': 'جملة واحدة: ماذا ستفعل بالساعات التي ستستعيدها (تأكيد لقيمك).',
   'detox.step.baseline.label': 'واجه وضعك الحالي',
@@ -1003,7 +1005,7 @@ export const ar: Record<string, string> = {
   'settings.appearance.contrastMarks.summaryShared':
     'كل المظاهر لا تلبي {level} في الأمور نفسها: {areas}. هذا قرار لوحة ألوان، لا قرار مظهر بمظهر.',
   'settings.appearance.contrastMarks.summaryMixed':
-    'بعض المظاهر لا تلبي {level} في {count} فحصًا. التفاصيل أدناه.',
+    'بعض المظاهر لا تلبي {level} في {count, plural, zero {لا فحوص} one {فحص واحد} two {فحصين} few {# فحوص} many {# فحصًا} other {# فحص}}. التفاصيل أدناه.',
   'settings.appearance.contrastMarks.details': 'اعرف أي الفحوص، وبأي مقدار',
   'settings.appearance.contrastMarks.heading': 'المظاهر عند هذا المستوى',
   'settings.appearance.contrastMarks.passes': 'يلبي {level}',
@@ -1289,8 +1291,10 @@ export const ar: Record<string, string> = {
   'designer.inspector.export': 'حفظ في ملف',
   'designer.inspector.validate': 'تحقق',
   'designer.inspector.apply': 'تطبيق',
-  'designer.history.config': '{count, plural, zero {إعدادات {widget}، بلا حقول} one {إعدادات {widget}، حقل واحد} two {إعدادات {widget}، حقلان} few {إعدادات {widget}، # حقول} many {إعدادات {widget}، # حقلًا} other {إعدادات {widget}، # حقل}}',
-  'designer.history.undid': '{count, plural, zero {تم التراجع عن إعدادات {widget}، بلا حقول} one {تم التراجع عن إعدادات {widget}، حقل واحد} two {تم التراجع عن إعدادات {widget}، حقلان} few {تم التراجع عن إعدادات {widget}، # حقول} many {تم التراجع عن إعدادات {widget}، # حقلًا} other {تم التراجع عن إعدادات {widget}، # حقل}}',
+  'designer.history.config':
+    '{count, plural, zero {إعدادات {widget}، بلا حقول} one {إعدادات {widget}، حقل واحد} two {إعدادات {widget}، حقلان} few {إعدادات {widget}، # حقول} many {إعدادات {widget}، # حقلًا} other {إعدادات {widget}، # حقل}}',
+  'designer.history.undid':
+    '{count, plural, zero {تم التراجع عن إعدادات {widget}، بلا حقول} one {تم التراجع عن إعدادات {widget}، حقل واحد} two {تم التراجع عن إعدادات {widget}، حقلان} few {تم التراجع عن إعدادات {widget}، # حقول} many {تم التراجع عن إعدادات {widget}، # حقلًا} other {تم التراجع عن إعدادات {widget}، # حقل}}',
   'designer.history.undo': 'تراجع',
   'designer.history.redo': 'إعادة',
   'designer.move.up': 'نُقل {name} مكانًا واحدًا إلى أعلى',
@@ -1436,7 +1440,8 @@ export const ar: Record<string, string> = {
   'designer.validation.minAboveMax': 'يجب أن يبقى {other} عند هذه القيمة أو أقل.',
   'designer.validation.dateRangeReversed': 'يجب أن يأتي {other} قبل هذا التاريخ.',
   'designer.validation.server': 'لم يقبل الخادم هذه القيمة. تحقق منها وحاول مجددًا.',
-  'designer.validation.saveBlocked': '{count, plural, zero {لا إعدادات تحتاج إلى إصلاح قبل الحفظ.} one {يلزم إصلاح إعداد واحد قبل الحفظ.} two {يلزم إصلاح إعدادين قبل الحفظ.} few {يلزم إصلاح # إعدادات قبل الحفظ.} many {يلزم إصلاح # إعدادًا قبل الحفظ.} other {يلزم إصلاح # إعداد قبل الحفظ.}}',
+  'designer.validation.saveBlocked':
+    '{count, plural, zero {لا إعدادات تحتاج إلى إصلاح قبل الحفظ.} one {يلزم إصلاح إعداد واحد قبل الحفظ.} two {يلزم إصلاح إعدادين قبل الحفظ.} few {يلزم إصلاح # إعدادات قبل الحفظ.} many {يلزم إصلاح # إعدادًا قبل الحفظ.} other {يلزم إصلاح # إعداد قبل الحفظ.}}',
   'designer.print.imageMissing': 'الصورة غير متاحة.',
   'designer.print.help': 'تتم الطباعة عبر مربع حوار الطباعة في المتصفح. ولا يُنشئ التطبيق أي ملف.',
   'designer.print.comments': 'تبقى التعليقات خارج الورقة. افتح عرض المشاركة لطباعتها.',
@@ -1487,10 +1492,14 @@ export const ar: Record<string, string> = {
   'rooms.field.workInterval': 'مدة فترة العمل',
   'rooms.field.code': 'رمز الغرفة',
   'rooms.field.codePlaceholder': 'مثال: 7K4W9M',
-  'rooms.option.minutes': '{count} دقيقة',
-  'rooms.option.minutesStandard': '{count} دقيقة (بومودورو قياسي)',
-  'rooms.option.minutesDeep': '{count} دقيقة (عمل عميق)',
-  'rooms.option.minutesIntensive': '{count} دقيقة (مكثّفة)',
+  'rooms.option.minutes':
+    '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'rooms.option.minutesStandard':
+    '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} (بومودورو قياسي)',
+  'rooms.option.minutesDeep':
+    '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} (عمل عميق)',
+  'rooms.option.minutesIntensive':
+    '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} (مكثّفة)',
   'rooms.create.action': 'إنشاء الغرفة',
   'rooms.join.title': 'الانضمام إلى غرفة قائمة',
   'rooms.join.description': 'أدخل رمز الغرفة المكوّن من ست خانات من زميل الدراسة أو المجموعة.',
@@ -1499,7 +1508,8 @@ export const ar: Record<string, string> = {
   'rooms.code.copy': 'نسخ رمز الغرفة',
   'rooms.leave': 'مغادرة الغرفة',
   'rooms.participants': 'المشاركون النشطون ({count})',
-  'rooms.participants.cards': '{count} بطاقة',
+  'rooms.participants.cards':
+    '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'rooms.chat.title': 'دردشة الغرفة والتحفيز',
   'rooms.guild.totalXp': 'إجمالي نقاط الخبرة {xp}',
   'rooms.guild.memberXp': '{xp} نقطة خبرة',
@@ -1610,12 +1620,14 @@ export const ar: Record<string, string> = {
   'settings.scheduler.heading': 'المجدول والجلسات',
   'settings.scheduler.retention': 'الاحتفاظ المطلوب',
   'settings.scheduler.retentionWarning':
-    'فوق 95% يجدوَل المجدول مراجعات أكثر بكثير مقابل مكاسب ضئيلة — 90% هي النقطة المثلى.',
+    'فوق {high}٪ يجدوَل المجدول مراجعات أكثر بكثير مقابل مكاسب ضئيلة — {sweet}٪ هي النقطة المثلى.',
   'settings.scheduler.sessionLength': 'طول جلسة التركيز',
   'settings.scheduler.reviewTarget': 'هدف المراجعات اليومي',
   'settings.scheduler.reviewTargetHint': 'تمتلئ حلقة مراجعات اليوم حتى هذا العدد. الافتراضي 20.',
-  'settings.scheduler.format.min': '{count} دقيقة',
-  'settings.scheduler.format.reviews': '{count} مراجعة',
+  'settings.scheduler.format.min':
+    '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'settings.scheduler.format.reviews':
+    '{count, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}',
   'settings.appearance.heading': 'المظهر',
   'settings.appearance.theme': 'السمة',
   'settings.appearance.themeHint': 'داكنة أو فاتحة، أو تتبع نظام ألوان جهازك تلقائيًا.',
@@ -1653,14 +1665,16 @@ export const ar: Record<string, string> = {
     ' ستُعاد جدولة البطاقات المراجعة الحالية من سجل المراجعات.',
   'settings.fsrs.resetDialog.cancel': 'احتفظ بأوزاني',
   'settings.fsrs.msg.reset': 'أُعيد الضبط إلى افتراضيات FSRS-6{suffix}.',
-  'settings.fsrs.msg.rescheduled': ' (أُعيدت جدولة {count} بطاقة)',
+  'settings.fsrs.msg.rescheduled':
+    ' (أُعيدت جدولة {count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
   'settings.fsrs.msg.saved': 'حُفظت 21 وزنًا مخصصًا{suffix}.',
   'settings.fsrs.msg.need':
     'يلزم {min} انتقالًا متباعدًا على الأقل لتخصيص الأوزان (حاليًا {current}).',
   'settings.fsrs.msg.alreadyOptimal':
     'أوزان FSRS-6 الافتراضية تطابق بالفعل الملاءمة المخصصة أو تتفوق عليها على سجلك الحالي.',
   'settings.fsrs.msg.personalized': 'خُصّصت 21 وزنًا لـFSRS-6{suffix}.',
-  'settings.fsrs.msg.personalizedRescheduled': ' وأُعيدت جدولة {count} بطاقة',
+  'settings.fsrs.msg.personalizedRescheduled':
+    ' وأُعيدت جدولة {count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'settings.fsrs.msg.failed': 'فشل تحديث معاملات FSRS',
   'settings.reminders.heading': 'التذكيرات والإشعارات الفورية',
   'settings.reminders.openCenter': 'افتح مركز الإشعارات للتحكم بكل قناة',
@@ -1675,7 +1689,8 @@ export const ar: Record<string, string> = {
   'settings.reminders.triggers': 'محفزات التذكير النشطة',
   'settings.reminders.kind.daily_review': 'مراجعات التكرار المتباعد مستحقة',
   'settings.reminders.kind.streak_saver': 'حماية السلسلة (تحذير مسائي)',
-  'settings.reminders.kind.break_reminder': 'استراحة تركيز (بعد 50 دقيقة عمل)',
+  'settings.reminders.kind.break_reminder':
+    'استراحة تركيز (بعد {minutes, plural, zero{صفر دقيقة} one{دقيقة واحدة} two{دقيقتين} few{{minutes} دقائق} many{{minutes} دقيقة} other{{minutes} دقيقة}} عمل)',
   'settings.reminders.kind.curriculum_nudge': 'تنبيه المنهج (خامل منذ يومين أو أكثر)',
   'settings.reminders.format.perDay': '{count} / يوم',
   'settings.reminders.test.send': 'أرسل إشعارًا تجريبيًا',
@@ -1725,7 +1740,7 @@ export const ar: Record<string, string> = {
   'settings.online.badge.offline': 'دون اتصال أولًا',
   'settings.online.badge.magicLink': 'رابط سحري',
   'settings.online.intro':
-    'Learning HUB دون اتصال أولًا بنسبة 100%. فعّل الاتصال اختياريًا للمشاركة في غرف الدراسة المباشرة ومشاركة الحزم والدورات وغارات الزعماء التعاونية.',
+    'Learning HUB دون اتصال أولًا بنسبة {percent}٪. فعّل الاتصال اختياريًا للمشاركة في غرف الدراسة المباشرة ومشاركة الحزم والدورات وغارات الزعماء التعاونية.',
   'settings.online.mode.label': 'وضع الهوية',
   'settings.online.mode.offline.title': 'وضع عدم الاتصال',
   'settings.online.mode.offline.desc': 'لا حركة شبكة إطلاقًا. كل الميزات تعمل محليًا على جهازك حصرًا.',
@@ -1878,7 +1893,9 @@ export const ar: Record<string, string> = {
   'settings.shortcuts.otherAction': 'إجراء آخر',
   'settings.shortcuts.recording': 'اضغط مفتاحًا…',
   'settings.shortcuts.off': 'متوقف',
-  'settings.shortcuts.rebind': 'أعد ربط {action}',
+  // The key is Latin text in an Arabic sentence; the isolates keep its direction from deciding the
+  // sentence's, so the full stop stays after the key.
+  'settings.shortcuts.rebind': '\u2068{key}\u2069. أعد ربط {action}',
   'settings.shortcuts.turnOff': 'أوقف {action}',
   'settings.shortcuts.reset': 'أعد {action} إلى الافتراضي',
   'settings.shortcuts.binding.task.cursor-down': 'حرّك المؤشر للأسفل',
@@ -1936,7 +1953,8 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا بطاقات مستحقة} one {بطاقة واحدة مستحقة} two {بطاقتان مستحقتان} few {# بطاقات مستحقة} many {# بطاقة مستحقة} other {# بطاقة مستحقة}}',
   'dash.loop.allClearRing': 'كل شيء جاهز، لا بطاقات مستحقة الآن',
   'dash.loop.reviewsToday': 'مراجعات اليوم',
-  'dash.loop.pastTarget': '{count} مراجعة اليوم، تجاوزت الهدف وهو {target}',
+  'dash.loop.pastTarget':
+    '{count, plural, zero {لا مراجعات اليوم} one {مراجعة واحدة اليوم} two {مراجعتان اليوم} few {# مراجعات اليوم} many {# مراجعة اليوم} other {# مراجعة اليوم}}، تجاوزت الهدف وهو {target}',
   'dash.loop.ofTarget': '{count} من {target} مراجعة اليوم',
   'dash.focusBadge.planned': 'التركيز جارٍ · {minutes} د',
   'dash.focusBadge.overrun': 'التركيز جارٍ · تجاوز الوقت',
@@ -2089,4 +2107,79 @@ export const ar: Record<string, string> = {
     'تذكير واحد لكل تجديد، ورسالتان لكل تجربة، وإشعار واحد لكل إيقاف.',
   'notifications.channel.billing_renewal.offConsequence':
     'لن تعرف بموعد التحصيل إلا من سجلاتك أنت.',
+  'diagnostics.duplicates.unchecked.reason.acceptedAnswer':
+    'لا يوجد جدول يحمل إجابة لكل سؤال: كل عنصر يحتفظ بإجابته داخل مستند تمرينه',
+  'diagnostics.duplicates.unchecked.reason.unknown':
+    'المخطط لا يستطيع التعبير عن هذه القاعدة، فلا يوجد استعلام لها',
+  'settings.dashboard.system.label': 'طريقة عرض اليوم',
+  'settings.dashboard.system.description':
+    'إزاي الصفحة الرئيسية بتعرض يومك. كل طريقة بتحتفظ بترتيبها الخاص.',
+  'dash.system.title': 'طرق عرض اليوم',
+  'dash.system.close': 'إغلاق',
+  'dash.system.keeps': 'كل طريقة لعرض اليوم بترتيبها الخاص. التبديل بينها ما بيغيّرش الباقي.',
+  'dash.sys.choose.label': 'اختار اللي بعده',
+  'dash.sys.choose.blurb': 'تلات حاجات تقدر تبدأها، والباقي بضغطة تحت.',
+  'dash.sys.choose.control': 'عدّل الأقسام',
+  'dash.sys.choose.rule': 'التلات اختيارات ثابتة بالترتيب ده. رتّب أو خبّي الأقسام اللي تحت.',
+  'dash.sys.rail.label': 'يومك بالترتيب',
+  'dash.sys.rail.blurb': 'خطة لليوم: الخطوة الحالية مفتوحة، والباقي ورا بعضه بالترتيب.',
+  'dash.sys.rail.control': 'عدّل الخطة',
+  'dash.sys.rail.rule': 'خطوة المراجعة ثابتة في الأول. رتّب أو خبّي اللي بعدها.',
+  'dash.sys.deck.label': 'حاجة واحدة في المرة',
+  'dash.sys.deck.blurb': 'كارت واحد بزر واحد. اقلب للي بعده لما تخلص.',
+  'dash.sys.deck.control': 'عدّل الكروت',
+  'dash.sys.deck.rule': 'كارت المراجعة ثابت في الأول. رتّب أو خبّي الباقي.',
+  'dash.sys.grid.label': 'كل حاجة مع بعض',
+  'dash.sys.grid.blurb':
+    'كل الأدوات في صفحة واحدة، في صناديق إنت بترتبها. القوالب واللوحات المحفوظة هنا.',
+  'dash.sys.grid.control': 'عدّل التخطيط',
+  'dash.sys.grid.rule': 'دي الطريقة الوحيدة اللي بتستخدم الصناديق. لوحاتك المحفوظة والقوالب هنا.',
+  'dash.choose.lede': 'تلات حاجات تقدر تبدأها دلوقتي. الباقي تحت.',
+  'dash.rail.lede': 'يومك بالترتيب. اضغط على خطوة تفتحها.',
+  'dash.rail.now': 'دلوقتي',
+  'dash.rail.next': 'بعد كده',
+  'dash.rail.empty': 'مفيش حاجة تانية النهارده. استخدم زر التعديل ترجّع الخطوات.',
+  'dash.rail.footnote': 'تقدر توقف في أي وقت. مفيش حاجة هنا بتنتهي النهارده.',
+  'dash.deck.tab.continue': 'متابعة',
+  'dash.deck.tab.focus': 'تركيز',
+  'dash.deck.tab.review': 'مراجعة',
+  'dash.deck.tablist': 'النهارده',
+  'dash.deck.lede': 'حاجة واحدة في المرة. اقلب لما تخلص.',
+  'dash.deck.ready': 'جاهزة ليك',
+  'dash.deck.notNow': 'مش دلوقتي',
+  'dash.deck.also': 'مستنية كمان',
+  'dash.deck.alsoToday': 'كمان النهارده',
+  'dash.deck.none': 'كل حاجة متخفية. استخدم زر التعديل ترجّع كارت.',
+  'dash.more.title': 'المزيد',
+  'dash.more.summary': 'أجندة، اقتباس، زخم',
+  'dash.more.empty': 'كل حاجة تانية متخفية. استخدم زر التعديل ترجّعها.',
+  'dash.edit.done': 'تم',
+  'dash.edit.hide': 'إخفاء',
+  'dash.edit.moveDown': 'تحريك لأسفل',
+  'dash.edit.moveUp': 'تحريك لأعلى',
+  'dash.edit.show': 'إظهار',
+  'dash.week.title': 'أسبوعك',
+  'dash.week.streak': 'سلسلة',
+  'dash.week.reviews': 'مراجعات',
+  'dash.week.xp': 'XP النهارده',
+  'dash.week.level': 'مستوى {n}',
+  'dash.week.met': 'الهدف اتحقق',
+  'dash.week.left':
+    'باقي {n, plural, zero {مفيش باقي} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعة} other {# مراجعة}}',
+  'dash.week.best':
+    'أفضل {n, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يوما} other {# يوم}}',
+  'dash.action.focus.title': 'ابدأ بلوك تركيز',
+  'dash.action.focus.meta': '{done} من {goal} دقيقة النهارده',
+  'dash.action.focus.met': 'الهدف اتحقق. {done} دقيقة النهارده',
+  'dash.action.focus.detail': 'تايمر واحد، مهمة واحدة، من غير إشعارات.',
+  'dash.action.focus.cta': 'ابدأ التركيز',
+  'dash.action.review.title': 'ابدأ مراجعة',
+  'dash.action.review.meta': '{done} من {target} مراجعة اتعملوا النهارده',
+  'dash.action.review.detail': 'قائمتك جاهزة. جلسة قصيرة بتخليها طازة.',
+  'dash.action.review.cta': 'ابدأ المراجعة',
+  'dash.action.continue.meta': 'كمّلت من حيث وقفت',
+  'dash.action.continue.cta': 'كمّل',
+  'dash.rail.also': 'كمان النهارده',
+  'dash.mark.chosen': 'مختار',
+  'dash.mark.suggested': 'مقترح',
 }

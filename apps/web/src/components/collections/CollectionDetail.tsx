@@ -109,7 +109,7 @@ export function CollectionDetail({ id }: { id: string }) {
       })
       .catch((err) => {
         if (!alive) return
-        setError(writeFailureText(err, 'that change'))
+        setError(writeFailureText(err, 'failure.what.change'))
       })
     return () => {
       alive = false
