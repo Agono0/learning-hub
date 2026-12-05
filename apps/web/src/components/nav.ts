@@ -155,6 +155,7 @@ export const NAV: NavGroup[] = [
         shortLabel: 'Report',
       },
       { href: '/reading', label: 'Reading', icon: BookOpen },
+      { href: '/triage', label: 'Highlight triage', icon: ListFilter },
       { href: '/chunks', label: 'Chunks', icon: ListOrdered },
       { href: '/resurface', label: 'Resurface', icon: Repeat },
       {
@@ -170,6 +171,7 @@ export const NAV: NavGroup[] = [
         icon: Layers,
         shortLabel: 'Decks',
       },
+      { href: '/card-schedule', label: 'Card schedule', icon: CalendarRange },
       { href: '/planner', label: 'Planner', icon: CalendarRange },
       { href: '/boards', label: 'Boards', icon: Columns3, shortLabel: 'Boards' },
       { href: '/worklog', label: 'Worklog', icon: ListTodo, shortLabel: 'Worklog' },
