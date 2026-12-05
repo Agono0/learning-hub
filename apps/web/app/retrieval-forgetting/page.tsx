@@ -6,7 +6,7 @@
  * look suppressed, why, and how to rescue them. Data flows through
  * @/lib/transport only; nothing here changes a card or a schedule.
  */
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { ShieldAlert } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -49,26 +49,20 @@ export default function RetrievalForgettingPage() {
   // error page as body text. LoadFailure classifies the error and never echoes it.
   const [loadError, setLoadError] = useState<unknown>(null)
 
-  // Each load takes a generation; a response that is no longer the newest is dropped, so two quick
-  // filter changes cannot leave the report describing a different window than the control shows.
-  const generation = useRef(0)
-
   const load = useCallback(async () => {
-    const gen = ++generation.current
     setBusy(true)
     try {
-      const next = await apiGet<AuditResponse>(API, {
-        windowDays,
-        deckId: deckId === '' ? undefined : deckId,
-      })
-      if (gen !== generation.current) return
-      setData(next)
+      setData(
+        await apiGet<AuditResponse>(API, {
+          windowDays,
+          deckId: deckId === '' ? undefined : deckId,
+        }),
+      )
       setLoadError(null)
     } catch (e) {
-      if (gen !== generation.current) return
       setLoadError(e)
     } finally {
-      if (gen === generation.current) setBusy(false)
+      setBusy(false)
     }
   }, [windowDays, deckId])
 
