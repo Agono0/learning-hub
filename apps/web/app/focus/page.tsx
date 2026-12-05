@@ -1240,7 +1240,7 @@ export default function FocusPage() {
                   <div
                     ref={breatheRef}
                     data-ambient=""
-                    className="breathe mx-auto grid h-40 w-40 place-items-center rounded-full bg-indigo-500/20 text-xl font-semibold text-indigo-200"
+                    className="breathe mx-auto grid h-40 w-40 place-items-center rounded-full bg-indigo-500/20 text-xl font-semibold text-ac-text"
                   >
                     {breathLabel(gate.state.cycleSecond ?? 0)}
                   </div>

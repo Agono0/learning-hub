@@ -545,8 +545,8 @@ export function SocraticDialecticStudio({
                   className={cx(
                     'rounded-xl border p-3.5 text-xs space-y-1 animate-fade-in',
                     fallacyFlagFeedback.correct
-                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
-                      : 'border-rose-500/30 bg-rose-500/10 text-rose-200',
+                      ? 'border-emerald-500/30 bg-emerald-500/10 text-status-success-text'
+                      : 'border-rose-500/30 bg-rose-500/10 text-danger-text',
                   )}
                 >
                   <div className="flex items-center gap-1.5 font-bold">
@@ -660,7 +660,7 @@ export function SocraticDialecticStudio({
                 <span className="text-10 font-bold uppercase tracking-wider text-danger-text block">
                   Step 2: The Socratic Refutation (Counterexample)
                 </span>
-                <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-4 text-xs text-rose-200 leading-relaxed">
+                <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-4 text-xs text-danger-text leading-relaxed">
                   <div className="flex items-start gap-2">
                     <AlertTriangle className="h-4 w-4 text-danger-text shrink-0 mt-0.5" />
                     <span>{activeCase.lakatosChallenge.counterexample}</span>
@@ -734,7 +734,7 @@ export function SocraticDialecticStudio({
                   type="button"
                   disabled={!lakatosRefinement.trim()}
                   onClick={handleEvaluateLakatos}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-500/30 bg-amber-600/30 py-2.5 text-xs font-bold text-amber-200 hover:bg-amber-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-500/30 bg-amber-600/30 py-2.5 text-xs font-bold text-status-warning-text hover:bg-amber-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
                 >
                   <Award className="h-4 w-4" />
                   <span>Submit Heuristic Refinement (+XP)</span>
@@ -745,8 +745,8 @@ export function SocraticDialecticStudio({
                     className={cx(
                       'rounded-xl border p-3.5 text-xs space-y-1 animate-fade-in',
                       lakatosFeedback.valid
-                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
-                        : 'border-amber-500/30 bg-amber-500/10 text-amber-200',
+                        ? 'border-emerald-500/30 bg-emerald-500/10 text-status-success-text'
+                        : 'border-amber-500/30 bg-amber-500/10 text-status-warning-text',
                     )}
                   >
                     <div className="flex items-center justify-between font-bold">
@@ -805,7 +805,7 @@ export function SocraticDialecticStudio({
                 type="button"
                 disabled={!protegeText.trim()}
                 onClick={handleSendToProtege}
-                className="flex items-center gap-2 rounded-xl border border-sky-500/30 bg-sky-600/30 px-5 py-2.5 text-xs font-bold text-sky-200 hover:bg-sky-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
+                className="flex items-center gap-2 rounded-xl border border-sky-500/30 bg-sky-600/30 px-5 py-2.5 text-xs font-bold text-status-info-text hover:bg-sky-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
               >
                 <Send className="h-3.5 w-3.5" />
                 <span>Teach Alex</span>
