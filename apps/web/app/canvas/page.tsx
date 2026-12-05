@@ -151,8 +151,14 @@ export default function CanvasPage() {
     if (!active) return
     // A refetch of the same canvas must not overwrite unsaved work; opening a different canvas must.
     if (loadedIdRef.current === active.id && dirtyRef.current) return
-    setItems(active.items ?? [])
-    setEdges(active.edges ?? [])
+    const loadedItems = active.items ?? []
+    const ids = new Set(loadedItems.map((item) => item.id))
+    setItems(loadedItems)
+    // An edge whose endpoints are not both on this canvas was never a real connection: the link-mode
+    // bug wrote 'pending' as a source, and a card removed by another client leaves the same shape.
+    // Dropping them on load means the next save rewrites the row without them instead of the API's
+    // endpoint check refusing the save. Nothing of value is lost, so there is nothing to migrate.
+    setEdges((active.edges ?? []).filter((edge) => ids.has(edge.from) && ids.has(edge.to)))
     loadedIdRef.current = active.id
   }, [active])
 
