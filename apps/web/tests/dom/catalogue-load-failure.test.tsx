@@ -23,9 +23,15 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/courses/catalogue',
 }))
 
-vi.mock('@/motion', () => ({
-  MotionSurface: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
-}))
+// Keep the real module: pages reach it transitively for `ease` and friends, and a mock that
+// replaces it whole leaves those imports undefined. Only the wrapper is flattened.
+vi.mock('@/motion', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/motion')>()
+  return {
+    ...actual,
+    MotionSurface: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
+  }
+})
 
 vi.mock('@/lib/transport', () => ({
   apiGet: vi.fn(async () => {
@@ -33,7 +39,7 @@ vi.mock('@/lib/transport', () => ({
   }),
 }))
 
-import CataloguePage from '@/app/courses/catalogue/page'
+import CataloguePage from '../../app/courses/catalogue/page'
 
 describe('catalogue load failure', () => {
   afterEach(() => {
