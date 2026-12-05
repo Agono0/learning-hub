@@ -64,6 +64,8 @@ export type PlanItemKind = 'block' | 'exam' | 'deadline' | 'event'
 /** One plan item with a day. `startMinute` null means all day. */
 export interface PlanIcsItem {
   id: string | number
+  /** The UID this item was read from, on items that came out of a file; absent on items built here. */
+  uid?: string
   kind: PlanItemKind
   title: string
   /** YYYY-MM-DD in the planning zone. */
@@ -619,6 +621,7 @@ export function parsePlanIcs(text: string, opts: { zone: string }): ParsePlanIcs
     const start = mo.start.minute === null ? null : mo.start.minute
     return {
       id,
+      uid,
       kind: k,
       title,
       day: mo.start.day,
