@@ -21,6 +21,10 @@
  */
 
 import { z } from 'zod'
+import {
+  extend,
+  type Extension,
+} from '../focus/long/extension'
 
 /* ------------------------------------------------------------------ */
 /* State                                                               */
@@ -55,6 +59,17 @@ export interface FocusTimerState {
   type: 'pomodoro' | 'deep' | 'custom'
   task: string | null
   serverSessionId: number | null
+  /**
+   * Extensions added while the block runs (spec 08 file 17, AMB-1702): the end moves, the
+   * timer does not restart, and the count survives a reload so the limit holds everywhere.
+   */
+  extensions: Extension[]
+  /**
+   * Times the document was hidden during this block (the focus page's tab-switch count). It
+   * lives on the timer, not on one page, so the scene screen and the focus page settle the
+   * same number and a reload does not start again from zero.
+   */
+  leaks: number
 }
 
 /** Events derived by {@link advance} (idempotent per phase transition). */
@@ -97,6 +112,11 @@ const stateSchema = z.object({
   type: z.enum(['pomodoro', 'deep', 'custom']),
   task: z.string().max(200).nullable(),
   serverSessionId: z.number().int().nullable(),
+  // Added after the first release: a state saved before them still parses, and starts at zero.
+  extensions: z
+    .array(z.object({ minutes: z.number(), atSeconds: z.number() }))
+    .default([]),
+  leaks: z.number().int().min(0).default(0),
 })
 
 export const persistedTimerStateSchema = stateSchema
@@ -131,6 +151,8 @@ export function idleTimerState(): FocusTimerState {
     type: 'pomodoro',
     task: null,
     serverSessionId: null,
+    extensions: [],
+    leaks: 0,
   }
 }
 
@@ -166,7 +188,61 @@ export function startFocus(
     type: cfg.type,
     task: cfg.task,
     serverSessionId: cfg.serverSessionId,
+    extensions: [],
+    leaks: 0,
   }
+}
+
+/**
+ * Extend the block that is running (spec 08 file 17, AMB-1702): the end moves later, the timer
+ * keeps running, and the same limits as the focus page's panel apply (the options, at most three
+ * per session, at most `MAX_TOTAL_MINUTES`). A refused extension changes nothing.
+ */
+export function extendFocus(
+  state: FocusTimerState,
+  minutes: number,
+  now: string | Date = new Date(),
+): { state: FocusTimerState } | { refused: string } {
+  if (state.phase !== 'focusing' && state.phase !== 'paused') {
+    return { refused: 'no session is running' }
+  }
+  const elapsedSeconds = Math.max(
+    0,
+    plannedSeconds(state) - remainingSeconds(state, now),
+  )
+  const result = extend({
+    extensions: state.extensions,
+    plannedMinutes: state.plannedMinutes,
+    elapsedSeconds,
+    minutes,
+  })
+  if ('refused' in result) return { refused: result.refused }
+  return {
+    state: {
+      ...state,
+      plannedMinutes: result.plannedMinutes,
+      extensions: result.extensions,
+      endsAt:
+        state.phase === 'paused'
+          ? state.endsAt
+          : new Date(toMs(state.endsAt) + minutes * 60_000).toISOString(),
+      pausedRemainingSeconds:
+        state.phase === 'paused' && state.pausedRemainingSeconds !== null
+          ? state.pausedRemainingSeconds + minutes * 60
+          : state.pausedRemainingSeconds,
+    },
+  }
+}
+
+/** The block's own task label (never a page's words): set from either screen that runs it. */
+export function setTimerTask(state: FocusTimerState, task: string | null): FocusTimerState {
+  const trimmed = task?.trim() ?? ''
+  return { ...state, task: trimmed === '' ? null : trimmed.slice(0, 200) }
+}
+
+/** One more hidden document during this block (the focus page's tab-switch count). */
+export function addTimerLeak(state: FocusTimerState): FocusTimerState {
+  return { ...state, leaks: state.leaks + 1 }
 }
 
 /** Pause: freeze remaining seconds; the deadline is recomputed on resume. */
@@ -231,6 +307,8 @@ export function cancelTimer(state: FocusTimerState): FocusTimerState {
     longBreakMinutes: state.longBreakMinutes,
     cyclesPerLongBreak: state.cyclesPerLongBreak,
     autoBreak: state.autoBreak,
+    // The count belongs to the block that ended, and the next block starts from zero.
+    leaks: 0,
   }
 }
 
@@ -359,4 +437,36 @@ export function describePhase(state: FocusTimerState): string {
 /** Notification channel for a timer event (feeds the Notification Center gate). */
 export function channelForEvent(event: TimerEvent): 'focus_complete' | 'break_complete' {
   return event === 'focus_complete' ? 'focus_complete' : 'break_complete'
+}
+
+/* ------------------------------------------------------------------ */
+/* Adopting a block the server says is open                            */
+/* ------------------------------------------------------------------ */
+
+/** The open focus session row from `GET /api/focus`, as the timer needs it. */
+export interface RunningSessionRow {
+  id: number
+  startedAt: string
+  plannedMinutes: number
+  task: string | null
+}
+
+/**
+ * How long past its own length an open server row still counts as running. A block that ended
+ * hours ago was never settled (a crash, a closed app); adopting it would put a countdown on every
+ * screen for a session nobody is sitting in.
+ */
+export const ADOPT_GRACE_MS = 60 * 60_000
+
+/**
+ * Whether this device should take over the open row: one session is shown and settled everywhere,
+ * so a block started on another screen or device appears in the one timer instead of a second one
+ * running beside it. A row whose start is in the future (this device's clock is behind) is not
+ * adopted, because a countdown longer than the block is a lie about the time.
+ */
+export function canAdoptRunningSession(row: RunningSessionRow, nowMs: number): boolean {
+  const started = new Date(row.startedAt).getTime()
+  if (!Number.isFinite(started)) return false
+  if (nowMs < started) return false
+  return nowMs - started <= row.plannedMinutes * 60_000 + ADOPT_GRACE_MS
 }
