@@ -1,5 +1,7 @@
 # 15.76 A renewal reminder before the charge
 
+**Status:** reachable - `packages/core/src/billing/renewal-reminder.ts` exists and the import graph reaches it; `packages/core/tests/renewal-reminder.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `4e72dc11` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the mail that arrives before the money leaves: the renewal reminder. Cancellation terms are 61's file (CNL-001's family); the billing contact is BCT-003's family; the mail discipline is MLG-001's family; the upcoming price after an offer ends is PCM-002's family.
 
 Read in the tree before writing:

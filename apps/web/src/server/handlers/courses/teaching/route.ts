@@ -1,0 +1,159 @@
+/**
+ * Course teaching system — the per-course choice and the learner's own adaptation.
+ *
+ * GET  ?courseId=  the course's system, the config resolved for THIS caller (with the layer that set
+ *                  each field), the systems a course may name with their evidence, the approaches
+ *                  that were rejected and why, and the caller's own adaptation.
+ * POST { action: 'course' }            set the course's system and overrides — course staff only.
+ * POST { action: 'adaptation' }        set the caller's own adaptation — never another learner's.
+ * POST { action: 'clear-adaptation' }  drop the caller's own adaptation.
+ *
+ * The learner's record is keyed on the verified account, never on an id in the body: a course owner
+ * can neither read nor write it. That is the line the profile research drew, and this route is where
+ * it would be lost if it were lost.
+ */
+import { z } from 'zod'
+import {
+  REJECTED_APPROACHES,
+  TEACHING_PROFILES,
+  TEACHING_SYSTEMS,
+  describeResolution,
+  mergeTeachingConfig,
+  resolveTeachingConfig,
+  teachingProfileById,
+  teachingSystemById,
+  DEFAULT_TEACHING_CONFIG,
+} from '@learning-hub/core/teaching-systems/index'
+import {
+  clearTeachingAdaptation,
+  courseTeaching,
+  setCourseTeaching,
+  setTeachingAdaptation,
+  teachingAdaptation,
+} from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+import { authorityRefusal } from '@/server/authority'
+import { courseActor } from '@/server/curriculum-identity'
+
+/** Access declaration (PRM-080): a workspace route, denied by default. */
+export const access = {
+  visibility: 'workspace' as const,
+  capability: 'courses.teaching.manage',
+}
+
+const patchSchema = z.record(z.string(), z.unknown())
+
+const bodySchema = z.discriminatedUnion('action', [
+  z.object({
+    action: z.literal('course'),
+    courseId: z.number().int().positive(),
+    systemId: z.string().nullable(),
+    patch: patchSchema.optional(),
+  }),
+  z.object({
+    action: z.literal('adaptation'),
+    courseId: z.number().int().positive(),
+    /** A profile this app ships. Its fields are the base; an explicit patch on top still wins. */
+    profile: z.string().max(64).optional(),
+    teaching: patchSchema.optional(),
+    presentation: patchSchema.optional(),
+    label: z.string().max(120).nullable().optional(),
+  }),
+  z.object({
+    action: z.literal('clear-adaptation'),
+    courseId: z.number().int().positive(),
+  }),
+])
+
+/**
+ * Resolve the config for one caller in one course. Read fresh after every write so the screen shows
+ * the state it just saved, with provenance, rather than the values it hoped for.
+ */
+function view(courseId: number, actorId: string) {
+  const chosen = courseTeaching(courseId)
+  const adaptation = teachingAdaptation(courseId, actorId)
+  const resolution = resolveTeachingConfig({
+    systemId: chosen?.systemId ?? null,
+    system: teachingSystemById(chosen?.systemId ?? null),
+    course: chosen ? { patch: chosen.patch } : null,
+    profile: adaptation ? { label: adaptation.label, patch: adaptation.teaching } : null,
+  })
+  return {
+    course: { systemId: chosen?.systemId ?? null, patch: chosen?.patch ?? {} },
+    resolved: resolution.config,
+    why: describeResolution(resolution),
+    adaptation,
+  }
+}
+
+export const GET = withRoute(async (req: Request) => {
+  const actor = await courseActor(req)
+  const courseId = Number(new URL(req.url).searchParams.get('courseId'))
+  if (!Number.isInteger(courseId) || courseId <= 0) {
+    return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
+  }
+  const state = view(courseId, actor.actorId)
+  return Response.json({
+    ok: true,
+    ...state,
+    // Changing the course's system is the course staff capability, derived from the principal.
+    canManage: actor.role === 'publisher',
+    systems: TEACHING_SYSTEMS,
+    rejected: REJECTED_APPROACHES,
+    profiles: TEACHING_PROFILES,
+    default: DEFAULT_TEACHING_CONFIG,
+  })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const actor = await courseActor(req)
+  const body = await readJson(req, bodySchema)
+  const staff = actor.role === 'publisher'
+
+  if (body.action === 'course') {
+    if (!staff) return authorityRefusal('Changing how this course teaches')
+    const merged = mergeTeachingConfig(DEFAULT_TEACHING_CONFIG, body.patch ?? {})
+    if (!merged.ok) {
+      return Response.json({ ok: false, error: merged.error, field: merged.field }, { status: 400 })
+    }
+    if (body.systemId !== null && !teachingSystemById(body.systemId)) {
+      return Response.json({ ok: false, error: 'unknown teaching system' }, { status: 400 })
+    }
+    const saved = setCourseTeaching(body.courseId, {
+      systemId: body.systemId,
+      patch: merged.config,
+    })
+    if (!saved.ok) {
+      return Response.json({ ok: false, error: saved.error, field: saved.field }, { status: 400 })
+    }
+    return Response.json({ ok: true, ...view(body.courseId, actor.actorId) })
+  }
+
+  if (body.action === 'adaptation') {
+    // Keyed on the verified account. There is deliberately no way to name another learner here.
+    let teaching = body.teaching ?? {}
+    let label = body.label ?? null
+    if (body.profile) {
+      const profile = teachingProfileById(body.profile)
+      if (!profile) {
+        return Response.json({ ok: false, error: 'unknown profile' }, { status: 400 })
+      }
+      // The profile is the base and the learner's own fields sit on top: choosing a profile never
+      // overwrites a value the learner set by hand in the same request.
+      teaching = { ...profile.teaching, ...teaching }
+      label = profile.label
+    }
+    const saved = setTeachingAdaptation(body.courseId, actor.actorId, {
+      teaching,
+      presentation: body.presentation ?? {},
+      label,
+    })
+    if (!saved.ok) {
+      return Response.json({ ok: false, error: saved.error, field: saved.field }, { status: 400 })
+    }
+    return Response.json({ ok: true, ...view(body.courseId, actor.actorId) })
+  }
+
+  clearTeachingAdaptation(body.courseId, actor.actorId)
+  return Response.json({ ok: true, ...view(body.courseId, actor.actorId) })
+})

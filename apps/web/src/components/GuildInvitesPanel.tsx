@@ -268,7 +268,7 @@ export function GuildInvitesPanel({
   guildId,
   alias,
   canManage,
-  locale = 'en',
+  locale,
 }: {
   guildId: number | null
   alias: string

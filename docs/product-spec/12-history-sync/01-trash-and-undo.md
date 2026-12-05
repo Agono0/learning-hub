@@ -1,5 +1,7 @@
 # 12.01 Trash and undo
 
+**Status:** reachable - `apps/web/app/settings/deletions/page.tsx` exists and the import graph reaches it; `apps/web/tests/recovery-deletions-page.test.ts` imports it; not driven in a browser.
+
 Baseline read at commit 37105ab in `packages/core/src/tasks/trash.ts` (30 day TTL, `TRASH_TTL_DAYS = 30`, device-local, four `deletedVia` surfaces, fail-closed on a corrupt stamp), `packages/core/src/tasks/undo.ts` (`UNDO_STACK_LIMIT = 20`, six op kinds, kind-only push guard, stale-reversal guard in `reverseUpdateOp`) and `packages/db/src/sync.ts` (whole-snapshot merge with tombstones). Today only tasks have a trash and an undo stack, both device-local. Everything else in this file is new work, and every entry says what it reuses.
 
 ### HIS-001 Trash for every deletable object type

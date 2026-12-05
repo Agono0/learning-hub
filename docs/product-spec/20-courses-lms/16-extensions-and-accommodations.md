@@ -1,5 +1,7 @@
 # 20.16 Extensions, accommodations and keeping a course fair
 
+**Status:** reachable - `packages/core/src/courses/accommodations.ts` exists and the import graph reaches it; `packages/core/tests/courses-accommodations.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-001..008 and LMS-090..097. Grounded in the assignment and submission entries in folder 20 (LMS-090..097, including the late policy in LMS-094), the timed practice run in PLN-220..227, the completion rules in LMS-007 and LMS-041, and the audit in LMS-130. The repo has no extension or accommodation model, so all of this is new work and is marked as such. Nothing here verifies a medical condition, and no accommodation is visible to another learner.
 
 ### LMS-168 An extension on one assignment, with a reason and a date

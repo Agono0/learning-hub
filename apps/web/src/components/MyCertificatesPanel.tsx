@@ -24,7 +24,7 @@ export interface MyCertRow {
 export function MyCertificatesList({
   rows,
   t,
-  locale = 'en',
+  locale,
 }: {
   rows: MyCertRow[]
   t: Translator
@@ -47,7 +47,9 @@ export function MyCertificatesList({
             </span>
             <span className="flex items-center gap-3 text-xs text-faint">
               <bdi dir="ltr">{r.code}</bdi>
-              <span>{new Date(r.issuedAt).toLocaleDateString(locale, { timeZone: 'UTC' })}</span>
+              <span>
+                {new Date(r.issuedAt).toLocaleDateString(locale ?? t.locale, { timeZone: 'UTC' })}
+              </span>
               <Badge>{t.t(`l9.sheet.badge.${r.state}`)}</Badge>
             </span>
           </Link>
@@ -57,7 +59,7 @@ export function MyCertificatesList({
   )
 }
 
-export function MyCertificatesPanel({ locale = 'en' }: { locale?: string }) {
+export function MyCertificatesPanel({ locale }: { locale?: string }) {
   const t = useAppTranslator(locale)
   const [rows, setRows] = useState<MyCertRow[] | null>(null)
   const [error, setError] = useState(false)

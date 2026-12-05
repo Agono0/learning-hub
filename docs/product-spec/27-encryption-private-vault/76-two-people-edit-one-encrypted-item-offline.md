@@ -1,5 +1,7 @@
 # 27.76 Two people edit one encrypted item offline
 
+**Status:** reachable - `packages/core/src/sync-crypto.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
+
 Offline edits on encrypted items meet later. These entries say how the vault decides, what a person sees, and what it refuses to merge.
 
 ### ENC-750 Each edit carries a version it was based on

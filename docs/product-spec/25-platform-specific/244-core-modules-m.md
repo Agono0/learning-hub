@@ -1,5 +1,7 @@
 # Platform: core modules M (HTML scan, ICS, ideas, identity crypto, implementation intentions)
 
+**Status:** reachable - `packages/core/src/html-scan.ts` exists and the import graph reaches it; `packages/core/tests/html-scan.test.ts` imports it; not driven in a browser.
+
 Grounded in `packages/core/src/{html-scan.ts,ics.ts,ideas.ts,identity-crypto.ts,implementation-intentions/index.ts}` (read this session).
 
 ### PLAT-1630 HTML scanner contract

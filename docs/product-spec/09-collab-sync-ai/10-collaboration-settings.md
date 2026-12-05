@@ -1,5 +1,7 @@
 # 09.10 Collaboration settings and defaults
 
+**Status:** reachable - `packages/core/src/ai/settings.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
+
 Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (`user_settings` single row per account, `online_prefs` with `share_presence` and `active_room_code`), `packages/core/src/ai/settings.ts` (settings read from the single row, corrupt header JSON treated as unset) and HIS-042 (settings merge per key). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 Settings today are per account in one row. A shared workspace needs a second layer: values that belong to the workspace and apply to everyone in it, plus per-member overrides that must survive a sync without flipping back and forth. These entries state which setting lives where.

@@ -1,5 +1,7 @@
 # 47.1 Debate Arena page
 
+**Status:** reachable - `apps/web/app/debate/page.tsx` exists and the import graph reaches it; `apps/web/tests/debate-page.test.ts` imports it; not driven in a browser.
+
 FINAL: Spec batch 1 closed. Documentation only, not implementation complete; grounding and unverified notes remain as stated.
 
 Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-template.md`. Grounded in `apps/web/app/debate/page.tsx` (460 lines, read in full). Folder 28 owns the debate domain: the stored model (DIA-101..109), the fallacy catalogue and grading (DIA-301..309), the case library (DIA-401..408), the arena route and its five actions (DIA-601..608), ruling persistence and reward rules (DIA-701..708), and the scoring formula (DIA-801..808). This file covers only the page surface, which no existing entry describes, and cites those ids instead of restating them.

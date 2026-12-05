@@ -1,5 +1,7 @@
 # 08.361 Ambient focus: a session the user starts from a shortcut
 
+**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A session started by a spoken end notice is AMB-34200, a session the user starts again from history is AMB-34300, and timer state lives in `packages/core/src/focus-timer.ts`.
 
 ### AMB-36100 A session the user starts from a shortcut

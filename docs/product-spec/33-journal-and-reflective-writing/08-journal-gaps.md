@@ -1,5 +1,7 @@
 # 33.08 Journal gaps in the daily editor and its entry points
 
+**Status:** reachable - `apps/web/app/journal/page.tsx` exists and the import graph reaches it; `packages/core/tests/agenda.test.ts` imports it; not driven in a browser.
+
 Header: code read on branch docs/product-spec-1 (head 001cacf429b46026bbbd65e1d39731d27d6fb31a). Template: `../00-entry-template.md`. Prefix JRA. This file holds three gaps in the shipped journal page that no other entry in this folder owns. Each is a missing behavior found by reading `apps/web/app/journal/page.tsx` and the places that link to it. Gaps already described elsewhere are not repeated: deletion is in JRA-701, the weekly view's missing navigation is in JRA-304, and answering prompts is in JRA-602. Draft recovery for capture is owned by QCP-004 in `../17-capture/02-quick-capture.md`; the entry below is limited to the journal page's own state.
 
 ### JRA-801 A page left open across local midnight saves yesterday's text onto the new day

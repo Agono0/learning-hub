@@ -1,5 +1,7 @@
 # 06.270 Page designer: a page the user opens on a phone held sideways
 
+**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The page with the keyboard open is DSG-22600, block level design controls are DSG-15000, and page styles come from `apps/web/app/globals.css`.
 
 ### DSG-27000 A page the user opens on a phone held sideways

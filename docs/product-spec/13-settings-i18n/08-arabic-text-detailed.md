@@ -1,5 +1,7 @@
 # 13.8 Arabic text handling (detailed entries)
 
+**Status:** reachable - `apps/web/app/layout.tsx` exists and the import graph reaches it; `apps/web/tests/speech-text.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upgrades the short ARB entries from `01-settings-rtl-arabic-calendars.md`. Anchors: `packages/core/src/tasks/search.ts` (verified, task-local Arabic folding), `apps/web/src/lib/speech-text.ts` (verified to exist). Research: `../research/diacritics-keyboard-inventory-09.md` (per-deck diacritics policy), `../research/cldr-arabic-numbers-dates-bidi-04.md` (numeral families, bidi), `../research/gap3-rtl-arabic-locale.md` (corpus behavior, docs only).
 
 ### ARB-001 Shared Arabic normalizer

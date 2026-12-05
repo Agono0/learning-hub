@@ -1,5 +1,7 @@
 # 35-04 Agenda time windows
 
+**Status:** reachable - `apps/web/src/components/dashboard/NextUpCard.tsx` exists and the import graph reaches it; `packages/core/tests/agenda.test.ts` imports it; not driven in a browser.
+
 ### AGD-107 The agenda day is a UTC day
 
 - **Parent / sub-features:** Parent: area 35. Children: none.

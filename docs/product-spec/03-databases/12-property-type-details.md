@@ -1,5 +1,7 @@
 # 03.12 Property type details (full template entries)
 
+**Status:** reachable - `packages/core/src/databases/button.ts` exists and the import graph reaches it; `packages/core/tests/database-button.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/notion-inventory-01-databases.md` (property types, verified), `../research/appflowy-inventory-02-databases-views.md` (field type options, verified), `../research/obsidian-inventory-07-bases.md` (property types in Bases, docs only).
 
 These entries deepen the short entries DBS-010 to DBS-024 with per-type configuration, validation, display and conversion rules. The conversion matrix is DBS-192; per-type entries link there instead of repeating it.

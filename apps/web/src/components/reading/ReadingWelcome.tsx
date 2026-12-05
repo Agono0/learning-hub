@@ -18,6 +18,7 @@ import {
   readSystemValues,
   useReadingAppearance,
 } from '@/components/reading/use-reading-appearance'
+import { formatAppNumber } from '@/lib/format'
 import { FirstHint } from '@/components/reading/FirstHint'
 import { ReadingEmptyState } from '@/components/reading/ReadingEmptyState'
 import { ReadingTour } from '@/components/reading/ReadingTour'
@@ -121,7 +122,7 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
   const defaults = systemDefaults(system)
   const valueText = (setting: 'theme' | 'textScale' | 'language'): string =>
     setting === 'textScale'
-      ? `${Math.round(defaults.textScale * 100)}%`
+      ? `${formatAppNumber(Math.round(defaults.textScale * 100))}%`
       : t(`wlc.defaults.value.${defaults[setting]}`)
   const sample = sampleDocument(locale)
 
@@ -429,7 +430,7 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
                 className={`min-h-11 rounded-lg px-3 text-sm ${state.a11y.textScale === s ? 'bg-ac-text/10 font-medium' : 'text-secondary'}`}
                 onClick={() => save({ ...state, a11y: chooseA11y(state.a11y, { textScale: s }) })}
               >
-                {Math.round(s * 100)}%
+                {formatAppNumber(Math.round(s * 100))}%
               </button>
             ))}
           </div>

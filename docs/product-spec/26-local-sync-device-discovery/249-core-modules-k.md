@@ -1,5 +1,7 @@
 # Device sync: core modules K (soundscape, focus timer, friction gate, free recall, fresh start)
 
+**Status:** reachable - `packages/core/src/focus-timer/index.ts` exists and the import graph reaches it; `packages/core/tests/focus.test.ts` imports it; not driven in a browser.
+
 Grounded in `packages/core/src/{focus-soundscape.ts,focus-timer/index.ts,focus.ts,free-recall/index.ts,freshStart.ts}` (read this session).
 
 ### DISC-1116 Focus soundscape contract

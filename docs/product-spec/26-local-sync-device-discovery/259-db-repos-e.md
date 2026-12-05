@@ -1,5 +1,7 @@
 # Device & Sync Spec Entries - DB Repositories E
 
+**Status:** reachable - `packages/db/src/repos/focus-lock.ts` exists and the import graph reaches it; `packages/db/tests/fsrs-repo.test.ts` imports it; not driven in a browser.
+
 Device-sync lane entries for local-sync and device-discovery concerns. Batch 147, file 3 of 3: packages/db repositories (focus-lock, fsrs, gkt, goals, guilds). Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

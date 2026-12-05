@@ -111,7 +111,7 @@ const COLORS: Record<
   zen_monastery: { bg: 0x0f1410, floor: 0x1a241c, locus: 0x34d399, light: 0xecfdf5 },
 }
 
-const errorText = (e: unknown) => writeFailureText(e, 'that change')
+const errorText = (e: unknown) => writeFailureText(e, 'failure.what.change')
 
 export default function Palace3dPage() {
   const queryClient = useQueryClient()
@@ -159,7 +159,7 @@ export default function Palace3dPage() {
   }, [palaceId, start?.x, start?.y, start?.z, start?.yaw])
 
   const saveLayout = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your 3D palace'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.palace3d'),
     mutationFn: () =>
       apiSend('/api/spatial/palace-3d', 'POST', {
         palaceId,

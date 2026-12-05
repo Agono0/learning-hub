@@ -12,13 +12,18 @@ import { UniversalIngestStudio } from '@/components/UniversalIngestStudio'
 import { ScanToCards } from '@/components/capture/ScanToCards'
 import { IntakeHub } from '@/components/capture/intake/IntakeHub'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
+// The capture-intake lane this page paints; the page's own keys live there with the
+// surface they belong to rather than in a catalog of their own.
+import '@/components/capture/capture-lane-catalogs'
 
 export default function UniversalIngestPage() {
+  const { t, dir } = useAppTranslator()
   return (
-    <MotionSurface id="ingest.page" as="div" className="mx-auto max-w-4xl space-y-6">
+    <MotionSurface id="ingest.page" as="div" dir={dir} className="mx-auto max-w-4xl space-y-6">
       <PageHeader
-        title="Universal Ingest"
-        subtitle="Turn lecture transcripts, academic papers, source code, or markdown study notes into high-retention review cards. Curate, edit, and save directly to your review queue."
+        title={t('ingest.page.title')}
+        subtitle={t('ingest.page.subtitle')}
         icon={<Sparkles className="h-6 w-6 text-indigo-400" />}
       />
 

@@ -252,7 +252,7 @@ export function WrapUpPanel({
       {continueMinutes !== null && onContinue && (
         <div className="space-y-2" data-continue-offer="">
           <p className="text-sm">
-            {t('focEnd.offer.line', { n: formatNumber(continueMinutes, locale) })}
+            {t('focEnd.offer.line', { n: continueMinutes })}
           </p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -260,7 +260,7 @@ export function WrapUpPanel({
               onClick={() => onContinue(continueMinutes)}
               className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center"
             >
-              {t('focEnd.offer.start', { n: formatNumber(continueMinutes, locale) })}
+              {t('focEnd.offer.start', { n: continueMinutes })}
             </button>
             <button
               type="button"
@@ -299,7 +299,7 @@ export function WrapUpPanel({
                 className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11"
               >
                 <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
-                {t(ACTION_LABELS[action], { n: formatNumber(breakMinutes, locale) })}
+                {t(ACTION_LABELS[action], { n: breakMinutes })}
               </button>
             )
           if (action === 'start-another')

@@ -1,5 +1,7 @@
 # 12.68 History named versions
 
+**Status:** reachable - `packages/db/src/sync.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
+
 Repo facts checked at commit 37105ab against packages/db/src/sync.ts. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. Members label states of a page so they can return to them.
 
 ### HIS-740 Named version
