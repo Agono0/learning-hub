@@ -219,6 +219,15 @@ export const PUT = withRoute(async (req: Request) => {
     throw err
   }
 
+  // A paste where every item failed validation wrote nothing, so it must not answer 201: a caller
+  // that checks only the status records a success for a write that never happened (#2215).
+  if (created.length === 0 && rejected.length > 0) {
+    return Response.json(
+      { error: 'nothing was created', created: 0, cardIds: [], rejected },
+      { status: 400 },
+    )
+  }
+
   if (created.length > 0) {
     eventBus.emit('card.created', { deckId: body.deckId, count: created.length })
   }
