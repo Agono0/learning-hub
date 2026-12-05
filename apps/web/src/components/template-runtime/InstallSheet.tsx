@@ -54,12 +54,12 @@ export function InstallSheet({
   }, [])
   const canInstall = level !== 'view' && status !== 'duplicate'
 
+  // A panel in the studio's own page flow, not an overlay: it covers nothing and nothing moves
+  // focus into it, so it is a labelled section and does not claim the page behind it is gone.
   return (
     <section
       ref={sheetRef}
       tabIndex={-1}
-      role="dialog"
-      aria-modal="true"
       aria-labelledby={headingId}
       aria-busy={busy}
       data-testid="install-sheet"

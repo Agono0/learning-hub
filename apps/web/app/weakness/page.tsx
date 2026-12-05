@@ -2,7 +2,7 @@
 
 import React from 'react'
 
-import { useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   AlertTriangle,
@@ -34,6 +34,8 @@ import { staggerDelay } from '@/lib/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { MotionSurface, MotionItem } from '@/motion'
+import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import { writeFailureText } from '@/lib/write-failure'
 
 interface WeaknessV2Data {
@@ -95,6 +97,11 @@ export default function WeaknessRadarPage() {
     explanation: string
     cardId?: number
   } | null>(null)
+  // The studio overlay is a dialog, so it is named by the studio's own heading, trapped, and it
+  // closes on Escape; the overlay hook keeps the page behind it out of reach of a screen reader.
+  const dualCodingTitleId = useId()
+  const dualCodingOverlayRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(dualCodingOverlayRef, dualCodingTarget !== null)
 
   const { data, isLoading, isError, refetch } = useQuery<WeaknessV2Data>({
     queryKey: ['curriculum', 'skills', 'weakness-v2'],
@@ -520,16 +527,26 @@ export default function WeaknessRadarPage() {
       )}
 
       {dualCodingTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+        <div
+          ref={dualCodingOverlayRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={dualCodingTitleId}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+        >
+          <FocusTrap
+            onEscape={() => setDualCodingTarget(null)}
+            className="w-full max-w-4xl max-h-[90vh] overflow-y-auto"
+          >
             <DualCodingCanvasStudio
               isOpen={true}
               onClose={() => setDualCodingTarget(null)}
               initialConcept={dualCodingTarget.concept}
               initialVerbalText={dualCodingTarget.explanation}
               cardId={dualCodingTarget.cardId}
+              headingId={dualCodingTitleId}
             />
-          </div>
+          </FocusTrap>
         </div>
       )}
     </div>
