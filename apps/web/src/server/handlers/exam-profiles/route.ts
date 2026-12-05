@@ -24,11 +24,11 @@ import {
 } from '@learning-hub/core/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { createExamProfileSchema } from './schema'
-import { examRequest } from './_shared'
+import { examRequest, EXAM_READ } from './_shared'
 
 /** GET /api/exam-profiles. */
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, EXAM_READ)
   const archived = new URL(req.url).searchParams.get('archived') === '1'
   const profiles = examProfilesRepo
     .listExamProfiles({ workspaceId, archivedOnly: archived })

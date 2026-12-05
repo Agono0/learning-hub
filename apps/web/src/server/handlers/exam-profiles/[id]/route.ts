@@ -10,12 +10,12 @@
 import { examProfilesRepo } from '@learning-hub/db'
 import { validateExamProfile } from '@learning-hub/core/exam-profiles'
 import { readJson, withRoute } from '@/lib/api'
-import { examProfileId, examRequest, type IdContext } from '../_shared'
+import { examProfileId, examRequest, type IdContext, EXAM_READ } from '../_shared'
 import { updateExamProfileSchema } from '../schema'
 
 /** GET /api/exam-profiles/[id]. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, EXAM_READ)
   const id = await examProfileId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const profile = examProfilesRepo.getExamProfile(id, { workspaceId })

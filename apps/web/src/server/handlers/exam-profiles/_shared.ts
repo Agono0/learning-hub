@@ -6,6 +6,7 @@ import { examProfilesRepo } from '@learning-hub/db'
 import type { Principal } from '@learning-hub/core/auth/index'
 import { ApiError } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
 export type IdContext = { params: Promise<{ id: string }> }
 
@@ -37,7 +38,16 @@ export function examWorkspace(principal: Principal): string {
  */
 export async function examRequest(
   req: Request,
+  guard: Parameters<typeof requirePrincipal>[1] = {},
 ): Promise<{ principal: Principal; workspaceId: string }> {
-  const principal = await requirePrincipal(req)
+  const principal = await requirePrincipal(req, guard)
   return { principal, workspaceId: examWorkspace(principal) }
 }
+
+/**
+ * The guard a reading route passes: a key may read the exam surface, and it may only do so when the
+ * route says so here. Reading is the one act a script can do on the owner's behalf without changing
+ * what the result means; sitting, submitting and deleting are session-only by design (see the note
+ * on `exam.sit` in the scope catalog).
+ */
+export const EXAM_READ = { capability: ROUTE_CAPABILITIES.examRead, keySafe: true } as const

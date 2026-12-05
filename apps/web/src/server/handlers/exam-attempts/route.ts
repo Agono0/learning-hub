@@ -51,7 +51,7 @@ import {
 } from '@learning-hub/core/exam-profiles'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { answersSchema } from '../exam-profiles/schema'
-import { examRequest } from '../exam-profiles/_shared'
+import { examRequest, EXAM_READ } from '../exam-profiles/_shared'
 
 function attemptId(req: Request): number | null {
   const id = Number(new URL(req.url).searchParams.get('id') ?? '')
@@ -114,7 +114,7 @@ async function practiceFromReview(review: AttemptReview): Promise<ReviewPractice
 
 /** GET /api/exam-attempts?id=N, ?id=N&review=1, or no id for history. */
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, EXAM_READ)
   const params = new URL(req.url).searchParams
   if (params.get('running') === '1') {
     const offers = buildResumeOffers(

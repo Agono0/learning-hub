@@ -15,7 +15,7 @@ import { examPacksRepo, examProfilesRepo } from '@learning-hub/db'
 import { buildPaper } from '@learning-hub/core/exam-profiles'
 import { offlineRefusalReason, packExpiresAtMs } from '@learning-hub/core/exam-packs'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { examRequest } from '../exam-profiles/_shared'
+import { examRequest, EXAM_READ } from '../exam-profiles/_shared'
 
 const downloadPackSchema = z.object({
   profileId: z.number().int().positive(),
@@ -28,7 +28,7 @@ const downloadPackSchema = z.object({
 
 /** GET /api/exam-packs. */
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, EXAM_READ)
   const swept = examPacksRepo.sweepExpiredExamPacks({ workspaceId })
   if (swept.length > 0) {
     // A log line, not a prompt (ARE-088 rule 2).

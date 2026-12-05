@@ -31,7 +31,7 @@ import {
   summarizeIntegrity,
 } from '@learning-hub/core/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { examRequest, type IdContext } from '../../../exam-profiles/_shared'
+import { examRequest, type IdContext, EXAM_READ } from '../../../exam-profiles/_shared'
 
 const bodySchema = z.object({
   consent: z
@@ -77,7 +77,7 @@ function rowsFor(attemptIdValue: number, workspaceId: string) {
 
 /** GET /api/exam-attempts/[id]/integrity. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, EXAM_READ)
   const id = await attemptId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const attempt = db

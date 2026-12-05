@@ -7,12 +7,12 @@
  */
 import { examPacksRepo } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
-import { examRequest } from '../../exam-profiles/_shared'
+import { examRequest, EXAM_READ } from '../../exam-profiles/_shared'
 import { routeId, type IdContext } from '../../exam-dates/_shared'
 
 /** GET /api/exam-packs/[id]. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, EXAM_READ)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const pack = examPacksRepo.getExamPack(id, { workspaceId })
