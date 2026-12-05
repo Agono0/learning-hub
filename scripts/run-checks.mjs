@@ -116,7 +116,7 @@ export const GROUPS = { members: MEMBERS, build: BUILD }
  */
 export const NOT_IN_RUNNER = {
   'check:identity':
-    'checks the author of the commit about to be made; run by the husky pre-commit and pre-push hooks, and meaningless on a CI runner whose author is a bot',
+    'checks the identity of commits: the commit about to be made (husky pre-commit), and every commit in a range (--range: husky pre-push, and the PR-range step in pr-checks.yml)',
   check:
     'local alias: typecheck, lint, check:members, test:dom, test. Every check in it is a runner step or a separate CI job',
   'check:ci': 'alias: check:members then test:dom',
