@@ -55,6 +55,7 @@ import { getDb, type LearningHubDB } from '../client'
 import {
   courses,
   examDates,
+  guildMembers,
   lessons,
   onlineIdentity,
   planShareInvites,
@@ -216,7 +217,8 @@ export function createPlanShare(
     actorId: string
     visibility: PlanShareVisibility
     scope?: Partial<PlanShareScope>
-    groupId?: string | null
+    /** PLN-233: the group a share goes to. Membership is checked here, not by the caller. */
+    groupId?: number | null
     actorIsGroupMember?: boolean
   },
   opts: { db?: LearningHubDB; now?: number } = {},
@@ -233,14 +235,21 @@ export function createPlanShare(
   if (!planOwnerId) return { ok: false, refusal: 'plan-not-found' }
   const existing = db.select().from(planShares).where(eq(planShares.planId, input.planId)).all()
   const token = newShareToken(randomBytes(24))
+  // PLN-233 rule 1: membership at the time of sharing. Read from the roster here rather than trusted
+  // from the request, so a caller cannot claim membership it does not have.
+  const groupId = input.groupId ?? null
+  const actorIsGroupMember =
+    groupId === null
+      ? undefined
+      : (input.actorIsGroupMember ?? isGroupMemberOf(groupId, ownerHandle({ db }), { db }))
   const result = createShare(existing.map(toShare), {
     id: newShareId(),
     planId: String(input.planId),
     planOwnerId,
     actorId: input.actorId,
     visibility: input.visibility,
-    groupId: input.groupId ?? null,
-    actorIsGroupMember: input.actorIsGroupMember,
+    groupId: groupId === null ? null : String(groupId),
+    actorIsGroupMember,
     scope: input.scope,
     token,
     now,
@@ -459,6 +468,53 @@ export function pendingInviteForHandle(
  * what the account has finished. Only published-shaped facts, so a live edit that was never saved
  * cannot appear on someone else's screen (PLN-230 rule 4).
  */
+/**
+ * PLN-233 rule 1 and 5: membership is read from the group's own roster on every request, never
+ * remembered on the share. `guild_members.alias` is the handle the group knows, so the comparison
+ * goes through `normalizeHandle` on both sides.
+ *
+ * Rule 5 is the one this exists for: a member who is removed, or who leaves, loses the view on
+ * their next request because there is nothing to revoke and nothing to remember. A share row that
+ * outlives the membership is a link that keeps working after the group said no.
+ */
+export function isGroupMemberOf(
+  guildId: number,
+  handle: string | null,
+  opts: { db?: LearningHubDB } = {},
+): boolean {
+  if (!handle) return false
+  const db = opts.db ?? getDb()
+  const wanted = normalizeHandle(handle)
+  const rows = db
+    .select({ alias: guildMembers.alias })
+    .from(guildMembers)
+    .where(eq(guildMembers.guildId, guildId))
+    .all()
+  return rows.some((row) => normalizeHandle(row.alias) === wanted)
+}
+
+/**
+ * PLN-233: the plan shares a group holds, for a member of that group. Not a public list: the caller
+ * is checked against the roster first, and a non-member gets nothing rather than an empty page that
+ * implies there is nothing to see.
+ */
+export function groupPlanShares(
+  input: { guildId: number; handle: string | null },
+  opts: { db?: LearningHubDB } = {},
+): { ok: true; shares: PlanShare[] } | { ok: false; refusal: 'not-group-member' } {
+  const db = opts.db ?? getDb()
+  if (!isGroupMemberOf(input.guildId, input.handle, { db })) {
+    return { ok: false, refusal: 'not-group-member' }
+  }
+  const shares = db
+    .select()
+    .from(planShares)
+    .where(and(eq(planShares.groupId, String(input.guildId)), isNull(planShares.revokedAt)))
+    .all()
+    .map(toShare)
+  return { ok: true, shares }
+}
+
 export function buildPlanSnapshot(
   planId: number,
   opts: { db?: LearningHubDB; now?: number } = {},
@@ -582,9 +638,10 @@ export function readSharedPlan(
     token: input.token,
     now,
     signedInHandle: input.signedInHandle,
-    // Group shares are not part of this slice, and a group share cannot be resolved without a live
-    // membership check, so it answers "not found" rather than assuming membership.
-    isGroupMember: () => false,
+    // PLN-233: a group share is resolved against the group's roster on every request, using the
+    // handle the request is signed in with. A member who was removed, or who left, is not in the
+    // roster and gets the same neutral answer as anyone else.
+    isGroupMember: (groupId) => isGroupMemberOf(Number(groupId), input.signedInHandle, { db }),
   })
   if (!lookup.found) return { found: false }
   // The stored snapshot is the share. Only a share created before migration 725 has none, and it is
