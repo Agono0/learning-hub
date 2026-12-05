@@ -135,6 +135,16 @@ export const SURFACE_NOTES = {
     purpose: 'static',
     note: 'The menu, redirect and not-found editor. Editing a list should not be animated.',
   },
+  'sites.empty': {
+    purpose: 'guide attention',
+    cue: 'content-in-place',
+    note: 'The one row that says the sites list is empty. It rises in once so the row is read as the list\u2019s own state rather than as a missing page; reduced motion swaps it in place with no travel.',
+  },
+  'sites.add-action': {
+    purpose: 'confirm interaction',
+    cue: 'pressed-state',
+    note: 'The floating add button. No entrance: it is a landmark on the page, not content that arrives. Its motion is press feedback, through MagneticPress on a fine pointer, and the button keeps its own pressed shape when that is off.',
+  },
   'cards.note': {
     purpose: 'static',
     note: 'A note is text the learner is writing about a card; moving it would pull the eye off the words, so it does not move.',
