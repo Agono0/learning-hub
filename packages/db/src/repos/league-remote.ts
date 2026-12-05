@@ -15,7 +15,7 @@ import {
   type SyncQueue,
 } from '@learning-hub/core/leagues'
 import { leagueRemoteLinks, leagueRemoteQueues } from '../schema'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { withTransaction } from '../transaction'
 
 export type LeagueRemoteLink = typeof leagueRemoteLinks.$inferSelect

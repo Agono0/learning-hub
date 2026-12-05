@@ -8,7 +8,7 @@
  */
 import { and, eq, gt, isNotNull, lte, ne } from 'drizzle-orm'
 import type { DigestEvent } from '@learning-hub/core/notification-center/digest'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { commentComments, commentMentions, commentThreads, workspacePages } from '../schema'
 
 export interface FeedInput {

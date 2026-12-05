@@ -1,6 +1,6 @@
 import { and, desc, eq, isNull, sql } from 'drizzle-orm'
 import type { PageTextLayer, WordBox } from '@learning-hub/core/ocr/layer'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pageTextLayers, type PageTextLayerRow } from '../schema'
 
 /**

@@ -5,7 +5,7 @@
  * GET /api/study-session/preview and the MCP study_session_preview tool
  * (repos/study-session.runStudySession). Assumptions print under the list.
  */
-import { runStudySession } from '@learning-hub/db'
+import { runStudySession } from '@learning-hub/db/repos/study-session'
 import { panel } from './ui'
 import type { RegisteredCommand } from './registry'
 

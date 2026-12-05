@@ -5,7 +5,7 @@
  */
 import { and, eq } from 'drizzle-orm'
 import type { SettingWrite } from '@learning-hub/core/state/sync'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { settingsSyncWrites } from '../schema'
 import { withTransaction } from '../transaction'
 

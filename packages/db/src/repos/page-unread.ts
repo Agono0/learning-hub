@@ -4,7 +4,7 @@
  * `@learning-hub/core/pages/unread`; this file only stores and reads them.
  */
 import { and, desc, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pageBlockEdits, pageSeenState } from '../schema'
 import { readPageBlocks } from './blocks'
 import { compareSiblings } from '@learning-hub/core/blocks'

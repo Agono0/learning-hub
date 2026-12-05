@@ -15,7 +15,7 @@ import {
   type PracticeControls,
   type PracticeEvaluation,
 } from '@learning-hub/core/practice-studio'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   practiceStudioAttempts,
   practiceStudioSessions,

@@ -5,7 +5,7 @@
 import { rowLimit } from '../limits'
 import { desc, eq } from 'drizzle-orm'
 import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { canvases, chatSessions } from '../schema'
 
 export type CanvasRow = typeof canvases.$inferSelect

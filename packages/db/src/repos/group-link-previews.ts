@@ -10,7 +10,7 @@
  */
 import { and, eq, inArray } from 'drizzle-orm'
 import { can, previewCard, type GroupRole, type LinkPreview } from '@learning-hub/core/groups'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { guildMembers, groupLinkPreviews } from '../schema'
 
 /** The actor's role in the group, read the same way the report queue reads it. */

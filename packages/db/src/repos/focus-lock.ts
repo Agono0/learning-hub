@@ -6,25 +6,12 @@
  */
 import { rowLimit } from '../limits'
 import { and, desc, eq, gte, isNull, sql } from 'drizzle-orm'
-import {
-  COOLDOWN_SECONDS,
-  DEFAULT_ALLOWED_DOMAINS,
-  MAX_FOCUS_HARD_CAP_MINUTES,
-  exitGate,
-  normalizeDomain,
-  normalizeExeName,
-  XP_REWARDS,
-  type FocusAllowlistInput,
-  type FocusLockStatus,
-  type FocusSessionTier,
-  type FrictionTrigger,
-  type MaxFocusSession,
-  type MaxFocusStartInput,
-  type MaxSessionPhase,
-  type SessionUnlockReason,
-} from '@learning-hub/core'
+import { COOLDOWN_SECONDS, MAX_FOCUS_HARD_CAP_MINUTES, type MaxFocusSession, type MaxSessionPhase, type SessionUnlockReason } from '@learning-hub/core/focus-lock/session'
+import { DEFAULT_ALLOWED_DOMAINS, exitGate, normalizeDomain, normalizeExeName, type FocusAllowlistInput, type FocusLockStatus, type FocusSessionTier, type MaxFocusStartInput } from '@learning-hub/core/focus-lock/index'
+import { XP_REWARDS } from '@learning-hub/core/xp'
+import { type FrictionTrigger } from '@learning-hub/core/types'
 import { updateStreakInTx } from '../review-service'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { focusAllowlists, focusBridge, focusSessions, frictionEvents } from '../schema'
 import { withTransaction, type Transaction } from '../transaction'
 import { awardXp } from './xp'

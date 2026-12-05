@@ -10,7 +10,7 @@
  * hides the sync itself. Callers use `recordSyncAttempt` / `recordSyncSuccess` /
  * `recordSyncFailure` around `executeCloudSync`, and `getSyncDiagnostics` reads the report.
  */
-import { getRawDb, type RawSqliteHandle } from './index'
+import { getRawDb, type RawSqliteHandle } from './client'
 import { presentTables } from './backup'
 import { SKIP_TABLES } from './sync'
 import { getSyncConfig } from './repos/sync-meta'

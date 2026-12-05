@@ -18,7 +18,8 @@ import {
   type Reason,
   type Removal,
 } from '@learning-hub/core/discussion'
-import { getDb, withTransaction, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
+import { withTransaction } from '../transaction'
 import {
   courseAnswers,
   courseQuestions,

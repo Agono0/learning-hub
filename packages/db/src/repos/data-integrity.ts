@@ -33,7 +33,7 @@ import {
   type IntegrityCheckId,
   type DataIntegrityReport,
 } from '@learning-hub/core/integrity'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   databaseProperties,
   databaseRows,

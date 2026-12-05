@@ -7,7 +7,7 @@
  * the group key the check produced. Nothing here ever sees a secret.
  */
 import { and, desc, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { vaultHealthMarks } from '../schema'
 

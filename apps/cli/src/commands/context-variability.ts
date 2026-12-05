@@ -11,19 +11,7 @@
  *
  * Calls the same repository functions as the web handler and the MCP tools.
  */
-import {
-  ContextLimitError,
-  ContextValidationError,
-  addContextGoal,
-  archiveContextGoal,
-  endContextSession,
-  getOpenContextSession,
-  listContextGoals,
-  listContextSessions,
-  logContextSession,
-  runContextAuditDb,
-  startContextSession,
-} from '@learning-hub/db'
+import { ContextLimitError, ContextValidationError, addContextGoal, archiveContextGoal, endContextSession, getOpenContextSession, listContextGoals, listContextSessions, logContextSession, runContextAuditDb, startContextSession } from '@learning-hub/db/repos/context-variability'
 import type { RegisteredCommand } from './registry'
 
 const USAGE =

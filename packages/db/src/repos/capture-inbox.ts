@@ -17,7 +17,7 @@
  */
 import { clearedTodayCount } from '@learning-hub/core/capture/inbox-empty'
 import { desc, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, quickCaptures } from '../schema'
 import { withTransaction } from '../transaction'
 import { createNote } from './notes'

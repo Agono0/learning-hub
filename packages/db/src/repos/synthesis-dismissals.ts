@@ -4,7 +4,7 @@
  */
 import { and, eq } from 'drizzle-orm'
 import { synthesisPairKey } from '@learning-hub/core/pages/synthesis'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { synthesisDismissals } from '../schema'
 
 /** Store a dismissal for one pair, replacing the date if it was dismissed before. */

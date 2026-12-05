@@ -7,7 +7,7 @@
  * it replaced so `theme-lifecycle.ts` can offer a rollback inside its window.
  */
 import { desc, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { onlineThemes, type OnlineThemeRow } from '../schema'
 import type { Transaction } from '../transaction'
 

@@ -11,14 +11,9 @@
  */
 import { MAX_ROW_LIMIT, rowLimit } from '../limits'
 import { asc, desc, sql } from 'drizzle-orm'
-import {
-  categorizationEvaluationSchema,
-  categorizationSubmissionSchema,
-  dayKey,
-  type CategorizationEvaluation,
-  type CategorizationSubmission,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import { categorizationEvaluationSchema, categorizationSubmissionSchema, type CategorizationEvaluation, type CategorizationSubmission } from '@learning-hub/core/prototype-exemplar/prototype-exemplar-engine'
+import { dayKey } from '@learning-hub/core/streaks'
+import { getDb, type LearningHubDB } from '../client'
 import { prototypeExemplarSessions } from '../schema'
 
 /** Input for one append (validated at the boundary; JSON columns typed in core). */

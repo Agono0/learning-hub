@@ -21,7 +21,7 @@ import {
   type NotifyMode,
   type ThreadMessage,
 } from '@learning-hub/core/groups'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { groupMessages, groupReadPositions, messageMentions } from '../schema'
 
 export type GroupMessageError =

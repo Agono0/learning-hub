@@ -17,7 +17,7 @@ import {
   MIN_HISTORY_CAP_BYTES,
   resolveHistoryCapSetting,
 } from '@learning-hub/core/history/limits'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   historyPurges,
   noteSystemSettings,

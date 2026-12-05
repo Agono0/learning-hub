@@ -15,7 +15,7 @@
  * - Nothing here is trust. A row never authorizes a session and never feeds pairing (DISC-073 rule 3).
  */
 import { and, asc, desc, eq, lt } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { discoveredPeers, type DiscoveredPeerRow } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: Date }

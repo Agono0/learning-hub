@@ -17,7 +17,7 @@ import {
   type NotificationPrefs,
 } from '@learning-hub/core/notification-center'
 import { notificationLog, userSettings } from '../schema'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { getOrCreateUserSettings } from './reminders'
 
 /** The effective policy (stored JSON merged with catalog defaults). */

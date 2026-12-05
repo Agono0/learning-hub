@@ -20,7 +20,7 @@ import {
   type ExamBlueprintValidationOptions,
 } from '@learning-hub/core/exam-blueprints'
 import type { ExamProfileDraft } from '@learning-hub/core/exam-profiles'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { examBlueprints } from '../schema'
 import {

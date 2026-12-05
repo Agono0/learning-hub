@@ -19,7 +19,7 @@ import {
   type Viewer,
 } from '@learning-hub/core/discussion'
 import type { Reason } from '@learning-hub/core/discussion'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   courseAnswers,
   courseQuestions,

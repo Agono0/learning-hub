@@ -26,7 +26,7 @@ import {
   type EntitlementSet,
 } from '@learning-hub/core/plans'
 import { buildCorrection, type UsageCorrectionRecord } from '@learning-hub/core/usage'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { evaluateWarningsForMeter } from './plan-lifecycle'
 import { ValidationError } from '../review-service'
 import {

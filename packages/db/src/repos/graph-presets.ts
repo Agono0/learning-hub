@@ -20,7 +20,7 @@ import {
   type GraphFilter,
   type GraphGroup,
 } from '@learning-hub/core/knowledge-graph/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { graphFilters, graphPresets, type GraphPresetRow } from '../schema'
 
 export const PRESET_NAME_MAX = 60

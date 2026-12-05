@@ -17,7 +17,7 @@ import {
   type PeerCheck,
 } from '@learning-hub/core/buddies'
 import { filterContentSafety } from '@learning-hub/core/online'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { buddyPairings, buddyPeerChecks, buddyShare } from '../schema'
 import type { BuddyPairingRow, BuddyPeerCheckRow } from '../schema'
 

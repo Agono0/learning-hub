@@ -7,18 +7,12 @@
  * are soft: a tombstone (`deletedAt`) is what sync propagates.
  */
 import { and, asc, eq, isNull } from 'drizzle-orm'
-import {
-  BUILTIN_SCENES,
-  SLOT_BOUNDARY_MINUTES,
-  assignSortOrders,
-  moveScene,
-  validateScene,
-  type Scene,
-  type SceneSlot,
-  type SlotBoundaries,
-} from '@learning-hub/core'
+import { BUILTIN_SCENES } from '@learning-hub/core/ambient/builtin-scenes'
+import { SLOT_BOUNDARY_MINUTES, assignSortOrders, moveScene, type SceneSlot, type SlotBoundaries } from '@learning-hub/core/ambient/scene-catalog'
+import { validateScene, type Scene } from '@learning-hub/core/ambient/scene'
 import { scenePrefs, scenes, sceneSlots } from '../schema'
-import { getDb, withTransaction, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
+import { withTransaction } from '../transaction'
 
 export type SceneRow = typeof scenes.$inferSelect
 

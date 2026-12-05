@@ -11,7 +11,7 @@
  * - nothing here recomputes a plan: reading a stale plan changes no bytes (rule 3).
  */
 import { and, desc, eq, gt, sql } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { withTransaction } from '../transaction'
 import {
   cards,

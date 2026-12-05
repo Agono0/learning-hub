@@ -13,7 +13,7 @@ import { randomUUID } from 'node:crypto'
 import { and, asc, eq, like } from 'drizzle-orm'
 import type { ListableInvoice } from '@learning-hub/core/billing/invoice-list'
 import type { SummaryInvoice } from '@learning-hub/core/billing/annual-summary'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { invoiceLines, invoices, workspaces } from '../schema'
 
 export interface InvoiceLineInput {

@@ -4,7 +4,8 @@
  */
 import { eq, sql } from 'drizzle-orm'
 import type { CardFormat } from '@learning-hub/core/types'
-import { getDb, withTransaction, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
+import { withTransaction } from '../transaction'
 import { cardReplaceUndos, cards } from '../schema'
 
 export interface ReplaceEntry {

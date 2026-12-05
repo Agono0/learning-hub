@@ -24,7 +24,7 @@ import {
   publishLanguageProblem,
 } from '@learning-hub/core/courses'
 import { itemsSinceLastPublish } from '@learning-hub/core/authoring/log'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { appendAuthoringLog, listAuthoringLog } from './authoring-log'
 import { courses, enrollments } from '../schema'
 import { courseIsUnstaffed, unstaffedCourseIds } from './course-teachers'

@@ -8,7 +8,7 @@
  */
 import { eq } from 'drizzle-orm'
 import { exportFileName, renderLearnerExport, type ExportCourse } from '@learning-hub/core/courses'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { courses, enrollments } from '../schema'
 import { getCourseRecord } from './learner-record'
 

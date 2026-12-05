@@ -43,7 +43,7 @@ import {
 } from '@learning-hub/core/blocks/index'
 import type { StoredBlock } from '@learning-hub/core/history/index'
 import type { Page } from '@learning-hub/core/pages/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   workspaceBlocks,
   workspacePageBodies,

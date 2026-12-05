@@ -5,7 +5,7 @@
  */
 import { and, asc, eq } from 'drizzle-orm'
 import { canPin, movePin, type PinError } from '@learning-hub/core/pages/pins'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { navPins, workspacePages } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: number }

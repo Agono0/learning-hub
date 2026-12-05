@@ -8,8 +8,8 @@
  * scan on `revlog_card_idx`.
  */
 import { sql } from 'drizzle-orm'
-import type { Confidence } from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import type { Confidence } from '@learning-hub/core/types'
+import { getDb, type LearningHubDB } from '../client'
 
 export interface RecentRevlogRow {
   card_id: number

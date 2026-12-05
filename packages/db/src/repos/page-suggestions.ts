@@ -3,7 +3,7 @@
  * `@learning-hub/core/comments/suggestions`; this file stores the proposals and their state.
  */
 import { and, asc, eq, inArray } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pageSuggestions } from '../schema'
 
 export type SuggestionStateRow = 'open' | 'accepted' | 'rejected' | 'stale'

@@ -4,7 +4,7 @@ import { extractPageLinks, type Page, type PageAlias } from '@learning-hub/core/
 import { readStoredPageBlocks } from './page-body'
 import { recordLinkEvents, type LinkEventInput } from './link-events'
 import { readablePageIds } from './page-access'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { workspacePages, workspacePageAliases, workspacePageLinks } from '../schema'
 
 /**

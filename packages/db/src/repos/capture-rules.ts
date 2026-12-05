@@ -21,7 +21,7 @@ import {
   type RuleError,
   type RuleLogEntry,
 } from '@learning-hub/core/capture/rules'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { captureRuleLog, captureRules, quickCaptures, type CaptureRuleRow } from '../schema'
 import { applyAutoTags } from './capture-auto-tags'
 import { withTransaction, type Transaction } from '../transaction'

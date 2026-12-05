@@ -19,7 +19,7 @@
  * workspace threw instead of running.
  */
 import { eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { webhookEndpoints, workspaces } from '../schema'
 import { LOCAL_WORKSPACE_ID } from './plans-usage'
 

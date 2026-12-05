@@ -2,7 +2,7 @@
  * Sync metadata repository — device-local cloud sync configuration,
  * device roster, and deletion tombstones for distributed multi-device LWW sync.
  */
-import { getRawDb, type RawSqliteHandle } from '../index'
+import { getRawDb, type RawSqliteHandle } from '../client'
 import { ValidationError } from '../review-service'
 
 export const SECRET_CONFIG_KEYS = new Set([

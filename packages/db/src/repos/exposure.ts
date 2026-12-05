@@ -10,7 +10,7 @@
 import { rowLimit } from '../limits'
 import { and, desc, eq, gte, inArray, sql } from 'drizzle-orm'
 import { meetsPromotionThreshold, normalizeExposureToken } from '@learning-hub/core/exposure'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, exposureEvents } from '../schema'
 
 export type ExposureSourceType = 'reading' | 'note' | 'lesson'

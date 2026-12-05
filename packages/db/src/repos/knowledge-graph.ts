@@ -8,7 +8,7 @@ import { and, desc, eq, or, sql } from 'drizzle-orm'
 import type { AnkiSyncMode } from '@learning-hub/core/anki-connect'
 import { willCreateCycle } from '@learning-hub/core/knowledge-graph'
 import { pendingTombstone } from '../sync'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   ankiSyncMappings,
   cards,

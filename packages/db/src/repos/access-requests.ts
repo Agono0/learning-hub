@@ -3,7 +3,7 @@
  * `@learning-hub/core/pages/access-request`; this file stores and reads the rows.
  */
 import { and, asc, desc, eq, isNull, lt } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { accessRequests } from '../schema'
 
 export type AccessRequestState = 'open' | 'approved' | 'denied' | 'expired'

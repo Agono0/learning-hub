@@ -16,7 +16,7 @@ import {
   type GradePeriod,
   type MissingRule,
 } from '@learning-hub/core/grading'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   assignments,
   attemptMarks,

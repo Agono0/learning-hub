@@ -5,7 +5,7 @@
  * workspace restored. The rules live in `core/pages/backup-plan.ts`; this only stores the answer.
  */
 import { eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { backupSchedules } from '../schema'
 
 export interface BackupSchedule {

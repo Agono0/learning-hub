@@ -2,8 +2,8 @@
  * Learning HUB — Graph Knowledge Tracing (GKT) DB Repository.
  */
 import { eq, inArray } from 'drizzle-orm'
-import { edgesWithinNodes } from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import { edgesWithinNodes } from '@learning-hub/core/gkt/index'
+import { getDb, type LearningHubDB } from '../client'
 import { conceptDagEdges, conceptDagNodes } from '../schema'
 import { withTransaction } from '../transaction'
 

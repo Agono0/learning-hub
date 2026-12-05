@@ -4,7 +4,7 @@
  * feed gives each event, not by row id, because an event can come from any table.
  */
 import { and, eq, inArray } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { digestDeliveries } from '../schema'
 
 /** Keys already carried by an earlier digest for this person. */

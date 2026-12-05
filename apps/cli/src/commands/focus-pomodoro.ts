@@ -5,7 +5,7 @@
  * Ctrl+C logs a leak — identical to the web /api/focus routes.
  */
 import { stdin, exit } from 'node:process'
-import { abandonFocusSession, createPomodoroSession, finishFocusSession } from '@learning-hub/db'
+import { abandonFocusSession, createPomodoroSession, finishFocusSession } from '@learning-hub/db/repos/focus-lock'
 import { focusLoadCmd } from './telemetry-audio'
 import { bar } from './ui'
 import type { RegisteredCommand } from './registry'

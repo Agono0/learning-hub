@@ -29,7 +29,7 @@ import {
   type ReleaseRecord,
   type SecondMarkerView,
 } from '@learning-hub/core/grading'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   assessmentReleases,
   assignments,

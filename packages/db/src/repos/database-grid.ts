@@ -18,7 +18,7 @@ import {
   type GridPlan,
   type GridWriteInput,
 } from '@learning-hub/core/databases/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { databaseRows, databaseValues } from '../schema'
 import { withTransaction } from '../transaction'
 import { createStoredPage, updateStoredPage, changeStoredPageTree } from './pages'

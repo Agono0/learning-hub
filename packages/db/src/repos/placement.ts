@@ -25,7 +25,7 @@ import {
 } from '@learning-hub/core/courses'
 import { gradeExercise } from '@learning-hub/core/practice'
 import type { Exercise } from '@learning-hub/core/practice'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { courses, lessons, placementResults, units } from '../schema'
 import { examItemsForCourse } from './question-banks'
 

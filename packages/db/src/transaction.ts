@@ -13,7 +13,7 @@
 import type { BetterSQLiteTransaction } from 'drizzle-orm/better-sqlite3'
 import type { ExtractTablesWithRelations } from 'drizzle-orm/relations'
 import * as schema from './schema'
-import { getDb, type LearningHubDB } from './index'
+import { getDb, type LearningHubDB } from './client'
 
 /**
  * The transaction handle `withTransaction` callbacks receive (sync SQLite transaction).

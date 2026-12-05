@@ -9,15 +9,7 @@
  *
  * Calls the same repository functions as the web handler and the MCP tools.
  */
-import {
-  InterferenceLimitError,
-  InterferenceValidationError,
-  getPairDrill,
-  logPairDrill,
-  planSeparatedSession,
-  runInterferenceAuditDb,
-  setPairStatus,
-} from '@learning-hub/db'
+import { InterferenceLimitError, InterferenceValidationError, getPairDrill, logPairDrill, planSeparatedSession, runInterferenceAuditDb, setPairStatus } from '@learning-hub/db/repos/interference'
 import type { RegisteredCommand } from './registry'
 
 const USAGE =

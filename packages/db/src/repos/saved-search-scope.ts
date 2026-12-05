@@ -4,7 +4,7 @@
  * sync tombstones stay with `saved-searches.ts`.
  */
 import { and, eq, isNull } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { savedSearches } from '../schema'
 
 type Opts = { db?: LearningHubDB }

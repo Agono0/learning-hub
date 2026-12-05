@@ -13,20 +13,15 @@
  */
 import { eq, inArray, sql } from 'drizzle-orm'
 import { DefaultScheduler, type Grade as FsrsGrade } from 'ts-fsrs'
-import {
-  type Grade,
-  type Confidence,
-  type StreakState,
-  XP_REWARDS,
-  recordActivity,
-  outcomeFrom,
-  cardRowToFsrs,
-  fsrsToCardRow,
-  parseFsrsWeights,
-  eventBus,
-} from '@learning-hub/core'
+import { type Grade, type Confidence } from '@learning-hub/core/types'
+import { type StreakState, recordActivity } from '@learning-hub/core/streaks'
+import { XP_REWARDS } from '@learning-hub/core/xp'
+import { outcomeFrom } from '@learning-hub/core/elo'
+import { cardRowToFsrs, fsrsToCardRow } from '@learning-hub/core/fsrs'
+import { parseFsrsWeights } from '@learning-hub/core/fsrs-optimizer'
+import { eventBus } from '@learning-hub/core/events'
 import { adjustScheduledInterval } from '@learning-hub/core/deck-options/index'
-import { getDb, type LearningHubDB } from './index'
+import { getDb, type LearningHubDB } from './client'
 import { withTransaction, type Transaction } from './transaction'
 import { applySkillResponse } from './mastery-service'
 import { cards, decks, revlog, streaks, userSettings } from './schema'

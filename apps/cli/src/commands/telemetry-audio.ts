@@ -3,16 +3,13 @@
  */
 import { limitFlag, numFlag, optNumFlag } from '../flags'
 import { type RegisteredCommand } from './registry'
-import { BOSS_ROSTER, buildTonightPlan, sleepProfileSchema } from '@learning-hub/core'
-import {
-  getActiveBossBattle,
-  getDueCardsForAudio,
-  getRecentCognitiveTelemetry,
-  getTmrCuesForSleepReplay,
-  listCardsByStability,
-  mintTmrCuesForRecentReviews,
-  syncBossBattleProgress,
-} from '@learning-hub/db'
+import { BOSS_ROSTER } from '@learning-hub/core/boss/index'
+import { buildTonightPlan, sleepProfileSchema } from '@learning-hub/core/tmr/sleep-architecture'
+import { getActiveBossBattle, syncBossBattleProgress } from '@learning-hub/db/repos/social'
+import { getDueCardsForAudio } from '@learning-hub/db/repos/audio'
+import { getRecentCognitiveTelemetry } from '@learning-hub/db/repos/cognitive-telemetry'
+import { getTmrCuesForSleepReplay, mintTmrCuesForRecentReviews } from '@learning-hub/db/repos/circadian'
+import { listCardsByStability } from '@learning-hub/db/repos/cards'
 import { fragilityScore, toConsolidationCandidates } from '@learning-hub/core/tmr'
 
 function parseFlag(args: string[], flag: string): string | undefined {

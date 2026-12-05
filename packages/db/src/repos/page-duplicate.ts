@@ -9,7 +9,7 @@ import {
   subtreeOrder,
 } from '@learning-hub/core/pages/duplicate'
 import { MAX_PAGE_DEPTH } from '@learning-hub/core/pages/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { workspacePageBodies, workspacePages } from '../schema'
 import { withTransaction } from '../transaction'
 import { appendPageAudit } from './page-audit'

@@ -22,11 +22,7 @@ import { type RegisteredCommand } from './registry'
 // Same engine names the web handler imports (from the /cognitive-load subpath
 // there); here the root barrel is used like every sibling command file —
 // identical resolution under tsx, Node and the bundlers.
-import {
-  CALIBRATED_COGNITIVE_LOAD_SCENARIOS,
-  evaluateComprehensiveCognitiveLoad,
-  type ComprehensiveCognitiveLoadEvaluation,
-} from '@learning-hub/core'
+import { CALIBRATED_COGNITIVE_LOAD_SCENARIOS, evaluateComprehensiveCognitiveLoad, type ComprehensiveCognitiveLoadEvaluation } from '@learning-hub/core/cognitive-load/intrinsic-load-engine'
 
 /** Cowan (2001) working-memory chunk capacity — the engine's decomposition bound. */
 const COWAN_CAPACITY_LIMIT_CHUNKS = 4.0

@@ -12,7 +12,7 @@
  * relative fires at the task's due moment plus the offset), and a task that is
  * done or won't-do never catches up.
  */
-import { getRawDb } from '../index'
+import { getRawDb } from '../client'
 import { reminderKey, type DueReminder } from '@learning-hub/core/reminders/catchup'
 import { MISSED_WINDOW_HOURS } from '@learning-hub/core/reminders/schedule'
 

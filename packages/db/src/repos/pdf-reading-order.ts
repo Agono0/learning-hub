@@ -9,7 +9,7 @@
  * back to.
  */
 import { and, desc, eq, sql } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pdfReadingOrder } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: () => string }

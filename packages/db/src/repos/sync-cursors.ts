@@ -6,7 +6,7 @@
  * a default, and nothing here ever invents a position.
  */
 import { eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { syncListenerCursors } from '../schema'
 
 type Opts = { db?: LearningHubDB }

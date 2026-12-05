@@ -16,7 +16,7 @@ import {
   type StoredAttempt,
 } from '@learning-hub/core/courses'
 import type { LhcfCourse } from '@learning-hub/core/curriculum'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { effectivePassMark } from './pass-marks'
 import { courseExamAttempts, courseExamSettings, courses } from '../schema'
 

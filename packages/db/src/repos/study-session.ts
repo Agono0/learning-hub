@@ -9,15 +9,9 @@
  * and "these are the weakest cards" untrue. Narrow by deck instead.
  */
 import { count, inArray } from 'drizzle-orm'
-import {
-  decayFromWeights,
-  parseStudySessionFilter,
-  selectStudySession,
-  STUDY_SESSION_LIMITS,
-  type SessionSelection,
-  type StudySessionFilter,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import { decayFromWeights, parseStudySessionFilter, STUDY_SESSION_LIMITS, type SessionSelection, type StudySessionFilter } from '@learning-hub/core/study-session/model'
+import { selectStudySession } from '@learning-hub/core/study-session/select'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, userSettings } from '../schema'
 import { cardLabel } from './exam-prep'
 

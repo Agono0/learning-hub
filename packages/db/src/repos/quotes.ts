@@ -3,16 +3,10 @@
  * daily deterministic selection (Ryan & Deci's SDT autonomy/motivation), and favorites.
  */
 import { desc, eq, inArray, lt } from 'drizzle-orm'
-import {
-  dailyQuote,
-  dayKey,
-  normaliseQuoteSource,
-  normaliseQuoteTags,
-  quoteDuplicateKey,
-  type QuoteLike,
-} from '@learning-hub/core'
+import { dailyQuote, normaliseQuoteSource, normaliseQuoteTags, quoteDuplicateKey, type QuoteLike } from '@learning-hub/core/quotes'
+import { dayKey } from '@learning-hub/core/streaks'
 import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { goals, goalsQuotes, quoteOfDay, quotes } from '../schema'
 import { withTransaction } from '../transaction'
 

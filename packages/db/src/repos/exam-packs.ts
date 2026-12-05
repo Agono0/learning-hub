@@ -21,7 +21,7 @@ import {
   type ExamPackState,
 } from '@learning-hub/core/exam-packs'
 import type { ExamPaper, ExamProfileConfig } from '@learning-hub/core/exam-profiles'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { examPacks, examProfiles } from '../schema'
 
 export interface ExamPackOptions {

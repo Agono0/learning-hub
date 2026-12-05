@@ -26,7 +26,7 @@ import {
   type ValidationIssue,
 } from '@learning-hub/core/design-systems'
 import { rowLimit } from '../limits'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { designs } from '../schema'
 import type { Transaction } from '../transaction'
 

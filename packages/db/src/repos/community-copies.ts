@@ -14,7 +14,7 @@ import {
   withdrawnNotice,
   type ItemState,
 } from '@learning-hub/core/community'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { communityCopies, communityItems } from '../schema'
 
 export type CopyError =

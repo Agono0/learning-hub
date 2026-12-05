@@ -5,24 +5,14 @@ import { numFlag, optNumFlag } from '../flags'
 import { type RegisteredCommand } from './registry'
 import { writeFileSync } from 'node:fs'
 import { readBoundedText } from '../bounded-input'
-import {
-  propagateGktBelief,
-  toICS,
-  type GktNode,
-  type SourceKind,
-  type WeeklyPlan,
-} from '@learning-hub/core'
-import {
-  LOCAL_LEARNER,
-  createSource,
-  generateAndSaveStudyPlan,
-  getConceptDag,
-  getSavedStudyPlan,
-  listSources,
-  updateNodeMasteries,
-  updateSource,
-  upsertConceptDagNode,
-} from '@learning-hub/db'
+import { propagateGktBelief, type GktNode } from '@learning-hub/core/gkt/index'
+import { toICS } from '@learning-hub/core/ics'
+import { type SourceKind } from '@learning-hub/core/types'
+import { type WeeklyPlan } from '@learning-hub/core/study-plan'
+import { LOCAL_LEARNER } from '@learning-hub/db/learner'
+import { createSource, listSources, updateSource } from '@learning-hub/db/repos/reading'
+import { generateAndSaveStudyPlan, getSavedStudyPlan } from '@learning-hub/db/repos/study-plan'
+import { getConceptDag, updateNodeMasteries, upsertConceptDagNode } from '@learning-hub/db/repos/gkt'
 
 function parseFlag(args: string[], flag: string): string | undefined {
   const idx = args.indexOf(flag)

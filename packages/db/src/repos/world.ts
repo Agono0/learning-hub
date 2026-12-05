@@ -13,7 +13,7 @@ import {
   DEFAULT_MARKET_CATALOG,
   GENESIS_LEDGER_HASH,
 } from '@learning-hub/core/world'
-import { getDb } from '../index'
+import { getDb } from '../client'
 import {
   forestPlots,
   revlog,

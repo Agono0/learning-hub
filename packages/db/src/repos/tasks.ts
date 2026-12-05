@@ -31,43 +31,19 @@
  */
 import { rowLimit } from '../limits'
 import { and, asc, desc, eq, gte, inArray, isNull, lte, sql, type SQL } from 'drizzle-orm'
-import {
-  DEFAULT_ARCHIVE_CONFIG,
-  TaskDomainError,
-  bulkApply,
-  canHaveSubtasks,
-  completeTask,
-  createRepeatCfgInputSchema,
-  createTask,
-  createTaskReminderInputSchema,
-  duplicateTask,
-  moveTo,
-  normalizeSession,
-  normalizeTagName,
-  planArchivePass,
-  reopenTask,
-  recomputeTaskTime,
-  updateTagInputSchema,
-  updateTask,
-  type ArchiveConfig,
-  type ArchiveEntry,
-  type ArchiveTier,
-  type BulkOp,
-  type BulkResult,
-  type CreateProjectInput,
-  type CreateRepeatCfgInput,
-  type CreateTagInput,
-  type CreateTaskInput,
-  type CreateTaskReminderInput,
-  type TaskItem,
-  type TaskReminder,
-  type TimeLog,
-  type TimeLogSource,
-  type TrashEntry,
-  type UpdateTaskInput,
-} from '@learning-hub/core'
+import { DEFAULT_ARCHIVE_CONFIG, planArchivePass, type ArchiveConfig, type ArchiveEntry, type ArchiveTier } from '@learning-hub/core/tasks/archive'
+import { TaskDomainError, type TaskItem } from '@learning-hub/core/tasks/shared'
+import { bulkApply, completeTask, createTask, duplicateTask, reopenTask, updateTask, type BulkOp, type BulkResult, type CreateTaskInput, type UpdateTaskInput } from '@learning-hub/core/tasks/index'
+import { canHaveSubtasks } from '@learning-hub/core/tasks/subtasks'
+import { createRepeatCfgInputSchema, type CreateRepeatCfgInput } from '@learning-hub/core/tasks/repeat'
+import { createTaskReminderInputSchema, type CreateTaskReminderInput, type TaskReminder } from '@learning-hub/core/tasks/reminders'
+import { moveTo } from '@learning-hub/core/tasks/order'
+import { normalizeSession, recomputeTaskTime, type TimeLog, type TimeLogSource } from '@learning-hub/core/tasks/time-tracking'
+import { normalizeTagName, updateTagInputSchema, type CreateTagInput } from '@learning-hub/core/tasks/tags'
+import { type CreateProjectInput } from '@learning-hub/core/tasks/projects'
+import { type TrashEntry } from '@learning-hub/core/tasks/trash'
 import { pendingTombstone } from '../sync'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   metricDays,
   simpleCounterLogs,

@@ -3,7 +3,7 @@
  * write whole. Keys are validated by the route, not here, so this file stays a plain read and write.
  */
 import { eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { plannerDayStore } from '../schema'
 
 export interface PlannerDayRow {

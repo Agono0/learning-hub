@@ -20,7 +20,7 @@
  * databases up to what `schema.ts` already declares — never invent a column
  * here that the schema does not have.
  */
-import type { RawSqliteHandle } from '../index'
+import type { RawSqliteHandle } from '../client'
 
 /** Helpers handed to every migration step (all idempotent). */
 export interface MigrationContext {

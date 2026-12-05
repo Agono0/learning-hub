@@ -3,17 +3,13 @@
  * shared repos/services (repos/quotes, repos/search, repos/fsrs, starter
  * catalog, cloud sync) — no host-local SQL.
  */
-import {
-  db,
-  executeCloudSync,
-  getFsrsStatus,
-  getRandomQuote,
-  getStarterCatalogStatus,
-  getSyncConfig,
-  installStarterPack,
-  optimizeAndPersistFsrs,
-  searchAll,
-} from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { executeCloudSync } from '@learning-hub/db/cloud-sync'
+import { getFsrsStatus, optimizeAndPersistFsrs } from '@learning-hub/db/repos/fsrs'
+import { getRandomQuote } from '@learning-hub/db/repos/quotes'
+import { getStarterCatalogStatus, installStarterPack } from '@learning-hub/db/starter-catalog'
+import { getSyncConfig } from '@learning-hub/db/repos/sync-meta'
+import { searchAll } from '@learning-hub/db/repos/search'
 import { panel } from './ui'
 import type { RegisteredCommand } from './registry'
 

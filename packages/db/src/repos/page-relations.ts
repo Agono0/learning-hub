@@ -16,7 +16,7 @@ import {
   type RelatedCandidate,
   type RelatedPanelView,
 } from '@learning-hub/core/pages/related'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   noteTagIndex,
   pageRelations,

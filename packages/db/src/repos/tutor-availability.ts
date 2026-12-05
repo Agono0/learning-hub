@@ -14,7 +14,7 @@ import {
   type HelpRequest,
   type TutorProfile,
 } from '@learning-hub/core/tutoring'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { tutorDeclines, tutorProfiles, tutorWindows } from '../schema'
 
 function validZone(zone: string): boolean {

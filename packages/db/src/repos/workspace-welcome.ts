@@ -14,7 +14,7 @@
 import { and, eq } from 'drizzle-orm'
 import { sha256Hex } from '@learning-hub/core/crypto-sync'
 import { WELCOME_TIP_ID } from '@learning-hub/core/workspace-onboarding'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { workspaceInvites, workspaceMembers, workspaces } from '../schema'
 import { isTipSilenced } from './onboarding-tips'
 

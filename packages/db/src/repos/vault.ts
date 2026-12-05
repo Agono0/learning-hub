@@ -53,7 +53,7 @@ import {
   type VaultExportPage,
   type VaultPlan,
 } from '@learning-hub/core/vault/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { currentEpoch } from './workspace-vault-epochs'
 import {
   vaultImportRuns,

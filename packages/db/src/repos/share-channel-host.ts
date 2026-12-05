@@ -4,14 +4,9 @@
  * the anchor for subscription pull requests.
  */
 import { desc, eq } from 'drizzle-orm'
-import {
-  ChannelManifestSchema,
-  closeChannel,
-  isChannelClosed,
-  publishUpdate,
-  type ChannelManifest,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import { ChannelManifestSchema, publishUpdate, type ChannelManifest } from '@learning-hub/core/share-channels/engine'
+import { closeChannel, isChannelClosed } from '@learning-hub/core/share-channels/close'
+import { getDb, type LearningHubDB } from '../client'
 import { shareChannelManifests } from '../schema'
 
 type Db = LearningHubDB

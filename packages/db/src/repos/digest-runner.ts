@@ -10,7 +10,7 @@ import {
   type DigestFrequency,
   type DigestView,
 } from '@learning-hub/core/notification-center/digest'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { deliveredDigestKeys, markDigestDelivered } from './digest-deliveries'
 import { listDigestEvents } from './digest-feed'
 import { digestPeriodStart, recordDigestRun, type DigestRun } from './digest-runs'

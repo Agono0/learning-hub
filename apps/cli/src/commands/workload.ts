@@ -4,7 +4,7 @@
  * pure forecast/balance/catch-up engines. The due-date writes are the same
  * transactional path the MCP workload_balance tool uses.
  */
-import { applyWorkloadShifts, workloadCards } from '@learning-hub/db'
+import { applyWorkloadShifts, workloadCards } from '@learning-hub/db/repos/workload'
 import { balanceWorkload, catchUpBacklog, forecastWorkload } from '@learning-hub/core/workload'
 import { panel } from './ui'
 import type { RegisteredCommand } from './registry'

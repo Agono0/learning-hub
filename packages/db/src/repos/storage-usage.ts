@@ -21,7 +21,7 @@
  * Counting them is self-correcting: a swept bundle has no bytes and stops counting by itself.
  */
 import { sql } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 
 /** Bytes of hosted content the workspace currently stores. */
 export function workspaceStorageBytes(workspaceId: string, db: LearningHubDB = getDb()): number {

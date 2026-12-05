@@ -19,7 +19,7 @@ import {
   type DeckChangeRow,
 } from '@learning-hub/core/decks/change-log'
 import { decodeCursor } from '@learning-hub/core/publicapi'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { deckChangeLog } from '../schema'
 
 type Db = LearningHubDB

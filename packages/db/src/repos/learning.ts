@@ -21,7 +21,7 @@ import {
 import { expiryFrom, teachingLine, type TeachingLine } from '@learning-hub/core/courses'
 import { effectivePassMark } from './pass-marks'
 import type { Exercise } from '@learning-hub/core/practice'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   cards,
   certificates,

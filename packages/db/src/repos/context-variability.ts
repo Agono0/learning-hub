@@ -17,7 +17,7 @@ import {
   type CtxSession,
   type Noise,
 } from '@learning-hub/core/context-variability'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { contextGoals, contextSessions, revlog, revlogUndos } from '../schema'
 import type { Transaction } from '../transaction'
 

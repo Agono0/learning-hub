@@ -7,7 +7,7 @@
  */
 import { createHash } from 'node:crypto'
 import { asc, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { captureAttachments, type CaptureAttachmentRow } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: number }

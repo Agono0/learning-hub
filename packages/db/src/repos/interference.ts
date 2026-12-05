@@ -19,7 +19,7 @@ import {
   type InfReview,
   type PairDecision,
 } from '@learning-hub/core/interference'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, interferenceDrills, interferencePairs, revlog, revlogUndos } from '../schema'
 import type { Transaction } from '../transaction'
 

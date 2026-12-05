@@ -6,7 +6,7 @@
  */
 import { and, eq, ne } from 'drizzle-orm'
 import { displayState, type CertificateDisplayState } from '@learning-hub/core/courses'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { certificates, courses, enrollments } from '../schema'
 
 export interface MyCertificate {

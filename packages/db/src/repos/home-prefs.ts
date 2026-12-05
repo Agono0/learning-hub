@@ -4,7 +4,7 @@
  * `pages/home-layout.ts` on read, so a stored row of the wrong shape reads as the default.
  */
 import { and, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { homePrefs } from '../schema'
 
 type Opts = { db?: LearningHubDB }

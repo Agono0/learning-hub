@@ -24,7 +24,7 @@ import {
   type PagePatch,
   type PageKind,
 } from '@learning-hub/core/pages/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   pageSearchIndex,
   workspaceFiles,

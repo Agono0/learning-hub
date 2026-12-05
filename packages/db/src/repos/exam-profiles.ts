@@ -31,7 +31,7 @@ import {
   type ExamProfileDraft,
   type PaperScore,
 } from '@learning-hub/core/exam-profiles'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import {
   cards,

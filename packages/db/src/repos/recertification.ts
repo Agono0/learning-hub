@@ -19,7 +19,7 @@ import {
   type RecertOutcome,
   type RecertPreview,
 } from '@learning-hub/core/courses'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { certificateAuditLog, certificates, recertificationRuns } from '../schema'
 import { reissue, reissueVerdict } from './certificate-lifecycle'
 

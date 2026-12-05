@@ -10,7 +10,7 @@ import {
 } from '@learning-hub/core/databases/bulk-rows'
 import { mergeRows, type MergeRecord } from '@learning-hub/core/databases/merge'
 import { dbAssert } from '@learning-hub/core/databases/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { withTransaction } from '../transaction'
 import { workspacePages, databaseValues } from '../schema'
 import { getStoredDatabase, assertDatabaseEditable } from './databases'

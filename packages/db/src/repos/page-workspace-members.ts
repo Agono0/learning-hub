@@ -11,7 +11,7 @@
  * decided in `principalActive` (owner-auth), which asks this table only about everyone else.
  */
 import { and, eq, isNull } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pageWorkspaceMembers, pageWorkspaces } from '../schema'
 import { revokeMemberSessions } from './member-sessions'
 

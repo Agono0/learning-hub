@@ -12,7 +12,7 @@ import {
   parseLinkType,
   type LinkType,
 } from '@learning-hub/core/pages/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pageLinkAnnotations, workspacePages } from '../schema'
 
 export interface LinkAnnotation {

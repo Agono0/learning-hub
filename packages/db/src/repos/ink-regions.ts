@@ -17,7 +17,7 @@ import {
   type RegionDraft,
   type RegionKind,
 } from '@learning-hub/core/zones/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { inkRegions, notes, type InkRegionRow } from '../schema'
 import { withTransaction } from '../transaction'
 import { pageKeyOf } from './ink'

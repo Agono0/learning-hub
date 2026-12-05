@@ -13,7 +13,7 @@ import {
   type CopyrightError,
   type TakedownState,
 } from '@learning-hub/core/moderation'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { libraryLicences, libraryTakedowns } from '../schema'
 
 export type CopyrightRowError = CopyrightError | { code: 'not_found' } | { code: 'publish_paused' }

@@ -8,7 +8,7 @@
  */
 import { eq } from 'drizzle-orm'
 import type { GraphNodeFacts } from '@learning-hub/core/knowledge-graph/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { noteTagIndex, workspacePageLinks, workspacePages } from '../schema'
 
 function iso(ms: number | null): string | null {

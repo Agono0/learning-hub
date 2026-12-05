@@ -11,7 +11,7 @@ import {
   type DeckPauseState,
   type VacationPlan,
 } from '@learning-hub/core/decks/vacation'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, vacations } from '../schema'
 
 export interface VacationRow {

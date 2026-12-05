@@ -13,7 +13,7 @@
 import { and, eq, isNull } from 'drizzle-orm'
 import { hashLinkToken, newLinkToken, type LinkRole } from '@learning-hub/core/access/index'
 import { shouldSampleLastUsed } from '@learning-hub/core/permissions/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   pageWorkspaces,
   shareLinks,

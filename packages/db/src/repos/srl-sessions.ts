@@ -9,7 +9,7 @@
  * no-op that reports `alreadyCompleted`, so a retried request cannot rewrite an index.
  */
 import { and, desc, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { srlSessions, type SrlSessionRow } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: Date }

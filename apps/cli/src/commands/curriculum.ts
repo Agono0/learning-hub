@@ -9,7 +9,9 @@ import { type RegisteredCommand } from './registry'
 import { readBoundedText } from '../bounded-input'
 import { basename } from 'node:path'
 import { buildCurriculumPrompt, lhcfStats, parseCurriculum } from '@learning-hub/core/curriculum'
-import { LOCAL_LEARNER, importCurriculum, listCourses } from '@learning-hub/db'
+import { LOCAL_LEARNER } from '@learning-hub/db/learner'
+import { importCurriculum } from '@learning-hub/db/repos/curriculum'
+import { listCourses } from '@learning-hub/db/repos/learning'
 
 const USAGE = `usage:
   curriculum import <file> [--dry-run]

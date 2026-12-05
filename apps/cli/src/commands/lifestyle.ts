@@ -3,24 +3,12 @@
  */
 import { FlagError, numFlag, optNumFlag } from '../flags'
 import { type RegisteredCommand } from './registry'
-import {
-  PHYSIO_FIELDS,
-  PHYSIO_LIMITS,
-  PHYSIO_NOTES_MAX_LENGTH,
-  dayKey,
-  physioDateError,
-  validateJournalEntry,
-  type PhysioField,
-} from '@learning-hub/core'
-import {
-  checkinHabit,
-  getJournalEntry,
-  getPhysioInsights,
-  listHabits,
-  listJournalEntries,
-  upsertJournalEntry,
-  upsertPhysioLog,
-} from '@learning-hub/db'
+import { PHYSIO_FIELDS, PHYSIO_LIMITS, PHYSIO_NOTES_MAX_LENGTH, physioDateError, type PhysioField } from '@learning-hub/core/physio'
+import { dayKey } from '@learning-hub/core/streaks'
+import { validateJournalEntry } from '@learning-hub/core/journal'
+import { checkinHabit, listHabits } from '@learning-hub/db/repos/habits'
+import { getJournalEntry, listJournalEntries, upsertJournalEntry } from '@learning-hub/db/repos/journal'
+import { getPhysioInsights, upsertPhysioLog } from '@learning-hub/db/repos/physio'
 
 function parseFlag(args: string[], flag: string): string | undefined {
   const idx = args.indexOf(flag)

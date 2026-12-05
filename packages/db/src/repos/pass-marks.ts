@@ -8,7 +8,7 @@
 import { desc, eq } from 'drizzle-orm'
 import { validPassMark } from '@learning-hub/core/courses'
 import type { LhcfCourse } from '@learning-hub/core/curriculum'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { certificates, coursePassMarkAudit, coursePassMarks, courses } from '../schema'
 
 type Actor = { id: string; role: string }

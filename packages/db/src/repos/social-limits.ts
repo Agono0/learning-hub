@@ -16,7 +16,7 @@ import {
   type SocialAction,
 } from '@learning-hub/core/moderation'
 import { can as guildCan, type GroupRole } from '@learning-hub/core/groups'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { guildMembers, socialCounters, socialLimitLifts } from '../schema'
 import { appendLog } from './moderation-log'
 

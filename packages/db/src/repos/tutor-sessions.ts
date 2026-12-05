@@ -21,7 +21,7 @@ import {
   type SessionRecord,
   type SessionState,
 } from '@learning-hub/core/tutoring'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { tutorSessions } from '../schema'
 
 export type SessionError =

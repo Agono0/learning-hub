@@ -1,6 +1,6 @@
 import { queryChart, type ChartWindow } from '@learning-hub/core/databases/chart'
 import { validateView, dbAssert, type ViewConfig } from '@learning-hub/core/databases/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { getStoredDatabase } from './databases'
 export function queryStoredChart(
   id: string,

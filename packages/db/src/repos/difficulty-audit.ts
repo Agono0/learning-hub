@@ -7,8 +7,9 @@
  * tables stay append-only — Hard Rule #8).
  */
 import { desc, eq, sql } from 'drizzle-orm'
-import { dayKey, type MeasuredBehavior } from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import { dayKey } from '@learning-hub/core/streaks'
+import { type MeasuredBehavior } from '@learning-hub/core/difficulty-audit/index'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, revlog } from '../schema'
 
 /** How many days back the audit window looks by default. */

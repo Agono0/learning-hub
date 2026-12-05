@@ -22,7 +22,7 @@ import {
   type ExamDate,
   type ExamDateDraft,
 } from '@learning-hub/core/exam-dates'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { academicCalendarVersions, academicCalendars, academicPeriods, examDates } from '../schema'
 import { pendingKeyChangeTombstone } from '../sync'

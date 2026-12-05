@@ -7,7 +7,7 @@
  */
 import { and, desc, eq } from 'drizzle-orm'
 import type { ImportBatch } from '@learning-hub/core/import/tasks'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { importBatches } from '../schema'
 
 type BatchRow = typeof importBatches.$inferSelect

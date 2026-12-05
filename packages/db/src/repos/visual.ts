@@ -12,7 +12,7 @@ import {
   type MindmapNode,
 } from '@learning-hub/core/visual'
 import { pendingTombstone } from '../sync'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { cardAttemptImages, cards, decks, mindmaps } from '../schema'
 import { withTransaction } from '../transaction'
 

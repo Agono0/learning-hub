@@ -38,7 +38,7 @@ import {
   type TemplateChoice,
   type WeekStart,
 } from '@learning-hub/core/note-system/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { noteSystemSettings, notePropertyDefs, noteTagIndex, workspacePages } from '../schema'
 import { withTransaction } from '../transaction'
 import { pageMarkdown, reindexPageTags } from './note-tag-index'

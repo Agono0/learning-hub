@@ -9,14 +9,8 @@
  * 2. Every read and write is scoped to one owner, so a session id from another account finds nothing.
  */
 import { and, desc, eq } from 'drizzle-orm'
-import {
-  EMPTY_TUTOR_SESSION,
-  nextTutorSessionState,
-  tutorTopicKey,
-  type TutorSessionState,
-  type TutorSessionTurn,
-} from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import { EMPTY_TUTOR_SESSION, nextTutorSessionState, tutorTopicKey, type TutorSessionState, type TutorSessionTurn } from '@learning-hub/core/tutor-practice/session-record'
+import { getDb, type LearningHubDB } from '../client'
 import { tutorPracticeSessions, type TutorPracticeSessionRow } from '../schema'
 
 type Opts = { db?: LearningHubDB; now?: Date; id?: string }

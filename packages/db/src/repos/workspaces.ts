@@ -9,7 +9,7 @@ import {
   deleteConfirmed,
   isRecoverable,
 } from '@learning-hub/core/workspaces/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pageWorkspaces } from '../schema'
 import { withTransaction } from '../transaction'
 

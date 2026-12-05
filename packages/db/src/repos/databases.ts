@@ -27,7 +27,7 @@ import {
   type DatabaseLockLevel,
   type RowEdit,
 } from '@learning-hub/core/databases/structure-lock'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   databases,
   databaseProperties,

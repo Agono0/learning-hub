@@ -21,7 +21,7 @@
  */
 import { and, asc, eq, isNull, sql } from 'drizzle-orm'
 import { checkTagColor, normalizeTagName } from '@learning-hub/core/tags/normalize'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, ideas, quickCaptures, quotes, tagLinks, tags, type TagRow } from '../schema'
 import { appendEvent } from './webhooks'
 

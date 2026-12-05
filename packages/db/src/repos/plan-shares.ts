@@ -48,7 +48,7 @@ import {
   type PlanSnapshot,
   type SharedPlanPayload,
 } from '@learning-hub/core/share/plan-view'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   courses,
   examDates,

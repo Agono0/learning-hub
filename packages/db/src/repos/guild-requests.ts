@@ -14,7 +14,7 @@ import {
   type JoinRequest,
   type RequestError,
 } from '@learning-hub/core/groups'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { guildJoinRequests, guildMembers, guilds } from '../schema'
 
 export type JoinRequestError =

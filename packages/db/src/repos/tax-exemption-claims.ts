@@ -16,7 +16,7 @@ import {
   type ExemptionClaim,
   type ExemptionState,
 } from '@learning-hub/core/billing/tax-exemption'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { taxExemptionClaims } from '../schema'
 import { appendAuditEvent } from './workspace-audit-trail'

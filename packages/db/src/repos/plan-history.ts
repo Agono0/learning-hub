@@ -4,7 +4,7 @@
  * `schema.ts`. The rules (what an entry says, the 100 entry cap, the one year age) live in core
  * `appendHistory`; the writer here only stores the entry core produced and deletes what core no longer keeps.
  */
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 
 export interface PlanHistoryRow {
   seq: number

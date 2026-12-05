@@ -23,7 +23,7 @@ import {
   FRONTMATTER_PROPERTY_NAME,
   type MarkdownFile,
 } from '@learning-hub/core/databases/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { withTransaction } from '../transaction'
 import {
   workspacePages,

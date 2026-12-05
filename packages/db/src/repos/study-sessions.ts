@@ -19,7 +19,7 @@ import {
   type TimedSession,
 } from '@learning-hub/core/study-session/corrections'
 import type { StartPlan } from '@learning-hub/core/study-session/start'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   studySessionEdits,
   studySessions,

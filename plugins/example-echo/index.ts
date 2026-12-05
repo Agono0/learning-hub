@@ -12,7 +12,7 @@
  * Copy this folder as a starting point for your own plugin — see
  * docs/plugins.md for the full contract (events, MCP tools, distribution).
  */
-import { definePlugin } from '@learning-hub/core'
+import { definePlugin } from '@learning-hub/core/plugin'
 
 export default definePlugin({
   name: 'example-echo',

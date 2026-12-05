@@ -4,15 +4,10 @@
  */
 import { rowLimit } from '../limits'
 import { and, count, desc, eq, like, ne, or, sql } from 'drizzle-orm'
-import {
-  ideasToResurface,
-  incubatorScore,
-  promoteToProject,
-  type IdeaLinkType,
-  type IdeaStage,
-} from '@learning-hub/core'
+import { ideasToResurface, incubatorScore, promoteToProject } from '@learning-hub/core/ideas'
+import { type IdeaLinkType, type IdeaStage } from '@learning-hub/core/types'
 import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { ideaLinks, ideas, projects } from '../schema'
 import { withTransaction } from '../transaction'
 import { awardXp } from './xp'

@@ -15,7 +15,7 @@ import {
   reporterNotice,
   routingFor,
 } from '@learning-hub/core/moderation/reports'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { subjectReportReads, subjectReports } from '../schema'
 
 export type SubjectReportError =

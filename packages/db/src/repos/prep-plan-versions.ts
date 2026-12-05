@@ -11,7 +11,7 @@
  */
 import { and, desc, eq, lt, notInArray } from 'drizzle-orm'
 import { PLAN_VERSIONS_KEPT } from '@learning-hub/core/exam-prep'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { withTransaction } from '../transaction'
 import { prepPlanVersions, type PrepPlanVersionRow } from '../schema'
 

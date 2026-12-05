@@ -1,4 +1,4 @@
-import type { LearnerProfile } from '@learning-hub/core'
+import type { LearnerProfile } from '@learning-hub/core/learner-profile/index'
 /**
  * Learning HUB — complete SQLite schema (Drizzle ORM).
  * Dates are ISO-8601 strings; JSON payloads use text({ mode: 'json' }).
@@ -14,28 +14,12 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 import { sql } from 'drizzle-orm'
-import type {
-  Scene,
-  AIProvider,
-  BinauralMode,
-  CardContent,
-  CardFormat,
-  Confidence,
-  DebateTurn,
-  FrictionTrigger,
-  HandsFreeGradeEvent,
-  HighlightTriage,
-  IdeaLinkType,
-  IdeaStage,
-  NoteLinkType,
-  PARStatus,
-  QuestItem,
-  SourceKind,
-  SpatialLocus,
-  SyncMode,
-  TmrEarcon,
-  XPSource,
-} from '@learning-hub/core'
+import type { Scene } from '@learning-hub/core/ambient/scene'
+import type { AIProvider, CardContent, CardFormat, Confidence, FrictionTrigger, HighlightTriage, IdeaLinkType, IdeaStage, NoteLinkType, PARStatus, QuestItem, SourceKind, XPSource } from '@learning-hub/core/types'
+import type { BinauralMode, HandsFreeGradeEvent, TmrEarcon } from '@learning-hub/core/circadian/index'
+import type { DebateTurn } from '@learning-hub/core/dialectic/index'
+import type { SpatialLocus } from '@learning-hub/core/spatial/types'
+import type { SyncMode } from '@learning-hub/core/local-sync/settings'
 import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
 import type { MergeRecord } from '@learning-hub/core/capture/organize-merge'
 import type { RememberedColumn } from '@learning-hub/core/databases/import-mapping-memory'

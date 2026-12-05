@@ -19,7 +19,7 @@ import {
   type GradingRole,
   type RegradeError,
 } from '@learning-hub/core/grading'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   assignments,
   feedback,

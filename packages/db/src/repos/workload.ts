@@ -9,8 +9,8 @@
  * row). All shifting is `withTransaction` (Hard Rule #6).
  */
 import { and, eq } from 'drizzle-orm'
-import type { WorkloadCardItem } from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import type { WorkloadCardItem } from '@learning-hub/core/workload'
+import { getDb, type LearningHubDB } from '../client'
 import { cards } from '../schema'
 import { withTransaction } from '../transaction'
 

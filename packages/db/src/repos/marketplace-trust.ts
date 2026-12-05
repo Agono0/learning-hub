@@ -7,7 +7,7 @@
  * reviewer and time, and an action is never edited after the fact.
  */
 import { and, asc, count, eq } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   libraryActions,
   libraryReports,

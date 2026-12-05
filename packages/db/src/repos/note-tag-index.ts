@@ -1,7 +1,7 @@
 import { asc, eq } from 'drizzle-orm'
 import { defaultRegistry, exportMarkdown, toBlockMap } from '@learning-hub/core/blocks/index'
 import { noteTags } from '@learning-hub/core/note-system/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { noteTagIndex, workspacePages } from '../schema'
 import { readPageBlocks } from './blocks'
 

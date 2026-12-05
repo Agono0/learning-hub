@@ -10,13 +10,7 @@
  *
  * Read-only for cards, schedules and reviews.
  */
-import {
-  dismissRifCard,
-  planBalancedSession,
-  restoreRifCard,
-  runRifAudit,
-  saveRifAudit,
-} from '@learning-hub/db'
+import { dismissRifCard, planBalancedSession, restoreRifCard, runRifAudit, saveRifAudit } from '@learning-hub/db/repos/retrieval-forgetting'
 import type { RegisteredCommand } from './registry'
 
 const USAGE =

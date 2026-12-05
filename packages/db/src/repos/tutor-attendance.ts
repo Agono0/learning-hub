@@ -28,7 +28,7 @@ import {
   type Outcome,
   type Side,
 } from '@learning-hub/core/tutoring'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import {
   tutorRequestCounters,
   tutorRequests,

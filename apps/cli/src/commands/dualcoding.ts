@@ -15,7 +15,7 @@
  */
 
 import { type RegisteredCommand } from './registry'
-import { analyzeDualCoding, type DualCodingAnalysis } from '@learning-hub/core'
+import { analyzeDualCoding, type DualCodingAnalysis } from '@learning-hub/core/dualcoding/index'
 
 /**
  * Value of `--flag <value>`. A missing value, or a value that is itself a flag,

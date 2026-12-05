@@ -4,7 +4,7 @@
  */
 import { and, desc, eq, lt } from 'drizzle-orm'
 import type { TemplateVariable } from '@learning-hub/core/templates/variables'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { pageTemplates, pageTemplateVersions } from '../schema'
 import { withTransaction } from '../transaction'
 

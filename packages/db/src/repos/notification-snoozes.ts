@@ -6,8 +6,9 @@
  * before a row is written.
  */
 import { and, asc, eq, isNull, lte } from 'drizzle-orm'
-import { canSnooze, NOTIFICATION_CHANNEL_IDS, type NotificationChannelId } from '@learning-hub/core'
-import { getDb, type LearningHubDB } from '../index'
+import { canSnooze } from '@learning-hub/core/notification-center/gate'
+import { NOTIFICATION_CHANNEL_IDS, type NotificationChannelId } from '@learning-hub/core/notification-center/index'
+import { getDb, type LearningHubDB } from '../client'
 import { notificationSnoozes } from '../schema'
 
 type Opts = { db?: LearningHubDB }

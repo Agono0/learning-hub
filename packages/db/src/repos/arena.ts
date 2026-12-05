@@ -12,7 +12,7 @@
  */
 import { and, desc, eq, sql } from 'drizzle-orm'
 import { arenaRuns, arenaSessions } from '../schema'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { withTransaction, type Transaction } from '../transaction'
 
 export interface ArenaRunRecord {

@@ -3,7 +3,7 @@
  * expiry live in `@learning-hub/core/pages/guests`; this file stores them.
  */
 import { and, asc, eq, isNull } from 'drizzle-orm'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { guestPageAccess, pageGuests } from '../schema'
 
 export type GuestLevelRow = 'view' | 'comment' | 'edit'

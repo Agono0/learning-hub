@@ -22,7 +22,7 @@ import {
   type ImportUndoMode,
   type ImportUndoPlan,
 } from '@learning-hub/core/capture/import-undo'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { cards, decks, revlog } from '../schema'
 import { computeRecordNaturalKey } from '../sync'
 import { recordDeletionTombstone } from './sync-meta'

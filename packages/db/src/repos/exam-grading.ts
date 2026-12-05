@@ -23,7 +23,7 @@ import {
   regradeNote,
   validateOverride,
 } from '@learning-hub/core/exam-sim'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { examAttemptLog, examAttempts, examResultVersions, examScoreOverrides } from '../schema'
 

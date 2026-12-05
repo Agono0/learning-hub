@@ -24,7 +24,7 @@ import {
   deliveryKey,
   type HubEnvelope,
 } from '@learning-hub/core/webhooks'
-import { getDb, type LearningHubDB } from './index'
+import { getDb, type LearningHubDB } from './client'
 import * as hooks from './repos/webhooks'
 
 export interface SendResult {

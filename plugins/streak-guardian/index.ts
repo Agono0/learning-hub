@@ -5,7 +5,7 @@
  * the M18 event engine) and contributes a `streak` CLI command so the
  * terminal can check the state the plugin saw.
  */
-import { definePlugin } from '@learning-hub/core'
+import { definePlugin } from '@learning-hub/core/plugin'
 
 let breaksSeen = 0
 

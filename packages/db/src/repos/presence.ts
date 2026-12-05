@@ -10,7 +10,7 @@ import {
   visiblePresence,
   type PresenceEntry,
 } from '@learning-hub/core/online/presence'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { presenceBeats } from '../schema'
 
 export interface PresenceView {

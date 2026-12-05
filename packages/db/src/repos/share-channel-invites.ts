@@ -7,9 +7,9 @@
  * invite links.
  */
 import { and, desc, eq, isNull } from 'drizzle-orm'
-import { hashInviteToken, isInviteTokenFormat } from '@learning-hub/core'
+import { hashInviteToken, isInviteTokenFormat } from '@learning-hub/core/share-channels/invites'
 
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { shareChannelInvites } from '../schema'
 
 export interface ChannelInviteRow {

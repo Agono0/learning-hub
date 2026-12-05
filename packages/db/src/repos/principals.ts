@@ -32,7 +32,7 @@ import {
   type PrincipalGrant,
   type PrincipalState,
 } from '@learning-hub/core/workspace'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { pageShareGrants, workspaceAuditLog, workspaceInvites, workspaceMembers } from '../schema'
 import { EmailTakenError, HandleTakenError, MergeRefusedError } from './principal-errors'

@@ -10,7 +10,7 @@ import {
   dbAssert,
   type DatabaseView,
 } from '@learning-hub/core/databases/index'
-import { getDb, type LearningHubDB } from '../index'
+import { getDb, type LearningHubDB } from '../client'
 import { mutateStoredDatabase } from './databases'
 export type StoredViewAction =
   | { action: 'add'; name: string; layout: DatabaseView['layout']; groupBy?: string }
