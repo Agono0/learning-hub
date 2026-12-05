@@ -438,6 +438,51 @@ export interface MockQuestion {
   points: number
 }
 
+/** A question as the exam-taker may see it: no grading keys at all. */
+export type PublicMockQuestion = Omit<MockQuestion, 'answers' | 'correctIndex'>
+
+/** A mock exam safe to hand to the browser. */
+export interface PublicMockExam extends Omit<MockExam, 'questions'> {
+  questions: PublicMockQuestion[]
+}
+
+/**
+ * Strip the grading keys from a paper before it leaves the server.
+ *
+ * The keys used to ride along with the questions and the page graded from them, which made the
+ * browser the authority on the score. Nothing on the client needs them: the taker sends the answer
+ * they gave and the server rebuilds the question from the stored card with `gradeMockAnswer`.
+ */
+export function publicMockExam(exam: MockExam): PublicMockExam {
+  return {
+    ...exam,
+    questions: exam.questions.map((question) => {
+      const copy = { ...question } as MockQuestion & { answers?: string[]; correctIndex?: number }
+      delete copy.answers
+      delete copy.correctIndex
+      return copy as PublicMockQuestion
+    }),
+  }
+}
+
+/**
+ * Score one answer against the stored card, by the same rule the paper was built with: a choice
+ * question accepts the option's letter or its text, everything else accepts any listed answer.
+ */
+export function gradeMockAnswer(card: MockCard, answer: string, formatMatch = true): boolean {
+  const question = questionFromCard(card, formatMatch)
+  if (!question) return false
+  const given = answer.trim().toLowerCase()
+  if (!given) return false
+  if (question.options && question.correctIndex !== undefined) {
+    return (
+      String.fromCharCode(97 + question.correctIndex) === given ||
+      (question.options[question.correctIndex] ?? '').toLowerCase() === given
+    )
+  }
+  return question.answers.some((a) => a.toLowerCase() === given)
+}
+
 /** A complete mock exam: timed questions, points and format-match flag. */
 export interface MockExam {
   title: string
