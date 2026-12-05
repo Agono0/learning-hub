@@ -16,6 +16,8 @@ export const DATABASE_LIMITS = {
   queryLimit: 1000,
   /** Sort clauses per view (DBS-130 rule 2). */
   sorts: 8,
+  /** Aggregate chips a grouped view may show per group (DBS-147 rule 5). */
+  groupAggregates: 6,
   /** Relations a row may point at through one property. */
   relations: 1000,
   /** Validation rules one property may carry (DBS-466). */
@@ -320,6 +322,8 @@ export interface ViewConfig {
   groupBy: string | null
   /** Bucket granularity when the group property is a date (DBS-142). Defaults to day. */
   groupDateMode?: DateGroupMode
+  /** Per-property aggregations shown in group headers, capped at 6 (DBS-147 rule 5). */
+  groupAggregates?: { propertyId: string; aggregation: RollupAggregation }[]
   showNewProperties: boolean
   /** Place empty cells first instead of last in every sort (DBS-138 rule 4). */
   emptiesFirst?: boolean
