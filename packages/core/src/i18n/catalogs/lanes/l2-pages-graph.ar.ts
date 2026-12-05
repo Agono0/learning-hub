@@ -183,6 +183,9 @@ export const ar: Record<string, string> = {
   'search.error.unknown-operator-value': 'ليست قيمة يعرفها هذا المعامل.',
   'search.filters.applied': 'المرشحات',
   'search.filters.unsupported': 'لم يطبقها هذا الفهرس بعد: {list}.',
+  'search.page.title': 'ابحث في كل شيء',
+  'search.page.subtitle':
+    'بحث نصي كامل في 17 سطحًا معرفيًا إضافة إلى مهامك — الملاحظات والبطاقات والدروس والمفكرة والاقتباسات والقراءة وخرائط الذهن واللوحات وقصور الذاكرة والأهداف والعادات والالتقاطات ومحادثات المعلّم.',
   'search.help.title': 'معاملات البحث',
   'search.help.supported': 'المرشحات العاملة الآن: {list}',
   'search.help.syntax':
