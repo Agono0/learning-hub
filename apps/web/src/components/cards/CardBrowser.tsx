@@ -765,14 +765,16 @@ export function CardBrowser() {
         <button
           className="btn-ghost"
           disabled={offset === 0}
-          onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+          onClick={() => setOffset(Math.max(0, offset - pageSize))}
         >
           ‹
         </button>
         <button
           className="btn-ghost"
-          disabled={(page.data?.total ?? 0) <= offset + PAGE_SIZE}
-          onClick={() => setOffset(offset + PAGE_SIZE)}
+          // The step is the page size the person asked for, not the default: a page of 10 that
+          // stepped by 50 skipped four pages of rows (issue #2341).
+          disabled={(page.data?.total ?? 0) <= offset + pageSize}
+          onClick={() => setOffset(offset + pageSize)}
         >
           ›
         </button>
