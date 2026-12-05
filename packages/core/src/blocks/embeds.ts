@@ -2,77 +2,12 @@
  * Embed block rules (BLK-053.1, BLK-053.2, BLK-267).
  *
  * An embed is a carrier line `<!--lh:block {"type":"embed","props":{"url":...,"provider":...}}-->url`.
- * Only hosts in `EMBED_PROVIDERS` embed; any other address stays a bookmark card. The provider list
- * is data: URL patterns, the address the iframe loads and the minimum `sandbox` tokens it needs.
- * Nothing here touches the DOM, so the editor, the public reader and print share one rule.
+ * Only hosts on the provider list embed; any other address stays a bookmark card. The list is
+ * `embeds/hosts.ts` (KNW-350), the single source for what may be framed, so the settings panel,
+ * the editor, the public reader and the CSP data all read one answer. Nothing here touches the DOM.
  */
 
-export interface EmbedProvider {
-  id: string
-  /** Hosts, lower case, without `www.`. A subdomain of a listed host does not match. */
-  hosts: readonly string[]
-  /** Builds the iframe address from a parsed page address, or null when the path is not embeddable. */
-  build: (u: URL) => string | null
-  /** The smallest `sandbox` token list the provider's player needs. Never `allow-top-navigation`. */
-  sandbox: readonly string[]
-  /** Width over height. */
-  aspect: number
-}
-
-const SAFE_ID = /^[A-Za-z0-9_-]{3,64}$/
-
-export const EMBED_PROVIDERS: readonly EmbedProvider[] = [
-  {
-    id: 'youtube',
-    hosts: ['youtube.com', 'm.youtube.com', 'youtu.be'],
-    build: (u) => {
-      const id = u.hostname === 'youtu.be' ? u.pathname.slice(1) : (u.searchParams.get('v') ?? '')
-      return SAFE_ID.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null
-    },
-    sandbox: ['allow-scripts', 'allow-same-origin', 'allow-presentation'],
-    aspect: 16 / 9,
-  },
-  {
-    id: 'vimeo',
-    hosts: ['vimeo.com'],
-    build: (u) => {
-      const id = u.pathname.split('/').filter(Boolean)[0] ?? ''
-      return /^\d{3,12}$/.test(id) ? `https://player.vimeo.com/video/${id}` : null
-    },
-    sandbox: ['allow-scripts', 'allow-same-origin', 'allow-presentation'],
-    aspect: 16 / 9,
-  },
-  {
-    id: 'google-drive',
-    hosts: ['drive.google.com'],
-    build: (u) => {
-      const m = /^\/file\/d\/([A-Za-z0-9_-]{10,80})(?:\/|$)/.exec(u.pathname)
-      return m ? `https://drive.google.com/file/d/${m[1]}/preview` : null
-    },
-    sandbox: ['allow-scripts', 'allow-same-origin'],
-    aspect: 4 / 3,
-  },
-  {
-    id: 'figma',
-    hosts: ['figma.com'],
-    build: (u) =>
-      /^\/(file|design|proto|board)\//.test(u.pathname)
-        ? `https://www.figma.com/embed?embed_host=learning-hub&url=${encodeURIComponent(u.href)}`
-        : null,
-    sandbox: ['allow-scripts', 'allow-same-origin'],
-    aspect: 16 / 10,
-  },
-  {
-    id: 'spotify',
-    hosts: ['open.spotify.com'],
-    build: (u) => {
-      const m = /^\/(track|album|playlist|episode|show)\/([A-Za-z0-9]{10,32})$/.exec(u.pathname)
-      return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}` : null
-    },
-    sandbox: ['allow-scripts', 'allow-same-origin'],
-    aspect: 3 / 1,
-  },
-]
+import { EMBED_PROVIDERS, decideEmbed, frameOrigins } from '../embeds/hosts'
 
 export interface EmbedTarget {
   provider: string
@@ -93,32 +28,28 @@ function parseHttp(raw: string): URL | null {
   }
 }
 
-/** Resolve an address to an embed, or null when the host is not allowlisted or the path is not embeddable. */
+/**
+ * Resolve an address to an embed, or null when the host is not on the provider list or the path
+ * has no usable id. The list is `embeds/hosts.ts` (KNW-350), the one place that decides what may
+ * be framed: https only, strict per-provider ids, no credentials in the address.
+ */
 export function resolveEmbed(raw: string): EmbedTarget | null {
   const u = parseHttp(raw)
   if (!u || u.username || u.password) return null
-  const host = u.hostname.toLowerCase().replace(/^www\./, '')
-  const provider = EMBED_PROVIDERS.find((p) => p.hosts.includes(host))
-  if (!provider) return null
-  const src = provider.build(u)
-  if (!src) return null
+  const decision = decideEmbed({ url: u.href })
+  if (decision.kind !== 'frame') return null
+  const provider = EMBED_PROVIDERS.find((p) => p.id === decision.providerId)!
   return {
     provider: provider.id,
     url: u.href,
-    src,
-    sandbox: provider.sandbox.join(' '),
+    src: decision.src,
+    sandbox: decision.sandbox.join(' '),
     aspect: provider.aspect,
   }
 }
 
-/** Origins an iframe may load from. The CSP `frame-src` directive is built from this one list. */
-export const EMBED_FRAME_ORIGINS: readonly string[] = [
-  'https://drive.google.com',
-  'https://open.spotify.com',
-  'https://player.vimeo.com',
-  'https://www.figma.com',
-  'https://www.youtube-nocookie.com',
-]
+/** Origins a frame may load from. The CSP `frame-src` directive is built from this one list. */
+export const EMBED_FRAME_ORIGINS: readonly string[] = frameOrigins()
 
 export const EMBED_FRAME_SRC_DIRECTIVE = `frame-src ${EMBED_FRAME_ORIGINS.join(' ')}`
 
