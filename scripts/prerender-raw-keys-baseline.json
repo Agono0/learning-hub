@@ -1,6 +1,6 @@
 {
   "note": "Lane keys the prerendered HTML still carries. One-way ratchet: it may only go down. Lower it in the same PR that fixes a surface, and delete this file when it reaches zero.",
-  "occurrences": 152,
-  "keys": 150,
+  "occurrences": 136,
+  "keys": 134,
   "pages": 292
 }
