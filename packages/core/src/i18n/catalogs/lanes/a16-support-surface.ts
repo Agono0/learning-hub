@@ -172,4 +172,6 @@ export const en: Record<string, string> = {
   'support.checklist.quota.1': 'point at the storage settings',
   'support.checklist.no_key_no_code.0': 'state plainly that the contents cannot be recovered',
   'support.checklist.no_key_no_code.1': 'offer the reset',
+  'shell.nav.terms': 'Glossary',
+  'shell.nav.backup-safety': 'Pre-restore copies',
 }

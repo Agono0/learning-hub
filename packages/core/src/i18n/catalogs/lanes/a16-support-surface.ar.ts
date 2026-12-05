@@ -154,4 +154,6 @@ export const ar: Record<string, string> = {
   'support.checklist.quota.1': 'أشر إلى إعدادات التخزين',
   'support.checklist.no_key_no_code.0': 'قل بوضوح إن المحتوى لا يمكن استعادته',
   'support.checklist.no_key_no_code.1': 'اعرض إعادة الضبط',
+  'shell.nav.terms': 'قاموس المصطلحات',
+  'shell.nav.backup-safety': 'نسخ ما قبل الاستعادة',
 }
