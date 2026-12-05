@@ -256,6 +256,13 @@ const SWEPT = [
   'planner.day.energyNeeds',
   'planner.day.energyUnplaced',
   'planner.day.windowDeferred',
+  'template.multi.count',
+  'template.nav.deleteBreaks',
+  'template.pack.summary',
+  'template.readiness.blocked',
+  'template.release.more',
+  'template.save.too-large',
+  'template.transfer.copied',
 ]
 
 const arabic = (key: string): string => {
@@ -403,5 +410,52 @@ describe('swept Arabic count messages', () => {
     expect(say('planner.day.windowDeferred', 2)).toBe('انتقل عنصران إلى 7')
     expect(say('planner.day.windowDeferred', 11)).toBe('انتقل 11 عنصرًا إلى 7')
     expect(say('planner.day.windowDeferred', 100)).toBe('انتقل 100 عنصر إلى 7')
+  })
+  it('agrees the noun in the template builder lanes', () => {
+    expect(say('template.multi.count', 0)).toBe('لم يُحدَّد أي عنصر')
+    expect(say('template.multi.count', 1)).toBe('تم تحديد عنصر واحد')
+    expect(say('template.multi.count', 2)).toBe('تم تحديد عنصرين')
+    expect(say('template.multi.count', 11)).toBe('تم تحديد 11 عنصرًا')
+    expect(say('template.multi.count', 100)).toBe('تم تحديد 100 عنصر')
+    expect(say('template.readiness.blocked', 0)).toBe('لا مشكلات تمنع النشر.')
+    expect(say('template.readiness.blocked', 1)).toBe(
+      'مشكلة واحدة تمنع النشر. اختر واحدة لإصلاحها.',
+    )
+    expect(say('template.readiness.blocked', 2)).toBe(
+      'مشكلتان تمنعان النشر. اختر واحدة لإصلاحها.',
+    )
+    expect(say('template.readiness.blocked', 11)).toBe(
+      '11 مشكلةً تمنع النشر. اختر واحدة لإصلاحها.',
+    )
+    expect(say('template.readiness.blocked', 100)).toBe(
+      '100 مشكلة تمنع النشر. اختر واحدة لإصلاحها.',
+    )
+    expect(say('template.nav.deleteBreaks', 0)).toBe('هذا الحذف لا يؤثر على أي ربط:')
+    expect(say('template.nav.deleteBreaks', 1)).toBe('هذا الحذف يؤثر على ربط واحد:')
+    expect(say('template.nav.deleteBreaks', 2)).toBe('هذا الحذف يؤثر على رابطين:')
+    expect(say('template.nav.deleteBreaks', 11)).toBe('هذا الحذف يؤثر على 11 ربطًا:')
+    expect(say('template.nav.deleteBreaks', 100)).toBe('هذا الحذف يؤثر على 100 ربط:')
+    expect(say('template.transfer.copied', 0)).toBe('لم يُنسخ أي عنصر.')
+    expect(say('template.transfer.copied', 1)).toBe('تم نسخ عنصر واحد.')
+    expect(say('template.transfer.copied', 2)).toBe('تم نسخ عنصران.')
+    expect(say('template.transfer.copied', 11)).toBe('تم نسخ 11 عنصرًا.')
+    expect(say('template.transfer.copied', 100)).toBe('تم نسخ 100 عنصر.')
+    expect(say('template.release.more', 0)).toBe('ولا مزيد')
+    expect(say('template.release.more', 1)).toBe('وقالب آخر')
+    expect(say('template.release.more', 2)).toBe('وقالبان آخران')
+    expect(say('template.release.more', 11)).toBe('و11 قالبًا آخر')
+    expect(say('template.release.more', 100)).toBe('و100 قالب آخر')
+    expect(say('template.save.too-large', 0)).toBe('لا صفحات تحت هذه الصفحة، أكثر من 7 وهي حد القالب.')
+    expect(say('template.save.too-large', 2)).toBe('تحت هذه الصفحة صفحتان، أكثر من 7 وهي حد القالب.')
+    expect(say('template.save.too-large', 11)).toBe(
+      'تحت هذه الصفحة 11 صفحةً، أكثر من 7 وهي حد القالب.',
+    )
+    expect(say('template.save.too-large', 100)).toBe(
+      'تحت هذه الصفحة 100 صفحة، أكثر من 7 وهي حد القالب.',
+    )
+    expect(say('template.pack.summary', 0)).toBe('7، لا قوالب، 7')
+    expect(say('template.pack.summary', 2)).toBe('7، قالبان، 7')
+    expect(say('template.pack.summary', 11)).toBe('7، 11 قالبًا، 7')
+    expect(say('template.pack.summary', 100)).toBe('7، 100 قالب، 7')
   })
 })
