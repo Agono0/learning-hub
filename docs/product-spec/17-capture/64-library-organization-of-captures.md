@@ -1,5 +1,7 @@
 # 17.64 Organizing captures after filing
 
+**Status:** reachable - `packages/db/src/sync.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover folders, tags and views used to keep filed captures tidy. Core capture is 17.1 to 17.16.
 
 ### LBR-001 Tags with hierarchy

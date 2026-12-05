@@ -33,7 +33,7 @@ import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAccess } from '@/lib/use-access'
-import { apiGet, apiSend } from '@/lib/transport'
+import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 import './shared-lane-catalogs'
@@ -66,12 +66,6 @@ function apiFailureStatus(err: unknown): number | null {
   if (typeof err !== 'object' || err === null) return null
   const status = (err as { status?: unknown }).status
   return typeof status === 'number' ? status : null
-}
-
-function apiFailureCode(err: unknown): string | null {
-  if (typeof err !== 'object' || err === null) return null
-  const code = (err as { code?: unknown }).code
-  return typeof code === 'string' ? code : null
 }
 
 export function WorkspacePrincipalsStudio() {
@@ -155,7 +149,8 @@ export function WorkspacePrincipalsStudio() {
   // Managing members is a capability, not a rank. `grantableRoles` filters by rank and hands a viewer
   // its own role back, so it cannot answer this; the write is refused for any role without
   // `members.remove`, and the controls follow the same answer.
-  const canWrite = canManage && actorRole !== null && roleCan({ baseRole: actorRole }, 'members.remove')
+  const canWrite =
+    canManage && actorRole !== null && roleCan({ baseRole: actorRole }, 'members.remove')
 
   const load = useCallback(async () => {
     if (!workspaceId) return
@@ -186,28 +181,37 @@ export function WorkspacePrincipalsStudio() {
   }
 
   /**
-   * The line a failed write shows. A 401 or a 403 is a permission answer and gets the sentence for
-   * it; anything else keeps the action's own "try again" line instead of claiming a role problem,
-   * which is what every failure used to say.
+   * What to say when a write comes back refused. A 400 on these routes is the body schema
+   * rejecting the request, which is not an authority refusal: telling an owner "you can grant up
+   * to editor" because their request was malformed says they lack authority they have. Only a 403
+   * is the authority answer; anything else says something neutral rather than something confident
+   * and wrong.
    */
-  const failureLine = (err: unknown, fallback: string): string => {
-    const status = apiFailureStatus(err)
-    if (status !== 401 && status !== 403) return fallback
-    const code = apiFailureCode(err)
-    return code === 'capability_missing'
-      ? t('principals.refused.capability')
-      : t('principals.refused.ownerOnly')
+  const writeFailureNotice = (error: unknown): string => {
+    if (error instanceof HubApiError) {
+      if (error.status === 400) return t('principals.write.rejected')
+      if (error.status === 403) {
+        return actorRole
+          ? t('principals.ceiling', { role: actorRole })
+          : t('principals.role.readOnly')
+      }
+    }
+    return t('principals.write.failed')
   }
 
   const changeRole = async (memberId: string, role: string) => {
     if (refuseIfNarrowed()) return
     setNotice(null)
     try {
-      await apiSend('/api/admin/members/role', 'POST', { workspaceId, memberId, newRole: role })
+      await apiSend('/api/admin/members/role', 'POST', {
+        workspaceId,
+        memberId,
+        newRole: role,
+      })
       setNotice(t('principals.role.saved', { role }))
       await load()
-    } catch (err) {
-      setNotice(failureLine(err, t('principals.role.failed')))
+    } catch (error) {
+      setNotice(writeFailureNotice(error))
     }
   }
 
@@ -223,8 +227,8 @@ export function WorkspacePrincipalsStudio() {
         await apiSend('/api/workspace/principals/restore', 'POST', { workspaceId, memberId })
       }
       await load()
-    } catch (err) {
-      setNotice(failureLine(err, t('principals.state.failed')))
+    } catch (error) {
+      setNotice(writeFailureNotice(error))
     }
   }
 
@@ -246,8 +250,8 @@ export function WorkspacePrincipalsStudio() {
       setReassignTo('')
       setNotice(t('principals.remove.done'))
       await load()
-    } catch (err) {
-      setNotice(failureLine(err, t('principals.remove.failed')))
+    } catch (error) {
+      setNotice(writeFailureNotice(error))
     }
   }
 

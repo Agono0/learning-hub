@@ -1,5 +1,7 @@
 # 19.48 Task projects
 
+**Status:** reachable - `packages/core/src/tasks/projects.ts` exists and the import graph reaches it; `packages/core/tests/tasks-projects.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Grounded in `packages/core/src/tasks/projects.ts` (189 lines, fully read): a pure model for task projects with id, title (200), notes (10000), backlog flag, color (40), archive time and created and updated times; `createProject`, `updateProject`, `archiveProject`, `restoreProject` (both idempotent), `duplicateProject` (refuses archived projects, adds a copy suffix), `activeProjects` (backlog last, then oldest first), `archivedProjects` (newest archived first) and `validateProject` (blank title is an error, two advisory warnings). The code copies no tasks and says nothing about the tasks of an archived project.
 
 ### PLN-463 The task project model

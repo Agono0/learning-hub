@@ -1,5 +1,7 @@
 # 18.55 Ink zones and regions
 
+**Status:** reachable - `apps/web/src/ui/InkPad.tsx` exists and the import graph reaches it; `packages/core/tests/search.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover ink regions: pages split into zones for writing, diagrams and text. Core reading is 18.4.
 
 ### ZNE-001 Region marking on ink pages

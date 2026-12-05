@@ -1,5 +1,7 @@
 # 27.103 An assistant asked to read a vault item
 
+**Status:** reachable - `packages/core/src/ai/transport.ts` exists and the import graph reaches it; `packages/core/tests/ai-transport.test.ts` imports it; not driven in a browser.
+
 An assistant that reads text would see a secret in plain form. These entries say when that is allowed.
 
 ### ENC-1020 The assistant sees nothing from the vault by default

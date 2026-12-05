@@ -46,7 +46,13 @@ const apiGet = vi.fn((url: string) => {
   if (url.startsWith('/api/billing/summary'))
     return Promise.resolve({ seats: { used: 2, limit: 25 } })
   if (url.startsWith('/api/me/access'))
-    return Promise.resolve({ role: 'admin', revision: 1, canRead: true, canWrite: true, readOnly: false })
+    return Promise.resolve({
+      role: 'admin',
+      revision: 1,
+      canRead: true,
+      canWrite: true,
+      readOnly: false,
+    })
   return Promise.resolve({})
 })
 const apiSend = vi.fn((_path: string, _method: string, _body?: unknown) => Promise.resolve({}))
@@ -112,7 +118,11 @@ describe('the members panel writes', () => {
 
   it('prints the plan cap instead of a constant', async () => {
     render(<WorkspacePrincipalsStudio />)
-    await waitFor(() => expect(screen.getByText(new RegExp(t('principals.usage', { used: 2, cap: 25 })))).toBeTruthy())
+    await waitFor(() =>
+      expect(
+        screen.getByText(new RegExp(t('principals.usage', { used: 2, cap: 25 }))),
+      ).toBeTruthy(),
+    )
   })
 
   it('says who can manage members rather than offering a retry when the workspace list is refused', async () => {

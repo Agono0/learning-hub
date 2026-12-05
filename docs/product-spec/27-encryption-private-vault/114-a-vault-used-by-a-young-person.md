@@ -1,5 +1,7 @@
 # 27.114 A vault used by a young person
 
+**Status:** reachable - `packages/core/src/sync-crypto.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
+
 A young person may use the app with an adult nearby. These entries say how the vault works without taking over their secrets.
 
 ### ENC-1108 A young person owns their vault

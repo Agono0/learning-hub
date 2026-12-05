@@ -1,5 +1,7 @@
 # 07.237 Design marketplace: an item whose publisher marks it as no longer maintained
 
+**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
+
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. An item a publisher withdraws is MKT-9900, an item's own version is MKT-11000, and the plugin surface is `packages/core/src/plugin.ts`.
 
 ### MKT-23700 An item whose publisher marks it as no longer maintained
