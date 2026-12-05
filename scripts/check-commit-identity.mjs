@@ -26,6 +26,9 @@
  * that commits without hooks, and by a clone where husky was never installed - and this repo has no
  * CI to catch what the hook misses.
  *
+ * In range mode it also refuses a merge commit: merges into main are squash-only, and a merge commit
+ * is how a branch's identities reach main unsquashed.
+ *
  * Exit 0 when every identity matches. Exit 1 otherwise, printing what git would write, what is
  * required, which source set it, and the command that fixes that source. There is no off switch:
  * an identity this repo does not use is refused whatever the environment says.
@@ -156,6 +159,23 @@ export function commitsWithWrongIdentity(range, cwd = process.cwd()) {
     .filter((commit) => identityProblem(commit.author) || identityProblem(commit.committer))
 }
 
+/**
+ * Every merge commit in `range` (a commit with two or more parents), or null when the range cannot
+ * be read. A merge commit is how a branch's own commit identities reach main without being
+ * squashed, so a range that holds one is refused whatever identity the merge itself carries.
+ */
+export function mergeCommitsIn(range, cwd = process.cwd()) {
+  const out = git(['log', '--merges', '--format=%H%x09%an%x09%ae', range, '--'], cwd)
+  if (out === null) return null
+  return out
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => {
+      const [sha, name, email] = line.split('\t')
+      return { sha, name, email }
+    })
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const rangeFlag = process.argv.indexOf('--range')
   if (rangeFlag >= 0) {
@@ -165,28 +185,41 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       process.exit(1)
     }
     const wrong = commitsWithWrongIdentity(range)
-    if (wrong === null) {
+    const merges = mergeCommitsIn(range)
+    if (wrong === null || merges === null) {
       console.error(
         `commit identity: cannot read the commits in ${range}. Fetch first (git fetch origin main), then retry.`,
       )
       process.exit(1)
     }
-    if (wrong.length === 0) {
+    if (wrong.length === 0 && merges.length === 0) {
       console.log(
-        `commit identity: every commit in ${range} carries ${REQUIRED.name} <${REQUIRED.email}>`,
+        `commit identity: every commit in ${range} carries ${REQUIRED.name} <${REQUIRED.email}> and none is a merge commit`,
       )
       process.exit(0)
     }
-    console.error(
-      [
+    const report = []
+    if (wrong.length > 0) {
+      report.push(
         `commit identity: ${wrong.length} commit(s) in ${range} carry an identity that is not ${REQUIRED.name} <${REQUIRED.email}>:`,
         ...wrong.map(
           (commit) =>
-            `  ${commit.sha.slice(0, 8)} author "${commit.author.name} <${commit.author.email}>", committer "${commit.committer.name} <${commit.committer.email}>"`,
+            `  ${commit.sha.slice(0, 8)} author "${commit.author.name} <${commit.author.email}>", committer "${commit.committer.name} <${commit.committer.email}>", expected "${REQUIRED.name} <${REQUIRED.email}>" on both`,
         ),
         'These are already in the branch. Correcting them rewrites pushed history, so this check reports them and does not decide for you; the rule from here is one identity.',
-      ].join('\n'),
-    )
+      )
+    }
+    if (merges.length > 0) {
+      report.push(
+        `commit identity: ${merges.length} merge commit(s) in ${range}. Merges into main are squash-only, and a merge commit carries its branch's identities into main unsquashed:`,
+        ...merges.map(
+          (commit) =>
+            `  ${commit.sha.slice(0, 8)} merge commit by "${commit.name} <${commit.email}>"`,
+        ),
+        'Squash the branch instead of merging it. This check does not rewrite anything.',
+      )
+    }
+    console.error(report.join('\n'))
     process.exit(1)
   }
 

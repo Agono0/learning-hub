@@ -88,7 +88,8 @@ test('identitySource names only the variables that are set', () => {
 test('passes a clone that carries the repo identity', () => {
   const result = check(clone())
   assert.equal(result.status, 0)
-  assert.match(result.stdout, new RegExp(`${REQUIRED.name} <${REQUIRED.email}>`))
+  // The email holds a `+`, which a RegExp would read as a quantifier, so compare as text.
+  assert.ok(result.stdout.includes(`${REQUIRED.name} <${REQUIRED.email}>`))
 })
 
 test('fails a clone whose config is the phantom, and says to run git config', () => {
@@ -162,4 +163,100 @@ test('refuses a wrong identity with no environment variable able to turn it off'
   assert.match(result.stderr, /author would be "Ahmed </)
   assert.doesNotMatch(result.stderr, /LH_ALLOW_ANY_IDENTITY/)
   assert.doesNotMatch(result.stdout, /skipped/)
+})
+
+/** Commit an empty change under exactly this author and committer pair. */
+function commitAs(dir, name, email, message) {
+  execFileSync('git', ['commit', '-q', '--allow-empty', '-m', message], {
+    cwd: dir,
+    env: {
+      ...process.env,
+      GIT_AUTHOR_NAME: name,
+      GIT_AUTHOR_EMAIL: email,
+      GIT_COMMITTER_NAME: name,
+      GIT_COMMITTER_EMAIL: email,
+    },
+  })
+}
+
+const head = (dir) =>
+  execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim()
+
+test('fails the owner noreply email under a sandbox name, so the address alone proves nothing', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const base = head(dir)
+  commitAs(dir, 'Instinct Agent', REQUIRED.email, 'right email, sandbox name')
+  const result = check(dir, {}, ['--range', `${base}..HEAD`])
+  assert.equal(result.status, 1)
+  assert.match(
+    result.stderr,
+    /author "Instinct Agent <100796146\+Agono0@users\.noreply\.github\.com>"/,
+  )
+  assert.match(result.stderr, new RegExp(`expected "${REQUIRED.name} <`))
+})
+
+test('fails a placeholder email under the owner name', () => {
+  for (const email of [
+    'agent@instinct.com',
+    'agent@instinct.local',
+    'agent@local',
+    'noreply@instinct.invalid',
+  ]) {
+    const dir = clone()
+    commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+    const base = head(dir)
+    commitAs(dir, REQUIRED.name, email, 'owner name, placeholder email')
+    const result = check(dir, {}, ['--range', `${base}..HEAD`])
+    assert.equal(result.status, 1, email)
+    assert.match(result.stderr, new RegExp(`${REQUIRED.name} <${email.replace(/\./g, '\\.')}>`))
+  }
+})
+
+test('fails the old Agono-TOKENMAXXING placeholder even though it shares the noreply handle', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const base = head(dir)
+  commitAs(dir, 'Agono-TOKENMAXXING', 'Agono0@users.noreply.github.com', 'old placeholder')
+  assert.equal(check(dir, {}, ['--range', `${base}..HEAD`]).status, 1)
+})
+
+test('fails a merge commit even when every identity on it and its parents is the owner', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const base = head(dir)
+  const trunk = execFileSync('git', ['branch', '--show-current'], {
+    cwd: dir,
+    encoding: 'utf8',
+  }).trim()
+  execFileSync('git', ['checkout', '-q', '-b', 'side'], { cwd: dir })
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'side work')
+  execFileSync('git', ['checkout', '-q', trunk], { cwd: dir })
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'trunk work')
+  execFileSync('git', ['merge', '-q', '--no-ff', '-m', 'merge side', 'side'], {
+    cwd: dir,
+    env: {
+      ...process.env,
+      GIT_AUTHOR_NAME: REQUIRED.name,
+      GIT_AUTHOR_EMAIL: REQUIRED.email,
+      GIT_COMMITTER_NAME: REQUIRED.name,
+      GIT_COMMITTER_EMAIL: REQUIRED.email,
+    },
+  })
+  const result = check(dir, {}, ['--range', `${base}..HEAD`])
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /1 merge commit\(s\)/)
+  assert.match(result.stderr, /squash-only/)
+  assert.doesNotMatch(result.stderr, /carry an identity that is not/)
+})
+
+test('passes a linear range of owner commits and says no merge commit is in it', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const base = head(dir)
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'one')
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'two')
+  const result = check(dir, {}, ['--range', `${base}..HEAD`])
+  assert.equal(result.status, 0)
+  assert.match(result.stdout, /none is a merge commit/)
 })
