@@ -189,6 +189,11 @@ export function WorkspacePrincipalsStudio() {
    */
   const writeFailureNotice = (error: unknown): string => {
     if (error instanceof HubApiError) {
+      // The two refusals that most often stop a team being administered, in the reader's language
+      // rather than as the server's English sentence (#2901 follow-up).
+      if (error.code === 'last_owner') return t('principals.refused.lastOwner')
+      if (error.code === 'last_admin') return t('principals.refused.lastAdmin')
+      if (error.code === 'owner_removal') return t('principals.refused.ownerRemoval')
       if (error.status === 400) return t('principals.write.rejected')
       if (error.status === 403) {
         return actorRole
