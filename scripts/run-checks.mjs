@@ -24,9 +24,15 @@
  *   node scripts/run-checks.mjs --group build    the heavy group (the static export build)
  *   node scripts/run-checks.mjs --only a,b       just those steps, by script name
  *   node scripts/run-checks.mjs --list           print the steps and exit
+ *   node scripts/run-checks.mjs --root <dir>     run the steps in another checkout of this repo
+ *   node scripts/run-checks.mjs --json <path>    also write every step's verdict as JSON
  *
  * Env: CHECK_STEP_TIMEOUT_MS (default 1200000), CHECK_LOG_DIR (full output of every step, default
- * <tmp>/check-runs). GITHUB_STEP_SUMMARY gets the table when set.
+ * <tmp>/check-runs), CHECK_JSON (same as --json). GITHUB_STEP_SUMMARY gets the table when set.
+ *
+ * --root exists so CI can get the base commit's verdict with the same step list it is judging: the
+ * runner, and therefore the list, comes from the pull request's tree, while the scripts run in the
+ * base's. --json is what scripts/static-check-verdict.mjs compares, by check name.
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -249,12 +255,15 @@ export function renderTable(results) {
 }
 
 async function main() {
-  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
   const args = process.argv.slice(2)
   const opt = (flag) => {
     const i = args.indexOf(flag)
     return i >= 0 ? args[i + 1] : undefined
   }
+  const root = opt('--root')
+    ? resolve(opt('--root'))
+    : resolve(dirname(fileURLToPath(import.meta.url)), '..')
+  const jsonPath = opt('--json') ?? process.env.CHECK_JSON
   const group = opt('--group') ?? 'members'
   if (!GROUPS[group]) {
     console.error(`unknown group ${group}; groups: ${Object.keys(GROUPS).join(', ')}`)
@@ -312,6 +321,23 @@ async function main() {
     appendFileSync(
       process.env.GITHUB_STEP_SUMMARY,
       `### Repo checks (${group})\n\n${missing.length ? `**Preflight: tools missing: ${missing.join(', ')}**\n\n` : ''}\`\`\`\n${renderTable(results)}\n\`\`\`\n`,
+    )
+  }
+  // The per-check verdicts, for the gate that compares this run with the base commit. Written even
+  // when steps are red: the reds are what the comparison is for.
+  if (jsonPath) {
+    writeFileSync(
+      resolve(jsonPath),
+      `${JSON.stringify(
+        {
+          group,
+          root,
+          missing,
+          results: results.map(({ name, state, exitCode, ms }) => ({ name, state, exitCode, ms })),
+        },
+        null,
+        2,
+      )}\n`,
     )
   }
   process.exit(bad.length || missing.length ? 1 : 0)
