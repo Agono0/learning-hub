@@ -326,6 +326,13 @@ async function shoot(browser, slug, params) {
             // long-run probe above needs three words, so "Knowledge Constellation" slipped past it
             // while it sat in English on an Arabic screen. Chrome tags only, so a stray brand name
             // inside a paragraph is not reported.
+            //
+            // KNOWN LIMIT - do not read a zero here as "this page carries no English". The pass
+            // reads a text node only when its parent is one of the chrome tags below and the node
+            // is what that element says. A label in a plain <span> beside an icon inside a mixed
+            // run is invisible to it: "Weak", the mastery chip on /constellation, reported clean on
+            // all eight studio pages while it was plainly on screen. Grep the tree for English text
+            // nodes as well; that is what catches those.
             latinShort: (() => {
               const chrome = new Set([
                 'H1',
@@ -356,7 +363,10 @@ async function shoot(browser, slug, params) {
                 const caps =
                   (/^[A-Z0-9 &'.\-]+$/.test(shown) && shown.length >= 6) ||
                   getComputedStyle(el).textTransform === 'uppercase'
-                if (!chrome.has(el.tagName) && !(caps && (el.tagName === 'DIV' || el.tagName === 'SPAN')))
+                if (
+                  !chrome.has(el.tagName) &&
+                  !(caps && (el.tagName === 'DIV' || el.tagName === 'SPAN'))
+                )
                   continue
                 out.push(`${el.tagName.toLowerCase()}: ${shown.slice(0, 48)}`)
               }
