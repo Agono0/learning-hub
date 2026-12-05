@@ -38,13 +38,31 @@ export function isOfflineBody(value: unknown): value is OfflineBody {
  * that is not offline-shaped is not treated as offline.
  */
 export function isOfflineError(input: unknown): boolean {
+  // The status is read first, and it is read off an Error as well as off a response: the transport
+  // answers a non-ok response with `HubApiError(status, message, detail)`, which carries no `body`
+  // field at all. Reading the body before the status made the 503 branch unreachable for every
+  // failure a page actually sees, so a page write that never reached the server was recorded as
+  // saved.
+  if (typeof input === 'object' && input !== null) {
+    const record = input as {
+      status?: unknown
+      body?: unknown
+      detail?: unknown
+      message?: unknown
+    }
+    if (typeof record.status === 'number') {
+      if (record.status !== OFFLINE_STATUS) return false
+      if (isOfflineBody(record.body) || isOfflineBody(record.detail)) return true
+      // `throwForStatus` flattens the worker's envelope: `{ok:false,error:'offline'}` becomes the
+      // error's message, and nothing else of it survives.
+      return record.message === OFFLINE_ERROR
+    }
+  }
   if (input instanceof Error) {
     return input.name === 'TypeError' || input.message.includes('Failed to fetch')
   }
   if (typeof input !== 'object' || input === null) return false
-  const response = input as { status?: unknown; body?: unknown }
-  if (typeof response.status === 'number' && response.status !== OFFLINE_STATUS) return false
-  return isOfflineBody(response.body)
+  return isOfflineBody((input as { body?: unknown }).body)
 }
 
 export interface OfflineNotice {

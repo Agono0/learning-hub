@@ -4,6 +4,17 @@
  * quarantined payload are left exactly as they were.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { throwForStatus } from '@/lib/transport'
+
+/** The error a call throws, so a test can feed the real one to the store. */
+function thrownBy(run: () => void): unknown {
+  try {
+    run()
+  } catch (err) {
+    return err
+  }
+  throw new Error('expected the call to throw')
+}
 
 const RAW = '{"nextSeq":3,"changes":[{"seq":1,"pageId":"page-1","body":"half-writ'
 
@@ -44,8 +55,19 @@ describe('a failed page write', () => {
 
   it('treats the worker offline answer as the same state', async () => {
     const { mod } = await loadWith()
-    mod.noteSaveFailure({ status: 503, error: 'offline' }, 1000)
-    mod.noteSaveFailure({ status: 503, error: 'offline' }, 2000)
+    // The object a page actually sees: the transport turns the worker's 503 into a HubApiError, so
+    // the status and the worker's marker sit on the error itself and there is no `body` field.
+    const err = thrownBy(() => throwForStatus(503, JSON.stringify({ ok: false, error: 'offline' })))
+    mod.noteSaveFailure(err, 1000)
+    mod.noteSaveFailure(err, 2000)
+    expect(mod.syncSnapshot(2000).indicator).toBe('offline')
+  })
+
+  it('reads the documented response object too, for a caller holding the parsed body', async () => {
+    const { mod } = await loadWith()
+    const response = { status: 503, body: { ok: false, error: 'offline' } }
+    mod.noteSaveFailure(response, 1000)
+    mod.noteSaveFailure(response, 2000)
     expect(mod.syncSnapshot(2000).indicator).toBe('offline')
   })
 
