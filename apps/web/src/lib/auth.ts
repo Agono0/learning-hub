@@ -9,6 +9,7 @@
  *
  * SERVER-only (imports @learning-hub/db), like ./api.
  */
+import { logLine } from '@learning-hub/core/vault/logs'
 import {
   claimMatches,
   hasCapability,
@@ -133,7 +134,12 @@ const STATUS: Record<PrincipalRefusal | 'csrf', { status: 401 | 403; code: strin
  */
 export function requirePrincipal(
   req: Request,
-  opts: { capability?: string; workspaceId?: string; allowMember?: boolean } = {},
+  opts: {
+    capability?: string
+    keySafe?: boolean
+    workspaceId?: string
+    allowMember?: boolean
+  } = {},
 ): Principal {
   const r = resolvePrincipal(req)
   if (!r.ok) {
@@ -141,6 +147,31 @@ export function requirePrincipal(
     throw new ApiError(s.status, s.text, undefined, s.code)
   }
   const p = r.principal
+  // A key narrows what its owner could do and never widens it. A route admits a key only when it
+  // says so with `keySafe` and names the capability the key must hold; a capability alone does not
+  // admit one, and a route that never said refuses one. Each refusal is logged with the route and
+  // the key's id - never the key itself - so an integration that relied on a bare call shows up as
+  // a line in the log rather than as a bug report.
+  if (p.via === 'api_key' && !(opts.keySafe === true && opts.capability)) {
+    console.warn(
+      '[api] key refused',
+      JSON.stringify(
+        logLine({
+          itemId: new URL(req.url).pathname,
+          action: 'api.key.refused',
+          actorId: p.keyId ?? 'key',
+          at: new Date().toISOString(),
+          resultCode: 'session_required',
+        }),
+      ),
+    )
+    throw new ApiError(
+      403,
+      'A key cannot act here. Use a signed-in session.',
+      { code: 'session_required' },
+      'session_required',
+    )
+  }
   // A member may hold a session, but only a route that checks a seat for itself may act on one.
   // Every other route was safe because nobody but the owner could hold a session at all, and it
   // stays that way until it grows a check of its own.
