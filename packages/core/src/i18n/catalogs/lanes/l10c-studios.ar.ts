@@ -459,4 +459,43 @@ export const ar: Record<string, string> = {
     'صُغ هدفًا قريبًا محدّدًا وقابلًا للقياس لهذه الجلسة الدراسية...',
   'studios.srl.adaptationPlaceholder':
     'فصّل التكيّف التكتيكي الدقيق الذي ستطبّقه في مرحلة التمهيد التالية...',
+
+  // ---- Universal ingest and share wizard ----
+  'studios.ingest.formatLabel': 'صيغة المصدر',
+  'studios.ingest.titleLabel': 'عنوان المصدر',
+  'studios.ingest.youtubeLabel': 'رابط فيديو ⁨YouTube⁩ (اختياري)',
+  'studios.ingest.youtubeHint': 'يربط البطاقات مباشرة بالطابع الزمني في الفيديو.',
+  'studios.ingest.fileNameLabel': 'اسم الملف',
+  'studios.ingest.fileNameHint': 'يحدّد لغة تظليل الصياغة ووسوم الإخفاء.',
+  'studios.ingest.tagsLabel': 'وسوم موضوع مخصّصة',
+  'studios.ingest.tagsHint': 'وسوم مفصولة بفواصل للبطاقات المولّدة.',
+  'studios.ingest.tagsPlaceholder': 'أحياء، خلايا، اختبار٢',
+  'studios.ingest.ingestFailed': 'فشل الاستيراد',
+  'studios.ingest.deckLabel': 'الحزمة الهدف',
+  'studios.ingest.deckPlaceholder': 'استيراد، محاضرة١',
+  'studios.ingest.saved': 'حُفظت البطاقات بنجاح',
+  'studios.ingest.saveFailed': 'فشل الحفظ',
+  'studios.ingest.editCard': 'حرّر البطاقة',
+  'studios.ingest.removeCard': 'احذف البطاقة',
+  'studios.ingest.noDecks': 'لا حزم موجودة',
+  'studios.share.intro':
+    'اختر الحزمة التي تريد مشاركتها. يحصل المشتركون على نسخة يدرسونها، وتصلهم تحديثاتك اللاحقة دون المساس بملاحظاتهم أو تقدّمهم أو جدولهم.',
+  'studios.share.whoCanJoin': 'من يستطيع الانضمام',
+  'studios.share.anyone': 'أي شخص يملك الرابط',
+  'studios.share.anyoneNote': 'مناسب لصف دراسي أو حزمة عامة. يمكنك إيقاف استضافتها لاحقًا.',
+  'studios.share.inviteOnly': 'بدعوة فقط',
+  'studios.share.inviteNote':
+    'يتحقّق هذا المركز من كل دعوة ويرفض من لا يملك دعوة سارية. يمكنك إلغاء الرابط في أي وقت.',
+  'studios.share.inviteLinks': 'روابط الدعوة',
+  'studios.share.versionNote':
+    'عند تغيّر الحزمة، انشر الإصدار التالي من الاستضافة. يراه المشتركون في المرة التالية التي يتحقّقون فيها.',
+  'studios.share.another': 'شارك حزمة أخرى',
+  'studios.share.title': 'شارك مواد الدراسة',
+  'studios.share.publishSteps': 'خطوات النشر',
+  'studios.share.handleLabel': 'معرّفك العام',
+  'studios.share.handleHint': 'اسم مستعار يراه المشتركون. ليس اسمك الحقيقي إلا إذا كتبته.',
+  'studios.share.descriptionLabel': 'الوصف (اختياري)',
+  'studios.share.descriptionHint': 'يُستخدم في رابط المشاركة. تغييره لاحقًا يعني رابطًا جديدًا.',
+  'studios.share.changelogLabel': 'سجل تغييرات الإصدار ١ (اختياري)',
+  'studios.share.changelogPlaceholder': 'النشر الأولي',
 }

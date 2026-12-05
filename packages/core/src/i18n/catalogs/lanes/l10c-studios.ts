@@ -483,4 +483,45 @@ export const en: Record<string, string> = {
     'Formulate a specific, measurable proximal target for this study session...',
   'studios.srl.adaptationPlaceholder':
     'Detail the exact tactical adaptation you will apply in the next Forethought phase...',
+
+  // ---- Universal ingest and share wizard ----
+  'studios.ingest.formatLabel': 'Source format',
+  'studios.ingest.titleLabel': 'Source Title',
+  'studios.ingest.youtubeLabel': 'YouTube Video URL (optional)',
+  'studios.ingest.youtubeHint': 'Deep-links flashcards directly to video timestamp.',
+  'studios.ingest.fileNameLabel': 'File Name',
+  'studios.ingest.fileNameHint': 'Sets language syntax highlighting and cloze tags.',
+  'studios.ingest.tagsLabel': 'Custom Subject Tags',
+  'studios.ingest.tagsHint': 'Comma-separated tags for generated cards.',
+  'studios.ingest.tagsPlaceholder': 'biology, cells, exam2',
+  'studios.ingest.ingestFailed': 'Ingestion Failed',
+  'studios.ingest.deckLabel': 'Target Deck',
+  'studios.ingest.deckPlaceholder': 'ingest, lecture1',
+  'studios.ingest.saved': 'Flashcards Successfully Saved',
+  'studios.ingest.saveFailed': 'Save Failed',
+  'studios.ingest.editCard': 'Edit Card',
+  'studios.ingest.removeCard': 'Remove Card',
+  'studios.ingest.noDecks': 'No decks found',
+  'studios.share.intro':
+    'Pick the deck to share. Subscribers get a copy they can study, and your later updates reach them without touching their notes, progress or schedule.',
+  'studios.share.whoCanJoin': 'Who can join',
+  'studios.share.anyone': 'Anyone with the link',
+  'studios.share.anyoneNote':
+    'Good for a class or a public deck. You can still stop hosting it later.',
+  'studios.share.inviteOnly': 'Invite only',
+  'studios.share.inviteNote':
+    'This hub checks every invite and refuses anyone without a live one. You can revoke a link at any time.',
+  'studios.share.inviteLinks': 'Invite links',
+  'studios.share.versionNote':
+    'When the deck changes, publish the next version from Hosting. Subscribers see it the next time they check.',
+  'studios.share.another': 'Share another deck',
+  'studios.share.title': 'Share study materials',
+  'studios.share.publishSteps': 'Publish steps',
+  'studios.share.handleLabel': 'Your public handle',
+  'studios.share.handleHint':
+    'A nickname subscribers see. Never your real name unless you type it.',
+  'studios.share.descriptionLabel': 'Description (optional)',
+  'studios.share.descriptionHint': 'Used in the share link. Changing it later means a new link.',
+  'studios.share.changelogLabel': 'Changelog for version 1 (optional)',
+  'studios.share.changelogPlaceholder': 'Initial publication',
 }
