@@ -60,3 +60,5 @@ for (const [file, list] of byFile) {
 console.log(
   `\nfiles scanned: ${files.length}, files with a duplicate key: ${byFile.size}, duplicates: ${hits.length}`,
 )
+// A duplicate key silently drops the earlier value, so a finding is a failure, not a report.
+if (hits.length > 0) process.exitCode = 1
