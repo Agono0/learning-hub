@@ -27,4 +27,6 @@ export const en: Record<string, string> = {
   'a16.maint.dod.tests': 'Tests cover the new behaviour',
   'a16.maint.dod.docs': 'The component document is written',
   'a16.maint.dod.manual': 'A manual screen-reader pass was run',
+  'shell.nav.triage': 'Highlight triage',
+  'shell.nav.card-schedule': 'Card schedule',
 }

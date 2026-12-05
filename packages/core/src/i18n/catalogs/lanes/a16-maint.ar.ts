@@ -22,4 +22,6 @@ export const ar: Record<string, string> = {
   'a16.maint.dod.tests': 'الاختبارات تغطي السلوك الجديد',
   'a16.maint.dod.docs': 'وثيقة المكوّن مكتوبة',
   'a16.maint.dod.manual': 'أُجري فحص يدوي بقارئ الشاشة',
+  'shell.nav.triage': 'فرز التظليلات',
+  'shell.nav.card-schedule': 'جدول البطاقات',
 }
