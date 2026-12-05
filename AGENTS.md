@@ -93,6 +93,9 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-androidâ€
     gate, and it includes the tests. It is: `npm run typecheck`, `npm run lint`,
     `npm run format:check`, and the tests for what you changed â€” `npm test`, or
     the workspace and file you touched. Run them before every push.
+    On a box with about 2 GB of RAM the `apps/web` typecheck cannot complete (every partition is
+    killed, exit 137, before any diagnostics). Report it as did-not-fit, not as clean; see
+    `docs/BUILD-MEMORY-CEILING.md`.
     Never build locally: `npm run build`, `web:tauri`, `app:build`,
     `android:build`, `worker:deploy` have no local gate and do not run on the
     machine. A check that cannot complete on the machine is reported as killed,

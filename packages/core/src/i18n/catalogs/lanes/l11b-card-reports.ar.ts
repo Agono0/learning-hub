@@ -13,6 +13,7 @@ export const ar: Record<string, string> = {
   'l11b.report.sent': 'أُرسل الإبلاغ إلى الناشر.',
   'l11b.report.notMonitored': 'قال الناشر إنه لا يقرأ الإبلاغات، فليس مرجَّحًا أن يُرى شيء هنا.',
   'l11b.report.rateLimited': 'أرسلت إبلاغات كثيرة على هذه المجموعة اليوم. حاول غدًا.',
+  'l11b.report.failed': 'لم يُرسل الإبلاغ. حاول بعد قليل.',
   'l11b.report.mine.title': 'إبلاغاتك على هذه المجموعة',
   'l11b.report.mine.empty': 'لم تُبلِغ عن شيء في هذه المجموعة.',
   'l11b.report.state.open': 'مفتوح',

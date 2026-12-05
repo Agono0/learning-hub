@@ -284,12 +284,14 @@ export function PlatformRuntimePanel() {
             </div>
             <p className="mt-2 text-xs text-tertiary">
               Showing {shownEntries.length} of {entries.length} routes
-              {entries.length > shownEntries.length
-                ? '; the full list is at '
-                : '; the full list is at '}
-              <code className="inline-block whitespace-nowrap rounded bg-(--ac-soft) px-1 py-0.5">
-                /platform/manifest
-              </code>
+              {entries.length > shownEntries.length ? (
+                <>
+                  {'; the full list is at '}
+                  <code className="inline-block whitespace-nowrap rounded bg-(--ac-soft) px-1 py-0.5">
+                    /platform/manifest
+                  </code>
+                </>
+              ) : null}
               .
             </p>
           </>
