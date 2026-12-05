@@ -53,6 +53,12 @@ export function lintPreset(name, preset) {
   const claims = check.split('\n').filter((line) => WRITE_CLAIM.test(line))
   const declared = Array.isArray(preset.writes) && preset.writes.length > 0
   const problems = []
+  // Neither `writes` nor `readOnly: true` is an unknown, and an unknown is red: the preset has not said
+  // whether it can write, so nothing it shoots may be read as a proof about a write either way.
+  if (!declared && preset.readOnly !== true)
+    problems.push(
+      `${name}: declares neither \`writes\` nor \`readOnly: true\`. Declare the requests it asserts, or mark it readOnly once a run shows it sends no write.`,
+    )
   if ((presses.length || claims.length) && !declared && preset.readOnly !== true)
     problems.push(
       `${name}: presses a write control (${presses.length}) or claims a write (${claims.length}) ` +
@@ -89,8 +95,14 @@ function matches(w, c) {
  * The undeclared check runs for any preset that declares `writes` or `readOnly: true`; a `readOnly`
  * preset that sends any non-GET request fails here too.
  */
-export function unbackedWrites(preset, state, calls) {
+export function unbackedWrites(preset, state, recordedCalls, wire = []) {
   const failures = []
+  // The page's own recorder, plus any write the browser sent that the recorder did not list.
+  const extra = wire.filter(
+    (x) => !(recordedCalls || []).some((c) => c.method === x.method && c.path === x.path),
+  )
+  const calls =
+    recordedCalls === null && extra.length === 0 ? null : [...(recordedCalls || []), ...extra]
   const declared = (preset.writes || []).filter((w) => !w.state || w.state === state)
   for (const w of declared) {
     if (calls === null) {
@@ -109,8 +121,8 @@ export function unbackedWrites(preset, state, calls) {
         `write ${w.method} ${w.path}: every matching request was refused (${sent.map((c) => c.status)})`,
       )
   }
-  const checked = (preset.writes && preset.writes.length > 0) || preset.readOnly === true
-  if (checked && calls !== null) {
+  // Every preset is checked, declared or not: one that declares nothing and still sends a write fails.
+  if (calls !== null) {
     for (const c of calls) {
       if (c.method === 'GET') continue
       if (!declared.some((w) => matches(w, c)))

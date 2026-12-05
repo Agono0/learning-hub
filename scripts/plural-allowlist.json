@@ -160,6 +160,8 @@
   "s57.successiverelearninghud.10": "a bare tally; the sentence names no counted noun, so no category changes the wording",
   "s57.thresholdliminalhud.13": "a bare tally; the sentence names no counted noun, so no category changes the wording",
   "s57.toulminhud.24": "a count in parentheses after a heading or label; no counted noun agrees with it",
+  "s61.coherence.breaths-per-minute": "a decimal rate (\"{n} نفس/دقيقة\"); a fractional number takes one Arabic form whatever it is, so no category changes the wording",
+  "s61.coherence.stat.cycles.rate": "a decimal rate (\"{n} في الدقيقة\"); a prepositional phrase with a fractional number, no counted noun to agree",
   "studios.dual.cardsCount": "a count in parentheses after a heading; no counted noun",
   "studios.dual.logogenCount": "a count in parentheses after a heading; no counted noun",
   "studios.dual.tourStep": "a fraction or position (\"step {step} of {total}\"); no noun agrees with the number",

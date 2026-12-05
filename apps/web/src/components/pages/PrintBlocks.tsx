@@ -196,20 +196,6 @@ function BlockBody({
         </ul>
       )
     }
-    case 'card_embed': {
-      // A card reference by id (KNW-320): the block holds no card text of its own, and a printed
-      // sheet cannot resolve the id, so it prints the author's displayText. When the author wrote
-      // none it says a card belongs here instead of printing nothing, the same as the reading on
-      // the public page (#2824). This case used to appear twice, and the second copy - the one
-      // #2824 added - sat after this one and could never run.
-      const displayText =
-        typeof block.props.displayText === 'string' ? block.props.displayText.trim() : ''
-      return (
-        <p dir="auto" className="my-1 rounded border border-dashed border-neutral-400 p-1 text-sm">
-          {displayText || t('publish.reader.cardEmbedMissing')}
-        </p>
-      )
-    }
     case 'counter': {
       // One number the person steps themselves, and its own label, on paper (DSG-13900..13904).
       const view = counterView(counterProps(block), locale)
@@ -272,6 +258,18 @@ function BlockBody({
             </li>
           ))}
         </ul>
+      )
+    }
+    case 'card_embed': {
+      // The block points at a card by id and holds no text of its own, so a printed sheet cannot
+      // resolve the id: the author's own words win when they exist, and when they do not the sheet
+      // says a card belongs here instead of printing a gap (the same line the public reader uses).
+      const shown =
+        typeof block.props.displayText === 'string' ? block.props.displayText.trim() : ''
+      return (
+        <p className="my-1 whitespace-pre-wrap" dir="auto">
+          {shown || t('publish.reader.cardEmbedMissing')}
+        </p>
       )
     }
     default:
