@@ -13,7 +13,8 @@ const browser = await chromium.launch({
   args: ['--no-sandbox'],
 })
 for (const spec of specs) {
-  const [w, h, lang, theme, ws] = spec.split(':')
+  const [w, h, lang, theme, ws, state] = spec.split(':')
+  const suffix = `${ws ?? 'ok'}${state ? `-${state}` : ''}`
   const ctx = await browser.newContext({
     viewport: { width: Number(w), height: Number(h) },
     deviceScaleFactor: 2,
@@ -21,6 +22,24 @@ for (const spec of specs) {
   const page = await ctx.newPage()
   await page.goto(`file://${path.resolve(dir, 'index.html')}?lang=${lang}&theme=${theme}&ws=${ws ?? 'ok'}`)
   await page.waitForTimeout(900)
+  // `sheet` opens the first row's detail sheet. The sheet's panels fetch on mount, so a fixture
+  // shape missing a field throws in there and the photograph shows a stack trace behind the sheet.
+  if (state === 'sheet' || state === 'sheet-nav' || state === 'sheet-foot') {
+    await page.locator('ul li button').first().click()
+    await page.waitForTimeout(900)
+    // `sheet-nav` scrolls the sheet body down to the menu editor, so the nav, redirect and
+    // not-found fixtures are photographed rather than sitting below the fold.
+    if (state === 'sheet-nav') {
+      await page.locator('text=Save menu').first().scrollIntoViewIfNeeded()
+      await page.waitForTimeout(400)
+    }
+    // `sheet-foot` goes to the bottom of the sheet, where the not-found text and its save button
+    // sit, so nothing is photographed half-hidden behind the footer.
+    if (state === 'sheet-foot') {
+      await page.locator('text=Save text').first().scrollIntoViewIfNeeded()
+      await page.waitForTimeout(400)
+    }
+  }
   const report = await page.evaluate(() => {
     const buttons = [...document.querySelectorAll('button')].map((b) => (b.getAttribute('aria-label') || b.textContent || '').trim())
     const field = document.querySelector('.shape-field')
@@ -36,8 +55,8 @@ for (const spec of specs) {
       hasStatusFallback: Boolean(empty),
     }
   })
-  console.log(`${lang}-${theme}-${w}-${ws ?? 'ok'}:`, JSON.stringify(report))
-  await page.screenshot({ path: path.join(dir, `${lang}-${theme}-${w}-${ws ?? 'ok'}.png`), fullPage: false })
+  console.log(`${lang}-${theme}-${w}-${suffix}:`, JSON.stringify(report))
+  await page.screenshot({ path: path.join(dir, `${lang}-${theme}-${w}-${suffix}.png`), fullPage: false })
   await ctx.close()
 }
 await browser.close()

@@ -93,14 +93,46 @@ const SITE_DETAIL = {
   newPages: 0, editors: ['editor@example.com'], embedDomains: [], thirdParty: [],
   databases: [], assets: [], review: [],
 }
+// The detail sheet's nav panel reads three things on mount and maps over each: nav items plus the
+// hidden set, the redirect list, and the not-found text. A shape missing `hidden` throws
+// 'Cannot read properties of undefined (reading map)' inside SiteNavPanel and photographs a stack
+// trace behind the sheet, so every one of the three carries content here rather than an empty `{}`.
+const NAV_VIEW = {
+  language: 'en',
+  items: [
+    { id: 'nav-1', parentId: null, kind: 'page', target: 'page-1', label: 'Field notes', position: 0, language: 'en' },
+    { id: 'nav-2', parentId: null, kind: 'group', target: null, label: 'Archive', position: 1, language: 'en' },
+    { id: 'nav-3', parentId: 'nav-2', kind: 'page', target: 'page-2', label: 'Handbook', position: 0, language: 'en' },
+    { id: 'nav-4', parentId: null, kind: 'external', target: 'https://example.com', label: 'Elsewhere', position: 2, language: 'en' },
+  ],
+  hidden: [
+    { id: 'nav-5', parentId: null, kind: 'page', target: 'page-3', label: 'Release log', position: 3, language: 'en' },
+  ],
+}
+// Stored paths carry no leading slash: SiteNavPanel renders `/{fromPath} → /{toPath}`, so a fixture
+// with a slash in front photographs a doubled '//' that the product never shows.
+const REDIRECTS = [
+  { fromPath: 'old-notes', toPath: 'field-notes', createdAt: 1, reason: 'renamed' },
+  { fromPath: 'draft', toPath: 'handbook', createdAt: 2, reason: 'merged' },
+]
+const NOT_FOUND_TEXT = 'That page is not here. The menu has everything this site publishes.'
+const LANGUAGES_REPORT = {
+  languages: ['en', 'ar'],
+  primaryLanguage: 'en',
+  pages: [
+    { pageId: 'page-1', title: 'Field notes', language: 'en', counterpartPageId: 'page-4', noTranslationNeeded: false },
+    { pageId: 'page-2', title: 'Handbook', language: 'en', counterpartPageId: null, noTranslationNeeded: false },
+  ],
+  gaps: [],
+  clear: true,
+}
 export const sitesApi: any = new Proxy(
   {
     detail: async () => SITE_DETAIL,
-    // The sheet's panels read on mount; each needs its own empty shape or it throws.
-    nav: async () => ({ items: [] }),
-    redirects: async () => [],
-    notFoundText: async () => '',
-    languages: async () => ({ languages: ['en'], pages: [], gaps: [], missing: [] }),
+    nav: async () => NAV_VIEW,
+    redirects: async () => REDIRECTS,
+    notFoundText: async () => NOT_FOUND_TEXT,
+    languages: async () => LANGUAGES_REPORT,
     update: async () => SITE_DETAIL,
     rotate: async () => ({ site: SITE_DETAIL, link: '/s/field-notes' }),
     publish: async () => SITE_DETAIL,
