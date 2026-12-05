@@ -65,16 +65,16 @@ describe('the billing records panel', () => {
   }
 
   it('offers the read again after a failed read, and fills in when it works', async () => {
-    apiGet
-      .mockRejectedValueOnce(new Error('Failed to fetch'))
-      .mockResolvedValueOnce(snapshot)
+    apiGet.mockRejectedValueOnce(new Error('Failed to fetch')).mockResolvedValueOnce(snapshot)
 
     render(<BillingRecordsPanel workspaceId="ws1" />)
 
     expect(await screen.findByText(/billing records could not be loaded/i)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
 
-    await waitFor(() => expect(screen.queryByText(/billing records could not be loaded/i)).toBeNull())
+    await waitFor(() =>
+      expect(screen.queryByText(/billing records could not be loaded/i)).toBeNull(),
+    )
     await waitFor(() => expect(apiGet).toHaveBeenCalledTimes(2))
     expect(apiGet).toHaveBeenLastCalledWith('/api/billing/records?workspaceId=ws1')
   })
@@ -83,7 +83,9 @@ describe('the billing records panel', () => {
 describe('the orphan review section', () => {
   it('offers the read again after a failed read, and shows the empty list when it works', async () => {
     pagesRequest.mockResolvedValue({ workspaces: [{ id: 'ws1' }] })
-    apiGet.mockRejectedValueOnce(new Error('Failed to fetch')).mockResolvedValueOnce({ orphans: [] })
+    apiGet
+      .mockRejectedValueOnce(new Error('Failed to fetch'))
+      .mockResolvedValueOnce({ orphans: [] })
 
     render(<OrphanReviewSection />)
 
@@ -125,12 +127,16 @@ describe('the re-certification panel', () => {
   })
 
   it('stays out of the page for someone the route refuses', async () => {
-    apiGet.mockRejectedValue(new HubApiError(403, 'Only course staff can do that', undefined, 'staff_only'))
+    apiGet.mockRejectedValue(
+      new HubApiError(403, 'Only course staff can do that', undefined, 'staff_only'),
+    )
 
     const { container } = render(<RecertificationPanel />)
 
     await waitFor(() => expect(apiGet).toHaveBeenCalledTimes(1))
-    await waitFor(() => expect(container.textContent).not.toContain('Re-issue certificates in bulk'))
+    await waitFor(() =>
+      expect(container.textContent).not.toContain('Re-issue certificates in bulk'),
+    )
     expect(screen.queryByTestId('localized-load-failure')).toBeNull()
   })
 })
