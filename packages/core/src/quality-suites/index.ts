@@ -209,24 +209,80 @@ export function colourWithoutPair(
 export type Catalog = Readonly<Record<string, string>>
 
 /**
- * The argument names a message takes. Only top-level `{name}` and `{name, plural|select, ...}` count:
- * the words inside a plural branch (`{nothing}`, `{# part}`) are text, and a translation is free to
- * word them differently, so reading them as arguments reported a false mismatch.
+ * The argument names a message takes from its caller.
+ *
+ * A top-level `{name}` and a top-level `{name, plural|select, ...}` both count. So does a `{name}`
+ * written inside a plural or select branch: `{count, plural, one {# part} other {# parts}}` takes
+ * only `count`, but `{count, plural, one {{size} in total} other {...}}` takes `count` and `size`,
+ * and the caller has to pass both. Branch bodies are text otherwise: the `nothing` in
+ * `=0 {nothing}` is a word, not an argument, so only brace groups that start with an identifier and
+ * a `,` or `}` are read, and a branch body is only searched inside a plural/select construct.
+ *
+ * Reading every brace group as an argument reported `nothing` and `# part` as arguments; reading only
+ * top-level ones reported a false mismatch whenever a translation wrapped the whole sentence in a
+ * plural that the source wrote as a flat string.
  */
 function placeholders(text: string): string[] {
-  const names: string[] = []
+  const names = new Set<string>()
+  collectPlaceholders(text, names)
+  return [...names].sort()
+}
+
+/** Index of the `}` that closes the `{` at `start`, or the end of the text when it is unbalanced. */
+function closingBrace(text: string, start: number): number {
   let depth = 0
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i]
-    if (ch === '{') {
-      if (depth === 0) {
-        const m = /^\{([a-zA-Z0-9_]+)\s*[,}]/.exec(text.slice(i))
-        if (m) names.push(m[1]!)
-      }
-      depth++
-    } else if (ch === '}' && depth > 0) depth--
+  for (let i = start; i < text.length; i++) {
+    if (text[i] === '{') depth++
+    else if (text[i] === '}') {
+      depth--
+      if (depth === 0) return i
+    }
   }
-  return names.sort()
+  return text.length
+}
+
+/** The `selector {body}` bodies of a `plural`/`select` construct, as source text. */
+function branchBodies(inner: string): string[] {
+  const bodies: string[] = []
+  let i = inner.indexOf(',')
+  if (i < 0) return bodies
+  i++
+  while (i < inner.length) {
+    while (i < inner.length && /\s/.test(inner[i]!)) i++
+    if (i >= inner.length) break
+    while (i < inner.length && !/[\s{]/.test(inner[i]!)) i++
+    while (i < inner.length && /\s/.test(inner[i]!)) i++
+    if (inner[i] !== '{') break
+    const end = closingBrace(inner, i)
+    bodies.push(inner.slice(i + 1, end))
+    i = end + 1
+  }
+  return bodies
+}
+
+function collectPlaceholders(text: string, names: Set<string>): void {
+  let i = 0
+  while (i < text.length) {
+    if (text[i] !== '{') {
+      i++
+      continue
+    }
+    const m = /^\{([a-zA-Z0-9_]+)\s*([,}])/.exec(text.slice(i))
+    if (!m) {
+      i++
+      continue
+    }
+    names.add(m[1]!)
+    const end = closingBrace(text, i)
+    if (m[2] === ',') {
+      const inner = text.slice(i + m[0].length, end)
+      const type = /^\s*([a-zA-Z]+)/.exec(inner)?.[1] ?? ''
+      if (type === 'plural' || type === 'select' || type === 'selectordinal') {
+        for (const body of branchBodies(inner)) collectPlaceholders(body, names)
+      }
+    }
+    i = end + 1
+  }
 }
 
 export interface CoverageReport {
