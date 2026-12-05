@@ -110,9 +110,14 @@ describe('input widgets (VTB-310 rule 5)', () => {
   })
 
   it('has Arabic strings and auto direction on learner text', () => {
+    // The translator wraps every interpolated value in bidi isolates (U+2068 ... U+2069), so a
+    // number inside an Arabic sentence keeps its own direction: the counter renders
+    // `\u20682\u2069 من \u20682000\u2069`. The isolates are the point, not noise, so the assertion
+    // strips them and checks the sentence the reader sees.
+    const plain = (html: string) => html.replace(/[\u2066-\u2069]/g, '')
     const html = draw('noteField', { prompt: 'ملاحظاتك' }, 'نص', true, ar)
     expect(html).toContain('dir="auto"')
-    expect(html).toContain('2 من 2000')
-    expect(draw('confidenceRating', {}, 2, true, ar)).toContain('قيّم 2 من 5')
+    expect(plain(html)).toContain('2 من 2000')
+    expect(plain(draw('confidenceRating', {}, 2, true, ar))).toContain('قيّم 2 من 5')
   })
 })
