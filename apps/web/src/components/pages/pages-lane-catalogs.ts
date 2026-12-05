@@ -56,6 +56,7 @@ registerLaneCatalogs({
   'l2-pages-collab': en_l2_pages_collab,
   'l2-pages-graph': en_l2_pages_graph,
   'l3-designer-settings': en_l3_designer_settings,
+  'c3-page-canvas': en_c3_page_canvas,
   'l3p-page-designer-blocks': en_l3p_page_designer_blocks,
   'l4c-collab': en_l4c_collab,
   'l4d-p10-collab': en_l4d_p10_collab,

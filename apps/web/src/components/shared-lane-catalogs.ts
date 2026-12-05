@@ -98,6 +98,7 @@ import { en as en_s61_coherence_studio } from '@learning-hub/core/i18n/catalogs/
 import { en as en_s6ad_library_copy } from '@learning-hub/core/i18n/catalogs/lanes/s6ad-library-copy'
 import { en as en_s6an_placement } from '@learning-hub/core/i18n/catalogs/lanes/s6an-placement'
 import { en as en_t2_plan_sharing } from '@learning-hub/core/i18n/catalogs/lanes/t2-plan-sharing'
+import { en as en_audio_packs_s6_ac } from '@learning-hub/core/i18n/catalogs/lanes/audio-packs-S6-AC'
 
 registerLaneCatalogs({
   'a11-calibration-panel': en_a11_calibration_panel,
@@ -106,6 +107,9 @@ registerLaneCatalogs({
   'a16-shared-device': en_a16_shared_device,
   'a16-support-surface': en_a16_support_surface,
   'a17-shell-mobile': en_a17_shell_mobile,
+  'audio-packs-S6-AC': en_audio_packs_s6_ac,
+  's6ad-library-copy': en_s6ad_library_copy,
+  's61-coherence-studio': en_s61_coherence_studio,
   'a8-vault-keys': en_a8_vault_keys,
   'c1-capture-intake': en_c1_capture_intake,
   'c6-platform-server': en_c6_platform_server,

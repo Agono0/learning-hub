@@ -24,6 +24,7 @@ import { en as en_a15_route_focus } from '@learning-hub/core/i18n/catalogs/lanes
 import { en as en_p1_designer_panels } from '@learning-hub/core/i18n/catalogs/lanes/p1-designer-panels'
 
 registerLaneCatalogs({
+  'p1-designer-panels': en_p1_designer_panels,
   'l3-designer-settings': en_l3_designer_settings,
   't5-platform-edges': en_t5_platform_edges,
   'a15-route-focus': en_a15_route_focus,

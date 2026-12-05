@@ -27,6 +27,7 @@ import { en as en_s6ad_library_copy } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_s6j_product_areas } from '@learning-hub/core/i18n/catalogs/lanes/s6j-product-areas'
 
 registerLaneCatalogs({
+  's6j-product-areas': en_s6j_product_areas,
   'l11b-card-reports': en_l11b_card_reports,
   'l11b-channel-close': en_l11b_channel_close,
   'l11b-share-reach': en_l11b_share_reach,
