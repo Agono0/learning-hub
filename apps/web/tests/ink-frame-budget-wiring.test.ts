@@ -48,7 +48,7 @@ describe('IRQ-001 in the pad', () => {
     const finish = handler('finish')
     expect(finish).toContain('endStroke(')
     expect(finish).toContain('refinementLevel(')
-    expect(finish).toContain('ended?.refined ?? pts')
+    expect(finish).toContain('ended?.refined ?? drawn')
   })
 
   it('rule 4: nothing is pushed to the parent while a stroke is open', () => {
