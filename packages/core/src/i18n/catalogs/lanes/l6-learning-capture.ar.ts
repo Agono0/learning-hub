@@ -137,7 +137,7 @@ export const ar: Record<string, string> = {
   'l6.deckOptions.errCap': 'أدخل عددًا صحيحًا من {min} إلى {max}، أو اتركه فارغًا.',
   'l6.deckOptions.errInterval':
     'أدخل {days, plural, zero {صفر يوم} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} على الأقل، أو اتركه فارغًا.',
-  'l6.deckOptions.errHold': 'أدخل عدداً صحيحاً من 0 إلى {max}.',
+  'l6.deckOptions.errHold': 'أدخل عدداً صحيحاً من {min} إلى {max}.',
   'l6.deckOptions.errEasy': 'أبقِ يوماً واحداً على الأقل في الأسبوع عادياً.',
   'l6.deckOptions.saveFailed': 'تعذّر حفظ الخيارات. حاول مرة أخرى.',
   'l6.explain.ratingAgain': 'قيّمت البطاقة بـ«أعد» في {reviewedAt}.',
@@ -841,7 +841,7 @@ export const ar: Record<string, string> = {
   'l6.rpage.deleteQuestion': 'حذف السؤال',
   'l6.rpage.answerPlaceholder': 'اكتب الجواب المختصر بكلماتك…',
   'l6.rpage.mintPlaceholder': 'اكتب الجواب أو حسّنه قبل إنشاء البطاقة…',
-  'l6.rpage.questionPlaceholder': 'مثال: لماذا يتفوّق التعلّم المتباعد على الحفظ المكثّف بعد 7 أيام؟',
+  'l6.rpage.questionPlaceholder': 'مثال: لماذا يتفوّق التعلّم المتباعد على الحفظ المكثّف بعد {days} أيام؟',
   'l6.rpage.recitePlaceholder': 'لخّص من الذاكرة الآليات الأساسية والأمثلة والروابط…',
   'l6.rpage.urlPlaceholder': 'https://example.com/essay',
   'l6.rpage.youtubeUrlPlaceholder': 'https://www.youtube.com/watch?v=...',

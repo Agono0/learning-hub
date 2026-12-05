@@ -227,7 +227,7 @@ export default function AnalyticsPage() {
             {d?.trueRetention.retentionPct != null ? `${d.trueRetention.retentionPct}%` : '—'}
           </p>
           <p className="text-xs text-tertiary">
-            {t('s4.el.analytics.retention.footnote', { count: d?.trueRetention.totalReviews ?? 0 })}
+            {t('s4.el.analytics.retention.footnote', { target: 90, count: d?.trueRetention.totalReviews ?? 0 })}
           </p>
         </div>
         <div className="panel flex items-center gap-5">

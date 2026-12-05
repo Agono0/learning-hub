@@ -381,7 +381,7 @@ export const en: Record<string, string> = {
   's57.sleephud.16': 'Whisper volume (≤ 35 dBA)',
   's57.sleephud.17': 'Sub-Arousal Audio Guarantee: ',
   's57.sleephud.18':
-    'Earcons play at whisper gain with 20–35s random spacing. Research shows zero sleep disruption or waking recall interference (Oudiette & Paller 2013).',
+    'Earcons play at whisper gain with {min}–{max}s random spacing. Research shows zero sleep disruption or waking recall interference (Oudiette & Paller {year}).',
   's57.spatialcognitionhud.01': 'Congruent (SO3)',
   's57.spatialcognitionhud.02': 'Chiral Mirror (Enantiomer)',
   's57.spatialcognitionhud.03': '(Predicted: {ms} ms)',

@@ -67,7 +67,7 @@ export const ar: Record<string, string> = {
   'privatevault.settings.heading': 'إعدادات الخزنة',
   'privatevault.settings.idle': 'القفل بعد عدم النشاط لمدة',
   'privatevault.settings.background': 'القفل بعد مغادرة التطبيق لمدة',
-  'privatevault.settings.wipe': 'مسح نسخة هذا الجهاز بعد 15 محاولة خاطئة',
+  'privatevault.settings.wipe': 'مسح نسخة هذا الجهاز بعد {n} محاولة خاطئة',
   'privatevault.settings.wipeHint':
     'متوقف افتراضيًا. من يكتب عبارة خاطئة {n} مرة سيمسحها، ولو كان طفلًا.',
   'privatevault.settings.seconds':

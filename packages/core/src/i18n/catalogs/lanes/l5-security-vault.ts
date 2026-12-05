@@ -71,7 +71,7 @@ export const en: Record<string, string> = {
   'privatevault.settings.heading': 'Vault settings',
   'privatevault.settings.idle': 'Lock after no input for',
   'privatevault.settings.background': 'Lock after leaving the app for',
-  'privatevault.settings.wipe': 'Erase this device copy after 15 wrong tries',
+  'privatevault.settings.wipe': 'Erase this device copy after {n} wrong tries',
   'privatevault.settings.wipeHint':
     'Off by default. Anyone who types the wrong passphrase {n} times would erase it, a child included.',
   'privatevault.settings.seconds': '{n} seconds',

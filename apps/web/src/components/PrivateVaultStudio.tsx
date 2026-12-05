@@ -937,7 +937,7 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
 
       <Toggle
         checked={wipeEnabled}
-        label={t('privatevault.settings.wipe')}
+        label={t('privatevault.settings.wipe', { n: 15 })}
         description={t('privatevault.settings.wipeHint', { n: 15 })}
         onChange={(v: boolean) => {
           ctl.setWipeEnabled(v)

@@ -113,7 +113,7 @@ export function DeckOptionsSheet({
       return {
         bad: {
           field: 'siblingHoldDays',
-          message: t('l6.deckOptions.errHold', { max: MAX_SIBLING_HOLD_DAYS }),
+          message: t('l6.deckOptions.errHold', { min: 0, max: MAX_SIBLING_HOLD_DAYS }),
         },
       }
     return {
@@ -303,7 +303,7 @@ function fieldMessage(
   if (field === 'maxIntervalDays')
     return t('l6.deckOptions.errInterval', { days: MIN_MAX_INTERVAL_DAYS })
   if (field === 'siblingHoldDays')
-    return t('l6.deckOptions.errHold', { max: MAX_SIBLING_HOLD_DAYS })
+    return t('l6.deckOptions.errHold', { min: 0, max: MAX_SIBLING_HOLD_DAYS })
   if (field === 'easyWeekdays') return t('l6.deckOptions.errEasy')
   return fallback
 }

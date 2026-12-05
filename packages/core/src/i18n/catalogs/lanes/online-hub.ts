@@ -136,10 +136,10 @@ export const en: Record<string, string> = {
   'online.hub.library.panel.publish.busy': 'Publishing…',
   'online.hub.library.panel.publish.action': 'Publish',
   'online.hub.library.panel.rating.summary':
-    '{score} out of 5 · {count, plural, one {# rating} other {# ratings}}',
+    '{score} out of {max} · {count, plural, one {# rating} other {# ratings}}',
   'online.hub.library.panel.rating.none': 'Not rated yet',
   'online.hub.library.panel.rating.yours': 'Your rating',
-  'online.hub.library.panel.rating.rate': 'Rate {value} out of 5',
+  'online.hub.library.panel.rating.rate': 'Rate {value} out of {max}',
   'online.hub.library.panel.rating.importFirst': 'Import the item before rating it',
   'online.hub.library.panel.themes.title': 'Themes on this device',
   'online.hub.library.panel.themes.intro':

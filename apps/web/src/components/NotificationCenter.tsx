@@ -273,7 +273,7 @@ export function NotificationCenter() {
                 onClick={() => silence(preset)}
                 loading={save.isPending}
               >
-                {t(`notif.dnd.${preset}`)}
+                {t(`notif.dnd.${preset}`, preset === '3h' ? { hours: 3 } : undefined)}
               </Button>
             ))}
           </div>

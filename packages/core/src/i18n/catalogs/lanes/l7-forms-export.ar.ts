@@ -314,7 +314,7 @@ export const ar: Record<string, string> = {
   'l7.export.sched.day': 'يوم الشهر (من 1 إلى 28)',
   'l7.export.sched.hour': 'الساعة (من 0 إلى 23)',
   'l7.export.sched.zone': 'المنطقة الزمنية: {zone}. الساعة وقت بدء تقريبي وليست وعدًا.',
-  'l7.export.sched.storage': 'يُحفظ كل تصدير 7 أيام، وتُعرض أحدث 20 نسخة.',
+  'l7.export.sched.storage': 'يُحفظ كل تصدير {days} أيام، وتُعرض أحدث {count} نسخة.',
   'l7.export.sched.save': 'فعّل الجدول',
   'l7.export.sched.update': 'احفظ الجدول',
   'l7.export.sched.clear': 'إيقاف',

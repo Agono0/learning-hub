@@ -150,7 +150,7 @@ export function SleepConsolidationHUD({
         <ShieldCheck className="h-4 w-4 shrink-0 text-indigo-400 mt-0.5" />
         <div>
           <span className="font-semibold text-neutral-100">{t('s57.sleephud.17')}</span>
-          {t('s57.sleephud.18')}
+          {t('s57.sleephud.18', { min: 20, max: 35, year: '2013' })}
         </div>
       </div>
     </div>

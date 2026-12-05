@@ -1823,7 +1823,7 @@ function ReviewPageInner() {
                           {t('l7.review.hypercorrection')}
                         </p>
                         <p dir="ltr" className="text-11 font-normal text-secondary rtl:text-end">
-                          {t('l7.review.hypercorrection.cite')}
+                          {t('l7.review.hypercorrection.cite', { year: '2008' })}
                         </p>
                       </div>
                       <button
@@ -2004,7 +2004,7 @@ function ReviewPageInner() {
                         setGenerationModalOpen(true)
                       }}
                       className="flex items-center gap-1.5 text-xs text-indigo-400 hover:text-indigo-300"
-                      title={t('l7.review.ladder.title')}
+                      title={t('l7.review.ladder.title', { tiers: 4, year: '1978' })}
                     >
                       <Sparkles className="h-3.5 w-3.5" /> Generation Practice
                     </Button>

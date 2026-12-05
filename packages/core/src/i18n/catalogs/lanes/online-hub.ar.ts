@@ -126,10 +126,10 @@ export const ar: Record<string, string> = {
   'online.hub.library.panel.publish.busy': 'جارٍ النشر…',
   'online.hub.library.panel.publish.action': 'نشر',
   'online.hub.library.panel.rating.summary':
-    '{score} من 5 · {count, plural, zero {لا تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}}',
+    '{score} من {max} · {count, plural, zero {لا تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}}',
   'online.hub.library.panel.rating.none': 'لم يُقيَّم بعد',
   'online.hub.library.panel.rating.yours': 'تقييمك',
-  'online.hub.library.panel.rating.rate': 'قيّم {value} من 5',
+  'online.hub.library.panel.rating.rate': 'قيّم {value} من {max}',
   'online.hub.library.panel.rating.importFirst': 'استورد العنصر قبل تقييمه',
   'online.hub.library.panel.themes.title': 'السمات على هذا الجهاز',
   'online.hub.library.panel.themes.intro':

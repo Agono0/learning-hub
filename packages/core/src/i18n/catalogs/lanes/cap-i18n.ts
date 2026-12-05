@@ -80,14 +80,14 @@ export const en: Record<string, string> = {
   'capture.i18n.share.recoveredDropped':
     '{count, plural, one {# more share was refused by the container limit.} other {# more shares were refused by the container limit.}}',
   'capture.i18n.share.handoff':
-    'The handoff never waits for the main app: the container holds ten shares and 20 MB, and a share past either limit is refused with the count shown here. Container now: {used} of {max}.',
+    'The handoff never waits for the main app: the container holds ten shares and {mb} MB, and a share past either limit is refused with the count shown here. Container now: {used} of {max}.',
   'capture.i18n.share.refuseUnsupported':
     'This app shared a file type the capture target cannot take.',
   'capture.i18n.share.refuseEmpty': 'The share carried nothing to save.',
   'capture.i18n.share.refusalFull':
     'The handoff container is full ({limit}), so this share was refused. {dropped} refused so far.',
   'capture.i18n.share.limitItems': 'ten shares',
-  'capture.i18n.share.limitBytes': '20 MB',
+  'capture.i18n.share.limitBytes': '{mb} MB',
   'capture.i18n.share.fileGone':
     'The shared file is no longer here. Share it again from the other app.',
   'capture.i18n.share.emptyTrimmed': 'Nothing to save: the share was empty once trimmed.',

@@ -326,7 +326,7 @@ export const en: Record<string, string> = {
   'l7.export.sched.day': 'Day of the month (1 to 28)',
   'l7.export.sched.hour': 'Hour (0 to 23)',
   'l7.export.sched.zone': 'Time zone: {zone}. The hour is a starting point, not a promise.',
-  'l7.export.sched.storage': 'Each export is stored for 7 days, and the 20 newest are listed.',
+  'l7.export.sched.storage': 'Each export is stored for {days} days, and the {count} newest are listed.',
   'l7.export.sched.save': 'Turn on schedule',
   'l7.export.sched.update': 'Save schedule',
   'l7.export.sched.clear': 'Turn off',

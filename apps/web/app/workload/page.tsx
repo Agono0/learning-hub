@@ -37,7 +37,7 @@ export default function WorkloadStudioPage() {
       <MotionSurface id="workload.page">
         <PageHeader
           title={t('s4l.workload.01')}
-          subtitle={t('s4l.workload.02')}
+          subtitle={t('s4l.workload.02', { min: 14, max: 90 })}
           actions={
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-bold text-ac-text dark:text-indigo-300">

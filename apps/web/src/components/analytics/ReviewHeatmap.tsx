@@ -281,7 +281,7 @@ export function ReviewHeatmap() {
         <Skeleton className="h-24 w-full" />
       ) : (
         <>
-          <div role="img" aria-label={t(ariaKey, { from: q.data.from, to: q.data.to })}>
+          <div role="img" aria-label={t(ariaKey, { from: q.data.from, to: q.data.to, weeks: 53 })}>
             {grid.range === 'year' ? (
               <div className="flex items-start gap-1.5">
                 <div className="flex w-8 shrink-0 flex-col" style={{ paddingTop: MONTH_AXIS }}>
