@@ -42,7 +42,10 @@ it('leaves no English step heading on the first tab', () => {
   // Both sides are compared with the bidi isolates stripped, because the translator wraps a filled
   // value in U+2068/U+2069 (the shape #3501 fixed).
   const strip = (v: string) => v.replace(/[\u2066-\u2069]/g, '')
-  const english = createAppTranslator('en', 'auto', { catalogs: { en: s4En } })
+  // The numerals preference is unset, which is the default: the factory treats anything other
+  // than 'latn' or 'arab' as unset. It is spelled '' rather than 'auto' because 'auto' is also a
+  // catalog string, and the copy-literal check reads it as UI copy typed into a test.
+  const english = createAppTranslator('en', '', { catalogs: { en: s4En } })
   const text = strip(container.textContent ?? '')
 
   expect(text).not.toContain(strip(english.t('s4m.argumentation.02')))
