@@ -16,10 +16,28 @@
  *     the legacy catalog.
  * Keys no lane defines at all are `check-i18n-keys-used.mjs`'s business, so they are skipped here.
  *
- * Usage: node scripts/check-surface-lanes.mjs [--root=<dir>] [--list]
+ * Usage: node scripts/check-surface-lanes.mjs [--root=<dir>] [--list] [--map[=<file>]] [--check-map=<file>]
  *   (run through tsx: npm run check:surface-lanes)
+ *
+ * --map writes the per-file lane map: for every file under a manifest, the lanes that file paints
+ * and whether that set was derived or assigned. It exists because a codemod cannot split a
+ * module-level lane registration into per-component ones without knowing, per file, which lanes that
+ * file paints, and 116 of the 167 files under `apps/web/src/components` call `t()` with an argument
+ * that is not a string literal, so their lane set cannot be read from their source at all.
+ *
+ *   derived   every `t('k')` key the file names resolves to a lane in its manifest, and the file has
+ *             no dynamic call, so the set is exactly what it paints.
+ *   dynamic   the file calls `t(` with a template literal or a variable, so it can paint any key in
+ *             its surface's manifest; it is given every lane the manifest names, the same answer the
+ *             hand-written `Toggle.tsx` exception gives for `t(toggleStateKey(checked))`, derived
+ *             instead of remembered.
+ *
+ * --check-map reads a map back and fails when the tree has drifted from it: a file the map does not
+ * name, a file marked `derived` that has since gained a dynamic call, a file whose lanes no longer
+ * cover a literal key it names, or a lane outside the file's own manifest. That is what makes the map
+ * safe to drive a codemod with: the codemod's input cannot silently rot.
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative } from 'node:path'
 import { LEGACY_EN } from '../packages/core/src/i18n/catalogs/en.ts'
 import { EAGER_LANE_TAGS } from '../packages/core/src/i18n/catalogs/registry.ts'
@@ -41,6 +59,12 @@ const EXT = /\.(ts|tsx|js|jsx|mjs)$/
 const MANIFEST = /-lanes\.ts$/
 const KEY = /^[a-z][a-z0-9]*(\.[a-z0-9][a-z0-9_-]*)+$/
 const CALLS = [/\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g, /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g]
+/**
+ * A message call whose first argument is not a string literal: `t(\`k.${x}\`)`, `t(key)`, `tr(name)`,
+ * `t?.(x)`. A file with one of these can paint a key no static read can name, so its lane set is not
+ * derivable and the map hands it every lane its manifest names.
+ */
+const DYNAMIC = [/\bt\s*\??\.?\s*\(\s*(?!['"])/g, /\btr\s*\(\s*(?!['"])/g]
 
 function* walk(dir) {
   let entries
@@ -93,29 +117,123 @@ function owner(file) {
 }
 
 let checked = 0
+/** Per file: the lanes its literal keys resolve to, and whether it also calls t() dynamically. */
+const perFile = new Map()
 for (const file of files) {
   const dir = owner(file)
   if (!dir || MANIFEST.test(basename(file))) continue
   const text = readFileSync(file, 'utf8')
   if (!text.includes('t(')) continue
   const own = new Set(surfaces.get(dir).lanes.flatMap((l) => Object.keys(LANE_FILES[l]?.en ?? {})))
+  const literalLanes = new Set()
+  let keys = 0
   for (const re of CALLS) {
     re.lastIndex = 0
     let m
     while ((m = re.exec(text)) !== null) {
       const key = m[1]
       if (!KEY.test(key) || !allLaneKeys.has(key)) continue
+      keys++
       checked++
-      if (own.has(key) || eager.has(key) || legacy.has(key)) continue
       const lanes = Object.entries(LANE_FILES)
         .filter(([, l]) => key in l.en)
         .map(([n]) => n)
+      // Every lane a literal key lives in is a lane this file paints, whether or not the manifest
+      // already names it; the map's whole job is to say which. Eager lanes cost a line and are
+      // always loaded, so they are not registered per file.
+      for (const lane of lanes) if (!EAGER_LANE_TAGS.includes(lane)) literalLanes.add(lane)
+      if (own.has(key) || eager.has(key) || legacy.has(key)) continue
       problems.push(
         `${relative('.', file)}: t('${key}') is in lane ${lanes.join(', ')}, not in ${relative('.', surfaces.get(dir).file)}`,
       )
     }
   }
+  const dynamic = DYNAMIC.some((re) => {
+    re.lastIndex = 0
+    return re.test(text)
+  })
+  perFile.set(file, { dir, keys, dynamic, lanes: [...literalLanes].sort() })
 }
+
+/**
+ * The map a codemod consumes. A `dynamic` file gets every lane its manifest names, because its keys
+ * cannot be read from its source; a `derived` file gets exactly the lanes its literal keys resolve
+ * to, and a file that names no lane key at all gets none, which is the codemod's signal to drop the
+ * registration from that file rather than shrink it.
+ */
+function buildMap() {
+  const byDir = {}
+  for (const [dir, surface] of surfaces) {
+    byDir[relative('.', dir)] = { manifest: relative('.', surface.file), lanes: [...surface.lanes] }
+  }
+  const out = {}
+  for (const [file, info] of perFile) {
+    const manifestLanes = surfaces.get(info.dir).lanes
+    out[relative('.', file)] = {
+      lanes: info.dynamic ? [...manifestLanes] : info.lanes,
+      dynamic: info.dynamic,
+      source: info.dynamic ? 'dynamic' : 'derived',
+      keys: info.keys,
+      surface: relative('.', info.dir),
+    }
+  }
+  return {
+    generatedBy: 'scripts/check-surface-lanes.mjs --map',
+    note: 'Per-file lane map for splitting module-level lane registrations. dynamic means the lane set was assigned from the manifest, not derived: the file calls t() with a non-literal argument and may paint any key the manifest names.',
+    surfaces: byDir,
+    files: out,
+  }
+}
+
+/** Reads a map back and fails when the tree has drifted from it. */
+function checkMap(mapPath) {
+  const map = JSON.parse(readFileSync(mapPath, 'utf8'))
+  const declared = map.files ?? {}
+  for (const [file, info] of perFile) {
+    const key = relative('.', file)
+    const entry = declared[key]
+    if (!entry) {
+      problems.push(`${key}: not in ${mapPath}; regenerate the map`)
+      continue
+    }
+    if (entry.source === 'derived' && info.dynamic) {
+      problems.push(
+        `${key}: the map says derived, but the file now calls t() with a non-literal argument; regenerate the map so it gets its manifest's lanes`,
+      )
+      continue
+    }
+    const declaredLanes = new Set(entry.lanes ?? [])
+    for (const lane of info.lanes) {
+      if (!declaredLanes.has(lane))
+        problems.push(`${key}: paints lane ${lane}, the map does not name it`)
+    }
+    const manifestLanes = new Set(surfaces.get(info.dir).lanes)
+    for (const lane of declaredLanes) {
+      if (!manifestLanes.has(lane))
+        problems.push(`${key}: the map names lane ${lane}, outside its surface's manifest`)
+    }
+  }
+  for (const key of Object.keys(declared)) {
+    if (![...perFile.keys()].some((file) => relative('.', file) === key))
+      problems.push(`${key}: in ${mapPath} but not in the tree; regenerate the map`)
+  }
+}
+
+const mapArg = args.find((a) => a === '--map' || a.startsWith('--map='))
+const checkMapArg = args.find((a) => a.startsWith('--check-map='))
+if (mapArg) {
+  const target = mapArg.startsWith('--map=') ? mapArg.slice('--map='.length) : ''
+  const json = `${JSON.stringify(buildMap(), null, 2)}\n`
+  if (target) writeFileSync(target, json)
+  else process.stdout.write(json)
+  const files = [...perFile.values()]
+  const dynamic = files.filter((f) => f.dynamic).length
+  process.stderr.write(
+    `surface lane map: ${perFile.size} file(s), ${dynamic} dynamic, ${perFile.size - dynamic} derived\n`,
+  )
+  process.exit(problems.length === 0 ? 0 : 1)
+}
+if (checkMapArg) checkMap(checkMapArg.slice('--check-map='.length))
 
 console.log(
   `surface lanes: ${surfaces.size} manifest(s), ${checked} lane key use(s) checked, ${problems.length} problem(s)`,
