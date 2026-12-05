@@ -16,7 +16,8 @@
  * `viewer` is the rule module's own shape, so `view()`, `ask()` and the rest decide anonymity and
  * access with the facts the server verified rather than with anything the client sent.
  */
-import { enrolmentOf, listTeachingRoster, teacherRoleOf } from '@learning-hub/db'
+import { listTeachingRoster, teacherRoleOf } from '@learning-hub/db/repos/course-teachers'
+import { enrolmentOf } from '@learning-hub/db/repos/enrollments'
 import type { Viewer } from '@learning-hub/core/discussion'
 import { courseActor, type CourseActor } from './curriculum-identity'
 

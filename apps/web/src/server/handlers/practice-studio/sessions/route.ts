@@ -25,7 +25,7 @@ import {
   practiceControlsSchema,
   resolveControls,
 } from '@learning-hub/core/practice-studio'
-import { practiceStudioRepo } from '@learning-hub/db'
+import * as practiceStudioRepo from '@learning-hub/db/repos/practice-studio'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -11,7 +11,7 @@ import {
   muteMember,
   myGuildStanding,
   promoteMember,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/guild-roles'
 import { allowedActions } from '@learning-hub/core/groups'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'

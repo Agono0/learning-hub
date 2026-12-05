@@ -10,7 +10,7 @@
  *      schema refines this).
  */
 import { z } from 'zod'
-import { createTaskReminderRow, listTaskReminders } from '@learning-hub/db'
+import { createTaskReminderRow, listTaskReminders } from '@learning-hub/db/repos/tasks'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../tasks/_shared'

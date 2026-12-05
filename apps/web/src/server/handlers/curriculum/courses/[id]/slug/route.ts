@@ -10,7 +10,8 @@
  * rather than an omission.
  */
 import { and, eq, ne } from 'drizzle-orm'
-import { getDb, courses, enrollments } from '@learning-hub/db'
+import { getDb } from '@learning-hub/db/client'
+import { courses, enrollments } from '@learning-hub/db/schema'
 import { canChangeSlug } from '@learning-hub/core/authoring/slug'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

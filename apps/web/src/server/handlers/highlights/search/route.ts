@@ -5,8 +5,8 @@
  * is not wired here: that route belongs to the global search slice, which can call this one.
  */
 import { z } from 'zod'
-import { searchAnnotations } from '@learning-hub/core'
-import { listAnnotations } from '@learning-hub/db'
+import { searchAnnotations } from '@learning-hub/core/annotations/search'
+import { listAnnotations } from '@learning-hub/db/repos/annotations'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

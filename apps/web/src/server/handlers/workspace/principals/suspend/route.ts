@@ -4,7 +4,7 @@
  * the same access.
  */
 import { z } from 'zod'
-import { suspendPrincipal } from '@learning-hub/db'
+import { suspendPrincipal } from '@learning-hub/db/repos/principals'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

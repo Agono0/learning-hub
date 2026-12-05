@@ -14,7 +14,7 @@
  */
 import { VERIFY_HEADERS, createVerifyLimiter } from '@learning-hub/core/courses'
 import { publicVerificationBody, verificationAnswer } from '@learning-hub/core/exam-profiles'
-import { examCertificatesRepo } from '@learning-hub/db'
+import * as examCertificatesRepo from '@learning-hub/db/repos/exam-certificates'
 import { withRoute } from '@/lib/api'
 import { clientHashOf } from '../../forms/guard'
 

@@ -19,7 +19,9 @@ import {
   type BundleProblem,
 } from '@learning-hub/core/online/library-bundle'
 import { LICENSES, type License } from '@learning-hub/core/online/license'
-import { copyItem, getOnlineIdentity, itemFor } from '@learning-hub/db'
+import { copyItem } from '@learning-hub/db/repos/community-copies'
+import { itemFor } from '@learning-hub/db/repos/community-items'
+import { getOnlineIdentity } from '@learning-hub/db/repos/online'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

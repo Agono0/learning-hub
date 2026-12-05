@@ -5,8 +5,8 @@
  * DELETE ?id= ends a pause (soft delete).
  */
 import { z } from 'zod'
-import { dayKeyInZone, isValidZone } from '@learning-hub/core'
-import { addPause, listPauses, removePause } from '@learning-hub/db'
+import { dayKeyInZone, isValidZone } from '@learning-hub/core/time-prefs/zone'
+import { addPause, listPauses, removePause } from '@learning-hub/db/repos/time-prefs'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -4,7 +4,7 @@
  * invited again, which reuses its id.
  */
 import { z } from 'zod'
-import { restorePrincipal } from '@learning-hub/db'
+import { restorePrincipal } from '@learning-hub/db/repos/principals'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -4,7 +4,7 @@
  * settings screen; PUT saves any subset and leaves the rest alone.
  */
 import { z } from 'zod'
-import { getDigestSettings, saveDigestSettings } from '@learning-hub/db'
+import { getDigestSettings, saveDigestSettings } from '@learning-hub/db/repos/digest-settings'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../pages/_collab'

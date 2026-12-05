@@ -4,7 +4,7 @@
  * and a stated non-owner role; disabling leaves existing members in place.
  */
 import { z } from 'zod'
-import { setDomainJoinEnabled } from '@learning-hub/db'
+import { setDomainJoinEnabled } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 

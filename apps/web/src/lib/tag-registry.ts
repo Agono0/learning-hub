@@ -4,7 +4,7 @@
  * registered on this database): chips are then omitted rather than every tag
  * being called dead.
  */
-import { tagsRepo } from '@learning-hub/db'
+import * as tagsRepo from '@learning-hub/db/repos/tags'
 import type { RegistryTagLite } from '@learning-hub/core/search/tag-chips'
 
 export function liveTagRegistry(): RegistryTagLite[] | null {

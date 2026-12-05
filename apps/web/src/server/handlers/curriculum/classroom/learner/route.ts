@@ -9,7 +9,7 @@
  * they leave the list). The line a learner reads about the same scope is returned with it.
  */
 import { VISIBILITY_LINE, forTeacher, mayReadLearner } from '@learning-hub/core/teaching/access'
-import { listCourseEnrolments } from '@learning-hub/db'
+import { listCourseEnrolments } from '@learning-hub/db/repos/enrollments'
 import { ApiError, withRoute } from '@/lib/api'
 import { classroomCaller, classroomStaff, cohortSnapshot, readCourseId } from '@/server/classroom'
 

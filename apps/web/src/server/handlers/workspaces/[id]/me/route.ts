@@ -9,7 +9,7 @@
  * name is one to forty characters and passes the content safety filter before it is stored.
  */
 import { z } from 'zod'
-import { getPresence, listPresence, setPresence } from '@learning-hub/db'
+import { getPresence, listPresence, setPresence } from '@learning-hub/db/repos/workspace-presence'
 import {
   MAX_DISPLAY_NAME,
   YOUNG_COLOR_LIMIT,

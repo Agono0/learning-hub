@@ -9,7 +9,7 @@
  * merged change with no event is a gap that a listener cannot detect, and a gap is worse than a
  * loud failure.
  */
-import { syncEventsRepo } from '@learning-hub/db'
+import * as syncEventsRepo from '@learning-hub/db/repos/sync-events'
 
 /** The shape of a change set envelope, as far as this module needs to see it. */
 interface ChangeSetLike {

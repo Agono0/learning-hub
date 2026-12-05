@@ -11,7 +11,7 @@ import {
   requestSigningPayload,
   signIdentityPayload,
 } from '@learning-hub/core/identity-crypto'
-import { getOnlineIdentity } from '@learning-hub/db'
+import { getOnlineIdentity } from '@learning-hub/db/repos/online'
 
 /** How long a join assertion stays valid. The worker allows at most 5 minutes. */
 const JOIN_ASSERTION_TTL_MS = 2 * 60_000

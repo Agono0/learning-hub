@@ -16,15 +16,11 @@ import { gradeExercise } from '@learning-hub/core/practice'
 import { examEligible } from '@learning-hub/core/courses'
 import type { Exercise } from '@learning-hub/core/practice'
 import type { LhcfCourse } from '@learning-hub/core/curriculum'
-import {
-  courses,
-  effectivePassMark,
-  examDates,
-  examItemsForCourse,
-  getCourseOverview,
-  getExamAttempts,
-  recordExamAttempt,
-} from '@learning-hub/db'
+import { getExamAttempts } from '@learning-hub/db/repos/exam-attempts'
+import { getCourseOverview, recordExamAttempt } from '@learning-hub/db/repos/learning'
+import { effectivePassMark } from '@learning-hub/db/repos/pass-marks'
+import { examItemsForCourse } from '@learning-hub/db/repos/question-banks'
+import { courses, examDates } from '@learning-hub/db/schema'
 import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'

@@ -6,7 +6,12 @@
  * TTL math and validate every record, so corruption degrades to fewer rows,
  * never a crash.
  */
-import { isExpired, trashEntrySchema, trashList, type TrashEntry } from '@learning-hub/core'
+import {
+  isExpired,
+  trashEntrySchema,
+  trashList,
+  type TrashEntry,
+} from '@learning-hub/core/tasks/index'
 
 const KEY = 'lh:task-trash'
 const LIMIT = 200

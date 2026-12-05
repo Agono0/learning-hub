@@ -18,7 +18,7 @@ import {
   type TrashEntry,
   type UndoEntry,
   type UndoOp,
-} from '@learning-hub/core'
+} from '@learning-hub/core/tasks/index'
 
 const KEY = 'lh:task-undo'
 

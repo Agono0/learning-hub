@@ -11,7 +11,9 @@
  */
 import { queryLimit } from '@/lib/query-params'
 import { inArray } from 'drizzle-orm'
-import { cards, db, listSettledGradeLogs } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { listSettledGradeLogs } from '@learning-hub/db/repos/arena'
+import { cards } from '@learning-hub/db/schema'
 import {
   ARENA_GRADE_LOG_WINDOW,
   analyzeCardPerformance,
@@ -19,7 +21,7 @@ import {
   redeemedCards,
   tierBreakdown,
   type CardArenaStats,
-} from '@learning-hub/core'
+} from '@learning-hub/core/arena/index'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

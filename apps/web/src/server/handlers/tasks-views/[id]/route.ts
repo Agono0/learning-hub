@@ -4,7 +4,7 @@
  * DELETE /api/tasks-views/[id].
  */
 import { z } from 'zod'
-import { deleteTaskViewRow, updateTaskViewRow } from '@learning-hub/db'
+import { deleteTaskViewRow, updateTaskViewRow } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { routeId, taskErrorResponse, type IdContext } from '../../tasks/_shared'
 import { requirePrincipal } from '@/lib/auth'

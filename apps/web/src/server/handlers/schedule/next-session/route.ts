@@ -21,7 +21,8 @@ import {
   runFatigueAudit,
   summarizeFatigue,
 } from '@learning-hub/core/session-fatigue'
-import { dueQueue, recentFatigueReviews } from '@learning-hub/db'
+import { recentFatigueReviews } from '@learning-hub/db/repos/cards'
+import { dueQueue } from '@learning-hub/db/repos/fsrs'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

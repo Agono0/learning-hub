@@ -10,7 +10,7 @@ import {
   parseOutputProfiles,
   type OutputKind,
   type OutputProfiles,
-} from '@learning-hub/core'
+} from '@learning-hub/core/audio/index'
 import { writeDeviceStorage } from '@/lib/device-storage'
 
 const KEY = 'ambient.output-profiles.v1'

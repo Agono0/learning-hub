@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { queryStoredChart } from '@learning-hub/db'
+import { queryStoredChart } from '@learning-hub/db/repos/database-chart'
 import type { ViewConfig } from '@learning-hub/core/databases/index'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

@@ -4,7 +4,10 @@
  * limit with the window and the reset time. Both are stated in the refusal, so a real person is
  * never left guessing, and neither ever applies to reading, reviews or study activity.
  */
-import { consumeAction, getOnlineIdentity, getOwnerActorId, statusFor } from '@learning-hub/db'
+import { statusFor } from '@learning-hub/db/repos/enforcement'
+import { getOnlineIdentity } from '@learning-hub/db/repos/online'
+import { getOwnerActorId } from '@learning-hub/db/repos/owner-auth'
+import { consumeAction } from '@learning-hub/db/repos/social-limits'
 import type { SocialAction } from '@learning-hub/core/moderation'
 
 export interface WriteRefusal {

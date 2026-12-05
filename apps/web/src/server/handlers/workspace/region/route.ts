@@ -7,7 +7,7 @@
  * fixed for the life of the workspace and there is no move path in release 1.
  */
 import { z } from 'zod'
-import { readWorkspaceRegion } from '@learning-hub/db'
+import { readWorkspaceRegion } from '@learning-hub/db/repos/workspace-region'
 import {
   REGIONS,
   availableRegions,

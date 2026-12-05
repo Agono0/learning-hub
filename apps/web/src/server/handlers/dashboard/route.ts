@@ -8,19 +8,22 @@
  * component that fetches this.
  */
 import { and, asc, eq, gte, sql } from 'drizzle-orm'
-import { db, userSettings } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { userSettings } from '@learning-hub/db/schema'
+import { getAgendaSkippedKinds } from '@learning-hub/db/repos/agenda-skips'
+import { getOpenFocusSession } from '@learning-hub/db/repos/focus-lock'
+import { getDailyQuest } from '@learning-hub/db/repos/quests'
+import { getDailyQuote } from '@learning-hub/db/repos/quotes'
+import {
+  getDueCardCount,
+  getStreakRow,
+  getTodayReviewTallies,
+  getXpTotals,
+} from '@learning-hub/db/repos/stats'
 import {
   courses,
   examDates,
   focusSessions,
-  getDailyQuest,
-  getDailyQuote,
-  getDueCardCount,
-  getOpenFocusSession,
-  getAgendaSkippedKinds,
-  getStreakRow,
-  getTodayReviewTallies,
-  getXpTotals,
   journalEntries,
   lessonProgress,
   lessons,
@@ -28,21 +31,19 @@ import {
   quotes,
   streaks,
   units,
-} from '@learning-hub/db'
+} from '@learning-hub/db/schema'
 import {
   buildAgenda,
-  buildNotifications,
-  dayKey,
   examDaysLeft,
-  isWeekend,
   AGENDA_HREFS,
   FOCUS_TARGET_MINUTES,
   guardSection,
   lessonHref,
   questAgendaLabel,
   type AgendaItem,
-  type NotificationItem,
-} from '@learning-hub/core'
+} from '@learning-hub/core/agenda'
+import { buildNotifications, type NotificationItem } from '@learning-hub/core/notifications'
+import { dayKey, isWeekend } from '@learning-hub/core/streaks'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

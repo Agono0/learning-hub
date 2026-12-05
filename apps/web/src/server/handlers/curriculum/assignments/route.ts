@@ -5,22 +5,24 @@
  */
 import { z } from 'zod'
 import {
-  countAssignmentSubmissions,
   createAssignment,
   getAssignment,
-  listAssignmentSubmissions,
   deleteAssignment,
-  extensionFor,
   getAssignmentForLearner,
+  listAssignments,
+  publishAssignment,
+  updateAssignment,
+} from '@learning-hub/db/repos/assignments'
+import {
+  countAssignmentSubmissions,
+  listAssignmentSubmissions,
+  extensionFor,
   grantExtension,
   latePolicyOf,
-  listAssignments,
   markGradedVersion,
-  publishAssignment,
   reopenAssignment,
   setLatePolicy,
-  updateAssignment,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/submissions'
 import {
   latePolicyLine,
   policyChangeAllowed,

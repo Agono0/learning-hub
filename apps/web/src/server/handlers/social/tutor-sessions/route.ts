@@ -4,25 +4,27 @@
  * other side only when shared, and there is no price or rating anywhere.
  */
 import { z } from 'zod'
+import { createTaskItem } from '@learning-hub/db/repos/tasks'
 import {
   addSessionFollowup,
   addTutorSessionNote,
-  confirmSession,
   decideSessionFollowup,
   followupsForLearner,
   followupsForTutor,
+  listTutorSessionNotes,
+} from '@learning-hub/db/repos/tutor-notes'
+import {
+  confirmSession,
   learnerRatingAggregate,
   rateSession,
   endSession,
-  createTaskItem,
-  listTutorSessionNotes,
   listSessionsFor,
   markSessionMissed,
   saveSessionNote,
   scheduleSession,
   sessionView,
   tutorRatingAggregate,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/tutor-sessions'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 

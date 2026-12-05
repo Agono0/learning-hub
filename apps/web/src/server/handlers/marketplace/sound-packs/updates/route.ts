@@ -7,7 +7,7 @@
  * trigger that is not app start or marketplace open gets no update, because there is no timer.
  */
 import { z } from 'zod'
-import { listAudioPackListings } from '@learning-hub/db'
+import { listAudioPackListings } from '@learning-hub/db/repos/audio-pack-marketplace'
 import { updateRows } from '@learning-hub/core/audio/marketplace/index'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

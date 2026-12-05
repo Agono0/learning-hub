@@ -12,7 +12,10 @@
  * lists, so one stale write does not hide the rest.
  */
 import { z } from 'zod'
-import { listSettingsSyncWrites, storeSettingsSyncWrites } from '@learning-hub/db'
+import {
+  listSettingsSyncWrites,
+  storeSettingsSyncWrites,
+} from '@learning-hub/db/repos/settings-sync'
 import { planSyncWrites, writesSince, SYNC_WRITE_LIMIT } from '@learning-hub/core/settings/sync-api'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

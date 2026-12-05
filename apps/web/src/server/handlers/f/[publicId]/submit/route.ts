@@ -10,12 +10,13 @@
  * submission token — never another response (FRM-008, FRS-009 rule 1).
  */
 import { z } from 'zod'
+import { dispatchFormSubmission } from '@learning-hub/db/automation-engine'
+import { createStoredExecutor } from '@learning-hub/db/automation-executors'
+import { workspaceRunQuota } from '@learning-hub/db/repos/automation-quota'
 import {
   countAbuseEvent,
   getAttempt,
   markAttemptSubmitted,
-  createStoredExecutor,
-  dispatchFormSubmission,
   claimUploads,
   countSubmissions,
   findResponseByIdentity,
@@ -28,8 +29,7 @@ import {
   recordResponseIdentity,
   recordSubmission,
   updateForm,
-  workspaceRunQuota,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/forms'
 import {
   attemptState,
   bodyKey,

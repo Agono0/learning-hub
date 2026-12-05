@@ -1,4 +1,4 @@
-import type { MetacognitiveCalibrationProfile } from '@learning-hub/core'
+import type { MetacognitiveCalibrationProfile } from '@learning-hub/core/metacognition/index'
 
 /** Fewest rated reviews before the panel shows a score instead of a not-enough-data state. */
 export const MIN_CALIBRATION_SAMPLE = 5

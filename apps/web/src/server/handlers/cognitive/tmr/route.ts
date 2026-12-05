@@ -13,20 +13,20 @@
  */
 import { z } from 'zod'
 import { asc, eq } from 'drizzle-orm'
+import { deriveHarmonicType } from '@learning-hub/core/circadian/index'
 import {
   buildTonightPlan,
   clockTimeSchema,
   deriveBaseFrequency,
-  deriveHarmonicType,
   fragilityScore,
   generateSleepConsolidationPlan,
   sleepProfileSchema,
   toConsolidationCandidates,
   type ConsolidationCandidate,
   type TonightPlan,
-} from '@learning-hub/core'
+} from '@learning-hub/core/tmr/index'
 import { db } from '@/lib/db'
-import { cards } from '@learning-hub/db'
+import { cards } from '@learning-hub/db/schema'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

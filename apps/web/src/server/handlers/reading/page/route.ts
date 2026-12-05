@@ -9,7 +9,7 @@
  * someone who may no longer be a member of the workspace. The bytes are a local read from this device's own database,
  * so re-fetching costs nothing worth a cache that outlives the permission.
  */
-import { readBookPage } from '@learning-hub/db'
+import { readBookPage } from '@learning-hub/db/repos/reading-book'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

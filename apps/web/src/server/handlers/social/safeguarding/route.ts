@@ -13,7 +13,7 @@ import {
   revokeGuardianLink,
   saveTutorCheck,
   tutorStandingOf,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/safeguarding'
 import { mayMatchWithMinor, TUTOR_CHECKS } from '@learning-hub/core/safeguarding'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'

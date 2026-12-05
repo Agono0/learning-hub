@@ -5,7 +5,7 @@
  * Rows are the owner's own (the ink routes are owner-only), so nothing here returns what the reader could not
  * open. The query never reaches this file.
  */
-import { inkRegionsRepo } from '@learning-hub/db'
+import * as inkRegionsRepo from '@learning-hub/db/repos/ink-regions'
 import {
   REGION_SOURCE_ID,
   REGION_SOURCE_LABEL_KEY,

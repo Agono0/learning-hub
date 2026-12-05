@@ -15,7 +15,7 @@
  * no caller-supplied identity is read here.
  */
 import { z } from 'zod'
-import { importUndoRepo } from '@learning-hub/db'
+import * as importUndoRepo from '@learning-hub/db/repos/import-undo'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

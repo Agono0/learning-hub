@@ -9,7 +9,7 @@ import {
   createPageTreeCanvas,
   createWorkspaceCanvas,
   listWorkspaceCanvases,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/vault'
 import { readJson, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../pages/route'
 

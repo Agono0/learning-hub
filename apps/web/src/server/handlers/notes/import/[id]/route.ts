@@ -5,7 +5,7 @@
  * is returned whole. The parsed payload is NOT returned: it can be megabytes of
  * file text, and the confirm step reads it from the job row itself.
  */
-import { getImportJob } from '@learning-hub/db'
+import { getImportJob } from '@learning-hub/db/repos/notes-import'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

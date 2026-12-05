@@ -5,7 +5,7 @@
  * moved between and the conflicts the merge kept for the learner.
  */
 import { z } from 'zod'
-import { listInstallUpdates } from '@learning-hub/db'
+import { listInstallUpdates } from '@learning-hub/db/repos/template-builder'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

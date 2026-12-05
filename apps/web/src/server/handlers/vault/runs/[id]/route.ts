@@ -4,7 +4,7 @@
  * The pages it created go to the trash (Restore still works); its files and canvases are
  * removed. Pages edited after the import block the undo with 409 unless `force=1`.
  */
-import { undoStoredVaultImport } from '@learning-hub/db'
+import { undoStoredVaultImport } from '@learning-hub/db/repos/vault'
 import { withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../../pages/route'
 

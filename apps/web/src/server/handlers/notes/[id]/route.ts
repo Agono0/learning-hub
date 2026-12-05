@@ -3,13 +3,9 @@
  * links + bullet sync plan), delete.
  */
 import { z } from 'zod'
-import {
-  deleteNote,
-  getNoteDetail,
-  inkRegionsRepo,
-  logDeletion,
-  updateNote,
-} from '@learning-hub/db'
+import { logDeletion } from '@learning-hub/db/deletion-log'
+import { deleteNote, getNoteDetail, updateNote } from '@learning-hub/db/repos/notes'
+import * as inkRegionsRepo from '@learning-hub/db/repos/ink-regions'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

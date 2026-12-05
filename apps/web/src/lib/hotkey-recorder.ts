@@ -13,7 +13,7 @@ import {
   hotkeyFromEvent,
   type HotkeyPlatform,
   type KeyEventLike,
-} from '@learning-hub/core'
+} from '@learning-hub/core/commands/hotkeys'
 
 export interface RecorderState {
   steps: string[]

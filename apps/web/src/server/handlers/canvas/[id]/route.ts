@@ -2,7 +2,8 @@
  * /api/canvas/[id] — read / save items+edges / delete.
  */
 import { z } from 'zod'
-import { deleteCanvas, getCanvas, logDeletion, updateCanvas } from '@learning-hub/db'
+import { logDeletion } from '@learning-hub/db/deletion-log'
+import { deleteCanvas, getCanvas, updateCanvas } from '@learning-hub/db/repos/canvas'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

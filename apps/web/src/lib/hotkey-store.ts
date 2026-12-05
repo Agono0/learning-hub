@@ -12,7 +12,7 @@ import {
   parseKeymapFile,
   serializeKeymapFile,
   type KeymapOverrides,
-} from '@learning-hub/core'
+} from '@learning-hub/core/commands/keymap'
 
 export const HOTKEY_KEY = 'lh:hotkeys:v2'
 export const LEGACY_KEY = 'lh:shortcut-overrides'

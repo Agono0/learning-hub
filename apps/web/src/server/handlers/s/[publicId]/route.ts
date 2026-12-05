@@ -8,7 +8,8 @@
  * may not open all answer the same not-found body, so a probe learns nothing from the difference;
  * a path that was renamed answers its stored redirect instead.
  */
-import { siteNavRepo, sitesRepo } from '@learning-hub/db'
+import * as siteNavRepo from '@learning-hub/db/repos/site-nav'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import {
   buildNavMenu,
   pageDocCount,

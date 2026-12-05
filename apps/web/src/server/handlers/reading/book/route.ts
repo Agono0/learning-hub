@@ -9,23 +9,22 @@
  * detected value, so a later import can detect again.
  */
 import { z } from 'zod'
+import { buildBook, type Book } from '@learning-hub/core/reading/reader-book'
 import {
-  buildBook,
   detectBookDirection,
   resolveBookDirection,
   storedToPreference,
-  type Book,
-} from '@learning-hub/core'
+} from '@learning-hub/core/reading/reader-direction'
+import { getSourceDetail } from '@learning-hub/db/repos/reading'
 import {
   getBook,
   getReaderSettings,
   getReadingPosition,
-  getSourceDetail,
   listBookPages,
   readChapterDepth,
   readChapterSections,
   setBookDirection,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/reading-book'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

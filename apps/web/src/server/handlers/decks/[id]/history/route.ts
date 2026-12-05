@@ -20,7 +20,9 @@ import {
   retentionFooter,
   shouldShowActor,
 } from '@learning-hub/core/decks/change-log'
-import { db, decks, listDeckChanges, pruneDeckChanges, workspaceMembers } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { listDeckChanges, pruneDeckChanges } from '@learning-hub/db/repos/deck-change-log'
+import { decks, workspaceMembers } from '@learning-hub/db/schema'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

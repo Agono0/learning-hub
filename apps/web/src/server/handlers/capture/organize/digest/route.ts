@@ -9,7 +9,7 @@
  *      `format=markdown` the digest comes back rendered for export, plain text a screen reader
  *      reads in order (DGS-005, DGS-007).
  */
-import { captureOrganizeRepo } from '@learning-hub/db'
+import * as captureOrganizeRepo from '@learning-hub/db/repos/capture-organize'
 import {
   dailyDigest,
   digestToMarkdown,

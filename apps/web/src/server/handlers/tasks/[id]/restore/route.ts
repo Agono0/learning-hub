@@ -4,7 +4,7 @@
  * Returns an archived task to the active lists: the tier row is removed and
  * the task keeps its original done/open state and timestamps (S3-11 parity).
  */
-import { restoreTaskItem } from '@learning-hub/db'
+import { restoreTaskItem } from '@learning-hub/db/repos/tasks'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { routeId, type IdContext } from '../../_shared'

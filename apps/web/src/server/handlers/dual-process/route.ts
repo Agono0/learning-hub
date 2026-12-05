@@ -38,7 +38,7 @@ import {
   type DiagnosticScenario,
   type DualProcessSessionMetrics,
   type ReflectiveMindTier,
-} from '@learning-hub/core'
+} from '@learning-hub/core/dualprocess/cognitive-forcing-engine'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

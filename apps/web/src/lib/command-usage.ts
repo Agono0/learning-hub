@@ -2,13 +2,8 @@
  * Device-local command usage (frecency) plus `runCommand`, the one function
  * the palette and the hotkey hook call so every run is counted the same way.
  */
-import {
-  parseUsage,
-  recordUse,
-  type CommandInvocation,
-  type RunResult,
-  type UsageMap,
-} from '@learning-hub/core'
+import { parseUsage, recordUse, type UsageMap } from '@learning-hub/core/commands/frecency'
+import type { type CommandInvocation, type RunResult } from '@learning-hub/core/commands/registry'
 import { commandBus } from './command-bus'
 
 export const USAGE_KEY = 'lh:command-usage'

@@ -7,7 +7,7 @@
  * leaf-only/week-depth math upgrades in S3-88 without changing this shape).
  */
 import { calendarDay } from '@/lib/query-params'
-import { getTaskItem, listTimeLogs } from '@learning-hub/db'
+import { getTaskItem, listTimeLogs } from '@learning-hub/db/repos/tasks'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { z } from 'zod'

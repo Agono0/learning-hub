@@ -18,7 +18,11 @@
  * (old and new values) come with it. No migration: the facts live in the workspace settings
  * table the readers already use.
  */
-import { getWorkspaceSettings, memberRowForActor, setWorkspaceSetting } from '@learning-hub/db'
+import {
+  getWorkspaceSettings,
+  memberRowForActor,
+  setWorkspaceSetting,
+} from '@learning-hub/db/repos/workspace-admin'
 import type { BackupRun } from '@learning-hub/core/admin/backups'
 import {
   normalizeWorkspaceRetention,

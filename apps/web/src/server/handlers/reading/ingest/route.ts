@@ -12,9 +12,9 @@ import {
   extractYoutubeCaptionTrackFromHtml,
   extractYoutubeVideoId,
   parseYoutubeCaptionPayload,
-  splitMarkdownBook,
-} from '@learning-hub/core'
-import { createSource } from '@learning-hub/db'
+} from '@learning-hub/core/ingest'
+import { splitMarkdownBook } from '@learning-hub/core/reading/book-structure'
+import { createSource } from '@learning-hub/db/repos/reading'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { boundedFetchText, BoundedFetchError } from '@/server/bounded-fetch'

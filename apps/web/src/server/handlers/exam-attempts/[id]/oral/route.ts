@@ -18,7 +18,8 @@
  *   rubric afterwards changes nothing that was already marked.
  */
 import { and, asc, eq } from 'drizzle-orm'
-import { db, examAttempts, examOralAnswers } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { examAttempts, examOralAnswers } from '@learning-hub/db/schema'
 import { z } from 'zod'
 import {
   DEFAULT_ORAL_RUBRIC,

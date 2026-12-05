@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { gridWriteStored, undoGridWriteStored } from '@learning-hub/db'
+import { gridWriteStored, undoGridWriteStored } from '@learning-hub/db/repos/database-grid'
 import { GRID_CELL_LIMIT } from '@learning-hub/core/databases/index'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

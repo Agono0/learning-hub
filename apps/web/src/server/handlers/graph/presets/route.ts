@@ -8,7 +8,7 @@
  *   from the body.
  */
 import { z } from 'zod'
-import { createGraphPreset, listGraphPresets } from '@learning-hub/db'
+import { createGraphPreset, listGraphPresets } from '@learning-hub/db/repos/graph-presets'
 import { readJson, withRoute } from '@/lib/api'
 import { mapProblem, pageScope } from '../_shared'
 import { requirePrincipal } from '@/lib/auth'

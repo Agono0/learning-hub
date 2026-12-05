@@ -7,7 +7,7 @@
  *
  * Identity comes from the session through requirePrincipal; nothing here reads a learner id.
  */
-import { getCourseOverview, listCourses } from '@learning-hub/db'
+import { getCourseOverview, listCourses } from '@learning-hub/db/repos/learning'
 import { buildCourseOutline, summariseOutlineHealth } from '@learning-hub/core/courses'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

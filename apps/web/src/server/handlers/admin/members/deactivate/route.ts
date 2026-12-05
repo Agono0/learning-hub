@@ -5,7 +5,7 @@
  * Sign-in stops and the member's sessions in this workspace end; content and history stay.
  */
 import { z } from 'zod'
-import { deactivateMember } from '@learning-hub/db'
+import { deactivateMember } from '@learning-hub/db/repos/member-deactivation'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

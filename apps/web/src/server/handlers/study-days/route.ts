@@ -16,13 +16,10 @@
  */
 import { and, eq, gte, sql } from 'drizzle-orm'
 import { z } from 'zod'
-import {
-  db,
-  focusSessions,
-  getSavedStudyPlan,
-  studyDaysRepo,
-  type StudyDayRow,
-} from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { getSavedStudyPlan } from '@learning-hub/db/repos/study-plan'
+import { focusSessions, type StudyDayRow } from '@learning-hub/db/schema'
+import * as studyDaysRepo from '@learning-hub/db/repos/study-days'
 import { addDayKeys, isValidZone } from '@learning-hub/core/planning-zones/index'
 import { totalsByStudyDay, studyDayInZone } from '@learning-hub/core/planner/study-days'
 import { buildLedger } from '@learning-hub/core/planner/day-ledger'

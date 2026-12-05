@@ -9,7 +9,7 @@
  * the wrong gate.
  */
 import { z } from 'zod'
-import { listOperatorActions, operatorActionCounts } from '@learning-hub/db'
+import { listOperatorActions, operatorActionCounts } from '@learning-hub/db/repos/operator-actions'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

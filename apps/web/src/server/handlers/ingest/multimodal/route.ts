@@ -15,7 +15,7 @@ import {
   ingestedCardToCardItem,
   parseTranscriptSegments,
   type IngestedCardOutput,
-} from '@learning-hub/core'
+} from '@learning-hub/core/multimodal/index'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

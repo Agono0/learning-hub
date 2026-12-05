@@ -5,7 +5,8 @@
  *
  * Read-only. The console renders it; nothing here applies a migration or seeds anything.
  */
-import { SEED_PRODUCTION_OVERRIDE, readSchemaStatus, seedGuard } from '@learning-hub/db'
+import { readSchemaStatus } from '@learning-hub/db/repos/schema-status'
+import { SEED_PRODUCTION_OVERRIDE, seedGuard } from '@learning-hub/db/seed-guard'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

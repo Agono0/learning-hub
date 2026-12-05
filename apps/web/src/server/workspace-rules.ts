@@ -4,7 +4,8 @@
  * suspended or deleting workspace may do. Nothing here decides permission: callers have already
  * passed requirePrincipal.
  */
-import { listMembers, pendingWorkspaceDeletion, workspaceRulesRepo } from '@learning-hub/db'
+import { listMembers, pendingWorkspaceDeletion } from '@learning-hub/db/repos/workspace-admin'
+import * as workspaceRulesRepo from '@learning-hub/db/repos/workspace-rules'
 import {
   readWorkspaceRules,
   type RuleMemberInput,

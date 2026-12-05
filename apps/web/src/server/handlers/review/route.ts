@@ -19,29 +19,22 @@
 import { queryLimit } from '@/lib/query-params'
 import { and, eq, inArray, lte, sql } from 'drizzle-orm'
 import { z } from 'zod'
+import { db } from '@learning-hub/db/client'
 import {
-  db,
-  cardEmbeddings,
-  cards,
-  courses,
-  decks,
-  executeReview,
-  latestActiveRevlogByCard,
   listDelayedFeedbackCorrections,
-  userSettings,
   type DelayedFeedbackCorrection,
-  type ReviewPayload,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/delayed-feedback'
+import { latestActiveRevlogByCard } from '@learning-hub/db/repos/review-recent'
+import { executeReview, type ReviewPayload } from '@learning-hub/db/review-service'
+import { cardEmbeddings, cards, courses, decks, userSettings } from '@learning-hub/db/schema'
 import {
-  buildSession,
   checkHypercorrection,
-  dayKey,
-  interleaveBy,
   interleaveBySemanticDistance,
-  previewGrades,
-  type Grade,
-  type SessionMode,
-} from '@learning-hub/core'
+} from '@learning-hub/core/cognitive-load/index'
+import { previewGrades } from '@learning-hub/core/fsrs'
+import { buildSession, interleaveBy, type SessionMode } from '@learning-hub/core/review'
+import { dayKey } from '@learning-hub/core/streaks'
+import type { type Grade } from '@learning-hub/core/types'
 import {
   CARD_NEW,
   CARD_REVIEW,

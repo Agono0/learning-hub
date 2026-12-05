@@ -19,7 +19,8 @@
  * today, so work missed yesterday is shown on the day it was missed rather than
  * only in a separate list.
  */
-import { cards, listTaskItems, sumTimeLogs, userSettings } from '@learning-hub/db'
+import { listTaskItems, sumTimeLogs } from '@learning-hub/db/repos/tasks'
+import { cards, userSettings } from '@learning-hub/db/schema'
 import {
   addDaysToDayKey,
   clampDayStartHour,

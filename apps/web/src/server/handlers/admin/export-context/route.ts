@@ -5,7 +5,7 @@
  * says which member is acting. This route gives the picker its options: workspace id and
  * name, and per member only id, display name and role. No emails, no dates, no activity.
  */
-import { listExportContext } from '@learning-hub/db'
+import { listExportContext } from '@learning-hub/db/repos/admin-export'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

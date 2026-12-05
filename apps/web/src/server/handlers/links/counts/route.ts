@@ -4,7 +4,7 @@
  * ends excluded, each kind counted next to the total. No titles are returned, so the badge and
  * list column never reveal a page the caller cannot open.
  */
-import { storedLinkCounts } from '@learning-hub/db'
+import { storedLinkCounts } from '@learning-hub/db/repos/link-analytics'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { guard, pageScope } from '../_shared'

@@ -4,7 +4,7 @@
  * response. It lands as an open request for the owner; nothing is deleted
  * here. A repeat while one is open returns the same request.
  */
-import { requestDeletion } from '@learning-hub/db'
+import { requestDeletion } from '@learning-hub/db/repos/forms'
 import { withRoute } from '@/lib/api'
 import { notFound, segmentAfter } from '../../../guard'
 

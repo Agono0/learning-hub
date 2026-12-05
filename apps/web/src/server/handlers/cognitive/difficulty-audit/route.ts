@@ -20,8 +20,8 @@ import {
   measuredBehaviorSchema,
   selfReportedBehaviorSchema,
   SELF_REPORT_PROMPTS,
-} from '@learning-hub/core'
-import { deriveMeasuredBehavior, AUDIT_WINDOW_DAYS } from '@learning-hub/db'
+} from '@learning-hub/core/difficulty-audit/index'
+import { deriveMeasuredBehavior, AUDIT_WINDOW_DAYS } from '@learning-hub/db/repos/difficulty-audit'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

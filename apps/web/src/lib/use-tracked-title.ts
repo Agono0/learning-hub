@@ -19,8 +19,8 @@ import {
   trackedTitle,
   workContextTotals,
   type WorkContextTask,
-} from '@learning-hub/core'
-import { trackedOnDay } from '@learning-hub/core'
+} from '@learning-hub/core/tasks/index'
+import { trackedOnDay } from '@learning-hub/core/tasks/index'
 
 export interface TrackedTitleTask extends WorkContextTask {
   /** Shown in the title while this task is being tracked. */

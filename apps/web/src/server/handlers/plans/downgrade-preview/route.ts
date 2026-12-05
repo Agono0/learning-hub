@@ -15,7 +15,7 @@
  */
 import { buildDowngradePreview } from '@learning-hub/core/entitlements'
 import { PLAN_IDS, RESOLVE_CACHE_WINDOW_SECONDS, type PlanId } from '@learning-hub/core/plans'
-import { resolveWorkspaceEntitlements } from '@learning-hub/db'
+import { resolveWorkspaceEntitlements } from '@learning-hub/db/repos/plans-usage'
 import { currentUsageByLimit } from '@/server/usage-readings'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

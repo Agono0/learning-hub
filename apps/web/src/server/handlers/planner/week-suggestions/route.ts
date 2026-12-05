@@ -8,14 +8,10 @@
  * as `dismissed` keys (`<weekStart>:<rule>`).
  */
 import { z } from 'zod'
-import {
-  planDayAdd,
-  planDayRange,
-  planWeekStart,
-  weekSuggestions,
-  type WeekDayFigures,
-} from '@learning-hub/core'
-import { listPlannedBlocks, listTimeLogs } from '@learning-hub/db'
+import { planDayAdd, planDayRange, planWeekStart } from '@learning-hub/core/planner/plan-days'
+import { weekSuggestions, type WeekDayFigures } from '@learning-hub/core/planner/week-suggestions'
+import { listPlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
+import { listTimeLogs } from '@learning-hub/db/repos/tasks'
 import { requirePrincipal } from '@/lib/auth'
 import { readQuery, withRoute } from '@/lib/api'
 

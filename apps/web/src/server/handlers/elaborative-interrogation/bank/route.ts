@@ -18,8 +18,8 @@ import {
   listEiStates,
   parseEngineId,
   recordEiAttempt,
-  withTransaction,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/elaborative-interrogation'
+import { withTransaction } from '@learning-hub/db/transaction'
 import {
   calibrationReport,
   extractFacts,

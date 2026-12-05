@@ -8,7 +8,7 @@
  * Every handler calls `requirePrincipal(req)` first: the family has no authorizer yet.
  */
 import { z } from 'zod'
-import { deleteSource, getSourceDetail, updateSource } from '@learning-hub/db'
+import { deleteSource, getSourceDetail, updateSource } from '@learning-hub/db/repos/reading'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -4,7 +4,8 @@
  *   share row at the approver's level, so the person can open the page straight away (PGS-323).
  */
 import { z } from 'zod'
-import { decideAccessRequest, getAccessRequest, setPageGrant } from '@learning-hub/db'
+import { decideAccessRequest, getAccessRequest } from '@learning-hub/db/repos/access-requests'
+import { setPageGrant } from '@learning-hub/db/repos/page-permissions'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { conflict, notFound, pageAction, pageScope } from '../../../../_collab'

@@ -6,7 +6,7 @@
  * DELETE /api/tasks-tags/[id] — unlinks every task, then removes the row.
  */
 import { z } from 'zod'
-import { deleteTaskTag, updateTaskTag } from '@learning-hub/db'
+import { deleteTaskTag, updateTaskTag } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { routeId, taskErrorResponse, type IdContext } from '../../tasks/_shared'
 import { requirePrincipal } from '@/lib/auth'

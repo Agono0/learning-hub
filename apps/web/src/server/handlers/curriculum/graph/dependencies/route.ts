@@ -9,7 +9,7 @@ import {
   addConceptDependency,
   listConceptDependencies,
   removeConceptDependency,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/knowledge-graph'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

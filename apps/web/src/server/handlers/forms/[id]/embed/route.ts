@@ -8,7 +8,12 @@
  * who can show someone else's form (rule 10). Removing embedding takes effect on the next load:
  * the embed route reads this row on every request (rule 8).
  */
-import { getForm, logFormAction, readFormEmbed, upsertFormEmbed } from '@learning-hub/db'
+import {
+  getForm,
+  logFormAction,
+  readFormEmbed,
+  upsertFormEmbed,
+} from '@learning-hub/db/repos/forms'
 import {
   embedDecision,
   frameAncestors,

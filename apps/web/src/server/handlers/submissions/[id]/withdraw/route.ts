@@ -4,7 +4,7 @@
  * shown to the teacher.
  */
 import { z } from 'zod'
-import { getTurnIn, withdrawTurnIn } from '@learning-hub/db'
+import { getTurnIn, withdrawTurnIn } from '@learning-hub/db/repos/page-turn-ins'
 import { canWithdraw, withdrawLog } from '@learning-hub/core/assignments/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

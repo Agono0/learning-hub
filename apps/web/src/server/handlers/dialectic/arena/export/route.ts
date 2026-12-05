@@ -5,7 +5,7 @@
  * DIA-708: a debate previously had no export and no shareable record.
  */
 import { z } from 'zod'
-import { getDialecticDebate } from '@learning-hub/db'
+import { getDialecticDebate } from '@learning-hub/db/repos/dialectic'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

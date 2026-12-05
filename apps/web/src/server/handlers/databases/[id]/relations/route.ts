@@ -12,7 +12,11 @@
  * write, so it inherits the grid's validation and history rather than adding a second path.
  */
 import { z } from 'zod'
-import { relationSourcesFor, repairStoredRelation, setStoredRelation } from '@learning-hub/db'
+import {
+  relationSourcesFor,
+  repairStoredRelation,
+  setStoredRelation,
+} from '@learning-hub/db/repos/database-relations'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../route'
 

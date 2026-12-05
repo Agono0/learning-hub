@@ -19,7 +19,7 @@ import {
   teacherRoleOf,
   teachingAudit,
   teachingLineFor,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/course-teachers'
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 

@@ -23,7 +23,7 @@ import {
   calculateSRLMaturityIndex,
   evaluateSRLMaturityTier,
 } from '@learning-hub/core/srl'
-import { srlSessionsRepo } from '@learning-hub/db'
+import * as srlSessionsRepo from '@learning-hub/db/repos/srl-sessions'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

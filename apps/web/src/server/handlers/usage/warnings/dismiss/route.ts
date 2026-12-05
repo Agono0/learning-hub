@@ -4,7 +4,7 @@
  * later still shows, because a bigger number is new information.
  */
 import { z } from 'zod'
-import { dismissWarning } from '@learning-hub/db'
+import { dismissWarning } from '@learning-hub/db/repos/plan-lifecycle'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

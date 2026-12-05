@@ -8,7 +8,7 @@
  */
 import { z } from 'zod'
 import { nextRunDay, validateDestinationPath, validateKeep } from '@learning-hub/core/pages/index'
-import { getBackupSchedule, setBackupSchedule } from '@learning-hub/db'
+import { getBackupSchedule, setBackupSchedule } from '@learning-hub/db/repos/backup-schedule'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
 

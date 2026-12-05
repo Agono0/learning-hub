@@ -4,7 +4,7 @@
  * screen can queue one by id so the state and the serve rule can be exercised.
  */
 import { z } from 'zod'
-import { queueFileScan } from '@learning-hub/db'
+import { queueFileScan } from '@learning-hub/db/repos/file-scans'
 import { readJson, withRoute } from '@/lib/api'
 import { assertClaim, requirePrincipal } from '@/lib/auth'
 

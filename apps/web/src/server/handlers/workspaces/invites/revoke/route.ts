@@ -5,7 +5,7 @@
  * is the member removal flow (rule 5).
  */
 import { z } from 'zod'
-import { revokeInvite } from '@learning-hub/db'
+import { revokeInvite } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 
