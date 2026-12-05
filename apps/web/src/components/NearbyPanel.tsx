@@ -53,6 +53,7 @@ import { getDeviceIdentity } from '@/lib/device'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { useAppFormatters } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import './shared-lane-catalogs'
 
 export interface PeerRow {
@@ -256,27 +257,39 @@ export function RecentSyncsList({
  */
 export function SyncHealthSection({ t }: { t: Translate }) {
   const [rows, setRows] = useState<DailyDeviceRow[] | null>(null)
+  const [failed, setFailed] = useState<unknown>(null)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let alive = true
+    setFailed(null)
     void (async () => {
       try {
         const res = await apiGet<{ health?: DailyDeviceRow[] }>('/api/nearby/session')
         if (alive) setRows(res.health ?? [])
-      } catch {
-        if (alive) setRows([])
+      } catch (err) {
+        // A failed read is its own state. `[]` is what a successful read with no rows returns,
+        // and the empty sentence would tell the person their devices have never synced when the
+        // truth is that this device could not ask.
+        if (alive) setFailed(err)
       }
     })()
     return () => {
       alive = false
     }
-  }, [])
+  }, [attempt])
 
   return (
     <section className="flex flex-col gap-2" aria-label={t('nearby.health.title')}>
       <h2 className="text-sm font-medium text-(--ac-text)">{t('nearby.health.title')}</h2>
       <p className="text-xs text-tertiary">{t('nearby.health.subtitle')}</p>
-      {rows === null ? (
+      {failed ? (
+        <LocalizedLoadFailure
+          error={failed}
+          what={t('s4.failure.what.deviceHealth')}
+          onRetry={() => setAttempt((count) => count + 1)}
+        />
+      ) : rows === null ? (
         <Skeleton className="h-16 w-full rounded-2xl" />
       ) : rows.length === 0 ? (
         <p className="text-sm text-secondary">{t('nearby.health.empty')}</p>
@@ -343,6 +356,7 @@ export function SyncHistorySection({ t }: { t: Translate }) {
     events: { count: number }
     sessions: { count: number }
   } | null>(null)
+  const [storageFailed, setStorageFailed] = useState<unknown>(null)
   const [gaps, setGaps] = useState<{ listener: string }[]>([])
   const [attention, setAttention] = useState(0)
   const [preview, setPreview] = useState<{ tables: number; rows: number } | null>(null)
@@ -369,6 +383,7 @@ export function SyncHistorySection({ t }: { t: Translate }) {
   }, [])
 
   const load = useCallback(async () => {
+    setStorageFailed(null)
     try {
       const res = await apiGet<{
         storage: { events: { count: number }; sessions: { count: number } }
@@ -380,8 +395,10 @@ export function SyncHistorySection({ t }: { t: Translate }) {
       setGaps(res.gaps ?? [])
       setAttention((res.peerHealth ?? []).filter((peer) => peer.attention !== 'none').length)
       setRecent((res.activity ?? []).reduce((sum, day) => sum + day.events + day.sessions, 0))
-    } catch {
+    } catch (err) {
+      // The section used to vanish here, which reads as "this install has no sync history".
       setStorage(null)
+      setStorageFailed(err)
     }
     try {
       const res = await apiGet<{ local: { totals: { tables: number; rows: number } } }>(
@@ -410,7 +427,19 @@ export function SyncHistorySection({ t }: { t: Translate }) {
     }
   }, [load])
 
-  if (!storage) return null
+  if (!storage) {
+    // Loading is silent; a read that failed is not, and it can be retried.
+    return storageFailed ? (
+      <section className="flex flex-col gap-2" aria-label={t('nearby.historyStorage.title')}>
+        <h2 className="text-sm font-medium text-(--ac-text)">{t('nearby.historyStorage.title')}</h2>
+        <LocalizedLoadFailure
+          error={storageFailed}
+          what={t('s4.failure.what.syncStorage')}
+          onRetry={() => void load()}
+        />
+      </section>
+    ) : null
+  }
 
   return (
     <section className="flex flex-col gap-2" aria-label={t('nearby.historyStorage.title')}>

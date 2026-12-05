@@ -18,6 +18,8 @@ export const ar: Record<string, string> = {
   's4.failure.what.telemetry': 'بيانات سجل المراجعة',
   's4.failure.what.commentInbox': 'صندوق تعليقاتك',
   's4.failure.what.orphans': 'التعليقات التي فقدت موضعها',
+  's4.failure.what.deviceHealth': 'سجل مزامنة أجهزتك',
+  's4.failure.what.syncStorage': 'مساحة سجل المزامنة',
   's4.difficulty.offlineTitle': 'في انتظار الاتصال',
   's4.difficulty.offlineBody': 'أنت غير متصل. يُحمَّل تدقيق سجل المراجعة فور عودة الاتصال.',
 }
