@@ -134,6 +134,7 @@ import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
 import { accountDeletionMigration } from './723-account-deletion'
+import { courseOwnerMigration } from './726-course-owner'
 import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -1013,6 +1014,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // Account deletion: requests, runs, pauses and the audit row (spec 22.17). Number 723,
   // provisional: the lanes in flight took 717 to 722.
   accountDeletionMigration,
+  // Course owner for the deletion pause. Number 726, provisional, after 723.
+  courseOwnerMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

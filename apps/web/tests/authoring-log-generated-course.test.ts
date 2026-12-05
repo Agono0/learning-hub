@@ -54,3 +54,21 @@ describe('a generated course leaves one log row', () => {
     expect(db.listAuthoringLog(ids.courseId)).toEqual([])
   })
 })
+
+describe('a generated course records its owner (REL-1908)', () => {
+  const ownerOf = (courseId: number) =>
+    (
+      db
+        .getDb()
+        .$client.prepare('SELECT owner_actor_id AS o FROM courses WHERE id = ?')
+        .get(courseId) as { o: string | null }
+    ).o
+
+  it('writes the verified actor as the owner', () => {
+    expect(ownerOf(server.insertGeneratedCourse(generated, 'ann').courseId)).toBe('ann')
+  })
+
+  it('leaves the owner NULL, unowned and unresolved, when the caller has no verified actor', () => {
+    expect(ownerOf(server.insertGeneratedCourse(generated).courseId)).toBeNull()
+  })
+})
