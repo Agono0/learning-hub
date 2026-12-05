@@ -1,0 +1,14 @@
+name: skip probe
+on:
+  pull_request:
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo plan
+  skip-probe:
+    needs: [changes]
+    if: always() && needs.changes.result == 'neverequal'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo never
