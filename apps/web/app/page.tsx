@@ -36,6 +36,7 @@ import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
 import { useDashCopy } from '@/lib/dashboard-copy'
 import { formatDate } from '@learning-hub/core/i18n/index'
+import { formatDayKey } from '@/lib/day-key'
 import { staggerDelay } from '@/lib/motion'
 import {
   dashboardView,
@@ -240,7 +241,7 @@ export default function DashboardPage() {
         <PageHeader
           title={tr('dashboard.header.title')}
           subtitle={tr('dashboard.header.subtitle', {
-            date: d.dateKey,
+            date: formatDayKey(d.dateKey, locale),
             level,
             xp: d.xpToday,
           })}
