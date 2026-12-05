@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Activity, BedDouble, Coffee, Dumbbell, Gauge, Sun, Wind } from 'lucide-react'
@@ -11,7 +11,11 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { CardiacCoherenceHUD, PageHeader } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { BreathingCoherenceStudio } from '@/components/BreathingCoherenceStudio'
+import {
+  BreathingCoherenceStudio,
+  type CompletedPrimingSession,
+} from '@/components/BreathingCoherenceStudio'
+import type { HrvMetrics } from '@learning-hub/core/coherence'
 import { CircadianAlertnessStudio } from '@/components/CircadianAlertnessStudio'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -70,6 +74,65 @@ export default function PhysiologyPage() {
   const qc = useQueryClient()
   const router = useRouter()
   const [activeView, setActiveView] = useState<'circadian' | 'coherence' | 'log'>('circadian')
+  // The studio is the page's own surface, and its finished sessions are stored: a priming that
+  // saves silently and shows nothing is indistinguishable from one that was thrown away.
+  const studioRef = useRef<HTMLDivElement | null>(null)
+  const primingStartedAtRef = useRef<string | null>(null)
+  const [primingState, setPrimingState] = useState<
+    | { status: 'idle' }
+    | { status: 'saving' }
+    | { status: 'saved'; readiness: number }
+    | { status: 'failed'; message: string }
+  >({ status: 'idle' })
+  const priming = useQuery({
+    queryKey: ['coherence-priming'],
+    queryFn: () =>
+      apiGet<{
+        total: number
+        last: { completedAt: string; cognitiveReadinessScore: number } | null
+      }>('/api/coherence/priming?limit=5'),
+  })
+
+  /** The HUD's "open studio" action: bring the page's own studio into view and focus its start. */
+  const focusStudio = useCallback(() => {
+    const el = studioRef.current
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    const begin = el.querySelector<HTMLButtonElement>('button')
+    window.setTimeout(() => begin?.focus(), 350)
+  }, [])
+
+  const savePriming = useCallback(
+    async (metrics: HrvMetrics, session: CompletedPrimingSession) => {
+      setPrimingState({ status: 'saving' })
+      const startedAt = primingStartedAtRef.current ?? new Date().toISOString()
+      try {
+        await apiSend('/api/coherence/priming', 'POST', {
+          protocol: session.protocol,
+          startedAt,
+          completedAt: new Date().toISOString(),
+          durationSeconds: session.durationSeconds,
+          source: 'physiology',
+          metrics: {
+            meanIbiMs: metrics.meanIbiMs,
+            heartRateBpm: metrics.heartRateBpm,
+            rmssd: metrics.rmssd,
+            sdnn: metrics.sdnn,
+            pnn50: metrics.pnn50,
+            coherenceRatio: metrics.coherenceRatio,
+            coherenceTier: metrics.coherenceTier,
+            autonomicState: metrics.autonomicState,
+            cognitiveReadinessScore: metrics.cognitiveReadinessScore,
+          },
+        })
+        setPrimingState({ status: 'saved', readiness: metrics.cognitiveReadinessScore })
+        void qc.invalidateQueries({ queryKey: ['coherence-priming'] })
+      } catch (err) {
+        setPrimingState({ status: 'failed', message: failureText(err) })
+      }
+    },
+    [qc],
+  )
   const [form, setForm] = useState({
     sleepHours: '',
     sleepQuality: '',
@@ -187,7 +250,10 @@ export default function PhysiologyPage() {
 
         <button
           type="button"
-          onClick={() => setActiveView('coherence')}
+          onClick={() => {
+            primingStartedAtRef.current = new Date().toISOString()
+            setActiveView('coherence')
+          }}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors [@media(pointer:coarse)]:min-h-11 ${
             activeView === 'coherence'
               ? 'bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
@@ -219,8 +285,35 @@ export default function PhysiologyPage() {
         />
       ) : activeView === 'coherence' ? (
         <div className="space-y-4">
-          <CardiacCoherenceHUD onOpenStudio={() => {}} isBreathingActive={true} />
-          <BreathingCoherenceStudio onNavigateToReview={() => router.push('/review')} />
+          <CardiacCoherenceHUD onOpenStudio={focusStudio} isBreathingActive={true} />
+          <p className="text-xs text-tertiary" role="status">
+            {priming.data && priming.data.total > 0 && priming.data.last
+              ? `Priming sessions recorded: ${priming.data.total}. Last one ${new Date(
+                  priming.data.last.completedAt,
+                ).toLocaleString()} at ${priming.data.last.cognitiveReadinessScore}/100 readiness, derived from that session's inter-beat intervals.`
+              : 'No priming sessions recorded yet. A finished session is stored here, not thrown away.'}
+          </p>
+          <div ref={studioRef}>
+            <BreathingCoherenceStudio
+              onNavigateToReview={() => router.push('/review')}
+              onCompleteSession={(metrics, session) => void savePriming(metrics, session)}
+            />
+          </div>
+          {primingState.status === 'saved' && (
+            <p className="text-xs text-status-success-text" role="status">
+              Priming saved. Readiness from this session: {primingState.readiness}/100.
+            </p>
+          )}
+          {primingState.status === 'saving' && (
+            <p className="text-xs text-tertiary" role="status">
+              Saving this priming session…
+            </p>
+          )}
+          {primingState.status === 'failed' && (
+            <p className="text-xs text-rose-700 dark:text-rose-400" role="alert">
+              The priming session did not save: {primingState.message}
+            </p>
+          )}
         </div>
       ) : (
         <>

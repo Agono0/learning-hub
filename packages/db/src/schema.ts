@@ -1910,6 +1910,39 @@ export const physioLog = table(
   (t) => [uniqueIndex('physio_date_idx').on(t.date)],
 )
 
+/**
+ * Coherence priming sessions: one row per completed 0.1 Hz baroreflex-resonance session.
+ *
+ * The numbers are derived from the inter-beat intervals the session collected (the studio's
+ * tap input plus the resonance pacer), and they describe the session — they are not a clinical
+ * reading and nothing else in the app may treat them as one. Kept append-only: a session that
+ * happened is not edited afterwards, and the surface reads the newest row for "last priming".
+ */
+export const coherencePrimingSessions = table(
+  'coherence_priming_sessions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** Breathing protocol key from core `BREATHING_PROTOCOLS` (e.g. resonance_0_1hz). */
+    protocol: text('protocol').notNull(),
+    /** ISO timestamps of the session window, written by the client that ran it. */
+    startedAt: text('started_at').notNull(),
+    completedAt: text('completed_at').notNull(),
+    durationSeconds: integer('duration_seconds').notNull(),
+    /** Which surface ran it: 'review' or 'physiology'. */
+    source: text('source').notNull(),
+    meanIbiMs: real('mean_ibi_ms').notNull(),
+    heartRateBpm: real('heart_rate_bpm').notNull(),
+    rmssd: real('rmssd').notNull(),
+    sdnn: real('sdnn').notNull(),
+    pnn50: real('pnn50').notNull(),
+    coherenceRatio: real('coherence_ratio').notNull(),
+    coherenceTier: text('coherence_tier').notNull(),
+    autonomicState: text('autonomic_state').notNull(),
+    cognitiveReadinessScore: integer('cognitive_readiness_score').notNull(),
+  },
+  (t) => [index('coherence_priming_completed_idx').on(t.completedAt)],
+)
+
 // ─── AI, canvas, chat ───────────────────────────────────────────────────────
 
 export const userSettings = table('user_settings', {

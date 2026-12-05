@@ -131,6 +131,7 @@ import { importBatchesMigration } from './705-import-batches'
 import { pageAliasesMigration } from './711-page-aliases'
 import { linkCardTargetsMigration } from './712-link-card-targets'
 import { skillSubjectGraphMigration } from './713-skill-subject-graph'
+import { coherencePrimingMigration } from './714-coherence-priming'
 import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -1002,6 +1003,10 @@ export const MIGRATIONS: readonly Migration[] = [
   linkCardTargetsMigration,
   // The subject skill graph the editor draws (spec 05.26 KNW-351). Number 713: three new tables, nothing existing changes.
   skillSubjectGraphMigration,
+  // Completed coherence-priming sessions, so a finished priming is remembered instead of thrown
+  // away (the studio already computed its HRV metrics and nothing stored them). Number 714: one
+  // additive table, nothing existing changes.
+  coherencePrimingMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -30,8 +30,19 @@ import { getSharedAudioContext } from '../lib/audio-graph'
 import { cx } from '../ui/cx'
 import { MotionSurface } from '@/motion'
 
+/** What a completed session hands back besides its metrics: the pacer and how long it ran. */
+export interface CompletedPrimingSession {
+  protocol: BreathingProtocol
+  durationSeconds: number
+}
+
 export interface BreathingCoherenceStudioProps {
-  onCompleteSession?: (metrics: HrvMetrics) => void
+  /**
+   * Called once when a session reaches its target duration. The metrics describe the session's
+   * inter-beat intervals; the second argument says which pacer produced them, so a caller can
+   * store the session as it happened rather than guessing.
+   */
+  onCompleteSession?: (metrics: HrvMetrics, session: CompletedPrimingSession) => void
   onNavigateToReview?: () => void
   initialProtocol?: BreathingProtocol
   targetDurationSeconds?: number
@@ -133,7 +144,7 @@ export function BreathingCoherenceStudio({
         void hapticMedium()
         const finalMetrics = calculateHrvMetrics(pulseIbis)
         setMetrics(finalMetrics)
-        onCompleteSession?.(finalMetrics)
+        onCompleteSession?.(finalMetrics, { protocol, durationSeconds: targetDurationSeconds })
         return
       }
 

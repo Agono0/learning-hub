@@ -30,7 +30,7 @@
  * .artifacts/browser-render) whether the step passed or failed.
  */
 import { createServer } from 'node:http'
-import { mkdirSync, readFileSync, rmSync, existsSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, rmSync, existsSync } from 'node:fs'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -61,7 +61,7 @@ const MIME = {
 }
 
 /** Bundles the spec's entry and serves it, so the page is a real origin and modules load. */
-async function serve(entry) {
+async function serve(entry, css) {
   const dir = mkdtempSync(path.join(tmpdir(), 'browser-render-'))
   await build({
     entryPoints: [path.resolve(repoRoot, entry)],
@@ -71,11 +71,22 @@ async function serve(entry) {
     loader: { '.tsx': 'tsx', '.ts': 'ts' },
     alias: { '@': path.join(repoRoot, 'apps/web/src') },
     define: { 'process.env.NODE_ENV': '"development"' },
+    // A component that reaches the `@/ui` barrel pulls in Next's client modules, which read
+    // `process.env` at import time. A real Next build provides it; this bare page does not, so
+    // the bundle would throw before mounting anything. Shim the one field those reads need.
+    banner: {
+      js: 'globalThis.process = globalThis.process || { env: { NODE_ENV: "development" }, platform: "browser", versions: {} };',
+    },
     logLevel: 'warning',
   })
+  // A spec that measures layout needs the app's real stylesheet: an unstyled DOM answers every
+  // question about where a box lands with the wrong number.
+  if (css) copyFileSync(css, path.join(dir, 'app.css'))
   // The entry renders into #root; this page is the smallest thing that can host it.
   const html =
-    '<!doctype html><html><head><meta charset="utf-8"><title>browser-render</title></head>' +
+    '<!doctype html><html><head><meta charset="utf-8"><title>browser-render</title>' +
+    (css ? '<link rel="stylesheet" href="/app.css">' : '') +
+    '</head>' +
     '<body style="margin:0"><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>'
   const server = createServer((req, res) => {
     const name = (req.url ?? '/').split('?')[0]
@@ -128,7 +139,7 @@ try {
     const name = path.basename(specPath).replace(/\.mjs$/, '')
     const outDir = path.join(outRoot, name)
     mkdirSync(outDir, { recursive: true })
-    const site = await serve(spec.entry)
+    const site = await serve(spec.entry, spec.css)
     const page = await browser.newPage({ viewport: spec.viewport ?? { width: 1000, height: 900 } })
     const consoleErrors = []
     page.on('console', (m) => {
