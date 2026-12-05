@@ -22,6 +22,7 @@ import { restoreScene, retryOffer } from '@learning-hub/core/ambient/scene-state
 import { apiGet } from '@/lib/transport'
 import { SceneScreen } from '@/components/ambient/SceneScreen'
 import { SceneSwitcher } from '@/components/ambient/SceneSwitcher'
+import { SoundscapeBar } from '@/components/SoundscapeBar'
 import { SceneShareSheet } from '@/components/ambient/SceneShareSheet'
 import { AmbientFace } from '@/components/ambient/AmbientFace'
 import { RoomScenePanel } from '@/components/ambient/RoomScenePanel'
@@ -269,7 +270,18 @@ export default function ScenePage() {
       <SceneShareSheet scene={current} open={sharing} onClose={() => setSharing(false)} />
       {switching && (
         <div className="fixed inset-x-4 top-16 z-[60] mx-auto max-w-2xl max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-2xl bg-white/90 p-4 shadow-xl backdrop-blur dark:bg-neutral-900/90">
-          <SceneSwitcher currentId={current.id} onSelect={select} />
+          <div className="hidden sm:block">
+            <SceneSwitcher currentId={current.id} onSelect={select} />
+          </div>
+          <SoundscapeBar
+            className="sm:hidden"
+            rows={scenes}
+            currentId={current.id}
+            onSelect={(id) => {
+              const row = scenes.find((r) => r.id === id)
+              if (row) select(row.document)
+            }}
+          />
         </div>
       )}
     </>

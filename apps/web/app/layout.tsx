@@ -17,6 +17,7 @@ import { LastPathTracker } from '@/components/LastPathTracker'
 import { RouteTitle } from '@/components/RouteTitle'
 import { FirstRunGate } from '@/components/FirstRunGate'
 import { ScrollToFirstMatch } from '@/components/ScrollToFirstMatch'
+import { SessionTabTitle } from '@/components/SessionTabTitle'
 import { LOCALE_INIT_SCRIPT } from '@/lib/locale-init'
 import { LANDING_INIT_SCRIPT } from '@/lib/landing-init'
 import { AmbientAura } from '@/components/ui/card-aura'
@@ -136,6 +137,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <GlobalErrorBoundary>
           <Providers>
             <FirstRunGate />
+            <SessionTabTitle />
             <ScrollToFirstMatch />
             <AppShell>{children}</AppShell>
           </Providers>
