@@ -97,9 +97,10 @@ describe('PUT /api/cards?bulk=1', () => {
 })
 
 /**
- * The single create had the same hole, and a worse one: cards.deck_id carries no foreign key in the
- * ORM (schema.ts:81 has no .references(), unlike :207) and no migration adds one, so an unknown deck
- * here wrote a card pointing at a deck that does not exist rather than failing.
+ * The single create had the same hole: an unknown deck id was refused by the insert's foreign key
+ * (schema.ts:258-260), and `withRoute` turned that refusal into `{"error":"Internal error"}` with
+ * a 500 (lib/api.ts:263), so the caller could not tell a refusal from a crash. The check now answers
+ * the same coded 404 as the bulk path.
  */
 describe('POST /api/cards (single create)', () => {
   it('refuses a deck that does not exist with 404 deck_not_found and writes nothing', async () => {
@@ -118,5 +119,23 @@ describe('POST /api/cards (single create)', () => {
     expect(res.status).toBe(404)
     expect(await res.json()).toMatchObject({ code: 'deck_not_found' })
     expect(D.db.select().from(D.cards).all().length).toBe(before)
+  })
+
+  it('creates the card when the deck exists, so the check cannot refuse every create', async () => {
+    const [deck] = D.db.insert(D.decks).values({ name: 'Single Create Deck' }).returning().all()
+    const res = await createPost(
+      new Request('http://localhost/api/cards', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          deckId: deck!.id,
+          type: 'basic',
+          content: { front: 'q', back: 'a' },
+        }),
+      }),
+    )
+    expect(res.status).toBe(201)
+    const body = (await res.json()) as { card: { id: number; deckId: number } }
+    expect(body.card.deckId).toBe(deck!.id)
   })
 })
