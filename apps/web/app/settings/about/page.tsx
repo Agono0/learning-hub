@@ -15,6 +15,8 @@ import '../settings-lane-catalogs'
 
 export default function AboutPage() {
   const locale = useStoredSetting<string>('language.locale')
+  // The reader's numeral choice travels with the page, so the counts honour it (#2938).
+  const numerals = useStoredSetting<string>('language.numerals')
   const { t, dir } = useAppTranslator(locale)
   return (
     <div dir={dir}>
@@ -23,7 +25,12 @@ export default function AboutPage() {
           {t('about.back')}
         </Link>
       </div>
-      <AboutCredits data={credits as unknown as CreditsData} locale={locale} t={t} />
+      <AboutCredits
+        data={credits as unknown as CreditsData}
+        locale={locale}
+        numerals={numerals}
+        t={t}
+      />
     </div>
   )
 }

@@ -20,6 +20,8 @@ import {
 } from '@learning-hub/core/assets/bundled'
 import type { NoticeRow } from '@learning-hub/core/assets/licences'
 import { formatNumber } from '@learning-hub/core'
+import { Info } from 'lucide-react'
+import { PageHeader } from '@/ui'
 import './settings-lane-catalogs'
 
 export interface CreditsData {
@@ -31,6 +33,8 @@ export interface CreditsData {
 export interface AboutCreditsProps {
   data: CreditsData
   locale: string
+  /** The stored `language.numerals` preference. Digits come from it, never from the locale. */
+  numerals?: string
   t: (key: string, params?: Record<string, string | number>) => string
 }
 
@@ -65,16 +69,20 @@ function LicenceLink({
   )
 }
 
-export function AboutCredits({ data, locale, t }: AboutCreditsProps): React.ReactElement {
+export function AboutCredits({ data, locale, numerals, t }: AboutCreditsProps): React.ReactElement {
   const groups = creditGroups(data.assets)
-  const count = (n: number) => formatNumber(n, locale)
+  // The counts follow the reader's stored numeral preference, like every other number in the
+  // app: `formatNumber` with no preference always renders Latin, so an Arabic reader who chose
+  // Arabic-Indic digits saw this page's counts come out in the other system (#2938).
+  const count = (n: number) => formatNumber(n, locale, undefined, numerals)
 
   return (
     <div className="mx-auto max-w-2xl space-y-8 p-4 sm:p-6" data-testid="about-credits">
-      <header className="space-y-2">
-        <h1 className="text-xl font-semibold">{t('about.title')}</h1>
-        <p className="text-sm text-tertiary">{t('about.intro')}</p>
-      </header>
+      <PageHeader
+        icon={<Info className="h-6 w-6 text-indigo-400" aria-hidden />}
+        title={t('about.title')}
+        subtitle={t('about.intro')}
+      />
 
       <section aria-labelledby="about-assets-heading" className="space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
