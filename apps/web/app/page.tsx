@@ -36,6 +36,7 @@ import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
 import { useDashCopy } from '@/lib/dashboard-copy'
 import { formatDate } from '@learning-hub/core/i18n/index'
+import { formatCalendarDay } from '@/lib/app-locale'
 import { staggerDelay } from '@/lib/motion'
 import {
   dashboardView,
@@ -209,8 +210,15 @@ export default function DashboardPage() {
   }
 
   const level = levelFromXp(d.xpTotal)
-  const freshDate = (loc: string) =>
-    formatDate(new Date(), loc, { weekday: 'long', month: 'long', day: 'numeric', year: undefined })
+  // The digits follow the reader's `language.numerals`, which `formatDate` takes as its fourth
+  // argument; without it the banner printed Latin digits inside an Arabic sentence (#3189).
+  const freshDate = (loc: string, numerals: string = cp.numerals) =>
+    formatDate(
+      new Date(),
+      loc,
+      { weekday: 'long', month: 'long', day: 'numeric', year: undefined },
+      numerals,
+    )
 
   // Fresh-start nudge (Dai, Milkman & Riis 2014): after a streak breaks, the
   // next temporal landmark is a good reset day — but only while the break is
@@ -263,7 +271,10 @@ export default function DashboardPage() {
         <PageHeader
           title={tr('dashboard.header.title')}
           subtitle={tr('dashboard.header.subtitle', {
-            date: d.dateKey,
+            // `dateKey` is a calendar day (`YYYY-MM-DD`), not a sentence: it was printed as the
+            // stored string. A day is read in UTC and written in the reader's language and digits
+            // (#3189).
+            date: formatCalendarDay(d.dateKey, locale, cp.numerals),
             level,
             xp: d.xpToday,
           })}
@@ -343,7 +354,7 @@ export default function DashboardPage() {
                 <Sparkles className="h-4 w-4" />
                 {c(
                   'dash.page.freshStart',
-                  `Fresh start — ${freshDate('en-US')}. Today is a perfect day to begin again.`,
+                  `Fresh start — ${freshDate('en-US', 'latn')}. Today is a perfect day to begin again.`,
                   { date: freshDate(cp.locale) },
                 )}
               </div>
