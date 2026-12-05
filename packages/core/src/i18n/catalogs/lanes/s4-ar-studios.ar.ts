@@ -937,6 +937,7 @@ export const ar: Record<string, string> = {
   's4m.inquirystudio.55': 'صدّر إلى التكرار المتباعد',
   's4m.inquirystudio.56': 'الوجه:',
   's4m.inquirystudio.57': 'الظهر:',
-  's4m.inquirystudio.58': 'الثبات: {n} يوم',
+  's4m.inquirystudio.58':
+    'الثبات: {n, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   's4m.inquirystudio.59': 'الصعوبة: {n}',
 }
