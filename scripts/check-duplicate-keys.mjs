@@ -60,3 +60,9 @@ for (const [file, list] of byFile) {
 console.log(
   `\nfiles scanned: ${files.length}, files with a duplicate key: ${byFile.size}, duplicates: ${hits.length}`,
 )
+if (hits.length > 0) {
+  console.error(
+    `duplicate keys: ${hits.length}. In an object literal the later key wins, so the earlier one is dead.`,
+  )
+  process.exitCode = 1
+}
