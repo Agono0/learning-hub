@@ -7,9 +7,16 @@
  */
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { buildManifestSource } from './manifest-source'
+import { buildLoadersSource, buildManifestSource } from './manifest-source'
 
-const target = fileURLToPath(new URL('../src/commands/manifest.generated.ts', import.meta.url))
-const next = await buildManifestSource()
-writeFileSync(target, next)
-console.log(`wrote ${target}`)
+const manifestTarget = fileURLToPath(
+  new URL('../src/commands/manifest.generated.ts', import.meta.url),
+)
+writeFileSync(manifestTarget, await buildManifestSource())
+console.log(`wrote ${manifestTarget}`)
+
+const loadersTarget = fileURLToPath(
+  new URL('../src/commands/loaders.generated.ts', import.meta.url),
+)
+writeFileSync(loadersTarget, buildLoadersSource())
+console.log(`wrote ${loadersTarget}`)

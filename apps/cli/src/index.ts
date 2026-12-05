@@ -29,6 +29,7 @@ setPluginSourceStorage(createNodeSourceStorage())
 import { helpLine, type RegisteredCommand } from './commands/registry'
 import { panel } from './commands/ui'
 import { COMMAND_MANIFEST } from './commands/manifest.generated'
+import { BUILTIN_LOADERS } from './commands/loaders.generated'
 
 const rawArgs = process.argv.slice(2)
 const scriptArgs =
@@ -57,7 +58,9 @@ const builtinHelp: RegisteredCommand[] = COMMAND_MANIFEST.map((m) => ({
 async function loadBuiltin(name: string): Promise<RegisteredCommand | undefined> {
   const entry = COMMAND_MANIFEST.find((m) => m.name === name)
   if (!entry) return undefined
-  const mod = (await import(`./commands/${entry.module}`)) as Record<string, RegisteredCommand[]>
+  const load = BUILTIN_LOADERS[entry.module]
+  if (!load) return undefined
+  const mod = (await load()) as Record<string, RegisteredCommand[]>
   return mod[entry.group]?.find((c) => c.name === name)
 }
 
