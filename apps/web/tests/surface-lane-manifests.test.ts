@@ -415,28 +415,38 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
 const SUBSETS = join(WEB, 'src', 'ui', 'lane-catalogs', 'subsets')
 /** The generator's slug, kept identical so the test cannot look in the wrong file. */
 const subsetSlug = (dir: string): string =>
-  relative(WEB, dir).split(sep).join('-').replace(/[^a-zA-Z0-9-]/g, '-') || 'root'
+  relative(WEB, dir)
+    .split(sep)
+    .join('-')
+    .replace(/[^a-zA-Z0-9-]/g, '-') || 'root'
 
 for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(b.dir))) {
-  const file = join(SUBSETS, `${subsetSlug(surface.dir)}.ts`)
-  if (!existsSync(file)) continue
+  const prefix = `${subsetSlug(surface.dir)}--`
+  const files = existsSync(SUBSETS)
+    ? readdirSync(SUBSETS)
+        .filter((name) => name.startsWith(prefix) && name.endsWith('.ts'))
+        .map((name) => join(SUBSETS, name))
+    : []
+  if (files.length === 0) continue
   const label = relative(WEB, surface.dir) || '.'
   const manifest = new Set(surface.lanes)
   const declared = new Map<string, Set<string>>()
   let current: Set<string> | undefined
-  for (const line of readFileSync(file, 'utf8').split('\n')) {
-    const lane = /^ {2}"([^"]+)": \{$/.exec(line)
-    if (lane) {
-      current = new Set<string>()
-      declared.set(lane[1], current)
-      continue
+  for (const file of files) {
+    for (const line of readFileSync(file, 'utf8').split('\n')) {
+      const lane = /^ {2}"([^"]+)": \{$/.exec(line)
+      if (lane) {
+        current = new Set<string>()
+        declared.set(lane[1], current)
+        continue
+      }
+      if (/^ {2}\},?$/.test(line)) {
+        current = undefined
+        continue
+      }
+      const key = /^ {4}"([^"]+)":/.exec(line)
+      if (key && current) current.add(key[1])
     }
-    if (/^ {2}\},?$/.test(line)) {
-      current = undefined
-      continue
-    }
-    const key = /^ {4}"([^"]+)":/.exec(line)
-    if (key && current) current.add(key[1])
   }
 
   describe(`the ${label} subset catalogs`, () => {

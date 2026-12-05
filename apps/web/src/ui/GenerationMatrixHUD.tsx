@@ -9,7 +9,7 @@ import { StatCard } from './StatCard'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/subsets/src-ui'
+import './lane-catalogs/subsets/src-ui--s4-ar-studios'
 
 export interface GenerationMatrixHUDProps {
   ladder: GenerationLadder
