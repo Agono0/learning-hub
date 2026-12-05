@@ -1017,6 +1017,7 @@ export function WorkedExampleStudio({
                               </div>
                               <input
                                 type="text"
+                                aria-label="Derive step target"
                                 value={clozeInput}
                                 onChange={(e) => setClozeInput(e.target.value)}
                                 placeholder={`Enter target (e.g. "${step.clozeTarget}")...`}
@@ -1189,6 +1190,7 @@ export function WorkedExampleStudio({
 
                 {/* Text Input Area */}
                 <textarea
+                  aria-label="Your explanation"
                   value={userExplanationText}
                   onChange={(e) => setUserExplanationText(e.target.value)}
                   placeholder="Type your deep principle-based explanation here (e.g. articulate why the Pigeonhole Principle or Bellman Principle of Optimality guarantees this transition)..."
@@ -1346,6 +1348,7 @@ export function WorkedExampleStudio({
 
                 {/* Corrective Repair Formulation */}
                 <textarea
+                  aria-label="Repair formulation"
                   value={learnerRepairText}
                   onChange={(e) => setLearnerRepairText(e.target.value)}
                   placeholder="State the mathematical / logical repair to restore proof validity..."
