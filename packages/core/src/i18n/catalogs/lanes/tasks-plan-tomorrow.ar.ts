@@ -2,12 +2,15 @@
  * The plan-tomorrow panel, Arabic. MSA, short and plain, unreviewed by a native reader.
  */
 export const ar: Record<string, string> = {
-  'planTomorrow.heading': 'تخطيط الغد',
-  'planTomorrow.field': 'مهمة للغد',
-  'planTomorrow.placeholder': 'مراجعة طلبات الدمج #عمل 30د p2',
-  'planTomorrow.hint': 'تستحق غدًا — حقول الصيغة المختصرة ما زالت تعمل.',
-  'planTomorrow.submit': 'خطّط',
-  'planTomorrow.empty': 'لا شيء مخطّط للغد بعد — يبقى الغد هادئًا افتراضيًا.',
-  'planTomorrow.moveToday': 'نقل {title} إلى اليوم',
-  'planTomorrow.today': 'اليوم',
+  'tomorrowplan.heading': 'تخطيط الغد',
+  'tomorrowplan.field': 'مهمة للغد',
+  'tomorrowplan.placeholder': 'مراجعة طلبات الدمج #عمل 30د p2',
+  'tomorrowplan.hint': 'تستحق غدًا — حقول الصيغة المختصرة ما زالت تعمل.',
+  'tomorrowplan.submit': 'خطّط',
+  'tomorrowplan.empty': 'لا شيء مخطّط للغد بعد — يبقى الغد هادئًا افتراضيًا.',
+  'tomorrowplan.moveToday': 'نقل {title} إلى اليوم',
+  'tomorrowplan.today': 'اليوم',
+  'tomorrowplan.priority-low': 'أولوية منخفضة',
+  'tomorrowplan.priority-medium': 'أولوية متوسطة',
+  'tomorrowplan.priority-high': 'أولوية عالية',
 }

@@ -14,7 +14,7 @@
 import React, { useMemo, useState } from 'react'
 import { CalendarPlus, ChevronLeft } from 'lucide-react'
 import { useMutation } from '@tanstack/react-query'
-import { parseShortSyntax, type TaskItem } from '@learning-hub/core'
+import { formatTrackedDuration, parseShortSyntax, type TaskItem } from '@learning-hub/core'
 import { tomorrowsTasks } from '@learning-hub/core'
 import { apiSend } from '@/lib/transport'
 import { Button, TextField } from '@/ui'
@@ -22,6 +22,12 @@ import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './tasks-lane-catalogs'
+
+const PRIORITY_KEYS = {
+  low: 'tomorrowplan.priority-low',
+  medium: 'tomorrowplan.priority-medium',
+  high: 'tomorrowplan.priority-high',
+} as const
 
 export interface PlanTomorrowProps {
   /** Client `today` day-key (null until mounted — SSR-safe). */
@@ -47,6 +53,7 @@ interface CreateTaskBody {
 
 export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowProps) {
   const locale = useStoredSetting<string>('language.locale')
+  const numerals = useStoredSetting<string>('language.numerals')
   const { t } = useAppTranslator(locale)
   const [input, setInput] = useState('')
   const tomorrow =
@@ -109,18 +116,18 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
   return (
     <div className="panel space-y-3">
       <p className="label flex items-center gap-2">
-        <CalendarPlus className="h-4 w-4 text-indigo-400" /> {t('planTomorrow.heading')}
+        <CalendarPlus className="h-4 w-4 text-indigo-400" /> {t('tomorrowplan.heading')}
         {tomorrow !== null && <span className="text-tertiary">· {tomorrow}</span>}
       </p>
 
       <div className="flex items-end gap-2">
         <TextField
-          label={t('planTomorrow.field')}
+          label={t('tomorrowplan.field')}
           className="flex-1"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={t('planTomorrow.placeholder')}
-          hint={t('planTomorrow.hint')}
+          placeholder={t('tomorrowplan.placeholder')}
+          hint={t('tomorrowplan.hint')}
           disabled={tomorrow === null || add.isPending}
         />
         <Button
@@ -133,14 +140,18 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
           }
           onClick={() => add.mutate()}
         >
-          {t('planTomorrow.submit')}
+          {t('tomorrowplan.submit')}
         </Button>
       </div>
       {parsed !== null && parsed.title.trim().length > 0 && (
         <p className="text-xs text-tertiary" aria-live="polite">
           {parsed.title.trim()}
-          {parsed.estimateMs !== null ? ` · ${Math.round(parsed.estimateMs / 60_000)}m` : ''}
-          {parsed.priority !== null && parsed.priority !== 'none' ? ` · ${parsed.priority}` : ''}
+          {parsed.estimateMs !== null
+            ? ` · ${formatTrackedDuration(parsed.estimateMs, locale ?? 'en', numerals)}`
+            : ''}
+          {parsed.priority !== null && parsed.priority !== 'none'
+            ? ` · ${t(PRIORITY_KEYS[parsed.priority])}`
+            : ''}
         </p>
       )}
       {add.isError && (
@@ -150,7 +161,7 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
       )}
 
       {planned.length === 0 ? (
-        <p className="text-xs text-tertiary">{t('planTomorrow.empty')}</p>
+        <p className="text-xs text-tertiary">{t('tomorrowplan.empty')}</p>
       ) : (
         <ul className="divide-y divide-neutral-200 text-sm dark:divide-(--hub-border)">
           {planned.map((item) => (
@@ -168,10 +179,10 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
                 className="px-2 py-1 text-xs"
                 disabled={moveToToday.isPending}
                 onClick={() => moveToToday.mutate(item.id)}
-                aria-label={t('planTomorrow.moveToday', { title: item.title })}
+                aria-label={t('tomorrowplan.moveToday', { title: item.title })}
               >
                 <ChevronLeft className="size-3.5 rtl:-scale-x-100" aria-hidden />{' '}
-                {t('planTomorrow.today')}
+                {t('tomorrowplan.today')}
               </Button>
             </li>
           ))}

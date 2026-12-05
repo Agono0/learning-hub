@@ -18,7 +18,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, CalendarCheck, PartyPopper } from 'lucide-react'
-import { formatTracked } from '@learning-hub/core'
+import { formatTrackedDuration } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, ButtonLink, EmptyState, LoadFailure, PageHeader, Skeleton } from '@/ui'
 import { PlanTomorrow } from '@/components/tasks/PlanTomorrow'
@@ -50,6 +50,7 @@ export function tomorrowOf(day: string): string {
 export default function FinishDayPage() {
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
+  const numerals = useStoredSetting<string>('language.numerals')
   const { t, dir } = useAppTranslator(locale)
   const [today, setToday] = useState('')
   const [result, setResult] = useState<FinishDayResponse | null>(null)
@@ -115,7 +116,7 @@ export default function FinishDayPage() {
             <PartyPopper className="size-5 text-status-success-text" aria-hidden />
             {t('dayclose.closed', {
               count: result.completedThatDay.length,
-              tracked: formatTracked(result.trackedMs),
+              tracked: formatTrackedDuration(result.trackedMs, locale ?? 'en', numerals),
             })}
           </p>
           <p className="mt-1 text-xs text-tertiary">
