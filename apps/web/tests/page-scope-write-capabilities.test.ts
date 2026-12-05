@@ -32,6 +32,8 @@ let H: {
   accessRequests: typeof import('@/server/handlers/pages/[id]/access-requests/route')
   vaultFiles: typeof import('@/server/handlers/vault/files/route')
   vaultFile: typeof import('@/server/handlers/vault/files/[id]/route')
+  grants: typeof import('@/server/handlers/pages/[id]/grants/route')
+  approvals: typeof import('@/server/handlers/reviews/approvals/route')
 }
 
 beforeAll(async () => {
@@ -45,6 +47,8 @@ beforeAll(async () => {
     accessRequests: await import('@/server/handlers/pages/[id]/access-requests/route'),
     vaultFiles: await import('@/server/handlers/vault/files/route'),
     vaultFile: await import('@/server/handlers/vault/files/[id]/route'),
+    grants: await import('@/server/handlers/pages/[id]/grants/route'),
+    approvals: await import('@/server/handlers/reviews/approvals/route'),
   }
 })
 
@@ -180,4 +184,32 @@ it('a vault file delete is a content.delete write: a viewer seat is refused, an 
   expect(
     (await H.vaultFile.DELETE(memberReq(editor, `vault/files/${fileId}?workspaceId=${workspaceId}`, 'DELETE'), ctx(fileId))).status,
   ).toBe(200)
+})
+
+it('a review approval is a content.edit write: a viewer with a page grant is still refused', async () => {
+  // The viewer is given a real page grant here on purpose. Without it the page route answers the
+  // neutral 404 whatever the capability is, which is what makes the access-request test above
+  // non-discriminating; with it, the only thing standing between the viewer and the write is the
+  // capability `pageScope` asks for.
+  const { workspaceId, viewer } = await seats()
+  const created = await (
+    await H.pages.POST(ownerReq(`pages?workspaceId=${workspaceId}`, 'POST', { title: 'Reviewed' }))
+  ).json()
+  const pageId = created.page.id as string
+  const grant = await H.grants.POST(
+    ownerReq(`pages/${pageId}/grants?workspaceId=${workspaceId}`, 'POST', {
+      principalId: 'actor-view',
+      level: 'view',
+    }),
+    ctx(pageId),
+  )
+  expect([200, 201]).toContain(grant.status)
+
+  const res = await H.approvals.POST(
+    memberReq(viewer, `reviews/approvals?workspaceId=${workspaceId}`, 'POST', {
+      pageId,
+      decision: 'approved',
+    }),
+  )
+  expect(res.status).toBe(404)
 })
