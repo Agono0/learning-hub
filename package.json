@@ -70,7 +70,7 @@
     "check:plural": "tsx scripts/check-plural-forms.mjs",
     "check:plural-args": "tsx scripts/check-plural-args.mjs",
     "check:plural:test": "node --test scripts/check-plural-forms.test.mjs",
-    "check:plural-args:test": "node --test scripts/check-plural-args.test.mjs",
+    "check:plural-args:test": "node --test scripts/check-plural-args.test.mjs && tsx --test scripts/touch-targets-rules.test.ts",
     "check:hooks": "node scripts/check-hooks.mjs",
     "check:hooks:test": "node --test scripts/check-hooks.test.mjs",
     "check:i18n": "bun run check:i18n-parity && bun run check:i18n-coverage && bun run check:i18n-keys-used && bun run check:surface-lanes",
