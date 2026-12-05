@@ -1351,9 +1351,9 @@ function ReviewPageInner() {
                     <SelectField
                       label={
                         <>
-                          Retrieval criterion{' '}
+                          {t('l7.review.setup.criterion')}{' '}
                           <span className="font-normal normal-case tracking-normal">
-                            (correct recalls after a mistake)
+                            {t('l7.review.setup.criterion.hint')}
                           </span>
                         </>
                       }
@@ -1363,13 +1363,14 @@ function ReviewPageInner() {
                       {Array.from({ length: MAX_SR_CRITERION }, (_, i) => i + 1).map((n) => (
                         <option key={n} value={n}>
                           {n} —{' '}
-                          {n === 1 ? 'one verification recall' : `${n} spaced correct recalls`}
+                          {n === 1
+                            ? t('l7.review.setup.criterion.one')
+                            : t('l7.review.setup.criterion.many', { count: n })}
                         </option>
                       ))}
                     </SelectField>
                     <p className="mt-2 text-xs text-tertiary">
-                      Successive relearning: a failed card repeats (spaced) until it has been
-                      recalled correctly this many times (Rawson &amp; Dunlosky 2011).
+                      {t('l7.review.setup.successive')}
                     </p>
                   </div>
                 </div>
@@ -1393,8 +1394,7 @@ function ReviewPageInner() {
                     </button>
                   </div>
                   <p className="text-xs text-tertiary mb-2">
-                    Timed retrieval sprints (Kornell 2009): enforces rapid active recall before
-                    surface cues take over.
+                    {t('l7.review.speedDrill.body')}
                   </p>
                   {speedDrillActive && (
                     <div className="flex items-center gap-2 pt-1 border-t border-neutral-200 dark:border-(--hub-border) text-xs">
@@ -1463,7 +1463,7 @@ function ReviewPageInner() {
               className="text-xs flex items-center gap-1.5"
               onClick={() => setShowWorkloadModal(true)}
             >
-              <Sliders className="h-4 w-4 text-indigo-400" /> Workload &amp; Easy Days
+              <Sliders className="h-4 w-4 text-indigo-400" /> {t('l7.review.workload')}
             </Button>
             {digestStatus && <span className="text-xs text-faint">{digestStatus}</span>}
           </div>
@@ -1661,7 +1661,7 @@ function ReviewPageInner() {
     return (
       <div className="space-y-3">
         <ReviewCapNotice remainder={session.data?.cappedRemainder} />
-        <div className="panel text-sm text-tertiary">No cards due in this deck.</div>
+        <div className="panel text-sm text-tertiary">{t('l7.review.session.noCardsDue')}</div>
       </div>
     )
   }
@@ -1726,7 +1726,7 @@ function ReviewPageInner() {
               <Mic
                 className={`h-3.5 w-3.5 ${isListening ? 'text-danger-text animate-pulse' : ''}`}
               />
-              {isListening ? 'Listening…' : 'Speak'}
+              {isListening ? 'Listening…' : t('l7.review.commute.speak')}
             </Button>
             <Button
               variant="ghost"
@@ -1845,7 +1845,8 @@ function ReviewPageInner() {
                   <div className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5">
                     <div className="flex items-center justify-between text-xs font-semibold text-status-warning-text">
                       <span className="flex items-center gap-1.5">
-                        <Zap className="h-3.5 w-3.5 text-status-warning-text" /> Speed Drill Sprint
+                        <Zap className="h-3.5 w-3.5 text-status-warning-text" />{' '}
+                        {t('l7.review.speedDrill.banner')}
                       </span>
                       <span className="font-mono text-sm">{speedSecondsLeft}s</span>
                     </div>
