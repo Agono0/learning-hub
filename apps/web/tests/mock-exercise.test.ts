@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest'
 import {
   gradeMockAnswer,
   publicMockQuestion,
+  type MockCard,
   type MockQuestion,
 } from '@learning-hub/core/curriculum'
 import { isAnswerReady } from '@/ui/exercises'
@@ -35,6 +36,30 @@ const typed = (over: Partial<MockQuestion> = {}): MockQuestion => ({
   points: 1,
   ...over,
 })
+
+// The grader works from the stored card, not from the question, so the round-trip test needs the
+// card the question was built from. These two mirror `choice()` and `typed()`.
+const mcqCard: MockCard = {
+  id: 11,
+  type: 'mcq',
+  content: {
+    mcq: {
+      question: 'Which spacing helps most?',
+      options: ['Massed', 'Expanding', 'None', 'Random'],
+      correctIndex: 1,
+    },
+  },
+}
+const typeinCard: MockCard = {
+  id: 12,
+  type: 'typein',
+  content: {
+    typein: {
+      question: 'The effect of testing on memory',
+      acceptedAnswers: ['retrieval practice', 'testing effect'],
+    },
+  },
+}
 
 describe('a mock question as a renderer exercise', () => {
   it('is a multiple-choice exercise when the question has options, and carries its options', () => {
@@ -68,19 +93,21 @@ describe('what the renderer emits, as the answer string the server grades', () =
     expect(mockAnswerString(pub, { choice: 3 })).toBe('d')
   })
   it('round-trips through the server grader: the right choice scores and a wrong one does not', () => {
-    const q = choice()
-    const pub = publicMockQuestion(q)
-    for (let i = 0; i < q.options!.length; i++)
-      expect(gradeMockAnswer(q, mockAnswerString(pub, { choice: i })), `option ${i}`).toBe(
-        i === q.correctIndex,
+    const pub = publicMockQuestion(choice())
+    const correct = mcqCard.content.mcq!.correctIndex
+    for (let i = 0; i < pub.options!.length; i++)
+      expect(gradeMockAnswer(mcqCard, mockAnswerString(pub, { choice: i })), `option ${i}`).toBe(
+        i === correct,
       )
   })
   it('sends typed text as typed, and the server grader accepts any listed answer', () => {
-    const q = typed()
-    const pub = publicMockQuestion(q)
+    const pub = publicMockQuestion(typed())
     expect(mockAnswerString(pub, { text: 'Testing Effect ' })).toBe('Testing Effect ')
-    expect(gradeMockAnswer(q, mockAnswerString(pub, { text: 'Testing Effect ' }))).toBe(true)
-    expect(gradeMockAnswer(q, mockAnswerString(pub, { text: 'spacing' }))).toBe(false)
+    expect(gradeMockAnswer(typeinCard, mockAnswerString(pub, { text: 'Testing Effect ' }))).toBe(true)
+    expect(gradeMockAnswer(typeinCard, mockAnswerString(pub, { text: 'retrieval practice' }))).toBe(
+      true,
+    )
+    expect(gradeMockAnswer(typeinCard, mockAnswerString(pub, { text: 'spacing' }))).toBe(false)
   })
   it('sends an empty string for a question left unanswered', () => {
     expect(mockAnswerString(publicMockQuestion(choice()), undefined)).toBe('')

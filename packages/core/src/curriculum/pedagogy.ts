@@ -453,16 +453,15 @@ export interface PublicMockExam extends Omit<MockExam, 'questions'> {
  * browser the authority on the score. Nothing on the client needs them: the taker sends the answer
  * they gave and the server rebuilds the question from the stored card with `gradeMockAnswer`.
  */
+export function publicMockQuestion(question: MockQuestion): PublicMockQuestion {
+  const copy = { ...question } as MockQuestion & { answers?: string[]; correctIndex?: number }
+  delete copy.answers
+  delete copy.correctIndex
+  return copy as PublicMockQuestion
+}
+
 export function publicMockExam(exam: MockExam): PublicMockExam {
-  return {
-    ...exam,
-    questions: exam.questions.map((question) => {
-      const copy = { ...question } as MockQuestion & { answers?: string[]; correctIndex?: number }
-      delete copy.answers
-      delete copy.correctIndex
-      return copy as PublicMockQuestion
-    }),
-  }
+  return { ...exam, questions: exam.questions.map(publicMockQuestion) }
 }
 
 /**
