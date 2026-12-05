@@ -28,7 +28,7 @@ import type Database from 'better-sqlite3'
 import * as schema from './schema'
 import { resolveDbPath, resolveImagesDir } from './paths'
 import { MIGRATIONS, runMigrations } from './migrations'
-import { ensureSchemaIndexes, ensureSchemaTables } from './schema-ddl'
+import { ensureSchemaIndexes, ensureSchemaTables, schemaShapeStamp } from './schema-ddl'
 
 // ─── Driver-agnostic raw handle contract ────────────────────────────────────
 
@@ -212,7 +212,50 @@ function ensureCascadeForeignKeys(sqlite: RawSqliteHandle, tableNames: Set<strin
  *   4. one-time ON DELETE CASCADE table rebuilds
  * Every step is idempotent, so this runs on every open.
  */
+/** Where the last successful ensure pass records the shape it produced. */
+const SCHEMA_STAMP_TABLE = 'schema_ensure_stamp'
+/** Bump when the SQL in ensureViews changes: the views are part of the shape the stamp covers. */
+const VIEWS_VERSION = 1
+
+function appliedMigrationIds(raw: RawSqliteHandle): number[] {
+  try {
+    const rows = raw.prepare('SELECT id FROM schema_migrations').all() as { id: number }[]
+    return rows.map((r) => r.id)
+  } catch {
+    return [] // no schema_migrations yet: a fresh database, which needs the full pass
+  }
+}
+
+function readSchemaStamp(raw: RawSqliteHandle): string | null {
+  try {
+    const row = raw.prepare(`SELECT stamp FROM ${SCHEMA_STAMP_TABLE} WHERE id = 1`).get() as
+      | { stamp: string }
+      | undefined
+    return row?.stamp ?? null
+  } catch {
+    return null
+  }
+}
+
+function writeSchemaStamp(raw: RawSqliteHandle, stamp: string): void {
+  raw.exec(
+    `CREATE TABLE IF NOT EXISTS ${SCHEMA_STAMP_TABLE} (id INTEGER PRIMARY KEY CHECK (id = 1), stamp TEXT NOT NULL, ensured_at TEXT NOT NULL)`,
+  )
+  raw
+    .prepare(
+      `INSERT INTO ${SCHEMA_STAMP_TABLE} (id, stamp, ensured_at) VALUES (1, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET stamp = excluded.stamp, ensured_at = excluded.ensured_at`,
+    )
+    .run(stamp, new Date().toISOString())
+}
+
 function ensureSchema(sqlite: RawSqliteHandle) {
+  // Fast path: the database already has the shape this build expects, so every statement below
+  // would be a no-op. On the native apps that no-op pass costs ~500 ms of sqlite-wasm work per
+  // cold start (measured), which is why it is skipped rather than repeated. See schemaShapeStamp.
+  const before = schemaShapeStamp(appliedMigrationIds(sqlite), VIEWS_VERSION)
+  if (readSchemaStamp(sqlite) === before) return
+
   ensureSchemaTables(sqlite)
   runMigrations(sqlite, MIGRATIONS)
   ensureSchemaIndexes(sqlite)
@@ -221,6 +264,10 @@ function ensureSchema(sqlite: RawSqliteHandle) {
   }[]
   // Idempotently migrate foreign keys to ON DELETE CASCADE
   ensureCascadeForeignKeys(sqlite, new Set(tables.map((t) => t.name)))
+
+  // Record the shape this pass produced (including any migration it just applied), so the next
+  // open takes the fast path above.
+  writeSchemaStamp(sqlite, schemaShapeStamp(appliedMigrationIds(sqlite), VIEWS_VERSION))
 }
 
 /**
