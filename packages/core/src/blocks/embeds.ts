@@ -141,3 +141,45 @@ export function embedOrBookmarkMarkdown(raw: string): string | null {
 export function embedAspectCss(aspect: number): string {
   return `${Math.round(aspect * 1000)} / 1000`
 }
+
+const CARRIER_RE = /^<!--lh:block (\{.*?\})-->(.*)$/
+
+function carrierOf(line: string): { type: string; props: Record<string, unknown> } | null {
+  const m = CARRIER_RE.exec(line)
+  if (!m) return null
+  try {
+    const o = JSON.parse(m[1]!) as { type?: unknown; props?: Record<string, unknown> }
+    return typeof o.type === 'string' ? { type: o.type, props: o.props ?? {} } : null
+  } catch {
+    return null
+  }
+}
+
+/** True for an `embed` carrier line (live-preview splitting uses this). */
+export function isEmbedLine(line: string): boolean {
+  return carrierOf(line)?.type === 'embed'
+}
+
+export interface EmbedCard {
+  /** The stored address; empty for a block that has none yet. */
+  url: string
+  provider: string
+  /** The sandboxed player, or null when the address is empty or its host is not allowlisted. */
+  target: EmbedTarget | null
+  height: number | null
+}
+
+/** Parse an `embed` segment. Null when the first line is not an embed carrier. */
+export function parseEmbed(source: string): EmbedCard | null {
+  const first = source.replace(/\r\n?/g, '\n').split('\n')[0] ?? ''
+  const c = carrierOf(first)
+  if (!c || c.type !== 'embed') return null
+  const url = typeof c.props.url === 'string' ? c.props.url.trim() : ''
+  const h = c.props.height
+  return {
+    url,
+    provider: typeof c.props.provider === 'string' ? c.props.provider : '',
+    target: url ? resolveEmbed(url) : null,
+    height: typeof h === 'number' && h >= 100 && h <= 1600 ? h : null,
+  }
+}

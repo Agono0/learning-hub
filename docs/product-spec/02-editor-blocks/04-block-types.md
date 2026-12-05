@@ -246,7 +246,7 @@ Acceptance:
 
 Source: Notion (embed), Obsidian (iframe embeds), AppFlowy (Google Drive link or account browse, verified)
 Priority: P2 Effort: M Depends on: BLK-051
-Existing code: `packages/core/src/blocks/embeds.ts` (provider registry, URL builders, allowlist, frame-src data), registered `embed` type, Reader and print branches; no editor frame yet
+Existing code: `packages/core/src/blocks/embeds.ts` (provider registry, URL builders, allowlist, frame-src data), registered `embed` type, live-preview frame (`renderers/EmbedBlock.tsx`), Reader and print branches
 Summary: Embeds for YouTube, Vimeo, Google Drive, Figma, Spotify and similar, through an explicit host allowlist rendered in a sandboxed iframe with no top navigation and no script access to the app.
 Data model: `embed.props = { url, provider, height?, aspect? }`.
 Acceptance:
@@ -343,7 +343,7 @@ Sub-features:
 
 Source: Notion (tabs), Obsidian (community tabs plugins)
 Priority: P3 Effort: M Depends on: BLK-060
-Existing code: `packages/core/src/blocks/tabs.ts` (label, active-tab and ARIA key rules), registered `tabs` and `tab` types, Reader and print branches; no editor tab bar yet
+Existing code: `packages/core/src/blocks/tabs.ts` (label, active-tab and ARIA key rules), registered `tabs` and `tab` types, live-preview tab bar (`renderers/TabsBlock.tsx`), Reader and print branches
 Summary: Several labeled panes in one block, each holding blocks.
 Acceptance: arrow-key navigation per ARIA tabs pattern; the active tab is a per-user view state, not stored in the document.
 Sub-features:

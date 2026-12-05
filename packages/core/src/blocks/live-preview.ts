@@ -13,6 +13,8 @@
 
 import { isBookmarkLine } from './bookmark'
 import { isColumnListLine } from './columns'
+import { isEmbedLine } from './embeds'
+import { isTabsLine } from './tabs'
 import { isDateLine } from './date-line'
 import { mediaLineCount } from './media'
 
@@ -31,6 +33,8 @@ export type SegmentKind =
   | 'toggle'
   | 'columns'
   | 'bookmark'
+  | 'embed'
+  | 'tabs'
   | 'date'
   | 'media'
   | 'table'
@@ -100,6 +104,8 @@ function isSpecialStart(line: string): boolean {
     isToggleLine(line) ||
     isColumnListLine(line) ||
     isBookmarkLine(line) ||
+    isEmbedLine(line) ||
+    isTabsLine(line) ||
     isDateLine(line) ||
     mediaLineCount([line], 0) > 0 ||
     isMediaCarrier(line)
@@ -171,6 +177,25 @@ export function splitSegments(md: string): Segment[] {
     }
     if (isBookmarkLine(line)) {
       push(1, 'bookmark')
+      continue
+    }
+    if (isEmbedLine(line)) {
+      push(1, 'embed')
+      continue
+    }
+    if (isTabsLine(line)) {
+      // The carrier plus every following line indented by two spaces or more, like columns.
+      let j = i + 1
+      let last = j
+      while (j < lines.length) {
+        const l = lines[j]!
+        if (/^(?: {2,}|\t)\S/.test(l)) {
+          j++
+          last = j
+        } else if (l.trim() === '') j++
+        else break
+      }
+      push(last - i, 'tabs')
       continue
     }
     if (isColumnListLine(line)) {

@@ -19,12 +19,14 @@ import {
   parseDateLine,
   parseMedia,
   parseTable,
+  parseTabs,
   parseToggle,
   toggleViewKey,
   splitSegments,
   type Run,
   type Segment,
 } from '@learning-hub/core/blocks/index'
+import { parseEmbed } from '@learning-hub/core/blocks/embeds'
 import { resolveDirection } from '@learning-hub/core/editor/direction'
 import { shownDigits } from '@learning-hub/core/editor/surface'
 import { DigitDisplayContext } from './RefHandlersContext'
@@ -216,6 +218,8 @@ export function SegmentView(p: SegmentViewProps) {
       | 'toggle'
       | 'columns'
       | 'bookmark'
+      | 'embed'
+      | 'tabs'
       | 'date'
       | 'media'
       | 'table',
@@ -354,6 +358,33 @@ export function SegmentView(p: SegmentViewProps) {
           <a href={b.url} rel="noopener noreferrer nofollow" className={base}>
             {b.title}
           </a>
+        )
+      )
+    }
+    case 'embed': {
+      const e = parseEmbed(s.text)
+      if (!e) return <div className={base}>{s.text}</div>
+      return (
+        plugged('embed', { kind: 'embed', ...e }) ?? (
+          <a href={e.url} rel="noopener noreferrer nofollow" className={base}>
+            {e.url}
+          </a>
+        )
+      )
+    }
+    case 'tabs': {
+      const tb = parseTabs(s.text)
+      if (!tb) return <div className={base}>{s.text}</div>
+      return (
+        plugged('tabs', { kind: 'tabs', tabs: tb.tabs }) ?? (
+          <div dir={dir} className={base}>
+            {tb.tabs.map((t, i) => (
+              <section key={i}>
+                <h4>{t.label}</h4>
+                <InlineRuns text={t.body} />
+              </section>
+            ))}
+          </div>
         )
       )
     }

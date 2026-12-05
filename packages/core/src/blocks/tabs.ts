@@ -73,3 +73,93 @@ export function newTabsMarkdown(n: number, labels: readonly string[] = []): stri
   }
   return lines.join('\n')
 }
+
+export interface TabPart {
+  label: string
+  /** The tab's blocks as Markdown, dedented to the tab's own level. */
+  body: string
+}
+
+const TABS_RE = /^<!--lh:block (\{.*?\})-->\s*$/
+const TAB_RE = /^ {2}<!--lh:block (\{.*?\})-->\s*$/
+
+function carrierProps(json: string, type: string): Record<string, unknown> | null {
+  try {
+    const o = JSON.parse(json) as { type?: unknown; props?: Record<string, unknown> }
+    return o.type === type ? (o.props ?? {}) : null
+  } catch {
+    return null
+  }
+}
+
+/** True for a `tabs` carrier line. */
+export function isTabsLine(line: string): boolean {
+  const m = TABS_RE.exec(line)
+  return m !== null && carrierProps(m[1]!, 'tabs') !== null
+}
+
+/** Parse a `tabs` segment. Null when the first line is not a tabs carrier. */
+export function parseTabs(source: string): { tabs: TabPart[] } | null {
+  const lines = source.replace(/\r\n?/g, '\n').split('\n')
+  if (!isTabsLine(lines[0] ?? '')) return null
+  const found: { label: string; lines: string[] }[] = []
+  for (const line of lines.slice(1)) {
+    const m = TAB_RE.exec(line)
+    const props = m ? carrierProps(m[1]!, 'tab') : null
+    if (props) found.push({ label: cleanTabLabel(props.label), lines: [] })
+    else if (found.length > 0) found[found.length - 1]!.lines.push(line.replace(/^ {4}/, ''))
+  }
+  return {
+    tabs: found.slice(0, TABS_MAX).map((t) => ({
+      label: t.label,
+      body: t.lines.join('\n').replace(/^\s+|\s+$/g, ''),
+    })),
+  }
+}
+
+/** Write tabs back as Markdown: the tabs carrier, then each tab carrier with its body one level in. */
+export function serializeTabs(tabs: readonly TabPart[]): string {
+  const esc = (v: unknown) => JSON.stringify(v).replace(/-->/g, '--\\u003e')
+  const out = [`<!--lh:block ${esc({ type: 'tabs', props: {} })}-->`]
+  for (const t of tabs) {
+    out.push(`  <!--lh:block ${esc({ type: 'tab', props: { label: t.label } })}-->`)
+    if (t.body.trim() !== '')
+      for (const l of t.body.split('\n')) out.push(l === '' ? '' : `    ${l}`)
+  }
+  return out.join('\n')
+}
+
+/** Rename one tab. An empty label is refused: the source comes back unchanged (BLK-270 rule 3). */
+export function renameTab(source: string, index: number, label: string): string {
+  const parsed = parseTabs(source)
+  if (!parsed || !labelAccepted(label) || index < 0 || index >= parsed.tabs.length) return source
+  const tabs = parsed.tabs.map((t, i) => (i === index ? { ...t, label: cleanTabLabel(label) } : t))
+  return serializeTabs(tabs)
+}
+
+/** Add an empty tab at the end. At the cap the source comes back unchanged. */
+export function addTab(source: string, label = ''): string {
+  const parsed = parseTabs(source)
+  if (!parsed || parsed.tabs.length >= TABS_MAX) return source
+  const name = cleanTabLabel(label) || `Tab ${parsed.tabs.length + 1}`
+  return serializeTabs([...parsed.tabs, { label: name, body: '' }])
+}
+
+/**
+ * Remove a tab, moving its content to the previous tab (the next one for the first tab). Below
+ * the minimum the source comes back unchanged (BLK-270 rule 4; the confirm is the caller's).
+ */
+export function removeTab(source: string, index: number): string {
+  const parsed = parseTabs(source)
+  if (!parsed || parsed.tabs.length <= TABS_MIN || index < 0 || index >= parsed.tabs.length) {
+    return source
+  }
+  const tabs = parsed.tabs.map((t) => ({ ...t }))
+  const [gone] = tabs.splice(index, 1)
+  const into = tabs[index === 0 ? 0 : index - 1]!
+  if (gone!.body.trim() !== '') {
+    into.body =
+      index === 0 ? `${gone!.body}\n\n${into.body}`.trim() : `${into.body}\n\n${gone!.body}`.trim()
+  }
+  return serializeTabs(tabs)
+}

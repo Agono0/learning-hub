@@ -331,3 +331,88 @@ describe('TableEditor', () => {
     expect(out).toBe('')
   })
 })
+
+describe('EmbedBlock', () => {
+  const target = {
+    provider: 'vimeo',
+    url: 'https://vimeo.com/123456789',
+    src: 'https://player.vimeo.com/video/123456789',
+    sandbox: 'allow-scripts allow-same-origin allow-presentation',
+    aspect: 16 / 9,
+  }
+  const meta = (over: Partial<Extract<BlockRenderProps['meta'], { kind: 'embed' }>>) =>
+    ({
+      kind: 'embed',
+      url: target.url,
+      provider: 'vimeo',
+      target,
+      height: null,
+      ...over,
+    }) as BlockRenderProps['meta']
+
+  it('draws an allowlisted address as a sandboxed, lazy, no-referrer frame', () => {
+    const html = render(meta({}))
+    expect(html).toContain('<iframe')
+    expect(html).toContain('src="https://player.vimeo.com/video/123456789"')
+    expect(html).toContain('sandbox="allow-scripts allow-same-origin allow-presentation"')
+    expect(html).toContain('referrerPolicy="no-referrer"')
+    expect(html).toContain('loading="lazy"')
+    expect(html).not.toContain('top-navigation')
+  })
+
+  it('draws an address off the list as a link card, never a frame', () => {
+    const html = render(meta({ url: 'https://example.com/x', target: null }))
+    expect(html).not.toContain('<iframe')
+    expect(html).toContain('href="https://example.com/x"')
+    expect(html).toContain('Link (not an allowed embed)')
+  })
+
+  it('asks for an address when the block has none, and not on a read-only page', () => {
+    expect(render(meta({ url: '', target: null }))).toContain('Address to embed')
+    const C = editorRenderers.embed!
+    const ro = renderToStaticMarkup(
+      React.createElement(C, {
+        source: '',
+        dir: 'ltr',
+        meta: meta({ url: '', target: null }),
+        activate: noop,
+        readOnly: true,
+      }),
+    )
+    expect(ro).not.toContain('<input')
+    expect(ro).toContain('No address yet.')
+  })
+})
+
+describe('TabsBlock', () => {
+  const meta: BlockRenderProps['meta'] = {
+    kind: 'tabs',
+    tabs: [
+      { label: 'Brew', body: 'pour **slowly**' },
+      { label: 'Notes', body: '' },
+    ],
+  }
+
+  it('draws an ARIA tablist with one selected tab, linked panels and the first tab visible', () => {
+    const html = render(meta)
+    expect(html).toContain('role="tablist"')
+    expect(html).toContain('2 tabs')
+    expect(html.match(/role="tab"/g)).toHaveLength(2)
+    expect(html.match(/aria-selected="true"/g)).toHaveLength(1)
+    expect(html).toContain('aria-controls=')
+    expect(html).toContain('aria-labelledby=')
+    expect(html).toContain('<strong>slowly</strong>')
+    expect(html).toContain('This tab is empty.')
+    expect(html.match(/hidden=""/g)).toHaveLength(1)
+  })
+
+  it('offers add and remove only when editable, and mirrors direction', () => {
+    expect(render(meta)).toContain('Add a tab')
+    const C = editorRenderers.tabs!
+    const html = renderToStaticMarkup(
+      React.createElement(C, { source: '', dir: 'rtl', meta, activate: noop, readOnly: true }),
+    )
+    expect(html).not.toContain('Add a tab')
+    expect(html).toContain('dir="rtl"')
+  })
+})

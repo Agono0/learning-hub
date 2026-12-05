@@ -24,6 +24,8 @@ export type RenderableKind =
   | 'toggle'
   | 'columns'
   | 'bookmark'
+  | 'embed'
+  | 'tabs'
   | 'date'
   | 'media'
   | 'table'
@@ -74,6 +76,15 @@ export type BlockMeta =
     }
   | { kind: 'table' }
   | { kind: 'date'; day: string | null }
+  | {
+      kind: 'embed'
+      url: string
+      provider: string
+      /** Sandboxed player, or null when the address is empty or its host is not allowlisted. */
+      target: { provider: string; url: string; src: string; sandbox: string; aspect: number } | null
+      height: number | null
+    }
+  | { kind: 'tabs'; tabs: { label: string; body: string }[] }
   | { kind: 'columns'; columns: { ratio: number; body: string }[] }
   | { kind: 'toggle'; open: boolean; title: string; body: string; viewKey: string }
 

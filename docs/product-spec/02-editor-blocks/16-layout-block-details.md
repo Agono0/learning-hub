@@ -71,7 +71,7 @@ These entries deepen the layout blocks: columns (BLK-154), tabs (BLK-153), table
   - [ ] Search-switch and deep-link activation tested.
 - **Test plan:** unit; UI.
 - **Sources:** tabs exist as a concept per `notion-inventory-02-blocks.md` (verified); rules proposal.
-- **Baseline:** [~] partial. Core rules (2 to 8 tabs, label cleaning and the empty-label refusal, first-tab default, ARIA arrow, Home and End keys mirrored in RTL, no tabs inside tabs) are in `packages/core/src/blocks/tabs.ts`; `tabs` and `tab` are registered; the public page and print show every tab under its label. Not built: the tab bar, inline label edit, remove-confirm, find-in-page switch and deep-link activation. No acceptance box ticked.
+- **Baseline:** [~] partial. Core rules (2 to 8 tabs, label cleaning, empty-label refusal, first-tab default, ARIA keys mirrored in RTL, no tabs inside tabs, add, rename, remove with content moved to the previous tab) are in `packages/core/src/blocks/tabs.ts`. The live preview draws an ARIA tablist with roving focus, inline rename, add, and remove behind a confirm that names the tab (`renderers/TabsBlock.tsx`); the active tab is view state, not stored. The public page and print show every tab under its label. Render tests, not run in a browser. Not built: find-in-page switch, deep-link activation, drag to reorder. No acceptance box ticked.
 - **Arabic and RTL:** the tab bar scrolls inline-start first; active indicator mirrors.
 
 ### BLK-271 Table of contents generation rules
