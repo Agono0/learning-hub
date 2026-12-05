@@ -25,4 +25,23 @@ export const ar: Record<string, string> = {
   'focPhone.running.forest3d': 'الغابة ثلاثية الأبعاد',
   'focPhone.running.calm2d': 'هدوء ثنائي الأبعاد',
   'focPhone.running.sanctuary': 'الملاذ ثلاثي الأبعاد ←',
+  // الاتجاه الأول: بلوك واحد.
+  'focPhone.block.title': 'التركيز',
+  'focPhone.block.subtitle':
+    'بلوك واحد في المرة: اكتب ما ستعمل عليه، اختر المدة، وبعدها تتحول الصفحة إلى ساعة.',
+  'focPhone.block.task': 'على ماذا ستعمل',
+  'focPhone.block.taskPlaceholder': 'مثال: تمارين الفصل الرابع',
+  'focPhone.block.lengths': 'المدة',
+  'focPhone.block.minutes': '{n} د',
+  'focPhone.block.start': 'ابدأ {minutes} دقيقة',
+  'focPhone.block.afterStart':
+    'بعدها تتحول الصفحة إلى ساعة وتُحسب مرات تبديل التبويب. الخروج المبكر يسألك عن السبب قبل أن يسمح لك بالخروج.',
+  'focPhone.block.more': 'كل ما تبقى في هذه الصفحة',
+  'focPhone.page.tabStandard': 'التركيز العادي',
+  'focPhone.page.tabMax': 'وضع التركيز الأقصى',
+  'focPhone.history.title': 'سجل الجلسات',
+  'focPhone.history.errorTitle': 'تعذّر تحميل سجل الجلسات',
+  'focPhone.history.emptyTitle': 'لا توجد جلسات بعد',
+  'focPhone.history.emptyBody':
+    'ابدأ أول بلوك محمي من الأعلى: البلوكات المكتملة وعدد مرات التشتت الصادق تظهر هنا.',
 }
