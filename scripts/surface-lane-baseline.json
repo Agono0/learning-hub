@@ -1,6 +1,6 @@
 {
   "note": "Lane keys a surface paints without its manifest naming the lane, plus lane keys painted in a directory that holds no manifest at all. One-way ratchet: entries may only be removed. `node scripts/check-surface-lanes.mjs --write-baseline` records the current set; a run fails only on an entry that is not here. Remove the entries a fix earns and delete the file when it reaches zero.",
-  "occurrences": 21,
+  "occurrences": 17,
   "entries": [
     "orphan|apps/web/render-preview/nav-entry.tsx|shell.aria.allSections",
     "orphan|apps/web/render-preview/nav-entry.tsx|shell.aria.main",
@@ -18,10 +18,6 @@
     "orphan|apps/web/render-preview/s60-metrics-entry.tsx|s60.unit.percent",
     "orphan|apps/web/render-preview/wlc-entry.tsx|wlc.description",
     "orphan|apps/web/render-preview/wlc-entry.tsx|wlc.title",
-    "orphan|apps/web/src/server/handlers/billing/subscription/route.ts|s6l.billing.noticeTitle",
-    "orphan|apps/web/src/server/handlers/exam-profiles/from-attempt/route.ts|exam.profiles.fromAttempt.namePrefix",
-    "orphan|apps/web/src/server/handlers/exam-profiles/from-attempt/route.ts|exam.profiles.fromAttempt.sourceNote",
-    "orphan|apps/web/src/server/handlers/pages/route.ts|pages.new.untitled",
     "orphan|apps/web/tests/browser/entries/property-type-options.tsx|database.workspace.propertyType"
   ],
   "literalOnlyLanes": {

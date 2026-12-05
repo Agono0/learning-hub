@@ -1,3 +1,4 @@
+import './pages-handler-lane-catalogs'
 import { z } from 'zod'
 import {
   assignPageHumanId,
