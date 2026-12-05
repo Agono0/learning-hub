@@ -1365,6 +1365,7 @@ export const ar: Record<string, string> = {
   'notes.props.chipAdd': 'أضف عنصرًا',
   'notes.props.chipRemove': 'احذف العنصر',
   'notes.props.today': 'اليوم',
+  'redproof.count': 'هناك {count} عنصر في هذه القائمة',
   // Per-lane keys (catalogs/lanes): new work adds keys there, not above.
   ...LANE_AR,
 }
