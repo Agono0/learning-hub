@@ -390,6 +390,7 @@ describe('swept Arabic count messages', () => {
     expect(say('l11b.replace.ran', 2)).toBe('تم الاستبدال في بطاقتين')
     expect(say('studios.repr.cardsCount', 2)).toBe('بطاقتان')
     expect(say('l6b.nav.slot.marks', 3, { n: 4, kind: 'x' })).toBe('الموضع 4: 3 علامات، أغلبها x')
+  })
   it('agrees the noun in the twelve messages that had reached main unbaselined', () => {
     expect(say('online.hub.library.downloads', 2)).toBe('تنزيلان')
     expect(say('online.hub.library.downloads', 11)).toBe('11 تنزيلًا')
