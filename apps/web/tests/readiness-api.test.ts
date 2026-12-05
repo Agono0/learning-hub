@@ -134,6 +134,17 @@ describe('GET /api/readiness', () => {
     expect((await get('?examId=987654')).status).toBe(404)
   })
 
+  it('refuses a request with no credentials before it reads the query', async () => {
+    // `Request` in this file is the owner's; a bare one carries no session.
+    const res = await M.route.GET(
+      new globalThis.Request('http://localhost/api/readiness?date=2026-12-01'),
+    )
+    expect(res.status).toBe(401)
+    const body = await res.json()
+    expect(body.code).toBe('auth_required')
+    expect(body.error).toBe('Sign in to continue')
+  })
+
   it('never writes: card and exam rows are unchanged after several reads', async () => {
     const snapshot = () =>
       JSON.stringify([
