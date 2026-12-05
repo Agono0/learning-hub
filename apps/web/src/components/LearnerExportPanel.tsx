@@ -38,6 +38,9 @@ export function ExportInfoBody({ info, t }: { info: ExportInfo; t: Translator })
           </li>
         ))}
       </ul>
+      <p className="text-xs text-faint" data-testid="export-same-limits">
+        {t.t('l9.exp.sameLimits')}
+      </p>
     </div>
   )
 }

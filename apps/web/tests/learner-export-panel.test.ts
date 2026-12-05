@@ -25,6 +25,21 @@ describe('LearnerExportPanel', () => {
     for (const e of EXPORT_EXCLUSIONS) expect(out).toContain(e.why.slice(0, 20))
   })
 
+  it('says the never-kept limits apply to the file, without repeating them', () => {
+    const out = html(
+      React.createElement(ExportInfoBody, {
+        info: {
+          format: EXPORT_FORMAT_NOTE,
+          copyNote: EXPORT_COPY_NOTE,
+          excludes: EXPORT_EXCLUSIONS,
+        },
+        t: createTranslator('en'),
+      }),
+    )
+    expect(out).toContain('The same limits apply to this file.')
+    expect(out).not.toContain('never records')
+  })
+
   it('renders a loading status first, in Arabic with rtl', () => {
     const out = html(React.createElement(LearnerExportPanel, { locale: 'ar' }))
     expect(out).toContain('dir="rtl"')
