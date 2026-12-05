@@ -74,11 +74,14 @@ export const en: Record<string, string> = {
 
   'widgets.unsupported.title': 'Home screen widgets need the Android app',
   'widgets.unsupported.windows':
-    'The Windows app cannot place one: Windows 11 widgets require an MSIX-packaged app built with the Windows App SDK, and this app installs through an NSIS installer. Nothing on this page changes a widget on this device.',
+    'The Learning HUB widget is not available on Windows yet, so this computer cannot show one. Nothing on this page adds a widget to this device.',
   'widgets.unsupported.ios':
-    'The iOS widget extension is written but is not part of this app’s Xcode build yet. Finishing it needs a Mac.',
+    'The iPhone widget is not in this version yet, so it cannot be added to an iPhone home screen. Nothing on this page adds a widget to your phone.',
   'widgets.unsupported.web':
-    'Open Learning HUB on your Android phone to add a widget. This page is where the widget is configured.',
+    'Home screen widgets only work in the Learning HUB Android app. This browser cannot place one.',
+  'widgets.unsupported.next':
+    'Open Learning HUB on an Android phone to set up a widget and add it to the home screen.',
+  'widgets.unsupported.works': 'Works today: the Learning HUB Android app.',
 
   'widgets.steps.title': 'How to add a widget',
   'widgets.steps.one': 'Save the settings above.',

@@ -15,9 +15,9 @@
  *    as the learner's.
  *
  * On a host that cannot place a widget (Windows, the browser, iOS before its Xcode target lands)
- * the controls are still shown and are disabled, with one sentence naming the platform limit.
- * Hiding the page would leave the choice invisible; letting the controls pretend to work would be
- * worse than either.
+ * there is no editor at all: the page says in one plain notice what works (the Android app) and
+ * what does not on this host. A disabled Save or Add button would look like a broken feature, so
+ * no control is rendered there. The notice comes from `@/platform/widget-support`.
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -45,6 +45,7 @@ import {
   type WidgetContentId,
 } from '@/platform/widget-config'
 import { buildWidgetSnapshot, type WidgetSnapshot } from '@/platform/widget-snapshot'
+import { widgetSupportNotice } from '@/platform/widget-support'
 import {
   homeWidgetPlatform,
   homeWidgetsSupported,
@@ -140,6 +141,7 @@ export function WidgetSettingsPanel({ locale: localeProp }: { locale?: string })
   const { t, dir, locale } = useAppTranslator(localeProp)
   const supported = homeWidgetsSupported()
   const platform = homeWidgetPlatform()
+  const notice = widgetSupportNotice(platform)
 
   const [config, setConfig] = useState<WidgetConfig>(DEFAULT_WIDGET_CONFIG)
   const [savedConfig, setSavedConfig] = useState<WidgetConfig | null>(null)
@@ -218,13 +220,6 @@ export function WidgetSettingsPanel({ locale: localeProp }: { locale?: string })
   const lightPreview = config.theme === 'light'
   const compact = config.density === 'compact'
 
-  const unsupportedText =
-    platform === 'windows'
-      ? t('widgets.unsupported.windows')
-      : platform === 'ios'
-        ? t('widgets.unsupported.ios')
-        : t('widgets.unsupported.web')
-
   const statusLine =
     placed === null
       ? null
@@ -240,6 +235,29 @@ export function WidgetSettingsPanel({ locale: localeProp }: { locale?: string })
       })
     : t('widgets.status.neverSynced')
 
+  // A host that cannot place a widget gets the notice and nothing else: no editor, no disabled
+  // controls, no steps for a home screen it cannot reach.
+  if (notice) {
+    return (
+      <div className="flex w-full flex-col gap-6" dir={dir}>
+        <PageHeader
+          title={t('widgets.title')}
+          subtitle={t('widgets.description')}
+          icon={<LayoutGrid className="h-6 w-6 text-accent" aria-hidden />}
+        />
+        <Panel title={t(notice.titleKey)}>
+          <div className="flex flex-col gap-3">
+            <p className="text-sm text-secondary" data-widget-host={notice.platform}>
+              {t(notice.bodyKey)}
+            </p>
+            <p className="text-sm text-secondary">{t(notice.nextKey)}</p>
+            <p className="text-sm font-medium text-secondary">{t(notice.worksKey)}</p>
+          </div>
+        </Panel>
+      </div>
+    )
+  }
+
   return (
     <div className="flex w-full flex-col gap-6" dir={dir}>
       <PageHeader
@@ -247,12 +265,6 @@ export function WidgetSettingsPanel({ locale: localeProp }: { locale?: string })
         subtitle={t('widgets.description')}
         icon={<LayoutGrid className="h-6 w-6 text-accent" aria-hidden />}
       />
-
-      {!supported ? (
-        <Callout tone="neutral" title={t('widgets.unsupported.title')}>
-          {unsupportedText}
-        </Callout>
-      ) : null}
 
       <Panel
         title={t('widgets.content.title')}
