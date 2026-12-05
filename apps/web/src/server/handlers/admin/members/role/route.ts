@@ -11,7 +11,6 @@ import { emitAccessChanged } from '@/server/handlers/workspace/access/events'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
-  actorId: z.string().trim().min(1).max(200),
   memberId: z.string().trim().min(1).max(200),
   newRole: z.string().trim().min(1).max(50),
 })
@@ -19,8 +18,12 @@ const bodySchema = z.object({
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
-  assertMemberClaim(principal, body.workspaceId, body.actorId)
-  const changed = changeMemberRole(body)
+  // The actor is the session's, never a body field: a body-supplied actor let a caller name someone
+  // else, and the screen that posts here sends no actor at all, so every change was refused as a
+  // malformed body before this handler ran. Same shape as workspace/principals/suspend.
+  const actorId = principal.actorId
+  assertMemberClaim(principal, body.workspaceId, actorId)
+  const changed = changeMemberRole({ ...body, actorId })
   // PRM-102 rule 3: the revision makes every cached role stale; the event tells open tabs and
   // listeners to re-read. Best effort, so a delivery problem cannot fail the change itself.
   void emitAccessChanged(

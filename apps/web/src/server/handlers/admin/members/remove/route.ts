@@ -17,7 +17,6 @@ import { emitAccessChanged } from '@/server/handlers/workspace/access/events'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
-  actorId: z.string().trim().min(1).max(200),
   memberId: z.string().trim().min(1).max(200),
   branch: z.enum(['transfer', 'archive', 'delete']).nullable(),
   transferRecipientId: z.string().trim().min(1).max(200).optional(),
@@ -28,11 +27,15 @@ const bodySchema = z.object({
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
-  assertMemberClaim(principal, body.workspaceId, body.actorId)
+  // The actor is the session's, never a body field: a body-supplied actor let a caller name someone
+  // else, and the screen that posts here sends no actor at all, so every removal was refused as a
+  // malformed body before this handler ran. Same shape as workspace/principals/suspend.
+  const actorId = principal.actorId
+  assertMemberClaim(principal, body.workspaceId, actorId)
   if (body.reassignTo === body.memberId) {
     throw new ApiError(400, 'content cannot be reassigned to the member being removed')
   }
-  const result = removeMember(body)
+  const result = removeMember({ ...body, actorId })
   // PRM-355 rule 2: a removal ends that person's sessions in this workspace at once, and the
   // sign-out line names the workspace. Sessions bound to other workspaces stay (rule 3).
   const sessions = applyMembershipChangeToSessions({
