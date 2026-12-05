@@ -466,6 +466,9 @@ export const NAV: NavGroup[] = [
       { href: '/inbox/automation', label: 'Inbox automation', icon: ListFilter },
       { href: '/ink', label: 'Ink', icon: PenTool },
       { href: '/shared', label: 'Shared Materials', icon: Share2, shortLabel: 'Shared' },
+      // The review-comments inbox was a registered page with no way in: no entry here and no
+      // in-app link (issue #3099). It sits with the shared-material screens it comments on.
+      { href: '/comments', label: 'Comments', icon: MessageSquare },
       { href: '/share/plan', label: 'Share a plan', icon: Share2, shortLabel: 'Share' },
       { href: '/share/bulk', label: 'Share several pages', icon: Share2, shortLabel: 'Bulk share' },
       { href: '/graph', label: 'Graph', icon: Network },
