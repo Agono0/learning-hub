@@ -17,6 +17,7 @@ import {
   parseBookmark,
   parseColumns,
   parseDateLine,
+  parseMedia,
   parseTable,
   parseToggle,
   toggleViewKey,
@@ -206,7 +207,7 @@ export interface SegmentViewProps {
 export function SegmentView(p: SegmentViewProps) {
   const { segment: s, dir } = p
   const base = 'min-h-[1.6em] whitespace-pre-wrap break-words'
-  const plugged = (kind: 'callout' | 'math' | 'footnote' | 'mermaid' | 'toggle' | 'columns' | 'bookmark' | 'date', meta: BlockMeta) => {
+  const plugged = (kind: 'callout' | 'math' | 'footnote' | 'mermaid' | 'toggle' | 'columns' | 'bookmark' | 'date' | 'media', meta: BlockMeta) => {
     const R = p.renderers?.[kind]
     return R ? (
       <R
@@ -313,6 +314,15 @@ export function SegmentView(p: SegmentViewProps) {
           <div className={`${base} text-sm`}>
             <sup>{f.label}</sup> <InlineRuns text={f.body} />
           </div>
+        )
+      )
+    }
+    case 'media': {
+      const { kind: mediaKind, ...card } = parseMedia(s.text) ?? { kind: null }
+      if (mediaKind === null) return <div className={base}>{s.text}</div>
+      return (
+        plugged('media', { kind: 'media', mediaKind, ...(card as object) } as BlockMeta) ?? (
+          <div className={base}>{s.text}</div>
         )
       )
     }

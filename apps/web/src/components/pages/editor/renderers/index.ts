@@ -9,6 +9,7 @@ import { ColumnsBlock } from './ColumnsBlock'
 import { EditorDateBlock } from './DateBlock'
 import { FootnoteBlock } from './FootnoteBlock'
 import { MathBlock } from './MathBlock'
+import { MediaBlock } from './MediaBlock'
 import { MermaidBlock } from './MermaidBlock'
 import { ToggleBlock } from './ToggleBlock'
 
@@ -21,6 +22,7 @@ export const editorRenderers: BlockRenderers = {
   columns: ColumnsBlock,
   bookmark: BookmarkBlock,
   date: EditorDateBlock,
+  media: MediaBlock,
 }
 
-export { BookmarkBlock, CalloutBlock, ColumnsBlock, EditorDateBlock, FootnoteBlock, MathBlock, MermaidBlock, ToggleBlock }
+export { BookmarkBlock, CalloutBlock, ColumnsBlock, EditorDateBlock, FootnoteBlock, MathBlock, MediaBlock, MermaidBlock, ToggleBlock }

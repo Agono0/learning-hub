@@ -189,7 +189,7 @@ Sub-features:
 
 Source: Notion, Obsidian (embedded images `![[img.png]]`), AppFlowy (caption, link target so the image acts as a button, replace, save, upload progress, retry on failure, links without extension, WebP and BMP, verified)
 Priority: P0 Effort: M Depends on: BLK-056
-Existing code: none
+Existing code: `MediaBlock` (`apps/web/src/components/pages/editor/renderers/MediaBlock.tsx`); `packages/core/src/blocks/media.ts` (address checks, carrier parsing, host consent list, missing-alt list); segment kind `media`. Baseline: own-line `![alt](src)` and carrier plus image line draw with alt, caption, width, align and link; external hosts wait for a one-time per-host choice kept on this device; unit and render tests pass; not run in a browser. NOT built: upload and progress, drag resize, lightbox, alt field in a menu, retry, replace, save-as, format-specific handling, the page accessibility check wiring (`imagesMissingAlt` is the rule only), and the asset store (BLK-056).
 Summary: An image from an upload or an external URL, with caption, alt text, width, alignment and optional link.
 Data model: `image.props = { src: AssetRef | { url }, alt?: string, caption?: string, width?: number | 'full', align?: 'start' | 'center' | 'end', href?: string }`.
 UX: drag to resize, caption below, alt text field in the menu with a nudge when empty. Failed load shows a retry button and the alt text.
@@ -200,9 +200,9 @@ Acceptance:
 - Alt text is exported to Markdown and used for screen readers. Images without alt are listed in the page accessibility check (PGS area).
 - External image URLs are loaded only after a one-time per-host consent (privacy default) or proxied.
   Sub-features:
-- [ ] BLK-050.1 Block, upload and display.
-- [ ] BLK-050.2 Resize, align, caption, alt text.
-- [ ] BLK-050.3 Link target and lightbox.
+- [~] BLK-050.1 Block, upload and display.
+- [~] BLK-050.2 Resize, align, caption, alt text.
+- [~] BLK-050.3 Link target and lightbox.
 - [ ] BLK-050.4 Retry, replace and save-as actions.
 - [ ] BLK-050.5 Format support: PNG, JPEG, WebP, GIF, BMP, SVG (sanitized, never inline scripts).
 
@@ -227,7 +227,7 @@ Acceptance:
 
 Source: Notion, Obsidian (embedded media and PDFs), AppFlowy (upload or embed video, audio and PDF to play in place, verified)
 Priority: P1 Effort: M Depends on: BLK-056
-Existing code: `packages/core/src/media.ts`, audio engine in `apps/web/src/lib/audio-engine.ts`.
+Existing code: Same `MediaBlock`: video (start time), audio and PDF (link at a page) draw from carrier lines. Baseline: native controls only; no poster, no transcript link, no inline PDF rendering or page navigation, no playback memory; not run in a browser.
 Summary: Playable media in the page. PDF renders inline with page navigation and optional page-range embedding.
 Data model: `video.props = { src, poster?, startAt?, caption? }`, `audio.props = { src, caption?, transcript?: pageId }`, `pdf.props = { src, page?, height?, caption? }`.
 UX: audio blocks can link a transcript page (learning feature, LRN area). Video remembers position per user.
@@ -237,9 +237,9 @@ Acceptance:
 - PDF rendering uses a worker and a page limit for preview so a 500 page file does not freeze the tab.
 - Captions and transcripts are reachable by keyboard.
   Sub-features:
-- [ ] BLK-052.1 Video block with poster and start time.
-- [ ] BLK-052.2 Audio block with transcript link.
-- [ ] BLK-052.3 PDF block with page navigation.
+- [~] BLK-052.1 Video block with poster and start time.
+- [~] BLK-052.2 Audio block with transcript link.
+- [~] BLK-052.3 PDF block with page navigation.
 - [ ] BLK-052.4 Playback position memory per user.
 
 ### BLK-053 [ ] Embed block (allowlisted)
@@ -263,14 +263,14 @@ Acceptance:
 
 Source: Notion (file), AppFlowy (upload with progress, verified)
 Priority: P1 Effort: S Depends on: BLK-056
-Existing code: none
+Existing code: Same `MediaBlock`: a file carrier draws as a download link with name and size; `fileTooLarge` and `formatFileSize` in `media.ts`. Baseline: no upload, progress, cancel or size cap setting; the 50 MB cap is a helper, not enforced.
 Summary: Any file as a downloadable attachment with name, size and type icon.
 Data model: `file.props = { src: AssetRef, name, size, mime }`.
 Acceptance: size cap per file (default 50 MB, configurable), progress and cancel, virus-scan hook point documented (none shipped).
 Sub-features:
 
 - [ ] BLK-054.1 Block, progress, cancel.
-- [ ] BLK-054.2 Size cap setting and error text.
+- [~] BLK-054.2 Size cap setting and error text.
 
 ### BLK-055 [ ] Gallery and image grid
 

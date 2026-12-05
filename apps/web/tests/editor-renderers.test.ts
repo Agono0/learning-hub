@@ -217,3 +217,56 @@ describe('EditorDateBlock', () => {
     expect(html).toBe('')
   })
 })
+
+describe('MediaBlock', () => {
+  const base = {
+    kind: 'media',
+    mediaKind: 'image',
+    src: 'assets/p.png',
+    external: false,
+    host: '',
+    alt: 'A diagram',
+    caption: 'Figure 1',
+    width: 320,
+    align: 'center',
+    href: null,
+    startAt: null,
+    page: null,
+    name: 'p.png',
+    size: null,
+  } as const
+
+  it('draws a local image with alt, lazy loading, caption and width cap', () => {
+    const html = render(base)
+    expect(html).toContain('src="assets/p.png"')
+    expect(html).toContain('alt="A diagram"')
+    expect(html).toContain('loading="lazy"')
+    expect(html).toContain('Figure 1')
+    expect(html).toContain('max-width:320px')
+  })
+
+  it('keeps an external image behind the host choice until it is allowed', () => {
+    const html = render({ ...base, src: 'https://cdn.example.com/a.png', external: true, host: 'cdn.example.com' })
+    expect(html).not.toContain('<img')
+    expect(html).toContain('cdn.example.com')
+    expect(html).toContain('Load images from this site')
+  })
+
+  it('marks an image with no alt text', () => {
+    expect(render({ ...base, alt: '' })).toContain('data-missing-alt="true"')
+  })
+
+  it('draws a file as a download link with its size, and a PDF at its page', () => {
+    const file = render({ ...base, mediaKind: 'file', src: 'assets/r.zip', name: 'r.zip', size: 1536 })
+    expect(file).toContain('download="r.zip"')
+    expect(file).toContain('1.5 KB')
+    const pdf = render({ ...base, mediaKind: 'pdf', src: 'assets/d.pdf', name: 'd.pdf', page: 3 })
+    expect(pdf).toContain('href="assets/d.pdf#page=3"')
+    expect(pdf).toContain('Open PDF d.pdf')
+  })
+
+  it('draws video with a start time and audio with controls', () => {
+    expect(render({ ...base, mediaKind: 'video', src: 'assets/v.mp4', startAt: 90 })).toContain('assets/v.mp4#t=90')
+    expect(render({ ...base, mediaKind: 'audio', src: 'assets/a.mp3' })).toMatch(/<audio[^>]*controls/)
+  })
+})

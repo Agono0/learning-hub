@@ -14,6 +14,7 @@
 import { isBookmarkLine } from './bookmark'
 import { isColumnListLine } from './columns'
 import { isDateLine } from './date-line'
+import { mediaLineCount } from './media'
 
 export type SegmentKind =
   | 'blank'
@@ -31,6 +32,7 @@ export type SegmentKind =
   | 'columns'
   | 'bookmark'
   | 'date'
+  | 'media'
   | 'table'
   | 'paragraph'
 
@@ -80,6 +82,11 @@ function isToggleLine(line: string): boolean {
   }
 }
 
+/** An image carrier line: it starts a media block only when an image line follows, so alone it is special. */
+function isMediaCarrier(line: string): boolean {
+  return /^<!--lh:block \{"type":"image"/.test(line)
+}
+
 function isSpecialStart(line: string): boolean {
   return (
     line.trim() === '' ||
@@ -93,7 +100,9 @@ function isSpecialStart(line: string): boolean {
     isToggleLine(line) ||
     isColumnListLine(line) ||
     isBookmarkLine(line) ||
-    isDateLine(line)
+    isDateLine(line) ||
+    mediaLineCount([line], 0) > 0 ||
+    isMediaCarrier(line)
   )
 }
 
@@ -149,6 +158,11 @@ export function splitSegments(md: string): Segment[] {
       let j = i + 1
       while (j < lines.length && lines[j]!.startsWith('>')) j++
       push(j - i, CALLOUT_RE.test(line) ? 'callout' : 'quote')
+      continue
+    }
+    const mediaLines = mediaLineCount(lines, i)
+    if (mediaLines > 0) {
+      push(mediaLines, 'media')
       continue
     }
     if (isDateLine(line)) {

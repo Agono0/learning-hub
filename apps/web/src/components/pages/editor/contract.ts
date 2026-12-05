@@ -16,7 +16,7 @@ import type { ComponentType, Ref } from 'react'
 import type { RefSpan } from './refLinks'
 
 /** Kinds that have a pluggable inactive rendering. Unknown kinds use the core renderer. */
-export type RenderableKind = 'callout' | 'math' | 'footnote' | 'mermaid' | 'toggle' | 'columns' | 'bookmark' | 'date'
+export type RenderableKind = 'callout' | 'math' | 'footnote' | 'mermaid' | 'toggle' | 'columns' | 'bookmark' | 'date' | 'media'
 
 export interface BlockRenderProps {
   /** Raw Markdown of this block, exactly as stored (no trailing newline). */
@@ -45,6 +45,22 @@ export type BlockMeta =
       title: string
       description: string
       fetched: boolean
+    }
+  | {
+      kind: 'media'
+      mediaKind: 'image' | 'video' | 'audio' | 'pdf' | 'file'
+      src: string
+      external: boolean
+      host: string
+      alt: string
+      caption: string
+      width: number | 'full' | null
+      align: 'start' | 'center' | 'end'
+      href: string | null
+      startAt: number | null
+      page: number | null
+      name: string
+      size: number | null
     }
   | { kind: 'date'; day: string | null }
   | { kind: 'columns'; columns: { ratio: number; body: string }[] }
