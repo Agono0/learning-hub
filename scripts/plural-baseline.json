@@ -201,7 +201,6 @@
   "permission.center.readiness.progress": "count-not-plural: {total} reads as a fixed form",
   "placementCheck.meta": "count-not-plural: {count} reads as a fixed form",
   "placementCheck.result.count": "count-not-plural: {total} reads as a fixed form",
-  "planShare.view.completion": "count-not-plural: {total} reads as a fixed form",
   "planShare.view.minutes": "count-not-plural: {n} reads as a fixed form",
   "platform.device.find.count": "count-not-plural: {count} reads as a fixed form",
   "platform.device.section.rows": "count-not-plural: {count} reads as a fixed form",
