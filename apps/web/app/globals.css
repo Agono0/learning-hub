@@ -916,16 +916,10 @@ html.theme-e-ink .panel-solid {
     flex-wrap: wrap;
     row-gap: 0.75rem;
   }
-  /* A button label wraps instead of taking the page's horizontal scroll with it. The rule sits in
-     the components layer, where the button family lives, so a utility (`whitespace-nowrap`) still
-     overrides it; unlayered, it beat every utility. */
-  @layer components {
-    .btn,
-    .btn-ghost,
-    .btn-secondary {
-      white-space: normal;
-      overflow-wrap: break-word;
-    }
+  .btn,
+  .btn-ghost,
+  .btn-secondary {
+    white-space: nowrap;
   }
   .panel:has(> table),
   .panel:has(> div > table) {

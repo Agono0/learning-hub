@@ -4,7 +4,7 @@
  * nothing changes for anyone who never customizes, keeps new widgets visible, and saves through /api/layouts with
  * the stale-save token. Edit drafts live in localStorage only.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   DASHBOARD_LAYOUT_ID,
   addPlacement,
@@ -31,34 +31,6 @@ export function withMissingWidgets(doc: LayoutDoc, widgets: readonly WidgetMeta[
   let next = doc
   for (const w of widgets) if (!have.has(w.id)) next = addPlacement(next, w.id, WIDGET_SIZE[w.span])
   return next
-}
-
-type SavedLayout = { doc: LayoutDoc; updatedAt: string }
-
-/** True for the layouts API's 409: the id is taken, the save was stale, or the row cap was hit. */
-export function isLayoutConflict(err: unknown): boolean {
-  return typeof err === 'object' && err !== null && (err as { status?: unknown }).status === 409
-}
-
-/**
- * Create `doc` under its own id; when the id already holds a row (switching back to the shipped
- * dashboard leaves its `dashboard-default` row behind), save over that row with its current
- * stamp instead. The decision reads the server's status and then the row itself, not its English
- * message: a 409 for "too many layouts" finds no row under this id and is rethrown unchanged.
- */
-export async function createOrOverwrite(
-  doc: LayoutDoc,
-  send: (body: Record<string, unknown>) => Promise<SavedLayout>,
-  loadOne: (id: string) => Promise<{ updatedAt: string } | null>,
-): Promise<SavedLayout> {
-  try {
-    return await send({ action: 'create', doc })
-  } catch (err) {
-    if (!isLayoutConflict(err)) throw err
-    const existing = await loadOne(doc.id).catch(() => null)
-    if (!existing) throw err
-    return send({ action: 'save', id: doc.id, doc, expectedUpdatedAt: existing.updatedAt })
-  }
 }
 
 export function readDraft(): LayoutDoc | null {
@@ -97,11 +69,6 @@ export function writeActiveId(id: string | null): void {
 export interface DashboardLayoutState {
   /** The document to render, or null when the learner is on the shipped dashboard. */
   doc: LayoutDoc | null
-  /**
-   * The document the editor opens on: the saved layout, or the shipped order promoted to
-   * placements. Never null, so Customize works on the shipped dashboard too.
-   */
-  editable: LayoutDoc
   persisted: boolean
   loading: boolean
   /** Saved dashboards, in switcher order. */
@@ -119,7 +86,7 @@ export interface DashboardLayoutState {
 
 export function useDashboardLayout(
   widgets: readonly WidgetMeta[],
-  order: readonly string[],
+  _order: readonly string[],
 ): DashboardLayoutState {
   const [layouts, setLayouts] = useState<LayoutSummaryRow[]>([])
   const [active, setActive] = useState<{ id: string; doc: LayoutDoc; updatedAt: string } | null>(
@@ -171,24 +138,23 @@ export function useDashboardLayout(
   }, [])
 
   const doc = active ? withMissingWidgets(active.doc, widgets) : null
-  const editable = useMemo(
-    () =>
-      active
-        ? withMissingWidgets(active.doc, widgets)
-        : withMissingWidgets(layoutFromLegacyOrder(order, widgets), widgets),
-    [active, widgets, order],
-  )
 
   const save = useCallback(
     async (next: LayoutDoc): Promise<LayoutDoc> => {
       const prev = active?.updatedAt ?? null
       const targetId = active?.id ?? DASHBOARD_LAYOUT_ID
       const body = { ...next, id: targetId }
-      const send = (payload: Record<string, unknown>) =>
-        apiSend<SavedLayout>('/api/layouts', 'POST', payload)
       const res = prev
-        ? await send({ action: 'save', id: targetId, doc: body, expectedUpdatedAt: prev })
-        : await createOrOverwrite(body, send, loadOne)
+        ? await apiSend<{ doc: LayoutDoc; updatedAt: string }>('/api/layouts', 'POST', {
+            action: 'save',
+            id: targetId,
+            doc: body,
+            expectedUpdatedAt: prev,
+          })
+        : await apiSend<{ doc: LayoutDoc; updatedAt: string }>('/api/layouts', 'POST', {
+            action: 'create',
+            doc: body,
+          })
       setActive({ id: targetId, doc: res.doc, updatedAt: res.updatedAt })
       writeActiveId(targetId)
       writeDraft(null)
@@ -196,7 +162,7 @@ export function useDashboardLayout(
       setLayouts(await listLayouts().catch(() => [] as LayoutSummaryRow[]))
       return res.doc
     },
-    [active, listLayouts, loadOne],
+    [active, listLayouts],
   )
 
   const reset = useCallback(async () => {
@@ -205,11 +171,21 @@ export function useDashboardLayout(
       widgetsRef.current,
     )
     // Reset always lands on the shipped dashboard, whichever layout was active before.
-    const res = await createOrOverwrite(
-      { ...fresh, id: DASHBOARD_LAYOUT_ID },
-      (payload) => apiSend<SavedLayout>('/api/layouts', 'POST', payload),
-      loadOne,
-    )
+    const res = await apiSend<{ doc: LayoutDoc; updatedAt: string }>('/api/layouts', 'POST', {
+      action: 'create',
+      doc: { ...fresh, id: DASHBOARD_LAYOUT_ID },
+    }).catch(async (err: unknown) => {
+      if (err instanceof Error && /already exists/i.test(err.message)) {
+        const existing = await loadOne(DASHBOARD_LAYOUT_ID)
+        return apiSend<{ doc: LayoutDoc; updatedAt: string }>('/api/layouts', 'POST', {
+          action: 'save',
+          id: DASHBOARD_LAYOUT_ID,
+          doc: { ...fresh, id: DASHBOARD_LAYOUT_ID },
+          ...(existing ? { expectedUpdatedAt: existing.updatedAt } : {}),
+        })
+      }
+      throw err
+    })
     setActive({ id: DASHBOARD_LAYOUT_ID, doc: res.doc, updatedAt: res.updatedAt })
     writeActiveId(DASHBOARD_LAYOUT_ID)
     writeDraft(null)
@@ -323,7 +299,6 @@ export function useDashboardLayout(
 
   return {
     doc,
-    editable,
     persisted: active !== null,
     loading,
     layouts,
