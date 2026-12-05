@@ -88,3 +88,25 @@ test('a `.en` key is a deliberately English twin and is never scanned', () => {
   assert.deepEqual(scanValue('l7.forms.estimate.five.en', 'About 5 minutes', 'About 5 minutes'), [])
   assert.equal(scanValue('l7.forms.estimate.five', 'About 5 minutes', 'حوالي 5 دقائق').length, 1)
 })
+
+test('a word in another script is untranslated prose, not only English', () => {
+  for (const [name, value] of [
+    ['Cyrillic', 'Сохранить колоду'],
+    ['Greek', 'Αποθήκευση τράπουλας'],
+    ['French', 'Enregistrer le paquet'],
+    ['Hebrew', 'שמור חפיסה'],
+  ]) {
+    const found = scanValue('k', 'Save the deck', value)
+    assert.equal(found[0]?.rule, 'untranslated', name)
+  }
+})
+
+test('digits, a count and Arabic copy are not reported as another script', () => {
+  assert.deepEqual(scanValue('k', '{count}', '{count}'), [])
+  // A bare number is the quantity rule's business, never the untranslated rule's.
+  assert.equal(
+    scanValue('k', '1234', '1234').some((f) => f.rule === 'untranslated'),
+    false,
+  )
+  assert.deepEqual(scanValue('k', 'Save the deck', 'احفظ المجموعة'), [])
+})
