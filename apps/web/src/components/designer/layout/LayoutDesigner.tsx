@@ -35,6 +35,7 @@ import { HistoryPanel } from './panels/history-panel'
 import { PrintPanel } from './panels/print-panel'
 import { SafeModePanel } from './panels/safe-mode-panel'
 import { useRouter } from 'next/navigation'
+import { useReducedMotion } from '@/lib/useReducedMotion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../designer-lane-catalogs'
 
@@ -73,6 +74,9 @@ export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
   const [viewport, setViewport] = useState(1200)
   const history = useDesignerHistory()
   const router = useRouter()
+  // The settings panel previews what a widget does under the reader's own motion preference, so it
+  // has to be told that preference rather than a constant `false`.
+  const reducedMotion = useReducedMotion()
 
   // Open a layout without being told which one: with no `?id=`, every control below is inert
   // (`addWidget` and `save` both return early on a null doc), so the first saved layout is opened
@@ -275,7 +279,7 @@ export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
               <WidgetSettingsHost
                 widget={selectedForPanel}
                 level={level}
-                reducedMotion={false}
+                reducedMotion={reducedMotion}
                 history={{
                   label: history.lastLabel,
                   canUndo: history.canUndo,
