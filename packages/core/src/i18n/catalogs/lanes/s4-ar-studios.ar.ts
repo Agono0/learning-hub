@@ -880,4 +880,6 @@ export const ar: Record<string, string> = {
   's4m.chrome.gentnerPreservation': 'حفظ المحمولات عالية الرتبة عند جنتنر',
   's4m.chrome.masteredBand': 'متقَن (> {threshold}٪)',
   's4m.chrome.learningBand': 'قيد التعلم ({low}-{high}٪)',
+  's4q.ep.recomputed': 'أُعيد حساب الشبكة المعرفية: جُمعت النوافذ وطُبّعت الكرة وأُسقط التحليل SVD.',
+  's4q.ep.recomputeFailed': 'لم يُعاد حساب الشبكة لأن الطلب فشل. الشبكة المعروضة لم تتغير.',
 }
