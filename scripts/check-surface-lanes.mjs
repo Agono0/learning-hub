@@ -128,6 +128,15 @@ const allLaneKeys = new Set(Object.values(LANE_FILES).flatMap((l) => Object.keys
 const legacy = new Set(Object.keys(LEGACY_EN))
 const eager = new Set(EAGER_LANE_TAGS.flatMap((t) => Object.keys(LANE_FILES[t]?.en ?? {})))
 
+/**
+ * Retiring a baselined entry does not mean the call site was fixed. At 17e4abc6b2, 1084 entries
+ * were reported gone: 405 stopped being scanned when the TEST_FILE exclusion landed, and 678 of the
+ * remaining 679 still paint their key in the file the entry names. They were retired because a
+ * manifest above the file started naming the key's lane, and this walk is what makes that a real
+ * retirement - the key resolves through the nearest manifest and renders translated even though the
+ * `t('key')` call is unchanged. Read "violation retired" as "the surface now loads that lane" until
+ * a diff shows the call was removed.
+ */
 /** The nearest manifest directory at or above a file, so a nested manifest owns its subtree. */
 function owner(file) {
   for (let d = dirname(file); ; d = dirname(d)) {
