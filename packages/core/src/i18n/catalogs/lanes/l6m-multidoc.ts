@@ -55,6 +55,7 @@ export const en: Record<string, string> = {
   'l6m.compare.count': '{count} changes, at {at}',
   'l6m.compare.export': 'Copy the change list',
   'l6m.compare.copied': 'The change list is on your clipboard.',
+  'l6m.compare.copyFailed': 'The change list could not be copied to your clipboard.',
   'l6m.copy.title': 'Copy a quote across',
   'l6m.copy.intro':
     'A quote keeps the document and the page it came from. Undo takes back only what this panel inserted.',
