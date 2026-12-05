@@ -521,6 +521,7 @@ export const ar: Record<string, string> = {
   'notif.loadError.body': 'لم تستجب خدمة الإعدادات. أعد المحاولة بعد لحظة. لم يتغير شيء.',
   'notif.gate.reason': 'تسليم القنوات أدناه عبر النظام',
   'notif.master.label': 'السماح بالإشعارات',
+  'notif.master.title': 'الإشعارات',
   'notif.master.description':
     'المفتاح الرئيسي. إيقافه يعني ألا يتواصل Learning HUB مع نظام إشعارات جهازك أبدًا. تبقى اللافتات داخل التطبيق تعمل.',
   'notif.usedToday': 'استُخدم {used} من {cap} إشعارًا للنظام اليوم.',

@@ -27,7 +27,7 @@ import {
   type NotificationChannelId,
   type NotificationPrefs,
 } from '@learning-hub/core/notification-center'
-import { Badge, Button, Callout, PermissionGate, SelectField, TextField, Toggle } from '@/ui'
+import { Badge, Button, Callout, Panel, PermissionGate, SelectField, TextField, Toggle } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { ChannelDetails, SuppressionFeed } from './NotificationExtras'
@@ -237,7 +237,7 @@ export function NotificationCenter() {
       <PermissionGate permission="notifications" reason={t('notif.gate.reason')} />
 
       {/* Master switch + daily status */}
-      <div className="panel space-y-3">
+      <Panel title={t('notif.master.title')}>
         <Toggle
           checked={prefs.masterEnabled}
           onChange={(v) => patch({ masterEnabled: v })}
@@ -247,19 +247,20 @@ export function NotificationCenter() {
         <p className="text-xs text-tertiary">
           {t('notif.usedToday', { used: prefsQ.data?.deliveredToday ?? 0, cap: prefs.dailyCap })}
         </p>
-      </div>
+      </Panel>
 
       {/* Do not disturb */}
-      <div className="panel space-y-3">
-        <div className="flex items-center gap-2">
-          <Moon className="h-4 w-4 text-indigo-400" aria-hidden />
-          <h3 className="text-sm font-semibold">{t('notif.dnd.title')}</h3>
-          {dndActive && (
+      <Panel
+        title={t('notif.dnd.title')}
+        icon={<Moon className="h-4 w-4 text-indigo-400" aria-hidden />}
+        actions={
+          dndActive ? (
             <Badge tone="warning" dot pulse>
               {t('notif.dnd.active', { left: formatRemaining(dndMsLeft) })}
             </Badge>
-          )}
-        </div>
+          ) : undefined
+        }
+      >
         {dndActive ? (
           <Button variant="secondary" onClick={wake} loading={save.isPending}>
             {t('notif.dnd.off')}
@@ -316,7 +317,7 @@ export function NotificationCenter() {
             if (Number.isInteger(n) && n >= 1 && n <= 30) patch({ dailyCap: n })
           }}
         />
-      </div>
+      </Panel>
 
       {/* Channels grouped by category */}
       {NOTIFICATION_CATEGORIES.map((category) => {
@@ -325,10 +326,7 @@ export function NotificationCenter() {
         )
         if (channels.length === 0) return null
         return (
-          <div key={category} className="panel space-y-4">
-            <h3 className="text-sm font-semibold capitalize">
-              {copy(`notif.cat.${category}`, category)}
-            </h3>
+          <Panel key={category} title={copy(`notif.cat.${category}`, category)}>
             {channels.map((id) => {
               const def = NOTIFICATION_CHANNELS[id]
               const cp = prefs.channels[id] ?? {
@@ -371,7 +369,7 @@ export function NotificationCenter() {
                 </div>
               )
             })}
-          </div>
+          </Panel>
         )
       })}
 
@@ -398,15 +396,14 @@ export function NotificationCenter() {
       </div>
 
       {/* History */}
-      <div className="panel space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <Timer className="h-4 w-4 text-indigo-400" aria-hidden />
-          <h3 className="text-sm font-semibold">{t('notif.history.title')}</h3>
-          <span className="text-xs text-tertiary">{t('notif.history.sub')}</span>
-          {countsLine && (
-            <span className="basis-full text-xs text-tertiary sm:basis-auto">{countsLine}</span>
-          )}
-        </div>
+      <Panel
+        title={t('notif.history.title')}
+        icon={<Timer className="h-4 w-4 text-indigo-400" aria-hidden />}
+        description={t('notif.history.sub')}
+        actions={
+          countsLine ? <span className="text-xs text-tertiary">{countsLine}</span> : undefined
+        }
+      >
         {logQ.isLoading ? (
           <div aria-hidden className="animate-pulse space-y-2">
             <div className="h-8 rounded bg-neutral-200/80 dark:bg-(--hub-panel-2)" />
@@ -451,7 +448,7 @@ export function NotificationCenter() {
             {t('notif.history.note')}
           </p>
         )}
-      </div>
+      </Panel>
       {prefs ? <DigestPanel prefs={prefs} onChange={(digest) => patch({ digest })} /> : null}
       {prefs ? (
         <ChannelDetails
