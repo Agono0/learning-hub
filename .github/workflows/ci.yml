@@ -247,36 +247,19 @@ jobs:
             xargs -r -a /tmp/lint-files.txt bunx eslint --no-warn-ignored
           fi
 
-      # The format gate measures the change, not the file's history. A file that was already dirty at
-      # the merge base passes, because this pull request did not make it dirty; a file this change
-      # dirties still fails, whether it was clean before or not. Before this, a PR touching a page
-      # with four pre-existing formatting lines was red until it reformatted code it did not write
-      # (#3303), which is the gate asking for an unrelated change inside an unrelated fix. On main it
-      # is 128 files of inherited dirt, none of them the author's, which made the whole job red for
-      # something no author did - and a gate that fails for no one teaches everyone to read red as
-      # normal.
-      - name: Prettier format check (the change, not the file's history)
+      - name: Prettier format check (everything on a full run, else the changed files)
         id: format
         if: ${{ !cancelled() && steps.deps.outcome == 'success' && needs.changes.outputs.code == 'true' }}
         env:
           FULL: ${{ needs.changes.outputs.full }}
-          # A pull request compares against its merge base. A push to main compares against the commit
-          # it replaced, so the 128 inherited dirty files pass and say so by name, and the next one
-          # that gets dirty fails.
-          BASE: ${{ github.event_name == 'push' && github.event.before || env.CI_BASE }}
         run: |
-          if [ -z "$BASE" ] || printf '%s' "$BASE" | grep -qE '^0+$'; then
-            echo "no base to compare against (first push, or no pull request diff), so every file is checked"
+          if [ "$FULL" = "true" ]; then
             bun run format:check
-            exit 0
+          else
+            node scripts/ci-changes.mjs --base "$CI_BASE" --list format > /tmp/format-files.txt
+            echo "format files: $(wc -l < /tmp/format-files.txt)"
+            xargs -r -a /tmp/format-files.txt bunx prettier --check --ignore-unknown
           fi
-          if [ "$FULL" = "true" ] || [ "$GITHUB_EVENT_NAME" = "push" ]; then
-            node scripts/format-check-changed.mjs --base "$BASE" --all
-            exit 0
-          fi
-          node scripts/ci-changes.mjs --base "$BASE" --list format > /tmp/format-files.txt
-          echo "format files: $(wc -l < /tmp/format-files.txt)"
-          node scripts/format-check-changed.mjs --base "$BASE" --files-from /tmp/format-files.txt
 
       # One list for lanes and CI: `bun run check` and `bun run check:ci` both take it from the
       # `check:members` script in package.json, so a check added there runs in both places. It
