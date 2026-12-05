@@ -110,7 +110,7 @@ test('shows the budget result with assumptions and exclusion counts', async ({ p
   await expect(page.getByTestId('rp-result')).toContainText('90%')
   await expect(page.getByTestId('retention-curve')).toBeVisible()
   const a = page.getByTestId('rp-assumptions')
-  await expect(a).toContainText('900 of 1,800 eligible')
+  await expect(a).toContainText('900 cards of 1800 eligible')
   await expect(a).toContainText('250 new')
   await expect(a).toContainText('in-sample')
   await expect(a).toContainText('One scenario, no confidence interval')
