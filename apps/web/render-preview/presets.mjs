@@ -177,6 +177,22 @@ const SCREEN_CHECK = (probe) => [
 ]
 
 export const PRESETS = {
+  'online-hub': {
+    page: 'online-hub.html',
+    states: [
+      { label: 'rooms-en', query: 'lang=en&tab=rooms' },
+      { label: 'rooms-ar', query: 'lang=ar&tab=rooms' },
+      { label: 'library-ar', query: 'lang=ar&tab=library' },
+      { label: 'clans-ar', query: 'lang=ar&tab=guilds' },
+      { label: 'buddies-en', query: 'lang=en&tab=buddies' },
+    ],
+    widths: [{ width: 390, height: 900 }],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 1400,
+    name: 'online-hub-{state}-{width}-{theme}.png',
+  },
+
   'share-reader': {
     page: 'share-reader.html',
     states: [

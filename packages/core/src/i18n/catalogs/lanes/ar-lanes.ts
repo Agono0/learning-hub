@@ -82,6 +82,7 @@ import { ar as ar_axs_planner_keyboard } from './axs-planner-keyboard.ar'
 import { ar as ar_bil_documents } from './bil-documents.ar'
 import { ar as ar_bil_integrity } from './bil-integrity.ar'
 import { ar as ar_bulk_share_S6_U } from './bulk-share-S6-U.ar'
+import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_c1_capture_intake } from './c1-capture-intake.ar'
 import { ar as ar_c3_page_canvas } from './c3-page-canvas.ar'
 import { ar as ar_c4_focus_scene } from './c4-focus-scene.ar'
@@ -369,6 +370,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_bil_documents,
   ar_bil_integrity,
   ar_bulk_share_S6_U,
+  ar_online_hub,
   ar_c1_capture_intake,
   ar_c3_page_canvas,
   ar_c4_focus_scene,

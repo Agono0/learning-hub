@@ -83,6 +83,7 @@ import { en as en_axs_planner_keyboard } from './axs-planner-keyboard'
 import { en as en_bil_documents } from './bil-documents'
 import { en as en_bil_integrity } from './bil-integrity'
 import { en as en_bulk_share_S6_U } from './bulk-share-S6-U'
+import { en as en_online_hub } from './online-hub'
 import { en as en_c1_capture_intake } from './c1-capture-intake'
 import { en as en_c3_page_canvas } from './c3-page-canvas'
 import { en as en_c4_focus_scene } from './c4-focus-scene'
@@ -370,6 +371,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_bil_documents,
   en_bil_integrity,
   en_bulk_share_S6_U,
+  en_online_hub,
   en_c1_capture_intake,
   en_c3_page_canvas,
   en_c4_focus_scene,

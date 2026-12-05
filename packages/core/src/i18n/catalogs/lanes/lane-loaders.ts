@@ -86,6 +86,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'bil-documents': () => import('./bil-documents'),
   'bil-integrity': () => import('./bil-integrity'),
   'bulk-share-S6-U': () => import('./bulk-share-S6-U'),
+  'online-hub': () => import('./online-hub'),
   'c1-capture-intake': () => import('./c1-capture-intake'),
   'c3-page-canvas': () => import('./c3-page-canvas'),
   'c4-focus-scene': () => import('./c4-focus-scene'),
