@@ -81,7 +81,9 @@ describe('the members panel writes', () => {
     // Nothing is written until the change is confirmed.
     expect(apiSend).not.toHaveBeenCalled()
 
-    fireEvent.click(screen.getByRole('button', { name: t(en_l5e_principals['principals.role.confirm.ok']) }))
+    fireEvent.click(
+      screen.getByRole('button', { name: t(en_l5e_principals['principals.role.confirm.ok']) }),
+    )
 
     await waitFor(() =>
       expect(apiSend).toHaveBeenCalledWith('/api/admin/members/role', 'POST', {
@@ -91,7 +93,9 @@ describe('the members panel writes', () => {
       }),
     )
     expect(JSON.stringify(apiSend.mock.calls)).not.toContain('actorId')
-    expect(await screen.findByText(t(en_l5e_principals['principals.role.saved'], { role: 'viewer' }))).toBeTruthy()
+    expect(
+      await screen.findByText(t(en_l5e_principals['principals.role.saved'], { role: 'viewer' })),
+    ).toBeTruthy()
   })
 
   it('removes a member on the transfer branch and sends no actor', async () => {
@@ -104,7 +108,9 @@ describe('the members panel writes', () => {
     fireEvent.change(screen.getByLabelText(t(en_l5e_principals['principals.remove.target'])), {
       target: { value: 'u1' },
     })
-    fireEvent.click(screen.getByRole('button', { name: t(en_l5e_principals['principals.remove.confirm']) }))
+    fireEvent.click(
+      screen.getByRole('button', { name: t(en_l5e_principals['principals.remove.confirm']) }),
+    )
 
     await waitFor(() =>
       expect(apiSend).toHaveBeenCalledWith('/api/admin/members/remove', 'POST', {
@@ -121,7 +127,9 @@ describe('the members panel writes', () => {
     render(<WorkspacePrincipalsStudio />)
     await waitFor(() =>
       expect(
-        screen.getByText(new RegExp(t(en_l5e_principals['principals.usage'], { used: 2, cap: 25 }))),
+        screen.getByText(
+          new RegExp(t(en_l5e_principals['principals.usage'], { used: 2, cap: 25 })),
+        ),
       ).toBeTruthy(),
     )
   })
@@ -131,6 +139,8 @@ describe('the members panel writes', () => {
       Promise.reject(Object.assign(new Error('refused'), { status: 403, code: 'actor_not_owner' })),
     )
     render(<WorkspacePrincipalsStudio />)
-    expect(await screen.findByText(t(en_l5e_principals['principals.refused.ownerOnly']))).toBeTruthy()
+    expect(
+      await screen.findByText(t(en_l5e_principals['principals.refused.ownerOnly'])),
+    ).toBeTruthy()
   })
 })

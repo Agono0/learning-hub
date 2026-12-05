@@ -3,8 +3,8 @@ import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
-import {
 import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lanes/l9-courses-social'
+import {
   CourseModerationPanel,
   ModerationBoundary,
   OutstandingNote,
@@ -107,6 +107,8 @@ describe('refusal copy reaches the page in the reader language', () => {
   it('words what is outstanding on a mark without the server sentence', () => {
     const out = html(React.createElement(OutstandingNote, { view, t: tAr }))
     expect(out).toContain(tAr.t(en_l9_courses_social['l9.mod.blocker.second_mark']))
-    expect(out).not.toContain(createTranslator('en').t(en_l9_courses_social['l9.mod.blocker.second_mark']))
+    expect(out).not.toContain(
+      createTranslator('en').t(en_l9_courses_social['l9.mod.blocker.second_mark']),
+    )
   })
 })

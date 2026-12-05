@@ -33,7 +33,9 @@ export function pairFailureMessage(error: unknown, t: PairTranslator): string {
   if (status === 429) {
     const retryAfterMs = failureRetryAfterMs(error)
     if (retryAfterMs === undefined) return t(en_l5_owner_auth['l5auth.error.locked'])
-    return t(en_l5_owner_auth['l5auth.error.lockedWithWait'], { seconds: Math.ceil(retryAfterMs / 1000) })
+    return t(en_l5_owner_auth['l5auth.error.lockedWithWait'], {
+      seconds: Math.ceil(retryAfterMs / 1000),
+    })
   }
   if (status === 409) return t(en_l5_owner_auth['l5auth.error.owner'])
   if (status === 0) return t(en_l5_owner_auth['l5auth.error.network'])

@@ -42,7 +42,9 @@ describe.each(['en', 'ar'] as const)('SitesWorkspace empty state (%s)', (locale)
     render(<SitesWorkspace t={t} workspaceId="w1" />)
     expect(await screen.findByText(t(en_l7_forms_export['l7.sites.empty.title']))).toBeTruthy()
     expect(document.body.textContent).toContain(t(en_l7_forms_export['l7.sites.empty.body']))
-    const adds = screen.getAllByRole('button', { name: t(en_l7_forms_export['l7.sites.empty.add']) })
+    const adds = screen.getAllByRole('button', {
+      name: t(en_l7_forms_export['l7.sites.empty.add']),
+    })
     expect(adds).toHaveLength(1)
     // The top-right "new site" button is not repeated above the empty state.
     expect(screen.queryByRole('button', { name: t(en_l7_forms_export['l7.sites.new']) })).toBeNull()
@@ -50,7 +52,9 @@ describe.each(['en', 'ar'] as const)('SitesWorkspace empty state (%s)', (locale)
 
   it('the action opens the create sheet', async () => {
     render(<SitesWorkspace t={t} workspaceId="w1" />)
-    fireEvent.click(await screen.findByRole('button', { name: t(en_l7_forms_export['l7.sites.empty.add']) }))
+    fireEvent.click(
+      await screen.findByRole('button', { name: t(en_l7_forms_export['l7.sites.empty.add']) }),
+    )
     expect(await screen.findByLabelText(t(en_l7_forms_export['l7.sites.title.label']))).toBeTruthy()
   })
 
@@ -69,7 +73,9 @@ describe.each(['en', 'ar'] as const)('SitesWorkspace empty state (%s)', (locale)
     render(<SitesWorkspace t={t} workspaceId="w1" />)
     await waitFor(() => expect(screen.getByText('Handbook')).toBeTruthy())
     expect(screen.getByRole('button', { name: t(en_l7_forms_export['l7.sites.new']) })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: t(en_l7_forms_export['l7.sites.empty.add']) })).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: t(en_l7_forms_export['l7.sites.empty.add']) }),
+    ).toBeNull()
   })
 
   it('the Arabic action is real Arabic, not the English fallback', () => {
