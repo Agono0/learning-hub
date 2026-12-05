@@ -137,7 +137,7 @@ export function RecertificationPanel({ locale }: { locale?: string }) {
       <div className="space-y-1">
         <h2 className="text-base font-semibold">{t.t('l9.recert.title')}</h2>
         <p className="text-xs text-faint">
-          {t.t('l9.recert.intro', { count: formatAppNumber(RECERT_BATCH) })}
+          {t.t('l9.recert.intro', { count: RECERT_BATCH })}
         </p>
       </div>
       {load === 'loading' || !data ? (
