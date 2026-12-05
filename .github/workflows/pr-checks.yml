@@ -123,6 +123,8 @@ jobs:
             const fs = require("fs")
             const base = JSON.parse(fs.readFileSync("/tmp/base-route-bytes.json", "utf8"))
             const routes = Object.fromEntries(base.rows.map((r) => [r.route, r.bytes]))
+            // keep the head's stated debt: the accepted map is the PR's, the routes are the base's
+            const accepted = JSON.parse(fs.readFileSync("scripts/route-bytes-baseline.json", "utf8")).accepted ?? {}
             fs.writeFileSync(
               "scripts/route-bytes-baseline.json",
               JSON.stringify(
@@ -131,6 +133,7 @@ jobs:
                   note: "the merge base measurement, written by pr-checks.yml for this run only",
                   esbuild: base.esbuild,
                   routes,
+                  accepted,
                 },
                 null,
                 2,
