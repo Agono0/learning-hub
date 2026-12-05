@@ -302,12 +302,24 @@ export interface FormPresentation {
   /** Off by default: a public link is a publishing decision, not a view default. */
   publicLink: boolean
 }
+export type DateGroupMode = 'day' | 'week' | 'month' | 'quarter' | 'year' | 'relative'
+
+export const DATE_GROUP_MODES: readonly DateGroupMode[] = [
+  'day',
+  'week',
+  'month',
+  'quarter',
+  'year',
+  'relative',
+]
 export interface ViewConfig {
   version: 1
   visiblePropertyIds: string[]
   filter: FilterGroup
   sorts: Sort[]
   groupBy: string | null
+  /** Bucket granularity when the group property is a date (DBS-142). Defaults to day. */
+  groupDateMode?: DateGroupMode
   showNewProperties: boolean
   /** Place empty cells first instead of last in every sort (DBS-138 rule 4). */
   emptiesFirst?: boolean
