@@ -38,7 +38,8 @@ import {
   toMarkdown,
   type DisplayMode,
 } from '@learning-hub/core/knowledge/link-display'
-import { apiGet } from '@/lib/transport'
+import { resolveWorkspaceId } from '@/lib/notes-actions'
+import { pagesRequest } from '@/lib/pages-api'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, PageHeader, Panel, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -85,9 +86,16 @@ export function NotePathsStudio() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
 
+  const workspaceQ = useQuery({
+    queryKey: ['pages-workspace'],
+    queryFn: () =>
+      resolveWorkspaceId(pagesRequest, window.localStorage.getItem('pages-active-workspace')),
+  })
+  const workspaceId = workspaceQ.data ?? null
   const pagesQ = useQuery({
-    queryKey: ['pages'],
-    queryFn: () => apiGet<{ pages: PageRow[] }>('/api/pages'),
+    queryKey: ['pages', workspaceId],
+    queryFn: () => pagesRequest<{ pages: PageRow[] }>('pages', workspaceId ?? undefined),
+    enabled: !!workspaceId,
   })
   const pages = pagesQ.data?.pages ?? []
 

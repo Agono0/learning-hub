@@ -130,6 +130,7 @@ export const NAV: NavGroup[] = [
     items: [
       { href: '/', label: 'Dashboard', icon: LayoutDashboard, primary: true },
       { href: '/review', label: 'Review', icon: Repeat2, primary: true },
+      { href: '/review-ahead', label: 'Review ahead', icon: CalendarRange },
       {
         href: '/courses',
         label: 'Courses',

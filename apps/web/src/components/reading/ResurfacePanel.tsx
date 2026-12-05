@@ -206,7 +206,7 @@ export function ResurfacePanel({ className }: { className?: string }) {
     let alive = true
     void (async () => {
       try {
-        const w = await apiGet<{ overdueCount?: number }>('/api/workload', { days: 1 })
+        const w = await apiGet<{ overdueCount?: number }>('/api/workload', { days: 7 })
         if (alive) setDueNow(typeof w.overdueCount === 'number' ? w.overdueCount : null)
       } catch {
         if (alive) setDueNow(null)
