@@ -65,6 +65,10 @@ export const MOTION_SURFACES = {
   'dashboard.widget-row': {
     archetype: 'list-stagger',
   },
+  // A money table: dense records read across rows, so it stays still (§6).
+  'billing.invoices': {
+    archetype: 'static',
+  },
   'review.card-reveal': {
     archetype: 'masked-reveal',
   },

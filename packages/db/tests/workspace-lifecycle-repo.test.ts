@@ -1,6 +1,7 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { sql } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { WORKSPACE_RECOVERY_MS } from '@learning-hub/core/workspaces/index'
 import { initDb, setDb, type LearningHubDB } from '../src/index'
@@ -47,5 +48,19 @@ describe('workspace rename, delete and restore', () => {
   it('never deletes the personal workspace', () => {
     ensurePersonalPageWorkspace(db)
     expect(() => deletePageWorkspace(PERSONAL_PAGE_WORKSPACE, 'Personal', { db })).toThrow()
+  })
+  it('lists oldest first, so "the first workspace" is not whatever the storage engine returns', () => {
+    ensurePersonalPageWorkspace(db)
+    const second = createPageWorkspace('Second', db)
+    // Make insertion order and creation order disagree: the personal row is the older rowid and the
+    // newer timestamp. Without an ORDER BY the list comes back in rowid order and this fails.
+    db.run(
+      sql`update page_workspaces set created_at = 9999999999999 where id = ${PERSONAL_PAGE_WORKSPACE}`,
+    )
+    expect(listPageWorkspaces(db).map((w) => w.id)).toEqual([second.id, PERSONAL_PAGE_WORKSPACE])
+    expect(listPageWorkspaces(db, { includeDeleted: true }).map((w) => w.id)).toEqual([
+      second.id,
+      PERSONAL_PAGE_WORKSPACE,
+    ])
   })
 })

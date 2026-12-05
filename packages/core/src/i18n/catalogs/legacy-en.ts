@@ -207,6 +207,9 @@ export const LEGACY_EN: Record<string, string> = {
 
   // Ambient + audio settings labels
   'settings.ambient.onlineScenes.label': 'Online scenes',
+  'settings.dashboard.system.label': 'Way of seeing today',
+  'settings.dashboard.system.description':
+    'How the home page presents your day. Each way keeps its own arrangement.',
   'settings.ambient.onlineScenes.description':
     'Allow video backgrounds. The video host receives your IP address while a video plays.',
   'settings.ambient.backgroundAudio.label': 'Keep audio playing in background',
@@ -1215,6 +1218,13 @@ export const LEGACY_EN: Record<string, string> = {
   'switcher.loading': 'Loading notes…',
   'switcher.untitled': 'Untitled',
   'palette.commands': 'Commands',
+  'palette.clearRecents': 'Clear recents',
+  'palette.review': 'Start a review session',
+  'palette.focus': 'Start a focus session',
+  'palette.capture': 'Capture a thought (HUD)',
+  'palette.decks': 'Browse all decks',
+  'palette.label': 'Global command palette',
+  'palette.placeholder': 'Search or jump to… (⌘K)',
   'palette.commandsHint': 'Type > to search commands only',
   'palette.noCommands': 'No matching commands.',
   'hotkeys.title': 'Hotkeys',
@@ -1357,6 +1367,8 @@ export const LEGACY_EN: Record<string, string> = {
   'vault.print.pick': 'Choose a page',
   'vault.print.subpages': 'Include the sub-pages',
   'vault.print.title': 'Print a page',
+  'vault.print.blocksFailed':
+    '{count, plural, one {One page could not be read, so its sheet prints without its content.} other {# pages could not be read, so their sheets print without their content.}}',
   'command.notes.periodic.weekly.open': "Open this week's note",
   'command.notes.periodic.monthly.open': "Open this month's note",
   'command.notes.periodic.quarterly.open': "Open this quarter's note",

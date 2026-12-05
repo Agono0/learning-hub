@@ -107,7 +107,7 @@ export function SpFirstRunStep({ todayIso, onCreated }: SpFirstRunStepProps) {
       )}
       {create.isError && (
         <p className="text-xs text-danger-text" role="alert">
-          {writeFailureText(create.error, 'that change')}
+          {writeFailureText(create.error, 'failure.what.change')}
         </p>
       )}
       <Button

@@ -43,7 +43,9 @@ describe('/tasks/tags/detail when the load fails', () => {
   it('reports the failure instead of saying the tag is gone', async () => {
     renderPage(<TagDetailPage />)
     expect(await screen.findByTestId('localized-load-failure')).toBeTruthy()
-    expect(screen.queryByText(new RegExp(en('s4l.tasks-detail.tagMissing').slice(0, 20)))).toBeNull()
+    expect(
+      screen.queryByText(new RegExp(en('s4l.tasks-detail.tagMissing').slice(0, 20))),
+    ).toBeNull()
     expect(document.body.textContent ?? '').not.toContain('boom')
   })
 })

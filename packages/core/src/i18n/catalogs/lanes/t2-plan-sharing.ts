@@ -87,4 +87,6 @@ export const en: Record<string, string> = {
   'planShare.view.gone': 'This link opens nothing. It may have been withdrawn.',
   'planShare.nav.shares': 'Share plan',
   'planShare.nav.import': 'Import tasks',
+  'shell.nav.tasks-import': 'Import tasks',
+  'shell.navShort.tasks-import': 'Import',
 }

@@ -141,6 +141,14 @@ describe('curriculum API', () => {
     const typein = view.exercises.find(
       (e: { exercise: { type: string } }) => e.exercise.type === 'typein',
     )
+    // The lesson payload carries no answer key. The stored row has one (that is what grading reads
+    // in /api/curriculum/practice); the view sent to the browser must not.
+    expect(typein.exercise.answer).toBeUndefined()
+    for (const e of view.exercises) {
+      expect('answer' in e.exercise).toBe(false)
+      expect('answers' in e.exercise).toBe(false)
+      expect('modelAnswer' in e.exercise).toBe(false)
+    }
 
     // Lesson Pretesting (Richland et al. 2009): primes learner without counting as lesson attempt or updating FSRS
     const pretestRes = await (

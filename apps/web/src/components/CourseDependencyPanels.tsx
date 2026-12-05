@@ -128,7 +128,7 @@ export function TrackOrderPanel({ view, t }: { view: TrackOrderView; t: Translat
  * waits on the other. A refusal is a plain line, never an empty list pretending to be real.
  */
 export function CourseDependencyPanels({ deckId, trackId }: { deckId?: number; trackId?: number }) {
-  const t = useAppTranslator('en')
+  const t = useAppTranslator()
   const [reach, setReach] = useState<DeckReachView | null>(null)
   const [order, setOrder] = useState<TrackOrderView | null>(null)
   const [error, setError] = useState(false)

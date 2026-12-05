@@ -388,17 +388,9 @@ export function PrototypeExemplarStudio() {
           the exemplars, rate typicality, classify old and never-seen items — the engine then fits
           both formal representations to YOUR responses.
         </p>
-        {!hasSubmission && (
-          <Callout tone="accent">
-            Nothing submitted yet — rate at least three items in Phase 2 and classify a few in Phase
-            3, then run the evaluation.
-          </Callout>
-        )}
+        {!hasSubmission && <Callout tone="accent">{t('studios.proto.empty')}</Callout>}
         {evaluateMutation.isError && (
-          <Callout tone="danger">
-            Evaluation failed — the local engine fallback also errored. Check the console and try
-            again.
-          </Callout>
+          <Callout tone="danger">{t('studios.proto.evaluateFailed')}</Callout>
         )}
       </Panel>
 
@@ -430,7 +422,7 @@ export function PrototypeExemplarStudio() {
 
       {/* Phase tabs */}
       <Tabs<PhaseKey>
-        label="Categorization studio phases"
+        label={t('studios.proto.phasesLabel')}
         value={activePhase}
         onChange={setActivePhase}
         items={[
@@ -491,7 +483,7 @@ export function PrototypeExemplarStudio() {
       {/* PHASE 2 — Rate typicality */}
       {activePhase === 'rate' && (
         <Panel
-          title="Typicality Ratings (Rosch 1975 scale)"
+          title={t('studios.proto.rateTitle')}
           actions={<Badge tone={ratedCount >= 3 ? 'success' : 'warning'}>{ratedCount} rated</Badge>}
           className="space-y-3"
         >
@@ -552,7 +544,7 @@ export function PrototypeExemplarStudio() {
       {/* PHASE 3 — Classify */}
       {activePhase === 'classify' && (
         <Panel
-          title="Classification Trials (old + transfer)"
+          title={t('studios.proto.classifyTitle')}
           actions={
             <Badge tone={classifiedCount > 0 ? 'success' : 'warning'}>
               {classifiedCount} classified
@@ -621,7 +613,9 @@ export function PrototypeExemplarStudio() {
               onClick={() => evaluateMutation.mutate()}
               disabled={evaluateMutation.isPending || classifiedCount === 0}
             >
-              {evaluateMutation.isPending ? 'Analyzing…' : 'Submit & Analyze'}
+              {evaluateMutation.isPending
+                ? t('studios.proto.analyzing')
+                : t('studios.proto.submitAnalyze')}
               <ChevronRight className="ms-1 h-3.5 w-3.5 rtl:-scale-x-100" />
             </Button>
           </div>
@@ -634,21 +628,18 @@ export function PrototypeExemplarStudio() {
           {evaluation ? (
             <PrototypeExemplarHud evaluation={evaluation} setTitle={activeSet.title} />
           ) : (
-            <Callout tone="accent">
-              Run the evaluation (Phase 3 button or the header action) to unlock the model
-              comparison, diagnostic items and telemetry.
-            </Callout>
+            <Callout tone="accent">{t('studios.proto.insightLocked')}</Callout>
           )}
 
           <Panel
-            title="Category map"
+            title={t('studios.proto.mapTitle')}
             actions={
               <Button
                 variant="secondary"
                 onClick={() => mapMutation.mutate()}
                 disabled={mapMutation.isPending}
               >
-                {mapMutation.isPending ? 'Scaling…' : 'Build map'}
+                {mapMutation.isPending ? t('studios.proto.scaling') : t('studios.proto.buildMap')}
               </Button>
             }
             className="space-y-3"
@@ -660,23 +651,21 @@ export function PrototypeExemplarStudio() {
               the meaning of an axis.
             </p>
             {mapMutation.isPending && <Skeleton className="h-40 w-full" />}
-            {mapMutation.isError && (
-              <Callout tone="danger">Map scaling failed — try again.</Callout>
-            )}
+            {mapMutation.isError && <Callout tone="danger">{t('studios.proto.mapFailed')}</Callout>}
             {map && <CategoryMapChart map={map} />}
           </Panel>
 
           <CategorizationDiagnosticsPanel diagnostics={diagnostics} />
 
           <Panel
-            title="Diagnostic Trial Planner"
+            title={t('studios.proto.planTitle')}
             actions={
               <Button
                 variant="secondary"
                 onClick={() => planMutation.mutate()}
                 disabled={planMutation.isPending}
               >
-                {planMutation.isPending ? 'Planning…' : 'Plan 6 Trials'}
+                {planMutation.isPending ? t('studios.proto.planning') : t('studios.proto.planSix')}
               </Button>
             }
             className="space-y-3"
@@ -688,10 +677,7 @@ export function PrototypeExemplarStudio() {
             </p>
             {planMutation.isPending && <Skeleton className="h-10 w-full" />}
             {planMutation.isError && (
-              <Callout tone="danger">
-                Trial planning failed — try again, or classify the transfer items directly in Phase
-                3.
-              </Callout>
+              <Callout tone="danger">{t('studios.proto.planFailed')}</Callout>
             )}
             {trialPlan && (
               <div className="space-y-2">
@@ -718,7 +704,7 @@ export function PrototypeExemplarStudio() {
           </Panel>
 
           <Panel
-            title="Study Schedule (next 7 days)"
+            title={t('studios.proto.scheduleTitle')}
             actions={
               <Button
                 variant="secondary"
@@ -726,7 +712,9 @@ export function PrototypeExemplarStudio() {
                 disabled={scheduleMutation.isPending}
               >
                 <CalendarDays className="me-1 h-3.5 w-3.5" aria-hidden />
-                {scheduleMutation.isPending ? 'Planning…' : 'Plan Schedule'}
+                {scheduleMutation.isPending
+                  ? t('studios.proto.planning')
+                  : t('studios.proto.planSchedule')}
               </Button>
             }
             className="space-y-3"
@@ -738,9 +726,7 @@ export function PrototypeExemplarStudio() {
             </p>
             {scheduleMutation.isPending && <Skeleton className="h-10 w-full" />}
             {scheduleMutation.isError && (
-              <Callout tone="danger">
-                Schedule planning failed — try again, or keep practicing the frontier block above.
-              </Callout>
+              <Callout tone="danger">{t('studios.proto.scheduleFailed')}</Callout>
             )}
             {schedule && (
               <div className="space-y-2">
@@ -791,7 +777,7 @@ export function PrototypeExemplarStudio() {
           </Panel>
 
           <Panel
-            title="FSRS Review Deck"
+            title={t('studios.proto.deckTitle')}
             actions={
               <Button
                 variant="secondary"
@@ -804,14 +790,11 @@ export function PrototypeExemplarStudio() {
             className="space-y-3"
           >
             <p dir="auto" className="text-xs leading-relaxed text-secondary">
-              Four cards — one per core phenomenon (typicality gradient, prototype abstraction,
-              exemplar exceptions, attention strategy) — with stability scaled by your CRI.
+              {t('studios.proto.cardsIntro')}
             </p>
             {deckMutation.isPending && <Skeleton className="h-10 w-full" />}
             {deckMutation.isError && (
-              <Callout tone="danger">
-                Card synthesis failed — run the evaluation first, then try generating again.
-              </Callout>
+              <Callout tone="danger">{t('studios.proto.cardsFailed')}</Callout>
             )}
             {deck && (
               <div className="space-y-2">
@@ -877,16 +860,15 @@ export function CategorizationDiagnosticsPanel({
 }: {
   diagnostics: CategorizationDiagnostics | null
 }) {
+  const { t } = useAppTranslator()
   return (
-    <Panel title="Model diagnostics" className="space-y-3">
+    <Panel title={t('studios.proto.diagnosticsTitle')} className="space-y-3">
       <p dir="auto" className="text-xs leading-relaxed text-secondary">
-        Three comparisons the engine can make from this round: the typicality the category
-        probabilities predict, which representation fits your choices better, and whether a verbal
-        rule or gradual procedural learning carried the session.
+        {t('studios.proto.diagnosticsIntro')}
       </p>
       {!diagnostics ? (
         <p dir="auto" className="text-xs text-tertiary">
-          Run the evaluation to build the diagnostics for this round.
+          {t('studios.proto.diagnosticsEmpty')}
         </p>
       ) : (
         <>
@@ -912,7 +894,7 @@ export function CategorizationDiagnosticsPanel({
 
           <div className="rounded-lg border border-neutral-200 p-2.5 text-xs dark:border-(--hub-border)">
             <p dir="auto" className="font-semibold text-strong">
-              Prototype vs exemplar (AIC)
+              {t('studios.proto.prototypeVsExemplar')}
             </p>
             {diagnostics.modelEvidence ? (
               <p className="mt-1 text-secondary">
@@ -923,14 +905,14 @@ export function CategorizationDiagnosticsPanel({
               </p>
             ) : (
               <p dir="auto" className="mt-1 text-tertiary">
-                Classify at least one item to compare the two representations.
+                {t('studios.proto.classifyToCompare')}
               </p>
             )}
           </div>
 
           <div className="rounded-lg border border-neutral-200 p-2.5 text-xs dark:border-(--hub-border)">
             <p dir="auto" className="font-semibold text-strong">
-              Verbal vs procedural system
+              {t('studios.proto.verbalVsProcedural')}
             </p>
             {diagnostics.dualSystem ? (
               <p className="mt-1 text-secondary">
@@ -943,7 +925,7 @@ export function CategorizationDiagnosticsPanel({
               </p>
             ) : (
               <p dir="auto" className="mt-1 text-tertiary">
-                Classify at least one item to evaluate the two systems.
+                {t('studios.proto.classifyToEvaluate')}
               </p>
             )}
           </div>
@@ -959,10 +941,11 @@ export function CategorizationDiagnosticsPanel({
  * against it. Relative position only — the axes carry no meaning.
  */
 export function CategoryMapChart({ map }: { map: CategorizationMap }) {
+  const { t } = useAppTranslator()
   if (map.points.length === 0) {
     return (
       <p dir="auto" className="text-xs text-tertiary">
-        This set has no test items to place.
+        {t('studios.proto.mapNoTestItems')}
       </p>
     )
   }
@@ -1054,14 +1037,15 @@ export function CategoryMapChart({ map }: { map: CategorizationMap }) {
 
 /** One save state chip for the History header (honest: saved / not saved). */
 function SaveStateBadge({ state }: { state: 'idle' | 'pending' | 'success' | 'error' }) {
-  if (state === 'pending') return <Badge tone="warning">saving…</Badge>
+  const { t } = useAppTranslator()
+  if (state === 'pending') return <Badge tone="warning">{t('studios.proto.saveSaving')}</Badge>
   if (state === 'success')
     return (
       <Badge tone="success" dot>
-        saved
+        {t('studios.proto.saveSaved')}
       </Badge>
     )
-  if (state === 'error') return <Badge tone="danger">not saved</Badge>
+  if (state === 'error') return <Badge tone="danger">{t('studios.proto.saveNotSaved')}</Badge>
   return null
 }
 
@@ -1150,17 +1134,14 @@ function PrototypeExemplarHistory({
         </div>
       )}
       {historyQuery.isError && (
-        <Callout tone="danger">
-          Could not load your session history — check the connection and try reopening the studio.
-        </Callout>
+        <Callout tone="danger">{t('studios.proto.historyLoadFailed')}</Callout>
       )}
       {!historyQuery.isPending && !historyQuery.isError && sessions.length === 0 && (
         <EmptyState
           icon={<HistoryIcon className="h-5 w-5" aria-hidden />}
-          title="No sessions recorded yet"
+          title={t('studios.proto.historyEmptyTitle')}
         >
-          Complete an evaluation above — each finished session is saved here with its metrics. A
-          session is a completed event: start new rather than resuming.
+          {t('studios.proto.historyEmpty')}
         </EmptyState>
       )}
       {sessions.length > 0 && (

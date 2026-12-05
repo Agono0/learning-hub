@@ -47,6 +47,7 @@ import { en as en_a16_support_surface } from './a16-support-surface'
 import { en as en_a16_time_limits } from './a16-time-limits'
 import { en as en_a16_watched_folders } from './a16-watched-folders'
 import { en as en_a16b_cognitive_forms } from './a16b-cognitive-forms'
+import { en as en_a17_route_planner } from './a17-route-planner'
 import { en as en_a17_shell_mobile } from './a17-shell-mobile'
 import { en as en_a18_footnotes } from './a18-footnotes'
 import { en as en_a18_fragments } from './a18-fragments'
@@ -54,6 +55,7 @@ import { en as en_a18_install_affordance } from './a18-install-affordance'
 import { en as en_a18_outline } from './a18-outline'
 import { en as en_a18_quotes } from './a18-quotes'
 import { en as en_a18_resume } from './a18-resume'
+import { en as en_a18_route_motivation } from './a18-route-motivation'
 import { en as en_a18b_sw_update } from './a18b-sw-update'
 import { en as en_a28_notes_transfer } from './a28-notes-transfer'
 import { en as en_a3_pages_workspace } from './a3-pages-workspace'
@@ -232,10 +234,12 @@ import { en as en_l9b_tutor_attendance } from './l9b-tutor-attendance'
 import { en as en_l9c_tutor_counter } from './l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle'
 import { en as en_lms_discussion } from './lms-discussion'
+import { en as en_m1_state_messages } from './m1-state-messages'
 import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
+import { en as en_pln_page } from './pln-page'
 import { en as en_pln_workload } from './pln-workload'
 import { en as en_pro_guest_reader } from './pro-guest-reader'
 import { en as en_quotes_library } from './quotes-library'
@@ -336,6 +340,7 @@ import { ar as ar_a16_support_surface } from './a16-support-surface.ar'
 import { ar as ar_a16_time_limits } from './a16-time-limits.ar'
 import { ar as ar_a16_watched_folders } from './a16-watched-folders.ar'
 import { ar as ar_a16b_cognitive_forms } from './a16b-cognitive-forms.ar'
+import { ar as ar_a17_route_planner } from './a17-route-planner.ar'
 import { ar as ar_a17_shell_mobile } from './a17-shell-mobile.ar'
 import { ar as ar_a18_footnotes } from './a18-footnotes.ar'
 import { ar as ar_a18_fragments } from './a18-fragments.ar'
@@ -343,6 +348,7 @@ import { ar as ar_a18_install_affordance } from './a18-install-affordance.ar'
 import { ar as ar_a18_outline } from './a18-outline.ar'
 import { ar as ar_a18_quotes } from './a18-quotes.ar'
 import { ar as ar_a18_resume } from './a18-resume.ar'
+import { ar as ar_a18_route_motivation } from './a18-route-motivation.ar'
 import { ar as ar_a18b_sw_update } from './a18b-sw-update.ar'
 import { ar as ar_a28_notes_transfer } from './a28-notes-transfer.ar'
 import { ar as ar_a3_pages_workspace } from './a3-pages-workspace.ar'
@@ -521,10 +527,12 @@ import { ar as ar_l9b_tutor_attendance } from './l9b-tutor-attendance.ar'
 import { ar as ar_l9c_tutor_counter } from './l9c-tutor-counter.ar'
 import { ar as ar_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle.ar'
 import { ar as ar_lms_discussion } from './lms-discussion.ar'
+import { ar as ar_m1_state_messages } from './m1-state-messages.ar'
 import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
 import { ar as ar_p2_page_building } from './p2-page-building.ar'
+import { ar as ar_pln_page } from './pln-page.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
 import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
@@ -636,6 +644,7 @@ export const LANE_FILES: Record<
   'a16-time-limits': { en: en_a16_time_limits, ar: ar_a16_time_limits },
   'a16-watched-folders': { en: en_a16_watched_folders, ar: ar_a16_watched_folders },
   'a16b-cognitive-forms': { en: en_a16b_cognitive_forms, ar: ar_a16b_cognitive_forms },
+  'a17-route-planner': { en: en_a17_route_planner, ar: ar_a17_route_planner },
   'a17-shell-mobile': { en: en_a17_shell_mobile, ar: ar_a17_shell_mobile },
   'a18-footnotes': { en: en_a18_footnotes, ar: ar_a18_footnotes },
   'a18-fragments': { en: en_a18_fragments, ar: ar_a18_fragments },
@@ -643,6 +652,7 @@ export const LANE_FILES: Record<
   'a18-outline': { en: en_a18_outline, ar: ar_a18_outline },
   'a18-quotes': { en: en_a18_quotes, ar: ar_a18_quotes },
   'a18-resume': { en: en_a18_resume, ar: ar_a18_resume },
+  'a18-route-motivation': { en: en_a18_route_motivation, ar: ar_a18_route_motivation },
   'a18b-sw-update': { en: en_a18b_sw_update, ar: ar_a18b_sw_update },
   'a28-notes-transfer': { en: en_a28_notes_transfer, ar: ar_a28_notes_transfer },
   'a3-pages-workspace': { en: en_a3_pages_workspace, ar: ar_a3_pages_workspace },
@@ -821,10 +831,12 @@ export const LANE_FILES: Record<
   'l9c-tutor-counter': { en: en_l9c_tutor_counter, ar: ar_l9c_tutor_counter },
   'l9d-tutor-lifecycle': { en: en_l9d_tutor_lifecycle, ar: ar_l9d_tutor_lifecycle },
   'lms-discussion': { en: en_lms_discussion, ar: ar_lms_discussion },
+  'm1-state-messages': { en: en_m1_state_messages, ar: ar_m1_state_messages },
   'onboarding-tips-S6-G': { en: en_onboarding_tips_S6_G, ar: ar_onboarding_tips_S6_G },
   'online-hub': { en: en_online_hub, ar: ar_online_hub },
   'p1-designer-panels': { en: en_p1_designer_panels, ar: ar_p1_designer_panels },
   'p2-page-building': { en: en_p2_page_building, ar: ar_p2_page_building },
+  'pln-page': { en: en_pln_page, ar: ar_pln_page },
   'pln-workload': { en: en_pln_workload, ar: ar_pln_workload },
   'pro-guest-reader': { en: en_pro_guest_reader, ar: ar_pro_guest_reader },
   'quotes-library': { en: en_quotes_library, ar: ar_quotes_library },

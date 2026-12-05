@@ -54,8 +54,8 @@ export function gradebookErrorKey(code: unknown): string {
 }
 
 /** The weights line: the sum, and the warning with the rule the total still uses. */
-export function WeightsLine({ view }: { view: GradebookView }) {
-  const t = useAppTranslator('en')
+export function WeightsLine({ view, locale }: { view: GradebookView; locale?: string }) {
+  const t = useAppTranslator(locale)
   return (
     <div className="space-y-1" data-testid="weights-line">
       <p className="text-sm">
@@ -145,7 +145,7 @@ export function CourseGradebookPanel({
         </p>
       ) : view ? (
         <>
-          <WeightsLine view={view} />
+          <WeightsLine view={view} locale={t.locale} />
           <form
             onSubmit={(e) => {
               e.preventDefault()

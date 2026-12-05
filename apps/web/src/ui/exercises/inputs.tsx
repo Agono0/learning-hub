@@ -379,9 +379,18 @@ function MatchingInput({ exercise, value, onChange, disabled }: InputProps<'matc
   )
 }
 
+/**
+ * The items to sort. An exam sends them as a flat `pool` with the groups empty, so the page never
+ * holds which group an item belongs to; a lesson sends the groups with their items.
+ */
+function categorizeItems(exercise: ExerciseOf<'categorize'>): string[] {
+  const pool = (exercise as unknown as { pool?: string[] }).pool
+  return pool ?? exercise.categories.flatMap((c) => c.items)
+}
+
 function CategorizeInput({ exercise, value, onChange, disabled }: InputProps<'categorize'>) {
   const items = useMemo(() => {
-    const all = exercise.categories.flatMap((c) => c.items)
+    const all = categorizeItems(exercise)
     return shuffledIndices(all.length, seedOf(exercise)).map((i) => all[i]!)
   }, [exercise])
   const placements = value?.placements ?? {}
@@ -796,7 +805,7 @@ export function isAnswerReady(exercise: Exercise, value: AnswerValue | undefined
     case 'categorize':
       return (
         Object.values(v.placements as object).filter(Boolean).length ===
-        exercise.categories.flatMap((c) => c.items).length
+        categorizeItems(exercise).length
       )
     case 'freetext':
       return typeof v.score === 'number'
@@ -812,4 +821,28 @@ export function defaultAnswer(exercise: Exercise): AnswerValue | undefined {
   if (exercise.type === 'ordering')
     return { order: shuffledIndices(exercise.items.length, seedOf(exercise)) }
   return undefined
+}
+
+/**
+ * The answer as the final-exam endpoint takes it. An exam sends ordering and matching questions
+ * already shuffled, so the position the learner picked means nothing to the server; the text they
+ * placed does. Every other type is answered by value and goes as it is.
+ */
+export function toExamAnswer(exercise: Exercise, value: AnswerValue | undefined): unknown {
+  const answer = value ?? defaultAnswer(exercise)
+  if (!answer) return null
+  const v = answer as Record<string, unknown>
+  if (exercise.type === 'ordering' && Array.isArray(v.order)) {
+    return { ...v, items: (v.order as number[]).map((i) => exercise.items[i]) }
+  }
+  if (exercise.type === 'matching' && Array.isArray(v.pairs)) {
+    return {
+      ...v,
+      named: (v.pairs as [number, number][]).map(([l, r]) => [
+        exercise.pairs[l]?.left,
+        exercise.pairs[r]?.right,
+      ]),
+    }
+  }
+  return answer
 }
