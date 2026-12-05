@@ -20,7 +20,6 @@ import {
 } from '@/components/reading/use-reading-appearance'
 import { FirstHint } from '@/components/reading/FirstHint'
 import { ReadingEmptyState } from '@/components/reading/ReadingEmptyState'
-import { readingErrorMessage } from '@/components/reading/reading-errors'
 import { ReadingTour } from '@/components/reading/ReadingTour'
 import {
   CONTRASTS,
@@ -78,8 +77,6 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
   const [state, setState] = useState<FirstReadState | null>(null)
   const [tour, setTour] = useState<TourState>(TOUR_IDLE)
   const [error, setError] = useState<OpenError | null>(null)
-  const [keepFailed, setKeepFailed] = useState<string | null>(null)
-  const [requestFailed, setRequestFailed] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [added, setAdded] = useState(false)
   const [link, setLink] = useState('')
@@ -130,12 +127,8 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
 
   const addFile = async (file: File) => {
     const verdict = checkFile(file.name, file.size)
-    if (!verdict.ok) {
-      setRequestFailed(null)
-      return setError(verdict.error)
-    }
+    if (!verdict.ok) return setError(verdict.error)
     setError(null)
-    setRequestFailed(null)
     setBusy(true)
     try {
       const form = new FormData()
@@ -143,10 +136,8 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
       await apiUpload('/api/reading', form)
       await qc.invalidateQueries()
       setAdded(true)
-    } catch (e) {
-      // The file passed the check; what failed is the request. Saying "wrong file type" here sends
-      // the reader to fix a file that was never the problem.
-      setRequestFailed(readingErrorMessage(e, t, 'wlc.open.error.request'))
+    } catch {
+      setError('type')
     } finally {
       setBusy(false)
     }
@@ -154,19 +145,15 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
 
   const addLink = async () => {
     const verdict = checkLink(link)
-    if (!verdict.ok) {
-      setRequestFailed(null)
-      return setError(verdict.error)
-    }
+    if (!verdict.ok) return setError(verdict.error)
     setError(null)
-    setRequestFailed(null)
     setBusy(true)
     try {
       await apiSend('/api/reading/ingest', 'POST', { mode: 'url', url: link.trim() })
       await qc.invalidateQueries()
       setAdded(true)
-    } catch (e) {
-      setRequestFailed(readingErrorMessage(e, t, 'wlc.open.error.request'))
+    } catch {
+      setError('url')
     } finally {
       setBusy(false)
     }
@@ -174,7 +161,6 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
 
   const keepSample = async () => {
     setBusy(true)
-    setKeepFailed(null)
     try {
       await apiSend('/api/reading/ingest', 'POST', {
         mode: 'markdown',
@@ -183,10 +169,6 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
       })
       await qc.invalidateQueries()
       setAdded(true)
-    } catch (e) {
-      // A write that fails says so. Without this the button re-enabled and the reader could not tell
-      // whether the sample had been kept.
-      setKeepFailed(readingErrorMessage(e, t, 'wlc.sample.keepFailed'))
     } finally {
       setBusy(false)
     }
@@ -270,19 +252,6 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
             {t('wlc.hint.reset')}
           </button>
         </div>
-        {keepFailed ? (
-          <div role="alert" className="mt-2 text-sm text-danger-text" data-testid="welcome-keep-failed">
-            <p>{keepFailed}</p>
-            <button
-              type="button"
-              className="mt-1 min-h-11 px-2 underline"
-              disabled={busy}
-              onClick={() => void keepSample()}
-            >
-              {t('wlc.sample.keepRetry')}
-            </button>
-          </div>
-        ) : null}
         {added ? (
           <p role="status" className="mt-2 text-sm">
             {t('wlc.added')}{' '}
@@ -293,19 +262,7 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
         ) : null}
       </section>
 
-      {library.isError ? (
-        <div role="alert" className="text-sm text-danger-text" data-testid="welcome-library-failed">
-          <p>{t('wlc.library.failed')}</p>
-          <button
-            type="button"
-            className="mt-1 min-h-11 px-2 underline"
-            disabled={library.isFetching}
-            onClick={() => void library.refetch()}
-          >
-            {t('wlc.library.retry')}
-          </button>
-        </div>
-      ) : library.data && library.data.sources.length === 0 && !added ? (
+      {library.data && library.data.sources.length === 0 && !added ? (
         <ReadingEmptyState kind="library" />
       ) : null}
 
@@ -386,11 +343,6 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
           {error ? (
             <p role="alert" className="mt-2 text-sm text-danger-text">
               {t(errorKey(error))}
-            </p>
-          ) : null}
-          {requestFailed ? (
-            <p role="alert" className="mt-2 text-sm text-danger-text" data-testid="welcome-request-failed">
-              {requestFailed}
             </p>
           ) : null}
         </div>

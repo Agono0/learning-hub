@@ -346,12 +346,6 @@ export const ar: Record<string, string> = {
   'diagnostics.links.why':
     'مسح الرابط لا يحذف بطاقة ولا ملاحظة. يزيل المؤشر فقط، فيتوقف الصف عن ادعاء شيء غير موجود. حذف ملاحظة أو بطاقة أو مجموعة صار يمسح الجهة الأخرى بنفسه؛ هذه الشاشة للصفوف التي بقيت من قبل ذلك.',
   'diagnostics.links.fix': 'امسح الروابط الميتة',
-  'diagnostics.links.confirm.body':
-    'هذا يمسح الروابط الميتة على {cards} بطاقة و{bullets} نقطة، في كل مساحات العمل على هذا التنصيب.',
-  'diagnostics.links.confirm.undo': 'لا يمكن استرجاع هذه الروابط بعد ذلك.',
-  'diagnostics.links.confirm.yes': 'امسحها الآن',
-  'diagnostics.links.confirm.cancel': 'إلغاء',
-  'diagnostics.links.recordMore': 'و{count} غيرها',
   'diagnostics.links.fixing': 'جار المسح',
   'diagnostics.links.recheck': 'افحص مرة أخرى',
   'diagnostics.links.fixed': 'ما فعله الإصلاح',
@@ -437,7 +431,6 @@ export const ar: Record<string, string> = {
   'diagnostics.duplicates.state.clean': 'لا تكرار',
   'diagnostics.duplicates.state.dirty': 'توجد صفوف مكررة',
   'diagnostics.duplicates.error': 'تعذر تشغيل الفحص، فهذه الشاشة لا تعرف شيئا بعد.',
-  'diagnostics.duplicates.retry': 'شغّل الفحص مجددًا',
   'diagnostics.duplicates.checkedAt': 'فُحص {when}',
   'diagnostics.duplicates.clean.title': 'لا مفتاح يتكرر',
   'diagnostics.duplicates.clean.body':
