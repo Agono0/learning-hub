@@ -292,6 +292,14 @@ export function ArgumentationStudio() {
                     const isSelected = selectedClaimId === claim.id
                     return (
                       <div
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            e.currentTarget.click()
+                          }
+                        }}
                         key={claim.id}
                         onClick={() => {
                           setSelectedClaimId(claim.id)
@@ -383,6 +391,14 @@ export function ArgumentationStudio() {
                 const isSelected = selectedEvidenceIds.includes(ev.id)
                 return (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={ev.id}
                     onClick={() => toggleEvidence(ev.id)}
                     className={`cursor-pointer rounded-lg border p-3.5 space-y-2.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] flex flex-col justify-between ${
@@ -488,6 +504,14 @@ export function ArgumentationStudio() {
                   const isSelected = selectedPrincipleIds.includes(pr.id)
                   return (
                     <div
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          e.currentTarget.click()
+                        }
+                      }}
                       key={pr.id}
                       onClick={() => togglePrinciple(pr.id)}
                       className={`cursor-pointer rounded-lg border p-3.5 space-y-1.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
