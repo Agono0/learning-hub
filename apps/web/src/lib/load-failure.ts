@@ -10,6 +10,7 @@ import { classifyError } from '@learning-hub/core/errors'
 import { englishWhat, localizedFailureWords } from '@/lib/failure-words'
 import { localizedRecovery } from '@/lib/localized-failure'
 import type { Translator } from '@learning-hub/core/i18n'
+import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 
 export interface LoadFailureNotice {
   /** One sentence naming what did not load. */
@@ -47,7 +48,7 @@ export function loadFailureNotice(
   // failure-words.ts about raw nouns, and the PR that moves them to keys.
   if (opts.t) {
     return {
-      title: opts.t('s4.el.failure.loadTitle', { what: opts.what }),
+      title: opts.t(en_s4_english_leftovers['s4.el.failure.loadTitle'], { what: opts.what }),
       description: localizedRecovery(err, opts.t),
       canRetry: classified.canRetry,
       tone: 'danger',

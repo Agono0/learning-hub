@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createTranslator } from '@learning-hub/core'
+import { en as en_l34_card_browser_bulk } from '@learning-hub/core/i18n/catalogs/lanes/l34-card-browser-bulk'
 
 const fx = vi.hoisted(() => {
   const card = (id: number) => ({
@@ -97,9 +98,9 @@ function mount() {
 }
 
 async function search() {
-  const box = await screen.findByPlaceholderText(t('cards.browser.searchPlaceholder'))
+  const box = await screen.findByPlaceholderText(t(en_l34_card_browser_bulk['cards.browser.searchPlaceholder']))
   fireEvent.change(box, { target: { value: 'protein' } })
-  await screen.findByText(t('cards.browser.total', { n: fx.current.page.total }))
+  await screen.findByText(t(en_l34_card_browser_bulk['cards.browser.total'], { n: fx.current.page.total }))
 }
 
 describe('card browser shell', () => {
@@ -108,11 +109,11 @@ describe('card browser shell', () => {
     // No filter: the page says so instead of claiming nothing matched, and the list it is for is
     // still on screen. One message, not two: the filter-scope block exists only when the filter
     // matched something, so "pick a filter" never sits beside "nothing matches".
-    expect(await screen.findByText(t('cards.browser.awaitFilter'))).toBeTruthy()
-    expect(screen.getByText(t('cards.browser.column.card'))).toBeTruthy()
-    expect(screen.getByText(t('cards.browser.column.due'))).toBeTruthy()
-    expect(screen.queryByText(t('cards.browser.bulkScopeNone'))).toBeNull()
-    expect(screen.queryByRole('button', { name: t('cards.browser.action.suspend') })).toBeNull()
+    expect(await screen.findByText(t(en_l34_card_browser_bulk['cards.browser.awaitFilter']))).toBeTruthy()
+    expect(screen.getByText(t(en_l34_card_browser_bulk['cards.browser.column.card']))).toBeTruthy()
+    expect(screen.getByText(t(en_l34_card_browser_bulk['cards.browser.column.due']))).toBeTruthy()
+    expect(screen.queryByText(t(en_l34_card_browser_bulk['cards.browser.bulkScopeNone']))).toBeNull()
+    expect(screen.queryByRole('button', { name: t(en_l34_card_browser_bulk['cards.browser.action.suspend']) })).toBeNull()
   })
 
   it('keeps the list in place when the filter matches nothing', async () => {
@@ -120,22 +121,22 @@ describe('card browser shell', () => {
     mount()
     await search()
     // The message sits in the table, and the page still offers the one action that gets a card in.
-    expect(await screen.findByText(t('cards.browser.empty'))).toBeTruthy()
-    expect(screen.getByText(t('cards.browser.column.card'))).toBeTruthy()
+    expect(await screen.findByText(t(en_l34_card_browser_bulk['cards.browser.empty']))).toBeTruthy()
+    expect(screen.getByText(t(en_l34_card_browser_bulk['cards.browser.column.card']))).toBeTruthy()
     // The contradictory second message is gone here too.
-    expect(screen.queryByText(t('cards.browser.bulkScopeNone'))).toBeNull()
+    expect(screen.queryByText(t(en_l34_card_browser_bulk['cards.browser.bulkScopeNone']))).toBeNull()
     expect(
-      screen.getAllByRole('button', { name: t('cards.browser.addCard') }).length,
+      screen.getAllByRole('button', { name: t(en_l34_card_browser_bulk['cards.browser.addCard']) }).length,
     ).toBeGreaterThan(0)
   })
 
   it('puts a bulk bar on screen for the selection, and the action runs on the selected ids', async () => {
     mount()
     await search()
-    fireEvent.click(screen.getAllByRole('checkbox', { name: t('cards.browser.selectRow') })[0]!)
-    const bar = await screen.findByRole('toolbar', { name: t('cards.browser.bulkBar') })
-    expect(bar.textContent).toContain(t('cards.browser.bulkScopeSelection', { n: 1 }))
-    fireEvent.click(screen.getByRole('button', { name: t('cards.browser.action.suspend') }))
+    fireEvent.click(screen.getAllByRole('checkbox', { name: t(en_l34_card_browser_bulk['cards.browser.selectRow']) })[0]!)
+    const bar = await screen.findByRole('toolbar', { name: t(en_l34_card_browser_bulk['cards.browser.bulkBar']) })
+    expect(bar.textContent).toContain(t(en_l34_card_browser_bulk['cards.browser.bulkScopeSelection'], { n: 1 }))
+    fireEvent.click(screen.getByRole('button', { name: t(en_l34_card_browser_bulk['cards.browser.action.suspend']) }))
     await waitFor(() => expect(fx.sent.length).toBe(1))
     expect(fx.sent[0]!.path).toBe('/api/cards/bulk')
     expect((fx.sent[0]!.body as { ids: number[]; mode: string }).ids).toEqual([1])
@@ -145,15 +146,15 @@ describe('card browser shell', () => {
   it('adds a card from the page, with the deck and both sides', async () => {
     mount()
     await search()
-    fireEvent.click(screen.getByRole('button', { name: t('cards.browser.addCard') }))
+    fireEvent.click(screen.getByRole('button', { name: t(en_l34_card_browser_bulk['cards.browser.addCard']) }))
     const sheet = await screen.findByRole('dialog')
-    fireEvent.change(within(sheet).getByLabelText(t('cards.browser.addCard.front')), {
+    fireEvent.change(within(sheet).getByLabelText(t(en_l34_card_browser_bulk['cards.browser.addCard.front'])), {
       target: { value: 'What does the mitochondrion make?' },
     })
-    fireEvent.change(within(sheet).getByLabelText(t('cards.browser.addCard.back')), {
+    fireEvent.change(within(sheet).getByLabelText(t(en_l34_card_browser_bulk['cards.browser.addCard.back'])), {
       target: { value: 'ATP' },
     })
-    fireEvent.click(within(sheet).getByRole('button', { name: t('cards.browser.addCard.save') }))
+    fireEvent.click(within(sheet).getByRole('button', { name: t(en_l34_card_browser_bulk['cards.browser.addCard.save']) }))
     await waitFor(() => expect(fx.sent.length).toBe(1))
     expect(fx.sent[0]!.path).toBe('/api/cards')
     expect(fx.sent[0]!.method).toBe('POST')

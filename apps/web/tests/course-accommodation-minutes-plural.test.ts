@@ -11,6 +11,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import '../src/components/shared-lane-catalogs'
+import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lanes/l9-courses-social'
 
 const KEY = 'l9.acc.minutesCount'
 const counts = [1, 2, 3, 11, 20, 100]
@@ -30,7 +31,7 @@ describe('the minutes count follows the plural rules of each language', () => {
   it.each(['en', 'ar'])('is never the field label after a number (%s)', (locale) => {
     const t = createTranslator(locale).t
     for (const n of counts) {
-      expect(t(KEY, { n })).not.toBe(`${n} ${t('l9.acc.minutes')}`)
+      expect(t(KEY, { n })).not.toBe(`${n} ${t(en_l9_courses_social['l9.acc.minutes'])}`)
     }
   })
 

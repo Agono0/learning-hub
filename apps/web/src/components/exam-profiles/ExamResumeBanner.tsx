@@ -19,6 +19,7 @@ import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
 import './exam-profiles-lane-catalogs'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 export type ResumeSitting = ResumeOffer & { profileNameEn: string; profileNameAr: string }
 type T = (key: string, vars?: Record<string, string | number>) => string
@@ -115,7 +116,7 @@ export function ExamResumeBanner() {
     return (
       <LocalizedLoadFailure
         error={q.error}
-        what={t('failure.what.exam')}
+        what={t(en_failure_what['failure.what.exam'])}
         onRetry={() => void q.refetch()}
       />
     )

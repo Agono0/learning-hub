@@ -15,6 +15,8 @@ import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { createAppTranslator } from '../src/lib/app-translator'
 import { PresenceStrip } from '../src/components/PresencePanel'
+import { en as en_l7_forms_export } from '@learning-hub/core/i18n/catalogs/lanes/l7-forms-export'
+import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lanes/l9-courses-social'
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 
@@ -27,8 +29,8 @@ describe('the presence strip in Arabic', () => {
     }),
   )
   it('shows the formatted count and the rest, not a plural template', () => {
-    expect(out).toContain(t.t('l9.presence.count', { n: 5 }))
-    expect(out).toContain(t.t('l9.presence.rest', { n: 4 }))
+    expect(out).toContain(t.t(en_l9_courses_social['l9.presence.count'], { n: 5 }))
+    expect(out).toContain(t.t(en_l9_courses_social['l9.presence.rest'], { n: 4 }))
   })
   it('contains no braces and no plural keyword', () => {
     expect(out).not.toMatch(/[{}]|plural/)
@@ -58,9 +60,9 @@ describe('the English forms of the three counted messages', () => {
 describe('the no-script search page note in Arabic', () => {
   it('formats the page cap instead of showing the plural template', () => {
     const { t } = createAppTranslator('ar', 'latn')
-    const note = t('l7.noscript.site.search.partial', { n: 200 })
+    const note = t(en_l7_forms_export['l7.noscript.site.search.partial'], { n: 200 })
     expect(note).not.toMatch(/[{}]|plural/)
-    expect(note).not.toBe(t('l7.noscript.site.search.partial'))
+    expect(note).not.toBe(t(en_l7_forms_export['l7.noscript.site.search.partial']))
   })
 })
 

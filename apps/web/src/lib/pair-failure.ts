@@ -1,3 +1,4 @@
+import { en as en_l5_owner_auth } from '@learning-hub/core/i18n/catalogs/lanes/l5-owner-auth'
 /**
  * The sentence a refused pairing shows, chosen from the failure rather than from its words.
  *
@@ -31,10 +32,10 @@ export function pairFailureMessage(error: unknown, t: PairTranslator): string {
   const status = failureStatus(error)
   if (status === 429) {
     const retryAfterMs = failureRetryAfterMs(error)
-    if (retryAfterMs === undefined) return t('l5auth.error.locked')
-    return t('l5auth.error.lockedWithWait', { seconds: Math.ceil(retryAfterMs / 1000) })
+    if (retryAfterMs === undefined) return t(en_l5_owner_auth['l5auth.error.locked'])
+    return t(en_l5_owner_auth['l5auth.error.lockedWithWait'], { seconds: Math.ceil(retryAfterMs / 1000) })
   }
-  if (status === 409) return t('l5auth.error.owner')
-  if (status === 0) return t('l5auth.error.network')
-  return t('l5auth.error.bad')
+  if (status === 409) return t(en_l5_owner_auth['l5auth.error.owner'])
+  if (status === 0) return t(en_l5_owner_auth['l5auth.error.network'])
+  return t(en_l5_owner_auth['l5auth.error.bad'])
 }

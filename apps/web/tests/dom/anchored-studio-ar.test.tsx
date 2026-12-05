@@ -13,6 +13,7 @@ import { AnchoredInstructionStudio } from '../../src/components/AnchoredInstruct
 import { ar as s4Ar } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-studios.ar'
 import { en as s4En } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-studios'
 import { createAppTranslator } from '@/lib/app-translator'
+import { en as en_s4_ar_studios } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-studios'
 
 beforeEach(() => {
   window.localStorage.setItem('language.locale', JSON.stringify('ar'))
@@ -50,6 +51,6 @@ it('leaves no English panel heading on the first tab', () => {
   const english = createAppTranslator('en', '', { catalogs: { en: s4En } })
   const text = strip(container.textContent ?? '')
 
-  expect(text).not.toContain(strip(english.t('s4m.anchored.02')))
-  expect(text).not.toContain(strip(english.t('s4m.anchored.05')))
+  expect(text).not.toContain(strip(english.t(en_s4_ar_studios['s4m.anchored.02'])))
+  expect(text).not.toContain(strip(english.t(en_s4_ar_studios['s4m.anchored.05'])))
 })

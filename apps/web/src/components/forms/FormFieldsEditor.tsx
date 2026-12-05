@@ -33,6 +33,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 import { loadFailureText } from '@/lib/load-failure'
+import { en as en_s4_s50 } from '@learning-hub/core/i18n/catalogs/lanes/s4-s50'
 
 export function FormFieldsEditor({
   formId,
@@ -163,7 +164,7 @@ export function FormFieldsEditor({
       {!loadError && fields.length === 0 ? <p>{tr.t('s4.el.forms.fields.none')}</p> : null}
       {loadError ? (
         <Button type="button" variant="secondary" onClick={() => void load()}>
-          {tr.t('s4.failure.retry')}
+          {tr.t(en_s4_s50['s4.failure.retry'])}
         </Button>
       ) : null}
       <ol className="space-y-2">
