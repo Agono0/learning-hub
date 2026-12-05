@@ -341,7 +341,10 @@ export const GET = withRoute(async (req: Request) => {
     const recentRatings = await db.all<{ rating: number }>(sql`
       SELECT r.rating AS rating
       FROM revlog r JOIN cards c ON c.id = r.card_id
-      WHERE c.deck_id IN (${sql.join(accuracyDeckIds.map((id) => sql`${id}`), sql`, `)})
+      WHERE c.deck_id IN (${sql.join(
+        accuracyDeckIds.map((id) => sql`${id}`),
+        sql`, `,
+      )})
         AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = r.id)
       ORDER BY r.reviewed_at DESC
       LIMIT 50
@@ -503,7 +506,7 @@ export const POST = withRoute(async (req: Request) => {
  * `recall-formats` system has these excluded from its sessions entirely (Rowland 2014: recall
  * formats beat recognition formats), which is a change to what is served, not to how it is shown.
  */
-const RECOGNITION_FORMATS: ('mcq')[] = ['mcq']
+const RECOGNITION_FORMATS: 'mcq'[] = ['mcq']
 
 /** Formats whose cards are word-like, where the interleaving evidence reverses (Brunmair & Richter 2019). */
 const WORD_FORMATS = new Set(['basic', 'cloze', 'typein', 'grammar', 'matching'])
