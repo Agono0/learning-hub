@@ -150,6 +150,20 @@ describe('localisation coverage (REL-705)', () => {
     expect(coverageReport('ar', en, wrong).placeholderMismatches).toEqual(['n'])
   })
 
+  it('reads an argument written inside a plural branch, so a wrapped translation still matches', () => {
+    const en = { m: '{count} items, {size} in total' }
+    const ar = { m: '{count, plural, one {{size} في عنصر واحد} other {# عنصر، {size} في المجموع}}' }
+    expect(coverageReport('ar', en, ar).placeholderMismatches).toEqual([])
+    const dropped = { m: '{count, plural, one {عنصر} other {# عنصر}}' }
+    expect(coverageReport('ar', en, dropped).placeholderMismatches).toEqual(['m'])
+  })
+
+  it('does not read a plural branch word as an argument', () => {
+    const en = { m: '{count, plural, =0 {nothing} other {# parts}}' }
+    const ar = { m: '{count, plural, zero {لا شيء} other {# جزء}}' }
+    expect(coverageReport('ar', en, ar).placeholderMismatches).toEqual([])
+  })
+
   it('asserts the stated number matches the computed one', () => {
     const report = coverageReport('ar', { a: 'x', b: 'y' }, { a: 'س' })
     expect(coverageProblems(report, 50)).toEqual(['ar: missing b'])
