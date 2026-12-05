@@ -21,6 +21,12 @@ export const en: Record<string, string> = {
   'arena.setup.trialComplete': 'Trial complete',
   'arena.setup.trialThisWeek': 'This week’s trial',
   'arena.setup.trialProgressLabel': 'Weekly trial progress',
+  'arena.setup.noDueCards': 'No due cards for that selection. Try another deck or a longer run.',
+  'arena.setup.unreachable': 'The arena could not be reached. Check the connection and try again.',
+  'arena.setup.drillUnreachable':
+    'The drill could not be started. Check the connection and try again.',
+  'arena.setup.nemesisEmpty': 'No nemesis cards yet. Finish a few runs first.',
+  'arena.setup.drillEmpty': 'No weak cards left from that run, nothing to drill.',
   'arena.bestiary.title': 'Guardians',
   'arena.bestiary.help':
     'The guardians rotate with each run. Long runs (15+ challenges) turn any of them into a three-phase boss.',
@@ -79,6 +85,8 @@ export const en: Record<string, string> = {
   'arena.hud.ghostBehind': 'Behind your best run’s pace by {delta}',
   'arena.hud.countered': 'The guardian countered — that one slipped.',
   'arena.hud.shieldAbsorbed': 'Your shield absorbed the counter.',
+  'arena.hud.dodged': 'Dodged, the strike lands half.',
+  'arena.hud.shieldHeld': 'Shield held',
   'arena.hud.crit': 'Critical strike — fast and sure.',
   'arena.grade.again': 'Again',
   'arena.grade.hard': 'Hard',
