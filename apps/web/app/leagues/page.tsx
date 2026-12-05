@@ -236,12 +236,12 @@ export default function LeaguesPage() {
           setSelected((cur) => cur ?? rows[0]!.slug)
         }
       })
-      .catch((err) => setError('failed to load leagues'))
+      .catch(() => setError('failed to load leagues'))
   }, [refreshList])
 
   useEffect(() => {
     if (selected) {
-      refreshDetail(selected).catch((err) => setError('failed to load league'))
+      refreshDetail(selected).catch(() => setError('failed to load league'))
     }
   }, [selected, refreshDetail])
 
@@ -926,7 +926,7 @@ function PlayerProfilePanel({
       `/api/leagues?view=player&slug=${encodeURIComponent(slug)}&handle=${encodeURIComponent(handle)}`,
     )
       .then((res) => setProfile(res.profile))
-      .catch((err) => setError('failed to load profile'))
+      .catch(() => setError('failed to load profile'))
     apiGet<{
       ok: boolean
       achievements: {
@@ -1092,7 +1092,7 @@ function DivisionPanel({ slug, tier, mode }: { slug: string; tier: string; mode:
       `/api/leagues?view=division&slug=${encodeURIComponent(slug)}&tier=${encodeURIComponent(tier)}`,
     )
       .then((res) => setDivision(res.division))
-      .catch((err) => setError('failed to load division'))
+      .catch(() => setError('failed to load division'))
   }, [slug, tier])
 
   if (error) {
@@ -1712,7 +1712,7 @@ function GuidedDuelPlayer({
       .then((res) => {
         if (alive) setDuel(res.duel)
       })
-      .catch((err) => {
+      .catch(() => {
         if (alive) setLoadError('failed to load duel')
       })
     return () => {

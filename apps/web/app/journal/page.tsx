@@ -240,7 +240,7 @@ function JournalPageInner() {
       )
       void qc.invalidateQueries({ queryKey: ['journal'] })
     },
-    onError: (err) => {
+    onError: () => {
       setSaveFailed(true)
       setSavedMsg(deleteFailedCopy(undefined))
       setTimeout(() => setSavedMsg(null), 5000)

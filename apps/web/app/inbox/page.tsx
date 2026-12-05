@@ -7,7 +7,7 @@
  * restorable from the Discarded tab.
  */
 import { classifyError } from '@learning-hub/core/errors'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Inbox as InboxIcon } from 'lucide-react'
 import { matchesCaptureItem, type ParsedQuery } from '@learning-hub/core/capture/filter-syntax'

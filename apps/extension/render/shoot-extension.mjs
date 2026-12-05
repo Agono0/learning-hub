@@ -34,7 +34,7 @@
  * `manifest.json` next to them with what each shot was. It exits non-zero when a page throws, when
  * the document scrolls sideways at 390, or when a raw catalog key is visible in the text.
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
