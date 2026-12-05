@@ -79,12 +79,20 @@ const literalOnlyLanes = JSON.parse(
 ).literalOnlyLanes
 
 const mentionedBySurface = new Map(manifests.map((file) => [dirname(file), new Set()]))
+/** Keys a surface asks for through a `t('k')` call, which the gate reads as a use of the key's lane. */
+const calledBySurface = new Map(manifests.map((file) => [dirname(file), new Set()]))
+const CALLS = [/\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g, /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g]
 for (const file of files) {
   if (MANIFEST.test(file)) continue
   const surface = owner(file)
   if (!surface) continue
   const mentioned = mentionedBySurface.get(surface)
   const text = readFileSync(file, 'utf8')
+  for (const pattern of CALLS) {
+    for (const match of text.matchAll(pattern)) {
+      if (KEY.test(match[1])) calledBySurface.get(surface).add(match[1])
+    }
+  }
   for (const pattern of LITERALS) {
     for (const match of text.matchAll(pattern)) {
       const key = match[1]
@@ -97,19 +105,27 @@ let stale = 0
 let written = 0
 for (const file of manifests.sort()) {
   const dir = dirname(file)
+  const text = readFileSync(file, 'utf8')
+  const declaration = /export\s+const\s+(\w+)\s*(?::[^=]+)?=\s*\[[^\]]*\]\s*(as const)?/.exec(text)
+  if (!declaration) throw new Error(`${file}: no exported lane array`)
+  const current = [...declaration[0].matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1])
+  const calledLanes = new Set(
+    [...calledBySurface.get(dir)].flatMap((key) => lanesOfKey.get(key) ?? []),
+  )
   const derived = [
     ...new Set([...mentionedBySurface.get(dir)].flatMap((key) => lanesOfKey.get(key) ?? [])),
   ]
     .filter(
       (lane) =>
         !EAGER_LANE_TAGS.includes(lane) &&
-        !(literalOnlyLanes[relative(WEB, dir) || '.'] ?? []).includes(lane),
+        // `literalOnlyLanes` relaxes a lane the surface only names as a string. It never strips a
+        // lane the manifest already lists or a lane a `t('k')` call in the surface needs: the gate
+        // reads those as uses, and the manifest test keeps a listed lane in its own derivation.
+        (calledLanes.has(lane) ||
+          current.includes(lane) ||
+          !(literalOnlyLanes[relative(WEB, dir) || '.'] ?? []).includes(lane)),
     )
     .sort()
-  const text = readFileSync(file, 'utf8')
-  const declaration = /export\s+const\s+(\w+)\s*(?::[^=]+)?=\s*\[[^\]]*\]\s*(as const)?/.exec(text)
-  if (!declaration) throw new Error(`${file}: no exported lane array`)
-  const current = [...declaration[0].matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1])
   if (current.join('') === derived.join('')) continue
   stale++
   if (check) {

@@ -252,6 +252,25 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
   })
 }
 
+describe('literalOnlyLanes (the baseline section the manifest generator reads)', () => {
+  it('never lists a lane the surface asks for through a t() call', () => {
+    // The generator drops a literal-only lane from the derived list. A lane the surface calls is
+    // not literal-only: the gate reads the call as a use, so stripping it turns the gate red
+    // (src/lib listed s4-english-leftovers while load-failure.ts calls t('s4.el.failure.loadTitle')).
+    const wrong: string[] = []
+    for (const surface of surfaces.values()) {
+      const dirRel = relative(WEB, surface.dir)
+      for (const lane of literalOnlyLanes[dirRel] ?? []) {
+        const keys = laneKeys.get(lane) ?? new Set<string>()
+        const calls = [...surface.called.entries()].filter(([key]) => keys.has(key))
+        for (const [key, where] of calls)
+          wrong.push(`${dirRel}: ${lane} is called as t('${key}') in ${where[0]}`)
+      }
+    }
+    expect(wrong).toEqual([])
+  })
+})
+
 /**
  * The catalogs half of the split, checked against the manifest: the direction that shows a
  * person a raw key. A lane the manifest names but the surface's `*-lane-catalogs.ts` never
