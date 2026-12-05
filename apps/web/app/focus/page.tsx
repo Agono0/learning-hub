@@ -64,7 +64,6 @@ import { ChipPicker } from '@/components/ui/chip-picker'
 import { LongSessionStudio } from '@/components/focus/LongSessionStudio'
 import { SessionReportPanel } from '@/components/focus/SessionReportPanel'
 import { FocusDayTotals, FocusScenePanel } from '@/components/focus/FocusScenePanel'
-import { FocusLockPanel } from '@/components/focus/FocusLockPanel'
 import { leaveRoom } from '@learning-hub/core/focus-lock/room-lock'
 import { roomIdForSession } from '@learning-hub/core/focus/start/room-start'
 import { useRoomMembership } from '@/lib/room-membership'
@@ -843,21 +842,6 @@ export default function FocusPage() {
   const totalLeaks = sessions.reduce((n, s) => n + s.leaks, 0)
   const avgMinutes = sessions.length > 0 ? Math.round(totalMinutes / sessions.length) : 0
 
-  // Phone order (F24): the start form comes first and the readiness, scene and mixer panels follow
-  // it, so Start is in the first screen. From `sm` up the stack is the old one.
-  // The locked screen is the running surface: outside the disclosure the moment a block is
-  // running, and inside it while the page is still a draft, where it only explains a surface that
-  // does not exist yet.
-  const lockPanel = (
-    <FocusLockPanel
-      session={session}
-      secondsLeft={secondsLeft}
-      phase={lifecyclePhase}
-      room={room}
-      onEnd={(keepTime) => void endSession(false, leaks, keepTime)}
-    />
-  )
-
   return (
     <MotionSurface id="focus.page" as="div" className="flex flex-col gap-5">
       <PageHeader
@@ -897,8 +881,10 @@ export default function FocusPage() {
         }
       />
       {/* Direction 1, "One block" (docs/renders/focus-directions.md): one card that says what the
-          page is for, takes the one thing being worked on, and starts it. */}
-      {activeTab === 'standard' && !session && (
+          page is for, takes the one thing being worked on, and starts it. It stays the page's one
+          surface while the block runs: the locked screen renders inside it, so the clock never
+          leaves the page and there is no second card to hand over to. */}
+      {activeTab === 'standard' && (
         <FocusBlockCard
           minutes={minutes}
           onMinutes={setMinutes}
@@ -909,6 +895,17 @@ export default function FocusPage() {
           }
           starting={startSession.isPending}
           locale={locale}
+          running={
+            session === null
+              ? null
+              : {
+                  session,
+                  secondsLeft,
+                  phase: lifecyclePhase,
+                  room,
+                  onEnd: (keepTime: boolean) => void endSession(false, leaks, keepTime),
+                }
+          }
         />
       )}
 
@@ -970,16 +967,11 @@ export default function FocusPage() {
         )}
       </div>
 
-      {/* The running surface stays outside the disclosure: the moment a block starts, the page is
-          the clock. */}
-      {running && lockPanel}
-
       <details className="rounded-xl border border-neutral-200 px-4 py-3 dark:border-(--hub-border)">
         <summary className="cursor-pointer text-sm font-medium text-secondary [@media(pointer:coarse)]:min-h-11">
           {tShared('focPhone.block.more')}
         </summary>
         <div className="mt-4 flex flex-col gap-5">
-          {!running && lifecyclePhase === 'draft' && lockPanel}
           <div className="max-sm:order-2 empty:hidden">
             <FlowStatePanel />
           </div>
