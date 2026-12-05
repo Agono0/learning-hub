@@ -4,6 +4,7 @@
  */
 import type { BlockRenderers } from '../contract'
 import { CalloutBlock } from './CalloutBlock'
+import { ColumnsBlock } from './ColumnsBlock'
 import { FootnoteBlock } from './FootnoteBlock'
 import { MathBlock } from './MathBlock'
 import { MermaidBlock } from './MermaidBlock'
@@ -15,6 +16,7 @@ export const editorRenderers: BlockRenderers = {
   footnote: FootnoteBlock,
   mermaid: MermaidBlock,
   toggle: ToggleBlock,
+  columns: ColumnsBlock,
 }
 
-export { CalloutBlock, FootnoteBlock, MathBlock, MermaidBlock, ToggleBlock }
+export { CalloutBlock, ColumnsBlock, FootnoteBlock, MathBlock, MermaidBlock, ToggleBlock }

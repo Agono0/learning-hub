@@ -310,7 +310,7 @@ Acceptance:
 
 Source: Notion (columns), AppFlowy (side by side via drag or slash; match editor width; lists and outline work inside, verified)
 Priority: P1 Effort: M Depends on: BLK-033
-Existing code: none
+Existing code: `ColumnsBlock` (`apps/web/src/components/pages/editor/renderers/ColumnsBlock.tsx`); `packages/core/src/blocks/columns.ts` (ratios, resize, parse, rewrite); segment kind `columns` in `live-preview.ts`. Baseline: the editor draws a column list from its carrier lines, resizes by keyboard and pointer, and stacks under 600 px; unit and render tests pass; not run in a browser. The `column_list` and `column` types are NOT registered in the block registry (a carrier is kept as an unsupported block), the slash menu has no columns item, and drop-to-create and dissolve-on-delete are not wired (`shouldDissolve` is the rule only).
 Summary: A `column_list` holding 2 to 6 `column` blocks, each holding any blocks. Dragging a block next to another creates the pair.
 Data model: `column_list` has no props. `column.props = { ratio: number }`, the ratios sum to 1 per list.
 UX: drop at a block's side to make columns; drag the divider to resize; on narrow screens columns stack in order (reading order is the DOM order, also for RTL).
@@ -320,10 +320,10 @@ Acceptance:
 - Resizing persists ratios and never goes below 15 percent per column.
 - RTL mirrors the visual order but keeps the logical order, tested.
   Sub-features:
-- [ ] BLK-060.1 Column list and column types.
+- [~] BLK-060.1 Column list and column types.
 - [ ] BLK-060.2 Drop-to-create and dissolve rules.
-- [ ] BLK-060.3 Resize handles.
-- [ ] BLK-060.4 Responsive stacking breakpoint (600 px) and touch behavior.
+- [~] BLK-060.3 Resize handles.
+- [~] BLK-060.4 Responsive stacking breakpoint (600 px) and touch behavior.
 
 ### BLK-061 [ ] Synced block
 

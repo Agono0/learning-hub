@@ -14,6 +14,7 @@ import {
   parseFence,
   parseFootnote,
   parseMath,
+  parseColumns,
   parseTable,
   parseToggle,
   toggleViewKey,
@@ -203,7 +204,7 @@ export interface SegmentViewProps {
 export function SegmentView(p: SegmentViewProps) {
   const { segment: s, dir } = p
   const base = 'min-h-[1.6em] whitespace-pre-wrap break-words'
-  const plugged = (kind: 'callout' | 'math' | 'footnote' | 'mermaid' | 'toggle', meta: BlockMeta) => {
+  const plugged = (kind: 'callout' | 'math' | 'footnote' | 'mermaid' | 'toggle' | 'columns', meta: BlockMeta) => {
     const R = p.renderers?.[kind]
     return R ? (
       <R
@@ -309,6 +310,21 @@ export function SegmentView(p: SegmentViewProps) {
         plugged('footnote', { kind: 'footnote', ...f }) ?? (
           <div className={`${base} text-sm`}>
             <sup>{f.label}</sup> <InlineRuns text={f.body} />
+          </div>
+        )
+      )
+    }
+    case 'columns': {
+      const cols = parseColumns(s.text)
+      if (!cols) return <div className={base}>{s.text}</div>
+      return (
+        plugged('columns', { kind: 'columns', columns: cols.columns }) ?? (
+          <div dir={dir} className={`${base} flex gap-3`}>
+            {cols.columns.map((c, i) => (
+              <div key={i} className="min-w-0" style={{ flex: `${c.ratio * 1000} 1 0%` }}>
+                <InlineRuns text={c.body} />
+              </div>
+            ))}
           </div>
         )
       )

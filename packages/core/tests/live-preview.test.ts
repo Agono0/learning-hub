@@ -201,6 +201,11 @@ describe('toggle segments (BLK-044)', () => {
     expect(joinSegments(segs)).toBe(md)
   })
 
+  it('keeps children nested deeper than one level inside the toggle', () => {
+    const md = `${carrier(true, 'T')}\n  - a\n    - nested`
+    expect(kinds(md)).toEqual(['toggle'])
+  })
+
   it('ends a paragraph before a toggle and ignores non-toggle carriers', () => {
     expect(kinds(`intro\n${carrier(true, 'T')}`)).toEqual(['paragraph', 'toggle'])
     expect(kinds('<!--lh:block {"type":"callout"}-->x')).toEqual(['paragraph'])

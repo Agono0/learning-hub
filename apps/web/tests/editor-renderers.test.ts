@@ -127,3 +127,33 @@ describe('ToggleBlock', () => {
     expect(html).toContain('This toggle has nothing inside yet.')
   })
 })
+
+describe('ColumnsBlock', () => {
+  const meta = {
+    kind: 'columns',
+    columns: [
+      { ratio: 0.4, body: 'left **bold**' },
+      { ratio: 0.6, body: '' },
+    ],
+  } as const
+
+  it('draws each column in source order with its ratio and a resize separator', () => {
+    const html = render(meta)
+    expect(html).toContain('Column 1')
+    expect(html).toContain('<strong>bold</strong>')
+    expect(html).toContain('This column is empty.')
+    expect(html).toContain('data-ratio="0.4"')
+    expect(html).toContain('role="separator"')
+    expect(html).toContain('Resize column 1')
+    expect(html.indexOf('Column 1')).toBeLessThan(html.indexOf('Column 2'))
+  })
+
+  it('offers no resize handle on a read-only page', () => {
+    const C = editorRenderers.columns!
+    const html = renderToStaticMarkup(
+      React.createElement(C, { source: '', dir: 'rtl', meta, activate: noop, readOnly: true }),
+    )
+    expect(html).not.toContain('role="separator"')
+    expect(html).toContain('dir="rtl"')
+  })
+})

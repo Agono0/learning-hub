@@ -11,6 +11,8 @@
  * selection uses, so Arabic and emoji text map correctly.
  */
 
+import { isColumnListLine } from './columns'
+
 export type SegmentKind =
   | 'blank'
   | 'heading'
@@ -24,6 +26,7 @@ export type SegmentKind =
   | 'math'
   | 'footnote'
   | 'toggle'
+  | 'columns'
   | 'table'
   | 'paragraph'
 
@@ -83,7 +86,8 @@ function isSpecialStart(line: string): boolean {
     HR_RE.test(line) ||
     LIST_RE.test(line) ||
     FOOTNOTE_RE.test(line) ||
-    isToggleLine(line)
+    isToggleLine(line) ||
+    isColumnListLine(line)
   )
 }
 
@@ -141,6 +145,22 @@ export function splitSegments(md: string): Segment[] {
       push(j - i, CALLOUT_RE.test(line) ? 'callout' : 'quote')
       continue
     }
+    if (isColumnListLine(line)) {
+      // The carrier plus every following line indented by two spaces or more; blank lines stay
+      // inside only when more indented text follows them.
+      let j = i + 1
+      let last = j
+      while (j < lines.length) {
+        const l = lines[j]!
+        if (/^(?: {2,}|\t)\S/.test(l)) {
+          j++
+          last = j
+        } else if (l.trim() === '') j++
+        else break
+      }
+      push(last - i, 'columns')
+      continue
+    }
     if (isToggleLine(line)) {
       // The carrier line plus every following line indented by two spaces or more, blank
       // lines inside the body included when more indented text follows them.
@@ -148,7 +168,7 @@ export function splitSegments(md: string): Segment[] {
       let last = j
       while (j < lines.length) {
         const l = lines[j]!
-        if (/^( {2}|\t)\S/.test(l)) {
+        if (/^(?: {2,}|\t)\S/.test(l)) {
           j++
           last = j
         } else if (l.trim() === '') j++
