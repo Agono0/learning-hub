@@ -1,4 +1,6 @@
 export const ar: Record<string, string> = {
+  'settings.study.readingTypography.open': 'نص القراءة',
+
   'settings.study.readingLeading.option.default': 'افتراضي',
   'settings.study.readingMeasure.option.full': 'عرض كامل',
   'settings.study.paragraphSpacing.option.default': 'افتراضي',
