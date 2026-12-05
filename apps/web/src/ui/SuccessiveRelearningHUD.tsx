@@ -4,7 +4,7 @@ import React from 'react'
 import { Badge } from './Feedback'
 import { ProgressBar } from './Progress'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/subsets/src-ui'
+import './lane-catalogs/subsets/src-ui--s57-hud-keys'
 
 export interface SuccessiveRelearningHUDProps {
   currentSessionIndex: number

@@ -28,7 +28,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
-import './lane-catalogs/subsets/src-ui'
+import './lane-catalogs/subsets/src-ui--s54-hud-keys'
 
 export interface AnalogicalTransferHUDProps {
   telemetry: MappingEvaluationTelemetry | null

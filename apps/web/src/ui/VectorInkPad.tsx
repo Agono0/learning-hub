@@ -73,7 +73,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from './cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/subsets/src-ui'
+import './lane-catalogs/subsets/src-ui--l6-learning-capture'
 
 /** The longest preset name; the input limit and the error message both read this one value. */
 const PRESET_NAME_MAX_CHARS = 40

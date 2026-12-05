@@ -108,27 +108,30 @@ const banner = (dir, lanes) => {
 }
 
 const written = new Map()
+/**
+ * One module per surface and lane, not one per surface. A surface's files import different lanes:
+ * folding them into a single module made a component that painted one lane carry every lane its
+ * surface names, which grew `/review` by 246 KB (issue #3813). Per lane, a file pays for the lanes it
+ * imports and the keys its surface calls in them - never the surface's other lanes.
+ */
 for (const [dir, lanes] of surfaces) {
   const set = wanted.get(dir) ?? new Map()
-  const entries = lanes
-    .map((lane) => [lane, [...(set.get(lane) ?? [])].sort()])
-    .filter(([, keys]) => keys.length > 0)
-  if (entries.length === 0) continue
-  const body = entries
-    .map(([lane, keys]) => {
-      const map = LANE_FILES[lane].en
-      const pairs = keys.map((k) => `    ${JSON.stringify(k)}: ${JSON.stringify(map[k])},`).join('\n')
-      return `  ${JSON.stringify(lane)}: {\n${pairs}\n  },`
-    })
-    .join('\n')
-  const text = `${banner(dir, lanes)}
+  for (const lane of lanes) {
+    const keys = [...(set.get(lane) ?? [])].sort()
+    if (keys.length === 0) continue
+    const map = LANE_FILES[lane].en
+    const pairs = keys.map((k) => `    ${JSON.stringify(k)}: ${JSON.stringify(map[k])},`).join('\n')
+    const text = `${banner(dir, [lane])}
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
-${body}
+  ${JSON.stringify(lane)}: {
+${pairs}
+  },
 })
 `
-  written.set(join(OUT, `${slug(dir)}.ts`), text)
+    written.set(join(OUT, `${slug(dir)}--${lane}.ts`), text)
+  }
 }
 
 const check = process.argv.includes('--check')
