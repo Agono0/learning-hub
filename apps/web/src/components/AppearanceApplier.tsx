@@ -57,6 +57,7 @@ export function AppearanceApplier() {
           paragraphSpacing: readStoredSetting('study.paragraph-spacing-setting'),
           hyphenation: readStoredSetting('study.hyphenation-preference'),
           minTextFloorPx: readStoredSetting('appearance.minimum-text-size-floor'),
+          imageDimming: readStoredSetting('appearance.dark-image-dimming'),
         },
         readOs(),
       )
