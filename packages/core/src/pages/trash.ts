@@ -9,7 +9,28 @@
  */
 
 import { daysLeft, isExpired, TRASH_RETENTION_DAYS } from '../trash/retention'
+import { confirmEmpty } from '../history-rules/trash'
 import type { Page, PageMap } from './types'
+
+export type EmptyPageTrashCheck =
+  | { ok: true; count: number }
+  | { ok: false; reason: 'nothing-to-empty' | 'count-mismatch'; count: number }
+
+/**
+ * Empty trash asks the user to type how many deletions it will remove (the rule `confirmEmpty`
+ * already holds for every other deletable type). PGS-004 rule 3 words it as the typed word
+ * `delete`; the code's stricter typed count is followed so the two surfaces behave the same.
+ */
+export function checkEmptyPageTrash(
+  entries: readonly PageTrashEntry[],
+  typed: string,
+): EmptyPageTrashCheck {
+  const count = entries.length
+  if (count === 0) return { ok: false, reason: 'nothing-to-empty', count }
+  return confirmEmpty(typed, count)
+    ? { ok: true, count }
+    : { ok: false, reason: 'count-mismatch', count }
+}
 
 export { TRASH_RETENTION_DAYS as PAGE_TRASH_RETENTION_DAYS }
 

@@ -116,3 +116,81 @@ it('refuses an unknown query parameter', async () => {
   const { scope } = await setup('Trash strict')
   expect((await H.trash.GET(req(`pages/trash?${scope}&nope=1`))).status).toBe(400)
 })
+
+const purge = (scope: string, op: string) =>
+  H.trash.DELETE(req(`pages/trash?${scope}&operationId=${op}`, 'DELETE'))
+const empty = (scope: string, confirm: string) =>
+  H.trash.POST(req(`pages/trash?${scope}`, 'POST', { confirm }))
+const list = async (scope: string) =>
+  (await (await H.trash.GET(req(`pages/trash?${scope}`))).json()).entries as {
+    rootId: string
+    operationId: string
+  }[]
+
+it('deletes one deletion for good, with its subtree, and leaves other trash and live pages', async () => {
+  const { scope, make } = await setup('Trash purge one')
+  const a = await make('Course')
+  const b = await make('Week 1', a.id)
+  const keep = await make('Kept in trash')
+  const live = await make('Live')
+  await del(scope, a.id)
+  await del(scope, keep.id)
+  const [first] = (await list(scope)).filter((e) => e.rootId === a.id)
+  const res = await purge(scope, first.operationId)
+  expect(res.status).toBe(200)
+  expect((await res.json()).removed).toBe(2)
+  expect((await list(scope)).map((e) => e.rootId)).toEqual([keep.id])
+  expect((await H.trash.GET(req(`pages/trash?${scope}&pageId=${b.id}`))).status).toBe(404)
+  expect((await H.one.GET(req(`pages/${live.id}?${scope}`), ctx(live.id))).status).toBe(200)
+  expect(
+    (await H.restore.POST(req(`pages/${a.id}/restore?${scope}`, 'POST'), ctx(a.id))).status,
+  ).not.toBe(200)
+})
+
+it('refuses to purge a live page through an operation id, and an unknown id', async () => {
+  const { scope, make } = await setup('Trash purge guard')
+  const live = await make('Live')
+  expect((await purge(scope, 'nope')).status).toBe(404)
+  expect((await H.one.GET(req(`pages/${live.id}?${scope}`), ctx(live.id))).status).toBe(200)
+})
+
+it('empties the trash only when the typed count matches', async () => {
+  const { scope, make } = await setup('Trash empty')
+  const a = await make('One')
+  const b = await make('Two')
+  const live = await make('Live')
+  await del(scope, a.id)
+  await del(scope, b.id)
+  const wrong = await empty(scope, '1')
+  expect(wrong.status).toBe(409)
+  expect(await wrong.json()).toMatchObject({ error: 'count-mismatch', count: 2 })
+  expect(await list(scope)).toHaveLength(2)
+  const word = await empty(scope, 'delete')
+  expect(word.status).toBe(409)
+  const ok = await empty(scope, '2')
+  expect(ok.status).toBe(200)
+  expect(await list(scope)).toEqual([])
+  expect((await H.one.GET(req(`pages/${live.id}?${scope}`), ctx(live.id))).status).toBe(200)
+  expect((await empty(scope, '0')).status).toBe(409)
+})
+
+it('drops a deletion past 30 days when the trash is listed, and keeps one at 29 days', async () => {
+  const { getDb } = await import('@learning-hub/db')
+  const { scope, make } = await setup('Trash expiry')
+  const old = await make('Old')
+  const recent = await make('Recent')
+  await del(scope, old.id)
+  await del(scope, recent.id)
+  const day = 86_400_000
+  const age = (id: string, days: number) =>
+    getDb()
+      .$client.prepare('UPDATE workspace_pages SET deleted_at = ? WHERE id = ?')
+      .run(Date.now() - days * day, id)
+  age(old.id, 31)
+  age(recent.id, 29)
+  expect((await list(scope)).map((e) => e.rootId)).toEqual([recent.id])
+  const left = getDb()
+    .$client.prepare('SELECT count(*) AS c FROM workspace_pages WHERE id = ?')
+    .get(old.id) as { c: number }
+  expect(left.c).toBe(0)
+})

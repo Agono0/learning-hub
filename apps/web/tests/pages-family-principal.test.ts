@@ -97,6 +97,8 @@ const ROUTES: [string, string][] = [
   ['pages/new-settings', 'PUT'],
   ['pages/slugs', 'GET'],
   ['pages/trash', 'GET'],
+  ['pages/trash', 'POST'],
+  ['pages/trash', 'DELETE'],
 ]
 
 const PARAMS = { guestId: '1', id: '1', requestId: '1', suggestionId: '1', version: '1' }

@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest'
 import { newBlockId } from '../src/blocks/ids'
 import {
+  checkEmptyPageTrash,
   expiredPageTrash,
   listPageTrash,
   PAGE_TRASH_RETENTION_DAYS,
@@ -160,5 +161,26 @@ describe('trashedPageNotice', () => {
     expect(trashedPageNotice(t, A, W, NOW)).toBeNull()
     expect(trashedPageNotice(t, ZZ, W, NOW)).toBeNull()
     expect(trashedPageNotice(trash(t, A, NOW, op('1')), A, OTHER, NOW)).toBeNull()
+  })
+})
+
+describe('checkEmptyPageTrash', () => {
+  it('needs the typed count to equal the entries, and something to empty', () => {
+    let t = map(page(A, null), page(B, null))
+    t = trash(t, A, NOW, op('1'))
+    t = trash(t, B, NOW, op('2'))
+    const entries = listPageTrash(t, W, NOW)
+    expect(checkEmptyPageTrash(entries, ' 2 ')).toEqual({ ok: true, count: 2 })
+    expect(checkEmptyPageTrash(entries, '1')).toEqual({
+      ok: false,
+      reason: 'count-mismatch',
+      count: 2,
+    })
+    expect(checkEmptyPageTrash(entries, 'delete')).toMatchObject({ ok: false })
+    expect(checkEmptyPageTrash([], '0')).toEqual({
+      ok: false,
+      reason: 'nothing-to-empty',
+      count: 0,
+    })
   })
 })
