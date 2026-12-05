@@ -53,7 +53,7 @@ export function PrintView() {
     if (fromUrl) setWorkspaceId(fromUrl)
     setRootId(q.get('pageId') ?? '')
     setWithSubpages(q.get('subpages') === '1')
-  }, [])
+  }, [setWorkspaceId])
   useEffect(() => {
     if (!workspaceId) return
     pagesRequest<{ pages: Page[] }>('pages', workspaceId)
