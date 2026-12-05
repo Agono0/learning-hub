@@ -38,6 +38,7 @@ import { fileURLToPath } from 'node:url'
 import { LEGACY_EN } from '../packages/core/src/i18n/catalogs/en.ts'
 import { EAGER_LANE_TAGS } from '../packages/core/src/i18n/catalogs/registry.ts'
 import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
+import { execFileSync } from 'node:child_process'
 
 const args = process.argv.slice(2)
 const rootArg = args.find((a) => a.startsWith('--root='))
@@ -74,7 +75,32 @@ function* walk(dir) {
   }
 }
 
-const files = ROOTS.flatMap((r) => [...walk(r)])
+/**
+ * Ignored paths are not source.
+ *
+ * The walk below is a filesystem walk, so a harness that writes a bundle into `render-preview`
+ * gets read as a call site. One generated bundle once produced 189 violations against a patch that
+ * added no `t()` call at all, and a gate that can be red for a reason nobody can act on stops being
+ * read. Filtering through git asks the question the gate actually cares about: could this file be
+ * in a commit?
+ */
+function dropIgnored(paths) {
+  try {
+    const out = execFileSync('git', ['check-ignore', '--stdin'], {
+      input: paths.join('\n'),
+      encoding: 'utf8',
+    })
+    const ignored = new Set(out.split('\n').filter(Boolean))
+    return paths.filter((path) => !ignored.has(path))
+  } catch (error) {
+    // Exit 1 is git saying "none of these are ignored", which is the common case and not a failure.
+    if (error?.status === 1) return paths
+    console.warn(`warn: could not ask git which paths are ignored (${error?.message ?? error})`)
+    return paths
+  }
+}
+
+const files = dropIgnored(ROOTS.flatMap((r) => [...walk(r)]))
 const problems = []
 
 // Manifests: directory -> { file, lanes }.
