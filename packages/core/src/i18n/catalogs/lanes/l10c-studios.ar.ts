@@ -527,4 +527,8 @@ export const ar: Record<string, string> = {
   'studios.onboarding.flashcardReview': 'مراجعة البطاقات',
   'studios.onboarding.welcome': 'مرحبًا بك في ⁨Learning HUB⁩',
   'studios.onboarding.profileLabel': 'كيف تضبط ملفك',
+
+  'studios.quickhud.hintNoModel':
+    'النموذج الدلالي غير متاح على هذا الجهاز — ابنِ الفهرس من الإعدادات.',
+  'studios.quickhud.hintFailed': 'فشل التضمين — حاول مجددًا.,',
 }

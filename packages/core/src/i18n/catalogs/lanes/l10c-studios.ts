@@ -553,4 +553,8 @@ export const en: Record<string, string> = {
   'studios.onboarding.flashcardReview': 'flashcard review',
   'studios.onboarding.welcome': 'Welcome to Learning HUB',
   'studios.onboarding.profileLabel': 'How to set your profile',
+
+  'studios.quickhud.hintNoModel':
+    'Semantic model unavailable on this device — build the index from Settings.',
+  'studios.quickhud.hintFailed': 'Embedding failed — try again.,',
 }

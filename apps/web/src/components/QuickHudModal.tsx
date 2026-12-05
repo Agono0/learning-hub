@@ -254,13 +254,13 @@ export function QuickHudModal() {
     // Settings index builder uses.
     const engine = await getEmbeddingEngine()
     if (!engine.ready) {
-      setSearchHint('Semantic model unavailable on this device — build the index from Settings.')
+      setSearchHint(t('studios.quickhud.hintNoModel'))
       setSearchLoading(false)
       return
     }
     const [queryVector] = await engine.embed([searchQuery])
     if (!queryVector) {
-      setSearchHint('Embedding failed — try again.')
+      setSearchHint(t('studios.quickhud.hintFailed'))
       setSearchLoading(false)
       return
     }
