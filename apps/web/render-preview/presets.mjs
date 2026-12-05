@@ -608,6 +608,34 @@ export const PRESETS = {
         clientW: document.documentElement.clientWidth,
       })),
   },
+  // The main /settings page itself (every section on one route, unlike the /settings/* subroutes
+  // above), scrolled to Appearance: the GPU acceleration row in English and Arabic, at phone and
+  // desktop width. English and Arabic are separate states because ?lang= seeds the stored locale
+  // the way the app does. Not full-page: the point is the section a person lands on.
+  'settings-appearance': {
+    page: 'settings-main.html',
+    states: [
+      { label: 'en', query: 'lang=en&section=appearance.gpu-acceleration&center=1' },
+      { label: 'ar', query: 'lang=ar&section=appearance.gpu-acceleration&center=1' },
+      {
+        label: 'en-section',
+        query: 'lang=en&section=settings-appearance-lane',
+      },
+      {
+        label: 'ar-section',
+        query: 'lang=ar&section=settings-appearance-lane',
+      },
+    ],
+    widths: [
+      { width: 360, height: 900 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 900,
+    fullPage: false,
+    name: 'settings-appearance-{state}-{width}-{theme}.png',
+  },
   // S39: seven /settings/* routes with populated stub answers (settings-states.html), English and
   // Arabic, and the same at reduced motion. Probe: unmatched API calls, Latin runs on the Arabic
   // screens, and visible controls under 44px.

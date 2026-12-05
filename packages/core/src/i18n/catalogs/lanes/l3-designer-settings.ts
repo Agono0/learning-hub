@@ -1062,6 +1062,11 @@ export const en: Record<string, string> = {
   'settings.appearance.increasedContrast.option.system': 'Follow device',
   'settings.appearance.increasedContrast.option.on': 'Increased',
   'settings.appearance.increasedContrast.option.off': 'Normal',
+  'settings.appearance.gpuAcceleration.label': 'GPU acceleration (pre-rendered scrolling)',
+  'settings.appearance.gpuAcceleration.description':
+    'Android app only. Keeps the WebView on the GPU and pre-renders tiles off screen, so a long page starts scrolling without a redraw stall. Off switches to software drawing, which is slower. Applies immediately.',
+  'settings.appearance.gpuAcceleration.failed':
+    'This device did not take the change. The choice is saved and is tried again the next time the app opens.',
   'settings.appearance.landingPage.label': 'Open the app on',
   'settings.appearance.landingPage.description':
     'Takes effect the next time the app opens. A notification you tap always opens its own page.',

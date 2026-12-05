@@ -62,6 +62,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { claySpring } from '@/lib/motion'
 import { backTarget, canGoBack, isStandalone } from '@/lib/standalone'
 import { AppearanceApplier } from './AppearanceApplier'
+import { GpuAccelerationApplier } from './GpuAccelerationApplier'
 import { SnoozeRunner } from './NotificationSnooze'
 import { DigestRunner } from './NotificationDigest'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -784,6 +785,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <OnDemandDialogs />
         <NotesCommandHost />
         <AppearanceApplier />
+        {/* The Android WebView's GPU preference (Settings → Appearance): applied at boot and on
+            every change, so the choice survives a restart. Renders nothing. */}
+        <GpuAccelerationApplier />
         <SnoozeRunner />
         <DigestRunner />
         <QuickHudModal />
