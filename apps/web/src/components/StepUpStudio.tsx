@@ -93,11 +93,13 @@ export function StepUpStudio() {
     setBusy(true)
     setFormError(null)
     try {
+      const credential = method === 'passkey' ? '' : code.trim()
       const body = await apiSend<{ decision: StepUpDecision }>('/api/auth/step-up', 'POST', {
         sessionId: sessionId.trim(),
         action: selected,
         method,
-        outcome: code.trim() ? 'success' : 'failure',
+        credential,
+        outcome: credential ? 'success' : 'failure',
       })
       setDecisions((cur) => ({ ...cur, [selected]: body.decision }))
       if (body.decision.allowed) {
@@ -137,6 +139,8 @@ export function StepUpStudio() {
               setSessionId(e.target.value)
               setSelected(null)
               setJustProved(false)
+              setCode('')
+              setMethod('passkey')
             }}
             placeholder={t('stepup.pick.sessionPlaceholder')}
             autoComplete="off"
@@ -221,6 +225,11 @@ export function StepUpStudio() {
                         setSelected(open ? null : action)
                         setFormError(null)
                         setJustProved(false)
+                        // A code typed for one action must never travel to another: the outcome
+                        // below is decided from what is in this box, so a leftover would arm a
+                        // proof for an action nobody proved.
+                        setCode('')
+                        setMethod('passkey')
                       }}
                     >
                       {t('stepup.submit')}

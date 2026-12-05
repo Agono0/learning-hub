@@ -24,7 +24,9 @@ const actionSchema = z.enum(STEP_UP_ACTIONS)
 
 const querySchema = z.object({
   sessionId: z.string().trim().min(1).max(200),
-  action: z.string().trim().min(1).max(60),
+  // The same enum the body uses: a query that names an action the POST would refuse is a
+  // different answer for the same question.
+  action: actionSchema,
 })
 
 const bodySchema = z.object({
@@ -32,6 +34,8 @@ const bodySchema = z.object({
   action: actionSchema,
   method: z.enum(['password', 'passkey', 'second-factor']),
   outcome: z.enum(['success', 'failure']),
+  /** What the person actually supplied. Absent means nothing was entered. */
+  credential: z.string().trim().max(400).optional(),
 })
 
 export const GET = withRoute(async (req: Request) => {
@@ -50,7 +54,11 @@ export const POST = withRoute(async (req: Request) => {
   requireSessionOwner(principal, body.sessionId)
   if (body.outcome === 'success') {
     const proof = recordStepUpProof(body)
-    clearStepUpFailures({ sessionId: body.sessionId, action: body.action })
+    // The failure counter is only cleared by a success that carried something: an empty box
+    // claiming success must not wipe the attempts that lead to the lock.
+    if (body.credential) {
+      clearStepUpFailures({ sessionId: body.sessionId, action: body.action })
+    }
     return Response.json({
       decision: checkStepUp({ sessionId: body.sessionId, action: body.action }),
       proof,
