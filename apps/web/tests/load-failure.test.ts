@@ -105,7 +105,7 @@ describe('a failed load is not an empty page', () => {
 
   it('the planner does not read as nothing planned when the study plan never loaded', () => {
     const page = read('../app/planner/page.tsx')
-    expect(page).toContain('what="your study plan"')
+    expect(page).toContain("what={tShared('planner.failure.what')}")
     expect(page.indexOf('isError &&')).toBeLessThan(page.indexOf('<CatchUpCard'))
   })
 

@@ -351,12 +351,14 @@ export default function ResurfacePage() {
                 <ul className="mt-1 space-y-1">
                   {suggestionList.map((item, index) => (
                     <li key={item.text} className="flex items-start gap-2 text-xs text-secondary">
-                      <input
-                        type="checkbox"
-                        checked={item.checked}
-                        onChange={() => setSuggestionList((list) => toggle(list, index))}
-                        aria-label={t('resurface.suggest.keep', { text: item.text })}
-                      />
+                      <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                        <input
+                          type="checkbox"
+                          checked={item.checked}
+                          onChange={() => setSuggestionList((list) => toggle(list, index))}
+                          aria-label={t('resurface.suggest.keep', { text: item.text })}
+                        />
+                      </label>
                       <span>{item.text}</span>
                     </li>
                   ))}

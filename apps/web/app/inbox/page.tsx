@@ -162,13 +162,15 @@ function CaptureRow({
     <li className="card space-y-3 rounded-lg border border-neutral-200 p-4 dark:border-neutral-700">
       <div className="flex items-start gap-2">
         {selectable && (
-          <input
-            type="checkbox"
-            checked={selected}
-            onChange={(e) => onToggle?.(item.id, e.target.checked)}
-            aria-label={t('s6m.inbox.selectCapture', { text: item.text.slice(0, 60) })}
-            className="mt-0.5 h-4 w-4 shrink-0 rounded border-neutral-400"
-          />
+          <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+            <input
+              type="checkbox"
+              checked={selected}
+              onChange={(e) => onToggle?.(item.id, e.target.checked)}
+              aria-label={t('s6m.inbox.selectCapture', { text: item.text.slice(0, 60) })}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-neutral-400"
+            />
+          </label>
         )}
         {/* The badge sits with the title it describes, wrapping under it when the line is full. */}
         <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-1">

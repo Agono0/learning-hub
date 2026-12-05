@@ -14,7 +14,8 @@ import { COARSE_TARGET_PX, WCAG_MIN_TARGET_PX } from '../packages/core/src/touch
 
 const CONTROL_TAGS = ['button', 'a', 'Link', 'summary', 'IconButton']
 
-export type TouchFindingKind = 'below-wcag-minimum' | 'below-coarse-target'
+export type TouchFindingKind =
+  'below-wcag-minimum' | 'below-coarse-target' | 'native-input-no-target'
 
 export interface TouchFinding {
   /** 1-based line of the opening tag. */
@@ -158,6 +159,70 @@ function tagEnd(src: string, start: number): number {
   return -1
 }
 
+/** Class strings of the opening tag that starts at `start` (a `<label ...>`). */
+function openingClasses(src: string, start: number, nameLength: number): string[] {
+  const end = tagEnd(src, start + nameLength)
+  if (end < 0) return []
+  return stringLiterals(src.slice(start, end + 1))
+    .flatMap((x) => x.split(/\s+/))
+    .filter(Boolean)
+}
+
+/** A label that draws a box a finger can hit. `contents` and `hidden` labels draw none. */
+function labelHasBox(classes: string[]): boolean {
+  return !classes.some((c) => c === 'contents' || c === 'hidden' || c === 'sr-only')
+}
+
+/**
+ * Native `<input type="checkbox|radio">`: the browser draws it about 13px wide, so the thing a finger
+ * hits is the label. The input passes when it has its own 24px+ box, or sits in a label (wrapping it,
+ * or tied to it by a literal `htmlFor`) that draws a box. Otherwise it is a finding: an input with
+ * no label at all, a label with `display: contents`, or an input given a fixed box under 24px.
+ * The label's own height is not measured, so a label that is a text line tall passes; that is a
+ * narrower rule than WCAG 2.5.8 asks for and is the next step, not a claim that those pass.
+ */
+export function findSmallNativeInputs(source: string): TouchFinding[] {
+  const findings: TouchFinding[] = []
+  const open = /<input(?=[\s>/])/g
+  let m: RegExpExecArray | null
+  while ((m = open.exec(source))) {
+    const end = tagEnd(source, m.index + m[0].length)
+    if (end < 0) continue
+    const tag = source.slice(m.index, end + 1)
+    if (!/type=(?:"|\{?')(checkbox|radio)/.test(tag)) continue
+    const classes = stringLiterals(tag)
+      .flatMap((x) => x.split(/\s+/))
+      .filter(Boolean)
+    const { fine } = classTargetSize(classes)
+    const own = [fine.h, fine.w].filter((d): d is Dim => !!d)
+    if (own.length > 0 && Math.min(...own.map((d) => d.px)) >= WCAG_MIN_TARGET_PX) continue
+    if (classes.some((c) => /^(sr-only|hidden)$/.test(c))) continue
+    const before = source.slice(0, m.index)
+    const lo = before.lastIndexOf('<label')
+    let labelOk = false
+    if (lo > before.lastIndexOf('</label>')) {
+      labelOk = labelHasBox(openingClasses(source, lo, '<label'.length))
+    } else {
+      const id = /\bid="([^"]+)"/.exec(tag)?.[1]
+      if (id) {
+        const f = new RegExp(
+          '<label(?=[\\s>])[^>]*htmlFor="' + id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"',
+        ).exec(source)
+        if (f) labelOk = labelHasBox(openingClasses(source, f.index, '<label'.length))
+      }
+    }
+    if (labelOk) continue
+    findings.push({
+      line: before.split('\n').length,
+      tag: 'input',
+      kind: 'native-input-no-target',
+      px: own.length ? Math.min(...own.map((d) => d.px)) : 13,
+      token: own.length ? own[0].token : 'native',
+    })
+  }
+  return findings
+}
+
 /** Find controls with a fixed box below the touch target and no coarse-pointer growth. */
 export function findSmallTouchTargets(source: string): TouchFinding[] {
   const findings: TouchFinding[] = []
@@ -196,5 +261,5 @@ export function findSmallTouchTargets(source: string): TouchFinding[] {
       })
     }
   }
-  return findings
+  return [...findings, ...findSmallNativeInputs(source)].sort((a, b) => a.line - b.line)
 }
