@@ -21,7 +21,7 @@ import { ListChecks } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { loadCachedRead, type CachedReadState } from '@/lib/offline-reads'
 import { StaleDataNotice } from '@/components/ui/stale-data-notice'
-import { Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton, Bidi } from '@/ui'
+import { Callout, EmptyState, LoadFailure, PageHeader, Panel, Sheet, Skeleton, Bidi } from '@/ui'
 import { Button, ButtonLink, TextField } from '@/ui'
 import { AddTaskBar, type ProjectRow, type TagRow } from '@/components/tasks/AddTaskBar'
 import { MultiSelectBar } from '@/components/tasks/MultiSelectBar'
@@ -70,6 +70,25 @@ interface AssignmentsResponse {
 }
 interface SubtasksResponse {
   tasks: Array<TaskRowTask & { parentId: number | null; isDone: boolean }>
+}
+
+/**
+ * What the list slot shows (#2592).
+ *
+ * Only the list's own read decides this. Tags, projects and sections decorate the rows (chips,
+ * project names, section grouping), so a slow lookup there used to blank rows that were already
+ * read; and a failed read is not an empty list, which is what the empty state used to claim.
+ */
+export function taskListState(input: {
+  listLoading: boolean
+  listFailed: boolean
+  count: number
+}): 'loading' | 'failed' | 'empty' | 'ready' {
+  if (input.listLoading) return 'loading'
+  // A read that failed with nothing to show is a failure, not an empty list. A refetch that fails
+  // while rows are still on screen keeps the rows: the answer was already here once.
+  if (input.listFailed && input.count === 0) return 'failed'
+  return input.count === 0 ? 'empty' : 'ready'
 }
 
 export default function TasksPage() {
@@ -385,8 +404,15 @@ export default function TasksPage() {
     // (react-hooks/exhaustive-deps is not a registered rule in this repo.)
   }, [displayTasks, cursorIndex, openTaskId, completeM])
 
-  const loading = tasksQ.isLoading || tagsQ.isLoading || projectsQ.isLoading || sectionsQ.isLoading
-  const loadError = tasksQ.error ?? tagsQ.error ?? projectsQ.error ?? sectionsQ.error
+  // The list waits for the list (#2592): the decoration queries below must not blank rows that are
+  // already here, and a failed read is not an empty list.
+  const listState = taskListState({
+    listLoading: tasksQ.isLoading,
+    listFailed: tasksQ.isError,
+    count: tasks.length,
+  })
+  // A decoration query failing costs names, not rows, and says so in its own sentence.
+  const detailError = tagsQ.error ?? projectsQ.error ?? sectionsQ.error
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
@@ -432,11 +458,17 @@ export default function TasksPage() {
         </ButtonLink>
       </div>
 
-      {loadError !== null && (
+      {detailError !== null && (
         <div className="mb-4">
-          <Callout tone="danger" title="Tasks could not be loaded">
-            Pull to refresh, or check your data folder.
-          </Callout>
+          <LoadFailure
+            error={detailError}
+            what="failure.what.taskDetails"
+            onRetry={() => {
+              void tagsQ.refetch()
+              void projectsQ.refetch()
+              void sectionsQ.refetch()
+            }}
+          />
         </div>
       )}
 
@@ -450,7 +482,7 @@ export default function TasksPage() {
       </Panel>
 
       <StaleDataNotice state={tasksRead ?? { status: 'loading' }} />
-      {loading ? (
+      {listState === 'loading' ? (
         <ul className="flex flex-col gap-2" aria-hidden>
           {Array.from({ length: 4 }, (_, i) => (
             <li key={i}>
@@ -458,7 +490,14 @@ export default function TasksPage() {
             </li>
           ))}
         </ul>
-      ) : tasks.length === 0 ? (
+      ) : listState === 'failed' ? (
+        // A failed read is not an empty list: name what did not load and offer the retry.
+        <LoadFailure
+          error={tasksQ.error}
+          what="failure.what.tasks"
+          onRetry={() => void tasksQ.refetch()}
+        />
+      ) : listState === 'empty' ? (
         <EmptyState
           icon={<ListChecks className="size-8" aria-hidden />}
           title="Your list is empty"
