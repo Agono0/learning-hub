@@ -45,7 +45,9 @@ jobs:
       - name: Check the inputs
         run: |
           set -euo pipefail
-          if ! printf '%s' "$SHOT_ONLY" | grep -Eq '^[A-Za-z0-9/_\[\]-]+(,[A-Za-z0-9/_\[\]-]+)*$'; then
+          # In an ERE bracket expression a backslash is a literal and the first ] closes the set, so the
+          # brackets sit first in the set. The earlier pattern matched no input at all (run 47565502800).
+          if ! printf '%s' "$SHOT_ONLY" | grep -Eq '^[][A-Za-z0-9/_-]+(,[][A-Za-z0-9/_-]+)*$'; then
             echo "only must be a comma-separated list of route names or paths, got: $SHOT_ONLY" >&2
             exit 1
           fi
