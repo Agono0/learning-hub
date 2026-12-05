@@ -74,17 +74,30 @@ async function createOrOverwrite(
   }
 }
 
-export function readDraft(): LayoutDoc | null {
+export interface Draft {
+  /** The dashboard this draft belongs to. A draft is not a document, it is a document plus whose it is. */
+  layoutId: string
+  doc: LayoutDoc
+}
+
+export function readDraft(): Draft | null {
   try {
     const raw = window.localStorage.getItem(DRAFT_KEY)
-    return raw ? (JSON.parse(raw) as LayoutDoc) : null
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as { layoutId?: string; doc?: LayoutDoc } & Partial<LayoutDoc>
+    if (parsed && typeof parsed === 'object' && parsed.doc && parsed.doc.id) {
+      return { layoutId: parsed.layoutId ?? parsed.doc.id, doc: parsed.doc }
+    }
+    // Drafts written before the id was stored were a bare document, and its own id says whose it is.
+    const legacy = parsed as LayoutDoc
+    return legacy && legacy.id ? { layoutId: legacy.id, doc: legacy } : null
   } catch {
     return null
   }
 }
 export function writeDraft(doc: LayoutDoc | null): void {
   try {
-    if (doc) window.localStorage.setItem(DRAFT_KEY, JSON.stringify(doc))
+    if (doc) window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ layoutId: doc.id, doc }))
     else window.localStorage.removeItem(DRAFT_KEY)
   } catch {
     /* private mode: the draft is a convenience only */
