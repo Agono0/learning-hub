@@ -540,7 +540,7 @@ export function WorkedExampleStudio({
         if (gen !== sessionGen.current) return
         // Manual mode (rule 9): the in-browser engine mirror consumes the hint.
         const session = hydrateSession(sessionStateRef.current)
-        applyHint(session.useHint(), session.getState())
+        applyHint(session.takeHint(), session.getState())
       } finally {
         setHintPending(false)
       }

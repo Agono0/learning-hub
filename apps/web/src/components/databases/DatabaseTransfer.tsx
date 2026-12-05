@@ -187,7 +187,7 @@ export function DatabaseTransfer({
     }
   }
   /** DBS-305: pasted cells go through the same mapping, preview and commit flow as a file. */
-  async function usePaste() {
+  async function importPasted() {
     setPasteCsv(null)
     setMemory({ status: 'none' })
     const out = pasteToImport(database, pasteText)
@@ -286,7 +286,7 @@ export function DatabaseTransfer({
               type="button"
               className={control}
               disabled={!pasteText.trim()}
-              onClick={() => void usePaste()}
+              onClick={() => void importPasted()}
             >
               {t('database.transfer.pasteUse')}
             </button>
