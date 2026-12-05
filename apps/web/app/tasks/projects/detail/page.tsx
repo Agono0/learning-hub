@@ -19,6 +19,7 @@ import { workContextTotals } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, IconButton, SelectField, Skeleton, TextArea, TextField } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { Markdown } from '@/ui/Markdown'
 import { cx } from '@/ui/cx'
 import {
@@ -74,7 +75,14 @@ export default function ProjectDetailPage() {
   // Static export cannot pre-render [id] segments — query params + Suspense
   // (house pattern: courses/course?id=). useSearchParams requires the boundary.
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={
+        <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4" aria-busy="true">
+          <Skeleton className="h-10 w-full rounded-lg" />
+          <Skeleton className="mt-3 h-32 w-full rounded-lg" />
+        </div>
+      }
+    >
       <ProjectDetailPageInner />
     </Suspense>
   )
@@ -177,9 +185,23 @@ function ProjectDetailPageInner() {
   const openCount = tasks.filter((task) => !task.isDone && !task.wonthado).length
 
   const loading = projectQ.isLoading
+  const failed =
+    projectId > 0 && !projectQ.isLoading && projectQ.data === undefined && projectQ.error !== null
   const missing =
     projectId <= 0 ||
-    (!projectQ.isLoading && projectQ.data === undefined && projectQ.error !== null)
+    (!projectQ.isLoading && projectQ.data === undefined && projectQ.error === null)
+
+  if (failed) {
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
+        <LocalizedLoadFailure
+          error={projectQ.error}
+          what={t('s4.failure.what.projects')}
+          onRetry={() => void projectQ.refetch()}
+        />
+      </div>
+    )
+  }
 
   if (missing) {
     return (
@@ -197,7 +219,7 @@ function ProjectDetailPageInner() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
       {loading || draft === null ? (
-        <div className="flex flex-col gap-3" aria-hidden>
+        <div className="flex flex-col gap-3" aria-busy="true">
           <Skeleton className="h-10 w-full rounded-lg" />
           <Skeleton className="h-32 w-full rounded-lg" />
           <Skeleton className="h-24 w-full rounded-xl" />

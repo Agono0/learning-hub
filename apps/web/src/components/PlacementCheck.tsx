@@ -189,6 +189,7 @@ export function PlacementCheck({ courseId, t }: { courseId: number; t: T }) {
   const [skipped, setSkipped] = useState<{ id: number; title: string } | 'none' | null>(null)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
+  const [errorKind, setErrorKind] = useState<'failed' | 'noBank' | 'notOpen' | null>(null)
 
   const load = useCallback(async () => {
     setError(null)
@@ -196,6 +197,7 @@ export function PlacementCheck({ courseId, t }: { courseId: number; t: T }) {
       setOffer(await apiGet<OfferView>('/api/onboarding/placement', { courseId }))
     } catch (err) {
       const code = err instanceof HubApiError ? err.code : undefined
+      setErrorKind(code === 'no_check' ? 'noBank' : code === 'not_open' ? 'notOpen' : 'failed')
       setError(
         code === 'no_check'
           ? t('placement.noBank')
@@ -210,7 +212,16 @@ export function PlacementCheck({ courseId, t }: { courseId: number; t: T }) {
     void load()
   }, [load])
 
-  if (error) return <Callout tone="danger">{error}</Callout>
+  if (error)
+    return (
+      <Callout tone="danger" title={error}>
+        {errorKind === 'failed' ? (
+          <Button type="button" variant="secondary" onClick={() => void load()}>
+            {t('s4.el.shared.loadFailure.tryAgain')}
+          </Button>
+        ) : null}
+      </Callout>
+    )
   if (!offer) return <Skeleton className="h-40 w-full" />
 
   if (result) {

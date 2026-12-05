@@ -1,5 +1,7 @@
 # 10.95 A maximum interval per deck
 
+**Status:** reachable - `packages/core/src/fsrs.ts` exists and the import graph reaches it; `packages/core/tests/fsrs-optimizer.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `ba045468` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the ceiling: a deck can say no card in it may ever be scheduled further out than a stated number of days. The scheduler is SCH-001; the retention target and its forecast split are DKC-005's family; exam planning is XPR-002.
 
 Read in the tree before writing:

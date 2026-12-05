@@ -1,5 +1,7 @@
 # Local Sync Spec Entries - Readiness Reciprocal Retention
 
+**Status:** reachable - `packages/core/src/readiness/aggregate.ts` exists and the import graph reaches it; `packages/core/tests/reciprocal-engine.test.ts` imports it; not driven in a browser.
+
 Local-sync and device-discovery entries for the local-sync lane. Batch 169, file 2 of 3: readiness aggregation, the reciprocal-teaching engine, retention planner, and retrieval-forgetting clusters. Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

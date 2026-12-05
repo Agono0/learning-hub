@@ -220,13 +220,14 @@ export default function MetricsPage() {
 
       {/* A failed load is not a quiet week: the empty states below would say "no tracked
           time yet" about data we never received. */}
-      {sessions.isError || reviews.isError ? (
+      {sessions.isError || reviews.isError || metricDaysQ.isError ? (
         <LoadFailure
-          error={sessions.error ?? reviews.error}
+          error={sessions.error ?? reviews.error ?? metricDaysQ.error}
           what="your metrics"
           onRetry={() => {
             void sessions.refetch()
             void reviews.refetch()
+            void metricDaysQ.refetch()
           }}
         />
       ) : null}
@@ -385,7 +386,7 @@ export default function MetricsPage() {
                 <ImpactStars impact={row.impact} />
               </span>
             ))}
-            {(metricDayRows ?? []).length === 0 && (
+            {(metricDayRows ?? []).length === 0 && !metricDaysQ.isError && (
               <span className="text-xs text-tertiary">
                 Rate a day below and the stars land here.
               </span>

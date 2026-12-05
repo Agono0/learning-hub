@@ -22,6 +22,7 @@ import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { writeFailureText } from '@/lib/write-failure'
+import { PALETTE, colorDot, type PaletteKey } from '@/lib/palette'
 
 interface TagRow {
   id: number
@@ -42,21 +43,6 @@ interface TasksResponse {
     due: string | null
     timeSpentOnDay: Record<string, number>
   }>
-}
-
-const PALETTE = ['neutral', 'indigo', 'teal', 'amber', 'rose', 'lime'] as const
-type PaletteKey = (typeof PALETTE)[number]
-
-function colorDot(color: string | null): string {
-  const map: Record<string, string> = {
-    neutral: 'bg-neutral-400',
-    indigo: 'bg-indigo-500',
-    teal: 'bg-teal-500',
-    amber: 'bg-amber-500',
-    rose: 'bg-rose-500',
-    lime: 'bg-lime-500',
-  }
-  return map[color ?? 'neutral'] ?? 'bg-neutral-400'
 }
 
 export default function TagsPage() {
@@ -147,9 +133,15 @@ export default function TagsPage() {
       </header>
 
       {tagsQ.error !== null && (
-        <p role="alert" className="mb-4 text-sm text-danger-text">
-          Tags could not be loaded — try again.
-        </p>
+        <div
+          role="alert"
+          className="mb-4 flex flex-wrap items-center gap-2 text-sm text-danger-text"
+        >
+          <span>Tags could not be loaded — try again.</span>
+          <Button variant="secondary" onClick={() => void tagsQ.refetch()}>
+            Try again
+          </Button>
+        </div>
       )}
 
       <SectionHeader icon={TagsIcon} title="New tag" />
@@ -199,14 +191,14 @@ export default function TagsPage() {
       </form>
 
       {loading ? (
-        <ul className="flex flex-col gap-2" aria-hidden>
+        <ul className="flex flex-col gap-2" aria-busy="true">
           {Array.from({ length: 3 }, (_, i) => (
             <li key={i}>
               <Skeleton className="h-14 w-full rounded-xl" />
             </li>
           ))}
         </ul>
-      ) : tags.length === 0 ? (
+      ) : tags.length === 0 && tagsQ.error === null ? (
         <EmptyState icon={<TagsIcon className="size-8" aria-hidden />} title="No tags yet">
           Create one above, or type <code>#name</code> straight into the Tasks page add-bar — tags
           color-code tasks and power the filters below.
@@ -254,7 +246,8 @@ export default function TagsPage() {
       {tags.length > 0 && (
         <div className="mt-6">
           <SectionHeader
-            title={`Filtered open tasks (${filtered.length})`}
+            title="Filtered open tasks"
+            count={filtered.length}
             action={
               <ChipPicker
                 label="Tag filter mode"

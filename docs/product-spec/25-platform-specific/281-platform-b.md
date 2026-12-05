@@ -1,5 +1,7 @@
 # Platform Spec Entries - Platform B
 
+**Status:** reachable - `apps/web/src/platform/accessibility-watcher.ts` exists and the import graph reaches it; `apps/web/tests/device-owner.test.ts` imports it; not driven in a browser.
+
 Platform-specific entries for the platform-specific lane. Batch 164, file 2 of 3: the Max Focus bridges (accessibility watcher, device owner, lock task) plus PWA glue and the reminder dispatcher. Entries are descriptive records of what the repo contains, with checkable rules taken from the source itself.
 
 ---

@@ -1,5 +1,7 @@
 # 27.116 Flashcards kept private
 
+**Status:** reachable - `apps/web/src/server/handlers/vault/files/[id]/route.ts` exists and the import graph reaches it; `packages/core/tests/anki-io.test.ts` imports it; not driven in a browser.
+
 A learner may keep a deck private. These entries say how a private deck is stored and shared.
 
 ### ENC-1124 A private deck is encrypted per deck

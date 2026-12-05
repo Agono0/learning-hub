@@ -1,5 +1,7 @@
 # 16.52 Screen reader announcements
 
+**Status:** reachable - `apps/web/src/ui/LiveAnnouncer.tsx` exists and the import graph reaches it; `packages/core/tests/a11y-wcag.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover live regions, status messages and announcement rules. Core accessibility is 16.1.
 
 ### LNS-001 Live region policy

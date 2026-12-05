@@ -1,5 +1,7 @@
 # 17.62 Link previews and lookups
 
+**Status:** reachable - `packages/core/src/ingest.ts` exists and the import graph reaches it; `packages/core/tests/ingest.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover previews of saved links made on device without tracking. Core capture is 17.1 to 17.16.
 
 ### LUP-001 Preview card for links

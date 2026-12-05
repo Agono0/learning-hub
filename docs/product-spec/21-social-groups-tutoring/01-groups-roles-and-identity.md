@@ -1,5 +1,7 @@
 # 21.1 Groups, roles and identity
 
+**Status:** reachable - `apps/web/app/leagues/page.tsx` exists and the import graph reaches it; `packages/core/tests/groups-invites.test.ts` imports it; not driven in a browser.
+
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. This is a new folder. ID prefix: `SOC`, chosen here because LANES.md names no prefix for area 21; sub-ranges are 1xx groups and identity, 2xx leagues and competition, 3xx rooms and accountability, 4xx tutoring and peer help, 5xx moderation and safety, 6xx profiles and privacy. Every export and constant named below was read in the tree. Research references are idea-level only, no code copied.
 
 ### SOC-101 The group as the base social unit

@@ -1,5 +1,7 @@
 # 15.25 Data residency
 
+**Status:** reachable - `packages/core/src/admin/residency.ts` exists and the import graph reaches it; `packages/core/tests/admin-residency.test.ts` imports it; not driven in a browser.
+
 Header: repo read at branch head `dd8654fe` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns where a workspace's data physically lives: the stated region, what the owner can see about it, and what happens when a workspace asks to move. Billing geography is `16-billing-contact-and-tax-details.md`; export is `05-export-and-archive.md` (XAR-001); the security overview for owners is `04-admin-and-workspace-controls.md`.
 
 Read in the tree before writing:
