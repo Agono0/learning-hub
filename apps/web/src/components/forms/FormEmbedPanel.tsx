@@ -83,6 +83,10 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
 
   async function save(event: React.FormEvent) {
     event.preventDefault()
+    // The PATCH sends `origins` as the textarea's lines, and an empty textarea
+    // sends an empty list. Before the read lands (or after it failed) that list
+    // is not the owner's: saving would clear the allow-list they cannot see.
+    if (!state) return
     setBusy(true)
     setMessage('')
     setError('')
@@ -140,7 +144,7 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
         </Callout>
       ) : null}
 
-      <fieldset className="panel space-y-3">
+      <fieldset className="panel space-y-3" disabled={!state}>
         <legend className="font-semibold">Who may embed</legend>
         <SelectField
           label="Embedding"
@@ -162,7 +166,7 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
         ) : null}
       </fieldset>
 
-      <Button type="submit" disabled={busy || state?.hasFileUpload}>
+      <Button type="submit" disabled={busy || !state || state.hasFileUpload}>
         {busy ? 'Saving…' : 'Save embed settings'}
       </Button>
 

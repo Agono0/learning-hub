@@ -157,7 +157,15 @@ export function FormFieldsEditor({
       </h2>
       {error ? <Callout tone="danger">{error}</Callout> : null}
       {notice ? <Callout tone="success">{notice}</Callout> : null}
-      {fields.length === 0 ? <p>No fields yet. Add one below.</p> : null}
+      {/* A read that failed is not a form with no fields: the list is empty
+          because nothing arrived, and "add one below" would have the owner
+          build on top of fields they never saw. */}
+      {!loadError && fields.length === 0 ? <p>No fields yet. Add one below.</p> : null}
+      {loadError ? (
+        <Button type="button" variant="secondary" onClick={() => void load()}>
+          {tr.t('s4.failure.retry')}
+        </Button>
+      ) : null}
       <ol className="space-y-2">
         {fields.map((f, i) => {
           const note = healthNote(f, properties)
