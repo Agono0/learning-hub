@@ -299,6 +299,18 @@ export function ReaderBlocks({
             </ul>
           )
         }
+        if (block.type === 'card_embed') {
+          // A card embed points at a card, it does not copy it, so a visitor cannot be shown the card
+          // itself here. The author's own words are shown when they set them; when they did not, the
+          // reading names the block instead of dropping it silently.
+          const shown =
+            typeof block.props.displayText === 'string' ? block.props.displayText.trim() : ''
+          return (
+            <p key={block.id} className="my-1 whitespace-pre-wrap" dir="auto">
+              {shown || t('publish.reader.cardEmbedMissing')}
+            </p>
+          )
+        }
         if (block.type === 'to_do') {
           const checked = block.props.checked === true
           return (
