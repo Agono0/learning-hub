@@ -33,13 +33,14 @@ import { Badge, Button, EmptyState, PageHeader, Sheet, Skeleton, Tabs } from '@/
 import { AddTaskBar, type ProjectRow, type TagRow } from '@/components/tasks/AddTaskBar'
 import {
   buildBoard,
+  describeChip,
   eisenhowerBoardView,
   kanbanBoardView,
   applyChip,
   type BoardRuleChip,
   type BoardView,
 } from '@learning-hub/core/boards'
-import { priorityBadge, type TaskItem } from '@learning-hub/core/tasks'
+import { describePriority, type TaskItem } from '@learning-hub/core/tasks'
 import { reportWriteFailure } from '@/lib/write-failure'
 import {
   loadBoardViews,
@@ -118,6 +119,9 @@ const PRESET_CHIPS: Array<{ preset: string; chip: BoardRuleChip }> = [
   },
 ]
 
+/** Device-local flag for the board-only view (same storage family as the custom views). */
+const BOARD_ONLY_KEY = 'boards.only'
+
 /** A compact task card body (title + honest badges; overdue reads as danger). */
 function TaskCard({ task, today }: { task: TaskItem; today: string }) {
   return (
@@ -126,7 +130,9 @@ function TaskCard({ task, today }: { task: TaskItem; today: string }) {
         {task.title}
       </p>
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-        <Badge tone="neutral">{priorityBadge(task.priority)}</Badge>
+        {describePriority(task.priority) === '' ? null : (
+          <Badge tone="neutral">{describePriority(task.priority)}</Badge>
+        )}
         {task.due ? (
           <Badge tone={today !== '' && task.due.slice(0, 10) < today ? 'danger' : 'neutral'}>
             {task.dueWithTime ? task.due.replace('T', ' ') : task.due}
@@ -201,6 +207,44 @@ export default function BoardsPage() {
     if (!view || !tasksQuery.data) return null
     return buildBoard(view, tasksQuery.data.tasks, today)
   }, [view, tasksQuery.data, today])
+
+  const [adding, setAdding] = useState(false)
+  const [draftTitle, setDraftTitle] = useState('')
+
+  /**
+   * Board-only: the same board with the page chrome (header, view tabs, the
+   * per-column chip caption and the off-board tray) out of the way, so the
+   * columns get the screen - the point at 390, where chrome was most of the
+   * first viewport. It is a filter over the same board, not a second board:
+   * the tab, the chips and the drag/drop path are the same state.
+   */
+  const [boardOnly, setBoardOnly] = useState(false)
+
+  useEffect(() => {
+    setBoardOnly(window.localStorage.getItem(BOARD_ONLY_KEY) === '1')
+  }, [])
+
+  const toggleBoardOnly = (): void => {
+    const next = !boardOnly
+    setBoardOnly(next)
+    window.localStorage.setItem(BOARD_ONLY_KEY, next ? '1' : '0')
+  }
+
+  /** Create a task here, so the board is not a page that sends you somewhere else to start. */
+  const addTask = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your new task'),
+    mutationFn: async (title: string) => {
+      const res = await apiSend<{ task: TaskItem }>('/api/tasks', 'POST', { title })
+      return res.task
+    },
+    onSuccess: (task) => {
+      qc.setQueryData<{ tasks: TaskItem[] }>(['tasks', 'boards'], (old) =>
+        old ? { tasks: [task, ...old.tasks] } : { tasks: [task] },
+      )
+      setDraftTitle('')
+      setAdding(false)
+    },
+  })
 
   /** Apply a chip and PATCH the row — optimistic core patch first. */
   const applyMove = useMutation({
@@ -304,29 +348,82 @@ export default function BoardsPage() {
 
   return (
     <div className="space-y-6">
-      <MotionSurface id="boards.page">
-        <PageHeader
-          icon={<Columns3 className="h-6 w-6 text-indigo-400" />}
-          title="Boards"
-          subtitle="Drag a card into a column — the column's rule chip is applied to the task"
+      {boardOnly ? null : (
+        <MotionSurface id="boards.page">
+          <PageHeader
+            icon={<Columns3 className="h-6 w-6 text-indigo-400" />}
+            title="Boards"
+            subtitle="Drag a card into a column and the column's rule is applied to the task"
+          />
+        </MotionSurface>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        {adding ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              const title = draftTitle.trim()
+              if (title.length > 0 && !addTask.isPending) addTask.mutate(title)
+            }}
+            className="flex min-w-0 flex-1 flex-wrap items-end gap-2"
+          >
+            <label className="min-w-0 flex-1 text-sm">
+              <span className="mb-1 block text-xs text-tertiary">New task</span>
+              <input
+                id="board-new-task"
+                value={draftTitle}
+                onChange={(e) => setDraftTitle(e.target.value)}
+                placeholder="Draft the essay"
+                maxLength={500}
+                autoFocus
+                className="min-h-[44px] w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm dark:border-(--hub-border) dark:bg-(--hub-panel)"
+              />
+            </label>
+            <Button type="submit" disabled={draftTitle.trim().length === 0 || addTask.isPending}>
+              Add
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setAdding(false)
+                setDraftTitle('')
+              }}
+            >
+              Cancel
+            </Button>
+          </form>
+        ) : (
+          <Button icon={<Plus className="h-4 w-4" aria-hidden />} onClick={() => setAdding(true)}>
+            Add task
+          </Button>
+        )}
+        <Button
+          variant={boardOnly ? 'secondary' : 'ghost'}
+          aria-pressed={boardOnly}
+          onClick={toggleBoardOnly}
+        >
+          Board only
+        </Button>
+      </div>
+
+      {boardOnly ? null : (
+        <Tabs<BuiltinKey | 'custom'>
+          label="Board view"
+          value={tab}
+          onChange={setTab}
+          items={[
+            { key: 'kanban', label: 'Kanban' },
+            { key: 'eisenhower', label: 'Eisenhower' },
+            {
+              key: 'custom',
+              label: `Custom${customViews.length > 0 ? ` (${customViews.length})` : ''}`,
+            },
+          ]}
         />
-      </MotionSurface>
+      )}
 
-      <Tabs<BuiltinKey | 'custom'>
-        label="Board view"
-        value={tab}
-        onChange={setTab}
-        items={[
-          { key: 'kanban', label: 'Kanban' },
-          { key: 'eisenhower', label: 'Eisenhower' },
-          {
-            key: 'custom',
-            label: `Custom${customViews.length > 0 ? ` (${customViews.length})` : ''}`,
-          },
-        ]}
-      />
-
-      {tab === 'custom' && customViews.length > 0 ? (
+      {!boardOnly && tab === 'custom' && customViews.length > 0 ? (
         <div className="scroll-x flex items-center gap-2">
           {customViews.map((v) => (
             <Button
@@ -350,9 +447,17 @@ export default function BoardsPage() {
         </div>
       ) : null}
 
-      {board && view ? (
+      {tasks.length === 0 && !tasksQuery.isLoading ? (
+        <EmptyState icon={<Columns3 className="h-8 w-8" aria-hidden />} title="No tasks yet">
+          Add a task above and it appears in the column its rule matches.
+        </EmptyState>
+      ) : board && view ? (
         <div
-          className="scroll-x -mx-4 flex gap-3 px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 lg:grid-cols-3 xl:grid-cols-5"
+          className={
+            boardOnly
+              ? 'flex flex-col gap-3'
+              : 'flex flex-col gap-3 sm:mx-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5'
+          }
           onKeyDown={onBoardKeyDown}
         >
           {tab === 'eisenhower' ? (
@@ -382,7 +487,7 @@ export default function BoardsPage() {
                   if (task && !applyMove.isPending)
                     applyMove.mutate({ task, chip: column.chip, columnId: column.id })
                 }}
-                className={`flex min-w-[240px] flex-1 flex-col gap-2 rounded-2xl border p-3 transition-opacity focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) ${
+                className={`flex min-w-0 flex-1 flex-col gap-2 rounded-2xl border p-3 transition-opacity focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) ${
                   dragOver === column.id ? 'opacity-80' : 'opacity-100'
                 } ${
                   focused
@@ -395,9 +500,14 @@ export default function BoardsPage() {
                   <h2 className="text-sm font-semibold text-strong">{column.label}</h2>
                   <Badge tone="neutral">{colTasks.length}</Badge>
                 </div>
-                <p className="rounded-lg bg-white/60 px-2 py-1 text-11 leading-snug text-tertiary dark:bg-black/20">
-                  chip: {column.chip.label}
-                </p>
+                {boardOnly ? null : (
+                  <p
+                    dir="auto"
+                    className="rounded-lg bg-white/60 px-2 py-1 text-11 leading-snug text-tertiary dark:bg-black/20"
+                  >
+                    {describeChip(column.chip)}
+                  </p>
+                )}
                 <div role="list" className="flex flex-col gap-2">
                   {colTasks.map((task) => (
                     <div key={task.id} role="listitem" className="flex items-start gap-1">
@@ -423,6 +533,7 @@ export default function BoardsPage() {
                 ) : null}
                 <select
                   aria-label={`Move a task to ${column.label}`}
+                  dir="auto"
                   value=""
                   onChange={(e) => {
                     const task = tasks.find((t) => t.id === Number(e.target.value))
@@ -443,8 +554,8 @@ export default function BoardsPage() {
               </section>
             )
           })}
-          {board.unmatched.length > 0 ? (
-            <section className="min-w-[240px] flex-1 rounded-2xl border border-dashed border-neutral-300 p-3 dark:border-(--hub-border)">
+          {!boardOnly && board.unmatched.length > 0 ? (
+            <section className="min-w-0 flex-1 rounded-2xl border border-dashed border-neutral-300 p-3 dark:border-(--hub-border)">
               <h2 className="text-sm font-semibold text-secondary">
                 Not on this board ({board.unmatched.length})
               </h2>

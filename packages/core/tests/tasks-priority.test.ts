@@ -7,6 +7,7 @@ import { taskItemSchema, type TaskItem } from '../src/tasks'
 import {
   compareByEffectivePriority,
   effectivePriority,
+  describePriority,
   priorityBadge,
   priorityRank,
   type PriorityStrategy,
@@ -92,6 +93,15 @@ describe('compareByEffectivePriority', () => {
     const copy = [...list]
     list.sort(compareByEffectivePriority())
     expect(copy[0].priority).toBe('low')
+  })
+})
+
+describe('describePriority', () => {
+  it('says the priority in words, and says nothing for none', () => {
+    expect(describePriority('high')).toBe('High priority')
+    expect(describePriority('medium')).toBe('Medium priority')
+    expect(describePriority('low')).toBe('Low priority')
+    expect(describePriority('none')).toBe('')
   })
 })
 

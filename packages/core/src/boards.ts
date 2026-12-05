@@ -297,6 +297,77 @@ export function matchesChip(task: TaskItem, chip: BoardRuleChip, today: string):
   return true
 }
 
+/** "a and b" / "a, b and c" - a list a person would read out loud. */
+function joinAnd(items: string[]): string {
+  if (items.length === 0) return ''
+  if (items.length === 1) return items[0] ?? ''
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
+}
+
+/** The priority phrase a person reads, not the `p1..p3` short code. */
+function priorityPhrase(priorities: TaskPriority[]): string {
+  const words = priorities.map((p) =>
+    p === 'high' ? 'high' : p === 'medium' ? 'medium' : p === 'low' ? 'low' : 'no',
+  )
+  if (words.length === 1) return words[0] === 'no' ? 'no priority' : `${words[0]} priority`
+  return joinAnd(words.map((w) => (w === 'no' ? 'no priority' : `${w} priority`)))
+}
+
+/**
+ * A column's rule as a sentence, for the caption under the column header.
+ *
+ * The chip's `label` is a short name ("High"); the filter is the actual rule.
+ * Printing the chip id or a comma-separated field dump at a person is
+ * developer shorthand on their screen - this is the most-read sentence on the
+ * page, once per column, so every branch reads like English:
+ *
+ *   "Shows open tasks with no priority."
+ *   "Shows open tasks with high priority."
+ *   "Shows finished tasks."
+ *   "Shows open tasks that are neither urgent nor important."
+ *   "Shows open tasks that are overdue, with medium priority and a due date."
+ */
+export function describeChip(chip: BoardRuleChip): string {
+  const f = chip.filter
+  const subject = f.isDone === true ? 'finished tasks' : f.isDone === false ? 'open tasks' : 'tasks'
+
+  // A participial clause hangs straight off the subject: "open tasks marked won't do".
+  const marked = f.wonthado === true ? 'marked "won\'t do"' : ''
+
+  // What a task HAS: "with high priority and a due date".
+  const has: string[] = []
+  if (f.priority !== undefined) has.push(priorityPhrase(f.priority))
+  if (f.hasDue === true) has.push('a due date')
+  else if (f.hasDue === false) has.push('no due date')
+  if (f.projectId !== undefined) has.push('one project')
+  if (f.tagId !== undefined) has.push('one tag')
+
+  // What a task IS: "that are neither urgent nor important".
+  const is: string[] = []
+  if (f.urgent !== undefined && f.important !== undefined) {
+    if (f.urgent && f.important) is.push('urgent and important')
+    else if (f.urgent && !f.important) is.push('urgent but not important')
+    else if (!f.urgent && f.important) is.push('important but not urgent')
+    else is.push('neither urgent nor important')
+  } else {
+    if (f.urgent !== undefined) is.push(f.urgent ? 'urgent' : 'not urgent')
+    if (f.important !== undefined) is.push(f.important ? 'important' : 'not important')
+  }
+  if (f.overdue === true) is.push('overdue')
+  else if (f.overdue === false) is.push('not overdue')
+  if (f.dueWithinDays !== undefined) is.push('due soon')
+
+  // The "is" clause comes before the "has" clause, so a task's state leads and its
+  // fields follow: "open tasks that are overdue, with medium priority".
+  const clauses: string[] = []
+  if (is.length > 0) clauses.push(`that are ${joinAnd(is)}`)
+  if (has.length > 0) clauses.push(`with ${joinAnd(has)}`)
+
+  const head = marked === '' ? `Shows ${subject}` : `Shows ${subject} ${marked}`
+  if (clauses.length === 0) return `${head}.`
+  return `${head} ${clauses.join(', ')}.`
+}
+
 /** One board column's matched tasks + the chip that produced it. */
 export interface BuiltBoardColumn {
   column: BoardColumn
