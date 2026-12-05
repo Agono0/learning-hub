@@ -88,7 +88,11 @@ export function actionFacts(id: ActionId, d: DashboardData, cp: DashCopy): Actio
   if (!loop) return null
   return {
     id,
-    title: c('dash.action.continue.title', 'Continue: {title}', { title: bidi(loop.title) }),
+    // The heading names what is being continued and nothing else: the card's own label above it
+    // already says this is waiting, and the button is the one place the action is worded. A verb
+    // here also put 'كمّل' twice in three lines, and at heading size the meem under its shadda
+    // reads as a second kaf.
+    title: bidi(loop.title),
     detail: bidi(loop.context),
     meta: c('dash.action.continue.meta', 'Picked up where you stopped'),
     href: loop.href,
@@ -311,8 +315,9 @@ export function WidgetBlock({ id, data }: { id: BlockId; data: DashboardData }) 
   )
 }
 
-export function widgetTitle(id: BlockId): string {
-  return BUILT_IN_WIDGETS.find((w) => w.id === id)?.title ?? id
+export function widgetTitle(id: BlockId, c: DashCopy['c']): string {
+  const fallback = BUILT_IN_WIDGETS.find((w) => w.id === id)?.title ?? id
+  return c(`dash.widget.${id}`, fallback)
 }
 
 /* ────────────────────────────── editing ────────────────────────────── */
@@ -382,6 +387,7 @@ export function BlockEditRow({
   onDown: () => void
   onHide: () => void
 }) {
+  const { c } = useDashCopy()
   return (
     <div className="mb-1.5 flex flex-wrap items-center gap-1.5 rounded-lg bg-(--hub-panel-2) px-2 py-1.5">
       <GripVertical className="h-3.5 w-3.5 shrink-0 text-tertiary" aria-hidden />
@@ -392,7 +398,7 @@ export function BlockEditRow({
         disabled={!canUp}
         className="rounded-md px-1.5 py-1 text-[11px] text-secondary hover:bg-(--hub-panel) disabled:opacity-40"
       >
-        Move up
+        {c('dash.edit.moveUp', 'Move up')}
       </button>
       <button
         type="button"
@@ -400,7 +406,7 @@ export function BlockEditRow({
         disabled={!canDown}
         className="rounded-md px-1.5 py-1 text-[11px] text-secondary hover:bg-(--hub-panel) disabled:opacity-40"
       >
-        Move down
+        {c('dash.edit.moveDown', 'Move down')}
       </button>
       {canHide && (
         <button
@@ -413,7 +419,7 @@ export function BlockEditRow({
           ) : (
             <EyeOff className="h-3 w-3" aria-hidden />
           )}
-          {hidden ? 'Show' : 'Hide'}
+          {hidden ? c('dash.edit.show', 'Show') : c('dash.edit.hide', 'Hide')}
         </button>
       )}
     </div>
