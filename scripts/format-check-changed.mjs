@@ -26,6 +26,14 @@ const ROOT = process.cwd()
 // bun, which is how the two halves of this rule were proved.
 const PRETTIER = process.env.PRETTIER_BIN ?? 'bunx'
 
+/** Prettier colours the word `warn` in its own log when it is writing to a terminal, and a CI log is
+ *  one: the line arrives as `[` ESC[33m `warn` ESC[39m `] path`. A parser that only knows the plain
+ *  shape matches nothing, so the gate reports every file clean and stops catching dirt - which is
+ *  exactly what happened in run 47527619135. Ask for plain output and strip escapes from anything
+ *  that arrives coloured anyway, so the parse does not depend on the terminal. */
+const PLAIN = { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' }
+const ANSI = /\u001b\[[0-9;]*m/g
+
 function run(cmd, args, opts = {}) {
   try {
     return { ok: true, out: execFileSync(cmd, args, { cwd: ROOT, encoding: 'utf8', ...opts }) }
@@ -36,14 +44,23 @@ function run(cmd, args, opts = {}) {
 
 /** Files prettier reports as dirty, from its own output. */
 export function dirtyFrom(output) {
-  return [...output.matchAll(/^\[warn\] (.+)$/gm)]
+  return [...output.replace(ANSI, '').matchAll(/^\[warn\] (.+)$/gm)]
     .map((m) => m[1].trim())
     .filter((f) => f && !f.startsWith('Code style issues') && !f.includes(' '))
 }
 
+/** Prettier said it found style issues, but named no file this parser could read. The gate must not
+ *  turn that into a pass: it cannot say what is dirty, so it cannot say nothing is. */
+export function unreadableDirt(output) {
+  return output.replace(ANSI, '').includes('Code style issues')
+}
+
 /** Is this exact content clean for this path? Prettier answers through stdin, so nothing is written. */
 export function contentIsClean(content, path) {
-  const res = run(PRETTIER, ['prettier', '--check', '--stdin-filepath', path], { input: content })
+  const res = run(PRETTIER, ['prettier', '--check', '--stdin-filepath', path], {
+    input: content,
+    env: PLAIN,
+  })
   return res.ok
 }
 
@@ -98,9 +115,15 @@ function main() {
 
   let candidates
   if (all) {
-    const res = run(PRETTIER, ['prettier', '--check', '--ignore-unknown', '.'])
+    const res = run(PRETTIER, ['prettier', '--check', '--ignore-unknown', '.'], { env: PLAIN })
     candidates = dirtyFrom(res.out)
     if (candidates.length === 0) {
+      if (unreadableDirt(res.out)) {
+        console.error(
+          "format: prettier reported style issues but named no file this gate could read, so it cannot say what is dirty",
+        )
+        process.exit(2)
+      }
       console.log('format: every tracked file is clean')
       process.exit(0)
     }
@@ -109,9 +132,15 @@ function main() {
       console.error('no files to check: a gate that checked nothing must not pass')
       process.exit(2)
     }
-    const res = run(PRETTIER, ['prettier', '--check', '--ignore-unknown', ...files])
+    const res = run(PRETTIER, ['prettier', '--check', '--ignore-unknown', ...files], { env: PLAIN })
     candidates = dirtyFrom(res.out)
     if (candidates.length === 0) {
+      if (unreadableDirt(res.out)) {
+        console.error(
+          "format: prettier reported style issues but named no file this gate could read, so it cannot say what is dirty",
+        )
+        process.exit(2)
+      }
       console.log(`format: ${files.length} file(s) clean`)
       process.exit(0)
     }
