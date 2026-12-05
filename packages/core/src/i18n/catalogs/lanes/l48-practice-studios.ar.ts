@@ -95,4 +95,10 @@ export const ar: Record<string, string> = {
   'iiStudio.deck.title': 'مجموعة جسر FSRS-6',
   'iiStudio.deck.export': 'تصدير',
   'iiStudio.deck.obstacleLibrary': 'مكتبة العقبات',
+  'fbStudio.page.title': 'استوديو التغذية الراجعة',
+  'fbStudio.page.subtitle':
+    'تعلّم كيف تعطي تغذية راجعة وتتلقاها بحيث تعلّم: عن المهمة والعملية والتنظيم الذاتي، لا عن الشخص.',
+  'iiStudio.page.title': 'نوايا التنفيذ',
+  'iiStudio.page.subtitle':
+    'حوّل أهدافك إلى خطط «إذا... فإن...» تعمل من تلقاء نفسها، وراقب نمو التلقائية على منحنى لالي.',
 }

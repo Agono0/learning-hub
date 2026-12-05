@@ -104,4 +104,10 @@ export const en: Record<string, string> = {
   'iiStudio.deck.title': 'FSRS-6 bridge deck',
   'iiStudio.deck.export': 'Export',
   'iiStudio.deck.obstacleLibrary': 'Obstacle library',
+  'fbStudio.page.title': 'Feedback Studio',
+  'fbStudio.page.subtitle':
+    'Learn to give and receive feedback that teaches — task, process, and self-regulation, never the person.',
+  'iiStudio.page.title': 'Implementation Intentions',
+  'iiStudio.page.subtitle':
+    'Turn goals into if-then plans that fire on their own — and watch automaticity grow on the Lally curve.',
 }
