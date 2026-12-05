@@ -5,6 +5,8 @@
  */
 export const en: Record<string, string> = {
   'shell.nav.home': 'Dashboard',
+  'shell.nav.tags': 'Tag registry',
+  'shell.navShort.tags': 'Registry',
   'shell.nav.review': 'Review',
   'shell.nav.courses': 'Courses',
   'shell.nav.reading': 'Reading',
