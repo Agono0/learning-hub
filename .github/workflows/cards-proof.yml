@@ -14,6 +14,12 @@
 name: Cards proof at 390
 
 on:
+  # Dispatch needs this file on the default branch, and it is not there until this merges, so on a
+  # branch the trigger that actually fires is a push to the cards branch itself. A push always runs,
+  # because this branch is the cards work; the paths filter below scopes the pull_request runs.
+  push:
+    branches:
+      - 'fix/cards-selection-bulk-add'
   workflow_dispatch:
   pull_request:
     paths:
