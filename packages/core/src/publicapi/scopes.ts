@@ -49,6 +49,8 @@ export const SCOPE_CATALOG: readonly ScopeInfo[] = [
   mk('usage', 'read', 'Read plan usage and limits'),
   mk('exam', 'read', 'Read exam profiles, sittings and results'),
   mk('exam', 'write', 'Start, answer and submit exam sittings'),
+  mk('habit', 'read', 'Read habits, their plans, entries and reminders'),
+  mk('habit', 'write', 'Create, edit, check in and delete habits'),
 ]
 
 /**
@@ -88,6 +90,8 @@ export const SCOPE_CAPABILITIES: Readonly<Record<string, readonly string[]>> = {
   'usage:read': ['billing.view'],
   'exam:read': ['exam.read'],
   'exam:write': ['exam.sit'],
+  'habit:read': ['habits.read'],
+  'habit:write': ['habits.write'],
 }
 
 export function allScopes(): string[] {
