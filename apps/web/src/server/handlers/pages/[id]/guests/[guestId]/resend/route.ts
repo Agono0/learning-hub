@@ -13,7 +13,7 @@ type Context = { params: Promise<{ id: string; guestId: string }> }
 export const POST = withRoute(async (req: Request, ctx: Context) => {
   requirePrincipal(req)
   const { guestId } = await ctx.params
-  pageScope(req)
+  pageScope(req, 'content.read')
   return pageAction(() => {
     const guest = resendPageGuestInvite({
       id: guestId,

@@ -17,7 +17,7 @@ const querySchema = z
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
   requirePageAccess(principal, workspaceId, query.pageId)
   const page = await pageAction(() => scopedPage(query.pageId, workspaceId))
@@ -43,7 +43,7 @@ const createSchema = z
 export const POST = withRoute(async (req: Request) => {
   // Setting the rule stays with the owner.
   const principal = requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const input = await readJson(req, createSchema)
   await pageAction(() => scopedPage(input.pageId, workspaceId))
   const rule = saveReviewRule({

@@ -64,8 +64,10 @@ export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
  * (401, before the parameter is judged), then the ULID shape (400), then a real seat in that
  * workspace (403 `wrong_workspace`). A key pinned elsewhere is refused by `requirePrincipal`.
  *
- * `need` is the capability this route requires of the caller on that page (`content.read` unless
- * the route says otherwise), so a viewer cannot reach a route that writes.
+ * `need` is the capability this route requires of the caller on that page, and it is required: the
+ * parameter had a `content.read` default, so a write route that forgot to pass one silently ran at
+ * read reach and a viewer seat could write. Without a default the compiler lists every call site,
+ * which is what keeps the next route from forgetting.
  *
  * The last step is the page itself. A seat in the workspace is not access to a page in it: the
  * effective role comes from `pageAccessFor`, which is the resolver in
@@ -73,7 +75,7 @@ export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
  * row decide what a person can open. A refusal is the same 404 the missing page already answers
  * with (PRM-085: a refusal never confirms that the target exists).
  */
-export function pageScope(req: Request, need: PageNeed = 'content.read'): string {
+export function pageScope(req: Request, need: PageNeed): string {
   // A member may reach this far: the seat check below and the page check after it are what decide,
   // which is the whole point of the grant table.
   const principal = requirePrincipal(req, { allowMember: true })
@@ -283,7 +285,7 @@ const schema = z
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { allowMember: true })
   return pageAction(() => {
-    const workspaceId = pageScope(req)
+    const workspaceId = pageScope(req, 'content.read')
     const found = new URL(req.url).searchParams.has('q')
       ? searchStoredPages(workspaceId, new URL(req.url).searchParams.get('q') ?? '')
       : listStoredPages(workspaceId, new URL(req.url).searchParams.get('trash') === '1')

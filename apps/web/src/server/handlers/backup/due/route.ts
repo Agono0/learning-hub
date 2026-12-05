@@ -12,7 +12,7 @@ import { pageScope } from '../../pages/_collab'
 import { runDueBackups } from '../../../backup-due'
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const results = await runDueBackups({ workspaceId })
   return Response.json({
     ok: true,
