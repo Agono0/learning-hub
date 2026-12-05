@@ -8,6 +8,8 @@
  * (unlinking every task — the repo owns that cascade).
  */
 import React, { Suspense, useEffect, useMemo, useState } from 'react'
+import { dayKeyInZone } from '@learning-hub/core'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useIdParam } from '@/lib/use-id-param'
@@ -73,13 +75,17 @@ function TagDetailPageInner() {
   const router = useRouter()
   const qc = useQueryClient()
   const tagId = useIdParam() ?? 0
+  const { zone } = useCalendarPrefs()
   const [today, setToday] = useState('')
   const [draft, setDraft] = useState<{ name: string; color: PaletteKey } | null>(null)
   const [pageError, setPageError] = useState<string | null>(null)
 
+  // The reader's day in the reader's zone, the way the finish-day close-out already reads it:
+  // `toISOString()` is UTC, so for anyone east of it the first hours of the day were filed as
+  // yesterday (#3143).
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
-  }, [])
+    setToday(dayKeyInZone(new Date(), zone))
+  }, [zone])
 
   const tagQ = useQuery({
     queryKey: ['tasks-tags', 'one', tagId],

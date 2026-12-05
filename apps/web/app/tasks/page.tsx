@@ -15,6 +15,8 @@
  * touches window/localStorage at render time (mirrors /boards).
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import { dayKeyInZone } from '@learning-hub/core'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ListChecks } from 'lucide-react'
@@ -93,6 +95,7 @@ export function taskListState(input: {
 
 export default function TasksPage() {
   const qc = useQueryClient()
+  const { zone } = useCalendarPrefs()
   const [today, setToday] = useState('')
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [draggingId, setDraggingId] = useState<number | null>(null)
@@ -100,9 +103,12 @@ export default function TasksPage() {
   const [sectionName, setSectionName] = useState('')
   const [pageError, setPageError] = useState<string | null>(null)
 
+  // The reader's day in the reader's zone, the way the finish-day close-out already reads it:
+  // `toISOString()` is UTC, so for anyone east of it the first hours of the day were filed as
+  // yesterday (#3143).
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
-  }, [])
+    setToday(dayKeyInZone(new Date(), zone))
+  }, [zone])
 
   // The list reads through the offline-aware cache (ODN-008): a failed call shows the last good
   // answer with its age above the list, instead of an empty screen or a silent old list.
