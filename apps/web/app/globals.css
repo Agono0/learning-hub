@@ -767,12 +767,16 @@ html.theme-e-ink .panel-solid {
 
 /* Component state tokens. One place for the numbers every interactive component
    shares, so a disabled control or a focus ring cannot be right in one family and
-   wrong in the next: the button family used to carry its own opacity, the
-   secondary variant carried none at all, and the ring was two literals. The
-   colours these multiply are already mode- and palette-aware, so these stay
-   plain numbers. */
+   wrong in the next: the secondary variant used to carry no disabled state at
+   all, and the ring was two literals. The colours these multiply are already
+   mode- and palette-aware, so these stay plain numbers.
+
+   Disabled opacity is deliberately not one of them. Fading the whole control
+   fades its label too, and a white label on a half transparent indigo fill
+   measured under 2:1; the button rules below draw disabled with a filter over a
+   solid fill instead (see `.btn:disabled`). A `--state-disabled-opacity` token
+   that nothing reads would only invite the regression back. */
 :root {
-  --state-disabled-opacity: 0.5;
   --state-hover-lift: -1px;
   --state-press-scale: 0.98;
   --focus-ring-width: 2px;

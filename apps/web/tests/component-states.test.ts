@@ -21,7 +21,6 @@ const css = readFileSync(join(WEB, 'app/globals.css'), 'utf8')
 describe('component states', () => {
   it('declares the state tokens once', () => {
     for (const token of [
-      '--state-disabled-opacity',
       '--state-hover-lift',
       '--state-press-scale',
       '--focus-ring-width',
@@ -45,10 +44,21 @@ describe('component states', () => {
       expect(css).toContain(`${family}:disabled`)
       expect(css).toContain(`${family}[aria-disabled='true']`)
     }
+    // Disabled is drawn with a filter over a solid fill, not by fading the control: opacity on the
+    // whole button fades the label with it, and a white label on a half transparent indigo fill
+    // measured under 2:1 - unreadable exactly when the label is the only thing saying why nothing
+    // happens. So the rule keeps `opacity: 1` and dims with `filter`, and no token invites the fade
+    // back.
     const disabledRule = /\.btn:disabled,[^{]*\{([^}]*)\}/.exec(css)?.[1] ?? ''
-    expect(disabledRule).toContain('var(--state-disabled-opacity)')
+    expect(disabledRule).toContain('opacity: 1')
+    expect(disabledRule).toMatch(/filter:\s*grayscale/)
     expect(disabledRule).toContain('pointer-events: none')
     expect(disabledRule).toContain('transform: none')
+    const flatRule = /\.btn-secondary:disabled,[^{]*\{([^}]*)\}/.exec(css)?.[1] ?? ''
+    expect(flatRule).toContain('opacity: 1')
+    expect(flatRule).toContain('color: var(--text-secondary)')
+    expect(flatRule).toContain('pointer-events: none')
+    expect(css).not.toMatch(/--state-disabled-opacity\s*:/)
   })
 
   it('hover lift and press scale come from the tokens, not from literals', () => {
