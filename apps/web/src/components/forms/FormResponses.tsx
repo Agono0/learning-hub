@@ -182,7 +182,7 @@ export function FormResponses({
             counts.complete === 1
               ? 'l7.forms.responses.count.one'
               : 'l7.forms.responses.count.other',
-            { count: String(counts.complete) },
+            { count: counts.complete },
           )}
           {counts.partial > 0
             ? ` · ${tr.t('l7.forms.responses.partial', { count: String(counts.partial) })}`

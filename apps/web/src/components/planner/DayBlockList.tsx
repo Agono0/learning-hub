@@ -78,7 +78,7 @@ export function DayBlockList({
         {ordered.length > 0 ? (
           <p className="text-xs text-tertiary">
             {t(ordered.length === 1 ? 'planner.day.blocksCountOne' : 'planner.day.blocksCount', {
-              count: String(ordered.length),
+              count: ordered.length,
               minutes: String(plannedMinutes),
             })}
           </p>
