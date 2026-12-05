@@ -5,7 +5,7 @@
     ".": {
       "entry": ["scripts/*.{mjs,ts}!"],
       "project": ["scripts/**!"],
-      "ignoreDependencies": ["@playwright/test", "playwright", "postcss", "@tailwindcss/postcss", "tailwindcss", "better-sqlite3", "fflate"],
+      "ignoreDependencies": ["@playwright/test", "playwright", "postcss", "@tailwindcss/postcss", "tailwindcss", "fflate"],
       "ignoreBinaries": ["google-chrome", "pdfinfo", "pdftotext", "pdftoppm"]
     },
     "apps/web": {

@@ -229,7 +229,10 @@ The rest of `knip.json` carries the same kind of reason, written here because JS
   by `scripts/check-surface-lanes.mjs` (its `MANIFEST` pattern is `-lanes.ts$`) and by the manifest
   tests, so no import reaches it. It is a class of file no specifier reaches, like the `.d.mts` above.
 - **Root `ignoreDependencies`** (`@playwright/test`, `playwright`, `postcss`, `@tailwindcss/postcss`,
-  `tailwindcss`, `better-sqlite3`, `fflate`): the `scripts/` render, shots and manifest tools import
+  `tailwindcss`, `fflate`): the `scripts/` render, shots and manifest tools import
   them but the root package does not list them; they resolve from the workspaces' installs.
+  `better-sqlite3` is deliberately not in the list: knip matches ignored dependencies by name across
+  workspaces, so listing it hid a real gap in `packages/core/src/anki.ts:1123`, which imports it
+  without declaring it.
 - **Root `ignoreBinaries`** (`google-chrome`, `pdfinfo`, `pdftotext`, `pdftoppm`): the print-render
   scripts shell out to them. They are system tools, not packages.
