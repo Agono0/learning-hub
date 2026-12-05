@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import * as core from '../src/index'
+import * as analogy from '../src/analogy'
+import * as anchored from '../src/anchored'
+import * as argumentation from '../src/argumentation'
+import * as contrasting from '../src/contrasting'
+import * as skills from '../src/skills'
+import * as systemDynamics from '../src/system-dynamics'
 
 /**
  * TD-02 structural contract: every /cognitive/* route's input schema is
@@ -9,7 +15,26 @@ import * as core from '../src/index'
  * This test pins the exported schema names per domain — if a schema is
  * removed from core, the hosts lose their shared contract and this test
  * fails with an actionable message.
+ *
+ * Where the name is looked up: #3012 took six engines off the root barrel
+ * (system-dynamics, analogy, skills, argumentation, anchored, contrasting).
+ * Server, MCP and CLI import those schemas from the engine's own subpath
+ * (@learning-hub/core/<domain>), never from the root, so for those six
+ * domains the contract is checked on that subpath. Every other domain is
+ * still checked on the root.
  */
+const subpathSurfaces: Record<string, Record<string, unknown>> = {
+  'system-dynamics': systemDynamics,
+  analogy,
+  skills,
+  argumentation,
+  anchored,
+  contrasting,
+}
+
+const surfaceFor = (domain: string): Record<string, unknown> =>
+  subpathSurfaces[domain] ?? (core as Record<string, unknown>)
+
 describe('TD-02 contract schemas exported from core', () => {
   const requiredSchemas: [string, string][] = [
     // system-dynamics
@@ -69,14 +94,14 @@ describe('TD-02 contract schemas exported from core', () => {
 
   it.each(requiredSchemas)('%s is exported from core (%s)', (name, domain) => {
     expect(
-      core,
+      surfaceFor(domain),
       `${name} must be exported from @learning-hub/core (used by server routes.ts, MCP tools, and CLI for the ${domain} domain)`,
     ).toHaveProperty(name)
   })
 
   it('exports at least 30 cognitive route input schemas', () => {
     const exported = requiredSchemas.filter(
-      ([name]) => typeof (core as Record<string, unknown>)[name] !== 'undefined',
+      ([name, domain]) => typeof surfaceFor(domain)[name] !== 'undefined',
     )
     expect(exported.length).toBeGreaterThanOrEqual(30)
   })
