@@ -184,12 +184,12 @@ const settlement = {
 }
 const progress = {
   rank: {
-    points: 340,
-    tier: { key: 'silver', name: 'Silver', min: 200 },
-    next: { key: 'gold', name: 'Gold', min: 500 },
-    intoTier: 140,
-    tierSpan: 300,
-    progressPct: 47,
+    points: 4300,
+    tier: { key: 'archon', name: 'Archon', min: 4000 },
+    next: null,
+    intoTier: 300,
+    tierSpan: 0,
+    progressPct: 100,
   },
   heatmap: {
     days: Array.from({ length: 28 }, (_, i) => ({
