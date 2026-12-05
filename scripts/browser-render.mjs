@@ -71,6 +71,12 @@ async function serve(entry) {
     loader: { '.tsx': 'tsx', '.ts': 'ts' },
     alias: { '@': path.join(repoRoot, 'apps/web/src') },
     define: { 'process.env.NODE_ENV': '"development"' },
+    // A spec's entry can reach packages/core, whose Anki engine lazily imports the Node-only SQLite
+    // driver. esbuild resolves that dynamic import at bundle time anyway, then fails on the driver's
+    // own `require('fs' | 'path' | 'util')` - seven errors, and the first CI run of the boards driver
+    // died there before Chromium launched. External leaves the specifier in the bundle and nothing
+    // resolves it in a browser; the branch that would is the Node opener, which a page never takes.
+    external: ['better-sqlite3'],
     logLevel: 'warning',
   })
   // The entry renders into #root; this page is the smallest thing that can host it.
