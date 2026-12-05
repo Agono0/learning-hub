@@ -74,8 +74,9 @@ export function MetacognitionStudio({
   onExportCards,
   locale: requestedLocale,
 }: MetacognitionStudioProps) {
-  const { t } = useAppTranslator(requestedLocale)
-  const locale = t.locale
+  const translator = useAppTranslator(requestedLocale)
+  const { t } = translator
+  const locale = translator.locale
   const [session, setSession] = useState(() => new HypercorrectionSession(initialProblemBank))
   const [activeTab, setActiveTab] = useState<StudioTab>('crucible')
 
