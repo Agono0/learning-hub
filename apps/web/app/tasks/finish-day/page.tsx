@@ -101,10 +101,7 @@ export default function FinishDayPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
-      <PageHeader
-        title={t('dayclose.title')}
-        subtitle={t('dayclose.subtitle')}
-      />
+      <PageHeader title={t('dayclose.title')} subtitle={t('dayclose.subtitle')} />
 
       {pageError !== null && (
         <p dir="auto" role="alert" className="mb-4 text-sm text-danger-text">
@@ -180,16 +177,17 @@ export default function FinishDayPage() {
       ) : (
         <div className="flex flex-col gap-5">
           <div>
-            <SectionHeader title={t('dayclose.completedToday')} count={result.completedThatDay.length} />
+            <SectionHeader
+              title={t('dayclose.completedToday')}
+              count={result.completedThatDay.length}
+            />
             {result.completedThatDay.length === 0 ? (
-              <p className="text-sm text-tertiary">
-                {t('dayclose.completedNone')}
-              </p>
+              <p className="text-sm text-tertiary">{t('dayclose.completedNone')}</p>
             ) : (
               <ul className="flex flex-col gap-1">
-                {result.completedThatDay.map((t) => (
-                  <li key={t.id} className="text-sm text-body">
-                    ✓ {t.title}
+                {result.completedThatDay.map((task) => (
+                  <li key={task.id} className="text-sm text-body">
+                    ✓ {task.title}
                   </li>
                 ))}
               </ul>
@@ -197,21 +195,24 @@ export default function FinishDayPage() {
           </div>
 
           <div>
-            <SectionHeader title={t('dayclose.stillOpenSection')} count={result.stillOpenForDay.length} />
+            <SectionHeader
+              title={t('dayclose.stillOpenSection')}
+              count={result.stillOpenForDay.length}
+            />
             {result.stillOpenForDay.length === 0 ? (
               <p className="text-sm text-tertiary">{t('dayclose.clear')}</p>
             ) : (
               <ul className="flex flex-col gap-1">
-                {result.stillOpenForDay.map((t) => (
-                  <li key={t.id} className="flex items-center gap-2 text-sm">
+                {result.stillOpenForDay.map((task) => (
+                  <li key={task.id} className="flex items-center gap-2 text-sm">
                     <span dir="auto" className="min-w-0 flex-1 truncate text-body">
-                      {t.title}
+                      {task.title}
                     </span>
                     {tomorrow !== '' && (
                       <Button
                         variant="ghost"
                         className="min-h-[44px] px-2 py-1 text-xs"
-                        onClick={() => rescheduleM.mutate({ id: t.id, due: tomorrow })}
+                        onClick={() => rescheduleM.mutate({ id: task.id, due: tomorrow })}
                       >
                         {t('dayclose.tomorrow')}
                       </Button>

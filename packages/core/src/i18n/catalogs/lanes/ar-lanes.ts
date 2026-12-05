@@ -286,6 +286,7 @@ import { ar as ar_t2_plan_sharing } from './t2-plan-sharing.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
 import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
+import { ar as ar_tasks_plan_tomorrow } from './tasks-plan-tomorrow.ar'
 import { ar as ar_tch_teaching } from './tch-teaching.ar'
 import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
@@ -578,6 +579,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_t4_reachability,
   ar_t5_platform_edges,
   ar_t7_ambient_resurface,
+  ar_tasks_plan_tomorrow,
   ar_tch_teaching,
   ar_transport_panel,
   ar_tutor_page,

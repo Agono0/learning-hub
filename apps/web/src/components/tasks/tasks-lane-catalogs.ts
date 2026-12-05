@@ -19,7 +19,9 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l8_platform_a11y } from '@learning-hub/core/i18n/catalogs/lanes/l8-platform-a11y'
+import { en as en_tasks_plan_tomorrow } from '@learning-hub/core/i18n/catalogs/lanes/tasks-plan-tomorrow'
 
 registerLaneCatalogs({
+  'tasks-plan-tomorrow': en_tasks_plan_tomorrow,
   'l8-platform-a11y': en_l8_platform_a11y,
 })

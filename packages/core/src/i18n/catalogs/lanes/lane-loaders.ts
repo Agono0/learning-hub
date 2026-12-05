@@ -290,6 +290,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   't4-reachability': () => import('./t4-reachability'),
   't5-platform-edges': () => import('./t5-platform-edges'),
   't7-ambient-resurface': () => import('./t7-ambient-resurface'),
+  'tasks-plan-tomorrow': () => import('./tasks-plan-tomorrow'),
   'tch-teaching': () => import('./tch-teaching'),
   'transport-panel': () => import('./transport-panel'),
   'tutor-page': () => import('./tutor-page'),
