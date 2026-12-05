@@ -152,7 +152,6 @@ function Certificate() {
             >
               Claim certificate
             </Button>
-            {claim.error && <Callout tone="danger">{claim.error.message}</Callout>}
           </Panel>
         </MotionSurface>
       )}
