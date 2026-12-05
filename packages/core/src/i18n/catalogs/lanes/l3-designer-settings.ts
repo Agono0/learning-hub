@@ -543,6 +543,8 @@ export const en: Record<string, string> = {
   'notif.dnd.until_tomorrow_morning': 'Until tomorrow morning',
   'notif.left.m': '{m}m',
   'notif.left.hm': '{h}h {m}m',
+  'notif.counts.line': '{delivered} delivered, {suppressed} held',
+  'notif.counts.lineAsOf': '{delivered} delivered, {suppressed} held as of {at}',
   'notif.quiet.label': 'Quiet hours',
   'notif.quiet.description':
     'OS notifications are held during this window. They never queue up overnight, so nothing waits for you in the morning.',
