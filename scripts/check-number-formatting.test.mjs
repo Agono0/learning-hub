@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { regressions, scanText, totals, violations } from './check-number-formatting.mjs'
@@ -112,4 +113,21 @@ test('a locale that is not shown is a decision; a locale that is shown is debt',
   assert.deepEqual(over, [
     { file: 'packages/core/src/x.ts', rule: 'hardcoded-format-locale', count: 2, allowed: 0 },
   ])
+})
+
+test('a formatter module may construct Intl; a component may not', () => {
+  const source = "export const n = new Intl.NumberFormat('ar').format(3)\n"
+  assert.deepEqual(scanText(source, 'apps/web/src/lib/count-format.ts'), [])
+  const component = scanText(source, 'apps/web/src/components/Counts.tsx')
+  assert.ok(
+    component.some((f) => f.rule === 'direct-intl'),
+    'a component constructing Intl is still the finding',
+  )
+})
+
+test('the count formatter on disk is clean', () => {
+  // The file the rule was red on: read it rather than trust the set above.
+  const file = 'apps/web/src/lib/count-format.ts'
+  const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
+  assert.deepEqual(scanText(text, file), [])
 })
