@@ -19,7 +19,7 @@ export const ar: Record<string, string> = {
   'editor.notes.statusClean': 'لا تغييرات غير محفوظة',
   'editor.notes.statusSaved': 'محفوظ',
   'editor.notes.saveFailed':
-    'فشل الحفظ: {error}. تعديلاتك ما زالت هنا. استخدم حفظ للمحاولة مرة أخرى.',
+    '{error} تعديلاتك ما زالت هنا. استخدم حفظ للمحاولة مرة أخرى.',
   'editor.notes.save': 'حفظ',
   'editor.notes.delete': 'حذف',
   'editor.notes.mine': 'استخراج بطاقات من هذه الملاحظة',

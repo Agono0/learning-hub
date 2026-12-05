@@ -7,6 +7,9 @@
  */
 export const en: Record<string, string> = {
   'failure.what.change': 'that change',
+  'failure.what.workspaces': 'your workspaces',
+  'failure.what.databases': 'your databases',
+  'failure.what.databaseRows': 'these rows',
   'failure.what.onlineAction': 'your online action',
   'failure.what.deck': 'your deck',
   'failure.what.motivationEntry': 'your motivation entry',

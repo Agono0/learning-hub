@@ -327,7 +327,7 @@ test('empty, loading and error states say what they are', async ({ page }) => {
   await page.reload({ waitUntil: 'domcontentloaded' })
   // The app shell also has assertive live regions with role=alert; this one is the workspace's.
   await expect(page.locator('main div[role="alert"]')).toContainText(
-    "Couldn't save that change. Wait a moment and try again. If it keeps failing, try again in a few minutes.",
+    "Couldn't load these rows. Nothing was changed. Wait a moment and try again. If it keeps failing, try again in a few minutes.",
   )
   for (const theme of ['light', 'dark'] as const) {
     await paint(page, theme)

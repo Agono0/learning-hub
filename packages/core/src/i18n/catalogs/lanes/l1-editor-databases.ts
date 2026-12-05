@@ -26,7 +26,7 @@ export const en: Record<string, string> = {
   'editor.notes.statusClean': 'No unsaved changes',
   'editor.notes.statusSaved': 'Saved',
   'editor.notes.saveFailed':
-    'Save failed: {error}. Your edits are still here. Use Save to try again.',
+    '{error} Your edits are still here. Use Save to try again.',
   'editor.notes.save': 'Save',
   'editor.notes.delete': 'Delete',
   'editor.notes.mine': 'Mine cards from this note',

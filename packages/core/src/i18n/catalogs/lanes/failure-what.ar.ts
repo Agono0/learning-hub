@@ -7,6 +7,9 @@
  */
 export const ar: Record<string, string> = {
   'failure.what.change': 'هذا التغيير',
+  'failure.what.workspaces': 'مساحات عملك',
+  'failure.what.databases': 'قواعد بياناتك',
+  'failure.what.databaseRows': 'هذه الصفوف',
   'failure.what.onlineAction': 'إجراءك عبر الإنترنت',
   'failure.what.deck': 'مجموعتك',
   'failure.what.motivationEntry': 'إدخالك في التحفيز',
