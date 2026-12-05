@@ -8,6 +8,7 @@
  * rather than reading as unlimited.
  */
 import { ownerHeaders } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -67,6 +68,10 @@ const enable = (workspaceId: string, id: string, enabled: boolean) =>
   )
 
 beforeAll(async () => {
+  seatWorkspace('w-usage')
+  seatWorkspace('w-cap')
+  seatWorkspace('w-unreadable')
+  seatWorkspace('w')
   H = {
     usage: await import('@/server/handlers/automations/usage/route'),
     enable: await import('@/server/handlers/automations/[id]/enable/route'),
