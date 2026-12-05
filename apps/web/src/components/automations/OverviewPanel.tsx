@@ -143,6 +143,7 @@ export function OverviewPanel({
             <span data-testid="l7-notice">
               {t(n.kind === 'paused' ? 'l7.ov.notice.paused' : 'l7.ov.notice.failing', {
                 name: name(n.ruleId),
+                // A number, not `String(n.failures)`: the Arabic notice is an ICU plural.
                 n: n.failures,
                 reason: lookup(t, `l7.ov.class.${n.errorClass}`, t('l7.ov.class.unknown')),
                 action: n.actionType,
