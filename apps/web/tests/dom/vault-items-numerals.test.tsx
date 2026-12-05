@@ -56,3 +56,31 @@ describe('the authenticator code in Arabic with Arabic numerals', () => {
     expect(label).toMatch(/^Code [0-9]( [0-9]){5}, [0-9]+ seconds left$/)
   })
 })
+
+describe('the expiry choices in Arabic with Arabic numerals', () => {
+  it('writes the day count in Arabic-Indic digits and keeps the words around it', () => {
+    setLanguage('ar', 'arab')
+    const { container } = render(
+      <VaultExpiryField value={{ kind: 'at', at: Date.now() + 86400000 }} onChange={() => {}} />,
+    )
+    const text = container.textContent ?? ''
+    expect(text).toContain(`بعد ${FSI}${arab('7')}${PDI} أيام`)
+    expect(text).toContain(`بعد ${FSI}${arab('30')}${PDI} يومًا`)
+    // The one-day choice has no numeral in Arabic, so it is untouched.
+    expect(text).toContain('بعد يوم واحد')
+    expect(text).not.toContain('بعد 7 أيام')
+  })
+})
+
+describe('the expiry choices in English', () => {
+  it('keeps the labels exactly as they were', () => {
+    setLanguage('en', 'auto')
+    const { container } = render(
+      <VaultExpiryField value={{ kind: 'at', at: Date.now() + 86400000 }} onChange={() => {}} />,
+    )
+    const text = container.textContent ?? ''
+    expect(text).toContain('In 1 day')
+    expect(text).toContain('In 7 days')
+    expect(text).toContain('In 30 days')
+  })
+})
