@@ -1,0 +1,80 @@
+/**
+ * The scanner behind `workspace-seat-ratchet.test.ts`: a handler that reads a workspace id from the
+ * request must pass it to something that proves the caller belongs to that workspace.
+ *
+ * Kept as a pure function over a map of file contents so the ratchet can run on the real tree and a
+ * unit test can run it on sources written for the case, which is the only way to know the scanner
+ * says what the rule says.
+ */
+
+/** Calls that answer "does the caller belong to this workspace", and so discharge the rule. */
+export const SEAT_CHECKS = [
+  'requireSeat(',
+  'requireWorkspaceMember(',
+  'requireWorkspaceOwner(',
+  'requireWorkspaceWriteSeat(',
+  'requireRuleWorkspace(',
+  'requireEndpointWorkspace(',
+  'requirePageAccess(',
+  'pageScope(',
+  'scopedPage(',
+  'scopedWorkspace(',
+  'assertSiteWorkspace(',
+  'resolveWorkspace(',
+  'resolveBillingWorkspace(',
+  'boardWorkspace(',
+  'memberIdForActor(',
+  'loadMemberCapabilities(',
+  'assertMemberClaim(',
+  'courseActor(',
+  'authorityRefusal(',
+]
+
+const HANDLER = /^export (?:const|async function) (GET|POST|PATCH|PUT|DELETE)\b/
+
+/** Where a workspace id comes from the request. */
+const READS_REQUEST = /readQuery\(|readJson\(|searchParams\.get\(|query\.parse\(|ctx\.params/
+
+export interface Violation {
+  file: string
+  method: string
+  line: number
+}
+
+/** Local functions in the same file whose body holds a seat check. */
+function guardedHelpers(src: string): string[] {
+  const out: string[] = []
+  const re = /(?:export )?function (\w+)\s*\(/g
+  let m: RegExpExecArray | null
+  while ((m = re.exec(src)) !== null) {
+    const body = src.slice(m.index, m.index + 800)
+    if (SEAT_CHECKS.some((c) => body.includes(c))) out.push(m[1] as string)
+  }
+  return out
+}
+
+export function scanSeatViolations(files: Record<string, string>): Violation[] {
+  const out: Violation[] = []
+  for (const [file, src] of Object.entries(files)) {
+    const lines = src.split('\n')
+    const helpers = guardedHelpers(src)
+    const starts = lines.map((l, i) => (HANDLER.test(l) ? i : -1)).filter((i) => i >= 0)
+    starts.push(lines.length)
+    for (let s = 0; s < starts.length - 1; s++) {
+      const from = starts[s] as number
+      const block = lines.slice(from, starts[s + 1]).join('\n')
+      if (!READS_REQUEST.test(block)) continue
+      // The id has to reach something: a bare mention in a comment or a schema is not a use.
+      if (!/workspaceId\s*[:,)]/.test(block)) continue
+      const discharged =
+        SEAT_CHECKS.some((c) => block.includes(c) || src.includes(c)) ||
+        helpers.some((h) => new RegExp(`\\b${h}\\s*\\(`).test(block)) ||
+        // A requirePrincipal that is handed the workspace id uses a key's pin.
+        /requirePrincipal\(\s*req\s*,[^)]*workspaceId/s.test(block)
+      if (discharged) continue
+      const method = (HANDLER.exec(lines[from] as string)?.[1] ?? '?') as string
+      out.push({ file, method, line: from + 1 })
+    }
+  }
+  return out.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line)
+}
