@@ -119,3 +119,13 @@ describe('the shape rule', () => {
     assert.equal(scannedCount({ 'a.b': 'نص', 'c.d': 3 }), 1)
   })
 })
+
+it('a key with two counts is checked for both, not just the one Arabic happens to keep', () => {
+  // The Arabic value dropped {lessons}: a scan of the Arabic alone never sees it, so the key looked
+  // green on that argument. The English declares both, and both are counts.
+  const ar = 'فيه {exercises} تمارين.'
+  const en = 'It has {lessons} lessons and {exercises} exercises.'
+  const found = scanValue('cls.courses.starterCounts', ar, en)
+  const args = found.map((f) => f.arg).sort()
+  assert.deepEqual(args, ['exercises', 'lessons'])
+})
