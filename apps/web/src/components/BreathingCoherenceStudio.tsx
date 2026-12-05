@@ -53,11 +53,10 @@ export function BreathingCoherenceStudio({
   const [elapsedMs, setElapsedMs] = useState(0)
 
   // Heart rate & IBI pulse tracking state
-  const [pulseIbis, setPulseIbis] = useState<number[]>([810, 840, 800, 850, 810, 860, 820])
+  // Empty on purpose: these are the reader's own pulse intervals, and there are none until they tap.
+  const [pulseIbis, setPulseIbis] = useState<number[]>([])
   const [lastTapTime, setLastTapTime] = useState<number | null>(null)
-  const [metrics, setMetrics] = useState<HrvMetrics>(() =>
-    calculateHrvMetrics([810, 840, 800, 850, 810, 860, 820]),
-  )
+  const [metrics, setMetrics] = useState<HrvMetrics>(() => calculateHrvMetrics([]))
 
   const containerRef = useRef<HTMLDivElement>(null)
   const animationFrameRef = useRef<number | null>(null)
@@ -271,6 +270,10 @@ export function BreathingCoherenceStudio({
     },
   }[cycleState.phase]
 
+  // The metrics are a union: either a measurement or the fact that there was none. Narrow once
+  // here so the dock can print a gap instead of a number when the reader has not tapped a pulse.
+  const measured = metrics.signal === 'measured' ? metrics : null
+
   return (
     <div
       ref={containerRef}
@@ -420,9 +423,12 @@ export function BreathingCoherenceStudio({
               <Heart className="h-3.5 w-3.5 text-danger-text" /> Heart Rate
             </span>
             <p className="text-lg font-bold text-white">
-              {metrics.heartRateBpm} <span className="text-xs font-normal text-faint">BPM</span>
+              {measured ? measured.heartRateBpm : '—'}{' '}
+              <span className="text-xs font-normal text-faint">BPM</span>
             </p>
-            <p className="text-10 text-faint">IBI: {metrics.meanIbiMs} ms</p>
+            <p className="text-10 text-faint">
+              IBI: {measured ? `${measured.meanIbiMs} ms` : 'no reading'}
+            </p>
           </div>
 
           <div className="space-y-1">
@@ -430,9 +436,12 @@ export function BreathingCoherenceStudio({
               <Activity className="h-3.5 w-3.5 text-status-info-text" /> Vagal RMSSD
             </span>
             <p className="text-lg font-bold text-status-info-text">
-              {metrics.rmssd} <span className="text-xs font-normal text-faint">ms</span>
+              {measured ? measured.rmssd : '—'}{' '}
+              <span className="text-xs font-normal text-faint">ms</span>
             </p>
-            <p className="text-10 text-faint">SDNN: {metrics.sdnn} ms</p>
+            <p className="text-10 text-faint">
+              SDNN: {measured ? `${measured.sdnn} ms` : 'no reading'}
+            </p>
           </div>
 
           <div className="space-y-1">
@@ -440,10 +449,10 @@ export function BreathingCoherenceStudio({
               <Sparkles className="h-3.5 w-3.5 text-status-success-text" /> Coherence Ratio
             </span>
             <p className="text-lg font-bold text-status-success-text">
-              {Math.round(metrics.coherenceRatio * 100)}%
+              {measured ? `${Math.round(measured.coherenceRatio * 100)}%` : '—'}
             </p>
             <span className="inline-block rounded-full bg-emerald-500/10 px-2 py-0.5 text-9 font-semibold text-status-success-text uppercase">
-              {metrics.coherenceTier}
+              {measured ? measured.coherenceTier : 'no reading'}
             </span>
           </div>
 
@@ -452,7 +461,7 @@ export function BreathingCoherenceStudio({
               <Zap className="h-3.5 w-3.5 text-indigo-400" /> Cognitive Readiness
             </span>
             <p className="text-lg font-bold text-indigo-300">
-              {metrics.cognitiveReadinessScore}/100
+              {measured ? `${measured.cognitiveReadinessScore}/100` : '—'}
             </p>
             <button
               type="button"
@@ -475,9 +484,19 @@ export function BreathingCoherenceStudio({
                     Pre-Study Resonance Priming Complete!
                   </h3>
                   <p className="text-xs text-emerald-200/90 leading-relaxed">
-                    Your vagal tone is activated and cardiac coherence is at{' '}
-                    {Math.round(metrics.coherenceRatio * 100)}%. Your prefrontal working memory
-                    bandwidth is primed.
+                    {measured ? (
+                      <>
+                        Your vagal tone is activated and cardiac coherence is at{' '}
+                        {Math.round(measured.coherenceRatio * 100)}%. Your prefrontal working memory
+                        bandwidth is primed.
+                      </>
+                    ) : (
+                      <>
+                        The breathing session finished, but no pulse was tapped, so there is no heart
+                        rate, coherence ratio or readiness score to report for it. Tap Pulse a few
+                        times during a session to measure one.
+                      </>
+                    )}
                   </p>
                 </div>
               </div>
