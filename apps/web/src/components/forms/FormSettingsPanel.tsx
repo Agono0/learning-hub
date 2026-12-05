@@ -118,26 +118,26 @@ export function FormSettingsPanel({
   return (
     <form onSubmit={save} aria-labelledby="fs-title" className="space-y-4">
       <h2 id="fs-title" className="text-lg font-semibold">
-        {t('s4.el.forms.settings.notifications')}
+        {tr.t('s4.el.forms.settings.notifications')}
       </h2>
       {error ? <Callout tone="danger">{error}</Callout> : null}
       {message ? <Callout tone="success">{message}</Callout> : null}
 
       <fieldset className="panel space-y-3">
-        <legend className="font-semibold">{t('s4.el.forms.settings.whenResponse')}</legend>
+        <legend className="font-semibold">{tr.t('s4.el.forms.settings.whenResponse')}</legend>
         <SelectField
           label="Tell me"
           value={mode}
           onChange={(e) => setMode(e.target.value as typeof mode)}
-          hint={t('s4.el.forms.settings.digestHint')}
+          hint={tr.t('s4.el.forms.settings.digestHint')}
         >
-          <option value="digest">{t('s4.el.forms.settings.digest')}</option>
-          <option value="immediate">{t('s4.el.forms.settings.asArrives')}</option>
+          <option value="digest">{tr.t('s4.el.forms.settings.digest')}</option>
+          <option value="immediate">{tr.t('s4.el.forms.settings.asArrives')}</option>
           <option value="off">Never</option>
         </SelectField>
         {mode === 'digest' ? (
           <TextField
-            label={t('s4.el.forms.settings.digestHour')}
+            label={tr.t('s4.el.forms.settings.digestHour')}
             type="number"
             min={0}
             max={23}
@@ -145,7 +145,7 @@ export function FormSettingsPanel({
             onChange={(e) => setHour(e.target.value)}
           />
         ) : null}
-        <p className="text-sm">{t('s4.el.forms.settings.deliveryNote')}</p>
+        <p className="text-sm">{tr.t('s4.el.forms.settings.deliveryNote')}</p>
       </fieldset>
 
       {/* ORP-001: the limit, its two strengths named in words, and the stated
@@ -208,17 +208,17 @@ export function FormSettingsPanel({
       </fieldset>
 
       <fieldset className="panel space-y-3">
-        <legend className="font-semibold">{t('s4.el.forms.settings.uploads')}</legend>
+        <legend className="font-semibold">{tr.t('s4.el.forms.settings.uploads')}</legend>
         <Toggle
           checked={filesOn}
           onChange={setFilesOn}
-          label={t('s4.el.forms.settings.acceptFiles')}
+          label={tr.t('s4.el.forms.settings.acceptFiles')}
           description="Submitters can attach files. SVG and HTML files are refused, not cleaned."
         />
         {filesOn ? (
           <>
             <TextField
-              label={t('s4.el.forms.settings.filesPerResponse')}
+              label={tr.t('s4.el.forms.settings.filesPerResponse')}
               type="number"
               min={1}
               max={25}
@@ -226,7 +226,7 @@ export function FormSettingsPanel({
               onChange={(e) => setMaxFiles(e.target.value)}
             />
             <TextField
-              label={t('s4.el.forms.settings.largestFile')}
+              label={tr.t('s4.el.forms.settings.largestFile')}
               type="number"
               min={1}
               max={15}
@@ -234,7 +234,7 @@ export function FormSettingsPanel({
               onChange={(e) => setMaxMb(e.target.value)}
             />
             <TextField
-              label={t('s4.el.forms.settings.dailyCap')}
+              label={tr.t('s4.el.forms.settings.dailyCap')}
               type="number"
               min={1}
               max={Math.round(DAILY_UPLOAD_CAP_BYTES / MB)}
@@ -246,7 +246,7 @@ export function FormSettingsPanel({
         ) : null}
       </fieldset>
       <Button type="submit" loading={busy}>
-        {t('s4.el.forms.settings.save')}
+        {tr.t('s4.el.forms.settings.save')}
       </Button>
     </form>
   )
