@@ -14,9 +14,10 @@ import {
   type LearnerProgress,
 } from '@learning-hub/core/teaching'
 import { withRoute } from '@/lib/api'
-import { classroomStaff, cohortSnapshot, readCourseId } from '@/server/classroom'
+import { classroomCaller, classroomStaff, cohortSnapshot, readCourseId } from '@/server/classroom'
 
 export const GET = withRoute(async (req: Request) => {
+  await classroomCaller(req)
   const courseId = readCourseId(req)
   await classroomStaff(req, courseId, 'draft-grade')
   const now = Date.now()

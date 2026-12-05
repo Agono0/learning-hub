@@ -419,6 +419,8 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  // Before the body is parsed: an anonymous caller gets 401, not a 400 describing the body.
+  requirePrincipal(req)
   const input = await readJson(req, bodySchema)
 
   // The two publish checks read nothing in a workspace and write nothing, so they are answered
