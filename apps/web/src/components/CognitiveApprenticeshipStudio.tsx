@@ -71,6 +71,13 @@ interface DeckResponse {
 
 export function CognitiveApprenticeshipStudio() {
   const { t } = useAppTranslator()
+  const phaseLabel: Record<string, string> = {
+    orientation: t('s4m.chrome.phase.orientation'),
+    decomposition: t('s4m.chrome.phase.decomposition'),
+    execution: t('s4m.chrome.phase.execution'),
+    validation: t('s4m.chrome.phase.validation'),
+    backtracking: t('s4m.chrome.phase.backtracking'),
+  }
   const [selectedSuiteId, setSelectedSuiteId] = useState<string>('distributed_consensus_raft')
   const [activeTab, setActiveTab] = useState<StudioTab>('traces')
   const [currentStage, setCurrentStage] = useState<ApprenticeshipStage>('modeling')
@@ -625,8 +632,10 @@ export function CognitiveApprenticeshipStudio() {
                           : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-100/40 dark:bg-(--hub-panel-2)/40 text-tertiary hover:bg-white dark:hover:bg-(--hub-panel)'
                     }`}
                   >
-                    <span className="font-bold">Step {trace.stepNumber}</span>
-                    <span className="line-clamp-1">{trace.phase}</span>
+                    <span className="font-bold">
+                      {t('s4m.chrome.step', { n: trace.stepNumber })}
+                    </span>
+                    <span className="line-clamp-1">{phaseLabel[trace.phase] ?? trace.phase}</span>
                     {isObserved && (
                       <CheckCircle2 className="h-3.5 w-3.5 text-status-success-text shrink-0" />
                     )}
@@ -641,7 +650,8 @@ export function CognitiveApprenticeshipStudio() {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-ac-text dark:text-indigo-400 uppercase tracking-wider">
-                      Step {currentTrace.stepNumber} • {currentTrace.phase}
+                      {t('s4m.chrome.step', { n: currentTrace.stepNumber })} •{' '}
+                      {phaseLabel[currentTrace.phase] ?? currentTrace.phase}
                     </span>
                     {observedTraceIds.has(currentTrace.id) ? (
                       <Badge className="bg-emerald-500/10 text-status-success-text border-emerald-500/30 text-10">

@@ -909,7 +909,8 @@ export function ConstellationStudio({
               <span className="h-2 w-2 rounded-full bg-emerald-400" /> Learning (60-80%)
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-rose-400" /> Prerequisite Gap (&lt;60%)
+              <span className="h-2 w-2 rounded-full bg-rose-400" />{' '}
+              {t('s4m.chrome.prerequisiteGap', { threshold: 60 })}
             </span>
           </div>
 

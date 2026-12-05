@@ -35,6 +35,11 @@ import { MathText } from '@/ui/MathText'
 
 export function CollaborativeScriptsStudio() {
   const { t } = useAppTranslator()
+  const diffLabel: Record<string, string> = {
+    introductory: t('s4m.chrome.difficulty.introductory'),
+    intermediate: t('s4m.chrome.difficulty.intermediate'),
+    advanced: t('s4m.chrome.difficulty.advanced'),
+  }
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>(
     CANONICAL_COLLABORATIVE_SCENARIOS[0]!.id,
   )
@@ -217,9 +222,7 @@ export function CollaborativeScriptsStudio() {
               </span>
               <span className="text-xs text-tertiary">{t('s4m.collaborative.02')}</span>
             </div>
-            <h1 className="text-xl font-bold text-strong mt-1">
-              {t('s4m.collaborative.01')}
-            </h1>
+            <h1 className="text-xl font-bold text-strong mt-1">{t('s4m.collaborative.01')}</h1>
           </div>
 
           <div className="flex items-center gap-2">
@@ -252,7 +255,9 @@ export function CollaborativeScriptsStudio() {
               }`}
             >
               <div className="flex items-center justify-between text-11 font-medium text-tertiary">
-                <span className="uppercase">{scenario.difficulty}</span>
+                <span className="uppercase">
+                  {diffLabel[scenario.difficulty] ?? scenario.difficulty}
+                </span>
                 <span>{scenario.invariantsForSynthesis.length} Invariants</span>
               </div>
               <h3 className="text-xs font-bold text-strong mt-1 line-clamp-2">{scenario.title}</h3>

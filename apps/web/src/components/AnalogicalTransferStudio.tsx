@@ -312,7 +312,7 @@ export function AnalogicalTransferStudio({
           {/* Base Analog Selector Sub-Bar */}
           <div className="flex items-center justify-between rounded-xl border border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-950/40 p-3">
             <div className="flex flex-wrap items-center gap-2 max-w-full">
-              <span className="text-xs text-faint">Select Base Domain Analog:</span>
+              <span className="text-xs text-faint">{t('s4m.chrome.selectBaseDomainAnalog')}</span>
               <div className="flex gap-1.5">
                 {currentSuite.baseAnalogs.map((base, idx) => (
                   <button
@@ -325,7 +325,7 @@ export function AnalogicalTransferStudio({
                         : 'bg-neutral-100 dark:bg-slate-800 text-tertiary hover:bg-neutral-200 dark:hover:bg-slate-700'
                     }`}
                   >
-                    Analog {idx + 1}: {base.domainName}
+                    {t('s4m.chrome.analogN', { n: idx + 1, domain: base.domainName })}
                   </button>
                 ))}
               </div>
@@ -336,7 +336,7 @@ export function AnalogicalTransferStudio({
               className="gap-1.5 bg-neutral-100 dark:bg-slate-800 hover:bg-neutral-200 dark:hover:bg-slate-700 text-secondary text-xs py-1"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>Reset Mappings</span>
+              <span>{t('s4m.chrome.resetMappings')}</span>
             </Button>
           </div>
 
@@ -416,7 +416,7 @@ export function AnalogicalTransferStudio({
                             htmlFor={`target-entity-select-${baseEnt.id}`}
                             className="text-xs text-faint"
                           >
-                            Corresponds to:
+                            {t('s4m.chrome.correspondsTo')}
                           </label>
                           <select
                             id={`target-entity-select-${baseEnt.id}`}
@@ -532,7 +532,7 @@ export function AnalogicalTransferStudio({
                         htmlFor={`predicate-select-${basePred.id}`}
                         className="text-xs text-faint"
                       >
-                        Target Predicate:
+                        {t('s4m.chrome.targetPredicate')}
                       </label>
                       <select
                         id={`predicate-select-${basePred.id}`}

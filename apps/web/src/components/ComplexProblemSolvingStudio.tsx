@@ -149,7 +149,7 @@ export function ComplexProblemSolvingStudio() {
           <div className="flex flex-wrap items-center gap-2 max-w-full">
             <Button variant="secondary" onClick={handleReset} className="flex items-center gap-1.5">
               <RotateCcw className="h-4 w-4" />
-              Reset Simulation
+              {t('s4m.chrome.resetSimulation')}
             </Button>
           </div>
         </div>
@@ -304,7 +304,7 @@ export function ComplexProblemSolvingStudio() {
                           onClick={() => handleInspectVariable(variable.id)}
                           className="text-cyan-600 dark:text-cyan-400 font-semibold hover:underline"
                         >
-                          Inspect Variable
+                          {t('s4m.chrome.inspectVariable')}
                         </button>
                       )}
                     </div>
@@ -476,7 +476,7 @@ export function ComplexProblemSolvingStudio() {
                 className="text-xs flex items-center gap-1"
               >
                 <Sparkles className="h-3.5 w-3.5 text-ac-text" />
-                Generate
+                {t('s4m.chrome.generate')}
               </Button>
             </div>
             <p className="text-xs text-tertiary">
