@@ -268,7 +268,14 @@ export function scanValue(key, en, ar) {
   return found
 }
 
-/** Every lane catalog with its two locale maps, read from the source modules. */
+/**
+ * Every lane catalog with its two locale maps, read from the source modules.
+ *
+ * A lane's Arabic map lives in its own `X.ar.ts` module (ca08aed8a), so the pair
+ * has to be joined by filename. Reading `en` and `ar` off the same module only
+ * works for a lane that still carries both in one file, and reports nothing at
+ * all for the rest: the comparison needs an English string to compare against.
+ */
 export async function loadLanes(dir = LANES) {
   // One row per lane, holding both locales. A lane is two files, `name.ts` and `name.ar.ts`, and each
   // exports only its own locale, so a row built from one file has one map empty and `scanValue` then
