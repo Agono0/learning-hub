@@ -204,4 +204,34 @@ export const ar: Record<string, string> = {
   'debate.studio.verdict.exported':
     '{count, plural, zero {لم تُصدَّر أي بطاقة استرجاع من تولمين إلى مجموعتك!} one {صُدِّرت بطاقة استرجاع واحدة عالية المردود من تولمين إلى مجموعتك!} two {صُدِّرت بطاقتا استرجاع عاليتا المردود من تولمين إلى مجموعتك!} few {صُدِّرت # بطاقات استرجاع عالية المردود من تولمين إلى مجموعتك!} many {صُدِّرت # بطاقة استرجاع عالية المردود من تولمين إلى مجموعتك!} other {صُدِّرت # بطاقة استرجاع عالية المردود من تولمين إلى مجموعتك!}}',
   'debate.studio.lakatos.sep': '، ',
+  'debate.studio.feedback.verdict.prefix':
+    'فحص قائم على القواعد (وليس تقييمًا بالذكاء الاصطناعي): {parts}',
+  'debate.studio.feedback.verdict.ok':
+    'فحص قائم على القواعد (وليس تقييمًا بالذكاء الاصطناعي): تركيب مشروط ومؤسَّس جيدًا.',
+  'debate.studio.feedback.verdict.stateConditions':
+    'اذكر الشروط التي يكون فيها كل طرف على حق («عندما…»، «إذا…»).',
+  'debate.studio.feedback.verdict.considerAlso': 'ضع في اعتبارك أيضًا: {list}.',
+  'debate.studio.feedback.verdict.addJustification': 'أضف جملة تبرّر بها حكمك.',
+  'debate.studio.feedback.protege.understood':
+    'حسنًا، أظن أنني فهمت «{title}» الآن. هل يمكنك أن تعطيني مثالًا ملموسًا واحدًا لأختبر فهمي؟',
+  'debate.studio.feedback.protege.unsure':
+    'شكرًا! ما زلت غير متأكد كيف يندرج «{concept}» ضمن {title}. هل يمكنك شرح هذا الجزء؟',
+  'debate.studio.feedback.protege.walkThrough':
+    'هذه بداية — هل يمكنك أن تأخذني خطوة بخطوة وبقدر أكبر من التفصيل؟',
+  'debate.studio.feedback.lakatos.tooBrief':
+    'صياغتك المصقولة موجزة جدًا. وضّح كيف يحلّ الأسلوب اللاكاتوشي الذي اخترته المثال المضاد.',
+  'debate.studio.feedback.lakatos.lemmaStrong':
+    'دمج اللمّة بإتقان! حدّدت اللمّة الضمنية وجعلتها شرطًا صريحًا في النظرية.',
+  'debate.studio.feedback.lakatos.lemmaWeak':
+    'محاولة جيدة في دمج اللمّة. لزيادة الصرامة، اذكر صراحةً أي افتراض خفي أخفق.',
+  'debate.studio.feedback.lakatos.exceptionStrong':
+    'دمج ممتاز للاستثناء! حدّدت النطاق الحدّي لتحمي الفرضية من المثال المضاد.',
+  'debate.studio.feedback.lakatos.exceptionWeak':
+    'دمج الاستثناء يتطلب صياغة حدّية صريحة (مثل «إلا في الحالات التي...»).',
+  'debate.studio.feedback.lakatos.monsterStrong':
+    'حظر وحوش سليم: صقلت التصنيف المفاهيمي لاستبعاد الحالات الحدّية الشاذة.',
+  'debate.studio.feedback.lakatos.monsterWeak':
+    'حظر الوحوش يتطلب تحديد سبب وقوع المثال المضاد خارج النطاق المشروع للمصطلحات.',
+  'debate.studio.feedback.lakatos.surrender':
+    'أمانة معرفية رصينة: سلّمت بالدحض وهيّأت الأرض لتحوّل في النموذج.',
 }

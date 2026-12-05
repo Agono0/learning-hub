@@ -213,4 +213,33 @@ export const en: Record<string, string> = {
   'debate.studio.verdict.exported':
     '{count, plural, one {Exported # high-yield Toulmin retrieval card to your deck!} other {Exported # high-yield Toulmin retrieval cards to your deck!}}',
   'debate.studio.lakatos.sep': ', ',
+  'debate.studio.feedback.verdict.prefix': 'Rule-based check (not AI grading): {parts}',
+  'debate.studio.feedback.verdict.ok':
+    'Rule-based check (not AI grading): a conditional, well-grounded synthesis.',
+  'debate.studio.feedback.verdict.stateConditions':
+    'State the conditions under which each side is right ("when…", "if…").',
+  'debate.studio.feedback.verdict.considerAlso': 'Consider also: {list}.',
+  'debate.studio.feedback.verdict.addJustification': 'Add a sentence of justification.',
+  'debate.studio.feedback.protege.understood':
+    'Okay, I think I get "{title}" now. Could you give me one concrete example to check myself?',
+  'debate.studio.feedback.protege.unsure':
+    'Thanks! I\'m still unsure how "{concept}" fits into {title}. Can you explain that part?',
+  'debate.studio.feedback.protege.walkThrough':
+    "That's a start — can you walk me through it step by step, in a bit more detail?",
+  'debate.studio.feedback.lakatos.tooBrief':
+    'Your refined formulation is too brief. Articulate how your chosen Lakatosian tactic resolves the counterexample.',
+  'debate.studio.feedback.lakatos.lemmaStrong':
+    'Masterful Lemma-Incorporation! You identified the implicit lemma and made it an explicit condition in the theorem.',
+  'debate.studio.feedback.lakatos.lemmaWeak':
+    'Good attempt at Lemma-Incorporation. To maximize rigor, explicitly state which hidden assumption failed.',
+  'debate.studio.feedback.lakatos.exceptionStrong':
+    'Excellent Exception-Incorporation! You delimited the boundary domain to protect the conjecture from the counterexample.',
+  'debate.studio.feedback.lakatos.exceptionWeak':
+    'Exception-Incorporation requires explicit boundary syntax (e.g. "except in cases where...").',
+  'debate.studio.feedback.lakatos.monsterStrong':
+    'Valid Monster-Barring: You refined the conceptual taxonomy to exclude pathological edge cases.',
+  'debate.studio.feedback.lakatos.monsterWeak':
+    'Monster-Barring requires defining why the counterexample falls outside the legitimate scope of terms.',
+  'debate.studio.feedback.lakatos.surrender':
+    'Sober epistemic honesty: You conceded the refutation and prepared the ground for a paradigm shift.',
 }

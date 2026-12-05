@@ -71,6 +71,31 @@ describe('debate page lane', () => {
     }
   })
 
+  it('phrases every structured feedback code from the lane, in both locales', () => {
+    const codes = [
+      'verdict.ok',
+      'verdict.prefix',
+      'verdict.stateConditions',
+      'verdict.considerAlso',
+      'verdict.addJustification',
+      'protege.understood',
+      'protege.unsure',
+      'protege.walkThrough',
+      'lakatos.tooBrief',
+      'lakatos.lemmaStrong',
+      'lakatos.lemmaWeak',
+      'lakatos.exceptionStrong',
+      'lakatos.exceptionWeak',
+      'lakatos.monsterStrong',
+      'lakatos.monsterWeak',
+      'lakatos.surrender',
+    ]
+    for (const c of codes) {
+      expect(ar[`debate.studio.feedback.${c}`], c).toBeTruthy()
+      expect(ar[`debate.studio.feedback.${c}`], c).not.toBe(en[`debate.studio.feedback.${c}`])
+    }
+  })
+
   it('gives every counted studio string all six Arabic plural categories', () => {
     for (const key of [
       'debate.studio.turns',

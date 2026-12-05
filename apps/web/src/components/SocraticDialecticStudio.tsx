@@ -32,7 +32,11 @@ import {
   type DeepDialecticCase,
   type ExpandedFallacy,
   type GeneratedToulminFlashcard,
+  type LakatosFeedbackCode,
   type LakatosTactic,
+  type ProtegeResponse,
+  type VerdictAssessment,
+  type VerdictFeedbackCode,
   type ToulminArgumentGraph,
   type ToulminNode,
   type ToulminNodeType,
@@ -148,6 +152,43 @@ function nodeTypeWord(tr: Tr, type: ToulminNodeType): string {
     rebuttal: tr('debate.studio.toulmin.type.rebuttal'),
   }
   return map[type]
+}
+
+function verdictFeedback(tr: Tr, res: VerdictAssessment): string {
+  if (res.feedbackCodes.length === 0) return tr('debate.studio.feedback.verdict.ok')
+  const part: Record<VerdictFeedbackCode, string> = {
+    state_conditions: tr('debate.studio.feedback.verdict.stateConditions'),
+    consider_also: tr('debate.studio.feedback.verdict.considerAlso', {
+      list: res.missingConcepts.join(', '),
+    }),
+    add_justification: tr('debate.studio.feedback.verdict.addJustification'),
+  }
+  return tr('debate.studio.feedback.verdict.prefix', {
+    parts: res.feedbackCodes.map((c) => part[c]).join(' '),
+  })
+}
+
+function protegeReplyText(tr: Tr, res: ProtegeResponse, title: string): string {
+  if (res.replyCode === 'understood')
+    return tr('debate.studio.feedback.protege.understood', { title })
+  if (res.replyCode === 'unsure_about_concept') {
+    return tr('debate.studio.feedback.protege.unsure', { concept: res.replyConcept ?? '', title })
+  }
+  return tr('debate.studio.feedback.protege.walkThrough')
+}
+
+function lakatosFeedbackText(tr: Tr, code: LakatosFeedbackCode): string {
+  const map: Record<LakatosFeedbackCode, string> = {
+    too_brief: tr('debate.studio.feedback.lakatos.tooBrief'),
+    lemma_strong: tr('debate.studio.feedback.lakatos.lemmaStrong'),
+    lemma_weak: tr('debate.studio.feedback.lakatos.lemmaWeak'),
+    exception_strong: tr('debate.studio.feedback.lakatos.exceptionStrong'),
+    exception_weak: tr('debate.studio.feedback.lakatos.exceptionWeak'),
+    monster_strong: tr('debate.studio.feedback.lakatos.monsterStrong'),
+    monster_weak: tr('debate.studio.feedback.lakatos.monsterWeak'),
+    surrender: tr('debate.studio.feedback.lakatos.surrender'),
+  }
+  return map[code]
 }
 
 export interface SocraticDialecticStudioProps {
@@ -343,7 +384,7 @@ export function SocraticDialecticStudio({
       chosenLakatosTactic,
       lakatosRefinement,
     )
-    setLakatosFeedback(res)
+    setLakatosFeedback({ ...res, feedback: lakatosFeedbackText(tr, res.feedbackCode) })
     setUserXp((x) => x + res.awardedXp)
     if (res.valid) {
       playDialecticEarcon('correct')
@@ -366,7 +407,7 @@ export function SocraticDialecticStudio({
   const handleSendToProtege = () => {
     if (!protegeText.trim()) return
     const res = respondAsProtege(protegeText, activeCase.title, activeCase.coreConcepts)
-    setProtegeReply(res)
+    setProtegeReply({ ...res, reply: protegeReplyText(tr, res, activeCase.title) })
     if (res.understood) {
       setUserXp((x) => x + 40)
       playDialecticEarcon('correct')
@@ -389,7 +430,7 @@ export function SocraticDialecticStudio({
 
   const handleAssessVerdict = () => {
     const res = assessDebateVerdict(learnerVerdict, activeCase.coreConcepts)
-    setVerdictResult(res)
+    setVerdictResult({ ...res, feedback: verdictFeedback(tr, res) })
     const xp = Math.round(res.score * 0.5)
     setUserXp((x) => x + xp)
     if (onSaveVerdict) {
