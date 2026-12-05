@@ -17,6 +17,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { AlertTriangle, Plus, Trash2 } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { formatMoment } from '@/lib/app-locale'
+import { useStoredSetting } from '@/lib/settings-store'
 import type { PanelProps } from './WorkspaceAdminConsole'
 import {
   daysLeft,
@@ -49,6 +51,7 @@ interface DeleteStateResponse {
 
 export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload }: PanelProps) {
   const self = members.find((m) => m.id === selfMemberId) ?? null
+  const locale = useStoredSetting<string>('language.locale') ?? 'en'
   const [state, setState] = useState<DeleteStateResponse | null>(null)
   const [pages, setPages] = useState<PageWorkspace[] | null>(null)
   const [typed, setTyped] = useState('')
@@ -195,7 +198,7 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
                         setNotice(
                           body?.recoverUntil
                             ? t('l7.admin.danger.pages.deletedUntil', {
-                                date: new Date(body.recoverUntil).toISOString().slice(0, 10),
+                                date: formatMoment(body.recoverUntil, locale, 'date') ?? '',
                               })
                             : t('l7.admin.danger.pages.deleted'),
                         )
@@ -242,7 +245,10 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
             <>
               <Callout tone="warning">
                 {t('l7.admin.danger.delete.pending', {
-                  date: pending.scheduledFor.slice(0, 10),
+                  // The day the deletion falls on in the reader's own zone. Slicing the stored
+                  // instant printed the UTC day, a day early for a deletion just after midnight
+                  // east of UTC.
+                  date: formatMoment(pending.scheduledFor, locale, 'date') ?? pending.scheduledFor,
                   days: daysLeft(pending.scheduledFor, new Date().toISOString()),
                 })}
               </Callout>
