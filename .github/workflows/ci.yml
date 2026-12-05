@@ -26,13 +26,21 @@ name: CI
 # publishes anything. Release builds live in native.yml and nightly.yml and run
 # on a version tag or a manual dispatch only.
 on:
-  # Main pushes, and pull requests since 2026-12-05: that morning the owner asked for a scoped
-  # self-check on every PR (typecheck the packages the PR touches, test the files it adds or
-  # modifies), superseding his 2026-12-02 01:47 EET instruction that kept CI on main only. The
-  # full build, e2e and browser suites cannot run on pull_request - those jobs no longer exist in
-  # this workflow - and the release workflows stay tag/dispatch-only. `edited` re-validates the
-  # squash title (CI_BASE maps it to an empty diff, so only the title check runs);
-  # `ready_for_review` re-plans the same scoped set a draft already gets.
+  # Main pushes, and pull requests: two separate owner decisions, kept here together so the next
+  # person to read this file sees the rule, when it was set, and exactly what changed it.
+  #
+  # 2026-12-02 at 01:47 EET the owner said: if CI runs at all, it runs on main. The full run -
+  # build, e2e, the Playwright shards, the check:members list - is still main-only, and the release
+  # workflows stay tag/dispatch-only.
+  #
+  # 2026-12-05 the owner lifted the "no pull_request trigger" rule for three checks, not for this
+  # pipeline. They run on pull requests from pr-checks.yml: check:route-bytes, check:plural and
+  # check:render-manifest, in delta mode against the merge base. The check:members list stays
+  # main-only, so a PR still does not pay half an hour for it.
+  #
+  # This file also carries a pull_request trigger of its own (#2968: a scoped typecheck and the
+  # changed-file tests), so a PR does get those two from here. That is separate from, and was not
+  # part of, the three-check decision above.
   push:
     branches: [main]
   pull_request:
