@@ -3,8 +3,6 @@ import { z } from 'zod'
 import { automationsRepo } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import type { Principal } from '@learning-hub/core/auth/index'
-import { requireRuleWorkspace } from '../rule-guard'
 import { l7Guard } from '../../l7-errors'
 
 type Ctx = { params: Promise<{ id: string }> }
@@ -15,34 +13,32 @@ const patchSchema = z.object({
 })
 
 /** A rule of another workspace is reported as missing, not as forbidden (PAPI-005 rule 6). */
-function owned(principal: Principal, id: string, workspaceId: string) {
-  // The rule's workspace matching the one named is not the same as the caller belonging to it.
-  requireRuleWorkspace(principal, workspaceId)
+function owned(id: string, workspaceId: string) {
   const rule = automationsRepo.getRule(id)
   if (!rule || rule.workspaceId !== workspaceId) throw new ApiError(404, 'Rule not found')
   return rule
 }
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
-  const principal = requirePrincipal(req)
+  requirePrincipal(req)
   const { id } = await ctx.params
   const { workspaceId } = readQuery(req, querySchema)
-  return Response.json({ rule: owned(principal, id, workspaceId) })
+  return Response.json({ rule: owned(id, workspaceId) })
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
-  const principal = requirePrincipal(req)
+  requirePrincipal(req)
   const { id } = await ctx.params
   const body = await readJson(req, patchSchema)
-  owned(principal, id, body.workspaceId)
+  owned(id, body.workspaceId)
   return Response.json({ rule: l7Guard(() => automationsRepo.updateRule(id, body.rule)) })
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
-  const principal = requirePrincipal(req)
+  requirePrincipal(req)
   const { id } = await ctx.params
   const { workspaceId } = readQuery(req, querySchema)
-  owned(principal, id, workspaceId)
+  owned(id, workspaceId)
   automationsRepo.deleteRule(id)
   return Response.json({ deleted: true })
 })

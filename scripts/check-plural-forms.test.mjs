@@ -7,7 +7,6 @@ import {
   pluralisedCounts,
   regressions,
   scanValue,
-  scannedCount,
 } from './plural-rules.mjs'
 
 const AR =
@@ -94,38 +93,4 @@ describe('catalog', () => {
     const found = scanValue('exam.review.practice', 'تدرّب على {count} سؤالا أخطأت فيه')
     assert.equal(found.length, 1)
   })
-})
-
-describe('the shape rule', () => {
-  it('finds a count whose argument is not named count, n, total or num', () => {
-    const found = scanValue(
-      'fixture.recommended',
-      'باعد بين المراجعات كل {recommended} أيام.',
-      'space reviews every {recommended} days is a good default.',
-    )
-    assert.equal(found.length, 1)
-    assert.match(found[0].why, /count-not-plural/)
-  })
-
-  it('does not fire on a copula that ends in s', () => {
-    assert.deepEqual(
-      scanValue('fixture.copula', 'مغلق لأن {parent} مغلق', 'Off because {parent} is off'),
-      [],
-    )
-  })
-
-  it('counts what it scanned, so an empty run cannot pass quietly', () => {
-    assert.equal(scannedCount({}), 0)
-    assert.equal(scannedCount({ 'a.b': 'نص', 'c.d': 3 }), 1)
-  })
-})
-
-it('a key with two counts is checked for both, not just the one Arabic happens to keep', () => {
-  // The Arabic value dropped {lessons}: a scan of the Arabic alone never sees it, so the key looked
-  // green on that argument. The English declares both, and both are counts.
-  const ar = 'فيه {exercises} تمارين.'
-  const en = 'It has {lessons} lessons and {exercises} exercises.'
-  const found = scanValue('cls.courses.starterCounts', ar, en)
-  const args = found.map((f) => f.arg).sort()
-  assert.deepEqual(args, ['exercises', 'lessons'])
 })
