@@ -855,7 +855,7 @@
       "sha": "bcb2cc393ea50f3de1330be984e7e96ddbe312a6",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "failed",
+      "verdict": "captured",
       "states": []
     },
     {
