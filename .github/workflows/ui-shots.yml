@@ -124,7 +124,8 @@ jobs:
             tests/ui/automations-shots.spec.ts \
             tests/ui/billing-shots.spec.ts \
             tests/ui/exam-surfaces-shots.spec.ts \
-            tests/ui/focus-session-states.spec.ts
+            tests/ui/focus-session-states.spec.ts \
+            tests/ui/lesson-course-taking-shots.spec.ts
 
       - name: Upload the shots
         if: always()
