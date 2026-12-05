@@ -42,7 +42,8 @@ export const en: Record<string, string> = {
   'chunks.empty.body':
     'Set a page count and cut the document. Every part then tracks its own progress, summary and highlights.',
   'chunks.progress.heading': 'Progress',
-  'chunks.progress.line': '{done} of {total} parts done, {percent}% of the pages read',
+  'chunks.progress.line':
+    '{done} of {total, plural, zero {no parts} one {# part} two {# parts} few {# parts} many {# parts} other {# parts}} done, {percent}% of the pages read',
   'chunks.progress.next': 'The next part to read is {name} (pages {start} to {end}).',
   'chunks.progress.first': 'First part',
   'chunks.progress.planText': 'Plan as text',

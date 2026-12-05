@@ -719,7 +719,8 @@ export const en: Record<string, string> = {
   'permission.center.readiness.all': 'All permissions granted',
   'permission.center.readiness.partial': '{granted} of {total} granted',
   'permission.center.readiness.pending': '{granted} of {total} granted · {pending} pending',
-  'permission.center.readiness.progress': '{granted} of {total} permissions granted',
+  'permission.center.readiness.progress':
+    '{granted} of {total, plural, zero {no permissions} one {# permission} two {# permissions} few {# permissions} many {# permissions} other {# permissions}} granted',
   'permission.center.readiness.limited': 'Currently limited: {features}.',
   'permission.center.needs': 'Needs {name}',
   'permission.center.without': 'Without it:',
@@ -2019,7 +2020,8 @@ export const en: Record<string, string> = {
   'dash.loop.reviewsToday': 'Reviews today',
   'dash.loop.pastTarget':
     '{count, plural, zero {no reviews} one {# review} two {# reviews} few {# reviews} many {# reviews} other {# reviews}} today, past the target of {target}',
-  'dash.loop.ofTarget': '{count} of {target} reviews today',
+  'dash.loop.ofTarget':
+    '{count} of {target, plural, zero {no reviews} one {# review} two {# reviews} few {# reviews} many {# reviews} other {# reviews}} today',
   'dash.focusBadge.planned': 'Focus running · {minutes} min',
   'dash.focusBadge.overrun': 'Focus running · overrun',
   'dash.focusBadge.left': 'Focus running · {minutes} min left',

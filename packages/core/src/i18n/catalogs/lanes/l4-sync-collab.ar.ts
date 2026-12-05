@@ -159,7 +159,7 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا تغييرات} one {تغيير واحد} two {تغييران} few {# تغييرات} many {# تغييرًا} other {# تغيير}} في آخر مزامنة',
   'nearby.sync.done': 'تمت المزامنة: {inserted} مضاف، {updated} محدّث.',
   'nearby.sync.resumed':
-    'أُكملت من حيث توقفت: {count} أجزاء معاد استخدامها، {inserted} مضاف، {updated} محدّث.',
+    'أُكملت من حيث توقفت: {count, plural, zero {لا أجزاء معاد استخدامها} one {جزء واحد معاد استخدامه} two {جزآن معاد استخدامهما} few {# أجزاء معاد استخدامها} many {# جزءًا معاد استخدامه} other {# جزء معاد استخدامه}}، {inserted} مضاف، {updated} محدّث.',
   'nearby.sync.failed': 'لم تكتمل المزامنة. حاول مرة أخرى.',
   'nearby.sync.noKey': 'يجب إعادة اقتران هذا الجهاز قبل المزامنة.',
   'nearby.sync.noAddress': 'لا يوجد عنوان لهذا الجهاز بعد. امسح مرة واحدة أو ابدأ جلسة عليه.',

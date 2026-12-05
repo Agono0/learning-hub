@@ -16,9 +16,11 @@ export const ar: Record<string, string> = {
   'privatevault.recovery.noSlot': 'هذه الخزنة ليس لها مفتاح استعادة.',
   'privatevault.field.passphrase': 'عبارة المرور',
   'privatevault.field.confirm': 'اكتبها مرة أخرى',
-  'privatevault.field.passphraseHint': '{n} أحرف على الأقل. عدة كلمات متتالية خيار جيد.',
+  'privatevault.field.passphraseHint':
+    '{n, plural, zero {لا أحرف} one {حرف واحد} two {حرفان} few {# أحرف} many {# حرفًا} other {# حرف}} على الأقل. عدة كلمات متتالية خيار جيد.',
   'privatevault.create.action': 'إنشاء الخزنة',
-  'privatevault.error.short': 'استخدم {n} أحرف على الأقل.',
+  'privatevault.error.short':
+    'استخدم {n, plural, zero {لا أحرف} one {حرفًا واحدًا} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}} على الأقل.',
   'privatevault.error.mismatch': 'عبارتا المرور غير متطابقتين.',
   'privatevault.error.exists': 'توجد خزنة بالفعل على هذا الجهاز.',
   'privatevault.unlock.heading': 'الخزنة مقفلة',

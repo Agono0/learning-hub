@@ -172,7 +172,7 @@ export const en: Record<string, string> = {
     '{count, plural, zero {no changes} one {# change} two {# changes} few {# changes} many {# changes} other {# changes}} last sync',
   'nearby.sync.done': 'Synced: {inserted} added, {updated} updated.',
   'nearby.sync.resumed':
-    'Picked up where it stopped: {count} parts reused, {inserted} added, {updated} updated.',
+    'Picked up where it stopped: {count, plural, zero {no parts reused} one {# part reused} two {# parts reused} few {# parts reused} many {# parts reused} other {# parts reused}}, {inserted} added, {updated} updated.',
   'nearby.sync.failed': 'The sync did not finish. Try again.',
   'nearby.sync.noKey': 'This device has to pair again before it can sync.',
   'nearby.sync.noAddress': 'No address for that device yet. Scan once, or start a session on it.',
