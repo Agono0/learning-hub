@@ -171,7 +171,7 @@ export function OnboardingWizard() {
   const courseFileRef = useRef<HTMLInputElement | null>(null)
   /** LMS-213: what the last imported course needed and this app did not have. */
   const [importDeps, setImportDeps] = useState<ImportDependenciesView | null>(null)
-  const depsT = useAppTranslator('en')
+  const depsT = useAppTranslator()
 
   /** The picked deck file waits for a preview; onboarding does not import a file nobody has seen (IRS-003). */
   const [pendingAnki, setPendingAnki] = useState<{

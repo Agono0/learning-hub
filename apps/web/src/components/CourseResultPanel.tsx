@@ -18,8 +18,8 @@ export function resultErrorKey(code: unknown): string {
   return 'l9.result.err.generic'
 }
 
-export function ResultCard({ result }: { result: LearnerResult }) {
-  const t = useAppTranslator('en')
+export function ResultCard({ result, locale }: { result: LearnerResult; locale?: string }) {
+  const t = useAppTranslator(locale)
   return (
     <div className="space-y-2" data-testid="result-card">
       <p className="text-sm">
@@ -146,7 +146,7 @@ export function CourseResultPanel({
         </p>
       ) : result ? (
         <>
-          <ResultCard result={result} />
+          <ResultCard result={result} locale={t.locale} />
           <Button type="button" onClick={download}>
             {t.t('l9.result.download')}
           </Button>
