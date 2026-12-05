@@ -20,6 +20,7 @@ export const en: Record<string, string> = {
   'a14.hand.empty.action': 'Go to course authoring',
   'a14.hand.error.title': 'This course could not be read',
   'a14.hand.error.more': '{count} more problems not shown.',
+  'a14.hand.copyFailed': 'Copying the marks failed. Try again.',
   'a14.hand.saveFailed':
     'Your browser blocked saving. Your marks work on this page but will be lost when you leave.',
   'a14.hand.counts': '{matches} match marks · {levels} level marks · {outcomes} outcome marks',

@@ -10,6 +10,7 @@ export const ar: Record<string, string> = {
   'a14.hand.empty.action': 'روح لتأليف المقررات',
   'a14.hand.error.title': 'مقدرناش نقرا المقرر ده',
   'a14.hand.error.more': 'فيه {count} مشاكل تانية مش معروضة.',
+  'a14.hand.copyFailed': 'تعذّر نسخ العلامات. حاول مرة أخرى.',
   'a14.hand.saveFailed': 'المتصفح منع الحفظ. علاماتك شغالة في الصفحة دي بس هتضيع لما تخرج.',
   'a14.hand.counts': '{matches} علامة مطابقة · {levels} علامة مستوى · {outcomes} علامة مخرجات',
   'a14.hand.computed': 'تلقائي',
