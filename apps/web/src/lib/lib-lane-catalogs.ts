@@ -52,6 +52,10 @@ import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_remedial_panel } from '@learning-hub/core/i18n/catalogs/lanes/remedial-panel'
 import { en as en_transport_panel } from '@learning-hub/core/i18n/catalogs/lanes/transport-panel'
 import { en as en_vlt_epoch } from '@learning-hub/core/i18n/catalogs/lanes/vlt-epoch'
+import { en as en_l5_owner_auth } from '@learning-hub/core/i18n/catalogs/lanes/l5-owner-auth'
+import { en as en_l9b_tutor_attendance } from '@learning-hub/core/i18n/catalogs/lanes/l9b-tutor-attendance'
+import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'a15-settings-a11y': en_a15_settings_a11y,
@@ -63,6 +67,7 @@ registerLaneCatalogs({
   'are-board': en_are_board,
   'are-disputes': en_are_disputes,
   'cap-capture-organize': en_cap_capture_organize,
+  'failure-what': en_failure_what,
   'interference-page': en_interference_page,
   'l10c-studios': en_l10c_studios,
   'l11b-consistency': en_l11b_consistency,
@@ -77,6 +82,7 @@ registerLaneCatalogs({
   'l34-card-browser-bulk': en_l34_card_browser_bulk,
   'l4c-collab': en_l4c_collab,
   'l4d-p10-collab': en_l4d_p10_collab,
+  'l5-owner-auth': en_l5_owner_auth,
   'l5-security-vault': en_l5_security_vault,
   'l6-learning-capture': en_l6_learning_capture,
   'l6c-capture-surfaces': en_l6c_capture_surfaces,
@@ -85,7 +91,9 @@ registerLaneCatalogs({
   'l8-platform-a11y': en_l8_platform_a11y,
   'l8d-platform': en_l8d_platform,
   'l9-courses-social': en_l9_courses_social,
+  'l9b-tutor-attendance': en_l9b_tutor_attendance,
   'remedial-panel': en_remedial_panel,
+  's4-english-leftovers': en_s4_english_leftovers,
   'transport-panel': en_transport_panel,
   'vlt-epoch': en_vlt_epoch,
 })
