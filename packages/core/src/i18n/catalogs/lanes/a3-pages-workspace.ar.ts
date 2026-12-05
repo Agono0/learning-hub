@@ -3,7 +3,7 @@ export const ar: Record<string, string> = {
   'pagesWs.apply.undo': 'تراجع',
   'pagesWs.apply.undone': 'تمت إزالة القالب.',
   'pagesWs.crumbs.untitled': 'بلا عنوان',
-  'pagesWs.crumbs.overflow': 'عرض {count} مستويات مخفية',
+  'pagesWs.crumbs.overflow': '{count, plural, zero {لا مستويات مخفية} one {عرض مستوى مخفي واحد} two {عرض مستويين مخفيين} few {عرض # مستويات مخفية} many {عرض # مستوى مخفيًا} other {عرض # مستوى مخفي}}',
   'pagesWs.recents.remove': 'إزالة {title} من الصفحات الأخيرة',
   'pagesWs.recents.clear': 'مسح الصفحات الأخيرة',
   'pagesWs.recents.cleared': 'تم مسح الصفحات الأخيرة.',

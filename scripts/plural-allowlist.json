@@ -240,5 +240,16 @@
   "s4.el.analytics.timeOfDay.cell": "a clock hour ({hour}:00), not a span of time",
   "chunks.part.due": "a day name or a day label, not a span of time",
   "chunks.plan.goal": "a day name or a day label, not a span of time",
-  "resurface.add.library": "a day name or a day label, not a span of time"
+  "resurface.add.library": "a day name or a day label, not a span of time",
+  "links.mentions.confirmTitle": "a count in parentheses after a label (\"link every mention ({count})\"); no counted noun in the sentence",
+  "links.mentions.linkAll": "a count in parentheses after a label (\"link all ({count})\"); no counted noun in the sentence",
+  "links.mentions.linkAllLabel": "a count in parentheses after a label (\"link every mention ({count}) to the page\"); no counted noun in the sentence",
+  "links.outgoing": "a count in parentheses after a label (\"outgoing links ({count})\"); no counted noun in the sentence",
+  "path.bottleneck-cycles": "the count follows a colon; no counted noun in the sentence, so no category changes it",
+  "collections.chips.more": "a bare tally chip (\"+{count} أخرى\"); the noun is the collection itself and is not in the sentence",
+  "related.hidden.title": "a count in parentheses after a label (\"hidden connections ({count})\"); no counted noun in the sentence",
+  "related.show-all": "a count in parentheses after a label (\"show all ({count})\"); no counted noun in the sentence",
+  "pagesWs.backlinks": "a count in parentheses after a label (\"backlinks ({count})\"); no counted noun in the sentence",
+  "pagesWs.snapCreated": "a partitive: \"{count} من لقطات الملاحظات\"; the count is a subset of a definite phrase, not a bare count of it",
+  "pagesWs.trashCount": "a count in parentheses after a label (\"trash ({count})\"); no counted noun in the sentence"
 }
