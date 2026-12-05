@@ -180,7 +180,7 @@ export function Bookmarks() {
       setLinkDraft('')
     } catch (err) {
       // The typed link stays so the person can retry it, and the refusal is said.
-      setLinkError(writeFailureText(err, 'that link'))
+      setLinkError(writeFailureText(err, 'failure.what.thatLink'))
     }
   }
 
@@ -191,7 +191,7 @@ export function Bookmarks() {
       setConfirmDeleteGroup(null)
     } catch (err) {
       // The confirm stays open: closing it would leave the group in place with no word.
-      setGroupDeleteError(writeFailureText(err, 'that group'))
+      setGroupDeleteError(writeFailureText(err, 'failure.what.group'))
     }
   }
 

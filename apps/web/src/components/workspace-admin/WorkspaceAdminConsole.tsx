@@ -229,7 +229,7 @@ export function WorkspaceAdminConsole() {
                 setIdentityNotice(
                   error instanceof HubApiError && error.status === 403
                     ? t('l7.admin.identity.refused')
-                    : writeFailureText(error, 'the new name'),
+                    : writeFailureText(error, 'failure.what.newName'),
                 )
               })
               .finally(() => setRenaming(false))
