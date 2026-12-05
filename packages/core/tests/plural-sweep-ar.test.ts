@@ -290,7 +290,18 @@ const SWEPT = [
   'c6.server.manifest',
   'design.contrast.failBody',
   'design.export.clean',
-  'design.fixed',
+  'dash.quick.graded',
+  'collections.count',
+  'collections.hidden',
+  'collections.removed',
+  'links.type.related-count',
+  'pagesWs.crumbs.overflow',
+  'path.mastered',
+  'path.plan-count',
+  'path.skipped',
+  'path.steps',
+  'related.duplicates',
+  'related.reason.tags-more',
 ]
 
 const arabic = (key: string): string => {
@@ -891,5 +902,75 @@ describe('swept Arabic duration messages', () => {
     expect(sayDur('s6ak.secrets.rehearsalDue', 2)).toBe('مستحقة - تُجرى بروفة كل شهرين')
     expect(sayDur('s6ak.secrets.rehearsalDue', 3)).toBe('مستحقة - تُجرى بروفة كل 3 أشهر')
     expect(sayDur('s6ak.secrets.rehearsalDue', 11)).toBe('مستحقة - تُجرى بروفة كل 11 شهرًا')
+  })
+
+
+  it('agrees the noun in the pages and notes graph', () => {
+    expect(say('collections.count', 0)).toBe('لا ملاحظات')
+    expect(say('collections.count', 1)).toBe('ملاحظة واحدة')
+    expect(say('collections.count', 2)).toBe('ملاحظتان')
+    expect(say('collections.count', 3)).toBe('3 ملاحظات')
+    expect(say('collections.count', 11)).toBe('11 ملاحظةً')
+    expect(say('collections.count', 100)).toBe('100 ملاحظة')
+    expect(say('collections.hidden', 0)).toBe('لا ملاحظات لا يمكنك قراءتها')
+    expect(say('collections.hidden', 1)).toBe('ملاحظة واحدة لا يمكنك قراءتها')
+    expect(say('collections.hidden', 2)).toBe('ملاحظتان لا يمكنك قراءتهما')
+    expect(say('collections.hidden', 3)).toBe('3 ملاحظات لا يمكنك قراءتها')
+    expect(say('collections.hidden', 11)).toBe('11 ملاحظةً لا يمكنك قراءتها')
+    expect(say('collections.hidden', 100)).toBe('100 ملاحظة لا يمكنك قراءتها')
+    expect(say('collections.removed', 0)).toBe('لا ملاحظات لم تعد موجودة')
+    expect(say('collections.removed', 1)).toBe('ملاحظة واحدة لم تعد موجودة')
+    expect(say('collections.removed', 2)).toBe('ملاحظتان لم تعودا موجودتين')
+    expect(say('collections.removed', 3)).toBe('3 ملاحظات لم تعد موجودة')
+    expect(say('collections.removed', 11)).toBe('11 ملاحظةً لم تعد موجودة')
+    expect(say('collections.removed', 100)).toBe('100 ملاحظة لم تعد موجودة')
+    expect(say('links.type.related-count', 0)).toBe('لا روابط مرتبطة')
+    expect(say('links.type.related-count', 1)).toBe('رابط واحد مرتبط')
+    expect(say('links.type.related-count', 2)).toBe('رابطان مرتبطان')
+    expect(say('links.type.related-count', 3)).toBe('3 روابط مرتبطة')
+    expect(say('links.type.related-count', 11)).toBe('11 رابطًا مرتبطًا')
+    expect(say('links.type.related-count', 100)).toBe('100 رابط مرتبط')
+    expect(say('pagesWs.crumbs.overflow', 0)).toBe('لا مستويات مخفية')
+    expect(say('pagesWs.crumbs.overflow', 1)).toBe('عرض مستوى مخفي واحد')
+    expect(say('pagesWs.crumbs.overflow', 2)).toBe('عرض مستويين مخفيين')
+    expect(say('pagesWs.crumbs.overflow', 3)).toBe('عرض 3 مستويات مخفية')
+    expect(say('pagesWs.crumbs.overflow', 11)).toBe('عرض 11 مستوى مخفيًا')
+    expect(say('pagesWs.crumbs.overflow', 100)).toBe('عرض 100 مستوى مخفي')
+    expect(say('path.mastered', 0)).toBe('لا صفحات لديها سجل إتقان')
+    expect(say('path.mastered', 1)).toBe('صفحة واحدة لديها سجل إتقان')
+    expect(say('path.mastered', 2)).toBe('صفحتان لديهما سجل إتقان')
+    expect(say('path.mastered', 3)).toBe('3 صفحات لديها سجل إتقان')
+    expect(say('path.mastered', 11)).toBe('11 صفحةً لديها سجل إتقان')
+    expect(say('path.mastered', 100)).toBe('100 صفحة لديها سجل إتقان')
+    expect(say('path.plan-count', 0)).toBe('لا خطوات في الخطة')
+    expect(say('path.plan-count', 1)).toBe('خطوة واحدة في الخطة')
+    expect(say('path.plan-count', 2)).toBe('خطوتان في الخطة')
+    expect(say('path.plan-count', 3)).toBe('3 خطوات في الخطة')
+    expect(say('path.plan-count', 11)).toBe('11 خطوةً في الخطة')
+    expect(say('path.plan-count', 100)).toBe('100 خطوة في الخطة')
+    expect(say('path.skipped', 0)).toBe('لا صفحات مستبعدة لأنها متقنة سابقًا')
+    expect(say('path.skipped', 1)).toBe('صفحة واحدة متقنة سابقًا، مستبعدة')
+    expect(say('path.skipped', 2)).toBe('صفحتان متقنتان سابقًا، مستبعدتان')
+    expect(say('path.skipped', 3)).toBe('3 صفحات متقنة سابقًا، مستبعدة')
+    expect(say('path.skipped', 11)).toBe('11 صفحةً متقنة سابقًا، مستبعدة')
+    expect(say('path.skipped', 100)).toBe('100 صفحة متقنة سابقًا، مستبعدة')
+    expect(say('path.steps', 0)).toBe('لا خطوات')
+    expect(say('path.steps', 1)).toBe('خطوة واحدة')
+    expect(say('path.steps', 2)).toBe('خطوتان')
+    expect(say('path.steps', 3)).toBe('3 خطوات')
+    expect(say('path.steps', 11)).toBe('11 خطوةً')
+    expect(say('path.steps', 100)).toBe('100 خطوة')
+    expect(say('related.duplicates', 0)).toBe('لا صفحات أخرى ظاهرة في قسم سابق')
+    expect(say('related.duplicates', 1)).toBe('صفحة أخرى واحدة ظاهرة في قسم سابق')
+    expect(say('related.duplicates', 2)).toBe('صفحتان أخريان ظاهرتان في قسم سابق')
+    expect(say('related.duplicates', 3)).toBe('3 صفحات أخرى ظاهرة في قسم سابق')
+    expect(say('related.duplicates', 11)).toBe('11 صفحةً أخرى ظاهرة في قسم سابق')
+    expect(say('related.duplicates', 100)).toBe('100 صفحة أخرى ظاهرة في قسم سابق')
+    expect(say('related.reason.tags-more', 0)).toBe('تشترك في 7 ولا شيء غيرها')
+    expect(say('related.reason.tags-more', 1)).toBe('تشترك في 7 ووسم آخر')
+    expect(say('related.reason.tags-more', 2)).toBe('تشترك في 7 ووسمين آخرين')
+    expect(say('related.reason.tags-more', 3)).toBe('تشترك في 7 و3 وسوم أخرى')
+    expect(say('related.reason.tags-more', 11)).toBe('تشترك في 7 و11 وسمًا آخر')
+    expect(say('related.reason.tags-more', 100)).toBe('تشترك في 7 و100 وسم آخر')
   })
 })
