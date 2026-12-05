@@ -11,6 +11,7 @@ export const en: Record<string, string> = {
   'designerPanels.list.title': 'Layouts',
   'designerPanels.list.empty': 'No layout yet.',
   'designerPanels.list.new': 'New layout',
+  'designerPanels.widgets': '{count} widgets',
   'designerPanels.open': 'Open',
   'designerPanels.save': 'Save',
   'designerPanels.saved': 'Saved',

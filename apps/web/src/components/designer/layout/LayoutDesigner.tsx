@@ -147,9 +147,10 @@ export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
   return (
     <div dir={dir} className="space-y-4">
       <header className="flex flex-wrap items-center gap-2">
-        <h1 className="flex-1 text-lg font-medium text-body">{t('designerPanels.title')}</h1>
-        <span className="text-xs text-secondary">
-          {doc ? `${doc.items.length} widgets` : t('designerPanels.list.empty')}
+        <span className="flex-1 text-xs text-secondary">
+          {doc
+            ? t('designerPanels.widgets', { count: doc.items.length })
+            : t('designerPanels.list.empty')}
         </span>
         <button
           type="button"
