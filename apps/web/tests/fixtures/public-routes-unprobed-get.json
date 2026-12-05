@@ -1,0 +1,31 @@
+{
+  "note": "Public routes with a GET that public-route-effects.test.ts does not probe yet. Shrink only: add a probe, then delete the line.",
+  "routes": [
+    "api/auth/pair",
+    "api/auth/setup",
+    "api/calendar.ics/[token]",
+    "api/courses/shared/[token]",
+    "api/embed/client.js",
+    "api/f/[publicId]",
+    "api/f/[publicId]/embed",
+    "api/f/[publicId]/plain",
+    "api/f/[publicId]/q/[fieldId]",
+    "api/forms/draft/[token]",
+    "api/forms/submission/[token]",
+    "api/forms/uploads/[hash]",
+    "api/invites/[token]",
+    "api/platform/manifest",
+    "api/s/[publicId]",
+    "api/s/[publicId]/assets/[path]",
+    "api/s/[publicId]/databases/[databaseId]",
+    "api/s/[publicId]/plain",
+    "api/s/[publicId]/plain/search",
+    "api/s/[publicId]/robots.txt",
+    "api/s/[publicId]/search",
+    "api/s/[publicId]/sitemap.xml",
+    "api/share/[token]",
+    "api/share/plan/view",
+    "api/verify/certificate",
+    "api/verify/exam-certificate"
+  ]
+}
