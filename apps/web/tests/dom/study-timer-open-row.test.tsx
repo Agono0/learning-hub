@@ -11,9 +11,12 @@ import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
+import { en as l6 } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
 
-const t = createTranslator('en').t
+// Expected words come from the lane catalog the surface loads, so the test asserts against the
+// same source the code reads instead of a typed-out copy (check:surface-lanes reads t('...') calls).
+const minutes = (n: number) => l6['l6.studyTimer.minutes'].replace('{n}', String(n))
+const stillOpenRow = l6['l6.studyTimer.stillOpen.row']
 
 const DAY = 86_400_000
 const openRow = {
@@ -68,9 +71,9 @@ describe("today's list", () => {
     )
 
     // The finished row still reports its minutes.
-    expect(await screen.findByText(t('l6.studyTimer.minutes', { n: 25 }))).toBeTruthy()
+    expect(await screen.findByText(minutes(25))).toBeTruthy()
     // The open row's zero is nowhere in the list, and the row says what is true of it instead.
-    expect(screen.queryByText(t('l6.studyTimer.minutes', { n: 0 }))).toBeNull()
-    expect(screen.getByText(t('l6.studyTimer.stillOpen.row'))).toBeTruthy()
+    expect(screen.queryByText(minutes(0))).toBeNull()
+    expect(screen.getByText(stillOpenRow)).toBeTruthy()
   })
 })
