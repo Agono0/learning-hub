@@ -15,6 +15,7 @@
  */
 export const APP_SHELL_LANES = [
   'a11-weakness-radar',
+  'a15-route-focus',
   'a6f-focus-goal',
   'bulk-share-S6-U',
   'c1-capture-intake',
