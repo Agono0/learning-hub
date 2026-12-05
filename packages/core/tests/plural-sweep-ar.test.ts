@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LANE_FILES } from '../src/i18n/catalogs/lanes/files'
+import { ar as baseArabic } from '../src/i18n/catalogs/ar'
 import { formatMessage, hasPlural, validateMessage } from '../src/i18n/plural'
 
 /**
@@ -256,11 +257,21 @@ const SWEPT = [
   'planner.day.energyNeeds',
   'planner.day.energyUnplaced',
   'planner.day.windowDeferred',
+  'focus.block.limit',
+  'focus.countdown.aria',
+  'focus.history.confirmRange',
+  'focus.history.minutes',
+  'focus.history.week',
+  'focus.wrapup.away',
+  'focus.wrapup.breaksLine',
+  'focus.wrapup.minutesValue',
 ]
 
 const arabic = (key: string): string => {
   for (const lane of Object.values(LANE_FILES))
     if (lane.ar[key] !== undefined) return lane.ar[key] as string
+  // Some swept keys live in the base Arabic catalog rather than a lane file.
+  if (baseArabic[key] !== undefined) return baseArabic[key] as string
   throw new Error(`no Arabic for ${key}`)
 }
 const say = (key: string, n: number, extra: Record<string, string | number> = {}) => {
@@ -403,5 +414,54 @@ describe('swept Arabic count messages', () => {
     expect(say('planner.day.windowDeferred', 2)).toBe('انتقل عنصران إلى 7')
     expect(say('planner.day.windowDeferred', 11)).toBe('انتقل 11 عنصرًا إلى 7')
     expect(say('planner.day.windowDeferred', 100)).toBe('انتقل 100 عنصر إلى 7')
+  })
+  it('agrees the noun in the focus timer and history', () => {
+    expect(say('focus.block.limit', 0)).toBe('لا مواقع على هذه القائمة')
+    expect(say('focus.block.limit', 1)).toBe('يمكنك الاحتفاظ بموقع واحد في هذه القائمة.')
+    expect(say('focus.block.limit', 2)).toBe('يمكنك الاحتفاظ بموقعين في هذه القائمة.')
+    expect(say('focus.block.limit', 3)).toBe('يمكنك الاحتفاظ بما يصل إلى 3 مواقع في هذه القائمة.')
+    expect(say('focus.block.limit', 11)).toBe(
+      'يمكنك الاحتفاظ بما يصل إلى 11 موقعًا في هذه القائمة.',
+    )
+    expect(say('focus.block.limit', 100)).toBe(
+      'يمكنك الاحتفاظ بما يصل إلى 100 موقع في هذه القائمة.',
+    )
+    expect(say('focus.countdown.aria', 0)).toBe('يبدأ الآن')
+    expect(say('focus.countdown.aria', 1)).toBe('يبدأ بعد ثانية واحدة')
+    expect(say('focus.countdown.aria', 2)).toBe('يبدأ بعد ثانيتين')
+    expect(say('focus.countdown.aria', 11)).toBe('يبدأ بعد 11 ثانيةً')
+    expect(say('focus.countdown.aria', 100)).toBe('يبدأ بعد 100 ثانية')
+    expect(say('focus.wrapup.minutesValue', 0)).toBe('أقل من دقيقة')
+    expect(say('focus.wrapup.minutesValue', 1)).toBe('دقيقة واحدة')
+    expect(say('focus.wrapup.minutesValue', 2)).toBe('دقيقتان')
+    expect(say('focus.wrapup.minutesValue', 11)).toBe('11 دقيقةً')
+    expect(say('focus.wrapup.minutesValue', 100)).toBe('100 دقيقة')
+    expect(say('focus.history.minutes', 2)).toBe('دقيقتان')
+    expect(say('focus.history.minutes', 11)).toBe('11 دقيقةً')
+    expect(say('focus.wrapup.breaksLine', 0)).toBe('لا استراحات، 7 دقيقة')
+    expect(say('focus.wrapup.breaksLine', 1)).toBe('استراحة واحدة، 7 دقيقة')
+    expect(say('focus.wrapup.breaksLine', 2)).toBe('استراحتان، 7 دقيقة')
+    expect(say('focus.wrapup.breaksLine', 11)).toBe('11 استراحةً، 7 دقيقة')
+    expect(say('focus.wrapup.breaksLine', 100)).toBe('100 استراحة، 7 دقيقة')
+    expect(say('focus.wrapup.away', 0)).toBe('بلا غياب، 7 إجمالاً')
+    expect(say('focus.wrapup.away', 2)).toBe('غياب مرتين، 7 إجمالاً')
+    expect(say('focus.wrapup.away', 11)).toBe('غياب 11 مرةً، 7 إجمالاً')
+    expect(say('focus.wrapup.away', 100)).toBe('غياب 100 مرة، 7 إجمالاً')
+    expect(say('focus.history.week', 0)).toBe('هذا الأسبوع: 7 دقيقة دون جلسات')
+    expect(say('focus.history.week', 2)).toBe('هذا الأسبوع: 7 دقيقة في جلستين')
+    expect(say('focus.history.week', 11)).toBe('هذا الأسبوع: 7 دقيقة في 11 جلسةً')
+    expect(say('focus.history.week', 100)).toBe('هذا الأسبوع: 7 دقيقة في 100 جلسة')
+    expect(say('focus.history.confirmRange', 0)).toBe(
+      'لا جلسات في هذا النطاق؟ الحذف نهائي ولا يمكن التراجع عنه.',
+    )
+    expect(say('focus.history.confirmRange', 2)).toBe(
+      'حذف جلستين في هذا النطاق؟ الحذف نهائي ولا يمكن التراجع عنه.',
+    )
+    expect(say('focus.history.confirmRange', 11)).toBe(
+      'حذف 11 جلسةً في هذا النطاق؟ الحذف نهائي ولا يمكن التراجع عنه.',
+    )
+    expect(say('focus.history.confirmRange', 100)).toBe(
+      'حذف 100 جلسة في هذا النطاق؟ الحذف نهائي ولا يمكن التراجع عنه.',
+    )
   })
 })
