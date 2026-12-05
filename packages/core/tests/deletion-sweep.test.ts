@@ -27,7 +27,9 @@ describe('the deletion sweep', () => {
       },
       log: () => {},
     })
-    expect(order).toEqual(['reminders', 'run', 'notice:reminder', 'notice:completed'])
+    // Reminders go one at a time so a failed one can be put back, which puts the send between the
+    // reminder read and the run; the outcome notices still follow the run.
+    expect(order).toEqual(['reminders', 'notice:reminder', 'run', 'notice:completed'])
     expect(result.notices).toEqual({ sent: 2, failed: 0 })
   })
 
@@ -85,6 +87,40 @@ describe('the deletion sweep', () => {
     timer.stop()
     expect(run).toHaveBeenCalledTimes(1)
     expect(result?.summary.completed).toBe(0)
+  })
+
+  it('puts a reminder back when it did not land, and sends it on the next sweep', async () => {
+    const release = vi.fn()
+    const sent: string[] = []
+    let fail = true
+    const deps = {
+      dueReminders: () => [{ scheduledFor: '2026-12-09T00:00:00.000Z', release }],
+      run: empty,
+      notifier: (notice: { body: string }) => {
+        if (fail) throw new Error('push down')
+        sent.push(notice.body)
+      },
+      log: () => {},
+    }
+    const first = await deletionSweep(deps)
+    expect(first.notices).toEqual({ sent: 0, failed: 1 })
+    expect(release).toHaveBeenCalledTimes(1)
+
+    fail = false
+    const second = await deletionSweep(deps)
+    expect(second.notices).toEqual({ sent: 1, failed: 0 })
+    expect(sent[0]).toContain('2026-12-09T00:00:00.000Z')
+    expect(release).toHaveBeenCalledTimes(1)
+  })
+
+  it('puts a reminder back when the host has no sender at all, rather than losing it', async () => {
+    const release = vi.fn()
+    await deletionSweep({
+      dueReminders: () => [{ scheduledFor: '2026-12-09T00:00:00.000Z', release }],
+      run: empty,
+      log: () => {},
+    })
+    expect(release).toHaveBeenCalledTimes(1)
   })
 
   it('returns null from once() when the run throws, so a caller can tell it did not happen', async () => {

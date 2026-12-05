@@ -205,3 +205,86 @@ describe('REL-1905 the deletion run', () => {
     expect(summary.outcomes[0]!.outcome.status).toBe('paused')
   })
 })
+
+describe("rows on someone else's object (a plan share, an invite)", () => {
+  const plan = deletionPlan({ notes: 1 }, REGISTRY)
+  const input = {
+    requestId: 'req-1',
+    accountId: 'u-1',
+    anonymisedAs: 'anon-u1',
+    plan,
+    registry: REGISTRY,
+    now: '2026-12-31T00:00:00.000Z',
+    attempts: 0,
+  }
+
+  it('revokes before the first delete, inside the same transaction, and counts what it revoked', () => {
+    const order: string[] = []
+    const audit: Record<string, number>[] = []
+    const store: DeletionStore = {
+      inTransaction<T>(fn: () => T): T {
+        order.push('transaction')
+        return fn()
+      },
+      count: () => 0,
+      deleteRows: () => {
+        order.push('delete')
+        return 1
+      },
+      anonymiseRows: () => 0,
+      writeAuditRow: (row) => {
+        order.push('audit')
+        audit.push({ ...row.counts })
+      },
+      revokeAccount: () => {
+        order.push('revoke')
+        return { sharesWithdrawn: 11, invitesVoided: 2 }
+      },
+    }
+    const outcome = runAccount(input, store)
+    expect(order.slice(0, 2)).toEqual(['transaction', 'revoke'])
+    expect(order.indexOf('revoke')).toBeLessThan(order.indexOf('delete'))
+    expect(order.at(-1)).toBe('audit')
+    expect(outcome.status).toBe('completed')
+    if (outcome.status !== 'completed') return
+    expect(outcome.counts.revoked).toEqual({ sharesWithdrawn: 11, invitesVoided: 2 })
+    expect(audit[0]?.plan_shares_withdrawn).toBe(11)
+    expect(audit[0]?.plan_invites_voided).toBe(2)
+  })
+
+  it('fails the account and rolls back when the revocation throws, so nothing is half-revoked', () => {
+    let deleted = 0
+    const store: DeletionStore = {
+      inTransaction<T>(fn: () => T): T {
+        return fn()
+      },
+      count: () => 0,
+      deleteRows: () => {
+        deleted += 1
+        return 1
+      },
+      anonymiseRows: () => 0,
+      writeAuditRow: () => {},
+      revokeAccount: () => {
+        throw new Error('plan shares are unavailable')
+      },
+    }
+    const outcome = runAccount(input, store)
+    expect(outcome.status).toBe('failed')
+    expect(deleted).toBe(0)
+  })
+
+  it('records nothing for a store that has no revocation step, rather than a zero that implies one', () => {
+    const store: DeletionStore = {
+      inTransaction: (fn) => fn(),
+      count: () => 0,
+      deleteRows: () => 1,
+      anonymiseRows: () => 0,
+      writeAuditRow: () => {},
+    }
+    const outcome = runAccount(input, store)
+    expect(outcome.status).toBe('completed')
+    if (outcome.status !== 'completed') return
+    expect(outcome.counts.revoked).toBeNull()
+  })
+})

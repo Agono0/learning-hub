@@ -85,6 +85,21 @@ describe('the deletion reminder', () => {
     expect(due.map((row) => row.id)).not.toContain(filed.request.id)
   })
 
+  it('puts the claim back when a reminder did not land, so the next sweep sends it', () => {
+    holds('u-remind-release')
+    const filed = file('u-remind-release', '2026-12-01T00:00:00.000Z')
+    expect(filed.ok).toBe(true)
+    if (!filed.ok) return
+
+    const first = deletionRemindersDue({ now: '2026-12-29T00:00:00.000Z' }, { db })
+    const claimed = first.find((row) => row.id === filed.request.id)
+    expect(claimed).toBeDefined()
+    claimed?.release()
+
+    const again = deletionRemindersDue({ now: '2026-12-29T02:00:00.000Z' }, { db })
+    expect(again.map((row) => row.id)).toContain(filed.request.id)
+  })
+
   it('returns nothing at all when no request is in its window', () => {
     expect(deletionRemindersDue({ now: '2027-06-01T00:00:00.000Z' }, { db })).toEqual([])
   })

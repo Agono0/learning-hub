@@ -14,6 +14,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-delpush-')), 'push.db')
 
+import {
+  bookmarks,
+  currentDeletionRequest,
+  deletionRemindersDue,
+  fileDeletionRequest,
+  initDb,
+  setDb,
+} from '@learning-hub/db'
 import { createDeletionPushNotifier, type PushTransport } from '../src/server/push'
 import { stopDeletionSweep } from '../src/server/deletion-sweep'
 import { reminderNotice } from '@learning-hub/core/deletion/notify'
@@ -57,6 +65,25 @@ describe('the deletion push notifier', () => {
     expect(payload.tag).toBe('account-deletion')
   })
 
+  it('reports every subscription gone as not delivered, after pruning', async () => {
+    const pruned: string[] = []
+    const transport: PushTransport = {
+      subscriptions: () => [{ endpoint: 'https://push.example/gone' }],
+      send: async () => {
+        throw Object.assign(new Error('gone'), { statusCode: 410 })
+      },
+      prune: (endpoint) => {
+        pruned.push(endpoint)
+      },
+    }
+    await expect(
+      createDeletionPushNotifier({ transport, env: {} })(
+        reminderNotice({ scheduledFor: '2026-12-09T00:00:00.000Z' }),
+      ),
+    ).rejects.toThrow(/gone/)
+    expect(pruned).toEqual(['https://push.example/gone'])
+  })
+
   it('prunes a subscription the push service has forgotten, and keeps the rest', async () => {
     const pruned: string[] = []
     const transport: PushTransport = {
@@ -79,11 +106,12 @@ describe('the deletion push notifier', () => {
     expect(pruned).toEqual(['https://push.example/gone'])
   })
 
-  it('sends nothing, and does not fail the sweep, when this process has no VAPID pair', async () => {
-    const result = await createDeletionPushNotifier({ env: {} })(
-      reminderNotice({ scheduledFor: '2026-12-09T00:00:00.000Z' }),
-    )
-    expect(result).toEqual({ sent: 0, pruned: 0 })
+  it('reports a host with no VAPID pair as not delivered, so the claim goes back', async () => {
+    await expect(
+      createDeletionPushNotifier({ env: {} })(
+        reminderNotice({ scheduledFor: '2026-12-09T00:00:00.000Z' }),
+      ),
+    ).rejects.toThrow(/VAPID/)
   })
 
   it('delivers a due reminder through the sweep a next-start-only deployment runs', async () => {
@@ -101,5 +129,69 @@ describe('the deletion push notifier', () => {
     vi.useRealTimers()
     expect(bodies).toHaveLength(2)
     expect(JSON.parse(bodies[0] ?? '{}').body).toContain('2026-12-09T00:00:00.000Z')
+  })
+})
+
+describe('a reminder that did not land', () => {
+  it('stays due, and the next sweep sends it', async () => {
+    const db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'lh-delretry-')), 'retry.db') })
+    setDb(db)
+    db.insert(bookmarks)
+      .values({
+        id: 'bm-retry',
+        workspaceId: 'ws-1',
+        userId: 'u-retry',
+        kind: 'page',
+        target: 'page-retry',
+        title: 'Bookmark retry',
+        sortKey: '0001',
+      })
+      .run()
+    const filed = fileDeletionRequest(
+      {
+        accountId: 'u-retry',
+        authenticated: true,
+        scope: 'account',
+        requestedAt: '2026-12-01T00:00:00.000Z',
+      },
+      { db },
+    )
+    expect(filed.ok).toBe(true)
+    if (!filed.ok) return
+
+    const now = '2026-12-29T00:00:00.000Z'
+    const bodies: string[] = []
+    let fail = true
+    const transport: PushTransport = {
+      subscriptions: () => [{ endpoint: 'https://push.example/a' }],
+      send: async (_subscription, body) => {
+        if (fail) throw Object.assign(new Error('push service down'), { statusCode: 500 })
+        bodies.push(body)
+      },
+      prune: () => {},
+    }
+    const { startDeletionSweep } = await import('../src/server/deletion-sweep')
+    const sweep = {
+      intervalMs: 10,
+      run: () => ({ completed: 0, failed: 0, paused: 0, counts: {}, outcomes: [] }),
+      dueReminders: () => deletionRemindersDue({ now }, { db }),
+      notifier: createDeletionPushNotifier({ transport, env: {} }),
+    }
+
+    vi.useFakeTimers()
+    startDeletionSweep(sweep)
+    await vi.advanceTimersByTimeAsync(10)
+    stopDeletionSweep()
+    expect(bodies).toHaveLength(0)
+    // The claim was put back, so the reminder is still owed rather than spent on a failed send.
+    expect(currentDeletionRequest('u-retry', { db })?.remindersSent).toBe(0)
+
+    fail = false
+    startDeletionSweep(sweep)
+    await vi.advanceTimersByTimeAsync(10)
+    stopDeletionSweep()
+    vi.useRealTimers()
+    expect(bodies).toHaveLength(1)
+    expect(JSON.parse(bodies[0] ?? '{}').body).toContain('2026-12-31')
   })
 })
