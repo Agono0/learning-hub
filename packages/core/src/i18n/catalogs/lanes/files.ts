@@ -165,6 +165,7 @@ import { en as en_l1c_editor_ui } from './l1c-editor-ui'
 import { en as en_l2_pages_collab } from './l2-pages-collab'
 import { en as en_l2_pages_graph } from './l2-pages-graph'
 import { en as en_l20_billing } from './l20-billing'
+import { en as en_l22_account_deletion } from './l22-account-deletion'
 import { en as en_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I'
 import { en as en_l26_timezone } from './l26-timezone'
 import { en as en_l3_design_marketplace } from './l3-design-marketplace'
@@ -456,6 +457,7 @@ import { ar as ar_l1c_editor_ui } from './l1c-editor-ui.ar'
 import { ar as ar_l2_pages_collab } from './l2-pages-collab.ar'
 import { ar as ar_l2_pages_graph } from './l2-pages-graph.ar'
 import { ar as ar_l20_billing } from './l20-billing.ar'
+import { ar as ar_l22_account_deletion } from './l22-account-deletion.ar'
 import { ar as ar_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I.ar'
 import { ar as ar_l26_timezone } from './l26-timezone.ar'
 import { ar as ar_l3_design_marketplace } from './l3-design-marketplace.ar'
@@ -758,6 +760,7 @@ export const LANE_FILES: Record<
   'l2-pages-collab': { en: en_l2_pages_collab, ar: ar_l2_pages_collab },
   'l2-pages-graph': { en: en_l2_pages_graph, ar: ar_l2_pages_graph },
   'l20-billing': { en: en_l20_billing, ar: ar_l20_billing },
+  'l22-account-deletion': { en: en_l22_account_deletion, ar: ar_l22_account_deletion },
   'l24-exam-profiles-S6-I': { en: en_l24_exam_profiles_S6_I, ar: ar_l24_exam_profiles_S6_I },
   'l26-timezone': { en: en_l26_timezone, ar: ar_l26_timezone },
   'l3-design-marketplace': { en: en_l3_design_marketplace, ar: ar_l3_design_marketplace },
