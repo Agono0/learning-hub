@@ -19,7 +19,9 @@
  */
 import React, { useState } from 'react'
 import { BookOpen, ListChecks, Plus, Sparkles, ArrowRight } from 'lucide-react'
-import { Button, Markdown, PageHeader, ProgressBar, Tabs } from '@/ui'
+import { Button, PageHeader, ProgressBar, Tabs } from '@/ui'
+// The barrel does not re-export Markdown on purpose (src/ui/index.ts:119); it is imported directly.
+import { Markdown } from '@/ui/Markdown'
 import { MotionSurface } from '@/motion'
 import { READING_DIRECTION_COPY, directionCopy, type DirectionLang } from './reading-direction-copy'
 
