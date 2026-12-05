@@ -487,6 +487,8 @@ export interface ProfileKnobs {
   easyDays: number
   /** Workload planner: hard cap of reviews per day. */
   maxPerDay: number
+  /** Unseen cards a session opens with, so a short session is not flooded. */
+  newItemsPerSession: number
   /** Circadian inputs. */
   chronotype: ProfileChronotype
   wakeHour: number
@@ -506,6 +508,7 @@ const CLAMP = {
   reviewDefaultLimit: (v: number) => Math.min(100, Math.max(5, Math.round(v))),
   questMaxReviews: (v: number) => Math.min(60, Math.max(5, Math.round(v))),
   maxPerDay: (v: number) => Math.min(300, Math.max(5, Math.round(v))),
+  newItemsPerSession: (v: number) => Math.min(100, Math.max(1, Math.round(v))),
 } as const
 
 const CHRONO_SCHEDULE: Record<ProfileChronotype, { wakeHour: number; bedtimeHour: number }> = {
@@ -595,6 +598,16 @@ export function applyProfile(
     t.attentionStyle === 'sustained' ? 30 : t.attentionStyle === 'sprints' ? 15 : 20,
   )
   push('maxPerDay', 30, maxPerDay, 'daily review cap matched to your block style')
+
+  const newItemsPerSession = CLAMP.newItemsPerSession(
+    t.attentionStyle === 'sustained' ? 8 : t.attentionStyle === 'sprints' ? 3 : 5,
+  )
+  push(
+    'newItemsPerSession',
+    'app default',
+    newItemsPerSession,
+    'unseen cards per session, so a short session does not open with a wall of them',
+  )
 
   const sched = CHRONO_SCHEDULE[t.chronotype]
   push('chronotype', 'intermediate', t.chronotype, 'circadian studio + reminder timing')
