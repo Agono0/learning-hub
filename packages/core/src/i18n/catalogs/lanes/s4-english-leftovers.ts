@@ -503,7 +503,7 @@ export const en: Record<string, string> = {
   's4.el.failure.recovery.offline':
     'Showing what was already loaded. Reconnect and retry — nothing was lost.',
   's4.el.failure.recovery.server':
-    'Wait a moment and try again. If it keeps failing, it usually fixes itself within minutes.',
+    'Wait a moment and try again. If it keeps failing, try again in a few minutes.',
   's4.el.failure.recovery.not_found': 'Go back and refresh the list — the link may be outdated.',
   's4.el.failure.recovery.validation': 'Check the highlighted fields and try again.',
   's4.el.failure.recovery.unauthorized': 'Sign in again, then continue where you left off.',
