@@ -297,6 +297,8 @@ export const ar: Record<string, string> = {
   'bookmarks.broken': 'غير متاح',
   'bookmarks.broken.hint': 'حُذف هذا الهدف أو نُقل إلى المهملات. يعود من تلقاء نفسه إذا استُعيد.',
   'bookmarks.remove': 'إزالة الإشارة',
+  'bookmarks.removed': 'أُزيلت {title}.',
+  'bookmarks.removed.undo': 'تراجع',
   'bookmarks.empty': 'لا إشارات مرجعية بعد',
   'bookmarks.empty.hint': 'احفظ صفحة أو رابطا وسيظهر هنا.',
   'bookmarks.loading': 'جار تحميل الإشارات…',
