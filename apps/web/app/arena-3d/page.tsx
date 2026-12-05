@@ -42,6 +42,7 @@ import type { CardContent, CardFormat, Grade } from '@learning-hub/core/types'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useReducedMotion } from '@/lib/useReducedMotion'
+import { canvasAllowed } from '@/lib/arena-canvas'
 import {
   Badge,
   Button,
@@ -434,8 +435,9 @@ export default function Arena3DPage() {
     loadRecord()
   }, [phase, loadRecord])
 
-  // Reduced-motion users never mount the canvas; the DOM HUD carries everything.
-  const canvasEnabled = !reducedMotion
+  // Reduced-motion and e-ink readers never mount the canvas; the DOM HUD carries everything.
+  // `canvasAllowed` is the repo's one gate for both, and the promise this file's header makes.
+  const canvasEnabled = canvasAllowed(reducedMotion)
 
   // Setup-screen preview of the guardian this run will face. The server picks
   // by the same rule (guardianForRun over the run count), so what the gate
