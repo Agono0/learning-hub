@@ -8,6 +8,7 @@ import { listFriends, updateFriendSync } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { BoundedFetchError, boundedFetchText } from '@/server/bounded-fetch'
+import { parseFriendStats } from '@/server/friend-stats'
 import { gistSource } from '@/server/gist-source'
 
 interface GistFile {
@@ -45,25 +46,18 @@ async function fetchFriendStats(gistUrl: string): Promise<FriendStats> {
         : {}),
     })
     if (!res.ok) throw new Error('gist fetch failed')
-    if (source.kind === 'raw') {
-      json = parseJson(res.text)
-    } else {
-      const data = parseJson(res.text) as { files?: Record<string, GistFile> }
-      const file = Object.values(data.files ?? {}).find((f) => f?.content)
-      if (!file?.content) throw new Error('gist has no files')
-      json = parseJson(file.content)
-    }
+    // The envelope is parsed against `friendStatsSchema`, not cast to the type: it was written by
+    // another install, so a string streak or an extra key must not reach the stored row.
+    if (source.kind === 'raw') return parseFriendStats(res.text)
+    const data = parseJson(res.text) as { files?: Record<string, GistFile> }
+    const file = Object.values(data.files ?? {}).find((f) => f?.content)
+    if (!file?.content) throw new Error('gist has no files')
+    return parseFriendStats(file.content)
   } catch (err) {
     // The transport message is never echoed: it can carry the host the caller asked for.
     if (err instanceof BoundedFetchError) throw new Error('gist fetch refused')
     throw err
   }
-
-  const stats = json as FriendStats
-  if (!stats || stats.schema !== 'lh-stats/v1') {
-    throw new Error('not an lh-stats/v1 envelope')
-  }
-  return stats
 }
 
 export const POST = withRoute(async (req: Request) => {
