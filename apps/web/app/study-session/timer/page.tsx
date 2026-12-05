@@ -35,9 +35,8 @@ import { formatDate, formatTime } from '@learning-hub/core/i18n'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
-import { Button, Callout, EmptyState, PageHeader, TextField } from '@/ui'
+import { Button, Callout, EmptyState, PageHeader, Skeleton, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import '../study-session-lane-catalogs'
 
 /** The rounded glass surface the rest of the hub uses, with its dark-mode counterpart. */
 const GLASS =
@@ -83,6 +82,23 @@ export default function StudyTimerPage() {
   // Arabic-Indic digits on a screen whose every other number is Latin.
   const numerals = useStoredSetting<string>('language.numerals')
   const { t, dir } = useAppTranslator(locale)
+  /**
+   * The capture lane holds every word on this page and weighs 58 KB - more than any other lane the
+   * route touches. Importing it eagerly put the whole lane on the route's first load for a page that
+   * already waits on its own data (`sessionsQuery`) before it can draw a timer. The module is fetched
+   * on mount instead, and the page draws a skeleton rather than a raw key until it lands:
+   * `registerLaneCatalogs` bumps the catalog version, so `useAppTranslator` re-renders with words.
+   */
+  const [captureLaneReady, setCaptureLaneReady] = useState(false)
+  useEffect(() => {
+    let alive = true
+    void import('../study-session-timer-lane-catalogs').then(() => {
+      if (alive) setCaptureLaneReady(true)
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
   const qc = useQueryClient()
 
   const [work, setWork] = useState(String(DEFAULT_BREAK_SETTINGS.workMinutes))
@@ -261,6 +277,17 @@ export default function StudyTimerPage() {
     const hours = Math.round(minutes / 60)
     if (hours < 48) return t('l6.studyTimer.openFor.hours', { n: hours })
     return t('l6.studyTimer.openFor.days', { n: Math.round(hours / 24) })
+  }
+
+  if (!captureLaneReady) {
+    // Words arrive with the lane a moment later; a key is not a word, so nothing is drawn yet.
+    return (
+      <div className="mx-auto max-w-2xl space-y-4 p-4" aria-busy="true">
+        <Skeleton className="h-10 w-48" />
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-24 w-full" />
+      </div>
+    )
   }
 
   return (
