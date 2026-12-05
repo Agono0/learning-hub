@@ -146,7 +146,7 @@ export default function DashboardPage() {
   // closes rather than letting the next save land on whichever dashboard just became active
   // (#2996). The draft stays with its own dashboard and is offered when that one is reopened.
   React.useEffect(() => {
-    setCustomizing(false)
+    setEditingId(null)
   }, [layout.activeId])
 
   function move(id: string, dir: -1 | 1) {
@@ -356,42 +356,42 @@ export default function DashboardPage() {
         </Entrance>
       )}
 
-          {d.freshStart && (
-            <Entrance
-              step={ENTRANCE_SLOT.freshBanner}
-              className="panel border-indigo-400/40 bg-indigo-600/10"
-            >
-              <div className="flex items-center gap-2 text-sm font-medium text-indigo-300">
-                <Sparkles className="h-4 w-4" />
-                {c(
-                  'dash.page.freshStart',
-                  `Fresh start — ${freshDate('en-US')}. Today is a perfect day to begin again.`,
-                  { date: freshDate(cp.locale) },
-                )}
-              </div>
-            </Entrance>
-          )}
+      {d.freshStart && (
+        <Entrance
+          step={ENTRANCE_SLOT.freshBanner}
+          className="panel border-indigo-400/40 bg-indigo-600/10"
+        >
+          <div className="flex items-center gap-2 text-sm font-medium text-indigo-300">
+            <Sparkles className="h-4 w-4" />
+            {c(
+              'dash.page.freshStart',
+              `Fresh start — ${freshDate('en-US')}. Today is a perfect day to begin again.`,
+              { date: freshDate(cp.locale) },
+            )}
+          </div>
+        </Entrance>
+      )}
 
-          {nudge && (
-            <Entrance step={ENTRANCE_SLOT.nudge} className="panel">
-              <div className="flex items-center gap-2 text-sm text-neutral-600 dark:text-secondary">
-                <Sprout className="h-4 w-4 shrink-0 text-status-success-text" />
-                <span>
-                  {c('dash.page.nudge', `Fresh start: ${nudge.label}`, {
-                    label: c(`dash.fresh.${freshReason(nudge.label)}`, nudge.label),
-                  })}
-                </span>
-              </div>
-            </Entrance>
-          )}
+      {nudge && (
+        <Entrance step={ENTRANCE_SLOT.nudge} className="panel">
+          <div className="flex items-center gap-2 text-sm text-neutral-600 dark:text-secondary">
+            <Sprout className="h-4 w-4 shrink-0 text-status-success-text" />
+            <span>
+              {c('dash.page.nudge', `Fresh start: ${nudge.label}`, {
+                label: c(`dash.fresh.${freshReason(nudge.label)}`, nudge.label),
+              })}
+            </span>
+          </div>
+        </Entrance>
+      )}
 
-          {/* Learner-profile undo banner — self-gating (renders nothing without a
+      {/* Learner-profile undo banner — self-gating (renders nothing without a
               pending "lh-profile-applied" record); shown only once the page data
               has loaded, above the widget grid. Deliberately left out of the
               entrance choreography: it renders null on first render (localStorage
               is read after mount), so wrapping it would add a permanent empty div
               that shifts the space-y-5 rhythm. */}
-          <ProfileTunedBanner />
+      <ProfileTunedBanner />
 
       {system.kind === 'grid' ? (
         <>
