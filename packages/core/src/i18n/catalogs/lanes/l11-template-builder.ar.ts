@@ -45,12 +45,14 @@ export const ar: Record<string, string> = {
   'template.nav.drop.leaf': 'هذا العنصر لا يستقبل عناصر أخرى.',
   'template.nav.drop.noop': 'الصف موجود في مكانه بالفعل.',
   'template.readiness.title': 'جاهزية النشر',
-  'template.multi.count': '{count, plural, zero {لم يتم تحديد أي عنصر} one {تم تحديد عنصر واحد} two {تم تحديد عنصرين} few {تم تحديد # عناصر} many {تم تحديد # عنصرًا} other {تم تحديد # عنصر}}',
+  'template.multi.count':
+    '{count, plural, zero {لم يتم تحديد أي عنصر} one {تم تحديد عنصر واحد} two {تم تحديد عنصرين} few {تم تحديد # عناصر} many {تم تحديد # عنصرًا} other {تم تحديد # عنصر}}',
   'template.multi.hide': 'إخفاء هنا',
   'template.multi.lock': 'قفل',
   'template.multi.delete': 'حذف',
   'template.multi.hint': 'اضغط Shift أو ⌘ على صف لإضافته. كل إجراء خطوة تراجع واحدة.',
-  'template.readiness.blocked': '{count, plural, zero {لا مشكلات تمنع النشر.} one {مشكلة واحدة تمنع النشر. اختر واحدة لإصلاحها.} two {مشكلتان تمنعان النشر. اختر واحدة لإصلاحها.} few {# مشكلات تمنع النشر. اختر واحدة لإصلاحها.} many {# مشكلة تمنع النشر. اختر واحدة لإصلاحها.} other {# مشكلة تمنع النشر. اختر واحدة لإصلاحها.}}',
+  'template.readiness.blocked':
+    '{count, plural, zero {لا مشكلات تمنع النشر.} one {مشكلة واحدة تمنع النشر. اختر واحدة لإصلاحها.} two {مشكلتان تمنعان النشر. اختر واحدة لإصلاحها.} few {# مشكلات تمنع النشر. اختر واحدة لإصلاحها.} many {# مشكلة تمنع النشر. اختر واحدة لإصلاحها.} other {# مشكلة تمنع النشر. اختر واحدة لإصلاحها.}}',
   'template.add.title': 'إضافة عنصر',
   'template.add.layout': 'التخطيط',
   'template.add.content': 'المحتوى',
@@ -120,7 +122,8 @@ export const ar: Record<string, string> = {
   'template.bind.bound': 'مرتبط بـ {source}',
   'template.bind.learner': 'يرى المتعلم قيمته الخاصة.',
   'template.bind.remove': 'إلغاء الربط',
-  'template.nav.deleteBreaks': '{count, plural, zero {هذا الحذف لا يؤثر على أي ربط.} one {هذا الحذف يؤثر على ربط واحد:} two {هذا الحذف يؤثر على ربطين:} few {هذا الحذف يؤثر على # روابط:} many {هذا الحذف يؤثر على # ربطًا:} other {هذا الحذف يؤثر على # ربط:}}',
+  'template.nav.deleteBreaks':
+    '{count, plural, zero {هذا الحذف لا يؤثر على أي ربط.} one {هذا الحذف يؤثر على ربط واحد:} two {هذا الحذف يؤثر على ربطين:} few {هذا الحذف يؤثر على # روابط:} many {هذا الحذف يؤثر على # ربطًا:} other {هذا الحذف يؤثر على # ربط:}}',
   'template.nav.deleteAnyway': 'احذف على أي حال',
   'template.nav.deleteCancel': 'أبقه',
   'template.sample.label': 'بيانات تجريبية',
@@ -128,7 +131,8 @@ export const ar: Record<string, string> = {
   'template.sample.empty': 'متعلم جديد بلا بيانات',
   'template.sample.new': 'متعلم مبتدئ، ١٠ مستحقة',
   'template.sample.heavy': 'متعلم مكثّف، ٥٠٠ مستحقة',
-  'template.transfer.copied': '{count, plural, zero {لم يتم نسخ أي عنصر.} one {تم نسخ عنصر واحد.} two {تم نسخ عنصرين.} few {تم نسخ # عناصر.} many {تم نسخ # عنصرًا.} other {تم نسخ # عنصر.}}',
+  'template.transfer.copied':
+    '{count, plural, zero {لم يتم نسخ أي عنصر.} one {تم نسخ عنصر واحد.} two {تم نسخ عنصرين.} few {تم نسخ # عناصر.} many {تم نسخ # عنصرًا.} other {تم نسخ # عنصر.}}',
   'template.transfer.pasted': 'تم اللصق.',
   'template.transfer.empty': 'لا يوجد شيء للصقه بعد.',
   'template.transfer.failed': 'تعذر قراءة حافظة القوالب.',
@@ -310,7 +314,8 @@ export const ar: Record<string, string> = {
   'template.release.needs': 'يحتاج هذا التعديل إلى إصدار {level} على الأقل لأن:',
   'template.release.changes':
     '{count, plural, zero {لا تغييرات منذ الإصدار الأخير} one {تغيير واحد منذ الإصدار الأخير} two {تغييران منذ الإصدار الأخير} few {# تغييرات منذ الإصدار الأخير} many {# تغييرًا منذ الإصدار الأخير} other {# تغيير منذ الإصدار الأخير}}',
-  'template.release.more': '{count, plural, zero {ولا شيء آخر} one {وواحدة أخرى} two {واثنتان أخريان} few {و# أخرى} many {و# أخرى} other {و# أخرى}}',
+  'template.release.more':
+    '{count, plural, zero {ولا شيء آخر} one {وواحدة أخرى} two {واثنتان أخريان} few {و# أخرى} many {و# أخرى} other {و# أخرى}}',
   'template.release.close': 'إغلاق',
   'template.level.none': 'بلا',
   'template.level.patch': 'إصلاحي',

@@ -35,7 +35,10 @@ const VARIANT: Record<NonNullable<ButtonProps['variant']>, string> = {
   secondary: 'btn-secondary',
   ghost: 'btn-ghost',
   danger: 'btn-danger',
-  bare: 'inline-flex items-center gap-2 px-3 py-1.5 text-sm font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] [@media(pointer:coarse)]:min-h-11 active:scale-[0.97]',
+  // `bare` carries no family class, so the family's disabled rule never reached it: a disabled bare
+  // button kept its label colour, its pointer events and its hover. The utilities here give it the
+  // affordance the other variants get from `@layer components`.
+  bare: 'inline-flex items-center gap-2 px-3 py-1.5 text-sm font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] [@media(pointer:coarse)]:min-h-11 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed',
   // bare keeps its caller-supplied radius via className; clay spring only
 }
 

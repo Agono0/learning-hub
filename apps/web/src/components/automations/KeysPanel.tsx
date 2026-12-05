@@ -163,7 +163,7 @@ function KeySheet({
     try {
       onCreated((await l7.createKey(workspaceId, label, picked)).value)
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     }
   }
   return (

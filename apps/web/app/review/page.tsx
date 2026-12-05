@@ -14,6 +14,7 @@ import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useStoredSetting } from '@/lib/settings-store'
+import { ReviewHeatmap } from '@/components/analytics/ReviewHeatmap'
 import {
   ArrowRight,
   Battery,
@@ -118,6 +119,8 @@ import {
 } from '@/motion'
 import { motionOK, staggerDelay } from '@/lib/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { teachingCopy } from '@/components/teaching-copy'
+import { systemCopyKey } from '@learning-hub/core/teaching-systems/copy-keys'
 import './review-lane-catalogs'
 
 /** Physics contract (blueprint §3): the signature moments read tokens, never ad-hoc numbers. */
@@ -241,6 +244,8 @@ interface SessionPayload {
   earlyCount?: number
   /** Due reviews held back today by deck review limits. */
   cappedRemainder?: number
+  /** The teaching system a course session runs under (course sessions only). */
+  teaching?: { systemId: string | null; systemLabel: string | null } | null
 }
 
 /** GET /api/settings response — only the learner profile's applied knobs are read here. */
@@ -909,7 +914,7 @@ function ReviewPageInner() {
     async (card: CardRow) => {
       if (!card) return
       setIsListening(false)
-      setSpeechFeedback('Reading prompt…')
+      setSpeechFeedback(t('m1.review.speech.reading'))
       try {
         // Hands-free review reads the card aloud, so a formula must be spoken as its source and not
         // as delimiters: `$x^2$` said out loud is "dollar x caret two dollar".
@@ -918,17 +923,17 @@ function ReviewPageInner() {
 
         playChime('listen')
         setIsListening(true)
-        setSpeechFeedback('Listening for your answer…')
+        setSpeechFeedback(t('m1.review.speech.listening'))
 
         const spoken = await listenForSpeech(6000)
         setIsListening(false)
 
         if (!spoken || spoken.trim().length === 0) {
-          setSpeechFeedback('No answer heard. Tap a grade or speak.')
+          setSpeechFeedback(t('m1.review.speech.noAnswer'))
           return
         }
 
-        setSpeechFeedback(`Heard: "${spoken}". Evaluating…`)
+        setSpeechFeedback(t('m1.review.speech.heard', { spoken }))
         const expectedText = getCardVoiceAnswer(card) || 'done'
 
         const evalRes = await apiSend<{
@@ -954,10 +959,12 @@ function ReviewPageInner() {
         }
       } catch {
         setIsListening(false)
-        setSpeechFeedback('Voice recognition error. You can answer manually.')
+        setSpeechFeedback(t('m1.review.speech.error'))
       }
     },
-    [gradeMutation],
+    // Every line the loop speaks or shows comes from `t`, so the callback has to rebuild when the
+    // language does. Without it the feedback stayed in whatever language the loop started in.
+    [gradeMutation, t],
   )
 
   useEffect(() => {
@@ -1290,6 +1297,10 @@ function ReviewPageInner() {
               </div>
             )}
           </section>
+
+          {/* RH-001: the review heatmap sits under the deck picker. A streak is worth seeing
+              before a session is chosen, not after it — the component fetches its own range. */}
+          <ReviewHeatmap />
 
           {/* Advanced options live behind one disclosure so the start path is short. The summary
               always states what the session will do. Handlers and state are unchanged. */}
@@ -1696,6 +1707,20 @@ function ReviewPageInner() {
         />
       </MotionSurface>
 
+      {session.data?.course && session.data.teaching ? (
+        <p className="text-xs text-tertiary">
+          {session.data.teaching.systemId
+            ? t('tch.session.system', {
+                system: teachingCopy(
+                  t,
+                  systemCopyKey(session.data.teaching.systemId, 'label'),
+                  session.data.teaching.systemLabel ?? '',
+                ),
+              })
+            : t('tch.session.default')}
+        </p>
+      ) : null}
+
       <ReviewCapNotice remainder={session.data?.cappedRemainder} />
 
       {mode === 'commute' && (
@@ -1817,10 +1842,7 @@ function ReviewPageInner() {
                         <p className="font-semibold text-status-warning-text">
                           {t('l7.review.hypercorrection')}
                         </p>
-                        <p
-                          dir="ltr"
-                          className="text-[11px] font-normal text-secondary rtl:text-end"
-                        >
+                        <p dir="ltr" className="text-11 font-normal text-secondary rtl:text-end">
                           {t('l7.review.hypercorrection.cite')}
                         </p>
                       </div>
@@ -1895,7 +1917,7 @@ function ReviewPageInner() {
                           so Arabic "مسافة" was shaped across two fonts and the word came out with
                           a gap inside it. The hint is a word in Arabic, not a keycap. */}
                       {!keyHintsDismissed && (
-                        <kbd className="rounded border border-neutral-200 px-1.5 py-0.5 font-mono text-[11px] text-tertiary rtl:font-sans dark:border-(--hub-border)">
+                        <kbd className="rounded border border-neutral-200 px-1.5 py-0.5 font-mono text-11 text-tertiary rtl:font-sans dark:border-(--hub-border)">
                           {t('l7.review.key.space')}
                         </kbd>
                       )}

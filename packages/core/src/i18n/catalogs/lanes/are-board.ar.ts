@@ -32,6 +32,7 @@ export const ar: Record<string, string> = {
   'exam.board.title': 'لوحة الاختبارات',
   'exam.board.subtitle': 'كل اختبار في مساحة العمل هذه، مع جلساته وطابور التصحيح',
   'exam.board.failed': 'لم نستطع قراءة اللوحة. حاول مرة أخرى.',
+  'exam.items.failed': 'لم نستطع قراءة أسئلة هذا الاختبار. حاول مرة أخرى.',
   'exam.board.refused.title': 'للمعلمين فقط',
   'exam.board.refused.body': 'اللوحة واجهة للمعلمين. اطلب من معلم أو من مالك مساحة العمل فتحها.',
   'exam.board.empty.title': 'لا اختبارات هنا بعد',

@@ -8,6 +8,8 @@
  */
 import { classifyError } from '@learning-hub/core/errors'
 import { englishWhat, localizedFailureWords } from '@/lib/failure-words'
+import { localizedRecovery } from '@/lib/localized-failure'
+import type { Translator } from '@learning-hub/core/i18n'
 
 export interface LoadFailureNotice {
   /** One sentence naming what did not load. */
@@ -25,7 +27,7 @@ export interface LoadFailureNotice {
  */
 export function loadFailureNotice(
   err: unknown,
-  opts: { what: string; online?: boolean } = { what: 'this page' },
+  opts: { what: string; online?: boolean; t?: Translator['t'] } = { what: 'this page' },
 ): LoadFailureNotice {
   const online = opts.online ?? true
   const words = localizedFailureWords('load', err, opts.what, online)
@@ -38,6 +40,19 @@ export function loadFailureNotice(
     }
   }
   const classified = classifyError(err, { online })
+  // A caller that has a translator hands it over and gets the frame and the
+  // recovery in the reader's language: the two sentences that are the same for
+  // every surface, and the ones that stayed English on 25 mounts. The `what`
+  // noun is the caller's, already translated or not - see the note in
+  // failure-words.ts about raw nouns, and the PR that moves them to keys.
+  if (opts.t) {
+    return {
+      title: opts.t('s4.el.failure.loadTitle', { what: opts.what }),
+      description: localizedRecovery(err, opts.t),
+      canRetry: classified.canRetry,
+      tone: 'danger',
+    }
+  }
   return {
     title: `Couldn't load ${englishWhat(opts.what)}.`,
     description: classified.recovery,

@@ -85,4 +85,6 @@ export const ar: Record<string, string> = {
   'planShare.view.gone': 'هذا الرابط لا يفتح شيئًا. ربما سُحب.',
   'planShare.nav.shares': 'شارك الخطة',
   'planShare.nav.import': 'استورد مهام',
+  'shell.nav.tasks-import': 'استورد مهام',
+  'shell.navShort.tasks-import': 'استورد',
 }

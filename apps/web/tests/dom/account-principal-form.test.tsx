@@ -37,7 +37,12 @@ vi.mock('@/lib/transport', () => {
     apiSend: async (path: string, method: string, body?: unknown) => {
       server.calls.push({ method, path, body })
       if (server.failPatch)
-        throw new HubApiError(server.failPatch.status, 'server said no', undefined, server.failPatch.code)
+        throw new HubApiError(
+          server.failPatch.status,
+          'server said no',
+          undefined,
+          server.failPatch.code,
+        )
       return { ok: true }
     },
   }
@@ -76,9 +81,9 @@ describe('AccountPrincipalSection', () => {
 
     await waitFor(
       () =>
-        expect(
-          server.calls.some((call) => call.path.startsWith('/api/me/handle-available')),
-        ).toBe(true),
+        expect(server.calls.some((call) => call.path.startsWith('/api/me/handle-available'))).toBe(
+          true,
+        ),
       { timeout: 2000 },
     )
     const check = server.calls.find((call) => call.path.startsWith('/api/me/handle-available'))!

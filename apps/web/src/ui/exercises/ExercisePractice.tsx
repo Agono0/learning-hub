@@ -19,7 +19,13 @@ import { Badge } from '../Feedback'
 import { Button } from '../Button'
 import { Markdown } from '../Markdown'
 import { cx } from '../cx'
-import { ExerciseInput, defaultAnswer, isAnswerReady, type AnswerValue } from './inputs'
+import {
+  ExerciseInput,
+  defaultAnswer,
+  isAnswerReady,
+  toExamAnswer,
+  type AnswerValue,
+} from './inputs'
 
 export interface PracticeResponse {
   result: GradeResult
@@ -80,7 +86,7 @@ export function ExercisePractice({
     try {
       const r = await apiSend<PracticeResponse>('/api/curriculum/practice', 'POST', {
         cardId,
-        answer: value ?? defaultAnswer(exercise),
+        answer: toExamAnswer(exercise, value),
         confidence,
         timeMs: Date.now() - startedAt,
         pretest: isPretest,

@@ -55,6 +55,13 @@ export const ar: Record<string, string> = {
   'exam.disputeQueue.claim': 'خذه',
   'exam.disputeQueue.reason': 'لماذا',
   'exam.disputeQueue.decide': 'احسم',
+  'exam.disputeQueue.retry': 'أعد تحميل القائمة',
+  'exam.disputeQueue.confirmDecide': 'احسمه',
+  'exam.disputeQueue.cancelDecide': 'ليس بعد',
+  'exam.disputeQueue.confirmBody':
+    'الحسم يغلق هذا الاعتراض على المتعلم: {outcome}، والدرجة {credit}. لا يمكن التراجع عن القرار.',
+  'exam.disputeQueue.closed':
+    'هذا الاعتراض {state}. لا يمكن حسمه مرة أخرى؛ الاستئناف يفتح اعتراضًا جديدًا.',
   'exam.result.subtitle': 'أُغلقت في {date}',
   'exam.result.print': 'طباعة',
   'exam.result.expired': 'انتهى الوقت وأُغلقت الورقة. تُحتسب الإجابات المحفوظة قبل النهاية.',

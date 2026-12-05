@@ -26,11 +26,14 @@ export function gateVerdict({ results, empty }) {
       ok: false,
       reason:
         'the plan resolved to zero changed files, so nothing was verified: this run cannot pass. ' +
-        'It is skipped rather than failed - a title edit verifies the title, not the code.',
+        'It fails rather than skips, because GitHub counts a skipped required check as satisfied.',
     }
   }
   if (results.changes !== 'success') {
-    return { ok: false, reason: 'the planner did not succeed, so nothing can be trusted as skipped' }
+    return {
+      ok: false,
+      reason: 'the planner did not succeed, so nothing can be trusted as skipped',
+    }
   }
   const bad = Object.entries(results)
     .filter(([, result]) => !PASSING.has(result))

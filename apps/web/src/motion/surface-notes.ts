@@ -60,6 +60,10 @@ export const SURFACE_NOTES = {
     purpose: 'static',
     note: 'The page designer is a block editor with selection and drag; nothing moves except what the person moves.',
   },
+  'billing.invoices': {
+    purpose: 'static',
+    note: 'The billing invoice list: dense records read across rows, so a filter or a page change swaps the table in place instead of animating money.',
+  },
   'public.guest-banner': {
     purpose: 'guide attention',
     cue: 'content-in-place',
