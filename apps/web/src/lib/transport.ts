@@ -35,7 +35,6 @@ import { handleNetMessage } from './net-host'
 import { handleLanMessage } from './lan-host'
 import { recordRequest, scrubPath } from './request-timing'
 import { readThrough, type ReadResult } from './read-cache'
-import { markStartup, recordWorkerBoot } from './startup-timing'
 
 /** True inside a Tauri webview (worker RPC); false in a plain browser (HTTP). */
 export const isTauri: boolean = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
@@ -317,11 +316,6 @@ function handleWorkerMessage(worker: Worker, message: HubFromWorker): void {
       return
     switch (message.type) {
       case 'ready': {
-        // Cold-start: the database is open and the handlers are serving. The worker's own
-        // breakdown (wasm, OPFS pool, initDb) travels with the handshake; it is relative to the
-        // worker's boot, so it is kept apart from the navigation-relative marks.
-        markStartup('worker.ready')
-        if (message.timings) recordWorkerBoot(message.timings)
         if (message.persistent === false) {
           hubPersistent = false
           console.warn('[hub] storage is in-memory: data will not survive a restart')
@@ -403,22 +397,6 @@ function handleWorkerMessage(worker: Worker, message: HubFromWorker): void {
   }
 }
 
-/**
- * Cold-start: start the worker before anything asks for it.
- *
- * The worker's boot is the longest single phase of a cold start — fetch and parse of the handler
- * graph (~2 MB), then sqlite-wasm and the database open — and none of it depends on hydration. It
- * used to begin with the first component effect (FirstRunGate's setup check), i.e. after the whole
- * tree had hydrated. Starting it here, one task after this module is evaluated, overlaps it with
- * hydration instead of queueing it behind. Failures are not swallowed: the same singleton records
- * the error, and the first real call rejects with it.
- */
-if (usesHubWorker) {
-  setTimeout(() => {
-    void getWorker().catch(() => {})
-  }, 0)
-}
-
 /** Boot the hub worker once; the ready handshake gates every call. */
 function getWorker(): Promise<Worker> {
   if (workerPhase?.phase === 'ready') return Promise.resolve(workerPhase.worker)
@@ -431,7 +409,6 @@ function getWorker(): Promise<Worker> {
 
   let worker: Worker
   try {
-    markStartup('worker.start')
     worker = new Worker(HUB_WORKER_URL, { type: 'module' })
   } catch (err) {
     const error = new Error(

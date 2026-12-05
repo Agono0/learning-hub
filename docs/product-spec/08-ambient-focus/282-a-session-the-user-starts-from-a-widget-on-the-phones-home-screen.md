@@ -1,7 +1,5 @@
 # 08.282 Ambient focus: a session the user starts from a widget on the phone's home screen
 
-**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Starting a session from the app is AMB-5000, the plugin surface is `packages/core/src/plugin.ts`, and the timer is `packages/core/src/focus-timer.ts`.
 
 ### AMB-28200 A session the user starts from a widget on the phone's home screen

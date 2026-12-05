@@ -1,7 +1,5 @@
 # 09.178 Same item across devices
 
-**Status:** reachable - `packages/db/src/sync.ts` exists and the import graph reaches it; `packages/db/tests/context-variability-sync.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 37105ab by reading computeRecordNaturalKey in packages/db/src/sync.ts in full. Folder 26 owns the merge engine; these entries state what a member sees.
 
 ### COL-1810 Same deck, note or bullet across devices

@@ -7,7 +7,7 @@
  * fixed for the life of the workspace and there is no move path in release 1.
  */
 import { z } from 'zod'
-import { readWorkspaceRegion, workspaceRoleOf } from '@learning-hub/db'
+import { readWorkspaceRegion } from '@learning-hub/db'
 import {
   REGIONS,
   availableRegions,
@@ -16,22 +16,14 @@ import {
   pickerVisible,
   regionForRecord,
 } from '@learning-hub/core/regions/index'
-import { ApiError, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 export const GET = withRoute(async (req: Request) => {
-  /* The admin console's residency panel asks this, and a workspace admin is the reader it is
-     written for, so the route answers a member session - but only one that holds an admin seat.
-     The seat is proved first and the role is the gate: a member with no admin seat is refused
-     here, rather than served a panel whose numbers are not theirs. */
-  const principal = requirePrincipal(req, { allowMember: true })
+  requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
-  requireWorkspaceMember(principal, workspaceId)
-  const role = workspaceRoleOf(workspaceId, principal.actorId)
-  if (!principal.isOwner && role !== 'owner' && role !== 'admin')
-    throw new ApiError(403, 'Not allowed', undefined, 'admin_required')
   const { region, assigned } = readWorkspaceRegion(workspaceId)
   const record = regionForRecord(region)
   return Response.json({

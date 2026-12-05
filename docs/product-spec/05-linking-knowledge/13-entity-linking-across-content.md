@@ -1,7 +1,5 @@
 # 05.13 Linking pages to other content
 
-**Status:** reachable - `apps/web/app/graph/page.tsx` exists and the import graph reaches it; `packages/core/tests/tasks-mentions.test.ts` imports it; not driven in a browser.
-
 A workspace holds more than pages: cards, sources, highlights, quotes, ideas, projects, tasks and courses. This file specifies how a page links to those objects, how they link back, and what a link means when the target is not a page. KNW-001 owns the page link index, KNW-180 the link types, KNW-160 the analytics and PGS-003 the favourites and recents. This file owns the cross kind link surface.
 
 Research: `../research/anytype-inventory-01-objects-types-properties.md` (typed objects and relations between kinds), `../research/capacities-inventory-01-core-model.md` (objects, collections and their links), `../research/obsidian-inventory-01-links.md` (link forms), `../research/obsidian-inventory-07-bases.md` (queries over objects). Behavior sources only.

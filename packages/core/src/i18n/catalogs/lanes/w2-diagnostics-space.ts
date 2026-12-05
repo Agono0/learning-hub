@@ -4,8 +4,6 @@
  */
 export const en: Record<string, string> = {
   'diagnostics.space.title': 'Where the space goes',
-  'diagnostics.space.unmeasured':
-    'The space breakdown was not measured on this run, so there is nothing to show here. The rest of the page still works.',
   'diagnostics.space.file': 'Database file: {size}. Free pages inside it: {free}.',
   'diagnostics.space.shrinkNote':
     'Deleting rows frees pages inside the file but does not shrink it.',

@@ -11,16 +11,8 @@
  * `www.example.com` in prose, `e.g.` and `v1.2.3` cannot trip it. `<script>` and `<style>` bodies are
  * removed first: Next inlines hydration payloads that legitimately carry key strings (a component
  * storing a key in state and translating at render is the pattern we want), and those are not text
- * a visitor reads. Attributes are scanned, because a key in `aria-label`, `title`, `alt` or
- * `placeholder` is read out loud or shown. `data-*` attributes are NOT scanned: a data attribute is
- * a test hook, nothing reads it to a visitor, and a key in one is not a defect (measured: the four
- * `settings.*.audienceNote` keys and `a16.state.*` live only in `data-audience-note` and
- * `data-setting-sync`, with the sentence beside them translated).
- *
- * One page is exempt by name, {@link EXEMPT_PAGES}: /diagnostics/translations is a message-lint
- * report whose content IS key names, so a key there is the page doing its job. That is not the same
- * as exempting a screen that fails to translate, which is why the list is named and tested rather
- * than a pattern, and why the test fails if it grows without the test being edited too.
+ * a visitor reads. Everything else, including attributes such as aria-label, is scanned, because a
+ * key in an attribute is read out loud.
  *
  *   node scripts/check-prerender-raw-keys.mjs [dir]     default apps/web/.next-tauri
  *
@@ -71,25 +63,6 @@ function withoutScripts(html) {
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
 }
 
-/**
- * Drops `data-*` attribute values. A data attribute is a test hook, not text: a key in one is a
- * selector for a test, not something a visitor reads, and it is not a translation defect. Every
- * other attribute stays, because `aria-label`, `title`, `alt` and `placeholder` are read aloud or
- * shown. Quoted and unquoted values are both handled; React always writes double quotes.
- */
-function withoutDataAttributes(html) {
-  return html.replace(/\sdata-[A-Za-z0-9_.:-]+(?:="[^"]*"|='[^']*'|[^\s>]*)/g, ' ')
-}
-
-/**
- * Pages whose content IS key names, by path inside the scanned tree. One entry, named on purpose:
- * /diagnostics/translations lists the message-lint findings, and a finding is a key with a problem.
- * Exempting it is not exempting a screen that fails to translate. `check-prerender-raw-keys.test.mjs`
- * fails when this list grows without the test being edited in the same change, so it cannot quietly
- * become the place every failure goes.
- */
-const EXEMPT_PAGES = ['diagnostics/translations/index.html']
-
 const keys = catalogKeys()
 const pages = walk(target).filter((file) => file.endsWith('.html'))
 
@@ -102,8 +75,7 @@ if (pages.length === 0) {
 
 const hits = []
 for (const page of pages) {
-  if (EXEMPT_PAGES.includes(relative(target, page))) continue
-  const body = withoutDataAttributes(withoutScripts(readFileSync(page, 'utf8')))
+  const body = withoutScripts(readFileSync(page, 'utf8'))
   const seen = new Set()
   for (const match of body.matchAll(KEY_TOKEN)) {
     const token = match[0]

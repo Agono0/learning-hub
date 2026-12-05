@@ -17,7 +17,7 @@ export interface RatingAggregateView {
 
 export function RatingSummary({
   aggregate,
-  locale,
+  locale = 'en',
 }: {
   aggregate: RatingAggregateView | null
   locale?: string

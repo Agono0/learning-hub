@@ -345,7 +345,7 @@ export function ExamStatisticsStudio() {
   )
   if (profilesQ.isLoading) return frame(<Skeleton className="h-40" />)
   if (profilesQ.isError || !profilesQ.data) {
-    return frame(<Callout tone="warning">{t('exam.statistics.failedProfiles')}</Callout>)
+    return frame(<Callout tone="warning">{t('exam.statistics.failed')}</Callout>)
   }
   if (profiles.length === 0) {
     return frame(
@@ -379,7 +379,7 @@ export function ExamStatisticsStudio() {
         </label>
       )}
       {q.isLoading && <Skeleton className="h-40" />}
-      {q.isError && <Callout tone="warning">{t('exam.statistics.failedRead')}</Callout>}
+      {q.isError && <Callout tone="warning">{t('exam.statistics.failed')}</Callout>}
       {q.data && <ExamStatisticsView data={q.data.statistics} t={t} arabic={arabic} />}
     </div>
   )

@@ -1,7 +1,5 @@
 # 27.96 A file held in the vault
 
-**Status:** reachable - `apps/web/src/server/handlers/reading/route.ts` exists and the import graph reaches it; `apps/web/tests/reading-route-shims.test.ts` imports it; not driven in a browser.
-
 A vault holds a document, not only text. These entries say how a file is protected and what a download means.
 
 ### ENC-950 A file is encrypted like the rest of the payload

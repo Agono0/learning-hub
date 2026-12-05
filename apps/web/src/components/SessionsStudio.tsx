@@ -3,8 +3,7 @@
 /**
  * Signed-in sessions screen (PRM-353, PRM-354, PRM-356). One person's sessions, newest use first,
  * the current one marked by id, each row able to be ended or marked to stay signed in, and one
- * action to end all the others with the count shown before confirming, and a single row's revoke
- * confirmed the same way. The page states that who may end a session is a server decision.
+ * action to end all the others with the count shown before confirming.
  *
  * The app has no sign-in yet, so the screen asks which member to read as and which of their
  * sessions is this device; the API takes those ids directly. The lifetime rules live in
@@ -60,8 +59,6 @@ export function SessionsStudio() {
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
   const [confirmEndAll, setConfirmEndAll] = useState(false)
-  // One row's revoke waits for a second press, the same way the bulk action does (#2550).
-  const [confirmRevokeId, setConfirmRevokeId] = useState<string | null>(null)
   const [endedAll, setEndedAll] = useState<number | null>(null)
 
   useEffect(() => {
@@ -284,10 +281,6 @@ export function SessionsStudio() {
         </Callout>
       )}
 
-      {/* Who may end a session is a server decision; the screen says so instead of implying it
-          is open to whoever is looking at it (#2550). */}
-      <p className="text-xs text-faint">{t('sessions.authority.note')}</p>
-
       <section aria-busy={loading} className="space-y-3">
         {loading && rows.length === 0 ? (
           <Skeleton className="h-24 w-full" />
@@ -373,31 +366,11 @@ export function SessionsStudio() {
                       <Button
                         variant="ghost"
                         disabled={!canEnd(row) || busy !== null}
-                        onClick={() => setConfirmRevokeId(row.id)}
-                        aria-expanded={confirmRevokeId === row.id}
+                        onClick={() => void endOne(row)}
                       >
                         {t('sessions.end.action')}
                       </Button>
                     </div>
-                    {confirmRevokeId === row.id && (
-                      <Callout tone="warning" title={t('sessions.end.confirmTitle')} className="mt-3">
-                        <p>{t('sessions.end.confirm', { device: row.deviceLabel })}</p>
-                        <div className="mt-2 flex gap-2">
-                          <Button
-                            onClick={() => {
-                              setConfirmRevokeId(null)
-                              void endOne(row)
-                            }}
-                            disabled={busy !== null}
-                          >
-                            {t('sessions.end.confirmAction')}
-                          </Button>
-                          <Button variant="ghost" onClick={() => setConfirmRevokeId(null)}>
-                            {t('sessions.end.cancel')}
-                          </Button>
-                        </div>
-                      </Callout>
-                    )}
                   </li>
                 )
               })}

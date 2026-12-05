@@ -1,7 +1,5 @@
 # 02.18 Page and paragraph details (full template entries)
 
-**Status:** reachable - `apps/web/app/notes/page.tsx` exists and the import graph reaches it; `packages/core/tests/designer-code.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/notion-inventory-02-blocks.md` (page concepts, verified where cited), `../research/obsidian-inventory-11-editing-syntax.md` (code fence and syntax details, verified where cited).
 
 These entries cover paragraph-level editing, page chrome (title, icon, cover), page creation, sub-page blocks, page display settings and code block editing.

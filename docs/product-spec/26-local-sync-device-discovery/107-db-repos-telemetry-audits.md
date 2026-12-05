@@ -1,7 +1,5 @@
 # Database repositories: cognitive telemetry, trials, context, feedback, difficulty audit
 
-**Status:** reachable - `packages/db/src/repos/cognitive-telemetry.ts` exists and the import graph reaches it; `packages/db/tests/delayed-feedback.test.ts` imports it; not driven in a browser.
-
 Grounded in `packages/db/src/repos/{cognitive-telemetry,cognitive-trials,context-variability,delayed-feedback,difficulty-audit}.ts` (headers and interfaces read this session).
 
 ### DISC-414 Cognitive load telemetry event store

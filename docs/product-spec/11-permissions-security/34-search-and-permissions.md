@@ -1,7 +1,5 @@
 # 11.34 Search inside a permission boundary
 
-**Status:** reachable - `packages/core/src/permissions/index.ts` exists and the import graph reaches it; `packages/core/tests/search-snippet.test.ts` imports it; not driven in a browser.
-
 Search is where a permission bug becomes visible as a leaked title. These entries set what the search layer may return, count and suggest.
 
 ### PRM-380 A result exists only if the actor may read it

@@ -1,7 +1,5 @@
 # 16.74 PWA shell and offline page
 
-**Status:** reachable - `apps/web/public/sw.js` exists and the import graph reaches it; `packages/core/tests/sw-update.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the installed web app: offline page, manifest, update flow and offline responses, grounded in `apps/web/public/sw.js`, `apps/web/public/offline.html`, `apps/web/public/manifest.webmanifest` and `apps/web/src/platform/pwa.ts` (all read). Core accessibility is 16.1.
 
 ### PWS-001 Offline page accessibility

@@ -1,7 +1,5 @@
 # 05.42 Note resurfacing and review
 
-**Status:** reachable - `packages/core/src/i18n/catalogs/lanes/a4-knowledge-links.ts` exists and the import graph reaches it; `packages/core/tests/resurface-filter.test.ts` imports it; not driven in a browser.
-
 Gently bring older notes back. This is for notes, not cards: card scheduling is lane 06. Nothing here changes a note.
 
 Research: `../research/capacities-inventory-04-ai.md`, `../research/gap2b-obsidian-anki-recovery.md` (review habits), `../research/audit-learning-ink.md` (spacing). Behavior sources only.

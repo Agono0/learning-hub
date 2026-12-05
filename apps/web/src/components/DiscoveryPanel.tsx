@@ -23,7 +23,6 @@ import type {
 } from '@learning-hub/core'
 import { Radar } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, Toggle } from '@/ui'
-import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useStoredSetting } from '@/lib/settings-store'
 import { getDeviceIdentity } from '@/lib/device'
 import { openNativeDiscovery, type NativeDiscovery } from '@/lib/discovery-bridge'
@@ -97,14 +96,11 @@ export function DiscoveryPanel({
   const [serving, setServing] = useState<StartedSession | null>(() => session?.session ?? null)
   const [sessionFailed, setSessionFailed] = useState(false)
   const [native, setNative] = useState<DiscoveryController | null>(null)
-  const [bridgeError, setBridgeError] = useState<unknown>(null)
-  const [bridgeAttempt, setBridgeAttempt] = useState(0)
 
   // The shell owns the socket; when it is there, this panel is its surface. Off the desktop build
   // there is no bridge, and the notice below is the whole truth about that.
   useEffect(() => {
     if (discovery) return
-    setBridgeError(null)
     let opened: NativeDiscovery | null = null
     let cancelled = false
     const identity = getDeviceIdentity()
@@ -128,15 +124,12 @@ export function DiscoveryPanel({
         opened = bridge
         setNative(bridge.controller)
       })
-      .catch((e) => {
-        setBridgeError(e)
-        setNative(null)
-      })
+      .catch(() => setNative(null))
     return () => {
       cancelled = true
       if (opened) void opened.close()
     }
-  }, [discovery, bridgeAttempt])
+  }, [discovery])
 
   const live = discovery ?? native ?? undefined
 
@@ -210,15 +203,7 @@ export function DiscoveryPanel({
       </div>
 
       {!live ? (
-        bridgeError ? (
-          <LocalizedLoadFailure
-            error={bridgeError}
-            what={t('devices.discovery.title')}
-            onRetry={() => setBridgeAttempt((n) => n + 1)}
-          />
-        ) : (
-          <Callout tone="neutral">{t('devices.discovery.unavailable')}</Callout>
-        )
+        <Callout tone="neutral">{t('devices.discovery.unavailable')}</Callout>
       ) : (
         <>
           <div className="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5 backdrop-blur dark:border-(--hub-border) dark:bg-(--hub-panel)/40">

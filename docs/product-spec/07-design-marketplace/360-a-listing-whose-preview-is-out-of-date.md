@@ -1,7 +1,5 @@
 # 07.360 Design marketplace: a listing whose preview is out of date
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A preview a reader looks at is MKT-35000, an update a publisher pushes is MKT-31900, and listing data lives in `packages/db/src/repos/canvas.ts`.
 
 ### MKT-36000 A listing whose preview is out of date

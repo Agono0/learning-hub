@@ -1,7 +1,5 @@
 # 17.16 Attachments and files on captured items
 
-**Status:** reachable - `packages/core/src/ingest.ts` exists and the import graph reaches it; `packages/core/tests/ingest.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover files that arrive with a capture or attach to it later: what types are allowed, how they are stored, how they are previewed, downloaded and deleted. Image handling inside a page is 17.9 (CNV-003) and the capture size policy is 17.6 (CAP-012). Verified anchor: `attachments` is an existing table with filename, mime type, byte size and extracted text, used by the observation store and by capture, so storage exists and the policy around it does not. Research: `research/gap5-templates-clipping-capture-v2.md` (verified), `research/evernote-inventory-01-notes.md` (verified).
 
 ### CAA-001 Which file types an item can carry

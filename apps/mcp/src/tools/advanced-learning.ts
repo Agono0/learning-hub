@@ -14,6 +14,10 @@
 import { z } from 'zod'
 import { json, tool, type RegisteredTool } from '../tool-kit'
 import {
+  CANONICAL_SKILLS,
+  executeSkillSimulation,
+  auditCodeAgainstAgentsRules,
+  type SkillDefinition,
   calculateEbbinghausSavings,
   predictRetentionAtDays,
   calibrateFSRSStability,
@@ -31,6 +35,22 @@ import {
   getStandardThresholdConcepts,
   evaluateLiminalTrajectory,
   bridgeThresholdToCurriculum,
+  ZpdEvaluationInputSchema,
+  ZpdPromptInputSchema,
+  calculateZpdMetrics,
+  listZpdScenarios,
+  getZpdScenarioById,
+  getGraduatedPromptAtTier,
+  generateFSRSZpdDeck,
+  getCanonicalPFScenarios,
+  getPFScenarioById,
+  calculatePFMetrics,
+  evaluateStudentRepresentation,
+  generatePFFSRSCards,
+  getCanonicalConcepTestSuites,
+  getConcepTestSuiteById,
+  calculatePIMetrics,
+  generatePIFSRSCards,
   getCanonicalInquiryLabs,
   getInquiryLabById,
   runInquiryTrial,
@@ -38,12 +58,46 @@ import {
   describeInquirySettingViolation,
   calculateInquiryMetrics,
   generateInquiryFSRSCards,
+  CANONICAL_TEXT_PASSAGES,
+  classifyICAPEngagement,
+  evaluateReciprocalSession,
+  generatePeerDialogicTurn,
+  generateReciprocalFSRSDeck,
+  type DialogueTurn,
+  CANONICAL_SCIENTIFIC_DEBATES,
+  evaluateCERArgument,
+  generateAdversarialCounterArgument,
+  generateCERFSRSDeck,
+  type CERArgumentSubmission,
+  CERArgumentSubmissionSchema,
+  CANONICAL_MACROCONTEXT_CASES,
+  evaluateAnchoredSolution,
+  simulateAnchoredSensitivity,
+  generateAnchoredFSRSDeck,
+  type LearnerSolutionSubmission,
+  LearnerSolutionSubmissionSchema,
+  CANONICAL_CONTRASTING_SETS,
+  evaluateContrastingAttempt,
+  generateContrastingFSRSDeck,
+  type InventedMetricSubmission,
+  InventedMetricSubmissionSchema,
   CANONICAL_COLLABORATIVE_SCENARIOS,
   evaluateCollaborativeDiscourse,
   generateCollaborativePeerTurn,
   generateCollaborativeFSRSDeck,
   type DiscourseSubmission,
   DiscourseSubmissionSchema,
+  CANONICAL_SYSTEM_DYNAMICS_SCENARIOS,
+  evaluateLearnerModel,
+  generateSystemDynamicsFSRSDeck,
+  runEulerSimulation,
+  type LearnerModelHypothesis,
+  listGedankenScenarios,
+  perturbExtremeCase,
+  simulateMentalAnimation,
+  evaluateInquirySession,
+  generateModelInquiryFsrsDeck,
+  InquirySessionInputSchema,
   getCanonicalKnowledgeSpaces,
   initializeMarkovianSession,
   updateBeliefPosterior,
@@ -52,88 +106,12 @@ import {
   generateKSTCalibratedDeck,
   auditCurriculumStructure,
   AdaptiveAssessmentSessionSchema,
-} from '@learning-hub/core'
-import {
-  CANONICAL_SCIENTIFIC_DEBATES,
-  evaluateCERArgument,
-  generateAdversarialCounterArgument,
-  generateCERFSRSDeck,
-  type CERArgumentSubmission,
-  CERArgumentSubmissionSchema,
-} from '@learning-hub/core/argumentation'
-import {
   listMicroWorldScenarios,
   simulateMicroWorldStep,
   evaluateCPSSession,
   generateCPSFSRSDeck,
   MicroWorldStateSchema,
-} from '@learning-hub/core/complex-problem-solving'
-import {
-  CANONICAL_TEXT_PASSAGES,
-  classifyICAPEngagement,
-  evaluateReciprocalSession,
-  generatePeerDialogicTurn,
-  generateReciprocalFSRSDeck,
-  type DialogueTurn,
-} from '@learning-hub/core/reciprocal-teaching'
-import {
-  CANONICAL_SKILLS,
-  executeSkillSimulation,
-  auditCodeAgainstAgentsRules,
-  type SkillDefinition,
-} from '@learning-hub/core/skills'
-import {
-  CANONICAL_SYSTEM_DYNAMICS_SCENARIOS,
-  evaluateLearnerModel,
-  generateSystemDynamicsFSRSDeck,
-  runEulerSimulation,
-  type LearnerModelHypothesis,
-} from '@learning-hub/core/system-dynamics'
-import {
-  CANONICAL_MACROCONTEXT_CASES,
-  evaluateAnchoredSolution,
-  simulateAnchoredSensitivity,
-  generateAnchoredFSRSDeck,
-  type LearnerSolutionSubmission,
-  LearnerSolutionSubmissionSchema,
-} from '@learning-hub/core/anchored'
-import {
-  CANONICAL_CONTRASTING_SETS,
-  evaluateContrastingAttempt,
-  generateContrastingFSRSDeck,
-  type InventedMetricSubmission,
-  InventedMetricSubmissionSchema,
-} from '@learning-hub/core/contrasting'
-import {
-  ZpdEvaluationInputSchema,
-  ZpdPromptInputSchema,
-  calculateZpdMetrics,
-  listZpdScenarios,
-  getZpdScenarioById,
-  getGraduatedPromptAtTier,
-  generateFSRSZpdDeck,
-} from '@learning-hub/core/dynamic-assessment'
-import {
-  listGedankenScenarios,
-  perturbExtremeCase,
-  simulateMentalAnimation,
-  evaluateInquirySession,
-  generateModelInquiryFsrsDeck,
-  InquirySessionInputSchema,
-} from '@learning-hub/core/model-inquiry'
-import {
-  getCanonicalConcepTestSuites,
-  getConcepTestSuiteById,
-  calculatePIMetrics,
-  generatePIFSRSCards,
-} from '@learning-hub/core/peer-instruction'
-import {
-  getCanonicalPFScenarios,
-  getPFScenarioById,
-  calculatePFMetrics,
-  evaluateStudentRepresentation,
-  generatePFFSRSCards,
-} from '@learning-hub/core/productive-failure'
+} from '@learning-hub/core'
 
 export const advancedLearningTools: RegisteredTool[] = [
   // ── 1. Agent Skills (Matt Pocock framework) ──

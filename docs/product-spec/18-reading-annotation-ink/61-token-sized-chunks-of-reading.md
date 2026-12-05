@@ -1,7 +1,5 @@
 # 18.61 Chunked reading and breaks
 
-**Status:** reachable - `packages/core/src/chunks/done.ts` exists and the import graph reaches it; `packages/core/tests/chunks-done.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover splitting long readings into chunks with progress and rest. Core reading is 18.4.
 
 ### TKN-001 Split a long reading into parts

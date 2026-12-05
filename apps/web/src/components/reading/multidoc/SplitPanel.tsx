@@ -56,7 +56,6 @@ export function SplitPanel({
   const leftText = useDocumentText(doc.split.left?.documentId ?? null)
   const rightText = useDocumentText(doc.split.right?.documentId ?? null)
   const textOf = (side: 'left' | 'right') => (side === 'left' ? leftText.text : rightText.text)
-  const stateOf = (side: 'left' | 'right') => (side === 'left' ? leftText : rightText)
 
   useEffect(() => {
     const query = window.matchMedia(NARROW)
@@ -167,16 +166,11 @@ export function SplitPanel({
         >
           {source === undefined ? (
             <span className="text-tertiary">{t('l6m.split.paneEmpty')}</span>
-          ) : stateOf(side).error ? (
-            <span className="flex flex-col items-start gap-2 text-status-warning-text" role="alert">
-              {t('l6m.split.textFailed')}
-              <Button size="sm" variant="ghost" onClick={stateOf(side).retry}>
-                {t('l6m.split.retry')}
-              </Button>
-            </span>
           ) : textOf(side) === '' ? (
             <span className="text-tertiary">
-              {stateOf(side).loading ? t('l6m.split.loading') : t('l6m.split.noText')}
+              {(side === 'left' ? leftText.loading : rightText.loading)
+                ? t('l6m.split.loading')
+                : t('l6m.split.noText')}
             </span>
           ) : (
             textOf(side)

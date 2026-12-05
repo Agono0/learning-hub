@@ -7,13 +7,6 @@
  * property with itself and iterates empty, so the page mounts and its structure can be photographed.
  *
  * Use it to judge layout, never to call a page correct: a value from here is a placeholder.
- *
- * READS answer with the placeholder. WRITES do not: a send, upload or raw-tunnel write is recorded
- * (method, path, body, in `globalThis.__sweepServer.calls()`) and then REFUSED with a 501 HubApiError.
- * A write that came back as a placeholder was indistinguishable from a write that worked, so a proof
- * could be green with the page having done nothing. A refusal is something the page has to handle,
- * and the recorded request is the only thing a run against this stub can claim: "the page sent
- * <method> <path> with <body>". Never "it saved".
  */
 const anyValue: any = new Proxy(function () {}, {
   get(_t, prop) {
@@ -97,40 +90,21 @@ export async function apiGetWithCache<T>(
   return anyValue as T
 }
 
-interface LenientCall {
-  method: string
-  path: string
-  body: unknown
-  status: number
-}
-const lenientCalls: LenientCall[] = []
-;(globalThis as { __sweepServer?: unknown }).__sweepServer = {
-  calls: () => lenientCalls,
-  reset: () => {
-    lenientCalls.length = 0
-  },
-}
-
-function refuseWrite(method: string, path: string, body: unknown): never {
-  lenientCalls.push({ method, path: path.split('?')[0] ?? path, body, status: 501 })
-  throw new HubApiError(501, 'lenient transport: writes are recorded, not held')
-}
-
-export async function apiSend<T>(path: string, method: string, body?: unknown): Promise<T> {
-  return refuseWrite(method.toUpperCase(), path, body)
+export async function apiSend<T>(_path: string, _method: string, _body?: unknown): Promise<T> {
+  return anyValue as T
 }
 
 export async function apiSendWithProgress<T>(
-  path: string,
-  method: string,
-  body?: unknown,
+  _path: string,
+  _method: string,
+  _body?: unknown,
   _onProgress?: (loaded: number, total: number) => void,
 ): Promise<T> {
-  return refuseWrite(method.toUpperCase(), path, body)
+  return anyValue as T
 }
 
-export async function apiUpload<T>(path: string, _body?: unknown): Promise<T> {
-  return refuseWrite('POST', path, '[upload]')
+export async function apiUpload<T>(_path: string, _body?: unknown): Promise<T> {
+  return anyValue as T
 }
 
 export async function apiStream(
@@ -143,8 +117,6 @@ export async function apiDownload(_path: string, _body?: unknown): Promise<Blob>
   return anyValue as Blob
 }
 
-export async function hubFetch(path: string, init?: unknown): Promise<HubTunnelResponse> {
-  const method = String((init as { method?: string } | undefined)?.method ?? 'GET').toUpperCase()
-  if (method !== 'GET') return refuseWrite(method, path, (init as { body?: unknown })?.body)
+export async function hubFetch(_path: string, _init?: unknown): Promise<HubTunnelResponse> {
   return anyValue as HubTunnelResponse
 }

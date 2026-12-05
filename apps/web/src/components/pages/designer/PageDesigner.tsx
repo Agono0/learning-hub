@@ -74,8 +74,7 @@ import { keepInView, useBlockArrows } from './use-block-arrows'
 import { useAddBlockShortcut } from './use-add-block-shortcut'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../pages-lane-catalogs'
-import { loadFailureText, writeFailureText } from '@/lib/write-failure'
-import { useActivePagesWorkspace } from '@/lib/use-active-pages-workspace'
+import { writeFailureText } from '@/lib/write-failure'
 
 const btn = 'min-h-9 rounded-lg border border-neutral-300 px-2 py-1 text-sm dark:border-neutral-600'
 const DEFAULT_WIDTH = 720
@@ -100,7 +99,7 @@ function kindChoices(t: (key: string) => string): DesignerKindChoice[] {
 export function PageDesigner() {
   const locale = useStoredSetting<string>('language.locale') ?? 'en'
   const { t, dir } = useAppTranslator(locale)
-  const { workspaceId, setWorkspaceId } = useActivePagesWorkspace()
+  const [workspaceId, setWorkspaceId] = useState('')
   const [pages, setPages] = useState<Page[]>([])
   const [pageId, setPageId] = useState('')
   const [page, setPage] = useState<Page | null>(null)
@@ -120,8 +119,7 @@ export function PageDesigner() {
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
-    const fromUrl = q.get('workspaceId')
-    if (fromUrl) setWorkspaceId(fromUrl)
+    setWorkspaceId(q.get('workspaceId') || localStorage.getItem('pages-active-workspace') || '')
     setPageId(q.get('pageId') ?? '')
   }, [])
 
@@ -133,7 +131,7 @@ export function PageDesigner() {
         setPages(live)
         setPageId((current) => current || (live[0]?.id ?? ''))
       })
-      .catch((e) => setError(loadFailureText(e, 'the page')))
+      .catch((e) => setError(writeFailureText(e, 'that design change')))
   }, [workspaceId])
 
   useEffect(() => {
@@ -151,7 +149,7 @@ export function PageDesigner() {
         setBlocks(tree)
         setLoaded(true)
       })
-      .catch((e) => alive && setError(loadFailureText(e, 'the page')))
+      .catch((e) => alive && setError(writeFailureText(e, 'that design change')))
     return () => {
       alive = false
     }

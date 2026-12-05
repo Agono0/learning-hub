@@ -46,17 +46,12 @@ import { Badge, Callout } from '@/ui/Feedback'
 import { TextArea, TextField } from '@/ui/Field'
 import { Panel } from '@/ui/Panel'
 
-import { useAppTranslator } from '@/lib/use-app-translator'
-import './capture-lane-catalogs'
 const SCHEMA: SchemaShape = {
   properties: ['title', 'author', 'topic'],
   renames: { writer: 'author' },
 }
 
 export function TemplateStructurePanel() {
-  const { t } = useAppTranslator()
-  const k = (key: string, values?: Record<string, string | number>) =>
-    t(`capture.i18n.structure.${key}`, values)
   const [body, setBody] = useState('# {{title}}\n\nBy {{writer}}\n\n{{pages}}')
   const [markedAt, setMarkedAt] = useState<number | null>(null)
   const [blocks, setBlocks] = useState<DynamicBlock[]>([
@@ -89,37 +84,39 @@ export function TemplateStructurePanel() {
   const live = chooseLiveBlock(explicitLive)
 
   return (
-    <Panel title={k('title')} actions={<Wrench className="h-4 w-4 text-indigo-400" />}>
+    <Panel title="Template structure" actions={<Wrench className="h-4 w-4 text-indigo-400" />}>
       <div className="space-y-3">
         <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
-          <p className="text-sm font-medium">{k('schema')}</p>
+          <p className="text-sm font-medium">Schema</p>
           <TextArea
-            label={k('body')}
+            label="Template body"
             value={body}
             onChange={(e) => setBody(e.target.value)}
             rows={3}
           />
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={blocked.blocked ? 'danger' : 'success'}>
-              {blocked.blocked ? k('broken', { count: blocked.missing.length }) : k('matches')}
+              {blocked.blocked ? `${blocked.missing.length} broken` : 'matches the schema'}
             </Badge>
             <Button
               variant="secondary"
               onClick={() => {
                 setMarkedAt(Date.now())
-                setStatus(markedWithin(0) ? k('markedNow') : k('markedLate'))
+                setStatus(
+                  markedWithin(0)
+                    ? 'The template was marked the moment the schema changed.'
+                    : 'The mark arrived late.',
+                )
               }}
             >
-              {k('simulate')}
+              Simulate a schema change
             </Button>
           </div>
           {blocked.blocked && (
             <Callout tone="warning">
-              {k('blocked', { list: blocked.missing.join(', ') })}
+              Missing: {blocked.missing.join(', ')}. The template is blocked, not applied in part.
               {breakage.remapped.length > 0
-                ? k('remapped', {
-                    list: breakage.remapped.map((r) => `${r.from} → ${r.to}`).join(', '),
-                  })
+                ? ` Renamed and remapped: ${breakage.remapped.map((r) => `${r.from} → ${r.to}`).join(', ')}.`
                 : ''}
             </Callout>
           )}
@@ -132,47 +129,47 @@ export function TemplateStructurePanel() {
                 setBody(fixed.body)
                 setStatus(
                   fixed.keptPrevious
-                    ? k('removedKept', { property, count: PREVIOUS_VERSION_DAYS })
-                    : k('removed', { property }),
+                    ? `Removed ${property} from the body; the previous version is kept for ${PREVIOUS_VERSION_DAYS} days.`
+                    : `Removed ${property}.`,
                 )
               }}
             >
-              {k('remove', { name: `{{${property}}}` })}
+              Remove {'{{'}
+              {property}
+              {'}}'} in one click
             </Button>
           ))}
           {previous !== null && (
             <p className="text-xs text-tertiary">
               {previous.kept
-                ? k('prevKept', { date: new Date(previous.expiresAt).toISOString().slice(0, 10) })
-                : k('prevExpired')}
+                ? `The previous version is kept until ${new Date(previous.expiresAt).toISOString().slice(0, 10)}.`
+                : 'The previous version has expired.'}
             </p>
           )}
         </div>
 
         <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
-          <p className="text-sm font-medium">{k('dynamic')}</p>
+          <p className="text-sm font-medium">Dynamic blocks</p>
           <ul className="space-y-1 text-sm">
             {blocks.map((block, index) => {
               const failed = failedLiveBlock(block)
               return (
                 <li key={`${block.query}-${index}`} className="flex flex-wrap items-center gap-2">
-                  <Badge tone={block.mode === 'live' ? 'warning' : 'neutral'}>
-                    {block.mode === 'live' ? k('modeLive') : k('modeOnce')}
-                  </Badge>
+                  <Badge tone={block.mode === 'live' ? 'warning' : 'neutral'}>{block.mode}</Badge>
                   <span className="flex-1">{block.query}</span>
                   {failed.stale && block.mode === 'live' && (
                     <span className="text-xs text-tertiary">
-                      {failed.shows === '' ? k('noLast') : k('lastStale', { result: failed.shows })}
+                      {failed.shows === '' ? 'no last result' : `last: ${failed.shows} (stale)`}
                     </span>
                   )}
                   <Button
                     variant="ghost"
                     onClick={() => {
                       const snapshot = exportSnapshot(block)
-                      setStatus(k('snapshotDone', { text: snapshot.text }))
+                      setStatus(`Exported as a static snapshot: "${snapshot.text}" with a note.`)
                     }}
                   >
-                    {k('snapshot')}
+                    Snapshot
                   </Button>
                 </li>
               )
@@ -180,7 +177,7 @@ export function TemplateStructurePanel() {
           </ul>
           <div className="flex flex-wrap items-end gap-2">
             <TextField
-              label={k('newQuery')}
+              label="New block query"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -190,7 +187,7 @@ export function TemplateStructurePanel() {
                 checked={explicitLive}
                 onChange={(e) => setExplicitLive(e.target.checked)}
               />
-              {k('makeLive')}
+              Make it live (labelled)
             </label>
             <Button
               variant="secondary"
@@ -198,30 +195,34 @@ export function TemplateStructurePanel() {
                 if (explicitLive) {
                   const created = liveBlock(query)
                   setBlocks((prev) => [...prev, created.block])
-                  setStatus(k('liveStored'))
+                  setStatus('A live block stores the query and not the results.')
                 } else {
                   setBlocks((prev) => [
                     ...prev,
                     { query, mode: live.mode, lastResult: 'expanded once' },
                   ])
-                  setStatus(k('expandedOnce'))
+                  setStatus('Expanded once: the block will not re-evaluate on open.')
                 }
               }}
             >
-              {k('add')}
+              Add block
             </Button>
           </div>
           <p className="text-xs text-tertiary">
-            {live.labelled ? k('liveLabelled') : k('expandDefault')}{' '}
-            {existingItemsUnchanged().changed === false ? k('unchanged') : ''}
+            {live.labelled
+              ? 'A live block is labelled in the editor.'
+              : 'Expand once is the default.'}{' '}
+            {existingItemsUnchanged().changed === false
+              ? 'Changing a block never reaches items already created.'
+              : ''}
           </p>
         </div>
 
         <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
-          <p className="text-sm font-medium">{k('defaults')}</p>
+          <p className="text-sm font-medium">Defaults</p>
           <div className="flex flex-wrap items-end gap-2">
             <TextField
-              label={k('titleLabel')}
+              label="Title"
               value={values.title ?? ''}
               onChange={(e) => setValues({ ...values, title: e.target.value })}
             />
@@ -231,36 +232,39 @@ export function TemplateStructurePanel() {
                 setValues(appliedDefaults.values)
                 setStatus(
                   appliedDefaults.applied.length === 0
-                    ? k('noDefault')
-                    : k('applied', { list: appliedDefaults.applied.join(', ') }),
+                    ? 'Nothing was empty, so no default applied.'
+                    : `Applied: ${appliedDefaults.applied.join(', ')}. A value you typed always wins.`,
                 )
               }}
             >
-              {k('applyDefaults')}
+              Apply defaults to a new row
             </Button>
           </div>
           <p className="text-xs text-tertiary">
-            {k('impact', { future: impact.futureRowsPerWeek, existing: impact.existingRows })}{' '}
-            {defaultsOnUpdate() === false ? k('noFill') : ''}
+            Changing a default affects {impact.futureRowsPerWeek} future rows a week and{' '}
+            {impact.existingRows} existing rows.{' '}
+            {defaultsOnUpdate() === false ? 'A default never fills a gap on an update.' : ''}
           </p>
           <Button
             variant="ghost"
             onClick={() =>
               setStatus(
                 bulk.count === 0
-                  ? k('bulkNone')
-                  : k('bulkSome', {
-                      count: bulk.count,
-                      list: bulk.preview
-                        .map((p) => `${p.id}.${p.property} ${p.from || k('empty')} → ${p.to}`)
-                        .join(', '),
-                    }),
+                  ? 'No existing row is empty, so a bulk apply would change nothing.'
+                  : `A bulk apply would change ${bulk.count} row(s): ${bulk.preview
+                      .map((p) => `${p.id}.${p.property} ${p.from || '(empty)'} → ${p.to}`)
+                      .join(', ')}.`,
               )
             }
           >
-            {k('bulkPreview')}
+            Preview a bulk apply
           </Button>
-          {orphan.cleared && <Callout tone="warning">{k('orphan')}</Callout>}
+          {orphan.cleared && (
+            <Callout tone="warning">
+              The default for {orphan.value === '' ? 'topic' : 'topic'} points at an option that no
+              longer exists, so it is cleared before the next row is created.
+            </Callout>
+          )}
         </div>
 
         {status !== null && <Callout tone="neutral">{status}</Callout>}

@@ -1,7 +1,5 @@
 # 15.16 Billing contact and tax details
 
-**Status:** reachable - `apps/web/src/components/BillingTaxPanel.tsx` exists and the import graph reaches it; `packages/core/tests/billing-contacts.test.ts` imports it; not driven in a browser.
-
 Header: repo read at branch head `9e62f2cc` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the administrative side of billing that is not the invoice's content: who is the billing contact, where invoices go, and what tax details an invoice carries. Invoice lines and the app/provider number agreement are `07-billing-hygiene-and-support.md` (BIL-001); currency and billing timezone are BIL-003; a failed payment is BIL-004; the plan rules are `02-entitlements-and-plan-limits.md`.
 
 Read in the tree before writing:

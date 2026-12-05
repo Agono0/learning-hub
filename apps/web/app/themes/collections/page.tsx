@@ -12,7 +12,6 @@ import React, { Suspense, useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 
 import { CollectionPanel, type CollectionRowView } from '@/components/themes/CollectionPanel'
-import { Button } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { buildCollectionBody, type OwnerKind } from '@/lib/collection-draft'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -73,7 +72,7 @@ function Collections() {
     } catch (error) {
       setNotice(
         t.t('l9.collections.create.refused', {
-          reason: writeFailureText(error, 'failure.what.change'),
+          reason: writeFailureText(error, 'that change'),
         }),
       )
     } finally {
@@ -127,9 +126,13 @@ function Collections() {
                 value={themeIds}
               />
             </label>
-            <Button disabled={draft === null || creating} loading={creating} type="submit">
+            <button
+              className="rounded bg-black px-3 py-1 text-sm text-white disabled:opacity-50"
+              disabled={draft === null || creating}
+              type="submit"
+            >
               {t.t('l9.collections.create.submit')}
-            </Button>
+            </button>
           </form>
           <CollectionPanel
             collections={collections}

@@ -21,7 +21,6 @@ import { Panel } from './Panel'
 import { ProgressBar } from './Progress'
 import { Activity, Compass, Layers, Network, Sparkles } from 'lucide-react'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s57-hud-keys'
 
 const REASON_KEYS: Record<AdaptiveAssessmentSession['terminationReason'], string> = {
   in_progress: 's57.knowledgespacehud.03',

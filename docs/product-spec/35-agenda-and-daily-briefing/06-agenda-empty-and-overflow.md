@@ -1,7 +1,5 @@
 # 35-06 Agenda empty and overflow states
 
-**Status:** reachable - `apps/web/app/page.tsx` exists and the import graph reaches it; `packages/core/tests/agenda.test.ts` imports it; not driven in a browser.
-
 ### AGD-110 Empty agenda means done, and the screen says so
 
 - **Parent / sub-features:** Parent: area 35. Children: none.

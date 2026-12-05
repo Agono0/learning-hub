@@ -15,7 +15,6 @@
  */
 export const APP_SHELL_LANES = [
   'a11-weakness-radar',
-  'c1-capture-intake',
   'interference-page',
   'l3-designer-settings',
   'l3-page-designer-layout',

@@ -1,7 +1,5 @@
 # 03.03 Views, filters, sorts and groups
 
-**Status:** reachable - `apps/web/app/boards/page.tsx` exists and the import graph reaches it; `packages/core/tests/ics-parse.test.ts` imports it; not driven in a browser.
-
 Layouts: table (grid), board, list, gallery, calendar, timeline, chart, feed, and form (input only). All read the same database through the query engine (DBS-003). Research labels refer to `../research/appflowy-inventory-02-databases-views.md` and the board and calendar delta chunks (03 and 04). Those chunks flag that some board and calendar details come from older or work-in-progress pages, so they are not treated here as current facts about any product. Our own acceptance criteria are requirements.
 
 ## Common view features

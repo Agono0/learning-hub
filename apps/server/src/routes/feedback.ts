@@ -22,7 +22,7 @@ import {
   SHUTE_GUIDELINES,
   suggestFeedbackTiming,
   TARGET_LEVEL_MIX,
-} from '@learning-hub/core/feedback-studio'
+} from '@learning-hub/core'
 import { ApiError, sendJson, readJson } from '../http'
 import type { Route } from './shared'
 

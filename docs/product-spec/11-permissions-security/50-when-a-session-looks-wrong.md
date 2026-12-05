@@ -1,7 +1,5 @@
 # 11.50 When a session looks wrong
 
-**Status:** reachable - `packages/core/src/identity-crypto.ts` exists and the import graph reaches it; `packages/core/tests/identity-crypto.test.ts` imports it; not driven in a browser.
-
 An account takeover usually shows up as a session that does not fit the person's own history. These entries define what the product notices and what it does about it.
 
 ### PRM-540 Signals the product may use

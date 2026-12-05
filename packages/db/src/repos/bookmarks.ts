@@ -305,32 +305,6 @@ export function removeBookmark(scope: Scope, id: string, opts: Opts = {}): Bookm
   return { ok: true, bookmark: toRecord(row, scope, db) }
 }
 
-/**
- * Clears the tombstone `removeBookmark` set, so a removed bookmark comes back
- * with its group and its sort key intact. This is the door back that remove
- * never had: without it the row stays in the table and out of every list.
- */
-export function restoreBookmark(scope: Scope, id: string, opts: Opts = {}): BookmarkResult {
-  const db = opts.db ?? getDb()
-  const row = db
-    .select()
-    .from(bookmarks)
-    .where(
-      and(
-        eq(bookmarks.id, id),
-        eq(bookmarks.workspaceId, scope.workspaceId),
-        eq(bookmarks.userId, scope.userId),
-      ),
-    )
-    .get()
-  if (!row) return { ok: false, error: { code: 'not_found' } }
-  if (row.deletedAt === null) return { ok: true, bookmark: toRecord(row, scope, db) }
-  const now = nowIso(opts)
-  db.update(bookmarks).set({ deletedAt: null, updatedAt: now }).where(eq(bookmarks.id, id)).run()
-  changed(db, scope, { op: 'restore', id })
-  return { ok: true, bookmark: toRecord({ ...row, deletedAt: null, updatedAt: now }, scope, db) }
-}
-
 /** Creates a group; the name is unique per user (rule 5). */
 export function createGroup(scope: Scope, name: string, opts: Opts = {}): BookmarkResult {
   const db = opts.db ?? getDb()

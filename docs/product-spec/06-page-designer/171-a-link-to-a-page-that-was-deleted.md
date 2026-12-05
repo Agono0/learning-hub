@@ -1,7 +1,5 @@
 # 06.171 Page designer: a link in a block to a page that was deleted
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A link in a block is DSG-14000 and a page deleted while open is DSG-7500. Blocks are read through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-17100 A link in a block to a page that was deleted

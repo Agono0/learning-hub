@@ -1,7 +1,5 @@
 # 08.270 Ambient focus: a session the user pauses with the phone's own button
 
-**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. What a headphone button does is AMB-5500, a call takes the audio is AMB-8200, and the session state lives in `packages/core/src/focus-timer.ts`.
 
 ### AMB-27000 A session the user pauses with the phone's own button

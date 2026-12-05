@@ -1,7 +1,5 @@
 # 07.212 Design marketplace: a listing a publisher schedules to publish
 
-**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A listing the publisher keeps as a draft is MKT-20900, an item built for a later app version is MKT-11000, and a listing's own record is described in `packages/core/src/plugin.ts`.
 
 ### MKT-21200 A listing a publisher schedules to publish

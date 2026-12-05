@@ -1,7 +1,5 @@
 # 22.42 Client telemetry and boundary tests
 
-**Status:** reachable - `apps/web/src/lib/telemetry.ts` exists and the import graph reaches it; `apps/web/tests/telemetry.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Grounded in `apps/web/tests/telemetry.test.ts` (246 lines, fully read). The code under test (`apps/web/src/lib/telemetry.ts`, `GlobalErrorBoundary`) was not read and the tests were not run, so each entry states what the test asserts. Findings: the boundary test named for `reportError` asserts only the `onError` call and the saved error info, not a report; the fallback test shows the raw error message on screen; the endpoint and cache are module state reset by the test setup; the dedupe test asserts three calls but not the 60 second expiry.
 
 ### REL-2712 Client secret scrub tests

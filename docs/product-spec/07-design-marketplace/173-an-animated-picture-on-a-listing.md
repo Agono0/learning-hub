@@ -1,7 +1,5 @@
 # 07.173 Design marketplace: an animated picture on a listing
 
-**Status:** reachable - `packages/core/src/plugin.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Opening a screenshot is MKT-8400 and removing one is MKT-8700. Item pages read through `packages/core/src/plugin.ts`.
 
 ### MKT-17300 An animated picture on a listing

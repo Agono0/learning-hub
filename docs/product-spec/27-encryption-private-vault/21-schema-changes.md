@@ -1,7 +1,5 @@
 # 27.21 Schema changes under encryption
 
-**Status:** reachable - `packages/core/src/ink/index.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
-
 A local database that holds ciphertext still needs migrations. These entries cover changing the shape without losing the ability to read what is already stored.
 
 ### ENC-200 Two kinds of schema change

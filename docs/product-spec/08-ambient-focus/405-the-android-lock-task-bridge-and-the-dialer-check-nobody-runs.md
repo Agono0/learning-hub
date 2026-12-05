@@ -1,7 +1,5 @@
 # 08.405 Ambient focus: the Android lock task bridge and the dialer check nobody runs
 
-**Status:** reachable - `apps/web/app/focus/page.tsx` exists and the import graph reaches it; `apps/web/tests/lock-task.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The web wrapper is `apps/web/src/platform/lock-task.ts`, the Rust commands and `sanitize_packages` are in `apps/native/src-tauri/src/focus.rs`, the Kotlin plugin is `apps/native/src-tauri/gen/android/app/src/main/java/dev/learninghub/app/MaxFocusLockTask.kt`, and the package rules come from `packages/core/src/focus-lock/emergency.ts` (LOK-701). The provisioning panel is AMB-40403 and the accessibility fallback is AMB-40300 and its neighbors. The Windows hook is in the 25 lane.
 
 ### AMB-40500 A pin that no screen starts

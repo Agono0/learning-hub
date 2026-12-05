@@ -1,7 +1,5 @@
 # 26. Local sync: network environment edge cases
 
-**Status:** reachable - `packages/core/src/local-sync/trust.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-trust.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One entry per network-environment failure mode. Basics live in 17-network-environments (DISC-045..049); these entries cover hotel and airport networks, enterprise proxies, double NAT, carrier-grade NAT and roaming.
 
 ### DISC-244 Hotel and airport Wi-Fi

@@ -1,7 +1,5 @@
 # 04.24 Sync status and offline surface
 
-**Status:** reachable - `apps/web/src/lib/sync-state.ts` exists and the import graph reaches it; `apps/web/tests/sync-state-store.test.ts` imports it; not driven in a browser.
-
 What a person sees about saving and syncing: the status indicator, offline mode, pending changes, conflicts and recovery. The sync engine is lanes 12 and 26; this file owns the visible states and their exact wording rules.
 
 Research: `../research/gap2a-notion-airtable-recovery-conflict-offline.md` (conflict and offline behavior), `../research/appflowy-inventory-09-offline-sync.md` (offline sync states), `../research/obsidian-inventory-05-sync.md` (sync status). Behavior sources only.

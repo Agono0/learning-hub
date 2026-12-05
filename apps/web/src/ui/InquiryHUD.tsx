@@ -28,7 +28,6 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react'
-import './lane-catalogs/s57-hud-keys'
 
 export interface InquiryHUDProps {
   metrics: InquiryMetrics

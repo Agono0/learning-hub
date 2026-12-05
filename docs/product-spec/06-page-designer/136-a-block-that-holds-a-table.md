@@ -1,7 +1,5 @@
 # 06.136 Page designer: a block that holds a table
 
-**Status:** reachable - `packages/core/src/design-tokens/index.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Blocks live in the block model at DSG-4000 and their appearance comes from `packages/core/src/design-tokens/index.ts`. The checklist block is DSG-9700 and the page's own width is DSG-13500.
 
 ### DSG-13600 A table block placed in a page

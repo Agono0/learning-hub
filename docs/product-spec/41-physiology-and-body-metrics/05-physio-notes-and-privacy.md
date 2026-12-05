@@ -1,7 +1,5 @@
 # 41.05 Notes and data handling of the physio log
 
-**Status:** reachable - `apps/web/app/physiology/page.tsx` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
-
 Boundary: this file owns the free-text column and where the table's rows travel (sync, backup, export). Folder 38 (LSI) does not read notes and owns no privacy contract for this table; neither restates the other.
 
 ### PHY-109 Free-text note on a day's log

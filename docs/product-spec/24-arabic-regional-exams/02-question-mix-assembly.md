@@ -1,7 +1,5 @@
 # 24.1b Exam system profiles: question mix and assembly (detailed entries)
 
-**Status:** reachable - `apps/web/app/exam-sim/page.tsx` exists and the import graph reaches it; `apps/web/tests/speech-text.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues `01-exam-system-profiles.md`. Research: `../research/diacritics-keyboard-inventory-09.md` for answer-matching policy; `../research/cldr-arabic-numbers-dates-bidi-04.md` for numerals.
 
 ### ARE-010 Question mix per section

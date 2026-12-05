@@ -15,20 +15,13 @@ const endSessionSchema = z.object({
   completed: z.boolean().optional(),
   mood: z.number().int().min(1).max(5).optional(),
   notes: z.string().optional(),
-  // A running block may be extended or relabelled from either screen (spec 08 file 17, AMB-1702):
-  // the end moves, the record's length follows, and the session stays open.
-  plannedMinutes: z.number().int().min(1).max(600).optional(),
-  task: z.string().max(200).optional(),
 })
 
 /**
- * PATCH /api/focus/[id] { actualMinutes, leaks, completed, mood?, notes?, plannedMinutes?, task? }
- * — end a session, or move its end and relabel it while it runs. Completing pays XP
- * (source 'focus') and records streak activity via the shared updateStreakInTx helper, all in one
- * transaction so the session state and its rewards commit atomically.
- *
- * Only a body that carries an end (`actualMinutes` or `completed`) closes the row: an extension
- * or a new task label must not stamp `endedAt`, or the block would end the moment it was extended.
+ * PATCH /api/focus/[id] { actualMinutes, leaks, completed, mood?, notes? }
+ * — end a session. Completing pays XP (source 'focus') and records streak
+ * activity via the shared updateStreakInTx helper, all in one transaction so
+ * the session state and its rewards commit atomically.
  */
 export const PATCH = withRoute(async (req: Request, { params }: Params) => {
   requirePrincipal(req)
@@ -40,24 +33,18 @@ export const PATCH = withRoute(async (req: Request, { params }: Params) => {
   if (!existing) return Response.json({ error: 'Session not found' }, { status: 404 })
 
   const body = await readJson(req, endSessionSchema)
-  const isEnding = body.actualMinutes !== undefined || body.completed !== undefined
   const actualMinutes =
     body.actualMinutes !== undefined && Number.isFinite(body.actualMinutes)
       ? Math.round(body.actualMinutes * 10) / 10
       : undefined
   const notes = body.notes !== undefined ? body.notes : existing.notes
-  const task =
-    body.task !== undefined ? (body.task.trim() === '' ? null : body.task.trim()) : existing.task
 
   const result = withTransaction((tx) => {
     const [row] = tx
       .update(focusSessions)
       .set({
-        // Re-PATCHing an ended session (e.g. adding mood/notes) keeps its end time, and a PATCH
-        // that only moves the end of a running block does not end it.
-        endedAt: existing.endedAt ?? (isEnding ? new Date().toISOString() : null),
-        plannedMinutes: body.plannedMinutes ?? existing.plannedMinutes,
-        task,
+        // Re-PATCHing an ended session (e.g. adding mood/notes) keeps its end time.
+        endedAt: existing.endedAt ?? new Date().toISOString(),
         actualMinutes: actualMinutes ?? existing.actualMinutes,
         leaks: body.leaks ?? existing.leaks,
         completed: existing.endedAt ? existing.completed : (body.completed ?? existing.completed),

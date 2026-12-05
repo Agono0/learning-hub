@@ -6,11 +6,10 @@
  * gesture-speech mismatch, validate concreteness-fading ladders and score
  * enactment sessions. All logic lives in @learning-hub/core/embodied-learning.
  */
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Hand, Activity, Layers, Footprints } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { readEmbodiedDraft, writeEmbodiedDraft } from '@/lib/embodied-draft'
 import { Badge, Button, Callout, Panel, StatCard, Tabs, TextArea, TextField } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'
 
@@ -91,56 +90,6 @@ export function EmbodiedLearningStudio() {
   const [verbalHits, setVerbalHits] = useState('0')
   const [verbalTotal, setVerbalTotal] = useState('0')
   const [enactmentReport, setEnactmentReport] = useState<EnactmentReport | null>(null)
-
-  // The route is stateless, so the draft lives on the device: the reader comes back to the scenario,
-  // the text and the reports they already have instead of starting over.
-  const hydrated = useRef(false)
-  useEffect(() => {
-    const draft = readEmbodiedDraft()
-    if (draft) {
-      setScenario(draft.scenario as Scenario | null)
-      setTab(draft.tab)
-      setElementsText(draft.elementsText)
-      setPlanReport(draft.planReport as PlanReport | null)
-      setMismatchText(draft.mismatchText)
-      setMismatchReport(draft.mismatchReport as MismatchReport | null)
-      setEnactedHits(draft.enactedHits)
-      setEnactedTotal(draft.enactedTotal)
-      setVerbalHits(draft.verbalHits)
-      setVerbalTotal(draft.verbalTotal)
-      setEnactmentReport(draft.enactmentReport as EnactmentReport | null)
-    }
-    hydrated.current = true
-  }, [])
-
-  useEffect(() => {
-    if (!hydrated.current) return
-    writeEmbodiedDraft({
-      scenario,
-      tab,
-      elementsText,
-      planReport,
-      mismatchText,
-      mismatchReport,
-      enactedHits,
-      enactedTotal,
-      verbalHits,
-      verbalTotal,
-      enactmentReport,
-    })
-  }, [
-    scenario,
-    tab,
-    elementsText,
-    planReport,
-    mismatchText,
-    mismatchReport,
-    enactedHits,
-    enactedTotal,
-    verbalHits,
-    verbalTotal,
-    enactmentReport,
-  ])
 
   async function loadScenario(id: string) {
     let res: { scenario: Scenario }

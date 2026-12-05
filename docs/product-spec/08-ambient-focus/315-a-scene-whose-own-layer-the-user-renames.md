@@ -1,7 +1,5 @@
 # 08.315 Ambient focus: a scene whose own layer the user renames
 
-**Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A scene whose own layers the user reorders is AMB-29900, a scene whose own parts the user locks is AMB-26400, and soundscape data lives in `packages/core/src/focus-soundscape.ts`.
 
 ### AMB-31500 A scene whose own layer the user renames

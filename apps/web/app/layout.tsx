@@ -3,11 +3,9 @@ import { IBM_Plex_Sans_Arabic, Inter, Newsreader, Noto_Naskh_Arabic, Sora } from
 import './globals.css'
 // Register the catalogs the static export renders with, in the graph every page walks. The running
 // server does this from `src/instrumentation.ts`, and the render-preview harness from its own entry,
-// but neither runs during `next build`'s prerender. This import alone does NOT put the words in the
-// HTML: it runs in the react-server graph, and a prerendered page's HTML is produced by the client
-// components' server render, a second module graph in the same process (see the registry's
-// `REGISTRY_KEY`). With the state on `globalThis` the registration reaches both. Server-only side
-// effect; `src/server/register-catalogs.ts` is never in a browser graph.
+// but neither runs during `next build`'s prerender: a page whose lane no module in its graph imports
+// rendered its keys into the HTML (292 pages, 150 keys, before this import). Server-only side effect;
+// `src/server/register-catalogs.ts` is never in a browser graph.
 import '@/server/register-catalogs'
 import { Providers } from '@/components/Providers'
 import { AppShell } from '@/components/AppShell'

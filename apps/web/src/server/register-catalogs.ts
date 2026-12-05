@@ -12,11 +12,9 @@
  */
 import { ar as arabicCatalog } from '@learning-hub/core/i18n/catalogs/ar'
 import { en as englishCatalog } from '@learning-hub/core/i18n/catalogs/en'
-// new-locale:import
 import { registerCatalog, registerWholeEnglish } from '@learning-hub/core/i18n/catalogs/registry'
 
 registerCatalog('ar', arabicCatalog)
-// new-locale:register
 // The registry starts English at the eager core and a browser fills the rest in after mount
 // (`useAppTranslator` -> `ensureAllLanes`). The server has no mount, so a screen whose lane no
 // module in its graph imports rendered its keys into the HTML and kept them until hydration.
@@ -26,12 +24,12 @@ registerWholeEnglish(englishCatalog)
 
 /*
  * INVARIANT this file depends on (the Arabic registration above relied on it silently too): the
- * `CATALOGS` object filled here is the one a page's server render reads, whichever module instance
- * does the reading. That is why the registry keeps its state on `globalThis`
- * (`REGISTRY_KEY` in `@learning-hub/core/i18n/catalogs/registry`): a Next build runs this module in
- * the react-server graph and the page's client components in a second "ssr" graph, so before that
- * change this registration filled a copy nobody rendered with and every prerendered page shipped
- * raw keys (measured: 152 occurrences, 150 keys, 292 pages).
+ * `CATALOGS` object that instrumentation.ts fills is the SAME module instance a page's server render
+ * reads. `register()` runs once in the Node server process, so that holds only while Next does not
+ * bundle `@learning-hub/core/i18n/catalogs/registry` separately for the instrumentation graph and for
+ * the app-route (SSR) graph, and while the HTML is produced by that process. A statically
+ * prerendered page (built by `next build`) is rendered in a build worker that may not run
+ * `register()`, and would bake raw keys in.
  *
  * Check, on a machine where Next runs (`next dev` here dies: Turbopack panics on node:dgram, webpack
  * on node:dns):

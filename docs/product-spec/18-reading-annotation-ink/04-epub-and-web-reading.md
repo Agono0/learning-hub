@@ -1,7 +1,5 @@
 # 18.4 EPUB and web reading
 
-**Status:** reachable - `apps/web/app/reading/page.tsx` exists and the import graph reaches it; `packages/core/tests/ingest.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `packages/core/src/ingest.ts` already extracts EPUB bytes (`extractEpubBytes`) and article HTML (`extractArticleFromHtml`) with the bounded scanner limits `MAX_CHAPTER_HTML_CHARS` 4 MB and `MAX_ARTICLE_HTML_CHARS` 8 MB (verified). These entries build the reader on top of those functions. Research: `../research/obsidian-inventory-14-web-clipper.md` sections 5 and 6 (reader view and templates, docs only).
 
 ### RDG-001 EPUB import and chapter model

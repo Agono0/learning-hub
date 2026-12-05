@@ -1,7 +1,5 @@
 # 16.116 Simple counters observed behavior
 
-**Status:** reachable - `apps/web/src/components/tasks/SimpleCounters.tsx` exists and the import graph reaches it; `packages/core/tests/tasks-counters.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries record observed behavior of the simple counters (counters.ts, run as a copy; the increment route and tables read). Observed defects: streak math throws on one bad day string, a NaN count poisons totals, future days inflate best and total days, taps without a day land on the UTC day, and a tap can never be undone.
 
 ### CNW-001 Counter streak math: what the pure function returns for real logs

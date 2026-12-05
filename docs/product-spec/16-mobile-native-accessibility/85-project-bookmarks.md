@@ -1,7 +1,5 @@
 # 16.85 Project bookmarks
 
-**Status:** reachable - `apps/web/app/tasks/projects/detail/page.tsx` exists and the import graph reaches it; `apps/web/tests/sp-project-bookmarks.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover device local project bookmarks, grounded in `apps/web/src/lib/project-bookmarks.ts`, the project detail page and `apps/web/tests/sp-project-bookmarks.test.ts` (read). Link safety items are proposals; the React behavior for unsafe href values was not checked.
 
 ### PJB-001 Project bookmark store

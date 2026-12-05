@@ -23,8 +23,6 @@ export const MAX_RULE_VALUE = 200
 export const MAX_RULE_LOG = 100
 /** Most rules per workspace; a hard ceiling so a runaway client cannot fill the table. */
 export const MAX_RULES = 100
-/** RLS-001 rule 5: a preview runs over the newest N inbox captures. The page's copy names the same N. */
-export const RULES_PREVIEW_CAPTURES = 20
 
 export type RuleConditionType = 'source' | 'contains' | 'has-tag'
 export type RuleActionType = 'add-tag' | 'file-to-course' | 'pin'

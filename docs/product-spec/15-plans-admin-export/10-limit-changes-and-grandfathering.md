@@ -1,7 +1,5 @@
 # 15.10 Limit changes, grandfathering and notices
 
-**Status:** reachable - `packages/core/src/plans/grandfather.ts` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
-
 Header: repo read at branch head `5bf2fc4f` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns what happens when we change a limit, a plan's entitlement set or a seat rule: who keeps the old value, when the new one applies, and what the user is told. The limit table itself is `02-entitlements-and-plan-limits.md` (ENT-001), metering is `03-usage-metering.md`, and the digest that can carry the notice is `09-admin-reporting-and-health.md` (RPT-002).
 
 Read in the tree before writing:

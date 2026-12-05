@@ -29,61 +29,15 @@
  * of its own because a module whose only job is that side effect reads as unreachable to the caller
  * gate, which counts name-level imports.
  */
-import { LOCALE_CODES } from '../locales'
 import { EN_CORE } from './en-core'
 
 export type Catalog = Record<string, string>
 
-/**
- * The registry's state, held once per PROCESS rather than once per module instance.
- *
- * A Next build does not have one copy of this module. Server components run in the "react-server"
- * graph and a client component's server render (the HTML a prerendered page ships) runs in a
- * separate "ssr" graph, each with its own instance of every module they share, inside one process.
- * A module-level object is therefore two objects, and a registration made in one is invisible to
- * the other: `app/layout.tsx` imports `src/server/register-catalogs.ts`, so the whole English
- * catalog landed in the react-server copy while the client components rendering the HTML read the
- * ssr copy and printed their keys (`scripts/check-prerender-raw-keys.mjs`: 152 occurrences across
- * 150 keys in 292 pages, unmoved by that import).
- *
- * Keeping the state on `globalThis` under a `Symbol.for` key is the same seam `pinned-fetch` and
- * `route-handler` use, and it is what makes one registration visible to every graph in the process.
- * A browser has one instance, so nothing changes there.
- *
- * Lifetime: this state is process-wide and is never reset, which is correct only because a catalog is
- * static once registered. Every writer here adds keys (`registerWholeEnglish`, `registerLaneCatalogs`)
- * or swaps one locale's map for another fixed one (`registerCatalog`), nothing removes a key, and no
- * reader's answer depends on who is asking. Nothing that varies per request may be added to this
- * seam: a tenant's overrides, a reader's own locale, or a loaded-lane set that should be released
- * would leak between requests and between graphs, and a long-running server would serve one
- * request's words to another. Per-request state belongs in a request-scoped container; this object
- * holds the immutable catalogs only.
- */
-const REGISTRY_KEY = Symbol.for('learning-hub.i18n.catalogs')
-
-interface RegistryState {
-  /** Catalogs available to `createTranslator`, live and filled in place. */
-  catalogs: Record<string, Catalog>
-  /** Locales whose catalog is in memory. English is always here; the rest are not until loaded. */
-  loaded: Set<string>
-}
-
-const registry: RegistryState = ((
-  globalThis as unknown as Record<symbol, RegistryState | undefined>
-)[REGISTRY_KEY] ??= {
-  // English is the eager core; every other manifest locale starts as an empty placeholder that
-  // `registerCatalog` fills in place, so adding a locale to the manifest needs no edit here.
-  catalogs: Object.fromEntries(
-    LOCALE_CODES.map((code): [string, Catalog] => [code, code === 'en' ? { ...EN_CORE } : {}]),
-  ),
-  loaded: new Set(['en']),
-})
-
 /** Catalogs available to `createTranslator`, live and filled in place. */
-export const CATALOGS: Record<string, Catalog> = registry.catalogs
+export const CATALOGS: Record<string, Catalog> = { en: { ...EN_CORE }, ar: {} }
 
 /** Locales whose catalog is in memory. English is always here; the rest are not until loaded. */
-const loaded = registry.loaded
+const loaded = new Set<string>(['en'])
 
 /** Base language subtag, lowercased: "ar-EG" becomes "ar". */
 function base(locale: string): string {
@@ -103,28 +57,21 @@ export function isCatalogLoaded(locale: string): boolean {
 }
 
 /**
- * One loader per shipped non-English locale. The entries are written out, one `import()` each,
- * rather than built from a template, so a bundler sees every chunk: `import('./ar')` is a split
- * point, `import(`./${locale}`)` is a directory glob. `scripts/new-locale.mjs` inserts a line at
- * the anchor below, and `packages/core/tests/locales.test.ts` fails when a manifest locale has no
- * loader or a loader has no manifest locale.
- */
-export const CATALOG_LOADERS: Record<string, () => Promise<Catalog>> = {
-  ar: async () => (await import('./ar')).ar,
-  // new-locale:loader
-}
-
-/**
  * Loads a locale's catalog chunk if it is not in memory yet. Resolves true when the locale is
  * available afterwards, false when no catalog ships for it.
+ *
+ * The branches are written out one per locale rather than built from a template so a bundler can
+ * see each chunk: `import('./ar')` is a split point, `import(`./${locale}`)` is a directory glob.
  */
 export async function ensureCatalog(locale: string): Promise<boolean> {
   const tag = base(locale)
   if (loaded.has(tag)) return true
-  const load = CATALOG_LOADERS[tag]
-  if (!load) return false
-  registerCatalog(tag, await load())
-  return true
+  if (tag === 'ar') {
+    const module = await import('./ar')
+    registerCatalog('ar', module.ar)
+    return true
+  }
+  return false
 }
 
 /**

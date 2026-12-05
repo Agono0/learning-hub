@@ -26,6 +26,7 @@ export const en: Record<string, string> = {
   'designer.layout.removed': '{name} removed from the dashboard.',
   'designer.layout.grip': 'Move {name}',
   'designer.layout.remove': 'Remove {name}',
+  'designer.layout.size': '{w} by {h}',
   'designer.layout.catalog': 'Widgets',
   'designer.layout.search': 'Search widgets',
   'designer.layout.catalog.empty': 'Every widget is already on the dashboard.',
@@ -36,8 +37,6 @@ export const en: Record<string, string> = {
   'designer.layout.draft.body': 'A draft from your last session is still on this device.',
   'designer.layout.draft.restore': 'Restore draft',
   'designer.layout.draft.dismiss': 'Dismiss',
-  'designer.layout.wrongDashboard':
-    'This draft belongs to a different dashboard, so it was not saved here.',
   'designer.layout.shipped': 'Shipped dashboard',
   'designer.layout.untitled': 'Untitled dashboard',
   'designer.layout.switcher.title': 'Dashboards',

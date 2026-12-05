@@ -25,16 +25,6 @@ import { en as en_c4c_focus_movement } from '@learning-hub/core/i18n/catalogs/la
 import { en as en_foc_notes } from '@learning-hub/core/i18n/catalogs/lanes/foc-notes'
 import { en as en_l10c_studios } from '@learning-hub/core/i18n/catalogs/lanes/l10c-studios'
 import { en as en_t5_platform_edges } from '@learning-hub/core/i18n/catalogs/lanes/t5-platform-edges'
-import { en as en_a6f_focus_goal } from '@learning-hub/core/i18n/catalogs/lanes/a6f-focus-goal'
-import { en as en_foc_week } from '@learning-hub/core/i18n/catalogs/lanes/foc-week'
-import { en as en_foc_strip } from '@learning-hub/core/i18n/catalogs/lanes/foc-strip'
-import { en as en_foc_start } from '@learning-hub/core/i18n/catalogs/lanes/foc-start'
-import { en as en_foc_end } from '@learning-hub/core/i18n/catalogs/lanes/foc-end'
-import { en as en_foc_block_start } from '@learning-hub/core/i18n/catalogs/lanes/foc-block-start'
-import { en as en_foc_phone } from '@learning-hub/core/i18n/catalogs/lanes/foc-phone'
-import { en as en_foc_room } from '@learning-hub/core/i18n/catalogs/lanes/foc-room'
-import { en as en_c4c_focus_wiring } from '@learning-hub/core/i18n/catalogs/lanes/c4c-focus-wiring'
-import { en as en_a15_settings_a11y } from '@learning-hub/core/i18n/catalogs/lanes/a15-settings-a11y'
 
 registerLaneCatalogs({
   'a6-ambient-blocklist': en_a6_ambient_blocklist,
@@ -44,14 +34,4 @@ registerLaneCatalogs({
   'foc-notes': en_foc_notes,
   'l10c-studios': en_l10c_studios,
   't5-platform-edges': en_t5_platform_edges,
-  'a6f-focus-goal': en_a6f_focus_goal,
-  'foc-week': en_foc_week,
-  'foc-strip': en_foc_strip,
-  'foc-start': en_foc_start,
-  'foc-end': en_foc_end,
-  'foc-block-start': en_foc_block_start,
-  'foc-phone': en_foc_phone,
-  'foc-room': en_foc_room,
-  'c4c-focus-wiring': en_c4c_focus_wiring,
-  'a15-settings-a11y': en_a15_settings_a11y,
 })

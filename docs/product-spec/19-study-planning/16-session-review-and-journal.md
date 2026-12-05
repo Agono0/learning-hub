@@ -1,7 +1,5 @@
 # 19.16 Session review, reflection and journal
 
-**Status:** reachable - `apps/web/src/server/handlers/journal/route.ts` exists and the import graph reaches it; `apps/web/tests/journal-route.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on PLN-101..247. Grounded in `packages/core/src/journal.ts` (`weeklyPrompts`, `aggregateWeek`, `moodEmoji`, `moodLabel`, `validateJournalEntry`), the session model in `packages/core/src/study-session/model.ts` (`maxCards` 100), the fatigue module in `packages/core/src/session-fatigue.ts`, and the session close-out entry PLN-134 in this folder. Reflection in this file is private to the person: it is never graded, never compared and never shown to a teacher or a group.
 
 ### PLN-250 A session close-out that states what happened

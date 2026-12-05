@@ -1,7 +1,5 @@
 # 20.21 Courses that depend on each other
 
-**Status:** reachable - `packages/core/src/courses/dependencies.ts` exists and the import graph reaches it; `packages/core/tests/courses-dependencies.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on LMS-020..027 (structure and editions), LMS-023 (prerequisites inside a course), LMS-073 (a question bank shared across courses) and LMS-176..183 (retirement). Grounded in `packages/db/src/schema.ts` (`tracks` with `tracks_slug_idx`, `courses` at line 355 with `trackId`, `slug`, `level` and `spec`, `units` at line 383 with `units_course_idx`, `courseExamAttempts` at line 551), in the import path that upserts by slug (`courses_slug_idx` at line 378), and in the blueprint and curriculum modules that read a course document. A course can depend on another in three ways: a prerequisite, a shared item bank, and a shared deck. This file states what each dependency does when the other side changes, because a dependency that breaks quietly is worse than no dependency.
 
 ### LMS-208 A prerequisite that points at another course

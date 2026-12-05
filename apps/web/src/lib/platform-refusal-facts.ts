@@ -32,6 +32,7 @@ import {
   HARDENED_FEATURES,
   HARDENED_MODES,
   coreFlowNeedsJit,
+  degradationExplanationKey,
   degradationFailureMode,
   degradationLosesData,
   degradationSeverity,
@@ -305,12 +306,7 @@ export function refusalFacts(input: RefusalCase): RefusalFact[] {
       key: 'explanation',
       group: 'lockdown',
       label: 'How a degraded feature reports itself',
-      // The sentence names the behaviour, not the message key. This panel is a settings page a reader
-      // can open, and a key printed in it is the raw-key bug with a developer's sentence around it
-      // (`scripts/check-prerender-raw-keys.mjs` caught exactly this one on /settings/policy). A reader
-      // learns that the explanation is written in their own language; a developer who needs the key
-      // itself has `degradationExplanationKey` and the diagnostics surface.
-      value: `${requiresExplanation('degraded') ? "Explained in the reader's own language" : 'Silent'}, at ${degradationSeverity()} level, failing as ${degradationFailureMode()}. Data loss: ${degradationLosesData() ? 'possible' : 'never'}.`,
+      value: `${requiresExplanation('degraded') ? 'Explained' : 'Silent'}, as ${degradationExplanationKey('nearby-sync')}, at ${degradationSeverity()} level, failing as ${degradationFailureMode()}. Data loss: ${degradationLosesData() ? 'possible' : 'never'}.`,
       rule: 'platform-lockdown: degradationExplanationKey, PLAT-028 rule 2, PLAT-875 rule 3',
     },
     {

@@ -4,9 +4,6 @@
  * (tests/i18n-lanes.test.ts), and the count test adds this file's keys to the legacy total.
  */
 export const en: Record<string, string> = {
-  'ingest.page.title': 'Universal Ingest',
-  'ingest.page.subtitle':
-    'Turn lecture transcripts, academic papers, source code, or markdown study notes into high-retention review cards. Curate, edit, and save directly to your review queue.',
   'capture.detect.fileTooLarge':
     'That file is {limitMb} MB or larger, so it was not attached. Nothing was uploaded.',
   'capture.quick.heading': 'Quick capture',

@@ -1,7 +1,5 @@
 # 07.02 Design marketplace: token registry, derivation and contrast
 
-**Status:** reachable - `apps/web/app/layout.tsx` exists and the import graph reaches it; `packages/core/tests/design-systems-derive.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/globals.css` (six palettes and the token families `--color-hub-*`, `--ac-*`, `--clay-*`, `--bento-*`), `packages/core/src/design-tokens/index.ts` (sRGB and OKLab conversion, `mixOklab`, `parseColor`, `relativeLuminance`, `contrastRatio`, `assertAA`, `parseCssCustomProperties`, `collectVars`) and `apps/web/src/components/ThemeSync.tsx`. Entries below are our design unless a Sources line says otherwise.
 
 ## Registry

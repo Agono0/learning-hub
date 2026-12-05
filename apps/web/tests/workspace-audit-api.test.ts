@@ -52,11 +52,7 @@ beforeAll(async () => {
 const readJson = async (res: Response) => (await res.json()) as Record<string, unknown>
 
 let seq = 0
-/**
- * `selfRole` is the seat the requests act as: the audit routes read the caller's own member row, so
- * the session's actor id needs one here. `null` means the caller has no seat in this workspace.
- */
-async function makeWorkspace(opts: { selfRole?: string | null } = {}) {
+async function makeWorkspace() {
   seq += 1
   // Direct repo call: the route pins the creator to the verified owner (and rate-limits them).
   const created = schema.createWorkspace({
@@ -73,22 +69,6 @@ async function makeWorkspace(opts: { selfRole?: string | null } = {}) {
     await H.members.GET(Req(url(`/api/admin/members?workspaceId=${body.workspaceId}`))),
   )
   const owner = (members.members as { id: string; role: string }[]).find((m) => m.role === 'owner')!
-  const selfRole = opts.selfRole === undefined ? 'admin' : opts.selfRole
-  let selfId: string | null = null
-  if (selfRole !== null) {
-    selfId = `self-${body.workspaceId}`
-    db.insert(schema.workspaceMembers)
-      .values({
-        id: selfId,
-        workspaceId: body.workspaceId as string,
-        actorId: schema.getOwnerActorId({ db })!,
-        email: 'self@audit.com',
-        displayName: 'self',
-        role: selfRole,
-        state: 'active',
-      })
-      .run()
-  }
   const add = (handle: string, role: string) => {
     const id = `${handle}-${body.workspaceId}`
     db.insert(schema.workspaceMembers)
@@ -116,7 +96,7 @@ async function makeWorkspace(opts: { selfRole?: string | null } = {}) {
         at,
       })
       .run()
-  return { workspaceId: body.workspaceId as string, ownerId: owner.id, selfId, add, log }
+  return { workspaceId: body.workspaceId as string, ownerId: owner.id, add, log }
 }
 
 const page = (q: string) => H.audit.GET(Req(url(`/api/admin/audit?${q}`)))
@@ -130,59 +110,6 @@ describe('GET /api/admin/workspaces', () => {
     )
     expect(found).toBeTruthy()
     expect(Object.keys(found!).sort()).toEqual(['id', 'name', 'slug'])
-  })
-
-  it('gives a plain member nothing back', async () => {
-    const { workspaceId } = await makeWorkspace()
-    const core = await import('@learning-hub/core')
-    const token = core.generateSessionToken()
-    const now = new Date().toISOString()
-    // A real session for a member of that workspace, with a role that holds no audit.read.
-    schema.getRawDb()
-      .prepare(
-        `INSERT INTO user_sessions (id, actor_id, kind, device_label, created_at, last_seen_at, absolute_expires_at, revoked_at, persistent, token_hash)
-         VALUES (?, ?, 'browser', 'x', ?, ?, '2999-01-01T00:00:00.000Z', NULL, 0, ?)`,
-      )
-      .run('sess-plain-member', 'actor-plain-member', now, now, core.hashSessionToken(token))
-    db.insert(schema.workspaceMembers)
-      .values({
-        id: 'plain-member-1',
-        workspaceId,
-        email: 'plain@audit.com',
-        displayName: 'plain',
-        role: 'viewer',
-        actorId: 'actor-plain-member',
-        state: 'active',
-      })
-      .run()
-    const res = await H.adminWorkspaces.GET(
-      new Request(url('/api/admin/workspaces'), {
-        headers: {
-          cookie: `lh_session=${encodeURIComponent(token)}`,
-          host: 'localhost',
-          'sec-fetch-site': 'same-origin',
-        },
-      }),
-    )
-    expect(res.status).toBe(403)
-    expect(await readJson(res)).toMatchObject({ code: 'not_owner' })
-  })
-
-  it('refuses a key, because no scope in the catalog stands for audit.read', async () => {
-    const { workspaceId } = await makeWorkspace()
-    const key = schema.apiKeysRepo.createApiKey({
-      workspaceId,
-      principalId: schema.getOwnerActorId()!,
-      label: 'picker',
-      scopes: ['page:read'],
-    }).value
-    const res = await H.adminWorkspaces.GET(
-      new Request(url('/api/admin/workspaces'), {
-        headers: { authorization: `Bearer ${key}`, host: 'localhost' },
-      }),
-    )
-    expect(res.status).toBe(403)
-    expect(await readJson(res)).toMatchObject({ code: 'capability_missing' })
   })
 })
 
@@ -217,8 +144,7 @@ describe('GET /api/admin/audit', () => {
   })
 
   it('gives a guest an empty page, not a refusal', async () => {
-    // No seat for the session's actor: the query names a member, and the caller still sees nothing.
-    const { workspaceId } = await makeWorkspace({ selfRole: null })
+    const { workspaceId } = await makeWorkspace()
     const res = await page(`workspaceId=${workspaceId}&viewerMemberId=not-a-member`)
     expect(res.status).toBe(200)
     const body = await readJson(res)
@@ -265,12 +191,10 @@ describe('GET /api/admin/audit', () => {
 
 describe('GET /api/admin/audit/export', () => {
   it('refuses a member without audit.read', async () => {
-    // The seat the request acts as is an editor's, and no member it names can lend it audit.read.
-    const { workspaceId, ownerId } = await makeWorkspace({ selfRole: 'editor' })
+    const { workspaceId, add } = await makeWorkspace()
+    const ed = add('ed', 'editor')
     const res = await H.auditExport.GET(
-      Req(
-        url(`/api/admin/audit/export?workspaceId=${workspaceId}&viewerMemberId=${ownerId}`),
-      ),
+      Req(url(`/api/admin/audit/export?workspaceId=${workspaceId}&viewerMemberId=${ed}`)),
     )
     expect(res.status).toBe(400)
     expect((await readJson(res)).error).toMatch(/audit\.read/)

@@ -1,7 +1,5 @@
 # 05.47 Local graph of one note
 
-**Status:** reachable - `apps/web/src/components/knowledge/LocalFilters.tsx` exists and the import graph reaches it; `packages/core/tests/knowledge-graph-local.test.ts` imports it; not driven in a browser.
-
 A small graph around the open note. The global graph is 05.03; this file owns the local neighborhood view.
 
 Research: `../research/obsidian-inventory-04-graph.md`. Behavior sources only.

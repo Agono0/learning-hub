@@ -1,7 +1,5 @@
 # 11.17 Data subject requests and breach notice
 
-**Status:** reachable - `packages/core/src/privacy/incidents.ts` exists and the import graph reaches it; `packages/core/tests/incidents-leak.test.ts` imports it; not driven in a browser.
-
 People ask for their data, ask for it to be fixed, and sometimes have to be told it leaked. These entries set the mechanics so an answer is possible on a deadline.
 
 ### PRM-210 Request intake and identity

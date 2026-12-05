@@ -1,7 +1,5 @@
 # 07.50 Design marketplace: what an item description may claim
 
-**Status:** reachable - `apps/web/src/lib/plugins.ts` exists and the import graph reaches it; `packages/core/tests/plugin-loader.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 19e12154. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/plugin.ts`, `apps/web/src/lib/plugins.ts` and the submission form. Everything below is our design unless a Sources line says otherwise. The review checklist is MKT-3101; this covers the words in a description.
 
 ### MKT-5000 A description says what the item does

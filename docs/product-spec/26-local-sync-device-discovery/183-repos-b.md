@@ -1,7 +1,5 @@
 # Core contracts: db repositories B (telemetry, trials, commitments, context variability, curriculum)
 
-**Status:** reachable - `packages/db/src/repos/cognitive-telemetry.ts` exists and the import graph reaches it; `packages/db/tests/natural-key-goals-commitments.test.ts` imports it; not driven in a browser.
-
 Grounded in `packages/db/src/repos/{cognitive-telemetry,cognitive-trials,commitments,context-variability,curriculum}.ts` (read this session).
 
 ### DISC-799 Cognitive telemetry repository contract

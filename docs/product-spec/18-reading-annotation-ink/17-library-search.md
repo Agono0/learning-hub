@@ -1,7 +1,5 @@
 # 18.17 Search across the reading library
 
-**Status:** reachable - `apps/web/src/server/handlers/reading/route.ts` exists and the import graph reaches it; `apps/web/tests/reading-route-shims.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover finding things across every document at once: text, highlights, annotations, ink pages and recognized text. Search inside one document is 18.15 (TLR-004). Verified anchors: `packages/core/src/anchored/` (annotation rows), `packages/core/src/reading.ts` (highlight rows with triage state), `packages/db/src/schema.ts` for the search columns that exist today. Research: `research/obsidian-inventory-02-queries.md` (verified), `research/logseq-inventory-02-queries.md` (verified).
 
 ### LSR-001 What the search covers

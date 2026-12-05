@@ -14,7 +14,6 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const APP_DIAGNOSTICS_LANES = [
-  'a16-destructive',
   'a16-shared-device',
   'l3-designer-settings',
   'w2-diagnostics-space',

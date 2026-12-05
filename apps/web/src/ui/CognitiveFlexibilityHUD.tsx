@@ -36,8 +36,6 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge } from './Feedback'
 import { ProgressBar } from './Progress'
 import { MotionSurface } from '@/motion'
-import './lane-catalogs/s4-ar-studios'
-import './lane-catalogs/s54-hud-keys'
 
 export interface CognitiveFlexibilityHUDProps {
   evaluation: CognitiveFlexibilityEvaluation

@@ -1,7 +1,5 @@
 # 06.290 Page designer: a block whose own picture the user describes in words
 
-**Status:** reachable - `packages/core/src/a11y.ts` exists and the import graph reaches it; `packages/core/tests/a11y-wcag.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A caption under a picture is DSG-15500, a page the user hears read aloud is DSG-26900, and reading order lives in `packages/core/src/a11y.ts`.
 
 ### DSG-29000 A block whose own picture the user describes in words

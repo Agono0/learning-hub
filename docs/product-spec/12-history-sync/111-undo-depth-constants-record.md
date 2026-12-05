@@ -1,7 +1,5 @@
 # 12.111 Undo depth: the five HISTORY_LIMIT constants
 
-**Status:** reachable - `apps/web/src/server/handlers/spatial/attempts/route.ts` exists and the import graph reaches it; `packages/core/tests/designer-history-config.test.ts` imports it; not driven in a browser.
-
 Repo facts checked at commit 5a376f75 by reading the five modules named below, the package index, and every import of the symbol under `apps/`.
 
 This entry is a record, not a cleanup. Nothing here was changed, and nothing here should be changed as tidying.

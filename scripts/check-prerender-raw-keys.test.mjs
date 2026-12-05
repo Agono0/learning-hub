@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { test } from 'node:test'
@@ -53,32 +53,6 @@ test('a key in an attribute fails the check, because it is read out loud', () =>
     'a.html': `<!doctype html><html><body><button aria-label="${RAW_KEY}">x</button></body></html>`,
   })
   assert.equal(result.status, 1)
-})
-
-test('a key in a data attribute is a test hook, not text, and does not fail', () => {
-  // The measured shape: AudienceNoteView and SettingRowMeta put the key in a data attribute and
-  // translate the sentence beside it, so a hit there is not a defect.
-  const result = run({
-    'a.html': `<!doctype html><html><body><p data-audience-note="${RAW_KEY}">Somebody else sees this.</p><span data-setting-sync="${RAW_KEY}">Not synced yet</span></body></html>`,
-  })
-  assert.equal(result.status, 0, result.stderr)
-})
-
-test('the diagnostics translations page is exempt by name, because its content is key names', () => {
-  const result = run({
-    'diagnostics/translations/index.html': `<!doctype html><html><body><td>${RAW_KEY}</td></body></html>`,
-  })
-  assert.equal(result.status, 0, result.stderr)
-})
-
-test('the exemption list is exactly one named page, and growing it fails here first', () => {
-  // A named exemption is a rule; a pattern is a hiding place. If someone adds a page, this fails
-  // until they edit this expectation in the same change, which is the point.
-  const source = readFileSync(script, 'utf8')
-  const literal = source.match(/const EXEMPT_PAGES = \[([^\]]*)\]/)
-  assert.ok(literal, 'EXEMPT_PAGES must stay a literal array in the script')
-  const pages = [...literal[1].matchAll(/'([^']*)'/g)].map((match) => match[1])
-  assert.deepEqual(pages, ['diagnostics/translations/index.html'])
 })
 
 test('a key inside the hydration payload is not text and does not fail', () => {

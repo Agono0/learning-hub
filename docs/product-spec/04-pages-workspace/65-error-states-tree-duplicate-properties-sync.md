@@ -1,7 +1,5 @@
 # 04.65 Error and state detail for the page tree, duplicate and move, properties and sync status
 
-**Status:** reachable - `apps/web/src/lib/use-windowed-list.ts` exists and the import graph reaches it; `packages/core/tests/pages-duplicate.test.ts` imports it; not driven in a browser.
-
 Per state and per error detail that deepens PGS-002, PGS-005, PGS-010 and PGS-031. Where this file and a parent differ, this file governs and the parent is the summary.
 
 Research: `../research/gap2a-notion-airtable-recovery-conflict-offline.md`. Behavior sources only.

@@ -1,7 +1,5 @@
 # 08.06 Ambient focus: offline, battery, performance and accessibility
 
-**Status:** reachable - `apps/web/app/focus/page.tsx` exists and the import graph reaches it; `packages/core/tests/ambient-budget.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/public/sw.js` (service worker), `apps/web/src/lib/gsap.ts` (animation helpers), `apps/web/app/globals.css` (motion and token rules) and `packages/core/src/focus-lock/battery.ts` (battery handling exists for Max Focus). Entries below are our design unless a Sources line says otherwise.
 
 ## Offline and resources

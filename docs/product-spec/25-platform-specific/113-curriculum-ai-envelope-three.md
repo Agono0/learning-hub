@@ -1,7 +1,5 @@
 # Curriculum clients, AI registration, the route envelope and the 3D world layer
 
-**Status:** reachable - `apps/web/src/lib/ai.ts` exists and the import graph reaches it; `apps/web/tests/api-helpers.test.ts` imports it; not driven in a browser.
-
 Grounded in `apps/web/src/lib/{curriculum-api,curriculum-server,ai,api}.ts` and `apps/web/src/lib/three/{SceneManager,Timer3DEngine,WorldAtmosphere}.ts` (headers and bodies read this session).
 
 ### PLAT-981 Curriculum API typed client

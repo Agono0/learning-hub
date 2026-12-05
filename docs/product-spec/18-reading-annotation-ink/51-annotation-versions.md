@@ -1,7 +1,5 @@
 # 18.51 Annotation versions and history
 
-**Status:** reachable - `apps/web/src/ui/InkPad.tsx` exists and the import graph reaches it; `packages/core/tests/conflict.test.ts` imports it; not driven in a browser.
-
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover history of annotations and restoring earlier states. Core reading is 18.4.
 
 ### VRS-001 Annotation change log

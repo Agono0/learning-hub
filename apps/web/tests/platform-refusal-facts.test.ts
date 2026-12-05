@@ -125,11 +125,7 @@ describe('refusalFacts: lockdown', () => {
 
   it('explains a degradation at info level and never loses data', () => {
     const explanation = value(base, 'explanation')
-    // The sentence names the behaviour in words. The message key is not copy: this panel is a
-    // settings page a reader opens, and a key printed in it is the raw-key bug in a developer's
-    // sentence (the prerender guard caught it on /settings/policy).
-    expect(explanation).toContain("Explained in the reader's own language")
-    expect(explanation).not.toContain('platform.lockdown.feature.')
+    expect(explanation).toContain('platform.lockdown.feature.nearby-sync')
     expect(explanation).toContain('info level')
     expect(explanation).toContain('visible-explanation')
     expect(explanation).toContain('never')

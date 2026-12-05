@@ -5,7 +5,6 @@ import { DeckPresetControls } from '../src/components/decks/DeckPresetControls'
 
 vi.mock('@/lib/settings-store', () => ({ useStoredSetting: () => 'en' }))
 vi.mock('@learning-hub/core/i18n/index', () => ({
-  registerLaneCatalogs: () => {},
   createTranslator: () => ({
     t: (key: string) =>
       ({
@@ -32,18 +31,6 @@ vi.mock('@learning-hub/core/i18n/index', () => ({
 
 const noop = () => {}
 
-/**
- * How many pressed-state toggles the panel renders, and what they are. The easy-days picker draws one
- * button per weekday (`weekdayDisplayOrder`, always 7), and DeckNotificationRoute draws one button per
- * notification choice (default / in-app / off, 3). The old expectation counted the weekday buttons
- * only, from before the notification route sat beside them, and never ran because the mock below was
- * missing `registerLaneCatalogs`. If this number changes, the panel gained or lost a toggle: read
- * which one before touching the constant.
- */
-const EASY_DAY_TOGGLES = 7
-const NOTIFICATION_ROUTE_TOGGLES = 3
-const PRESSED_TOGGLES = EASY_DAY_TOGGLES + NOTIFICATION_ROUTE_TOGGLES
-
 describe('DeckPresetControls', () => {
   it('renders preset selection, editable option fields and reset preview entry point', () => {
     const html = renderToStaticMarkup(
@@ -65,6 +52,6 @@ describe('DeckPresetControls', () => {
       'Preview reset',
     ])
       expect(html).toContain(text)
-    expect((html.match(/aria-pressed/g) ?? []).length).toBe(PRESSED_TOGGLES)
+    expect((html.match(/aria-pressed/g) ?? []).length).toBe(7)
   })
 })

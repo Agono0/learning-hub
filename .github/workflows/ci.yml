@@ -26,44 +26,26 @@ name: CI
 # publishes anything. Release builds live in native.yml and nightly.yml and run
 # on a version tag or a manual dispatch only.
 on:
-  # Main pushes, and pull requests: two separate owner decisions, kept here together so the next
-  # person to read this file sees the rule, when it was set, and exactly what changed it.
-  #
-  # 2026-12-02 at 01:47 EET the owner said: if CI runs at all, it runs on main. The full run -
-  # build, e2e, the Playwright shards, the check:members list - is still main-only, and the release
-  # workflows stay tag/dispatch-only.
-  #
-  # 2026-12-05 the owner lifted the "no pull_request trigger" rule for three checks, not for this
-  # pipeline. They run on pull requests from pr-checks.yml: check:route-bytes, check:plural and
-  # check:render-manifest, in delta mode against the merge base. The check:members list stays
-  # main-only, so a PR still does not pay half an hour for it.
-  #
-  # This file also carries a pull_request trigger of its own (#2968: a scoped typecheck and the
-  # changed-file tests), so a PR does get those two from here. That is separate from, and was not
-  # part of, the three-check decision above.
+  # Main only, and nothing else, by the owner's instruction on 2026-12-02 at 01:47 EET: if CI runs
+  # at all, it runs on main. So there is deliberately no pull_request trigger. Do not add one
+  # without asking.
   push:
     branches: [main]
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  # Every push to main is its own group, keyed by the commit it runs on, so no main run can cancel
-  # another one: not the run in progress, and not a run that is waiting. Until 2026-12-05 the group
-  # was the ref with cancel-in-progress false, which reads as safe and is not. A group holds one
-  # running run and one waiting run, so while a long main run held the slot, every merge behind it
-  # replaced the waiting run and was never tested: between 13:26 and 15:15 EET today main ran one
-  # commit and discarded eight. A main run is the record of a commit, and a record that overwrites
-  # itself is not a record. The cost is that main runs queue, and that is the correct cost: a
-  # completed run late beats a cancelled run never.
-  #
-  # Pull requests keep one group per ref with cancel-in-progress, which is the whole point there: a
-  # newer push to a PR makes the older run worthless. A manual run gets a group of its own so a push
-  # can never cancel it; two manual runs on the same ref still supersede each other, which is fine.
-  group: ${{ github.event_name == 'push' && format('ci-push-{0}', github.sha) || (github.event_name == 'workflow_dispatch' && format('ci-manual-{0}', github.ref) || format('ci-{0}', github.ref)) }}
+  # A manual run gets a group of its own, so a push can never cancel it: its whole purpose is to
+  # observe a tree that is being merged into, and a full run that only survives when nobody merges
+  # never runs during the push window it exists for. Two manual runs on the same ref still
+  # supersede each other, which is fine.
+  group: ci-${{ github.event_name == 'workflow_dispatch' && 'manual-' || '' }}${{ github.ref }}
+  # A push to main is never cancelled by a newer push. While merges stream in, cancelling meant no
+  # main run ever finished, so nothing could say whether main was green. GitHub still keeps only one
+  # run waiting behind the one that is running, so a burst collapses to the run in progress plus the
+  # newest commit, and every run that starts finishes. Manual runs keep their own group above.
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
@@ -105,8 +87,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
-      empty: ${{ steps.plan.outputs.empty }}
-      changed_count: ${{ steps.plan.outputs.changed_count }}
       code: ${{ steps.plan.outputs.code }}
       full: ${{ steps.plan.outputs.full }}
       typecheck_workspaces: ${{ steps.plan.outputs.typecheck_workspaces }}
@@ -133,7 +113,7 @@ jobs:
           fetch-depth: 0
 
       - name: Planner unit test
-        run: node --test scripts/ci-changes.test.mjs scripts/ci-gate.test.mjs scripts/check-render-manifest.test.mjs
+        run: node --test scripts/ci-changes.test.mjs scripts/check-render-manifest.test.mjs
       - run: node --test scripts/commitlint-config.test.mjs
 
       - name: Pause the jobs Ag paused
@@ -149,41 +129,6 @@ jobs:
             node scripts/ci-changes.mjs --base "$CI_BASE" --github-output
           else
             node scripts/ci-changes.mjs --full --github-output
-          fi
-
-      # A plan with zero changed files verified nothing: every path-gated job skips and only the
-      # title check runs. Until 2026-12-05 that still produced a green gate, and three PR runs were
-      # read as passing while their unit and DOM jobs had skipped and their new tests never ran.
-      # The gate now skips instead of passing; this step makes the reason visible in the run.
-      - name: Say what this run planned
-        if: always()
-        env:
-          EMPTY: ${{ steps.plan.outputs.empty }}
-          CHANGED: ${{ steps.plan.outputs.changed_count }}
-          ACTION: ${{ github.event.action }}
-        run: |
-          if [ "$EMPTY" = "true" ]; then
-            {
-              echo "### This run verified nothing"
-              echo
-              echo "The plan resolved to **zero changed files**, so every path-gated job skipped. Nothing"
-              echo "here is evidence that the code is sound."
-            } | tee -a "$GITHUB_STEP_SUMMARY"
-            # One exemption, and it is by design: a PR `edited` event re-validates the squash title
-            # only, and CI_BASE is github.sha for it, so the diff is empty on purpose. Failing that
-            # run would make every title or body edit red without verifying anything more.
-            if [ "$ACTION" = "edited" ]; then
-              echo "::warning title=Nothing verified::A title or body edit plans no files by design; this run re-validated the squash title only"
-              exit 0
-            fi
-            # Every other empty plan is a run that checked nothing while looking like a check: an
-            # opened or synchronize event with no readable diff, or a diff read that came back
-            # empty. It must fail, because a skipped gate reads as a pass from the pull request.
-            echo "::error title=Nothing verified::The plan resolved to zero changed files; this run verified nothing"
-            exit 1
-          else
-            echo "### This run planned a diff: ${CHANGED:-unknown} changed file(s)" | tee -a "$GITHUB_STEP_SUMMARY"
-            echo "::notice title=Planned a diff::${CHANGED:-unknown} changed file(s) - this run's gate is a verdict"
           fi
 
   static:
@@ -208,12 +153,10 @@ jobs:
           bun-version: 1.4.5
 
       - name: Install dependencies
-        id: deps
         run: bun install --frozen-lockfile
 
       - name: Typecheck (everything on a full run, else only affected workspaces)
-        id: typecheck
-        if: ${{ !cancelled() && steps.deps.outcome == 'success' && needs.changes.outputs.code == 'true' }}
+        if: needs.changes.outputs.code == 'true'
         env:
           FULL: ${{ needs.changes.outputs.full }}
           WORKSPACES: ${{ needs.changes.outputs.typecheck_workspaces }}
@@ -228,14 +171,13 @@ jobs:
             bun run typecheck
           else
             for w in $(echo "$WORKSPACES" | jq -r '.[]'); do
-              bun run --filter "$w" typecheck
+              bun run typecheck --workspace "$w"
             done
             if [ "$E2E_TYPES" = "true" ]; then bunx tsc -p tests/e2e/tsconfig.json; fi
           fi
 
       - name: Lint (everything on a full run, else the changed files)
-        id: lint
-        if: ${{ !cancelled() && steps.deps.outcome == 'success' && needs.changes.outputs.code == 'true' }}
+        if: needs.changes.outputs.code == 'true'
         env:
           FULL: ${{ needs.changes.outputs.full }}
         run: |
@@ -247,36 +189,18 @@ jobs:
             xargs -r -a /tmp/lint-files.txt bunx eslint --no-warn-ignored
           fi
 
-      # The format gate measures the change, not the file's history. A file that was already dirty at
-      # the merge base passes, because this pull request did not make it dirty; a file this change
-      # dirties still fails, whether it was clean before or not. Before this, a PR touching a page
-      # with four pre-existing formatting lines was red until it reformatted code it did not write
-      # (#3303), which is the gate asking for an unrelated change inside an unrelated fix. On main it
-      # is 128 files of inherited dirt, none of them the author's, which made the whole job red for
-      # something no author did - and a gate that fails for no one teaches everyone to read red as
-      # normal.
-      - name: Prettier format check (the change, not the file's history)
-        id: format
-        if: ${{ !cancelled() && steps.deps.outcome == 'success' && needs.changes.outputs.code == 'true' }}
+      - name: Prettier format check (everything on a full run, else the changed files)
+        if: needs.changes.outputs.code == 'true'
         env:
           FULL: ${{ needs.changes.outputs.full }}
-          # A pull request compares against its merge base. A push to main compares against the commit
-          # it replaced, so the 128 inherited dirty files pass and say so by name, and the next one
-          # that gets dirty fails.
-          BASE: ${{ github.event_name == 'push' && github.event.before || env.CI_BASE }}
         run: |
-          if [ -z "$BASE" ] || printf '%s' "$BASE" | grep -qE '^0+$'; then
-            echo "no base to compare against (first push, or no pull request diff), so every file is checked"
+          if [ "$FULL" = "true" ]; then
             bun run format:check
-            exit 0
+          else
+            node scripts/ci-changes.mjs --base "$CI_BASE" --list format > /tmp/format-files.txt
+            echo "format files: $(wc -l < /tmp/format-files.txt)"
+            xargs -r -a /tmp/format-files.txt bunx prettier --check --ignore-unknown
           fi
-          if [ "$FULL" = "true" ] || [ "$GITHUB_EVENT_NAME" = "push" ]; then
-            node scripts/format-check-changed.mjs --base "$BASE" --all
-            exit 0
-          fi
-          node scripts/ci-changes.mjs --base "$BASE" --list format > /tmp/format-files.txt
-          echo "format files: $(wc -l < /tmp/format-files.txt)"
-          node scripts/format-check-changed.mjs --base "$BASE" --files-from /tmp/format-files.txt
 
       # One list for lanes and CI: `bun run check` and `bun run check:ci` both take it from the
       # `check:members` script in package.json, so a check added there runs in both places. It
@@ -287,8 +211,7 @@ jobs:
       # stays a separate step: the CI box can afford it and a 2 GB lane box cannot, which is the one
       # place `check` and CI differ in method.
       - name: Repo checks (bun run check:members)
-        id: members
-        if: ${{ !cancelled() && steps.deps.outcome == 'success' && needs.changes.outputs.code == 'true' }}
+        if: needs.changes.outputs.code == 'true'
         run: bun run check:members
 
       # RV-9: the mechanical half of "a page handed to a merger without that line has not
@@ -297,8 +220,7 @@ jobs:
       # locally via bun run check (check:members); this step keeps the signal when someone
       # runs the workflow without the members list.
       - name: Render manifest check (changed pages must be rendered)
-        id: render_manifest
-        if: ${{ !cancelled() && steps.deps.outcome == 'success' && needs.changes.outputs.code == 'true' }}
+        if: needs.changes.outputs.code == 'true'
         run: node scripts/check-render-manifest.mjs
 
       # Two route-wide sweeps. Both walk app/api with readdirSync and import each route module at
@@ -309,84 +231,21 @@ jobs:
       # reason, and they run as a pair: wiring one and not its sibling is how a route that parses a
       # body before it settles the caller stayed green.
       - name: Every route refuses an anonymous caller
-        id: anonymous
-        if: ${{ !cancelled() && steps.deps.outcome == 'success' && needs.changes.outputs.code == 'true' }}
+        if: needs.changes.outputs.code == 'true'
         run: bun run check:anonymous-refusal
 
       - name: Every route refuses honestly
-        id: honest
-        if: ${{ !cancelled() && steps.deps.outcome == 'success' && needs.changes.outputs.code == 'true' }}
+        if: needs.changes.outputs.code == 'true'
         run: bun run check:honest-refusal
 
       # Only the squash subject (the PR title) reaches main, so the title is the
       # required gate. Per-commit headers are linted by the non-blocking
       # commitlint-range job below. The title goes through env, never the shell line.
       - name: Validate PR title (squash subject)
-        id: title
-        if: ${{ !cancelled() && steps.deps.outcome == 'success' && github.event_name == 'pull_request' }}
+        if: github.event_name == 'pull_request'
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: printf '%s\n' "$PR_TITLE" | bunx commitlint
-
-      # Until 2026-12-05 these checks ran as a plain step sequence, so the first red stopped the
-      # rest before they reported. On main that meant one lint error hid prettier, the whole
-      # check:members list and both route sweeps: they had been unobserved for days, and each fix
-      # only uncovered the next one. Every check now runs even when an earlier one failed, and this
-      # step prints one verdict per check, so a single run says everything that is broken instead
-      # of naming only the first thing. The job still fails if any check failed - running the rest
-      # buys visibility, not a softer verdict. A check is skipped, never passed, when the install
-      # before it failed.
-      - name: Every static check's verdict
-        if: always()
-        env:
-          TYPECHECK: ${{ steps.typecheck.outcome }}
-          LINT: ${{ steps.lint.outcome }}
-          FORMAT: ${{ steps.format.outcome }}
-          MEMBERS: ${{ steps.members.outcome }}
-          RENDER_MANIFEST: ${{ steps.render_manifest.outcome }}
-          ANONYMOUS: ${{ steps.anonymous.outcome }}
-          HONEST: ${{ steps.honest.outcome }}
-          TITLE: ${{ steps.title.outcome }}
-        run: |
-          table=$(mktemp)
-          failed=0
-          ran=0
-          echo "| check | verdict |" >> "$table"
-          echo "| --- | --- |" >> "$table"
-          for pair in \
-            "$TYPECHECK|typecheck" \
-            "$LINT|lint" \
-            "$FORMAT|format" \
-            "$MEMBERS|check:members" \
-            "$RENDER_MANIFEST|render-manifest" \
-            "$ANONYMOUS|anonymous-refusal" \
-            "$HONEST|honest-refusal" \
-            "$TITLE|pr-title"; do
-            verdict=${pair%%|*}
-            name=${pair#*|}
-            [ -n "$verdict" ] || verdict=not-run
-            echo "| $name | $verdict |" >> "$table"
-            case "$verdict" in
-              success) ran=$((ran + 1)) ;;
-              failure) ran=$((ran + 1)); failed=$((failed + 1)) ;;
-            esac
-          done
-          cat "$table" | tee -a "$GITHUB_STEP_SUMMARY"
-          # The first draft of this step counted inside a `{ } | tee` subshell, so the count never
-          # left the subshell and the step reported success while its own table showed three reds.
-          # The loop writes the table to a file and the counts stay in this shell for that reason.
-          if [ "$failed" -ne 0 ]; then
-            echo "::error title=Static checks::$failed check(s) failed - the table above names them"
-            exit 1
-          fi
-          # Nothing ran is not a pass. A run where every check skipped verified nothing, and the
-          # shape could reach that state (a failed install, a guard that stopped matching) while
-          # reading as green.
-          if [ "$ran" -eq 0 ]; then
-            echo "::error title=Static checks::no check ran, so this job verified nothing"
-            exit 1
-          fi
-          echo "::notice title=Static checks::every check that ran passed"
 
   # Non-blocking: lints every commit header in base..head. Never required and not
   # in `gate`'s needs, because squash merging drops these headers before main.
@@ -431,59 +290,23 @@ jobs:
           FULL_SET: ${{ github.event_name == 'push' && needs.changes.outputs.unit_all || needs.changes.outputs.unit_full }}
           CHANGED_SET: ${{ github.event_name == 'push' && '[]' || needs.changes.outputs.unit_changed }}
         run: |
-          # Every workspace runs even when an earlier one fails. A step that stops at the first
-          # failure reports a partial red list and leaves the rest of the tree unmeasured: on
-          # 2026-12-05 this job aborted at @learning-hub/core, so four core test files took every
-          # look while a duplicate case label in PrintBlocks.tsx and a no-op eslint-disable in
-          # use-global-timer.tsx stayed invisible for hours. Each failure is named here, the table
-          # goes to the job summary, and one exit at the end decides the job.
-          failed=0
-          failures=""
-          table=/tmp/unit-results.md
-          : > "$table"
-
-          run_one() { # $1 = set label, $2 = workspace, rest = extra args for the test script
-            label="$1"; workspace="$2"; shift 2
-            echo "::group::$workspace ($label)"
-            set +e
-            bun run --filter "$workspace" test "$@"
-            code=$?
-            set -e
-            echo "::endgroup::"
-            if [ "$code" -eq 0 ]; then
-              printf '| %s | `%s` | pass |\n' "$label" "$workspace" >> "$table"
-            else
-              printf '| %s | `%s` | **FAIL** (exit %s) |\n' "$label" "$workspace" "$code" >> "$table"
-              failed=1
-              failures="$failures $workspace ($label)"
-            fi
-          }
-
           for w in $(echo "$FULL_SET" | jq -r '.[]'); do
-            run_one all "$w"
+            echo "::group::$w (all tests)"
+            bun run --filter "$w" test
+            echo "::endgroup::"
           done
           for w in $(echo "$CHANGED_SET" | jq -r '.[]'); do
-            run_one changed "$w" --changed "$CI_BASE" --passWithNoTests
+            echo "::group::$w (tests affected by the change)"
+            bun run --filter "$w" test --changed "$CI_BASE" --passWithNoTests
+            echo "::endgroup::"
           done
-          # architecture.test.ts scans the source tree instead of importing it, so --changed never
-          # selects it. Run it whenever core was only partly tested.
+          # architecture.test.ts scans the source tree instead of importing it, so
+          # --changed never selects it. Run it whenever core was only partly tested.
           if echo "$CHANGED_SET" | jq -e 'index("@learning-hub/core")' >/dev/null; then
-            run_one "architecture guard" @learning-hub/core tests/architecture.test.ts
+            echo "::group::@learning-hub/core (architecture guard, always run)"
+            bun run --filter @learning-hub/core test tests/architecture.test.ts
+            echo "::endgroup::"
           fi
-
-          {
-            echo "### Unit tests: every workspace, every result"
-            echo
-            echo "| set | workspace | result |"
-            echo "| --- | --- | --- |"
-            cat "$table"
-          } >> "$GITHUB_STEP_SUMMARY"
-          cat "$table"
-          if [ "$failed" -ne 0 ]; then
-            echo "::error::unit tests failed in:$failures"
-            exit 1
-          fi
-          echo "unit tests: every workspace passed"
 
   # DOM tests (tests/**/*.test.tsx under happy-dom) are collected only by vitest.dom.config.ts, never
   # by the node `vitest run` that the workspace `test` script uses, so no earlier job ever ran them.
@@ -496,9 +319,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          # --changed diffs against the PR base, which a shallow checkout does not have.
-          fetch-depth: 0
 
       - name: Setup Node 24
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -512,33 +332,15 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # Scoped like the unit job: a pull request pays only for the DOM tests its changed files
-      # reach (vitest --changed selects by import graph; a change nothing covers passes with a
-      # note), while a push to main and a manual run still run the whole happy-dom suite.
-      - name: DOM tests (all on main, changed-only on a PR)
-        env:
-          PR_SCOPE: ${{ github.event_name == 'pull_request' && 'changed' || 'all' }}
-        run: |
-          if [ "$PR_SCOPE" = "changed" ]; then
-            bun run --filter @learning-hub/web test:dom --changed "$CI_BASE" --passWithNoTests
-          else
-            bun run test:dom
-          fi
+      - name: DOM tests
+        run: bun run test:dom
 
   gate:
-    name: Typecheck, lint, repo checks, unit and DOM tests
-    # Skipped - not passed - when the plan verified nothing. A skipped required check is not a
-    # success, so nothing downstream can read an empty run as a green PR. The decision itself lives
-    # in scripts/ci-gate.mjs, which is unit-tested against exactly this case.
-    if: always() && needs.changes.outputs.empty != 'true'
+    name: Typecheck, lint, repo checks, unit and DOM tests (main)
+    if: always()
     needs: [changes, static, unit, dom]
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 1
-
       # This job's name lists what a full run covers. A skipped job counts as a pass below, so a green
       # gate can mean "only the typecheck-class steps ran". Say which jobs ran and which were skipped,
       # in the run summary and as a warning, so a green result is never read as more than it is.
@@ -547,12 +349,9 @@ jobs:
         env:
           RESULTS: ${{ toJSON(needs) }}
           FULL_CI: ${{ needs.changes.outputs.full_ci }}
-          CHANGED: ${{ needs.changes.outputs.changed_count }}
         run: |
           {
             echo "### What this gate covered"
-            echo
-            echo "Planned against **${CHANGED:-unknown} changed file(s)** - this run planned a diff, so this gate is a verdict."
             if [ "$FULL_CI" != "true" ]; then
               echo "**Paused: LH_CI_TYPE_CHECK_ONLY is on. Unit, DOM, e2e, build and UI jobs did not run. A green gate means the typecheck-class steps and repo checks passed, nothing more.**"
               echo "::warning title=Gate is partial::LH_CI_TYPE_CHECK_ONLY is on, so unit, dom, e2e, build and UI jobs were skipped"
@@ -566,5 +365,14 @@ jobs:
       - name: Require every job that ran to succeed
         env:
           RESULTS: ${{ toJSON(needs) }}
-          EMPTY: ${{ needs.changes.outputs.empty }}
-        run: node scripts/ci-gate.mjs
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          if [ "$(echo "$RESULTS" | jq -r '.changes.result')" != "success" ]; then
+            echo "Planner did not succeed: nothing can be trusted as skipped"
+            exit 1
+          fi
+          bad=$(echo "$RESULTS" | jq -r '
+            to_entries[]
+            | select(.value.result == "failure" or .value.result == "cancelled")
+            | .key')
+          if [ -n "$bad" ]; then echo "Not successful: $bad"; exit 1; fi

@@ -32,7 +32,7 @@ import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAccess } from '@/lib/use-access'
-import { HubApiError, apiGet, apiSend } from '@/lib/transport'
+import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 import './shared-lane-catalogs'
@@ -68,9 +68,6 @@ export function WorkspacePrincipalsStudio() {
   const [usage] = useState<{ used: number; cap: number } | null>(null)
   const [failed, setFailed] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
-  // The caller's own member id in this workspace. The role and remove routes require it as
-  // `actorId`; without it both writes are rejected as invalid bodies before they reach a table.
-  const [selfMemberId, setSelfMemberId] = useState<string | null>(null)
   // PRM-103 rule 1: the removal dialog needs a target before confirm enables.
   const [removing, setRemoving] = useState<PrincipalRow | null>(null)
   const [reassignTo, setReassignTo] = useState('')
@@ -110,11 +107,10 @@ export function WorkspacePrincipalsStudio() {
     if (!workspaceId) return
     setPrincipals(null)
     try {
-      const list = await apiGet<{ principals?: PrincipalRow[]; selfMemberId?: string | null }>(
+      const list = await apiGet<{ principals?: PrincipalRow[] }>(
         `/api/workspace/principals?workspaceId=${workspaceId}${includeRemoved ? '&includeRemoved=1' : ''}`,
       )
       setPrincipals(list.principals ?? [])
-      setSelfMemberId(list.selfMemberId ?? null)
     } catch {
       setFailed(true)
       setPrincipals([])
@@ -135,39 +131,17 @@ export function WorkspacePrincipalsStudio() {
     return true
   }
 
-  /**
-   * What to say when a write comes back refused. A 400 on these routes is the body schema
-   * rejecting the request, which is not an authority refusal: telling an owner "you can grant up
-   * to editor" because their request was malformed says they lack authority they have. Only a 403
-   * is the authority answer; anything else says something neutral rather than something confident
-   * and wrong.
-   */
-  const writeFailureNotice = (error: unknown): string => {
-    if (error instanceof HubApiError) {
-      if (error.status === 400) return t('principals.write.rejected')
-      if (error.status === 403) {
-        return actorRole
-          ? t('principals.ceiling', { role: actorRole })
-          : t('principals.role.readOnly')
-      }
-    }
-    return t('principals.write.failed')
-  }
-
   const changeRole = async (memberId: string, role: string) => {
     if (refuseIfNarrowed()) return
     setNotice(null)
     try {
-      await apiSend('/api/admin/members/role', 'POST', {
-        workspaceId,
-        // The route requires the caller's own member id and checks it against the session.
-        actorId: selfMemberId ?? '',
-        memberId,
-        newRole: role,
-      })
+      await apiSend('/api/admin/members/role', 'POST', { workspaceId, memberId, newRole: role })
       await load()
-    } catch (error) {
-      setNotice(writeFailureNotice(error))
+    } catch {
+      // The refusal names the ceiling in words; with no role read yet there is no ceiling to name.
+      setNotice(
+        actorRole ? t('principals.ceiling', { role: actorRole }) : t('principals.role.readOnly'),
+      )
     }
   }
 
@@ -195,7 +169,6 @@ export function WorkspacePrincipalsStudio() {
     try {
       await apiSend('/api/admin/members/remove', 'POST', {
         workspaceId,
-        actorId: selfMemberId ?? '',
         memberId: removing.id,
         branch,
         transferRecipientId: reassignTo,
@@ -204,8 +177,8 @@ export function WorkspacePrincipalsStudio() {
       setReassignTo('')
       setNotice(t('principals.remove.done'))
       await load()
-    } catch (error) {
-      setNotice(writeFailureNotice(error))
+    } catch {
+      setNotice(t('principals.role.readOnly'))
     }
   }
 

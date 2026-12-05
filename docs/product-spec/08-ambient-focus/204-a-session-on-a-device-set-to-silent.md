@@ -1,7 +1,5 @@
 # 08.204 Ambient focus: a session on a device set to silent
 
-**Status:** reachable - `apps/web/src/lib/audio-engine.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Audio focus is AMB-2000, the volume keys are AMB-2004, and the app's own notifications are AMB-18700.
 
 ### AMB-20400 A session on a device set to silent

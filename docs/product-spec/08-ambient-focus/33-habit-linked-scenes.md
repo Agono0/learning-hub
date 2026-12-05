@@ -1,7 +1,5 @@
 # 08.33 Ambient focus: scenes linked to habits and routines
 
-**Status:** reachable - `apps/web/app/focus/page.tsx` exists and the import graph reaches it; `packages/core/tests/focus-habit-review.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/habits.ts`, `apps/web/app/habits/page.tsx` and `apps/web/app/focus/page.tsx`. Everything below is our design unless a Sources line says otherwise. This file fills the AMB-400 id block, which was left open.
 
 ### AMB-400 A scene attached to a habit

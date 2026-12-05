@@ -1,7 +1,5 @@
 # 06.376 Page designer: a picture a reader can zoom into
 
-**Status:** reachable - `packages/core/src/a11y.ts` exists and the import graph reaches it; `packages/core/tests/a11y-wcag.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A picture the user crops is DSG-35500, a caption under a picture is DSG-36100, and page blocks live in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-37600 A picture a reader can zoom into

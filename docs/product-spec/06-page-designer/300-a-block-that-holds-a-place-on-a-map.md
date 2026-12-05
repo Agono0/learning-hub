@@ -1,7 +1,5 @@
 # 06.300 Page designer: a block that holds a place on a map
 
-**Status:** reachable - `packages/core/src/design-tokens/index.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. A block that holds a phone number is DSG-22900, a block whose text the user marks as a link is DSG-25700, and block data lives in `packages/db/src/repos/canvas.ts`.
 
 ### DSG-30000 A block that holds a place on a map

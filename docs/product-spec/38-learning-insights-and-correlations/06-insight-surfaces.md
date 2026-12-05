@@ -1,7 +1,5 @@
 # 38.06 Insight surfaces
 
-**Status:** reachable - `apps/web/app/analytics/page.tsx` exists and the import graph reaches it; `packages/core/tests/learning-insights.test.ts` imports it; not driven in a browser.
-
 Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. This file owns the route and the one screen that show insights. Hiding and ordering rules are 38.07.
 
 ### LSI-601 The "What helps you learn" section on Analytics

@@ -74,7 +74,6 @@ import {
 } from '@learning-hub/core/capture/surface-defaults'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useCaptureSettings } from './settings/store'
-import './capture-lane-catalogs'
 
 const INGEST_PATH = '/api/reading/ingest'
 /** The same list the clip queue reads, so the two tabs cannot disagree about what is saved. */
@@ -137,8 +136,6 @@ export function CaptureClipStudio() {
   const [savedUrls, setSavedUrls] = useState<string[]>([])
   const [forceDuplicate, setForceDuplicate] = useState(false)
   const { t } = useAppTranslator()
-  const k = (key: string, values?: Record<string, string | number>) =>
-    t(`capture.i18n.clip.${key}`, values)
   const { settings, save } = useCaptureSettings()
   // The studio is the extension's surface: its mode and preview are the extension's defaults, so a
   // choice here is the same choice the settings section shows (CAP-31). The stored default lands
@@ -190,11 +187,13 @@ export function CaptureClipStudio() {
     if (ingest === null) {
       const refusal = cannotSaveThisPage(url)
       setOutcome(refusal.outcome)
-      setMessage(k('badAddress'))
+      setMessage(
+        'That address is not one the clipper can save: only http and https pages are fetched.',
+      )
       return
     }
     if (!clean) {
-      setMessage(k('badRequest'))
+      setMessage('The request carried a field it must never carry, so it was not sent.')
       return
     }
     try {
@@ -220,7 +219,11 @@ export function CaptureClipStudio() {
       window.localStorage.setItem(SAVED_KEY, JSON.stringify(savedNow))
       setSavedUrls(savedNow)
       setForceDuplicate(false)
-      setMessage(decided.offerBookmark ? k('offerBookmark') : k('savedReader'))
+      setMessage(
+        decided.offerBookmark
+          ? 'The page could not be read, so the bookmark fallback is offered.'
+          : 'Saved to the reader.',
+      )
     } catch (e) {
       const status = e instanceof HubApiError ? e.status : 'network-error'
       const decided = outcomeForReply(status, ingest.title !== undefined)
@@ -230,7 +233,7 @@ export function CaptureClipStudio() {
         try {
           await apiSend(INGEST_PATH, 'POST', { mode: 'url', url: ingest.url })
           setOutcome('saved-to-reader')
-          setMessage(k('secondTry'))
+          setMessage('Saved on the second attempt.')
           return
         } catch {
           // The retry is spent; the outcome below is the honest one.
@@ -244,31 +247,31 @@ export function CaptureClipStudio() {
       }
       setMessage(
         decided.offerBookmark
-          ? k('extractFail')
+          ? 'The server could not extract this page. Save it as a bookmark instead.'
           : outcomeMessage(decided.outcome).outcome === 'page-too-large'
-            ? k('overMb', { mb: Math.round(CLIP_MAX_BYTES / (1024 * 1024)) })
-            : k('nothingSaved'),
+            ? `The page is over ${Math.round(CLIP_MAX_BYTES / (1024 * 1024))} MB, which is the limit a clip hits first.`
+            : 'Nothing was saved. The outcome is shown once, not retried in a loop.',
       )
     }
   }
 
   return (
-    <Panel title={k('title')} actions={<Link2 className="h-4 w-4 text-indigo-400" />}>
+    <Panel title="Clip a page" actions={<Link2 className="h-4 w-4 text-indigo-400" />}>
       <div className="space-y-3">
         <div className="flex flex-wrap items-end gap-2">
           <TextField
-            label={k('address')}
+            label="Page address"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="https://example.com/article"
           />
           <TextField
-            label={k('titleOpt')}
+            label="Title (optional)"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
           <Button disabled={alreadySaved} onClick={() => void runClip()}>
-            {k('clip')}
+            Clip it
           </Button>
         </div>
         <div data-testid="clip-mode" className="flex flex-col gap-2">
@@ -307,20 +310,26 @@ export function CaptureClipStudio() {
           />
         </div>
         {cleaned !== null && cleaned !== url.trim() && (
-          <Callout tone="neutral">{k('cleaned', { url: cleaned })}</Callout>
+          <Callout tone="neutral">
+            The address is cleaned before it is sent: {cleaned}. A default port, anything before the
+            @ and the tracking parameters are dropped, and the rest is sorted.
+          </Callout>
         )}
         {alreadySaved && (
           <Callout tone="warning">
-            {k('already')}{' '}
+            This page is already saved, so clipping it again would make a second item.{' '}
             <Button variant="ghost" onClick={() => setForceDuplicate(true)}>
-              {k('anyway')}
+              Clip it anyway
             </Button>
           </Callout>
         )}
         {ingest !== null && (
           <p className="text-xs text-tertiary">
-            {k('fetches', { url: placeholderPreview(ingest.url, ingest.title ?? null).url })}
-            {publicPageNote().template === 'capture.note.publicPage' ? k('seesSaved') : ''}
+            The server fetches {placeholderPreview(ingest.url, ingest.title ?? null).url} as an
+            anonymous visitor.{' '}
+            {publicPageNote().template === 'capture.note.publicPage'
+              ? 'What it sees is what is saved, not what you see.'
+              : ''}
           </p>
         )}
         {outcome !== null && (
@@ -330,32 +339,38 @@ export function CaptureClipStudio() {
           </div>
         )}
         {message !== null && <Callout tone="neutral">{message}</Callout>}
-        {clipTooLarge(pageText.length) && <Callout tone="warning">{k('tooLarge')}</Callout>}
+        {clipTooLarge(pageText.length) && (
+          <Callout tone="warning">This page is over the 5 MB article cap.</Callout>
+        )}
         {wall !== null && (
           <Callout tone="warning">
-            {k('wall', {
-              wall: wall.template,
-              bypass: attemptsBypass() === false ? k('noBypass') : '',
-              notice: wallNotice().template,
-            })}
+            This page shows a wall ({wall.template}), so the clip is labelled partial. The wall is
+            respected:{' '}
+            {attemptsBypass() === false ? 'no cookie, header or captcha is ever used' : ''}.{' '}
+            {wallNotice().template}
           </Callout>
         )}
         {looksPaywalled(pageText) && wall === null && (
-          <Callout tone="warning">{k('paywall')}</Callout>
+          <Callout tone="warning">The page text mentions a paywall marker.</Callout>
         )}
-        {archive !== null && <Callout tone="neutral">{k('noarchiveNote')}</Callout>}
+        {archive !== null && (
+          <Callout tone="neutral">
+            The page opts out of archiving, which is honoured as a note rather than a refusal.
+          </Callout>
+        )}
 
         <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
-          <p className="text-sm font-medium">{k('tagsProps')}</p>
+          <p className="text-sm font-medium">Tags and properties</p>
           <p className="text-xs text-tertiary">
-            {k('onlyProps', { list: keptProperties.map((p) => p.name).join(', ') })}
+            Only the properties a page can hold are shown:{' '}
+            {keptProperties.map((p) => p.name).join(', ')}.
           </p>
           <div className="flex flex-wrap items-end gap-2">
             <TextField
-              label={k('tag')}
+              label="Tag"
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}
-              hint={k('tagHint')}
+              hint="An exact match is reused; a new tag waits for a confirm."
             />
             <Button
               variant="secondary"
@@ -363,7 +378,7 @@ export function CaptureClipStudio() {
                 const resolution = resolveTag(tagInput, EXISTING_TAGS, nested)
                 if (resolution === null) return
                 if (resolution.kind === 'nested-blocked') {
-                  setMessage(k('nestedOff'))
+                  setMessage('Nested tags are off, so a slash does not nest this tag.')
                   return
                 }
                 if (resolution.kind === 'existing') {
@@ -371,12 +386,12 @@ export function CaptureClipStudio() {
                   setTagInput('')
                   return
                 }
-                setMessage(k('newTag', { tag: resolution.tag }))
+                setMessage(`New tag "${resolution.tag}" — press confirm to create it.`)
                 setPendingTags((prev) => [...new Set([...prev, resolution.tag])])
                 setTagInput('')
               }}
             >
-              {k('addTag')}
+              Add tag
             </Button>
             <label className="flex items-center gap-2 text-sm">
               <input
@@ -384,7 +399,7 @@ export function CaptureClipStudio() {
                 checked={nested}
                 onChange={(e) => setNested(e.target.checked)}
               />
-              {k('nested')}
+              Allow nested tags
             </label>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -402,37 +417,41 @@ export function CaptureClipStudio() {
             ))}
           </div>
           {siteTags.length > 0 && (
-            <p className="text-xs text-tertiary">{k('lastUsed', { list: siteTags.join(', ') })}</p>
+            <p className="text-xs text-tertiary">
+              Last used on this site: {siteTags.join(', ')} — one tap reuses them.
+            </p>
           )}
           <div className="flex flex-wrap items-end gap-2">
             <TextField
-              label={k('pages')}
+              label="Pages"
               value={pages}
               onChange={(e) => setPages(e.target.value)}
-              error={numberIsValid(pages) ? undefined : k('pagesError')}
+              error={numberIsValid(pages) ? undefined : 'A number, or leave it empty.'}
             />
             <TextField
-              label={k('topic')}
+              label="Topic"
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
-              hint={selectOptions(PROPERTIES[3], topic).join(' / ') || k('noOption')}
+              hint={selectOptions(PROPERTIES[3], topic).join(' / ') || 'No option matches.'}
             />
           </div>
         </div>
 
         <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
-          <p className="text-sm font-medium">{k('fragmentTitle')}</p>
+          <p className="text-sm font-medium">The fragment that would be stored</p>
           <TextArea
-            label={k('fragmentLabel')}
+            label="Paste the page fragment (optional)"
             value={fragment}
             onChange={(e) => setFragment(e.target.value)}
             rows={3}
-            hint={k('fragmentHint')}
+            hint="Scripts, forms, iframes, tracking pixels and positioning styles are removed here."
           />
           {sanitized !== null && (
             <p className="text-xs text-tertiary">
-              {k('nodes', { kept: sanitized.kept.length, removed: sanitized.removedCount })}
-              {removalNotice(sanitized) !== null ? k('fifth') : ''}
+              {sanitized.kept.length} nodes kept, {sanitized.removedCount} removed.
+              {removalNotice(sanitized) !== null
+                ? ' More than a fifth of the nodes were removed, so the clip says so.'
+                : ''}
             </p>
           )}
           <label className="flex items-center gap-2 text-sm">
@@ -441,7 +460,7 @@ export function CaptureClipStudio() {
               checked={noarchive}
               onChange={(e) => setNoarchive(e.target.checked)}
             />
-            {k('noarchive')}
+            The page says noarchive
           </label>
           <label className="flex items-center gap-2 text-sm">
             <input
@@ -449,38 +468,38 @@ export function CaptureClipStudio() {
               checked={noindex}
               onChange={(e) => setNoindex(e.target.checked)}
             />
-            {k('noindex')}
+            The page says noindex
           </label>
         </div>
 
         <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
-          <p className="text-sm font-medium">{k('extAsks')}</p>
+          <p className="text-sm font-medium">What the extension asks for</p>
           <ul className="list-disc space-y-1 ps-5 text-xs">
             {EXTENSION_PERMISSIONS.map((line) => (
               <li key={line.name}>
-                <span className="font-medium">{line.name}</span>: {t(line.template)}
+                <span className="font-medium">{line.name}</span>: {line.plainWords}
               </li>
             ))}
           </ul>
           <p className="text-xs text-tertiary">
-            {k('hostAccess', { list: EXTENSION_HOST_PERMISSIONS.join(', ') })}
-            {ALL_SITES_DISCLOSURE.readsAllWebsites ? k('allSites') : ''}
+            Host access: {EXTENSION_HOST_PERMISSIONS.join(', ')}.{' '}
+            {ALL_SITES_DISCLOSURE.readsAllWebsites
+              ? 'All sites is declared, and the install screen says it reads every website.'
+              : ''}
           </p>
           <p className="text-xs text-tertiary">
-            {k('clipOnly', {
-              permissions: clipOnlyMode().permissions.join(', '),
-              hosts: clipOnlyMode().hosts.join(', '),
-            })}
+            Clip only mode: {clipOnlyMode().permissions.join(', ')} on{' '}
+            {clipOnlyMode().hosts.join(', ')}, with no all-sites access.
           </p>
           <p className="text-xs text-tertiary">
             {hasPreviewPermissions(EXTENSION_PERMISSIONS.map((line) => line.name))
-              ? k('pageReading')
-              : k('noPageReading')}
+              ? 'A page-reading permission is described in this table.'
+              : 'This table describes no page-reading permission, so nothing here needs the page body. The manifest still declares scripting, which is a gap between the two.'}
           </p>
           <p className="text-xs text-tertiary">
-            {k('defaultAccess', { access: defaultAccess().hostAccess })}
+            Default access is {defaultAccess().hostAccess};{' '}
             {blockedPageExposure().template === 'capture.permission.blockedPage'
-              ? k('blockedPage')
+              ? 'the blocked page is reachable from every site, which the disclosure says.'
               : ''}
           </p>
         </div>

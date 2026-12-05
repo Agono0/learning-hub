@@ -66,18 +66,4 @@ export const ar: Record<string, string> = {
   'ambient.state.lowBattery': 'البطارية منخفضة وقد تنتهي هذه الجلسة.',
   'ambient.screen.more': 'المزيد',
   'ambient.screen.secondsHidden': 'الثواني مخفية',
-  // الجلسة الواحدة كما تعرضها هذه الشاشة (المواصفة 08 ملف 193).
-  'ambient.screen.session.none': 'لا توجد جلسة تركيز جارية.',
-  'ambient.screen.session.start': 'ابدأ جلسة {minutes} دقيقة',
-  'ambient.screen.session.startShort': 'ابدأ جلسة',
-  'ambient.screen.session.started': 'بدأت الجلسة',
-  'ambient.screen.session.remaining': 'الوقت المتبقي في هذه الجلسة',
-  'ambient.screen.session.extend': 'مدّ الجلسة',
-  'ambient.screen.session.extendBy': 'أضف {minutes} دقيقة',
-  'ambient.screen.session.extended': 'مُدّت الجلسة {minutes} دقيقة',
-  'ambient.screen.session.extendRefused': 'لم تُمدّ: {reason}',
-  'ambient.screen.session.end': 'أنهِ الجلسة',
-  'ambient.screen.session.endConfirm': 'أنهِها الآن؟',
-  'ambient.screen.session.ended': 'انتهت الجلسة',
-  'ambient.screen.session.break': 'استراحة',
 }

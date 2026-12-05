@@ -30,7 +30,6 @@ import {
 import { planFromEstimates } from '@learning-hub/core/planner'
 import { Badge, Button, Callout, EmptyState, SelectField, Skeleton, TextField } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
-import { compositeKeyIndex } from '@/lib/composite-navigation'
 import { AUTHORING_STORAGE_KEY, readState } from './state'
 import { loadCourse } from './analysis'
 import {
@@ -115,11 +114,6 @@ export function HandMarksStudio({
       <header>
         <h1 className="text-2xl font-bold">{t.t('a14.hand.title')}</h1>
         <p className="mt-1 max-w-prose text-sm opacity-80">{t.t('a14.hand.intro')}</p>
-        {/* The marks are browser-local by design (LMS-295/297/300). Until now the page never said so,
-            and an author who marked a syllabus on a laptop had no way to know the work stays there. */}
-        <p className="mt-1 max-w-prose text-sm opacity-80" data-testid="hand-local">
-          {t.t('a14.hand.local')}
-        </p>
       </header>
       {(view.kind === 'loading' || !ready) && view.kind === 'loading' && (
         <div data-testid="hand-loading" role="status" aria-live="polite" className="space-y-2">
@@ -189,7 +183,6 @@ function CourseMarks({
   )
   const counts = markCounts(marks)
   const [copied, setCopied] = useState(false)
-  const [copyFailed, setCopyFailed] = useState(false)
   const lessons = useMemo(
     () => course.modules.flatMap((m) => m.lessons.map((l) => ({ slug: l.slug, title: l.title }))),
     [course],
@@ -204,15 +197,8 @@ function CourseMarks({
           onClick={() => {
             void navigator.clipboard
               ?.writeText(JSON.stringify(marks, null, 2))
-              .then(() => {
-                setCopied(true)
-                setCopyFailed(false)
-              })
-              .catch(() => {
-                setCopied(false)
-                // A copy that failed says so: the label alone only ever reports success.
-                setCopyFailed(true)
-              })
+              .then(() => setCopied(true))
+              .catch(() => setCopied(false))
           }}
         >
           {copied ? t.t('a14.hand.exported') : t.t('a14.hand.export')}
@@ -221,13 +207,6 @@ function CourseMarks({
       {saveFailed && (
         <Callout tone="warning">
           <span data-testid="hand-save-failed">{t.t('a14.hand.saveFailed')}</span>
-        </Callout>
-      )}
-      {copyFailed && (
-        <Callout tone="warning">
-          <span data-testid="hand-copy-failed" role="status">
-            {t.t('a14.hand.copyFailed')}
-          </span>
         </Callout>
       )}
       <IssueList t={t} issues={report.issues} />
@@ -371,28 +350,7 @@ function MatchesSection({
       title={t.t('a14.hand.matches.title')}
       hint={t.t('a14.hand.matches.hint')}
     >
-      <ul
-        className="space-y-3"
-        // Two answers per exercise is one choice, so the arrow keys move between them the way they do
-        // in a radio group; Tab reaches each pair once instead of stopping on every button.
-        onKeyDown={(event) => {
-          const target = event.target as HTMLElement
-          if (!target.hasAttribute('data-match-choice')) return
-          const row = target.closest('[data-testid="hand-match-row"]')
-          if (!row) return
-          const choices = [...row.querySelectorAll<HTMLButtonElement>('[data-match-choice]')]
-          const next = compositeKeyIndex(
-            choices.map((_, i) => ({ id: String(i) })),
-            choices.indexOf(target as HTMLButtonElement),
-            event.key,
-            'horizontal',
-            getComputedStyle(event.currentTarget).direction === 'rtl',
-          )
-          if (!next.handled || next.index < 0) return
-          event.preventDefault()
-          choices[next.index]?.focus()
-        }}
-      >
+      <ul className="space-y-3">
         {rows.map((r) => (
           <li key={r.lessonSlug} className="rounded-[16px] border border-border-subtle p-3">
             <p className="text-sm font-medium">{r.objective}</p>
@@ -410,8 +368,6 @@ function MatchesSection({
                     key={c.exercisePath}
                     className="flex flex-wrap items-center gap-2"
                     data-testid="hand-match-row"
-                    role="group"
-                    aria-label={c.exercisePath}
                   >
                     <code dir="ltr" className="text-xs">
                       {c.exercisePath.replace(/^modules\[\d+\]\.lessons\[\d+\]\./, '')}
@@ -423,8 +379,6 @@ function MatchesSection({
                     <Button
                       variant={hand?.matched === true ? 'primary' : 'secondary'}
                       aria-pressed={hand?.matched === true}
-                      data-match-choice="matched"
-                      tabIndex={hand?.matched === false ? -1 : 0}
                       onClick={() => onChange(setMatch(marks, c.exercisePath, true, hand?.note))}
                     >
                       {t.t('a14.hand.matches.matched')}
@@ -432,8 +386,6 @@ function MatchesSection({
                     <Button
                       variant={hand?.matched === false ? 'primary' : 'secondary'}
                       aria-pressed={hand?.matched === false}
-                      data-match-choice="unmatched"
-                      tabIndex={hand?.matched === false ? 0 : -1}
                       onClick={() => onChange(setMatch(marks, c.exercisePath, false, hand?.note))}
                     >
                       {t.t('a14.hand.matches.unmatched')}

@@ -1,7 +1,5 @@
 # 06.215 Page designer: a page with a very long title
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The title a page gives the browser's tab is DSG-11000, a page's own name in a list is DSG-13300, and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-21500 A page with a very long title

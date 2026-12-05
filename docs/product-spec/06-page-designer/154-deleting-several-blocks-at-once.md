@@ -1,7 +1,5 @@
 # 06.154 Page designer: deleting several blocks at once
 
-**Status:** reachable - `packages/db/src/repos/canvas.ts` exists and the import graph reaches it; `packages/db/tests/canvas-views.test.ts` imports it; not driven in a browser.
-
 Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The block model is DSG-4000 and undo is DSG-13700. A block the user locks is DSG-15000 and blocks are stored through `packages/db/src/repos/canvas.ts`.
 
 ### DSG-15400 Several blocks selected

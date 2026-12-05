@@ -1,7 +1,5 @@
 # 15.94 Encrypting an export
 
-**Status:** reachable - `packages/db/src/backup.ts` exists and the import graph reaches it; `packages/db/tests/backup-checksum.test.ts` imports it; not driven in a browser.
-
 Header: repo read at branch head `94339805` (`docs/product-spec-1`). Template: `../00-entry-template.md`. This file owns the option to protect an export archive with a password, and how that sits next to the vault's own encryption. The export job is `05-export-and-archive.md` (XAR-001); the vault is folder 27; scheduled exports are `84-a-scheduled-export-of-everything.md` (SCX-001).
 
 Read in the tree before writing:
