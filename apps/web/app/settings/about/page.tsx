@@ -15,6 +15,7 @@ import '../settings-lane-catalogs'
 
 export default function AboutPage() {
   const locale = useStoredSetting<string>('language.locale')
+  const numerals = useStoredSetting<string>('language.numerals')
   const { t, dir } = useAppTranslator(locale)
   return (
     <div dir={dir}>
@@ -23,7 +24,12 @@ export default function AboutPage() {
           {t('about.back')}
         </Link>
       </div>
-      <AboutCredits data={credits as unknown as CreditsData} locale={locale} t={t} />
+      <AboutCredits
+        data={credits as unknown as CreditsData}
+        locale={locale}
+        t={t}
+        numerals={numerals}
+      />
     </div>
   )
 }
