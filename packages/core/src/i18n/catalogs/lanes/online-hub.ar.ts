@@ -52,7 +52,7 @@ export const ar: Record<string, string> = {
   'online.hub.library.imported': 'تم الاستيراد!',
   'online.hub.library.import': 'استورد إلى المكتبة',
   'online.hub.library.noDescription': 'لا يوجد وصف.',
-  'online.hub.library.downloads': '{n} تنزيل',
+  'online.hub.library.downloads': '{n, plural, zero {لا تنزيلات} one {تنزيل واحد} two {تنزيلان} few {# تنزيلات} many {# تنزيلًا} other {# تنزيل}}',
 
   'online.hub.buddies.title': 'تنبيهات رفيق المساءلة',
   'online.hub.buddies.subtitle':

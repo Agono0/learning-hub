@@ -4,7 +4,7 @@ export const ar: Record<string, string> = {
   'designerPanels.list.title': 'التخطيطات',
   'designerPanels.list.empty': 'لا يوجد تخطيط بعد.',
   'designerPanels.list.new': 'تخطيط جديد',
-  'designerPanels.widgets': '{count} عنصرًا',
+  'designerPanels.widgets': '{count, plural, zero {لا عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}',
   'designerPanels.open': 'افتح',
   'designerPanels.save': 'حفظ',
   'designerPanels.saved': 'محفوظ',
