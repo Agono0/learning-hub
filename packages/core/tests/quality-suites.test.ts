@@ -150,6 +150,17 @@ describe('localisation coverage (REL-705)', () => {
     expect(coverageReport('ar', en, wrong).placeholderMismatches).toEqual(['n'])
   })
 
+  it('counts an argument that a plural branch carries, and no branch word', () => {
+    const en = { c: '{count} cards, version {version}' }
+    const ar = { c: '{count, plural, one {بطاقة، الإصدار {version}} other {# بطاقة، الإصدار {version}}}' }
+    expect(coverageReport('ar', en, ar).placeholderMismatches).toEqual([])
+    const dropped = { c: '{count, plural, one {بطاقة} other {# بطاقة}}' }
+    expect(coverageReport('ar', en, dropped).placeholderMismatches).toEqual(['c'])
+    const nested = { d: '{n, plural, other {{days, plural, one {a} other {{days} b}}}}' }
+    const flat = { d: '{n} items, {days} days' }
+    expect(coverageReport('ar', flat, nested).placeholderMismatches).toEqual([])
+  })
+
   it('asserts the stated number matches the computed one', () => {
     const report = coverageReport('ar', { a: 'x', b: 'y' }, { a: 'س' })
     expect(coverageProblems(report, 50)).toEqual(['ar: missing b'])
