@@ -53,6 +53,7 @@ export const en: Record<string, string> = {
   'guest.level-not-allowed':
     'A guest can view, comment or edit when the plan allows it, never more.',
   'guest.email-required': 'Enter an email address for the guest.',
+  'graph.remedial.what': 'the remedial check',
   'graph.local.title': 'Local graph',
   'graph.local.depth': 'Depth',
   'graph.local.direction': 'Direction',

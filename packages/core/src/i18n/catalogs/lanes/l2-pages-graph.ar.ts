@@ -47,6 +47,7 @@ export const ar: Record<string, string> = {
   'guest.badge': 'ضيف، {count} صفحة',
   'guest.level-not-allowed': 'الضيف يعرض أو يعلّق أو يحرّر إذا سمحت الخطة، ولا يزيد على ذلك.',
   'guest.email-required': 'أدخل بريدا إلكترونيا للضيف.',
+  'graph.remedial.what': 'الفحص العلاجي',
   'graph.local.title': 'الرسم المحلي',
   'graph.local.depth': 'العمق',
   'graph.local.direction': 'الاتجاه',
