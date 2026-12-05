@@ -423,8 +423,15 @@ export function ExamDatesStudio() {
 
   const dateViolations = editingDate ? validateExamDate(editingDate.draft) : []
   const calendarViolations = editingCalendar ? validateAcademicCalendar(editingCalendar.draft) : []
+  /** The numbers a violation carries (a limit, a bound), so the catalog never hardcodes them. */
+  const violationParams = (v: ExamDateViolation): Record<string, string | number> =>
+    Object.fromEntries(
+      Object.entries(v.details ?? {}).filter(
+        (e): e is [string, string | number] => typeof e[1] === 'string' || typeof e[1] === 'number',
+      ),
+    )
   const violationText = (violations: ExamDateViolation[]) => [
-    ...new Set(violations.map((v) => t(`exam.error.${v.code}`))),
+    ...new Set(violations.map((v) => t(`exam.error.${v.code}`, violationParams(v)))),
   ]
 
   const profileName = (id: number | null) => {

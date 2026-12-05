@@ -31,7 +31,7 @@ export const en: Record<string, string> = {
   's5.reading-callers.error.code.invalid_id': 'That link points to a source that does not exist.',
   's5.reading-callers.error.code.invalid_page': 'That page number is not valid.',
   's5.reading-callers.error.code.invalid_query': 'That search or filter is not valid.',
-  's5.reading-callers.error.code.invalid_snooze': 'Pick 7, 30 or 90 days.',
+  's5.reading-callers.error.code.invalid_snooze': 'Pick {first}, {second} or {third} days.',
   's5.reading-callers.error.code.id_required': 'Choose which source first.',
   's5.reading-callers.error.code.source_id_required': 'Choose which source first.',
   's5.reading-callers.error.code.file_required': 'Choose a file first.',
@@ -41,7 +41,7 @@ export const en: Record<string, string> = {
   's5.reading-callers.error.code.empty_text_file': 'That text file is empty.',
   's5.reading-callers.error.code.invalid_epub': 'That EPUB file is damaged or not valid.',
   's5.reading-callers.error.code.invalid_youtube_url': 'That is not a YouTube video link.',
-  's5.reading-callers.error.code.file_too_large': 'That file is over the 50 MB limit.',
+  's5.reading-callers.error.code.file_too_large': 'That file is over the {max} MB limit.',
   's5.reading-callers.error.code.page_too_large':
     'That page is too large to import. Paste the text instead.',
   's5.reading-callers.error.code.chapter_too_large':

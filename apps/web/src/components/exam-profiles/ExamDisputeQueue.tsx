@@ -131,7 +131,7 @@ export function ExamDisputeQueue() {
   return (
     <div className="space-y-3" data-testid="exam-dispute-queue">
       {header}
-      {error && <Callout tone="warning">{t(error)}</Callout>}
+      {error && <Callout tone="warning">{t(error, { min: 0, max: 1 })}</Callout>}
       {rows.map((row) => (
         <DisputeRow
           // Keyed on state as well, so a row remounts when its dispute moves and the typed reason

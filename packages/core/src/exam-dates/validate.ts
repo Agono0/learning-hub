@@ -38,7 +38,7 @@ export function validateExamDate(draft: ExamDateDraft): ExamDateViolation[] {
     draft.weight < 0 ||
     draft.weight > 100
   )
-    out.push(violation('weight', 'weight_invalid'))
+    out.push(violation('weight', 'weight_invalid', { min: 0, max: 100 }))
   return out
 }
 

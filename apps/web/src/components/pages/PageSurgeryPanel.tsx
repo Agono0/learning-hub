@@ -2,6 +2,7 @@
 import React, { useState } from 'react'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { PASSAGE_TEXT_MAX } from '@learning-hub/core/knowledge/passage'
+import { SPLIT_MAX_NOTES } from '@learning-hub/core/knowledge/split'
 import type { Translate } from './SuggestionPanel'
 
 /**
@@ -96,7 +97,7 @@ export function PageSurgeryPanel({
         body,
       )
       if (!result.ok) {
-        setStatus(t(`s6d.${String(body.action)}.refused.${result.code ?? 'unknown'}`))
+        setStatus(t(`s6d.${String(body.action)}.refused.${result.code ?? 'unknown'}`, { max: SPLIT_MAX_NOTES }))
         return
       }
       const created = Array.isArray(result.created)

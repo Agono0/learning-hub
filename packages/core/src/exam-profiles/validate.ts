@@ -148,7 +148,7 @@ function validateBands(bands: readonly ExamBand[]): ExamProfileViolation[] {
       band.to > 1 ||
       band.to <= band.from
     ) {
-      out.push(violation(path, 'band_bounds_invalid'))
+      out.push(violation(path, 'band_bounds_invalid', { min: 0, max: 1 }))
     }
   })
   if (out.length > 0) return out
@@ -181,7 +181,7 @@ function validateScoring(config: ExamProfileConfig): ExamProfileViolation[] {
     scoring.negativeFraction < 0 ||
     scoring.negativeFraction >= 1
   ) {
-    out.push(violation('config.scoring.negativeFraction', 'negative_invalid'))
+    out.push(violation('config.scoring.negativeFraction', 'negative_invalid', { min: 0, max: 1 }))
   }
   if (scoring.passFraction !== null) {
     if (
@@ -189,7 +189,7 @@ function validateScoring(config: ExamProfileConfig): ExamProfileViolation[] {
       scoring.passFraction <= 0 ||
       scoring.passFraction >= 1
     ) {
-      out.push(violation('config.scoring.passFraction', 'pass_fraction_invalid'))
+      out.push(violation('config.scoring.passFraction', 'pass_fraction_invalid', { min: 0, max: 1 }))
     }
   }
   if (scoring.sectionWeights) {
@@ -203,6 +203,7 @@ function validateScoring(config: ExamProfileConfig): ExamProfileViolation[] {
       out.push(
         violation('config.scoring.sectionWeights', 'weights_not_normalized', {
           sum: Math.round(sum * 1000) / 1000,
+          target: 1,
         }),
       )
     }

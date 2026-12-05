@@ -59,6 +59,9 @@ const KNOWN_CODES: ReadonlySet<string> = new Set([
 
 const CODE_PREFIX = 's5.reading-callers.error.'
 
+/** Limits the code sentences name; the server enforces the same values (upload 50 MB, snooze 7/30/90). */
+export const READING_ERROR_PARAMS = { max: 50, first: 7, second: 30, third: 90 } as const
+
 export const READING_ERROR_KNOWN_CODES = KNOWN_CODES
 
 export const READING_ERROR_DEFAULT_KEY = `${CODE_PREFIX}default`
@@ -131,7 +134,7 @@ export function readingErrorKey(input: unknown): string | null {
  */
 export function readingErrorMessage(error: unknown, t: Translate, fallbackKey: string): string {
   const key = readingErrorKey(error)
-  if (key !== null) return t(key)
+  if (key !== null) return t(key, READING_ERROR_PARAMS)
   const raw = error instanceof Error ? error.message.trim() : ''
   return raw !== '' ? raw : t(fallbackKey)
 }
@@ -139,7 +142,7 @@ export function readingErrorMessage(error: unknown, t: Translate, fallbackKey: s
 /** The same sentence for a failure read off a response, with a generic line as the last resort. */
 export function readingErrorText(t: Translate, failure: ReadingFailure): string {
   const key = readingErrorKey(failure)
-  if (key !== null) return t(key)
+  if (key !== null) return t(key, READING_ERROR_PARAMS)
   const message = failure.message?.trim()
   return message ? message : t(READING_ERROR_DEFAULT_KEY)
 }

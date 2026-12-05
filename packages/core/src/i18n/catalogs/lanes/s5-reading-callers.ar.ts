@@ -23,7 +23,7 @@ export const ar: Record<string, string> = {
   's5.reading-callers.error.code.invalid_id': 'هذا الرابط يشير إلى مصدر غير موجود.',
   's5.reading-callers.error.code.invalid_page': 'رقم الصفحة هذا غير صالح.',
   's5.reading-callers.error.code.invalid_query': 'هذا البحث أو المرشِّح غير صالح.',
-  's5.reading-callers.error.code.invalid_snooze': 'اختر 7 أو 30 أو 90 يومًا.',
+  's5.reading-callers.error.code.invalid_snooze': 'اختر {first} أو {second} أو {third} يومًا.',
   's5.reading-callers.error.code.id_required': 'اختر المصدر أولًا.',
   's5.reading-callers.error.code.source_id_required': 'اختر المصدر أولًا.',
   's5.reading-callers.error.code.file_required': 'اختر ملفًا أولًا.',
@@ -33,7 +33,7 @@ export const ar: Record<string, string> = {
   's5.reading-callers.error.code.empty_text_file': 'هذا الملف النصي فارغ.',
   's5.reading-callers.error.code.invalid_epub': 'ملف EPUB هذا تالف أو غير صالح.',
   's5.reading-callers.error.code.invalid_youtube_url': 'هذا ليس رابط فيديو على يوتيوب.',
-  's5.reading-callers.error.code.file_too_large': 'هذا الملف يتجاوز حد 50 ميغابايت.',
+  's5.reading-callers.error.code.file_too_large': 'هذا الملف يتجاوز حد {max} ميغابايت.',
   's5.reading-callers.error.code.page_too_large':
     'هذه الصفحة أكبر من أن تُستورد. الصق النص بدلًا منها.',
   's5.reading-callers.error.code.chapter_too_large':

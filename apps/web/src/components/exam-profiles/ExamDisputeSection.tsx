@@ -264,7 +264,7 @@ export function ExamDisputeSection({
             onChange={(e) => setReason(e.target.value)}
             rows={3}
           />
-          {error && <Callout tone="warning">{t(error)}</Callout>}
+          {error && <Callout tone="warning">{t(error, { min: 0, max: 1 })}</Callout>}
           <Button
             onClick={() => open.mutate({ cardId: Number(cardId), reason })}
             disabled={open.isPending || reason.trim() === ''}
