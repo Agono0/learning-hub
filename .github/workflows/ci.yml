@@ -289,7 +289,67 @@ jobs:
       - name: Repo checks (bun run check:members)
         id: members
         if: ${{ !cancelled() && steps.deps.outcome == 'success' && needs.changes.outputs.code == 'true' }}
+        env:
+          # Every member's verdict, for the comparison with the base below. Written even when
+          # members are red, because the reds are what the comparison is for.
+          CHECK_JSON: /tmp/head-checks.json
         run: bun run check:members
+
+      # Seven repo checks are red on main (hooks, numbers, perf, stray-python, surface-lanes,
+      # touch-targets, unused) and `check:members` exits 1 if any member is red, so every pull
+      # request showed a red static job for seven findings its author did not write - and a real new
+      # red was indistinguishable from them. This reads the base commit's verdict by check name and
+      # fails only on names the base did not fail, printing the inherited ones with the base sha.
+      # The base tree is only needed when this run has reds, and its verdict is cached per commit:
+      # a push to main saves its own verdict under its sha (below), so a pull request forked from
+      # that commit restores it instead of running 58 checks on the base tree.
+      - name: Restore the base's repo-check verdict
+        id: base_cache
+        if: ${{ !cancelled() && steps.members.outcome == 'failure' }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: /tmp/base-checks.json
+          key: repo-checks-base-${{ github.event_name == 'push' && github.event.before || env.CI_BASE }}
+
+      - name: Read the base's repo-check verdict
+        id: base_verdict
+        if: ${{ !cancelled() && steps.members.outcome == 'failure' }}
+        env:
+          BASE: ${{ github.event_name == 'push' && github.event.before || env.CI_BASE }}
+        run: |
+          if [ -s /tmp/base-checks.json ]; then
+            echo "base verdict for $BASE restored from the cache"
+            exit 0
+          fi
+          if [ -z "$BASE" ] || printf '%s' "$BASE" | grep -qE '^0+$'; then
+            echo "no base commit (first push), so nothing can be inherited: every red here is this change's"
+            exit 0
+          fi
+          git worktree add --detach /tmp/base "$BASE"
+          if ! ( cd /tmp/base && bun install --frozen-lockfile > /dev/null 2>&1 ); then
+            echo "::error title=No base verdict::the base tree's dependencies did not install, so nothing can be inherited"
+            exit 1
+          fi
+          # The runner, and so the step list, comes from this tree; the scripts run in the base's.
+          # Both sides are therefore judged by the same list, and a member the base does not have
+          # reads as NO-START there rather than vanishing. A red base exits nonzero, which is the
+          # normal case: the verdict is the file, not the exit code.
+          CHECK_LOG_DIR=/tmp/base-check-runs node scripts/run-checks.mjs --root /tmp/base --json /tmp/base-checks.json || true
+          if [ ! -s /tmp/base-checks.json ]; then
+            echo "::error title=No base verdict::the base tree produced no per-check verdict, so nothing can be inherited"
+            exit 1
+          fi
+          echo "read the base verdict for $BASE from the base tree"
+
+      # A push to main leaves its own verdict under its sha, so every pull request forked from that
+      # commit restores it. Without this the base tree runs once per pull request, which is the
+      # doubled step this cache exists to avoid.
+      - name: Keep this commit's verdict for the pull requests that fork from it
+        if: ${{ always() && github.event_name == 'push' && needs.changes.outputs.code == 'true' }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: /tmp/head-checks.json
+          key: repo-checks-base-${{ github.sha }}
 
       # RV-9: the mechanical half of "a page handed to a merger without that line has not
       # been rendered": a page file changed since docs/render-shots.json was last written
@@ -347,10 +407,14 @@ jobs:
           ANONYMOUS: ${{ steps.anonymous.outcome }}
           HONEST: ${{ steps.honest.outcome }}
           TITLE: ${{ steps.title.outcome }}
+          MEMBERS_JSON: /tmp/head-checks.json
+          BASE_JSON: /tmp/base-checks.json
+          BASE_SHA: ${{ github.event_name == 'push' && github.event.before || env.CI_BASE }}
         run: |
           table=$(mktemp)
           failed=0
           ran=0
+          members_failed=0
           echo "| check | verdict |" >> "$table"
           echo "| --- | --- |" >> "$table"
           for pair in \
@@ -368,13 +432,36 @@ jobs:
             echo "| $name | $verdict |" >> "$table"
             case "$verdict" in
               success) ran=$((ran + 1)) ;;
-              failure) ran=$((ran + 1)); failed=$((failed + 1)) ;;
+              failure)
+                ran=$((ran + 1))
+                # check:members is judged by name against the base below. Seven of its members are
+                # red on main, and failing this job for them is what made every pull request red.
+                if [ "$name" = "check:members" ]; then
+                  members_failed=1
+                else
+                  failed=$((failed + 1))
+                fi
+                ;;
             esac
           done
           cat "$table" | tee -a "$GITHUB_STEP_SUMMARY"
           # The first draft of this step counted inside a `{ } | tee` subshell, so the count never
           # left the subshell and the step reported success while its own table showed three reds.
           # The loop writes the table to a file and the counts stay in this shell for that reason.
+          # The repo checks, by name against the base commit. Inherited reds are printed with the
+          # base sha and do not fail this job; a name the base did not fail, a check that left the
+          # list, and a check this change adds red all do.
+          if [ "$members_failed" -eq 1 ]; then
+            echo "check:members is failure, and the row above is judged by check name below, not by its exit code"
+            if node scripts/static-check-verdict.mjs \
+              --head "$MEMBERS_JSON" \
+              --base "$BASE_JSON" \
+              --base-sha "${BASE_SHA:0:9}"; then
+              echo "the check:members row above is judged by name against the base, not by its exit code"
+            else
+              failed=$((failed + 1))
+            fi
+          fi
           if [ "$failed" -ne 0 ]; then
             echo "::error title=Static checks::$failed check(s) failed - the table above names them"
             exit 1
@@ -386,7 +473,11 @@ jobs:
             echo "::error title=Static checks::no check ran, so this job verified nothing"
             exit 1
           fi
-          echo "::notice title=Static checks::every check that ran passed"
+          if [ "$members_failed" -eq 1 ]; then
+            echo "::notice title=Static checks::nothing failed that the base did not; the inherited reds are named above"
+          else
+            echo "::notice title=Static checks::every check that ran passed"
+          fi
 
   # Non-blocking: lints every commit header in base..head. Never required and not
   # in `gate`'s needs, because squash merging drops these headers before main.
