@@ -30,6 +30,7 @@ import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../_shared'
 import { requirePrincipal } from '@/lib/auth'
+import { publicExercise, restoreAnswer } from '@/server/exam-public'
 
 /** Exam-date row ids tied to a course, ascending. Empty when none were scheduled. */
 function examIdsOf(courseId: number): number[] {
@@ -65,8 +66,6 @@ function examOf(courseId: number) {
   }
   return spec ? { ...spec, bank: null, itemKeys: null } : null
 }
-
-import { publicExercise } from '@/server/exam-public'
 
 export { publicExercise }
 
@@ -106,7 +105,9 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
       { status: 409 },
     )
   }
-  const graded = exam.exercises.map((exercise, i) => gradeExercise(exercise, answers[i]))
+  const graded = exam.exercises.map((exercise, i) =>
+    gradeExercise(exercise, restoreAnswer(exercise, answers[i])),
+  )
   const passScore = effectivePassMark(id, exam.passScore) ?? exam.passScore
   const { score, passed } = recordExamAttempt(
     id,

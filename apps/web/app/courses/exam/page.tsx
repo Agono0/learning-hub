@@ -15,7 +15,13 @@ import { curriculumApi, curriculumKeys, type ExamResult } from '@/lib/curriculum
 import { useIdParam } from '@/lib/use-id-param'
 import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { Markdown } from '@/ui/Markdown'
-import { ExerciseInput, defaultAnswer, isAnswerReady, type AnswerValue } from '@/ui/exercises'
+import {
+  ExerciseInput,
+  defaultAnswer,
+  isAnswerReady,
+  toExamAnswer,
+  type AnswerValue,
+} from '@/ui/exercises'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
@@ -57,7 +63,7 @@ function Exam() {
     mutationFn: () =>
       curriculumApi.submitExam(
         id!,
-        data!.exercises.map((e, i) => answers[i] ?? defaultAnswer(e) ?? null),
+        data!.exercises.map((e, i) => toExamAnswer(e, answers[i])),
       ),
     onSuccess: (r) => {
       setResult(r)
@@ -221,9 +227,7 @@ function Exam() {
                   {r.feedback.map((f, j) => (
                     <p key={j}>{f}</p>
                   ))}
-                  {r.explanation && (
-                    <Markdown className="text-secondary">{r.explanation}</Markdown>
-                  )}
+                  {r.explanation && <Markdown className="text-secondary">{r.explanation}</Markdown>}
                   {data.itemKeys?.[i] ? <ReportMarkedAnswer itemId={data.itemKeys[i]!} /> : null}
                 </div>
               )}
