@@ -42,6 +42,10 @@ const ESTABLISHES = [
   // databaseScope is requirePrincipal plus requireWorkspaceMember, and it is the call every database
   // route makes first. databaseAction is not evidence: it only maps DatabaseError to an ApiError.
   /\bdatabaseScope\(/,
+  // pageScope is requirePrincipal(allowMember), requireWorkspaceMember and requirePageAccess in one
+  // call, and it is what the page and collab handlers ask first. The module path it is imported from
+  // ('@/server/handlers/pages/_collab') names no principal, so the call itself is the evidence.
+  /\bpageScope\(/,
 ]
 
 function walk(dir: string, out: string[] = []): string[] {

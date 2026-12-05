@@ -1,15 +1,3 @@
 [
-  "backup/health",
-  "backup/restore-plan",
-  "backup/run",
-  "backup/schedule",
-  "courses/[id]",
-  "templates",
-  "templates/pack/export",
-  "templates/pack/import",
-  "vault/canvases",
-  "vault/canvases/[id]",
-  "vault/canvases/[id]/export",
-  "vault/runs",
-  "vault/runs/[id]"
+  "courses/[id]"
 ]
