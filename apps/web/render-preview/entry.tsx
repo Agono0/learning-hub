@@ -4,8 +4,10 @@ import React, { type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ensureCatalog } from '@learning-hub/core/i18n'
-import { en } from '@learning-hub/core/i18n/catalogs/en'
-import { registerWholeEnglish } from '@learning-hub/core/i18n/catalogs/registry'
+// The registration the Node server does at boot (instrumentation.ts): Arabic plus the whole English
+// catalog. It covers the shared catalog only; the three lane modules below add the shell, shared and
+// forms surface catalogs, which only enter through registerLaneCatalogs.
+import '@/server/register-catalogs'
 import '../app/shell-lane-catalogs'
 import '@/components/shared-lane-catalogs'
 import '@/components/forms/forms-lane-catalogs'
@@ -22,10 +24,6 @@ import {
   platformServerReport,
   serverSurface,
 } from './payloads'
-
-// A static render never runs effects, so `loadEveryLane` (use-app-translator.ts) never fires. Register
-// the whole English catalog, as support-entry.tsx does, so a shot shows what a user sees after mount.
-registerWholeEnglish(en)
 
 const variant = process.env.VARIANT === 'ar' ? 'ar' : 'en'
 
