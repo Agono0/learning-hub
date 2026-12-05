@@ -172,9 +172,9 @@ export function CloseDaySheet({ items: initial }: { items: PlanItem[] }) {
 
       {plan ? (
         <div className="space-y-1 text-xs text-secondary">
-          <p>{t('planner.day.closeReplanDone', { count: String(plan.order.length) })}</p>
+          <p>{t('planner.day.closeReplanDone', { count: plan.order.length })}</p>
           {plan.deferred.length > 0 ? (
-            <p>{t('planner.day.closeDeferred', { count: String(plan.deferred.length) })}</p>
+            <p>{t('planner.day.closeDeferred', { count: plan.deferred.length })}</p>
           ) : null}
         </div>
       ) : null}

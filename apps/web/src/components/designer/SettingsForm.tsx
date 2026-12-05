@@ -80,7 +80,7 @@ export function SettingsForm({
           role="alert"
           className="mb-2 rounded-xl bg-danger-soft px-3 py-2 text-xs text-danger-text"
         >
-          {t(blocked.key, { count: String(blocked.count) })}
+          {t(blocked.key, { count: blocked.count })}
         </p>
       )}
       {groups.map((group, index) => {
@@ -143,7 +143,7 @@ export function SettingsForm({
           </button>
           {blocked && (
             <span id="settings-blocked-reason" className="sr-only">
-              {t(blocked.key, { count: String(blocked.count) })}
+              {t(blocked.key, { count: blocked.count })}
             </span>
           )}
         </div>
