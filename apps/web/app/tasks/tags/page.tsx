@@ -79,13 +79,13 @@ export default function TagsPage() {
       setName('')
       invalidate()
     },
-    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const deleteM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks-tags/${id}`, 'DELETE'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const tags = tagsQ.data?.tags ?? []

@@ -3,7 +3,7 @@ import { type RouteModules, routes } from './helpers/json'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, expect, it } from 'vitest'
 import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>

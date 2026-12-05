@@ -55,7 +55,7 @@ function PromptBuilder() {
   const [prompt, setPrompt] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const build = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.course'),
+    onError: (err) => reportWriteFailure(err, 'your course'),
     mutationFn: () => curriculumApi.prompt(form),
     onSuccess: setPrompt,
   })
@@ -322,12 +322,12 @@ function ImportPanel({ step }: { step?: number }) {
   const [checked, setChecked] = useState<ImportResponse | null>(null)
 
   const check = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.course'),
+    onError: (err) => reportWriteFailure(err, 'your course'),
     mutationFn: () => curriculumApi.importText({ text, filename, dryRun: true }),
     onSuccess: setChecked,
   })
   const doImport = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.course'),
+    onError: (err) => reportWriteFailure(err, 'your course'),
     mutationFn: () => curriculumApi.importText({ text, filename }),
     onSuccess: (r) => {
       void qc.invalidateQueries({ queryKey: curriculumKeys.all })

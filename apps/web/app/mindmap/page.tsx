@@ -131,7 +131,7 @@ export default function MindmapPage() {
 
   // Save mindmap
   const saveMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.mindMap'),
+    onError: (err) => reportWriteFailure(err, 'your mind map'),
     mutationFn: async () => {
       const payload = {
         title: title.trim() || 'Untitled Mind Map',
@@ -158,7 +158,7 @@ export default function MindmapPage() {
 
   // Delete mindmap
   const deleteMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.mindMap'),
+    onError: (err) => reportWriteFailure(err, 'your mind map'),
     mutationFn: async (id: number) => apiSend(`/api/mindmaps/${id}`, 'DELETE'),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['mindmaps'] })
@@ -190,7 +190,7 @@ export default function MindmapPage() {
       )
     },
     onError: (err) => {
-      setExportResult(writeFailureText(err, 'failure.what.change'))
+      setExportResult(writeFailureText(err, 'that change'))
     },
   })
 
@@ -236,7 +236,7 @@ export default function MindmapPage() {
         />
         <Callout tone="danger" title="Couldn't load mind maps">
           <div className="mt-1 flex items-center gap-3">
-            <span>{loadFailureText(mindmaps.error, 'failure.what.mindMaps')}</span>
+            <span>{loadFailureText(mindmaps.error, 'your mind maps')}</span>
             <Button variant="secondary" onClick={() => void mindmaps.refetch()}>
               Try again
             </Button>

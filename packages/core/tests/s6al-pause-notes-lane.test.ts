@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { createTranslator } from '../src/i18n'
 import { en } from '../src/i18n/catalogs/lanes/s6al-pause-notes'
 import { ar } from '../src/i18n/catalogs/lanes/s6al-pause-notes.ar'
-import { placeholders } from '../../../scripts/i18n-placeholders.mjs'
 
 describe('S6-AL pause notes lane', () => {
   it('has the same keys and the same placeholders in both languages', () => {
     expect(Object.keys(ar).sort()).toEqual(Object.keys(en).sort())
-    const names = placeholders
+    const names = (m: string) =>
+      [...new Set([...m.matchAll(/\{(\w+)[,}]/g)].map((x) => x[1]))].sort()
     for (const key of Object.keys(en))
       expect(names(ar[key] as string)).toEqual(names(en[key] as string))
   })

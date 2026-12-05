@@ -133,13 +133,6 @@ export default function DashboardPage() {
   const layout = useDashboardLayout(widgets, order)
   const [customizing, setCustomizing] = React.useState(false)
 
-  // A dashboard switch is a change of document: the editor edits the one it opened with, so it
-  // closes rather than letting the next save land on whichever dashboard just became active
-  // (#2996). The draft stays with its own dashboard and is offered when that one is reopened.
-  React.useEffect(() => {
-    setCustomizing(false)
-  }, [layout.activeId])
-
   function move(id: string, dir: -1 | 1) {
     const idx = order.indexOf(id)
     const next = idx + dir
@@ -242,7 +235,11 @@ export default function DashboardPage() {
     if (!w) return null
     const Widget = w.component
     return (
-      <ErrorBoundary key={w.id} label={c(`dash.widget.${w.id}`, w.title)} resetKey={dataUpdatedAt}>
+      <ErrorBoundary
+        key={w.id}
+        label={c(`dash.widget.${w.id}`, w.title)}
+        resetKey={dataUpdatedAt}
+      >
         <Widget data={d} />
       </ErrorBoundary>
     )
@@ -264,10 +261,7 @@ export default function DashboardPage() {
             xp: d.xpToday,
           })}
           actions={
-            // The two controls take their own row on a phone: side by side in one row at 390 the
-            // switcher's label truncated to "Shipped dashbo...", and that label is the whole point
-            // of the control (#2240).
-            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 className="btn-ghost inline-flex min-h-[44px] items-center justify-center gap-1.5"

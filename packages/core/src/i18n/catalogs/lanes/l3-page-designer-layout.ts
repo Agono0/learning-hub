@@ -36,8 +36,6 @@ export const en: Record<string, string> = {
   'designer.layout.draft.body': 'A draft from your last session is still on this device.',
   'designer.layout.draft.restore': 'Restore draft',
   'designer.layout.draft.dismiss': 'Dismiss',
-  'designer.layout.wrongDashboard':
-    'This draft belongs to a different dashboard, so it was not saved here.',
   'designer.layout.shipped': 'Shipped dashboard',
   'designer.layout.untitled': 'Untitled dashboard',
   'designer.layout.switcher.title': 'Dashboards',

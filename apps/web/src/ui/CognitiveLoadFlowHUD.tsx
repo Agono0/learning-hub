@@ -34,11 +34,6 @@ export interface CognitiveLoadFlowHUDProps {
   className?: string
 }
 
-/** A number, rounded to one decimal, for a message argument: plural() refuses a string. */
-function oneDecimal(value: number): number {
-  return Math.round(value * 10) / 10
-}
-
 export function CognitiveLoadFlowHUD({
   evaluation,
   activeScenarioTitle,
@@ -171,7 +166,7 @@ export function CognitiveLoadFlowHUD({
               {tripartiteLoad.totalLoadChunks.toFixed(1)}
             </span>
             <span className="text-xs text-secondary">
-              {t('s54.loadflow.capacity', { n: tripartiteLoad.capacityLimit })}
+              {t('s54.loadflow.capacity', { n: tripartiteLoad.capacityLimit.toFixed(1) })}
             </span>
           </div>
           <div className="pt-1">
@@ -246,14 +241,14 @@ export function CognitiveLoadFlowHUD({
               <span className="flex items-center gap-1 text-11 font-semibold text-danger">
                 <AlertTriangle className="w-3 h-3" />
                 {t('s54.loadflow.overload', {
-                  n: oneDecimal(Math.abs(tripartiteLoad.freeWorkingMemoryHeadroom)),
+                  n: Math.abs(tripartiteLoad.freeWorkingMemoryHeadroom).toFixed(1),
                 })}
               </span>
             ) : (
               <span className="flex items-center gap-1 text-11 font-semibold text-success">
                 <CheckCircle2 className="w-3 h-3" />+
                 {t('s54.loadflow.headroom', {
-                  n: oneDecimal(tripartiteLoad.freeWorkingMemoryHeadroom),
+                  n: tripartiteLoad.freeWorkingMemoryHeadroom.toFixed(1),
                 })}
               </span>
             )}
@@ -266,7 +261,7 @@ export function CognitiveLoadFlowHUD({
                 {t('s54.loadflow.intrinsic')}
               </span>
               <span className="font-mono font-medium text-strong">
-                {t('s54.loadflow.chunks', { n: oneDecimal(tripartiteLoad.intrinsicChunks) })}
+                {t('s54.loadflow.chunks', { n: tripartiteLoad.intrinsicChunks.toFixed(1) })}
               </span>
             </div>
             <div className="flex items-center justify-between text-secondary">
@@ -275,7 +270,7 @@ export function CognitiveLoadFlowHUD({
                 {t('s54.loadflow.extraneous')}
               </span>
               <span className="font-mono font-medium text-strong">
-                {t('s54.loadflow.chunks', { n: oneDecimal(tripartiteLoad.extraneousChunks) })}
+                {t('s54.loadflow.chunks', { n: tripartiteLoad.extraneousChunks.toFixed(1) })}
               </span>
             </div>
             <div className="flex items-center justify-between text-secondary">
@@ -284,7 +279,7 @@ export function CognitiveLoadFlowHUD({
                 {t('s54.loadflow.germane')}
               </span>
               <span className="font-mono font-medium text-strong">
-                {t('s54.loadflow.chunks', { n: oneDecimal(tripartiteLoad.germaneChunks) })}
+                {t('s54.loadflow.chunks', { n: tripartiteLoad.germaneChunks.toFixed(1) })}
               </span>
             </div>
           </div>

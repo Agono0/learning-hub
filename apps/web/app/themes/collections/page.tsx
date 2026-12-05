@@ -73,7 +73,7 @@ function Collections() {
     } catch (error) {
       setNotice(
         t.t('l9.collections.create.refused', {
-          reason: writeFailureText(error, 'failure.what.change'),
+          reason: writeFailureText(error, 'that change'),
         }),
       )
     } finally {

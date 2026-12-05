@@ -204,7 +204,7 @@ export default function BoardsPage() {
 
   /** Apply a chip and PATCH the row — optimistic core patch first. */
   const applyMove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.boardChange'),
+    onError: (err) => reportWriteFailure(err, 'your board change'),
     mutationFn: async ({
       task,
       chip,

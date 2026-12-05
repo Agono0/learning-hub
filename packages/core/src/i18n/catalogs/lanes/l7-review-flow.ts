@@ -157,7 +157,6 @@ export const en: Record<string, string> = {
     '{count} missed — shown first, with the grade you gave. Clean recalls follow.',
   'l7.review.recap.more': '+{count} more cards this session',
   'l7.review.recap.relearn': 'relearn',
-  'l7.review.energy.short': 'energy',
   'l7.review.energy.title': 'session energy — mistakes drain it',
   'l7.review.energy.aria': 'Energy: {energy} of {max} — mistakes drain it',
   'l7.review.alternate': 'Alternate phrasing ({index}/{total})',

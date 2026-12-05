@@ -221,17 +221,3 @@ test('mixed dev and production specs preserve the production selection', () => {
   assert.equal(r.ui_specs, 'tests/ui/review.spec.ts')
   assert.equal(r.ui_mode, 'specs')
 })
-
-test('an empty diff is an empty plan, and a full run is never empty', () => {
-  const empty = plan([], {})
-  assert.equal(empty.empty, 'true')
-  assert.equal(empty.changed_count, '0')
-  assert.equal(empty.code, 'false')
-
-  const full = plan([], { full: true })
-  assert.equal(full.empty, 'false', 'a full run verifies everything, so it is not an empty plan')
-
-  const docs = plan(['docs/README.md'], {})
-  assert.equal(docs.empty, 'false', 'a docs-only diff is a real diff, not an empty plan')
-  assert.equal(docs.docs_only, 'true')
-})

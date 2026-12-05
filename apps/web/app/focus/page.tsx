@@ -289,7 +289,7 @@ function DistractionAppsPanel() {
     },
   })
   const remove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.focusSession'),
+    onError: (err) => reportWriteFailure(err, 'your focus session'),
     mutationFn: (id: number) => apiSend(`/api/distractions?id=${id}`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['distractions'] }),
   })
@@ -621,7 +621,7 @@ export default function FocusPage() {
           type: minutes <= 25 ? 'pomodoro' : minutes <= 50 ? 'deep' : 'custom',
           task: start.task ?? null,
         })
-        .catch((err: unknown) => reportWriteFailure(err, 'failure.what.focusSession'))
+        .catch((err: unknown) => reportWriteFailure(err, 'your focus session'))
     },
     isPending: false,
   }
@@ -684,7 +684,7 @@ export default function FocusPage() {
       void qc.invalidateQueries({ queryKey: queryKeys.focus })
     },
     onError: (err: Error) => {
-      toast({ title: writeFailureText(err, 'failure.what.change'), tone: 'danger' })
+      toast({ title: writeFailureText(err, 'that change'), tone: 'danger' })
     },
   })
 
@@ -769,7 +769,7 @@ export default function FocusPage() {
   })
 
   const detoxStep = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.focusSession'),
+    onError: (err) => reportWriteFailure(err, 'your focus session'),
     mutationFn: (step: string) =>
       apiSend<{ state: Record<string, boolean> }>('/api/onboarding/detox', 'POST', {
         step,
@@ -953,15 +953,6 @@ export default function FocusPage() {
               className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs [@media(pointer:coarse)]:min-h-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
             >
               {tShared('focPhone.draft.immersive')}
-            </Link>
-            {/* The pacer that lowers arousal before study (spec 46) used to be reachable only
-                through the sidebar's collapsed Discipline group, then a tab. Same row, same
-                pattern as the scene link. */}
-            <Link
-              href="/physiology?view=coherence"
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs [@media(pointer:coarse)]:min-h-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
-            >
-              {tShared('focPhone.draft.pacer')}
             </Link>
           </div>
 
@@ -1569,7 +1560,7 @@ export default function FocusPage() {
             </div>
           ) : history.isError ? (
             <Callout tone="danger" title="Couldn't load session history">
-              {loadFailureText(history.error, 'failure.what.history')}
+              {loadFailureText(history.error, 'your history')}
             </Callout>
           ) : sessions.length === 0 ? (
             <EmptyState icon={<Timer className="h-6 w-6" aria-hidden />} title="No sessions yet">

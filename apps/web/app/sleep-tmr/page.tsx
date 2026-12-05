@@ -93,7 +93,7 @@ export default function SleepTmrPage() {
   const earconGain = earconGainForAcousticLevel(planData?.plan?.targetAcousticDba)
 
   const mintRecent = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.tmrCues'),
+    onError: (err) => reportWriteFailure(err, 'your TMR cues'),
     mutationFn: () =>
       apiSend<{ ok: boolean; minted: number }>('/api/audio/tmr/cues', 'POST', {
         action: 'mint_recent',

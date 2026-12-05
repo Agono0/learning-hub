@@ -35,7 +35,7 @@ export default function BackupLegacyScanPage() {
       ),
   })
   const check = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.legacyScan'),
+    onError: (err) => reportWriteFailure(err, 'that legacy scan'),
     mutationFn: async (f: File) => {
       const body: unknown = JSON.parse(await f.text())
       return apiSend<{ scan: LegacyScanResult }>('/api/backup/legacy-scan', 'POST', body)

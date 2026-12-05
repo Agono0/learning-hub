@@ -7,7 +7,6 @@
  * (`classifyError` owns the classification; this owns the write-specific framing).
  */
 import { classifyError } from '@learning-hub/core/errors'
-import { englishWhat, localizedFailureWords } from '@/lib/failure-words'
 
 export interface WriteFailureNotice {
   /** One sentence naming what did not save. */
@@ -27,19 +26,9 @@ export function writeFailureNotice(
   err: unknown,
   opts: { what: string; online?: boolean } = { what: 'your work' },
 ): WriteFailureNotice {
-  const online = opts.online ?? true
-  const words = localizedFailureWords('write', err, opts.what, online)
-  if (words) {
-    return {
-      title: words.title,
-      description: words.recovery,
-      canRetry: words.canRetry,
-      tone: 'danger',
-    }
-  }
-  const classified = classifyError(err, { online })
+  const classified = classifyError(err, { online: opts.online ?? true })
   return {
-    title: `Couldn't save ${englishWhat(opts.what)}.`,
+    title: `Couldn't save ${opts.what}.`,
     description: classified.recovery,
     canRetry: classified.canRetry,
     tone: 'danger',
@@ -97,11 +86,10 @@ export function writeFailureText(err: unknown, what: string): string {
  * @param what the thing that could not be loaded, in their words ("page", "print view")
  */
 export function loadFailureText(err: unknown, what: string): string {
-  const online = typeof navigator === 'undefined' ? true : navigator.onLine
-  const words = localizedFailureWords('load', err, what, online)
-  if (words) return `${words.title} ${words.recovery}`
-  const classified = classifyError(err, { online })
-  return `Couldn't load ${englishWhat(what)}. Nothing was changed. ${classified.recovery}`
+  const classified = classifyError(err, {
+    online: typeof navigator === 'undefined' ? true : navigator.onLine,
+  })
+  return `Couldn't load ${what}. Nothing was changed. ${classified.recovery}`
 }
 
 /**

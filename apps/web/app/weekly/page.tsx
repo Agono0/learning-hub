@@ -155,7 +155,7 @@ export default function WeeklyPage() {
     error?: string
   } | null>(null)
   const validate = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.weeklyReview'),
+    onError: (err) => reportWriteFailure(err, 'your weekly review'),
     mutationFn: async (result: string) =>
       apiSend<{
         ok: boolean

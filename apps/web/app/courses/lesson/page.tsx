@@ -201,7 +201,7 @@ function Lesson() {
   })
 
   const complete = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.lessonProgress'),
+    onError: (err) => reportWriteFailure(err, 'your lesson progress'),
     mutationFn: () => curriculumApi.lessonAction(id!, { action: 'complete', reflections }),
     onSuccess: () => qc.invalidateQueries({ queryKey: curriculumKeys.all }),
   })

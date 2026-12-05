@@ -88,7 +88,7 @@ export function PausesPanel({
     onError: (e) => setProblem(errorCode(e)),
   })
   const remove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.calendarFeed'),
+    onError: (err) => reportWriteFailure(err, 'your calendar feed'),
     mutationFn: (id: number) => apiSend(`/api/streak-pauses?id=${id}`, 'DELETE'),
     onSuccess: (_res, id) => {
       setRemovedPause(id)
@@ -97,7 +97,7 @@ export function PausesPanel({
   })
   // The door back: DELETE only tombstones the row, so PUT clears the tombstone.
   const undoRemove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.streakPause'),
+    onError: (err) => reportWriteFailure(err, 'your streak pause'),
     mutationFn: (id: number) => apiSend('/api/streak-pauses', 'PUT', { id }),
     onSuccess: () => {
       setRemovedPause(null)
@@ -247,7 +247,7 @@ export function FeedsPanel({ t }: { t: T }) {
     onError: (e) => setProblem(errorCode(e)),
   })
   const toggle = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.calendarFeed'),
+    onError: (err) => reportWriteFailure(err, 'your calendar feed'),
     mutationFn: (f: Feed) =>
       apiSend('/api/calendar-feeds', 'PATCH', { id: f.id, enabled: !f.enabled }),
     onSuccess: done,
@@ -265,7 +265,7 @@ export function FeedsPanel({ t }: { t: T }) {
     onError: (_e, id) => setResults((r) => ({ ...r, [id]: { ok: false, error: 'network' } })),
   })
   const remove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.calendarFeed'),
+    onError: (err) => reportWriteFailure(err, 'your calendar feed'),
     mutationFn: (id: string) =>
       apiSend(`/api/calendar-feeds?id=${encodeURIComponent(id)}`, 'DELETE'),
     onSuccess: (_res, id) => {
@@ -276,7 +276,7 @@ export function FeedsPanel({ t }: { t: T }) {
   // The door back: DELETE only tombstones the row, so PUT clears the tombstone
   // and the feed returns with the address it was added with.
   const undoRemove = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.calendarFeed'),
+    onError: (err) => reportWriteFailure(err, 'your calendar feed'),
     mutationFn: (id: string) => apiSend('/api/calendar-feeds', 'PUT', { id }),
     onSuccess: () => {
       setRemovedFeed(null)
