@@ -73,11 +73,16 @@ export const ar: Record<string, string> = {
   'outbound.reason.credentials': 'بيانات الدخول في الرابط غير مسموحة',
   'outbound.reason.missingHost': 'اسم المضيف مفقود',
   'outbound.reason.address': 'عنوان {kind}',
-  'outbound.rule.resolve': 'يُحلّ اسم المضيف عبر البحث الخاص بنا، وتُفحص كل عنوان يُعاد؛ أي إجابة تشير إلى شبكة خاصة أو حلقة محلية أو رابط محلي ترفض الطلب كله.',
-  'outbound.rule.socket': 'يفتح الاتصال على العنوان الذي اجتاز الفحص، بينما يبقى اسم المضيف في ترويسة Host وفي SNI وفحص الشهادة.',
-  'outbound.rule.redirects': 'لا تُتبع عمليات إعادة التوجيه أبدًا: تُعاد استجابة 3xx ويعيد المستدعي التحقق من كل خطوة.',
-  'outbound.rule.decompress': 'تُفكّ المحتويات المضغوطة كتدفق، فيُطبّق حد البايت على الحجم بعد فك الضغط.',
-  'outbound.rule.methods': 'يُدعم فقط طلبا GET وHEAD بدون جسم؛ لا يوجد رجوع إلى الجلب العام عند الرفض أو الخطأ.',
+  'outbound.rule.resolve':
+    'يُحلّ اسم المضيف عبر البحث الخاص بنا، وتُفحص كل عنوان يُعاد؛ أي إجابة تشير إلى شبكة خاصة أو حلقة محلية أو رابط محلي ترفض الطلب كله.',
+  'outbound.rule.socket':
+    'يفتح الاتصال على العنوان الذي اجتاز الفحص، بينما يبقى اسم المضيف في ترويسة Host وفي SNI وفحص الشهادة.',
+  'outbound.rule.redirects':
+    'لا تُتبع عمليات إعادة التوجيه أبدًا: تُعاد استجابة 3xx ويعيد المستدعي التحقق من كل خطوة.',
+  'outbound.rule.decompress':
+    'تُفكّ المحتويات المضغوطة كتدفق، فيُطبّق حد البايت على الحجم بعد فك الضغط.',
+  'outbound.rule.methods':
+    'يُدعم فقط طلبا GET وHEAD بدون جسم؛ لا يوجد رجوع إلى الجلب العام عند الرفض أو الخطأ.',
   'outbound.rule.keepalive': 'لا يوجد تجميع للاتصالات المستمرة: كل طلب يُحلّ ويُتحقق منه من جديد.',
 
   'nav.diagnostics': 'التشخيص',
@@ -113,5 +118,6 @@ export const ar: Record<string, string> = {
   'subprocessors.data': 'البيانات التي يمسّها',
   'subprocessors.location': 'المكان',
   'subprocessors.dpaLink': 'اقرأ اتفاقية معالجة البيانات',
-  'subprocessors.noticeDays': 'يُعلن أي تغيير قبل {days} يومًا من سريانه.',
+  'subprocessors.noticeDays':
+    'يُعلن أي تغيير قبل {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} من سريانه.',
 }

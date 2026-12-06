@@ -11,12 +11,7 @@
  * stops sync and says plainly that already-synced content stays on both devices.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  FailureStreak,
-  PAIRING_FAILURE_CODES,
-  guidanceFor,
-  type PairingFailureCode,
-} from '@learning-hub/core'
+import { FailureStreak, PAIRING_FAILURE_CODES, guidanceFor, type PairingFailureCode } from '@learning-hub/core/local-sync/pairing-failures'
 import {
   failureStageFor,
   isLocalSessionErrorCode,
@@ -51,6 +46,7 @@ import {
 } from '@/lib/discovery-bridge'
 import { getDeviceIdentity } from '@/lib/device'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppFormatters } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
@@ -516,13 +512,17 @@ export function ConflictsSection({
 }) {
   const [rows, setRows] = useState<ConflictRow[]>([])
   const [busy, setBusy] = useState<string | null>(null)
+  // A refused or broken read is not the same state as a successful empty one (#2995).
+  const [failure, setFailure] = useState<unknown>(null)
 
   const load = useCallback(async () => {
     try {
       const res = await apiGet<{ conflicts: ConflictRow[] }>('/api/nearby/conflicts?all=1')
       setRows(res.conflicts ?? [])
-    } catch {
+      setFailure(null)
+    } catch (e) {
       setRows([])
+      setFailure(e)
     }
   }, [])
 
@@ -544,6 +544,16 @@ export function ConflictsSection({
     },
     [load],
   )
+
+  if (failure !== null) {
+    return (
+      <LocalizedLoadFailure
+        error={failure}
+        what="the nearby conflict list"
+        onRetry={() => void load()}
+      />
+    )
+  }
 
   if (rows.length === 0) return null
 

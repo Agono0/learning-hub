@@ -57,6 +57,8 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     if (workspaceId) return
     let alive = true
     setMembershipsError(null)
@@ -80,6 +82,8 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
 
   // What the fields start with: the values already saved for the workspace in scope.
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     if (!scope) return
     let alive = true
     setSeeded(false)

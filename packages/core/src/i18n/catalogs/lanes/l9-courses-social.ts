@@ -1466,14 +1466,8 @@ export const en: Record<string, string> = {
   'l9.rec.noFeedback': 'No feedback has been released yet.',
   'l9.rec.correction': 'Mark corrected from {from} to {to}. Reason: {reason}',
   'l9.rec.warning':
-    'Your record in this course will be deleted soon. Download or note what you need before the date above.',
+    'Your record in this course will be deleted soon. Download or note what you need before the date below.',
   'l9.rec.warningOk': 'I have read this',
-  'l9.rec.never.title': 'What a course never records about you',
-  'l9.rec.never.time': 'No reading time, time on page or scroll depth.',
-  'l9.rec.never.clicks': 'No clickstream. A lesson view counts as completion, not as a recording.',
-  'l9.rec.never.device': 'No device fingerprint, IP history or location.',
-  'l9.rec.never.predict': 'No prediction of your ability.',
-  'l9.rec.never.compare': 'No comparison between learners.',
   'l9.pm.title': 'Pass mark',
   'l9.pm.loading': 'Loading the pass mark',
   'l9.pm.loadError': 'The pass mark could not load. Try again.',
@@ -1558,6 +1552,9 @@ export const en: Record<string, string> = {
   'l9.verify.privacy':
     'The check shows the course title, the state and the dates. It shows a name only if the holder chose to show one. It never shows scores.',
   'l9.verify.title.page': 'Check a certificate',
+  'l9.rec.keepsPointer':
+    'What this record holds is limited. The limits are listed once, under “{title}”, on this page.',
+  'l9.exp.sameLimits': 'The same limits apply to this file.',
   'l9.exp.title': 'Export everything you have',
   'l9.exp.intro': 'One file with your own work, marks, released feedback and certificates.',
   'l9.exp.loading': 'Loading the export details',
@@ -1569,7 +1566,7 @@ export const en: Record<string, string> = {
   'l9.exp.download': 'Download the file',
   'l9.exp.failed': 'The export could not be made. Nothing changed. Try again.',
   'l9.exp.ready':
-    'Ready. {courses} courses, {submissions} submissions, {certificates} certificates. Your account keeps everything.',
+    'Ready. {courses, plural, one {# course} other {# courses}}, {submissions, plural, one {# submission} other {# submissions}}, {certificates, plural, one {# certificate} other {# certificates}}. Your account keeps everything.',
   'l9.cert.title': 'Certificate',
   'l9.cert.loading': 'Loading the certificate',
   'l9.cert.loadError': 'Could not load the certificate. Try again in a moment.',

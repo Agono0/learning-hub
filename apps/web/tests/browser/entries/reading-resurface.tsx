@@ -3,7 +3,6 @@
  * step reads the screen a reader gets: the queue direction, the strip direction and the page direction,
  * each empty and each holding one excerpt.
  */
-import './_process-shim'
 
 import React from 'react'
 import { createRoot } from 'react-dom/client'

@@ -121,8 +121,11 @@ export default function RetrievalForgettingPage() {
   useEffect(() => {
     void load()
   }, [load])
-  // A saved note belongs to the window and deck it was written for.
+  // A saved note belongs to the window and deck it was written for, so a change to either clears
+  // it. Both are read here so the list says what the reset is for: the body only clears a flag.
   useEffect(() => {
+    void windowDays
+    void deckId
     setSaved(false)
   }, [windowDays, deckId])
   const loadDecks = useCallback(() => {

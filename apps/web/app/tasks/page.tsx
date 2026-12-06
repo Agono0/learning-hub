@@ -48,6 +48,7 @@ import { taskKeyAction } from '@/lib/task-keys'
 import { loadShortcutOverrides } from '@/lib/shortcut-overrides'
 import { writeFailureText } from '@/lib/write-failure'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
+import { readState } from '@/lib/read-state'
 
 /**
  * Windowing threshold (S3-99): below it plain rendering keeps today's
@@ -462,7 +463,8 @@ export default function TasksPage() {
             </li>
           ))}
         </ul>
-      ) : tasks.length === 0 ? (
+      ) : readState({ isLoading: loading, error: loadError, isEmpty: tasks.length === 0 }) ===
+        'empty' ? (
         <EmptyState
           icon={<ListChecks className="size-8" aria-hidden />}
           title="Your list is empty"

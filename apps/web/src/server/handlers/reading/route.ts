@@ -5,7 +5,7 @@
  */
 import { queryId } from '@/lib/query-params'
 import { z } from 'zod'
-import { extractEpubBytes } from '@learning-hub/core'
+import { extractEpubBytes } from '@learning-hub/core/ingest'
 import {
   createSource,
   deleteSource,

@@ -35,7 +35,8 @@ export const ar: Record<string, string> = {
   'a11.weakness.forecast.dueNow':
     '{count, plural, zero {لا شيء مستحق الآن} one {بطاقة واحدة مستحقة الآن} two {بطاقتان مستحقتان الآن} few {# بطاقات مستحقة الآن} many {# بطاقة مستحقة الآن} other {# بطاقة مستحقة الآن}}',
   'a11.weakness.forecast.currentRetention': 'الاسترجاع الحالي:',
-  'a11.weakness.forecast.inDays': 'بعد {days} يومًا',
+  'a11.weakness.forecast.inDays':
+    'بعد {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'a11.weakness.forecast.reviewDeck': 'راجع المجموعة',
   'a11.weakness.leeches.calloutTitle': 'قاعدة وزنياك الأولى: مبدأ الحد الأدنى من المعلومات',
   'a11.weakness.leeches.calloutBody':

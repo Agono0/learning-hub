@@ -25,7 +25,7 @@ import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/fa
 
 registerLaneCatalogs({
   'cap-capture-organize': en_cap_capture_organize,
+  'failure-what': en_failure_what,
   'l6-learning-capture': en_l6_learning_capture,
   's6m-inbox': en_s6m_inbox,
-  'failure-what': en_failure_what,
 })

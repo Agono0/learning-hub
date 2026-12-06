@@ -126,6 +126,8 @@ export function ArenaProgressPanel({ refreshKey }: { refreshKey?: unknown }): Re
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void refreshKey
     let live = true
     setFailed(false)
     apiGet<ProgressPayload>('/api/arena/progress', {

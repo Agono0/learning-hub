@@ -8,11 +8,7 @@ import { safeMessage } from '../errors'
 import { desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { awardXp, db, courses, getSource, lessons, tracks, units } from '@learning-hub/db'
-import {
-  generateCoursePrompt,
-  generatedCourseSchema,
-  parseGeneratedCourse,
-} from '@learning-hub/core'
+import { generateCoursePrompt, generatedCourseSchema, parseGeneratedCourse } from '@learning-hub/core/curriculum/pedagogy'
 import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { insertGeneratedCourse } from '@/lib/curriculum-server'
@@ -122,8 +118,13 @@ export const PATCH = withRoute(async (req: Request) => {
       .update(lessons)
       .set({ completedAt: new Date().toISOString() })
       .where(eq(lessons.id, lesson.id))
-    // Rule 7: XP via the canonical awardXp path (repos/xp.ts).
-    awardXp(db, { source: 'lesson', meta: { lessonId: lesson.id, title: lesson.title } })
+    // Rule 7: XP via the canonical awardXp path (repos/xp.ts). The key makes the award land once
+    // per lesson even when the completion flag is cleared and set again (`complete: false` below).
+    awardXp(db, {
+      source: 'lesson',
+      meta: { lessonId: lesson.id, title: lesson.title },
+      dedupeKey: `lesson:${lesson.id}`,
+    })
   }
   return Response.json({ ok: true, completed: true })
 })

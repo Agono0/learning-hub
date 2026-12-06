@@ -459,8 +459,23 @@ export function memberWorkspaces(
     .all()
 }
 
-/** The member list (ADX-001): role, state, last activity DATE, pending invite, seat flag. */
-export function listMembers(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
+/**
+ * Every live workspace, newest last, for a screen that answers to the install owner rather than to a
+ * seat. `GET /api/me` falls back to this when the caller holds no seat: the owner's reach is
+ * install-wide, so their own seat list is empty and the account screen still has to name something.
+ */
+export function listWorkspacesForAdmin(
+  opts: { db?: LearningHubDB } = {},
+): { id: string; name: string }[] {
+  const db = opts.db ?? getDb()
+  return db
+    .select({ id: workspaces.id, name: workspaces.name })
+    .from(workspaces)
+    .orderBy(asc(workspaces.name))
+    .all()
+}
+
+/** The member list (ADX-001): role, state, last activity DATE, pending invite, seat flag. */export function listMembers(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
   const db = opts.db ?? getDb()
   const members = db
     .select()
@@ -1659,7 +1674,11 @@ export function acceptInvite(
   input: {
     token: string
     signedInEmail: string | null
-    acceptedBy: string
+    /**
+     * Ignored. Older clients still send a free string here (the shipped screen sent 'self'); who
+     * accepted is now what the server knows: the verified account and the member row (#3934).
+     */
+    acceptedBy?: string
     /** The account accepting the invite. The seat is bound to it so a session can speak for it. */
     actorId?: string | null
   },
@@ -1793,14 +1812,25 @@ export function acceptInvite(
         })
         .run()
     }
+    // Who accepted is written from what the server holds, never from the request: the verified
+    // account (or the one the returning seat already had), the member row, and the address the
+    // invite was issued to, which is the address that member row carries.
+    const acceptedActorId = input.actorId ?? previous?.actorId ?? null
     tx.update(workspaceInvites)
-      .set({ acceptedAt: now, acceptedBy: input.acceptedBy })
+      .set({
+        acceptedAt: now,
+        acceptedBy: invite.email,
+        acceptedByActorId: acceptedActorId,
+        acceptedMemberId: memberId,
+        acceptedBySource: 'verified',
+      })
       .where(eq(workspaceInvites.id, invite.id))
       .run()
+    const auditActor = acceptedActorId ?? memberId
     bumpAccess(tx, invite.workspaceId)
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: invite.workspaceId,
-      actor: input.acceptedBy,
+      actor: auditActor,
       action: 'invite.accepted',
       target: invite.id,
       newValue: { memberId, role: invite.role, outcome: decision.outcome },
@@ -1808,7 +1838,7 @@ export function acceptInvite(
     })
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: invite.workspaceId,
-      actor: input.acceptedBy,
+      actor: auditActor,
       action: 'member.joined',
       target: memberId,
       newValue: { role: invite.role, via: 'invite' },
@@ -1979,7 +2009,13 @@ export function setDomainJoinEnabled(
  * written here, exactly like an invite acceptance.
  */
 export function joinViaDomain(
-  input: { workspaceId: string; email: string; confirmedByJoiner: boolean },
+  input: {
+    workspaceId: string
+    email: string
+    confirmedByJoiner: boolean
+    /** The account the seat belongs to. The route resolves it from the caller it verified. */
+    actorId?: string | null
+  },
   opts: { db?: LearningHubDB; now?: string; seatLimit?: number | null } = {},
 ) {
   const db = opts.db ?? getDb()
@@ -2038,6 +2074,11 @@ export function joinViaDomain(
         role: decision.role,
         state: 'active',
         joinedAt: now,
+        // The seat names the account that took it, exactly as an accepted invite does: a member row
+        // with no actor is a label with nobody behind it, so the session that joined could not act
+        // on the seat it had just taken. The route only reaches here with an address it has already
+        // matched to the caller, so the actor it passes is the owner of that address.
+        actorId: input.actorId ?? null,
         updatedAt: Date.now(),
       })
       .run()
@@ -2081,6 +2122,24 @@ export function listWorkspaceAudit(
  * they need this row rather than a "which member are you" picker: `null` means the actor holds no
  * live seat in this workspace, and every admin action will refuse.
  */
+/**
+ * The addresses an actor's own member rows carry, lowercased and de-duplicated.
+ *
+ * A principal carries an actor id and no address, and there is no account row to read one from: the
+ * only email-bearing identity row is the member row, which is per workspace. This is therefore the
+ * whole of what an actor's own address can be read from, and the caller decides what an empty list
+ * or a list of two means - `requireOwnAddress` in apps/web/src/lib/auth.ts refuses both.
+ */
+export function actorAddresses(actorId: string, opts: { db?: LearningHubDB } = {}): string[] {
+  const db = opts.db ?? getDb()
+  const rows = db
+    .select({ email: workspaceMembers.email })
+    .from(workspaceMembers)
+    .where(eq(workspaceMembers.actorId, actorId))
+    .all()
+  return [...new Set(rows.map((r) => r.email.trim().toLowerCase()).filter((e) => e !== ''))]
+}
+
 export function memberIdForActor(
   workspaceId: string,
   actorId: string,

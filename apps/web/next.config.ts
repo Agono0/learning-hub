@@ -205,7 +205,7 @@ const nextConfig: NextConfig = {
   // better-sqlite3 is auto-externalized, but be explicit (harmless)
   serverExternalPackages: ['better-sqlite3', 'unpdf'],
   // Transpile the workspace TS packages (no build step needed)
-  transpilePackages: ['@learning-hub/core', '@learning-hub/db'],
+  transpilePackages: ['@learning-hub/core', '@learning-hub/db', '@learning-hub/ai-adapters'],
   devIndicators: false,
   /**
    * The build does not type-check, and that is deliberate.

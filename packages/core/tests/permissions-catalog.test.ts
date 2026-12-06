@@ -5,15 +5,10 @@
  * parse.
  */
 import { describe, expect, it } from 'vitest'
-import {
-  CATALOG_VERSION,
-  PERMISSION_CATALOG,
-  PERMISSION_IDS,
-  PERMISSION_PLATFORMS,
-  parsePermissionPrefs,
-  permissionBlockedBy,
-  statusForPermission,
-} from '../src/permissions/index'
+import { CATALOG_VERSION, PERMISSION_CATALOG, PERMISSION_IDS, PERMISSION_PLATFORMS, permissionBlockedBy, statusForPermission } from '../src/permissions/index'
+import { parsePermissionPrefs } from '../src/permissions/permissions.schema'
+
+
 
 describe('the catalog', () => {
   it('has an entry for every id and states its version', () => {

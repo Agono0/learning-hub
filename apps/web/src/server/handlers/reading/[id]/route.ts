@@ -14,7 +14,6 @@
 import { z } from 'zod'
 import { deleteSource, getSourceDetail, updateSource } from '@learning-hub/db'
 import { sourceFor } from '../guard'
-import { sourcesWorkspace } from '../_workspace'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -38,11 +37,13 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const sourceId = parseId(id)
-  // The request's scope is the query filter; `sourceFor` is the per-row authorization. Both
-  // layers, and the scope is the request's, never the row's: the row is what the guard checked.
-  sourceFor(principal, sourceId, 'content.read')
-  const workspaceId = sourcesWorkspace(principal)
-  const detail = getSourceDetail(sourceId, { workspaceId })
+  // One row, so the row's own workspace is the scope: `sourceFor` has already decided that this
+  // caller may act on it there. A request scope on top of that can only subtract a row the guard
+  // just admitted - which is how an unpinned owner lost every source in a shared workspace, since
+  // their request scope is `local`. The request scope belongs on the reads that have no row (a
+  // list, a create); here the row is the answer.
+  const source = sourceFor(principal, sourceId, 'content.read')
+  const detail = getSourceDetail(sourceId, { workspaceId: source.workspaceId })
   if (!detail) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   return Response.json(detail)
 })
@@ -51,11 +52,10 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const sourceId = parseId(id)
-  sourceFor(principal, sourceId, 'content.edit')
-  const workspaceId = sourcesWorkspace(principal)
+  const source = sourceFor(principal, sourceId, 'content.edit')
   const body = await readJson(req, patchSourceSchema)
 
-  const updated = updateSource(sourceId, body, { workspaceId })
+  const updated = updateSource(sourceId, body, { workspaceId: source.workspaceId })
   if (!updated) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   return Response.json({ ok: true, source: updated })
 })
@@ -64,7 +64,7 @@ export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id
   const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const sourceId = parseId(id)
-  sourceFor(principal, sourceId, 'content.delete')
-  deleteSource(sourceId, { workspaceId: sourcesWorkspace(principal) })
+  const source = sourceFor(principal, sourceId, 'content.delete')
+  deleteSource(sourceId, { workspaceId: source.workspaceId })
   return Response.json({ ok: true })
 })

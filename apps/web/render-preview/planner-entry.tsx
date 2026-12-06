@@ -15,6 +15,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
+import { GlobalTimerProvider } from '../src/lib/use-global-timer'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ar } from '@learning-hub/core/i18n/catalogs/ar'
 import { registerCatalog } from '@learning-hub/core/i18n/catalogs/registry'
@@ -110,6 +111,8 @@ function App() {
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <QueryClientProvider client={client}>
-    <App />
+    <GlobalTimerProvider>
+      <App />
+    </GlobalTimerProvider>
   </QueryClientProvider>,
 )

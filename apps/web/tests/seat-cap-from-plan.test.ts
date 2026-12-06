@@ -80,6 +80,34 @@ function makePaidWorkspace(): { workspaceId: string; ownerId: string } {
   return made
 }
 
+/**
+ * A workspace the session's owner is NOT a member of, created by someone else, on the plan asked for,
+ * with a verified domain that covers the owner's own address. The join route seats the caller, so a
+ * join it is meant to allow needs a workspace the caller can actually join and an address that is
+ * theirs; the free plan's one seat is already held by the founder's row, which is what the cap is
+ * measured against here.
+ */
+function makeJoinableWorkspace(plan: 'free' | 'paid'): string {
+  seq += 1
+  const created = db.createWorkspace({
+    name: `Joinable ${seq}`,
+    slug: `joinable-${seq}-${Math.random().toString(36).slice(2, 8)}`,
+    creatorId: `u-founder-${seq}`,
+    creatorEmail: 'founder@seats.com',
+    creatorLanguage: 'en',
+  })
+  if (plan === 'paid')
+    db.saveEntitlementInputs({
+      workspaceId: created.workspaceId,
+      planId: 'paid',
+      grants: [],
+      restrictions: [],
+      resolvedAt: new Date().toISOString(),
+      source: 'billing',
+    })
+  return created.workspaceId
+}
+
 /** A verified domain rule the joiner can use, written directly: the join route is what is under test. */
 function openDomain(workspaceId: string, domain: string): void {
   db.getDb()
@@ -148,14 +176,15 @@ describe('creating an invite (PRM-029)', () => {
 
 describe('joining through a verified domain (INV-004)', () => {
   it('ignores a seat limit the joiner sends, and refuses past the free plan’s one seat', async () => {
-    const { workspaceId } = makeWorkspace()
-    openDomain(workspaceId, 'seats-a.com')
+    const workspaceId = makeJoinableWorkspace('free')
+    openDomain(workspaceId, 'seats.com')
     const res = await joinRoute.POST(
       Req(
         url('/api/workspaces/domains/join'),
         post({
           workspaceId,
-          email: 'joiner@seats-a.com',
+          // The owner's own address: the join route seats the caller, so the address has to be theirs.
+          email: 'owner@seats.com',
           confirmedByJoiner: true,
           seatLimit: 999,
         }),
@@ -166,12 +195,12 @@ describe('joining through a verified domain (INV-004)', () => {
   })
 
   it('is capped by the plan when the joiner sends no seat limit at all', async () => {
-    const { workspaceId } = makeWorkspace()
-    openDomain(workspaceId, 'seats-b.com')
+    const workspaceId = makeJoinableWorkspace('free')
+    openDomain(workspaceId, 'seats.com')
     const res = await joinRoute.POST(
       Req(
         url('/api/workspaces/domains/join'),
-        post({ workspaceId, email: 'joiner@seats-b.com', confirmedByJoiner: true }),
+        post({ workspaceId, email: 'owner@seats.com', confirmedByJoiner: true }),
       ),
     )
     expect(res.status).toBe(400)
@@ -179,12 +208,12 @@ describe('joining through a verified domain (INV-004)', () => {
   })
 
   it('still joins on a plan with no seat limit, so the cap is the plan’s number', async () => {
-    const { workspaceId } = makePaidWorkspace()
-    openDomain(workspaceId, 'seats-c.com')
+    const workspaceId = makeJoinableWorkspace('paid')
+    openDomain(workspaceId, 'seats.com')
     const res = await joinRoute.POST(
       Req(
         url('/api/workspaces/domains/join'),
-        post({ workspaceId, email: 'joiner@seats-c.com', confirmedByJoiner: true }),
+        post({ workspaceId, email: 'owner@seats.com', confirmedByJoiner: true }),
       ),
     )
     expect(res.status).toBe(201)

@@ -30,6 +30,7 @@ import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/fa
 
 registerLaneCatalogs({
   'bil-documents': en_bil_documents,
+  'failure-what': en_failure_what,
   'l20-billing': en_l20_billing,
   'l3-designer-settings': en_l3_designer_settings,
   'l5-security-vault': en_l5_security_vault,
@@ -37,5 +38,4 @@ registerLaneCatalogs({
 
   's6al-pause-notes': en_s6al_pause_notes,
   's4-english-leftovers': en_s4_english_leftovers,
-  'failure-what': en_failure_what,
 })

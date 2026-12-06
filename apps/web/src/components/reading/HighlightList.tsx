@@ -1,17 +1,9 @@
 'use client'
 import { sharedRead } from '@/lib/shared-read'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  MAX_BULK_CARD_DRAFTS,
-  annotationState,
-  invertSelection,
-  selectAllIds,
-  type AnnotationCardDraft,
-  type AnnotationCounts,
-  type AnnotationHit,
-  type AnnotationRecord,
-  type AnnotationState,
-} from '@learning-hub/core'
+import { MAX_BULK_CARD_DRAFTS, invertSelection, selectAllIds, type AnnotationCardDraft, type AnnotationCounts } from '@learning-hub/core/annotations/filter'
+import { annotationState, type AnnotationRecord, type AnnotationState } from '@learning-hub/core/annotations/types'
+import { type AnnotationHit } from '@learning-hub/core/annotations/search'
 import { apiGet, apiSend } from '@/lib/transport'
 import { formatNoteDate, isMonthEnd, type CalendarChoice } from '@learning-hub/core/reading/hijri'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
@@ -441,13 +433,15 @@ export function HighlightList() {
                       : undefined
                   }
                 >
-                  <input
-                    type="checkbox"
-                    aria-label={t('s5rv5y.hl.selectRow', { id: h.id })}
-                    checked={selected.has(h.id)}
-                    onChange={() => toggleId(h.id)}
-                    className="mt-1 h-5 w-5"
-                  />
+                  <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                    <input
+                      type="checkbox"
+                      aria-label={t('s5rv5y.hl.selectRow', { id: h.id })}
+                      checked={selected.has(h.id)}
+                      onChange={() => toggleId(h.id)}
+                      className="mt-1 h-5 w-5"
+                    />
+                  </label>
                   <div className="min-w-0 flex-1">
                     <p dir="auto" className="line-clamp-2">
                       {h.text}

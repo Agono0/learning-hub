@@ -40,7 +40,7 @@ import {
   type SearchPageState,
 } from '@/lib/scoped-search'
 import { staggerDelay } from '@/lib/motion'
-import type { createTranslator } from '@learning-hub/core'
+import { type createTranslator } from '@learning-hub/core/i18n'
 import { useStoredSetting } from '@/lib/settings-store'
 import { JournalSearchNotice } from '@/components/JournalSearchNotice'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -642,6 +642,8 @@ function useSearch(q: string, kind: string) {
     }
   }
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void retry
     if (!q.trim()) {
       sequence.current++
       setState({ key, loading: false, error: null, offset: 0 })

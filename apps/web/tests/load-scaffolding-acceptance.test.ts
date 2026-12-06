@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest'
 import { POST as cognitiveLoadPOST } from '../src/server/handlers/cognitive-load/route'
 import { POST as scaffoldingPOST } from '../src/server/handlers/scaffolding/route'
-import { evaluateLiminalTrajectory } from '@learning-hub/core'
+import { evaluateLiminalTrajectory } from '@learning-hub/core/threshold/threshold-engine'
 import { POST as zpdPOST } from '../src/server/handlers/zpd/route'
 import { OwnerRequest as Request } from './helpers/principal'
 

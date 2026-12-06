@@ -233,7 +233,7 @@ export function ProgressPanel({ className }: { className?: string }) {
         <div className="space-y-2" data-testid="progress-weeks">
           <table className="w-full text-xs">
             <caption className="sr-only">
-              {t('l6.stats.weeks', { weeks: String(STATS_WEEKS) })}
+              {t('l6.stats.weeks', { weeks: STATS_WEEKS })}
             </caption>
             <thead>
               <tr className="text-start text-tertiary">

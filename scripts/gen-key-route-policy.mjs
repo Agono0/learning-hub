@@ -43,6 +43,38 @@ const KEY_AWARE_HELPERS = [
   'principalRefusal(',
 ]
 
+/**
+ * Helpers that take the capability the caller must hold as a string argument, so a method that calls
+ * one is `capability:<name>` for the same reason `requirePrincipal(req, { capability })` is: the
+ * key's own capabilities are read, not only its identity.
+ *
+ * `sourceFor` (`server/handlers/reading/guard.ts`) is the reading family's per-row door. It is a
+ * helper rather than a `requirePrincipal` argument because the workspace it checks is the row's,
+ * not the request's: it 404s a key pinned to another workspace with the same answer a missing row
+ * gets, then asks `mayDo` -> `hasCapability` for the name the call site hands it. Before this list
+ * existed the generator read the routes as `refuse` - a key admitted on identity alone - which is
+ * the opposite of what the code does with a key that lacks the capability.
+ */
+const CAPABILITY_CALLS = ['sourceFor']
+
+/**
+ * The capability a method names through one of {@link CAPABILITY_CALLS}, or null.
+ *
+ * Only a quoted literal in the argument list counts, and the last one wins, because the capability
+ * is the trailing argument: `sourceFor(principal, id, 'content.read')`. A call that hands the name
+ * in as a variable says nothing this file can read, and is left to the other rules.
+ */
+function capabilityNamedByCall(body) {
+  for (const name of CAPABILITY_CALLS) {
+    const re = new RegExp(`(?:^|[^.\\w])${name}\\(([^)]*)\\)`, 'g')
+    for (const call of body.matchAll(re)) {
+      const quoted = [...call[1].matchAll(/'([a-z][\w]*(?:\.[\w]+)+)'/g)].map((m) => m[1])
+      if (quoted.length > 0) return quoted[quoted.length - 1]
+    }
+  }
+  return null
+}
+
 /** Calls that resolve who is asking. */
 const IDENTITY_CALLS = [
   'requirePrincipal(',
@@ -211,6 +243,8 @@ export function policyOfBody(body, root = defaultRoot, handlerFile = null) {
   const capability = calls.map((call) => /capability:\s*'([^']+)'/.exec(call)?.[1]).find(Boolean)
   if (capability) return `capability:${capability}`
   if (calls.some((call) => call.includes('capability:'))) return 'capability'
+  const named = capabilityNamedByCall(body)
+  if (named) return `capability:${named}`
   const direct = keyBoundReason(body)
   if (direct) return `${direct.kind}:${direct.reason}`
   if (handlerFile) {

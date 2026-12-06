@@ -80,6 +80,9 @@ export default function PhysiologyPage() {
   }, [])
   // The studio is the page's own surface; the HUD's "open studio" action scrolls to it.
   const studioRef = useRef<HTMLDivElement | null>(null)
+  // Whether the pacer is actually running. The studio reports it, and the HUD's "pacer active"
+  // state and its "adjust pacer" action follow the session rather than the tab being open.
+  const [breathingActive, setBreathingActive] = useState(false)
 
   /** The HUD's "open studio" action: bring the page's own studio into view and focus its start. */
   const focusStudio = useCallback(() => {
@@ -239,9 +242,12 @@ export default function PhysiologyPage() {
         />
       ) : activeView === 'coherence' ? (
         <div className="space-y-4">
-          <CardiacCoherenceHUD onOpenStudio={focusStudio} isBreathingActive={true} />
+          <CardiacCoherenceHUD onOpenStudio={focusStudio} isBreathingActive={breathingActive} />
           <div ref={studioRef}>
-            <BreathingCoherenceStudio onNavigateToReview={() => router.push('/review')} />
+            <BreathingCoherenceStudio
+              onNavigateToReview={() => router.push('/review')}
+              onRunningChange={setBreathingActive}
+            />
           </div>
         </div>
       ) : (

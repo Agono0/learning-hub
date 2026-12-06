@@ -12,13 +12,8 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import {
-  CrucibleOption,
-  EPISTEMIC_CRUCIBLE_PROBLEMS,
-  exportHypercorrectionToFSRSCards,
-  HypercorrectionSession,
-  type MetacognitiveCalibrationProfile,
-} from '@learning-hub/core/metacognition'
+import { CrucibleOption, type MetacognitiveCalibrationProfile } from '@learning-hub/core/metacognition'
+
 import {
   MetacognitiveCalibrationLivePanel,
   type LiveCalibrationState,
@@ -50,6 +45,7 @@ import {
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
+import { EPISTEMIC_CRUCIBLE_PROBLEMS, HypercorrectionSession, exportHypercorrectionToFSRSCards } from '@learning-hub/core/metacognition/hypercorrection-engine.schema'
 
 /** Shape of `GET /api/cognitive/metacognition` (spec 46.02 MTC-205). */
 interface MetacognitionLiveResponse {

@@ -2,12 +2,8 @@
 
 import React, { useEffect, useState } from 'react'
 import { CheckCircle2, Circle, Globe, Lock } from 'lucide-react'
-import {
-  bestAvailableTier,
-  TIER_PERMISSION_LABELS,
-  tierChecklist,
-  type FocusSessionTier,
-} from '@learning-hub/core'
+import { bestAvailableTier, TIER_PERMISSION_LABELS, tierChecklist } from '@learning-hub/core/focus-lock/tiers'
+import { type FocusSessionTier } from '@learning-hub/core/focus-lock'
 import { Toggle } from '@/ui'
 import { deviceOwnerStatus } from '@/platform/device-owner'
 

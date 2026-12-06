@@ -94,6 +94,8 @@ export function PrintDeckSheet({ request }: { request: PrintRouteRequest }) {
   const { deckId, tags, state } = request
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     const load = async () => {
       try {
         const query: Record<string, string> = {}
