@@ -1,8 +1,9 @@
 # 13.183 Hover rich previews (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: HRB-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: HRB-001, HRB-002, HRB-003, HRB-004, HRB-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the HRB block: rich hover previews on record links and list rows, their content contract, placement, privacy behavior and performance. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### HRB-001 Hover trigger and delay
 

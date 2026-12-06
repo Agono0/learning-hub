@@ -12,5 +12,7 @@ registerLaneCatalogs({
   "t2-plan-sharing": {
     "planShare.import.loadFailed": "Past imports could not be loaded.",
     "planShare.import.retry": "Try again",
+    "planShare.intro": "A share is private until you make it. You choose what it shows, and you can withdraw it at any time.",
+    "planShare.title": "Share this plan",
   },
 })

@@ -28,7 +28,7 @@ const postBody = z.object({ pageId: z.string().min(1).max(128) }).strict()
 type Caller = ReturnType<typeof requirePrincipal>
 
 function scoped(req: Request, principal: Caller, pageId: string): string {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   if (principal.workspaceId !== null && principal.workspaceId !== workspaceId) {
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   }

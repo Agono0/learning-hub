@@ -1,5 +1,7 @@
 # 27.25 Finding things in a vault the service cannot read
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 2 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/crypto-sync.ts` exists and the import graph reaches it; `packages/core/tests/crypto-sync.test.ts` imports it; not driven in a browser.
 
 The service stores ciphertext, so it cannot search. These entries cover how a person searches their own vault, what the index leaks, and what search refuses to do.
@@ -29,7 +31,7 @@ The service stores ciphertext, so it cannot search. These entries cover how a pe
   - [ ] The outbound test exists.
 - **Test plan:** unit test over a fake transport asserting no query field, a manual proxy check of a search session.
 - **Sources:** our design; `research/encryption-local-first-E1.md` (ideas only, provisional).
-- **Baseline:** `[ ]` no vault search exists. The primitives a token would use are there: `packages/core/src/crypto-sync.ts:81` `hmacSha256`, `:104` `toHex` and `:122` `constantTimeEqual`.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/search-index.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no vault search exists. The primitives a token would use are there: `packages/core/src/crypto-sync.ts:81` `hmacSha256`, `:104` `toHex` and `:122` `constantTimeEqual`.
 - **Arabic and RTL:** The search field is right-aligned, and matching folds alef variants and taa marbuta as described in ENC-241.
 
 ### ENC-241 The index is built on the device
@@ -57,7 +59,7 @@ The service stores ciphertext, so it cannot search. These entries cover how a pe
   - [ ] The offline restart test exists.
 - **Test plan:** unit tests for normalization and incremental add, manual script with a 10,000 record vault to time the rebuild.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing builds an index on any device; no index module exists in `packages/core/src`.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/search-index.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing builds an index on any device; no index module exists in `packages/core/src`.
 - **Arabic and RTL:** Normalization is the direction-sensitive part and is tested with alef, taa marbuta, yaa and Arabic-Indic digit cases.
 
 ### ENC-242 Blind tokens for a server-assisted lookup

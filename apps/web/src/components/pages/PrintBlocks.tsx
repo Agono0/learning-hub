@@ -413,11 +413,11 @@ function SheetBlocks({
 /** One page's printed body: visible blocks in their own order, nothing invented. */
 export function PrintBlocks({
   blocks,
-  locale = 'en',
+  locale,
   t,
 }: {
   blocks: readonly Block[]
-  locale?: string
+  locale: string
   /** The page's own translator, passed down rather than built here: one translator per tree. */
   t: (key: string) => string
 }) {

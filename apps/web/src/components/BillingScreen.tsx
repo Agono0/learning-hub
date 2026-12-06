@@ -123,6 +123,16 @@ function renderCorrection(
   return keyed ? text : <bdi dir="auto">{text}</bdi>
 }
 
+/** The current year as the billing timezone sees it, falling back to the device clock. */
+function billingYear(timeZone?: string): number {
+  if (!timeZone) return new Date().getFullYear()
+  try {
+    return Number(new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric' }).format(new Date()))
+  } catch {
+    return new Date().getFullYear()
+  }
+}
+
 export function BillingScreen() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
@@ -240,13 +250,16 @@ export function BillingScreen() {
   // From this year down to the oldest invoice the workspace has, so a long-standing workspace can
   // still open its first invoices, and the current year stays first.
   const years = useMemo(() => {
-    const now = new Date().getFullYear()
+    // The year an invoice is filed under is decided in the billing timezone the
+    // server reports, not by the device clock: for the hours between the two
+    // new years, the device clock offers a year no invoice will be filed under.
+    const now = billingYear(summary?.timeZone)
     const earliest = summary?.earliestYear ?? null
     const floor = earliest === null ? now - 3 : Math.min(now - 3, earliest)
     const list: number[] = []
     for (let y = now; y >= floor; y -= 1) list.push(y)
     return list
-  }, [summary?.earliestYear])
+  }, [summary?.timeZone, summary?.earliestYear])
 
   if (loading) {
     return (

@@ -135,13 +135,15 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
       kind: z.enum(CALLOUT_KINDS),
       icon: z.string().max(32),
       color: z.string().max(32),
+      /** Obsidian fold marker: '+' foldable and open, '-' foldable and closed. Absent: fixed. */
+      fold: z.enum(['+', '-']).optional(),
     }),
     defaultProps: { kind: 'note', icon: '', color: '' },
     holdsText: true,
     allowsChildren: true,
     // A callout holds text, lists, images, code and quotes, but not layout containers (BLK-006).
     allowedChildren: TEXT_CHILDREN,
-    markdown: { syntaxProps: ['kind'] },
+    markdown: { syntaxProps: ['kind', 'fold'] },
   },
   {
     type: 'code',

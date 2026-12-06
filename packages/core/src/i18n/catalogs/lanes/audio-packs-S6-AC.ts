@@ -9,8 +9,6 @@ export const en: Record<string, string> = {
   'audioPacks.listings.title': 'Published packs',
   'audioPacks.catalogue':
     'This list is what publishers have had reviewed: manifests and measurements. The pack itself comes from its publisher, so install one from a file you were given.',
-  'audioPacks.listings.failed': 'Could not load the published packs.',
-  'audioPacks.listings.retry': 'Try again',
   'audioPacks.install': 'Install from file',
   'audioPacks.install.hint': 'Choose the pack archive (.zip). It stays on this device.',
   'audioPacks.install.done': 'Installed {name}, version {version}.',
@@ -21,6 +19,9 @@ export const en: Record<string, string> = {
   'audioPacks.listings.empty.title': 'No packs published yet',
   'audioPacks.listings.empty.body':
     'Submit a pack below. It is stored only when every rule passes.',
+  'audioPacks.listings.failed':
+    'The published packs could not be read. This is not an empty list: the request failed.',
+  'audioPacks.listings.retry': 'Try again',
   'audioPacks.listings.row': '{name} by {author}, version {version}, licence {license}',
   'audioPacks.listings.kind.sound': 'Sound pack',
   'audioPacks.listings.kind.scene': 'Scene pack',
@@ -83,10 +84,10 @@ export const en: Record<string, string> = {
     'The local harness produces these; this screen cannot. Paste its JSON, which must carry peakDb and maxTransientDb.',
   'audioPacks.form.errRequired': 'This is required.',
   'audioPacks.form.errKebab': 'Lowercase words joined by hyphens.',
-  'audioPacks.form.errVersion': 'A whole number, 1 or higher.',
+  'audioPacks.form.errVersion': 'A whole number, {n} or higher.',
   'audioPacks.form.errPath': 'A path inside the pack, without two dots.',
   'audioPacks.form.errBytes': 'A positive number of bytes.',
-  'audioPacks.form.errSha': '64 lowercase hex characters.',
+  'audioPacks.form.errSha': '{n} lowercase hex characters.',
   'audioPacks.form.errJson': 'That is not valid JSON.',
   'audioPacks.form.errMeasurements': 'The measurements need numeric peakDb and maxTransientDb.',
   'audioPacks.submit.action': 'Review and publish',

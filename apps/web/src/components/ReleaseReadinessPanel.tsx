@@ -214,7 +214,7 @@ export function ReleaseReadinessPanel() {
             />
           </label>
         </div>
-        <p className="text-xs text-tertiary">{t('release.stagesHint')}</p>
+        <p className="text-xs text-tertiary">{t('release.stagesHint', { max: 100 })}</p>
         {planProblems.length > 0 ? (
           <Callout tone="warning">{planProblems.join(' ')}</Callout>
         ) : (

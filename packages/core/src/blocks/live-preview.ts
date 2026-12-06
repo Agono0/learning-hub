@@ -10,6 +10,7 @@
  * Offsets are UTF-16 code unit indexes into the whole document, the unit the DOM
  * selection uses, so Arabic and emoji text map correctly.
  */
+import { parseKnownCalloutLine } from './callouts'
 
 import { isBookmarkLine } from './bookmark'
 import { isColumnListLine } from './columns'
@@ -52,7 +53,6 @@ export interface Segment {
 }
 
 const FENCE_RE = /^(\s{0,3})(`{3,}|~{3,})\s*([^`\s]*)/
-const CALLOUT_RE = /^>\s?\[!([A-Za-z][\w-]*)\]([+-]?)[ \t]*(.*)$/
 const HEADING_RE = /^(#{1,6})\s+\S/
 const HR_RE = /^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/
 const LIST_RE = /^(\s*)([-*+]|\d{1,9}[.)])\s+(\[[ xX]\]\s+)?(.*)$/
@@ -163,7 +163,7 @@ export function splitSegments(md: string): Segment[] {
     if (line.startsWith('>')) {
       let j = i + 1
       while (j < lines.length && lines[j]!.startsWith('>')) j++
-      push(j - i, CALLOUT_RE.test(line) ? 'callout' : 'quote')
+      push(j - i, parseKnownCalloutLine(line) ? 'callout' : 'quote')
       continue
     }
     const mediaLines = mediaLineCount(lines, i)
@@ -308,17 +308,17 @@ export interface CalloutParts {
 /** Parse "> [!note] Title" plus quoted body lines. Null when the source is not a callout. */
 export function parseCallout(source: string): CalloutParts | null {
   const lines = normalize(source).split('\n')
-  const m = CALLOUT_RE.exec(lines[0] ?? '')
-  if (!m) return null
+  const head = parseKnownCalloutLine(lines[0] ?? '')
+  if (!head) return null
   const body = lines
     .slice(1)
     .map((l) => l.replace(/^>\s?/, ''))
     .join('\n')
   return {
-    calloutKind: m[1]!.toLowerCase(),
-    title: m[3]!.trim(),
+    calloutKind: head.kind,
+    title: head.title.trim(),
     body,
-    fold: (m[2] as '+' | '-' | '') ?? '',
+    fold: head.fold,
   }
 }
 

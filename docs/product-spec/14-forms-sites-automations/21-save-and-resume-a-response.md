@@ -53,7 +53,7 @@ Read in the tree before writing:
   - 8. A test submits from a resumed draft and asserts an ordinary response exists and the draft row is gone.
   - 9. A test re-saves and asserts the old link stops working.
 - **Data:** the draft row (SAV-001).
-- **API and events:** `GET /api/forms/drafts/:token`, `POST /api/forms/drafts/:token/resave` (`new`). Events `form.draft.resumed`, `form.draft.submitted`.
+- **API and events:** `POST /api/forms/draft` (the token travels in the request body, never in a path or query, so it cannot reach an access log or a referrer header), `POST /api/forms/drafts/:token/resave` (`new`). Events `form.draft.resumed`, `form.draft.submitted`.
 - **UI:** the resume page with its change notes.
 - **Repo placement:** core `packages/core/src/forms/drafts.ts` (`new`), tests (`new`).
 - **Dependencies:** SAV-001, FRS-004, FRS-008.

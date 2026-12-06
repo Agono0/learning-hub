@@ -1,8 +1,9 @@
 /**
  * POST /api/forms/:id/draft — save a draft for save-and-resume (FFM-004):
  * the answers live server-side for the stated period, the browser keeps
- * only the token (rule 4). GET /api/forms/draft/:token resumes it (in the
- * sibling route file under the literal `draft` segment).
+ * only the token (rule 4). POST /api/forms/draft resumes it, with the token in
+ * the body: a token in a path segment would reach access logs and referrer
+ * headers, so the read never takes one from the URL.
  */
 import { z } from 'zod'
 import { getForm, saveFormDraft } from '@learning-hub/db'

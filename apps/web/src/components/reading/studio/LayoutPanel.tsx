@@ -242,7 +242,7 @@ export function LayoutPanel({
                   checked={contentsOpen}
                   onChange={(next) => {
                     setContentsOpen(next)
-                    setCloseReason(next ? 'toggle' : 'toggle')
+                    setCloseReason('toggle')
                   }}
                 />
               ) : null}

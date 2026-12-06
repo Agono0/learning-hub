@@ -11,7 +11,7 @@ export const GET = withRoute(async (req: Request) => {
   // A member may read a backlink panel; the seat and the page's role decide what is in it, and the
   // reader is passed down so the store can drop pages that reader cannot open.
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const pageId = pageIdParam(req)
   const params = new URL(req.url).searchParams
   const rawLimit = params.get('limit')

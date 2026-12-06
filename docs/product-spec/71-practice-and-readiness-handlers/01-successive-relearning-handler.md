@@ -20,13 +20,13 @@ Reading, not running: every claim comes from reading the code. Anything only a r
 - **Data:** no tables read or written; the plan JSON is the payload, shaped by `relearningPlanSchema` from `@learning-hub/core/successive-relearning`.
 - **API and events:** `GET /api/practice/successive-relearning`. No events.
 - **UI:** the Successive Relearning and Ebbinghaus Savings Studio at `/successive-relearning` (`apps/web/app/successive-relearning/page.tsx`, component `apps/web/src/components/SuccessiveRelearningStudio.tsx`). Note the page route is top-level while the API route is nested under `/api/practice/`.
-- **Repo placement:** handler `apps/web/src/server/handlers/practice/successive-relearning/route.ts`; shim `apps/web/app/api/practice/successive-relearning/route.ts`; core `packages/core/src/successive-relearning/` (`CALIBRATED_SUCCESSIVE_SUITES`, `createRelearningItem`, `computeQueueState`, `generateRelearningAudit`, `relearningPlanSchema`).
+- **Repo placement:** handler `apps/web/src/server/handlers/practice/successive-relearning/route.ts`; shim `apps/web/app/api/practice/successive-relearning/route.ts`; core `packages/core/src/successive-relearning/` (`CALIBRATED_SUCCESSIVE_SUITES`, `createRelearningItem`, `computeQueueState`, `generateRelearningAudit`, `relearningPlanSchema`); test `apps/web/tests/practice-successive-relearning-route.test.ts`, which imports the shim.
 - **Dependencies:** DISC-981 (route contract), RPR-105 to RPR-107 (pretest lab, the sibling practice surface), the studio entry in `../25-platform-specific/205-web-studios-o.md`.
 - **Acceptance:**
-  - [ ] A GET with no `suiteId` returns the distributed-systems plan with 0 session history.
-  - [ ] A GET with an unknown `suiteId` returns the same fallback plan, not an error.
-  - [ ] Every returned item carries its suite prompt, target answer, cluster and cue.
-- **Test plan:** handler test for the default and fallback suite selection; a schema check that a broken suite definition fails at `relearningPlanSchema.parse`; a snapshot of the fixed plan fields (`scheduleDays`, `targetCriterion`).
+  - [x] A GET with no `suiteId` returns the distributed-systems plan with 0 session history.
+  - [x] A GET with an unknown `suiteId` returns the same fallback plan, not an error.
+  - [x] Every returned item carries its suite prompt, target answer, cluster and cue.
+- **Test plan:** `apps/web/tests/practice-successive-relearning-route.test.ts` drives the shim through the real `withRoute`/`requirePrincipal`: the default and fallback suite selection (the two bodies are compared whole under a frozen clock), the named biochemistry suite, the fixed plan fields (`scheduleDays`, `targetCriterion`, `createdAt`), the queue and audit, all four actions, the 400/404/500 branches and the anonymous 401. Not covered there: a suite definition that fails `relearningPlanSchema.parse`, because the suites are module constants a test would have to patch; that one stays a reading claim.
 - **Sources:** `practice/successive-relearning/route.ts` (read in full at 16a06ea1).
 - **Baseline:** `[x]` ships; the shim re-exports the handler's GET and POST.
 - **Arabic and RTL:** no direction work in the handler; suite prompts, answers and cues travel byte for byte.

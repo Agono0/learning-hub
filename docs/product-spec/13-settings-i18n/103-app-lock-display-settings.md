@@ -1,6 +1,7 @@
 # 13.103 App lock display settings (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anchors: permissions (verified `permissions/index.ts`), DEV-005 matrix. Lock internals (biometrics, key storage) are the SEC lane's folder; this file covers only learner-facing display and behavior settings.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: LCK-001, LCK-002, LCK-003, LCK-004, LCK-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### LCK-001 Lock screen information policy
 

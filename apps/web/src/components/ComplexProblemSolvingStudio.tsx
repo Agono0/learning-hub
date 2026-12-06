@@ -140,7 +140,7 @@ export function ComplexProblemSolvingStudio() {
               {t('s4m.complexproblemsolving.01')}
             </h1>
             <p className="text-xs text-secondary mt-1">
-              {t('studios.cps.groundingOpen')}
+              {t('studios.cps.groundingOpen', { year: '1996' })}
               <i>The Logic of Failure</i>
               {t('studios.cps.groundingRest')}
             </p>
@@ -342,6 +342,14 @@ export function ComplexProblemSolvingStudio() {
                 const isSelected = selectedPolicyIds.includes(policy.id)
                 return (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={policy.id}
                     onClick={() => handleTogglePolicy(policy.id)}
                     className={`p-3.5 rounded-lg border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] cursor-pointer ${

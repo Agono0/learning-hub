@@ -16,7 +16,7 @@ import { pageAction, pageScope } from '../../../pages/route'
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const { id } = await ctx.params
   return pageAction(() => {
-    const file = readWorkspaceFile(id, pageScope(req))
+    const file = readWorkspaceFile(id, pageScope(req, 'content.read'))
     if (!file) throw new ApiError(404, 'File not found')
     const inline = isInlineSafe(file.mime)
     // JSON form for hosts whose request tunnel carries JSON only (worker and native). The type is
@@ -46,7 +46,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const { id } = await ctx.params
   return pageAction(() => {
-    if (!deleteWorkspaceFile(id, pageScope(req))) throw new ApiError(404, 'File not found')
+    if (!deleteWorkspaceFile(id, pageScope(req, 'content.edit'))) throw new ApiError(404, 'File not found')
     return Response.json({ deleted: true })
   })
 })
@@ -59,6 +59,6 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   const { id } = await ctx.params
   const body = await readJson(req, renameSchema)
   return pageAction(() =>
-    Response.json({ file: renameWorkspaceFile(id, pageScope(req), body.name) }),
+    Response.json({ file: renameWorkspaceFile(id, pageScope(req, 'content.edit'), body.name) }),
   )
 })

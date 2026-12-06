@@ -1,31 +1,9 @@
 # 13.283 Icon style choice (detailed entries)
 
-Header: repo checked at commit cb770ae. Template: `../00-entry-template.md`. Entry ids: PSF-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: PSF-002, PSF-003, PSF-004, PSF-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the PSF block: outline or filled icons, with or without text. Every entry follows the entry template.
-
-### PSF-001 Style choices
-
-- **Parent / sub-features:** Settings -> Interface -> Icons
-- **What it does:** icons are outline or filled.
-- **Rules and edge cases:**
-  1. Outline is the default, tested.
-  2. Filled marks selected items only where chosen, tested.
-  3. The choice persists per device, tested.
-  4. A preview shows each, tested.
-  5. Icons never carry meaning alone, tested.
-- **Data:** Per-device choice.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Picker with preview.
-- **Repo placement:** Settings -> Interface; all surfaces.
-- **Dependencies:** the Settings interface options.
-- **Acceptance:**
-  - [ ] Style choices behavior (unit tests).
-  - [ ] Style choices display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Directional icons mirror in RTL.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### PSF-002 Icon size
 
@@ -41,7 +19,7 @@ This file details the PSF block: outline or filled icons, with or without text. 
 - **API and events:** Local persistence; no network calls.
 - **UI:** Picker.
 - **Repo placement:** Settings -> Interface; all surfaces.
-- **Dependencies:** PSF-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Icon size behavior (unit tests).
   - [ ] Icon size display (UI test).
@@ -64,7 +42,7 @@ This file details the PSF block: outline or filled icons, with or without text. 
 - **API and events:** Local persistence; no network calls.
 - **UI:** Toggle.
 - **Repo placement:** Settings -> Interface; all surfaces.
-- **Dependencies:** PSF-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Icon text pairing behavior (unit tests).
   - [ ] Icon text pairing display (UI test).
@@ -87,7 +65,7 @@ This file details the PSF block: outline or filled icons, with or without text. 
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; all surfaces.
-- **Dependencies:** PSF-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Icon mirroring behavior (unit tests).
   - [ ] Icon mirroring display (UI test).
@@ -110,7 +88,7 @@ This file details the PSF block: outline or filled icons, with or without text. 
 - **API and events:** Local persistence; no network calls.
 - **UI:** Button.
 - **Repo placement:** Settings -> Interface; all surfaces.
-- **Dependencies:** PSF-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Icon style reset behavior (unit tests).
   - [ ] Icon style reset display (UI test).

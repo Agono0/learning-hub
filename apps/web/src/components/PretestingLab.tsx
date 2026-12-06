@@ -187,7 +187,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
                     className={cx(
                       'min-h-[36px] rounded-lg border px-2.5 py-1 text-xs font-bold',
                       confidence === c
-                        ? 'border-indigo-500/50 bg-indigo-500/20 text-indigo-200'
+                        ? 'border-indigo-500/50 bg-indigo-500/20 text-ac-text'
                         : 'border-slate-700 bg-slate-800/60 text-slate-300',
                     )}
                   >
@@ -210,11 +210,11 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
               <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5">
                 <div className="flex items-start gap-2">
                   <Zap className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-text" />
-                  <div className="text-xs leading-relaxed text-amber-100">
+                  <div className="text-xs leading-relaxed text-status-warning-text">
                     {sessionState.lastFeedback}
                     {sessionState.lastShockConfidence !== null &&
                       sessionState.lastShockConfidence >= 0.7 && (
-                        <p className="mt-1 text-amber-200/90">
+                        <p className="mt-1 text-status-warning-text/90">
                           Confident miss — this is a hypercorrection target now (Butterfield &amp;
                           Metcalfe 2001). Retest it first.
                         </p>

@@ -76,8 +76,13 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   }
   const firstTime = completeLesson(id, actorId, { reflections: body.reflections })
   if (firstTime) {
-    // Rule 7: XP via the canonical awardXp path (repos/xp.ts).
-    awardXp(db, { source: 'lesson', meta: { lessonId: id, title: view.lesson.title } })
+    // Rule 7: XP via the canonical awardXp path (repos/xp.ts). Keyed per lesson, so a lesson
+    // reopened and completed again is still one award.
+    awardXp(db, {
+      source: 'lesson',
+      meta: { lessonId: id, title: view.lesson.title },
+      dedupeKey: `lesson:${id}`,
+    })
   }
   return Response.json({
     ok: true,

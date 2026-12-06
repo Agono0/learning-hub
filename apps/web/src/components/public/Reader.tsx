@@ -743,11 +743,11 @@ export function refusalFor(failure: unknown): 'denied' | 'gone' | 'unavailable' 
 export function PublicReader({
   token,
   t,
-  locale = 'en',
+  locale,
 }: {
   token: string
   t: (key: string, params?: Record<string, string | number>) => string
-  locale?: string
+  locale: string
 }) {
   const [data, setData] = useState<ReaderPayload | null>(null)
   // `refused` keeps the reason: a page the visitor may not open is not the same as a page that is

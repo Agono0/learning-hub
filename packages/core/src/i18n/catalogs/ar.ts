@@ -200,6 +200,9 @@ export const ar: Record<string, string> = {
 
   // Ambient + audio settings labels
   'settings.ambient.onlineScenes.label': 'مشاهد عبر الإنترنت',
+  'settings.dashboard.system.label': 'طريقة عرض اليوم',
+  'settings.dashboard.system.description':
+    'إزاي الصفحة الرئيسية بتعرض يومك. كل طريقة بتحتفظ بترتيبها الخاص.',
   'settings.ambient.onlineScenes.description':
     'السماح بخلفيات الفيديو. يستلم مضيف الفيديو عنوان IP الخاص بك أثناء التشغيل.',
   'settings.ambient.backgroundAudio.label': 'استمرار الصوت في الخلفية',
@@ -875,6 +878,20 @@ export const ar: Record<string, string> = {
   'habits.offer.dismiss': 'ليس الآن',
   'habits.routine.title': 'الروتينات',
   'habits.routine.name': 'اسم الروتين',
+  'ideas.capture.label': 'التقاط فكرة',
+  'palace.locus.card': 'بطاقة الموضع {n}',
+  'palace.locus.name': 'اسم الموضع {n}',
+  'palace.name.label': 'اسم القصر',
+  'studio.dialectic.case': 'حالة الجدل',
+  'studio.dialectic.conditionalSynthesis': 'التركيب الشرطي',
+  'studio.dialectic.explanationToAlex': 'شرحك لأليكس',
+  'studio.dialectic.fallacy': 'المغالطة المشتبهة',
+  'studio.dialectic.refinedConjecture': 'الحدس المُنقّح',
+  'studio.dialectic.toulminText': 'نص عنصر تولمين',
+  'studio.dialectic.toulminType': 'نوع عنصر تولمين',
+  'studio.workedExample.deriveTarget': 'هدف خطوة الاشتقاق',
+  'studio.workedExample.explanation': 'شرحك',
+  'studio.workedExample.repair': 'صياغة الإصلاح',
   'habits.routine.addStep': 'أضف خطوة',
   'habits.routine.save': 'حفظ الروتين',
   'habits.routine.open': 'افتح',
@@ -1321,6 +1338,8 @@ export const ar: Record<string, string> = {
   'editor.render.callout.question': 'سؤال',
   'editor.render.callout.quote': 'اقتباس',
   'editor.render.callout.success': 'تم بنجاح',
+  'editor.render.callout.collapse': 'طيّ الملاحظة',
+  'editor.render.callout.expand': 'توسيع الملاحظة',
   'editor.render.toggle.expand': 'افتح هذا القسم القابل للطي',
   'editor.render.toggle.collapse': 'اطوِ هذا القسم القابل للطي',
   'editor.render.toggle.empty': 'لا يوجد شيء داخل هذا القسم بعد.',
@@ -1343,18 +1362,15 @@ export const ar: Record<string, string> = {
   'editor.render.embed.frame': '{provider} مضمّن',
   'editor.render.embed.open': 'افتح {provider} في تبويب جديد',
   'editor.render.tabs.group':
-    '{count, plural, zero {لا علامات تبويب} one {علامة تبويب واحدة} two {علامتا تبويب} few {# علامات تبويب} many {# علامة تبويب} other {# علامة تبويب}}',
   'editor.render.tabs.labelField': 'اسم علامة التبويب {n}',
   'editor.render.tabs.rename': 'أعد تسمية علامة التبويب {label}',
   'editor.render.tabs.renameShort': 'إعادة تسمية',
   'editor.render.tabs.add': 'أضف علامة تبويب',
   'editor.render.tabs.remove': 'احذف علامة التبويب {label}',
   'editor.render.tabs.removeConfirm':
-    'هل تحذف علامة التبويب "{label}"؟ ينتقل محتواها إلى علامة التبويب المجاورة.',
   'editor.render.tabs.labelRequired': 'تحتاج علامة التبويب إلى اسم.',
   'editor.render.tabs.empty': 'علامة التبويب هذه فارغة.',
   'editor.render.media.consent':
-    'هذه الصورة مستضافة على {host}. تحميلها يخبر ذلك الموقع أنك فتحت هذه الصفحة.',
   'editor.render.media.consentAllow': 'حمّل الصور من هذا الموقع',
   'editor.render.media.video': 'فيديو',
   'editor.render.media.audio': 'صوت',

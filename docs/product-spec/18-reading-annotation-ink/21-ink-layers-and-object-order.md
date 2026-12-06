@@ -1,5 +1,7 @@
 # 18.21 Ink layers, object order and selection
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 1 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/components/ink/InkLayerPanel.tsx` exists and the import graph reaches it; `packages/core/tests/ink-layers.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how things stack on an ink page: ink, typed text, images, highlights and the page template, and how the user selects and arranges them. Strokes are 18.1, notebooks 18.18, rendering 18.20. Verified anchor: `apps/web/src/ui/InkPad.tsx` keeps a flat stroke history with no layers and no selection.
@@ -88,7 +90,7 @@ rows in `apps/web/src/components/ink/InkLayerPanel.tsx`, and hiding per kind of 
   - [ ] Tab cycles in stack order.
 - **Test plan:** unit on the containment test, manual lasso on a dense page, keyboard run.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no selection with a count bar exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/ink/index.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no selection with a count bar exists.
 - **Not built:** `packages/core/src/ink/index.ts` already selects only strokes whose bounds are fully inside a rectangle (`selectInside`), which is rule 1's containment test, but the count bar, the locked skip of rule 6 and the Tab cycle of rule 7 need the object model above; the rectangle selection a person uses today lives in the pad, not in the reader.
 - **Arabic and RTL:** Tab order follows stack order, not direction; handles mirror only in chrome.
 

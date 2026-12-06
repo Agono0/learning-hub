@@ -14,7 +14,12 @@ import { checkImports, workspaceBarrels } from './check-barrel-imports.mjs'
 function workspace(files) {
   const root = mkdtempSync(join(tmpdir(), 'barrel-imports-'))
   const all = {
-    'packages/core/package.json': JSON.stringify({ name: '@learning-hub/core' }),
+    // The real package reaches every subpath through `./*`; without it the fixture cannot exercise
+    // subpath checking at all, which is how two of these tests came to assert the wrong thing.
+    'packages/core/package.json': JSON.stringify({
+      name: '@learning-hub/core',
+      exports: { '.': './src/index.ts', './*': './src/*.ts' },
+    }),
     'packages/core/src/index.ts': "export * from './thing'\n",
     'packages/core/src/thing.ts': 'export const present = 1\nexport type PresentType = 1\n',
     ...files,
@@ -94,7 +99,7 @@ test('a star source it cannot follow is counted, and its names are not called mi
   }
 })
 
-test('a subpath the exports map does not reach is counted and not judged', () => {
+test('a subpath the exports map reaches is judged against the module it names', () => {
   const w = workspace({
     'packages/core/src/reading/arabic-fonts.ts': 'export const ARABIC_FONTS = 1\n',
     'apps/web/src/a.ts': "import { ARABIC_FONTS } from '@learning-hub/core/reading/arabic-fonts'\n",
@@ -102,11 +107,43 @@ test('a subpath the exports map does not reach is counted and not judged', () =>
   try {
     const result = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
     assert.deepEqual(result.missing, [])
-    assert.equal(result.subpathChecked, 1)
-    assert.equal(result.subpaths, 0)
+    assert.equal(result.subpaths, 1)
+    assert.equal(result.subpathsChecked, 1)
     assert.equal(result.names, 1)
   } finally {
     w.cleanup()
+  }
+})
+
+test('a subpath the exports map does not reach is counted and not judged', () => {
+  const root = mkdtempSync(join(tmpdir(), 'barrel-imports-'))
+  try {
+    // A package whose map names only its root: '@learning-hub/core/reading/arabic-fonts' reaches no
+    // file, so the import is counted and left alone rather than guessed at.
+    const files = {
+      'packages/core/package.json': JSON.stringify({
+        name: '@learning-hub/core',
+        exports: { '.': './src/index.ts' },
+      }),
+      'packages/core/src/index.ts': "export * from './thing'\n",
+      'packages/core/src/thing.ts': 'export const present = 1\n',
+      'packages/core/src/reading/arabic-fonts.ts': 'export const ARABIC_FONTS = 1\n',
+      'apps/web/src/a.ts': "import { ARABIC_FONTS } from '@learning-hub/core/reading/arabic-fonts'\n",
+    }
+    const written = []
+    for (const [name, source] of Object.entries(files)) {
+      const full = join(root, name)
+      mkdirSync(join(full, '..'), { recursive: true })
+      writeFileSync(full, source)
+      if (name.startsWith('apps/')) written.push(full)
+    }
+    const result = checkImports(written, workspaceBarrels(root), { root })
+    assert.deepEqual(result.missing, [])
+    assert.equal(result.subpaths, 1)
+    assert.equal(result.subpathsChecked, 0)
+    assert.equal(result.names, 0)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
   }
 })
 
@@ -190,6 +227,49 @@ test('a re-export from the barrel is checked the same way as an import', () => {
     const { missing } = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
     assert.equal(missing.length, 1)
     assert.equal(missing[0].name, 'absent')
+  } finally {
+    w.cleanup()
+  }
+})
+
+test('a subpath the exports map names is checked, and a name it lacks fails', () => {
+  const w = workspace({
+    'packages/core/package.json': JSON.stringify({
+      name: '@learning-hub/core',
+      exports: { './*': { types: './src/*.ts', default: './src/*.ts' } },
+    }),
+    'packages/core/src/reading/arabic-fonts.ts': 'export const ARABIC_FONTS = 1\n',
+    'apps/web/src/a.ts':
+      "import { ARABIC_FONTS, MISSING_FONT } from '@learning-hub/core/reading/arabic-fonts'\n",
+  })
+  try {
+    const result = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
+    assert.deepEqual(
+      result.missing.map((m) => m.name),
+      ['MISSING_FONT'],
+    )
+    // `subpaths` counts every subpath import; `subpathsChecked` the ones whose target the exports
+    // map resolved to a file. A resolvable import is both.
+    assert.equal(result.subpaths, 1)
+    assert.equal(result.subpathsChecked, 1)
+  } finally {
+    w.cleanup()
+  }
+})
+
+test('a subpath the exports map does not resolve to a file is still counted as not checked', () => {
+  const w = workspace({
+    'packages/core/package.json': JSON.stringify({
+      name: '@learning-hub/core',
+      exports: { './*': { types: './src/*.ts', default: './src/*.ts' } },
+    }),
+    'apps/web/src/a.ts': "import { X } from '@learning-hub/core/reading/not-there'\n",
+  })
+  try {
+    const result = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
+    assert.deepEqual(result.missing, [])
+    assert.equal(result.subpaths, 1)
+    assert.equal(result.subpathsChecked, 0)
   } finally {
     w.cleanup()
   }

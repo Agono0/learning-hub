@@ -1,8 +1,9 @@
 # 13.190 Quiet hours display and scheduling (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: QVT-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: QVT-001, QVT-002, QVT-003, QVT-004, QVT-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the QVT block: the quiet-hours settings surface, its schedule display, allowed-category choices and how quiet state shows across the app. Notification delivery rules live in the NTF block; this file covers the quiet-hours surface itself. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### QVT-001 Quiet hours schedule editor
 

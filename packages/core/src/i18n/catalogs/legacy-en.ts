@@ -207,6 +207,9 @@ export const LEGACY_EN: Record<string, string> = {
 
   // Ambient + audio settings labels
   'settings.ambient.onlineScenes.label': 'Online scenes',
+  'settings.dashboard.system.label': 'Way of seeing today',
+  'settings.dashboard.system.description':
+    'How the home page presents your day. Each way keeps its own arrangement.',
   'settings.ambient.onlineScenes.description':
     'Allow video backgrounds. The video host receives your IP address while a video plays.',
   'settings.ambient.backgroundAudio.label': 'Keep audio playing in background',
@@ -880,6 +883,20 @@ export const LEGACY_EN: Record<string, string> = {
   'habits.offer.dismiss': 'Not now',
   'habits.routine.title': 'Routines',
   'habits.routine.name': 'Routine name',
+  'ideas.capture.label': 'Capture an idea',
+  'palace.locus.card': 'Card for locus {n}',
+  'palace.locus.name': 'Locus {n} name',
+  'palace.name.label': 'Palace name',
+  'studio.dialectic.case': 'Dialectic case',
+  'studio.dialectic.conditionalSynthesis': 'Conditional synthesis',
+  'studio.dialectic.explanationToAlex': 'Your explanation to Alex',
+  'studio.dialectic.fallacy': 'Suspected fallacy',
+  'studio.dialectic.refinedConjecture': 'Refined conjecture',
+  'studio.dialectic.toulminText': 'Toulmin element text',
+  'studio.dialectic.toulminType': 'Toulmin element type',
+  'studio.workedExample.deriveTarget': 'Derive step target',
+  'studio.workedExample.explanation': 'Your explanation',
+  'studio.workedExample.repair': 'Repair formulation',
   'habits.routine.addStep': 'Add step',
   'habits.routine.save': 'Save routine',
   'habits.routine.open': 'Open',
@@ -1320,6 +1337,8 @@ export const LEGACY_EN: Record<string, string> = {
   'editor.render.callout.question': 'Question',
   'editor.render.callout.quote': 'Quote',
   'editor.render.callout.success': 'Success',
+  'editor.render.callout.collapse': 'Collapse callout',
+  'editor.render.callout.expand': 'Expand callout',
   'editor.render.toggle.expand': 'Expand this toggle',
   'editor.render.toggle.collapse': 'Collapse this toggle',
   'editor.render.toggle.empty': 'This toggle has nothing inside yet.',
@@ -1339,7 +1358,6 @@ export const LEGACY_EN: Record<string, string> = {
   'editor.render.embed.invalid': 'Enter a web address that starts with http or https.',
   'editor.render.embed.plainTitle': 'Link (not an allowed embed)',
   'editor.render.embed.plain':
-    'This site is not on the embed list, so it opens as a link instead of a frame.',
   'editor.render.embed.frame': 'Embedded {provider}',
   'editor.render.embed.open': 'Open {provider} in a new tab',
   'editor.render.tabs.group': '{count, plural, one {# tab} other {# tabs}}',
@@ -1349,11 +1367,9 @@ export const LEGACY_EN: Record<string, string> = {
   'editor.render.tabs.add': 'Add a tab',
   'editor.render.tabs.remove': 'Remove tab {label}',
   'editor.render.tabs.removeConfirm':
-    'Remove the tab "{label}"? Its content moves to the neighboring tab.',
   'editor.render.tabs.labelRequired': 'A tab needs a name.',
   'editor.render.tabs.empty': 'This tab is empty.',
   'editor.render.media.consent':
-    'This image is hosted on {host}. Loading it tells that site you opened this page.',
   'editor.render.media.consentAllow': 'Load images from this site',
   'editor.render.media.video': 'Video',
   'editor.render.media.audio': 'Audio',
