@@ -556,6 +556,7 @@
     "api/me/access",
     "api/me/audit",
     "api/me/handle-available",
+    "api/me/workspaces",
     "api/me/reads",
     "api/mentions/ignore",
     "api/metrics/focus",

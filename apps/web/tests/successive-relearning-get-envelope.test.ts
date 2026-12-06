@@ -7,8 +7,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { clearRouteTimings, routeTimings } from '../src/server/route-timing'
 import { OwnerRequest as Request } from './helpers/principal'
 
-vi.mock('@learning-hub/core/successive-relearning', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@learning-hub/core/successive-relearning')>()
+// The route imports these from the schema subpath, which #4254 split out of the package entry, so
+// mocking the entry alone left the real computeQueueState in place and the "thrown plan error"
+// never happened - the GET answered 200 and this file's 500 case was quietly testing nothing.
+vi.mock('@learning-hub/core/successive-relearning/successive-relearning-engine.schema', async (importOriginal) => {
+  const real =
+    await importOriginal<
+      typeof import('@learning-hub/core/successive-relearning/successive-relearning-engine.schema')
+    >()
   return {
     ...real,
     computeQueueState: (...args: Parameters<typeof real.computeQueueState>) => {

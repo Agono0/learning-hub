@@ -34,6 +34,31 @@ export function formatMinutes(
 }
 
 /**
+ * Formats a tracked duration as words in the reader's language: "1 hour 30 minutes" in English,
+ * "ساعة و30 دقيقة" in Arabic, with the locale's own plural forms (دقيقة, دقيقتان, دقائق). Whole
+ * minutes, rounded down like `formatTracked`; a non-finite or empty duration is zero minutes.
+ * Digits follow the stored numeral preference. `style` picks the unit width: 'narrow' is the badge
+ * form ("1h 30m" in English, "1 س و30 د" in Arabic).
+ */
+export function formatTrackedDuration(
+  ms: number,
+  locale: string,
+  numerals?: NumeralPreference | string | null,
+  style: 'long' | 'short' | 'narrow' = 'long',
+): string {
+  const total = Number.isFinite(ms) && ms > 0 ? Math.floor(ms / 60_000) : 0
+  const hours = Math.floor(total / 60)
+  const minutes = total % 60
+  const tag = withNumberingSystem(locale, numerals)
+  const unit = (value: number, name: 'hour' | 'minute') =>
+    new Intl.NumberFormat(tag, { style: 'unit', unit: name, unitDisplay: style }).format(value)
+  const parts: string[] = []
+  if (hours > 0) parts.push(unit(hours, 'hour'))
+  if (minutes > 0 || parts.length === 0) parts.push(unit(minutes, 'minute'))
+  return new Intl.ListFormat(locale, { type: 'unit', style }).format(parts)
+}
+
+/**
  * Formats a date for headers, Gregorian, locale month names.
  *
  * `dateStyle` is a whole-date preset and Intl refuses it next to year/month/day, so a caller
