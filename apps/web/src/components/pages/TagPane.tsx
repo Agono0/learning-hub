@@ -43,6 +43,8 @@ export function TagPane({ workspaceId, classes, version, mayLeave, onOpenPage, o
   const [renameTo, setRenameTo] = useState('')
 
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void version
     if (!workspaceId) return
     let live = true
     noteTags
@@ -55,6 +57,8 @@ export function TagPane({ workspaceId, classes, version, mayLeave, onOpenPage, o
   }, [workspaceId, version, onError])
 
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void version
     if (!workspaceId || !selected) {
       setPages([])
       return

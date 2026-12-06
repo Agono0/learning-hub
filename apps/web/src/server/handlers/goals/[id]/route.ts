@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { eventBus, MAX_IF_THEN_CHARS, validateWoopGoal } from '@learning-hub/core'
+import { eventBus } from '@learning-hub/core/events'
+import { MAX_IF_THEN_CHARS, validateWoopGoal } from '@learning-hub/core/motivation'
 import { deleteGoal, getGoal, updateGoal } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

@@ -90,7 +90,7 @@ export function FormPublishBar({
       }
       changed()
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }

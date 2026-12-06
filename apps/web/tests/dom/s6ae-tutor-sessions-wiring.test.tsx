@@ -60,14 +60,14 @@ afterEach(() => {
 
 describe('the sessions panel mounts the notes panel and the rating summary', () => {
   it('draws the notes of each session under its row', async () => {
-    render(<TutorSessionsPanel alias="me" locale="en" />)
+    render(<TutorSessionsPanel locale="en" />)
     expect(await screen.findByText('Great start')).toBeTruthy()
     expect(asked.some((p) => p.includes('notes=s1'))).toBe(true)
     expect(asked.some((p) => p.includes('followups=s1'))).toBe(true)
   })
 
   it('shows no rating at all while both sides are below the minimum', async () => {
-    render(<TutorSessionsPanel alias="me" locale="en" />)
+    render(<TutorSessionsPanel locale="en" />)
     await screen.findByText('Great start')
     await waitFor(() => expect(asked.some((p) => p.includes('ratings='))).toBe(true))
     expect(screen.queryByTestId('rating-aggregate')).toBeNull()
@@ -76,7 +76,7 @@ describe('the sessions panel mounts the notes panel and the rating summary', () 
 
   it('shows the tutor aggregate with its label once the server returns one', async () => {
     ratings = { tutor: { average: 4.5, count: 6 }, learner: null }
-    render(<TutorSessionsPanel alias="me" locale="en" />)
+    render(<TutorSessionsPanel locale="en" />)
     const agg = await screen.findByTestId('rating-aggregate')
     expect(agg.textContent).toContain('4.5')
     expect(agg.textContent).toContain('6')
@@ -86,7 +86,7 @@ describe('the sessions panel mounts the notes panel and the rating summary', () 
 
   it('mirrors in Arabic', async () => {
     ratings = { tutor: null, learner: { average: 3.8, count: 5 } }
-    const { container } = render(<TutorSessionsPanel alias="me" locale="ar" />)
+    const { container } = render(<TutorSessionsPanel locale="ar" />)
     expect(await screen.findByText(wiringAr['l9.ratings.asLearner']!)).toBeTruthy()
     expect(container.querySelector('[dir="rtl"]')).toBeTruthy()
   })

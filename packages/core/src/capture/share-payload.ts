@@ -11,6 +11,21 @@
 /** Longest title kept from a source app. The same 300 characters the clip preview uses. */
 export const SHARE_MAX_TITLE = 300
 
+/**
+ * The longest text, address, file name and launcher name the handoff keeps. A share is a pointer
+ * to something the sheet is about to save, not a document, and every one of these arrives from a
+ * form field the caller controls, so each is cut to its own limit before it is stored.
+ */
+export const SHARE_MAX_TEXT = 4_000
+export const SHARE_MAX_URL = 2_048
+export const SHARE_MAX_FILE_NAME = 255
+export const SHARE_MAX_APP = 100
+
+/** A stored field cut to its limit. Null stays null: an absent field is not an empty one. */
+export function capped(value: string | null, max: number): string | null {
+  return value === null || value.length <= max ? value : value.slice(0, max)
+}
+
 export type ShareKind = 'link' | 'image' | 'file' | 'text'
 
 /** What the operating system hands over, before anything is decided. */
@@ -194,6 +209,11 @@ export const SHARE_FILE_ACCEPT: readonly string[] = [
 /** What the POST route keeps in the handoff container for one share. No bytes: those sit beside it. */
 export interface ShareHandoffMeta {
   id: string
+  /**
+   * The random value the POST response set as the owner cookie, and the only thing that makes the
+   * id a capability: GET and DELETE compare this before they answer. Never sent back to a client.
+   */
+  owner: string
   title: string | null
   text: string | null
   url: string | null

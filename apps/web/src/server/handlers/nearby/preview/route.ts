@@ -6,7 +6,7 @@
  * POST  { incoming } predicts one merge against the peer's change set: inserts, updates, and the
  *       prose conflicts the merge would surface. Nothing is written and nothing is sent.
  */
-import { previewMerge, summarizeChangeSet } from '@learning-hub/core'
+import { previewMerge, summarizeChangeSet } from '@learning-hub/core/local-sync/merge-preview'
 import { backupAll } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { z } from 'zod'

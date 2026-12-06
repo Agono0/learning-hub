@@ -87,9 +87,21 @@ function branchMode() {
       return false
     }
   }
-  // Files the base gained after this branch was cut: a stale branch tree loses them at merge.
+  // Files the base gained after this branch was cut and this branch does not have. That is
+  // staleness, not a revert: a squash applies the branch's own diff, so a file the branch never
+  // touched survives the merge. Failing a branch for being behind the base fails every branch
+  // until it is merged - a gate that fails for no one, and one that hid #3442's real finding among
+  // seven it had nothing to do with. Counted and printed as a note instead.
+  const stale = []
   for (const file of lines(git('diff', '--diff-filter=A', '--name-only', mb, BASE))) {
     if (exists('HEAD', file)) continue
+    // Unless the branch had it and threw it away: that is the loss, and it takes a merge of the
+    // base into the branch followed by a resolution that drops the file.
+    const deleted = git('log', '--format=%H', '--diff-filter=D', `${mb}..HEAD`, '--', file).trim()
+    if (!deleted) {
+      stale.push(file)
+      continue
+    }
     const add = git(
       'log',
       '-1',
@@ -99,7 +111,39 @@ function branchMode() {
       '--',
       file,
     ).trim()
-    report({ kind: 'deleted', squash: 'this branch, at merge', file, add, lostLines: 0 })
+    report({
+      kind: 'deleted',
+      squash: `this branch (${short(deleted.split('\n')[0])})`,
+      file,
+      add,
+      lostLines: 0,
+    })
+  }
+  // A whole file this branch deletes that the base added recently: the same loss, found one step
+  // earlier, before the file is gone from the base as well. "Recently" is the same window the
+  // history mode audits, so the two modes agree about what counts as fresh work.
+  const root = git('rev-list', '--max-parents=0', 'HEAD').trim().split('\n').pop()
+  const windowStart = git('rev-parse', '--verify', '--quiet', `${mb}~${LIMIT}`).trim() || root
+  for (const file of lines(git('diff', '--diff-filter=D', '--name-only', mb, 'HEAD'))) {
+    if (!windowStart) continue
+    const add = git(
+      'log',
+      '-1',
+      '--diff-filter=A',
+      '--format=%H',
+      `${windowStart}..${mb}`,
+      '--',
+      file,
+    ).trim()
+    if (!add) continue
+    report({ kind: 'deleted', squash: 'this branch', file, add, lostLines: 0 })
+  }
+  if (stale.length) {
+    console.log(
+      `merge-reverts: ${stale.length} file(s) ${BASE} gained after the branch point are not in this branch. That is staleness, not a revert: a squash carries this branch's own diff, so they survive the merge. Merge ${BASE} to pick them up. ${stale
+        .slice(0, 5)
+        .join(', ')}${stale.length > 5 ? ', ...' : ''}`,
+    )
   }
   // Lines the branch drops that the base added since the branch point.
   const deleted = lines(git('diff', '--diff-filter=D', '--name-only', mb, 'HEAD'))

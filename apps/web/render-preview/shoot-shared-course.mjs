@@ -8,7 +8,10 @@ const arg = (n, d) => {
   return i > 0 ? process.argv[i + 1] : d
 }
 const out = arg('out', '/tmp/shots-shared')
-const states = arg('states', 'loading,incomplete,notfound,invite,failed,ready,enrolfailed,enrolled').split(',')
+const states = arg(
+  'states',
+  'loading,incomplete,notfound,invite,failed,ready,enrolfailed,enrolled',
+).split(',')
 const langs = arg('langs', 'en,ar').split(',')
 fs.mkdirSync(out, { recursive: true })
 
@@ -27,7 +30,9 @@ for (const lang of langs)
         t,
       )
       await p.goto(
-        'file://' + path.join(import.meta.dirname, 'shared-course.html') + `?lang=${lang}&state=${state}`,
+        'file://' +
+          path.join(import.meta.dirname, 'shared-course.html') +
+          `?lang=${lang}&state=${state}`,
       )
       await p.waitForTimeout(700)
       const f = path.join(out, `shared-${state}-${lang}-${t}.png`)

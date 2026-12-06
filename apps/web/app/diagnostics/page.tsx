@@ -13,7 +13,7 @@
  */
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { type createTranslator } from '@learning-hub/core'
+import { type createTranslator } from '@learning-hub/core/i18n'
 import Link from 'next/link'
 import {
   ArrowRight,
@@ -30,19 +30,7 @@ import { apiGet } from '@/lib/transport'
 import { PageHeader } from '@/ui'
 import { PlatformServerPanel } from '@/components/PlatformServerPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { formatBytes } from '@learning-hub/core/integrity'
 import './diagnostics-lane-catalogs'
-
-interface IntegritySummaryResponse {
-  summary: {
-    problems: number
-    repairable: number
-    reported: number
-    bytes: number
-    failing: number
-    scanIncomplete: boolean
-  }
-}
 
 interface HonestySummary {
   measuredAt: string
@@ -89,20 +77,9 @@ export default function DiagnosticsPage() {
     queryKey: ['diagnostics', 'note-card-links'],
     queryFn: () => apiGet<LinkSummary>('/api/diagnostics/note-card-links'),
   })
-  const integrity = useQuery({
-    queryKey: ['diagnostics', 'data-integrity'],
-    queryFn: () => apiGet<IntegritySummaryResponse>('/api/diagnostics/data-integrity'),
-  })
-
-  const integrityLine = integrity.data
-    ? t('diagnostics.hub.summary.integrity', {
-        problems: integrity.data.summary.problems,
-        repairable: integrity.data.summary.repairable,
-        bytes: formatBytes(integrity.data.summary.bytes),
-      })
-    : integrity.isError
-      ? t('diagnostics.hub.unmeasured')
-      : t('diagnostics.hub.reading')
+  // The integrity card does not read on mount: its check is a full scan of the database, so opening
+  // the hub must not start one. The card says so until its own screen runs the check.
+  const integrityLine = t('diagnostics.hub.unmeasured')
 
   const honestyLine = honesty.data
     ? t('diagnostics.hub.summary.specHonesty', {

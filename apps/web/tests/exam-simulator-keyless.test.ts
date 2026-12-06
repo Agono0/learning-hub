@@ -22,7 +22,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { CardContent, CardFormat } from '@learning-hub/core'
+import { type CardContent, type CardFormat } from '@learning-hub/core/types'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-sim-keyless-')), 'c.db')

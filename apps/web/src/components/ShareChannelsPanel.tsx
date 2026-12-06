@@ -48,7 +48,7 @@ export function ShareChannelsPanel() {
       })
       setRows(res.subscriptions ?? [])
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     }
   }, [])
 
@@ -70,7 +70,7 @@ export function ShareChannelsPanel() {
               })
               moved += 1
             } catch (err) {
-              const text = writeFailureText(err, 'that change')
+              const text = writeFailureText(err, 'failure.what.change')
               if (text.toLowerCase().includes('already subscribed')) moved += 1
             }
           }
@@ -104,7 +104,7 @@ export function ShareChannelsPanel() {
       await load()
       await loadRecords(channelId)
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     } finally {
       setBusy(null)
     }
@@ -133,7 +133,7 @@ export function ShareChannelsPanel() {
           : (res.error ?? 'The deck could not be created.'),
       )
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     } finally {
       setBusy(null)
     }
@@ -151,7 +151,7 @@ export function ShareChannelsPanel() {
       setLeaveConfirm({ facts: res.facts, confirm: res.confirm })
       setOutcome('keep')
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     } finally {
       setBusy(null)
     }
@@ -177,7 +177,7 @@ export function ShareChannelsPanel() {
       setLeaveConfirm(null)
       await load()
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     } finally {
       setBusy(null)
     }
@@ -196,7 +196,7 @@ export function ShareChannelsPanel() {
       await load()
     } catch (err) {
       // A closed window is not an error to shout about: say it and let it go.
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
       setUndo(null)
     } finally {
       setBusy(null)

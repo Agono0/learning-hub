@@ -47,6 +47,7 @@ describe('the backlog plan', () => {
       ],
       capacity: capacity(),
       today: TODAY,
+      nowMinute: 0,
       zone: CAIRO,
     })
     expect(plan.moves.map((m) => [m.session.id, m.toDay])).toEqual([
@@ -55,6 +56,48 @@ describe('the backlog plan', () => {
     ])
     expect(plan.leftOver).toEqual([])
     expect(plan.hitHorizon).toBe(false)
+  })
+
+  it('moves a kept hour that has already passed to tomorrow, not back onto today', () => {
+    const plan = planBacklog({
+      missed: [session({ id: 'task-1', startMinute: 600, endMinute: 660 })],
+      sessions: [session({ id: 'task-1', startMinute: 600, endMinute: 660 })],
+      capacity: capacity(),
+      today: TODAY,
+      nowMinute: 660, // 11:00: the 10:00 session has gone
+      zone: CAIRO,
+    })
+    expect(plan.moves.map((m) => [m.session.id, m.toDay, m.time])).toEqual([
+      ['task-1', '2026-12-04', '10:00'],
+    ])
+  })
+
+  it('still lands on today when the kept hour is still ahead', () => {
+    const plan = planBacklog({
+      missed: [session({ id: 'task-1', startMinute: 600, endMinute: 660 })],
+      sessions: [session({ id: 'task-1', startMinute: 600, endMinute: 660 })],
+      capacity: capacity(),
+      today: TODAY,
+      nowMinute: 540, // 09:00: the 10:00 session is still to come
+      zone: CAIRO,
+    })
+    expect(plan.moves.map((m) => [m.session.id, m.toDay, m.time])).toEqual([
+      ['task-1', TODAY, '10:00'],
+    ])
+  })
+
+  it('lands on today at exactly the hour, which has not started yet', () => {
+    const plan = planBacklog({
+      missed: [session({ id: 'task-1', startMinute: 600, endMinute: 660 })],
+      sessions: [session({ id: 'task-1', startMinute: 600, endMinute: 660 })],
+      capacity: capacity(),
+      today: TODAY,
+      nowMinute: 600, // 10:00 exactly
+      zone: CAIRO,
+    })
+    expect(plan.moves.map((m) => [m.session.id, m.toDay, m.time])).toEqual([
+      ['task-1', TODAY, '10:00'],
+    ])
   })
 
   it('skips a weekday the learner does not study', () => {
@@ -69,6 +112,7 @@ describe('the backlog plan', () => {
       sessions: [session()],
       capacity: { hours, reviewCeiling: 30 },
       today: TODAY,
+      nowMinute: 0,
       zone: CAIRO,
     })
     expect(plan.moves[0]!.toDay).toBe('2026-12-04')
@@ -83,6 +127,7 @@ describe('the backlog plan', () => {
       ],
       capacity: capacity(),
       today: TODAY,
+      nowMinute: 0,
       zone: CAIRO,
       horizonDays: 1,
     })
@@ -98,6 +143,7 @@ describe('the backlog plan', () => {
       sessions: [session({ startMinute: 600 })],
       capacity: capacity(),
       today: TODAY,
+      nowMinute: 0,
       zone: CAIRO,
     })
     // 10:00 in Cairo is 08:00Z, on the day it moved to.
@@ -114,6 +160,7 @@ describe('the backlog plan', () => {
       sessions: [session({ minutes: 0, endMinute: 600 })],
       capacity: capacity(),
       today: TODAY,
+      nowMinute: 0,
       zone: CAIRO,
     })
     expect(plan.moves[0]!.toDay).toBe(TODAY)
@@ -125,6 +172,7 @@ describe('the backlog plan', () => {
       sessions: [],
       capacity: capacity(),
       today: TODAY,
+      nowMinute: 0,
       zone: CAIRO,
     })
     expect(plan.moves).toEqual([])
@@ -140,6 +188,7 @@ describe('the backlog plan', () => {
       sessions: [a, b],
       capacity: capacity(),
       today: TODAY,
+      nowMinute: 0,
       zone: CAIRO,
     })
     const two = planBacklog({
@@ -147,6 +196,7 @@ describe('the backlog plan', () => {
       sessions: [b, a],
       capacity: capacity(),
       today: TODAY,
+      nowMinute: 0,
       zone: CAIRO,
     })
     expect(one).toEqual(two)
@@ -161,6 +211,7 @@ describe('the backlog plan', () => {
         sessions: [],
         capacity: capacity(),
         today: TODAY,
+        nowMinute: 0,
         zone: CAIRO,
         horizonDays: 0,
       }),

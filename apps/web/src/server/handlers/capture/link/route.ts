@@ -19,7 +19,7 @@
  * idempotency record commit together or not at all.
  */
 import { z } from 'zod'
-import { extractArticleFragment } from '@learning-hub/core'
+import { extractArticleFragment } from '@learning-hub/core/ingest'
 import {
   MAX_ARTICLE_BYTES,
   MIN_READABLE_CHARS,

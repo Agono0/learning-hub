@@ -60,7 +60,7 @@ function readTree(): readonly SpecFile[] {
 describe('the spec tree against the honesty checks', () => {
   it('names the commit and the instant its baseline was measured at', () => {
     expect(SPEC_HONESTY_BASELINE.measuredAt).toMatch(/^\d{4}-\d{2}-\d{2}T/)
-    expect(SPEC_HONESTY_BASELINE.commit.length).toBeGreaterThanOrEqual(7)
+    expect(SPEC_HONESTY_BASELINE.commit).toMatch(/^[0-9a-f]{7,40}$/)
     expect(SPEC_HONESTY_BASELINE.counts.definitions).toBeGreaterThan(1000)
   })
 

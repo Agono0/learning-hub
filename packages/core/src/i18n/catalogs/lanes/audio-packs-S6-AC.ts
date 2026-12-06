@@ -14,7 +14,8 @@ export const en: Record<string, string> = {
   'audioPacks.install': 'Install from file',
   'audioPacks.install.hint': 'Choose the pack archive (.zip). It stays on this device.',
   'audioPacks.install.done': 'Installed {name}, version {version}.',
-  'audioPacks.install.mismatch': 'That file is pack {found}, not {expected}. Nothing was installed.',
+  'audioPacks.install.mismatch':
+    'That file is pack {found}, not {expected}. Nothing was installed.',
   'audioPacks.install.refused': 'The pack was refused: {detail}',
   'audioPacks.install.failed': 'The file could not be read.',
   'audioPacks.listings.empty.title': 'No packs published yet',
@@ -78,7 +79,8 @@ export const en: Record<string, string> = {
   'audioPacks.form.movingLayers': 'Moving layers',
   'audioPacks.form.frameBudget': 'Frame budget in ms',
   'audioPacks.form.measurements': 'Harness measurements (paste the harness output)',
-  'audioPacks.form.measurementsHint': 'The local harness produces these; this screen cannot. Paste its JSON, which must carry peakDb and maxTransientDb.',
+  'audioPacks.form.measurementsHint':
+    'The local harness produces these; this screen cannot. Paste its JSON, which must carry peakDb and maxTransientDb.',
   'audioPacks.form.errRequired': 'This is required.',
   'audioPacks.form.errKebab': 'Lowercase words joined by hyphens.',
   'audioPacks.form.errVersion': 'A whole number, 1 or higher.',

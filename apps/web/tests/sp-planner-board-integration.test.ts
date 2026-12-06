@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { capacityPct, dayLabel, eventsForDay } from '../src/components/tasks/TaskPlannerBoard'
 import type { CalendarFeedCache } from '../src/lib/calendar-feeds'
 import PlannerPage from '../app/planner/page'
+import { GlobalTimerProvider } from '../src/lib/use-global-timer'
 
 function stubPendingFetch(): void {
   vi.stubGlobal(
@@ -21,8 +22,13 @@ function stubPendingFetch(): void {
 
 function renderPage(): string {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  // The page reads the shell's global timer for the night guard's session-running rule.
   return renderToString(
-    React.createElement(QueryClientProvider, { client: qc }, React.createElement(PlannerPage)),
+    React.createElement(
+      QueryClientProvider,
+      { client: qc },
+      React.createElement(GlobalTimerProvider, null, React.createElement(PlannerPage)),
+    ),
   )
 }
 

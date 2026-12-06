@@ -13,4 +13,9 @@
  * `apps/web/tests/surface-lane-manifests.test.ts` holds the other direction: a lane named here that
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
-export const APP_INBOX_LANES = ['cap-capture-organize', 'l6-learning-capture', 's6m-inbox'] as const
+export const APP_INBOX_LANES = [
+  'cap-capture-organize',
+  'failure-what',
+  'l6-learning-capture',
+  's6m-inbox',
+] as const

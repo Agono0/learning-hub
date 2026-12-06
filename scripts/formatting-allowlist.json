@@ -13,6 +13,13 @@
       "reason": "builds a YYYY-MM-DD date key for grouping, comparison or a file name"
     }
   ],
+  "apps/web/src/lib/count-format.ts": [
+    {
+      "rule": "direct-intl",
+      "max": 1,
+      "reason": "this file is where formatCount implements the reader's numerals: the one new Intl.NumberFormat(locale) is the implementation the direct-intl rule tells components to call instead, so the rule points at its own implementation"
+    }
+  ],
   "apps/web/src/lib/workspace-audit-controller.ts": [
     {
       "rule": "hardcoded-format-locale",

@@ -14,7 +14,9 @@
  * GET                                               the open session's snapshot, if any.
  */
 import { z } from 'zod'
-import { PAIRING_CODE_TTL_MS, PairingSession, guidanceFor, isRetryable } from '@learning-hub/core'
+import { PAIRING_CODE_TTL_MS } from '@learning-hub/core/local-sync/pairing'
+import { guidanceFor, isRetryable } from '@learning-hub/core/local-sync/pairing-failures'
+import { PairingSession } from '@learning-hub/core'
 import { trustedPeersRepo } from '@learning-hub/db'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '../access'

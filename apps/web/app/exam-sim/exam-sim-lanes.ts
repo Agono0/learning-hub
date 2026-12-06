@@ -13,4 +13,4 @@
  * `apps/web/tests/surface-lane-manifests.test.ts` holds the other direction: a lane named here that
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
-export const APP_EXAM_SIM_LANES = ['are-board', 'l8-platform-a11y'] as const
+export const APP_EXAM_SIM_LANES = ['a16-exam-a11y', 'are-board', 'failure-what', 'l8-platform-a11y'] as const

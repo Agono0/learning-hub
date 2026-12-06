@@ -1,0 +1,26 @@
+{
+  "base": 9001,
+  "trackId": 9001,
+  "courseId": 9001,
+  "unitId": 9001,
+  "deckId": 9001,
+  "examDateId": 9001,
+  "lessonIds": [
+    9001,
+    9002,
+    9003,
+    9004,
+    9005
+  ],
+  "cardIds": [
+    9001,
+    9002,
+    9003
+  ],
+  "skillIds": [
+    9001,
+    9002
+  ],
+  "lessonId": 9003,
+  "lessonTitle": "Interleaving"
+}

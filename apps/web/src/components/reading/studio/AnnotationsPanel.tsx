@@ -346,7 +346,7 @@ export function AnnotationsPanel({ className }: { className?: string }) {
 
           {rows.length > 0 ? (
             <p className="text-xs text-tertiary" role="status">
-              {t(count.key, { count: String(count.count) })}
+              {t(count.key, { n: count.count })}
             </p>
           ) : null}
 

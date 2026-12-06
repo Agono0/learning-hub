@@ -15,10 +15,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
-import { formatNumber } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { numberingSystemFor } from '@learning-hub/core/i18n/widget-format'
 import { apiGet } from '@/lib/transport'
-import { Button, Callout, LoadFailure, Panel, Skeleton } from '@/ui'
+import { Button, Callout, Panel, Skeleton } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import {
@@ -133,7 +134,8 @@ export function WeeklyReviewCard() {
   // When the review is not open, the page said nothing at all about why: a reader could not tell
   // whether it was skipped, not due yet, or broken (#2713).
   const nextAt = useMemo(
-    () => (now === null ? null : nextReviewAt(now, defaultReviewSchedule(REVIEW_FIRST_DAY_OF_WEEK))),
+    () =>
+      now === null ? null : nextReviewAt(now, defaultReviewSchedule(REVIEW_FIRST_DAY_OF_WEEK)),
     [now],
   )
   const tooLong = question.trim().length > QUESTION_MAX_LENGTH
@@ -191,7 +193,8 @@ export function WeeklyReviewCard() {
         {open
           ? t('focWeek.due')
           : t('focWeek.nextReview', {
-              date: nextAt === null ? '' : nextAt.toLocaleDateString(locale, { dateStyle: 'medium' }),
+              date:
+                nextAt === null ? '' : nextAt.toLocaleDateString(locale, { dateStyle: 'medium' }),
             })}
       </p>
 
