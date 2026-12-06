@@ -6,7 +6,7 @@ Research labels (verified, proposal, unknown) refer to `../research/appflowy-inv
 
 Existing tasks stay as they are. A later step (DBS-095) exposes tasks as a built-in database so views and formulas work on them without a second storage system.
 
-### DBS-001 [ ] Database, property and row model
+### DBS-001 [x] Database, property and row model
 
 Source: Notion (databases), AppFlowy (Database with Fields and Rows; each field has a type and a type option; a row is a set of cells; verified as documented architecture), Obsidian (Bases over note properties)
 Priority: P0 Effort: L Depends on: BLK-001
@@ -31,8 +31,9 @@ Data model:
 - [ ] DBS-001.3 Row is a page: creating a row creates its page, deleting moves it to trash (PGS area), restoring brings back values and content.
 - [ ] DBS-001.4 Property id stability tests (rename, reorder, delete, restore).
 - [ ] DBS-001.5 Windowed row loading API (`getRows(viewQuery, { cursor, limit })`).
+- **Baseline:** [x] the tables exist: `databases`, `db_properties`, `db_rows`, `db_values`, `db_views` in `packages/db/src/migrations/047-databases.ts`, and `db_rows.page_id` makes every row a page. Repository `packages/db/src/repos/databases.ts`, value model `packages/core/src/databases/types.ts`. Tests `packages/db/tests/database-migration.test.ts` and `packages/core/tests/database-properties.test.ts`.
 
-### DBS-002 [ ] Views are separate from data
+### DBS-002 [x] Views are separate from data
 
 Source: Notion (views), AppFlowy (many views share one database; per-view layout, properties, filters, sorts, groups; layouts convertible; view tabs reorderable with custom icons; verified)
 Priority: P0 Effort: M Depends on: DBS-001
@@ -51,8 +52,9 @@ Acceptance:
 - [ ] DBS-002.2 View tabs UI with add, rename, duplicate, reorder, delete, icon.
 - [ ] DBS-002.3 Layout conversion rules and tests.
 - [ ] DBS-002.4 Per-user local view state (scroll position, collapsed groups) separate from shared config.
+- **Baseline:** [x] view config is data, not schema: `db_views` in `packages/db/src/migrations/047-databases.ts`, `packages/core/src/databases/views.ts` and `view-config.ts`, repository `packages/db/src/repos/database-views.ts`, tabs and the add/rename/delete controls in `apps/web/src/components/databases/DatabaseWorkspace.tsx` and `DatabaseViewSettings.tsx`. Tests `packages/core/tests/database-views.test.ts` and `database-view-config.test.ts`.
 
-### DBS-003 [ ] Query engine
+### DBS-003 [~] Query engine
 
 Source: Notion (filter, sort, group), AppFlowy (filters with AND/OR, sorts, groups, incremental sort for speed, verified)
 Priority: P0 Effort: L Depends on: DBS-001, DBS-002
@@ -73,6 +75,7 @@ Acceptance:
 - [ ] DBS-003.4 SQL pushdown for simple filters and sorts, with a test that SQL and in-memory results agree on random data.
 - [ ] DBS-003.5 Incremental update path and benchmark.
 - [ ] DBS-003.6 Full-text search inside a database over titles, formatted values and row page text.
+- **Baseline:** [~] `queryDatabase` in `packages/core/src/databases/query.ts` filters, sorts, groups and windows in memory using `filters.ts`, `sort.ts` and `grid-groups.ts`; tests `packages/core/tests/database-query.test.ts`. The file states it does not claim SQL pushdown or incremental work, so DBS-003.4 and DBS-003.5 are not built.
 
 ### DBS-004 [ ] Row detail page
 
@@ -92,6 +95,7 @@ Acceptance:
 - [ ] DBS-004.3 Row cover image (upload, URL, built-in gallery).
 - [ ] DBS-004.4 Previous and next navigation.
 - [ ] DBS-004.5 Row comments (COL area).
+- **Baseline:** [ ] no row peek, modal or row page exists: `apps/web/src/components/databases/DatabaseCellEditor.tsx` edits cells in place, and there is no row route under `apps/web/app/databases` beyond the workspace page. Rows carry a page id in the schema but nothing opens it from a database.
 
 ### DBS-005 [ ] Database templates and new-row templates
 
@@ -108,8 +112,9 @@ Acceptance:
 - [ ] DBS-005.1 Template CRUD and picker on the New button.
 - [ ] DBS-005.2 Repeat schedule and creation job.
 - [ ] DBS-005.3 Set a default template per view.
+- **Baseline:** [ ] no row templates: there is no `db_row_templates` table in `packages/db/src/migrations/047-databases.ts` and no template code in `packages/core/src/databases`. Page templates are a different feature (`packages/db/src/migrations/160-page-templates.ts`).
 
-### DBS-006 [ ] Database limits and safety
+### DBS-006 [x] Database limits and safety
 
 Source: general engineering
 Priority: P1 Effort: S Depends on: DBS-001
@@ -120,8 +125,9 @@ Sub-features:
 
 - [ ] DBS-006.1 Limits constants and enforcement.
 - [ ] DBS-006.2 Messages and "archive old rows" suggestion.
+- **Baseline:** [x] `DATABASE_LIMITS` in `packages/core/src/databases/types.ts:7` holds every cap this entry names (100 properties, 200000 rows, 50 views, 1000 options, 100000 text bytes) and it is enforced in `properties.ts`, `views.ts`, `filters.ts`, `relation.ts`, `integrity.ts` and `csv-import.ts`; tests `packages/core/tests/database-integrity-caps.test.ts` and `database-select-option-cap.test.ts`.
 
-### DBS-007 [ ] Import and export of databases
+### DBS-007 [x] Import and export of databases
 
 Source: Notion (CSV import and export), Obsidian (Bases are files over properties), AppFlowy (export formats exist, details in the import/export chunk)
 Priority: P1 Effort: M Depends on: DBS-001
@@ -144,3 +150,4 @@ Acceptance:
 `../research/notion-inventory-01-databases.md` (Notion databases, views, properties, relations, API) is the detailed source for the DBS area. Its unknowns 1 and 4 stay open: who may move a data source between pages, and how relation and formula properties group. They are not requirements until decided in an ADR with a test.
 
 `../research/anytype-inventory-01-objects-types-properties.md` and `../research/anytype-inventory-02-queries-collections-views-graph.md` (Anytype objects, types, properties, collections, queries, views) are additional input for DBS-001 to DBS-049: a type-first model where every page is an object with a type and typed properties. Equivalence with older Relations and Sets is inferred only.
+- **Baseline:** [x] import and export are built: `csv-import.ts`, `csv-export.ts`, `json-transfer.ts`, `import-notion.ts`, `import-xlsx.ts`, `markdown-export.ts`, `import-staging.ts`, `import-report.ts` and `import-rollback.ts` in `packages/core/src/databases`, with routes under `apps/web/src/server/handlers/databases/[id]/import` and `/export`. Tests `packages/core/tests/database-csv-import.test.ts`, `database-import-xlsx.test.ts`, `database-import-notion.test.ts`, `database-json-transfer.test.ts`.

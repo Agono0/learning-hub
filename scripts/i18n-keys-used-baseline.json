@@ -11,6 +11,7 @@
     "missing.key",
     "no.such.key",
     "path.line",
+    "percent.plural",
     "plural.cards"
   ]
 }

@@ -26,7 +26,7 @@ These entries expand DBS-208 (form view details: settings shape, required valida
   - [ ] Fallback chain (label, help) tested.
 - **Test plan:** UI tests.
 - **Sources:** proposal; grounded on DBS-208.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] the form view's config is `FormPresentation` (`packages/core/src/databases/types.ts:296`: field ids, required ids, labels, thank-you text, public link) rendered by `apps/web/src/components/databases/DatabaseForm.tsx`; covered by `packages/core/tests/database-presentation.test.ts`.
 - **Arabic and RTL:** the builder mirrors; the preview renders the public page's direction rules (DBS-304).
 
 ### DBS-296 Form validation and per-field errors
@@ -50,7 +50,7 @@ These entries expand DBS-208 (form view details: settings shape, required valida
   - [ ] Focus-to-first-error tested.
 - **Test plan:** unit; handler tests.
 - **Sources:** proposal; grounded on DBS-208 acceptance.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] required fields are enforced through `FormPresentation.requiredPropertyIds` and `assertRowValid` in `packages/core/src/databases/rules.ts`; per-field error rendering is in `apps/web/src/components/databases/DatabaseForm.tsx` and is not covered by a form-specific test.
 - **Arabic and RTL:** errors localize and render per-field direction.
 
 ### DBS-297 After-submit behaviors
@@ -72,7 +72,7 @@ These entries expand DBS-208 (form view details: settings shape, required valida
   - [ ] No-row-leak rule tested (response payload contains no row data).
 - **Test plan:** handler tests; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] after-submit is a thank-you message (`FormPresentation.thankYou`) and a row write (`packages/db/src/repos/database-rows.ts`); there is no configurable redirect or follow-up action.
 - **Arabic and RTL:** end screens localize and mirror.
 
 ### DBS-298 Anonymous submissions and the via-form marker
@@ -94,7 +94,7 @@ These entries expand DBS-208 (form view details: settings shape, required valida
   - [ ] Token scoping tested (other form's token rejected).
 - **Test plan:** handler tests.
 - **Sources:** anonymous sharing per DBS-208 rule 4 (authority LANES and parent); marker details proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] public forms have their own record: `packages/db/src/repos/forms.ts` (`createForm`, `getFormByPublicId`, `hashSecret`) and a via-form marker on the row, tested by `packages/db/tests/database-via-form.test.ts`.
 - **Arabic and RTL:** the marker text localizes.
 
 ### DBS-299 Form spam control details
@@ -117,7 +117,7 @@ These entries expand DBS-208 (form view details: settings shape, required valida
   - [ ] Rate limit tested at 30 and 31 submissions.
 - **Test plan:** handler tests.
 - **Sources:** honeypot and rate limit per DBS-208 rule 5 (authority LANES and parent); fake-success proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no spam control on public forms: `packages/db/src/repos/forms.ts` has no rate limit, captcha or honeypot field.
 - **Arabic and RTL:** the 429 page localizes and mirrors.
 
 ### DBS-300 Form states and closing
@@ -140,7 +140,7 @@ These entries expand DBS-208 (form view details: settings shape, required valida
   - [ ] Closed page content tested (custom and default).
 - **Test plan:** UI; handler tests.
 - **Sources:** states per DBS-208 rule 6 (authority LANES and parent); transitions proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] a form can be public or not (`FormPresentation.publicLink`, off by default) and a form row can be updated (`updateForm` in `packages/db/src/repos/forms.ts`); there is no open/closed state or scheduled closing.
 - **Arabic and RTL:** closed page localizes and mirrors.
 
 ### DBS-301 Form prefill via URL parameters
@@ -163,7 +163,7 @@ These entries expand DBS-208 (form view details: settings shape, required valida
   - [ ] Hidden-field exclusion tested.
 - **Test plan:** UI; handler tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no URL prefill for forms: `apps/web/src/components/databases/DatabaseForm.tsx` reads no query parameters and `FormPresentation` has no field short codes.
 - **Arabic and RTL:** prefill values render per-field direction.
 
 ### DBS-302 Forms in templates and duplication
@@ -186,7 +186,7 @@ These entries expand DBS-208 (form view details: settings shape, required valida
   - [ ] Skipped-property field drop tested.
 - **Test plan:** unit; integration.
 - **Sources:** proposal; grounded on DBS-075 and DBS-080.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no forms in templates: there is no template model (DBS-075).
 - **Arabic and RTL:** notices localize.
 
 ### DBS-303 Submission audit and respondent management
@@ -207,7 +207,7 @@ These entries expand DBS-208 (form view details: settings shape, required valida
   - [ ] Report fields tested (no filtered content).
 - **Test plan:** UI; unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] submissions are rows marked via-form and the form record is kept in `packages/db/src/repos/forms.ts`; there is no respondent list or submission audit view.
 - **Arabic and RTL:** the report localizes and mirrors.
 - **Shipped (DBS-303 rule 2, partial):** `submissionReport` in `packages/core/src/forms/report.ts`
   answers the total, counts per UTC day and the first and last times. Two things are deliberately
@@ -243,7 +243,7 @@ These entries expand DBS-208 (form view details: settings shape, required valida
   - [ ] `lang` override tested.
 - **Test plan:** UI tests with both languages.
 - **Sources:** RTL requirement per DBS-208 (authority LANES and parent); override proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] the form renders through the app's i18n catalogs (`packages/core/src/i18n/catalogs/ar.ts`) and inherits document direction; no form-specific localization test exists.
 - **Arabic and RTL:** this entry is the Arabic surface for forms.
 
 ## Landable units under the migration freeze

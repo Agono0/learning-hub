@@ -19,6 +19,11 @@ const bodySchema = z.object({
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
+  // Changing a person's role is a member-writing act: `members.invite` is what the console's other
+  // member-writing surfaces require, and no scope in the catalog grants it, so member administration
+  // stays owner-session-only (#4855). Asked for after the body is parsed, the way the sibling admin
+  // routes ask, so an anonymous caller is judged by its identity first.
+  requirePrincipal(req, { capability: 'members.invite', workspaceId: body.workspaceId })
   // The actor is the session's, never the body's (#2901). The members screen posts no actor id, and
   // requiring one made every role change from that screen a 400; deriving it here also means a body
   // can never name somebody else as the actor. The claim check still runs, against the id the

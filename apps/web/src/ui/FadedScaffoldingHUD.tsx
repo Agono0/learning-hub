@@ -5,6 +5,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import React from 'react'
 import { AlertTriangle, Brain, CheckCircle2, Layers, Sparkles, Zap } from 'lucide-react'
 import {
+  strategyChangesFading,
   type CognitiveLoadBreakdown,
   type ScaffoldingStage,
   type FadingStrategy,
@@ -226,9 +227,11 @@ export function FadedScaffoldingHUD({
         </div>
 
         {/* Fading Strategy Switcher */}
-        {stage === 2 || stage === 3 ? (
+        {strategyChangesFading(stage) ? (
           <div className="flex items-center gap-2">
-            <span className="text-11 font-medium text-faint">Strategy:</span>
+            <span className="text-11 font-medium text-faint">
+              {t('studios.clt.fadingStrategyLabel')}
+            </span>
             <div className="inline-flex rounded-lg bg-neutral-100 dark:bg-slate-800 p-0.5 text-xs">
               <button
                 onClick={() => onStrategyChange?.('backward')}

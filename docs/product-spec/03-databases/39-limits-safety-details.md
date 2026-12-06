@@ -24,7 +24,7 @@ These entries expand DBS-006 (database limits and safety, short entry, P1). The 
   - [ ] Repo-layer enforcement test per cap.
 - **Test plan:** unit.
 - **Sources:** registry proposal; the query-guard precedent per `packages/db/src/limits.ts` (verified).
-- **Baseline:** [~] the query guard exists; product caps do not.
+- **Baseline:** [x] `DATABASE_LIMITS` in `packages/core/src/databases/types.ts:7` is the registry, with every cap this file names; covered by `packages/core/tests/database-integrity-caps.test.ts`.
 - **Arabic and RTL:** none.
 
 ### DBS-475 Row count limits
@@ -48,7 +48,7 @@ These entries expand DBS-006 (database limits and safety, short entry, P1). The 
   - [ ] Trash-inclusive count test.
 - **Test plan:** unit; integration.
 - **Sources:** the cap per DBS-006 summary (verified from the lane file); mechanics proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `rows: 200000` in `DATABASE_LIMITS`, enforced in `packages/core/src/databases/integrity.ts` and the import paths; covered by `packages/core/tests/database-integrity-caps.test.ts`.
 - **Arabic and RTL:** the banner localizes.
 
 ### DBS-476 Property count limits
@@ -72,7 +72,7 @@ These entries expand DBS-006 (database limits and safety, short entry, P1). The 
   - [ ] Message remedy test.
 - **Test plan:** unit.
 - **Sources:** the cap per DBS-006 summary (verified); mechanics proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `properties: 100` in `DATABASE_LIMITS`, enforced in `packages/core/src/databases/properties.ts`; covered by `packages/core/tests/database-integrity-caps.test.ts`.
 - **Arabic and RTL:** messages localize.
 
 ### DBS-477 View count limits
@@ -95,7 +95,7 @@ These entries expand DBS-006 (database limits and safety, short entry, P1). The 
   - [ ] Enforcement test across creation paths.
 - **Test plan:** unit.
 - **Sources:** the cap per DBS-006 summary (verified); rule 5 unknown per the cross-lane note.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `views: 50` in `DATABASE_LIMITS`, enforced in `packages/core/src/databases/views.ts`; covered by `packages/core/tests/database-view-config.test.ts`.
 - **Arabic and RTL:** messages localize.
 
 ### DBS-478 Select option limits
@@ -118,7 +118,7 @@ These entries expand DBS-006 (database limits and safety, short entry, P1). The 
   - [ ] Picker virtualization test at 1,000.
 - **Test plan:** unit; UI.
 - **Sources:** the cap per DBS-006 summary (verified); mechanics proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `options: 1000` in `DATABASE_LIMITS`, enforced in `packages/core/src/databases/properties.ts`; covered by `packages/core/tests/database-select-option-cap.test.ts`.
 - **Arabic and RTL:** messages localize.
 
 ### DBS-479 Text value size limits
@@ -142,7 +142,7 @@ These entries expand DBS-006 (database limits and safety, short entry, P1). The 
   - [ ] Message character guidance test.
 - **Test plan:** unit.
 - **Sources:** the cap per DBS-006 summary (verified); mechanics proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `textBytes: 100000` in `DATABASE_LIMITS`, enforced in `packages/core/src/databases/validation.ts` and `properties.ts`; covered by `packages/core/tests/database-integrity-caps.test.ts`.
 - **Arabic and RTL:** the message states Arabic character guidance.
 
 ### DBS-480 Collection-level caps
@@ -165,7 +165,7 @@ These entries expand DBS-006 (database limits and safety, short entry, P1). The 
   - [ ] Soft-warn test for relations.
 - **Test plan:** unit.
 - **Sources:** proposal; asset caps deferred to BLK-056's family.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] the collection-level caps are the same registry entries (`rows`, `properties`, `views`, `relations`, `filterConditions`), enforced by `validateDatabase` in `packages/core/src/databases/integrity.ts`; covered by `packages/core/tests/database-integrity-caps.test.ts`.
 - **Arabic and RTL:** messages localize.
 
 ### DBS-481 Limit messages and the archive suggestion
@@ -189,7 +189,7 @@ These entries expand DBS-006 (database limits and safety, short entry, P1). The 
   - [ ] Dismissal expiry test.
 - **Test plan:** UI tests.
 - **Sources:** the archive suggestion per DBS-006.2 (verified from the lane file); message standard proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] caps fail with typed messages (`DatabaseError` codes and `CONVERSION_REFUSAL_MESSAGES` in `packages/core/src/databases/convert.ts`); there is no archive-old-rows suggestion.
 - **Arabic and RTL:** messages and banners localize and mirror.
 
 ### DBS-482 Approaching-limit telemetry
@@ -212,7 +212,7 @@ These entries expand DBS-006 (database limits and safety, short entry, P1). The 
   - [ ] Opt-out test.
 - **Test plan:** unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no approaching-limit telemetry: nothing reports how close a database is to a cap.
 - **Arabic and RTL:** none.
 
 ### DBS-483 Limits across import, API and sync
@@ -236,5 +236,5 @@ These entries expand DBS-006 (database limits and safety, short entry, P1). The 
   - [ ] Write-path conformance test.
 - **Test plan:** unit; integration.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] the caps are applied on every write surface, including import (`packages/core/src/databases/csv-import.ts`, `import-xlsx.ts`) and the API routes under `apps/web/src/server/handlers/databases`; covered by `packages/core/tests/database-import-xlsx-limits.test.ts` and `apps/web/tests/database-write-surface-api.test.ts`.
 - **Arabic and RTL:** the banner localizes.

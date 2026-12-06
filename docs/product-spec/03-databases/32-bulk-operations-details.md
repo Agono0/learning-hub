@@ -25,7 +25,7 @@ These entries expand DBS-034 (row selection and bulk actions, short entry). Sele
   - [ ] Announcement test.
 - **Test plan:** unit; UI.
 - **Sources:** bulk bar concepts per `airtable-inventory-01-views-automations-interfaces.md` (ideas); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `packages/core/src/databases/bulk-rows.ts` with `packages/db/src/repos/database-bulk.ts` and `apps/web/src/components/databases/DatabaseBulkActions.tsx`; covered by `packages/core/tests/database-bulk-rows.test.ts` and `packages/db/tests/database-bulk.test.ts`.
 - **Arabic and RTL:** the bar mirrors; plural fixture.
 
 ### DBS-405 Bulk edit property values
@@ -49,7 +49,7 @@ These entries expand DBS-034 (row selection and bulk actions, short entry). Sele
   - [ ] Partial failure listing test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] bulk value edits are planned and applied by `bulk-rows.ts` (`plan`, `patches`, `fingerprint`); covered by `packages/core/tests/database-bulk-rows.test.ts`.
 - **Arabic and RTL:** the dialog mirrors; Arabic option names are a fixture.
 
 ### DBS-406 Bulk delete and restore
@@ -73,7 +73,7 @@ These entries expand DBS-034 (row selection and bulk actions, short entry). Sele
   - [ ] Side-effect count accuracy test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] bulk delete and restore run through the same planner (`bulk-rows.ts`) over the page trash; a dedicated restore path was not found in the component.
 - **Arabic and RTL:** count text localizes with plural rules.
 
 ### DBS-407 Bulk move between groups and statuses
@@ -96,7 +96,7 @@ These entries expand DBS-034 (row selection and bulk actions, short entry). Sele
   - [ ] Ambiguous-status mapping report test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] a group move is a bulk value write on the grouping property (`bulk-rows.ts`); there is no drag-based bulk move.
 - **Arabic and RTL:** drag indicators mirror.
 
 ### DBS-408 Bulk duplicate
@@ -119,7 +119,7 @@ These entries expand DBS-034 (row selection and bulk actions, short entry). Sele
   - [ ] Sort-placement test under both order modes.
 - **Test plan:** unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `packages/core/src/databases/duplicates.ts` duplicates rows one at a time; a bulk duplicate action was not found.
 - **Arabic and RTL:** none beyond standard localization.
 
 ### DBS-409 Bulk export of selected rows
@@ -143,7 +143,7 @@ These entries expand DBS-034 (row selection and bulk actions, short entry). Sele
   - [ ] Background-job threshold test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] selected rows can be exported by exporting the database (`[id]/export`), but not as a selection.
 - **Arabic and RTL:** rule 3 is the Arabic fixture.
 
 ### DBS-410 Bulk progress and partial failure
@@ -167,7 +167,7 @@ These entries expand DBS-034 (row selection and bulk actions, short entry). Sele
   - [ ] Crash-mid-operation state test.
 - **Test plan:** unit; integration.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] partial failure is modelled: `undo_conflict` and per-row refusals in `packages/core/src/databases/bulk-rows.ts:198-233`; covered by `packages/core/tests/database-bulk-rows.test.ts`.
 - **Arabic and RTL:** progress text localizes.
 
 ### DBS-411 Bulk operation permissions
@@ -191,7 +191,7 @@ These entries expand DBS-034 (row selection and bulk actions, short entry). Sele
   - [ ] Automation batching test.
 - **Test plan:** unit; integration.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] bulk writes go through the same routes and principal check as single writes (`apps/web/src/server/handlers/databases` and `apps/web/tests/database-write-surface-api.test.ts`); there is no bulk-specific permission rule.
 - **Arabic and RTL:** error text localizes.
 
 ### DBS-412 Bulk undo semantics
@@ -215,7 +215,7 @@ These entries expand DBS-034 (row selection and bulk actions, short entry). Sele
   - [ ] Toast count accuracy test.
 - **Test plan:** unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] bulk undo exists as a session token (`undoToken` in `packages/db/src/repos/database-bulk.ts`), and the file records that a restart drops it.
 - **Arabic and RTL:** the toast localizes with plural rules.
 
 ### DBS-413 Bulk selection limits
@@ -239,5 +239,5 @@ These entries expand DBS-034 (row selection and bulk actions, short entry). Sele
   - [ ] Bar performance test at 100,000 selected.
 - **Test plan:** unit; performance test.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] the selection is whatever the client sends; there is no documented selection cap, and `DATABASE_LIMITS` has no entry for one.
 - **Arabic and RTL:** none beyond standard localization.
