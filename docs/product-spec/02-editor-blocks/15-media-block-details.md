@@ -233,5 +233,5 @@ These entries cover media block runtime behavior beyond their settings panels (B
   - [ ] Fallback path tested.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] partial. One provider list, `packages/core/src/embeds/hosts.ts` (KNW-350), decides what may be framed: https only, strict per-provider ids, sandbox tokens, and the `frame-src` origins; `blocks/embeds.ts` reads it and keeps no list of its own. The live preview draws an allowlisted address as a sandboxed, lazy, no-referrer frame (`renderers/EmbedBlock.tsx`), draws any other address as a link card, and asks for an address when the block has none. A public page prints a link and never a frame; print shows provider and address. Render tests, not run in a browser. Not built: viewport lazy-mount placeholder, failed-embed fallback, click-to-load consent, the real CSP header. Rule 1 differs: the player tokens include `allow-same-origin`, which the listed players need. No acceptance box ticked.
 - **Arabic and RTL:** placeholders and consent text localize and mirror.

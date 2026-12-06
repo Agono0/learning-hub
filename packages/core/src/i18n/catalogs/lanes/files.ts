@@ -179,6 +179,7 @@ import { en as en_l3_page_designer_layout } from './l3-page-designer-layout'
 import { en as en_l34_card_browser_bulk } from './l34-card-browser-bulk'
 import { en as en_l3p_page_designer_blocks } from './l3p-page-designer-blocks'
 import { en as en_l4_sync_collab } from './l4-sync-collab'
+import { en as en_l48_practice_studios } from './l48-practice-studios'
 import { en as en_l4c_collab } from './l4c-collab'
 import { en as en_l4c_collab_editing } from './l4c-collab-editing'
 import { en as en_l4c_collab_status } from './l4c-collab-status'
@@ -492,6 +493,7 @@ import { ar as ar_l3_page_designer_layout } from './l3-page-designer-layout.ar'
 import { ar as ar_l34_card_browser_bulk } from './l34-card-browser-bulk.ar'
 import { ar as ar_l3p_page_designer_blocks } from './l3p-page-designer-blocks.ar'
 import { ar as ar_l4_sync_collab } from './l4-sync-collab.ar'
+import { ar as ar_l48_practice_studios } from './l48-practice-studios.ar'
 import { ar as ar_l4c_collab } from './l4c-collab.ar'
 import { ar as ar_l4c_collab_editing } from './l4c-collab-editing.ar'
 import { ar as ar_l4c_collab_status } from './l4c-collab-status.ar'
@@ -816,6 +818,7 @@ export const LANE_FILES: Record<
   'l34-card-browser-bulk': { en: en_l34_card_browser_bulk, ar: ar_l34_card_browser_bulk },
   'l3p-page-designer-blocks': { en: en_l3p_page_designer_blocks, ar: ar_l3p_page_designer_blocks },
   'l4-sync-collab': { en: en_l4_sync_collab, ar: ar_l4_sync_collab },
+  'l48-practice-studios': { en: en_l48_practice_studios, ar: ar_l48_practice_studios },
   'l4c-collab': { en: en_l4c_collab, ar: ar_l4c_collab },
   'l4c-collab-editing': { en: en_l4c_collab_editing, ar: ar_l4c_collab_editing },
   'l4c-collab-status': { en: en_l4c_collab_status, ar: ar_l4c_collab_status },

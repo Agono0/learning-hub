@@ -453,6 +453,7 @@ import { workspaceHomeNotesMigration } from './693-workspace-home-notes'
 import { workspaceHumanIdsMigration } from './694-workspace-human-ids'
 import { settingsSyncWritesMigration } from './696-settings-sync-writes'
 import { databasePropertyConversionsMigration } from './671-database-property-conversions'
+import { announcementDeliveryMigration } from './735-announcement-delivery'
 import { readingInboxMigration } from './720-reading-inbox'
 import { taskTemplatesMigration } from './736-task-templates'
 
@@ -1047,6 +1048,8 @@ export const MIGRATIONS: readonly Migration[] = [
   sourceTrashWorkspaceMigration,
   // indexes, nothing existing touched.
   vaultItemVersionsMigration,
+  // (spec 20.19, LMS-194, LMS-196, LMS-198, LMS-199). Number 735, provisional.
+  announcementDeliveryMigration,
   // Task templates (spec 19.6, PLN-151). Number 736: one new table and its last-used index.
   taskTemplatesMigration,
   // The two indexes the hot reads were missing (#3159 rows 11 and 12). Number 737: renumbered

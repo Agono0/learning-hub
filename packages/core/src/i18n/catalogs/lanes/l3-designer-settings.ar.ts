@@ -1,6 +1,7 @@
 export const ar: Record<string, string> = {
   'shell.nav.home': 'لوحة التحكم',
   'shell.nav.review': 'المراجعة',
+  'shell.nav.review-ahead': 'المراجعة المبكرة',
   'shell.nav.courses': 'المقررات',
   'shell.nav.reading': 'القراءة',
   'shell.nav.chunks': 'مقاطع القراءة',
@@ -44,6 +45,7 @@ export const ar: Record<string, string> = {
   'shell.navShort.readiness': 'الجاهزية',
   'shell.nav.exam-prep': 'التحضير للاختبار',
   'shell.navShort.exam-prep': 'التحضير',
+  'shell.nav.practice-studio': 'استوديو التمرين',
   'shell.nav.study-session': 'جلسة دراسة',
   'shell.navShort.study-session': 'الجلسة',
   'shell.nav.elaborative-interrogation': 'الاستجواب التفصيلي',
@@ -531,7 +533,9 @@ export const ar: Record<string, string> = {
   'shell.nav.settings-sub-processors': 'المعالجون الفرعيون',
   'shell.nav.settings-account': 'الحساب',
   'shell.nav.settings-developer': 'أدوات المطوّرين',
+  'shell.nav.settings-security': 'الأمان',
   'shell.nav.settings-residency': 'موقع تخزين البيانات',
+  'shell.nav.settings-direction': 'اتجاه النص',
   'shell.nav.settings-log-redaction': 'محتوى السجلات',
   'shell.nav.settings-vault-metadata': 'بيانات الخزنة الوصفية',
   'shell.nav.settings-capture': 'إعدادات الالتقاط',
@@ -1180,6 +1184,11 @@ export const ar: Record<string, string> = {
   'notifications.channel.capture_waiting.maxFrequency': 'إشعار واحد يتحدث عدده',
   'notifications.channel.capture_waiting.offConsequence':
     'لن يتم إبلاغك بوجود لقطة مشاركة منتظرة أو بتعذر إرسالها',
+  'notifications.channel.course_announcement.description':
+    'يخبرك عندما ينشر المعلم رسالة في دورة أنت مسجل فيها',
+  'notifications.channel.course_announcement.maxFrequency': 'مرة لكل إعلان',
+  'notifications.channel.course_announcement.offConsequence':
+    'تبقى الإعلانات ظاهرة في صفحة الدورة، لكن لن يصلك إشعار بها',
   'notifications.channel.league.description': 'يعرض نتائج الدوري وتغيّر الترتيب',
   'notifications.channel.league.maxFrequency': 'مرة أسبوعيًا كحد أقصى',
   'notifications.channel.league.offConsequence': 'تظهر نتائج الدوري داخل التطبيق فقط',

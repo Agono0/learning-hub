@@ -16,7 +16,19 @@ import type { ComponentType, Ref } from 'react'
 import type { RefSpan } from './refLinks'
 
 /** Kinds that have a pluggable inactive rendering. Unknown kinds use the core renderer. */
-export type RenderableKind = 'callout' | 'math' | 'footnote' | 'mermaid'
+export type RenderableKind =
+  | 'callout'
+  | 'math'
+  | 'footnote'
+  | 'mermaid'
+  | 'toggle'
+  | 'columns'
+  | 'bookmark'
+  | 'embed'
+  | 'tabs'
+  | 'date'
+  | 'media'
+  | 'table'
 
 export interface BlockRenderProps {
   /** Raw Markdown of this block, exactly as stored (no trailing newline). */
@@ -29,6 +41,8 @@ export interface BlockRenderProps {
   activate: () => void
   /** Read-only pages and locked pages set this; renderers must not offer edit controls. */
   readOnly: boolean
+  /** Replace this block's raw Markdown (the toggle writes its shared open state here). */
+  setSource?: (next: string) => void
 }
 
 export type BlockMeta =
@@ -43,6 +57,43 @@ export type BlockMeta =
   | { kind: 'math'; display: boolean; tex: string }
   | { kind: 'footnote'; label: string; body: string }
   | { kind: 'mermaid'; code: string }
+  | {
+      kind: 'bookmark'
+      url: string
+      host: string
+      title: string
+      description: string
+      fetched: boolean
+    }
+  | {
+      kind: 'media'
+      mediaKind: 'image' | 'video' | 'audio' | 'pdf' | 'file'
+      src: string
+      external: boolean
+      host: string
+      alt: string
+      caption: string
+      width: number | 'full' | null
+      align: 'start' | 'center' | 'end'
+      href: string | null
+      startAt: number | null
+      page: number | null
+      name: string
+      size: number | null
+    }
+  | { kind: 'table' }
+  | { kind: 'date'; day: string | null }
+  | {
+      kind: 'embed'
+      url: string
+      provider: string
+      /** Sandboxed player, or null when the address is empty or its host is not allowlisted. */
+      target: { provider: string; url: string; src: string; sandbox: string; aspect: number } | null
+      height: number | null
+    }
+  | { kind: 'tabs'; tabs: { label: string; body: string }[] }
+  | { kind: 'columns'; columns: { ratio: number; body: string }[] }
+  | { kind: 'toggle'; open: boolean; title: string; body: string; viewKey: string }
 
 export type BlockRenderers = Partial<Record<RenderableKind, ComponentType<BlockRenderProps>>>
 
