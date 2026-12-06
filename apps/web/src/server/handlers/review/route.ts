@@ -60,6 +60,7 @@ import {
   planReviewCap,
 } from '@learning-hub/core/deck-options/index'
 import { readJson, withRoute } from '@/lib/api'
+import { intervalRecord } from '@/lib/interval-label'
 import { requirePrincipal } from '@/lib/auth'
 import { ensureEnginesLoaded } from '@/server/engine'
 import { parseCardIds } from './card-ids'
@@ -98,15 +99,6 @@ function toPreviewRecord(items: { grade: Grade; label: string }[]): Record<Grade
   }
   return out
 }
-
-function toIntervalRecord(
-  items: { grade: Grade; interval: IntervalParts }[],
-): Partial<Record<Grade, IntervalParts>> {
-  const out: Partial<Record<Grade, IntervalParts>> = {}
-  for (const item of items) out[item.grade] = item.interval
-  return out
-}
-
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
@@ -399,7 +391,7 @@ export const GET = withRoute(async (req: Request) => {
       const previews = toPreviewRecord(gradePreviews)
       // The same intervals as data, so a surface can format them in the reader's locale (#3222).
       // The finished strings stay: they are the fallback until the surfaces all read the parts.
-      const intervals = toIntervalRecord(gradePreviews)
+      const intervals = intervalRecord(gradePreviews)
       // Delayed feedback (Butler & Roediger 2008): the answer stays hidden and
       // the grade is committed blind, so per-card `blind` travels with the card.
       return { ...c, previews, intervals, blind: deckCfg?.delayedFeedback ?? false }
@@ -490,7 +482,7 @@ export const POST = withRoute(async (req: Request) => {
     },
   )
   const nextPreviews = toPreviewRecord(nextGradePreviews)
-  const nextIntervals = toIntervalRecord(nextGradePreviews)
+  const nextIntervals = intervalRecord(nextGradePreviews)
 
   const cardContent =
     typeof result.card.content === 'object' && result.card.content

@@ -1,4 +1,4 @@
-import type { IntervalParts } from '@learning-hub/core'
+import type { Grade, IntervalParts } from '@learning-hub/core'
 
 /**
  * Format a due interval for a reader, from the parts core hands out rather than from a finished
@@ -23,4 +23,39 @@ const UNIT_KEY: Record<IntervalParts['unit'], string> = {
 export function formatIntervalParts(parts: IntervalParts, t: Translate): string {
   if (parts.lessThanOne || parts.count === null) return t('unit.duration.lessThanAMinute')
   return t(UNIT_KEY[parts.unit], { count: parts.count })
+}
+
+/** The same intervals as a per-grade record, for a surface that draws one badge per grade. */
+export function intervalRecord(
+  items: readonly { grade: Grade; interval: IntervalParts }[],
+): Partial<Record<Grade, IntervalParts>> {
+  const out: Partial<Record<Grade, IntervalParts>> = {}
+  for (const item of items) out[item.grade] = item.interval
+  return out
+}
+
+interface GradeMergeable {
+  previews?: Record<Grade, string>
+  intervals?: Partial<Record<Grade, IntervalParts>>
+}
+
+/**
+ * What a card looks like after a grade: the response's card row, plus the next previews AND the next
+ * intervals. Taking only `previews` leaves a requeued card showing the interval it had before the
+ * grade, because the card row carries no intervals of its own (#3222).
+ */
+export function mergeGradedCard<T extends GradeMergeable>(
+  current: T,
+  data: {
+    card?: Partial<T>
+    nextPreviews?: Record<Grade, string>
+    nextIntervals?: Partial<Record<Grade, IntervalParts>>
+  },
+): T {
+  return {
+    ...current,
+    ...data.card,
+    previews: data.nextPreviews ?? current.previews,
+    intervals: data.nextIntervals ?? current.intervals,
+  }
 }

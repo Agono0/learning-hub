@@ -62,7 +62,7 @@ import {
   workedExampleFade,
 } from '@learning-hub/core'
 import type { IntervalParts } from '@learning-hub/core'
-import { formatIntervalParts } from '@/lib/interval-label'
+import { formatIntervalParts, mergeGradedCard } from '@/lib/interval-label'
 import {
   DEFAULT_SR_CRITERION,
   initialSrState,
@@ -220,6 +220,8 @@ interface ReviewResponse {
   preReview: PreReview
   revlogId: number
   nextPreviews?: Record<Grade, string>
+  /** The next intervals as data, so a requeued card's badge follows the reader's locale (#3222). */
+  nextIntervals?: Partial<Record<Grade, IntervalParts>>
   intervalDays: number
   xp: number
   streak: { current: number; best: number }
@@ -654,11 +656,7 @@ function ReviewPageInner() {
       // successive relearning: a correct recall still re-queues (without
       // draining energy) while the criterion is unmet
       const requeue = wasMistake || needsAnotherRecall(sr, srCriterion)
-      const updatedCard: CardRow = {
-        ...current,
-        ...data.card,
-        previews: data.nextPreviews ?? current.previews,
-      }
+      const updatedCard: CardRow = mergeGradedCard(current, data)
       const requeuedAt = requeue ? requeueSpaced(updatedCard) : null
       setUndoStack((s) => [
         ...s,

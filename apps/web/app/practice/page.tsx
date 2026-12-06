@@ -25,8 +25,10 @@ import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Check, Eye, Layers, RotateCcw, Sparkles } from 'lucide-react'
 import type { Grade } from '@learning-hub/core/types'
+import type { IntervalParts } from '@learning-hub/core'
 import { PRACTICE_CHROME } from '@learning-hub/core/cards/practice'
 import { useStoredSetting } from '@/lib/settings-store'
+import { formatIntervalParts } from '@/lib/interval-label'
 import { apiGet } from '@/lib/transport'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { Badge, Button, EmptyState, PageHeader, Skeleton } from '@/ui'
@@ -39,6 +41,8 @@ interface PracticeInterval {
   scheduledDays: number
   label: string
   pretend: true
+  /** The same interval as data, so the badge follows the reader's locale (#3222). */
+  interval?: IntervalParts
 }
 
 interface PracticeResponse {
@@ -229,7 +233,11 @@ function PracticeSession() {
                       grades[data.card.id] === interval.grade ? 'ring-2 ring-(--ac-mid)' : '',
                     ].join(' ')}
                   >
-                    <span className="block font-medium tabular-nums">{interval.label}</span>
+                    <span className="block font-medium tabular-nums">
+                      {interval.interval
+                        ? formatIntervalParts(interval.interval, t)
+                        : interval.label}
+                    </span>
                     {/* Every pretend number carries its marker (PRC-002 rule 2). */}
                     <span className="block text-11 text-tertiary">{t('l6.practice.pretend')}</span>
                   </button>
