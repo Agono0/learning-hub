@@ -20,7 +20,9 @@
  *   'capability' - the method calls `requirePrincipal` with a capability, so the key's scopes are read
  *   'bounded'    - the method calls a helper that reads the key's scopes or refuses the key
  *   'refuse'     - the method resolves an identity and nothing reads the key's scopes
- *   'none'       - the method resolves no identity at all (public, or its own credential)
+ *   'unrecognised' - no identity call was found in the method. This is a statement about the
+ *                  generator, not about the route: a handler that authenticates through a helper
+ *                  the lists below do not name lands here, so it must never be read as "public".
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
@@ -90,6 +92,30 @@ const IDENTITY_CALLS = [
   'resolvePrincipal(',
   'requireSessionPrincipal(',
   'principalRefusal(',
+  // The classroom family's identity door (apps/web/src/server/classroom.ts): it reads the caller and
+  // throws when there is none, then `classroomStaff` checks the course roster. Without this the
+  // gradebook, queue, guardian-preview and overview routes were counted as `unrecognised`, which
+  // read as public.
+  'classroomCaller(',
+  // The curriculum family's other identity door: `courseActor(req)` and `readCourseJson(req, schema)`
+  // call `requirePrincipal` themselves, and only when a call site passes a capability do they bound
+  // the key - which `capabilityNamedByCall` reads first. Called bare, they resolve identity and
+  // nothing more, so the route is `refuse`, not `unrecognised`.
+  'courseActor(',
+  'readCourseJson(',
+  // The social family's door and its three wrappers: `callerOf` calls `requirePrincipal(req)` and the
+  // others go through it. None reads the key's scopes; `callerAlias` and `bindCaller` compare a
+  // claimed handle to the caller's own, which is a body check and not a key bound.
+  'callerOf(',
+  'bindCaller(',
+  'callerAlias(',
+  'withSessionAlias(',
+  // The exam family's door: `examRequest` calls `requirePrincipal(req)` and then resolves the
+  // workspace from the principal. Identity plus a workspace, no scope read.
+  'examRequest(',
+  // `callerRefusal` resolves the principal and asks whether it holds the course-staff capability.
+  // That is the caller's role, not the key's scopes, so the route stays identity-only.
+  'callerRefusal(',
 ]
 
 function walk(dir, out = []) {
@@ -117,6 +143,25 @@ function exportedBodies(source) {
   return bodies
 }
 
+/** The module a handler re-exports this method from, or null. `export { DELETE } from '../x/route'`. */
+function reExportSpec(source, method) {
+  const re = new RegExp(`export\\s*\\{[^}]*\\b${method}\\b[^}]*\\}\\s*from\\s*'([^']+)'`)
+  return re.exec(source)?.[1] ?? null
+}
+
+/** Resolve a relative re-export spec against the module that names it. */
+function reExportTarget(handlerFile, spec) {
+  const base = resolve(dirname(handlerFile), spec)
+  for (const candidate of [`${base}.ts`, join(base, 'index.ts'), join(base, 'route.ts')]) {
+    try {
+      if (statSync(candidate).isFile()) return candidate
+    } catch {
+      // try the next shape
+    }
+  }
+  return null
+}
+
 /** Split a handler module into its exported method bodies. */
 function methodBlocks(source) {
   const bodies = exportedBodies(source)
@@ -137,7 +182,13 @@ const SCOPE_BOUND_HELPERS = [
 ]
 
 /** Helpers that check the caller's seat or the key's workspace pin, and never the key's scopes. */
-const SEAT_BOUND_HELPERS = ['requireWorkspaceMember(', 'requireWorkspaceWriteSeat(']
+const SEAT_BOUND_HELPERS = [
+  'requireWorkspaceMember(',
+  'requireWorkspaceWriteSeat(',
+  // A course roster row, not a workspace seat, but the same shape: it answers for the caller and
+  // never reads the key's scopes, so a key inherits the role of whoever owns it.
+  'classroomStaff(',
+]
 
 /**
  * What a body does with a key: 'scopes' when it reads the key's own scopes or refuses a key,
@@ -226,12 +277,31 @@ function helperBounds(root, handlerFile, body) {
       const bound = keyBoundReason(helperBody)
       if (bound?.kind === 'scopes') return { kind: 'scopes', reason: name }
       if (bound?.kind === 'seat') seat = { kind: 'seat', reason: name }
+      const inner = bound ? null : helperVerdict(helperBody)
+      if (inner?.kind === 'capability') return { kind: 'capability', reason: inner.reason ?? name }
+      if (inner?.kind === 'refuse') return { kind: 'refuse', reason: name }
     }
   }
   return seat
 }
 
 /** True when a helper defined in the same file as the handler bounds the key. */
+/**
+ * What a helper's own body declares, one level down: the capability it names, the bound it applies,
+ * or the identity it resolves. Without the identity arm, a method that calls a local helper which
+ * calls `requirePrincipal` itself was `unrecognised` - the measurement stopped at the method body.
+ */
+function helperVerdict(helperBody) {
+  const calls = helperBody.match(/requirePrincipal\([\s\S]*?\)/g) ?? []
+  const capability = calls.map((call) => /capability:\s*'([^']+)'/.exec(call)?.[1]).find(Boolean)
+  if (capability) return { kind: 'capability', reason: capability }
+  if (calls.some((call) => call.includes('capability:'))) return { kind: 'capability' }
+  const bound = keyBoundReason(helperBody)
+  if (bound) return bound
+  if (IDENTITY_CALLS.some((call) => helperBody.includes(call))) return { kind: 'refuse' }
+  return null
+}
+
 function sameFileBounds(handlerFile, body) {
   let seat = null
   const bodies = exportedBodies(readFileSync(handlerFile, 'utf8'))
@@ -241,13 +311,16 @@ function sameFileBounds(handlerFile, body) {
     const bound = keyBoundReason(helperBody)
     if (bound?.kind === 'scopes') return { kind: 'scopes', reason: name }
     if (bound?.kind === 'seat') seat = { kind: 'seat', reason: name }
+    const inner = bound ? null : helperVerdict(helperBody)
+    if (inner?.kind === 'capability') return { kind: 'capability', reason: inner.reason ?? name }
+    if (inner?.kind === 'refuse') return { kind: 'refuse', reason: name }
   }
   return seat
 }
 
 /** The policy one method's body declares. */
 export function policyOfBody(body, root = defaultRoot, handlerFile = null) {
-  if (body === undefined) return 'none'
+  if (body === undefined) return 'unrecognised'
   const calls = body.match(/requirePrincipal\([\s\S]*?\)/g) ?? []
   const capability = calls.map((call) => /capability:\s*'([^']+)'/.exec(call)?.[1]).find(Boolean)
   if (capability) return `capability:${capability}`
@@ -258,10 +331,14 @@ export function policyOfBody(body, root = defaultRoot, handlerFile = null) {
   if (direct) return `${direct.kind}:${direct.reason}`
   if (handlerFile) {
     const helper = helperBounds(root, handlerFile, body) ?? sameFileBounds(handlerFile, body)
-    if (helper) return `${helper.kind}:${helper.reason}`
+    if (helper) {
+      if (helper.kind === 'capability') return helper.reason ? `capability:${helper.reason}` : 'capability'
+      if (helper.kind === 'refuse') return 'refuse'
+      return `${helper.kind}:${helper.reason}`
+    }
   }
   if (IDENTITY_CALLS.some((call) => body.includes(call))) return 'refuse'
-  return 'none'
+  return 'unrecognised'
 }
 
 /** The handler module an app route re-exports, resolved to a file, or null. */
@@ -295,7 +372,15 @@ function pathFor(root, appRoute) {
 export function buildKeyRoutePolicy(root = defaultRoot) {
   const appRoutes = walk(join(root, 'apps/web/app')).sort()
   const routes = {}
-  const counts = { routes: 0, methods: 0, refuse: 0, scopes: 0, seat: 0, capability: 0, none: 0 }
+  const counts = {
+    routes: 0,
+    methods: 0,
+    refuse: 0,
+    scopes: 0,
+    seat: 0,
+    capability: 0,
+    unrecognised: 0,
+  }
   const unresolved = []
   for (const appRoute of appRoutes) {
     const path = pathFor(root, appRoute)
@@ -308,7 +393,16 @@ export function buildKeyRoutePolicy(root = defaultRoot) {
     const blocks = handler ? methodBlocks(readFileSync(handler, 'utf8')) : new Map()
     const policy = {}
     for (const method of exported.length > 0 ? exported : METHODS) {
-      const verdict = handler ? policyOfBody(blocks.get(method), root, handler) : 'refuse'
+      let block = blocks.get(method)
+      if (handler && block === undefined) {
+        // A handler that re-exports a method has no body of its own: the module it names does.
+        // Following that is mechanical - the name is written in the source - so it is read rather
+        // than guessed, and a route whose handler lives one module over stops reading as unmeasured.
+        const spec = reExportSpec(readFileSync(handler, 'utf8'), method)
+        const target = spec ? reExportTarget(handler, spec) : null
+        if (target) block = methodBlocks(readFileSync(target, 'utf8')).get(method)
+      }
+      const verdict = handler ? policyOfBody(block, root, handler) : 'refuse'
       policy[method] = verdict
       counts[verdict.split(':')[0]] += 1
       counts.methods += 1

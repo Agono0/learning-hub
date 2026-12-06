@@ -3,11 +3,11 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 805,
+    "refuse": 921,
     "scopes": 292,
-    "seat": 114,
-    "capability": 361,
-    "none": 161
+    "seat": 119,
+    "capability": 363,
+    "unrecognised": 38
   },
   "routes": {
     "/api/academic-calendars/[id]": {
@@ -91,7 +91,7 @@
       "GET": "capability:members.read"
     },
     "/api/admin/invite-mail/events": {
-      "POST": "none"
+      "POST": "unrecognised"
     },
     "/api/admin/invite-mail": {
       "GET": "capability:members.read",
@@ -286,8 +286,8 @@
       "POST": "seat:key-pin-check"
     },
     "/api/auth/pair": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "unrecognised",
+      "POST": "unrecognised"
     },
     "/api/auth/session-region/confirm": {
       "POST": "refuse"
@@ -313,8 +313,8 @@
       "POST": "refuse"
     },
     "/api/auth/setup": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "unrecognised",
+      "POST": "unrecognised"
     },
     "/api/auth/step-up": {
       "GET": "refuse",
@@ -384,7 +384,7 @@
     },
     "/api/backup": {
       "GET": "capability:backup.read",
-      "POST": "none"
+      "POST": "capability:backup.restore"
     },
     "/api/backup/run": {
       "GET": "scopes:pageScope",
@@ -416,8 +416,8 @@
       "POST": "seat:resolveBillingWorkspace"
     },
     "/api/billing/settings": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/billing/settlements": {
       "GET": "seat:resolveBillingWorkspace",
@@ -473,7 +473,7 @@
       "DELETE": "capability:calendar.feeds"
     },
     "/api/calendar.ics/[token]": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/calendar.ics": {
       "GET": "refuse"
@@ -533,7 +533,7 @@
       "POST": "refuse"
     },
     "/api/capture/mail/inbound": {
-      "POST": "none"
+      "POST": "unrecognised"
     },
     "/api/capture/mail/settings": {
       "GET": "refuse",
@@ -877,28 +877,28 @@
       "GET": "refuse"
     },
     "/api/courses/[id]": {
-      "DELETE": "none"
+      "DELETE": "capability:courses.staff"
     },
     "/api/courses/shared/[token]/enrol": {
       "POST": "refuse"
     },
     "/api/courses/shared/[token]": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/courses/shared/[token]/withdraw": {
       "POST": "refuse"
     },
     "/api/courses/teaching": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/curiosity": {
       "GET": "refuse",
       "POST": "refuse"
     },
     "/api/curriculum/accommodations": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/curriculum/announcements": {
       "GET": "capability:content.read",
@@ -909,48 +909,48 @@
       "POST": "capability:courses.staff"
     },
     "/api/curriculum/banks/[id]": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/curriculum/banks": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/curriculum/certificate-check": {
       "GET": "capability:exam.read"
     },
     "/api/curriculum/certificate-lifecycle": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/curriculum/classroom/gradebook-csv": {
-      "GET": "none"
+      "GET": "seat:classroomStaff"
     },
     "/api/curriculum/classroom/guardian-preview": {
-      "GET": "none"
+      "GET": "seat:classroomStaff"
     },
     "/api/curriculum/classroom/learner": {
-      "GET": "none"
+      "GET": "seat:classroomStaff"
     },
     "/api/curriculum/classroom/overview": {
-      "GET": "none"
+      "GET": "seat:classroomStaff"
     },
     "/api/curriculum/classroom/queue": {
-      "GET": "none"
+      "GET": "seat:classroomStaff"
     },
     "/api/curriculum/completion-audits": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/curriculum/course-lifecycle": {
-      "GET": "none",
-      "POST": "none",
-      "DELETE": "none"
+      "GET": "refuse",
+      "POST": "refuse",
+      "DELETE": "refuse"
     },
     "/api/curriculum/courses/[id]/bank": {
-      "GET": "none",
-      "POST": "none",
-      "DELETE": "none"
+      "GET": "refuse",
+      "POST": "refuse",
+      "DELETE": "refuse"
     },
     "/api/curriculum/courses/[id]/certificate": {
       "GET": "capability:exam.read",
@@ -1003,7 +1003,7 @@
       "POST": "capability:study.state"
     },
     "/api/curriculum/exam-attempts": {
-      "GET": "none",
+      "GET": "refuse",
       "POST": "capability:exam.sit",
       "DELETE": "capability:exam.sit"
     },
@@ -1016,19 +1016,19 @@
       "POST": "capability:exam.sit"
     },
     "/api/curriculum/extensions": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/curriculum/glossary": {
       "GET": "capability:content.read"
     },
     "/api/curriculum/gradebook": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/curriculum/grading": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/curriculum/graph/dependencies": {
       "GET": "capability:content.read",
@@ -1059,12 +1059,12 @@
       "POST": "capability:study.state"
     },
     "/api/curriculum/marks": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/curriculum/moderation": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/curriculum/my-certificates": {
       "GET": "capability:exam.read"
@@ -1077,7 +1077,7 @@
     },
     "/api/curriculum/pass-mark": {
       "GET": "capability:content.read",
-      "POST": "none"
+      "POST": "refuse"
     },
     "/api/curriculum/practice": {
       "POST": "capability:study.state"
@@ -1087,8 +1087,8 @@
       "POST": "capability:content.read"
     },
     "/api/curriculum/recertification": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/curriculum/result": {
       "GET": "capability:exam.read"
@@ -1117,8 +1117,8 @@
       "POST": "capability:study.state"
     },
     "/api/curriculum/teaching": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/curriculum/tracks/[id]/order": {
       "GET": "capability:content.read"
@@ -1358,7 +1358,7 @@
       "POST": "refuse"
     },
     "/api/embed/client.js": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/embeddings/index": {
       "GET": "capability:embeddings.manage",
@@ -1376,39 +1376,39 @@
       "POST": "refuse"
     },
     "/api/exam-attempts/[id]/integrity": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/exam-attempts/[id]/oral": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/exam-attempts/certificates": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/exam-attempts/disputes/[id]": {
-      "POST": "none"
+      "POST": "refuse"
     },
     "/api/exam-attempts/disputes": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/exam-attempts/drill": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/exam-attempts/question-analysis": {
-      "GET": "none"
+      "GET": "refuse"
     },
     "/api/exam-attempts": {
-      "GET": "none",
-      "POST": "none",
-      "PATCH": "none",
-      "DELETE": "none"
+      "GET": "refuse",
+      "POST": "refuse",
+      "PATCH": "refuse",
+      "DELETE": "refuse"
     },
     "/api/exam-attempts/statistics": {
-      "GET": "none"
+      "GET": "refuse"
     },
     "/api/exam-dates/[id]/reminders": {
       "GET": "refuse",
@@ -1428,12 +1428,12 @@
       "POST": "refuse"
     },
     "/api/exam-packs/[id]": {
-      "GET": "none",
-      "DELETE": "none"
+      "GET": "refuse",
+      "DELETE": "refuse"
     },
     "/api/exam-packs": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/exam-prep/accept": {
       "POST": "refuse"
@@ -1453,39 +1453,39 @@
       "GET": "refuse"
     },
     "/api/exam-profiles/[id]/attempts": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/exam-profiles/[id]/delete": {
-      "POST": "none"
+      "POST": "refuse"
     },
     "/api/exam-profiles/[id]/export": {
-      "GET": "none"
+      "GET": "refuse"
     },
     "/api/exam-profiles/[id]/restore": {
-      "POST": "none"
+      "POST": "refuse"
     },
     "/api/exam-profiles/[id]": {
-      "GET": "none",
-      "PATCH": "none",
-      "DELETE": "none"
+      "GET": "refuse",
+      "PATCH": "refuse",
+      "DELETE": "refuse"
     },
     "/api/exam-profiles/from-attempt": {
-      "POST": "none"
+      "POST": "refuse"
     },
     "/api/exam-profiles/import": {
-      "POST": "none"
+      "POST": "refuse"
     },
     "/api/exam-profiles": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/exam-profiles/templates/[id]/start": {
-      "POST": "none"
+      "POST": "refuse"
     },
     "/api/exam-profiles/templates": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/exams/board": {
       "GET": "capability"
@@ -1494,28 +1494,28 @@
       "GET": "refuse"
     },
     "/api/f/[publicId]/embed": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/f/[publicId]/plain": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/f/[publicId]/q/[fieldId]": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/f/[publicId]": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/f/[publicId]/start": {
-      "POST": "none"
+      "POST": "unrecognised"
     },
     "/api/f/[publicId]/submit-plain": {
-      "POST": "none"
+      "POST": "unrecognised"
     },
     "/api/f/[publicId]/submit": {
       "POST": "refuse"
     },
     "/api/f/[publicId]/upload": {
-      "POST": "none"
+      "POST": "unrecognised"
     },
     "/api/first-run": {
       "GET": "refuse"
@@ -1629,7 +1629,7 @@
       "GET": "refuse"
     },
     "/api/forms/draft": {
-      "POST": "none"
+      "POST": "unrecognised"
     },
     "/api/forms/notices": {
       "GET": "seat:requireSeat"
@@ -1639,14 +1639,14 @@
       "POST": "seat:requireWorkspaceMember"
     },
     "/api/forms/submission/[token]/deletion-request": {
-      "POST": "none"
+      "POST": "unrecognised"
     },
     "/api/forms/submission/[token]": {
-      "GET": "none",
-      "PATCH": "none"
+      "GET": "unrecognised",
+      "PATCH": "unrecognised"
     },
     "/api/forms/uploads/[hash]": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/free-recall": {
       "GET": "refuse",
@@ -1784,7 +1784,7 @@
       "GET": "scopes:pageScope"
     },
     "/api/hooks/[pathToken]": {
-      "POST": "none"
+      "POST": "unrecognised"
     },
     "/api/hud/capture": {
       "GET": "refuse",
@@ -1871,7 +1871,7 @@
       "POST": "refuse"
     },
     "/api/invites/[token]": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/invites/accept": {
       "POST": "refuse"
@@ -2162,7 +2162,7 @@
       "POST": "refuse"
     },
     "/api/one-time/[id]/open": {
-      "POST": "none"
+      "POST": "unrecognised"
     },
     "/api/one-time/[id]": {
       "GET": "refuse",
@@ -2657,7 +2657,7 @@
       "POST": "capability"
     },
     "/api/platform/manifest": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/platform/runtime": {
       "GET": "refuse",
@@ -2686,7 +2686,7 @@
       "POST": "refuse"
     },
     "/api/public/pages/[token]/report": {
-      "POST": "none"
+      "POST": "unrecognised"
     },
     "/api/public/pages/[token]": {
       "GET": "seat:readsAsMember"
@@ -2924,28 +2924,28 @@
       "POST": "scopes:pageScope"
     },
     "/api/s/[publicId]/assets/[path]": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/s/[publicId]/databases/[databaseId]": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/s/[publicId]/plain": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/s/[publicId]/plain/search": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/s/[publicId]/robots.txt": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/s/[publicId]": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/s/[publicId]/search": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/s/[publicId]/sitemap.xml": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/saved-searches/[name]": {
       "PATCH": "refuse",
@@ -3078,7 +3078,7 @@
       "POST": "refuse"
     },
     "/api/share/[token]": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/share/bulk": {
       "POST": "scopes:pageScope"
@@ -3185,56 +3185,56 @@
       "POST": "seat:workspaceOf"
     },
     "/api/social/buddies": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/community-items": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/copyright": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/duels": {
       "GET": "refuse",
       "POST": "refuse"
     },
     "/api/social/enforcement": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/group-messages": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/guild-invites": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/guild-leaving": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/guild-reports": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/guild-requests": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/guild-roles": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/guild-waitlist": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/guilds": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/leaderboard": {
       "GET": "capability:social.leaderboard",
@@ -3245,36 +3245,36 @@
       "POST": "capability:social.leaderboard"
     },
     "/api/social/limits": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/moderation-log": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/presence": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/reports": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/room-codes": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/safeguarding": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/seasons": {
       "GET": "refuse",
       "POST": "refuse"
     },
     "/api/social/shared-decks": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/tutor-attendance": {
       "GET": "refuse",
@@ -3285,16 +3285,16 @@
       "POST": "refuse"
     },
     "/api/social/tutor-requests": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/tutor-sessions": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/tutors": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/spatial/attempts": {
       "GET": "refuse",
@@ -3706,10 +3706,10 @@
       "POST": "refuse"
     },
     "/api/verify/certificate": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/verify/exam-certificate": {
-      "GET": "none"
+      "GET": "unrecognised"
     },
     "/api/webhooks/[id]/deliveries/[deliveryId]/replay": {
       "POST": "refuse"
@@ -3909,7 +3909,7 @@
       "GET": "refuse"
     },
     "/share/channels/[channelId]/manifest": {
-      "GET": "none"
+      "GET": "unrecognised"
     }
   }
 }
