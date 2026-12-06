@@ -68,7 +68,7 @@ export interface ReaderBookResponse {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'reading.read' }))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const stored = getBook(sourceId)

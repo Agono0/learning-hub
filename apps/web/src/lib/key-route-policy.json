@@ -2771,7 +2771,7 @@
       "GET": "refuse"
     },
     "/api/reading/[id]/book": {
-      "GET": "capability:reading.read",
+      "GET": "capability:content.read",
       "PATCH": "capability:content.edit"
     },
     "/api/reading/[id]/literature-note": {
@@ -2790,14 +2790,14 @@
       "DELETE": "capability:content.delete"
     },
     "/api/reading/[id]/search": {
-      "GET": "capability:reading.read"
+      "GET": "capability:content.read"
     },
     "/api/reading/exposure": {
-      "GET": "capability:reading.read",
+      "GET": "capability:content.read",
       "POST": "capability:content.edit"
     },
     "/api/reading/highlights": {
-      "GET": "capability:reading.read",
+      "GET": "capability:content.read",
       "POST": "capability:content.edit",
       "PATCH": "capability:content.edit",
       "DELETE": "capability:content.delete"
@@ -2820,16 +2820,16 @@
       "POST": "capability:content.edit"
     },
     "/api/reading/prefs": {
-      "GET": "capability:reading.read",
+      "GET": "capability:content.read",
       "PUT": "capability:content.edit"
     },
     "/api/reading": {
-      "GET": "capability:reading.read",
+      "GET": "capability:content.read",
       "POST": "capability:content.create",
       "DELETE": "capability:content.delete"
     },
     "/api/reading/sq3r": {
-      "GET": "capability:reading.read",
+      "GET": "capability:content.read",
       "POST": "capability:content.create",
       "PUT": "capability:content.edit"
     },

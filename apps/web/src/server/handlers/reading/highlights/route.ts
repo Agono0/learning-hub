@@ -118,7 +118,7 @@ function positiveParam(raw: string | null, name: string): number {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'reading.read' }))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
   const url = new URL(req.url)
   const parsed = resurfaceParamsSchema.safeParse(Object.fromEntries(url.searchParams))
   const mode = url.searchParams.get('mode')

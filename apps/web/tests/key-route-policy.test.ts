@@ -72,7 +72,7 @@ describe('the classification matches what the handlers do', () => {
     expect(verdict('/api/reading', 'DELETE')).toBe('capability:content.delete')
     // The family's own reads and writes name their capability at the identity call now, so they are
     // `capability` for the same reason: the key's own capabilities are read, not only its identity.
-    expect(verdict('/api/reading', 'GET')).toBe('capability:reading.read')
+    expect(verdict('/api/reading', 'GET')).toBe('capability:content.read')
     expect(verdict('/api/reading', 'POST')).toBe('capability:content.create')
     expect(verdict('/api/reading/[id]', 'PUT')).toBeUndefined()
     // The control: a route that names no capability and calls no capability-taking helper still

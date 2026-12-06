@@ -18,7 +18,7 @@ const prefsSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'reading.read' })
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ settings: getReaderSettings() })
 })
 

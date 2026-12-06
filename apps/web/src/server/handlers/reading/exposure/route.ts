@@ -58,7 +58,7 @@ function analyze(text: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'reading.read' })
+  requirePrincipal(req, { capability: 'content.read' })
   const { limit, analyzeText } = readQuery(req, getQuerySchema)
   return Response.json({
     ok: true,

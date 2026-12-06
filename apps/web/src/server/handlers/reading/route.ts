@@ -44,7 +44,7 @@ const libraryQuerySchema = z.object({
 export const GET = withRoute(async (req: Request) => {
   // The request's scope: the pin, or the install's own workspace for the unpinned owner, and
   // nothing else. The repo takes it as a required argument, so every read below carries it.
-  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'reading.read' }))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
   const params = new URL(req.url).searchParams
   const scoped = ['q', 'kind', 'status', 'limit', 'offset'].some((key) => params.has(key))
   if (!scoped) return Response.json({ sources: listSources({ workspaceId, limit: 200 }) })

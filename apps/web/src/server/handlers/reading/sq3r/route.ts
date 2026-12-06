@@ -35,7 +35,7 @@ const convertCardsSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'reading.read' }))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
   const sourceId = queryId(new URL(req.url).searchParams, 'sourceId')
   if (sourceId === null) {
     throw new ApiError(400, 'sourceId query parameter required', undefined, 'source_id_required')

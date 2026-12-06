@@ -23,7 +23,7 @@ function parseId(id: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'reading.read' })
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const stored = getBook(sourceId)
