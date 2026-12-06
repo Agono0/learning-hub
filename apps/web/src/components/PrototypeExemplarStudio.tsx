@@ -18,6 +18,7 @@
  */
 
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatAppNumber } from '@/lib/format'
 import React, { useMemo, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -552,7 +553,7 @@ export function PrototypeExemplarStudio() {
                             {stimulus.normativeTypicality !== undefined && (
                               <span className="text-tertiary">
                                 {t('s4m.categorization.roschNorm', {
-                                  value: stimulus.normativeTypicality.toFixed(2),
+                                  value: formatAppNumber(stimulus.normativeTypicality, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
                                 })}
                               </span>
                             )}
@@ -784,7 +785,7 @@ export function PrototypeExemplarStudio() {
                       </span>
                       <Badge tone={trial.isTransfer ? 'warning' : 'neutral'}>
                         {trial.isTransfer ? 'transfer' : 'old'} · split{' '}
-                        {trial.divergence.toFixed(2)}
+                        {formatAppNumber(trial.divergence, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </Badge>
                     </div>
                     <p className="mt-1 text-11 leading-relaxed text-tertiary">{trial.rationale}</p>
@@ -1013,8 +1014,8 @@ export function CategorizationDiagnosticsPanel({
               <p className="mt-1 text-secondary">
                 {t('s4m.categorization.diag.aicBody', {
                   model: modelLabel(t, diagnostics.modelEvidence.preferredModel),
-                  ratio: diagnostics.modelEvidence.evidenceRatio.toFixed(2),
-                  delta: diagnostics.modelEvidence.deltaAic.toFixed(2),
+                  ratio: formatAppNumber(diagnostics.modelEvidence.evidenceRatio, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                  delta: formatAppNumber(diagnostics.modelEvidence.deltaAic, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
                   summary: diagnostics.modelEvidence.subsystemSummary,
                 })}
               </p>
@@ -1315,7 +1316,7 @@ function FeatureRow({ set, features }: { set: CategorySet; features: number[] })
       <div className="scroll-x mt-1 flex gap-2 text-11 text-tertiary">
         {features.map((value, dim) => (
           <span key={dim} className="shrink-0 whitespace-nowrap">
-            {set.dimensionLabels[dim]?.split(' (')[0] ?? `dim ${dim + 1}`}: {value.toFixed(2)}
+            {set.dimensionLabels[dim]?.split(' (')[0] ?? `dim ${dim + 1}`}: {formatAppNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         ))}
       </div>
