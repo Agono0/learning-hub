@@ -36,7 +36,8 @@ describe('SystemSwitch', () => {
   })
 
   it('reports the chosen system id and closes the list', () => {
-    const onChoose = vi.fn()
+    // The switch closes only when the page says the choice was kept, so the stub answers true.
+    const onChoose = vi.fn(() => true)
     render(<SystemSwitch activeId="choose" onChoose={onChoose} />)
     fireEvent.click(screen.getByRole('button', { name: /Choose what is next/ }))
     fireEvent.click(screen.getByRole('option', { name: /One thing at a time/ }))
