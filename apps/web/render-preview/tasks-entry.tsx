@@ -24,11 +24,16 @@ const base = {
   projectId: null,
   parentId: null,
 }
+/** `?long=1` swaps task 1's title for the long one #3198 is about: the row must still show all of it
+ *  at 360, where a truncated title span reports scrollWidth > clientWidth. */
+const LONG = params.get('long') === '1'
 const tasks = [
   {
     ...base,
     id: 1,
-    title: 'Finish the reading notes',
+    title: LONG
+      ? 'Finish the reading notes on chapter seven and send them to the study group'
+      : 'Finish the reading notes',
     priority: 'high',
     due: day,
     estimateMs: 5_400_000,
