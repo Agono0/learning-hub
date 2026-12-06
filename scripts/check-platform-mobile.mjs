@@ -103,7 +103,11 @@ for (const pattern of ['*.jks', '*.keystore', 'keystore.properties', '*.p12', '*
 }
 let tracked = []
 try {
-  tracked = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' })
+  tracked = execFileSync('git', ['ls-files'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  })
     .split('\n')
     .filter(Boolean)
 } catch {
