@@ -202,7 +202,7 @@ export const en: Record<string, string> = {
   'arena.progress.bestCombo': 'Best combo',
   'arena.progress.bestAccuracy': 'Best accuracy',
   'arena.progress.fastestPace': 'Fastest win pace',
-  'arena.progress.perCard': '{seconds}s per card',
+  'arena.progress.perCard': '{seconds, number, 1}s per card',
   'arena.progress.winStreak': 'Longest win streak',
   'arena.progress.streak': '{count, plural, one {Streak # day} other {Streak # days}}',
   'arena.progress.longest': 'Longest {count}',
@@ -224,7 +224,7 @@ export const en: Record<string, string> = {
   'arena.nemesis.tier.mastered': 'mastered',
   'arena.nemesis.none':
     'No card is beating you repeatedly. Cards need at least two attempts to count.',
-  'arena.nemesis.score': 'score {score} · avg {seconds}s',
+  'arena.nemesis.score': 'score {score} · avg {seconds, number, 1}s',
   'arena.nemesis.reasonMissed': 'missed {misses} of {attempts}',
   'arena.nemesis.reasonConfident':
     '{count, plural, one {# confident miss} other {# confident misses}}',
@@ -292,4 +292,12 @@ export const en: Record<string, string> = {
   'arena.copy.summary': 'Copy run summary',
   'arena.copy.copied': 'Copied',
   'arena.copy.failed': 'Copy failed',
+  'arena.share.victory': 'Review Arena practice run: Victory vs {foe}',
+  'arena.share.defeat': 'Review Arena practice run: Defeat vs {foe}',
+  'arena.share.boss': '{name} (boss)',
+  'arena.share.stats':
+    '{correct}/{rounds} correct ({percent}%) · best combo {combo} · {crits, plural, one {# crit} other {# crits}} · score {score}',
+  'arena.share.twist': 'Twist: {name}',
+  'arena.share.rank': 'Practice rank: {name}',
+  'arena.share.selfReported': 'Self-reported practice log.',
 }

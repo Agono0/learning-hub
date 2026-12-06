@@ -491,7 +491,7 @@ export default function FeynmanPage() {
         <div className="panel flex h-[45vh] flex-col">
           <div className="flex-1 space-y-3 overflow-y-auto pe-1">
             {manual && (
-              <div className="rounded-lg border border-indigo-500/40 bg-indigo-500/10 p-3 text-xs text-indigo-200">
+              <div className="rounded-lg border border-indigo-500/40 bg-indigo-500/10 p-3 text-xs text-ac-text">
                 {studentManual?.manual?.title ?? 'Teach a real 12-year-old'}:{' '}
                 {(studentManual?.manual?.steps ?? []).map((s, i) => (
                   <div key={i}>{s}</div>

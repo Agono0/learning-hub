@@ -100,6 +100,7 @@ import { en as en_cap_i18n_core } from './cap-i18n-core'
 import { en as en_cap_provenance } from './cap-provenance'
 import { en as en_cap_settings } from './cap-settings'
 import { en as en_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U'
+import { en as en_context_variability_page } from './context-variability-page'
 import { en as en_courses_index } from './courses-index'
 import { en as en_courses_learner } from './courses-learner'
 import { en as en_curriculum_mock } from './curriculum-mock'
@@ -237,6 +238,7 @@ import { en as en_l9b_tutor_attendance } from './l9b-tutor-attendance'
 import { en as en_l9c_tutor_counter } from './l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle'
 import { en as en_lms_discussion } from './lms-discussion'
+import { en as en_lms_feedback } from './lms-feedback'
 import { en as en_m1_state_messages } from './m1-state-messages'
 import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_online_hub } from './online-hub'
@@ -291,16 +293,21 @@ import { en as en_s6f_operator_console } from './s6f-operator-console'
 import { en as en_s6j_product_areas } from './s6j-product-areas'
 import { en as en_s6l_billing_snapshot } from './s6l-billing-snapshot'
 import { en as en_s6m_inbox } from './s6m-inbox'
+import { en as en_sync_queue } from './sync-queue'
+import { en as en_share_recipient_pages_S52 } from './share-recipient-pages-S52'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t2_plan_sharing } from './t2-plan-sharing'
 import { en as en_t4_reachability } from './t4-reachability'
 import { en as en_t5_platform_edges } from './t5-platform-edges'
 import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
+import { en as en_tasks_panels } from './tasks-panels'
+import { en as en_tasks_plan_tomorrow } from './tasks-plan-tomorrow'
 import { en as en_tch_teaching } from './tch-teaching'
 import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
 import { en as en_u1_duration_units } from './u1-duration-units'
 import { en as en_ui_exercises } from './ui-exercises'
+import { en as en_vault_archive_S27 } from './vault-archive-S27'
 import { en as en_vault_items } from './vault-items'
 import { en as en_vlt_epoch } from './vlt-epoch'
 import { en as en_w2_diagnostics_space } from './w2-diagnostics-space'
@@ -401,6 +408,7 @@ import { ar as ar_cap_i18n_core } from './cap-i18n-core.ar'
 import { ar as ar_cap_provenance } from './cap-provenance.ar'
 import { ar as ar_cap_settings } from './cap-settings.ar'
 import { ar as ar_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U.ar'
+import { ar as ar_context_variability_page } from './context-variability-page.ar'
 import { ar as ar_courses_index } from './courses-index.ar'
 import { ar as ar_courses_learner } from './courses-learner.ar'
 import { ar as ar_curriculum_mock } from './curriculum-mock.ar'
@@ -538,6 +546,7 @@ import { ar as ar_l9b_tutor_attendance } from './l9b-tutor-attendance.ar'
 import { ar as ar_l9c_tutor_counter } from './l9c-tutor-counter.ar'
 import { ar as ar_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle.ar'
 import { ar as ar_lms_discussion } from './lms-discussion.ar'
+import { ar as ar_lms_feedback } from './lms-feedback.ar'
 import { ar as ar_m1_state_messages } from './m1-state-messages.ar'
 import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_online_hub } from './online-hub.ar'
@@ -592,16 +601,21 @@ import { ar as ar_s6f_operator_console } from './s6f-operator-console.ar'
 import { ar as ar_s6j_product_areas } from './s6j-product-areas.ar'
 import { ar as ar_s6l_billing_snapshot } from './s6l-billing-snapshot.ar'
 import { ar as ar_s6m_inbox } from './s6m-inbox.ar'
+import { ar as ar_sync_queue } from './sync-queue.ar'
+import { ar as ar_share_recipient_pages_S52 } from './share-recipient-pages-S52.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t2_plan_sharing } from './t2-plan-sharing.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
 import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
+import { ar as ar_tasks_panels } from './tasks-panels.ar'
+import { ar as ar_tasks_plan_tomorrow } from './tasks-plan-tomorrow.ar'
 import { ar as ar_tch_teaching } from './tch-teaching.ar'
 import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
 import { ar as ar_u1_duration_units } from './u1-duration-units.ar'
 import { ar as ar_ui_exercises } from './ui-exercises.ar'
+import { ar as ar_vault_archive_S27 } from './vault-archive-S27.ar'
 import { ar as ar_vault_items } from './vault-items.ar'
 import { ar as ar_vlt_epoch } from './vlt-epoch.ar'
 import { ar as ar_w2_diagnostics_space } from './w2-diagnostics-space.ar'
@@ -713,6 +727,7 @@ export const LANE_FILES: Record<
   'cap-provenance': { en: en_cap_provenance, ar: ar_cap_provenance },
   'cap-settings': { en: en_cap_settings, ar: ar_cap_settings },
   'cognitive-prefs-S6-U': { en: en_cognitive_prefs_S6_U, ar: ar_cognitive_prefs_S6_U },
+  'context-variability-page': { en: en_context_variability_page, ar: ar_context_variability_page },
   'courses-index': { en: en_courses_index, ar: ar_courses_index },
   'courses-learner': { en: en_courses_learner, ar: ar_courses_learner },
   'curriculum-mock': { en: en_curriculum_mock, ar: ar_curriculum_mock },
@@ -850,6 +865,7 @@ export const LANE_FILES: Record<
   'l9c-tutor-counter': { en: en_l9c_tutor_counter, ar: ar_l9c_tutor_counter },
   'l9d-tutor-lifecycle': { en: en_l9d_tutor_lifecycle, ar: ar_l9d_tutor_lifecycle },
   'lms-discussion': { en: en_lms_discussion, ar: ar_lms_discussion },
+  'lms-feedback': { en: en_lms_feedback, ar: ar_lms_feedback },
   'm1-state-messages': { en: en_m1_state_messages, ar: ar_m1_state_messages },
   'onboarding-tips-S6-G': { en: en_onboarding_tips_S6_G, ar: ar_onboarding_tips_S6_G },
   'online-hub': { en: en_online_hub, ar: ar_online_hub },
@@ -904,16 +920,24 @@ export const LANE_FILES: Record<
   's6j-product-areas': { en: en_s6j_product_areas, ar: ar_s6j_product_areas },
   's6l-billing-snapshot': { en: en_s6l_billing_snapshot, ar: ar_s6l_billing_snapshot },
   's6m-inbox': { en: en_s6m_inbox, ar: ar_s6m_inbox },
+  'sync-queue': { en: en_sync_queue, ar: ar_sync_queue },
+  'share-recipient-pages-S52': {
+    en: en_share_recipient_pages_S52,
+    ar: ar_share_recipient_pages_S52,
+  },
   't1-study-sync': { en: en_t1_study_sync, ar: ar_t1_study_sync },
   't2-plan-sharing': { en: en_t2_plan_sharing, ar: ar_t2_plan_sharing },
   't4-reachability': { en: en_t4_reachability, ar: ar_t4_reachability },
   't5-platform-edges': { en: en_t5_platform_edges, ar: ar_t5_platform_edges },
   't7-ambient-resurface': { en: en_t7_ambient_resurface, ar: ar_t7_ambient_resurface },
+  'tasks-panels': { en: en_tasks_panels, ar: ar_tasks_panels },
+  'tasks-plan-tomorrow': { en: en_tasks_plan_tomorrow, ar: ar_tasks_plan_tomorrow },
   'tch-teaching': { en: en_tch_teaching, ar: ar_tch_teaching },
   'transport-panel': { en: en_transport_panel, ar: ar_transport_panel },
   'tutor-page': { en: en_tutor_page, ar: ar_tutor_page },
   'u1-duration-units': { en: en_u1_duration_units, ar: ar_u1_duration_units },
   'ui-exercises': { en: en_ui_exercises, ar: ar_ui_exercises },
+  'vault-archive-S27': { en: en_vault_archive_S27, ar: ar_vault_archive_S27 },
   'vault-items': { en: en_vault_items, ar: ar_vault_items },
   'vlt-epoch': { en: en_vlt_epoch, ar: ar_vlt_epoch },
   'w2-diagnostics-space': { en: en_w2_diagnostics_space, ar: ar_w2_diagnostics_space },

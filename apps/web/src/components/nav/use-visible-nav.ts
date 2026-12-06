@@ -11,9 +11,12 @@
  */
 import { useMemo } from 'react'
 import { navForViewer, type NavGroup } from '../nav'
-import { useConsoleWorkspace } from '@/lib/console-workspace'
+import { useConsoleWorkspace, useViewerPowers } from '@/lib/console-workspace'
 
 export function useVisibleNav(): NavGroup[] {
   const { workspaceId } = useConsoleWorkspace()
-  return useMemo(() => navForViewer(workspaceId !== null), [workspaceId])
+  // The powers the person's seat holds, from the one overview the routes answer from: the nav does
+  // not re-derive a role, it reads the same answer the screen's own gate reads.
+  const held = useViewerPowers(workspaceId)
+  return useMemo(() => navForViewer(workspaceId !== null, held), [workspaceId, held])
 }

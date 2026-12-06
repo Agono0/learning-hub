@@ -32,13 +32,13 @@ const postSchema = z.object({
 // id is the scope. The route used to refuse every member session with 403 not_owner before the
 // repo, which already filters by userId, was ever reached.
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const principal = requirePrincipal(req, { allowMember: true, workspaceId })
   return Response.json(bookmarksRepo.listBookmarks({ workspaceId, userId: principal.actorId }))
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const principal = requirePrincipal(req, { allowMember: true, workspaceId })
   const body = await readJson(req, postSchema)
   const result = bookmarksRepo.addBookmark({ workspaceId, userId: principal.actorId }, body)

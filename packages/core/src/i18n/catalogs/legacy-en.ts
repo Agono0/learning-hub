@@ -207,6 +207,9 @@ export const LEGACY_EN: Record<string, string> = {
 
   // Ambient + audio settings labels
   'settings.ambient.onlineScenes.label': 'Online scenes',
+  'settings.dashboard.system.label': 'Way of seeing today',
+  'settings.dashboard.system.description':
+    'How the home page presents your day. Each way keeps its own arrangement.',
   'settings.ambient.onlineScenes.description':
     'Allow video backgrounds. The video host receives your IP address while a video plays.',
   'settings.ambient.backgroundAudio.label': 'Keep audio playing in background',
@@ -1324,6 +1327,8 @@ export const LEGACY_EN: Record<string, string> = {
   'editor.render.callout.question': 'Question',
   'editor.render.callout.quote': 'Quote',
   'editor.render.callout.success': 'Success',
+  'editor.render.callout.collapse': 'Collapse callout',
+  'editor.render.callout.expand': 'Expand callout',
   'editor.render.math.ariaLabel': 'Equation',
   'editor.render.math.error': 'Could not render this equation.',
   'editor.render.footnote.label': 'Footnote {label}',

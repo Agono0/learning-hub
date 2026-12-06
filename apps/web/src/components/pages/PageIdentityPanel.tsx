@@ -53,7 +53,7 @@ export interface IdentityViewProps {
   headerDate?: string | null
   onSaveFooter?: (footer: string | null) => void
   onSaveHeaderDate?: (day: string | null) => void
-  locale?: string
+  locale: string
   saved?: string | null
   error?: string | null
   t?: Translate
@@ -68,7 +68,7 @@ export function IdentityView({
   headerDate = null,
   onSaveFooter,
   onSaveHeaderDate,
-  locale = 'en',
+  locale,
   saved = null,
   error = null,
   t = t0,
@@ -263,7 +263,7 @@ export function PageIdentityPanel({
     footer?: string | null
     headerDate?: string | null
   }) => void
-  locale?: string
+  locale: string
   t?: Translate
 }) {
   const translate = t ?? t0

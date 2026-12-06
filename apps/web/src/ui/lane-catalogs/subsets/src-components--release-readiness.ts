@@ -35,7 +35,7 @@ registerLaneCatalogs({
     "release.selfUpdateOff": "The in-app updater is off for this channel; the store delivers updates.",
     "release.selfUpdateOn": "The in-app updater is on for this channel.",
     "release.stages": "Rollout stages (percent, comma separated)",
-    "release.stagesHint": "Each stage must be larger than the one before and the last must be 100.",
+    "release.stagesHint": "Each stage must be larger than the one before and the last must be {max}.",
     "release.storeBlocked": "Blocked: these items have no evidence yet",
     "release.storeEvidence": "Evidence (a path, a link or a log line)",
     "release.storeHeading": "Store submission",

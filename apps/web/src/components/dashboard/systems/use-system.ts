@@ -3,10 +3,10 @@
 /**
  * The chosen way of seeing Today.
  *
- * It lives in the settings registry as `dashboard.system` (scope account), so web and the native
- * shells read the same value through the same hook, and a settings export carries it. Account-scope
- * values are device-local until the settings sync API lands (see settings-store.ts), so this is one
- * code path everywhere with the same known sync gap as every other account setting, not a new one.
+ * It lives in the settings registry as `dashboard.system` (scope account). The write goes through
+ * `writeStoredSetting`, which stores it on this device and queues it for `/api/settings/sync`, so
+ * the choice follows the member's account to their other devices. `choose` reports whether the
+ * write was kept, so the chooser can say so when it was not (an unknown id, or storage is blocked).
  */
 import { useCallback } from 'react'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
@@ -15,12 +15,13 @@ import type { DashboardSystem } from './types'
 
 export function useDashboardSystem(): {
   system: DashboardSystem
-  choose: (id: string) => void
+  choose: (id: string) => boolean
 } {
   const stored = useStoredSetting<string>('dashboard.system')
   const id = isSystemId(stored) ? stored : DEFAULT_SYSTEM_ID
-  const choose = useCallback((next: string) => {
-    if (isSystemId(next)) writeStoredSetting('dashboard.system', next)
+  const choose = useCallback((next: string): boolean => {
+    if (!isSystemId(next)) return false
+    return writeStoredSetting('dashboard.system', next)
   }, [])
   return { system: systemById(id), choose }
 }

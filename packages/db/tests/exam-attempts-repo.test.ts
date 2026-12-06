@@ -73,7 +73,10 @@ describe('exam attempts', () => {
     expect(v.attempts).toHaveLength(3)
     expect(v.attempts.map((a) => a.label)).toEqual(['latest', 'best', null])
     expect(v.passMark).toBe(0.8)
-    expect(v.limitNotice).toContain(en('l9.exam.limit.none'))
+    // The limit is stated by the panel from these numbers and the l9.exam.limit.* catalog keys, so
+    // the view carries no English sentence of its own (LMS-224, issue 3831).
+    expect(v.policy).toEqual({ cooldownMinutes: null, maxAttempts: null })
+    expect(v).not.toHaveProperty('limitNotice')
     expect(v.retake.allowed).toBe(true)
   })
 
@@ -93,7 +96,8 @@ describe('exam attempts', () => {
     repo.setRetakeRules(courseId, { cooldownMinutes: null, maxAttempts: 3 }, 'o', T0, db)
     const limited = repo.getExamAttempts(courseId, T0 + 3 * DAY, db)!
     expect(limited.retake).toMatchObject({ allowed: false, reason: 'limit' })
-    expect(limited.limitNotice).toBe('You have 3 attempts for this exam.')
+    expect(limited.policy.maxAttempts).toBe(3)
+    expect(limited).not.toHaveProperty('limitNotice')
   })
 
   it('refuses a bad rule and an unknown course', () => {

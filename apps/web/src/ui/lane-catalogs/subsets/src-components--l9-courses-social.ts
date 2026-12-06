@@ -304,7 +304,7 @@ registerLaneCatalogs({
     "l9.del.confirmYes": "Yes, delete",
     "l9.del.content": "Content to delete (courses / units / lessons / cards)",
     "l9.del.delete": "Delete this course",
-    "l9.del.deleted": "Course deleted. Enrolments: 0; certificates: 0; submissions: 0; exam attempts: 0.",
+    "l9.del.deleted": "Course deleted. Enrolments: {enrolments}; certificates: {certificates}; submissions: {submissions}; exam attempts: {attempts}.",
     "l9.del.exams": "exam attempts",
     "l9.del.intro": "Only a course with no enrolled learners or learning records can be deleted. Certificates, submissions and exam attempts must be kept.",
     "l9.del.learners": "enrolments",

@@ -22,6 +22,7 @@ import {
   serializeBlock,
 } from '@learning-hub/core/blocks/index'
 import { newItemId } from '@learning-hub/core/vault/ids'
+import { assertScopeHeld, scopeHeld } from './scope-guard'
 import {
   PageError,
   createPage,
@@ -615,12 +616,24 @@ export function importStoredVault(
           now,
         )
         pages = change.pages
-        for (const p of change.changed)
+        for (const p of change.changed) {
+          assertScopeHeld(handle, {
+            table: workspacePages,
+            tableName: 'workspace_pages',
+            key: eq(workspacePages.id, p.id),
+            column: workspacePages.workspaceId,
+            expected: p.workspaceId,
+          })
           handle
             .insert(workspacePages)
             .values(p)
-            .onConflictDoUpdate({ target: workspacePages.id, set: p })
+            .onConflictDoUpdate({
+              target: workspacePages.id,
+              set: p,
+              setWhere: scopeHeld(workspacePages.workspaceId, p.workspaceId),
+            })
             .run()
+        }
         // Keep the old body as a page history version, so an overwrite can be reverted.
         const previous = readPageBlocks(planned.id, handle)
         const nextBlocks = writeBody(handle, planned.id, planned.markdown, now)
@@ -806,10 +819,21 @@ export function undoStoredVaultImport(
       const change = trashPage(pages, root.id, workspaceId, now)
       pages = change.pages
       for (const p of change.changed) {
+        assertScopeHeld(handle, {
+          table: workspacePages,
+          tableName: 'workspace_pages',
+          key: eq(workspacePages.id, p.id),
+          column: workspacePages.workspaceId,
+          expected: p.workspaceId,
+        })
         handle
           .insert(workspacePages)
           .values(p)
-          .onConflictDoUpdate({ target: workspacePages.id, set: p })
+          .onConflictDoUpdate({
+            target: workspacePages.id,
+            set: p,
+            setWhere: scopeHeld(workspacePages.workspaceId, p.workspaceId),
+          })
           .run()
         trashed += 1
       }

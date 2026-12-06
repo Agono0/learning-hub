@@ -965,7 +965,7 @@ export function WorkedExampleStudio({
                       {/* Faded Completion Interactive Mode (Active Step) */}
                       {status.isOmitted && isCurrent && !isCompleted ? (
                         <div className="flex flex-col gap-4">
-                          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-status-warning-text">
                             <strong>Scaffolded Task:</strong> Complete this derivation step using
                             the governing principle (<em>{step.governingPrinciple}</em>).
                           </div>
