@@ -5,6 +5,7 @@
  */
 import { z } from 'zod'
 import {
+  announceRetirement,
   cancelNoticesFor,
   courseLanguage,
   courseState,
@@ -189,7 +190,15 @@ export const POST = withRoute(async (req: Request) => {
         note: body.note,
         by: body.by,
       })
-      return res.ok ? Response.json({ ...res, ok: true }) : fail(res)
+      if (!res.ok) return fail(res)
+      // LMS-195: the learners hear about it where they hear everything else about the course. The
+      // notice is built from this retirement, and a course nobody is enrolled in sends nothing.
+      const notice = announceRetirement(body.courseId, body.by)
+      return Response.json({
+        ...res,
+        ok: true,
+        notice: notice.ok ? { announced: notice.announcement !== null } : { announced: false },
+      })
     }
     case 'unretire': {
       const res = unretireCourse(body.courseId, undefined, body.by)

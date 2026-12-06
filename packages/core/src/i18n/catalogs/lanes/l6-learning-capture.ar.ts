@@ -912,6 +912,7 @@ export const ar: Record<string, string> = {
   'l6.rpage.surveyHeading': 'عنوان المسح',
   'l6.rpage.guidingQuestion': 'كيف أو لماذا يعمل «{heading}»، وما خلاصته الأساسية؟',
   'l6.rpage.addQuestion': 'أضف سؤالًا',
+  'l6.rpage.untitledNote': 'ملاحظة بلا عنوان',
   'l6.rpage.noQuestions': 'لا أسئلة موجِّهة بعد — أضف سؤالًا أعلاه أو استخدم «{add}» على {heading}',
   'l6.rpage.cancel': 'إلغاء',
   'l6.rpage.answerQuestions': 'أجب عن أسئلتك الموجِّهة أثناء القراءة:',

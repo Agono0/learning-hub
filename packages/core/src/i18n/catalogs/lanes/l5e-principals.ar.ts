@@ -13,6 +13,8 @@ export const ar: Record<string, string> = {
   'principal.email.label': 'البريد الإلكتروني',
   'principal.email.help': 'تغييره يحفظ سجلك. العنوان الجديد يبدأ غير موثّق.',
   'principal.email.save': 'حفظ البريد',
+  'principal.workspace.failed':
+    'تعذّر العثور على مساحة عملك، لذلك لا يمكن حفظ التغييرات بعد. أعد تحميل الصفحة للمحاولة مرة أخرى.',
   'principal.email.unverified': 'غير موثّق',
   'principal.save.failed': 'لم يُحفظ هذا التغيير. رفضه الخادم ولم يتغيّر شيء.',
   'principal.state.pending': 'بانتظار القبول',

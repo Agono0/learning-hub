@@ -1384,6 +1384,36 @@ export const en: Record<string, string> = {
   'l9.ann.err.noRecipients': 'Nobody is enrolled, so nothing was sent.',
   'l9.ann.err.staff': 'Only course staff can post announcements.',
   'l9.ann.err.generic': 'Could not complete that. Try again in a moment.',
+  'l9.ann.withdrawnLine': 'This announcement was withdrawn.',
+  'l9.ann.notRecalled': 'A notification that was already delivered cannot be taken back.',
+  'l9.ann.err.windowClosed':
+    'The 24 hour withdrawal window has passed. Ask support to withdraw it.',
+  'l9.ann.err.badCorrection': 'A correction must point at an announcement in this course.',
+  'l9.ann.important': 'Mark as important',
+  'l9.ann.importantBadge': 'Important',
+  'l9.ann.generated': 'Generated from a change to the course.',
+  'l9.ann.corrects': 'This corrects an earlier announcement.',
+  'l9.ann.warn.email':
+    'This message contains an email address. Check that it should be shared with everyone enrolled.',
+  'l9.ann.warn.phone':
+    'This message contains a phone number. Check that it should be shared with everyone enrolled.',
+  'l9.ann.supportRoute':
+    'A safeguarding concern does not go in an announcement. Use the support page.',
+  'l9.ann.textOnly':
+    'Announcements carry text only and go to everyone enrolled. To share a file, add it to the course content.',
+  'l9.ann.resend': 'Send again',
+  'l9.ann.resent': 'Sent again. This is counted as a separate send.',
+  'l9.ann.level.label': 'Notifications for this course',
+  'l9.ann.level.all': 'All announcements',
+  'l9.ann.level.important': 'Important only',
+  'l9.ann.level.none': 'None',
+  'l9.ann.level.saved': 'Saved. It applies from the next announcement.',
+  'l9.ann.level.exception':
+    'Even at none, you are told when a change to the course changes what you were promised. Announcements always stay on this page.',
+  'l9.ann.delivery': 'Delivery',
+  'l9.ann.delivery.counts':
+    'Delivery: {sent} sent, {held} held, {inApp} in the app only, {suppressed} not sent. This counts deliveries, not readers.',
+  'l9.ann.recipientsAtPost': 'Reached {count} learners when posted. Taken before any withdrawal.',
   'l9.exam.title': 'Exam attempts',
   'l9.exam.loading': 'Loading attempts',
   'l9.exam.loadError': 'Could not load the attempts. Try again in a moment.',

@@ -836,6 +836,7 @@ export const en: Record<string, string> = {
 
   // Reading shelf, reader tools and highlight panels (slice S15): the copy those surfaces used to type in English.
   'l6.rpage.title': 'Library',
+  'l6.rpage.untitledNote': 'Untitled note',
   'l6.rpage.subtitle':
     'PDF, EPUB, Web Articles, YouTube transcripts & Markdown — incremental reading or guided SQ3R.',
   'l6.rpage.dismiss': 'Dismiss',

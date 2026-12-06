@@ -76,3 +76,7 @@ Existing coverage: contract entries in `26-local-sync-device-discovery/218-api-h
 - **Sources:** `packages/core/src/feedback-studio/feedback-engine.ts` (read, lines 620 to 650), `apps/web/src/components/FeedbackStudio.tsx` (read).
 - **Baseline:** [x] `generateFeedbackFSRSCards` in `feedback-engine.ts`.
 - **Arabic and RTL:** Card text is English.
+
+### FBS-104 CLOSED: whole-word checks and Arabic cues (Dec 5)
+
+Rules 3, 4 and 8 of FBS-101 no longer hold as written. Every lexicon cue, risk phrase and audit check (informational words, specific references, verification prompts, direct answers) matches whole words with letter and digit lookarounds, so "since" in "wince", "line" in "deadline" and "check" in "checkout" no longer count. Text is folded with `normalizeArabic` (marks, tatweel, alef and ya forms, Arabic-Indic digits) and an Arabic cue may wear the definite article. The lexicon gained 37 Arabic cues across the four levels, and each FIT risk and audit list has Arabic phrases. FBS-103: `buildFeedbackDeck(ids)` returns `{ cards, count, unknownIds }`, so a list of only unknown ids is visibly empty; `generateFeedbackFSRSCards` keeps its signature. Not changed: the empty-audit default of 64 and the quality index of 56 (documented defaults), and the missing FSRS stability and difficulty on feedback cards. Pinned by `packages/core/tests/feedback-studio-arabic-boundaries.test.ts`. The studio UI text is still English literals; moving it into lane catalogs is not part of this change.

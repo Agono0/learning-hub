@@ -17,7 +17,14 @@ import {
   type PublicField,
   type UploadItem,
 } from '../src/lib/form-fill'
-import { abuseTotals, describeDiff, publicLink, storageLine } from '../src/lib/form-owner'
+import {
+  abuseActionKey,
+  abuseKindKey,
+  abuseTotals,
+  describeDiff,
+  publicLink,
+  storageLine,
+} from '../src/lib/form-owner'
 
 const field = (over: Partial<PublicField>): PublicField => ({
   id: 'f',
@@ -150,5 +157,13 @@ describe('owner tools wording', () => {
     )
     expect(storageLine(5, 0)).toContain('\u20660%\u2069')
     expect(publicLink('https://x.test', 'a b')).toBe('https://x.test/f?l=a%20b')
+  })
+
+  it('keys every refusal kind and owner action, and never hands back a raw code', () => {
+    expect(abuseKindKey('honeypot')).toBe('l7.forms.abuse.kind.honeypot')
+    expect(abuseKindKey('rate_limited')).toBe('l7.forms.abuse.kind.rate_limited')
+    expect(abuseKindKey('constructor')).toBe('l7.forms.abuse.kind.other')
+    expect(abuseActionKey('form.burst.purged')).toBe('l7.forms.abuse.action.form.burst.purged')
+    expect(abuseActionKey('archive_burst')).toBe('l7.forms.abuse.action.other')
   })
 })
