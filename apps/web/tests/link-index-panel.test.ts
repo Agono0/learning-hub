@@ -2,6 +2,7 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { LinkIndexPanelView } from '@/components/pages/LinkIndexPanel'
+import { QUARANTINE_DAYS } from '@learning-hub/core/link-index/recovery'
 import { copy } from './support/copy'
 
 const render = (over: { rebuildLine?: string | null; busy?: boolean } = {}) =>
@@ -177,6 +178,7 @@ describe('quarantined rows (KNW-244)', () => {
         },
       }),
     )
-    expect(html).toContain(copy('diagnostics.quarantine', { count: 2 }))
+    // The component fills both params: the count it quarantined and the retention it promises.
+    expect(html).toContain(copy('diagnostics.quarantine', { count: 2, days: QUARANTINE_DAYS }))
   })
 })
