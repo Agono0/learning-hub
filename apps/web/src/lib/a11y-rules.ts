@@ -158,11 +158,16 @@ export const A11Y_RULES: readonly A11yRule[] = [
       'Error text that appears after an action (red text showing an error, failure or message value) sits in an element with role="alert" or aria-live, or inside one, so a screen reader hears it.',
     check: (s) =>
       ['p', 'div', 'span', 'li']
-        .flatMap((tag) => tagBlocks(s, tag))
+        .flatMap((tag) => tagBlocks(s, tag).map((b) => ({ ...b, tag })))
         .filter((b) => {
           if (!/text-(red|rose|danger)|border-rose|bg-rose|bg-red/.test(b.text)) return false
           if (/\brole\s*=|aria-live|aria-atomic|\{\.\.\./.test(b.text)) return false
-          const after = s.slice(b.index + b.text.length, b.index + b.text.length + 160)
+          // Self-closing decoration has no error content. Never borrow an error
+          // variable from a sibling or from beyond this element's closing tag.
+          if (/\/\s*>$/.test(b.text)) return false
+          const start = b.index + b.text.length
+          const end = s.indexOf(`</${b.tag}>`, start)
+          const after = s.slice(start, end < 0 ? start : Math.min(end, start + 160))
           if (!/\{[^}]*(error|err\b|message|fail)/i.test(after)) return false
           // Already inside a live region opened shortly above.
           return !/role=["'](alert|status)["']|aria-live/.test(
@@ -219,6 +224,4 @@ export const KNOWN_EXCEPTIONS: readonly KnownException[] = []
 export const BASELINE: Readonly<Record<string, Readonly<Record<string, number>>>> = {
   'src/components/designer/EntityPicker.tsx': { 'click-needs-keyboard': 1 },
   'src/components/designer/SettingsSearch.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/pages/designer/SelectableBlock.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/template-studio/TemplateEditor.tsx': { 'click-needs-keyboard': 1 },
 }
