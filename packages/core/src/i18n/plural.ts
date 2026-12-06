@@ -152,21 +152,53 @@ export type WriteNumber = (n: number) => string
  */
 const UNIT_AFTER = /^([%\u066a])/
 
-/** The slot with its percent sign, when this one starts that run, and the text left after the sign. */
-function unitRun(
+/**
+ * The text between two slots that makes them one figure: a ratio slash or a range dash, with the
+ * whitespace a catalog may put around it. `{done}/{total}` and `{from}-{to}` read as one figure;
+ * anything else between two slots is prose and stays two runs.
+ */
+const JOINED_SLOTS = /^(\s*)([/\u2013-])(\s*)$/
+
+/**
+ * A run that is one figure, starting at `pieces[index]`: a number with its percent sign (`{a}%`),
+ * or a ratio or range between two numbers (`{a}/{b}`, `{a}-{b}`). Isolating the parts separately is
+ * what lets a right-to-left line draw `3/12` as `12/3` and put a percent sign on the far side of its
+ * digits. `lead` and `tail` are what is left of the text piece either side of the run, and `skip`
+ * is how many pieces the run took.
+ */
+function joinedRun(
   pieces: Piece[],
   index: number,
   params: Record<string, string | number>,
   writeSlot: (value: string | number) => string,
-): { body: string; tail: string } | undefined {
+): { lead: string; body: string; tail: string; skip: number } | undefined {
   const first = pieces[index]
   const between = pieces[index + 1]
   if (first?.kind !== 'arg' || between?.kind !== 'text') return undefined
   const value = params[first.name]
   if (typeof value !== 'number') return undefined
+  const ratio = JOINED_SLOTS.exec(between.text)
+  if (ratio) {
+    const second = pieces[index + 2]
+    const other = second?.kind === 'arg' ? params[second.name] : undefined
+    // Both halves must be numbers: two words either side of a dash are two runs in any direction,
+    // and one isolate around both would reorder them.
+    if (typeof other !== 'number') return undefined
+    return {
+      lead: ratio[1] ?? '',
+      body: `${writeSlot(value)}${ratio[2]}${writeSlot(other)}`,
+      tail: ratio[3] ?? '',
+      skip: 2,
+    }
+  }
   const unit = UNIT_AFTER.exec(between.text)
   if (!unit) return undefined
-  return { body: `${writeSlot(value)}${unit[1]}`, tail: between.text.slice(unit[1]!.length) }
+  return {
+    lead: '',
+    body: `${writeSlot(value)}${unit[1]}`,
+    tail: between.text.slice(unit[1]!.length),
+    skip: 1,
+  }
 }
 
 function render(
@@ -203,15 +235,16 @@ function render(
                 : iso(write ? write(counted) : formatNumber(counted, locale, undefined, numerals))
             })
     } else if (piece.kind === 'arg') {
-      // A percent sign is part of the number it follows. Isolating the number alone leaves the sign
-      // outside the isolate, where it is a neutral mark beside one and an Arabic line can draw it on
-      // the far side of the digits. Only at the message level: inside a plural case the text piece
-      // belongs to the counted-number substitution, which owns its own `#`.
-      const unit =
-        counted === undefined ? unitRun(pieces, index, params, write ?? String) : undefined
-      if (unit) {
-        out += iso(unit.body) + unit.tail
-        index += 1
+      // A run is one figure: a number with its percent sign, or a ratio or range between two
+      // numbers. Isolating the parts separately leaves neutral marks beside isolates, and in a
+      // right-to-left sentence the bidi algorithm then draws them in the opposite order - 3/12 as
+      // 12/3, a percent sign on the far side of its digits. Only at the message level: inside a
+      // plural case the text piece belongs to the counted-number substitution, which owns its `#`.
+      const run =
+        counted === undefined ? joinedRun(pieces, index, params, write ?? String) : undefined
+      if (run) {
+        out += run.lead + iso(run.body) + run.tail
+        index += run.skip
         continue
       }
       const value = params[piece.name]

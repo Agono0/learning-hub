@@ -25,6 +25,10 @@ const catalogs = {
     'plural.cards': '{count, plural, one {# card} other {# cards}}',
     'percent.plural':
       '{percent}% of the trial ({covered} of {total, plural, one {# week} other {# weeks}})',
+    'ratio.plural': '{done}/{total} · {total, plural, one {chapter} other {chapters}} read',
+    'range.plural': '{from}-{to} in {to, plural, one {week} other {weeks}}',
+    'names.dash': '{left} - {right} · {n, plural, one {one note} other {# notes}}',
+    'of.plural': '{done} of {total, plural, one {# chapter} other {# chapters}} opened',
   },
   ar: {
     'cards.left': 'بقي {count} بطاقة في {deck}',
@@ -34,6 +38,14 @@ const catalogs = {
       '{count, plural, zero {لا بطاقات} one {# بطاقة} two {# بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
     'percent.plural':
       '{percent}% من التجربة ({covered} من {total, plural, zero {# أسابيع} one {# أسبوع} two {# أسبوعان} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}})',
+    'ratio.plural':
+      '{done}/{total} · {total, plural, zero {لا فصول} one {فصل واحد} two {فصلان} few {فصول} many {فصلًا} other {فصل}}',
+    'range.plural':
+      '{from}-{to} في {to, plural, zero {أسابيع} one {أسبوع} two {أسبوعان} few {أسابيع} many {أسبوعًا} other {أسبوع}}',
+    'names.dash':
+      '{left} - {right} · {n, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتان} few {ملاحظات} many {ملاحظة} other {ملاحظة}}',
+    'of.plural':
+      '{done} من {total, plural, zero {# فصول} one {# فصل} two {# فصلان} few {# فصول} many {# فصلًا} other {# فصل}}',
   },
 }
 
@@ -72,6 +84,36 @@ describe('bidi isolation of interpolated values', () => {
     const out = ar.t('percent.plural', { percent: 50, covered: 3, total: 8 })
     expect(out).toContain(`${FSI}50%${PDI}`)
     expect(out).toContain(`${FSI}3${PDI}`)
+  })
+
+  it('isolates a ratio in a plural message as one run, so the numbers cannot swap sides', () => {
+    // The slash sits between the two slots in the catalog message, so isolating each slot left two
+    // neutral objects either side of it and an Arabic line drew 3/12 as 12/3 (#4785). A template
+    // without a plural block already folds the pair (isolateNumberRuns); this is the plural path.
+    const out = ar.t('ratio.plural', { done: 3, total: 12 })
+    expect(out).toContain(`${FSI}3/12${PDI}`)
+    expect(out).not.toContain(`${FSI}3${PDI}`)
+  })
+
+  it('isolates a range the same way, because a dash between two numbers is one figure', () => {
+    expect(ar.t('range.plural', { from: 3, to: 12 })).toContain(`${FSI}3-12${PDI}`)
+  })
+
+  it('leaves two words either side of a dash as two runs', () => {
+    const out = ar.t('names.dash', { left: 'سميرة', right: 'بشير', n: 2 })
+    expect(out).toContain(`${FSI}سميرة${PDI}`)
+    expect(out).toContain(`${FSI}بشير${PDI}`)
+  })
+
+  it('leaves the "X of Y" form as two runs, which reads correctly in Arabic', () => {
+    const out = ar.t('of.plural', { done: 3, total: 12 })
+    expect(out).toContain(`${FSI}3${PDI}`)
+    expect(out).toContain(`${FSI}12${PDI}`)
+  })
+
+  it('writes an English ratio and range exactly as written', () => {
+    expect(en.t('ratio.plural', { done: 3, total: 12 })).toBe('3/12 · chapters read')
+    expect(en.t('range.plural', { from: 3, to: 12 })).toBe('3-12 in weeks')
   })
 
   it('leaves an English sentence exactly as written', () => {
