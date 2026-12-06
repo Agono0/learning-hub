@@ -76,7 +76,6 @@ const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/
 const TEST_DIRS = new Set(['tests', '__tests__'])
 const MANIFEST = /-lanes\.ts$/
 
-
 function* walk(dir) {
   let entries
   try {
@@ -183,18 +182,18 @@ for (const file of files) {
   const text = readFileSync(file, 'utf8')
   if (!text.includes('t(')) continue
   for (const key of calledSurfaceKeys(text)) {
-      if (!KEY.test(key) || !allLaneKeys.has(key)) continue
-      checked++
-      if (!dir) {
-        // A directory that paints a lane key and holds no manifest: nothing loads that lane for it.
-        if (!eager.has(key) && !legacy.has(key)) add('orphan', file, key, keyToLanes(key).join(','))
-        continue
-      }
-      const own = new Set(
-        surfaces.get(dir).lanes.flatMap((l) => Object.keys(LANE_FILES[l]?.en ?? {})),
-      )
-      if (own.has(key) || eager.has(key) || legacy.has(key)) continue
-      add('uncovered', file, key, keyToLanes(key).join(','))
+    if (!KEY.test(key) || !allLaneKeys.has(key)) continue
+    checked++
+    if (!dir) {
+      // A directory that paints a lane key and holds no manifest: nothing loads that lane for it.
+      if (!eager.has(key) && !legacy.has(key)) add('orphan', file, key, keyToLanes(key).join(','))
+      continue
+    }
+    const own = new Set(
+      surfaces.get(dir).lanes.flatMap((l) => Object.keys(LANE_FILES[l]?.en ?? {})),
+    )
+    if (own.has(key) || eager.has(key) || legacy.has(key)) continue
+    add('uncovered', file, key, keyToLanes(key).join(','))
   }
 }
 

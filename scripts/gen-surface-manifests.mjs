@@ -9,12 +9,12 @@
  * (apps/web/tests/surface-lane-manifests.test.ts, "is derived from its files"). This script is the
  * write half of that assertion; the test stays the gate.
  *
- * The derivation is the test's own, so the two cannot disagree: scan every `.ts`/`.tsx` under
+ * Scan every `.ts`/`.tsx` under
  * `apps/web/src` and `apps/web/app` (minus the skips below) for key-shaped string literals
- * (dotted identifiers, including camelCase), keep the ones a lane or the legacy catalog defines, map them to
+ * (dotted identifiers, including camelCase), keep the ones a lane or the legacy catalog defines,
+ * map them to
  * their lanes through LANE_FILES, drop the eager lanes the shell always loads, sort. A key built at
- * runtime (`t(keyFor(x))`) is invisible to this scan; a lane whose
- * keys are all invisible can never be derived, and registering it stays the surface's
+ * runtime (`t(keyFor(x))`) is invisible to this scan; a lane whose keys are all invisible can never be derived, and registering it stays the surface's
  * `*-lane-catalogs.ts`'s own business, named in the test's CATALOGS_EXTRAS list.
  *
  * Run with tsx, because the lane data lives in TypeScript sources:
@@ -28,7 +28,11 @@ import { fileURLToPath } from 'node:url'
 import * as prettier from 'prettier'
 import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
 import { LEGACY_EN } from '../packages/core/src/i18n/catalogs/legacy-en.ts'
-import { SURFACE_KEY as KEY, calledSurfaceKeys, deriveSurfaceLanes } from './lib/surface-lane-keys.mjs'
+import {
+  SURFACE_KEY as KEY,
+  calledSurfaceKeys,
+  deriveSurfaceLanes,
+} from './lib/surface-lane-keys.mjs'
 import { EAGER_LANE_TAGS } from '../packages/core/src/i18n/catalogs/registry.ts'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))

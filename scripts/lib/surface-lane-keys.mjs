@@ -4,7 +4,7 @@ export const SURFACE_KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 /** Fresh patterns per scan: callers never share mutable RegExp.lastIndex state. */
 export function calledSurfaceKeys(text) {
   const calls = [/\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g, /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g]
-  return new Set(calls.flatMap((pattern) => [...text.matchAll(pattern)].map((match) => match[1])))
+  return calls.flatMap((pattern) => [...text.matchAll(pattern)].map((match) => match[1]))
 }
 
 /** Historical literal-only exclusions cannot veto a lane with a current call site. */
