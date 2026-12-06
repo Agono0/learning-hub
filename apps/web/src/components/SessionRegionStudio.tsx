@@ -24,6 +24,7 @@ import {
 } from '@/lib/session-region-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 interface RegionView {
   region: KnownRegion | null
@@ -109,7 +110,7 @@ export function SessionRegionStudio() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 p-4 sm:p-6">
       <PageHeader title={t('region.title')} subtitle={t('region.subtitle')} />
 
-      <section className="glass rounded-3xl p-4 sm:p-5" aria-label={t('region.pick.session')}>
+      <GlassPanel as="section" radius={24} className="p-4 sm:p-5" aria-label={t('region.pick.session')}>
         <label className="flex flex-col gap-2 text-sm">
           <span className="font-medium">{t('region.pick.session')}</span>
           <input
@@ -125,7 +126,7 @@ export function SessionRegionStudio() {
             {t('region.pick.sessionHint')}
           </span>
         </label>
-      </section>
+      </GlassPanel>
 
       {!sessionId.trim() ? (
         <EmptyState title={t('region.empty.title')}>
@@ -144,7 +145,7 @@ export function SessionRegionStudio() {
         <Skeleton className="h-24 w-full rounded-2xl" />
       ) : (
         <>
-          <section className="glass rounded-2xl p-3 sm:p-4">
+          <GlassPanel as="section" radius={16} className="p-3 sm:p-4">
             <div className="flex items-center gap-2">
               <MapPin className="size-4 text-black/40 dark:text-white/40" aria-hidden />
               <p className="text-sm font-medium">{t('region.current')}</p>
@@ -170,11 +171,11 @@ export function SessionRegionStudio() {
                 {t('region.currentNone')}
               </p>
             )}
-          </section>
+          </GlassPanel>
 
           {open && openLine ? (
-            <section
-              className="glass rounded-2xl border-amber-500/30 p-3 sm:p-4"
+            <GlassPanel as="section"
+              radius={16} className="border-amber-500/30 p-3 sm:p-4"
               aria-live="polite"
             >
               <div className="flex items-start gap-2">
@@ -220,10 +221,10 @@ export function SessionRegionStudio() {
                   ) : null}
                 </div>
               </div>
-            </section>
+            </GlassPanel>
           ) : null}
 
-          <section className="glass rounded-2xl p-3 sm:p-4">
+          <GlassPanel as="section" radius={16} className="p-3 sm:p-4">
             <p className="text-sm font-medium">{t('region.history')}</p>
             {view && view.challenges.length > 0 ? (
               <ul className="mt-2 flex flex-col gap-2">
@@ -260,7 +261,7 @@ export function SessionRegionStudio() {
                 {t('region.historyNone')}
               </p>
             )}
-          </section>
+          </GlassPanel>
 
           {view ? (
             <p className="text-xs text-black/45 dark:text-white/45">

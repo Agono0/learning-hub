@@ -1,0 +1,100 @@
+'use client'
+
+/**
+ * GlassPanel: the app's glass surface, now rendered by Aceternity's LiquidGlass.
+ *
+ * Why this file exists. `LiquidGlass` (components/ui/liquid-glass.tsx, copied unmodified from
+ * `npx shadcn@latest add @aceternity/liquid-glass`) is a `<div>` that paints its own surface. Every
+ * card in this app is a semantic element (`<section>`, `<article>`, `<li>`) with the card's padding,
+ * grid and text utilities on it, so swapping the element for a `<div>` would rewrite each call site's
+ * markup. This wrapper keeps the call site's element and utilities and paints the library surface as
+ * a layer behind them, which is the one composition the library's own demos use (glass behind
+ * content, content on top).
+ *
+ * It is an adapter, not a re-implementation: every optical decision (radius, rim, displacement,
+ * aberration, frost, tint, the Chromium/Safari/Firefox fallback, reduce-transparency) belongs to the
+ * library component and is passed straight through by its own prop names.
+ *
+ * Adoption is one line per call site:
+ *
+ *   before:  <section className="glass rounded-3xl p-4 sm:p-5">
+ *   after:   <GlassPanel as="section" radius={24} className="p-4 sm:p-5">
+ *
+ * `radius` is the corner radius in px, because LiquidGlass builds its displacement map from it; it is
+ * also written onto the element, so the hairline, the surface and the content clip agree. Pass the
+ * same number the old `rounded-*` class gave: 24 for `rounded-3xl`, 16 for `rounded-2xl`.
+ */
+import type { ComponentPropsWithoutRef, ElementType, ReactNode } from 'react'
+import { cn } from '@/lib/utils'
+import { LiquidGlass } from './liquid-glass'
+
+export interface GlassPanelOwnProps {
+  /** The element to render. Defaults to `div`; the glass itself is always a layer behind it. */
+  as?: ElementType
+  /** Corner radius in px. 24 matches `rounded-3xl`, 16 matches `rounded-2xl`. */
+  radius?: number
+  /**
+   * White body tint 0–1, passed to LiquidGlass. Default 0.14 rather than the library's 0.12: the
+   * pane has to sit visibly lighter than the page behind it or the edge has nothing to separate.
+   * It does not go higher than this: the tint is white, so in dark mode every point of it lifts the
+   * backdrop under light text. At 0.18 the faint body text measured 4.18:1 over the warm wash, and
+   * the answer is to lower the tint, not the text.
+   */
+  tint?: number
+  /** Rim band that bends light, in px. */
+  bevelDepth?: number
+  /** Displacement strength in px. */
+  scale?: number
+  /** Chromatic aberration spread in px. */
+  aberration?: number
+  /** Blur after refraction, in px. */
+  frost?: number
+  className?: string
+  children?: ReactNode
+}
+
+export type GlassPanelProps<T extends ElementType = 'div'> = GlassPanelOwnProps &
+  Omit<ComponentPropsWithoutRef<T>, keyof GlassPanelOwnProps>
+
+export function GlassPanel<T extends ElementType = 'div'>({
+  as,
+  radius = 24,
+  tint = 0.14,
+  bevelDepth,
+  scale,
+  aberration,
+  frost,
+  className,
+  children,
+  ...rest
+}: GlassPanelProps<T>) {
+  const Tag = (as ?? 'div') as ElementType
+  const { style, ...elementProps } = rest as { style?: React.CSSProperties }
+
+  return (
+    <Tag
+      {...elementProps}
+      className={cn('glass-panel relative isolate', className)}
+      style={{ borderRadius: radius, ...style }}
+    >
+      {/*
+       * The surface sits at z-index -1 inside the panel's own stacking context (`isolate`), which is
+       * how the app already paints shapes behind a pane: it is behind the panel's text but above the
+       * page, so `backdrop-filter` samples the page and the content stays legible. `inset: 0` is an
+       * inline style rather than a class because LiquidGlass ships `relative` in its own className and
+       * our `cn` is a plain joiner, not a conflict resolver.
+       */}
+      <LiquidGlass
+        aria-hidden
+        radius={radius}
+        tint={tint}
+        bevelDepth={bevelDepth}
+        scale={scale}
+        aberration={aberration}
+        frost={frost}
+        style={{ position: 'absolute', inset: 0, zIndex: -1 }}
+      />
+      {children}
+    </Tag>
+  )
+}

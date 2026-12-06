@@ -13,6 +13,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import type { AuditFilterState } from '@/lib/workspace-audit-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 interface Summary {
   retentionDays: number
@@ -118,8 +119,8 @@ export function AuditIntegrityPanel(props: {
         })
 
   return (
-    <section
-      className="glass space-y-4 rounded-3xl p-4 sm:p-5"
+    <GlassPanel as="section"
+      radius={24} className="space-y-4 p-4 sm:p-5"
       aria-label={t('auditTrail.integrity.heading')}
     >
       {summary.denials.count > 0 && (
@@ -194,6 +195,6 @@ export function AuditIntegrityPanel(props: {
         </div>
         {error === 'filter' && <Callout tone="danger">{t('auditTrail.filters.failed')}</Callout>}
       </div>
-    </section>
+    </GlassPanel>
   )
 }
