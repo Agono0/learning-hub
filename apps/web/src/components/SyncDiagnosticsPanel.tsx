@@ -17,6 +17,8 @@ import { apiGet } from '@/lib/transport'
 import { formatAppDateTime, formatAppTime, formatAppSize } from '@/lib/format'
 import { Skeleton } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
+import './shared-lane-catalogs'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface SyncErrorEntry {
   at: string
@@ -115,6 +117,7 @@ const STATE_TEXT: Record<SyncDiagnosticsView['status']['state'], string> = {
 }
 
 export function SyncDiagnosticsPanel() {
+  const { t } = useAppTranslator()
   const [copied, setCopied] = useState(false)
   const query = useQuery({
     queryKey: ['sync-diagnostics'],
@@ -145,7 +148,7 @@ export function SyncDiagnosticsPanel() {
   return (
     <section
       className="panel space-y-3"
-      lang="en" aria-label="Sync diagnostics"
+      aria-label={t('s40.diag.syncPanel')}
       data-testid="sync-diagnostics"
     >
       <SectionHeader title="Sync diagnostics" />

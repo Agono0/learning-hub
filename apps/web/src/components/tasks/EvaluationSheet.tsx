@@ -15,6 +15,8 @@ import { Battery, Sparkles } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, TextArea } from '@/ui'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
+import './tasks-lane-catalogs'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Impact scale (SP parity: 1 = drift, 4 = deep meaningful progress). */
 export const IMPACT_SCALE: ReadonlyArray<{ value: 1 | 2 | 3 | 4; label: string }> = [
@@ -53,6 +55,7 @@ export interface EvaluationSheetProps {
 }
 
 export function EvaluationSheet({ day, onSaved }: EvaluationSheetProps) {
+  const { t } = useAppTranslator()
   const existing = useQuery({
     queryKey: ['tasks-metrics', day],
     queryFn: () => apiGet<{ days: MetricDayRow[] }>(`/api/tasks-metrics?from=${day}&to=${day}`),
@@ -92,7 +95,7 @@ export function EvaluationSheet({ day, onSaved }: EvaluationSheetProps) {
 
       <fieldset className="space-y-1.5">
         <legend className="text-xs text-secondary">Impact</legend>
-        <div className="flex flex-wrap gap-1.5" role="radiogroup" lang="en" aria-label="Impact today">
+        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t('taskspanels.evaluation.impact')}>
           {IMPACT_SCALE.map((s) => (
             <Button
               key={s.value}

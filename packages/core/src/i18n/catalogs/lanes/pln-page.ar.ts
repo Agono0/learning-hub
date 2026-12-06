@@ -1,4 +1,5 @@
 export const ar: Record<string, string> = {
+  'pln.page.coveragePace': 'وتيرة التغطية',
   'pln.page.title': 'مخطط الدراسة',
   'pln.page.subtitle':
     '{count, plural, zero {لا حصص اليوم} one {حصة واحدة اليوم} two {حصتان اليوم} few {# حصص اليوم} many {# حصة اليوم} other {# حصة اليوم}}',
