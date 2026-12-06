@@ -31,6 +31,9 @@ export default function SitesPage() {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // The retry control bumps this counter: a retry is a new run of this read and nothing else
+    // changes, so the counter is read here rather than listed as a dependency the effect never uses.
+    void attempt
     let alive = true
     setLookup({ kind: 'loading' })
     loadActiveWorkspaceId().then(

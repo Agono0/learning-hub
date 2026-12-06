@@ -170,12 +170,15 @@ export function LearnerFeedbackPanel({ locale }: { locale?: string }) {
   }, [refresh])
   useEffect(() => {
     if (!workspaceId) return
-    void flush(queue)
+    // Both calls read the queue from storage instead of the `queue` state. The state is rewritten
+    // by every save, so depending on it would re-run this effect after each edit and flush again;
+    // storage holds the same list and is what the reconnect path already reads. `flush` is the
+    // dependency that matters, and it changes only with the workspace.
+    void flush(restoreQueue(window.localStorage.getItem(QUEUE_KEY)).queue)
     const onOnline = () => void flush(restoreQueue(window.localStorage.getItem(QUEUE_KEY)).queue)
     window.addEventListener('online', onOnline)
     return () => window.removeEventListener('online', onOnline)
-    // The queue is read fresh from storage on reconnect; mounting once with it is enough.
-  }, [workspaceId])
+  }, [workspaceId, flush])
 
   const refusalText = (reason: string) => {
     const key = reason.replace(/^feedback\./, '')
