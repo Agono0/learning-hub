@@ -3,8 +3,8 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 719,
-    "scopes": 356,
+    "refuse": 692,
+    "scopes": 383,
     "seat": 94,
     "capability": 437,
     "none": 127
@@ -3114,63 +3114,63 @@
       "POST": "refuse"
     },
     "/api/sites/[id]/assets/[assetId]": {
-      "DELETE": "refuse"
+      "DELETE": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/assets": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/databases/[databaseId]": {
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "PATCH": "scopes:requireKeyHolds",
+      "DELETE": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/languages": {
-      "GET": "refuse",
-      "PATCH": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "PATCH": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/mode": {
-      "PATCH": "refuse"
+      "PATCH": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/nav": {
-      "GET": "refuse",
-      "PATCH": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "PATCH": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/not-found": {
-      "GET": "refuse",
-      "PATCH": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "PATCH": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/pages/[pageId]/verify": {
-      "POST": "refuse",
-      "PATCH": "refuse"
+      "POST": "scopes:requireKeyHolds",
+      "PATCH": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/pages": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/publish": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/redirects": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "DELETE": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "POST": "scopes:requireKeyHolds",
+      "DELETE": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/rotate": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]": {
-      "GET": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "PATCH": "scopes:requireKeyHolds",
+      "DELETE": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/search": {
-      "GET": "refuse"
+      "GET": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/unpublish": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/sites": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/skill-graph": {
       "GET": "refuse",
