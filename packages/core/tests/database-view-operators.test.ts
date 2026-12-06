@@ -302,11 +302,11 @@ describe('date.overlaps (DBS-115)', () => {
       id: id(1),
       workspaceId: id(2),
       pageId: id(3),
-      title: 'Projects',
+      title: 'Matrix',
       titlePropertyId: id(4),
       viewId: id(5),
     })
-    s = addProperty(s, { id: id(8), name: 'Window', type: 'date' })
+    s = addProperty(s, { id: id(8), name: 'Span', type: 'date' })
     s = addRow(s, { id: id(20), pageId: id(30), title: 'Starts before' }, 1)
     s = addRow(s, { id: id(21), pageId: id(31), title: 'Inside' }, 2)
     s = addRow(s, { id: id(22), pageId: id(32), title: 'After' }, 3)
@@ -367,5 +367,96 @@ describe('date.overlaps (DBS-115)', () => {
         value2: '2026-12-03',
       }),
     ).toThrow(/ends before it starts/)
+  })
+})
+
+describe('date.overlaps modes (DBS-115 rule 1)', () => {
+  const WINDOW = { value: '2026-12-10', value2: '2026-12-12' }
+
+  // One row per relation a range can have to the window, so each mode's matrix reads as a column of
+  // this table. The window is 2026-12-10 to 2026-12-12 and both its ends are inclusive.
+  const RANGES: [string, string, string][] = [
+    ['Ends before', '2026-12-01', '2026-12-05'],
+    ['Touches the start', '2026-12-05', '2026-12-10'],
+    ['Overlaps the start', '2026-12-05', '2026-12-11'],
+    ['Starts on the first day', '2026-12-10', '2026-12-11'],
+    ['Equal to the window', '2026-12-10', '2026-12-12'],
+    ['Ends on the last day', '2026-12-11', '2026-12-12'],
+    ['Overlaps the end', '2026-12-11', '2026-12-20'],
+    ['Touches the end', '2026-12-12', '2026-12-20'],
+    ['Starts after', '2026-12-13', '2026-12-20'],
+    ['Contains the window', '2026-12-05', '2026-12-20'],
+  ]
+
+  function matrix(): DatabaseState {
+    let s = createDatabase({
+      id: id(1),
+      workspaceId: id(2),
+      pageId: id(3),
+      title: 'Matrix',
+      titlePropertyId: id(4),
+      viewId: id(5),
+    })
+    s = addProperty(s, { id: id(8), name: 'Span', type: 'date' })
+    RANGES.forEach(([title, start, end], i) => {
+      s = addRow(s, { id: id(20 + i), pageId: id(60 + i), title }, i + 1)
+      s = setCell(s, id(20 + i), id(8), { start, end, hasTime: false }, i + 20)
+    })
+    return s
+  }
+
+  const titles = (mode?: 'overlaps' | 'starts_within' | 'ends_within' | 'contains') =>
+    rowIds(matrix(), { propertyId: id(8), operator: 'date.overlaps', ...WINDOW, mode })
+
+  it('overlaps matches every range that shares a day with the window', () => {
+    expect(titles()).toEqual([
+      'Touches the start',
+      'Overlaps the start',
+      'Starts on the first day',
+      'Equal to the window',
+      'Ends on the last day',
+      'Overlaps the end',
+      'Touches the end',
+      'Contains the window',
+    ])
+    // Omitted mode is the same clause as `overlaps`, so a filter saved before the modes existed
+    // matches exactly as it did.
+    expect(titles('overlaps')).toEqual(titles())
+  })
+
+  it('starts_within matches a range whose start is inside the window, both ends inclusive', () => {
+    expect(titles('starts_within')).toEqual([
+      'Starts on the first day',
+      'Equal to the window',
+      'Ends on the last day',
+      'Overlaps the end',
+      'Touches the end',
+    ])
+  })
+
+  it('ends_within matches a range whose end is inside the window, both ends inclusive', () => {
+    expect(titles('ends_within')).toEqual([
+      'Touches the start',
+      'Overlaps the start',
+      'Starts on the first day',
+      'Equal to the window',
+      'Ends on the last day',
+    ])
+  })
+
+  it('contains matches a range that covers the whole window, the window itself included', () => {
+    expect(titles('contains')).toEqual(['Equal to the window', 'Contains the window'])
+  })
+
+  it('refuses a mode it does not know rather than matching nothing', () => {
+    const s = matrix()
+    expect(() =>
+      rowIds(s, {
+        propertyId: id(8),
+        operator: 'date.overlaps',
+        ...WINDOW,
+        mode: 'touches',
+      } as unknown as FilterCondition),
+    ).toThrow(/how the range relates to the window/)
   })
 })
