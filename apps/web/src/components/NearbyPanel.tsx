@@ -400,6 +400,7 @@ export function SyncHistorySection({ t }: { t: Translate }) {
   const [confirming, setConfirming] = useState(false)
   const [query, setQuery] = useState('')
   const [found, setFound] = useState<number | null>(null)
+  const [historyFailure, setHistoryFailure] = useState<unknown>(null)
 
   const search = useCallback(async (text: string) => {
     const trimmed = text.trim()
@@ -418,6 +419,7 @@ export function SyncHistorySection({ t }: { t: Translate }) {
   }, [])
 
   const load = useCallback(async () => {
+    setHistoryFailure(null)
     try {
       const res = await apiGet<{
         storage: { events: { count: number }; sessions: { count: number } }
@@ -429,8 +431,15 @@ export function SyncHistorySection({ t }: { t: Translate }) {
       setGaps(res.gaps ?? [])
       setAttention((res.peerHealth ?? []).filter((peer) => peer.attention !== 'none').length)
       setRecent((res.activity ?? []).reduce((sum, day) => sum + day.events + day.sessions, 0))
-    } catch {
+    } catch (err) {
+      // A failed read is its own state, and it clears what the last read left behind: the section
+      // used to return null here, which is what a device with no history storage shows, while
+      // `gaps`, `attention` and `recent` kept the previous load's values beside it.
+      setHistoryFailure(err)
       setStorage(null)
+      setGaps([])
+      setAttention(0)
+      setRecent(0)
     }
     try {
       const res = await apiGet<{ local: { totals: { tables: number; rows: number } } }>(
@@ -458,6 +467,19 @@ export function SyncHistorySection({ t }: { t: Translate }) {
       setConfirming(false)
     }
   }, [load])
+
+  if (historyFailure !== null) {
+    return (
+      <section className="flex flex-col gap-2" aria-label={t('nearby.historyStorage.title')}>
+        <h2 className="text-sm font-medium text-(--ac-text)">{t('nearby.historyStorage.title')}</h2>
+        <LocalizedLoadFailure
+          error={historyFailure}
+          what="the sync history on this device"
+          onRetry={() => void load()}
+        />
+      </section>
+    )
+  }
 
   if (!storage) return null
 
@@ -1509,9 +1531,12 @@ export function NearbyPanel({ locale }: { locale?: string }) {
       })
       setPeers(res.peers)
     } catch {
-      setFailed(true)
+      // A write that did not land is not a failed read. The list is still on screen and the pairing
+      // is still live, so saying "Nearby devices did not load" with a retry that reloads the list
+      // told the person the wrong thing and left the rename unretried.
+      setSessionNotice({ tone: 'danger', text: t('nearby.error.body') })
     }
-  }, [])
+  }, [t])
 
   const revoke = useCallback(async () => {
     if (!revoking) return
@@ -1524,11 +1549,13 @@ export function NearbyPanel({ locale }: { locale?: string }) {
       setPeers(res.peers)
       setRevoking(null)
     } catch {
-      setFailed(true)
+      // Same rule as a rename: a revoke the server never received leaves the pairing live, and the
+      // devices list is the wrong thing to tell the person to reload.
+      setSessionNotice({ tone: 'danger', text: t('nearby.error.body') })
     } finally {
       setBusy(false)
     }
-  }, [revoking])
+  }, [revoking, t])
 
   const secondsLeft = session ? formatCountdown(session.expiresAt - now) : 0
   const expired = session !== null && secondsLeft === 0
