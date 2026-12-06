@@ -354,12 +354,12 @@
     {
       "route": "courses",
       "name": "courses",
-      "sha": "e0545a5c6f622dc208955c2072796a4ddeb1a5a1",
+      "sha": "9970618ae88ca9f263b219fc0cb71610f6dce98d",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "rendered",
       "states": [
-        "Synthetic mixed-language course catalog; 360/1280 light/dark; AppShell included in inspected shell frames. Existing bare frames omit shell and do not prove shell geometry. Fixture course API data synthetic. At 360 document overflow 0px. App-shell/header icons and emoji glyph slots unproven: render environment shows tofu for valid fixture emoji. Existing content-direction inconsistency in Arabic card text remains routed to localization lane. Other starter-library card metadata surface not visually tested. Synthetic route only; API data not live."
+        "Rendered offline from the loaded harness entry apps/web/render-preview/courses-loaded-entry.tsx at this page blob; 360/1280 dark+light, all four frames inspected. Data is a fixture (two invented courses and an uninstalled starter library) shaped by CatalogCourse and the page own StarterStatusResponse: it proves the loaded layout, not what the API returns. Emoji glyph slots show tofu in this render box (no emoji font), a harness limit, not a page defect. Backend not exercised."
       ]
     },
     {
@@ -439,11 +439,13 @@
     {
       "route": "courses/course",
       "name": "courses-course",
-      "sha": "bf54be4df76fc7c423fd4889e59b7f1dfe5cf8ff",
+      "sha": "5c41bb600c48bb40644429a01d2de3bc0ae1eee7",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
-      "states": []
+      "verdict": "rendered",
+      "states": [
+        "Rendered offline from apps/web/render-preview/courses-course-seeded-entry.tsx, a load at ?id=<seeded> because the route reads its id from the query and otherwise shows No course selected; 360/1280 dark+light, all four frames inspected. The CourseOverview is a fixture (one course, two modules, five lessons); the side panels answer stubbed reads, so the mind-map area is blank and the graph and glossary panels read empty. Backend not exercised."
+      ]
     },
     {
       "route": "courses/course/progress",
@@ -495,12 +497,12 @@
     {
       "route": "courses/lesson",
       "name": "courses-lesson",
-      "sha": "5d5506c050f9a1d3e47b85884c9c9a363b0bb373",
+      "sha": "a4fcd575b3dc9ea89701d4aa20775f95bc8da84e",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": [
-        "No lesson-taking capture. Fixture renders 'No lesson selected'; do not count as course-taking coverage."
+        "Rendered offline from apps/web/render-preview/lesson-seeded-entry.tsx, a load at ?id=9003 (the seeded middle lesson); 360/1280 dark+light, all four frames inspected. The payload is what seed-harness-data.ts writes from getLessonView; apps/web/render-preview/lesson-seeded.json was regenerated because the committed copy predated courseProgress and threw on first render. Discussion read stubbed, so no questions are listed. Backend not exercised, and the progress counters come from the seed."
       ]
     },
     {

@@ -40,7 +40,7 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input.toString()
   const method = (init?.method ?? 'GET').toUpperCase()
   const path = url.split('?')[0]!
-  if (path.startsWith('/api/curriculum/lessons/')) {
+  if (path.startsWith('/api/curriculum/lessons/') && path.split('/').length === 5) {
     if (method === 'POST') return json({ ok: true, status: 'saved' })
     return json(view)
   }
@@ -56,7 +56,25 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       appeals: null,
     })
   }
-  return method === 'GET' ? json({ error: 'stub' }, 404) : json({ ok: true })
+  // An unlisted read answers with empty collections rather than a 404: the page's side panels each
+  // destructure a payload, and a 404 body makes one of them throw instead of rendering its empty
+  // state, which would take the whole page down in a shot.
+  if (method === 'GET')
+    return json({
+      ok: true,
+      items: [],
+      rows: [],
+      list: [],
+      entries: [],
+      terms: [],
+      attempts: [],
+      learners: [],
+      pending: [],
+      nodes: [],
+      edges: [],
+      announcements: [],
+    })
+  return json({ ok: true })
 }) as typeof window.fetch
 
 const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
