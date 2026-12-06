@@ -300,6 +300,9 @@ export default function AudioCommutePage() {
     const graded = inputsRef.current
     if (graded.length === 0) return
     postedRef.current = true
+    // The round POST holds the shared gate until it settles: `sentCountRef` only advances on
+    // success, so without this a pagehide during the save flushes the same cards again (#2953).
+    flushingRef.current = true
     saveSession.mutate(graded, {
       onSuccess: () => {
         sentCountRef.current = graded.length
@@ -307,6 +310,9 @@ export default function AudioCommutePage() {
       onError: () => {
         // Let the retry button post the same round again.
         postedRef.current = false
+      },
+      onSettled: () => {
+        flushingRef.current = false
       },
     })
   }, [saveSession])
@@ -417,7 +423,14 @@ export default function AudioCommutePage() {
       // A flush is in flight and carries the earlier grades. flushPartial would refuse, so send the
       // grades after it here; they are disjoint from that request, so nothing is graded twice.
       const tail = partialRoundBody(inputsRef.current, sentCountRef.current, 0, binauralMode)
-      if (tail) void apiSend('/api/audio/circadian/commute', 'POST', tail).catch(() => {})
+      if (tail) {
+        // The round is cleared below, so this POST is the tail's only carrier: give it one more
+        // attempt before the grades go with the round that was abandoned (#2953).
+        const sendTail = () => apiSend('/api/audio/circadian/commute', 'POST', tail)
+        void sendTail().catch(() => {
+          void sendTail().catch(() => {})
+        })
+      }
     } else {
       flushPartial()
     }
