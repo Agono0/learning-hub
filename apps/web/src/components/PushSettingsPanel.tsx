@@ -32,6 +32,8 @@ export function PushSettingsPanel() {
   React.useEffect(() => {
     let live = true
     setSubscribedError(null)
+    // A retry discards the previous answer while the browser subscription is checked again.
+    if (subscribedAttempt > 0) setSubscribed(null)
     isPushSubscribed().then(
       (value) => {
         if (live) setSubscribed(value)
