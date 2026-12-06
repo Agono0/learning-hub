@@ -18,7 +18,8 @@
  * `reportAbuse` and `rotationNoticeParams`. This route reads and writes rows for those answers.
  */
 import { z } from 'zod'
-import { captureMailRepo, createQuickCaptureOnce } from '@learning-hub/db'
+import { createQuickCaptureOnce } from '@learning-hub/db/repos/power-tools'
+import * as captureMailRepo from '@learning-hub/db/repos/capture-mail'
 import { unblock, reportAbuse } from '@learning-hub/core/capture/abuse'
 import {
   canAddAlias,
@@ -139,7 +140,7 @@ function heldNotice(rows: Row[], held: ReturnType<typeof captureMailRepo.heldIte
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'capture.read' })
   const now = Date.now()
   const rows = captureMailRepo.addresses()
   const mainId = mainRow(rows)?.id ?? null
@@ -192,7 +193,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'capture.rules' })
   const body = await readJson(req, actionSchema)
   const now = Date.now()
 

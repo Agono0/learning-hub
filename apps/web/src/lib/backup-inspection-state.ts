@@ -1,4 +1,4 @@
-import type { BackupInspection } from '@learning-hub/db'
+import type { BackupInspection } from '@learning-hub/db/backup'
 
 export type { BackupInspection }
 export type InspectionState =

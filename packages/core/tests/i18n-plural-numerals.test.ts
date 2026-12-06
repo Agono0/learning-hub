@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CATALOGS, createTranslator, formatMessage, hasPlural } from '../src/i18n/index'
+import { CATALOGS, createTranslator, formatMessage, hasMessageBlock } from '../src/i18n/index'
 
 // Arabic needs all six CLDR categories; English needs one/other (FMT-004).
 const EN = '{count, plural, one {# card} other {# cards}}'
@@ -45,7 +45,8 @@ describe('a counted number renders through the app formatter (FMT-004, FMT-007, 
     let checked = 0
     for (const locale of ['en', 'ar'] as const) {
       for (const [key, value] of Object.entries(CATALOGS[locale])) {
-        if (hasPlural(value)) continue
+        // Anything the translator routes to formatMessage is a message, not a flat string.
+        if (hasMessageBlock(value)) continue
         checked++
         for (const numerals of [undefined, 'auto', 'latn', 'arab'] as const) {
           expect(formatMessage(value, {}, locale, numerals), `${locale}:${key}`).toBe(value)

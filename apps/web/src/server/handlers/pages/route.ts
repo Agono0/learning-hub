@@ -1,18 +1,20 @@
 import './pages-handler-lane-catalogs'
 import { z } from 'zod'
+import { assignPageHumanId } from '@learning-hub/db/repos/human-ids'
+import { getNewPageSettings } from '@learning-hub/db/repos/new-page-settings'
 import {
-  assignPageHumanId,
-  createStoredPage,
-  createStoredPageFromLink,
-  getNewPageSettings,
-  getStoredPage,
-  listStoredPages,
   pageAccessFor,
   readablePageIds,
   pageWorkspaceRole,
   resolvePageId,
+} from '@learning-hub/db/repos/page-access'
+import {
+  createStoredPage,
+  createStoredPageFromLink,
+  getStoredPage,
+  listStoredPages,
   searchStoredPages,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/pages'
 import { PageError as CorePageError } from '@learning-hub/core/pages/index'
 import {
   DEFAULT_NEW_PAGE_SETTINGS,
@@ -25,7 +27,7 @@ import { roleCan, type CapabilityId } from '@learning-hub/core/workspace/capabil
 import { hasCapability } from '@learning-hub/core/auth/index'
 import { scopesGranting } from '@learning-hub/core/publicapi'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import type { Principal } from '@learning-hub/core/auth/index'
 
 /**
@@ -300,6 +302,13 @@ export function readableForCaller(
  */
 export function requireWorkspaceOwner(req: Request, workspaceId: string): void {
   const principal = requirePrincipal(req, { allowMember: true })
+  // A key borrows its owner's seat, so the role read below answers with the OWNER'S role and admits
+  // any key the owner could have minted: a `page:read` key read the whole workspace audit log with
+  // it. A key's reach is its own capabilities, asked here before the seat is consulted. No scope in
+  // `SCOPE_CAPABILITIES` stands for `audit.read`, so a key is refused whatever it holds, and that is
+  // the answer rather than a gap: these routes hand out every body, every actor and every action in
+  // one response.
+  requireKeyHolds(principal, 'audit.read')
   const role = pageWorkspaceRole({ workspaceId, principalId: principal.actorId })
   if (role === null || !roleCan({ baseRole: role }, 'audit.read'))
     throw new ApiError(403, 'Not allowed', undefined, 'not_owner')

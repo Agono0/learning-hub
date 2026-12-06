@@ -1521,12 +1521,39 @@ export function createInvite(
     { db, now },
   )
   return db.transaction((tx) => {
-    requireCapability(
+    const actor = requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
       input.actorId,
       'members.invite',
     )
+    // PRM-107: an invite carries a role and acceptance writes that role onto the membership, so the
+    // ceiling applies here exactly as it does to a member role change. Without this, an actor could
+    // mint an invite at a role it is not allowed to grant and have the acceptance path apply it.
+    const ceiling = checkGrantCeiling({
+      actorRole: actor.role as never,
+      actorCapabilities: resolveRoleCapabilities({ baseRole: actor.role as never }) as string[],
+      actorIsServiceToken: false,
+      targetRole: input.role as never,
+      existingRole: existing ? (existing.role as never) : null,
+    })
+    if (!ceiling.ok) {
+      writeAudit(tx as unknown as LearningHubDB, {
+        workspaceId: input.workspaceId,
+        actor: input.actorId,
+        action: 'grant.refused',
+        target: input.email,
+        newValue: { reason: ceiling.reason, role: input.role },
+        at: now,
+      })
+      throw new ValidationError(
+        ceiling.reason === 'grant_ceiling'
+          ? `you can grant up to ${actor.role}, not ${input.role}`
+          : ceiling.reason === 'owner_not_grantable'
+            ? 'ownership moves by transfer, not by an invite'
+            : 'your role cannot invite at a role',
+      )
+    }
     const { token, tokenHash } = mintInviteToken()
     const id = newId()
     tx.insert(workspaceInvites)

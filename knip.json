@@ -8,7 +8,7 @@
   ],
   "workspaces": {
     ".": {
-      "entry": ["scripts/*.{mjs,ts}!"],
+      "entry": ["scripts/*.{mjs,ts}!", "scripts/pr-checks/*.cjs!"],
       "project": ["scripts/**!"],
       "ignoreDependencies": [
         "@playwright/test",

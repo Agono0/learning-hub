@@ -4,7 +4,7 @@
  * GET -> { items }: every capture that is not discarded and not archived, newest first, with its
  * tags, course, folder and triage state. This is the list the organize page selects from.
  */
-import { captureOrganizeRepo } from '@learning-hub/db'
+import * as captureOrganizeRepo from '@learning-hub/db/repos/capture-organize'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

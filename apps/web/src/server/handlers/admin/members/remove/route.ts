@@ -7,11 +7,10 @@
 import { z } from 'zod'
 import {
   applyMembershipChangeToSessions,
-  memberIdForActor,
-  readWorkspaceAccessRevision,
-  removeMember,
   workspaceLabel,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/auth-sessions'
+import { readWorkspaceAccessRevision } from '@learning-hub/db/repos/workspace-access'
+import { memberIdForActor, removeMember } from '@learning-hub/db/repos/workspace-admin'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { emitAccessChanged } from '@/server/handlers/workspace/access/events'
@@ -28,6 +27,11 @@ const bodySchema = z.object({
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
+  // Removing a person is the member-writing act the rest of the console asks for: `members.invite`
+  // is what the invite surfaces require, and no scope in the catalog grants it, so member
+  // administration stays owner-session-only (#4813). Asked for after the body is parsed, the way the
+  // sibling admin routes ask, so an anonymous caller is judged by its identity first.
+  requirePrincipal(req, { capability: 'members.invite', workspaceId: body.workspaceId })
   // The actor comes from the session, not the body (#2901): the members screen sends no actor id and
   // every removal from it was a 400. See the role route for the same change and why it is safe.
   const actorId = principal.actorId

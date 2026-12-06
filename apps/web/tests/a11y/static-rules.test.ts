@@ -108,6 +108,15 @@ describe('static accessibility rules (spec 22/06 REL-701)', () => {
     ).toEqual([3])
   })
 
+  it('english-name-needs-lang fails an English name with no language mark', () => {
+    const r = rule('english-name-needs-lang')
+    expect(r.check('<button aria-label="Close">x</button>')).toEqual([1])
+    expect(r.check('<button aria-label="Close" lang="en">x</button>')).toEqual([])
+    // A translated name is not an English literal, and a kit component has to forward lang itself.
+    expect(r.check('<button aria-label={t(k)}>x</button>')).toEqual([])
+    expect(r.check('<IconButton aria-label="Close" />')).toEqual([])
+  })
+
   it('modal-needs-trap fails a file that promises modality with no trap in it', () => {
     const modal = rule('modal-needs-trap')
     expect(modal.check('<div role="dialog" aria-modal="true">x</div>')).toEqual([1])
@@ -120,13 +129,16 @@ describe('static accessibility rules (spec 22/06 REL-701)', () => {
     ).toEqual([])
   })
 
-  it('english-name-needs-lang fails an English name with no language mark', () => {
-    const r = rule('english-name-needs-lang')
-    expect(r.check('<button aria-label="Close">x</button>')).toEqual([1])
-    expect(r.check('<button aria-label="Close" lang="en">x</button>')).toEqual([])
-    // A translated name is not an English literal, and a kit component has to forward lang itself.
-    expect(r.check('<button aria-label={t(k)}>x</button>')).toEqual([])
-    expect(r.check('<IconButton aria-label="Close" />')).toEqual([])
+  it('modal-needs-trap fails a file that promises modality with no trap in it', () => {
+    const modal = rule('modal-needs-trap')
+    expect(modal.check('<div role="dialog" aria-modal="true">x</div>')).toEqual([1])
+    expect(modal.check('<div aria-modal="false" />')).toEqual([])
+    expect(
+      modal.check('import { FocusTrap } from \'@/ui/FocusTrap\'\n<div aria-modal="true" />'),
+    ).toEqual([])
+    expect(
+      modal.check("import { useModalOverlay } from '@/lib/modal-overlay'\n<p aria-modal='true' />"),
+    ).toEqual([])
   })
 
   it('the app source has no finding beyond the ratchet baseline, and the baseline only shrinks', () => {

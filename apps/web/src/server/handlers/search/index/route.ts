@@ -16,12 +16,12 @@
 import { z } from 'zod'
 import {
   indexFreshness,
-  listPageWorkspaces,
   readIndexState,
   rebuildIndexChunk,
   rebuildProgressOf,
   rebuildRequired,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/search-index'
+import { listPageWorkspaces } from '@learning-hub/db/repos/workspaces'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -7,12 +7,13 @@
 import { z } from 'zod'
 import { clusterLabel, type ClusterInfo } from '@learning-hub/core/knowledge-graph/index'
 import { detectClusters, buildClusters } from '@learning-hub/core/pages/graph-clusters'
-import { backfillLinkEvents, listLinkEvents } from '@learning-hub/db'
+import { backfillLinkEvents, listLinkEvents } from '@learning-hub/db/repos/link-events'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../pages/_collab'
 import { graphAt } from '@learning-hub/core/knowledge-graph/index'
-import { getDb, workspacePages } from '@learning-hub/db'
+import { getDb } from '@learning-hub/db/client'
+import { workspacePages } from '@learning-hub/db/schema/24-plans-and-usage-bundle-9-slice-9e-spec-15-2-'
 import { eq } from 'drizzle-orm'
 
 /** Fixed seed for reproducible clusters (KNW-374 rules 1 and 7). */

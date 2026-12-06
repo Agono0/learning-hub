@@ -2,15 +2,34 @@
  * Stand-in for `next/navigation` in the browser harness: the pieces a client component reads, backed
  * by the page's own URL. Enough for a component that reads `useSearchParams`; a component that
  * navigates gets a no-op router, which is honest for a still photograph.
+ *
+ * Every one of these returns a stable identity for a given URL. A harness that hands a new object to
+ * every render makes any dependency list around it re-run, so a page can pass for the wrong reason
+ * and a real render loop can look like a harness loop. AppShell is the case that found it: its
+ * `NotesCommandHost` registers commands in an effect that depends on the router, so a fresh router
+ * per render bumped the command bus forever and the shell died with "Maximum update depth exceeded"
+ * before its first paint.
  */
+let cachedSearch = ''
+let cachedParams = new URLSearchParams()
+
 export function useSearchParams(): URLSearchParams {
-  return new URLSearchParams(window.location.search)
+  const search = window.location.search
+  if (search !== cachedSearch) {
+    cachedSearch = search
+    cachedParams = new URLSearchParams(search)
+  }
+  return cachedParams
 }
 
 export function usePathname(): string {
   // A harness page may stand in for a route: `?pathname=/settings/billing`.
   return new URLSearchParams(window.location.search).get('pathname') ?? window.location.pathname
 }
+
+const EMPTY_PARAMS = {} as Record<string, string>
+let cachedParamsRaw: string | null = null
+let cachedSegment: Record<string, string> = EMPTY_PARAMS
 
 /**
  * The segment params a harness page stands in for: `?params={"publicId":"solar-notes"}`.
@@ -22,22 +41,29 @@ export function usePathname(): string {
  */
 export function useParams<T = Record<string, string>>(): T {
   const raw = new URLSearchParams(window.location.search).get('params')
-  if (!raw) return {} as T
-  try {
-    const parsed = JSON.parse(raw)
-    return (parsed && typeof parsed === 'object' ? parsed : {}) as T
-  } catch {
-    return {} as T
+  if (!raw) return EMPTY_PARAMS as T
+  if (raw !== cachedParamsRaw) {
+    cachedParamsRaw = raw
+    try {
+      const parsed = JSON.parse(raw)
+      cachedSegment =
+        parsed && typeof parsed === 'object' ? (parsed as Record<string, string>) : EMPTY_PARAMS
+    } catch {
+      cachedSegment = EMPTY_PARAMS
+    }
   }
+  return cachedSegment as T
+}
+
+const NOOP_ROUTER = {
+  push: () => {},
+  replace: () => {},
+  back: () => {},
+  forward: () => {},
+  refresh: () => {},
+  prefetch: () => {},
 }
 
 export function useRouter() {
-  return {
-    push: () => {},
-    replace: () => {},
-    back: () => {},
-    forward: () => {},
-    refresh: () => {},
-    prefetch: () => {},
-  }
+  return NOOP_ROUTER
 }

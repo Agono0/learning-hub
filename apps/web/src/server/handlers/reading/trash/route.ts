@@ -7,7 +7,12 @@
  * window for good. Sync tombstones are never touched by a purge.
  */
 import { z } from 'zod'
-import { listSourceTrash, purgeSource, purgeSourceTrash, restoreSource } from '@learning-hub/db'
+import {
+  listSourceTrash,
+  purgeSource,
+  purgeSourceTrash,
+  restoreSource,
+} from '@learning-hub/db/repos/source-trash'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../_workspace'
@@ -17,13 +22,13 @@ const restoreSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
   purgeSourceTrash()
   return Response.json({ sources: listSourceTrash({ workspaceId }) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.edit' }))
   const body = await readJson(req, restoreSchema)
   const result = restoreSource(body.restoreTrashId, { workspaceId })
   if (result.ok) return Response.json(result)
@@ -35,7 +40,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.delete' }))
   const params = new URL(req.url).searchParams
   if (params.get('expired') === '1') {
     return Response.json({ ok: true, purged: purgeSourceTrash() })

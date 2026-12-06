@@ -7,13 +7,13 @@
  * DELETE /api/admin/audit/filters?workspaceId=&viewerMemberId=&id=
  */
 import { z } from 'zod'
+import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
 import {
   deleteAuditFilter,
   listSavedAuditFilters,
   loadMemberCapabilities,
-  memberIdForActor,
   saveAuditFilter,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/workspace-audit-trail'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -39,6 +39,10 @@ function reader(workspaceId: string, actorId: string): string {
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const q = readQuery(req, querySchema)
+  // A saved filter is a query over the audit log, so the PRINCIPAL must hold `audit.read`: the
+  // `reader` check below reads the member row's ROLE, and a key minted by the owner carries the
+  // owner's role whatever scopes it was issued with (#4879).
+  requirePrincipal(req, { capability: 'audit.read', workspaceId: q.workspaceId })
   const me = reader(q.workspaceId, principal.actorId)
   const filters = listSavedAuditFilters(q.workspaceId, me).map((f) => ({
     id: f.id,
@@ -51,6 +55,10 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
+  // A saved filter is a query over the audit log, so the PRINCIPAL must hold `audit.read`: the
+  // `reader` check below reads the member row's ROLE, and a key minted by the owner carries the
+  // owner's role whatever scopes it was issued with (#4879).
+  requirePrincipal(req, { capability: 'audit.read', workspaceId: body.workspaceId })
   const me = reader(body.workspaceId, principal.actorId)
   return Response.json(
     saveAuditFilter({
@@ -66,6 +74,10 @@ export const DELETE = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const q = readQuery(req, querySchema)
   if (!q.id) throw new ApiError(400, 'id is required')
+  // A saved filter is a query over the audit log, so the PRINCIPAL must hold `audit.read`: the
+  // `reader` check below reads the member row's ROLE, and a key minted by the owner carries the
+  // owner's role whatever scopes it was issued with (#4879).
+  requirePrincipal(req, { capability: 'audit.read', workspaceId: q.workspaceId })
   const me = reader(q.workspaceId, principal.actorId)
   const removed = deleteAuditFilter({ workspaceId: q.workspaceId, principalId: me, id: q.id })
   return Response.json({ removed })

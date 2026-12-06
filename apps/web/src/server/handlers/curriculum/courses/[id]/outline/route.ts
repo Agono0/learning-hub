@@ -9,7 +9,8 @@
  * a learner id from the request, and nothing here decides who may open a lesson — the overview's
  * own `locked` flags are passed straight through.
  */
-import { getCourseOverview, latestPlacement } from '@learning-hub/db'
+import { getCourseOverview } from '@learning-hub/db/repos/learning'
+import { latestPlacement } from '@learning-hub/db/repos/placement'
 import {
   auditCourseOutline,
   buildCourseOutline,
@@ -26,7 +27,7 @@ import { notFound, routeId, type IdContext } from '../../../_shared'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const id = await routeId(ctx)
   // The overview is per learner: its locked and certified flags are the caller's, not the course's.
   const overview = id ? getCourseOverview(id, principal.actorId) : null

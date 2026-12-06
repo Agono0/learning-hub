@@ -265,5 +265,6 @@
   "vault.shred.proof.ciphertextStep": "a count that follows a colon after a label; no counted noun after the number",
   "vault.shred.proof.keyStep": "a count that follows a colon after a label; no counted noun after the number",
   "vaultitems.csv.column": "an index label (\"Column {n}: name\"); no noun agrees with it",
-  "vaultitems.history.restored": "an ordinal label (\"Restored version {n}\"); it names which version, not how many"
+  "vaultitems.history.restored": "an ordinal label (\"Restored version {n}\"); it names which version, not how many",
+  "a16.offline.drain.progress": "a fraction or position (\"x of y\"); no noun agrees with the number"
 }

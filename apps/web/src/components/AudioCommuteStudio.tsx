@@ -135,11 +135,42 @@ export function AudioCommuteStudio({
   // and next-card paths speak, and this stays out of their way (requirement 3); the id of the last
   // card whose front was spoken is remembered so neither path speaks the same card twice.
   const spokenFrontRef = useRef<number | null>(null)
+  // True while a play session is running. Speech completion restarts the mic only when this is
+  // set, so a pause or a finished session does not bring listening back on its own (#3871).
+  const playingRef = useRef(false)
+  // True between speakText and the end of the utterance that will restart the mic. The early return
+  // below has to tell "a card is being read right now" from "nothing is being read", because only
+  // the first one may leave the mic closed.
+  const speechPendingRef = useRef(false)
+  // The mic controls are defined below this component's speech helper, so the helper calls them
+  // through this ref instead of closing over bindings that are not initialised yet.
+  const listeningApi = useRef<{ start: () => void; stop: () => void }>({
+    start: () => {},
+    stop: () => {},
+  })
   const speakFrontOnce = useCallback(
     (card: CommuteCard) => {
-      if (spokenFrontRef.current === card.id) return
+      // Already spoken in this session: if that utterance is still running it restarts listening on
+      // its own end, so starting here as well would double-start the recogniser. If nothing is being
+      // spoken - it already ended, or this card's front is never read - the mic starts here.
+      if (spokenFrontRef.current === card.id) {
+        if (playingRef.current && !speechPendingRef.current) listeningApi.current.start()
+        return
+      }
       spokenFrontRef.current = card.id
-      if (!shouldSpeak('front', cardAudio)) return
+      // The mic must not be live while the card is read out: the recogniser hears the card and grades
+      // it as the learner's answer (#3871). Listening restarts when the last utterance of this card
+      // ends - the back's when `both` is on - and only while the session is still playing.
+      const restart = () => {
+        speechPendingRef.current = false
+        if (playingRef.current) listeningApi.current.start()
+      }
+      if (!shouldSpeak('front', cardAudio)) {
+        restart()
+        return
+      }
+      listeningApi.current.stop()
+      speechPendingRef.current = true
       // With `both`, the back follows the front and the card is revealed at the moment it is heard
       // (requirement 2), so what is on screen matches what is being read out.
       speakText(
@@ -147,9 +178,9 @@ export function AudioCommuteStudio({
         shouldSpeak('back', cardAudio)
           ? () => {
               setIsRevealed(true)
-              speakText(card.back)
+              speakText(card.back, restart)
             }
-          : undefined,
+          : restart,
       )
     },
     [cardAudio, speakText],
@@ -246,6 +277,7 @@ export function AudioCommuteStudio({
     }
     setIsListening(false)
   }, [])
+  listeningApi.current = { start: startListening, stop: stopListening }
 
   const handleReveal = () => {
     setIsRevealed(true)
@@ -295,6 +327,7 @@ export function AudioCommuteStudio({
       }
     } else {
       setIsPlaying(false)
+      playingRef.current = false
       stopListening()
       onSessionFinish?.()
     }
@@ -303,13 +336,16 @@ export function AudioCommuteStudio({
   const togglePlaySession = () => {
     if (isPlaying) {
       setIsPlaying(false)
+      playingRef.current = false
+      speechPendingRef.current = false
       if (nextCueTimer.current) clearTimeout(nextCueTimer.current)
       if (synthRef.current) synthRef.current.cancel()
       stopListening()
     } else {
       setIsPlaying(true)
-      startListening()
+      playingRef.current = true
       if (currentCard) speakFrontOnce(currentCard)
+      else startListening()
     }
   }
 
@@ -317,6 +353,7 @@ export function AudioCommuteStudio({
   useEffect(() => {
     // Shared audio context handles ambient loops smoothly
     return () => {
+      playingRef.current = false
       if (nextCueTimer.current) clearTimeout(nextCueTimer.current)
       if (synthRef.current) synthRef.current.cancel()
       stopListening()
@@ -539,4 +576,5 @@ export function AudioCommuteStudio({
       </div>
     </MotionSurface>
   )
+
 }

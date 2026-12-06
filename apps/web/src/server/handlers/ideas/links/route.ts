@@ -17,7 +17,7 @@ import {
   IdeaLinkError,
   listIdeaLinks,
   type IdeaLinkType,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/ideas'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

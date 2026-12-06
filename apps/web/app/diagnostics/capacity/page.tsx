@@ -111,6 +111,14 @@ export default function CapacityPage() {
     queryKey: ['diagnostics', 'capacity'],
     queryFn: () => apiGet<Capacity>('/api/diagnostics/capacity'),
   })
+  // A 200 is not a payload: the page prints `commit`, `measurements` and `flags` off this read, so
+  // a body without them (a proxy, a partial deploy, a handler answering `{}`) shows the unmeasured
+  // callout below instead of throwing on `data.commit.slice`.
+  const shapeOk =
+    data === undefined ||
+    (typeof data?.commit === 'string' &&
+      Array.isArray(data?.measurements) &&
+      Array.isArray(data?.flags))
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-6 sm:px-6">
@@ -121,9 +129,11 @@ export default function CapacityPage() {
       />
 
       {isLoading && <Skeleton className="h-40 w-full" />}
-      {isError && <Callout tone="warning">{t('diagnostics.capacity.unmeasured')}</Callout>}
+      {isError || !shapeOk ? (
+        <Callout tone="warning">{t('diagnostics.capacity.unmeasured')}</Callout>
+      ) : null}
 
-      {data && (
+      {shapeOk && data && (
         <>
           <div className="flex flex-wrap items-center gap-2 text-xs text-tertiary">
             <Badge tone={data.source === 'fixture' ? 'warning' : 'success'}>

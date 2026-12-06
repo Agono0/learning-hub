@@ -3,7 +3,7 @@
  * in one read (spec 04.35 PGS-460 to PGS-464), for the signed-in person. A page the workspace does
  * not hold answers 404.
  */
-import { getPageWorkflow } from '@learning-hub/db'
+import { getPageWorkflow } from '@learning-hub/db/repos/page-workflow'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'

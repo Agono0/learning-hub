@@ -428,7 +428,7 @@ export function AnnotationsPanel({ className }: { className?: string }) {
           <option value="ar">العربية</option>
         </SelectField>
         <ul className="space-y-1">
-          {sources.slice(0, 12).map((source) => {
+          {sources.map((source) => {
             const fact = facts[source.id] ?? {}
             const issues = itemIssues({
               title: source.title,

@@ -19,14 +19,14 @@ import {
   commitTaskImport,
   previewTaskImport,
 } from '@learning-hub/core/import/tasks'
+import { createImportBatch } from '@learning-hub/db/repos/import-batches'
 import {
-  createImportBatch,
   createTaskItem,
   setTaskImportBatch,
   listTaskItems,
   updateTaskItem,
-  withTransaction,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/tasks'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { errorJson } from '@/server/handlers/errors'
@@ -53,7 +53,7 @@ const commitSchema = z
 
 /** POST /api/tasks/import/commit — 201 with the batch and what it changed. */
 export const POST = withRoute(async (req: Request) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, commitSchema, { maxBytes: MAX_CSV_BODY_BYTES })
   const existing = existingFromTasks(
     listTaskItems({ parentId: 'any', includeDone: true, limit: EXISTING_LIMIT }),

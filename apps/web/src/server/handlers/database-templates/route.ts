@@ -1,5 +1,8 @@
 import { z } from 'zod'
-import { createTemplateFromDatabase, listStoredDatabaseTemplates } from '@learning-hub/db'
+import {
+  createTemplateFromDatabase,
+  listStoredDatabaseTemplates,
+} from '@learning-hub/db/repos/database-templates'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId } from '../databases/route'

@@ -6,9 +6,15 @@
  * - `mode: 'markdown'`→ saves Markdown/plain text with optional priority & URL
  */
 import { z } from 'zod'
-import { extractArticleFromHtml, extractEpubBytes, extractYoutubeCaptionTrackFromHtml, extractYoutubeVideoId, parseYoutubeCaptionPayload } from '@learning-hub/core/ingest'
+import {
+  extractArticleFromHtml,
+  extractEpubBytes,
+  extractYoutubeCaptionTrackFromHtml,
+  extractYoutubeVideoId,
+  parseYoutubeCaptionPayload,
+} from '@learning-hub/core/ingest'
 import { splitMarkdownBook } from '@learning-hub/core/reading/book-structure'
-import { createSource } from '@learning-hub/db'
+import { createSource } from '@learning-hub/db/repos/reading'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../_workspace'
@@ -106,7 +112,7 @@ function youtubeFetchFailure(err: unknown, what: 'page' | 'captions'): Response 
 export const POST = withRoute(async (req: Request) => {
   // A source is written into the caller's workspace; see reading/route.ts. The rule lives in one
   // place (`sourcesWorkspace`), so the write and the read that follows it cannot disagree.
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.create' }))
   const body = await readJson(req, ingestSchema, { maxBytes: MAX_INGEST_BODY_BYTES })
   const priority = body.priority ?? 50
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { westernDigit } from '../src/i18n/arabic-text'
 import { DEFAULT_LOCALE, baseLanguage, isSupportedLocale } from '../src/i18n/index'
-import { hasPlural } from '../src/i18n/plural'
+import { hasMessageBlock, hasPlural } from '../src/i18n/plural'
 
 /**
  * Boundary tests for the locale and digit helpers the translator leans on. These are pure
@@ -85,5 +85,30 @@ describe('hasPlural (FMT-004)', () => {
     expect(hasPlural('plural')).toBe(false)
     expect(hasPlural('{plural}')).toBe(false)
     expect(hasPlural('')).toBe(false)
+  })
+})
+
+/**
+ * The routing predicate, which is what the translator asks: a template it answers true for is
+ * rendered by formatMessage, and one it answers false for by the flat `{name}` path. The bare
+ * number form is the case `hasPlural` cannot see, and routing on `hasPlural` alone printed
+ * `{used, number}` on screen.
+ */
+describe('hasMessageBlock (FMT-004)', () => {
+  it('fires on every argument the flat path cannot write', () => {
+    expect(hasMessageBlock('{count, plural, one {# item} other {# items}}')).toBe(true)
+    expect(hasMessageBlock('{g, select, a {x} other {y}}')).toBe(true)
+    expect(hasMessageBlock('{n, selectordinal, one {#st} other {#th}}')).toBe(true)
+    expect(hasMessageBlock('{count, number}')).toBe(true)
+    expect(hasMessageBlock('{n, number, 2}')).toBe(true)
+    expect(hasMessageBlock('Storage {used, number} GB of {total, number} GB used')).toBe(true)
+  })
+
+  it('does not fire on what the flat path writes correctly', () => {
+    expect(hasMessageBlock('{name}')).toBe(false)
+    expect(hasMessageBlock('{when, date, short}')).toBe(false)
+    expect(hasMessageBlock('{a, numberish}')).toBe(false)
+    expect(hasMessageBlock('plural')).toBe(false)
+    expect(hasMessageBlock('')).toBe(false)
   })
 })

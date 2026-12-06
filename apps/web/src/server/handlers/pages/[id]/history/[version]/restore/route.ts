@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { collabNotificationRoutesRepo, restoreStoredPageVersion } from '@learning-hub/db'
+import { restoreStoredPageVersion } from '@learning-hub/db/repos/pages'
+import * as collabNotificationRoutesRepo from '@learning-hub/db/repos/collab-notification-routes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError } from '@/lib/api'

@@ -293,7 +293,7 @@ export function UniversalIngestStudio() {
               label={t('studios.ingest.titleLabel')}
               value={title}
               maxLength={200}
-              placeholder="e.g. CS229 Lecture 1"
+              placeholder={t('studios.ingest.titlePlaceholder')}
               onChange={(e) => setTitle(e.target.value)}
             />
             {isYoutube ? (
@@ -302,7 +302,7 @@ export function UniversalIngestStudio() {
                 hint={t('studios.ingest.youtubeHint')}
                 type="url"
                 value={sourceUrl}
-                placeholder="https://youtube.com/watch?v=..."
+                placeholder={t('studios.ingest.youtubePlaceholder')}
                 onChange={(e) => setSourceUrl(e.target.value)}
               />
             ) : isCode ? (
@@ -311,7 +311,7 @@ export function UniversalIngestStudio() {
                 hint={t('studios.ingest.fileNameHint')}
                 value={filename}
                 maxLength={200}
-                placeholder="e.g. algorithms.ts"
+                placeholder={t('studios.ingest.fileNamePlaceholder')}
                 onChange={(e) => setFilename(e.target.value)}
               />
             ) : (
@@ -376,7 +376,7 @@ export function UniversalIngestStudio() {
           title={
             <div className="flex items-center justify-between w-full">
               <div className="flex items-center gap-2">
-                <span>Generated Card Preview</span>
+                <span>{t('studios.ingest.previewHeading')}</span>
                 <Badge tone="cyan">{cards.length} extracted</Badge>
                 <Badge tone={selectedCount > 0 ? 'success' : 'neutral'}>
                   {selectedCount} selected
@@ -421,7 +421,7 @@ export function UniversalIngestStudio() {
               </SelectField>
 
               <TextField
-                label="Tags"
+                label={t('studios.ingest.tagsFieldLabel')}
                 className="flex-1"
                 value={customTags}
                 placeholder={t('studios.ingest.deckPlaceholder')}

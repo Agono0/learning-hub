@@ -25,7 +25,7 @@ These entries expand DBS-049 (map and mind-map layouts, short entry, P3). The mi
   - [ ] Serialization test.
 - **Test plan:** unit; UI.
 - **Sources:** place property per DBS-049.1 (verified from the lane file); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no place property: `PROPERTY_TYPES` in `packages/core/src/databases/types.ts:28` has none.
 - **Arabic and RTL:** place labels render RTL; coordinates stay LTR numerals.
 
 ### DBS-435 Map view basics
@@ -49,7 +49,7 @@ These entries expand DBS-049 (map and mind-map layouts, short entry, P3). The mi
   - [ ] Marker-to-popover test.
 - **Test plan:** UI tests; visual.
 - **Sources:** map view per `notion-inventory-01-databases.md` (verified as concept); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no map view: `LAYOUTS` in `packages/core/src/databases/types.ts:328` stops at `form`.
 - **Arabic and RTL:** the side list mirrors; the map canvas is direction-neutral.
 
 ### DBS-436 Map tiles and privacy
@@ -73,7 +73,7 @@ These entries expand DBS-049 (map and mind-map layouts, short entry, P3). The mi
   - [ ] Cache cap and eviction test.
 - **Test plan:** unit; UI.
 - **Sources:** the privacy-first tile rule per DBS-049 acceptance (verified from the lane file); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no map tiles or privacy settings: there is no map view.
 - **Arabic and RTL:** settings text localizes.
 
 ### DBS-437 Map markers and clustering
@@ -97,7 +97,7 @@ These entries expand DBS-049 (map and mind-map layouts, short entry, P3). The mi
   - [ ] Bounds virtualization test.
 - **Test plan:** unit; visual.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no map markers or clustering: there is no map view.
 - **Arabic and RTL:** labels render RTL where the label is Arabic.
 
 ### DBS-438 Map view interactions
@@ -121,7 +121,7 @@ These entries expand DBS-049 (map and mind-map layouts, short entry, P3). The mi
   - [ ] List-based marker reachability test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no map interactions: there is no map view.
 - **Arabic and RTL:** the side list and chips mirror.
 
 ### DBS-439 Mind-map layout over a self relation
@@ -145,7 +145,7 @@ These entries expand DBS-049 (map and mind-map layouts, short entry, P3). The mi
   - [ ] Filter-hide edge-drop test.
 - **Test plan:** UI tests; fixtures.
 - **Sources:** mind-map layout per DBS-049.2 (verified from the lane file); rules proposal.
-- **Baseline:** [~] the engine exists; the database view adapter is new.
+- **Baseline:** [ ] no mind-map layout: `LAYOUTS` in `packages/core/src/databases/types.ts:328` has none and `apps/web/src/components/databases` has no mind-map component.
 - **Arabic and RTL:** node labels render RTL; the canvas layout direction is a setting (root at right for RTL, proposal).
 
 ### DBS-440 Mind-map layout interactions
@@ -169,7 +169,7 @@ These entries expand DBS-049 (map and mind-map layouts, short entry, P3). The mi
   - [ ] Nested-list parity test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no mind-map interactions: there is no mind-map layout.
 - **Arabic and RTL:** the list mirrors; canvas direction per DBS-439 rule 5.
 
 ### DBS-441 Mind-map editing from the layout
@@ -193,7 +193,7 @@ These entries expand DBS-049 (map and mind-map layouts, short entry, P3). The mi
   - [ ] Read-only affordance test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no mind-map editing: there is no mind-map layout.
 - **Arabic and RTL:** confirms localize and mirror.
 
 ### DBS-442 Map and mind-map performance budgets
@@ -217,7 +217,7 @@ These entries expand DBS-049 (map and mind-map layouts, short entry, P3). The mi
   - [ ] Idle-cost test.
 - **Test plan:** performance tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no map or mind-map performance budget: neither layout exists.
 - **Arabic and RTL:** none.
 
 ### DBS-443 Map and mind-map accessibility
@@ -241,5 +241,5 @@ These entries expand DBS-049 (map and mind-map layouts, short entry, P3). The mi
   - [ ] Contrast inclusion test.
 - **Test plan:** UI tests; axe pass per BLK-367.
 - **Sources:** proposal implementing BLK-107.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no map or mind-map accessibility work: neither layout exists.
 - **Arabic and RTL:** twins mirror; announcements localize.

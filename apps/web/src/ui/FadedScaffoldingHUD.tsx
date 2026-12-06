@@ -1,6 +1,7 @@
 'use client'
 
 import { formatAppPercent } from '@/lib/format'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React from 'react'
 import { AlertTriangle, Brain, CheckCircle2, Layers, Sparkles, Zap } from 'lucide-react'
 import {
@@ -8,6 +9,7 @@ import {
   type ScaffoldingStage,
   type FadingStrategy,
 } from '@learning-hub/core/scaffolding'
+import { strategyChangesFading } from '@learning-hub/core/scaffolding/fading'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
 
@@ -38,6 +40,7 @@ export function FadedScaffoldingHUD({
   onStrategyChange,
   className,
 }: FadedScaffoldingHUDProps) {
+  const { t } = useAppTranslator()
   const {
     intrinsicLoad,
     extraneousLoad,
@@ -224,9 +227,11 @@ export function FadedScaffoldingHUD({
         </div>
 
         {/* Fading Strategy Switcher */}
-        {stage === 2 || stage === 3 ? (
+        {strategyChangesFading(stage) ? (
           <div className="flex items-center gap-2">
-            <span className="text-11 font-medium text-faint">Strategy:</span>
+            <span className="text-11 font-medium text-faint">
+              {t('studios.clt.fadingStrategyLabel')}
+            </span>
             <div className="inline-flex rounded-lg bg-neutral-100 dark:bg-slate-800 p-0.5 text-xs">
               <button
                 onClick={() => onStrategyChange?.('backward')}
@@ -237,7 +242,7 @@ export function FadedScaffoldingHUD({
                     : 'text-faint hover:text-neutral-900 dark:hover:text-white',
                 )}
               >
-                Backward (Atkinson)
+                {t('studios.clt.fadingStrategyBackward')}
               </button>
               <button
                 onClick={() => onStrategyChange?.('forward')}
@@ -248,7 +253,7 @@ export function FadedScaffoldingHUD({
                     : 'text-faint hover:text-neutral-900 dark:hover:text-white',
                 )}
               >
-                Forward / Lemma
+                {t('studios.clt.fadingStrategyForward')}
               </button>
             </div>
           </div>

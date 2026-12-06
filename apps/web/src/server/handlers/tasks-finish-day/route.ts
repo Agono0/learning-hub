@@ -8,10 +8,10 @@
  * - `stillOpenForDay`: open tasks due that day (the plan-tomorrow prompt);
  * - `archive`: the S3-11 auto-archive pass applied (young/old tiers).
  */
-import { dayKeyInZone } from '@learning-hub/core'
+import { dayKeyInZone } from '@learning-hub/core/time-prefs/zone'
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
-import { listTaskItems, runArchivePass, sumTimeLogs } from '@learning-hub/db'
+import { listTaskItems, runArchivePass, sumTimeLogs } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../tasks/_shared'
@@ -23,7 +23,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   try {
     const body = await readJson(req, bodySchema)
     const zone = body.zone ?? 'UTC'

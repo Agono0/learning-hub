@@ -7,7 +7,7 @@
  */
 import { z } from 'zod'
 import { EXPORT_COPY_NOTE, EXPORT_EXCLUSIONS, EXPORT_FORMAT_NOTE } from '@learning-hub/core/courses'
-import { exportLearnerRecord } from '@learning-hub/db'
+import { exportLearnerRecord } from '@learning-hub/db/repos/learner-export'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 
@@ -21,7 +21,7 @@ function refuseClaimedLearner(req: Request) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  await courseActor(req)
+  await courseActor(req, 'content.read')
   refuseClaimedLearner(req)
   return Response.json({
     ok: true,
@@ -32,7 +32,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.delete')
   refuseClaimedLearner(req)
   await readJson(req, bodySchema)
   const result = exportLearnerRecord(actor.actorId)

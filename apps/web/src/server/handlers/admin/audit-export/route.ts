@@ -9,7 +9,11 @@
  */
 import { utcOffsetValueSchema } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
-import { exportAuditLog, listAuditExports, listExportContext } from '@learning-hub/db'
+import {
+  exportAuditLog,
+  listAuditExports,
+  listExportContext,
+} from '@learning-hub/db/repos/admin-export'
 import { wrapExport } from '@learning-hub/core/admin-export'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
@@ -31,6 +35,10 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const b = await readJson(req, postSchema)
   assertMemberClaim(principal, b.workspaceId, b.actorId)
+  // The audit log leaving the install is the `audit.read` act the console asks for everywhere else
+  // (`admin/workspaces`, `admin/audit`). Asked for after the body is parsed, like its siblings: an
+  // anonymous caller is judged by its identity before its parameters are read (#4793).
+  requirePrincipal(req, { capability: 'audit.read', workspaceId: b.workspaceId })
   const out = l7Guard(() =>
     exportAuditLog(b.workspaceId, b.actorId, {
       from: b.from,
@@ -71,6 +79,9 @@ const getSchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, getSchema)
+  // Who took the log out, when and over which range is audit data, not a listing a key may read
+  // (#4793): `audit.read` is the capability the rest of the console asks for, and no scope grants it.
+  requirePrincipal(req, { capability: 'audit.read', workspaceId })
   // Only a workspace this caller may export from answers; the list holds facts (who, when,
   // range), never files. Scoped through the same picker the Exports tab reads, so a caller
   // outside a workspace gets an empty list rather than a confirmation that it exists.

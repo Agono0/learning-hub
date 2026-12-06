@@ -161,6 +161,7 @@ import {
   nextBatch,
   type DrainState,
 } from '../offline/drain'
+import { createTranslator, type Translator } from '../i18n'
 
 /** One statement on the screen: what the rule said, and the fact behind it. */
 export interface RuntimeItem {
@@ -181,6 +182,13 @@ export interface RuntimeSection {
 }
 
 /** What the device reports about itself. Only the device can know these; everything else is derived. */
+/** The drain's two lines are catalog copy, so the report hands them a translator, not a locale. */
+function drainTranslator(locale: string): Translator {
+  // The drain's counts are quantities, so its translator asks for grouping; a reader with no
+  // numerals preference would otherwise get them written as String() writes them.
+  return createTranslator(locale, undefined, { grouping: true })
+}
+
 export interface RuntimeReportInput {
   /** Milliseconds since epoch; the report never reads a clock of its own. */
   nowMs: number
@@ -598,7 +606,7 @@ function offlineSection(input: RuntimeReportInput, connection: ConnectivityState
     failed: 0,
   }
   const batch = nextBatch(input.queue, running, 3)
-  const summary = drainSummary({ ...running, running: false }, input.locale)
+  const summary = drainSummary({ ...running, running: false }, drainTranslator(input.locale))
   const captureDecision = decideOffline('create')
   const readDecision = decideOffline('read')
   const label = outboxLabel(counts.pending)
@@ -641,7 +649,7 @@ function offlineSection(input: RuntimeReportInput, connection: ConnectivityState
         statement: drainable
           ? `Ready: ${batch.length} in the first batch`
           : `Waiting: the connection is ${connection}`,
-        detail: `${summary ? summary.text : 'nothing to report yet'}; progress reads ${drainProgressText(running, input.locale) || '0 of 0'}`,
+        detail: `${summary ? summary.text : 'nothing to report yet'}; progress reads ${drainProgressText(running, drainTranslator(input.locale)) || '0 of 0'}`,
       },
       {
         id: 'stale',

@@ -3,7 +3,7 @@
  * submitters who asked for deletion (FRS-006 rule 10).
  */
 import { z } from 'zod'
-import { getForm, listDeletionRequests } from '@learning-hub/db'
+import { getForm, listDeletionRequests } from '@learning-hub/db/repos/forms'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../guard'
@@ -11,7 +11,7 @@ import { formParams, notFound } from '../../guard'
 const querySchema = z.object({ status: z.enum(['open', 'deleted', 'declined']).optional() })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = formParams(req)
   if (!getForm(id)) return notFound()
   const { status } = readQuery(req, querySchema)

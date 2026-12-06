@@ -1,18 +1,37 @@
 {
-  "generatedAt": "2026-12-03T02:49:42.550Z",
-  "note": "Findings accepted on the day the eager-reach check landed, each with the reason it is accepted and what would remove it. The check fails on anything that is not listed here, so this file can only shrink without a decision. Regenerate with --write-baseline after a fix, and write the reason by hand: a row that still says 'accepted on the day the check landed' is a row nobody has thought about. The dnd-kit row is gone: the matching board now lives in src/components/games/MatchingBoard.tsx and /games loads it through next/dynamic, so dnd-kit arrives with the board and not with the page. 2026-12-03: all rows changed from `indirect` to `direct` because the check now reads each barrel's package.json `sideEffects` declaration instead of assuming a bundler tree-shakes a re-export. apps/web declares none, so the `@/ui` and editor-renderer barrels are not droppable and these bytes are really shipped: the old `indirect` label under-reported them. 2026-12-03, later: the rehype-katex and remark-math rows are gone because src/ui/Markdown.tsx no longer imports them, they moved into src/ui/MarkdownMath.tsx behind next/dynamic, so they are no longer eager and the check rightly stops reporting them.",
+  "generatedAt": "2026-12-06T13:33:54.496Z",
   "accepted": [
+    {
+      "pkg": "zod",
+      "kind": "direct",
+      "importedBy": "packages/core/src/boards.ts",
+      "routes": 258,
+      "importers": 57,
+      "why": "Zod reaches routes through @learning-hub/core's own modules, not through the app. Measured at 7e0c389141 with this gate after it was widened to read core: shortest chain apps/web/app/boards/page.tsx -> packages/core/src/boards.ts -> zod, 258 routes. #2089 is the work that removes it module by module. This entry fails the check if the route count or the importer count rises, so a new core module that starts importing zod cannot hide behind the acceptance."
+    },
     {
       "pkg": "katex",
       "kind": "direct",
       "importedBy": "apps/web/src/components/pages/editor/renderers/MathBlock.tsx",
+      "routes": 2,
+      "importers": 1,
       "why": "Reached through the editor's renderer registry barrel (apps/web/src/components/pages/editor/renderers/index.ts) on two editor routes. Direct, not indirect: apps/web/package.json declares no sideEffects, so the bundler keeps the re-export and the bytes ship. Not made dynamic because the registry is rendered synchronously by renderToStaticMarkup in apps/web/tests/editor-renderers.test.ts, so a lazy math renderer needs a loading placeholder in the editor and a test change, which belongs with the editor lane rather than with a budget PR."
     },
     {
       "pkg": "react-markdown",
       "kind": "direct",
       "importedBy": "apps/web/src/ui/Markdown.tsx",
+      "routes": 21,
+      "importers": 1,
       "why": "197 routes import the `@/ui` barrel (or a component that does), and the barrel re-exports Markdown, which is where react-markdown is named. Direct: apps/web declares no sideEffects, so the re-export cannot be dropped and these bytes are in every route's first load. The math half of the pipeline moved out of this module into src/ui/MarkdownMath.tsx behind next/dynamic, so what is left here is the renderer itself, which every route that renders prose needs. The structural fix is the UI-kit barrel or an apps/web sideEffects declaration, both of which are the UI lane's call; recorded here so that a NEW eager import of react-markdown fails the check."
+    },
+    {
+      "pkg": "zod",
+      "kind": "indirect",
+      "importedBy": "packages/core/src/circadian/index.ts",
+      "routes": 94,
+      "importers": 141,
+      "why": "The same zod reach through a declared side-effect-free barrel chain: 94 routes, shortest chain packages/core/src/circadian/index.ts. Accepted for the same reason as the direct entry, ratcheted the same way. #2089."
     }
   ]
 }

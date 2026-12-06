@@ -6,14 +6,14 @@
 import { queryId } from '@/lib/query-params'
 import { z } from 'zod'
 import { extractEpubBytes } from '@learning-hub/core/ingest'
+import { LOCAL_WORKSPACE_ID } from '@learning-hub/db/repos/plans-usage'
 import {
   createSource,
   deleteSource,
-  LOCAL_WORKSPACE_ID,
   listSourceLibrary,
   listSources,
-  readingStateRepo,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/reading'
+import * as readingStateRepo from '@learning-hub/db/repos/reading-state'
 import { codedHtmlLimit } from './_codes-html'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -44,7 +44,7 @@ const libraryQuerySchema = z.object({
 export const GET = withRoute(async (req: Request) => {
   // The request's scope: the pin, or the install's own workspace for the unpinned owner, and
   // nothing else. The repo takes it as a required argument, so every read below carries it.
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
   const params = new URL(req.url).searchParams
   const scoped = ['q', 'kind', 'status', 'limit', 'offset'].some((key) => params.has(key))
   if (!scoped) return Response.json({ sources: listSources({ workspaceId, limit: 200 }) })
@@ -66,7 +66,7 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   // A source is written into the caller's workspace. Without this the row took the schema
   // default and a key pinned to a workspace created rows outside it.
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const workspaceId = principal.workspaceId ?? LOCAL_WORKSPACE_ID
   const contentType = req.headers.get('content-type') ?? ''
 

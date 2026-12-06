@@ -5,12 +5,12 @@
  * note the user edited after the import (IPT-004 rule 7). The response lists
  * what was kept so the UI can say so instead of claiming a clean undo.
  */
-import { rollbackImportJob } from '@learning-hub/db'
+import { rollbackImportJob } from '@learning-hub/db/repos/notes-import'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await ctx.params
   const jobId = Number(id)
   if (!Number.isInteger(jobId) || jobId <= 0) {

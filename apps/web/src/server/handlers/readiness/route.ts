@@ -14,7 +14,7 @@
  *             deckIds=1,2, budget (default 20)
  */
 import { z } from 'zod'
-import { listReadinessExams, runReadiness } from '@learning-hub/db'
+import { listReadinessExams, runReadiness } from '@learning-hub/db/repos/readiness'
 import { db } from '@/lib/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

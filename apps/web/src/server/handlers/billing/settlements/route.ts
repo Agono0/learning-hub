@@ -26,7 +26,7 @@ import {
   listInvoiceSettlements,
   markInvoiceSettled,
   reverseInvoiceSettlement,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/invoice-settlements'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {
@@ -102,6 +102,7 @@ export const POST = withRoute(async (req: Request) => {
   const { workspaceId, memberId, role } = resolveBillingWorkspace(
     principal,
     body.workspaceId ?? null,
+    'billing.manage',
   )
   if (role !== 'owner')
     throw new ApiError(403, 'Not allowed', undefined, 'billing.settlements.owner_only')

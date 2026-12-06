@@ -5,7 +5,7 @@
  * would refuse. The property link and type are not editable.
  */
 import { z } from 'zod'
-import { getFormField, listFormFields, updateFormField } from '@learning-hub/db'
+import { getFormField, listFormFields, updateFormField } from '@learning-hub/db/repos/forms'
 import {
   assertValidCondition,
   assertValidField,
@@ -28,7 +28,7 @@ const patchSchema = z
   .strict()
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = formParams(req)
   const field = getFormField(segmentAfter(req, 'fields'))
   if (!field || field.formId !== id) return notFound()

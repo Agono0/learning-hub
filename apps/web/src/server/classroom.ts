@@ -8,20 +8,17 @@
  * `@learning-hub/core/teaching/roles`, so the roster screen and these routes cannot disagree.
  */
 import { eq } from 'drizzle-orm'
-import {
-  courses,
-  getDb,
-  listAssignmentSubmissions,
-  listAssignments,
-  listCourseEnrolments,
-  markView,
-  teacherRoleOf,
-  type AssignmentView,
-  type SubmissionView,
-} from '@learning-hub/db'
+import { getDb } from '@learning-hub/db/client'
+import { listAssignments, type AssignmentView } from '@learning-hub/db/repos/assignments'
+import { teacherRoleOf } from '@learning-hub/db/repos/course-teachers'
+import { listCourseEnrolments } from '@learning-hub/db/repos/enrollments'
+import { markView } from '@learning-hub/db/repos/marks'
+import { listAssignmentSubmissions, type SubmissionView } from '@learning-hub/db/repos/submissions'
+import { courses } from '@learning-hub/db/schema/04-curriculum'
 import { can, type Power, type Role } from '@learning-hub/core/teaching/roles'
+import { requireKeyHolds } from '@/lib/auth'
 import { ApiError } from '@/lib/api'
-import { courseActor, type CourseActor } from '@/server/curriculum-identity'
+import { COURSE_STAFF_CAPABILITY, courseActor, type CourseActor } from '@/server/curriculum-identity'
 
 const ROLE_OF_ROSTER = {
   owner: 'owner',
@@ -35,7 +32,7 @@ const ROLE_OF_ROSTER = {
  * refusal has to be an authorization decision, not a validation one.
  */
 export async function classroomCaller(req: Request): Promise<CourseActor> {
-  return courseActor(req)
+  return courseActor(req, 'content.read')
 }
 
 export function readCourseId(req: Request): number {
@@ -58,7 +55,10 @@ export async function classroomStaff(
   courseId: number,
   power: Power,
 ): Promise<ClassroomStaff> {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.read')
+  // A roster row decides a person's role; a key is not a person on the roster, and a key minted by
+  // a rostered teacher would otherwise inherit that role without holding the staff capability.
+  requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)
   const rostered = teacherRoleOf(courseId, actor.actorId)
   const role: Role | null = rostered
     ? ROLE_OF_ROSTER[rostered]

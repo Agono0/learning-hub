@@ -2,7 +2,7 @@
  * POST /api/pages/[id]/suggestions/[suggestionId]/reject?workspaceId= — nothing is applied and the
  * block keeps its text; the mark goes away (PGS-315).
  */
-import { decidePageSuggestion, listPageSuggestions } from '@learning-hub/db'
+import { decidePageSuggestion, listPageSuggestions } from '@learning-hub/db/repos/page-suggestions'
 import { rejectSuggestion } from '@learning-hub/core/comments/suggestions'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

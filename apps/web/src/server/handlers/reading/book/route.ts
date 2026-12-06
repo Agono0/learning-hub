@@ -10,17 +10,21 @@
  */
 import { z } from 'zod'
 import { buildBook, type Book } from '@learning-hub/core/reading/reader-book'
-import { detectBookDirection, resolveBookDirection, storedToPreference } from '@learning-hub/core/reading/reader-direction'
+import {
+  detectBookDirection,
+  resolveBookDirection,
+  storedToPreference,
+} from '@learning-hub/core/reading/reader-direction'
+import { getSourceDetail } from '@learning-hub/db/repos/reading'
 import {
   getBook,
   getReaderSettings,
   getReadingPosition,
-  getSourceDetail,
   listBookPages,
   readChapterDepth,
   readChapterSections,
   setBookDirection,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/reading-book'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../_workspace'
@@ -64,7 +68,7 @@ export interface ReaderBookResponse {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const stored = getBook(sourceId)
@@ -124,7 +128,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const { direction } = await readJson(req, patchSchema)

@@ -15,7 +15,8 @@ import {
   decideEnableForPlan,
   enableCapFromLimit,
 } from '@learning-hub/core/plans/automation-limit'
-import { automationsRepo, resolveWorkspaceEntitlements } from '@learning-hub/db'
+import { resolveWorkspaceEntitlements } from '@learning-hub/db/repos/plans-usage'
+import * as automationsRepo from '@learning-hub/db/repos/automations'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireRuleWorkspace } from '../../rule-guard'

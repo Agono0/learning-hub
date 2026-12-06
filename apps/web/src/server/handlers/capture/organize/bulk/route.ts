@@ -8,7 +8,7 @@
  * or the selection is over the bulk cap (PWR-008).
  */
 import { z } from 'zod'
-import { captureOrganizeRepo } from '@learning-hub/db'
+import * as captureOrganizeRepo from '@learning-hub/db/repos/capture-organize'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -20,7 +20,7 @@ const postSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.organize', keySafe: true })
+  requirePrincipal(req, { capability: 'capture.organize' })
   const { ids, ...options } = await readJson(req, postSchema)
   const result = captureOrganizeRepo.bulkTagMove(ids, options)
   if (!result.ok) return Response.json({ error: result.error }, { status: result.status })

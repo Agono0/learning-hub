@@ -4,7 +4,8 @@
  * always wins, and a chosen page that is gone falls back to Home once. `resolveLanding` in core
  * decides; this route supplies the stored choice, today's daily page and the page-exists answer.
  */
-import { getHomePrefs, listStoredPages } from '@learning-hub/db'
+import { getHomePrefs } from '@learning-hub/db/repos/home-prefs'
+import { listStoredPages } from '@learning-hub/db/repos/pages'
 import { localDateKey } from '@learning-hub/core/pages/daily'
 import { resolveLanding, type LandingChoice } from '@learning-hub/core/pages/home-layout'
 import { withRoute } from '@/lib/api'

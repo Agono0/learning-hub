@@ -5,7 +5,7 @@
  * the group's bookmarks to the top level; ?keep=0 tombstones them with the
  * group. The group itself is always a tombstone so sync carries the delete.
  */
-import { bookmarksRepo } from '@learning-hub/db'
+import * as bookmarksRepo from '@learning-hub/db/repos/bookmarks'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../pages/route'

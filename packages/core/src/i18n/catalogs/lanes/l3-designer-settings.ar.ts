@@ -1,4 +1,53 @@
 export const ar: Record<string, string> = {
+  'settings.appearance.numericKeypad.label': 'لوحة الأرقام',
+  'settings.appearance.numericKeypad.description': 'لوحة المفاتيح التي يفتحها حقل الأرقام. لوحة الكسور فيها مفتاح فاصل للأرقام التي تحمل كسرًا.',
+  'settings.appearance.numericKeypad.option.numeric': 'أرقام صحيحة',
+  'settings.appearance.numericKeypad.option.decimal': 'مع كسور',
+  'settings.appearance.keepScreenOn.label': 'إبقاء الشاشة مضاءة أثناء القراءة',
+  'settings.appearance.keepScreenOn.description': 'لا تنام الشاشة ما دام نص مفتوحًا، فلا تخفت الصفحة الطويلة في منتصف السطر.',
+  'settings.appearance.imageDimming.label': 'تخفيت الصور في الوضع الداكن',
+  'settings.appearance.imageDimming.description': 'الصورة الساطعة على صفحة داكنة متعبة للعين. هذا يخفّت الصور في الوضع الداكن فقط.',
+  'settings.appearance.imageDimming.option.off': 'متوقف',
+  'settings.appearance.imageDimming.option.soft': 'خفيف',
+  'settings.appearance.imageDimming.option.strong': 'قوي',
+
+  'settings.study.readingTypography.open': 'نص القراءة',
+
+  'settings.study.readingLeading.option.default': 'افتراضي',
+  'settings.study.readingMeasure.option.full': 'عرض كامل',
+  'settings.study.paragraphSpacing.option.default': 'افتراضي',
+
+  'settings.study.readingLeading.label': 'تباعد الأسطر',
+  'settings.study.readingLeading.description': 'المسافة بين أسطر نص القراءة. التباعد الضيق يعرض أكثر على الشاشة، والواسع أسهل في تتبع السطر.',
+  'settings.study.readingLeading.option.tight': 'ضيق',
+  'settings.study.readingLeading.option.normal': 'عادي',
+  'settings.study.readingLeading.option.loose': 'واسع',
+  'settings.study.readingMeasure.label': 'طول السطر',
+  'settings.study.readingMeasure.description': 'أقصى عرض لعمود القراءة. العمود الضيق يساعد العين على ألا تفقد موضعها.',
+  'settings.study.readingMeasure.option.narrow': 'ضيق',
+  'settings.study.readingMeasure.option.normal': 'عادي',
+  'settings.study.readingMeasure.option.wide': 'واسع',
+  'settings.study.readingAlign.label': 'محاذاة النص',
+  'settings.study.readingAlign.description': 'النص المضبوط يصطف على الحافتين. والمحاذاة إلى بداية السطر تحافظ على تباعد متساوٍ بين الكلمات.',
+  'settings.study.readingAlign.option.start': 'بداية السطر',
+  'settings.study.readingAlign.option.justify': 'مضبوط',
+  'settings.study.letterSpacing.label': 'تباعد الحروف',
+  'settings.study.letterSpacing.description': 'المسافة بين الحروف. التباعد الأوسع يساعد عندما تتلاصق الحروف.',
+  'settings.study.letterSpacing.option.normal': 'عادي',
+  'settings.study.letterSpacing.option.wide': 'واسع',
+  'settings.study.letterSpacing.option.wider': 'الأوسع',
+  'settings.study.paragraphSpacing.label': 'تباعد الفقرات',
+  'settings.study.paragraphSpacing.description': 'المسافة بين الفقرات في نص القراءة.',
+  'settings.study.paragraphSpacing.option.tight': 'ضيق',
+  'settings.study.paragraphSpacing.option.normal': 'عادي',
+  'settings.study.paragraphSpacing.option.loose': 'واسع',
+  'settings.study.hyphenation.label': 'فصل الكلمات',
+  'settings.study.hyphenation.description': 'السماح بكسر الكلمات الطويلة على السطر عند الشرطة، فيبقى الحافة اليمنى مستوية.',
+  'settings.study.hyphenation.option.manual': 'متوقف',
+  'settings.study.hyphenation.option.auto': 'مفعّل',
+  'settings.appearance.minTextFloor.label': 'أصغر حجم نص',
+  'settings.appearance.minTextFloor.description': 'لا يُرسم أي نص أصغر من هذا الحجم، مهما كان إعداد حجم النص. وصفر يعني بلا حد أدنى.',
+
   'shell.nav.home': 'لوحة التحكم',
   'shell.nav.review': 'المراجعة',
   'shell.nav.courses': 'المقررات',
@@ -983,8 +1032,8 @@ export const ar: Record<string, string> = {
   'designer.checklist.empty': 'لا شيء في هذه القائمة بعد.',
   'designer.checklist.addItem': 'إضافة عنصر',
   'designer.checklist.itemPlaceholder': 'عنصر',
-  'designer.checklist.itemLabel': 'العنصر {n}',
-  'designer.checklist.toggleLabel': 'تأشير العنصر {n}',
+  'designer.checklist.itemLabel': '{n, plural, zero {لا عنصر} one {العنصر} two {العنصران} few {العناصر #} many {العنصر #} other {العنصر #}}',
+  'designer.checklist.toggleLabel': '{n, plural, zero {لا عنصر لتأشيره} one {تأشير العنصر} two {تأشير العنصرين} few {تأشير # عناصر} many {تأشير # عنصرًا} other {تأشير # عنصر}}',
   'designer.checklist.full':
     'تحتوي قائمة التحقق على {max, plural, zero {صفر عنصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}} كحد أقصى.',
   'designer.checklist.readOnly': 'هذه الصفحة للقراءة فقط، لذا لا تستجيب المربعات.',
@@ -2114,4 +2163,29 @@ export const ar: Record<string, string> = {
   'diagnostics.hub.platformServer.title': 'خادم المنصة',
   'diagnostics.hub.platformServer.body':
     'هل هذا النشر مكشوف: كيف يرتبط الخادم، وما الذي يحميه، ومساراته وسياسته.',
+  'settings.requests.title': 'الطلبات البطيئة',
+  'settings.requests.body': 'الطلبات التي استغرقت أكثر من ثانية أو فشلت. تُحفظ لهذه الجلسة فقط.',
+  'settings.requests.empty': 'لم تُسجّل طلبات بطيئة بعد. تظهر هنا أثناء استخدام التطبيق.',
+  'settings.cache.title': 'الاستجابات المحفوظة',
+  'settings.cache.body':
+    'آخر استجابة من كل شاشة، لتظل الشاشة قادرة على عرض شيء عند تعذّر الوصول إلى الخادم. تُحذف الاستجابات الأقدم من يوم تلقائيًا.',
+  'settings.cache.empty': 'لا توجد استجابات محفوظة بعد.',
+  'settings.reminders.permissionReason': 'إرسال كل التذكيرات أدناه',
+  'settings.permissions.unavailable':
+    'حالة الأذونات غير متاحة على هذا الجهاز. افتح مركز الأذونات للتفاصيل.',
+
+  // Every permission id has a title, so `usePermissionCopy.title` never falls back to the
+  // English catalog: the readiness line and the Permission Center both list these by id.
+  'permission.notifications.title':
+    'الإشعارات',
+  'permission.push.title':
+    'إشعارات الويب (المتصفح، والتطبيق مغلق)',
+  'permission.exact_alarms.title':
+    'المنبهات الدقيقة (أندرويد)',
+  'permission.battery_optimization.title':
+    'بطارية بلا قيود (أندرويد)',
+  'permission.local_network.title':
+    'الشبكة المحلية (آبل)',
+  'permission.nearby_devices.title':
+    'الأجهزة القريبة (أندرويد)',
 }

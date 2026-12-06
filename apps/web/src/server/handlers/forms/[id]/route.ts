@@ -13,7 +13,7 @@ import {
   listFormFields,
   setOneResponsePer,
   updateForm,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/forms'
 import {
   assertFormTransition,
   assertSafeRedirectUrl,
@@ -71,7 +71,7 @@ const uploadsSettingSchema = z
   .nullable()
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = formParams(req)
   const form = getForm(id)
   if (!form) return notFound()
@@ -79,7 +79,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = formParams(req)
   const form = getForm(id)
   if (!form) return notFound()
@@ -145,7 +145,7 @@ export const PATCH = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { id } = formParams(req)
   if (!getForm(id)) return notFound()
   deleteForm(id)

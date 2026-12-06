@@ -663,6 +663,8 @@ export function DesirableDifficultyStudio({
                           }
                         }}
                         key={id}
+                        role="button"
+                        tabIndex={0}
                         aria-label={`${item.title} (SS: ${mem.storageStrength}, RS: ${(decayedRS * 100).toFixed(0)}%)`}
                         className="absolute -translate-x-1/2 translate-y-1/2 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500 ease-out"
                         style={{
@@ -670,6 +672,11 @@ export function DesirableDifficultyStudio({
                           bottom: `${Math.max(6, Math.min(94, mem.storageStrength))}%`,
                         }}
                         onClick={() => handleChallengeSelect(id)}
+                        onKeyDown={(e) => {
+                          if (e.key !== 'Enter' && e.key !== ' ') return
+                          e.preventDefault()
+                          handleChallengeSelect(id)
+                        }}
                         title={`${item.title} (SS: ${mem.storageStrength}, RS: ${(decayedRS * 100).toFixed(0)}%)`}
                       >
                         <div className="group relative flex items-center justify-center">

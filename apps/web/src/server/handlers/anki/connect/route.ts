@@ -3,7 +3,7 @@
  */
 import { z } from 'zod'
 import { buildAnkiVersionRequest, type AnkiSyncMode } from '@learning-hub/core/anki-connect'
-import { listAnkiMappings, upsertAnkiMapping } from '@learning-hub/db'
+import { listAnkiMappings, upsertAnkiMapping } from '@learning-hub/db/repos/knowledge-graph'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

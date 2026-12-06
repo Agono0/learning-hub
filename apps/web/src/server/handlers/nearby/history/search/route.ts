@@ -9,7 +9,7 @@
  *
  * An empty query is a client error: the plain list already answers "show me everything".
  */
-import { syncHistorySearchRepo } from '@learning-hub/db'
+import * as syncHistorySearchRepo from '@learning-hub/db/repos/sync-history-search'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '../../access'
 

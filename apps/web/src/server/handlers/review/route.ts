@@ -18,28 +18,33 @@
  */
 import { queryLimit } from '@/lib/query-params'
 import { and, eq, inArray, lte, notInArray, sql } from 'drizzle-orm'
-import { tzOffsetValueSchema } from '@learning-hub/core/platform-api-envelope'
-import { z } from 'zod'
 import {
-  db,
-  cardEmbeddings,
-  cards,
-  courses,
-  decks,
-  executeReview,
-  latestActiveRevlogByCard,
+  TZ_OFFSET_DEFAULT,
+  tzOffsetQueryValueSchema,
+  tzOffsetValueSchema,
+} from '@learning-hub/core/platform-api-envelope'
+import { z } from 'zod'
+import { db } from '@learning-hub/db/client'
+import {
   listDelayedFeedbackCorrections,
-  courseTeaching,
-  teachingAdaptation,
-  userSettings,
   type DelayedFeedbackCorrection,
-  type ReviewPayload,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/delayed-feedback'
+import { latestActiveRevlogByCard } from '@learning-hub/db/repos/review-recent'
+import { courseTeaching, teachingAdaptation } from '@learning-hub/db/repos/teaching-systems'
+import { executeReview, type ReviewPayload } from '@learning-hub/db/review-service'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
+import { courses } from '@learning-hub/db/schema/04-curriculum'
+import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
+import { cardEmbeddings } from '@learning-hub/db/schema/15-desktop-mobile-power-tools-m12'
 import { buildSession, interleaveBy } from '@learning-hub/core/review'
-import { checkHypercorrection, interleaveBySemanticDistance } from '@learning-hub/core/cognitive-load'
+import {
+  checkHypercorrection,
+  interleaveBySemanticDistance,
+} from '@learning-hub/core/cognitive-load'
 import { dayKey } from '@learning-hub/core/streaks'
 import { type Grade } from '@learning-hub/core/types'
-import { previewGrades, type SessionMode } from '@learning-hub/core'
+import { previewGrades } from '@learning-hub/core/fsrs'
+import type { SessionMode } from '@learning-hub/core/review'
 import {
   describeResolution,
   resolveTeachingConfig,
@@ -96,7 +101,7 @@ function toPreviewRecord(items: { grade: Grade; label: string }[]): Record<Grade
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const deckId = url.searchParams.get('deckId')
   const deckIdsParam = url.searchParams.get('deckIds')
@@ -257,8 +262,14 @@ export const GET = withRoute(async (req: Request) => {
       .where(inArray(decks.id, capDeckIds))
     const capped = capRows.filter((d) => d.cap != null)
     if (capped.length > 0) {
-      const tzOffset = Number(url.searchParams.get('tzOffset') ?? 0)
-      const off = Number.isFinite(tzOffset) ? Math.max(-720, Math.min(840, tzOffset)) : 0
+      // The one offset window, the same one the body schema uses: the widest real zone is UTC+14,
+      // which `Date#getTimezoneOffset()` writes as -840. The clamp here used to be -720..840, the
+      // inverted window, so a Kiribati or Samoa client was pinned to UTC+12 and its "today" came
+      // out a day off (#3142).
+      const parsed = tzOffsetQueryValueSchema.safeParse(
+        url.searchParams.get('tzOffset') ?? TZ_OFFSET_DEFAULT,
+      )
+      const off = parsed.success ? parsed.data : TZ_OFFSET_DEFAULT
       const localNow = now.getTime() - off * 60_000
       const dayStartIso = new Date(
         Math.floor(localNow / DAY_MS) * DAY_MS + off * 60_000,

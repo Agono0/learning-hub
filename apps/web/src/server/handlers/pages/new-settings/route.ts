@@ -10,7 +10,8 @@
  *   refused rather than stored, because a rule that cannot apply is worse than no rule.
  */
 import { z } from 'zod'
-import { getNewPageSettings, listStoredPages, setNewPageSettings } from '@learning-hub/db'
+import { getNewPageSettings, setNewPageSettings } from '@learning-hub/db/repos/new-page-settings'
+import { listStoredPages } from '@learning-hub/db/repos/pages'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/route'

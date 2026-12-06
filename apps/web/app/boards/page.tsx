@@ -361,7 +361,14 @@ export default function BoardsPage() {
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button data-testid="boards-add-task" icon={<Plus className="h-4 w-4" aria-hidden />} onClick={() => setAddOpen(true)}>
+        {/* A 44px target: the sheet this opens is the page's only way to create a task, and at 390
+            it measured 38px tall - under the target the Move selects on this same page meet. */}
+        <Button
+          data-testid="boards-add-task"
+          className="min-h-[44px]"
+          icon={<Plus className="h-4 w-4" aria-hidden />}
+          onClick={() => setAddOpen(true)}
+        >
           {t('boards.add')}
         </Button>
         <Button
@@ -416,6 +423,10 @@ export default function BoardsPage() {
         </div>
       ) : null}
 
+      {/* The board is the page, empty or not (see the header): with no tasks the columns still
+          render with their names and rule chips, and the empty state is a line above them rather
+          than a box in their place. It used to replace the board, which is the one thing a reader
+          needs when the board is empty. */}
       {tasks.length === 0 && !tasksQuery.isLoading ? (
         <EmptyState
           icon={<Columns3 className="h-8 w-8" aria-hidden />}
@@ -423,7 +434,9 @@ export default function BoardsPage() {
         >
           {t('boards.empty.body')}
         </EmptyState>
-      ) : board && view ? (
+      ) : null}
+
+      {board && view ? (
         <div
           className={
             boardOnly

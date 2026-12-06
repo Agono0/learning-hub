@@ -4,6 +4,55 @@
  * catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  'settings.appearance.numericKeypad.label': 'Number keypad',
+  'settings.appearance.numericKeypad.description': 'Which keyboard a number field opens. The decimal pad has a separator key for numbers with a fraction.',
+  'settings.appearance.numericKeypad.option.numeric': 'Whole numbers',
+  'settings.appearance.numericKeypad.option.decimal': 'With decimals',
+  'settings.appearance.keepScreenOn.label': 'Keep the screen on while reading',
+  'settings.appearance.keepScreenOn.description': 'The screen does not sleep while a text is open, so a long page does not dim mid-sentence.',
+  'settings.appearance.imageDimming.label': 'Dim images in dark mode',
+  'settings.appearance.imageDimming.description': 'A bright photo on a dark page is hard on the eyes. This turns the images down in dark mode only.',
+  'settings.appearance.imageDimming.option.off': 'Off',
+  'settings.appearance.imageDimming.option.soft': 'Soft',
+  'settings.appearance.imageDimming.option.strong': 'Strong',
+
+  'settings.study.readingTypography.open': 'Reading text',
+
+  'settings.study.readingLeading.option.default': 'Default',
+  'settings.study.readingMeasure.option.full': 'Full width',
+  'settings.study.paragraphSpacing.option.default': 'Default',
+
+  'settings.study.readingLeading.label': 'Line spacing',
+  'settings.study.readingLeading.description': 'How far apart the lines of reading text sit. Tight fits more on one screen; loose is easier to track.',
+  'settings.study.readingLeading.option.tight': 'Tight',
+  'settings.study.readingLeading.option.normal': 'Normal',
+  'settings.study.readingLeading.option.loose': 'Loose',
+  'settings.study.readingMeasure.label': 'Line length',
+  'settings.study.readingMeasure.description': 'How wide the reading column gets. A narrow column keeps the eye from losing its place.',
+  'settings.study.readingMeasure.option.narrow': 'Narrow',
+  'settings.study.readingMeasure.option.normal': 'Normal',
+  'settings.study.readingMeasure.option.wide': 'Wide',
+  'settings.study.readingAlign.label': 'Text alignment',
+  'settings.study.readingAlign.description': 'Justified text lines up on both edges. Text aligned to the start keeps word spacing even.',
+  'settings.study.readingAlign.option.start': 'Align to start',
+  'settings.study.readingAlign.option.justify': 'Justified',
+  'settings.study.letterSpacing.label': 'Letter spacing',
+  'settings.study.letterSpacing.description': 'Space between letters. Wider spacing helps when letters run together.',
+  'settings.study.letterSpacing.option.normal': 'Normal',
+  'settings.study.letterSpacing.option.wide': 'Wide',
+  'settings.study.letterSpacing.option.wider': 'Widest',
+  'settings.study.paragraphSpacing.label': 'Paragraph spacing',
+  'settings.study.paragraphSpacing.description': 'Space between paragraphs in reading text.',
+  'settings.study.paragraphSpacing.option.tight': 'Tight',
+  'settings.study.paragraphSpacing.option.normal': 'Normal',
+  'settings.study.paragraphSpacing.option.loose': 'Loose',
+  'settings.study.hyphenation.label': 'Hyphenation',
+  'settings.study.hyphenation.description': 'Let long words break across lines at a hyphen, so the right edge stays even.',
+  'settings.study.hyphenation.option.manual': 'Off',
+  'settings.study.hyphenation.option.auto': 'On',
+  'settings.appearance.minTextFloor.label': 'Smallest text size',
+  'settings.appearance.minTextFloor.description': 'No text is drawn smaller than this, whatever the text size setting says. Zero means no floor.',
+
   'shell.nav.home': 'Dashboard',
   'shell.nav.review': 'Review',
   'shell.nav.courses': 'Courses',
@@ -2135,4 +2184,29 @@ export const en: Record<string, string> = {
   'diagnostics.hub.platformServer.title': 'Platform server',
   'diagnostics.hub.platformServer.body':
     'Whether this deployment is exposed: how the server binds, what guards it, its routes and its policy.',
+  'settings.requests.title': 'Slow requests',
+  'settings.requests.body': 'Calls that took over a second, or failed. Kept for this session only.',
+  'settings.requests.empty': 'Nothing slow recorded yet. This fills in as you use the app.',
+  'settings.cache.title': 'Saved answers',
+  'settings.cache.body':
+    'The last answer from each screen, kept so a screen can still show something when the server cannot be reached. Anything older than a day is dropped on its own.',
+  'settings.cache.empty': 'Nothing saved yet.',
+  'settings.reminders.permissionReason': 'delivery of every reminder below',
+  'settings.permissions.unavailable':
+    'Permission status unavailable on this device. Open the Permission Center for details.',
+
+  // Every permission id has a title, so `usePermissionCopy.title` never falls back to the
+  // English catalog: the readiness line and the Permission Center both list these by id.
+  'permission.notifications.title':
+    'Notifications',
+  'permission.push.title':
+    'Web push (browser, app closed)',
+  'permission.exact_alarms.title':
+    'Exact alarms (Android)',
+  'permission.battery_optimization.title':
+    'Unrestricted battery (Android)',
+  'permission.local_network.title':
+    'Local network (Apple)',
+  'permission.nearby_devices.title':
+    'Nearby devices (Android)',
 }

@@ -11,7 +11,7 @@ describe('dayKey / localDayKey', () => {
     const d = new Date('2026-11-04T23:30:00Z')
     expect(dayKey(d)).toBe('2026-11-04')
     expect(dayKey(d, 0)).toBe('2026-11-04')
-    expect(localDayKey(d)).toBe('2026-11-04')
+    expect(localDayKey(d, 0)).toBe('2026-11-04')
     expect(dayKey(d)).toBe(d.toISOString().slice(0, 10))
   })
 

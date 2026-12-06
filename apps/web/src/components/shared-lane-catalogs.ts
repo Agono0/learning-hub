@@ -65,6 +65,7 @@ import { en as en_remedial_panel } from '@learning-hub/core/i18n/catalogs/lanes/
 import { en as en_s4_ar_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-leftovers'
 import { en as en_s61_coherence_studio } from '@learning-hub/core/i18n/catalogs/lanes/s61-coherence-studio'
 import { en as en_s6ad_library_copy } from '@learning-hub/core/i18n/catalogs/lanes/s6ad-library-copy'
+import { en as en_t1_schedule_sitting } from '@learning-hub/core/i18n/catalogs/lanes/t1-schedule-sitting'
 import { en as en_t7_ambient_resurface } from '@learning-hub/core/i18n/catalogs/lanes/t7-ambient-resurface'
 import { en as en_transport_panel } from '@learning-hub/core/i18n/catalogs/lanes/transport-panel'
 import { en as en_a15_route_focus } from '@learning-hub/core/i18n/catalogs/lanes/a15-route-focus'
@@ -170,6 +171,7 @@ registerLaneCatalogs({
   'lms-feedback': en_lms_feedback,
   'remedial-panel': en_remedial_panel,
   's4-ar-leftovers': en_s4_ar_leftovers,
+  't1-schedule-sitting': en_t1_schedule_sitting,
   't7-ambient-resurface': en_t7_ambient_resurface,
   'transport-panel': en_transport_panel,
   'm1-state-messages': en_m1_state_messages,

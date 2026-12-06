@@ -6,7 +6,7 @@
  * The owner is the verified principal. A client-sent ownerId is only a claim and must equal it (403).
  */
 import { z } from 'zod'
-import { automationMessagesRepo } from '@learning-hub/db'
+import * as automationMessagesRepo from '@learning-hub/db/repos/automation-messages'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertClaim, requirePrincipal } from '@/lib/auth'
 

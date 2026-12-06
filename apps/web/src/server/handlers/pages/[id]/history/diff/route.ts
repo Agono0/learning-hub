@@ -1,4 +1,4 @@
-import { diffStoredPageVersions } from '@learning-hub/db'
+import { diffStoredPageVersions } from '@learning-hub/db/repos/page-history'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../route'

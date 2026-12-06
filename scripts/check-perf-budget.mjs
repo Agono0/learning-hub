@@ -38,6 +38,7 @@ const ROOT = resolve(import.meta.dirname, '..')
 const WEB = join(ROOT, 'apps/web')
 const SRC = join(WEB, 'src')
 const APP = join(WEB, 'app')
+const CORE = join(ROOT, 'packages/core/src')
 const BASELINE = join(ROOT, 'scripts/perf-eager-baseline.json')
 const HEAVY_TABLE = join(ROOT, 'packages/core/src/perf/heavy-modules.json')
 
@@ -116,6 +117,39 @@ function stripComments(source) {
 
 const SOURCE = new Map(FILES.map((file) => [file, stripComments(readFileSync(file, 'utf8'))]))
 
+/**
+ * A file outside `apps/web`, read on demand.
+ *
+ * The walk crosses package boundaries: `resolveSpecifier` below resolves `@learning-hub/core` to
+ * `packages/core/src`, so a core module is a real link in a route's chain and the walk must be able to
+ * read it. Reading it from the same eager map as the app was measured at 17s and then OOM on a 2 GB
+ * box, because `packages/core/src` is thousands of files and none of them are needed unless a route
+ * reaches them. A file this map cannot read used to read as having no imports at all, which is the one
+ * failure mode a reach gate must not have: zod reached 255 of 264 routes through core's own modules
+ * (measured 2026-12-05) while this check reported none.
+ */
+const OUTSIDE = new Map()
+function sourceOf(file) {
+  const indexed = SOURCE.get(file)
+  if (indexed !== undefined) return indexed
+  const cached = OUTSIDE.get(file)
+  if (cached !== undefined) return cached
+  let source = ''
+  // Only a script file is parsed. A `.css` file resolves as a file too, and reading one with a JS
+  // import regex invents specifiers: measured while widening this gate, `app/globals.css` appeared as
+  // the shortest chain to katex and moved its route count from 2 to 3, which is a parser artefact and
+  // not a byte anybody downloads.
+  if (/\.(tsx?|mts|cts|jsx?|mjs|cjs)$/.test(file)) {
+    try {
+      source = stripComments(readFileSync(file, 'utf8'))
+    } catch {
+      source = ''
+    }
+  }
+  OUTSIDE.set(file, source)
+  return source
+}
+
 // `import(` is a dynamic import and must not open a static clause: the lazy gap below would
 // then run on to a later `from` and charge that clause's specifier to this keyword. Measured on
 // src/lib/gsap.ts, whose cached `import('gsap')` was followed by `export type { gsap } from
@@ -126,7 +160,7 @@ const DYNAMIC_RE = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g
 
 /** Static specifiers a file names, type-only imports excluded (they are erased before the bundle). */
 function staticSpecifiers(file) {
-  const source = SOURCE.get(file) ?? ''
+  const source = sourceOf(file)
   const out = []
   FROM_RE.lastIndex = 0
   let match
@@ -142,7 +176,7 @@ function staticSpecifiers(file) {
 
 /** Specifiers loaded on demand. They break the eager chain, which is the whole point of the rule. */
 function dynamicSpecifiers(file) {
-  const source = SOURCE.get(file) ?? ''
+  const source = sourceOf(file)
   const out = []
   DYNAMIC_RE.lastIndex = 0
   let match
@@ -335,9 +369,29 @@ list.sort((a, b) => {
 const baseline = existsSync(BASELINE)
   ? JSON.parse(readFileSync(BASELINE, 'utf8'))
   : { generatedAt: null, accepted: [] }
-const accepted = new Set((baseline.accepted ?? []).map((entry) => `${entry.pkg}|${entry.kind}`))
+const acceptedEntries = baseline.accepted ?? []
+const acceptedByKey = new Map(acceptedEntries.map((entry) => [`${entry.pkg}|${entry.kind}`, entry]))
+const accepted = new Set(acceptedByKey.keys())
 const fresh = list.filter((finding) => !accepted.has(`${finding.pkg}|${finding.kind}`))
-const stale = (baseline.accepted ?? []).filter(
+
+/**
+ * Growth inside an accepted finding.
+ *
+ * Accepting a package by name alone is not a ratchet: a hundred new modules could start importing it
+ * and the check would stay green, because the key is `pkg|kind`. Measured 2026-12-05, the population
+ * this gate exists to shrink grew from 142 to 179 core modules in a day, faster than the rewrites
+ * removed them, so a green light here has to mean "no worse", not "not new". An accepted entry that
+ * records `routes` and `importers` fails the check when either number rises. Entries written before
+ * this existed carry no numbers and are not compared; they are reported so they can be filled in.
+ */
+const grown = list.filter((finding) => {
+  const entry = acceptedByKey.get(`${finding.pkg}|${finding.kind}`)
+  if (!entry) return false
+  const moreRoutes = typeof entry.routes === 'number' && finding.routeCount > entry.routes
+  const moreImporters = typeof entry.importers === 'number' && finding.importers.length > entry.importers
+  return moreRoutes || moreImporters
+})
+const stale = acceptedEntries.filter(
   (entry) => !list.some((f) => f.pkg === entry.pkg && f.kind === entry.kind),
 )
 
@@ -372,19 +426,21 @@ if (artifactPath) {
 }
 
 if (writeBaseline) {
-  const acceptedEntries = list.map((finding) => ({
+  const written = list.map((finding) => ({
     pkg: finding.pkg,
     kind: finding.kind,
     importedBy: finding.importedBy,
+    routes: finding.routeCount,
+    importers: finding.importers.length,
     why:
-      baseline.accepted?.find((entry) => entry.pkg === finding.pkg && entry.kind === finding.kind)
+      acceptedEntries.find((entry) => entry.pkg === finding.pkg && entry.kind === finding.kind)
         ?.why ?? 'accepted on the day the check landed; replace with a reason and a plan',
   }))
   writeFileSync(
     BASELINE,
-    `${JSON.stringify({ generatedAt: new Date().toISOString(), accepted: acceptedEntries }, null, 2)}\n`,
+    `${JSON.stringify({ generatedAt: new Date().toISOString(), accepted: written }, null, 2)}\n`,
   )
-  console.log(`wrote ${rel(BASELINE)} with ${acceptedEntries.length} accepted finding(s)`)
+  console.log(`wrote ${rel(BASELINE)} with ${written.length} accepted finding(s)`)
 }
 
 /**
@@ -444,6 +500,15 @@ if (stale.length) {
     `  ${stale.length} baseline entr${stale.length === 1 ? 'y is' : 'ies are'} no longer found; drop them with --write-baseline`,
   )
 }
+if (grown.length) {
+  lines.push('')
+  for (const finding of grown) {
+    const entry = acceptedByKey.get(`${finding.pkg}|${finding.kind}`)
+    lines.push(
+      `FAIL ${finding.pkg} (${finding.kind}) grew past its accepted reach: ${finding.routeCount} route(s), ${finding.importers.length} importer(s), accepted at ${entry.routes ?? '?'} and ${entry.importers ?? '?'}.`,
+    )
+  }
+}
 if (fresh.length) {
   lines.push('')
   lines.push(
@@ -468,4 +533,4 @@ if (prefetch.offenders.length === 0) {
 
 console.log(lines.join('\n'))
 
-if (strict && fresh.length) process.exit(1)
+if (strict && (fresh.length || grown.length)) process.exit(1)

@@ -85,33 +85,47 @@ export default function DiagnosticsPage() {
   // the hub must not start one. The card says so until its own screen runs the check.
   const integrityLine = t('diagnostics.hub.unmeasured')
 
-  const honestyLine = honesty.data
+  // A 200 is not a payload: each card prints fields off its own read, so a body without them (a
+  // proxy, a partial deploy, a handler answering `{}`) is read as unmeasured rather than thrown on.
+  const honestyPayload =
+    honesty.data && honesty.data.counts && typeof honesty.data.commit === 'string'
+      ? honesty.data
+      : undefined
+  const capacityPayload =
+    capacity.data &&
+    Array.isArray(capacity.data.measurements) &&
+    Array.isArray(capacity.data.flags)
+      ? capacity.data
+      : undefined
+  const linksPayload = links.data?.summary ? links.data : undefined
+
+  const honestyLine = honestyPayload
     ? t('diagnostics.hub.summary.specHonesty', {
-        dangling: honesty.data.counts.dangling,
-        duplicates: honesty.data.counts.duplicates,
-        when: ago(honesty.data.measuredAt, t),
-        commit: honesty.data.commit.slice(0, 7),
+        dangling: honestyPayload.counts.dangling,
+        duplicates: honestyPayload.counts.duplicates,
+        when: ago(honestyPayload.measuredAt, t),
+        commit: honestyPayload.commit.slice(0, 7),
       })
-    : honesty.isError
+    : honesty.isError || honesty.data
       ? t('diagnostics.hub.unmeasured')
       : t('diagnostics.hub.reading')
 
-  const capacityLine = capacity.data
+  const capacityLine = capacityPayload
     ? t('diagnostics.hub.summary.capacity', {
-        tables: capacity.data.measurements.length,
-        growing: capacity.data.flags.length,
-        when: ago(capacity.data.measuredAt, t),
-      }) + (capacity.data.source === 'fixture' ? t('diagnostics.hub.summary.fixture') : '')
-    : capacity.isError
+        tables: capacityPayload.measurements.length,
+        growing: capacityPayload.flags.length,
+        when: ago(capacityPayload.measuredAt, t),
+      }) + (capacityPayload.source === 'fixture' ? t('diagnostics.hub.summary.fixture') : '')
+    : capacity.isError || capacity.data
       ? t('diagnostics.hub.unmeasured')
       : t('diagnostics.hub.reading')
 
-  const linksLine = links.data
+  const linksLine = linksPayload
     ? t('diagnostics.hub.summary.links', {
-        cards: links.data.summary.cards,
-        bullets: links.data.summary.bullets,
+        cards: linksPayload.summary.cards,
+        bullets: linksPayload.summary.bullets,
       })
-    : links.isError
+    : links.isError || links.data
       ? t('diagnostics.hub.unmeasured')
       : t('diagnostics.hub.reading')
 

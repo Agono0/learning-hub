@@ -14,7 +14,7 @@
  */
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, dirname, join } from 'node:path'
 import { test } from 'node:test'
@@ -189,4 +189,138 @@ test('an import that never closes does not swallow the prose after it', () => {
 test('an import left open at the end of the file still reports prose above it', () => {
   const src = ['  <p>Save your work before you leave.</p>', 'import {', '  guardianForRun,'].join('\n')
   assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line), [1])
+})
+
+test('a key-value line is a property only inside an object literal', () => {
+  const src = [
+    'export function Card() {',
+    '  const opts = {',
+    '    count: d?.reviews ?? 0,',
+    '  }',
+    '  return (',
+    '    <p>',
+    '      Tip: Click the cross icon to strike through distractors.',
+    '    </p>',
+    '  )',
+    '}',
+  ].join('\n')
+  assert.deepEqual(
+    findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line),
+    [7],
+    'the key is a property and the labelled JSX line is copy',
+  )
+})
+
+test('an object opened at the start of its own line is still an object', () => {
+  const src = [
+    'const rows = [',
+    '  {',
+    "    id: 'r1',",
+    '    position: 0,',
+    '  },',
+    ']',
+    '',
+    '  Save your changes before you leave.',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line), [8])
+})
+
+test('a parameter list and a destructuring pattern are constructs, not copy', () => {
+  const src = [
+    'function isEnvelope(',
+    '  parsed: unknown,',
+    '): parsed is { version: number } {',
+    '  const {',
+    '    data,',
+    '    isPending: pending,',
+    '  } = query',
+    '  return (',
+    '    <p>',
+    '      Save your changes before you leave.',
+    '    </p>',
+    '  )',
+    '}',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line), [10])
+})
+
+test('a labelled JSX line is copy even inside an object-valued prop', () => {
+  const src = [
+    'const cfg = {',
+    '  render: () => (',
+    '    <p>',
+    '      Note: nothing here is sent to a server',
+    '    </p>',
+    '  ),',
+    '}',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line), [4])
+})
+
+test('a file whose braces do not balance is not trusted to have constructs', () => {
+  const src = [
+    'const opts = {',
+    '  count: d?.reviews ?? 0,',
+    '}',
+    '',
+    'export function A() {',
+    '  return (',
+    '    <p>',
+    '      Use {n cards',
+    '    </p>',
+    '  )',
+    '}',
+  ].join('\n')
+  assert.deepEqual(
+    findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line),
+    [2],
+    'a scan that lost track of the file reports more, never less',
+  )
+})
+
+test('a file that ends inside an import list fails the gate', () => {
+  const root = scratch({ ...CLEAN, 'apps/web/src/Truncated.tsx': 'import {\n  guardianForRun,\n' })
+  const { status, out } = run(root)
+  rmSync(root, { recursive: true })
+  assert.notEqual(status, 0, `an import left open passed the gate:\n${out}`)
+  assert.match(out, /Truncated\.tsx: ends inside an import list/)
+})
+
+/**
+ * The copy lines #4769 turned silent: each one was read before that change and not after it, which
+ * is how the import construct and the property rule were found to swallow prose. Every row is a
+ * sentence a reader can see on a screen, so the gate has to keep reading it. When one of them is
+ * keyed and rendered through `t()`, delete its row.
+ */
+const SILENT_COPY = [
+  ["apps/web/app/arena-3d/page.tsx", "Summoning the arena…"],
+  ["apps/web/app/consistency/page.tsx", "Back to Metrics"],
+  ["apps/web/app/courses/certificate/page.tsx", "All courses"],
+  ["apps/web/app/courses/certificate/page.tsx", "← Back to course"],
+  ["apps/web/app/courses/certificate/page.tsx", "Claim certificate"],
+  ["apps/web/app/habits/page.tsx", "Create the first tiny one below — two minutes counts as showing up."],
+  ["apps/web/app/habits/page.tsx", "Create habit"],
+  ["apps/web/app/habits/page.tsx", "Delete habit"],
+  ["apps/web/app/leagues/page.tsx", "Advanced: raw deck id or prompt lines"],
+  ["apps/web/app/leagues/page.tsx", "Advanced: paste raw answer lines"],
+  ["apps/web/src/components/AdaptiveExamStudio.tsx", "Tip: Click the cross icon to strike through distractors you have ruled out."],
+  ["apps/web/src/components/AdaptiveExamStudio.tsx", "Criterion: 2 Consecutive Correct Recalls"],
+  ["apps/web/src/components/ElementInteractivityStudio.tsx", "Overload: NO"],
+  ["apps/web/src/components/OntologicalShiftStudio.tsx", "Micro: Stochastic independent components · Macro: Statistical steady-state pattern"],
+  ["apps/web/src/components/pages/LinksPanel.tsx", "Links could not be loaded."],
+  ["apps/web/src/components/pages/LinksPanel.tsx", "Create page"],
+  ["apps/web/src/components/settings/PermissionSummaryLine.tsx", "Permission status unavailable on this device — open the Permission Center for details."],
+  ["apps/web/src/components/tasks/TaskPlannerBoard.tsx", "The planner could not be loaded — try again."],
+  ["apps/web/src/ui/CognitiveLoadFlowHUD.tsx", "Sweller-Paas-Csikszentmihalyi Engine"],
+  ["apps/web/src/ui/CollaborativeScriptsHUD.tsx", "Berkowitz & Gibbs (1983) Transactive Ratio"],
+  ["apps/web/src/ui/InformationGapHUD.tsx", "Kang et al. (2009 Neuron) striatal dopamine recall boost."],
+]
+
+test('the copy lines the construct rule went quiet on are read', () => {
+  const missing = []
+  for (const [file, text] of SILENT_COPY) {
+    const src = readFileSync(join(HERE, '..', file), 'utf8')
+    if (!findingsFor(file, src, null).some((finding) => finding.text === text)) missing.push(`${file}: ${text}`)
+  }
+  assert.deepEqual(missing, [])
 })

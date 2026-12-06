@@ -21,7 +21,9 @@
  */
 import { inArray } from 'drizzle-orm'
 import { z } from 'zod'
-import { cards, savedSearchesRepo, searchAll } from '@learning-hub/db'
+import { searchAll } from '@learning-hub/db/repos/search'
+import { cards } from '@learning-hub/db/schema/01-content'
+import * as savedSearchesRepo from '@learning-hub/db/repos/saved-searches'
 import { planSearchSession } from '@learning-hub/core/review/search-session'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -41,7 +43,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, bodySchema)
 
   // The stored row is the source of truth for the query; a caller-supplied query is the

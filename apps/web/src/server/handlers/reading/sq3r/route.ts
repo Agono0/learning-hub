@@ -8,8 +8,8 @@ import {
   convertSq3rToCards,
   getOrCreateSq3rSession,
   upsertSq3rSession,
-  type Sq3rQuestionItem,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/reading'
+import type { Sq3rQuestionItem } from '@learning-hub/db/schema/03-reading-pipeline'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../_workspace'
@@ -35,7 +35,7 @@ const convertCardsSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
   const sourceId = queryId(new URL(req.url).searchParams, 'sourceId')
   if (sourceId === null) {
     throw new ApiError(400, 'sourceId query parameter required', undefined, 'source_id_required')
@@ -48,7 +48,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.edit' }))
   const body = await readJson(req, upsertSq3rSchema)
   const session = upsertSq3rSession(
     body.sourceId,
@@ -66,7 +66,7 @@ export const PUT = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.create' }))
   const body = await readJson(req, convertCardsSchema)
   const outcome = convertSq3rToCards(
     {

@@ -12,9 +12,9 @@
  * payload, so one person's queue never shows or takes another's rows.
  */
 import { z } from 'zod'
-import { captureQueueRepo } from '@learning-hub/db'
+import * as captureQueueRepo from '@learning-hub/db/repos/capture-queue'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 /** Only the capture write paths a drain sends to; anything else is not a queueable capture. */
 const CAPTURE_PATH = /^\/api\/(hud\/capture|capture\/[a-z0-9][a-z0-9/-]*)$/
@@ -29,6 +29,7 @@ const bodySchema = z
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'capture.read')
   const queue = captureQueueRepo.listQueue(principal.actorId)
   const parked = queue.filter((r) => r.state === 'parked').length
   const sending = queue.filter((r) => r.state === 'sending').length
@@ -40,6 +41,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'capture.organize')
   const body = await readJson(req, bodySchema)
   const before = captureQueueRepo
     .listQueue(principal.actorId)

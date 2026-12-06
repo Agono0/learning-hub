@@ -7,9 +7,9 @@ import {
   getCommentPage,
   getCommentWorkspace,
   hideComment,
-  pageAccessFor,
   unhideComment,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/comment-moderation'
+import { pageAccessFor } from '@learning-hub/db/repos/page-access'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { notFound, pageScope, refuse } from '../../../pages/_collab'

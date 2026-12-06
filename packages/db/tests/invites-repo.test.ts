@@ -231,3 +231,67 @@ describe('list, extend and link view (PRM-021, 022, 024)', () => {
     expect(getInviteLinkView({ token: inv.token }, { db, now: NOW })?.state).toBe('revoked')
   })
 })
+
+/** A second person in the workspace, so an invite can be attempted by a role other than the owner. */
+function addMember(workspaceId: string, role: string) {
+  const id = `m-${Math.random().toString(36).slice(2, 10)}`
+  db.insert(workspaceMembers)
+    .values({
+      id,
+      actorId: `u-${Math.random().toString(36).slice(2, 10)}`,
+      workspaceId,
+      email: `${role}-${Math.random().toString(36).slice(2, 8)}@team.com`,
+      displayName: role,
+      role,
+      state: 'active',
+      joinedAt: NOW,
+      updatedAt: Date.now(),
+    })
+    .run()
+  return { id }
+}
+
+/**
+ * PRM-107 through the invite path (#3937). An invite carries a role and acceptance writes it onto
+ * the membership, so an invite is a grant: the ceiling has to hold here too, or an admin mints an
+ * invite at owner and the acceptance path hands over the workspace.
+ */
+describe('the grant ceiling applies to invites', () => {
+  it('refuses an invite at a role above the actor and allows one at or below it', () => {
+    const { created } = setup()
+    const admin = addMember(created.workspaceId, 'admin')
+    // The admin holds members.invite, so the capability check passes. The invite at owner is refused
+    // here twice over: decideInviteCreate already refuses an owner invite, and the ceiling refuses
+    // an owner grant at all - which is the guard that survives if a role is ever added above admin.
+    expect(() =>
+      createInvite(
+        { workspaceId: created.workspaceId, actorId: admin.id, email: 'o@team.com', role: 'owner' },
+        { db, now: NOW },
+      ),
+    ).toThrow(/cannot be invited|ownership moves by transfer/)
+    const atOwnRole = createInvite(
+      { workspaceId: created.workspaceId, actorId: admin.id, email: 'a@team.com', role: 'admin' },
+      { db, now: NOW },
+    )
+    expect(atOwnRole.inviteId).toBeTruthy()
+    // Below the actor's role is allowed, which is the ordinary case.
+    const below = createInvite(
+      { workspaceId: created.workspaceId, actorId: admin.id, email: 'e@team.com', role: 'editor' },
+      { db, now: NOW },
+    )
+    expect(below.inviteId).toBeTruthy()
+    // An editor never reaches the ceiling: it holds no members.invite at all.
+    const editor = addMember(created.workspaceId, 'editor')
+    expect(() =>
+      createInvite(
+        {
+          workspaceId: created.workspaceId,
+          actorId: editor.id,
+          email: 'x@team.com',
+          role: 'editor',
+        },
+        { db, now: NOW },
+      ),
+    ).toThrow()
+  })
+})

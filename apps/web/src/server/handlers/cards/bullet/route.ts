@@ -9,7 +9,9 @@
  */
 import { and, eq, ne } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, cards, linkNoteBulletCard, noteBullets } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { linkNoteBulletCard } from '@learning-hub/db/repos/notes'
+import { cards, noteBullets } from '@learning-hub/db/schema/01-content'
 import { lintCard, type LintResult } from '@learning-hub/core/linter'
 import { syncBulletCard, validateCardContent } from '@learning-hub/core/cards'
 import { readJson, withRoute } from '@/lib/api'
@@ -24,7 +26,7 @@ const bulletCardSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, bulletCardSchema)
 
   const [bullet] = await db

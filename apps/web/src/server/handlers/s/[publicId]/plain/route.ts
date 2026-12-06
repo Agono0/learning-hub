@@ -14,7 +14,7 @@
  * really has (spec 14.121).
  */
 import '../public-site-lane-catalogs'
-import { sitesRepo } from '@learning-hub/db'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { createAppTranslator } from '@/lib/app-translator'
 import { plainSiteHtml, type PlainNavItem } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'

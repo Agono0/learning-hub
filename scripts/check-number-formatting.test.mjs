@@ -36,6 +36,26 @@ test('accepts a number passed to a plural message', () => {
   assert.deepEqual(scanText(src, 'apps/web/src/x.tsx'), [])
 })
 
+test('flags a core formatNumber call that stops before the numerals argument', () => {
+  const imp = "import { formatNumber } from '@learning-hub/core/i18n/format-options'\n"
+  assert.deepEqual(scanText(imp + 'const s = formatNumber(n, locale)', 'apps/web/src/x.tsx'), [
+    { rule: 'formatnumber-arity', count: 1 },
+  ])
+  assert.deepEqual(
+    scanText(imp + 'const s = formatNumber(n, locale, { maximumFractionDigits: 1 })', 'apps/web/src/x.tsx'),
+    [{ rule: 'formatnumber-arity', count: 1 }],
+  )
+  assert.deepEqual(
+    scanText(imp + 'const s = formatNumber(n, locale, undefined, currentNumerals())', 'apps/web/src/x.tsx'),
+    [],
+  )
+})
+
+test('a formatNumber that is a prop or hook result is not the arity rule', () => {
+  const src = 'const s = formatNumber(n)\nconst u = formatNumber(n, locale)'
+  assert.deepEqual(scanText(src, 'apps/web/src/components/Thing.tsx'), [])
+})
+
 test('a file above its baseline is a regression; a new file is one too', () => {
   const current = {
     'a.tsx': { 'direct-intl': 2 },

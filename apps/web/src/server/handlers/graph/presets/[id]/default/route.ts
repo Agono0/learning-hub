@@ -6,7 +6,7 @@
  * others; { on: false } clears the kind's default.
  */
 import { z } from 'zod'
-import { setGraphPresetDefault } from '@learning-hub/db'
+import { setGraphPresetDefault } from '@learning-hub/db/repos/graph-presets'
 import { readJson, withRoute } from '@/lib/api'
 import { routeId, type IdContext } from '../../../../pages/_collab'
 import { mapProblem, pageScope } from '../../../_shared'

@@ -20,6 +20,7 @@ import {
 } from '@learning-hub/core/auth/index'
 import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
+import { getSession, revokeSession } from './auth-sessions'
 import { sessionRegionChallenges, sessionRegions } from '../schema'
 
 const DAY_MS = 86_400_000
@@ -161,6 +162,26 @@ export function listRegionChallenges(
 }
 
 /**
+ * One check by id, or null when no row has it.
+ *
+ * The answer route is handed a challenge id and nothing else, and the id is a claim like any other:
+ * the caller answers it only when the session it belongs to is the caller's own, so the route has to
+ * learn that session from the row first.
+ */
+export function getRegionChallenge(
+  challengeId: string,
+  opts: { db?: LearningHubDB } = {},
+): RegionChallenge | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select()
+    .from(sessionRegionChallenges)
+    .where(eq(sessionRegionChallenges.id, challengeId))
+    .all()[0]
+  return row ? toChallenge(row) : null
+}
+
+/**
  * Record the answer (PRM-352 rule 4). Confirming makes this region the confirmed one; refusing ends
  * the session and marks it suspicious. A check that was already answered is refused, so a late
  * answer cannot undo the other one.
@@ -189,6 +210,23 @@ export function resolveRegionChallenge(
       .set({ confirmedAt: result.resolvedAt })
       .where(eq(sessionRegions.sessionId, current.sessionId))
       .run()
+  }
+  // Rule 4 says a refused check ends the session, and the reply already said so. Saying it without
+  // ending it is the defect this closes: the session kept working after the answer said it did not.
+  // A check can outlive the session row it names (a region history is kept after a session is
+  // pruned), so an absent row is nothing to end rather than a failure.
+  if (result.sessionEnds) {
+    const session = getSession(current.sessionId, { db })
+    if (session) {
+      revokeSession(
+        {
+          sessionId: current.sessionId,
+          actorId: session.actorId,
+          reason: result.revokedReason ?? 'suspicious',
+        },
+        { db, now: opts.now },
+      )
+    }
   }
   return {
     challenge: { ...current, state: result.state, resolvedAt: result.resolvedAt },

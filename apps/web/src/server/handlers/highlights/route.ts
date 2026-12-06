@@ -4,7 +4,7 @@
  * Read-only. Bulk edits live in /api/highlights/bulk.
  */
 import { countAnnotations, filterAnnotations } from '@learning-hub/core/annotations/filter'
-import { listAnnotations } from '@learning-hub/db'
+import { listAnnotations } from '@learning-hub/db/repos/annotations'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { filterFromUrl } from './query'

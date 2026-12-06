@@ -8,7 +8,7 @@
 import { z } from 'zod'
 import { jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { withdrawPlanShare } from '@learning-hub/db'
+import { withdrawPlanShare } from '@learning-hub/db/repos/plan-shares'
 
 const bodySchema = z.object({ shareId: z.string().min(1).max(120) })
 

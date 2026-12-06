@@ -7,7 +7,7 @@
  *   come from `@learning-hub/core/pages/access-request` so the screen and the server agree.
  */
 import { z } from 'zod'
-import { createAccessRequest, listAccessRequests } from '@learning-hub/db'
+import { createAccessRequest, listAccessRequests } from '@learning-hub/db/repos/access-requests'
 import { REQUEST_NOTE_MAX, createRequest } from '@learning-hub/core/pages/access-request'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
