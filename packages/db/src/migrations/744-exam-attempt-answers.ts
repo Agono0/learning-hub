@@ -11,7 +11,7 @@ import type { Migration } from './runner'
  * only read with its own attempt, never searched.
  */
 export const examAttemptAnswersMigration: Migration = {
-  id: 724,
+  id: 744,
   name: 'exam-attempt-answers',
   up(ctx) {
     ctx.addColumn('course_exam_attempts', 'answers', 'TEXT')

@@ -13,7 +13,7 @@ import type { Migration } from './runner'
  * always carry the course first. Additive and idempotent (`addColumn` checks the table and the column).
  */
 export const examAttemptLearnerMigration: Migration = {
-  id: 721,
+  id: 741,
   name: 'exam-attempt-learner',
   up(ctx) {
     ctx.addColumn('course_exam_attempts', 'learner_id', 'TEXT')

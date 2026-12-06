@@ -12,7 +12,7 @@ import type { Migration } from './runner'
  * carries the course, and the learner filter rides the same rows.
  */
 export const examAttemptDeletedAtMigration: Migration = {
-  id: 723,
+  id: 743,
   name: 'exam-attempt-deleted-at',
   up(ctx) {
     ctx.addColumn('course_exam_attempts', 'deleted_at', 'TEXT')

@@ -17,7 +17,7 @@ import type { Migration } from './runner'
 const TABLE = 'course_exam_attempts'
 
 export const examAttemptPassedNullableMigration: Migration = {
-  id: 722,
+  id: 742,
   name: 'exam-attempt-passed-nullable',
   up(ctx) {
     if (!ctx.hasTable(TABLE)) return
