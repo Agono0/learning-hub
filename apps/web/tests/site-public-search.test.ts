@@ -53,6 +53,17 @@ beforeAll(async () => {
     plainSearch: await import('@/server/handlers/s/[publicId]/plain/search/route'),
   }
   const workspace = store.createPageWorkspace('Site search')
+  // Nine pages go live in this suite, and a publish now counts every page it brings live against
+  // the free plan's five, so the workspace is given the paid set once here. The limit itself is
+  // proved at the route in plan-sites-limit.test.ts.
+  store.saveEntitlementInputs({
+    workspaceId: workspace.id,
+    planId: 'paid',
+    grants: [],
+    restrictions: [],
+    resolvedAt: null,
+    source: 'local-default',
+  })
   const root = store.createStoredPage({
     workspaceId: workspace.id,
     title: 'Install guide',
@@ -147,6 +158,14 @@ describe('a visitor search that answers', () => {
 describe('the search box follows the index it reads (NAV-002 rules 8 and 9)', () => {
   it('drops the box when a page leaves the site without a second publish', async () => {
     const workspace = store.createPageWorkspace('Shrinking site')
+    store.saveEntitlementInputs({
+      workspaceId: workspace.id,
+      planId: 'paid',
+      grants: [],
+      restrictions: [],
+      resolvedAt: null,
+      source: 'local-default',
+    })
     const rootPage = store.createStoredPage({
       workspaceId: workspace.id,
       title: 'Shrinking root',
