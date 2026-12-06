@@ -29,10 +29,30 @@ import {
 let dir: string
 let db: LearningHubDB
 let courseId: number
+let sharedRaw: { close: () => void }
+const extraHandles: { close: () => void }[] = []
+const extraDirs: string[] = []
+
+/**
+ * A database and course of its own, so a test never depends on what an earlier test left behind.
+ * Two cases below issue a certificate, and a certificate is durable state: sharing one database
+ * made the later case red from the earlier case's rows rather than from its own behaviour.
+ */
+async function freshCourse(): Promise<{ db: LearningHubDB; courseId: number }> {
+  const freshDir = mkdtempSync(join(tmpdir(), 'lh-learning-'))
+  const fresh = await initDb({ path: join(freshDir, 'test.db') })
+  extraHandles.push(getRawDb())
+  extraDirs.push(freshDir)
+  const file = resolve(__dirname, '../../../curricula/examples/sql-essentials.yaml')
+  const parsed = parseCurriculum(readFileSync(file, 'utf8'), { filename: file })
+  if (!parsed.ok) throw new Error('fixture invalid')
+  return { db: fresh, courseId: importCurriculum(parsed.course, fresh).courseId }
+}
 
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), 'lh-learning-'))
   db = await initDb({ path: join(dir, 'test.db') })
+  sharedRaw = getRawDb()
   const file = resolve(__dirname, '../../../curricula/examples/sql-essentials.yaml')
   const parsed = parseCurriculum(readFileSync(file, 'utf8'), { filename: file })
   if (!parsed.ok) throw new Error('fixture invalid')
@@ -40,7 +60,9 @@ beforeAll(async () => {
 })
 
 afterAll(() => {
-  getRawDb().close()
+  for (const handle of extraHandles) handle.close()
+  for (const extra of extraDirs) rmSync(extra, { recursive: true, force: true })
+  sharedRaw.close()
   rmSync(dir, { recursive: true, force: true })
 })
 
@@ -113,7 +135,8 @@ describe('learner journey', () => {
     expect(setStageChecks(stage.id, [true, true, true], db)!.completedAt).not.toBeNull()
   })
 
-  it('does not count an exam score as the learner own until the attempt names the learner', () => {
+  it('does not count an exam score as the learner own until the attempt names the learner', async () => {
+    const { db, courseId } = await freshCourse()
     const o = getCourseOverview(courseId, 'me', db)!
     for (const m of o.modules) for (const l of m.lessons) completeLesson(l.id, 'me', {}, db)
     for (const p of o.projects)
@@ -134,7 +157,8 @@ describe('learner journey', () => {
     expect(listCourses('me', db)[0]!.certified).toBe(false)
   })
 
-  it('issues the certificate only when lessons, exam and projects are all done', () => {
+  it('issues the certificate only when lessons, exam and projects are all done', async () => {
+    const { db, courseId } = await freshCourse()
     const o = getCourseOverview(courseId, 'me', db)!
     expect(issueCertificate(courseId, 'me', db).issued).toBeNull()
 
