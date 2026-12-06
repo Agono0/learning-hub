@@ -28,6 +28,7 @@ import {
   type PageKind,
 } from '@learning-hub/core/pages/index'
 import { getDb, type LearningHubDB } from '../client'
+import { assertScopeHeld, scopeHeld } from './scope-guard'
 import {
   pageSearchIndex,
   workspaceFiles,
@@ -67,11 +68,25 @@ function pageMap(db: LearningHubDB, workspaceId: string) {
   )
 }
 function save(db: LearningHubDB, change: PageChange) {
-  for (const page of change.changed)
+  for (const page of change.changed) {
+    // The conflict target is the page id alone, so an id that already belongs to another
+    // workspace would take that row with it. Refuse, and hold the update to the row's own scope.
+    assertScopeHeld(db, {
+      table: workspacePages,
+      tableName: 'workspace_pages',
+      key: eq(workspacePages.id, page.id),
+      column: workspacePages.workspaceId,
+      expected: page.workspaceId,
+    })
     db.insert(workspacePages)
       .values(page)
-      .onConflictDoUpdate({ target: workspacePages.id, set: page })
+      .onConflictDoUpdate({
+        target: workspacePages.id,
+        set: page,
+        setWhere: scopeHeld(workspacePages.workspaceId, page.workspaceId),
+      })
       .run()
+  }
 }
 /**
  * The owner is written after the row exists: the core page model has no owner field, and a page
