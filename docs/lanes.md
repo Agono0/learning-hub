@@ -2,7 +2,9 @@
 
 Run these from the repo root on the branch you are about to push. Fix what they report, or say in the PR which one you did not run and why.
 
-1. **Identity, over the whole branch.** `npm run check:identity -- --range origin/main..HEAD`
+Start with `git fetch origin main`. A stale `origin/main` makes the ranges below describe commits that are not yours, and the gate then reports them as yours.
+
+1. **Identity, over the whole branch.** `npm run check:identity -- --range "$(git merge-base origin/main HEAD)..HEAD"`
 2. **The tooling gate.** `npm run check:tooling` — it prints the files it checked and the floor it used, and the floor is a pass count, so a file that lost its tests fails here.
 3. **Design laws.** `npm run test --workspace @learning-hub/web -- tests/design-laws.test.ts`
 4. **Migration registration.** `npm run test --workspace @learning-hub/db -- tests/migration-registration.test.ts`
