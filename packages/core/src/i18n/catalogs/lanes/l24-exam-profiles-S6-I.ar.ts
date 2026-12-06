@@ -1,6 +1,6 @@
 /** Arabic for the exam profile duplicate keys section 6 slice I adds. */
 export const ar: Record<string, string> = {
-  'exam.profiles.confirmTemplate': 'تأكيد استبدال القالب الأسبوعي',
+  'exam.profiles.confirmTemplate': 'تأكيد استبدال القالب',
   'exam.profiles.planProgress': 'تقدّم الخطة',
   'exam.profiles.planningMode': 'وضع التخطيط',
   'exam.profiles.duplicate': 'انسخ',
