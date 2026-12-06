@@ -18,8 +18,12 @@ import { restrictedBearerHeaders, restrictedPrincipalLookup } from './helpers/re
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-backup-cap-')), 'api.db')
 
-vi.mock('@learning-hub/db', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@learning-hub/db')>()
+// The lookup is mocked where `apps/web/src/lib/auth.ts` imports it from. #4814 (5e81df2a2) moved
+// that import off the `@learning-hub/db` index and onto this deep module, so a mock on the index no
+// longer reaches the resolver: the real key authentication ran and refused the test bearer as
+// `key_refused`, which is why both keyed cases answered 401 instead of 403 on main.
+vi.mock('@learning-hub/db/repos/owner-auth', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@learning-hub/db/repos/owner-auth')>()
   return { ...real, principalLookup: () => restrictedPrincipalLookup(real.principalLookup()) }
 })
 
