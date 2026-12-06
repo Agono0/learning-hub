@@ -4,11 +4,11 @@ import { formatAppPercent } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import React from 'react'
 import { AlertTriangle, Brain, CheckCircle2, Layers, Sparkles, Zap } from 'lucide-react'
-import {
-  strategyChangesFading,
-  type CognitiveLoadBreakdown,
-  type ScaffoldingStage,
-  type FadingStrategy,
+import { strategyChangesFading } from '@learning-hub/core/scaffolding/strategy'
+import type {
+  CognitiveLoadBreakdown,
+  ScaffoldingStage,
+  FadingStrategy,
 } from '@learning-hub/core/scaffolding'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
