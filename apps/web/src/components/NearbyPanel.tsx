@@ -296,6 +296,10 @@ export function SyncHealthSection({ t }: { t: Translate }) {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // `attempt` is the trigger, not a value this reads: bumping it re-runs the read after a
+    // failure. The lint rule counts a dependency the effect never reads as one too many, so it is
+    // read here rather than dropped from the list.
+    void attempt
     let alive = true
     setFailure(null)
     void (async () => {
