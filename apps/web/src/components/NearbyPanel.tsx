@@ -293,26 +293,27 @@ export function RecentSyncsList({
 export function SyncHealthSection({ t }: { t: Translate }) {
   const [rows, setRows] = useState<DailyDeviceRow[] | null>(null)
   const [failure, setFailure] = useState<unknown>(null)
-  const [attempt, setAttempt] = useState(0)
+
+  // The effect reads the loader and nothing else: a retry is a second call to `load`, not a counter
+  // the dependency list has to carry. The counter (`attempt`) was a value the effect's body never
+  // read, which is exactly what the hook rule reports - the list is what the body reads, not what
+  // the component wants to happen.
+  const load = useCallback(async () => {
+    setFailure(null)
+    try {
+      const res = await apiGet<{ health?: DailyDeviceRow[] }>('/api/nearby/session')
+      setRows(res.health ?? [])
+    } catch (err) {
+      // A failed read is its own state. `[]` is what a successful read with no rows returns, and
+      // the empty sentence would tell the person their devices have never synced when the truth
+      // is that this device could not ask.
+      setFailure(err)
+    }
+  }, [])
 
   useEffect(() => {
-    let alive = true
-    setFailure(null)
-    void (async () => {
-      try {
-        const res = await apiGet<{ health?: DailyDeviceRow[] }>('/api/nearby/session')
-        if (alive) setRows(res.health ?? [])
-      } catch (err) {
-        // A failed read is its own state. `[]` is what a successful read with no rows returns, and
-        // the empty sentence would tell the person their devices have never synced when the truth
-        // is that this device could not ask.
-        if (alive) setFailure(err)
-      }
-    })()
-    return () => {
-      alive = false
-    }
-  }, [attempt])
+    void load()
+  }, [load])
 
   return (
     <section className="flex flex-col gap-2" aria-label={t('nearby.health.title')}>
@@ -322,7 +323,7 @@ export function SyncHealthSection({ t }: { t: Translate }) {
         <LocalizedLoadFailure
           error={failure}
           what="the sync health for this device"
-          onRetry={() => setAttempt((n) => n + 1)}
+          onRetry={() => void load()}
         />
       ) : rows === null ? (
         <Skeleton className="h-16 w-full rounded-2xl" />
