@@ -102,6 +102,23 @@ describe('the billing screen', () => {
     ).toBeTruthy()
   })
 
+  it('does not say there is no invoice when the records read failed (#2688)', async () => {
+    apiGet.mockImplementation(async (path: string) => {
+      const url = String(path)
+      if (url.includes('/api/billing/records')) throw new Error('offline')
+      if (url.includes('/api/billing/invoices'))
+        return { rows: [], totalCount: 0, page: 1, pageCount: 1, timeZone: 'Africa/Cairo' }
+      return summaryBase
+    })
+    render(<BillingScreen />)
+
+    await waitFor(() =>
+      expect(screen.getByText('The billing records could not be loaded.')).toBeTruthy(),
+    )
+    // A failed read is not an empty read: the confident empty prose must not sit above the failure.
+    expect(screen.queryByText('No invoice has been recorded yet')).toBeNull()
+  })
+
   it('shows a failed read with a retry rather than an empty list', async () => {
     apiGet.mockRejectedValue(new Error('offline'))
     render(<BillingScreen />)
