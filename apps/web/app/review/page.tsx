@@ -1847,7 +1847,7 @@ function ReviewPageInner() {
                            heading's 227px and the English title needs both of its lines. The
                            hit area is grown instead, 2px past each edge, by a pseudo-element
                            that is part of the button and takes no layout space. */
-                        className="relative shrink-0 rounded text-xs font-medium text-status-warning-text after:absolute after:inset-y-0 after:-right-0.5 after:-left-0.5 after:content-[''] hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 inline-flex items-center [@media(pointer:coarse)]:px-2"
+                        className="relative shrink-0 rounded text-xs font-medium text-status-warning-text after:absolute after:inset-y-0 after:-end-0.5 after:-start-0.5 after:content-[''] hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 inline-flex items-center [@media(pointer:coarse)]:px-2"
                       >
                         {t('l7.review.dismiss')}
                       </button>
