@@ -335,6 +335,8 @@ export const en: Record<string, string> = {
     'Pick filters and preview the cards. Nothing starts until you press Start.',
   'l7.study.buildError':
     'Could not build the session. If you have a very large collection, choose one deck.',
+  'l7.study.startError':
+    'Could not check the list again. The cards may have changed since the preview: preview again to see the current list.',
   'l7.study.yourSession': 'Your session',
   'l7.study.matching': '{selected} of {matched} matching',
   'l7.study.changed':

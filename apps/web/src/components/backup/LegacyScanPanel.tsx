@@ -5,10 +5,31 @@
  * Presentational: the page owns the requests. Mirrors under Arabic (dir on the root).
  */
 import React from 'react'
-import { Button } from '@/ui'
 import type { CloudCopyState, LegacyScanResult } from '@learning-hub/core/backup-legacy-scan/index'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
+import { withNumberingSystem } from '@learning-hub/core/i18n/format-options'
 import { LEGACY_SCAN_STRINGS, fillScan, type LegacyScanLocale } from './legacy-scan-strings'
+
+/**
+ * The stored sync instant in the panel's own language: the date, then the clock.
+ *
+ * Written here over `Intl` rather than through `@/lib/app-locale`, whose `formatDate`/`formatTime`
+ * come from `@learning-hub/core/i18n/index` and with it the whole catalog registry: that import put
+ * 1.1 MB of catalogs in this route's first load (scripts/check-route-bytes.mjs). The digits are the
+ * Latin ones `formatMoment` uses by default, and the panel already carries the locale it renders in,
+ * so no store read is needed. An unreadable value stays the stored string, as before.
+ */
+function syncedAt(value: string, locale: LegacyScanLocale): string {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  const tag = withNumberingSystem(locale, null)
+  const day = new Intl.DateTimeFormat(tag, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(date)
+  const clock = new Intl.DateTimeFormat(tag, { hour: '2-digit', minute: '2-digit' }).format(date)
+  return `${day}, ${clock}`
+}
 
 export interface LegacyScanPanelProps {
   locale: LegacyScanLocale
@@ -40,14 +61,20 @@ export function LegacyScanPanel(props: LegacyScanPanelProps) {
       </header>
       <div className="rounded-md border p-3 space-y-2" data-testid="legacy-scan-file">
         <h2 className="text-base font-medium">{s.fileTitle}</h2>
-        <Button
+        {/*
+          A plain button wearing the kit's secondary classes, not `@/ui/Button`: that component
+          imports `Loader2` from lucide-react at module scope for its loading spinner, which this
+          control never uses, and the icon library alone was 92 KB of this route's first load
+          (scripts/check-route-bytes.mjs). Same classes, same disabled state, same press.
+        */}
+        <button
           type="button"
-          variant="secondary"
+          className="btn-secondary btn-md"
           disabled={props.busy}
           onClick={() => fileInput.current?.click()}
         >
           {props.busy ? s.checking : s.pick}
-        </Button>
+        </button>
         <input
           ref={fileInput}
           id="legacy-scan-input"
@@ -89,8 +116,7 @@ export function LegacyScanPanel(props: LegacyScanPanelProps) {
               <p className="text-xs text-secondary">
                 {s.lastSynced}{' '}
                 {/* The stored value is an ISO instant; every other surface formats it (issue #2362). */}
-                {formatMoment(props.cloud.lastSyncedAt, currentAppLocale(), 'date-time') ??
-                  props.cloud.lastSyncedAt}
+                {syncedAt(props.cloud.lastSyncedAt, props.locale)}
               </p>
             ) : null}
           </>

@@ -489,6 +489,7 @@ export const en: Record<string, string> = {
   'diagnostics.duplicates.state.clean': 'nothing repeated',
   'diagnostics.duplicates.state.dirty': 'rows repeat',
   'diagnostics.duplicates.error': 'The check could not run, so this screen knows nothing yet.',
+  'diagnostics.duplicates.retry': 'Run the check again',
   'diagnostics.duplicates.checkedAt': 'checked {when}',
   'diagnostics.duplicates.clean.title': 'No key repeats',
   'diagnostics.duplicates.clean.body':

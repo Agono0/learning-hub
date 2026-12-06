@@ -825,7 +825,7 @@ export default function DecksPage() {
               : t('l7.decks.count.all', { count: cards.data?.cards?.length ?? 0 })}
           </span>
         </div>
-        {(cards.data?.cards.length ?? 0) > 0 && (
+        {(cards.data?.cards?.length ?? 0) > 0 && (
           <LeitnerProgression
             boxes={leitnerBoxes}
             selectedLevel={selectedBox}
@@ -886,7 +886,7 @@ export default function DecksPage() {
               </span>
             </div>
           ))}
-          {cards.data && cards.data.cards.length === 0 && (
+          {(cards.data?.cards?.length ?? 0) === 0 && (
             <EmptyState
               title={
                 hasCardFilters ? t('l7.decks.empty.filtered.title') : t('l7.decks.empty.deck.title')

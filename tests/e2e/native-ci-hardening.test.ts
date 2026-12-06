@@ -162,3 +162,20 @@ describe.skipIf(workflowsParked)('release workflow hardening', () => {
     expect(top![1]).not.toMatch(/:\s*write/)
   })
 })
+
+describe('Windows installer job (issue 2217)', () => {
+  const wf = read('.github/workflows/native.yml')
+  const start = wf.indexOf('\n  windows:')
+  const windows = wf.slice(start, wf.indexOf('\n  android:', start))
+
+  it('installs bun, at the version ci.yml pins, before the step that runs app:build', () => {
+    const setup = windows.indexOf('oven-sh/setup-bun@')
+    // The step, not the first mention of the string: the step above it explains in a comment that
+    // `npm run app:build` is a bun filter, and matching the bare string found that comment first.
+    const build = windows.indexOf('run: npm run app:build')
+    expect(setup).toBeGreaterThan(-1)
+    expect(build).toBeGreaterThan(setup)
+    const pinned = read('.github/workflows/ci.yml').match(/bun-version:\s*([\d.]+)/)?.[1]
+    expect(windows).toMatch(new RegExp(`bun-version:\\s*${pinned?.replace(/\./g, '\\.')}`))
+  })
+})
