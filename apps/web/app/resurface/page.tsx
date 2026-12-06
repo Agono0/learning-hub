@@ -355,9 +355,9 @@ export default function ResurfacePage() {
             </div>
           )}
 
-          {queue.items.length === 0 ? (
+          {!current ? (
             // The day's structure stays when the queue is empty: the card frame, the queue line
-            // with its count, and the empty sentence inside the frame. Branching on `current`
+            // with its count, and the empty sentence inside the frame. The old empty branch
             // replaced all three with a bare box exactly when a new reader needs to see that a
             // queue exists (#2371). `state.queue === null` is a queue that was never built, which
             // is not the same as one that was built and finished; the count line is only true for
