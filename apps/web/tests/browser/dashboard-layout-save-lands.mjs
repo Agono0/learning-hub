@@ -27,8 +27,7 @@ const layoutsCalls = (page) =>
     ),
   )
 
-const hiddenCount = (row) =>
-  (row?.doc?.items ?? []).filter((item) => item.hidden === true).length
+const hiddenCount = (row) => (row?.doc?.items ?? []).filter((item) => item.hidden === true).length
 
 export default {
   entry: 'apps/web/render-preview/dashboard-entry.tsx',
@@ -47,22 +46,33 @@ export default {
         await page.locator('[role="toolbar"]').waitFor({ timeout: 20_000 })
 
         const rows = await saved(page)
-        check(rows.length === 0, `the harness starts with ${rows.length} saved dashboards, expected none`)
+        check(
+          rows.length === 0,
+          `the harness starts with ${rows.length} saved dashboards, expected none`,
+        )
         const removers = await page.getByRole('button', { name: /^Remove / }).count()
-        check(removers > 1, `the editor offers ${removers} widget removals, expected the grid's widgets`)
+        check(
+          removers > 1,
+          `the editor offers ${removers} widget removals, expected the grid's widgets`,
+        )
       },
     },
     {
       name: 'saving a hidden widget creates the row the document names',
-      run: async ({ page, check }) => {
+      run: async ({ page, check, waitFor }) => {
         const removing = await page
           .getByRole('button', { name: /^Remove / })
           .first()
           .getAttribute('aria-label')
-        await page.getByRole('button', { name: /^Remove / }).first().click()
+        await page
+          .getByRole('button', { name: /^Remove / })
+          .first()
+          .click()
         await page.getByRole('button', { name: 'Save', exact: true }).click()
-        await page.waitForFunction(() => window.__dashboard.layouts().length === 1, null, {
-          timeout: 15_000,
+        await waitFor(page, {
+          read: () => window.__dashboard.layouts().length,
+          ok: (rows) => rows === 1,
+          expected: 'one saved dashboard row after the first save',
         })
 
         const rows = await saved(page)
@@ -100,7 +110,7 @@ export default {
     },
     {
       name: 'the next save lands on the same row, and a dashboard it did not name does not move',
-      run: async ({ page, check }) => {
+      run: async ({ page, check, waitFor }) => {
         // A second saved dashboard, so "the row the write was not for" is a row that exists rather
         // than a row that could not have been touched. Seeded through the same API a device uses.
         await page.evaluate(async () => {
@@ -116,21 +126,27 @@ export default {
         const before = await saved(page)
         const target = before.find((row) => row.id === 'dashboard-default')
         const other = before.find((row) => row.id === 'dashboard-other')
-        check(Boolean(target) && Boolean(other), 'the harness does not hold both rows before the save')
+        check(
+          Boolean(target) && Boolean(other),
+          'the harness does not hold both rows before the save',
+        )
 
         await page.getByRole('button', { name: 'Edit layout' }).click()
         await page.locator('[role="toolbar"]').waitFor({ timeout: 20_000 })
-        await page.getByRole('button', { name: /^Remove / }).first().click()
+        await page
+          .getByRole('button', { name: /^Remove / })
+          .first()
+          .click()
         await page.getByRole('button', { name: 'Save', exact: true }).click()
-        await page.waitForFunction(
-          () =>
-            (window.__dashboard
+        await waitFor(page, {
+          read: () =>
+            window.__dashboard
               .layouts()
               .find((row) => row.id === 'dashboard-default')
-              ?.doc?.items?.filter((item) => item.hidden === true).length ?? 0) === 2,
-          null,
-          { timeout: 15_000 },
-        )
+              ?.doc?.items?.filter((item) => item.hidden === true).length ?? 0,
+          ok: (hidden) => hidden === 2,
+          expected: 'two hidden items on the saved dashboard-default row after the second save',
+        })
 
         const after = await saved(page)
         const movedRow = after.find((row) => row.id === 'dashboard-default')
@@ -147,7 +163,10 @@ export default {
           JSON.stringify(still) === JSON.stringify(other),
           `the dashboard the save did not name changed: ${JSON.stringify(still)}`,
         )
-        check(after.length === 2, `the save left ${after.length} rows, expected the two it started with`)
+        check(
+          after.length === 2,
+          `the save left ${after.length} rows, expected the two it started with`,
+        )
 
         const posts = (await layoutsCalls(page)).filter((call) => call.method === 'POST')
         const save = posts[posts.length - 1]

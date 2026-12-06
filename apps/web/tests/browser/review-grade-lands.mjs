@@ -56,18 +56,18 @@ export default {
     },
     {
       name: 'grading a card moves that row, and the next read carries it',
-      run: async ({ page, check }) => {
+      run: async ({ page, check, waitFor }) => {
         const before = await rows(page)
         const graded = before.find((card) => card.id === 11)
         const other = before.find((card) => card.id === 12)
 
         await page.getByRole('button', { name: 'Reveal' }).first().click()
         await page.getByRole('button', { name: /^Good/ }).first().click()
-        await page.waitForFunction(
-          () => (window.__review.cards().find((card) => card.id === 11)?.reps ?? 0) > 22,
-          null,
-          { timeout: 15_000 },
-        )
+        await waitFor(page, {
+          read: () => window.__review.cards().find((card) => card.id === 11)?.reps ?? 0,
+          ok: (reps) => reps === (graded?.reps ?? 0) + 1,
+          expected: `card 11 at ${(graded?.reps ?? 0) + 1} reps after the grade`,
+        })
 
         const after = await rows(page)
         const moved = after.find((card) => card.id === 11)
@@ -110,18 +110,18 @@ export default {
     },
     {
       name: 'undo puts the row back where it was',
-      run: async ({ page, check }) => {
+      run: async ({ page, check, waitFor }) => {
         check(seeded !== null, 'the first step did not record the rows the session started from')
         const before = await rows(page)
         const graded = seeded?.card11
         const other = before.find((card) => card.id === 12)
 
         await page.getByRole('button', { name: /^Undo/ }).first().click()
-        await page.waitForFunction(
-          () => (window.__review.cards().find((card) => card.id === 11)?.reps ?? 0) < 23,
-          null,
-          { timeout: 15_000 },
-        )
+        await waitFor(page, {
+          read: () => window.__review.cards().find((card) => card.id === 11)?.reps ?? 0,
+          ok: (reps) => seeded === null || reps === seeded.card11.reps,
+          expected: `card 11 back at the ${seeded?.card11?.reps} reps it had before the grade`,
+        })
 
         const after = await rows(page)
         const restored = after.find((card) => card.id === 11)

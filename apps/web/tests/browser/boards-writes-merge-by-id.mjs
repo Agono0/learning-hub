@@ -15,7 +15,8 @@
  * built and stores nothing), or answer a PATCH with the patch instead of merging it into the row it
  * names, and a step below goes red at the same head.
  */
-const snapshot = (page) => page.evaluate(() => JSON.parse(JSON.stringify(window.boardsShell.tasks())))
+const snapshot = (page) =>
+  page.evaluate(() => JSON.parse(JSON.stringify(window.boardsShell.tasks())))
 
 export default {
   entry: 'apps/web/tests/browser/entries/boards-shell.tsx',
@@ -28,7 +29,9 @@ export default {
     {
       name: 'the board starts from the two rows the stub holds',
       run: async ({ page, check }) => {
-        await page.evaluate(() => window.boardsShell.seed(['Fractions worksheet', 'Read chapter 4']))
+        await page.evaluate(() =>
+          window.boardsShell.seed(['Fractions worksheet', 'Read chapter 4']),
+        )
         await page.evaluate(() => window.boardsShell.refresh())
         await page.waitForSelector('h1')
 
@@ -56,7 +59,7 @@ export default {
     },
     {
       name: 'adding a task appends the row it names, and leaves the others alone',
-      run: async ({ page, check }) => {
+      run: async ({ page, check, waitFor }) => {
         const before = await snapshot(page)
 
         // The control's own handle, not its copy: the button's accessible name is its label,
@@ -65,9 +68,13 @@ export default {
         await page.waitForSelector('[role="dialog"]')
         await page.getByRole('textbox', { name: 'Add a task' }).fill('Draft the spec')
         await page.getByRole('dialog').getByRole('button', { name: 'Add' }).click()
-        await page.waitForFunction(() =>
-          window.boardsShell.calls().some((c) => c.method === 'POST' && c.path === '/api/tasks'),
-        )
+        await waitFor(page, {
+          read: () =>
+            window.boardsShell.calls().filter((c) => c.method === 'POST' && c.path === '/api/tasks')
+              .length,
+          ok: (posts) => posts > 0,
+          expected: 'the add to post one POST /api/tasks',
+        })
 
         const after = await snapshot(page)
         check(
@@ -104,7 +111,7 @@ export default {
     },
     {
       name: 'a move writes the destination column into the row it names, and no other row moves',
-      run: async ({ page, check }) => {
+      run: async ({ page, check, waitFor }) => {
         const before = await snapshot(page)
         const moving = before.find((row) => row.title === 'Read chapter 4')
         check(Boolean(moving), 'the row to move is not in the stub')
@@ -113,9 +120,11 @@ export default {
           .locator('[data-board-column]')
           .filter({ has: page.getByRole('heading', { name: 'High' }) })
         await high.locator('select').selectOption({ label: 'Read chapter 4' })
-        await page.waitForFunction(() =>
-          window.boardsShell.calls().some((c) => c.method === 'PATCH'),
-        )
+        await waitFor(page, {
+          read: () => window.boardsShell.calls().filter((c) => c.method === 'PATCH').length,
+          ok: (patches) => patches > 0,
+          expected: 'the move to post a PATCH for the row it moved',
+        })
 
         const after = await snapshot(page)
         const moved = after.find((row) => row.id === moving?.id)
