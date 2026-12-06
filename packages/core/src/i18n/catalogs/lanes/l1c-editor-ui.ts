@@ -54,7 +54,6 @@ export const en: Record<string, string> = {
   'editor.block.callout.success': 'Success',
   'editor.block.callout.kind': 'Callout kind',
   'editor.block.code.language': 'Language',
-  'editor.block.code.wrap': 'Wrap lines',
   'editor.block.equation.label': 'LaTeX equation',
   'editor.block.divider.label': 'Divider',
   'editor.block.image.src': 'Image address',
@@ -81,6 +80,5 @@ export const en: Record<string, string> = {
   'editor.block.cards.count':
     '{count, plural, zero {no cards to review} one {# card to review} two {# cards to review} few {# cards to review} many {# cards to review} other {# cards to review}}',
   'editor.block.cards.archived': 'Archived',
-  'editor.block.cards.shuffle': 'Shuffle review order',
   'editor.block.paragraph.aria': 'paragraph block',
 }

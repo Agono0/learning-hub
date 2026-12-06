@@ -16,7 +16,6 @@ export const en: Record<string, string> = {
   'about.assets.source': 'Source',
   'about.assets.origin.commit':
     'Added to this repository in commit {commit}. Origin recorded from the repository history, not a separate clearance.',
-  'about.assets.added': 'Added',
   'about.assets.folder': 'Files in this folder: {count}',
   'about.licence.read': 'Read the licence',
   'about.licence.label': 'Licence',

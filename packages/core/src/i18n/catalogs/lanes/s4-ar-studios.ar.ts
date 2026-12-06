@@ -589,7 +589,6 @@ export const ar: Record<string, string> = {
   's4r.tags.06': 'لا مهام تحمل هذا الوسم بعد، أضف',
   's4r.tags.07': 'في شريط إضافة المهام.',
   's4r.tags.08': 'حذف الوسم "{name}"؟',
-  's4r.tags.09': 'تحتفظ المهام بعملها؛ يُحذف الوسم وروابط المهام به، ولا يمكن التراجع عن ذلك.',
   's4r.tags.10': 'حذف الوسم',
   's4r.tags.11': 'الإبقاء عليه',
   's4r.projects.01': 'العنوان',
@@ -643,7 +642,6 @@ export const ar: Record<string, string> = {
   's4n.workload.optimal': 'حمل مثالي (<{n})',
   's4n.workload.over': 'قفزة فوق السعة (>{n})',
   's4n.workload.target': 'الحد المستهدف: {n} يوميًا',
-  's4n.workload.deckOpt': '{name} ({n})',
   's4n.tasks.tasksN': 'المهام ({n})',
   's4n.weekly.validate': 'تحقق واستخدم',
   's4n.weekly.validating': 'جارٍ التحقق…',
@@ -673,9 +671,6 @@ export const ar: Record<string, string> = {
   's4n.dyn.cycle':
     'اكتملت دورة الوساطة. {n, plural, zero {لم يُقيَّم أي تلميح} one {قُيّم تلميح واحد} two {قُيّم تلميحان} few {قُيّمت # تلميحات} many {قُيّم # تلميحًا} other {قُيّم # تلميح}}.',
   's4n.dyn.adlL': 'ADL: {n}٪',
-  's4n.dyn.pdlL': 'PDL: {n}٪',
-  's4n.dyn.overload': 'الحمل الزائد: ~{n}٪',
-  's4n.dyn.zpdActive': '⚡ عرض نطاق ZPD النشط (+{n}٪)',
   's4n.dyn.autonomy': 'درجة الاستقلالية: {n, number, 0}٪',
   's4n.dyn.near': 'نقل قريب (تغيير سطحي)',
   's4n.dyn.medium': 'نقل متوسط (تحوّل السياق)',
@@ -763,7 +758,6 @@ export const ar: Record<string, string> = {
   's4q.dd.ssrs': 'SS: {ss} | RS: {rs}٪',
   's4q.cc.deep': 'الثوابت العميقة المميَّزة ({n})',
   's4q.cc.distract': 'المشتتات السطحية المرصودة ({n})',
-  's4q.cf.coverage': '{h}/6 قبعات · {l}/4 عدسات',
   's4q.gm.title': 'مصفوفة أثر التوليد: {c}',
   's4q.eq.triads':
     '{n, plural, zero {# ثلاثيات} one {ثلاثية واحدة} two {ثلاثيتان} few {# ثلاثيات} many {# ثلاثية} other {# ثلاثية}}',
@@ -1081,16 +1075,12 @@ export const ar: Record<string, string> = {
     'للفئات بنية داخلية: العصفور الدوري مثال أفضل للطائر من البطريق، ويمكن استخلاص مركز لم تره من أنماط مشوّهة، وقد تتفوق الاستثناءات المخزّنة في التنبؤ على متوسط الفئة (روش 1975؛ بوسنر وكيلي 1970؛ ميدن وشافر 1978). ادرس الأمثلة، وقيّم النمطية، وصنّف العناصر القديمة وغير المرئية سابقًا، ثم يطابق المحرّك التمثيلين الصوريين مع إجاباتك أنت.',
   's4m.categorization.nothingSubmitted':
     'لم يُرسَل شيء بعد. قيّم ثلاثة عناصر على الأقل في المرحلة 2 وصنّف بعضها في المرحلة 3، ثم شغّل التقييم.',
-  's4m.categorization.evalFailed':
-    'فشل التقييم، وفشل المحرّك المحلي البديل أيضًا. راجع وحدة التحكم ثم أعد المحاولة.',
-  's4m.categorization.phasesLabel': 'مراحل استوديو التصنيف',
   's4m.categorization.phase.study': '{phase} · الدراسة',
   's4m.categorization.phase.rate': '{phase} · تقييم النمطية',
   's4m.categorization.phase.classify': '{phase} · التصنيف',
   's4m.categorization.phase.insight': '{phase} · الرؤى والبطاقات',
   's4m.categorization.exemplarStudy': 'دراسة الأمثلة: {title}',
   's4m.categorization.roschNorm': 'معيار روش {value}',
-  's4m.categorization.rate.title': 'تقييمات النمطية (مقياس روش 1975)',
   's4m.categorization.rate.count':
     '{count, plural, zero {لا تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}}',
   's4m.categorization.rate.help':
@@ -1105,7 +1095,6 @@ export const ar: Record<string, string> = {
   's4m.categorization.rating.6': 'ضعيف جدًا',
   's4m.categorization.rating.7': 'على الحدّ',
   's4m.categorization.nextClassify': 'التالي: صنّف العناصر',
-  's4m.categorization.classify.title': 'تجارب التصنيف (قديمة + انتقال)',
   's4m.categorization.classify.count':
     '{count, plural, zero {لا تصنيفات} one {تصنيف واحد} two {تصنيفان} few {# تصنيفات} many {# تصنيفًا} other {# تصنيف}}',
   's4m.categorization.classify.help':
@@ -1113,16 +1102,8 @@ export const ar: Record<string, string> = {
   's4m.categorization.transferItem': 'انتقال: لم يُدرَس من قبل',
   's4m.categorization.oldItem': 'عنصر قديم',
   's4m.categorization.classifyAria': 'صنّف {label}',
-  's4m.categorization.submitAnalyze': 'أرسل وحلّل',
-  's4m.categorization.runEvalFirst':
-    'شغّل التقييم (زر المرحلة 3 أو إجراء الرأس) لفتح مقارنة النماذج وعناصر التشخيص والقياسات.',
-  's4m.categorization.map.title': 'خريطة الفئات',
-  's4m.categorization.map.build': 'ابنِ الخريطة',
-  's4m.categorization.map.building': 'جارٍ القياس…',
   's4m.categorization.map.help':
     'خريطة ثنائية البعد لعناصر هذه المجموعة. تأتي المواضع من خصائص العناصر (القياس متعدد الأبعاد)، واللون هو فئة العنصر نفسها، وتحيط حلقة بعنصر صنّفته عكس فئته. تدّعي الخريطة الموضع النسبي فقط، لا معنى أي محور.',
-  's4m.categorization.map.failed': 'تعذّر قياس الخريطة. أعد المحاولة.',
-  's4m.categorization.map.empty': 'لا توجد في هذه المجموعة عناصر اختبار لوضعها.',
   's4m.categorization.map.aria': 'خريطة الفئات لـ {setId}: {items} في بعدين',
   's4m.categorization.map.items':
     '{count, plural, zero {لا عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}',
@@ -1149,11 +1130,8 @@ export const ar: Record<string, string> = {
     'تعذّر تخطيط التجارب. أعد المحاولة أو صنّف عناصر الانتقال مباشرةً في المرحلة 3.',
   's4m.categorization.schedule.title':
     'جدول الدراسة ({count, plural, zero {لا أيام} one {اليوم القادم} two {اليومان القادمان} few {الأيام # القادمة} many {الأيام # القادمة} other {الأيام # القادمة}})',
-  's4m.categorization.schedule.plan': 'خطّط الجدول',
   's4m.categorization.schedule.help':
     'تدريب استرجاع متباعد على الفئات المتقنة (لانداور وبيورك 1978) يتخلله مقطع الحدّ اليومي (كانغ 2016). التحديث استرجاع لا إعادة قراءة، وأيام الراحة جزء من التصميم.',
-  's4m.categorization.schedule.failed':
-    'تعذّر تخطيط الجدول. أعد المحاولة أو واصل التدرّب على مقطع الحدّ أعلاه.',
   's4m.categorization.schedule.today': 'اليوم',
   's4m.categorization.schedule.dayPlus': 'اليوم +{offset}',
   's4m.categorization.schedule.rest': 'يوم راحة',
@@ -1165,12 +1143,8 @@ export const ar: Record<string, string> = {
   's4m.categorization.schedule.refresh': 'تحديث #{ordinal}',
   's4m.categorization.schedule.trials':
     '{count, plural, zero {لا تجارب} one {تجربة واحدة} two {تجربتان} few {# تجارب} many {# تجربة} other {# تجربة}}',
-  's4m.categorization.deck.title': 'بطاقات مراجعة FSRS',
   's4m.categorization.deck.generate': 'أنشئ البطاقات',
   's4m.categorization.deck.generating': 'جارٍ التوليد…',
-  's4m.categorization.deck.help':
-    'أربع بطاقات، واحدة لكل ظاهرة أساسية (تدرّج النمطية، واستخلاص النموذج الأولي، واستثناءات الأمثلة، واستراتيجية الانتباه)، يتناسب ثباتها مع مؤشر CRI لديك.',
-  's4m.categorization.deck.failed': 'تعذّر توليد البطاقات. شغّل التقييم أولًا ثم أعد المحاولة.',
   's4m.categorization.deck.summary': '{cards} · خط أساس CRI {baseline}/100',
   's4m.categorization.deck.cards':
     '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
@@ -1184,10 +1158,6 @@ export const ar: Record<string, string> = {
   's4m.categorization.resetScenario': 'أعد ضبط هذا السيناريو',
   's4m.categorization.footer':
     'المحرّك: التشابه الأسري (روش وميرفيس 1975)، ونموذج السياق العام مع مطابقة الانتباه (نوسوفسكي 1986)، واستخلاص النموذج الأولي (بوسنر وكيلي 1970)، وتباين القواعد (آشبي وغوت 1988).',
-  's4m.categorization.diag.title': 'تشخيص النماذج',
-  's4m.categorization.diag.help':
-    'ثلاث مقارنات يستطيع المحرّك إجراءها من هذه الجولة: النمطية التي تتنبأ بها احتمالات الفئات، والتمثيل الأنسب لاختياراتك، وهل حملت الجلسةَ قاعدةٌ لفظية أم تعلّم إجرائي تدريجي.',
-  's4m.categorization.diag.run': 'شغّل التقييم لبناء التشخيص لهذه الجولة.',
   's4m.categorization.diag.fuzzHeading': 'النمطية المتوقعة من احتمالات الفئات (1 = مثال جيد جدًا)',
   's4m.categorization.diag.fuzzRow': '{band} · المتوقع {predicted}',
   's4m.categorization.diag.notRated': ' · غير مُقيَّم',
@@ -1197,14 +1167,11 @@ export const ar: Record<string, string> = {
   's4m.categorization.band.moderate_fuzziness': 'ضبابية متوسطة',
   's4m.categorization.band.high_fuzziness': 'ضبابية عالية',
   's4m.categorization.band.maximally_ambiguous': 'أقصى غموض',
-  's4m.categorization.diag.aicHeading': 'النموذج الأولي مقابل الأمثلة (AIC)',
   's4m.categorization.diag.aicBody':
     'يرجّح {model} · نسبة الأدلة {ratio}× · ΔAIC {delta}. {summary}',
   's4m.categorization.model.prototype': 'النموذج الأولي',
   's4m.categorization.model.exemplar': 'الأمثلة',
   's4m.categorization.model.undifferentiated': 'لا أحدهما (غير متمايز)',
-  's4m.categorization.diag.aicEmpty': 'صنّف عنصرًا واحدًا على الأقل لمقارنة التمثيلين.',
-  's4m.categorization.diag.sysHeading': 'النظام اللفظي مقابل الإجرائي',
   's4m.categorization.diag.sysBody':
     'اللفظي {verbal}% · الإجرائي {procedural}% · {conflicts} · الأنسب {best}. {insight}',
   's4m.categorization.diag.conflicts':
@@ -1212,18 +1179,9 @@ export const ar: Record<string, string> = {
   's4m.categorization.system.verbal': 'اللفظي',
   's4m.categorization.system.procedural': 'الإجرائي',
   's4m.categorization.system.dual_system': 'النظامان معًا',
-  's4m.categorization.diag.sysEmpty': 'صنّف عنصرًا واحدًا على الأقل لتقييم النظامين.',
-  's4m.categorization.saving': 'جارٍ الحفظ…',
-  's4m.categorization.saved': 'تم الحفظ',
-  's4m.categorization.notSaved': 'لم يُحفظ',
   's4m.categorization.history.count':
     '{count, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}}',
   's4m.categorization.history.exportFailed': 'تعذّر تصدير سجل جلساتك. أعد المحاولة بعد قليل.',
-  's4m.categorization.history.loadFailed':
-    'تعذّر تحميل سجل جلساتك. تحقق من الاتصال وأعد فتح الاستوديو.',
-  's4m.categorization.history.emptyTitle': 'لا جلسات مسجّلة بعد',
-  's4m.categorization.history.emptyBody':
-    'أكمل تقييمًا في الأعلى، فتُحفظ هنا كل جلسة منتهية مع مقاييسها. الجلسة حدث مكتمل: ابدأ جلسة جديدة بدل استئنافها.',
   's4m.categorization.history.accuracy': 'الدقة {accuracy}%',
   's4m.categorization.band.featural_guesser': 'مخمِّن بالخصائص',
   's4m.categorization.band.typicality_sensate': 'حسّاس للنمطية',

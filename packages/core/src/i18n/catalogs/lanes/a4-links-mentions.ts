@@ -22,9 +22,6 @@ export const en: Record<string, string> = {
   'links.mentions.ignoreTitleLabel': 'Ignore every mention of {title} on this page',
   'links.mentions.result': '{linked} linked, {skipped} skipped',
   'links.mentions.resultWithIgnored': '{linked} linked, {skipped} skipped, {ignored} ignored',
-  'links.mentions.skip.locked': 'that page is locked',
-  'links.mentions.skip.stale': 'the text changed',
-  'links.mentions.skip.read_only_snapshot': 'imported notes are read-only',
   'links.mentions.failed':
     'That text could not be linked. It may have changed or the page is locked.',
   'links.outgoing':

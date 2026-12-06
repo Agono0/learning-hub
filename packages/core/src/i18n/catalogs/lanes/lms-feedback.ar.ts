@@ -37,8 +37,6 @@ export const ar: Record<string, string> = {
   'lmsfb.queue.cancel': 'إلغاء',
   'lmsfb.queue.damaged':
     '{count, plural, zero {لم تُتخطَّ أي ملاحظة محفوظة.} one {تعذّرت قراءة ملاحظة محفوظة واحدة وتم تخطيها.} two {تعذّرت قراءة ملاحظتين محفوظتين وتم تخطيهما.} few {تعذّرت قراءة # ملاحظات محفوظة وتم تخطيها.} many {تعذّرت قراءة # ملاحظة محفوظة وتم تخطيها.} other {تعذّرت قراءة # ملاحظة محفوظة وتم تخطيها.}}',
-  'lmsfb.queue.offline': 'لا يوجد اتصال. تبقى الملاحظة هنا وتُرسل لاحقًا.',
-  'lmsfb.queue.serverRefused': 'رفضها الخادم: {reason}',
   'lmsfb.mine.title': 'ملاحظاتك',
   'lmsfb.mine.count':
     '{count, plural, zero {لم تُرسل أي ملاحظة} one {أُرسلت ملاحظة واحدة} two {أُرسلت ملاحظتان} few {أُرسلت # ملاحظات} many {أُرسلت # ملاحظة} other {أُرسلت # ملاحظة}}',

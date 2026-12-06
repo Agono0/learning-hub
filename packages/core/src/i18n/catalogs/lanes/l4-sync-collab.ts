@@ -79,10 +79,8 @@ export const en: Record<string, string> = {
   'nearby.pair.enter': 'Enter a code',
   'nearby.pair.show.title': 'Enter this code on the other device',
   'nearby.pair.show.hint': 'The code works once and expires in two minutes.',
-  'nearby.pair.code.label': 'Pairing code',
   'nearby.pair.expiresIn': 'Expires in {seconds} seconds',
   'nearby.pair.expired': 'The code expired. Start a new pairing.',
-  'nearby.pair.locked': 'Too many wrong entries. Start a new pairing.',
   'nearby.pair.mismatch':
     'That code is not right. {n, plural, zero {no tries} one {# try} two {# tries} few {# tries} many {# tries} other {# tries}} left.',
   'nearby.pair.enter.title': 'Enter the code from the other device',
@@ -160,7 +158,6 @@ export const en: Record<string, string> = {
   'nearby.session.limited':
     'That device tried again too soon after the last sync. Try again in a minute.',
   'nearby.session.startError': 'The sync could not start. Try again.',
-  'nearby.sync.run': 'Sync now',
   'nearby.hosting.title': 'Hosting on this device',
   'nearby.hosting.line': 'Serving {name} on port {port}.',
   'nearby.hosting.stop': 'Stop hosting',

@@ -17,7 +17,6 @@ export const ar: Record<string, string> = {
   'a14.hand.computed': 'تلقائي',
   'a14.hand.byHand': 'بإيدك',
   'a14.hand.clear': 'امسح',
-  'a14.hand.note': 'ليه؟ (اختياري)',
   'a14.hand.noteLimit': 'لحد {max} حرف.',
   'a14.hand.issues.title':
     '{count, plural, zero {مفيش علامات محتاجة نظرة} one {علامة محتاجة نظرة} two {علامتين محتاجين نظرة} few {# علامات محتاجة نظرة} many {# علامة محتاجة نظرة} other {# علامة محتاجة نظرة}}',
@@ -56,7 +55,6 @@ export const ar: Record<string, string> = {
   'a14.hand.slug.hint':
     'الـ slug هو الاسم القصير اللي بيتعرف بيه الدرس أو الوحدة. لو غيّرته بيتغيّر المفتاح اللي تقدّم المتعلمين متخزّن عليه.',
   'a14.hand.slug.field': 'معرّف {title}',
-  'a14.hand.slug.free': 'متاح',
   'a14.hand.slug.suggest': 'استخدم "{slug}"',
   'a14.hand.slug.problem.empty': 'المعرّف فاضي.',
   'a14.hand.slug.problem.too-long': 'المعرّف طويل أوي.',
@@ -66,7 +64,6 @@ export const ar: Record<string, string> = {
   'a14.hand.slug.problem.taken': 'عنصر تاني بيستخدم المعرّف ده.',
   'a14.hand.slug.renameLearners':
     'فيه متعلمين عندهم تقدّم تحت "{from}". لو غيّرته لـ "{to}" التقدّم ده مش هيتنقل.',
-  'a14.hand.slug.renameNone': '"{from}" هيبقى "{to}".',
   'a14.hand.plan.title': 'خطة من تقديرات الوقت',
   'a14.hand.plan.hint':
     'بتوزّع الدروس اللي لسه ماخلصتهاش على أيام المذاكرة بترتيب المقرر. الدرس من غير وقت بياخد تخمين من حجم محتواه.',

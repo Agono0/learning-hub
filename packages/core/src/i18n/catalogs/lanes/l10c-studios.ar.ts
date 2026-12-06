@@ -378,7 +378,6 @@ export const ar: Record<string, string> = {
   'studios.proto.classifyTitle': 'محاولات التصنيف (قديمة + نقل)',
   'studios.proto.mapTitle': 'خريطة الفئة',
   'studios.proto.planTitle': 'مخطِّط المحاولات التشخيصية',
-  'studios.proto.scheduleTitle': 'جدول الدراسة (الأيام السبعة القادمة)',
   'studios.proto.deckTitle': 'حزمة مراجعة ⁨FSRS⁩',
   'studios.proto.diagnosticsTitle': 'تشخيص النموذج',
   'studios.proto.historyEmptyTitle': 'لا جلسات مسجّلة بعد',

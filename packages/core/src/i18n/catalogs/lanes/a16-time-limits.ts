@@ -7,5 +7,4 @@ export const en: Record<string, string> = {
   'time.session.warning':
     'Your session ends in {count, plural, one {# minute} other {# minutes}}. Continue to stay signed in.',
   'time.session.expired': 'You were signed out. Your draft was kept.',
-  'time.session.continue': 'Continue',
 }

@@ -5,7 +5,6 @@
  * (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'l11b.note.title': 'My note',
   'l11b.note.hint':
     'A private note on this card. It never shows during the question, never counts towards grading, and never travels with a share.',
   'l11b.note.field': 'Your note',
@@ -17,13 +16,9 @@ export const en: Record<string, string> = {
   'l11b.note.show': 'Show my note',
   'l11b.note.hide': 'Hide my note',
   'l11b.note.mark': 'Has a note',
-  'l11b.note.afterAnswer': 'Your note, after you answer',
   'l11b.note.left':
     '{count, plural, =0 {No characters left} one {# character left} other {# characters left}}',
   'l11b.note.tooLong': 'A note holds up to {max} characters. Keep the rest in the card.',
-  'l11b.note.search': 'Search my notes too',
-  'l11b.note.searchHint':
-    'Off by default. When it is on, note hits are marked apart from the card text so the two never blur.',
   'l11b.note.err.save': 'The note was not saved. Try again.',
   'l11b.note.err.load': 'The note could not be loaded.',
 }

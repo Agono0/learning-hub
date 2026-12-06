@@ -55,7 +55,6 @@ export const ar: Record<string, string> = {
   'ambient.quality.level.full': 'جودة كاملة',
   'ambient.quality.level.saver': 'توفير الطاقة',
   'ambient.quality.level.poster': 'ملصق ساكن',
-  'ambient.prefs.space': 'مسافة',
   'ambient.control.pause': 'إيقاف',
   'ambient.control.task': 'المهمة',
   'ambient.control.mixer': 'المازج',

@@ -255,7 +255,6 @@ export const en: Record<string, string> = {
   'design.preview.field': 'Field',
   'design.preview.size': 'Size',
   'design.preview.total': 'Total',
-  'design.preview.quota': 'Your quota',
   'design.preview.itemsLabel': 'Items',
   'design.preview.itemsValue': '{used} of {limit} published',
   'design.preview.storedLabel': 'Stored',

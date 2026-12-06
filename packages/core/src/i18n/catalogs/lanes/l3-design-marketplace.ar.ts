@@ -252,7 +252,6 @@ export const ar: Record<string, string> = {
   'design.preview.field': 'الحقل',
   'design.preview.size': 'الحجم',
   'design.preview.total': 'الإجمالي',
-  'design.preview.quota': 'حصتك',
   'design.preview.itemsLabel': 'العناصر',
   'design.preview.itemsValue': '{used} من {limit} منشورًا',
   'design.preview.storedLabel': 'المخزّن',

@@ -47,8 +47,6 @@ export const ar: Record<string, string> = {
   'rooms.status.reconnecting': 'جارٍ إعادة الاتصال',
   'rooms.status.gave_up': 'تعذّرت إعادة الاتصال',
   'rooms.refused.title': 'رفضت الغرفة هذا الانضمام',
-  'rooms.refused.locked': 'هذه الغرفة مقفلة. اطلب من المضيف أن يسمح لك بالدخول.',
-  'rooms.refused.removed': 'أزالك المضيف من هذه الغرفة.',
   'rooms.error.title': 'تعذّر فتح الغرفة',
   'rooms.host.title': 'أدوات المضيف',
   'rooms.host.intro':

@@ -10,7 +10,6 @@ export const en: Record<string, string> = {
   'courses.index.createWithAi': 'Create with AI',
   'courses.index.import': 'Import',
   'courses.index.starterLibrary': 'Starter Library',
-  'courses.index.errorTitle': 'Could not load courses',
   'courses.index.continueKicker': 'Continue learning',
   'courses.index.resume': 'Resume',
   'courses.index.heroProgress': '{done}/{total} {total, plural, one {lesson} other {lessons}} done',

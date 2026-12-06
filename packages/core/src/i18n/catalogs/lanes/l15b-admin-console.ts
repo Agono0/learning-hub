@@ -53,7 +53,6 @@ export const en: Record<string, string> = {
   'admin.residency.state.live': 'live',
   'admin.residency.state.planned': 'planned',
   'admin.residency.fixed': 'The region is fixed for the life of the workspace.',
-  'admin.residency.movePath': 'A move path exists for this workspace.',
   'admin.residency.noMovePath':
     'There is no move path in this release, so the region cannot be changed here.',
 
@@ -92,7 +91,6 @@ export const en: Record<string, string> = {
   'admin.import.create': 'Create invitations',
   'admin.import.noEmail':
     'Invitations are created here and are not emailed. Copy each link and share it yourself; until it is accepted the person sees the invitation page for this workspace.',
-  'admin.import.link': 'Invitation link',
   'admin.import.copyHint': 'Copy this link and send it to:',
 
   'admin.health.row.plan_and_trial': 'Plan and trial',

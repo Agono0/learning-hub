@@ -17,7 +17,6 @@ export const en: Record<string, string> = {
   'c8.workspace.pick': 'Workspace',
   'c8.workspace.acting': 'This console acts on',
   'c8.saved': 'Saved.',
-  'c8.refused': 'Refused',
 
   'c8.ann.title': 'Announcement to everyone',
   'c8.ann.body':

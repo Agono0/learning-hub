@@ -49,7 +49,6 @@ export const ar: Record<string, string> = {
   'editor.block.callout.success': 'نجاح',
   'editor.block.callout.kind': 'نوع التنبيه',
   'editor.block.code.language': 'اللغة',
-  'editor.block.code.wrap': 'لفّ الأسطر',
   'editor.block.equation.label': 'معادلة LaTeX',
   'editor.block.divider.label': 'فاصل',
   'editor.block.image.src': 'عنوان الصورة',
@@ -76,6 +75,5 @@ export const ar: Record<string, string> = {
   'editor.block.cards.count':
     '{count, plural, zero {لا بطاقات للمراجعة} one {بطاقة واحدة للمراجعة} two {بطاقتان للمراجعة} few {# بطاقات للمراجعة} many {# بطاقة للمراجعة} other {# بطاقة للمراجعة}}',
   'editor.block.cards.archived': 'مؤرشفة',
-  'editor.block.cards.shuffle': 'اخلط ترتيب المراجعة',
   'editor.block.paragraph.aria': 'كتلة فقرة',
 }

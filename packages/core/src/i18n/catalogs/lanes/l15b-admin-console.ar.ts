@@ -45,7 +45,6 @@ export const ar: Record<string, string> = {
   'admin.residency.state.live': 'مباشرة',
   'admin.residency.state.planned': 'مخطّط لها',
   'admin.residency.fixed': 'المنطقة ثابتة طوال عمر مساحة العمل.',
-  'admin.residency.movePath': 'توجد طريقة نقل لهذه المساحة.',
   'admin.residency.noMovePath':
     'لا توجد طريقة نقل في هذا الإصدار، لذلك لا يمكن تغيير المنطقة من هنا.',
 
@@ -86,7 +85,6 @@ export const ar: Record<string, string> = {
   'admin.import.create': 'إنشاء الدعوات',
   'admin.import.noEmail':
     'تُنشأ الدعوات هنا ولا تُرسَل بالبريد. انسخ كل رابط وشاركه بنفسك؛ وإلى أن تُقبل الدعوة، يرى الشخص صفحة الدعوة لهذه المساحة.',
-  'admin.import.link': 'رابط الدعوة',
   'admin.import.copyHint': 'انسخ هذا الرابط وأرسله إلى:',
 
   'admin.health.row.plan_and_trial': 'الخطة والتجربة',

@@ -14,8 +14,6 @@ export const ar: Record<string, string> = {
   's39.sec.limit.phish':
     'سياسة كلمات المرور لا توقف كلمة مرور سُرقت بالتصيّد، أما العامل الثاني فيوقفها.',
   's39.sec.limit.composition': 'لا نعرض قواعد التركيب لأنها تدفع الناس نحو أنماط يسهل تخمينها.',
-  's39.dev.capCount':
-    '{count, plural, zero {بلا قدرات} one {قدرة واحدة} two {قدرتان} few {# قدرات} many {# قدرة} other {# قدرة}}',
   's39.field.required': 'مطلوب',
   's39.dev.perf.title': 'الأداء',
   's39.dev.perf.body': 'ما نزّلته هذه الصفحة، وميزانيتها، وما يُحمَّل قبل أن تطلبه.',

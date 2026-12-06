@@ -10,7 +10,6 @@ export const ar: Record<string, string> = {
   'about.assets.source': 'المصدر',
   'about.assets.origin.commit':
     'أُضيف إلى هذا المستودع في الالتزام {commit}. المصدر موثّق من تاريخ المستودع، لا بموافقة منفصلة.',
-  'about.assets.added': 'تاريخ الإضافة',
   'about.assets.folder': 'عدد الملفات في هذا المجلد: {count}',
   'about.licence.read': 'اقرأ نص الرخصة',
   'about.licence.label': 'الرخصة',

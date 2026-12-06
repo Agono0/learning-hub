@@ -12,5 +12,4 @@ export const en: Record<string, string> = {
   'offline.stale.updatedStrong': 'Updated {when}. Refresh when you can.',
   'offline.stale.count': '{count} · cached',
   'offline.stale.copy': 'Downloaded copy, saved {date}',
-  'offline.stale.refresh': 'Refresh',
 }

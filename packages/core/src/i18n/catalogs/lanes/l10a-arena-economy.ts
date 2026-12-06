@@ -243,26 +243,6 @@ export const en: Record<string, string> = {
   'arena.nemesis.emptyCard': '(empty card)',
   'arena.nemesis.footnote':
     'Based on the grades you self-report in the arena. A practice aid, not a measured score.',
-  'arena.coach.reopen': 'How the arena works',
-  'arena.coach.duel.title': 'Your review queue, as a duel',
-  'arena.coach.duel.body':
-    'The arena deals the same due cards your normal review session would. Every grade you give here is a real review: scheduling, streaks and mastery update exactly as usual.',
-  'arena.coach.guardian.title': 'The guardian is your queue',
-  'arena.coach.guardian.body':
-    'Its health bar is the cards left in this run. Clear every card and you win — the guardian never ends your session early, and you always review the whole queue.',
-  'arena.coach.crit.title': 'Strikes and criticals',
-  'arena.coach.crit.body':
-    'A correct answer strikes. Fast, confident and correct lands a critical for bonus score. Score is only feedback: coins and XP always come from honest retrieval.',
-  'arena.coach.shield.title': 'Shields and counters',
-  'arena.coach.shield.body':
-    'Again and Hard answers let the guardian counter. Your shield soaks the first hits, and correct-answer combos repair it. If your HP runs out the run ends in defeat — the reviews still count.',
-  'arena.coach.boss.title': 'Bosses and the daily twist',
-  'arena.coach.boss.body':
-    'Runs of {min}+ challenges face a boss that escalates through three phases as its HP falls. A daily modifier reshapes the rules every day — the gate banner always shows the active twist.',
-  'arena.coach.progress': '{step} of {total}',
-  'arena.coach.back': 'Back',
-  'arena.coach.skip': 'Skip',
-  'arena.coach.next': 'Next',
   'arena.export.failed': 'Export failed',
   'arena.export.failedBody': 'Try again in a moment.',
   'arena.export.busy': 'Exporting…',
@@ -279,7 +259,6 @@ export const en: Record<string, string> = {
   'arena.timeline.grade.good': 'Good',
   'arena.timeline.grade.easy': 'Easy',
   'arena.timeline.unknown': 'Unknown',
-  'arena.timeline.confidentMiss': 'confident miss',
   'arena.timeline.attempt': 'Run {run}, attempt {attempt}: {grade} in {seconds}s',
   'arena.timeline.attemptMiss':
     'Run {run}, attempt {attempt}: {grade} in {seconds}s (confident miss)',

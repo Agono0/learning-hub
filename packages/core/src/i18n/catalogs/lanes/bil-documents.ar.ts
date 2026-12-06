@@ -19,7 +19,6 @@ export const ar: Record<string, string> = {
   'billing.usage.title': 'الاستخدام والحدود',
   'billing.usage.subtitle':
     'ما تسمح به هذه الخطة وكم استُخدم منه. الأرقام من العدّادات نفسها التي تُطبَّق عليها الحدود.',
-  'billing.usage.loading': 'جارٍ تحميل الاستخدام.',
   'billing.usage.error': 'تعذّر تحميل الاستخدام.',
   'billing.usage.retry': 'حاول مرة أخرى',
   'billing.usage.empty': 'لا توجد عدّادات لهذه الخطة.',

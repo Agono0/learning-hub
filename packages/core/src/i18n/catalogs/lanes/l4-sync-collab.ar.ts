@@ -68,11 +68,9 @@ export const ar: Record<string, string> = {
   'nearby.pair.enter': 'إدخال رمز',
   'nearby.pair.show.title': 'أدخل هذا الرمز على الجهاز الآخر',
   'nearby.pair.show.hint': 'الرمز يعمل مرة واحدة وينتهي خلال دقيقتين.',
-  'nearby.pair.code.label': 'رمز الاقتران',
   'nearby.pair.expiresIn':
     'ينتهي خلال {seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}',
   'nearby.pair.expired': 'انتهت صلاحية الرمز. ابدأ اقترانًا جديدًا.',
-  'nearby.pair.locked': 'محاولات خاطئة كثيرة. ابدأ اقترانًا جديدًا.',
     'nearby.pair.mismatch':
     'الرمز غير صحيح. بقيت {n, plural, zero {لا محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}.',
   'nearby.pair.enter.title': 'أدخل الرمز من الجهاز الآخر',
@@ -149,7 +147,6 @@ export const ar: Record<string, string> = {
   'nearby.session.limited':
     'حاول ذلك الجهاز مرة أخرى بعد المزامنة الأخيرة بوقت قصير. حاول بعد دقيقة.',
   'nearby.session.startError': 'تعذر بدء المزامنة. حاول مرة أخرى.',
-  'nearby.sync.run': 'زامن الآن',
   'nearby.hosting.title': 'استضافة على هذا الجهاز',
   'nearby.hosting.line': 'يخدم {name} على المنفذ {port}.',
   'nearby.hosting.stop': 'إيقاف الاستضافة',

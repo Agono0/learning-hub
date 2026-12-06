@@ -81,8 +81,4 @@ export const ar: Record<string, string> = {
   'graph.edges.title': 'الحواف حسب النوع',
   'graph.edges.count':
     '{count, plural, zero {لا حواف} one {حافة واحدة} two {حافتان} few {# حواف} many {# حافة} other {# حافة}}',
-  'graph.edges.all': 'كل الحواف',
-  'graph.edges.kind.link': 'روابط',
-  'graph.edges.kind.relation': 'علاقات',
-  'graph.edges.kind.embed': 'تضمينات',
 }

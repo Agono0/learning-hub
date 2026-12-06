@@ -13,5 +13,4 @@ export const en: Record<string, string> = {
     'This one lookup will use the internet. Your lookup history is never sent.',
   'l6z.privacy.page':
     'Online lookup is a single call with the word you asked for. Your history stays on this device.',
-  'l6z.vocab.empty': 'No words saved yet.',
 }

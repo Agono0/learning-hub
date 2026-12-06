@@ -8,7 +8,6 @@ export const en: Record<string, string> = {
   'l6c.cs.subtitle':
     'Forget a card, or choose the day it is next due. Each action shows what changes before it runs, and each one can be undone.',
   'l6c.cs.deck': 'Deck',
-  'l6c.cs.cards': 'Cards',
   'l6c.cs.empty': 'No cards in this deck yet.',
   'l6c.cs.noDecks': 'There are no decks yet. Make a deck and add cards to it first.',
   'l6c.cs.loading': 'Loading cards',

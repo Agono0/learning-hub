@@ -358,7 +358,6 @@ export const en: Record<string, string> = {
   'diagnostics.hub.capacity.title': 'Capacity',
   'diagnostics.hub.capacity.body':
     'How big the database is, which tables grew past the share, and the limits the worker runs under.',
-  'diagnostics.hub.open': 'Open',
   'diagnostics.hub.note':
     'The first two screens read a written measurement rather than computing one, so the number is tied to the run that produced it and opening a screen costs a file read. The link screen runs its own bounded check when it opens, and says when.',
   'diagnostics.hub.unmeasured': 'no measurement written yet',
@@ -414,8 +413,6 @@ export const en: Record<string, string> = {
   'diagnostics.hub.integrity.title': 'Data integrity',
   'diagnostics.hub.integrity.body':
     'What has gone silently wrong in your own data: bytes nothing names, references to things that are gone, and repairs that are bounded.',
-  'diagnostics.hub.summary.integrity':
-    '{problems, plural, zero {nothing to fix} one {# row} other {# rows}}, {repairable, plural, zero {none repairable} one {# repairable} other {# repairable}}, {bytes}',
   'diagnostics.integrity.title': 'Data integrity',
   'diagnostics.integrity.subtitle':
     'Leftovers in your own data that nothing tells you about: attachment bytes nothing names, index rows for rows that are gone, and references pointing at something that is not there.',
@@ -508,7 +505,6 @@ export const en: Record<string, string> = {
   'diagnostics.duplicates.severity.ticket': 'to fix',
   'diagnostics.duplicates.constraint.present': 'the index is in place',
   'diagnostics.duplicates.constraint.absent': 'the index is not there',
-  'diagnostics.duplicates.constraint.none': 'nothing enforces this',
   'diagnostics.duplicates.liveIndex': 'enforced here by {index}',
   'diagnostics.duplicates.age': 'first {earliest}, last {latest}',
   'diagnostics.duplicates.unchecked.title': 'Not checked',
@@ -638,39 +634,6 @@ export const en: Record<string, string> = {
   'notif.decision.suppress_channel': 'Suppressed: channel off',
   'notif.decision.suppress_channel_hours': 'Suppressed: channel hours',
   'notif.decision.suppress_cap': 'Suppressed: daily cap',
-  'notif.channel.review_due.title': 'Reviews due',
-  'notif.channel.review_due.description': 'Your daily spaced-repetition queue is ready.',
-  'notif.channel.streak_saver.title': 'Streak saver',
-  'notif.channel.streak_saver.description':
-    'A gentle evening warning before your streak is at risk.',
-  'notif.channel.break_reminder.title': 'Break time',
-  'notif.channel.break_reminder.description':
-    'Suggests a break after a long continuous focus stretch.',
-  'notif.channel.focus_complete.title': 'Focus timer finished',
-  'notif.channel.focus_complete.description':
-    'Fires the moment a focus session completes, even when the app is in the background.',
-  'notif.channel.break_complete.title': 'Break over',
-  'notif.channel.break_complete.description': 'Nudges you back when a scheduled break ends.',
-  'notif.channel.max_focus.title': 'Max Focus lock',
-  'notif.channel.max_focus.description':
-    'Fires when a Max Focus lock engages and when it unlocks: timer, PIN exit, battery or tamper.',
-  'notif.channel.curriculum_nudge.title': 'Curriculum nudge',
-  'notif.channel.curriculum_nudge.description': 'A course you have not touched in a while.',
-  'notif.channel.idea_resurface.title': 'Idea resurfacing',
-  'notif.channel.idea_resurface.description':
-    'Resurfaces a decayed idea or note for deliberate reconsideration.',
-  'notif.channel.exam_countdown.title': 'Exam countdown',
-  'notif.channel.exam_countdown.description': 'Milestone warnings as an exam approaches.',
-  'notif.channel.friction_checkin.title': 'Friction check-in',
-  'notif.channel.friction_checkin.description': 'A check-in after catching repeated distractions.',
-  'notif.channel.achievement.title': 'Achievements',
-  'notif.channel.achievement.description': 'Celebrate streaks, badges and milestones.',
-  'notif.channel.form_responses.title': 'Form responses',
-  'notif.channel.form_responses.description':
-    'A digest (or one note each, if you choose) when a form of yours gets responses.',
-  'notif.channel.league.title': 'League results',
-  'notif.channel.league.description':
-    'Round wins, promotions and relegations in your study leagues.',
   'semantic.kind.note': 'Notes',
   'semantic.kind.card': 'Cards',
   'semantic.kind.lesson': 'Lessons',
@@ -683,64 +646,9 @@ export const en: Record<string, string> = {
   'semantic.kind.palace': 'Palaces',
   'semantic.kind.goal': 'Goals',
   'semantic.kind.capture': 'Captures',
-  'permission.notifications.title': 'Notifications',
-  'permission.notifications.summary':
-    'Lets Learning HUB show review reminders, focus-timer completion and streak alerts outside the app.',
-  'permission.notifications.denied.0':
-    'Review reminders never appear while you are away from the app',
-  'permission.notifications.denied.1': 'No alert when a focus timer finishes in the background',
-  'permission.notifications.denied.2': 'Streak-saver nudges are limited to in-app banners',
-  'permission.notifications.step.web.0': 'Click the padlock icon left of the address bar',
-  'permission.notifications.step.web.1': 'Set "Notifications" to Allow',
-  'permission.notifications.step.web.2': 'Reload the page',
-  'permission.notifications.step.android.0': 'Open Android Settings → Apps → Learning HUB',
-  'permission.notifications.step.android.1': 'Tap Notifications and turn them on',
-  'permission.notifications.step.android.2':
-    'Return to Learning HUB — status updates automatically',
-  'permission.notifications.step.ios.0': 'Open iOS Settings → Notifications → Learning HUB',
-  'permission.notifications.step.ios.1': 'Turn on Allow Notifications',
-  'permission.notifications.step.ios.2': 'Return to Learning HUB',
-  'permission.notifications.step.desktop.0':
-    'Open your OS notification settings (Windows: System → Notifications)',
-  'permission.notifications.step.desktop.1': 'Enable notifications for Learning HUB',
-  'permission.notifications.step.desktop.2': 'Restart the app',
-  'permission.notifications.enable.0': 'Review reminders',
-  'permission.notifications.enable.1': 'Focus timer alerts',
-  'permission.notifications.enable.2': 'Streak saver',
-  'permission.notifications.enable.3': 'Exam countdown',
-  'permission.push.title': 'Web push (browser, app closed)',
-  'permission.push.summary':
-    'Delivers review reminders through the browser even when Learning HUB is not open (web installs only).',
-  'permission.push.denied.0': 'Browser reminders stop when the tab is closed',
-  'permission.push.denied.1': 'The in-app scheduler still works whenever you open Learning HUB',
-  'permission.push.step.web.0': 'Allow the browser permission prompt when it appears',
-  'permission.push.step.web.1': 'If previously blocked, open Site settings from the padlock icon',
-  'permission.push.step.web.2': 'Set "Notifications" to Allow, then reload',
   'permission.push.enable.0': 'Offline reminder delivery',
-  'permission.push.enable.1': 'Reminders with the tab closed',
-  'permission.exact_alarms.title': 'Exact alarms (Android)',
-  'permission.exact_alarms.summary':
-    'Schedules break nudges and timer-completion alerts at the exact second, even in Doze mode.',
-  'permission.exact_alarms.denied.0': 'Timer alerts may arrive minutes late on stock Android',
-  'permission.exact_alarms.denied.1':
-    'Break nudges fire in approximate windows instead of exact times',
-  'permission.exact_alarms.step.android.0': 'Open Android Settings → Apps → Learning HUB',
-  'permission.exact_alarms.step.android.1': 'Tap "Alarms & reminders" (or "Special app access")',
-  'permission.exact_alarms.step.android.2': 'Allow "Alarms & reminders"',
-  'permission.exact_alarms.enable.0': 'Exact focus-timer alerts',
-  'permission.exact_alarms.enable.1': 'Exact break nudges',
-  'permission.battery_optimization.title': 'Unrestricted battery (Android)',
-  'permission.battery_optimization.summary':
-    'Exempts Learning HUB from battery optimization so long focus sessions keep running in the background.',
-  'permission.battery_optimization.denied.0':
-    'Android may freeze long focus timers when the screen is off',
   'permission.battery_optimization.denied.1':
     'Background reminders can be delayed by up to 15 minutes',
-  'permission.battery_optimization.step.android.0': 'Open Android Settings → Apps → Learning HUB',
-  'permission.battery_optimization.step.android.1': 'Tap Battery (or "App battery usage")',
-  'permission.battery_optimization.step.android.2': 'Choose "Unrestricted"',
-  'permission.battery_optimization.enable.0': 'Background focus sessions',
-  'permission.battery_optimization.enable.1': 'Reliable reminder timing',
   'permission.status.granted': 'Granted',
   'permission.status.denied': 'Denied',
   'permission.status.undetermined': 'Not asked yet',
@@ -816,29 +724,6 @@ export const en: Record<string, string> = {
   'detox.intro':
     'One-time setup that makes every later focus session easier. Steps persist here. No streaks, no shame if a step waits a day.',
   'detox.progress': '{done} of {total} steps done',
-  'detox.step.why.label': 'Write your why',
-  'detox.step.why.detail':
-    'One sentence: what you will do with the reclaimed hours (values affirmation).',
-  'detox.step.baseline.label': 'Face your baseline',
-  'detox.step.baseline.detail': "Note yesterday's screen-time for the top distraction apps.",
-  'detox.step.list.label': 'Declare your distractions',
-  'detox.step.list.detail':
-    'Confirm the distraction list. These are the apps the system defends against.',
-  'detox.step.remove.label': 'Remove triggers',
-  'detox.step.remove.detail': 'Log out or delete the worst offender from your phone right now.',
-  'detox.step.phone_room.label': 'Phone protocol',
-  'detox.step.phone_room.detail':
-    'Decide where the phone lives during focus blocks (another room).',
-  'detox.step.grayscale.label': 'Grayscale',
-  'detox.step.grayscale.detail': 'Switch your screen to grayscale. Color is the hook.',
-  'detox.step.notify.label': 'Notification audit',
-  'detox.step.notify.detail': 'Turn off all non-human notifications.',
-  'detox.step.dopamine_menu.label': 'Build your dopamine menu',
-  'detox.step.dopamine_menu.detail': 'Pick 3 mood-boosters from the menu for urge moments.',
-  'detox.step.ifthen.label': 'Write one if-then plan',
-  'detox.step.ifthen.detail': '"If I feel the urge to scroll, then I will do my tiny alternative."',
-  'detox.step.first_session.label': 'First friction-protected session',
-  'detox.step.first_session.detail': 'Run one focus session with the friction gate on. You are in.',
   'push.title': 'Push reminders',
   'push.supportedConfigured': 'Receive review reminders even when the app is closed.',
   'push.notConfigured':
@@ -930,10 +815,6 @@ export const en: Record<string, string> = {
   'settings.calendar.weekStart.label': 'Week starts on',
   'settings.calendar.weekStart.description':
     'Used by the weekly report, planner, date pickers and streak weeks. Auto follows your language.',
-  'settings.calendar.weekStart.option.auto': 'Automatic',
-  'settings.calendar.weekStart.option.sat': 'Saturday',
-  'settings.calendar.weekStart.option.sun': 'Sunday',
-  'settings.calendar.weekStart.option.mon': 'Monday',
   'settings.calendar.weekendAuto.label': 'Weekend follows my language',
   'settings.calendar.weekendAuto.description': 'Turn off to choose your own weekend days.',
   'settings.calendar.weekend.label': 'Weekend days',
@@ -949,8 +830,6 @@ export const en: Record<string, string> = {
   'settings.calendar.timezone.label': 'Time zone',
   'settings.calendar.timezone.description':
     'Days, streaks and notification limits use this zone. Leave empty to follow this device.',
-  'settings.calendar.timezone.device': 'This device',
-  'settings.calendar.timezone.search': 'Search time zones',
   'settings.calendar.timezone.travelTitle': 'Your time zone looks different',
   'settings.calendar.timezone.travelBody':
     'This device is now in {to}. Your days still follow {from}. Switch to {to}?',
@@ -959,24 +838,14 @@ export const en: Record<string, string> = {
   'settings.calendar.dayStart.label': 'Day starts at',
   'settings.calendar.dayStart.description':
     'For night learners: work done after midnight but before this hour still counts for the day before.',
-  'settings.calendar.dayStart.hour': '{hour}:00',
   'settings.calendar.hijri.label': 'Hijri dates',
   'settings.calendar.hijri.description':
     'Shows a Hijri date next to the Gregorian one. Nothing stored changes. Sighting-based dates can differ by a day.',
-  'settings.calendar.hijri.option.off': 'Off',
-  'settings.calendar.hijri.option.umalqura': 'Umm al-Qura',
-  'settings.calendar.hijri.option.civil': 'Civil (tabular)',
-  'settings.calendar.hijri.option.tbla': 'Tabular, Thursday epoch',
   'settings.calendar.dateFormat.label': 'Date format',
   'settings.calendar.dateFormat.description': 'The order of day, month and year in numeric dates.',
-  'settings.calendar.dateFormat.option.auto': 'Automatic',
-  'settings.calendar.dateFormat.option.dmy': 'Day / month / year',
-  'settings.calendar.dateFormat.option.mdy': 'Month / day / year',
-  'settings.calendar.dateFormat.option.ymd': 'Year - month - day',
   'settings.calendar.timeFormat.label': 'Clock format',
   'settings.calendar.timeFormat.description':
     '{first} or {second} hour time wherever a time of day is shown.',
-  'settings.calendar.timeFormat.option.auto': 'Automatic',
   'settings.calendar.timeFormat.option.12h': '{hours} hour',
   'settings.calendar.timeFormat.option.24h': '{hours} hour',
   'settings.section.calendar': 'Calendar and region',
@@ -998,7 +867,6 @@ export const en: Record<string, string> = {
   'settings.calendar.pauses.problem.too-long': 'A pause can last at most {max} days.',
   'settings.calendar.pauses.problem.overlaps': 'This overlaps another pause.',
   'settings.calendar.pauses.problem.too-many': 'You have reached the limit of {max} pauses.',
-  'streak.paused': 'Paused until {date}',
   'settings.calendar.feeds.title': 'Calendar feeds',
   'settings.calendar.feeds.description':
     'Subscribe to an ICS calendar. Its events show as a read-only layer in the planner.',
@@ -1032,9 +900,6 @@ export const en: Record<string, string> = {
   'settings.appearance.fontScale.label': 'Text size',
   'settings.appearance.fontScale.description': 'Scales text across the app and the editor.',
   'settings.appearance.fontScale.option.small': 'Small',
-  'settings.appearance.fontScale.option.default': 'Default',
-  'settings.appearance.fontScale.option.large': 'Large',
-  'settings.appearance.fontScale.option.xlarge': 'Extra large',
   'settings.theme.schedule': 'Schedule',
   'settings.appearance.schedule.heading': 'Dark mode schedule',
   'settings.appearance.schedule.hint':
@@ -1102,28 +967,16 @@ export const en: Record<string, string> = {
   'settings.appearance.editorWidth.label': 'Editor width',
   'settings.appearance.editorWidth.description':
     'How wide a line of text can get while you write. Printing and export keep their own widths.',
-  'settings.appearance.editorWidth.option.narrow': 'Narrow',
-  'settings.appearance.editorWidth.option.default': 'Default',
-  'settings.appearance.editorWidth.option.wide': 'Wide',
-  'settings.appearance.editorWidth.option.full': 'Full',
   'settings.appearance.reducedMotion.label': 'Motion',
   'settings.appearance.reducedMotion.description':
     'Follow your device, always reduce animation, or allow it. Large movement stays off when your device asks for less motion.',
-  'settings.appearance.reducedMotion.option.system': 'Follow device',
-  'settings.appearance.reducedMotion.option.reduce': 'Reduce',
   'settings.appearance.reducedMotion.option.allow': 'Allow',
   'settings.appearance.reducedTransparency.label': 'Transparency',
   'settings.appearance.reducedTransparency.description':
     'Replaces blur and see-through panels with solid ones.',
-  'settings.appearance.reducedTransparency.option.system': 'Follow device',
-  'settings.appearance.reducedTransparency.option.on': 'Reduced',
-  'settings.appearance.reducedTransparency.option.off': 'Normal',
   'settings.appearance.increasedContrast.label': 'Contrast',
   'settings.appearance.increasedContrast.description':
     'Stronger text and borders, heavier body text and thicker focus rings.',
-  'settings.appearance.increasedContrast.option.system': 'Follow device',
-  'settings.appearance.increasedContrast.option.on': 'Increased',
-  'settings.appearance.increasedContrast.option.off': 'Normal',
   'settings.appearance.gpuAcceleration.label': 'GPU acceleration (pre-rendered scrolling)',
   'settings.appearance.gpuAcceleration.description':
     'Android app only. Keeps the WebView on the GPU and pre-renders tiles off screen, so a long page starts scrolling without a redraw stall. Off switches to software drawing, which is slower. Applies immediately.',
@@ -1132,100 +985,8 @@ export const en: Record<string, string> = {
   'settings.appearance.landingPage.label': 'Open the app on',
   'settings.appearance.landingPage.description':
     'Takes effect the next time the app opens. A notification you tap always opens its own page.',
-  'settings.appearance.landingPage.option.today': 'Today',
-  'settings.appearance.landingPage.option.planner': 'Planner',
-  'settings.appearance.landingPage.option.last_visited': 'Last page I visited',
   'settings.section.appearanceLane': 'Appearance and reading',
   'settings.appearance.preview': 'The quick brown fox jumps over the lazy dog.',
-  'notifications.channel.review_due.description': 'Reminds you when cards are due',
-  'notifications.channel.review_due.maxFrequency': 'At most once per due batch',
-  'notifications.channel.review_due.offConsequence': 'You will not be told when reviews are due',
-  'notifications.channel.streak_saver.description': 'Warns you before a streak would break',
-  'notifications.channel.streak_saver.maxFrequency': 'At most once a day',
-  'notifications.channel.streak_saver.offConsequence':
-    'You will not get a warning before a streak breaks',
-  'notifications.channel.break_reminder.description': 'Suggests a break during long sessions',
-  'notifications.channel.break_reminder.maxFrequency': 'At most once per session hour',
-  'notifications.channel.break_reminder.offConsequence':
-    'No break suggestions during long sessions',
-  'notifications.channel.curriculum_nudge.description': 'Nudges you to continue a curriculum',
-  'notifications.channel.curriculum_nudge.maxFrequency': 'At most once a day',
-  'notifications.channel.curriculum_nudge.offConsequence': 'No nudges to continue your curriculum',
-  'notifications.channel.idea_resurface.description': 'Brings back an old idea to revisit',
-  'notifications.channel.idea_resurface.maxFrequency': 'At most once a day',
-  'notifications.channel.idea_resurface.offConsequence':
-    'Old ideas stay buried until you open them',
-  'notifications.channel.friction_checkin.description': 'Asks how a hard session went',
-  'notifications.channel.friction_checkin.maxFrequency': 'At most once a day',
-  'notifications.channel.friction_checkin.offConsequence': 'No check-ins after hard sessions',
-  'notifications.channel.exam_countdown.description': 'Counts down to an exam date',
-  'notifications.channel.exam_countdown.maxFrequency': 'At most once a day',
-  'notifications.channel.exam_countdown.offConsequence': 'No countdown before your exams',
-  'notifications.channel.focus_complete.description': 'Tells you a focus timer ended',
-  'notifications.channel.focus_complete.maxFrequency': 'Once per timer',
-  'notifications.channel.focus_complete.offConsequence':
-    'You will not be told when a focus timer ends',
-  'notifications.channel.break_complete.description': 'Tells you a break ended',
-  'notifications.channel.break_complete.maxFrequency': 'Once per break',
-  'notifications.channel.break_complete.offConsequence': 'You will not be told when a break ends',
-  'notifications.channel.max_focus.description': 'Tells you a maximum focus limit was reached',
-  'notifications.channel.max_focus.maxFrequency': 'Once per session',
-  'notifications.channel.max_focus.offConsequence': 'No alert when you reach your focus limit',
-  'notifications.channel.collab_mention.description':
-    'Tells you when someone mentions you in a comment on a page you can read',
-  'notifications.channel.collab_mention.maxFrequency': 'Once per mention',
-  'notifications.channel.collab_mention.offConsequence':
-    'You will not be told when someone mentions you',
-  'notifications.channel.collab_reply.description':
-    'Tells you when someone replies in a comment thread you are part of',
-  'notifications.channel.collab_reply.maxFrequency': 'Once per reply',
-  'notifications.channel.collab_reply.offConsequence':
-    'You will not be told about replies in your comment threads',
-  'notifications.channel.collab_resolution.description':
-    'Tells you when a comment thread you are part of is resolved or reopened',
-  'notifications.channel.collab_resolution.maxFrequency': 'Once per resolution or reopening',
-  'notifications.channel.collab_resolution.offConsequence':
-    'You will not be told when your comment threads are resolved or reopened',
-  'notifications.channel.collab_access_granted.description':
-    'Tells you when you are given access to a page or workspace',
-  'notifications.channel.collab_access_granted.maxFrequency': 'Once per grant of access',
-  'notifications.channel.collab_access_granted.offConsequence':
-    'You will not be told when you are given access',
-  'notifications.channel.collab_access_removed.description':
-    'Tells you when your access to a page or workspace is removed',
-  'notifications.channel.collab_access_removed.maxFrequency': 'Once per removal of access',
-  'notifications.channel.collab_access_removed.offConsequence':
-    'You will not be told when your access is removed',
-  'notifications.channel.collab_assignment.description':
-    'Tells you when a comment assigns you something to do',
-  'notifications.channel.collab_assignment.maxFrequency': 'Once per assignment',
-  'notifications.channel.collab_assignment.offConsequence':
-    'You will not be told when a comment assigns you a task',
-  'notifications.channel.collab_review_request.description':
-    'Tells you when someone asks you to review a page',
-  'notifications.channel.collab_review_request.maxFrequency': 'Once per request',
-  'notifications.channel.collab_review_request.offConsequence':
-    'You will not be told when someone asks you to review a page',
-  'notifications.channel.achievement.description': 'Announces an achievement you earned',
-  'notifications.channel.achievement.maxFrequency': 'Once per achievement',
-  'notifications.channel.achievement.offConsequence': 'Achievements show only inside the app',
-  'notifications.channel.capture_waiting.description':
-    'Tells you how many shared captures are waiting to send, or that one could not be sent',
-  'notifications.channel.capture_waiting.maxFrequency': 'One notice that updates its count',
-  'notifications.channel.capture_waiting.offConsequence':
-    'You will not be told when a shared capture is waiting or fails to send',
-  'notifications.channel.course_announcement.description':
-    'Tells you when a teacher posts a message to a course you are enrolled in',
-  'notifications.channel.course_announcement.maxFrequency': 'Once per announcement',
-  'notifications.channel.course_announcement.offConsequence':
-    'Announcements still appear on the course page, but you will not be notified',
-  'notifications.channel.league.description': 'Reports league results and rank changes',
-  'notifications.channel.league.maxFrequency': 'At most once a week',
-  'notifications.channel.league.offConsequence': 'League results show only inside the app',
-  'notifications.channel.form_responses.description': 'Tells you a form got new responses',
-  'notifications.channel.form_responses.maxFrequency': 'At most once an hour per form',
-  'notifications.channel.form_responses.offConsequence':
-    'You will not hear about new form responses',
   'ambient.import.reason.embed': 'Plays an online video. Off until you turn it on.',
   'ambient.import.reason.volume': 'Volume is above your limit, so it is lowered.',
   'ambient.import.reason.motion': 'Motion is removed because you asked for reduced motion.',
@@ -1304,7 +1065,6 @@ export const en: Record<string, string> = {
   'notifications.extras.history.title': 'Why did I not get it?',
   'notifications.extras.history.retention': 'Held notifications are kept for {days} days.',
   'notifications.extras.history.empty': 'Nothing was held back.',
-  'notifications.extras.history.more': 'Show more',
   'designer.appearance.title': 'Appearance',
   'designer.appearance.padding': 'Block padding',
   'designer.appearance.surface': 'Block surface',
@@ -1347,7 +1107,6 @@ export const en: Record<string, string> = {
   'designer.settings.advanced': 'Advanced',
   'designer.settings.reset': 'Reset to default',
   'designer.settings.token': 'Token',
-  'designer.settings.invalid': 'That value is outside the allowed range.',
   'designer.settings.save': 'Save',
   'designer.settings.cancel': 'Cancel',
   'designer.settings.saved': 'Saved',
@@ -1402,7 +1161,6 @@ export const en: Record<string, string> = {
   'designer.accent.slate': 'Slate',
   'designer.quote.help':
     'A quotation holds text you wrote. The app adds no source, date or author.',
-  'designer.quote.label': 'Quotation',
   'designer.addBlock.help': 'The shortcut adds a plain text block under the block you are on.',
   'designer.pinned.pin': 'Pin to top',
   'designer.pinned.unpin': 'Unpin',
@@ -1643,7 +1401,6 @@ export const en: Record<string, string> = {
   'settings.study.retention.label': 'Desired retention',
   'settings.study.retention.description':
     'The share of cards you want to still remember when they come back.',
-  'settings.study.retention.tradeoff': 'Higher retention means more reviews.',
   'settings.study.range': 'Enter a whole number from {min} to {max}.',
   'settings.study.zeroNew': 'New cards are off, so only reviews will appear.',
   'settings.shortcuts.enabled.label': 'Keyboard shortcuts',
@@ -1688,7 +1445,6 @@ export const en: Record<string, string> = {
   'settings.save.success.title': 'Settings saved',
   'settings.save.success.body': 'Provider, scheduler and reminder preferences updated.',
   'settings.save.fail.title': 'Save failed',
-  'settings.save.fail.body': 'Check the headers JSON (must be an object of strings).',
   'settings.lock.title': 'Settings are locked during Max Focus',
   'settings.lock.body':
     "A Max Focus session is running — this device's settings are frozen until it ends. Exit the session from Focus Studio to make changes.",
@@ -1786,7 +1542,6 @@ export const en: Record<string, string> = {
   'settings.fsrs.msg.personalized': 'Personalized {weights} FSRS-6 weights{suffix}.',
     'settings.fsrs.msg.personalizedRescheduled':
     ' and rescheduled {count, plural, zero {no cards} one {# card} two {# cards} few {# cards} many {# cards} other {# cards}}',
-  'settings.fsrs.msg.failed': 'FSRS parameter update failed',
   'settings.reminders.heading': 'Reminders & Push Notifications',
   'settings.reminders.openCenter': 'Open Notification Center for per-channel control',
   'settings.reminders.perChannel': 'Per-channel control',
@@ -2079,7 +1834,6 @@ export const en: Record<string, string> = {
   'dash.focusBadge.overrun': 'Focus running · overrun',
   'dash.focusBadge.left': 'Focus running · {minutes} min left',
   'dash.stats.bestOf': '/ {days}d',
-  'dash.stats.title': 'Stats',
   'dash.stats.ready': 'Ready',
   'dash.stats.clean': 'Clean',
   'dash.stats.hintDue': 'Cards scheduled for review',
@@ -2224,16 +1978,9 @@ export const en: Record<string, string> = {
   'dash.tuned.undo': 'Undo',
   'dash.tuned.undoFailed': 'Undo failed',
   'dash.tuned.dismiss': 'Dismiss tuning summary',
-  'notifications.channel.billing_renewal.description':
-    'The renewal date before a charge, the two trial reminders, the resume after a pause and the end of a cancelled period.',
-  'notifications.channel.billing_renewal.maxFrequency':
-    'One reminder per renewal, two mails per trial, one notice per pause.',
-  'notifications.channel.billing_renewal.offConsequence':
-    'You would only learn about a charge from your own records.',
   'boards.title': 'Boards',
   'boards.subtitle': "Drag a card into a column and the column's rule is applied to the task",
   'boards.add': 'Add task',
-  'boards.addAria': 'Add a task',
   'boards.only': 'Board only',
   'boards.tabs': 'Board view',
   'boards.tab.kanban': 'Kanban',

@@ -28,7 +28,6 @@ export const en: Record<string, string> = {
     'The browser reported no transfer size for the scripts on this page, so there is nothing honest to show. That happens when the response came from the cache or from another origin without timing headers.',
   'l8e.perf.thisPage.devBuild':
     'This is a development build: the files are not minified or compressed, so the number is not comparable to the budget.',
-  'l8e.perf.thisPage.budgetOnly': 'Budget {budget} for a {surface} screen.',
   'l8e.perf.debt.heading': 'Loaded before it is needed',
   'l8e.perf.debt.empty': 'No heavy package reaches a route before someone asks for it.',
   'l8e.perf.debt.note':

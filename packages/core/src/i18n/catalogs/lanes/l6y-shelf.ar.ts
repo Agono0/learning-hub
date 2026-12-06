@@ -6,6 +6,4 @@ export const ar: Record<string, string> = {
     'إزالة {count, plural, zero {لا مستندات} one {مستند واحد} two {مستندان} few {# مستندات} many {# مستندًا} other {# مستند}} ({bytes} بايت)؟ تُحفظ {annotations, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتان} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}} لمدة ٣٠ يومًا.',
   'l6y.shelf.duplicates':
     '{count, plural, zero {لا نسخ} one {نسخة واحدة} two {نسختان} few {# نسخ} many {# نسخة} other {# نسخة}} من الملف نفسه، و{annotations, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتان} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}} بينها.',
-  'l6y.shelf.unknownAuthor': 'مؤلف غير معروف',
-  'l6y.shelf.noMatches': 'لا نتائج لـ {query}',
 }

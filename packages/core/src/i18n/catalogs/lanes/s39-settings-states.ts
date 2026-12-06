@@ -15,7 +15,6 @@ export const en: Record<string, string> = {
   's39.sec.limit.phish': 'A password policy cannot stop a phished password; two-factor can.',
   's39.sec.limit.composition':
     'Composition rules are not offered because they push people toward predictable patterns.',
-  's39.dev.capCount': '{count, plural, one {# ability} other {# abilities}}',
   's39.field.required': 'required',
   's39.dev.perf.title': 'Performance',
   's39.dev.perf.body':

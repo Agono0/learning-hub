@@ -185,7 +185,6 @@ export const ar: Record<string, string> = {
   's4l.difficulty.subtitle':
     'فائدة الأساليب عند دنلوسكي وآخرين (2013) مقابل ما فعلته فعلًا: مقيسة حيث أمكن، ومُبلَّغة ذاتيًا حيث لم يمكن، وصريحة في الفرق بينهما.',
   's4l.difficulty.stale': 'نعرض تدقيق زيارتك الأخيرة ريثما يُحدَّث.',
-  's4l.difficulty.errTitle': 'تعذّر تحميل القياسات',
   's4l.difficulty.errBody':
     'تعذّر تحميل التدقيق المقيس. راجع بعض البطاقات ثم أعد التحميل. يحتاج التدقيق إلى قياسات سجل المراجعة للتباعد والتناوب.',
   's4l.difficulty.reading': 'جارٍ قراءة سجل مراجعتك…',
@@ -199,7 +198,6 @@ export const ar: Record<string, string> = {
   's4l.tasks-detail.projectDeleteTitle': 'حذف هذا المشروع؟',
   's4l.tasks-detail.projectDeleteBody':
     'سيُزال المشروع وتنتقل مهامه البالغ عددها {n, plural, zero {صفر مهمة} one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمةً} other {# مهمة}} إلى صندوق الوارد، ويبقى سجل الوقت والتاريخ. لا يمكن التراجع عن ذلك.',
-  's4l.tasks-detail.tagDeleteTitle': 'حذف هذا الوسم؟',
   's4l.tasks-detail.tagDeleteBody':
     'سيُزال الوسم من مهامه البالغ عددها {n, plural, zero {صفر مهمة} one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمةً} other {# مهمة}}. لن تُحذف المهام نفسها. لا يمكن التراجع عن ذلك.',
   's4l.tasks-detail.projectEmptyLead': 'لا مهام في هذا المشروع بعد. أضفها من',

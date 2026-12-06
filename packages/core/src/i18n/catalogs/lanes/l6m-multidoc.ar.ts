@@ -3,7 +3,6 @@
  */
 
 export const ar: Record<string, string> = {
-  'l6m.split.back': 'العودة إلى القراءة',
   'l6m.split.pageTitle': 'جنبًا إلى جنب',
   'l6m.split.pageSubtitle': 'مستندان في وقت واحد، كل واحد يتحرك وحده، وربط إن أردت.',
   'l6m.split.title': 'لوحان',

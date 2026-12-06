@@ -40,8 +40,6 @@ export const en: Record<string, string> = {
   'lmsfb.queue.cancel': 'Cancel',
   'lmsfb.queue.damaged':
     '{count, plural, one {# saved note could not be read and was skipped.} other {# saved notes could not be read and were skipped.}}',
-  'lmsfb.queue.offline': 'No connection. The note stays here and sends later.',
-  'lmsfb.queue.serverRefused': 'The server refused it: {reason}',
   'lmsfb.mine.title': 'Your notes',
   'lmsfb.mine.count': '{count, plural, one {# note sent} other {# notes sent}}',
   'lmsfb.mine.empty': 'You have not sent a note yet.',

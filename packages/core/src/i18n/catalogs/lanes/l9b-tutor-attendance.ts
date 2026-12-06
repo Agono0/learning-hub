@@ -53,8 +53,6 @@ export const en: Record<string, string> = {
   'rooms.status.reconnecting': 'Reconnecting',
   'rooms.status.gave_up': 'Could not reconnect',
   'rooms.refused.title': 'The room refused this join',
-  'rooms.refused.locked': 'This room is locked. Ask the host to admit you.',
-  'rooms.refused.removed': 'The host removed you from this room.',
   'rooms.error.title': 'Could not open the room',
   'rooms.host.title': 'Host tools',
   'rooms.host.intro':
