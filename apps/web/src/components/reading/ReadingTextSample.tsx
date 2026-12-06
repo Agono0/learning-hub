@@ -14,6 +14,7 @@
  */
 
 import type { ReactNode } from 'react'
+import { MotionSurface } from '@/motion'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
@@ -27,7 +28,9 @@ export function ReadingTextSample({ heading, className }: ReadingTextSampleProps
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   return (
-    <article
+    <MotionSurface
+      id="reading.sample"
+      as="article"
       data-testid="reading-sample"
       lang={locale}
       className={['lh-reading-text', className].filter(Boolean).join(' ')}
@@ -37,6 +40,6 @@ export function ReadingTextSample({ heading, className }: ReadingTextSampleProps
       )}
       <p>{t('settings.study.readingPreview.body')}</p>
       <p>{t('settings.study.readingPreview.body2')}</p>
-    </article>
+    </MotionSurface>
   )
 }

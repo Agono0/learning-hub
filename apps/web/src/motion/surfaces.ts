@@ -155,6 +155,9 @@ export const MOTION_SURFACES = {
   'settings.readingTypography': {
     archetype: 'shared-layout',
   },
+  'reading.sample': {
+    archetype: 'static',
+  },
   'settings.shortcuts': {
     archetype: 'static',
   },

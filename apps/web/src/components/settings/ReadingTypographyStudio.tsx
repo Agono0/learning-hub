@@ -26,7 +26,7 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 import { SETTINGS_REGISTRY, optionKey, type SettingDef } from '@learning-hub/core'
 import { AnimatePresence, duration, ease, motion, useAnimationControls } from '@/motion'
 import { motionOK } from '@/lib/motion'
-import { SegmentedControl, SegmentedItem } from '@/components/ui/toggle-group'
+import { SegmentedControl, SegmentedItem, SegmentedPill } from '@/components/ui/toggle-group'
 import { BlurFade } from '@/components/magicui/blur-fade'
 import { TextEffect } from '@/components/motion-primitives/text-effect'
 import SplitText from '@/components/reactbits/SplitText/SplitText'
@@ -89,14 +89,7 @@ function Control({
           const optionLabel = t(optionKey(def, option))
           return (
             <SegmentedItem key={option} value={option} aria-label={optionLabel}>
-              {selected ? (
-                <motion.span
-                  aria-hidden="true"
-                  layoutId={`reading-seg-${id}`}
-                  className="absolute inset-0 rounded-md bg-hub-accent/20 shadow-sm ring-1 ring-(--ac-strong)"
-                  transition={{ duration: duration.micro / 1000, ease: ease.move }}
-                />
-              ) : null}
+              {selected ? <SegmentedPill id={`reading-seg-${id}`} /> : null}
               <span className="relative">{optionLabel}</span>
             </SegmentedItem>
           )

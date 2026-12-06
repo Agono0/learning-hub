@@ -17,6 +17,7 @@
 
 import React from 'react'
 import { ToggleGroup as ToggleGroupPrimitive } from 'radix-ui'
+import { duration, ease, motion } from '@/motion'
 import { cn } from './lib'
 
 /** The segmented row. `type="single"` is the only shape this kit ships. */
@@ -53,6 +54,23 @@ export function SegmentedItem({
         className,
       )}
       {...props}
+    />
+  )
+}
+
+/**
+ * The selected pill. It is a `layoutId` element so it morphs from the choice it was on to the one
+ * it lands on instead of hard-swapping a background; `duration.micro` / `ease.move` are the
+ * blueprint's tokens for a control changing state, and framer's `MotionConfig` at the Providers
+ * root swaps it instantly under reduced motion. `id` must be unique per control.
+ */
+export function SegmentedPill({ id }: { id: string }) {
+  return (
+    <motion.span
+      aria-hidden="true"
+      layoutId={id}
+      className="absolute inset-0 rounded-md bg-hub-accent/20 shadow-sm ring-1 ring-(--ac-strong)"
+      transition={{ duration: duration.micro / 1000, ease: ease.move }}
     />
   )
 }

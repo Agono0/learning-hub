@@ -206,6 +206,10 @@ export const SURFACE_NOTES = {
     purpose: 'static',
     note: 'A form must not move while it is being filled.',
   },
+  'reading.sample': {
+    purpose: 'static',
+    note: 'The reading-text sample. It is text under the reader\'s own typesetting; any entrance would move the thing the settings are being judged on.',
+  },
   'settings.readingTypography': {
     purpose: 'confirm interaction',
     cue: 'pressed-state',
