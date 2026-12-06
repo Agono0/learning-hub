@@ -27,6 +27,8 @@ export const en: Record<string, string> = {
   'principal.email.help': 'Changing it keeps your history. The new address starts unverified.',
   'principal.email.save': 'Save email',
   'principal.save.failed': "Couldn't save that. Try again.",
+  'principal.workspace.failed':
+    "We couldn't find your workspace, so changes can't be saved yet. Reload the page to try again.",
   'principal.email.unverified': 'Unverified',
   // States (PRM-108).
   'principal.state.pending': 'Pending',

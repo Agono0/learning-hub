@@ -104,6 +104,7 @@
   "l6b.nav.slot.marks": "{n} is a position index; the mark count ({count}) selects on its own plural block",
   "l6b.nav.slot.none": "an index label (\"Position {n}: no marks\"); {n} names a position, no noun agrees with it",
   "l6b.notes.background": "the number follows \"عدد الملاحظات\" (\"the number of notes\") as a figure; no noun agrees with it",
+  "l7.forms.abuse.bursts.archive": "a button label carrying a bare tally and no counted noun (\"Archive 12\")",
   "l7.forms.list.count": "fraction \"Showing {shown} of {total}\", no counted noun",
   "l7.forms.rating.summary.point": "the count follows a colon after a rating value; no noun agrees with it",
   "l7.forms.versions.number": "an ordinal label (\"Version {n}\"); it names which version",

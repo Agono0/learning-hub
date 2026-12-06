@@ -283,6 +283,11 @@ export default function DataIntegrityPage() {
               <h2 className="text-sm font-semibold text-strong">
                 {t('diagnostics.integrity.fixed')}
               </h2>
+              <Badge tone="neutral">
+                {t('diagnostics.integrity.checkedAt', {
+                  when: measuredAtText(locale, done.checkedAt),
+                })}
+              </Badge>
               <p className="text-xs text-secondary">
                 {t('diagnostics.integrity.fixed.body', {
                   rows: done.cleared,
