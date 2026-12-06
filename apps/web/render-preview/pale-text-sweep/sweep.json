@@ -1,0 +1,1102 @@
+[
+  {
+    "studio": "classes",
+    "theme": "dark",
+    "overflow": 0,
+    "height": 1798,
+    "bg": "#181715",
+    "pairs": [
+      {
+        "where": "",
+        "side": "classes",
+        "color": "#f6f4ed",
+        "surface": "#181715",
+        "ratio": 16.28
+      },
+      {
+        "where": "feynman/page.tsx:476",
+        "side": "before",
+        "color": "#f0c0ad",
+        "surface": "#2b211c",
+        "ratio": 9.65
+      },
+      {
+        "where": "feynman/page.tsx:476",
+        "side": "after",
+        "color": "#f0c0ad",
+        "surface": "#2b211c",
+        "ratio": 9.65
+      },
+      {
+        "where": "focus/page.tsx:1198",
+        "side": "before",
+        "color": "#f0c0ad",
+        "surface": "#3c2a23",
+        "ratio": 8.27
+      },
+      {
+        "where": "focus/page.tsx:1198",
+        "side": "after",
+        "color": "#f0c0ad",
+        "surface": "#3c2a23",
+        "ratio": 8.27
+      },
+      {
+        "where": "world/page.tsx:803",
+        "side": "before",
+        "color": "#a4f4cf",
+        "surface": "#181715",
+        "ratio": 14.01
+      },
+      {
+        "where": "world/page.tsx:803",
+        "side": "after",
+        "color": "#f6f4ed",
+        "surface": "#181715",
+        "ratio": 16.28
+      },
+      {
+        "where": "BreathingCoherenceStudio:468",
+        "side": "before",
+        "color": "#96debd",
+        "surface": "#181715",
+        "ratio": 11.53
+      },
+      {
+        "where": "BreathingCoherenceStudio:468",
+        "side": "after",
+        "color": "#34d399",
+        "surface": "#181715",
+        "ratio": 9.32
+      },
+      {
+        "where": "ConstellationStudio:684",
+        "side": "before",
+        "color": "#f0c0ad",
+        "surface": "#442b22",
+        "ratio": 7.97
+      },
+      {
+        "where": "ConstellationStudio:684",
+        "side": "after",
+        "color": "#f0c0ad",
+        "surface": "#442b22",
+        "ratio": 7.97
+      },
+      {
+        "where": "DifficultyAuditStudio:161",
+        "side": "before",
+        "color": "#f0c0ad",
+        "surface": "#452f27",
+        "ratio": 7.59
+      },
+      {
+        "where": "DifficultyAuditStudio:161",
+        "side": "after",
+        "color": "#f0c0ad",
+        "surface": "#452f27",
+        "ratio": 7.59
+      },
+      {
+        "where": "InteractiveMindmapStudio:171",
+        "side": "before",
+        "color": "#f0c0ad",
+        "surface": "#442b22",
+        "ratio": 7.97
+      },
+      {
+        "where": "InteractiveMindmapStudio:171",
+        "side": "after",
+        "color": "#f0c0ad",
+        "surface": "#442b22",
+        "ratio": 7.97
+      },
+      {
+        "where": "MemoryPalace3DStudio:650",
+        "side": "before",
+        "color": "#f0c0ad",
+        "surface": "#442b22",
+        "ratio": 7.97
+      },
+      {
+        "where": "MemoryPalace3DStudio:650",
+        "side": "after",
+        "color": "#f0c0ad",
+        "surface": "#442b22",
+        "ratio": 7.97
+      },
+      {
+        "where": "MemoryPalace3DStudio:672",
+        "side": "before",
+        "color": "#a4f4cf",
+        "surface": "#113e2e",
+        "ratio": 9.38
+      },
+      {
+        "where": "MemoryPalace3DStudio:672",
+        "side": "after",
+        "color": "#34d399",
+        "surface": "#113e2e",
+        "ratio": 6.24
+      },
+      {
+        "where": "PretestingLab:185",
+        "side": "before",
+        "color": "#f0c0ad",
+        "surface": "#3c2a23",
+        "ratio": 8.27
+      },
+      {
+        "where": "PretestingLab:185",
+        "side": "after",
+        "color": "#f0c0ad",
+        "surface": "#3c2a23",
+        "ratio": 8.27
+      },
+      {
+        "where": "PretestingLab:208",
+        "side": "before",
+        "color": "#fef3c6",
+        "surface": "#181715",
+        "ratio": 16.08
+      },
+      {
+        "where": "PretestingLab:208",
+        "side": "after",
+        "color": "#fbbf24",
+        "surface": "#181715",
+        "ratio": 10.73
+      },
+      {
+        "where": "PretestingLab:212",
+        "side": "before",
+        "color": "#e7d27a",
+        "surface": "#181715",
+        "ratio": 11.84
+      },
+      {
+        "where": "PretestingLab:212",
+        "side": "after",
+        "color": "#fbbf24",
+        "surface": "#181715",
+        "ratio": 10.73
+      },
+      {
+        "where": "SocraticDialecticStudio:539",
+        "side": "before",
+        "color": "#a4f4cf",
+        "surface": "#182820",
+        "ratio": 12.1
+      },
+      {
+        "where": "SocraticDialecticStudio:539",
+        "side": "after",
+        "color": "#34d399",
+        "surface": "#182820",
+        "ratio": 8.05
+      },
+      {
+        "where": "SocraticDialecticStudio:540",
+        "side": "before",
+        "color": "#ffccd3",
+        "surface": "#2d181a",
+        "ratio": 11.84
+      },
+      {
+        "where": "SocraticDialecticStudio:540",
+        "side": "after",
+        "color": "#fb7185",
+        "surface": "#2d181a",
+        "ratio": 6.23
+      },
+      {
+        "where": "SocraticDialecticStudio:654",
+        "side": "before",
+        "color": "#ffccd3",
+        "surface": "#2d181a",
+        "ratio": 11.84
+      },
+      {
+        "where": "SocraticDialecticStudio:654",
+        "side": "after",
+        "color": "#fb7185",
+        "surface": "#2d181a",
+        "ratio": 6.23
+      },
+      {
+        "where": "SocraticDialecticStudio:728",
+        "side": "before",
+        "color": "#fee685",
+        "surface": "#55320f",
+        "ratio": 9.12
+      },
+      {
+        "where": "SocraticDialecticStudio:728",
+        "side": "after",
+        "color": "#fbbf24",
+        "surface": "#55320f",
+        "ratio": 6.8
+      },
+      {
+        "where": "SocraticDialecticStudio:739",
+        "side": "before",
+        "color": "#a4f4cf",
+        "surface": "#182820",
+        "ratio": 12.1
+      },
+      {
+        "where": "SocraticDialecticStudio:739",
+        "side": "after",
+        "color": "#34d399",
+        "surface": "#182820",
+        "ratio": 8.05
+      },
+      {
+        "where": "SocraticDialecticStudio:740",
+        "side": "before",
+        "color": "#fee685",
+        "surface": "#2f2514",
+        "ratio": 12.15
+      },
+      {
+        "where": "SocraticDialecticStudio:740",
+        "side": "after",
+        "color": "#fbbf24",
+        "surface": "#2f2514",
+        "ratio": 9.06
+      },
+      {
+        "where": "SocraticDialecticStudio:799",
+        "side": "before",
+        "color": "#b8e6fe",
+        "surface": "#11384e",
+        "ratio": 9.3
+      },
+      {
+        "where": "SocraticDialecticStudio:799",
+        "side": "after",
+        "color": "#38bdf8",
+        "surface": "#11384e",
+        "ratio": 5.78
+      },
+      {
+        "where": "WorkedExampleStudio:904",
+        "side": "before",
+        "color": "#fee685",
+        "surface": "#2f2514",
+        "ratio": 12.15
+      },
+      {
+        "where": "WorkedExampleStudio:904",
+        "side": "after",
+        "color": "#fbbf24",
+        "surface": "#2f2514",
+        "ratio": 9.06
+      },
+      {
+        "where": "PerfBudgetPanel:134",
+        "side": "before",
+        "color": "#fee685",
+        "surface": "#2f2514",
+        "ratio": 12.15
+      },
+      {
+        "where": "PerfBudgetPanel:134",
+        "side": "after",
+        "color": "#fbbf24",
+        "surface": "#2f2514",
+        "ratio": 9.06
+      }
+    ],
+    "lowContrast": [],
+    "file": "sweep-classes-dark-390.png",
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  },
+  {
+    "studio": "classes",
+    "theme": "light",
+    "overflow": 0,
+    "height": 1798,
+    "bg": "#faf9f5",
+    "pairs": [
+      {
+        "where": "",
+        "side": "classes",
+        "color": "#221c06",
+        "surface": "#faf9f5",
+        "ratio": 16.12
+      },
+      {
+        "where": "feynman/page.tsx:476",
+        "side": "before",
+        "color": "#f0c0ad",
+        "surface": "#f6ece5",
+        "ratio": 1.4
+      },
+      {
+        "where": "feynman/page.tsx:476",
+        "side": "after",
+        "color": "#7c3f2b",
+        "surface": "#f6ece5",
+        "ratio": 6.91
+      },
+      {
+        "where": "focus/page.tsx:1198",
+        "side": "before",
+        "color": "#f0c0ad",
+        "surface": "#f1dfd6",
+        "ratio": 1.27
+      },
+      {
+        "where": "focus/page.tsx:1198",
+        "side": "after",
+        "color": "#7c3f2b",
+        "surface": "#f1dfd6",
+        "ratio": 6.26
+      },
+      {
+        "where": "world/page.tsx:803",
+        "side": "before",
+        "color": "#a4f4cf",
+        "surface": "#faf9f5",
+        "ratio": 1.21
+      },
+      {
+        "where": "world/page.tsx:803",
+        "side": "after",
+        "color": "#221c06",
+        "surface": "#faf9f5",
+        "ratio": 16.12
+      },
+      {
+        "where": "BreathingCoherenceStudio:468",
+        "side": "before",
+        "color": "#acf4d3",
+        "surface": "#faf9f5",
+        "ratio": 1.19
+      },
+      {
+        "where": "BreathingCoherenceStudio:468",
+        "side": "after",
+        "color": "#065f46",
+        "surface": "#faf9f5",
+        "ratio": 7.29
+      },
+      {
+        "where": "ConstellationStudio:684",
+        "side": "before",
+        "color": "#f0c0ad",
+        "surface": "#e2c9be",
+        "ratio": 1.03
+      },
+      {
+        "where": "ConstellationStudio:684",
+        "side": "after",
+        "color": "#7c3f2b",
+        "surface": "#e2c9be",
+        "ratio": 5.11
+      },
+      {
+        "where": "DifficultyAuditStudio:161",
+        "side": "before",
+        "color": "#f0c0ad",
+        "surface": "#eed9cf",
+        "ratio": 1.2
+      },
+      {
+        "where": "DifficultyAuditStudio:161",
+        "side": "after",
+        "color": "#7c3f2b",
+        "surface": "#eed9cf",
+        "ratio": 5.93
+      },
+      {
+        "where": "InteractiveMindmapStudio:171",
+        "side": "before",
+        "color": "#f0c0ad",
+        "surface": "#e2c9be",
+        "ratio": 1.03
+      },
+      {
+        "where": "InteractiveMindmapStudio:171",
+        "side": "after",
+        "color": "#7c3f2b",
+        "surface": "#e2c9be",
+        "ratio": 5.11
+      },
+      {
+        "where": "MemoryPalace3DStudio:650",
+        "side": "before",
+        "color": "#f0c0ad",
+        "surface": "#e2c9be",
+        "ratio": 1.03
+      },
+      {
+        "where": "MemoryPalace3DStudio:650",
+        "side": "after",
+        "color": "#7c3f2b",
+        "surface": "#e2c9be",
+        "ratio": 5.11
+      },
+      {
+        "where": "MemoryPalace3DStudio:672",
+        "side": "before",
+        "color": "#a4f4cf",
+        "surface": "#afdcca",
+        "ratio": 1.18
+      },
+      {
+        "where": "MemoryPalace3DStudio:672",
+        "side": "after",
+        "color": "#065f46",
+        "surface": "#afdcca",
+        "ratio": 5.08
+      },
+      {
+        "where": "PretestingLab:185",
+        "side": "before",
+        "color": "#f0c0ad",
+        "surface": "#f1dfd6",
+        "ratio": 1.27
+      },
+      {
+        "where": "PretestingLab:185",
+        "side": "after",
+        "color": "#7c3f2b",
+        "surface": "#f1dfd6",
+        "ratio": 6.26
+      },
+      {
+        "where": "PretestingLab:208",
+        "side": "before",
+        "color": "#fef3c6",
+        "surface": "#faf9f5",
+        "ratio": 1.06
+      },
+      {
+        "where": "PretestingLab:208",
+        "side": "after",
+        "color": "#92400e",
+        "surface": "#faf9f5",
+        "ratio": 6.73
+      },
+      {
+        "where": "PretestingLab:212",
+        "side": "before",
+        "color": "#fee890",
+        "surface": "#faf9f5",
+        "ratio": 1.16
+      },
+      {
+        "where": "PretestingLab:212",
+        "side": "after",
+        "color": "#92400e",
+        "surface": "#faf9f5",
+        "ratio": 6.73
+      },
+      {
+        "where": "SocraticDialecticStudio:539",
+        "side": "before",
+        "color": "#a4f4cf",
+        "surface": "#e1ece5",
+        "ratio": 1.05
+      },
+      {
+        "where": "SocraticDialecticStudio:539",
+        "side": "after",
+        "color": "#065f46",
+        "surface": "#e1ece5",
+        "ratio": 6.32
+      },
+      {
+        "where": "SocraticDialecticStudio:540",
+        "side": "before",
+        "color": "#ffccd3",
+        "surface": "#f8e3e3",
+        "ratio": 1.15
+      },
+      {
+        "where": "SocraticDialecticStudio:540",
+        "side": "after",
+        "color": "#be123c",
+        "surface": "#f8e3e3",
+        "ratio": 5.1
+      },
+      {
+        "where": "SocraticDialecticStudio:654",
+        "side": "before",
+        "color": "#ffccd3",
+        "surface": "#f8e3e3",
+        "ratio": 1.15
+      },
+      {
+        "where": "SocraticDialecticStudio:654",
+        "side": "after",
+        "color": "#be123c",
+        "surface": "#f8e3e3",
+        "ratio": 5.1
+      },
+      {
+        "where": "SocraticDialecticStudio:728",
+        "side": "before",
+        "color": "#fee685",
+        "surface": "#f2d0ab",
+        "ratio": 1.17
+      },
+      {
+        "where": "SocraticDialecticStudio:728",
+        "side": "after",
+        "color": "#92400e",
+        "surface": "#f2d0ab",
+        "ratio": 4.86
+      },
+      {
+        "where": "SocraticDialecticStudio:739",
+        "side": "before",
+        "color": "#a4f4cf",
+        "surface": "#e1ece5",
+        "ratio": 1.05
+      },
+      {
+        "where": "SocraticDialecticStudio:739",
+        "side": "after",
+        "color": "#065f46",
+        "surface": "#e1ece5",
+        "ratio": 6.32
+      },
+      {
+        "where": "SocraticDialecticStudio:740",
+        "side": "before",
+        "color": "#fee685",
+        "surface": "#f3e8dd",
+        "ratio": 1.03
+      },
+      {
+        "where": "SocraticDialecticStudio:740",
+        "side": "after",
+        "color": "#92400e",
+        "surface": "#f3e8dd",
+        "ratio": 5.85
+      },
+      {
+        "where": "SocraticDialecticStudio:799",
+        "side": "before",
+        "color": "#b8e6fe",
+        "surface": "#afd6ea",
+        "ratio": 1.16
+      },
+      {
+        "where": "SocraticDialecticStudio:799",
+        "side": "after",
+        "color": "#0369a1",
+        "surface": "#afd6ea",
+        "ratio": 3.84
+      },
+      {
+        "where": "WorkedExampleStudio:904",
+        "side": "before",
+        "color": "#fee685",
+        "surface": "#f3e8dd",
+        "ratio": 1.03
+      },
+      {
+        "where": "WorkedExampleStudio:904",
+        "side": "after",
+        "color": "#92400e",
+        "surface": "#f3e8dd",
+        "ratio": 5.85
+      },
+      {
+        "where": "PerfBudgetPanel:134",
+        "side": "before",
+        "color": "#fee685",
+        "surface": "#f3e8dd",
+        "ratio": 1.03
+      },
+      {
+        "where": "PerfBudgetPanel:134",
+        "side": "after",
+        "color": "#92400e",
+        "surface": "#f3e8dd",
+        "ratio": 5.85
+      }
+    ],
+    "lowContrast": [
+      {
+        "text": "before: text-indigo-200",
+        "color": "#f0c0ad",
+        "surface": "#f6ece5",
+        "ratio": 1.4,
+        "cls": "rounded-lg border border-neutral-300 p-2 text-xs border-indi"
+      },
+      {
+        "text": "before: text-indigo-200",
+        "color": "#f0c0ad",
+        "surface": "#f1dfd6",
+        "ratio": 1.27,
+        "cls": "rounded-lg border border-neutral-300 p-2 text-xs bg-indigo-5"
+      },
+      {
+        "text": "before: hover:text-emerald-200",
+        "color": "#a4f4cf",
+        "surface": "#faf9f5",
+        "ratio": 1.21,
+        "cls": "rounded-lg border border-neutral-300 p-2 text-xs bg-transpar"
+      },
+      {
+        "text": "before: text-emerald-200/90",
+        "color": "#acf4d3",
+        "surface": "#faf9f5",
+        "ratio": 1.19,
+        "cls": "rounded-lg border border-neutral-300 p-2 text-xs bg-transpar"
+      },
+      {
+        "text": "before: text-indigo-200",
+        "color": "#f0c0ad",
+        "surface": "#e2c9be",
+        "ratio": 1.03,
+        "cls": "rounded-lg border border-neutral-300 p-2 text-xs border-indi"
+      },
+      {
+        "text": "before: text-indigo-200",
+        "color": "#f0c0ad",
+        "surface": "#eed9cf",
+        "ratio": 1.2,
+        "cls": "rounded-lg border border-neutral-300 p-2 text-xs bg-indigo-5"
+      },
+      {
+        "text": "before: text-indigo-200",
+        "color": "#f0c0ad",
+        "surface": "#e2c9be",
+        "ratio": 1.03,
+        "cls": "rounded-lg border border-neutral-300 p-2 text-xs border-indi"
+      },
+      {
+        "text": "before: text-indigo-200",
+        "color": "#f0c0ad",
+        "surface": "#e2c9be",
+        "ratio": 1.03,
+        "cls": "rounded-lg border border-neutral-300 p-2 text-xs border-indi"
+      },
+      {
+        "text": "before: text-emerald-200",
+        "color": "#a4f4cf",
+        "surface": "#afdcca",
+        "ratio": 1.18,
+        "cls": "rounded-lg border border-neutral-300 p-2 text-xs border-emer"
+      },
+      {
+        "text": "before: text-indigo-200",
+        "color": "#f0c0ad",
+        "surface": "#f1dfd6",
+        "ratio": 1.27,
+        "cls": "rounded-lg border border-neutral-300 p-2 text-xs border-indi"
+      },
+      {
+        "text": "before: text-amber-100",
+        "color": "#fef3c6",
+        "surface": "#faf9f5",
+        "ratio": 1.06,
+        "cls": "rounded-lg border border-neutral-300 p-2 text-xs bg-transpar"
+      },
+      {
+        "text": "before: text-amber-200/90",
+        "color": "#fee890",
+        "surface": "#faf9f5",
+        "ratio": 1.16,
+        "cls": "rounded-lg border border-neutral-300 p-2 text-xs bg-transpar"
+      }
+    ],
+    "file": "sweep-classes-light-390.png",
+    "errors": []
+  },
+  {
+    "studio": "socratic",
+    "theme": "dark",
+    "overflow": 0,
+    "height": 1349,
+    "bg": "#181715",
+    "pairs": [],
+    "lowContrast": [],
+    "file": "sweep-socratic-dark-390.png",
+    "errors": []
+  },
+  {
+    "studio": "socratic",
+    "theme": "light",
+    "overflow": 0,
+    "height": 1349,
+    "bg": "#faf9f5",
+    "pairs": [],
+    "lowContrast": [],
+    "file": "sweep-socratic-light-390.png",
+    "errors": []
+  },
+  {
+    "studio": "pretesting",
+    "theme": "dark",
+    "overflow": 0,
+    "height": 942,
+    "bg": "#181715",
+    "pairs": [],
+    "lowContrast": [],
+    "file": "sweep-pretesting-dark-390.png",
+    "errors": []
+  },
+  {
+    "studio": "pretesting",
+    "theme": "light",
+    "overflow": 0,
+    "height": 942,
+    "bg": "#faf9f5",
+    "pairs": [],
+    "lowContrast": [
+      {
+        "text": "The pretesting protocol",
+        "color": "#ffffff",
+        "surface": "#f7f2ee",
+        "ratio": 1.11,
+        "cls": "flex items-center gap-2 text-sm font-bold text-white"
+      },
+      {
+        "text": "card #1 · cloze completion",
+        "color": "#423813",
+        "surface": "#625e4d",
+        "ratio": 1.79,
+        "cls": "font-mono"
+      },
+      {
+        "text": "arbitrary question · relatedness undefin",
+        "color": "#92400e",
+        "surface": "#6a5c46",
+        "ratio": 1.1,
+        "cls": "rounded-full border px-2 py-0.5 text-10 font-bold border-amb"
+      },
+      {
+        "text": "Confidence in this guess:",
+        "color": "#423813",
+        "surface": "#625e4d",
+        "ratio": 1.79,
+        "cls": "text-xs text-faint"
+      },
+      {
+        "text": "Compliance",
+        "color": "#423813",
+        "surface": "#625e4d",
+        "ratio": 1.79,
+        "cls": "block text-10 uppercase text-faint"
+      },
+      {
+        "text": "Mean multiplier",
+        "color": "#423813",
+        "surface": "#625e4d",
+        "ratio": 1.79,
+        "cls": "block text-10 uppercase text-faint"
+      },
+      {
+        "text": "HC targets",
+        "color": "#423813",
+        "surface": "#625e4d",
+        "ratio": 1.79,
+        "cls": "block text-10 uppercase text-faint"
+      },
+      {
+        "text": "Relearn queue",
+        "color": "#423813",
+        "surface": "#625e4d",
+        "ratio": 1.79,
+        "cls": "block text-10 uppercase text-faint"
+      }
+    ],
+    "file": "sweep-pretesting-light-390.png",
+    "errors": []
+  },
+  {
+    "studio": "constellation",
+    "theme": "dark",
+    "overflow": 0,
+    "height": 844,
+    "bg": "#181715",
+    "pairs": [],
+    "lowContrast": [],
+    "file": "sweep-constellation-dark-390.png",
+    "errors": []
+  },
+  {
+    "studio": "constellation",
+    "theme": "light",
+    "overflow": 0,
+    "height": 844,
+    "bg": "#faf9f5",
+    "pairs": [],
+    "lowContrast": [
+      {
+        "text": "Interactive n-body knowledge graph with ",
+        "color": "#423813",
+        "surface": "#1d1705",
+        "ratio": 1.54,
+        "cls": "text-11 text-faint"
+      },
+      {
+        "text": "Physics Live",
+        "color": "#065f46",
+        "surface": "#1a210d",
+        "ratio": 2.17,
+        "cls": ""
+      },
+      {
+        "text": "Tuning",
+        "color": "#423813",
+        "surface": "#292312",
+        "ratio": 1.35,
+        "cls": ""
+      },
+      {
+        "text": "Mastered (> 80%)",
+        "color": "#4c4117",
+        "surface": "#090601",
+        "ratio": 2,
+        "cls": "flex items-center gap-1.5"
+      },
+      {
+        "text": "Learning (60-80%)",
+        "color": "#4c4117",
+        "surface": "#090601",
+        "ratio": 2,
+        "cls": "flex items-center gap-1.5"
+      },
+      {
+        "text": "Prerequisite Gap (60%)",
+        "color": "#4c4117",
+        "surface": "#090601",
+        "ratio": 2,
+        "cls": "flex items-center gap-1.5"
+      },
+      {
+        "text": "Analogy Bridge: Multivariate Vector Fiel",
+        "color": "#7c3f2b",
+        "surface": "#090601",
+        "ratio": 2.51,
+        "cls": ""
+      }
+    ],
+    "file": "sweep-constellation-light-390.png",
+    "errors": []
+  },
+  {
+    "studio": "mindmap",
+    "theme": "dark",
+    "overflow": 0,
+    "height": 844,
+    "bg": "#181715",
+    "pairs": [],
+    "lowContrast": [],
+    "file": "sweep-mindmap-dark-390.png",
+    "errors": []
+  },
+  {
+    "studio": "mindmap",
+    "theme": "light",
+    "overflow": 0,
+    "height": 844,
+    "bg": "#faf9f5",
+    "pairs": [],
+    "lowContrast": [
+      {
+        "text": "Interactive radial concept editor with a",
+        "color": "#423813",
+        "surface": "#1d1705",
+        "ratio": 1.54,
+        "cls": "text-11 text-faint"
+      },
+      {
+        "text": "Card Miner (9)",
+        "color": "#39300f",
+        "surface": "#292312",
+        "ratio": 1.2,
+        "cls": ""
+      },
+      {
+        "text": "SVG",
+        "color": "#39300f",
+        "surface": "#292312",
+        "ratio": 1.2,
+        "cls": ""
+      },
+      {
+        "text": "Save Map",
+        "color": "#065f46",
+        "surface": "#173118",
+        "ratio": 1.83,
+        "cls": ""
+      },
+      {
+        "text": "Human Memory Arc…",
+        "color": "#221c06",
+        "surface": "#090601",
+        "ratio": 1.19,
+        "cls": "[object SVGAnimatedString]"
+      },
+      {
+        "text": "Sensory Memory",
+        "color": "#221c06",
+        "surface": "#090601",
+        "ratio": 1.19,
+        "cls": "[object SVGAnimatedString]"
+      },
+      {
+        "text": "Iconic: Visual s…",
+        "color": "#221c06",
+        "surface": "#090601",
+        "ratio": 1.19,
+        "cls": "[object SVGAnimatedString]"
+      },
+      {
+        "text": "Echoic: Auditory…",
+        "color": "#221c06",
+        "surface": "#090601",
+        "ratio": 1.19,
+        "cls": "[object SVGAnimatedString]"
+      },
+      {
+        "text": "Working Memory",
+        "color": "#221c06",
+        "surface": "#090601",
+        "ratio": 1.19,
+        "cls": "[object SVGAnimatedString]"
+      },
+      {
+        "text": "Central Executiv…",
+        "color": "#221c06",
+        "surface": "#090601",
+        "ratio": 1.19,
+        "cls": "[object SVGAnimatedString]"
+      },
+      {
+        "text": "Phonological Loo…",
+        "color": "#221c06",
+        "surface": "#090601",
+        "ratio": 1.19,
+        "cls": "[object SVGAnimatedString]"
+      },
+      {
+        "text": "Visuospatial Ske…",
+        "color": "#221c06",
+        "surface": "#090601",
+        "ratio": 1.19,
+        "cls": "[object SVGAnimatedString]"
+      }
+    ],
+    "file": "sweep-mindmap-light-390.png",
+    "errors": []
+  },
+  {
+    "studio": "breathing",
+    "theme": "dark",
+    "overflow": 0,
+    "height": 1455,
+    "bg": "#181715",
+    "pairs": [],
+    "lowContrast": [],
+    "file": "sweep-breathing-dark-390.png",
+    "errors": []
+  },
+  {
+    "studio": "breathing",
+    "theme": "light",
+    "overflow": 0,
+    "height": 1455,
+    "bg": "#faf9f5",
+    "pairs": [],
+    "lowContrast": [
+      {
+        "text": "0.1 Hz Neurovisceral",
+        "color": "#065f46",
+        "surface": "#08110a",
+        "ratio": 2.49,
+        "cls": "rounded-full bg-emerald-500/10 border border-emerald-500/30 "
+      },
+      {
+        "text": "Synchronize baroreflex oscillations and ",
+        "color": "#423813",
+        "surface": "#090601",
+        "ratio": 1.74,
+        "cls": "text-xs text-faint"
+      },
+      {
+        "text": "Parasympathetic Vagal Flush",
+        "color": "#423813",
+        "surface": "#16130e",
+        "ratio": 1.6,
+        "cls": ""
+      },
+      {
+        "text": "(4.6 bpm)",
+        "color": "#423813",
+        "surface": "#16130e",
+        "ratio": 1.6,
+        "cls": "text-10 opacity-75"
+      },
+      {
+        "text": "Tactical Box Focus",
+        "color": "#423813",
+        "surface": "#16130e",
+        "ratio": 1.6,
+        "cls": ""
+      },
+      {
+        "text": "(3.75 bpm)",
+        "color": "#423813",
+        "surface": "#16130e",
+        "ratio": 1.6,
+        "cls": "text-10 opacity-75"
+      },
+      {
+        "text": "Alerting Gamma Cadence",
+        "color": "#423813",
+        "surface": "#16130e",
+        "ratio": 1.6,
+        "cls": ""
+      },
+      {
+        "text": "(8 bpm)",
+        "color": "#423813",
+        "surface": "#16130e",
+        "ratio": 1.6,
+        "cls": "text-10 opacity-75"
+      },
+      {
+        "text": "72.5 BPM",
+        "color": "#ffffff",
+        "surface": "#a1a09e",
+        "ratio": 2.6,
+        "cls": "text-lg font-bold text-white"
+      },
+      {
+        "text": "42.2 ms",
+        "color": "#0369a1",
+        "surface": "#a1a09e",
+        "ratio": 2.28,
+        "cls": "text-lg font-bold text-status-info-text"
+      },
+      {
+        "text": "low",
+        "color": "#065f46",
+        "surface": "#919c97",
+        "ratio": 2.71,
+        "cls": "inline-block rounded-full bg-emerald-500/10 px-2 py-0.5 text"
+      },
+      {
+        "text": "Tap Pulse",
+        "color": "#efede1",
+        "surface": "#abaaa8",
+        "ratio": 1.98,
+        "cls": ""
+      }
+    ],
+    "file": "sweep-breathing-light-390.png",
+    "errors": []
+  }
+]
