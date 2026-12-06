@@ -86,6 +86,8 @@ export const MEMBERS = [
   // named it, so twelve stale subsets accumulated across seven landings - including one made
   // stale by a copy change alone. This is the entry that makes that drift fail a build.
   'check:surface-catalogs',
+  // Check declared and registered lanes against the surface graph, not only key coverage.
+  'check:surface-lane-manifests',
   // check-surface-lanes checks each surface's manifest; this checks what the surface actually
   // registers, the half that was unguarded. The script shipped without an npm script, so nothing
   // ran it: seven findings sat in the tree, six of them one harness entry filling the English
