@@ -885,6 +885,11 @@ export default function FocusPage() {
           </div>
         }
       />
+      {/* One line under the tabs that says what the open tab does, so a first-time reader knows
+          which mode they are in before they press anything. */}
+      <p className="max-w-[60ch] text-sm text-secondary" data-focus-tab-hint>
+        {tShared(activeTab === 'max' ? 'focPhone.page.hintMax' : 'focPhone.page.hintStandard')}
+      </p>
       {/* Direction 1, "One block" (docs/renders/focus-directions.md): one card that says what the
           page is for, takes the one thing being worked on, and starts it. It stays the page's one
           surface while the block runs: the locked screen renders inside it, so the clock never
@@ -972,7 +977,10 @@ export default function FocusPage() {
         )}
       </div>
 
-      <details className="rounded-xl border border-neutral-200 px-4 py-3 dark:border-(--hub-border)">
+      <details
+        hidden={activeTab !== 'standard'}
+        className="rounded-xl border border-neutral-200 px-4 py-3 dark:border-(--hub-border)"
+      >
         <summary className="cursor-pointer text-sm font-medium text-secondary [@media(pointer:coarse)]:min-h-11">
           {tShared('focPhone.block.more')}
         </summary>

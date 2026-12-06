@@ -5,9 +5,7 @@
  * catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'focPhone.page.title': 'Focus Studio',
-  'focPhone.page.subtitle':
-    'Protected deep work, honest leak tracking, and precommitment Ulysses contracts.',
+  'focPhone.page.title': 'Focus',
   'focPhone.draft.immersive': 'Immersive scene',
   'focPhone.draft.pacer': 'Breathing pacer',
   'focPhone.draft.taskPlaceholder': 'One task only (task-player mode): what will you finish?',
@@ -31,7 +29,7 @@ export const en: Record<string, string> = {
   'focPhone.block.title': 'Focus',
   'focPhone.block.subtitle':
     'One block at a time: write what you are working on, pick a length, and this page becomes the clock.',
-  'focPhone.block.task': 'What you are working on',
+  'focPhone.block.task': 'What you are working on (optional)',
   'focPhone.block.taskPlaceholder': 'e.g. Chapter 4 problem set',
   'focPhone.block.lengths': 'How long',
   'focPhone.block.minutes': '{n} min',
