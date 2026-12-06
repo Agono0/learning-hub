@@ -320,6 +320,8 @@ const DRIVEN: Row[] = [
       const m = await import('@/server/handlers/admin/flags/route')
       return m.GET(req(c, `/api/admin/flags?workspaceId=${c.workspaceId}`))
     },
+  },
+  {
     id: 'admin/audit',
     method: 'GET',
     run: async (c) => {
@@ -363,6 +365,8 @@ const DRIVEN: Row[] = [
       )
     },
     untouched: () => workspaceName(),
+  },
+  {
     id: 'admin/settings',
     method: 'PATCH',
     run: async (c) => {
