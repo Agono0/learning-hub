@@ -39,11 +39,18 @@ export function FormSettingsPanel({
   formId,
   settings,
   timeLimitMinutes,
+  oneResponsePer: storedOneResponsePer,
   saved,
   locale: requestedLocale,
 }: {
   formId: string
   settings: Record<string, unknown>
+  /**
+   * ORP-001: the limit as the form row stores it. It is a column, not a setting, so it arrives on
+   * its own prop; reading it from `settings` showed `off` after a save while the server enforced the
+   * chosen mode.
+   */
+  oneResponsePer?: string | null
   /** TMF-001: the stated window, null when the form is untimed. */
   timeLimitMinutes: number | null
   saved: () => void
@@ -55,8 +62,8 @@ export function FormSettingsPanel({
   // ORP-001: the limit the owner chose, held in the panel until saved with the
   // rest of the settings.
   const [oneResponsePer, setOneResponsePer] = useState<'off' | 'account' | 'email'>(
-    settings.oneResponsePer === 'account' || settings.oneResponsePer === 'email'
-      ? settings.oneResponsePer
+    storedOneResponsePer === 'account' || storedOneResponsePer === 'email'
+      ? storedOneResponsePer
       : 'off',
   )
   // PMK-001: the mark's state, decided by the same function the public page
