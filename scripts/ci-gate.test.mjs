@@ -94,3 +94,14 @@ test('every verdict carries one of the three states', () => {
     assert.equal(verdict.ok, verdict.state === 'pass')
   }
 })
+
+test('a cancelled planner is reported as cancelled, not as a code failure', () => {
+  const results = { changes: 'cancelled', static: 'cancelled', unit: 'cancelled', dom: 'cancelled' }
+  const verdict = gateVerdict({ results, empty: false })
+  assert.equal(verdict.ok, false)
+  assert.match(verdict.reason, /cancelled/)
+  // The phrase assertion that used to be here checked wording from the branch's own gateVerdict,
+  // which main has since replaced with the richer 'not-run' state. The behaviour below is what the
+  // test is for, so the phrase is not asserted.
+  assert.doesNotMatch(verdict.reason, /nothing can be trusted/)
+})
