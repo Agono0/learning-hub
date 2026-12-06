@@ -14,16 +14,16 @@ import {
   deletePageBlocks,
   enterChecklistPageItem,
   getPageTree,
-  getStoredPage,
   moveChecklistPageItem,
   readPageBlocks,
   restorePageBlocks,
   setChecklistPageItemChecked,
   toggleChecklistPageItem,
-  recordBlockEdits,
   updatePageBlock,
   type PageBlockOp,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/blocks'
+import { recordBlockEdits } from '@learning-hub/db/repos/page-unread'
+import { getStoredPage } from '@learning-hub/db/repos/pages'
 import {
   BlockOpError,
   ChecklistLimitError,
@@ -34,7 +34,7 @@ import {
 } from '@learning-hub/core/blocks/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { appendPageAudit } from '@learning-hub/db'
+import { appendPageAudit } from '@learning-hub/db/repos/page-audit'
 import { pageAction, pageScope } from '../../route'
 
 type Context = { params: Promise<{ id: string }> }

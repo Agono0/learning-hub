@@ -13,7 +13,7 @@
  */
 import { z } from 'zod'
 import { BUNDLE_MAX_BYTES, parseCourseBundle } from '@learning-hub/core/curriculum'
-import { importCourseBundle, listCourseImports } from '@learning-hub/db'
+import { importCourseBundle, listCourseImports } from '@learning-hub/db/repos/course-imports'
 import { requirePrincipal } from '@/lib/auth'
 import { readJson, withRoute } from '@/lib/api'
 

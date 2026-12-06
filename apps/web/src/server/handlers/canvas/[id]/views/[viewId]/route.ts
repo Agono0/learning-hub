@@ -2,7 +2,11 @@
  * Canvas view rename, move and delete (spec 05.46 KNW-593 rules 4 and 6).
  */
 import { z } from 'zod'
-import { CanvasViewError, deleteCanvasView, updateCanvasView } from '@learning-hub/db'
+import {
+  CanvasViewError,
+  deleteCanvasView,
+  updateCanvasView,
+} from '@learning-hub/db/repos/canvas-views'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

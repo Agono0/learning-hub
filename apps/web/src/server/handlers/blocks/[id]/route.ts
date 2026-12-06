@@ -9,7 +9,7 @@
  */
 import { z } from 'zod'
 import { BlockOpError } from '@learning-hub/core/blocks/index'
-import { updatePageBlock } from '@learning-hub/db'
+import { updatePageBlock } from '@learning-hub/db/repos/blocks'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope, routeId, scopedPage, type IdContext } from '../../pages/_collab'

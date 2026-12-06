@@ -10,8 +10,9 @@
 import { z } from 'zod'
 import { dayWorkload, weekTotals } from '@learning-hub/core/planner/workload'
 import { planWeekStart, planDayAdd } from '@learning-hub/core/planner/plan-days'
-import { isValidZone } from '@learning-hub/core'
-import { listPlannedBlocks, listTimeLogs } from '@learning-hub/db'
+import { isValidZone } from '@learning-hub/core/time-prefs/zone'
+import { listPlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
+import { listTimeLogs } from '@learning-hub/db/repos/tasks'
 import { pace } from '@learning-hub/core/study-plan-rules'
 import {
   LOOKAHEAD_DAYS,

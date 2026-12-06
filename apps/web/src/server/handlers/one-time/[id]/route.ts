@@ -8,7 +8,7 @@
  * Access: requirePrincipal is the first call on both methods, and the row is looked up by the
  * principal's actor id, so another owner's secret is the same as one that does not exist.
  */
-import { oneTimeSecretStatus, revokeOneTimeSecret } from '@learning-hub/db'
+import { oneTimeSecretStatus, revokeOneTimeSecret } from '@learning-hub/db/repos/one-time-secrets'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { oneTimeId } from '../_shared'

@@ -17,7 +17,9 @@
  * workspaces are the fallback when they hold no member row. The shape is the same either way, so
  * the screen never branches on who is asking.
  */
-import { listAuditableWorkspaces, memberWorkspaces, workspaceLabel } from '@learning-hub/db'
+import { workspaceLabel } from '@learning-hub/db/repos/auth-sessions'
+import { memberWorkspaces } from '@learning-hub/db/repos/workspace-admin'
+import { listAuditableWorkspaces } from '@learning-hub/db/repos/workspace-audit-read'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

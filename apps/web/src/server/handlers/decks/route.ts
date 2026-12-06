@@ -8,7 +8,9 @@
  */
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, decks, getDeckSummaries } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { getDeckSummaries } from '@learning-hub/db/repos/stats'
+import { decks } from '@learning-hub/db/schema/01-content'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

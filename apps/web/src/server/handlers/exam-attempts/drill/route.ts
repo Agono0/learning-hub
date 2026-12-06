@@ -14,7 +14,9 @@
  * order (the same rule the misses panel follows).
  */
 import { asc } from 'drizzle-orm'
-import { db, decks, examProfilesRepo } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { decks } from '@learning-hub/db/schema/01-content'
+import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { drillMark, pickWeakestSection } from '@learning-hub/core/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { examRequest } from '../../exam-profiles/_shared'

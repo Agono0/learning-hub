@@ -10,7 +10,7 @@
  */
 import { z } from 'zod'
 import { NOTE_MAX_LENGTH, normalizeNote } from '@learning-hub/core/cards/note'
-import { getCardNote, setCardNote } from '@learning-hub/db'
+import { getCardNote, setCardNote } from '@learning-hub/db/repos/card-note'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

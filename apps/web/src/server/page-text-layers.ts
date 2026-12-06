@@ -13,7 +13,8 @@
  *
  * A page id is `<documentId>:<page>`, the same pair the ink routes already use for a PDF page.
  */
-import { pageTextLayersRepo, readingStateRepo } from '@learning-hub/db'
+import * as pageTextLayersRepo from '@learning-hub/db/repos/page-text-layers'
+import * as readingStateRepo from '@learning-hub/db/repos/reading-state'
 import {
   applyChange,
   beginPage,

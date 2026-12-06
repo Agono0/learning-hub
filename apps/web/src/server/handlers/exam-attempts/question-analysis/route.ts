@@ -14,7 +14,7 @@
  * option text is the one the learner saw (`editedAfterAttempts` is set when the prompts differ).
  */
 import { z } from 'zod'
-import { examProfilesRepo } from '@learning-hub/db'
+import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { analyseQuestion, totalAnswered } from '@learning-hub/core/teaching/analysis'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { examRequest } from '../../exam-profiles/_shared'

@@ -4,7 +4,7 @@
  * after expiry issues a fresh expiry (rule 6).
  */
 import { z } from 'zod'
-import { resendInvite } from '@learning-hub/db'
+import { resendInvite } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 

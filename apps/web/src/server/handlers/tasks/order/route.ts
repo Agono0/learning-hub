@@ -9,7 +9,7 @@
  *   client state converges even after optimistic updates.
  */
 import { z } from 'zod'
-import { moveTaskItem, setTaskOrder } from '@learning-hub/db'
+import { moveTaskItem, setTaskOrder } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../_shared'

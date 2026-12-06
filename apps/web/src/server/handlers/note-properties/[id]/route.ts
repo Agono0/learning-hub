@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { getStoredPage, listPropertyDefs, updateStoredPage } from '@learning-hub/db'
+import { listPropertyDefs } from '@learning-hub/db/repos/note-system'
+import { getStoredPage, updateStoredPage } from '@learning-hub/db/repos/pages'
 import {
   PROPERTY_TYPES,
   describeProperties,

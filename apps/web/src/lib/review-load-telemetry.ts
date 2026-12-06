@@ -3,7 +3,7 @@
  * @description The review page's background cognitive-load post (CLO-102). Kept out of the page so the
  * reply shape and the "never interrupt grading" rule are testable without rendering the page.
  */
-import type { FlowZone } from '@learning-hub/core'
+import type { FlowZone } from '@learning-hub/core/cognitive-load/index'
 
 /** What `POST /api/cognitive/load` replies with (the stored-telemetry route, not the studio route). */
 export interface LoadTelemetryReply {

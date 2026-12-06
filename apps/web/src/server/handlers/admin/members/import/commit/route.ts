@@ -7,7 +7,7 @@
  */
 import { z } from 'zod'
 import { dryRunImport, runImport } from '@learning-hub/core/admin/member-import'
-import { memberIdForActor } from '@learning-hub/db'
+import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
 import { csvDataRows, importInputs, seatLimit, sendImportInvite } from '@/server/admin-console'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

@@ -5,7 +5,7 @@
  * PUT  /api/pages/[id]/slug?workspaceId=   { slug?: string | null }  set it, or take one from the title
  */
 import { z } from 'zod'
-import { listStoredPageSlugs, setStoredPageSlug } from '@learning-hub/db'
+import { listStoredPageSlugs, setStoredPageSlug } from '@learning-hub/db/repos/page-slugs'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'

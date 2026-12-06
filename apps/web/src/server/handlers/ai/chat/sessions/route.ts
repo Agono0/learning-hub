@@ -4,7 +4,11 @@
  * GET ?id=   → one full session with its messages
  */
 import { z } from 'zod'
-import { getChatSession, listChatSessions, updateChatSessionTitle } from '@learning-hub/db'
+import {
+  getChatSession,
+  listChatSessions,
+  updateChatSessionTitle,
+} from '@learning-hub/db/repos/canvas'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

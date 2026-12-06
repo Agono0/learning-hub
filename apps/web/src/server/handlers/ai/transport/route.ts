@@ -13,7 +13,12 @@
  */
 import { z } from 'zod'
 import { eq, gte } from 'drizzle-orm'
-import { db, getChatSession, getIdea, getSource, journalEntries, notes } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { getChatSession } from '@learning-hub/db/repos/canvas'
+import { getIdea } from '@learning-hub/db/repos/ideas'
+import { getSource } from '@learning-hub/db/repos/reading'
+import { notes } from '@learning-hub/db/schema/01-content'
+import { journalEntries } from '@learning-hub/db/schema/05-human-systems'
 import {
   AI_FEATURES,
   brainwritePrompt,

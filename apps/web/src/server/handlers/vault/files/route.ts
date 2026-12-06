@@ -5,7 +5,7 @@
  * stored content type comes from the file extension, never from the upload.
  */
 import { z } from 'zod'
-import { listWorkspaceFiles, storeWorkspaceFile, listFileUsage } from '@learning-hub/db'
+import { listWorkspaceFiles, storeWorkspaceFile, listFileUsage } from '@learning-hub/db/repos/vault'
 import { MAX_ATTACHMENT_BYTES } from '@learning-hub/core/vault/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

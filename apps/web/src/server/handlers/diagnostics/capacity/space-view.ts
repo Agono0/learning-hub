@@ -7,7 +7,7 @@
  * space before anything is written, and the space a vacuum needs is stated. Nothing here writes.
  */
 import { statfsSync } from 'node:fs'
-import { readDbSpace } from '@learning-hub/db'
+import { readDbSpace } from '@learning-hub/db/repos/db-space'
 import {
   SIZE_FAMILIES,
   UNBOUNDED_TABLES,

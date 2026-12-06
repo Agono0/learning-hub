@@ -1,5 +1,13 @@
 import { z } from 'zod'
-import { QUOTE_CONTEXT_MAX, QUOTE_LANGUAGES, QUOTE_ROTATIONS, QUOTE_SOURCE_MAX, QUOTE_TAGS_MAX, isQuoteLanguage, normaliseQuoteTags } from '@learning-hub/core/quotes'
+import {
+  QUOTE_CONTEXT_MAX,
+  QUOTE_LANGUAGES,
+  QUOTE_ROTATIONS,
+  QUOTE_SOURCE_MAX,
+  QUOTE_TAGS_MAX,
+  isQuoteLanguage,
+  normaliseQuoteTags,
+} from '@learning-hub/core/quotes'
 import {
   createQuote,
   findDuplicateQuote,
@@ -9,7 +17,7 @@ import {
   updateQuote,
   type QuoteLike,
   type QuoteRow,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/quotes'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -16,7 +16,7 @@ import {
   ItemNotPurchasableError,
   MarketItemNotFoundError,
   purchaseMarketItem,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/world'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

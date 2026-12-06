@@ -7,7 +7,7 @@
  * names a workspace still has that id checked against their seat (IVL-003's "never read across
  * workspaces" applies to the bill as much as to the list).
  */
-import { memberRowForActor, memberWorkspaces } from '@learning-hub/db'
+import { memberRowForActor, memberWorkspaces } from '@learning-hub/db/repos/workspace-admin'
 import { ApiError } from '@/lib/api'
 import { requireWorkspaceMember } from '@/lib/auth'
 import type { Principal } from '@learning-hub/core/auth/principal'

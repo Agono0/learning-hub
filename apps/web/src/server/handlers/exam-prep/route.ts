@@ -13,7 +13,7 @@
  *             mode=cram, cramWindow=3 (cram mode, PLN-124)
  */
 import { z } from 'zod'
-import { runExamPrep } from '@learning-hub/db'
+import { runExamPrep } from '@learning-hub/db/repos/exam-prep'
 import { db } from '@/lib/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

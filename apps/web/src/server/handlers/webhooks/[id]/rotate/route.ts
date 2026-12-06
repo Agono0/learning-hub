@@ -5,7 +5,7 @@
  * (WMG-003 rules 1, 5 and 8).
  */
 import { z } from 'zod'
-import { webhooksRepo } from '@learning-hub/db'
+import * as webhooksRepo from '@learning-hub/db/repos/webhooks'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireEndpointWorkspace } from '../../_seat'

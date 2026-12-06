@@ -9,7 +9,7 @@ import {
   scheduleWorkspaceDelete,
   workspaceEmptinessCounts,
   workspaceForAdmin,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/workspace-admin'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 

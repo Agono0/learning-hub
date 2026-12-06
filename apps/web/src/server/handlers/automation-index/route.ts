@@ -5,7 +5,7 @@
  * rule 4), and the advisory flags never pause anything (AIX-002 rule 3).
  */
 import { z } from 'zod'
-import { automationHealthRepo } from '@learning-hub/db'
+import * as automationHealthRepo from '@learning-hub/db/repos/automation-health'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 

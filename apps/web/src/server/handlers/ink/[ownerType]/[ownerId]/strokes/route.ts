@@ -14,7 +14,7 @@
  * a caller-supplied identity. Reading needs `ink.read`, writing needs `ink.write` (owner sessions hold `*`).
  */
 import { z } from 'zod'
-import { inkRepo } from '@learning-hub/db'
+import * as inkRepo from '@learning-hub/db/repos/ink'
 import {
   MAX_BATCH_STROKES,
   MAX_OWNER_ID,

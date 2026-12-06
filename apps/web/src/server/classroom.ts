@@ -8,17 +8,13 @@
  * `@learning-hub/core/teaching/roles`, so the roster screen and these routes cannot disagree.
  */
 import { eq } from 'drizzle-orm'
-import {
-  courses,
-  getDb,
-  listAssignmentSubmissions,
-  listAssignments,
-  listCourseEnrolments,
-  markView,
-  teacherRoleOf,
-  type AssignmentView,
-  type SubmissionView,
-} from '@learning-hub/db'
+import { getDb } from '@learning-hub/db/client'
+import { listAssignments, type AssignmentView } from '@learning-hub/db/repos/assignments'
+import { teacherRoleOf } from '@learning-hub/db/repos/course-teachers'
+import { listCourseEnrolments } from '@learning-hub/db/repos/enrollments'
+import { markView } from '@learning-hub/db/repos/marks'
+import { listAssignmentSubmissions, type SubmissionView } from '@learning-hub/db/repos/submissions'
+import { courses } from '@learning-hub/db/schema/04-curriculum'
 import { can, type Power, type Role } from '@learning-hub/core/teaching/roles'
 import { ApiError } from '@/lib/api'
 import { courseActor, type CourseActor } from '@/server/curriculum-identity'

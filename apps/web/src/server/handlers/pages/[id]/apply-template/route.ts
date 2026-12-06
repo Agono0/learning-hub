@@ -8,12 +8,9 @@
  * unchanged. The applied template id, version and mode are recorded for tracing.
  */
 import { z } from 'zod'
-import {
-  getPageTemplate,
-  getStoredPage,
-  recordTemplateApplication,
-  updateStoredPage,
-} from '@learning-hub/db'
+import { recordTemplateApplication } from '@learning-hub/db/repos/page-template-applications'
+import { getPageTemplate } from '@learning-hub/db/repos/page-templates'
+import { getStoredPage, updateStoredPage } from '@learning-hub/db/repos/pages'
 import { applyRefusal, applyTemplateBody } from '@learning-hub/core/pages/template-apply'
 import { renderTemplate, templateReady } from '@learning-hub/core/templates/variables'
 import { ApiError, readJson, withRoute } from '@/lib/api'

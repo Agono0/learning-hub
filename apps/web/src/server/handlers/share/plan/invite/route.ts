@@ -8,7 +8,7 @@
 import { z } from 'zod'
 import { jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { createPlanInvite, revokePlanInvite } from '@learning-hub/db'
+import { createPlanInvite, revokePlanInvite } from '@learning-hub/db/repos/plan-shares'
 
 const createSchema = z.object({
   shareId: z.string().min(1).max(120),

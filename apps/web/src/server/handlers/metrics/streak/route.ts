@@ -10,8 +10,12 @@
  * settings store; defaults are the AMB values (10 minutes, 150 per week).
  */
 import { z } from 'zod'
-import { listSessionRecords } from '@learning-hub/db'
-import { computeDayStreak, weeklyGoalProgress, STREAK_MINIMUM_MINUTES_DEFAULT } from '@learning-hub/core/focus/day-streak'
+import { listSessionRecords } from '@learning-hub/db/repos/sessions'
+import {
+  computeDayStreak,
+  weeklyGoalProgress,
+  STREAK_MINIMUM_MINUTES_DEFAULT,
+} from '@learning-hub/core/focus/day-streak'
 import { dayKey } from '@learning-hub/core/streaks'
 import { readQuery, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

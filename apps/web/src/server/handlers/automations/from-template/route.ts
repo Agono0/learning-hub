@@ -11,7 +11,7 @@
  */
 import { z } from 'zod'
 import { instantiateTemplate } from '@learning-hub/core/automations'
-import { automationsRepo } from '@learning-hub/db'
+import * as automationsRepo from '@learning-hub/db/repos/automations'
 import { readJson, withRoute } from '@/lib/api'
 import { assertClaim, requirePrincipal, requireSeat } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'

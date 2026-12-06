@@ -20,9 +20,9 @@ import { z } from 'zod'
 import {
   blockSessionTotals,
   getPlannedBlock,
-  getSessionRecord,
   setPlannedBlockStatus,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/planned-blocks'
+import { getSessionRecord } from '@learning-hub/db/repos/sessions'
 import { BLOCK_IN_PROGRESS } from '@learning-hub/core/focus/plan-handoff/block-mapper'
 import { writeBack, writeBackState } from '@learning-hub/core/focus/plan-handoff/write-back'
 import { ApiError, readJson, withRoute } from '@/lib/api'

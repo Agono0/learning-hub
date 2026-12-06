@@ -12,7 +12,7 @@ import {
   runRecertificationBatch,
   startRecertification,
   stopRecertification,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/recertification'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 

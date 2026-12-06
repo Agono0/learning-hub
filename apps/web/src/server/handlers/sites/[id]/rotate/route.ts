@@ -3,7 +3,7 @@
  * old link stops working at once, and the response carries the new one so the owner can replace
  * it wherever it was shared.
  */
-import { sitesRepo } from '@learning-hub/db'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { newPublicId } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

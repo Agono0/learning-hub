@@ -12,7 +12,7 @@
  * not applied: the task list writes `due` as a plain calendar day, and shifting one side of that
  * comparison would leave the two surfaces on different days.
  */
-import { dayKeyInZone } from '@learning-hub/core'
+import { dayKeyInZone } from '@learning-hub/core/time-prefs/zone'
 
 /** True when `stamp` fell on `day` in `zone`. A task with no completion stamp is on no day. */
 export function stampOnDay(stamp: string | null | undefined, day: string, zone: string): boolean {

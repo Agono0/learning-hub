@@ -8,7 +8,7 @@
  */
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
-import { listMetricDays, upsertMetricDay } from '@learning-hub/db'
+import { listMetricDays, upsertMetricDay } from '@learning-hub/db/repos/tasks'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../tasks/_shared'

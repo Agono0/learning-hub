@@ -3,7 +3,7 @@
  * the release date and any correction for one learner. Another learner's submission is not found,
  * and a held mark carries no value.
  */
-import { completionOf, learnerResult } from '@learning-hub/db'
+import { completionOf, learnerResult } from '@learning-hub/db/repos/result'
 import { withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 import { requirePrincipal } from '@/lib/auth'

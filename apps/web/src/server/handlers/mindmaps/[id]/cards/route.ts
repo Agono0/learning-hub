@@ -4,7 +4,7 @@
  */
 import { z } from 'zod'
 import { eventBus } from '@learning-hub/core/events'
-import { MindmapImportError, importMindmapCards } from '@learning-hub/db'
+import { MindmapImportError, importMindmapCards } from '@learning-hub/db/repos/visual'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

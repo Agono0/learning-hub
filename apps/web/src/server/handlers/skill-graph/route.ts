@@ -45,7 +45,7 @@ import {
   listSkillSubjects,
   removeSkillGraphEdge,
   updateSkillGraphNode,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/skill-graph'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { errorJson } from '@/server/handlers/errors'

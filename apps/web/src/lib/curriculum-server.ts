@@ -4,7 +4,6 @@
  */
 import { eq, inArray } from 'drizzle-orm'
 import {
-  withTransaction,
   courses,
   lessons,
   mastery,
@@ -12,8 +11,10 @@ import {
   skills,
   tracks,
   units,
-} from '@learning-hub/db'
-import { appendAuthoringLog, type LearningHubDB } from '@learning-hub/db'
+} from '@learning-hub/db/schema/04-curriculum'
+import { withTransaction } from '@learning-hub/db/transaction'
+import type { LearningHubDB } from '@learning-hub/db/client'
+import { appendAuthoringLog } from '@learning-hub/db/repos/authoring-log'
 import { type GeneratedCourse } from '@learning-hub/core/curriculum/pedagogy'
 
 /** Ids created by insertGeneratedCourse (track/course/units/lessons/skills). */

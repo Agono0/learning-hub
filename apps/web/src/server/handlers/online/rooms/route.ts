@@ -7,7 +7,7 @@
  * looked like a real room with nobody in it.
  */
 import { z } from 'zod'
-import { getDefaultOnlineServer, getOnlineIdentity } from '@learning-hub/db'
+import { getDefaultOnlineServer, getOnlineIdentity } from '@learning-hub/db/repos/online'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'

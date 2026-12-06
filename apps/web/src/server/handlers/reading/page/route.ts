@@ -13,7 +13,7 @@
  * (`reader/highlights`, `reader/documents/:id/outline`), so a principal without it is refused before
  * any row is read.
  */
-import { readBookPage } from '@learning-hub/db'
+import { readBookPage } from '@learning-hub/db/repos/reading-book'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

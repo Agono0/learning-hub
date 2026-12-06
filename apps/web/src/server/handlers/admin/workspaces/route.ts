@@ -11,7 +11,7 @@
  * in every live workspace, a member only in the ones where their role holds `audit.read`, and a
  * deleted workspace is not offered at all. See `listAuditableWorkspaces`.
  */
-import { listAuditableWorkspaces } from '@learning-hub/db'
+import { listAuditableWorkspaces } from '@learning-hub/db/repos/workspace-audit-read'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

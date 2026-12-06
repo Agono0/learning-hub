@@ -5,7 +5,7 @@
  * token is the credential, so, like the accept route, this route serves a
  * person who has no session yet (the new-account path).
  */
-import { getInviteLinkView } from '@learning-hub/db'
+import { getInviteLinkView } from '@learning-hub/db/repos/invites'
 import { ApiError, withRoute } from '@/lib/api'
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ token: string }> }) => {

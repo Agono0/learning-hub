@@ -19,7 +19,7 @@
  * (XAR-004) instead of collapsing to "deck".
  */
 import { z } from 'zod'
-import { collectNotesForExport } from '@learning-hub/db'
+import { collectNotesForExport } from '@learning-hub/db/repos/notes-import'
 import {
   buildExportFileName,
   buildExportManifest,

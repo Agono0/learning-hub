@@ -8,7 +8,7 @@
 import { z } from 'zod'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { placementHistory } from '@learning-hub/db'
+import { placementHistory } from '@learning-hub/db/repos/placement'
 import { PLACEMENT_RESULT_NOTES } from '@learning-hub/core/courses'
 
 const querySchema = z.object({ courseId: z.coerce.number().int().positive() })

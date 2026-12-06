@@ -6,7 +6,7 @@
  * say how current it is, and the active grants and restrictions with their
  * reasons for the admin panel (rules 6 and 7).
  */
-import { resolveWorkspaceEntitlements } from '@learning-hub/db'
+import { resolveWorkspaceEntitlements } from '@learning-hub/db/repos/plans-usage'
 import { RESOLVE_CACHE_WINDOW_SECONDS } from '@learning-hub/core/plans'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

@@ -6,7 +6,9 @@
  * server-side principal, never from client-supplied owner ids.
  */
 import { z } from 'zod'
-import { getDb, workspacePages, backfillLinkEvents, storedGraphAt } from '@learning-hub/db'
+import { getDb } from '@learning-hub/db/client'
+import { backfillLinkEvents, storedGraphAt } from '@learning-hub/db/repos/link-events'
+import { workspacePages } from '@learning-hub/db/schema/24-plans-and-usage-bundle-9-slice-9e-spec-15-2-'
 import { eq } from 'drizzle-orm'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

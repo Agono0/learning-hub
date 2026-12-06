@@ -12,7 +12,7 @@
  * rule 1), never the token (rule 4).
  */
 import { z } from 'zod'
-import { createInvite, listWorkspaceInvites } from '@learning-hub/db'
+import { createInvite, listWorkspaceInvites } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { assertHostedWorkAllowed } from '@/server/workspace-rules'

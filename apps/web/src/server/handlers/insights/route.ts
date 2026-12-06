@@ -13,7 +13,7 @@
  * accepted and documented here rather than modelled.
  */
 import { computeLearningInsights } from '@learning-hub/core/insights'
-import { MIN_MATURE_REVIEWS_PER_DAY, loadInsightInput } from '@learning-hub/db'
+import { MIN_MATURE_REVIEWS_PER_DAY, loadInsightInput } from '@learning-hub/db/repos/insights'
 import { requirePrincipal } from '@/lib/auth'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 

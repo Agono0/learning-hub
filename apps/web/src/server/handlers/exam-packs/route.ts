@@ -11,7 +11,8 @@
  *      disallows offline runs refuses with the named reason (ARE-089 rule 4).
  */
 import { z } from 'zod'
-import { examPacksRepo, examProfilesRepo } from '@learning-hub/db'
+import * as examPacksRepo from '@learning-hub/db/repos/exam-packs'
+import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { buildPaper } from '@learning-hub/core/exam-profiles'
 import { offlineRefusalReason, packExpiresAtMs } from '@learning-hub/core/exam-packs'
 import { ApiError, readJson, withRoute } from '@/lib/api'

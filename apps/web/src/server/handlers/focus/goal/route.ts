@@ -17,7 +17,7 @@
  * later time-zone change never rewrites which day a session belongs to.
  */
 import { z } from 'zod'
-import { listSessionRecords } from '@learning-hub/db'
+import { listSessionRecords } from '@learning-hub/db/repos/sessions'
 import { dayKey } from '@learning-hub/core/streaks'
 import {
   DEFAULT_FOCUS_GOAL_SETTINGS,

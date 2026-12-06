@@ -18,7 +18,7 @@ import {
   planSeparatedSession,
   runInterferenceAuditDb,
   setPairStatus,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/interference'
 
 const querySchema = z.object({
   deckId: z.coerce.number().int().positive().optional(),

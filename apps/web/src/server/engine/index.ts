@@ -12,7 +12,8 @@
  * same pattern as ensurePluginsLoaded.
  */
 import { eventBus } from '@learning-hub/core/events'
-import { contributeGuildXp, getMyGuildMembership, getOnlineIdentity } from '@learning-hub/db'
+import { contributeGuildXp, getMyGuildMembership } from '@learning-hub/db/repos/guilds'
+import { getOnlineIdentity } from '@learning-hub/db/repos/online'
 
 let started = false
 

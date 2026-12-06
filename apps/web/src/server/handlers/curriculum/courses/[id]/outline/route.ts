@@ -9,7 +9,8 @@
  * a learner id from the request, and nothing here decides who may open a lesson — the overview's
  * own `locked` flags are passed straight through.
  */
-import { getCourseOverview, latestPlacement } from '@learning-hub/db'
+import { getCourseOverview } from '@learning-hub/db/repos/learning'
+import { latestPlacement } from '@learning-hub/db/repos/placement'
 import {
   auditCourseOutline,
   buildCourseOutline,

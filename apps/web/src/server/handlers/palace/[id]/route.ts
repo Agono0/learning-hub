@@ -5,7 +5,7 @@
  * (palaceWalkOrder = ascending lociIndex).
  */
 import { z } from 'zod'
-import { deletePalace, getPalaceWithItems, updatePalace } from '@learning-hub/db'
+import { deletePalace, getPalaceWithItems, updatePalace } from '@learning-hub/db/repos/memory'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

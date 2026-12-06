@@ -13,7 +13,7 @@ import {
   listFormFields,
   setOneResponsePer,
   updateForm,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/forms'
 import {
   assertFormTransition,
   assertSafeRedirectUrl,

@@ -34,14 +34,14 @@ import {
   type BulkUndoRecord,
   type CardBulkRequest,
 } from '@learning-hub/core/browser/index'
+import { db } from '@learning-hub/db/client'
 import {
   applyCardBulk,
   browserRowsByIds,
-  db,
-  decks,
   readBrowserCandidates,
   undoCardBulk,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/card-browser'
+import { decks } from '@learning-hub/db/schema/01-content'
 import { eq } from 'drizzle-orm'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

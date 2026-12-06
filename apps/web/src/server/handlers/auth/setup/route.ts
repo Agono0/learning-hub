@@ -14,7 +14,7 @@ import {
   hasExistingData,
   issuePairing,
   redeemPairing,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/owner-auth'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { isInProcess } from '@/lib/in-process-mark'
 

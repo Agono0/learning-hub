@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { databaseLockLevel, setDatabaseLock } from '@learning-hub/db'
+import { databaseLockLevel, setDatabaseLock } from '@learning-hub/db/repos/databases'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, type DatabaseContext } from '../../route'

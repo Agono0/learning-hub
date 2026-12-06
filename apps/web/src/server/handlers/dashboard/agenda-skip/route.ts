@@ -7,7 +7,7 @@
  * dashboard uses), so a skip ends by itself when the day changes. Device-local (spec 35, AGD-114).
  */
 import { z } from 'zod'
-import { skipAgendaKind, unskipAgendaKind } from '@learning-hub/db'
+import { skipAgendaKind, unskipAgendaKind } from '@learning-hub/db/repos/agenda-skips'
 import { dayKey } from '@learning-hub/core/streaks'
 import { isSkippableAgendaKind } from '@learning-hub/core/agenda'
 import { ApiError, readJson, withRoute } from '@/lib/api'

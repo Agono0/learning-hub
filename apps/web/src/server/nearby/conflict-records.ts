@@ -12,7 +12,8 @@
  *   person's data; a failure to write the record is returned so the route can report it, not raised
  *   as if the sync had failed.
  */
-import { syncConflictsRepo, type LearningHubDB } from '@learning-hub/db'
+import type { LearningHubDB } from '@learning-hub/db/client'
+import * as syncConflictsRepo from '@learning-hub/db/repos/sync-conflicts'
 import type { ObservedConflict } from './session-runner'
 
 /** The subject id used when the engine reported a table-level decision rather than a row. */

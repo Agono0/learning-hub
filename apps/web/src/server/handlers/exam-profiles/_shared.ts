@@ -2,7 +2,7 @@
  * Route id plumbing and workspace scope for the exam handlers. Same shape as the tasks
  * handlers: `[id]` segments arrive as a promise of params.
  */
-import { examProfilesRepo } from '@learning-hub/db'
+import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import type { Principal } from '@learning-hub/core/auth/index'
 import { ApiError } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

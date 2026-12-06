@@ -4,7 +4,7 @@
  * Owner only; the repo enforces it, so a non-owner gets the stable `not_owner` answer.
  */
 import { z } from 'zod'
-import { exportBundlesRepo } from '@learning-hub/db'
+import * as exportBundlesRepo from '@learning-hub/db/repos/export-bundles'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'

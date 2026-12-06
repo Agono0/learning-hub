@@ -6,20 +6,18 @@
  * Nothing here decides permission: every caller has already passed requirePrincipal.
  */
 import { eq } from 'drizzle-orm'
+import { getDb } from '@learning-hub/db/client'
+import { AUTOMATION_RUNS_LIMIT_KEY } from '@learning-hub/db/repos/automation-quota'
+import { NoSeatError, RateLimitedError } from '@learning-hub/db/repos/invites'
+import { readMeter, resolveWorkspaceEntitlements } from '@learning-hub/db/repos/plans-usage'
 import {
-  AUTOMATION_RUNS_LIMIT_KEY,
   createInvite,
-  getDb,
-  NoSeatError,
-  RateLimitedError,
-  ValidationError,
   listCustomRoles,
   listMembers,
   listWorkspaceInvites,
-  readMeter,
-  resolveWorkspaceEntitlements,
-  workspaces,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/workspace-admin'
+import { ValidationError } from '@learning-hub/db/review-service'
+import { workspaces } from '@learning-hub/db/schema/26-workspace-tenancy-and-admin-bundle-9-slice-9'
 import { BUILTIN_ROLES } from '@learning-hub/core/workspace'
 import { METERS, windowFor } from '@learning-hub/core/usage'
 import type { HealthRowKey } from '@learning-hub/core/reporting/health'

@@ -7,7 +7,7 @@
  * has no logged run left, so the UI can say there was nothing to undo without an error state.
  */
 import { z } from 'zod'
-import { captureRulesRepo } from '@learning-hub/db'
+import * as captureRulesRepo from '@learning-hub/db/repos/capture-rules'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

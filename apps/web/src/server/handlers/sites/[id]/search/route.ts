@@ -10,7 +10,8 @@
  * enough to need one. `kind` narrows the results to pages or to files; the counts say how many of
  * each matched before any limit, and `truncated` says when the list is shorter than that.
  */
-import { siteNavRepo, sitesRepo } from '@learning-hub/db'
+import * as siteNavRepo from '@learning-hub/db/repos/site-nav'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { pageDocCount, searchEnabled, searchSite } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

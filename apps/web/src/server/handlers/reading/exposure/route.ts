@@ -20,16 +20,15 @@ import {
   normalizeExposureToken,
   tokenizeText,
 } from '@learning-hub/core/exposure'
+import { db } from '@learning-hub/db/client'
 import {
-  cards,
-  db,
-  decks,
   findCardFronts,
   getKnownTokensSet,
   getWordExposureSummaries,
   recordExposure,
   recordExposureBatch,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/exposure'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

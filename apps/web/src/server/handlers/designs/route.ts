@@ -61,7 +61,7 @@ import {
   restoreDesign,
   setActiveDesign,
   updateDesign,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/designs'
 
 /**
  * The version an exported file declares. Designs carry no separate item version, so the metadata

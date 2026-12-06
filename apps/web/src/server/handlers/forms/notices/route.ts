@@ -6,7 +6,7 @@
  * notification center.
  */
 import { z } from 'zod'
-import { listNewResponsesSince } from '@learning-hub/db'
+import { listNewResponsesSince } from '@learning-hub/db/repos/forms'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 

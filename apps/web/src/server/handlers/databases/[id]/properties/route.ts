@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { changeStoredProperty } from '@learning-hub/db'
+import { changeStoredProperty } from '@learning-hub/db/repos/databases'
 import { PROPERTY_TYPES } from '@learning-hub/core/databases/index'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

@@ -5,7 +5,8 @@
  * matching events, or someone who is not a member, gets an empty list and never a refusal.
  */
 import { z } from 'zod'
-import { memberIdForActor, queryWorkspaceAudit } from '@learning-hub/db'
+import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
+import { queryWorkspaceAudit } from '@learning-hub/db/repos/workspace-audit-read'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

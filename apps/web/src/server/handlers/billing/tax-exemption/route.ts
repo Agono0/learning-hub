@@ -16,7 +16,10 @@
  */
 import { z } from 'zod'
 import { exemptionTaxLine } from '@learning-hub/core/billing/tax-exemption'
-import { fileTaxExemptionClaim, listTaxExemptionClaims } from '@learning-hub/db'
+import {
+  fileTaxExemptionClaim,
+  listTaxExemptionClaims,
+} from '@learning-hub/db/repos/tax-exemption-claims'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../workspace'

@@ -11,7 +11,7 @@
  * which member is acting once a workspace is picked. Per member the payload is id, display name
  * and role: no emails, no dates, no activity.
  */
-import { listExportContext } from '@learning-hub/db'
+import { listExportContext } from '@learning-hub/db/repos/admin-export'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

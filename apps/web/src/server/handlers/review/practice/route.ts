@@ -17,9 +17,10 @@
  * travels in `run.statusLine` so the screen can name it once, and nothing here can change it.
  */
 import { eq } from 'drizzle-orm'
-import { cards, decks, userSettings } from '@learning-hub/db'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
+import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
 import { cardAnswerText, cardFrontText } from '@learning-hub/core/linter'
-import { previewGrades } from '@learning-hub/core'
+import { previewGrades } from '@learning-hub/core/fsrs'
 import { practiceRun } from '@learning-hub/core/cards/practice'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

@@ -1,5 +1,9 @@
 import { z } from 'zod'
-import { bulkStoredRows, undoStoredBulk, listStoredDatabaseTrash } from '@learning-hub/db'
+import {
+  bulkStoredRows,
+  undoStoredBulk,
+  listStoredDatabaseTrash,
+} from '@learning-hub/db/repos/database-bulk'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, cell, type DatabaseContext } from '../../route'

@@ -1,6 +1,7 @@
 import { dayKey } from '@learning-hub/core/streaks'
 import { removePrayerAnchors } from '@learning-hub/core/practices/prayer'
-import { getHabitPlan, listHabits, saveHabitPlan } from '@learning-hub/db'
+import { getHabitPlan, saveHabitPlan } from '@learning-hub/db/repos/habit-plans'
+import { listHabits } from '@learning-hub/db/repos/habits'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -8,7 +8,7 @@
  *      `validateExamDate` rejects a well-typed but invalid date and returns
  *      every violation with the path that failed.
  */
-import { examDatesRepo } from '@learning-hub/db'
+import * as examDatesRepo from '@learning-hub/db/repos/exam-dates'
 import { validateExamDate, withCountdown } from '@learning-hub/core/exam-dates'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

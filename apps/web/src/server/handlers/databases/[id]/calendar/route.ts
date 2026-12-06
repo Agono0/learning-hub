@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { ViewConfig } from '@learning-hub/core/databases/index'
-import { queryStoredCalendar } from '@learning-hub/db'
+import { queryStoredCalendar } from '@learning-hub/db/repos/database-calendar'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {

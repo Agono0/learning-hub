@@ -2,7 +2,7 @@
  * /api/embeddings/search — Vector cosine similarity search across card embeddings.
  */
 import { z } from 'zod'
-import { searchCardEmbeddingsCosine, upsertCardEmbedding } from '@learning-hub/db'
+import { searchCardEmbeddingsCosine, upsertCardEmbedding } from '@learning-hub/db/repos/power-tools'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

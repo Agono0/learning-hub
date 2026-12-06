@@ -13,7 +13,7 @@
  * same contract as /api/weekly.
  */
 import { untestedMaterialResponseSchema } from '@learning-hub/core/retrieval'
-import { listUntestedMaterial } from '@learning-hub/db'
+import { listUntestedMaterial } from '@learning-hub/db/repos/retrieval'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../../reading/_workspace'

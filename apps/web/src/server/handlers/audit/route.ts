@@ -4,7 +4,7 @@
  * GET /api/audit?workspaceId=&limit=&before=
  */
 import { z } from 'zod'
-import { listAuditForWorkspace } from '@learning-hub/db'
+import { listAuditForWorkspace } from '@learning-hub/db/repos/page-audit'
 import { readQuery, withRoute } from '@/lib/api'
 import { pageScope, requireWorkspaceOwner } from '../pages/route'
 

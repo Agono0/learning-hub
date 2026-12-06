@@ -4,7 +4,7 @@
  */
 import { z } from 'zod'
 import { REVIEW_STATES } from '@learning-hub/core/collaboration/reviews'
-import { createReviewRequest, listReviewRequests } from '@learning-hub/db'
+import { createReviewRequest, listReviewRequests } from '@learning-hub/db/repos/reviews'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { newId, pageAction, pageScope, refuse, scopedPage } from '../pages/_collab'

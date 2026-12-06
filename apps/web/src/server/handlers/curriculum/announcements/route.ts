@@ -9,7 +9,7 @@ import {
   listAnnouncements,
   postAnnouncement,
   withdrawAnnouncement,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/announcements'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 import { requirePrincipal } from '@/lib/auth'

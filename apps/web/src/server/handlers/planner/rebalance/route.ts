@@ -20,16 +20,17 @@ import {
   type PlannedDay,
 } from '@learning-hub/core/study-plan-rules/pace'
 import { appendHistory } from '@learning-hub/core/planner/history'
-import { blocksToItems, entryToRow, historyFromRows, placeMoves } from '@learning-hub/core/planner/rebalance-blocks'
+import {
+  blocksToItems,
+  entryToRow,
+  historyFromRows,
+  placeMoves,
+} from '@learning-hub/core/planner/rebalance-blocks'
 import { planDayAdd } from '@learning-hub/core/planner/plan-days'
 import { planFingerprint, previewRebalance } from '@learning-hub/core/planner/rebalance'
 import { type PlanStoredBlock } from '@learning-hub/core/planner/block-rows'
-import {
-  appendPlanHistoryRow,
-  listPlanHistory,
-  listPlannedBlocks,
-  replacePlannedBlocks,
-} from '@learning-hub/db'
+import { appendPlanHistoryRow, listPlanHistory } from '@learning-hub/db/repos/plan-history'
+import { listPlannedBlocks, replacePlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 

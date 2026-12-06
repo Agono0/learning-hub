@@ -6,14 +6,9 @@
  * call reports that it changed nothing.
  */
 import { undoImportBatch } from '@learning-hub/core/import/tasks'
-import {
-  deleteTaskItem,
-  getImportBatch,
-  listTaskItems,
-  markImportBatchUndone,
-  updateTaskItem,
-  withTransaction,
-} from '@learning-hub/db'
+import { getImportBatch, markImportBatchUndone } from '@learning-hub/db/repos/import-batches'
+import { deleteTaskItem, listTaskItems, updateTaskItem } from '@learning-hub/db/repos/tasks'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { errorJson } from '@/server/handlers/errors'

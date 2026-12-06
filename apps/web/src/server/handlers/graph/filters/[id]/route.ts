@@ -3,7 +3,7 @@
  *
  * DELETE /api/graph/filters/[id]?workspaceId=
  */
-import { deleteGraphFilter } from '@learning-hub/db'
+import { deleteGraphFilter } from '@learning-hub/db/repos/graph-presets'
 import { withRoute } from '@/lib/api'
 import { routeId, type IdContext } from '../../../pages/_collab'
 import { mapProblem, pageScope } from '../../_shared'

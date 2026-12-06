@@ -1,6 +1,18 @@
 import { z } from 'zod'
-import { QUOTE_CONTEXT_MAX, QUOTE_LANGUAGES, QUOTE_ROTATIONS, QUOTE_SOURCE_MAX, QUOTE_TAGS_MAX, normaliseQuoteTags } from '@learning-hub/core/quotes'
-import { deleteQuote, findDuplicateQuote, getQuote, updateQuote } from '@learning-hub/db'
+import {
+  QUOTE_CONTEXT_MAX,
+  QUOTE_LANGUAGES,
+  QUOTE_ROTATIONS,
+  QUOTE_SOURCE_MAX,
+  QUOTE_TAGS_MAX,
+  normaliseQuoteTags,
+} from '@learning-hub/core/quotes'
+import {
+  deleteQuote,
+  findDuplicateQuote,
+  getQuote,
+  updateQuote,
+} from '@learning-hub/db/repos/quotes'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
