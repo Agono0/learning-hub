@@ -134,6 +134,8 @@ import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
 import { templateRightsConfirmedMigration } from './733-template-rights-confirmed'
+import { vaultItemVersionsMigration } from './732-vault-item-versions'
+import { xpDedupeMigration } from './727-xp-dedupe'
 import { partyRaidsWorkspaceMigration } from './718-party-raids-workspace'
 import { inviteAcceptedIdentityMigration } from './725-invite-accepted-identity'
 import { sourceTrashWorkspaceMigration } from './728-source-trash-workspace'
@@ -1014,6 +1016,7 @@ export const MIGRATIONS: readonly Migration[] = [
   teachingSystemsMigration,
   // The workspace a reading source belongs to. Number 716: one defaulted column on `sources`.
   sourcesWorkspaceMigration,
+  // The versions a private vault item keeps (spec 27.39 ENC-380). Number 732: one new table, two
   // The two form indexes become unique (FRS-004 rule 2, ORP-001). Number 717: de-duplicates
   // first, oldest row per key survives, then recreates both indexes as unique.
   formKeyUniqueMigration,
@@ -1022,11 +1025,19 @@ export const MIGRATIONS: readonly Migration[] = [
   // Who accepted a workspace invite, from what the server knew (issue #3934). Number 725, provisional:
   // three nullable columns and a backfill that marks what it cannot resolve instead of guessing.
   inviteAcceptedIdentityMigration,
+  // The key that makes an XP award land once (a lesson completion a client can clear and set
+  // again). Number 727: 717 went to the form keys above and every number from 719 to 726 is
+  // claimed by another branch, so this takes the next free one. One nullable column and one
+  // partial unique index on `xp_events`.
+  xpDedupeMigration,
   // The workspace a trashed source belonged to. Number 728: one defaulted, indexed column on
   // `source_trash`, backfilled from the snapshot where the snapshot carries the value. It exists so
   // a trash listing filters on a column instead of reading `snapshot.source.workspace_id`.
   sourceTrashWorkspaceMigration,
-  // Rights confirmation, never shipped as provisional 717; 729/730 are reserved by open PRs.
+  // indexes, nothing existing touched.
+  vaultItemVersionsMigration,
+  // Rights confirmation, never shipped as provisional 717; 729/730 are reserved by open PRs and
+  // 732 went to the vault item versions above, so this takes the next free number, 733.
   templateRightsConfirmedMigration,
 ]
 
