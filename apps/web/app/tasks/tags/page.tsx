@@ -23,6 +23,8 @@ import {
 import { apiGet, apiSend } from '@/lib/transport'
 import { cachedPlaceholder } from '@/lib/query-cache-persist'
 import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
 import { ChipPicker } from '@/components/ui/chip-picker'
@@ -109,6 +111,7 @@ export default function TagsPage() {
     [tasks, selectedTagIds, mode],
   )
 
+  const { t } = useAppTranslator()
   const loading = tagsQ.isLoading || tasksQ.isLoading
   // The tag list can paint from the last answer on this device; say so rather than let an
   // old list look current.
@@ -149,6 +152,16 @@ export default function TagsPage() {
           <Button variant="secondary" onClick={() => void tagsQ.refetch()}>
             Try again
           </Button>
+        </div>
+      )}
+
+      {tasksQ.error !== null && (
+        <div className="mb-4">
+          <LocalizedLoadFailure
+            error={tasksQ.error}
+            what={t('s4.failure.what.tasks')}
+            onRetry={() => void tasksQ.refetch()}
+          />
         </div>
       )}
 
@@ -228,7 +241,9 @@ export default function TagsPage() {
                 >
                   {tag.name}
                 </Link>
-                {ms > 0 && <Badge tone="neutral">{Math.round(ms / 60_000)}m today</Badge>}
+                {tasksQ.error === null && ms > 0 && (
+                  <Badge tone="neutral">{Math.round(ms / 60_000)}m today</Badge>
+                )}
                 <Button
                   variant={selectedTagIds.has(tag.id) ? 'secondary' : 'ghost'}
                   onClick={() => toggleTag(tag.id)}
@@ -273,7 +288,7 @@ export default function TagsPage() {
               Press “Filter” on one or more tags above — OR shows tasks with any of them, AND only
               tasks carrying every selected tag.
             </p>
-          ) : filtered.length === 0 ? (
+          ) : tasksQ.error !== null ? null : filtered.length === 0 ? (
             <p className="mt-2 text-sm text-tertiary">
               No open tasks match this {mode === 'or' ? 'any-tag' : 'every-tag'} filter.
             </p>
