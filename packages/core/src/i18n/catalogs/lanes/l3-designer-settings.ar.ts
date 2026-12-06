@@ -1714,7 +1714,7 @@ export const ar: Record<string, string> = {
   'settings.fsrs.metric.defaultLogLoss': 'Log-Loss الافتراضي',
   'settings.fsrs.metric.activeLogLoss': 'Log-Loss النشط',
   'settings.fsrs.metric.calibrationRmse': 'RMSE المعايرة',
-  'settings.fsrs.weights.label': '{weights} وزنًا لـFSRS-6 (مفصولة بفواصل، متوافقة مع Anki)',
+  'settings.fsrs.weights.label': '{weights} وزنًا لنظام FSRS-6 (مفصولة بفواصل، متوافقة مع Anki)',
   'settings.fsrs.reschedule':
     'أعد جدولة البطاقات المراجعة الحالية بإعادة تشغيل سجل المراجعات النشط',
   'settings.fsrs.optimize.idle': 'حسّن الأوزان',
@@ -1735,7 +1735,7 @@ export const ar: Record<string, string> = {
     'يلزم {min} انتقالًا متباعدًا على الأقل لتخصيص الأوزان (حاليًا {current}).',
   'settings.fsrs.msg.alreadyOptimal':
     'أوزان FSRS-6 الافتراضية تطابق بالفعل الملاءمة المخصصة أو تتفوق عليها على سجلك الحالي.',
-  'settings.fsrs.msg.personalized': 'خُصّصت {weights} وزنًا لـFSRS-6{suffix}.',
+  'settings.fsrs.msg.personalized': 'خُصّصت {weights} وزنًا لنظام FSRS-6{suffix}.',
   'settings.fsrs.msg.personalizedRescheduled':
     ' وأُعيدت جدولة {count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'settings.fsrs.msg.failed': 'فشل تحديث معاملات FSRS',
@@ -1765,7 +1765,11 @@ export const ar: Record<string, string> = {
   'settings.permissions.heading': 'أذونات الجهاز',
   'settings.permissions.openCenter': 'افتح مركز الأذونات',
   'settings.permissions.intro':
-    'ما يسمح به هذا الجهاز لـLearning HUB — حالة مباشرة، ومكان هادئ واحد للمنح أو المراجعة.',
+    // "لـLearning HUB" runs the lam's tatweel into the Latin L, so the product name reads as if an
+    // Arabic letter were part of it. Neither a space nor an isolate (U+2066 ... U+2069) fixes that:
+    // the tatweel still touches the glyph. The Arabic word for "the app" puts a letter boundary
+    // between the preposition and the Latin name instead.
+    'ما يسمح به هذا الجهاز لتطبيق Learning HUB — حالة مباشرة، ومكان هادئ واحد للمنح أو المراجعة.',
   'settings.profile.heading': 'ملف المتعلم',
   'settings.profile.intro':
     'يضبط طول الجلسة والاحتفاظ والجرعات اليومية حسب طريقة تعلمك. تبقى المقابض التي غيّرها قابلة للتعديل أدناه — الملف يقترح وأنت تقرر.',
@@ -1857,7 +1861,7 @@ export const ar: Record<string, string> = {
   'settings.anki.test.ready': 'AnkiConnect جاهز على {url} (واجهة v6 مهيأة).',
   'settings.anki.test.unreachable': 'تعذّر الوصول إلى AnkiConnect على 127.0.0.1:8765.',
   'settings.anki.test.loopbackUnreachable':
-    'الاتصال المحلي بـAnkiConnect غير متاح. تأكد أن Anki يعمل مع إضافة AnkiConnect (2055492159).',
+    'الاتصال المحلي بتطبيق AnkiConnect غير متاح. تأكد أن Anki يعمل مع إضافة AnkiConnect (2055492159).',
   'settings.anki.mapped': 'بطاقات مربوطة مُزامَنة: {count}',
   'settings.world.heading': 'غابة التركيز والمؤقتات ثلاثية الأبعاد',
   'settings.world.badge': 'Three.js Low-Poly',
