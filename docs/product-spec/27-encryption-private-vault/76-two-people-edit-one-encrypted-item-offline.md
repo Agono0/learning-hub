@@ -1,5 +1,7 @@
 # 27.76 Two people edit one encrypted item offline
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/sync-crypto.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
 
 Offline edits on encrypted items meet later. These entries say how the vault decides, what a person sees, and what it refuses to merge.
@@ -61,7 +63,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The quick pick limit is stated.
 - **Test plan:** a divergence test, a pick test, a branch test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: there is no conflict module: a grep of `packages/core/src/vault` and `packages/core/src/private-vault` for `conflict` returns nothing.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/offline-conflict.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: there is no conflict module: a grep of `packages/core/src/vault` and `packages/core/src/private-vault` for `conflict` returns nothing.
 - **Arabic and RTL:** The version view is Arabic and names keep their direction.
 
 ### ENC-752 A conflict on a file rather than a note
@@ -91,7 +93,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The mistake limit is stated.
 - **Test plan:** a file conflict test, a download test, a manifest test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no file conflict state exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/offline-conflict.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no file conflict state exists.
 - **Arabic and RTL:** The file view is Arabic and names keep their direction.
 
 ### ENC-753 A conflict the person never sees
@@ -121,7 +123,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The ignore limit is stated.
 - **Test plan:** a mark test, a list test, a notice test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no item list marks a conflict, because there is no conflict.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/offline-conflict.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no item list marks a conflict, because there is no conflict.
 - **Arabic and RTL:** The mark is Arabic.
 
 ### ENC-754 A conflict copy instead of a conflict
@@ -151,7 +153,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The storage limit is stated.
 - **Test plan:** a copy test, a share test, a name test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no conflict copy path exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/offline-conflict.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no conflict copy path exists.
 - **Arabic and RTL:** The name field is Arabic and the name keeps its direction.
 
 ### ENC-755 A conflict on an item that is under a hold
@@ -181,7 +183,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The storage limit is stated.
 - **Test plan:** a hold test, a pick test, a release test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no hold exists in these modules, so there is no interaction to rule on.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/offline-conflict.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no hold exists in these modules, so there is no interaction to rule on.
 - **Arabic and RTL:** The mark is Arabic.
 
 ### ENC-756 A conflict between a person and a bot
@@ -211,7 +213,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The workflow limit is stated.
 - **Test plan:** a bot author test, a resolve test, a refusal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no author is recorded on an edit in these modules, so a bot cannot be named as the other author.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/offline-conflict.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no author is recorded on an edit in these modules, so a bot cannot be named as the other author.
 - **Arabic and RTL:** The bot label is Arabic and the bot name keeps its direction.
 
 ### ENC-757 A conflict after a long time offline
@@ -241,7 +243,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The correctness limit is stated.
 - **Test plan:** an age test, a review line test, a compaction test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no version age exists to show.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/offline-conflict.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no version age exists to show.
 - **Arabic and RTL:** The age line uses Arabic digits.
 
 ### ENC-758 A conflict on an item with a name that changed
@@ -271,7 +273,7 @@ Offline edits on encrypted items meet later. These entries say how the vault dec
   - [ ] The two acts limit is stated.
 - **Test plan:** a name conflict test, a separate pick test, an export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no rename path and no separate name conflict exist.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/offline-conflict.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no rename path and no separate name conflict exist.
 - **Arabic and RTL:** Names keep their direction and the lines are Arabic.
 
 ### ENC-759 What an offline conflict cannot promise

@@ -1,5 +1,7 @@
 # 27.87 Printing a key on paper
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/device-discovery/pairing-code.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
 
 Paper is sometimes the only backup left. These entries say what printing produces and what it leaves behind.
@@ -61,7 +63,7 @@ Paper is sometimes the only backup left. These entries say what printing produce
   - [ ] The printer limit is stated.
 - **Test plan:** a style test, a page count test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no sheet is produced, so nothing is checked for surviving a printer. The nearest pieces are the layout and pdf modules under `packages/core/src/platform-print/`.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/printed-sheet.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no sheet is produced, so nothing is checked for surviving a printer. The nearest pieces are the layout and pdf modules under `packages/core/src/platform-print/`.
 - **Arabic and RTL:** The sheet text is Arabic.
 
 ### ENC-862 A sheet with a code instead of a typed key
@@ -91,7 +93,7 @@ Paper is sometimes the only backup left. These entries say what printing produce
   - [ ] The long lens limit is stated.
 - **Test plan:** a code test, a checksum test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no code is printed in place of a key. `RECOVERY_GROUPS` (`packages/core/src/private-vault/recovery-key.ts:13`) groups a key for reading aloud and no module prints it.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/printed-sheet.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no code is printed in place of a key. `RECOVERY_GROUPS` (`packages/core/src/private-vault/recovery-key.ts:13`) groups a key for reading aloud and no module prints it.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-863 A sheet that someone else finds
@@ -121,7 +123,7 @@ Paper is sometimes the only backup left. These entries say what printing produce
   - [ ] The known account limit is stated.
 - **Test plan:** an account test, a label test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: nothing is printed, so nothing can be found. The nearest piece is `formatPairingCode` (`packages/core/src/device-discovery/pairing-code.ts:94`), which formats a code for a screen.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/printed-sheet.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: nothing is printed, so nothing can be found. The nearest piece is `formatPairingCode` (`packages/core/src/device-discovery/pairing-code.ts:94`), which formats a code for a screen.
 - **Arabic and RTL:** The label is Arabic and the key is Latin.
 
 ### ENC-864 A sheet that is printed twice
@@ -151,7 +153,7 @@ Paper is sometimes the only backup left. These entries say what printing produce
   - [ ] The lower bound limit is stated.
 - **Test plan:** a count test, a line test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no record of how many sheets exist, because no sheet is made.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/printed-sheet.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no record of how many sheets exist, because no sheet is made.
 - **Arabic and RTL:** The count uses Arabic digits.
 
 ### ENC-865 What printing leaves on the device
@@ -181,7 +183,7 @@ Paper is sometimes the only backup left. These entries say what printing produce
   - [ ] The network printer limit is stated.
 - **Test plan:** a file scan test, a copy review, a memory test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: nothing is left on the device by a print, since the pipeline is not reached from the app.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/printed-sheet.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: nothing is left on the device by a print, since the pipeline is not reached from the app.
 - **Arabic and RTL:** The sentence is Arabic.
 
 ### ENC-866 A sheet for a workspace recovery key
@@ -211,7 +213,7 @@ Paper is sometimes the only backup left. These entries say what printing produce
   - [ ] The useless alone limit is stated.
 - **Test plan:** a custodian test, a sheet test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no workspace recovery key is printed. The nearest piece is the per-person recovery key (`packages/core/src/private-vault/recovery-key.ts`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/printed-sheet.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no workspace recovery key is printed. The nearest piece is the per-person recovery key (`packages/core/src/private-vault/recovery-key.ts`).
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-867 A sheet that is damaged
@@ -241,7 +243,7 @@ Paper is sometimes the only backup left. These entries say what printing produce
   - [ ] The second copy limit is stated.
 - **Test plan:** a checksum test, a retype test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no damaged-sheet case. The nearest piece is `isWellFormedPairingCode` (`packages/core/src/device-discovery/pairing-code.ts:71`), which checks a typed code rather than a printed one.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/printed-sheet.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no damaged-sheet case. The nearest piece is `isWellFormedPairingCode` (`packages/core/src/device-discovery/pairing-code.ts:71`), which checks a typed code rather than a printed one.
 - **Arabic and RTL:** The message is Arabic.
 
 ### ENC-868 A sheet kept in a shared space
@@ -271,7 +273,7 @@ Paper is sometimes the only backup left. These entries say what printing produce
   - [ ] The nudge limit is stated.
 - **Test plan:** a question test, a record scan test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no sheet to keep in a shared space.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/printed-sheet.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no sheet to keep in a shared space.
 - **Arabic and RTL:** The answers are Arabic.
 
 ### ENC-869 What a printed sheet cannot promise

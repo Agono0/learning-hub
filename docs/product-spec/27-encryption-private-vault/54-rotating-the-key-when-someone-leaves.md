@@ -1,5 +1,7 @@
 # 27.54 Rotating the workspace key when someone leaves
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 Someone with the workspace key loses access. These entries say when the key is rotated, what rotation does to content already written, and what it cannot do.
 
 ### ENC-530 Leaving does not rotate anything by itself
@@ -64,7 +66,7 @@ Someone with the workspace key loses access. These entries say when the key is r
   - [ ] The two key reader test exists.
 - **Test plan:** an epoch fixture test, a reuse test, a fetch on demand test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: there is no epoch in the vault. `epoch` appears in the tree only as time values, for example `packages/core/src/focus-lock/session.ts:64`.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/key-rotation.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: there is no epoch in the vault. `epoch` appears in the tree only as time values, for example `packages/core/src/focus-lock/session.ts:64`.
 - **Arabic and RTL:** The epoch number stays in Latin digits.
 
 ### ENC-532 What rotation does not unread
@@ -94,7 +96,7 @@ Someone with the workspace key loses access. These entries say when the key is r
   - [ ] The limits repeat the point.
 - **Test plan:** an old key decrypt test, a summary count test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no rotation, so nothing states what it does not unread.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/key-rotation.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no rotation, so nothing states what it does not unread.
 - **Arabic and RTL:** The one sentence is a single Arabic sentence.
 
 ### ENC-533 Re-encrypting old content under the new epoch
@@ -124,7 +126,7 @@ Someone with the workspace key loses access. These entries say when the key is r
   - [ ] Cancel leaves a valid state.
 - **Test plan:** a resume test, a history reference test, an audit row test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no re-encryption job, and `packages/core/src/vault/` holds no batch job of any kind.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/key-rotation.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no re-encryption job, and `packages/core/src/vault/` holds no batch job of any kind.
 - **Arabic and RTL:** The progress line is Arabic with counts in Arabic digits.
 
 ### ENC-534 What a rotation costs
@@ -154,7 +156,7 @@ Someone with the workspace key loses access. These entries say when the key is r
   - [ ] The no decrypt test exists.
 - **Test plan:** a cost estimate test, a threshold warning test, a no decrypt test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: `apps/web/src/components/vault/` is not a directory.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/key-rotation.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: `apps/web/src/components/vault/` is not a directory.
 - **Arabic and RTL:** The two cost lines are Arabic with counts in Arabic digits.
 
 ### ENC-535 A rotation while a device is stale
@@ -184,7 +186,7 @@ Someone with the workspace key loses access. These entries say when the key is r
   - [ ] The no drop test exists.
 - **Test plan:** a stale write test, a job pickup test, a notice test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no epoch, so no stale-device write to repair.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/key-rotation.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no epoch, so no stale-device write to repair.
 - **Arabic and RTL:** The notice is one Arabic sentence.
 
 ### ENC-536 A rotation that fails halfway
@@ -214,7 +216,7 @@ Someone with the workspace key loses access. These entries say when the key is r
   - [ ] The settings show the epochs in use.
 - **Test plan:** a failure at each step test, a retry test, an epoch key presence test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/key-rotation.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists.
 - **Arabic and RTL:** The failure message is one Arabic sentence with a retry label.
 
 ### ENC-537 The audit trail of a rotation
@@ -244,7 +246,7 @@ Someone with the workspace key loses access. These entries say when the key is r
   - [ ] Rows are append only.
 - **Test plan:** an audit trail test across a rotation, an epoch filter test, an export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no rotation audit class exists: `packages/core/src/permissions/audit-events.ts` is absent and no `AuditEvent` type exists in apps/web/src, packages/core/src or packages/db/src. Audit rows are literal actions passed to `writeAudit`, for example `member.removed` at `packages/db/src/repos/workspace-admin.ts:456`.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/key-rotation.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no rotation audit class exists: `packages/core/src/permissions/audit-events.ts` is absent and no `AuditEvent` type exists in apps/web/src, packages/core/src or packages/db/src. Audit rows are literal actions passed to `writeAudit`, for example `member.removed` at `packages/db/src/repos/workspace-admin.ts:456`.
 - **Arabic and RTL:** The audit labels are Arabic and epoch numbers stay in Latin digits.
 
 ### ENC-538 Rotation for a workspace with several owners
@@ -274,7 +276,7 @@ Someone with the workspace key loses access. These entries say when the key is r
   - [ ] An invalidated device must re-enrol first.
 - **Test plan:** an owner matrix test, a missing recovery route test, an invalidated device test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no rotation and no multi-owner key distribution.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/key-rotation.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no rotation and no multi-owner key distribution.
 - **Arabic and RTL:** Owner names keep their own script and the device count uses Arabic digits.
 
 ### ENC-539 What a rotation cannot promise
