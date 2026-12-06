@@ -1716,7 +1716,7 @@ export function BlockEditor({
                 firstRow.current = el
                 if (adopted) refs.current[adopted.id] = el
               }}
-              aria-label="paragraph block"
+              aria-label={t('editor.block.paragraph.aria')}
               rows={1}
               defaultValue={adoptedText}
               placeholder={adopted ? undefined : t('blocks.start')}

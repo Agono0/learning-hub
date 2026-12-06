@@ -442,7 +442,7 @@ export function LinksPanel({
         {graph.nodes.length > 1 ? (
           <svg
             role="group"
-            aria-label="Pages linked to this page"
+            aria-label={t('links.localGraphAria')}
             viewBox={`0 0 ${SIZE} ${SIZE}`}
             className="mt-2 w-full max-w-xs"
           >

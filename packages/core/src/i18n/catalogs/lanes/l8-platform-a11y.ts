@@ -466,4 +466,7 @@ export const en: Record<string, string> = {
   'notes.paths.custom.empty': 'Link text cannot be empty.',
   'notes.paths.renameLabel': 'New name or path',
   'notes.paths.renameOk': 'This note would become {path}',
+  'exam.sim.loading': 'Loading exam simulator',
+  'exam.sim.remaining': 'Remaining time',
+  'exam.sim.questions': 'Exam questions',
 }
