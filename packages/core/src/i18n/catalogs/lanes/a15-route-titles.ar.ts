@@ -114,4 +114,9 @@ export const ar: Record<string, string> = {
   'route.title.share.plan.accept': 'قبول دعوة إلى خطة',
   'route.title.shared.welcome': 'مرحبًا بك في مساحة العمل',
   'route.title.skill-graph': 'مخطط المهارات',
+  'route.title.courses.feedback': 'ملاحظات الدورات',
+  'route.title.reading.inbox': 'صندوق القراءة',
+  'route.title.reading.review': 'مراجعة القراءة',
+  'route.title.settings.account-deletion': 'حذف بيانات الحساب',
+  'route.title.templates.updates': 'تحديثات القوالب',
 }

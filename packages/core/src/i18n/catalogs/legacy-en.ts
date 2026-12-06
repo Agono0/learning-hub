@@ -1344,4 +1344,6 @@ export const LEGACY_EN: Record<string, string> = {
   'editor.render.table.deleteRow': 'Delete this row',
   'editor.render.table.deleteCol': 'Delete this column',
   'editor.render.table.align': 'Change column alignment',
+  'ui.tabs.scrollStart': 'Scroll tabs to the start',
+  'ui.tabs.scrollEnd': 'Scroll tabs to the end',
 }
