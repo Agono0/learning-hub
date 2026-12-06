@@ -97,6 +97,9 @@ export default function TasksPage() {
   // calendar day, not the stored ISO string (audit #3198).
   const locale = useStoredSetting<string>('language.locale')
   const numerals = useStoredSetting<string>('language.numerals')
+  // `shortcuts.enabled`: off means the map is off, whatever the chords are (the setting the
+  // settings page writes and the designer's add-block shortcut already honours).
+  const shortcutsEnabled = useStoredSetting<boolean>('shortcuts.enabled')
   // The list reads through the offline-aware cache (ODN-008): a failed call shows the last good
   // answer with its age above the list, instead of an empty screen or a silent old list.
   const [tasksRead, setTasksRead] = useState<CachedReadState<TasksResponse> | null>(null)
@@ -365,7 +368,7 @@ export default function TasksPage() {
   useEffect(() => {
     function onKey(event: KeyboardEvent): void {
       if (openTaskId !== null) return
-      const action = taskKeyAction(event, loadShortcutOverrides())
+      const action = taskKeyAction(event, loadShortcutOverrides(), shortcutsEnabled)
       if (action === null) return
       const task = displayTasks[Math.max(0, Math.min(cursorIndex, displayTasks.length - 1))]
       if (action === 'cursor-down') {
@@ -395,7 +398,7 @@ export default function TasksPage() {
     return () => window.removeEventListener('keydown', onKey)
     // eslint supersedes: displayTasks/cursorIndex are the live inputs.
     // (react-hooks/exhaustive-deps is not a registered rule in this repo.)
-  }, [displayTasks, cursorIndex, openTaskId, completeM])
+  }, [displayTasks, cursorIndex, openTaskId, completeM, shortcutsEnabled])
 
   const { t } = useAppTranslator()
   const loading = tasksQ.isLoading || tagsQ.isLoading || projectsQ.isLoading || sectionsQ.isLoading
