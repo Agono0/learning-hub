@@ -291,7 +291,7 @@ export function scan(rootDir = root) {
 }
 
 function readBaseline() {
-  if (!existsSync(BASELINE)) return { note: NOTE, entries: [] }
+  if (!existsSync(BASELINE)) return requireBaseline(BASELINE, 'baseline')
   try {
     const parsed = JSON.parse(readFileSync(BASELINE, 'utf8'))
     return { note: parsed.note ?? NOTE, entries: Array.isArray(parsed.entries) ? parsed.entries : [] }
@@ -357,4 +357,18 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log(
     `component-mocks: ok (${findings.length} baselined finding(s), 0 new, ${files} test file(s), ${components} component file(s))`,
   )
+}
+
+/**
+ * A gate's baseline is its memory of what was already wrong. Absent, the gate would compare the
+ * tree against nothing and report no findings - "nothing is wrong" and "I have no baseline" would
+ * read the same, in the one situation where the baseline matters most. So an absent file is an
+ * error naming the file, not an empty baseline. A present file that is empty still means "no debt".
+ */
+function requireBaseline(file, what) {
+  if (!existsSync(file)) {
+    console.error(`check-component-mocks: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    process.exit(1)
+  }
+  return JSON.parse(readFileSync(file, 'utf8'))
 }

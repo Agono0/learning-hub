@@ -508,7 +508,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       `arabic baseline written: ${ids.length} findings (${byRule.untranslated} untranslated, ${byRule['literal-digit']} literal-digit) from ${comparedCount(lanes)} compared values`,
     )
   } else {
-    const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
+    const baseline = requireBaseline(BASELINE, 'baseline')
     const lanes = await loadLanes()
     const values = lanes.reduce((n, l) => n + Object.keys(l.ar).length, 0)
     if (values === 0) {
@@ -526,4 +526,18 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       `arabic: ok (${comparedCount(lanes)} values compared, ${Object.keys(baseline).length} baselined findings, none new or changed, ${stale} baseline entries no longer found)`,
     )
   }
+}
+
+/**
+ * A gate's baseline is its memory of what was already wrong. Absent, the gate would compare the
+ * tree against nothing and report no findings - "nothing is wrong" and "I have no baseline" would
+ * read the same, in the one situation where the baseline matters most. So an absent file is an
+ * error naming the file, not an empty baseline. A present file that is empty still means "no debt".
+ */
+function requireBaseline(file, what) {
+  if (!existsSync(file)) {
+    console.error(`check-arabic-quality: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    process.exit(1)
+  }
+  return JSON.parse(readFileSync(file, 'utf8'))
 }
