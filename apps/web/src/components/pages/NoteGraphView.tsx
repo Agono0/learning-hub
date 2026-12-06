@@ -107,6 +107,9 @@ export function NoteGraphView() {
   }, [])
 
   useEffect(() => {
+    // Bumped by the retry control: the read runs again on the same workspace and nothing else
+    // changes, so the counter is read here rather than listed as a dependency nothing uses.
+    void attempt
     let live = true
     setFailed(false)
     resolveWorkspaceId(pagesRequest, window.localStorage.getItem(WORKSPACE_KEY))

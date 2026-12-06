@@ -147,7 +147,16 @@ export function TemplateUpdatesSection({
   const runCheck = useCallback(
     (install: StoredInstall, trigger: CheckTrigger) => {
       const state = readCheck(install.id) ?? EMPTY_CHECK_STATE
-      if (!shouldCheck(state, trigger, { now: now(), ...connection }).check) return
+      // The two fields are read one by one, so the dependency list below names exactly what this
+      // callback captures: spreading `connection` captured the object and made the list a guess.
+      if (
+        !shouldCheck(state, trigger, {
+          now: now(),
+          metered: connection.metered,
+          saveData: connection.saveData,
+        }).check
+      )
+        return
       const answer = checkAnswer(install, releases[install.install.templateId] ?? [])
       let next = recordCheck(
         state,
@@ -241,22 +250,23 @@ export function TemplateUpdatesSection({
     }
   }
 
-  const rows = useMemo(
-    () =>
-      installs.map((install) => {
-        const list = releases[install.install.templateId] ?? []
-        const release = newestRelease(install, list)
-        const pin = readPin(install.id)
-        const pending = release ? pendingUpdate(install.install, release as PendingRelease) : null
-        return {
-          install,
-          release,
-          pending,
-          pinned: pin !== null && pin.version === install.install.version,
-        }
-      }),
-    [installs, releases, tick],
-  )
+  const rows = useMemo(() => {
+    // `readPin` reads storage, which a memo cannot see, so a rollback bumps `tick` to rebuild
+    // these rows. The counter is read here rather than listed as a dependency nothing uses.
+    void tick
+    return installs.map((install) => {
+      const list = releases[install.install.templateId] ?? []
+      const release = newestRelease(install, list)
+      const pin = readPin(install.id)
+      const pending = release ? pendingUpdate(install.install, release as PendingRelease) : null
+      return {
+        install,
+        release,
+        pending,
+        pinned: pin !== null && pin.version === install.install.version,
+      }
+    })
+  }, [installs, releases, tick])
 
   const waiting = rows.filter((r) => r.pending && !r.pinned).length
   // A pinned copy has a newer release it was deliberately held back from: "up to date" would be
