@@ -193,4 +193,17 @@ export const ar: Record<string, string> = {
   's4l.tasks-detail.projectMissing': 'لم يُعثر على المشروع، فقد يكون حُذف.',
   's4l.tasks-detail.backTags': 'العودة إلى الوسوم',
   's4l.tasks-detail.backProjects': 'العودة إلى المشاريع',
+  's4l.tasks-detail.cancel': 'إلغاء',
+  's4l.tasks-detail.projectDeleteTitle': 'حذف هذا المشروع؟',
+  's4l.tasks-detail.projectDeleteBody':
+    'سيُزال المشروع وتنتقل مهامه البالغ عددها {n} إلى صندوق الوارد، ويبقى سجل الوقت والتاريخ. لا يمكن التراجع عن ذلك.',
+  's4l.tasks-detail.tagDeleteTitle': 'حذف هذا الوسم؟',
+  's4l.tasks-detail.tagDeleteBody':
+    'سيُزال الوسم من مهامه البالغ عددها {n}. لن تُحذف المهام نفسها. لا يمكن التراجع عن ذلك.',
+  's4l.tasks-detail.projectEmptyLead': 'لا مهام في هذا المشروع بعد. أضفها من',
+  's4l.tasks-detail.projectEmptyTail': 'باستخدام',
+  's4l.tasks-detail.saved': 'تم الحفظ.',
+  's4l.tasks-detail.duplicated': 'نُسخ المشروع مع مهامه المفتوحة.',
+  's4l.tasks-detail.archived': 'تمت أرشفة المشروع.',
+  's4l.tasks-detail.restored': 'تمت استعادة المشروع.',
 }
