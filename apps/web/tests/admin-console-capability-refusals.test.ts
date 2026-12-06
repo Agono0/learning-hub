@@ -413,6 +413,14 @@ const DRIVEN: Row[] = [
     },
     untouched: () => workspaceName(),
   },
+  {
+    id: 'admin/flags',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/flags/route')
+      return m.GET(req(c, `/api/admin/flags?workspaceId=${c.workspaceId}`))
+    },
+  },
 ]
 
 /**
@@ -423,8 +431,6 @@ const DRIVEN: Row[] = [
 const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/audit/export': 'gate in review: #4941 / PR #4943 — add the row when it lands',
   'admin/audit/filters': 'gate in review: #4944 / PR #4945 — add the row when it lands',
-  'admin/flags':
-    'driven and open: a page:read key reads the flag list (#4977) — add the row when that is fixed',
   'admin/invite-mail': 'covered by admin-member-invite-capability.test.ts',
   'admin/invite-mail/events':
     'not principal-authenticated: shared-secret header, 503 when unset and 401 when wrong (driven, held in #4829)',
