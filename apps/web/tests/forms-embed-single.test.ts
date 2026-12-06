@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ownerHeaders, ownerActorId } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 const en = createTranslator('en').t
 
@@ -57,6 +58,9 @@ let emailField = ''
 let conditionalField = ''
 
 beforeAll(async () => {
+  // The route checks the caller's seat in the form's workspace, and an id with no row behind it
+  // answers the same 404 a missing form gets, so the id this file names is seated first.
+  seatWorkspace('ws-eq')
   h = {
     forms: await import('@/server/handlers/forms/route'),
     form: await import('@/server/handlers/forms/[id]/route'),
