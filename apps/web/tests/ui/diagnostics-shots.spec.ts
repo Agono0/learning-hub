@@ -119,7 +119,7 @@ for (const look of LOOKS) {
         page.getByRole('link', { name: new RegExp(words.capacity) }).first(),
       ).toHaveAttribute('href', '/diagnostics/capacity')
       // The cards carry the measurement, so the page is not blank while a reader waits.
-      await expect(page.getByText('1104', { exact: false }).first()).toBeVisible()
+      await expect(page.getByText(String(COUNTS.dangling), { exact: false }).first()).toBeVisible()
 
       await applyLook(page, look)
       expect(await fitsViewport(page)).toBe(true)
