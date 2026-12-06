@@ -199,6 +199,7 @@ import { en as en_l5v_vault_erase } from './l5v-vault-erase'
 import { en as en_l6_capture_triage_S6 } from './l6-capture-triage-S6'
 import { en as en_l6_ink_S6_H } from './l6-ink-S6-H'
 import { en as en_l6_ink_pen_S6_W } from './l6-ink-pen-S6-W'
+import { en as en_l18_reading_inbox } from './l18-reading-inbox'
 import { en as en_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q'
 import { en as en_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T'
 import { en as en_l6_learning_capture } from './l6-learning-capture'
@@ -502,6 +503,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l6_capture_triage_S6,
   en_l6_ink_S6_H,
   en_l6_ink_pen_S6_W,
+  en_l18_reading_inbox,
   en_l6_ink_zones_S6_Q,
   en_l6_ink_zones_S6_T,
   en_l6_learning_capture,
