@@ -123,6 +123,7 @@ export const MEMBERS = [
   'test:conflict-markers',
   'test:shot-manifest',
   'check:copy-literals',
+  'check:source-literals',
   'check:deps',
   'check:hub-registry',
   'check:motion',
