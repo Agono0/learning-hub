@@ -76,6 +76,7 @@ export function AudioCommuteStudio({
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isRevealed, setIsRevealed] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
+  const playingRef = useRef(false)
   const [speechRate, setSpeechRate] = useState<number>(1.0)
   const [isListening, setIsListening] = useState(false)
   const [transcript, setTranscript] = useState('')
@@ -210,7 +211,12 @@ export function AudioCommuteStudio({
     setIsRevealed(true)
     void hapticLight()
     if (currentCard) {
-      if (shouldSpeak('back', cardAudio)) speakText(currentCard.back)
+      if (shouldSpeak('back', cardAudio)) {
+        stopListening()
+        speakText(currentCard.back, () => {
+          if (playingRef.current) startListening()
+        })
+      }
 
       // Calculate approximate similarity between spoken answer and target back
       if (transcript) {
@@ -250,9 +256,15 @@ export function AudioCommuteStudio({
       const nextCard = cards[currentIndex + 1]
       if (nextCard && isPlaying && shouldSpeak('front', cardAudio)) {
         if (nextCueTimer.current) clearTimeout(nextCueTimer.current)
-        nextCueTimer.current = setTimeout(() => speakText(nextCard.front), 300)
+        nextCueTimer.current = setTimeout(() => {
+          stopListening()
+          speakText(nextCard.front, () => {
+            if (playingRef.current) startListening()
+          })
+        }, 300)
       }
     } else {
+      playingRef.current = false
       setIsPlaying(false)
       stopListening()
       onSessionFinish?.()
@@ -261,15 +273,19 @@ export function AudioCommuteStudio({
 
   const togglePlaySession = () => {
     if (isPlaying) {
+      playingRef.current = false
       setIsPlaying(false)
       if (nextCueTimer.current) clearTimeout(nextCueTimer.current)
       if (synthRef.current) synthRef.current.cancel()
       stopListening()
     } else {
+      playingRef.current = true
       setIsPlaying(true)
-      startListening()
       if (currentCard && shouldSpeak('front', cardAudio)) {
-        speakText(currentCard.front)
+        stopListening()
+        speakText(currentCard.front, startListening)
+      } else {
+        startListening()
       }
     }
   }
