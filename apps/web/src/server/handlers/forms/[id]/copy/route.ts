@@ -3,14 +3,14 @@
  * conditions and settings duplicate; published links and drafts never
  * carry over.
  */
-import { copyForm, getForm } from '@learning-hub/db/repos/forms'
+import { copyForm } from '@learning-hub/db/repos/forms'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { formParams, notFound } from '../../guard'
+import {} from '@/lib/auth'
+import { formInScope, notFound } from '../../guard'
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.create' })
-  const { id } = formParams(req)
-  if (!getForm(id)) return notFound()
+  const form = formInScope(req, 'content.create')
+  if (!form) return notFound()
+  const id = form.id
   return Response.json(copyForm(id), { status: 201 })
 })

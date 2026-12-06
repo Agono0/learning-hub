@@ -7,17 +7,12 @@
  * multi-value separator). The optional `status` filter is honored and named
  * in both the header comment and the filename (rule 5).
  */
-import { z } from 'zod'
-import {
-  countSubmissions,
-  getForm,
-  listFormFields,
-  listSubmissions,
-} from '@learning-hub/db/repos/forms'
-import { responsesToCsv, type ExportRow } from '@learning-hub/core/forms'
-import { readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { formParams, notFound } from '../../guard'
+import {z} from 'zod'
+import {countSubmissions, listFormFields, listSubmissions} from '@learning-hub/db/repos/forms'
+import {responsesToCsv, type ExportRow} from '@learning-hub/core/forms'
+import {readQuery, withRoute} from '@/lib/api'
+import {} from '@/lib/auth'
+import {formInScope, notFound} from '../../guard'
 
 /** Hard cap so a huge form cannot exhaust memory in one request. */
 const MAX_EXPORT_ROWS = 10000
@@ -28,10 +23,9 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  const { id } = formParams(req)
-  const form = getForm(id)
+  const form = formInScope(req, 'content.read')
   if (!form) return notFound()
+  const id = form.id
   const { status, includeVersion } = readQuery(req, querySchema)
   const rows: ExportRow[] = []
   let cursor: string | undefined

@@ -14,8 +14,7 @@ import {
 } from '@learning-hub/core/forms'
 import type { PropertyType } from '@learning-hub/core/databases/types'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { formParams, guardFormError, notFound, segmentAfter } from '../../../guard'
+import { formInScope, guardFormError, notFound, segmentAfter } from '../../../guard'
 
 const patchSchema = z
   .object({
@@ -28,10 +27,11 @@ const patchSchema = z
   .strict()
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
-  const { id } = formParams(req)
+  const form = formInScope(req, 'content.edit')
+  if (!form) return notFound()
+  const id = form.id
   const field = getFormField(segmentAfter(req, 'fields'))
-  if (!field || field.formId !== id) return notFound()
+  if (!field || field.formId !== form.id) return notFound()
   const body = await readJson(req, patchSchema)
   return guardFormError(() => {
     if (Object.keys(body).length === 0)

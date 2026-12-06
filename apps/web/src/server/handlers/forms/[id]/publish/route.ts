@@ -5,7 +5,7 @@
  * (FFM-008 rule 2) and returns the public link.
  */
 import {
-  getForm,
+  getFormInWorkspace,
   listFormFields,
   publishFormVersion,
   updateForm,
@@ -14,25 +14,20 @@ import { fieldHealth, isPubliclyVisible } from '@learning-hub/core/forms'
 import type { FormField } from '@learning-hub/core/forms'
 import { z } from 'zod'
 import { readJson, withRoute } from '@/lib/api'
-import { assertClaim, requireKeyHolds, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { assertClaim, requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { guardHostedWrite, publishedPageLevel, recordPublishedPageLevel } from '@/server/plan-guard'
-import { formParams, notFound } from '../../guard'
+import { formScopeFor, notFound } from '../../guard'
 
 const bodySchema = z.object({ actorId: z.string().trim().min(1).max(200) })
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   requireKeyHolds(principal, 'content.edit')
-  const { id } = formParams(req)
-  const form = getForm(id)
-  if (!form) return notFound()
   // A form id is an id-addressed resource, so a caller with no seat in its workspace gets the same
   // answer as one naming a form that does not exist.
-  try {
-    requireWorkspaceMember(principal, form.workspaceId)
-  } catch {
-    return notFound()
-  }
+  const form = formScopeFor(principal, req)?.form ?? null
+  if (!form) return notFound()
+  const id = form.id
   const { actorId } = await readJson(req, bodySchema)
   assertClaim(principal, actorId)
   const fields = listFormFields(id)
@@ -63,6 +58,6 @@ export const POST = withRoute(async (req: Request) => {
   publishFormVersion(id, actorId)
   if (form.state !== 'published') updateForm(id, { state: 'published', closedReason: null })
   recordPublishedPageLevel(form.workspaceId, Date.now())
-  const updated = getForm(id)!
+  const updated = getFormInWorkspace(id, form.workspaceId)!
   return Response.json({ publicId: updated.publicId, state: updated.state })
 })

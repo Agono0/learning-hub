@@ -6,26 +6,12 @@
  * /api/forms/:id — deletes the view only; the confirmation says no rows are
  * deleted (FFM-001 rule 7).
  */
-import { z } from 'zod'
-import {
-  deleteForm,
-  getForm,
-  listFormFields,
-  setOneResponsePer,
-  updateForm,
-} from '@learning-hub/db/repos/forms'
-import {
-  assertFormTransition,
-  assertSafeRedirectUrl,
-  assertWindowOrder,
-  DAILY_UPLOAD_CAP_BYTES,
-  FormError,
-  openingInstantFrom,
-  reopenSettings,
-} from '@learning-hub/core/forms'
-import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { formParams, guardFormError, notFound } from '../guard'
+import {z} from 'zod'
+import {deleteForm, getFormInWorkspace, listFormFields, setOneResponsePer, updateForm} from '@learning-hub/db/repos/forms'
+import {assertFormTransition, assertSafeRedirectUrl, assertWindowOrder, DAILY_UPLOAD_CAP_BYTES, FormError, openingInstantFrom, reopenSettings} from '@learning-hub/core/forms'
+import {readJson, withRoute} from '@/lib/api'
+import {} from '@/lib/auth'
+import {formInScope, guardFormError, notFound} from '../guard'
 
 const patchSchema = z.object({
   title: z.string().trim().min(1).max(300).optional(),
@@ -71,18 +57,16 @@ const uploadsSettingSchema = z
   .nullable()
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  const { id } = formParams(req)
-  const form = getForm(id)
+  const form = formInScope(req, 'content.read')
   if (!form) return notFound()
+  const id = form.id
   return Response.json({ form, fields: listFormFields(id) })
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
-  const { id } = formParams(req)
-  const form = getForm(id)
+  const form = formInScope(req, 'content.edit')
   if (!form) return notFound()
+  const id = form.id
   const body = await readJson(req, patchSchema)
   return guardFormError(() => {
     if (body.settings?.redirectUrl) assertSafeRedirectUrl(String(body.settings.redirectUrl))
@@ -140,14 +124,14 @@ export const PATCH = withRoute(async (req: Request) => {
       patch.closesAt !== undefined ? patch.closesAt : form.closesAt,
     )
     updateForm(id, patch)
-    return Response.json(getForm(id))
+    return Response.json(getFormInWorkspace(id, form.workspaceId))
   })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.delete' })
-  const { id } = formParams(req)
-  if (!getForm(id)) return notFound()
+  const form = formInScope(req, 'content.delete')
+  if (!form) return notFound()
+  const id = form.id
   deleteForm(id)
   return Response.json({ deleted: true, rowsDeleted: 0 })
 })

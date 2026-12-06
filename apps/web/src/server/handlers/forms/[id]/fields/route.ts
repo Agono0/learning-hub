@@ -4,23 +4,13 @@
  * plus the builder limits (FFM-009 rule 2: the limit is named). DELETE
  * removes one field by id.
  */
-import { z } from 'zod'
-import {
-  addFormField,
-  deleteFormField,
-  getForm,
-  listFormFields,
-} from '@learning-hub/db/repos/forms'
-import {
-  assertValidCondition,
-  assertValidField,
-  limitReached,
-  FORM_LIMITS,
-} from '@learning-hub/core/forms'
-import { readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import {z} from 'zod'
+import {addFormField, deleteFormField, getFormField, listFormFields} from '@learning-hub/db/repos/forms'
+import {assertValidCondition, assertValidField, limitReached, FORM_LIMITS} from '@learning-hub/core/forms'
+import {readJson, readQuery, withRoute} from '@/lib/api'
+import {} from '@/lib/auth'
 import type { PropertyType } from '@learning-hub/core/databases/types'
-import { formParams, guardFormError, notFound } from '../../guard'
+import {formInScope, guardFormError, notFound} from '../../guard'
 
 const addSchema = z.object({
   propertyId: z.string().trim().min(1).max(100),
@@ -35,10 +25,9 @@ const addSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
-  const { id } = formParams(req)
-  const form = getForm(id)
+  const form = formInScope(req, 'content.edit')
   if (!form) return notFound()
+  const id = form.id
   const body = await readJson(req, addSchema)
   return guardFormError(() => {
     const fields = listFormFields(id)
@@ -77,10 +66,13 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.delete' })
-  const { id } = formParams(req)
-  if (!getForm(id)) return notFound()
+  const form = formInScope(req, 'content.delete')
+  if (!form) return notFound()
   const { fieldId } = readQuery(req, z.object({ fieldId: z.string().trim().min(1).max(100) }))
+  // The field id travels in the query and the repo takes it alone, so it is proved to belong to the
+  // form the request named before the delete runs.
+  const field = getFormField(fieldId)
+  if (!field || field.formId !== form.id) return notFound()
   deleteFormField(fieldId)
   return Response.json({ deleted: true })
 })

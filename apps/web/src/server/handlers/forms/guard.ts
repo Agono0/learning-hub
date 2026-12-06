@@ -3,6 +3,10 @@
  * the 404 response every unknown id gets, and FormError → 400 mapping so a
  * core rule refusal reaches the client as a field-level error, never a 500.
  */
+import { getForm, getFormInWorkspace, type FormRow } from '@learning-hub/db/repos/forms'
+import type { Principal } from '@learning-hub/core/auth/index'
+import { ApiError } from '@/lib/api'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { safeMessage } from '../errors'
 import { clientAddress } from '../../public-limits'
 import { createRateTracker, FormError, hashClient } from '@learning-hub/core/forms'
@@ -22,6 +26,60 @@ export function formParams(req: Request): { id: string } {
   // /api/forms/:id/... — the id is always the segment after "forms".
   const id = segments[segments.indexOf('forms') + 1]
   return { id: decodeURIComponent(id ?? '') }
+}
+
+/**
+ * The form a request names, and proof the caller may act on it.
+ *
+ * A form row carries the workspace it belongs to (`forms.workspaceId`) and the account that owns it
+ * (`forms.ownerId`). Every route in this family loaded the row by id alone, so the workspace a
+ * request named was parsed and dropped and the caller's seat in the row's own workspace was never
+ * asked for. `need` is the capability the route requires, exactly the one it passed to
+ * `requirePrincipal` before; this adds the row to that check rather than replacing it.
+ *
+ * Two things are checked:
+ *
+ * - the row, loaded in the workspace the request names when it names one. A request naming
+ *   workspace B while carrying a form from workspace A is answered as a form that does not exist,
+ *   which is the answer an unknown id already gets (FRS-001 rule 9).
+ * - the caller's seat in the row's own workspace. A session is not pinned to a workspace, so the
+ *   seat is the check; a key is pinned, and `requireWorkspaceMember` refuses one pointed at another
+ *   workspace. A caller with no seat gets the same not-found answer, so a refusal never confirms
+ *   that the form exists.
+ *
+ * The public submission routes do not call this: they reach a form through a submission token,
+ * which is the evidence, and they name no workspace.
+ */
+export function formScope(
+  req: Request,
+  need?: string,
+): { principal: Principal; form: FormRow } | null {
+  const principal = requirePrincipal(req, need === undefined ? {} : { capability: need })
+  return formScopeFor(principal, req)
+}
+
+/** The same check for a route that has already resolved its principal. */
+export function formScopeFor(
+  principal: Principal,
+  req: Request,
+): { principal: Principal; form: FormRow } | null {
+  const named = new URL(req.url).searchParams.get('workspaceId')?.trim() ?? null
+  if (named !== null && (named.length === 0 || named.length > 200))
+    throw new ApiError(400, 'A valid workspaceId is required')
+  const { id } = formParams(req)
+  const form = named === null ? getForm(id) : getFormInWorkspace(id, named)
+  if (!form) return null
+  try {
+    requireWorkspaceMember(principal, form.workspaceId)
+  } catch {
+    return null
+  }
+  return { principal, form }
+}
+
+/** The form alone, for the routes that need nothing else. */
+export function formInScope(req: Request, need?: string): FormRow | null {
+  return formScope(req, need)?.form ?? null
 }
 
 /** Path helper for the public /api/f/:publicId routes. */
