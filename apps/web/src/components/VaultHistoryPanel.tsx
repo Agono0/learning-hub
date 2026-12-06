@@ -139,7 +139,7 @@ export function VaultHistoryPanel({
               <span className="flex items-center gap-2">
                 <span className="font-mono text-xs">v{entry.version}</span>
                 <span className="text-xs">{author.key ? t(author.key) : author.name}</span>
-                <span className="text-xs text-muted-foreground">
+                <span className="text-xs text-tertiary">
                   {formatSavedAt(entry.savedAt)}
                 </span>
                 <Badge>{t(BAND_KEY[entry.sizeBand])}</Badge>
@@ -173,7 +173,7 @@ export function VaultHistoryPanel({
               : t(restorePlan.key)}
           </p>
           {restorePlan.allowed ? (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-tertiary">
               {t('vaultitems.history.count', { n: restorePlan.differenceCount })}
             </p>
           ) : null}
@@ -197,7 +197,7 @@ export function VaultHistoryPanel({
 
       {comparison ? (
         <section className="flex flex-col gap-2" aria-label={t('vaultitems.compare.title')}>
-          <p className="text-xs text-muted-foreground">{t(comparisonWarning().key)}</p>
+          <p className="text-xs text-tertiary">{t(comparisonWarning().key)}</p>
           {!availability.compares ? (
             <Callout>{t('vaultitems.compare.unavailable')}</Callout>
           ) : guard?.needsConfirm && !showLargeDiff ? (
@@ -256,7 +256,7 @@ export function VaultHistoryPanel({
               </div>
             </>
           ) : null}
-          <ul className="text-xs text-muted-foreground">
+          <ul className="text-xs text-tertiary">
             {comparisonLimits().map((key) => (
               <li key={key}>{t(key)}</li>
             ))}
@@ -264,7 +264,7 @@ export function VaultHistoryPanel({
         </section>
       ) : null}
 
-      <ul className="text-xs text-muted-foreground">
+      <ul className="text-xs text-tertiary">
         {historyLimits().map((key) => (
           <li key={key}>{t(key)}</li>
         ))}

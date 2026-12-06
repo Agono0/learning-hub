@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l3p-page-designer-blocks": {
+    "designer.blocks.cancel": "Cancel",
     "designer.blocks.deleteShort": "Delete",
     "designer.cover.address": "Picture address for the cover",
     "designer.find.open": "Find in page",
