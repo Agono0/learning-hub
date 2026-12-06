@@ -142,7 +142,7 @@ export function CheckResult({
         </p>
       ) : null}
       {check.state === 'expired' && check.expiresAt ? (
-        <p>{t.t('l9.cert.expiredOn', { date: day(check.expiresAt, locale) })}</p>
+        <p>{t.t('l9.cert.expiredOn', { date: day(check.expiresAt, t.locale) })}</p>
       ) : null}
       {check.holderName ? <p dir="auto">{check.holderName}</p> : null}
       {check.legacy ? <p className="text-xs text-faint">{t.t('l9.cert.check.legacy')}</p> : null}
