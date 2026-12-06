@@ -8,9 +8,9 @@
  * counted as work. After an apply the undo stays on screen until it is used or the server refuses it.
  */
 import { nextOffset, previousOffset } from './pager'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
+import { ChevronDown, Plus } from 'lucide-react'
 import { CONFIRM_WORDS, type CardBulkAction } from '@learning-hub/core/browser/index'
 import {
   MAX_SELECTED_ROWS,
@@ -147,6 +147,10 @@ export function CardBrowser() {
   const [fingerprint, setFingerprint] = useState<string | null>(null)
   const [undo, setUndo] = useState<BulkUndo | null>(null)
   const [notice, setNotice] = useState<{ tone: 'ok' | 'warn'; text: string } | null>(null)
+  // The pinned bar shows Suspend, Delete and one disclosure; the other five actions are behind it.
+  // Open, it is the bar this page used to show always, at 322px of a 900px viewport.
+  const [moreOpen, setMoreOpen] = useState(false)
+  const moreId = useId()
   // Adding a card: the sheet's own fields, kept out of the filter state so opening the form never
   // changes what the list is showing.
   const [adding, setAdding] = useState(false)
@@ -239,6 +243,7 @@ export function CardBrowser() {
       setUndo(result.undo)
       setNotice({ tone: 'ok', text: t('cards.browser.applied', { n: result.applied }) })
       setSelection({ ids: [], anchor: null })
+      setMoreOpen(false)
       void queryClient.invalidateQueries({ queryKey: ['cards-browser'] })
     },
     onError: () => setNotice({ tone: 'warn', text: t('cards.browser.actionFailed') }),
@@ -337,6 +342,67 @@ export function CardBrowser() {
     )
   }
 
+  /**
+   * The pinned bar's own controls, on a selection. Suspend and Delete are the two a person reaches
+   * for; Unsuspend, Bury, Move, Add tag and Remove tag are behind one disclosure. All seven actions
+   * and three pickers were always open, which made the bar 322px tall at 390 - a third of the
+   * viewport - and it covered the rows it was acting on. The actions are the same and each still
+   * opens its own count-first preview; the disclosure only decides what is on screen.
+   */
+  function selectionActions() {
+    return (
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button className="btn" onClick={() => choose({ action: 'suspend' })}>
+            {t('cards.browser.action.suspend')}
+          </button>
+          <button className="btn" onClick={() => choose({ action: 'delete' })}>
+            {t('cards.browser.action.delete')}
+          </button>
+          <button
+            className="btn-ghost"
+            aria-expanded={moreOpen}
+            aria-controls={moreId}
+            onClick={() => setMoreOpen((open) => !open)}
+          >
+            {t('cards.browser.moreActions')}
+            <ChevronDown
+              className={`size-4 ${moreOpen ? 'rotate-180' : ''}`}
+              aria-hidden
+            />
+          </button>
+        </div>
+        {moreOpen && (
+          <fieldset
+            id={moreId}
+            className="m-0 flex flex-wrap items-center gap-2 border-0 p-0"
+          >
+            <button className="btn" onClick={() => choose({ action: 'unsuspend' })}>
+              {t('cards.browser.action.unsuspend')}
+            </button>
+            <BuryControl
+              label={t('cards.browser.action.bury')}
+              onPick={(until) => choose({ action: 'bury', until })}
+            />
+            <MoveControl
+              label={t('cards.browser.action.move-deck')}
+              decks={decks.data?.decks ?? []}
+              onPick={(target) => choose({ action: 'move-deck', deckId: target })}
+            />
+            <TagControl
+              label={t('cards.browser.action.add-tags')}
+              onPick={(value) => choose({ action: 'add-tags', tag: value })}
+            />
+            <TagControl
+              label={t('cards.browser.action.remove-tags')}
+              onPick={(value) => choose({ action: 'remove-tags', tag: value })}
+            />
+          </fieldset>
+        )}
+      </div>
+    )
+  }
+
   /** Select every row on this page. Named for what it does: it is not "all matching". */
   function selectPage() {
     try {
@@ -404,7 +470,10 @@ export function CardBrowser() {
                   })}
             </p>
             {selectedNames.length > 1 && (
-              <p className="truncate" title={selectedNames.join(' · ')}>
+              // Two lines, not one clipped one: at 390 a single line showed "Selected: What does the
+              // mitochondrio…" on a two-card delete, so the second card's name never appeared on an
+              // action that cannot be undone.
+              <p className="line-clamp-2" title={selectedNames.join(' · ')}>
                 {t('cards.browser.preview.names', { names: nameList(selectedNames) })}
               </p>
             )}
@@ -651,15 +720,28 @@ export function CardBrowser() {
                     bar that floats. */}
                 <button
                   className="btn-ghost shrink-0"
-                  onClick={() => setSelection({ ids: [], anchor: null })}
+                  onClick={() => {
+                    setSelection({ ids: [], anchor: null })
+                    setMoreOpen(false)
+                  }}
                 >
                   {t('cards.browser.clearSelection')}
                 </button>
               </div>
-              {draft ? previewPanel() : bulkActions(false)}
+              {draft ? previewPanel() : selectionActions()}
             </section>
           </MotionSurface>
         </div>
+      )}
+
+      {notice && (
+        <Callout tone={notice.tone === 'ok' ? 'info' : 'danger'} title={notice.text}>
+          {undo && (
+            <button className="btn" onClick={() => undoMutation.mutate(undo)}>
+              {t('cards.browser.undo')}
+            </button>
+          )}
+        </Callout>
       )}
 
       {/* At phone width the row stacks instead of a table that scrolls sideways inside its own
@@ -723,7 +805,15 @@ export function CardBrowser() {
                     key={row.id}
                     role="row"
                     data-suspended={row.suspended ? 'true' : 'false'}
-                    className={`border-t border-neutral-200/60 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:items-start max-sm:gap-x-3 max-sm:gap-y-1 max-sm:py-3 dark:border-neutral-800 ${checked ? 'bg-indigo-600/5' : ''}`}
+                    // The box is the state, the row is the target. At 390 the box is 16px and the
+                    // right half of every row is empty space, so most of the row looked tappable and
+                    // did nothing. A click on the box itself still goes through its own onChange; a
+                    // click on anything interactive inside the row is left alone.
+                    onClick={(event) => {
+                      if ((event.target as HTMLElement).closest('input, button, a, label')) return
+                      toggle(String(row.id), event.shiftKey)
+                    }}
+                    className={`cursor-pointer border-t border-neutral-200/60 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:items-start max-sm:gap-x-3 max-sm:gap-y-1 max-sm:py-3 dark:border-neutral-800 ${checked ? 'bg-indigo-600/5' : ''}`}
                   >
                     <td role="cell" className="max-sm:pt-1">
                       <input
@@ -762,8 +852,12 @@ export function CardBrowser() {
                     </td>
                     <td
                       role="cell"
-                      data-label={t('cards.browser.column.tags')}
-                      className={`${STACK_CELL} max-w-[20ch] truncate max-sm:max-w-none max-sm:whitespace-normal`}
+                      // No tags, no label: the stacked row was printing "Tags" over an empty line
+                      // for every untagged card, which is a column name with nothing under it.
+                      data-label={
+                        (row.tags ?? []).length > 0 ? t('cards.browser.column.tags') : undefined
+                      }
+                      className={`${STACK_CELL} max-w-[20ch] truncate max-sm:max-w-none max-sm:whitespace-normal ${(row.tags ?? []).length === 0 ? 'max-sm:hidden' : ''}`}
                     >
                       {(row.tags ?? []).join(', ')}
                     </td>
@@ -795,16 +889,6 @@ export function CardBrowser() {
           {bulkActions(false)}
           {previewPanel()}
         </section>
-      )}
-
-      {notice && (
-        <Callout tone={notice.tone === 'ok' ? 'info' : 'danger'} title={notice.text}>
-          {undo && (
-            <button className="btn" onClick={() => undoMutation.mutate(undo)}>
-              {t('cards.browser.undo')}
-            </button>
-          )}
-        </Callout>
       )}
 
       <div className="flex gap-2">
