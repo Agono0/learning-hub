@@ -194,9 +194,17 @@ test('surface manifest invariants run as a required repository check', () => {
     'node scripts/web-vitest.mjs tests/surface-lane-manifests.test.ts',
   )
   assert.equal(MEMBERS.filter((name) => name === 'check:surface-lane-manifests').length, 1)
+  // The three surface entries run in this order: the catalog subset check, the generator's own
+  // --check, then the vitest assertion over the lane manifests. 427dbf14d inserted
+  // check:surface-manifests between the first two, so the pair this used to assert was an accident
+  // of that ordering rather than a rule; the order is what matters.
+  assert.equal(
+    MEMBERS.indexOf('check:surface-manifests'),
+    MEMBERS.indexOf('check:surface-catalogs') + 1,
+  )
   assert.equal(
     MEMBERS.indexOf('check:surface-lane-manifests'),
-    MEMBERS.indexOf('check:surface-catalogs') + 1,
+    MEMBERS.indexOf('check:surface-manifests') + 1,
   )
   assert.ok(!NOT_IN_RUNNER['check:surface-lane-manifests'])
 })
