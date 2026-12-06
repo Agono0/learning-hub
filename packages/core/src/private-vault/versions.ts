@@ -308,11 +308,25 @@ export function saveOrder(): {
   return { steps: ['version', 'pointer'], crashLeaves: 'old-current', leavesDanglingPointer: false }
 }
 
-/** ENC-381 rule 1 and ENC-1079 rule 1: the cap is a count, clamped to the range the rules allow. */
+/**
+ * Why a count was not the one that was asked for. `null` means the count was taken as it came, so a
+ * surface has nothing to explain; `'out-of-range'` means the number was outside the range and the
+ * count in force is the nearest edge of it, which the surface states with the copy the key names.
+ */
+export type VersionLimitRefusal = 'out-of-range'
+
+/**
+ * ENC-381 rule 1 and ENC-1079 rule 1: the cap is a count, clamped to the range the rules allow.
+ *
+ * A refusal is named as well as clamped, because a person who typed 500 and silently got 200 was
+ * never told why. `refusal` is what a surface switches on; `key` and `params` are the sentence it
+ * shows, and they are only a refusal's sentence when `refusal` is not null.
+ */
 export function normalizeVersionLimit(value: unknown): {
   limit: number
   defaulted: boolean
   clamped: boolean
+  refusal: VersionLimitRefusal | null
   key: 'vaultitems.history.limit' | 'vaultitems.history.limitRange'
   /** The range the copy names, from the same constants the clamp uses. */
   params: { min: number; max: number }
@@ -322,6 +336,7 @@ export function normalizeVersionLimit(value: unknown): {
       limit: MAX_VERSIONS_PER_ITEM,
       defaulted: true,
       clamped: false,
+      refusal: null,
       key: 'vaultitems.history.limit',
       params: { min: MIN_VERSIONS_PER_ITEM, max: MAX_VERSIONS_PER_ITEM },
     }
@@ -331,6 +346,7 @@ export function normalizeVersionLimit(value: unknown): {
       limit: Math.min(MAX_VERSIONS_PER_ITEM, Math.max(MIN_VERSIONS_PER_ITEM, value)),
       defaulted: false,
       clamped: true,
+      refusal: 'out-of-range',
       key: 'vaultitems.history.limitRange',
       params: { min: MIN_VERSIONS_PER_ITEM, max: MAX_VERSIONS_PER_ITEM },
     }
@@ -339,6 +355,7 @@ export function normalizeVersionLimit(value: unknown): {
     limit: value,
     defaulted: false,
     clamped: false,
+    refusal: null,
     key: 'vaultitems.history.limit',
     params: { min: MIN_VERSIONS_PER_ITEM, max: MAX_VERSIONS_PER_ITEM },
   }
@@ -417,10 +434,22 @@ export function applyLoweredLimit(input: { versions: readonly VersionRecord[]; l
   return { dropped: [], kept: input.versions.length, appliesTo: 'new-versions' }
 }
 
+/**
+ * Why a pin did not happen. `null` on a pin that happened; `'pin-limit'` when the item already holds
+ * the most pins one person may hold, which is the case the copy names a number for; `'missing'` when
+ * the version is not in the list the caller showed, which is not a limit and must not be explained as
+ * one.
+ */
+export type PinRefusal = 'pin-limit' | 'missing'
+
 /** ENC-381 rule 5: pinning is refused past the limit, and a pinned version is never dropped. */
 export function pinVersion(input: { versions: readonly VersionRecord[]; version: number }): {
   pinned: boolean
-  key: 'vaultitems.history.pinned' | 'vaultitems.history.pinLimit'
+  refusal: PinRefusal | null
+  key:
+    | 'vaultitems.history.pinned'
+    | 'vaultitems.history.pinLimit'
+    | 'vaultitems.history.unopenable'
   /** The pin limit the copy names, from the constant the refusal uses. */
   params: { max: number }
 } {
@@ -429,16 +458,23 @@ export function pinVersion(input: { versions: readonly VersionRecord[]; version:
   if (!target)
     return {
       pinned: false,
-      key: 'vaultitems.history.pinned',
+      refusal: 'missing',
+      key: 'vaultitems.history.unopenable',
       params: { max: PINNED_VERSIONS_LIMIT },
     }
   if (pinnedCount >= PINNED_VERSIONS_LIMIT)
     return {
       pinned: false,
+      refusal: 'pin-limit',
       key: 'vaultitems.history.pinLimit',
       params: { max: PINNED_VERSIONS_LIMIT },
     }
-  return { pinned: true, key: 'vaultitems.history.pinned', params: { max: PINNED_VERSIONS_LIMIT } }
+  return {
+    pinned: true,
+    refusal: null,
+    key: 'vaultitems.history.pinned',
+    params: { max: PINNED_VERSIONS_LIMIT },
+  }
 }
 
 /**
