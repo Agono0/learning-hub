@@ -5,7 +5,11 @@
  * count does not change (rule 7).
  */
 import { z } from 'zod'
-import { memberActorId, transferOwnership } from '@learning-hub/db/repos/workspace-admin'
+import {
+  memberActorId,
+  memberRowForActor,
+  transferOwnership,
+} from '@learning-hub/db/repos/workspace-admin'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 
@@ -20,6 +24,16 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   assertMemberClaim(principal, body.workspaceId, body.actorId)
+  // Handing the workspace over is a member-writing act, and `members.invite` is the capability the
+  // console's other member-writing surfaces require; no scope grants it, so this stays
+  // owner-session-only (#4824). Asked for after the body is parsed, like the sibling admin routes.
+  requirePrincipal(req, { capability: 'members.invite', workspaceId: body.workspaceId })
+  // And the caller must be the workspace's owner, not merely a member of it: a member row is what
+  // `assertMemberClaim` proved, and an admin holding a session could otherwise hand the workspace
+  // to a third person.
+  const caller = memberRowForActor(body.workspaceId, principal.actorId)
+  if (!caller || caller.role !== 'owner')
+    throw new ApiError(403, 'Not allowed', undefined, 'not_owner')
   // A workspace must never end up with an owner row no session can assume: the target needs a
   // linked row first (invite acceptance and domain join are where that link will come from).
   if (memberActorId(body.workspaceId, body.newOwnerId) === null) {
