@@ -1,3 +1,6 @@
+import { en as l6LearningCaptureEn } from '../src/i18n/catalogs/lanes/l6-learning-capture'
+import { en as s6mInboxEn } from '../src/i18n/catalogs/lanes/s6m-inbox'
+import { en as l6bReadingPanelsEn } from '../src/i18n/catalogs/lanes/l6b-reading-panels'
 import { describe, expect, it } from 'vitest'
 import {
   MAX_PLAN_EVENTS,
@@ -56,7 +59,11 @@ const block = (
 describe('a timed block (PLN-170 rules 2 and 3)', () => {
   it('is written as a UTC instant, with the planning zone named for display', () => {
     const { text, events } = build({
-      items: [block(12, '2026-12-07', 9 * 60, { title: 'Statistics' })],
+      items: [
+        block(12, '2026-12-07', 9 * 60, {
+          title: l6LearningCaptureEn['l6.data.category.statistics'],
+        }),
+      ],
     })
     const lines = unfold(text)
     expect(events).toBe(1)
@@ -78,12 +85,18 @@ describe('a timed block (PLN-170 rules 2 and 3)', () => {
   })
 
   it("is read by the repo's own feed parser, as a second client would", () => {
-    const { text } = build({ items: [block(12, '2026-12-07', 9 * 60, { title: 'Statistics' })] })
+    const { text } = build({
+      items: [
+        block(12, '2026-12-07', 9 * 60, {
+          title: l6LearningCaptureEn['l6.data.category.statistics'],
+        }),
+      ],
+    })
     const feed = parseCalendarFeed(text)
     expect(feed.events).toHaveLength(1)
     expect(feed.events[0]).toMatchObject({
       uid: 'plan-block-12@learning-hub',
-      title: 'Statistics',
+      title: l6LearningCaptureEn['l6.data.category.statistics'],
       start: '2026-12-07T07:00:00Z',
       allDay: false,
     })
@@ -142,7 +155,8 @@ describe('identity (PLN-170 rule 2, PLN-332 rules 3 and 4)', () => {
       { zone: ZONE },
     )
     const second = parsePlanIcs(
-      build({ items: [block(12, '2026-12-08', 600, { title: 'New' })] }).text,
+      build({ items: [block(12, '2026-12-08', 600, { title: s6mInboxEn['s6m.inbox.tabNew'] })] })
+        .text,
       { zone: ZONE },
     )
     if (!first.ok || !second.ok) throw new Error('parse refused')
@@ -151,7 +165,11 @@ describe('identity (PLN-170 rule 2, PLN-332 rules 3 and 4)', () => {
     const store = new Map<string, unknown>()
     for (const i of [...first.items, ...second.items]) store.set(`${i.kind}:${i.id}`, i)
     expect(store.size).toBe(1)
-    expect(second.items[0]).toMatchObject({ title: 'New', day: '2026-12-08', startMinute: 600 })
+    expect(second.items[0]).toMatchObject({
+      title: s6mInboxEn['s6m.inbox.tabNew'],
+      day: '2026-12-08',
+      startMinute: 600,
+    })
   })
 })
 
@@ -277,7 +295,7 @@ describe('the cap (PLN-170 rule 4, acceptance 4)', () => {
 describe('a repeating block and its zone (PLN-175 rule 1, PLN-276)', () => {
   const series: PlanSeries = {
     id: 'stats',
-    title: 'Statistics',
+    title: l6LearningCaptureEn['l6.data.category.statistics'],
     startDay: '2026-04-13', // a Monday, before Cairo's clocks move on 2026-04-24
     endDay: '2026-06-29',
     weekdays: [1, 3],
@@ -323,7 +341,7 @@ describe('a repeating block and its zone (PLN-175 rule 1, PLN-276)', () => {
 describe('exceptions round-trip both ways (PLN-175 rules 1, 2 and 7)', () => {
   const series: PlanSeries = {
     id: 'stats',
-    title: 'Statistics',
+    title: l6LearningCaptureEn['l6.data.category.statistics'],
     startDay: '2026-09-07',
     endDay: '2026-12-28',
     weekdays: [1, 3],
@@ -547,7 +565,10 @@ describe('reading a file that did not come from us (PLN-175 rule 3, PLN-333)', (
       { zone: ZONE },
     )
     if (!r.ok) throw new Error('parse refused')
-    expect(r.items.map((i) => i.title)).toEqual(['One', 'Three'])
+    expect(r.items.map((i) => i.title)).toEqual([
+      l6bReadingPanelsEn['l6b.tools.columns.one'],
+      'Three',
+    ])
     expect(r.preview.unreadable).toBe(1)
   })
 
@@ -556,7 +577,7 @@ describe('reading a file that did not come from us (PLN-175 rule 3, PLN-333)', (
       'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:a\r\nDTSTART:20260907T070000Z\r\nDTEND:20260907T080000Z\r\nSUMMARY:One\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:b\r\nDTSTART:2026'
     const r = parsePlanIcs(text, { zone: ZONE })
     if (!r.ok) throw new Error('parse refused')
-    expect(r.items.map((i) => i.title)).toEqual(['One'])
+    expect(r.items.map((i) => i.title)).toEqual([l6bReadingPanelsEn['l6b.tools.columns.one']])
   })
 
   it('refuses text that is not a calendar and a file over the size limit, without reading it', () => {

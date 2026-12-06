@@ -3,6 +3,8 @@
  * says when the file would be too large, and what the download carries. Server-rendered in the node
  * environment, the way this repo tests UI: no jsdom, no browser.
  */
+import { en as plnExportEn } from '@learning-hub/core/i18n/catalogs/lanes/pln-export'
+import { en as t7AmbientResurfaceEn } from '@learning-hub/core/i18n/catalogs/lanes/t7-ambient-resurface'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
@@ -52,7 +54,7 @@ const view = (
 describe('PlanExportCard', () => {
   it('counts the events and the range the file would carry', () => {
     const out = view(preview())
-    expect(out).toContain('Export the plan as a calendar file')
+    expect(out).toContain(plnExportEn['pln.export.title'])
     expect(out).toContain('3 events')
     expect(out).toContain('Dec 7, 2026 to Dec 7, 2027')
   })
@@ -62,18 +64,14 @@ describe('PlanExportCard', () => {
   })
 
   it('says the file holds titles and times only, and nothing else', () => {
-    expect(view(preview())).toContain(
-      'The file holds block titles, days and times only. No answers, notes or session history are in it.',
-    )
-    expect(view(preview())).toContain(
-      'A repeating block is written as its dated events, not as a repeating rule.',
-    )
+    expect(view(preview())).toContain(plnExportEn['pln.export.privacy'])
+    expect(view(preview())).toContain(plnExportEn['pln.export.series'])
   })
 
   it('offers the file for the range it counted, in the planning zone', () => {
     const out = view(preview())
     expect(out).toContain(`href="${planExportHref('Africa/Cairo', '2026-12-07', '2027-12-07')}"`)
-    expect(out).toContain('Download calendar file')
+    expect(out).toContain(plnExportEn['pln.export.download'])
   })
 
   it('counts the items it had to leave out', () => {
@@ -96,12 +94,12 @@ describe('PlanExportCard', () => {
     expect(out).toContain('Nothing was exported.')
     expect(out).toContain('Mar 4, 2031')
     expect(out).not.toContain('/api/planner/export.ics')
-    expect(out).not.toContain('Download calendar file')
+    expect(out).not.toContain(plnExportEn['pln.export.download'])
   })
 
   it('says so instead of offering an empty file', () => {
     const out = view(preview({ events: 0 }))
-    expect(out).toContain('No study blocks or exams in this range yet.')
+    expect(out).toContain(plnExportEn['pln.export.empty'])
     expect(out).not.toContain('/api/planner/export.ics')
   })
 
@@ -122,7 +120,7 @@ describe('PlanExportCard', () => {
         t,
       }),
     )
-    expect(loading).toContain('Checking what would be exported')
+    expect(loading).toContain(plnExportEn['pln.export.loading'])
     const failed = html(
       React.createElement(PlanExportView, {
         state: { kind: 'error' } as const,
@@ -131,7 +129,7 @@ describe('PlanExportCard', () => {
         onRetry: () => {},
       }),
     )
-    expect(failed).toContain('Could not prepare the export.')
-    expect(failed).toContain('Try again')
+    expect(failed).toContain(plnExportEn['pln.export.error'])
+    expect(failed).toContain(t7AmbientResurfaceEn['t7.room.retryNow'])
   })
 })

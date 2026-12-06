@@ -2,6 +2,7 @@
  * POST /api/planner/import.ics (spec 19.8 PLN-171): the preview says what would happen, applying
  * writes it once, and importing the same file again changes nothing.
  */
+import { en as l2PagesCollabEn } from '@learning-hub/core/i18n/catalogs/lanes/l2-pages-collab'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -109,7 +110,7 @@ describe('POST /api/planner/import.ics', () => {
           endMinute: 600,
           minutes: 60,
           courseId: null,
-          label: 'Mine',
+          label: l2PagesCollabEn['threads.filter.mine'],
         },
       ],
       { from: '2026-12-11', to: '2026-12-11' },
@@ -125,7 +126,7 @@ describe('POST /api/planner/import.ics', () => {
     expect(body.applied.refused).toBe(1)
     const onDay = dbm.listPlannedBlocks({ from: '2026-12-11', to: '2026-12-11' })
     expect(onDay).toHaveLength(1)
-    expect(onDay[0].label).toBe('Mine')
+    expect(onDay[0].label).toBe(l2PagesCollabEn['threads.filter.mine'])
   })
 
   it('refuses text that is not a calendar', async () => {

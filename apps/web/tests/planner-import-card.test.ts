@@ -2,6 +2,8 @@
  * The plan import card as markup (spec 19.8 PLN-171), English and Arabic: the preview must say what
  * would happen and why a refused item cannot land, because the learner is the one who decides.
  */
+import { en as plnImportEn } from '@learning-hub/core/i18n/catalogs/lanes/pln-import'
+import { ar as plnImportAr } from '@learning-hub/core/i18n/catalogs/lanes/pln-import.ar'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
@@ -58,8 +60,8 @@ const view = (state: PlanImportState, locale = 'en', dir: 'ltr' | 'rtl' = 'ltr')
 describe('PlanImportCard', () => {
   it('offers the picker and says the file is read here', () => {
     const out = view({ kind: 'idle' })
-    expect(out).toContain('Import a calendar file into the plan')
-    expect(out).toContain('Choose a calendar file')
+    expect(out).toContain(plnImportEn['pln.import.title'])
+    expect(out).toContain(plnImportEn['pln.import.choose'])
     expect(out).toContain('The file is read here. Nothing in it is sent anywhere')
   })
 
@@ -79,7 +81,7 @@ describe('PlanImportCard', () => {
     expect(out).toContain('1 block updated')
     expect(out).toContain('3 blocks already match')
     expect(out).toContain('1 item cannot land')
-    expect(out).toContain('Import these')
+    expect(out).toContain(plnImportEn['pln.import.apply'])
   })
 
   it('names each refused item and why it cannot land', () => {
@@ -100,13 +102,13 @@ describe('PlanImportCard', () => {
         ],
       }),
     })
-    expect(out).toContain('Not imported')
+    expect(out).toContain(plnImportEn['pln.import.refusedTitle'])
     expect(out).toContain('From the file')
-    expect(out).toContain('the slot is already taken by another block')
+    expect(out).toContain(plnImportEn['pln.import.reason.overlap'])
     expect(out).toContain('Holiday')
-    expect(out).toContain('it has no time of day')
+    expect(out).toContain(plnImportEn['pln.import.reason.noTime'])
     // Nothing can land, so the confirm button is disabled and the card says so.
-    expect(out).toContain('Nothing in this file can land as a study block.')
+    expect(out).toContain(plnImportEn['pln.import.empty'])
     expect(out).toContain('disabled')
   })
 
@@ -138,8 +140,8 @@ describe('PlanImportCard', () => {
     )
     expect(out).toContain('dir="rtl"')
     expect(out).toContain('عنصران متعذّران')
-    expect(out).toContain('الوقت نفسه مشغول بحصة أخرى')
-    expect(out).toContain('لا وقت له في اليوم')
+    expect(out).toContain(plnImportAr['pln.import.reason.overlap'])
+    expect(out).toContain(plnImportAr['pln.import.reason.noTime'])
   })
 
   it('reports what landed after the import', () => {

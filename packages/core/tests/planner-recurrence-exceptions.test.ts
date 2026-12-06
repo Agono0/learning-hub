@@ -1,3 +1,4 @@
+import { en as l6LearningCaptureEn } from '../src/i18n/catalogs/lanes/l6-learning-capture'
 import { describe, expect, it } from 'vitest'
 import {
   applyPlanRuleEdit,
@@ -15,7 +16,7 @@ import {
 /** Spec 19.8 PLN-175: a repeating block that was edited or skipped once keeps that exception. */
 const SERIES: PlanSeries = {
   id: 's1',
-  title: 'Statistics',
+  title: l6LearningCaptureEn['l6.data.category.statistics'],
   startDay: '2026-09-07', // a Monday
   endDay: '2026-12-28',
   weekdays: [1, 3], // Monday and Wednesday
