@@ -423,7 +423,7 @@ export const ar: Record<string, string> = {
   'diagnostics.integrity.bytes': 'المساحة التي تشغلها',
   'diagnostics.integrity.confirm.title': 'هل تصلح هذه الصفوف؟',
   'diagnostics.integrity.confirm.all':
-    'يشغّل هذا {checks} عمليات إصلاح دفعة واحدة ويغيّر صفوفا مخزنة. لا يمكن التراجع.',
+    'يشغّل هذا {checks, plural, zero {صفر عمليات إصلاح} one {عملية إصلاح واحدة} two {عمليتي إصلاح} few {# عمليات إصلاح} many {# عملية إصلاح} other {# عملية إصلاح}} دفعة واحدة ويغيّر صفوفا مخزنة. لا يمكن التراجع.',
   'diagnostics.integrity.confirm.one':
     '{count, plural, zero {لا صفوف وجدها الفحص: {check}.} one {يصلح هذا صفًّا واحدًا وجده الفحص: {check}. لا يمكن التراجع.} two {يصلح هذا صفّين وجدهما الفحص: {check}. لا يمكن التراجع.} few {يصلح هذا # صفوف وجدها الفحص: {check}. لا يمكن التراجع.} many {يصلح هذا # صفًّا وجدها الفحص: {check}. لا يمكن التراجع.} other {يصلح هذا # صف وجدها الفحص: {check}. لا يمكن التراجع.}}',
   'diagnostics.integrity.confirm.action': 'أصلح',
@@ -976,7 +976,8 @@ export const ar: Record<string, string> = {
   'settings.calendar.pauses.problem.too-long':
     'أقصى مدة للإيقاف {max, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'settings.calendar.pauses.problem.overlaps': 'يتداخل هذا مع فترة إيقاف أخرى.',
-  'settings.calendar.pauses.problem.too-many': 'وصلت إلى حد {max} فترات إيقاف.',
+  'settings.calendar.pauses.problem.too-many':
+    'وصلت إلى حد {max, plural, zero {صفر فترة إيقاف} one {فترة إيقاف واحدة} two {فترتي إيقاف} few {# فترات إيقاف} many {# فترة إيقاف} other {# فترة إيقاف}}.',
   'streak.paused': 'متوقفة حتى {date}',
   'settings.calendar.feeds.title': 'خلاصات التقويم',
   'settings.calendar.feeds.description':
@@ -1204,11 +1205,13 @@ export const ar: Record<string, string> = {
   'designer.checklist.itemPlaceholder': 'عنصر',
   'designer.checklist.itemLabel': 'العنصر {n}',
   'designer.checklist.toggleLabel': 'تأشير العنصر {n}',
-  'designer.checklist.full': 'تحتوي قائمة التحقق على {max} عنصرًا كحد أقصى.',
+  'designer.checklist.full':
+    'تحتوي قائمة التحقق على {max, plural, zero {صفر عنصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}} كحد أقصى.',
   'designer.checklist.readOnly': 'هذه الصفحة للقراءة فقط، لذا لا تستجيب المربعات.',
   'designer.checklist.loadFailed': 'لم يتم تحميل القائمة.',
   'designer.checklist.writeFailed': 'لم يُحفظ هذا التغيير.',
-  'designer.links.full': 'يحتوي المكوّن على {max} رابطًا كحد أقصى. يبقى هذا الرابط كلمات.',
+  'designer.links.full':
+    'يحتوي المكوّن على {max, plural, zero {صفر رابط} one {رابط واحد} two {رابطين} few {# روابط} many {# رابطًا} other {# رابط}} كحد أقصى. يبقى هذا الرابط كلمات.',
   'designer.links.showAddress': 'عنوان الرابط: {address}',
   'designer.picker.label': 'إضافة مكوّن',
   'designer.picker.search': 'البحث عن أنواع المكوّنات',
@@ -1292,8 +1295,10 @@ export const ar: Record<string, string> = {
   'designer.find.next': 'التطابق التالي',
   'designer.find.previous': 'التطابق السابق',
   'designer.find.close': 'إغلاق البحث',
-  'designer.long.help': 'تُمرَّر الصفحة ككتلة واحدة وتتسع لـ{max} بطاقة كحد أقصى.',
-  'designer.long.full': 'تحتوي الصفحة على {max} بطاقة كحد أقصى.',
+  'designer.long.help':
+    'تُمرَّر الصفحة ككتلة واحدة وتتسع إلى {max, plural, zero {صفر بطاقة} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقةً} other {# بطاقة}} كحد أقصى.',
+  'designer.long.full':
+    'تحتوي الصفحة على {max, plural, zero {صفر بطاقة} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقةً} other {# بطاقة}} كحد أقصى.',
   'designer.empty.help': 'يمكن ترك البطاقة فارغة.',
   'designer.export.done': 'تم حفظ {name}.',
   'designer.export.failed': 'لم يتم حفظ الصفحة في ملف. حاول مجددًا.',
@@ -1429,11 +1434,13 @@ export const ar: Record<string, string> = {
   'pagesWs.snapDesc': 'تبقى الأصول في الملاحظات.',
   'pagesWs.snapConfirm': 'إنشاء اللقطات',
   'pagesWs.wsName': 'اسم مساحة العمل',
-  'pagesWs.snapCreated': 'تم إنشاء {count} من لقطات الملاحظات. تبقى الملاحظات هي المرجع.',
+  'pagesWs.snapCreated':
+    'تم إنشاء {count, plural, zero {صفر لقطة} one {لقطة واحدة} two {لقطتين} few {# لقطات} many {# لقطةً} other {# لقطة}} للملاحظات. تبقى الملاحظات هي المرجع.',
   'designer.selection.lockedStayed': 'بقي مربع مقفل في مكانه.',
   'designer.code.label': 'شيفرة',
   'designer.code.copy': 'انسخ هذه الشيفرة',
-  'designer.code.limit': 'توقف عند {max} حرفًا.',
+  'designer.code.limit':
+    'توقف عند {max, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}.',
   'designer.code.help': 'مربع الشيفرة يحفظ نصًا لا يشغّله التطبيق.',
   'designer.headings.label': 'المخطط',
   'designer.headings.jump': 'اذهب إلى هذا العنوان',
@@ -1441,7 +1448,8 @@ export const ar: Record<string, string> = {
   'designer.headings.expand': 'افتح هذه العناوين',
   'designer.headings.help': 'المخطط يسرد عناوين الصفحة.',
   'designer.footer.label': 'تذييل',
-  'designer.footer.limit': 'توقف عند {max} حرفًا.',
+  'designer.footer.limit':
+    'توقف عند {max, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}.',
   'designer.footer.help': 'التذييل سطر قصير واحد في نهاية الصفحة.',
   'designer.header.help': 'سطر العنوان يعرض اسم الصفحة وتاريخها.',
   'designer.header.dateLabel': 'تاريخ الترويسة',
@@ -1512,7 +1520,8 @@ export const ar: Record<string, string> = {
   'notifications.snooze.done': 'تم التأجيل. سيعود مرة واحدة.',
   'notifications.snooze.back': 'عاد الآن',
   'settings.calendar.feeds.refreshing': 'جارٍ التحديث…',
-  'settings.calendar.feeds.refreshed': 'تمت قراءة {events} حدثًا و{todos} مهمة.',
+  'settings.calendar.feeds.refreshed':
+    'تمت قراءة {events, plural, zero {صفر حدث} one {حدث واحد} two {حدثين} few {# أحداث} many {# حدثًا} other {# حدث}} و{todos, plural, zero {صفر مهمة} one {مهمة واحدة} two {مهمتين} few {# مهام} many {# مهمةً} other {# مهمة}}.',
   'settings.calendar.feeds.truncated': 'الخلاصة أكبر من الحد المسموح، لذلك قُطع آخرها.',
   'settings.calendar.feeds.error.generic': 'تعذّر التحديث. سنحاول لاحقًا.',
   'settings.calendar.feeds.error.timeout': 'استغرقت الخلاصة وقتًا طويلًا للرد.',
@@ -2019,7 +2028,8 @@ export const ar: Record<string, string> = {
   'dash.loop.reviewsToday': 'مراجعات اليوم',
   'dash.loop.pastTarget':
     '{count, plural, zero {لا مراجعات اليوم} one {مراجعة واحدة اليوم} two {مراجعتان اليوم} few {# مراجعات اليوم} many {# مراجعة اليوم} other {# مراجعة اليوم}}، تجاوزت الهدف وهو {target}',
-  'dash.loop.ofTarget': '{count} من {target} مراجعة اليوم',
+  'dash.loop.ofTarget':
+    '{count, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعةً} other {# مراجعة}} من أصل {target, plural, zero {صفر مراجعة} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعةً} other {# مراجعة}} اليوم',
   'dash.focusBadge.planned': 'التركيز جارٍ · {minutes} د',
   'dash.focusBadge.overrun': 'التركيز جارٍ · تجاوز الوقت',
   'dash.focusBadge.left': 'التركيز جارٍ · متبقي {minutes} د',

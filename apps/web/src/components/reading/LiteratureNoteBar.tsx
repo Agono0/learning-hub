@@ -67,9 +67,7 @@ export function LiteratureNoteBar({ sourceId }: { sourceId: number }) {
         'POST',
         { insertHighlights: true, format: 'plain' },
       )
-      setNoteLine(
-        res.inserted > 0 ? t('l18.inbox.note.inserted', { count: String(res.inserted) }) : null,
-      )
+      setNoteLine(res.inserted > 0 ? t('l18.inbox.note.inserted', { count: res.inserted }) : null)
       await load()
     } catch {
       setNoteLine(t('l18.inbox.error'))
@@ -90,7 +88,7 @@ export function LiteratureNoteBar({ sourceId }: { sourceId: number }) {
       )
       setNoteLine(
         res.inserted > 0
-          ? t('l18.inbox.note.inserted', { count: String(res.inserted) })
+          ? t('l18.inbox.note.inserted', { count: res.inserted })
           : t('l18.inbox.note.none'),
       )
     } catch {

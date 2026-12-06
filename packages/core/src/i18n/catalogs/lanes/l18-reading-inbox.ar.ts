@@ -5,7 +5,8 @@ export const ar: Record<string, string> = {
   'l18.inbox.empty.title': 'لا شيء محفوظ بعد',
   'l18.inbox.empty.hint': 'احفظ رابطًا أو مستندًا أو اقتباسًا لتقرأه لاحقًا.',
   'l18.inbox.allRead': 'كل ما هنا تمت قراءته.',
-  'l18.inbox.counts': '{unread} في الانتظار من {total} محفوظ',
+  'l18.inbox.counts':
+    '{unread} في الانتظار من {total, plural, zero {صفر محفوظة} one {محفوظة واحدة} two {محفوظتين} few {# محفوظات} many {# محفوظةً} other {# محفوظة}}',
   'l18.inbox.count.reason': '{count}',
   'l18.inbox.filter.all': 'الكل',
   'l18.inbox.reason.this_week': 'هذا الأسبوع',
@@ -38,7 +39,8 @@ export const ar: Record<string, string> = {
   'l18.inbox.note.create': 'أنشئ مذكرة المصدر',
   'l18.inbox.note.open': 'افتح مذكرة المصدر',
   'l18.inbox.note.insertQuotes': 'أدرج الاقتباسات التي أبقيتها',
-  'l18.inbox.note.inserted': 'أُدرج {count} اقتباسًا.',
+  'l18.inbox.note.inserted':
+    'أُدرج {count, plural, zero {صفر اقتباس} one {اقتباس واحد} two {اقتباسان} few {# اقتباسات} many {# اقتباسًا} other {# اقتباس}}.',
   'l18.inbox.note.none': 'لا اقتباسات محفوظة لإدراجها بعد.',
   'l18.inbox.note.citationChanged': 'تغيّر التوثيق منذ كتابة هذه المذكرة.',
   'l18.inbox.note.brokenSource': 'المصدر الذي كُتبت منه هذه المذكرة حُذف.',
