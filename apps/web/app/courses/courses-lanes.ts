@@ -19,5 +19,6 @@ export const APP_COURSES_LANES = [
   'failure-what',
   'l9-courses-social',
   'lms-discussion',
+  's6an-placement',
   's6j-product-areas',
 ] as const

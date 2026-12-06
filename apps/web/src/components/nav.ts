@@ -84,6 +84,7 @@ import {
   ShieldOff,
   Shuffle,
   SlidersHorizontal,
+  Smartphone,
   Sparkles,
   Split,
   Swords,
@@ -522,6 +523,8 @@ export const NAV: NavGroup[] = [
       { href: '/share/plan', label: 'Share a plan', icon: Share2, shortLabel: 'Share' },
       { href: '/share/bulk', label: 'Share several pages', icon: Share2, shortLabel: 'Bulk share' },
       { href: '/graph', label: 'Graph', icon: Network },
+      // Audit #2547: the skill graph editor had a route title and no way in.
+      { href: '/skill-graph', label: 'Skill graph', icon: GitGraph },
       { href: '/canvas', label: 'Canvas', icon: Images },
       { href: '/palace', label: 'Palace', icon: Map },
       {
@@ -706,6 +709,8 @@ export const NAV: NavGroup[] = [
       { href: '/settings/account', label: 'Account', icon: UserCog },
       { href: '/settings/browser', label: 'Browser support', icon: Globe },
       { href: '/settings/compliance', label: 'Compliance checklist', icon: ShieldCheck },
+      // Audit #2751: the paired-devices screen had no nav entry.
+      { href: '/settings/devices', label: 'Paired devices', icon: Smartphone },
       { href: '/settings/direction', label: 'Text direction', icon: Compass },
       { href: '/settings/platform-failures', label: 'Platform failures', icon: FileWarning },
       { href: '/settings/policy', label: 'Platform refusals', icon: ShieldOff },
@@ -740,6 +745,8 @@ export const NAV: NavGroup[] = [
         icon: LayoutTemplate,
         shortLabel: 'Templates',
       },
+      // Audit #2484: the blueprint studio had a route title and no way in.
+      { href: '/blueprints', label: 'Blueprints', icon: Shapes },
       // Audits #3122 and #3123: theme collections and the pre-publish theme check both live
       // under /themes and neither had an entry point.
       {
