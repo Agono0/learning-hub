@@ -20,8 +20,12 @@ const actions = vi.hoisted(() => ({
   setHolderName: vi.fn(() => ({ ok: false, error: { code: 'no_certificate' } })),
 }))
 
-vi.mock('@learning-hub/db', async (orig) => {
-  const actual = await orig<typeof import('@learning-hub/db')>()
+// The route imports these from `@learning-hub/db/repos/certificate-lifecycle` (#4814), not from the
+// package index, so an index mock intercepted none of them and every `not.toHaveBeenCalled()` below was
+// true of a spy nothing could reach. The leaf is replaced with its real exports spread under the spies,
+// so the refused paths still read through the real repository and the allowed path reaches a spy.
+vi.mock('@learning-hub/db/repos/certificate-lifecycle', async (orig) => {
+  const actual = await orig<typeof import('@learning-hub/db/repos/certificate-lifecycle')>()
   return { ...actual, ...actions }
 })
 
@@ -86,7 +90,14 @@ describe('learner permissions', () => {
   })
 
   it('lets a learner act on their own certificate, here reaching the not-found answer', async () => {
+    actions.setHolderName.mockClear()
     const res = await L.POST(post({ action: 'holder', courseId: 1, name: 'Sam' }))
+    // The positive half of the pair above. A refusal must skip the action, and an allowed request must
+    // reach it; without this, the four `not.toHaveBeenCalled()` checks are satisfied by a spy that
+    // nothing ever calls, which is exactly what the index mock made true here.
+    expect(actions.setHolderName).toHaveBeenCalledTimes(1)
+    expect(actions.setHolderName.mock.calls[0][0]).toBe(1)
+    expect(actions.setHolderName.mock.calls[0][1]).toBe('Sam')
     expect(res.status).toBe(404)
   })
 })
