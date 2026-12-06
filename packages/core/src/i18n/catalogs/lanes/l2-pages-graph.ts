@@ -53,6 +53,11 @@ export const en: Record<string, string> = {
   'guest.level-not-allowed':
     'A guest can view, comment or edit when the plan allows it, never more.',
   'guest.email-required': 'Enter an email address for the guest.',
+  'graph.orphans': 'Orphans',
+  'graph.count': '{shown} of {total} pages, {links} links',
+  'graph.failed': 'The graph could not be loaded.',
+  'graph.empty': 'No pages yet. Create one to start the graph.',
+  'graph.retry': 'Try again',
   'graph.local.title': 'Local graph',
   'graph.local.depth': 'Depth',
   'graph.local.direction': 'Direction',
