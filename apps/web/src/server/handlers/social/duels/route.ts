@@ -42,6 +42,9 @@ export const POST = withRoute(async (req: Request) => {
   )
     throw new ApiError(400, 'The winner must be one of the two players')
 
+  // Replay BEFORE the write: the row this request stores is part of the history, and including it
+  // here would report the rating the duel produced as the rating it started from.
+  const ratings = duelRatings()
   const duel = recordDuelResult({
     player1Alias: body.player1Alias,
     player2Alias: body.player2Alias,
@@ -59,7 +62,6 @@ export const POST = withRoute(async (req: Request) => {
 
   // The ratings come from the stored duel history, not from the request (#2835): the body used to
   // carry both current ratings, so a caller chose the numbers the reply reported a change from.
-  const ratings = duelRatings()
   const player1CurrentElo = ratings[body.player1Alias] ?? 1200
   const player2CurrentElo = ratings[body.player2Alias] ?? 1200
   const player1NewElo = calculateElo(player1CurrentElo, player2CurrentElo, p1Outcome)
