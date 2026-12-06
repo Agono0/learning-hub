@@ -76,6 +76,23 @@ describe('the template update surface', () => {
     expect(screen.getByTestId('apply-update')).toBeTruthy()
   })
 
+  it('shows an enriched feed note only when supplied', () => {
+    const { install, release } = fixture()
+    const enriched = { ...release, changeLog: { note: 'A clearer introduction.', changes: [] } }
+    render(<TemplateUpdatesSection installs={[install]} releases={{ 'tpl-1': [enriched] }} onChange={() => {}} t={t} now={() => 1000} />)
+    fireEvent.click(screen.getByTestId('review-update'))
+    expect(screen.getByTestId('change-note').textContent).toBe('A clearer introduction.')
+  })
+
+  it('does not invent a creator note for a local release', () => {
+    const { install, release } = fixture()
+    render(<Harness initial={install} release={release} />)
+    fireEvent.click(screen.getByTestId('review-update'))
+    expect(screen.queryByTestId('change-note')).toBeNull()
+    expect(screen.queryByText('template.updates.noNote')).toBeNull()
+    expect(screen.getByTestId('generated-summary')).toBeTruthy()
+  })
+
   it('applies with a snapshot, then keeps mine by default and can undo a taken value', async () => {
     const { install, release } = fixture()
     render(<Harness initial={install} release={release} />)

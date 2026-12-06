@@ -7,7 +7,7 @@
  */
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { loadInstalls, type StoredInstall } from '@learning-hub/core/template-package'
+import { loadInstalls, serializeInstalls, type StoredInstall } from '@learning-hub/core/template-package'
 import { loadDrafts, type StoredDraft, type StoredRelease } from '@learning-hub/core/template-editor'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -21,7 +21,7 @@ const DRAFTS_KEY = 'learning-hub.template-drafts.v1'
 
 export default function TemplateUpdatesPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const t = useAppTranslator(locale)
+  const { t, locale: activeLocale } = useAppTranslator(locale)
   const [installs, setInstalls] = useState<StoredInstall[] | null>(null)
   const [drafts, setDrafts] = useState<StoredDraft[]>([])
   const [creatorFor, setCreatorFor] = useState<string | null>(null)
@@ -59,9 +59,13 @@ export default function TemplateUpdatesPage() {
         </Link>
       </div>
       <TemplateUpdatesSection
+        locale={activeLocale}
         installs={installs}
         releases={releases}
-        onChange={setInstalls}
+        onChange={(next) => {
+          window.localStorage.setItem(INSTALLS_KEY, serializeInstalls(next))
+          setInstalls(next)
+        }}
         t={t}
       />
       {draft ? (

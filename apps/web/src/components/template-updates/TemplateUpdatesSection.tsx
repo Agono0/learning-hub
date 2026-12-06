@@ -50,6 +50,8 @@ import {
 import { UpdateResultSheet } from './UpdateResultSheet'
 import './template-updates-lane-catalogs'
 
+type UpdateRelease = StoredRelease & Pick<PendingRelease, 'changeLog'>
+
 type T = (key: string, params?: Record<string, string | number>) => string
 
 const Ver = ({ v }: { v: string }) => (
@@ -58,17 +60,17 @@ const Ver = ({ v }: { v: string }) => (
   </bdi>
 )
 
-const fmt = (ms: number) =>
-  new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(ms)
+const formatTime = (ms: number, locale: string) =>
+  new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(ms)
 
 /** The newest release of this template that is above the installed version. */
 export function newestRelease(
   install: StoredInstall,
-  releases: readonly StoredRelease[],
-): StoredRelease | null {
+  releases: readonly UpdateRelease[],
+): UpdateRelease | null {
   const have = parseVersion(install.install.version)
   if (!have) return null
-  let best: StoredRelease | null = null
+  let best: UpdateRelease | null = null
   for (const r of releases) {
     if (r.doc.templateId !== install.install.templateId) continue
     const next = parseVersion(r.version)
@@ -87,7 +89,7 @@ interface CheckAnswer {
  * One check against the local release feed. A hosted feed passes its own answer here; a release
  * that is not newer is a 304, so nothing is downloaded and the ETag stays.
  */
-export function localFeedAnswer(install: StoredInstall, releases: readonly StoredRelease[]): CheckAnswer {
+export function localFeedAnswer(install: StoredInstall, releases: readonly UpdateRelease[]): CheckAnswer {
   const next = newestRelease(install, releases)
   return next ? { status: 200, etag: `"${next.version}"` } : { status: 304, etag: null }
 }
@@ -98,19 +100,21 @@ export function TemplateUpdatesSection({
   onChange,
   onOpenTemplate,
   t,
+  locale = 'en',
   now = Date.now,
   checkAnswer = localFeedAnswer,
   connection = { saveData: false, metered: false },
 }: {
   installs: StoredInstall[]
   /** Releases per template id, from the drafts store or a hosted manifest. */
-  releases: Record<string, StoredRelease[]>
+  releases: Record<string, UpdateRelease[]>
   onChange: (next: StoredInstall[]) => void
   /** The copy currently open in the reader, if any: rule 6 waits while it is open. */
   onOpenTemplate?: string | null
   t: T
+  locale?: string
   now?: () => number
-  checkAnswer?: (install: StoredInstall, releases: readonly StoredRelease[]) => CheckAnswer
+  checkAnswer?: (install: StoredInstall, releases: readonly UpdateRelease[]) => CheckAnswer
   connection?: { saveData: boolean; metered: boolean }
 }) {
   const [checks, setChecks] = useState<Record<string, CheckState>>({})
@@ -125,6 +129,7 @@ export function TemplateUpdatesSection({
   const [notice, setNotice] = useState<string | null>(null)
   const [tick, setTick] = useState(0)
 
+  const fmt = (ms: number) => formatTime(ms, locale)
   const at = now()
 
   useEffect(() => {
@@ -155,7 +160,7 @@ export function TemplateUpdatesSection({
     for (const s of installs) runCheck(s, 'page-open')
   }, [installs, runCheck])
 
-  const apply = (install: StoredInstall, release: StoredRelease) => {
+  const apply = (install: StoredInstall, release: UpdateRelease) => {
     const pending = pendingUpdate(install.install, release as PendingRelease)
     if (!pending) return
     const snapshotId = `${install.id}-${release.version}-${at}`
@@ -323,9 +328,7 @@ export function TemplateUpdatesSection({
                     <p dir="auto" data-testid="change-note">
                       {pending.note}
                     </p>
-                  ) : (
-                    <Callout tone="neutral">{t('template.updates.noNote')}</Callout>
-                  )}
+                  ) : null}
                   {pending.summary && (
                     <p className="text-xs text-tertiary" data-testid="generated-summary">
                       {t('template.updates.summary', {
