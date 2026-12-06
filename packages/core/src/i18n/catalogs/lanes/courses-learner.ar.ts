@@ -181,4 +181,6 @@ export const ar: Record<string, string> = {
   'cls.course.toolsHint': 'الإعدادات والفحوص والتغييرات لمن يدير هذه الدورة.',
   'cls.exam.nextCourse': 'العودة إلى الدورة',
   'cls.exam.nextPractice': 'تدرّب على بطاقات هذه الدورة',
+  'cls.dependencies.title': 'اعتماديات الدورات',
+  'cls.dependencies.subtitle': 'اطّلع على من يتأثر بتعديل مجموعة، أو على ترتيب مسار مقابل المتطلبات السابقة لدوراته.',
 }
