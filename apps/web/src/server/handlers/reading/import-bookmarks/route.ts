@@ -8,7 +8,8 @@
  * which folders were seen.
  */
 import { z } from 'zod'
-import { readingInboxRepo, readingQueueKeys } from '@learning-hub/db'
+import { readingInboxRepo } from '@learning-hub/db'
+import { readingQueueKeys } from '@learning-hub/db/repos/reading-inbox'
 import {
   parseBookmarksHtml,
   planBookmarksImport,
