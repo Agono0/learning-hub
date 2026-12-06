@@ -890,6 +890,7 @@ registerLaneCatalogs({
     "l9.sessions.saveNote": "Save note",
     "l9.sessions.share": "Show this to the other person",
     "l9.sessions.title": "Your sessions",
+    "l9.shared.tryAgain": "Try again",
     "l9.sheet.code": "Certificate code",
     "l9.sheet.date": "Date",
     "l9.sheet.device": "Printing to a file saves it on this device. Nothing is uploaded and no link is made.",
