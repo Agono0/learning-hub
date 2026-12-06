@@ -871,6 +871,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
                   className="flex items-center justify-between gap-3 text-sm"
                 >
                   <Link
+                    prefetch={false}
                     href={`/exam-sim/sitting?attempt=${sitting.attemptId}`}
                     className="font-medium text-ac-text underline"
                   >

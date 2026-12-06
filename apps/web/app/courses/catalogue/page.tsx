@@ -246,6 +246,7 @@ function Catalogue() {
                 <li key={row.id} className="rounded border border-[var(--border-subtle)] p-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <Link
+                      prefetch={false}
                       className="text-sm font-medium underline"
                       href={`/courses/course?id=${row.id}`}
                     >

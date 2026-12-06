@@ -279,6 +279,7 @@ export function ExamStatisticsView({
                     <tr key={item.cardId} data-testid={`exam-statistics-miss-${item.cardId}`}>
                       <th scope="row" className="py-2 pe-3 text-start font-normal">
                         <Link
+                          prefetch={false}
                           href={`/exam-sim/sitting?attempt=${item.missedIn[item.missedIn.length - 1]}`}
                           className="text-ac-text underline"
                         >
