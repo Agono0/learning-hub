@@ -32,6 +32,7 @@ import {
   withdrawCourseFeedbackNote,
 } from '../src/repos/course-authoring'
 import { createNote } from '@learning-hub/core/courses/release-note'
+import { courseReleaseNotes } from '../src/schema/58-exam-disputes-question-flags-and-certificate'
 
 let db: LearningHubDB
 const ws = 'ws-1'
@@ -120,6 +121,27 @@ describe('LMS-245 the release note', () => {
     expect(edited.note.body).toBe('Better words.')
     expect(edited.note.history).toEqual([{ body: 'First words.', at }])
     expect(getCourseReleaseNote(ws, course, edition, db)?.body).toBe('Better words.')
+  })
+
+  it('keeps the id the note was first saved with when it is edited (issue #3839)', () => {
+    const at = 1_000_000
+    saveCourseReleaseNote(
+      {
+        workspaceId: ws,
+        id: 'note-first-id',
+        note: createNote({ courseId: course, edition, body: 'First words.', locale: 'en', at }),
+      },
+      db,
+    )
+    const edited = editCourseReleaseNote(
+      { workspaceId: ws, courseId: course, edition, body: 'Better words.', at: at + 60_000 },
+      db,
+    )
+    expect(edited.ok).toBe(true)
+    const rows = db.select().from(courseReleaseNotes).all()
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.id).toBe('note-first-id')
+    expect(rows[0]?.body).toBe('Better words.')
   })
 
   it('refuses an edit after the ten minute window', () => {

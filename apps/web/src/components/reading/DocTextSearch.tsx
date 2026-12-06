@@ -89,6 +89,8 @@ export function DocTextSearch({ documentId, t, dir, onJump, fetchSearch }: DocTe
   const fetcher = fetchSearch ?? defaultFetch
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     const q = query.trim()
     setActive(null)
     if (q.length < MIN_CHARS) {

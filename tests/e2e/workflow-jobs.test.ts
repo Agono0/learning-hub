@@ -35,11 +35,17 @@ describe('workflow job lists', () => {
   })
 
   it('release-ci.yml keeps the complete pipeline', () => {
+    // `plan` decides which of these run (scripts/ci-changes.mjs, releasePlan); `lint` and `checks`
+    // were the second and third serial steps of `static` and are their own jobs so a release run
+    // waits for the slowest of the three instead of their sum.
     expect(jobIds(read('release-ci.yml')).sort()).toEqual([
       'build',
+      'checks',
       'dom',
       'e2e',
       'export',
+      'lint',
+      'plan',
       'prod-checks',
       'render',
       'route-sweep',
@@ -49,6 +55,22 @@ describe('workflow job lists', () => {
       'ui-dev-share',
       'unit',
     ])
+  })
+
+  it('release-ci.yml keeps the tag flow and adds a path-filtered main push', () => {
+    // Two triggers, two amounts of work. A version tag is the release path and must stay exactly as
+    // it is; a push to main exists to run the export guard (plan job -> --export-only) and must not
+    // fire on a docs or workflow-only change.
+    const src = read('release-ci.yml')
+    const on = src.slice(src.indexOf('\non:\n'), src.indexOf('\npermissions:'))
+    expect(on).toContain('workflow_dispatch:')
+    expect(on).toMatch(/tags: \['v\*'\]/)
+    expect(on).toContain('branches: [main]')
+    expect(on).toContain("'apps/web/**'")
+    expect(on).toContain("'bun.lock'")
+    expect(on).toContain("'scripts/check-prerender-raw-keys.mjs'")
+    expect(on).toContain("'.github/workflows/release-ci.yml'")
+    expect(on).not.toContain("'docs/**'")
   })
 
   it.each(['ci.yml', 'release-ci.yml', 'native.yml', 'native-check.yml', 'ui-shots.yml'])(

@@ -8,13 +8,7 @@
 import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { cards, db, userSettings, withTransaction } from '@learning-hub/db'
-import {
-  balanceWorkload,
-  catchUpBacklog,
-  forecastWorkload,
-  workloadBalanceSchema,
-  type WorkloadCardItem,
-} from '@learning-hub/core'
+import { balanceWorkload, catchUpBacklog, forecastWorkload, workloadBalanceSchema, type WorkloadCardItem } from '@learning-hub/core/workload'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

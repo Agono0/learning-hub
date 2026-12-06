@@ -233,7 +233,7 @@ export function ProgressPanel({ className }: { className?: string }) {
         <div className="space-y-2" data-testid="progress-weeks">
           <table className="w-full text-xs">
             <caption className="sr-only">
-              {t('l6.stats.weeks', { weeks: String(STATS_WEEKS) })}
+              {t('l6.stats.weeks', { weeks: STATS_WEEKS })}
             </caption>
             <thead>
               <tr className="text-start text-tertiary">
@@ -308,8 +308,8 @@ export function ProgressPanel({ className }: { className?: string }) {
           <div className="space-y-1" data-testid="goal-progress">
             <p className="text-sm">
               {t(progress.messageKey, {
-                done: String(progress.done),
-                target: String(progress.target),
+                done: progress.done,
+                target: progress.target,
                 remaining: String(progress.remaining),
               })}
             </p>
@@ -325,8 +325,8 @@ export function ProgressPanel({ className }: { className?: string }) {
             </div>
             <p className="text-xs text-tertiary">
               {t('l6d.progress.thisWeek', {
-                done: String(progress.done),
-                target: String(progress.target),
+                done: progress.done,
+                target: progress.target,
               })}
             </p>
           </div>

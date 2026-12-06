@@ -2,7 +2,8 @@
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { SETTINGS_REGISTRY, createTranslator } from '@learning-hub/core'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { SharedSpaceView } from '../src/components/settings/SharedSpace'
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')

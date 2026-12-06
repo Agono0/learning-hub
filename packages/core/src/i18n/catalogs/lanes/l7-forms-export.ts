@@ -9,6 +9,7 @@ export const en: Record<string, string> = {
     'Publish a page tree as a small public site, and decide who can read it.',
   'l7.sites.empty.title': 'No sites yet',
   'l7.sites.empty.body': 'A site publishes one page and the sub-pages you tick.',
+  'l7.sites.empty.add': 'Add your first site',
   'l7.sites.new': 'New site',
   'l7.sites.title.label': 'Site title',
   'l7.sites.root.label': 'Root page',
@@ -236,9 +237,11 @@ export const en: Record<string, string> = {
   'l7.keys.rotate': 'Replace key',
   'l7.keys.revoke.title': 'Revoke this key?',
   'l7.keys.revoke.body': 'Anything using it stops working on its next request.',
+  'l7.keys.rotate.title': 'Replace this key?',
+  'l7.keys.rotate.body': 'The current key stops working right away. Update anything that uses it.',
   'l7.export.page.title': 'Exports',
   'l7.export.page.subtitle':
-    'Take the member list or the audit log out as a file. Nothing here runs on a schedule.',
+    'Take the member list or the audit log out as a file, or run a full export now or on a weekly or monthly schedule.',
   'l7.export.ctx.workspace': 'Workspace',
   'l7.export.ctx.actor': 'Exporting as',
   'l7.export.ctx.empty.title': 'No workspace yet',
@@ -413,9 +416,9 @@ export const en: Record<string, string> = {
   'l7.templates.weekly.body':
     'Sends you a notification once a week, at the day and hour you pick, to look back at the week.',
   'l7.templates.weekly.weekday': 'Day of the week',
-  'l7.templates.weekly.weekday.hint': '0 is Sunday, 6 is Saturday.',
+  'l7.templates.weekly.weekday.hint': '{first} is Sunday, {last} is Saturday.',
   'l7.templates.weekly.hour': 'Hour',
-  'l7.templates.weekly.hour.hint': 'From 0 to 23, in your timezone.',
+  'l7.templates.weekly.hour.hint': 'From {min} to {max}, in your timezone.',
   'l7.templates.weekly.zone': 'Timezone',
   'l7.templates.weekly.zone.hint': 'For example Africa/Cairo.',
   'l7.run.backfill': 'Backfill',
@@ -938,4 +941,11 @@ export const en: Record<string, string> = {
   'l7.upload.plan.unavailable': 'This form cannot take uploads right now.',
   'l7.forms.list.state.hint':
     'Each form shows its state, so a closed or archived form never looks open.',
+  'l7.admin.danger.reason.owner': 'Only an owner can delete the workspace.',
+  'l7.admin.danger.reason.scheduled':
+    'A delete is already scheduled. Cancel it first or wait for the confirmation time.',
+  'l7.admin.danger.reason.typeName': 'Type the workspace name exactly to continue.',
+  'l7.admin.danger.reason.hasContent':
+    'This workspace has content or history. Use the scheduled delete with its grace period instead.',
+  'l7.admin.danger.reason.generic': 'This delete is not available right now.',
 }

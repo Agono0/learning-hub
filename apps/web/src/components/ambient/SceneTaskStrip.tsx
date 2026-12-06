@@ -24,7 +24,7 @@ import {
   buildSceneTaskStrip,
   nextCurrentTask,
 } from '@learning-hub/core/ambient/scene-tasks'
-import type { SceneTaskLike } from '@learning-hub/core'
+import { type SceneTaskLike } from '@learning-hub/core/ambient/scene-tasks'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'

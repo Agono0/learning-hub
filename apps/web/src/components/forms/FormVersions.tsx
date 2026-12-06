@@ -53,7 +53,7 @@ export function FormVersions({
       setCurrent(f.fields)
       setError('')
     } catch (e) {
-      setError(loadFailureText(e, 'this'))
+      setError(loadFailureText(e, 'failure.what.this'))
     }
   }, [formId])
   useEffect(() => {
@@ -92,7 +92,7 @@ export function FormVersions({
       await load()
       changed()
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
