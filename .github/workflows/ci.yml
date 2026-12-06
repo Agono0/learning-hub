@@ -35,8 +35,14 @@ on:
   #
   # 2026-12-05 the owner lifted the "no pull_request trigger" rule for three checks, not for this
   # pipeline. They run on pull requests from pr-checks.yml: check:route-bytes, check:plural and
-  # check:render-manifest, in delta mode against the merge base. The check:members list stays
-  # main-only, so a PR still does not pay half an hour for it.
+  # check:render-manifest, in delta mode against the merge base.
+  #
+  # 2026-12-06, correcting this block: the check:members list does run on a pull request whose plan
+  # says code changed. The static job's members step is gated on needs.changes.outputs.code, not on
+  # the event name, so "main-only" was wrong here and in pr-checks.yml, and it read as though the
+  # repo checks never see a pull request. What a pull request does not pay for is the inherited
+  # reds: scripts/static-check-verdict.mjs compares each check's verdict with the base commit's and
+  # fails only a red this change added.
   #
   # This file also carries a pull_request trigger of its own (#2968: a scoped typecheck and the
   # changed-file tests), so a PR does get those two from here. That is separate from, and was not
