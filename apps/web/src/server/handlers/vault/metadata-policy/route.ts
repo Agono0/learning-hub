@@ -6,8 +6,9 @@
  * sentences about what the timing still shows and why there is no cover traffic. It reads the core
  * modules, so the note cannot drift from the rules.
  *
- * PUBLIC_BY_DESIGN (api/vault/metadata-policy): declared in the core PUBLIC_ROUTES table with this reason. A static
- * policy constant, no user data, and the security note that reads it is readable before sign-in.
+ * GUARDED (api/vault/metadata-policy): requirePrincipal runs before the handler answers, which refuses a caller
+ * with no principal (401) and a non-owner (403 actor_not_owner). The body is a static policy constant with no user
+ * data, and the only consumer is the authenticated note on /settings/vault-metadata.
  */
 import { metadataPolicy } from '@learning-hub/core/vault/metadata'
 import { MAX_ITEM_BYTES, bucketSizes } from '@learning-hub/core/vault/padding'
