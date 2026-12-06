@@ -73,7 +73,7 @@ hero, and no narrative marketing section anywhere in `apps/web`.
 | `Providers.tsx`                     | `<MotionConfig reducedMotion={stillness ? 'always' : 'user'}>` fed by `useStillness()` (OS query plus the in-app `appearance.reduced-motion` setting)                                                                                                                                                                                                          |
 | `scripts/check-motion-adoption.mjs` | The gate: direct motion imports outside the system, static imports of `@/motion/story`, `transition-all`, and new `.tsx` files that never touch `@/motion`                                                                                                                                                                                                     |
 | `scripts/motion-baseline.json`      | The 6-file snapshot the gate tolerates (all non-UI: route handlers and one vault page)                                                                                                                                                                                                                                                                         |
-| Tests                               | `motion-tokens` (CSS ↔ JS parity, ramp order), `motion-surface` (SSR renders the final state), `motion-audit` (every surface is still under `off`, every animated subtree is gated, sideways travel mirrors), `motion-section` (Settings → Motion), `reduced-motion-hook`, `motion-report`                                                                     |
+| Tests                               | `motion-tokens` (CSS ↔ JS parity, ramp order), `motion-surface` (SSR renders the final state), `motion-audit` (every surface is still under `off`, every animated subtree is gated, sideways travel mirrors), `motion-section` (Settings → Motion), `reduced-motion-hook`, `motion-report`                                                                    |
 
 ### 1.5 Measured state
 
@@ -778,9 +778,10 @@ the removal happens only after the blueprint is reviewed.
 
 ## 10. Guard, verification and budget
 
-- `npm run check:motion` (advisory) flags a direct motion import outside the system, a static
-  import of `@/motion/story`, any `transition-all`, and a new `.tsx` file that never touches
-  `@/motion`. `--strict` turns it into a gate; it is a gate for this branch.
+- `npm run check:motion` flags a direct motion import outside the system, a static import of
+  `@/motion/story`, any `transition-all`, and a new `.tsx` file that never touches `@/motion`. It
+  runs with `--strict` in `check:members`, so it is a gate, and its baseline may only shrink: an
+  entry the tree no longer has fails it, because stale allowance is what a new finding spends.
 - **Blocking tests:** `motion-tokens` (CSS ↔ token parity and ramp order), `motion-surface`
   (SSR renders the final state), `motion-audit` (every surface is still under `off`, every
   animated subtree is gated, sideways travel mirrors), `motion-coverage` (new: every
