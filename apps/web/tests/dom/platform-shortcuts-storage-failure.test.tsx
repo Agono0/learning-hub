@@ -25,7 +25,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { StorageFailureNotice } from '../../src/components/StorageFailureNotice'
 import { RegistryRow } from '../../src/components/settings/RegistryRow'
-import { clearSettingStorageFailures } from '../../src/lib/settings-store'
+import { clearSettingStorageFailures, clearVisitOnlySettings } from '../../src/lib/settings-store'
 
 /** A device-scoped boolean the registry declares, so the row renders a switch that writes. */
 const SETTING_ID = 'capture.scan.handwriting'
@@ -74,8 +74,10 @@ function renderSettings() {
 }
 
 beforeEach(() => {
-  // The failure recorder is module state: one case must not see the previous case's failure.
+  // The failure recorder and the values kept for the visit are module state: one case must not see
+  // the previous case's failure or its unstored choice.
   clearSettingStorageFailures()
+  clearVisitOnlySettings()
 })
 
 afterEach(() => {
@@ -95,7 +97,7 @@ describe('a settings screen when this device cannot store the setting', () => {
     expect(pageText()).toMatch(/shows defaults rather than the values you saved/i)
   })
 
-  it('records the refused write and says so, instead of dropping the click in silence', () => {
+  it('keeps the choice for the visit and says it will not survive a reload', () => {
     stubStorage({ write: true })
 
     renderSettings()
@@ -104,11 +106,8 @@ describe('a settings screen when this device cannot store the setting', () => {
 
     fireEvent.click(toggle)
 
-    // `writeStoredSetting` answers false and dispatches nothing, so a registry-drawn switch stays
-    // where it was. What must not happen is the click vanishing without a word, which is what this
-    // case pins.
-    expect(screen.getByRole('switch').getAttribute('aria-checked')).toBe('false')
-    expect(pageText()).toContain('This device is not saving changes')
+    expect(screen.getByRole('switch').getAttribute('aria-checked')).toBe('true')
+    expect(pageText()).toMatch(/applies to this visit only and will not survive a reload/i)
   })
 
   it('says nothing about storage when the device stores the setting normally', () => {
