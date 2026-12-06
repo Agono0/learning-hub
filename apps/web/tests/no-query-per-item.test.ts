@@ -52,6 +52,25 @@ function loopBodies(src: string): string[] {
   const pattern = /for\s*\(/g
   let match: RegExpExecArray | null
   while ((match = pattern.exec(blanked))) {
+    // A braceless body (`for (const x of xs) out[x] = 1`) has no `{` of its own, and
+    // searching forward for one lands in the next block, which makes the rest of the
+    // function read as the loop body. Take the statement's own line instead.
+    let head = match.index
+    let paren = 0
+    for (; head < blanked.length; head++) {
+      if (blanked[head] === '(') paren++
+      else if (blanked[head] === ')') {
+        paren--
+        if (paren === 0) break
+      }
+    }
+    let first = head + 1
+    while (first < blanked.length && /\s/.test(blanked[first]!)) first++
+    if (blanked[first] !== '{') {
+      const stop = blanked.indexOf('\n', first)
+      bodies.push(blanked.slice(first, stop < 0 ? blanked.length : stop))
+      continue
+    }
     const open = blanked.indexOf('{', match.index)
     if (open < 0) continue
     let depth = 0
