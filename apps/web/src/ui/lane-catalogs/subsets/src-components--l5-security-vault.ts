@@ -147,6 +147,7 @@ registerLaneCatalogs({
     "privatevault.error.exists": "A vault already exists on this device.",
     "privatevault.error.mismatch": "The two passphrases do not match.",
     "privatevault.error.short": "Use at least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}.",
+    "privatevault.export.action": "Download an encrypted copy",
     "privatevault.field.confirm": "Type it again",
     "privatevault.field.passphrase": "Passphrase",
     "privatevault.field.passphraseHint": "At least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}. A few words in a row works well.",

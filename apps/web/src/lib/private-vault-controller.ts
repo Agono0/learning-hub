@@ -226,6 +226,15 @@ export class PrivateVaultController {
     return this.read() ? 'locked' : 'none'
   }
 
+  /**
+   * The stored envelope, byte for byte, so the person can keep a copy of it (#2383). Nothing is
+   * decrypted: this is the same sealed value that sits on the device, and the file is useless
+   * without the passphrase. Null when there is no vault here.
+   */
+  exportEnvelope(): string | null {
+    return this.deps.storage.getItem(VAULT_STORAGE_KEY)
+  }
+
   /** True when a stored value exists but cannot be read (corrupt), so the screen can say so. */
   isUnreadable(): boolean {
     const raw = this.deps.storage.getItem(VAULT_STORAGE_KEY)

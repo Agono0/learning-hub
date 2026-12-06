@@ -99,6 +99,18 @@ export function PrivateVaultStudio() {
   const [recoveryDisplay, setRecoveryDisplay] = useState<string | null>(null)
   const [wiped, setWiped] = useState(false)
 
+  /** The sealed envelope as a file (#2383). Nothing is decrypted, so the copy needs the passphrase. */
+  const downloadEnvelope = () => {
+    const raw = ctl?.exportEnvelope()
+    if (!raw) return
+    const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `private-vault-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
   useEffect(() => {
     let c: PrivateVaultController
     try {
@@ -244,7 +256,7 @@ export function PrivateVaultStudio() {
         />
       )}
 
-      <LimitsPanel t={t} />
+      <LimitsPanel t={t} onExport={status === 'unlocked' ? downloadEnvelope : undefined} />
     </MotionSurface>
   )
 }
@@ -1044,17 +1056,24 @@ function CaptureNote({ t }: { t: T }) {
   )
 }
 
-function LimitsPanel({ t }: { t: T }) {
+function LimitsPanel({ t, onExport }: { t: T; onExport?: () => void }) {
   return (
     <section className="panel-inset rounded-2xl px-4 py-4" aria-labelledby="pv-limits-h">
       <h2 id="pv-limits-h" className="label">
         {t('privatevault.limits.heading')}
       </h2>
       <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-secondary">
-        {[1, 2, 3, 4, 5].map((n) => (
+        {[1, 2, 3, 4, 5, 6].map((n) => (
           <li key={n}>{t(`privatevault.limits.${n}`)}</li>
         ))}
       </ul>
+      {/* #2383: the one copy that survives clearing site data, offered only while the vault is open
+          so the person has just proved they hold the passphrase. */}
+      {onExport && (
+        <Button variant="secondary" className="mt-3" onClick={onExport}>
+          {t('privatevault.export.action')}
+        </Button>
+      )}
     </section>
   )
 }

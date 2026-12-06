@@ -381,3 +381,14 @@ describe('a row written before the sealed format carried a version', () => {
     expect(got.ok && got.item.body).toBe('written before the upgrade')
   })
 })
+
+describe('exportEnvelope', () => {
+  it('hands back the bytes on this device, and nothing when there is no vault', () => {
+    const storage = new MemStorage()
+    const { c } = make(storage)
+    expect(c.exportEnvelope()).toBeNull()
+    // The copy is the sealed value itself: no decryption, so it is useless without the passphrase.
+    storage.setItem(VAULT_STORAGE_KEY, '{"v":1,"vaultId":"v","wrapped":{},"items":{}}')
+    expect(c.exportEnvelope()).toBe('{"v":1,"vaultId":"v","wrapped":{},"items":{}}')
+  })
+})
