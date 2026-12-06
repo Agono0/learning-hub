@@ -154,5 +154,5 @@ Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifes
   - [ ] A 20-name fixture sorts per collation, stable (unit test).
 - **Test plan:** Unit fixtures.
 - **Sources:** Our design; collation is platform Intl behavior.
-- **Baseline:** [~] at 68a0b66a the cited path is missing; `packages/core/src/reading/sort.ts`, `packages/core/src/shelf/sort.ts` has the same file name. (kept from the 37105ab pass)
+- **Baseline:** [~] at 68a0b66a the cited path is missing; `packages/core/src/databases/sort.ts`, `packages/core/src/reading/sort.ts` has the same file name. (kept from the 37105ab pass)
 - **Arabic and RTL:** Core requirement.

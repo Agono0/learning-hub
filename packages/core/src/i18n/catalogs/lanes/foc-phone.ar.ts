@@ -3,9 +3,7 @@
  * word for word copy of the English.
  */
 export const ar: Record<string, string> = {
-  'focPhone.page.title': 'استوديو التركيز',
-  'focPhone.page.subtitle':
-    'عمل عميق محمي، وتتبع صادق للتشتت، وعهود التزام مسبق على طريقة أوليسيس.',
+  'focPhone.page.title': 'التركيز',
   'focPhone.draft.immersive': 'مشهد غامر',
   'focPhone.draft.pacer': 'منظّم التنفس',
   'focPhone.draft.taskPlaceholder': 'مهمة واحدة فقط (وضع مشغّل المهمة): ما الذي ستُنجزه؟',
@@ -29,7 +27,7 @@ export const ar: Record<string, string> = {
   'focPhone.block.title': 'التركيز',
   'focPhone.block.subtitle':
     'بلوك واحد في المرة: اكتب ما ستعمل عليه، اختر المدة، وبعدها تتحول الصفحة إلى ساعة.',
-  'focPhone.block.task': 'على ماذا ستعمل',
+  'focPhone.block.task': 'على ماذا ستعمل (اختياري)',
   'focPhone.block.taskPlaceholder': 'مثال: تمارين الفصل الرابع',
   'focPhone.block.lengths': 'المدة',
   'focPhone.block.minutes':

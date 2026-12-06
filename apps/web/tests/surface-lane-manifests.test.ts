@@ -283,6 +283,9 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
  * drifting silently.
  */
 const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
+  'src/components/tasks': {
+    'u1-duration-units': 'TaskSummaryTable and humanMs call formatDurationMs from lib/interval-label; the key calls belong to lib-lanes but task rendering needs these units before first paint.',
+  },
   'src/components/billing': {
     'l5-security-vault':
       'registered by billing-lane-catalogs.ts; no l5 key is visible to the derivation under this surface',

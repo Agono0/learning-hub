@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { testOwnerId } from './helpers/owner-auth'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-exam-api-')), 'r.db')
 
@@ -28,6 +29,9 @@ beforeAll(async () => {
     .values({ trackId: track.id, title: 'Drawing', spec })
     .returning()
     .all()[0]!.id
+  // The attempts belong to the learner who will read them: the retake allowance counts only the
+  // attempts that carry a learner, so a fixture without one has no attempts to limit (migration 741).
+  const learner = await testOwnerId()
   for (const score of [0.4, 0.8]) {
     client
       .insert(db.courseExamAttempts)
@@ -37,6 +41,7 @@ beforeAll(async () => {
         passed: score >= 0.5,
         results: [score, score],
         takenAt: new Date().toISOString(),
+        learnerId: learner,
       })
       .run()
   }

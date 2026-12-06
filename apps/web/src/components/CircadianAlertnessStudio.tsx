@@ -33,6 +33,7 @@ import {
 } from '@learning-hub/core/circadian/alertness'
 import { getBinauralFrequencies, type BinauralMode } from '@learning-hub/core/circadian'
 import { Badge, Button, Callout, Panel } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 
 export interface CircadianAlertnessStudioProps {
@@ -51,6 +52,7 @@ export function CircadianAlertnessStudio({
   initialBedtime = 23,
   onSyncWithPlanner,
 }: CircadianAlertnessStudioProps) {
+  const { t } = useAppTranslator()
   const [chronotype, setChronotype] = useState<Chronotype>('intermediate')
   const [wakeHour, setWakeHour] = useState(7)
   const [bedtimeHour, setBedtimeHour] = useState(initialBedtime)
@@ -428,7 +430,11 @@ export function CircadianAlertnessStudio({
                       <div
                         role="img"
                         tabIndex={0}
-                        aria-label={`${point.hour}:00, ${point.alertness}% alertness, ${point.zone}`}
+                        aria-label={t('physiology.circadian.barLabel', {
+                          hour: point.hour,
+                          alertness: point.alertness,
+                          zone: point.zone,
+                        })}
                         style={{ height: `${heightPct}%` }}
                         className={`w-full rounded-t transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${barColor} ${
                           isCurrent

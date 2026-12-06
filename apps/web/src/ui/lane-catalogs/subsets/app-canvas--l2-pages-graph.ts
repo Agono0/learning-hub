@@ -12,6 +12,9 @@ registerLaneCatalogs({
   "l2-pages-graph": {
     "canvas.find.aria": "Find item",
     "canvas.find.placeholder": "Find item…",
+    "canvas.node.hint": "Move this item with the arrow keys; hold Shift for a bigger step.",
+    "canvas.node.label": "Canvas item: {text}",
+    "canvas.node.untitled": "untitled",
     "canvas.zoom.fit": "Fit to content",
     "canvas.zoom.percent": "Zoom percent",
   },

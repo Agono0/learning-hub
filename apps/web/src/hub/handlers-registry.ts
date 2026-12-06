@@ -1,3 +1,7 @@
+import * as databaseTemplates from '../server/handlers/database-templates/route'
+import * as databaseTemplateId from '../server/handlers/database-templates/[templateId]/route'
+import * as rowTemplates from '../server/handlers/databases/[id]/row-templates/route'
+import * as rowTemplateId from '../server/handlers/databases/[id]/row-templates/[templateId]/route'
 import * as devicesPairing from '../server/handlers/devices/pairing/route'
 import * as devicesPairingRelay from '../server/handlers/devices/pairing/relay/route'
 import * as practiceStudioSessions from '../server/handlers/practice-studio/sessions/route'
@@ -635,6 +639,13 @@ import * as templateReleasesRoute from '../server/handlers/templates/releases/ro
 import * as templateInstallsRoute from '../server/handlers/templates/installs/route'
 import * as templateInstallApplyRoute from '../server/handlers/templates/installs/apply/route'
 import * as templateInstallUpdatesRoute from '../server/handlers/templates/installs/updates/route'
+import * as templateInstallRoute from '../server/handlers/templates/installs/[id]/route'
+import * as templateInstallRollbackRoute from '../server/handlers/templates/installs/[id]/rollback/route'
+import * as templateReleaseVersionRoute from '../server/handlers/templates/releases/[version]/route'
+import * as deletionRequestsRoute from '../server/handlers/deletion-requests/route'
+import * as deletionRequestsIdCancel from '../server/handlers/deletion-requests/[id]/cancel/route'
+import * as deletionRequestsRecord from '../server/handlers/deletion-requests/record/route'
+import * as deletionRequestsRun from '../server/handlers/deletion-requests/run/route'
 import * as dualCodingCards from '../server/handlers/dual-coding/cards/route'
 import * as dialecticArena from '../server/handlers/dialectic/arena/route'
 import * as dialecticArenaExport from '../server/handlers/dialectic/arena/export/route'
@@ -1361,6 +1372,13 @@ add('templates/releases', templateReleasesRoute)
 add('templates/installs', templateInstallsRoute)
 add('templates/installs/apply', templateInstallApplyRoute)
 add('templates/installs/updates', templateInstallUpdatesRoute)
+add('templates/installs/[id]', templateInstallRoute)
+add('templates/installs/[id]/rollback', templateInstallRollbackRoute)
+add('templates/releases/[version]', templateReleaseVersionRoute)
+add('deletion-requests', deletionRequestsRoute)
+add('deletion-requests/[id]/cancel', deletionRequestsIdCancel)
+add('deletion-requests/record', deletionRequestsRecord)
+add('deletion-requests/run', deletionRequestsRun)
 add('dual-coding/cards', dualCodingCards)
 add('dialectic/arena', dialecticArena)
 add('dialectic/arena/export', dialecticArenaExport)
@@ -2386,3 +2404,8 @@ import * as curriculumDiscussionSearch from '../server/handlers/curriculum/discu
 add('curriculum/discussion', curriculumDiscussion)
 add('curriculum/discussion/moderate', curriculumDiscussionModerate)
 add('curriculum/discussion/search', curriculumDiscussionSearch)
+
+add('database-templates', databaseTemplates)
+add('database-templates/[templateId]', databaseTemplateId)
+add('databases/[id]/row-templates', rowTemplates)
+add('databases/[id]/row-templates/[templateId]', rowTemplateId)

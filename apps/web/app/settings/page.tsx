@@ -72,8 +72,7 @@ import {
   type ThemePreference,
 } from '@/components/ThemeSync'
 import { deliverNotification } from '@/platform/reminders'
-import { usePermissionSnapshot } from '@/lib/use-permissions'
-import { permissionSummaryLine } from '@learning-hub/core/permissions'
+import { PermissionSummaryLine } from '@/components/settings/PermissionSummaryLine'
 import { effectiveIntegrationMode } from '@learning-hub/core/world'
 import Link from 'next/link'
 import { SemanticIndexPanel } from '@/components/SemanticIndexPanel'
@@ -124,6 +123,7 @@ import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { AmbientSection } from './sections/AmbientSection'
+import { SubScreensSection } from './sections/SubScreensSection'
 import { LanguageSection } from './sections/LanguageSection'
 import { HotkeysSection } from '@/components/settings/HotkeysSection'
 import { DiagnosticsSection } from '@/components/settings/DiagnosticsSection'
@@ -158,19 +158,6 @@ import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './settings-lane-catalogs'
-
-/** One-line live summary of device permission status (linked center holds the detail). */
-function PermissionSummaryLine() {
-  const snapshot = usePermissionSnapshot()
-  if (snapshot.isError || !snapshot.data) {
-    return (
-      <p className="text-xs text-tertiary">
-        Permission status unavailable on this device — open the Permission Center for details.
-      </p>
-    )
-  }
-  return <p className="text-sm text-body">{permissionSummaryLine(snapshot.data)}</p>
-}
 
 const PROVIDERS: {
   key: AIProvider
@@ -591,7 +578,8 @@ export default function SettingsPage() {
       } else if (res.mode === 'set') {
         setFsrsMessage({
           ok: true,
-          text: t('settings.fsrs.msg.saved', { weights: 21,
+          text: t('settings.fsrs.msg.saved', {
+            weights: 21,
             suffix: res.rescheduledCards
               ? t('settings.fsrs.msg.rescheduled', { count: res.rescheduledCards })
               : '',
@@ -613,7 +601,8 @@ export default function SettingsPage() {
       } else {
         setFsrsMessage({
           ok: true,
-          text: t('settings.fsrs.msg.personalized', { weights: 21,
+          text: t('settings.fsrs.msg.personalized', {
+            weights: 21,
             suffix: res.rescheduledCards
               ? t('settings.fsrs.msg.personalizedRescheduled', { count: res.rescheduledCards })
               : '',
@@ -739,6 +728,10 @@ export default function SettingsPage() {
         anchorForSection={SETTINGS_ANCHOR_FOR_SECTION}
         onJump={prepareSearchJump}
       />
+
+      {/* The screens that live on their own route. The sidebar links most of them; these eight had
+          no row anywhere, so this is where they are reachable. */}
+      <SubScreensSection />
 
       <MotionSurface id="settings.page" when="view">
         <section id="settings-ai" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
@@ -912,7 +905,9 @@ export default function SettingsPage() {
             onChange={setReviewTarget}
             format={(v) => t('settings.scheduler.format.reviews', { count: v })}
           />
-          <p className="mt-1 text-xs text-tertiary">{t('settings.scheduler.reviewTargetHint', { target: 20 })}</p>
+          <p className="mt-1 text-xs text-tertiary">
+            {t('settings.scheduler.reviewTargetHint', { target: 20 })}
+          </p>
         </section>
       </MotionSurface>
 
@@ -1097,7 +1092,9 @@ export default function SettingsPage() {
               </Badge>
             }
           />
-          <p className="text-xs text-tertiary">{t('settings.fsrs.intro', { weights: 21, minReviews: 50 })}</p>
+          <p className="text-xs text-tertiary">
+            {t('settings.fsrs.intro', { weights: 21, minReviews: 50 })}
+          </p>
 
           {fsrsQuery.data?.active && fsrsQuery.data.baseline && (
             <KeyMetricRow

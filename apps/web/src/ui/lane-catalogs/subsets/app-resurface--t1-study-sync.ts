@@ -28,6 +28,7 @@ registerLaneCatalogs({
     "resurface.subtitle": "One queue a day, from what you kept",
     "resurface.suggest.keep": "Keep: {text}",
     "resurface.suggest.label": "{label}: {count}",
+    "resurface.suggest.none": "Tick one to save it",
     "resurface.suggest.nothing": "Nothing ticked, so nothing was saved.",
     "resurface.suggest.save": "Save ticked",
     "resurface.suggest.saved": "{count, plural, one {# sentence} other {# sentences}} saved at strength {strength}.",

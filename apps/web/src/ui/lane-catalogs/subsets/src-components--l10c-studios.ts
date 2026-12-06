@@ -241,7 +241,6 @@ registerLaneCatalogs({
     "studios.proto.saveSaving": "Saving…",
     "studios.proto.scaling": "Scaling…",
     "studios.proto.scheduleFailed": "Schedule planning failed — try again, or keep practicing the frontier block above.",
-    "studios.proto.scheduleTitle": "Study Schedule (next 7 days)",
     "studios.proto.submitAnalyze": "Submit & Analyze",
     "studios.proto.verbalVsProcedural": "Verbal vs procedural system",
     "studios.quickhud.allCaughtUp": "All caught up!",

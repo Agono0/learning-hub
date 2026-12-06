@@ -8,7 +8,7 @@
  * which folders were seen.
  */
 import { z } from 'zod'
-import { readingInboxRepo, readingQueueKeys } from '@learning-hub/db'
+import { readingInboxRepo } from '@learning-hub/db'
 import {
   parseBookmarksHtml,
   planBookmarksImport,
@@ -30,7 +30,7 @@ export const POST = withRoute(async (req: Request) => {
   if (parsed.entries.length === 0 && parsed.skipped === 0) {
     throw new ApiError(422, 'no bookmarks found in the file', undefined, 'no_bookmarks')
   }
-  const plan = planBookmarksImport(parsed, readingQueueKeys(), {
+  const plan = planBookmarksImport(parsed, readingInboxRepo.readingQueueKeys(), {
     defaultReason: body.defaultReason ?? null,
   })
   const saved = readingInboxRepo.addReadingQueueItems(plan.drafts)

@@ -103,6 +103,63 @@ describe('completion audits', () => {
     expect(res.ok).toBe(false)
   })
 
+  it("does not let another learner's pass satisfy this learner's exam item", () => {
+    const track = db.insert(schema.tracks).values({ title: 'Exam track' }).returning().all()[0]!
+    const examCourse = db
+      .insert(schema.courses)
+      .values({
+        trackId: track.id,
+        title: 'Exam course',
+        spec: { finalExam: { passScore: 0.7, exercises: [] } } as never,
+      })
+      .returning()
+      .all()[0]!.id
+    db.insert(schema.enrollments)
+      .values({ courseId: examCourse, userId: me.id, state: 'active' })
+      .run()
+    repo.setCompletionRule(
+      examCourse,
+      { ...RULE, minLessonCompletion: 0, requireFinalExam: true },
+      me,
+      8000,
+      db,
+    )
+    // Another learner sits the exam and passes it.
+    db.insert(schema.courseExamAttempts)
+      .values({
+        courseId: examCourse,
+        score: 1,
+        passed: true,
+        results: [],
+        takenAt: new Date(8000).toISOString(),
+        learnerId: 'someone-else',
+      })
+      .run()
+    const mine = repo.runAudit(examCourse, me, 8100, db)
+    if (!mine.ok || mine.audit.result.status !== 'done') throw new Error('expected done')
+    const examItem = mine.audit.result.items.find((i) => i.key === 'exam')!
+    expect(examItem.met).toBe(false)
+    expect(examItem.decidedBy).toEqual([])
+    // The learner's own attempt is the one that decides it.
+    const own = db
+      .insert(schema.courseExamAttempts)
+      .values({
+        courseId: examCourse,
+        score: 0.8,
+        passed: true,
+        results: [],
+        takenAt: new Date(8200).toISOString(),
+        learnerId: me.id,
+      })
+      .returning()
+      .all()[0]!
+    const after = repo.runAudit(examCourse, me, 8300, db)
+    if (!after.ok || after.audit.result.status !== 'done') throw new Error('expected done')
+    const met = after.audit.result.items.find((i) => i.key === 'exam')!
+    expect(met.met).toBe(true)
+    expect(met.decidedBy).toEqual([`attempt:${own.id}`])
+  })
+
   it('does not find an audit through another course', () => {
     const a = repo.latestAudit(courseId, db)!
     expect(repo.getAudit(emptyId, a.id, db)).toBeNull()

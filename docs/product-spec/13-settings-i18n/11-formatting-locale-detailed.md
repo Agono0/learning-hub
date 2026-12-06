@@ -71,7 +71,7 @@ Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifes
   - [ ] A Hijri month boundary fixture passes.
 - **Test plan:** Unit with Intl; visual dual-calendar.
 - **Sources:** Research `cldr-arabic-numbers-dates-bidi-04.md` (variant subtags, epochs, sighting classification; verified quotes) and `icu-cldr-plurals-inventory-l10n-03.md` (range data absent).
-- **Baseline:** [~] at 68a0b66a the cited path is missing; `packages/core/src/study-calendar/calendar.ts`, `packages/core/src/databases/calendar.ts` has the same file name. (kept from the 37105ab pass)
+- **Baseline:** [~] at 68a0b66a the cited path is missing; `packages/core/src/databases/calendar.ts`, `packages/core/src/study-calendar/calendar.ts` has the same file name. (kept from the 37105ab pass)
 - **Arabic and RTL:** Core requirement.
 
 ### FMT-004 ICU message validation at save time
@@ -95,7 +95,7 @@ Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifes
   - [ ] CI fails on an invalid message.
 - **Test plan:** Unit fixture table; CI job.
 - **Sources:** Research `icu-cldr-plurals-inventory-l10n-03.md` (grammar, other-mandatory, quoting, unknown-type behavior, MF2 draft status; verified quotes).
-- **Baseline:** [~] at 68a0b66a the cited path is missing; `packages/core/src/exam-attribution/validate.ts`, `packages/core/src/curriculum/lhcf/validate.ts` has the same file name. (kept from the 37105ab pass)
+- **Baseline:** [~] at 68a0b66a the cited path is missing; `packages/core/src/blueprint/validate.ts`, `packages/core/src/curriculum/lhcf/validate.ts` has the same file name. (kept from the 37105ab pass)
 - **Arabic and RTL:** Arabic messages must cover all six categories or pass with a documented fallback to 'other'.
 
 ### FMT-005 Locale fallback chain

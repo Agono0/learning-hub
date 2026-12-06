@@ -718,17 +718,25 @@ export default function CurriculumPage() {
                 {skillData.radar.skills.length > 0 && (
                   <div className="space-y-1.5">
                     {skillData.radar.skills.map((s) => (
-                      <div key={s.skillId} className="flex items-center gap-2 text-xs">
-                        <span dir="auto" className="w-40 min-w-0 flex-1 truncate">
+                      // A grid, not a row of fixed widths: three fixed boxes (160 + 96 + 40 plus
+                      // gaps) made the panel's min-content 346 inside a 328 column at 360, which
+                      // moved the whole document 2px sideways. `minmax(0,1fr)` on the name and
+                      // `minmax(2rem,6rem)` on the bar keep the bar at 96px where there is room and
+                      // let it give way where there is not.
+                      <div
+                        key={s.skillId}
+                        className="grid grid-cols-[minmax(0,1fr)_minmax(2rem,min(6rem,24%))_2.5rem] items-center gap-2 text-xs"
+                      >
+                        <span dir="auto" className="truncate">
                           {s.name}
                         </span>
-                        <div className="h-1.5 w-24 rounded-full bg-neutral-200 dark:bg-(--hub-border)">
+                        <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-(--hub-border)">
                           <div
                             className="h-full rounded-full bg-rose-400"
                             style={{ width: `${Math.round(s.pKnown * 100)}%` }}
                           />
                         </div>
-                        <span className="w-10 text-end tabular-nums text-tertiary">
+                        <span className="text-end tabular-nums text-tertiary">
                           {Math.round(s.pKnown * 100)}%
                         </span>
                       </div>

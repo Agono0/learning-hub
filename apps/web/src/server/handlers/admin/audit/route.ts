@@ -16,6 +16,7 @@ import {
   AUDIT_PAGE_MAX,
   type AuditFilter,
 } from '@learning-hub/core/access/index'
+import { hasCapability } from '@learning-hub/core/auth/index'
 import { memberIdForActor, queryWorkspaceAudit } from '@learning-hub/db'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -53,6 +54,14 @@ export const GET = withRoute(async (req: Request) => {
   // must not open that workspace's log through this key.
   if (principal.via === 'api_key' && principal.workspaceId !== q.workspaceId) {
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
+  }
+  // The log is the all-rows view, so reading it asks for `audit.read`: the capability the summary
+  // route above it checks, and the one the nav gates /workspace-audit on. Without it the reach was
+  // resolved from the caller's member row, and for a key that row is the key OWNER's seat - a
+  // `page:read` key read every row of the log with the client metadata that seat carries (#2996).
+  // No scope in the catalog stands for this capability, so a key cannot hold it.
+  if (!hasCapability(principal, 'audit.read')) {
+    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
   }
   const filter: AuditFilter = {
     actors: csv(q.actors),

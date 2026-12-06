@@ -183,7 +183,14 @@ export const KNOWN_TABLES: ReadonlySet<string> = new Set(
  * otherwise sit silently outside every backup. Naming a table the drizzle schema defines is
  * rejected for the opposite reason.
  */
-export const BACKUP_EXCLUDED_TABLES: readonly string[] = ['schema_ensure_stamp']
+export const BACKUP_EXCLUDED_TABLES: readonly string[] = [
+  'schema_ensure_stamp',
+  // The migration runner's own record: one row per migration that ran a bounded backfill check,
+  // with the compared and mismatched counts, the verdict and the instant. It is bookkeeping about
+  // this install's migrations, not user data, and it is created by raw SQL in
+  // `packages/core/src/integrity/backfill-run.ts` rather than by the drizzle schema.
+  'migration_verifications',
+]
 
 const BACKUP_EXCLUDED: ReadonlySet<string> = new Set(BACKUP_EXCLUDED_TABLES)
 

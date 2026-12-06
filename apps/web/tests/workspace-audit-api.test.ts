@@ -227,6 +227,75 @@ describe('GET /api/admin/audit', () => {
     expect(body.canReadAll).toBe(false)
   })
 
+  it('refuses a key, because no scope in the catalog stands for audit.read', async () => {
+    // The key is pinned to this workspace and its scopes are one page read. Its reach here was
+    // resolved from the key OWNER's member row, so it read every row of the log with the client
+    // metadata that row carries (#2996).
+    const { workspaceId, log } = await makeWorkspace()
+    log('a', 'invite.created', 'i1', hoursAgo(2))
+    const key = schema.apiKeysRepo.createApiKey({
+      workspaceId,
+      principalId: schema.getOwnerActorId()!,
+      label: 'log reader',
+      scopes: ['page:read'],
+    }).value
+    const res = await H.audit.GET(
+      new Request(url(`/api/admin/audit?workspaceId=${workspaceId}`), {
+        headers: { authorization: `Bearer ${key}`, host: 'localhost' },
+      }),
+    )
+    expect(res.status).toBe(403)
+    expect(await readJson(res)).toMatchObject({ code: 'capability_missing' })
+  })
+
+  it('refuses a member who names another seat in the query', async () => {
+    // `viewerMemberId` is a parameter, not an identity: a seat that holds no audit.read does not
+    // read the log by naming the owner's member id.
+    const { workspaceId, ownerId } = await makeWorkspace({ selfRole: null })
+    const core = await import('@learning-hub/core')
+    const token = core.generateSessionToken()
+    const now = new Date().toISOString()
+    schema
+      .getRawDb()
+      .prepare(
+        `INSERT INTO user_sessions (id, actor_id, kind, device_label, created_at, last_seen_at, absolute_expires_at, revoked_at, persistent, token_hash)
+         VALUES (?, ?, 'browser', 'x', ?, ?, '2999-01-01T00:00:00.000Z', NULL, 0, ?)`,
+      )
+      .run('sess-audit-viewer', 'actor-audit-viewer', now, now, core.hashSessionToken(token))
+    db.insert(schema.workspaceMembers)
+      .values({
+        id: `viewer-${workspaceId}`,
+        workspaceId,
+        email: 'viewer@audit.com',
+        displayName: 'viewer',
+        role: 'viewer',
+        actorId: 'actor-audit-viewer',
+        state: 'active',
+      })
+      .run()
+    const res = await H.audit.GET(
+      new Request(url(`/api/admin/audit?workspaceId=${workspaceId}&viewerMemberId=${ownerId}`), {
+        headers: {
+          cookie: `lh_session=${encodeURIComponent(token)}`,
+          host: 'localhost',
+          'sec-fetch-site': 'same-origin',
+        },
+      }),
+    )
+    expect(res.status).toBe(403)
+    expect(await readJson(res)).toMatchObject({ code: 'not_owner' })
+  })
+
+  it('does not let a named member id widen or narrow the caller own reach', async () => {
+    const { workspaceId, ownerId, add, log } = await makeWorkspace()
+    const other = add('other', 'viewer')
+    log('a', 'invite.created', 'i1', hoursAgo(2))
+    const named = await readJson(await page(`workspaceId=${workspaceId}&viewerMemberId=${other}`))
+    const own = await readJson(await page(`workspaceId=${workspaceId}&viewerMemberId=${ownerId}`))
+    expect(named.canReadAll).toBe(own.canReadAll)
+    expect((named.rows as unknown[]).length).toBe((own.rows as unknown[]).length)
+  })
+
   it('pages by keyset so a new event does not shift the next page', async () => {
     const { workspaceId, ownerId, log } = await makeWorkspace()
     for (let i = 1; i <= 4; i++) log('a', 'invite.created', `t${i}`, hoursAgo(10 - i))

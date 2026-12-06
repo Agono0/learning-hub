@@ -147,6 +147,7 @@ import { partyRaidsWorkspaceMigration } from './718-party-raids-workspace'
 import { templateUpdatesMigration } from './722-template-updates-change-log-and-merge'
 import { inviteAcceptedIdentityMigration } from './725-invite-accepted-identity'
 import { sourceTrashWorkspaceMigration } from './728-source-trash-workspace'
+import { databaseTemplatesMigration } from './745-database-templates'
 import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -1078,6 +1079,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // The learner's own answers per attempt. Number 744: one nullable JSON column on
   // `course_exam_attempts`, null on every earlier row, so a review can show what was written.
   examAttemptAnswersMigration,
+  // Database and row templates (spec 03.19, DBS-075..084). Number 745: two new tables. 721 was
+  // reserved for this lane, but 720 and 722 landed on main while it was open, so the ledger's next
+  // free number above main's 744 is what it takes.
+  databaseTemplatesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
