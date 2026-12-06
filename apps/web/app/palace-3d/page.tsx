@@ -160,13 +160,14 @@ export default function Palace3dPage() {
 
   const saveLayout = useMutation({
     onError: (err) => reportWriteFailure(err, 'failure.what.palace3d'),
-    mutationFn: () =>
+    // The studio passes the room style and loci it is showing; they win over the page's copy.
+    mutationFn: (studio?: { archetype: EnvironmentArchetype; loci: SpatialLocus[] }) =>
       apiSend('/api/spatial/palace-3d', 'POST', {
         palaceId,
         title: sceneQuery.data?.palaceName ?? 'Palace',
-        environmentArchetype: archetype,
+        environmentArchetype: studio?.archetype ?? archetype,
         cameraStartPos: { x: cameraPos[0], y: cameraPos[1], z: cameraPos[2], pitch: 0, yaw },
-        loci,
+        loci: studio?.loci ?? loci,
         audioPanningEnabled: scene?.audioPanningEnabled ?? true,
       }),
     onSuccess: () => {
@@ -306,8 +307,8 @@ export default function Palace3dPage() {
           palaceTitle={sceneQuery.data?.palaceName || 'Memory Palace'}
           initialArchetype={archetype}
           initialLoci={loci.length > 0 ? loci : undefined}
-          onSaveScene={() => {
-            saveLayout.mutate()
+          onSaveScene={(studioArchetype, studioLoci) => {
+            saveLayout.mutate({ archetype: studioArchetype, loci: studioLoci })
           }}
           // Grading a locus goes through the same review path as the review page,
           // so the locus card's FSRS state is the only schedule (SPR-103, SPR-204).
@@ -316,7 +317,9 @@ export default function Palace3dPage() {
               cardId,
               grade: rating,
               confidence: rating >= 3 ? 1 : 0,
-            }).catch(() => {})
+            }).catch((err: unknown) => {
+              reportWriteFailure(err, 'failure.what.grade')
+            })
           }}
         />
       ) : (palaces.data?.palaces.length ?? 0) === 0 ? (
