@@ -54,6 +54,8 @@ const answers: Record<string, unknown> = {
   '/api/planner/week-suggestions': { suggestions: [] },
   '/api/study-days': { today, days: [], streak: 3, ledger: { today } },
   '/api/study-plan': { plan: null },
+  // The calendar export card formats preview.from / preview.to as dates, so those two are always
+  // present here: an undefined key is an Invalid Date and takes the whole route down with it.
   '/api/planner/export.ics': {
     ok: true,
     from: today,
@@ -62,6 +64,8 @@ const answers: Record<string, unknown> = {
     cap: 200,
     events: BLOCKS.length,
     total: BLOCKS.length,
+    overCap: false,
+    skipped: { untimed: 0 },
   },
   '/api/planner/export': {
     ok: true,
