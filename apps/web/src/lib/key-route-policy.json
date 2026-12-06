@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1085,
     "methods": 1735,
-    "refuse": 363,
+    "refuse": 356,
     "scopes": 277,
-    "seat": 101,
-    "capability": 867,
+    "seat": 95,
+    "capability": 880,
     "none": 127
   },
   "routes": {
@@ -332,19 +332,19 @@
       "POST": "refuse"
     },
     "/api/automations/[id]/backfill": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:automation.read",
+      "POST": "capability:automation.write"
     },
     "/api/automations/[id]/enable": {
-      "POST": "seat:requireRuleWorkspace"
+      "POST": "capability:automation.write"
     },
     "/api/automations/[id]": {
-      "GET": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:automation.read",
+      "PATCH": "capability:automation.write",
+      "DELETE": "capability:automation.write"
     },
     "/api/automations/[id]/runs": {
-      "GET": "seat:requireRuleWorkspace"
+      "GET": "capability:automation.read"
     },
     "/api/automations/[id]/upcoming": {
       "GET": "capability:content.read"
@@ -353,20 +353,20 @@
       "GET": "capability:content.read"
     },
     "/api/automations/dry-run": {
-      "POST": "refuse"
+      "POST": "capability:automation.write"
     },
     "/api/automations/from-template": {
-      "POST": "seat:requireSeat"
+      "POST": "capability:automation.write"
     },
     "/api/automations": {
-      "GET": "seat:requireSeat",
-      "POST": "seat:requireSeat"
+      "GET": "capability:automation.read",
+      "POST": "capability:automation.write"
     },
     "/api/automations/templates": {
-      "GET": "refuse"
+      "GET": "capability:automation.read"
     },
     "/api/automations/usage": {
-      "GET": "seat:requireSeat"
+      "GET": "capability:automation.read"
     },
     "/api/backup/due": {
       "POST": "scopes:pageScope"
