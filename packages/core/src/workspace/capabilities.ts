@@ -321,16 +321,29 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     'capture.rules',
     'capture.organize',
     'vault.read',
-    'vault.write',
-    'session.manage',
   ),
-  commenter: caps('content.read', 'content.comment', 'reading.read', 'vault.read', 'vault.write', 'session.manage'),
+  commenter: caps('content.read', 'content.comment', 'reading.read', 'vault.read'),
   // `reading.read` is granted to the same three roles that hold `content.read`, and only to those:
   // it mirrors the family's read capability rather than deciding who should be able to read a
   // book. The reader family admits a member session and decides by the member's seat in the
   // source's workspace (`sourceFor` in handlers/reading/guard.ts), so this grant is the reach
   // itself: without it a member who may open a shared book cannot annotate it.
-  viewer: caps('content.read', 'reading.read', 'vault.read', 'vault.write', 'session.manage'),
+  //
+  // `vault.write` and `session.manage` are not here, and not on `commenter` or `editor` either:
+  //   - `vault.write` says a reader may add to and change the workspace's secret vault. A reader
+  //     who may not edit the workspace's content may not write its secrets, and the capability was
+  //     the only thing standing between a viewer and the vault on any handler that asks for it by
+  //     name. `vault.read` stays: reading a vault the workspace shares is the same reach as reading
+  //     its content.
+  //   - `session.manage` is labelled "List and revoke sign-in sessions", and every handler it
+  //     gates is a focus-session record instead (handlers/sessions/route.ts:31, :113, :156,
+  //     handlers/sessions/[id]/route.ts:32, :46, handlers/sessions/custom/route.ts:32). Those
+  //     handlers read and delete every record in the workspace with no actor or owner predicate
+  //     (packages/db/src/repos/sessions.ts:92-100, :199-207, :226-232), so the capability can only
+  //     be held safely by a role allowed to touch everyone's records. It sits with admin and the
+  //     owner until those routes can say whose record they are; the follow-up is the label and the
+  //     missing column, not a wider grant.
+  viewer: caps('content.read', 'reading.read', 'vault.read'),
 }
 
 /** Role names ordered widest to narrowest; the narrowing walk for rule 4. */
