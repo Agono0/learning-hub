@@ -61,6 +61,22 @@ describe('the classification matches what the handlers do', () => {
     expect(verdict('/api/decks', 'POST')).toBe('capability:content.create')
   })
 
+  it('a route that names its capability through `sourceFor` is `capability`, and names which', () => {
+    // The reading family's per-row door (`server/handlers/reading/guard.ts`) takes the capability as
+    // its last argument: it 404s a key pinned to another workspace, then asks `mayDo` ->
+    // `hasCapability` for the name. The route requires that capability, so the table names it; it
+    // must not read as `refuse`, which is the table's word for a key admitted on identity alone.
+    expect(verdict('/api/reading/[id]', 'GET')).toBe('capability:content.read')
+    expect(verdict('/api/reading/[id]', 'PATCH')).toBe('capability:content.edit')
+    expect(verdict('/api/reading/[id]', 'DELETE')).toBe('capability:content.delete')
+    expect(verdict('/api/reading', 'DELETE')).toBe('capability:content.delete')
+    // The control: the sibling methods of the same routes name no capability and stay `refuse`,
+    // so recognising `sourceFor` does not turn a route into a capability check it never made.
+    expect(verdict('/api/reading', 'GET')).toBe('refuse')
+    expect(verdict('/api/reading', 'POST')).toBe('refuse')
+    expect(verdict('/api/reading/[id]', 'PUT')).toBeUndefined()
+  })
+
   it('a route bounded by a helper that reads the key scopes is `scopes`', () => {
     expect(verdict('/api/pages', 'GET')).toBe('scopes:pageScope')
     expect(verdict('/api/access/links', 'POST')).toBe('scopes:requireKeyHolds')
