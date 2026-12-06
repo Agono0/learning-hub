@@ -139,6 +139,14 @@ else
   compiler_label="native($("$tsc_bin" --version 2>/dev/null | tail -1 | tr -d '\n'))"
   heap_label="inert"
 fi
+# PARTITION_TSC_BIN overrides the compiler. It exists so the killed outcome can be tested without
+# exhausting the box: a stand-in that exits 137 exercises the same classification a kernel kill takes,
+# and a test that has to starve a machine to prove a status line is a test nobody will run.
+if [ -n "${PARTITION_TSC_BIN:-}" ] && [ -x "${PARTITION_TSC_BIN}" ]; then
+  tsc_bin=$(readlink -f "$PARTITION_TSC_BIN")
+  compiler_label="override($PARTITION_TSC_BIN)"
+  heap_label="inert"
+fi
 if [ ! -x "$tsc_bin" ]; then
   echo "no tsc binary at $native or $repo_root/node_modules/.bin/tsc" >&2
   exit 2

@@ -73,3 +73,24 @@ test('a clean partition reports completed, and a short union is its own exit, no
   assert.match(out, /union: .*completed=1 .*syntax_aborted=0 .*did_not_fit=0/, out)
   assert.match(out, /project files no partition covered:/, out)
 })
+
+test('a killed partition is named killed, with did-not-fit, and no file is counted as checked', () => {
+  // A stand-in compiler that exits 137, so the killed arm is tested without starving the box. The
+  // point is the reporting: a killed partition must not look like a clean one, and its files must
+  // not land in files_checked.
+  const result = spawnSync('bash', [script, project, 'clean=clean\\.ts$'], {
+    cwd: root,
+    encoding: 'utf8',
+    env: { ...process.env, PARTITION_TSC_BIN: join(project, 'fake-tsc.sh') },
+  })
+  const out = result.stdout + result.stderr
+  assert.equal(result.status, 4, out)
+  assert.match(out, /partition=clean .*outcome=killed/, out)
+  assert.match(
+    out,
+    /did-not-fit: killed before it checked anything \(\d+ files unread, peak \d+MB\)/,
+    out,
+  )
+  assert.match(out, /union: .*completed=0 .*did_not_fit=1 .*files_checked=0 of/, out)
+  assert.match(out, /union: 1 of 1 partition\(s\) were killed before they checked anything/, out)
+})
