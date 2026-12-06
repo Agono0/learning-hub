@@ -199,7 +199,7 @@ export function TabsBlock({
                 {/* No renderer map (a print or export caller that never had one) draws the body
                     as Markdown, which is what every caller did before this. A nested block that
                     vanished because the map was missing would be worse than a plain preview. */}
-                {renderers === undefined ? (
+                {renderers === null ? (
                   <Markdown>{tab.body}</Markdown>
                 ) : (
                   splitSegments(tab.body).map((segment) => (

@@ -449,7 +449,7 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
             key={s.index}
             segment={s}
             dir={dirOf(s.text)}
-            renderers={renderers}
+            renderers={renderers ?? null}
             readOnly
             placeholder=""
             taskLabel={t('editor.core.task.toggle')}
@@ -527,7 +527,7 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
             <SegmentView
               segment={s}
               dir={dir}
-              renderers={renderers}
+              renderers={renderers ?? null}
               readOnly={false}
               placeholder=""
               taskLabel={t('editor.core.task.toggle')}

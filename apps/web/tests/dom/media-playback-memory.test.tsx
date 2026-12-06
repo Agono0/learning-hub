@@ -44,6 +44,8 @@ const props = (meta: Record<string, unknown>): BlockRenderProps =>
     meta,
     activate: () => {},
     readOnly: true,
+    // A media block draws no nested blocks, so there is no map here: null says so.
+    renderers: null,
   }) as unknown as BlockRenderProps
 
 const stored = (at: number, duration: number) =>

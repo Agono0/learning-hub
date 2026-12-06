@@ -17,7 +17,7 @@ const noop = () => {}
 function render(meta: BlockRenderProps['meta'], source = ''): string {
   const C = editorRenderers[meta.kind]!
   return renderToStaticMarkup(
-    React.createElement(C, { source, dir: 'ltr', meta, activate: noop, readOnly: false }),
+    React.createElement(C, { source, dir: 'ltr', meta, activate: noop, readOnly: false, renderers: null }),
   )
 }
 
@@ -193,7 +193,14 @@ describe('ColumnsBlock', () => {
         { ratio: 0.5, body: 'plain' },
       ],
     }
-    const props = { source: '', dir: 'ltr' as const, meta: nested, activate: noop, readOnly: true }
+    const props = {
+      source: '',
+      dir: 'ltr' as const,
+      meta: nested,
+      activate: noop,
+      readOnly: true,
+      renderers: null,
+    }
     const withMap = renderToStaticMarkup(
       React.createElement(C, { ...props, renderers: editorRenderers }),
     )
@@ -208,7 +215,7 @@ describe('ColumnsBlock', () => {
   it('offers no resize handle on a read-only page', () => {
     const C = editorRenderers.columns!
     const html = renderToStaticMarkup(
-      React.createElement(C, { source: '', dir: 'rtl', meta, activate: noop, readOnly: true }),
+      React.createElement(C, { source: '', dir: 'rtl', meta, activate: noop, readOnly: true, renderers: null }),
     )
     expect(html).not.toContain('role="separator"')
     expect(html).toContain('dir="rtl"')
@@ -250,6 +257,7 @@ describe('EditorDateBlock', () => {
         source: '',
         dir: 'ltr',
         meta: { kind: 'date', day: '2026-03-09' },
+        renderers: editorRenderers,
         activate: noop,
         readOnly: true,
       }),
@@ -267,6 +275,7 @@ describe('EditorDateBlock', () => {
         source: '',
         dir: 'ltr',
         meta: { kind: 'date', day: null },
+        renderers: editorRenderers,
         activate: noop,
         readOnly: true,
       }),
@@ -351,6 +360,7 @@ describe('TableEditor', () => {
         source: TABLE,
         dir: 'ltr',
         meta: { kind: 'table' },
+        renderers: editorRenderers,
         activate: noop,
         readOnly: false,
         setSource: noop,
@@ -380,6 +390,7 @@ describe('TableEditor', () => {
         source: 'plain',
         dir: 'ltr',
         meta: { kind: 'table' },
+        renderers: editorRenderers,
         activate: noop,
         readOnly: false,
         setSource: noop,
@@ -432,6 +443,7 @@ describe('EmbedBlock', () => {
         source: '',
         dir: 'ltr',
         meta: meta({ url: '', target: null }),
+        renderers: editorRenderers,
         activate: noop,
         readOnly: true,
       }),
@@ -456,7 +468,14 @@ describe('TabsBlock', () => {
       kind: 'tabs',
       tabs: [{ label: 'Brew', body: '- [ ] nested task in a tab' }],
     }
-    const props = { source: '', dir: 'ltr' as const, meta: nested, activate: noop, readOnly: true }
+    const props = {
+      source: '',
+      dir: 'ltr' as const,
+      meta: nested,
+      activate: noop,
+      readOnly: true,
+      renderers: null,
+    }
     const withMap = renderToStaticMarkup(
       React.createElement(C, { ...props, renderers: editorRenderers }),
     )
@@ -485,7 +504,7 @@ describe('TabsBlock', () => {
     expect(render(meta)).toContain('Add a tab')
     const C = editorRenderers.tabs!
     const html = renderToStaticMarkup(
-      React.createElement(C, { source: '', dir: 'rtl', meta, activate: noop, readOnly: true }),
+      React.createElement(C, { source: '', dir: 'rtl', meta, activate: noop, readOnly: true, renderers: null }),
     )
     expect(html).not.toContain('Add a tab')
     expect(html).toContain('dir="rtl"')
@@ -531,7 +550,7 @@ describe('empty bookmark and media cards', () => {
     for (const meta of [emptyBookmark, emptyMedia]) {
       const C = editorRenderers[meta.kind as 'bookmark' | 'media']!
       const html = renderToStaticMarkup(
-        React.createElement(C, { source: '', dir: 'ltr', meta, activate: noop, readOnly: true }),
+        React.createElement(C, { source: '', dir: 'ltr', meta, activate: noop, readOnly: true, renderers: null }),
       )
       expect(html).not.toContain('<input')
       expect(html).toContain('No address yet.')

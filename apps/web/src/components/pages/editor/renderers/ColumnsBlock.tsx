@@ -75,7 +75,7 @@ export function ColumnsBlock({
                 {/* No renderer map (a print or export caller that never had one) draws the body
                     as Markdown, which is what every caller did before this. A nested block that
                     vanished because the map was missing would be worse than a plain preview. */}
-                {renderers === undefined ? (
+                {renderers === null ? (
                   <Markdown>{c.body}</Markdown>
                 ) : (
                   splitSegments(c.body).map((segment) => (

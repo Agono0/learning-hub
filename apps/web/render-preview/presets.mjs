@@ -2734,6 +2734,21 @@ export const PRESETS = {
     },
   },
 
+  /** Blocks nested inside a column and inside a tab (#3842): they must draw, not disappear. */
+  nested: {
+    page: 'nested.html',
+    states: [{ label: 'nested', query: '', vars: {} }],
+    widths: [
+      { width: 360, height: 900 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light'],
+    themeMode: 'atelier',
+    settle: 600,
+    readOnly: true,
+    name: 'nested/nested-{state}-{width}-{theme}.png',
+  },
+
   /**
    * `/forms` with a form open: the Embed and Abuse tabs, which are the two panels a forms PR keeps
    * changing and no shot has ever shown.
