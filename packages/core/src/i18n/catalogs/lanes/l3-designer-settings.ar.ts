@@ -2072,7 +2072,7 @@ export const ar: Record<string, string> = {
   'dash.week.title': 'أسبوعك',
   'dash.week.streak': 'سلسلة',
   'dash.week.reviews': 'مراجعات',
-  'dash.week.xp': 'XP النهارده',
+  'dash.week.xp': 'نقاط الخبرة النهارده',
   'dash.week.level': 'مستوى {n}',
   'dash.week.met': 'الهدف اتحقق',
   'dash.week.left':

@@ -26,6 +26,7 @@ import Link from 'next/link'
 import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core/settings/registry'
 import { chooseSessionBudgetBytes, checkInstanceName, resolveDiscoverySettings, type BudgetNotice } from '@learning-hub/core/local-sync/settings'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { currentNumerals } from '@/lib/format'
 import { parseWholeNumber } from '@learning-hub/core/settings/study-defaults'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Toggle } from '@/ui'
@@ -124,7 +125,9 @@ function BudgetRow({ t, locale }: { t: T; locale: string }) {
 
   const minMb = toMb(def.min ?? 0)
   const maxMb = toMb(def.max ?? 0)
-  const fmt = (n: number) => formatNumber(n, locale, { maximumFractionDigits: 1 })
+  // The fourth argument is the numerals preference; without it formatNumber resolves to Latin.
+  const fmt = (n: number) =>
+    formatNumber(n, locale, { maximumFractionDigits: 1 }, currentNumerals())
   const readout =
     bytes >= 1024 * MB
       ? t('settings.sync.sessionBudget.readoutGb', { gb: fmt(bytes / (1024 * MB)) })
