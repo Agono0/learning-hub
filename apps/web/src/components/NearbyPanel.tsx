@@ -967,10 +967,29 @@ export function PairingFailureNotice({
   )
 }
 
+/**
+ * Whether the tab is in front of someone. Three polls below run on one- and two-second timers and
+ * each one asks the server, so a tab left in the background kept issuing about ninety requests a
+ * minute for a screen nobody was looking at (#2738). The panel had no `visibilitychange` listener,
+ * no `document.hidden` read and no in-flight flag anywhere before this.
+ */
+function useDocumentVisible(): boolean {
+  const [visible, setVisible] = useState(() =>
+    typeof document === 'undefined' ? true : document.visibilityState !== 'hidden',
+  )
+  useEffect(() => {
+    const onChange = () => setVisible(document.visibilityState !== 'hidden')
+    document.addEventListener('visibilitychange', onChange)
+    return () => document.removeEventListener('visibilitychange', onChange)
+  }, [])
+  return visible
+}
+
 export function NearbyPanel({ locale }: { locale?: string }) {
   const formatters = useAppFormatters()
   const activeLocale = locale ?? formatters.locale
   const { t } = useAppTranslator(activeLocale)
+  const visible = useDocumentVisible()
 
   const [peers, setPeers] = useState<PeerRow[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -1048,10 +1067,11 @@ export function NearbyPanel({ locale }: { locale?: string }) {
     )
   }, [])
   useEffect(() => {
+    if (!visible) return
     void loadHeld()
     const timer = setInterval(() => void loadHeld(), 2000)
     return () => clearInterval(timer)
-  }, [loadHeld])
+  }, [loadHeld, visible])
 
   const loadSessions = useCallback(() => {
     apiGet<{
@@ -1108,10 +1128,11 @@ export function NearbyPanel({ locale }: { locale?: string }) {
 
   // Session progress is poll-based: fast enough for a live bar, quiet when nothing runs.
   useEffect(() => {
+    if (!visible) return
     loadSessions()
     const timer = setInterval(loadSessions, 2000)
     return () => clearInterval(timer)
-  }, [loadSessions])
+  }, [loadSessions, visible])
 
   // Read-only discovery: which paired devices are announcing a hosted session right now. The
   // shell owns the socket; off the desktop build there is no bridge and no Join button appears.
@@ -1154,7 +1175,13 @@ export function NearbyPanel({ locale }: { locale?: string }) {
         }
         live.onEvent(() => refresh())
         live.start('continuous')
-        timer = setInterval(() => live.pump(), 1000)
+        // The pump announces and listens on the LAN, so it stops with the tab as well. It reads
+        // the document rather than `visible` because re-running this effect would close and reopen
+        // the bridge on every tab switch.
+        timer = setInterval(() => {
+          if (document.visibilityState === 'hidden') return
+          live.pump()
+        }, 1000)
         refresh()
       })
       .catch(() => undefined)
