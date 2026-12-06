@@ -333,7 +333,8 @@ export const en: Record<string, string> = {
   'diagnostics.capacity.flags.title': 'Growth flags',
   'diagnostics.capacity.flags.row': '{table} grew {percent} percent week over week',
   'diagnostics.capacity.flags.emptyTitle': 'Nothing grew past the share',
-  'diagnostics.capacity.flags.emptyBody': 'Every table stayed inside {percent} percent week over week.',
+  'diagnostics.capacity.flags.emptyBody':
+    'Every table stayed inside {percent} percent week over week.',
   'diagnostics.capacity.tables.title': 'Tables',
   'diagnostics.capacity.tables.header.table': 'Table',
   'diagnostics.capacity.tables.header.rows': 'Rows (estimate)',

@@ -40,14 +40,16 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { MathText } from '@/ui/MathText'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 type StudioTab = 'builder' | 'projection' | 'deck'
 
 const TRIGGER_KINDS = [
-  { value: 'event', label: 'Event (after an existing routine)' },
-  { value: 'place', label: 'Place (when I arrive/sit at …)' },
-  { value: 'time', label: 'Time (at a clock time)' },
-  { value: 'internal_state', label: 'Internal state (if I feel …)' },
+  { value: 'event', labelKey: 'iiStudio.kind.event' },
+  { value: 'place', labelKey: 'iiStudio.kind.place' },
+  { value: 'time', labelKey: 'iiStudio.kind.time' },
+  { value: 'internal_state', labelKey: 'iiStudio.kind.internalState' },
 ] as const
 
 function qualityTone(score: number): string {
@@ -58,6 +60,7 @@ function qualityTone(score: number): string {
 
 /** Builder tab: draft an if-then plan (optionally from a template) and score it. */
 function BuilderPanel() {
+  const { t } = useAppTranslator()
   const templates = useMemo(() => getCanonicalPlanTemplates(), [])
   const [templateId, setTemplateId] = useState(templates[0].id)
   const [goal, setGoal] = useState('')
@@ -69,7 +72,7 @@ function BuilderPanel() {
   const [quality, setQuality] = useState<PlanQuality | null>(null)
 
   const loadTemplate = () => {
-    const plan = instantiateTemplate(templateId, goal || 'My goal')
+    const plan = instantiateTemplate(templateId, goal || t('iiStudio.builder.defaultGoal'))
     setTrigger(plan.trigger)
     setTriggerKind(plan.triggerKind)
     setAction(plan.action)
@@ -81,7 +84,7 @@ function BuilderPanel() {
   const evaluate = () => {
     const parsed = IfThenPlanSchema.safeParse({
       id: 'draft',
-      goal: goal || 'My goal',
+      goal: goal || t('iiStudio.builder.defaultGoal'),
       trigger,
       triggerKind,
       action,
@@ -100,7 +103,7 @@ function BuilderPanel() {
               htmlFor="ii-template"
               className="mb-1 block text-sm text-neutral-600 dark:text-neutral-300"
             >
-              Start from a template
+              {t('iiStudio.builder.template')}
             </label>
             <select
               id="ii-template"
@@ -108,22 +111,22 @@ function BuilderPanel() {
               onChange={(e) => setTemplateId(e.target.value)}
               className="min-h-11 w-full max-w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm sm:w-auto dark:border-neutral-700 dark:bg-neutral-900"
             >
-              {templates.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.habitName} ({t.domain})
+              {templates.map((tpl) => (
+                <option key={tpl.id} value={tpl.id}>
+                  {tpl.habitName} ({tpl.domain})
                 </option>
               ))}
             </select>
           </div>
           <TextField
-            label="Your goal"
+            label={t('iiStudio.builder.goal')}
             value={goal}
             onChange={(e) => setGoal(e.target.value)}
-            placeholder="e.g. Master linear algebra"
+            placeholder={t('iiStudio.builder.goalPlaceholder')}
             className="min-w-56"
           />
           <Button variant="secondary" onClick={loadTemplate} className="min-h-11">
-            <Compass className="me-1 h-4 w-4" /> Load template
+            <Compass className="me-1 h-4 w-4" /> {t('iiStudio.builder.loadTemplate')}
           </Button>
         </div>
       </Panel>
@@ -131,17 +134,17 @@ function BuilderPanel() {
       <Panel>
         <div className="grid gap-3 sm:grid-cols-2">
           <TextField
-            label="IF (critical situation)"
+            label={t('iiStudio.builder.if')}
             value={trigger}
             onChange={(e) => setTrigger(e.target.value)}
-            placeholder="After I finish breakfast at the kitchen table"
+            placeholder={t('iiStudio.builder.ifPlaceholder')}
           />
           <div>
             <label
               htmlFor="ii-kind"
               className="mb-1 block text-sm text-neutral-600 dark:text-neutral-300"
             >
-              Trigger kind
+              {t('iiStudio.builder.kind')}
             </label>
             <select
               id="ii-kind"
@@ -153,29 +156,29 @@ function BuilderPanel() {
             >
               {TRIGGER_KINDS.map((k) => (
                 <option key={k.value} value={k.value}>
-                  {k.label}
+                  {t(k.labelKey)}
                 </option>
               ))}
             </select>
           </div>
           <TextField
-            label="THEN (concrete first action)"
+            label={t('iiStudio.builder.then')}
             value={action}
             onChange={(e) => setAction(e.target.value)}
-            placeholder="I open the review queue and complete my due cards"
+            placeholder={t('iiStudio.builder.thenPlaceholder')}
             className="sm:col-span-2"
           />
           <TextField
-            label="Standing obstacle (MCII)"
+            label={t('iiStudio.builder.obstacle')}
             value={obstacle}
             onChange={(e) => setObstacle(e.target.value)}
-            placeholder="Phone notifications pull me away"
+            placeholder={t('iiStudio.builder.obstaclePlaceholder')}
           />
           <TextField
-            label="If-obstacle coping response"
+            label={t('iiStudio.builder.response')}
             value={obstacleResponse}
             onChange={(e) => setObstacleResponse(e.target.value)}
-            placeholder="If a notification appears, then I note it and return"
+            placeholder={t('iiStudio.builder.responsePlaceholder')}
           />
         </div>
         <div className="mt-3">
@@ -184,7 +187,7 @@ function BuilderPanel() {
             disabled={trigger.trim().length === 0 || action.trim().length === 0}
             className="min-h-11"
           >
-            <Sparkles className="me-1 h-4 w-4" /> Evaluate plan
+            <Sparkles className="me-1 h-4 w-4" /> {t('iiStudio.builder.evaluate')}
           </Button>
         </div>
       </Panel>
@@ -192,21 +195,21 @@ function BuilderPanel() {
       {quality && (
         <Panel>
           <div className="mb-3 flex items-baseline gap-3">
-            <span className="text-sm text-neutral-500">Plan Quality Index</span>
+            <span className="text-sm text-neutral-500">{t('iiStudio.builder.qualityIndex')}</span>
             <span
               className={`text-3xl font-bold tabular-nums ${qualityTone(quality.qualityIndex)}`}
             >
               {quality.qualityIndex}
             </span>
-            <span className="text-xs text-neutral-500">/ 100</span>
+            <span className="text-xs text-neutral-500">{t('iiStudio.builder.outOf100')}</span>
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             {(
               [
-                ['Trigger specificity', quality.triggerSpecificity],
-                ['Action operationality', quality.actionOperationality],
-                ['Cue reliability', quality.cueReliability],
-                ['Obstacle coverage (MCII)', quality.obstacleCoverage],
+                [t('iiStudio.builder.triggerSpecificity'), quality.triggerSpecificity],
+                [t('iiStudio.builder.actionOperationality'), quality.actionOperationality],
+                [t('iiStudio.builder.cueReliability'), quality.cueReliability],
+                [t('iiStudio.builder.obstacleCoverage'), quality.obstacleCoverage],
               ] as const
             ).map(([label, value]) => (
               <div key={label} className="space-y-1">
@@ -230,10 +233,7 @@ function BuilderPanel() {
           </ul>
           {quality.obstacleCoverage < 50 && (
             <div className="mt-3">
-              <Callout tone="warning">
-                Mental contrasting doubles the technique: name the obstacle that usually kills this
-                habit and plan the if-then response to it (Oettingen &amp; Gollwitzer 2010).
-              </Callout>
+              <Callout tone="warning">{t('iiStudio.builder.contrastWarning')}</Callout>
             </div>
           )}
         </Panel>
@@ -244,6 +244,7 @@ function BuilderPanel() {
 
 /** Projection tab: automaticity curve from a simulated adherence record. */
 function ProjectionPanel() {
+  const { t } = useAppTranslator()
   const [daysCount, setDaysCount] = useState(30)
   const [adherencePct, setAdherencePct] = useState(80)
   const [complexity, setComplexity] = useState(1)
@@ -261,13 +262,11 @@ function ProjectionPanel() {
     <div className="space-y-4">
       <Panel>
         <p className="mb-3 text-sm text-neutral-600 dark:text-neutral-300">
-          Simulate an adherence record and project habit automaticity on the Lally et al. (2009)
-          curve. Perfect adherence reaches ~95% at the 66-day median; missed days forgo their gain
-          but do not reset progress.
+          {t('iiStudio.projection.intro')}
         </p>
         <div className="grid gap-3 sm:grid-cols-3">
           <TextField
-            label="Days practiced so far"
+            label={t('iiStudio.projection.days')}
             type="number"
             min={0}
             max={365}
@@ -275,7 +274,7 @@ function ProjectionPanel() {
             onChange={(e) => setDaysCount(Number(e.target.value))}
           />
           <TextField
-            label="Adherence (%)"
+            label={t('iiStudio.projection.adherencePct')}
             type="number"
             min={0}
             max={100}
@@ -283,7 +282,7 @@ function ProjectionPanel() {
             onChange={(e) => setAdherencePct(Number(e.target.value))}
           />
           <TextField
-            label="Behavior complexity (1 = simple)"
+            label={t('iiStudio.projection.complexity')}
             type="number"
             min={0.25}
             max={3}
@@ -294,7 +293,7 @@ function ProjectionPanel() {
         </div>
         <div className="mt-3">
           <Button onClick={compute} className="min-h-11">
-            <TrendingUp className="me-1 h-4 w-4" /> Project automaticity
+            <TrendingUp className="me-1 h-4 w-4" /> {t('iiStudio.projection.project')}
           </Button>
         </div>
       </Panel>
@@ -303,25 +302,27 @@ function ProjectionPanel() {
         <>
           <div className="grid gap-3 sm:grid-cols-3">
             <StatCard
-              label="Current automaticity"
+              label={t('iiStudio.projection.current')}
               value={`${projection.currentStrength}%`}
               icon={<Target className="h-4 w-4" />}
               accent="indigo"
               progress={{ value: projection.currentStrength, max: 100 }}
             />
             <StatCard
-              label="Days to ~95%"
+              label={t('iiStudio.projection.daysTo')}
               value={projection.daysToAutomaticity}
               icon={<CalendarClock className="h-4 w-4" />}
               accent="emerald"
-              hint={`Reference median: ${projection.referenceMedianDays} days (Lally 2009)`}
+              hint={t('iiStudio.projection.referenceMedian', {
+                days: projection.referenceMedianDays,
+              })}
             />
             <StatCard
-              label="Adherence"
+              label={t('iiStudio.projection.adherence')}
               value={`${Math.round(projection.adherenceRate * 100)}%`}
               icon={<ClipboardList className="h-4 w-4" />}
               accent="amber"
-              hint={`Current streak: ${projection.currentStreak} days`}
+              hint={t('iiStudio.projection.streak', { days: projection.currentStreak })}
             />
           </div>
           <Callout tone="neutral">{projection.caveat}</Callout>
@@ -333,6 +334,7 @@ function ProjectionPanel() {
 
 /** Deck tab: FSRS-6 bridge cards for plan anatomy and obstacle drills. */
 function DeckPanel() {
+  const { t } = useAppTranslator()
   const cards = useMemo(() => generateIIFSRSCards(), [])
   const download = () => {
     const payload = cards
@@ -351,13 +353,13 @@ function DeckPanel() {
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <StatCard
-          label="Plan-anatomy cards"
+          label={t('iiStudio.deck.planAnatomy')}
           value={cards.filter((c) => c.tags.includes('plan-anatomy')).length}
           icon={<Layers className="h-4 w-4" />}
           accent="indigo"
         />
         <StatCard
-          label="Obstacle drills (MCII)"
+          label={t('iiStudio.deck.obstacleDrills')}
           value={cards.filter((c) => c.tags.includes('obstacle')).length}
           icon={<Target className="h-4 w-4" />}
           accent="emerald"
@@ -365,9 +367,9 @@ function DeckPanel() {
       </div>
       <Panel>
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-sm font-semibold">FSRS-6 bridge deck</h3>
+          <h3 className="text-sm font-semibold">{t('iiStudio.deck.title')}</h3>
           <Button variant="secondary" onClick={download} className="min-h-11">
-            <Download className="me-1 h-4 w-4" /> Export
+            <Download className="me-1 h-4 w-4" /> {t('iiStudio.deck.export')}
           </Button>
         </div>
         <ul className="max-h-96 space-y-2 overflow-y-auto text-sm">
@@ -387,7 +389,7 @@ function DeckPanel() {
         </ul>
       </Panel>
       <Panel>
-        <h3 className="mb-2 text-sm font-semibold">Obstacle library</h3>
+        <h3 className="mb-2 text-sm font-semibold">{t('iiStudio.deck.obstacleLibrary')}</h3>
         <ul className="space-y-2 text-sm">
           {OBSTACLE_LIBRARY.map((o) => (
             <li key={o.id}>
@@ -405,17 +407,26 @@ function DeckPanel() {
 
 /** Root studio component: plan builder, automaticity projection, FSRS deck. */
 export function ImplementationIntentionsStudio() {
+  const { t } = useAppTranslator()
   const [tab, setTab] = useState<StudioTab>('builder')
   return (
     <MotionSurface id="studio.implementation-intentions" className="space-y-4">
       <Tabs<StudioTab>
-        label="Implementation intentions sections"
+        label={t('iiStudio.tabs.label')}
         value={tab}
         onChange={setTab}
         items={[
-          { key: 'builder', label: 'Plan builder', icon: <ClipboardList className="h-4 w-4" /> },
-          { key: 'projection', label: 'Automaticity', icon: <TrendingUp className="h-4 w-4" /> },
-          { key: 'deck', label: 'Deck', icon: <Layers className="h-4 w-4" /> },
+          {
+            key: 'builder',
+            label: t('iiStudio.tabs.builder'),
+            icon: <ClipboardList className="h-4 w-4" />,
+          },
+          {
+            key: 'projection',
+            label: t('iiStudio.tabs.projection'),
+            icon: <TrendingUp className="h-4 w-4" />,
+          },
+          { key: 'deck', label: t('iiStudio.tabs.deck'), icon: <Layers className="h-4 w-4" /> },
         ]}
       />
       {tab === 'builder' && <BuilderPanel />}

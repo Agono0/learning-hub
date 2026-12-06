@@ -1369,7 +1369,8 @@ export const ar: Record<string, string> = {
   'l9.lang.ur': 'الأردية',
   'l9.lang.zh': 'الصينية',
   'l9.del.title': 'حذف مقرر',
-  'l9.del.deleted': 'حُذف المقرر. التسجيلات: {enrolments}؛ الشهادات: {certificates}؛ التسليمات: {submissions}؛ محاولات الاختبار: {attempts}.',
+  'l9.del.deleted':
+    'حُذف المقرر. التسجيلات: {enrolments}؛ الشهادات: {certificates}؛ التسليمات: {submissions}؛ محاولات الاختبار: {attempts}.',
   'l9.del.intro':
     'لا يمكن حذف المقرر إلا إذا خلا من الطلاب المسجلين وسجلات التعلم. تُحفظ الشهادات والتسليمات ومحاولات الاختبار.',
   'l9.del.content': 'المحتوى المراد حذفه (مقررات / وحدات / دروس / بطاقات)',
