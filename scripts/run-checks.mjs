@@ -191,6 +191,9 @@ export const MEMBERS = [
   // rename (#4531, lane-loaders .ts -> .mjs) took out four instruments in a day, each reporting
   // "Could not resolve" from inside a build it could not explain.
   'check:extensionless-imports',
+  // Its own test, so the gate's failing case is a regression test and not a one-off run: a
+  // planted .mjs-only target has to fail with the finding, and this tree has to pass.
+  'check:extensionless-imports:test',
   'check:unrun-tests',
   // The CI planner and the changed-file helper each shipped a test that nothing ran. Both pass in
   // under two seconds together, so they are members rather than a stated exception.

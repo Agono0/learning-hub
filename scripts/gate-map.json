@@ -55,6 +55,7 @@
         "check:duplicate-exports",
         "check:export-ambiguity",
         "check:extensionless-imports",
+        "check:extensionless-imports:test",
         "check:gate-map",
         "check:gate-map:test",
         "check:handler-reachability",
@@ -246,6 +247,7 @@
         "check:export",
         "check:export-ambiguity",
         "check:extensionless-imports",
+        "check:extensionless-imports:test",
         "check:gate-map",
         "check:gate-map:test",
         "check:handler-reachability",
@@ -1144,6 +1146,18 @@
     {
       "name": "check:extensionless-imports",
       "command": "node scripts/check-extensionless-imports.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:extensionless-imports:test",
+      "command": "node --test scripts/check-extensionless-imports.test.mjs",
       "groups": [
         "members"
       ],

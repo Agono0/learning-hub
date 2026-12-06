@@ -156,7 +156,8 @@
     "check:merge-reverts": "node scripts/check-merge-reverts.mjs",
     "check:merge-reverts:test": "node --test scripts/check-merge-reverts.test.mjs",
     "check:migration-ids": "tsx scripts/check-migration-registry-ids.ts",
-    "check:extensionless-imports": "node scripts/check-extensionless-imports.mjs"
+    "check:extensionless-imports": "node scripts/check-extensionless-imports.mjs",
+    "check:extensionless-imports:test": "node --test scripts/check-extensionless-imports.test.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [
