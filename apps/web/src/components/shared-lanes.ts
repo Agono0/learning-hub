@@ -17,6 +17,7 @@ export const SHARED_COMPONENT_LANES = [
   'a11-calibration-panel',
   'a11-metacognition',
   'a11-weakness-history',
+  'a11-weakness-radar',
   'a15-route-focus',
   'a16-capture-quick',
   'a16-privacy-lock',
