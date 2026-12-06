@@ -1,7 +1,7 @@
 import type { Migration } from './runner'
 
 /**
- * 729, the snapshot a plan share was published with.
+ * 730, the snapshot a plan share was published with.
  *
  * One nullable text column on `plan_shares`, holding the JSON of the `PlanSnapshot` the share was
  * created from (PLN-230 rule 4: a viewer sees the plan as of the last publish, not live edits).
@@ -10,7 +10,7 @@ import type { Migration } from './runner'
  * `schema.ts`; a database without the table is left alone.
  */
 export const planShareSnapshotMigration: Migration = {
-  id: 729,
+  id: 730,
   name: 'plan-share-snapshot',
   up(ctx) {
     ctx.addColumn('plan_shares', 'snapshot', 'TEXT')

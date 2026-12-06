@@ -11,7 +11,7 @@
  * See AGENTS.md → "Change the database".
  */
 import { examAttemptDiacriticsPolicyMigration } from './528-exam-attempt-diacritics-policy'
-import { planShareSnapshotMigration } from './729-plan-share-snapshot'
+import { planShareSnapshotMigration } from './730-plan-share-snapshot'
 import { learnerStudyStateMigration } from './607-learner-study-state'
 import { featureFlagsMigration } from './535-feature-flags'
 import { baseline } from './001-baseline'
@@ -1023,7 +1023,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // `source_trash`, backfilled from the snapshot where the snapshot carries the value. It exists so
   // a trash listing filters on a column instead of reading `snapshot.source.workspace_id`.
   sourceTrashWorkspaceMigration,
-  // The plan snapshot a share was published with. Number 729: one nullable column on `plan_shares`.
+  // The plan snapshot a share was published with. Number 730: one nullable column on `plan_shares`.
   planShareSnapshotMigration,
 ]
 
