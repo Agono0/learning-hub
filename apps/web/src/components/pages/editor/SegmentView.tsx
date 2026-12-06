@@ -236,6 +236,7 @@ export function SegmentView(p: SegmentViewProps) {
         activate={p.activate}
         readOnly={p.readOnly}
         setSource={p.setText}
+        renderers={p.renderers}
       />
     ) : null
   }

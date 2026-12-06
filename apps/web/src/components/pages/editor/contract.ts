@@ -43,6 +43,12 @@ export interface BlockRenderProps {
   readOnly: boolean
   /** Replace this block's raw Markdown (the toggle writes its shared open state here). */
   setSource?: (next: string) => void
+  /**
+   * How to draw a block nested inside this one (a column's or a tab's body). The editor passes its
+   * own map down, so a nested body renders through the same renderers as the top level without a
+   * renderer importing the map that contains it.
+   */
+  renderers?: BlockRenderers
 }
 
 export type BlockMeta =

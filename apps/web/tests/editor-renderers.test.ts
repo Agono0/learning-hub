@@ -182,6 +182,29 @@ describe('ColumnsBlock', () => {
     expect(html.indexOf('Column 1')).toBeLessThan(html.indexOf('Column 2'))
   })
 
+  it('draws a nested block through the map it is handed, and as Markdown without one', () => {
+    // The failure this guards: a block that draws at the top level and disappears one level down.
+    // A task list is the tell - SegmentView draws a checkbox, a Markdown preview draws a bullet.
+    const C = editorRenderers.columns!
+    const nested: BlockRenderProps['meta'] = {
+      kind: 'columns',
+      columns: [
+        { ratio: 0.5, body: '- [ ] nested task in a column' },
+        { ratio: 0.5, body: 'plain' },
+      ],
+    }
+    const props = { source: '', dir: 'ltr' as const, meta: nested, activate: noop, readOnly: true }
+    const withMap = renderToStaticMarkup(
+      React.createElement(C, { ...props, renderers: editorRenderers }),
+    )
+    expect(withMap).toContain('min-h-[1.6em]')
+    expect(withMap).toContain('type="checkbox"')
+    expect(withMap).toContain('nested task in a column')
+    const withoutMap = renderToStaticMarkup(React.createElement(C, props))
+    expect(withoutMap).not.toContain('min-h-[1.6em]')
+    expect(withoutMap).toContain('nested task in a column')
+  })
+
   it('offers no resize handle on a read-only page', () => {
     const C = editorRenderers.columns!
     const html = renderToStaticMarkup(
@@ -426,6 +449,24 @@ describe('TabsBlock', () => {
       { label: 'Notes', body: '' },
     ],
   }
+
+  it('draws a nested block through the map it is handed, and as Markdown without one', () => {
+    const C = editorRenderers.tabs!
+    const nested: BlockRenderProps['meta'] = {
+      kind: 'tabs',
+      tabs: [{ label: 'Brew', body: '- [ ] nested task in a tab' }],
+    }
+    const props = { source: '', dir: 'ltr' as const, meta: nested, activate: noop, readOnly: true }
+    const withMap = renderToStaticMarkup(
+      React.createElement(C, { ...props, renderers: editorRenderers }),
+    )
+    expect(withMap).toContain('min-h-[1.6em]')
+    expect(withMap).toContain('type="checkbox"')
+    expect(withMap).toContain('nested task in a tab')
+    const withoutMap = renderToStaticMarkup(React.createElement(C, props))
+    expect(withoutMap).not.toContain('min-h-[1.6em]')
+    expect(withoutMap).toContain('nested task in a tab')
+  })
 
   it('draws an ARIA tablist with one selected tab, linked panels and the first tab visible', () => {
     const html = render(meta)
