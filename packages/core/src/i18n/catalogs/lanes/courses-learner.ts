@@ -173,4 +173,6 @@ export const en: Record<string, string> = {
   'cls.course.toolsHint': 'Settings, checks and changes for whoever runs this course.',
   'cls.exam.nextCourse': 'Back to the course',
   'cls.exam.nextPractice': 'Practice this course’s cards',
+  'cls.dependencies.title': 'Course dependencies',
+  'cls.dependencies.subtitle': 'See who an edit to a deck reaches, or a track’s order against its courses’ prerequisites.',
 }
