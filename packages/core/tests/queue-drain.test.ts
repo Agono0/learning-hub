@@ -9,6 +9,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
+import { createTranslator } from '../src/i18n'
 import {
   DRAIN_CONCURRENCY,
   DRAIN_FINISHED,
@@ -25,6 +26,9 @@ import {
   type DrainState,
 } from '../src/offline/drain'
 import { enqueueWrite, type QueuedWrite } from '../src/offline/queue'
+
+// The drain's counts are quantities: its translator asks for grouping, as the app's does.
+const en = createTranslator('en', undefined, { grouping: true })
 
 function write(index: number, itemId = `item-${index}`): QueuedWrite {
   const queued = enqueueWrite([], {
@@ -78,10 +82,10 @@ describe('ODN-005 draining the queue on reconnect', () => {
 
   it('shows progress as a count, not a spinner', () => {
     const { state } = running(12)
-    expect(drainProgressText(state)).toBe('0 of 12')
+    expect(drainProgressText(state, en)).toBe('0 of 12')
     const after = recordDrainOutcomes(state, [{ id: 'w-0', ok: true }], 11).state
-    expect(drainProgressText(after)).toBe('1 of 12')
-    expect(drainProgressText(IDLE_DRAIN)).toBe('')
+    expect(drainProgressText(after, en)).toBe('1 of 12')
+    expect(drainProgressText(IDLE_DRAIN, en)).toBe('')
   })
 
   it('reports the outcome in one line once the drain is over', () => {
@@ -96,7 +100,7 @@ describe('ODN-005 draining the queue on reconnect', () => {
       0,
     ).state
     expect(after.running).toBe(false)
-    expect(drainSummary(after)).toEqual({
+    expect(drainSummary(after, en)).toEqual({
       text: '2 saved, 1 failed',
       politeness: 'polite',
       dismissible: true,
@@ -105,13 +109,13 @@ describe('ODN-005 draining the queue on reconnect', () => {
 
   it('says only what was saved when nothing failed, and formats the count for the locale', () => {
     const after: DrainState = { ...IDLE_DRAIN, total: 1_200, saved: 1_200 }
-    expect(drainSummary(after)?.text).toBe('1,200 saved')
+    expect(drainSummary(after, en)?.text).toBe('1,200 saved')
   })
 
   it('has no summary while the drain is running, or for a drain that sent nothing', () => {
     const { state } = running(3)
-    expect(drainSummary(state)).toBeNull()
-    expect(drainSummary(IDLE_DRAIN)).toBeNull()
+    expect(drainSummary(state, en)).toBeNull()
+    expect(drainSummary(IDLE_DRAIN, en)).toBeNull()
   })
 
   it('keeps going after a write is refused', () => {

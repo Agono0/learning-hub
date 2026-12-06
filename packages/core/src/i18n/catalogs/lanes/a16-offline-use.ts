@@ -40,6 +40,12 @@ export const en: Record<string, string> = {
     '{count, plural, zero {no changes waiting to send} one {# change waiting to send} two {# changes waiting to send} few {# changes waiting to send} many {# changes waiting to send} other {# changes waiting to send}}',
   'a16.offline.reconnect.lowBattery': 'Syncing waits for a charger, to save the battery.',
   'a16.offline.reconnect.summary': '{sent} sent, {failed} failed',
+  // The outbox drain's own two lines: the count while it runs, and the one line when it stops.
+  'a16.offline.drain.progress': '{done} of {total}',
+  'a16.offline.drain.saved':
+    '{count, plural, zero {# saved} one {# saved} two {# saved} few {# saved} many {# saved} other {# saved}}',
+  'a16.offline.drain.failed':
+    '{count, plural, zero {# failed} one {# failed} two {# failed} few {# failed} many {# failed} other {# failed}}',
   'a16.offline.reconnect.summaryConflicts':
     '{sent} sent, {failed} failed, {conflicts} needing your choice',
 }
