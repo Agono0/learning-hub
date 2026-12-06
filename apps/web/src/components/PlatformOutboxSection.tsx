@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Badge } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
-import { apiSend } from '@/lib/transport'
+import { apiGet, apiSend } from '@/lib/transport'
 import { usePendingWrites } from '@/lib/offline-writes'
 import { LoadFailure } from '@/ui/LoadFailure'
 
@@ -59,16 +59,20 @@ export function PlatformOutboxSection() {
 
   const loadView = useCallback(async () => {
     try {
-      const result = await apiSend<{ ok: boolean; view: OutboxView }>(
-        '/api/platform/runtime',
-        'POST',
-        {
-          action: 'outbox',
-          queue: entries,
-          connection: online ? 'online' : 'offline',
-          nowMs: Date.now(),
-        },
-      )
+      // Nothing queued is the usual state of this screen and it needs no rows from the browser, so
+      // it is a GET. A queue with rows still posts them, because the server cannot see them (#5186).
+      const connection = online ? 'online' : 'offline'
+      const result =
+        entries.length === 0
+          ? await apiGet<{ ok: boolean; view: OutboxView }>(
+              `/api/platform/runtime?action=outbox&connection=${connection}`,
+            )
+          : await apiSend<{ ok: boolean; view: OutboxView }>('/api/platform/runtime', 'POST', {
+              action: 'outbox',
+              queue: entries,
+              connection,
+              nowMs: Date.now(),
+            })
       setView(result.view)
       setViewError(null)
     } catch (error) {

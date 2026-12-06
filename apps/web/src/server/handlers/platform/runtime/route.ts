@@ -51,6 +51,20 @@ export const GET = withRoute(async (req: Request) => {
   const url = new URL(req.url)
   const params = url.searchParams
 
+  // The outbox view for a queue with nothing in it, which is the settings screen's mount read. It
+  // needs no rows from the browser, so it is a GET; a queue with rows still posts them, because the
+  // server cannot see what the browser is holding (#5186).
+  if (params.get('action') === 'outbox') {
+    const connection = oneOf(
+      params.get('connection'),
+      ['online', 'offline', 'server_down'] as const,
+      'online',
+    )
+    const t = createAppTranslator(params.get('locale') ?? 'en', '', { grouping: true })
+    const view = buildOutboxView([], { nowMs: Date.now(), connection, appInForeground: true, t })
+    return Response.json({ ok: true, view }, { headers: noStore })
+  }
+
   const input: Partial<RuntimeReportInput> = {
     locale: params.get('locale') ?? req.headers.get('accept-language')?.split(',')[0] ?? 'en',
     batteryLevel: numberParam(params.get('battery')),
