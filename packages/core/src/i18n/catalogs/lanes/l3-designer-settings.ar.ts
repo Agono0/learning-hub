@@ -231,8 +231,6 @@ export const ar: Record<string, string> = {
   'shell.navShort.exam-profiles': 'الملفات',
   'shell.nav.exam-sim-disputes': 'اعتراضات الاختبار',
   'shell.navShort.exam-sim-disputes': 'الاعتراضات',
-  'shell.nav.tags': 'سجل الوسوم',
-  'shell.navShort.tags': 'السجل',
   'diagnostics.hub.title': 'التشخيص',
   'diagnostics.common.measured': 'قيس {at} UTC',
   'diagnostics.common.at': 'عند {commit}',

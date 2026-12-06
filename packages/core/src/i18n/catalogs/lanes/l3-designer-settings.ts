@@ -236,8 +236,6 @@ export const en: Record<string, string> = {
   'shell.navShort.exam-profiles': 'Profiles',
   'shell.nav.exam-sim-disputes': 'Exam disputes',
   'shell.navShort.exam-sim-disputes': 'Disputes',
-  'shell.nav.tags': 'Tag registry',
-  'shell.navShort.tags': 'Registry',
   'diagnostics.hub.title': 'Diagnostics',
   'diagnostics.common.measured': 'measured {at} UTC',
   'diagnostics.common.at': 'at {commit}',
