@@ -3,9 +3,9 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 805,
-    "scopes": 292,
-    "seat": 111,
+    "refuse": 799,
+    "scopes": 309,
+    "seat": 100,
     "capability": 364,
     "none": 161
   },
@@ -403,36 +403,36 @@
       "POST": "scopes:pageScope"
     },
     "/api/billing/invoices/[id]/document": {
-      "GET": "seat:resolveBillingWorkspace"
+      "GET": "scopes:resolveBillingWorkspace"
     },
     "/api/billing/invoices/archive": {
-      "GET": "seat:resolveBillingWorkspace"
+      "GET": "scopes:resolveBillingWorkspace"
     },
     "/api/billing/invoices": {
-      "GET": "seat:resolveBillingWorkspace"
+      "GET": "scopes:resolveBillingWorkspace"
     },
     "/api/billing/records": {
-      "GET": "seat:resolveBillingWorkspace",
-      "POST": "seat:resolveBillingWorkspace"
+      "GET": "scopes:resolveBillingWorkspace",
+      "POST": "scopes:resolveBillingWorkspace"
     },
     "/api/billing/settings": {
       "GET": "none",
       "POST": "none"
     },
     "/api/billing/settlements": {
-      "GET": "seat:resolveBillingWorkspace",
-      "POST": "seat:resolveBillingWorkspace"
+      "GET": "scopes:resolveBillingWorkspace",
+      "POST": "scopes:resolveBillingWorkspace"
     },
     "/api/billing/subscription": {
-      "GET": "seat:resolveBillingWorkspace",
-      "POST": "seat:resolveBillingWorkspace"
+      "GET": "scopes:resolveBillingWorkspace",
+      "POST": "scopes:resolveBillingWorkspace"
     },
     "/api/billing/summary": {
-      "GET": "seat:resolveBillingWorkspace"
+      "GET": "scopes:resolveBillingWorkspace"
     },
     "/api/billing/tax-exemption": {
-      "GET": "seat:resolveBillingWorkspace",
-      "POST": "seat:resolveBillingWorkspace"
+      "GET": "scopes:resolveBillingWorkspace",
+      "POST": "scopes:resolveBillingWorkspace"
     },
     "/api/blocks/[id]": {
       "PATCH": "scopes:pageScope"
@@ -1948,15 +1948,15 @@
       "GET": "scopes:pageScope"
     },
     "/api/marketplace/moderate": {
-      "POST": "refuse"
+      "POST": "scopes:moderationRefusal"
     },
     "/api/marketplace/moderators": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "DELETE": "refuse"
+      "GET": "scopes:ownerRefusal",
+      "POST": "scopes:ownerRefusal",
+      "DELETE": "scopes:ownerRefusal"
     },
     "/api/marketplace/reports": {
-      "GET": "refuse",
+      "GET": "scopes:moderationRefusal",
       "POST": "refuse"
     },
     "/api/marketplace": {
@@ -3017,7 +3017,7 @@
     },
     "/api/security/quarantine": {
       "GET": "seat:requireSeat",
-      "POST": "refuse"
+      "POST": "seat:requireSeat"
     },
     "/api/selections/[id]": {
       "PATCH": "refuse",
