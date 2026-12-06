@@ -15,6 +15,7 @@
  */
 export const APP_SETTINGS_LANES = [
   'a16-capture-quick',
+  'a16-destructive',
   'a16-discover',
   'a16-shared-device',
   'a16b-cognitive-forms',

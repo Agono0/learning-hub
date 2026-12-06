@@ -158,7 +158,10 @@ describe('settings → capture, the rows', () => {
     fireEvent.change(input)
     const preview = await screen.findByText('Show what would change')
     fireEvent.click(preview)
-    expect(await screen.findByText('What would change')).toBeTruthy()
+    // The diff is computed from the parsed file after the click. On a loaded single-CPU runner the
+    // default one-second findBy budget runs out before the row paints, which is how this file failed
+    // inside a 40-file chunk while passing alone; the assertion is unchanged, only the budget is.
+    expect(await screen.findByText('What would change', {}, { timeout: 5000 })).toBeTruthy()
     expect(screen.getByText('notifications')).toBeTruthy()
     expect(readCaptureSettings().notifications).toBe(true)
     expect(window.localStorage.getItem(CAPTURE_SETTINGS_KEY)).toBeNull()

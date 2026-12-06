@@ -87,6 +87,7 @@ export function NotePathsStudio() {
   const { t } = useAppTranslator(locale)
 
   const [workspaceId, setWorkspaceId] = useState('')
+  const [workspaceReady, setWorkspaceReady] = useState(false)
 
   // `/api/pages` refuses any request without a workspace id (`pageScope`, pages/route.ts:81), so
   // this list never arrived and the screen said "The notes could not be loaded" on every load
@@ -96,10 +97,16 @@ export function NotePathsStudio() {
     let alive = true
     void loadActiveWorkspaceId()
       .then((id) => {
-        if (alive) setWorkspaceId(id)
+        if (alive) {
+          setWorkspaceId(id)
+          setWorkspaceReady(true)
+        }
       })
       .catch(() => {
-        if (alive) setWorkspaceId('')
+        if (alive) {
+          setWorkspaceId('')
+          setWorkspaceReady(true)
+        }
       })
     return () => {
       alive = false
@@ -190,76 +197,95 @@ export function NotePathsStudio() {
         </Panel>
       )}
 
-      <Panel className="space-y-3 p-4" data-testid="namespace-listing">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold">
-            {namespace === ''
-              ? t('notes.paths.rootNamespace')
-              : t('notes.paths.namespace', { path: namespace })}
-          </h2>
-          <div className="flex gap-2">
-            {(['title', 'updated'] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={sort === option}
-                onClick={() => setSort(option)}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
-                  sort === option
-                    ? 'border-hub-accent text-ac-text'
-                    : 'border-hub-border text-secondary'
-                }`}
-              >
-                {t(`notes.paths.sort.${option}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {namespace !== '' && (
-          <button
-            type="button"
-            onClick={() => setNamespace(parentNotePath(namespace) ?? '')}
-            className="text-xs text-ac-text"
-          >
-            {t('notes.paths.up')}
-          </button>
-        )}
-
-        {listing.virtual && (
-          <p className="text-xs text-tertiary" data-testid="virtual">
-            {t('notes.paths.virtual')}
-          </p>
-        )}
-
-        {listing.direct.length === 0 && listing.deeper.length === 0 ? (
-          <EmptyState title={t('notes.paths.empty')} />
-        ) : (
-          <ul className="space-y-1 text-sm" data-testid="direct">
-            {listing.direct.map((note) => (
-              <li key={note.title}>
+      {workspaceReady && workspaceId === '' ? (
+        <Panel className="space-y-3 p-4" data-testid="no-notes-yet">
+          <EmptyState
+            title={t('notes.paths.noNotesYet')}
+            description={t('notes.paths.noNotesHint')}
+            action={
+              <a href="/p" className="text-sm font-medium text-ac-text">
+                {t('notes.paths.createNote')}
+              </a>
+            }
+          />
+        </Panel>
+      ) : (
+        <Panel className="space-y-3 p-4" data-testid="namespace-listing">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold">
+              {namespace === ''
+                ? t('notes.paths.rootNamespace')
+                : t('notes.paths.namespace', { path: namespace })}
+            </h2>
+            <div className="flex gap-2">
+              {(['title', 'updated'] as const).map((option) => (
                 <button
+                  key={option}
                   type="button"
-                  className="text-start"
-                  onClick={() => setNamespace(note.title)}
-                  dir="auto"
+                  aria-pressed={sort === option}
+                  onClick={() => setSort(option)}
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
+                    sort === option
+                      ? 'border-hub-accent text-ac-text'
+                      : 'border-hub-border text-secondary'
+                  }`}
                 >
-                  {note.title.split('/').pop()}
+                  {t(`notes.paths.sort.${option}`)}
                 </button>
-              </li>
-            ))}
-          </ul>
-        )}
+              ))}
+            </div>
+          </div>
 
-        {listing.deeper.length > 0 && (
-          <p className="text-xs text-tertiary" data-testid="deeper">
-            {t('notes.paths.deeper', { count: listing.deeper.length })}
-          </p>
-        )}
-      </Panel>
+          {namespace !== '' && (
+            <button
+              type="button"
+              onClick={() => setNamespace(parentNotePath(namespace) ?? '')}
+              className="text-xs text-ac-text"
+            >
+              {t('notes.paths.up')}
+            </button>
+          )}
+
+          {listing.virtual && (
+            <p className="text-xs text-tertiary" data-testid="virtual">
+              {t('notes.paths.virtual')}
+            </p>
+          )}
+
+          {listing.direct.length === 0 && listing.deeper.length === 0 ? (
+            <EmptyState title={t('notes.paths.empty')} />
+          ) : (
+            <ul className="space-y-1 text-sm" data-testid="direct">
+              {listing.direct.map((note) => (
+                <li key={note.title}>
+                  <button
+                    type="button"
+                    className="text-start"
+                    onClick={() => setNamespace(note.title)}
+                    dir="auto"
+                  >
+                    {note.title.split('/').pop()}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {listing.deeper.length > 0 && (
+            <p className="text-xs text-tertiary" data-testid="deeper">
+              {t('notes.paths.deeper', { count: listing.deeper.length })}
+            </p>
+          )}
+        </Panel>
+      )}
 
       <Panel className="space-y-3 p-4" data-testid="link-preview">
         <h2 className="text-sm font-semibold">{t('notes.paths.linkTitle')}</h2>
+        {target !== '' && (
+          <p className="text-xs text-tertiary" data-testid="preview-of">
+            {t('notes.paths.previewOf', { page: targetNote?.title ?? target })}
+          </p>
+        )}
         <TextField
           id="notes-paths-target"
           label={t('notes.paths.targetLabel')}

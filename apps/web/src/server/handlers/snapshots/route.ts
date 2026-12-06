@@ -32,7 +32,7 @@ import {
   setCaptureSnapshotSetting,
 } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 const querySchema = z
   .object({
@@ -50,6 +50,9 @@ const bodySchema = z.discriminatedUnion('action', [
 function workspaceOf(req: Request) {
   const principal = requirePrincipal(req)
   const query = readQuery(req, querySchema)
+  // The workspace id comes from the query, so it is the caller's claim and not the key's pin. A key
+  // pinned to one workspace would otherwise read and write another one's snapshot settings.
+  if (query.workspaceId) requireWorkspaceMember(principal, query.workspaceId)
   return { principal, query, workspaceId: query.workspaceId ?? 'local' }
 }
 

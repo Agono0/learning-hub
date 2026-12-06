@@ -12,6 +12,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { Panel } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 

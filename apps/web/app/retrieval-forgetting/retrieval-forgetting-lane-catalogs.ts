@@ -19,7 +19,9 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_rfg_retrieval_page } from '@learning-hub/core/i18n/catalogs/lanes/rfg-retrieval-page'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'rfg-retrieval-page': en_rfg_retrieval_page,
+  'failure-what': en_failure_what,
 })

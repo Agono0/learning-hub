@@ -210,7 +210,7 @@ export function SyncDiagnosticsPanel() {
                 </Row>
                 {d.status.lastError && (
                   <Row label="Last error">
-                    <span className="text-danger">
+                    <span role="alert" className="text-danger">
                       <span className="font-mono text-xs">{d.status.lastError.code}</span>:{' '}
                       {d.status.lastError.message}
                     </span>
@@ -247,7 +247,7 @@ export function SyncDiagnosticsPanel() {
                   </Row>
                   {d.lastMerge.error && (
                     <Row label="Refused">
-                      <span dir="auto" className="text-danger">
+                      <span role="alert" dir="auto" className="text-danger">
                         {d.lastMerge.error}
                       </span>
                     </Row>

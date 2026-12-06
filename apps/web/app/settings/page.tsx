@@ -88,7 +88,6 @@ import {
   Callout,
   EmptyState,
   PageHeader,
-  PermissionGate,
   ProgressBar,
   Sheet,
   Slider,
@@ -97,6 +96,7 @@ import {
   Toggle,
   useToast,
 } from '@/ui'
+import { PermissionGate } from '@/ui/PermissionGate'
 import { motionOK } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import {
@@ -121,6 +121,7 @@ import { IconTile } from '@/components/ui/icon-tile'
 import { MotionSurface } from '@/motion'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { AmbientSection } from './sections/AmbientSection'
 import { LanguageSection } from './sections/LanguageSection'
 import { HotkeysSection } from '@/components/settings/HotkeysSection'
@@ -757,6 +758,7 @@ export default function SettingsPage() {
               <a
                 href="https://github.com/Agono0/learning-hub/blob/main/docs/ai-providers.md"
                 target="_blank"
+                rel="noreferrer"
                 className="underline"
               >
                 {t('settings.ai.endpoint.contract')}
@@ -1454,6 +1456,9 @@ function LearnerProfileSection() {
   const profile = s?.learnerProfile ?? null
   const [presetOpen, setPresetOpen] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
+  // Removing the profile overwrites the traits in place, so there is nothing to
+  // restore from afterwards: the question is the last chance to stop (spec 16.55).
+  const { ask, confirmDialog } = useConfirm()
 
   const applyPreset = useMutation({
     mutationFn: async (presetId: string) => {
@@ -1612,7 +1617,16 @@ function LearnerProfileSection() {
             <Button
               variant="ghost"
               loading={removeProfile.isPending}
-              onClick={() => removeProfile.mutate()}
+              onClick={async () => {
+                const ok = await ask({
+                  title: t('settings.profile.removeConfirm.title'),
+                  description: t('settings.profile.removeConfirm.body'),
+                  confirmLabel: t('settings.profile.remove'),
+                  cancelLabel: t('destructive.confirm.cancel'),
+                  destructive: true,
+                })
+                if (ok) removeProfile.mutate()
+              }}
             >
               {t('settings.profile.remove')}
             </Button>
@@ -1632,8 +1646,13 @@ function LearnerProfileSection() {
         </EmptyState>
       )}
 
-      {message && <p className="text-xs text-danger-text">{message}</p>}
+      {message && (
+        <p role="alert" className="text-xs text-danger-text">
+          {message}
+        </p>
+      )}
       {presetSheet}
+      {confirmDialog}
     </section>
   )
 }

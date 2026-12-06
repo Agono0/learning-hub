@@ -2,7 +2,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { REDACTED, redactText } from '@learning-hub/core'
+import { redactText } from '@learning-hub/core/permissions/redact'
+import { REDACTED } from '@learning-hub/core'
 import { errorJson, safeMessage } from '../src/server/handlers/errors'
 
 const here = dirname(fileURLToPath(import.meta.url))

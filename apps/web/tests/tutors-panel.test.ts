@@ -161,13 +161,13 @@ describe('tutor rows', () => {
 
 describe('TutorsPanel', () => {
   it('opens with its intro and a real loading state', () => {
-    const out = html(React.createElement(TutorsPanel, { alias: 'ann' }))
+    const out = html(React.createElement(TutorsPanel, {}))
     expect(out).toContain(en('l9.tutor.intro'))
     expect(out).toContain('Loading your availability')
   })
 
   it('mirrors in Arabic', () => {
-    const out = renderToString(React.createElement(TutorsPanel, { alias: 'ann', locale: 'ar' }))
+    const out = renderToString(React.createElement(TutorsPanel, { locale: 'ar' }))
     expect(out).toContain('dir="rtl"')
     expect(out).toContain('الدعم الدراسي')
     expect(out).toContain('جارٍ تحميل أوقاتك')

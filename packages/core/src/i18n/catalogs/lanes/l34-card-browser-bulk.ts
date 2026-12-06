@@ -106,6 +106,7 @@ export const en: Record<string, string> = {
   'cards.browser.bulkScopeFilter':
     '{n, plural, one {These actions run on the # card this filter matches, not only the page you see.} other {These actions run on all # cards this filter matches, not only the page you see.}}',
   'cards.browser.bulkScopeNone': 'Nothing matches yet, so there is nothing to act on.',
+  'cards.browser.moreActions': 'More actions',
   'cards.browser.addCard': 'Add a card',
   'cards.browser.addCard.front': 'Front',
   'cards.browser.addCard.back': 'Back',

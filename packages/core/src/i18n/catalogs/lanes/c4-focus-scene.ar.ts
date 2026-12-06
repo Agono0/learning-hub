@@ -15,7 +15,8 @@ export const ar: Record<string, string> = {
   'c4.scene.dim.moderate': 'متوسط',
   'c4.scene.dim.brightness': 'السطوع {percent}',
   'c4.scene.dim.pin': 'ثبّت السطوع لهذه الجلسة',
-  'c4.scene.dim.restored': 'يعود السطوع لمدة {seconds} ثانية بعد آخر لمسة.',
+  'c4.scene.dim.restored':
+    'يعود السطوع لمدة {seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}} بعد آخر لمسة.',
   'c4.scene.dim.floor': 'لا ينزل أبدًا تحت {floor} من قيمته الأولى، فيبقى النص مقروءًا.',
   'c4.scene.name.label': 'اسم المشهد',
   'c4.scene.name.refused':

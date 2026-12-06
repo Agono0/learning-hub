@@ -12,17 +12,7 @@ import {
 } from 'lucide-react'
 import { Panel, Badge, Tabs } from '@/ui'
 import { ThresholdLiminalHUD } from '@/ui/ThresholdLiminalHUD'
-import {
-  getStandardThresholdConcepts,
-  getStandardMimicryProbes,
-  computeThresholdSignificanceIndex,
-  computeOscillationIndex,
-  evaluateLiminalTrajectory,
-  bridgeThresholdToCurriculum,
-  type LiminalPhase,
-  type ThresholdDiagnosticResult,
-  type ThresholdCurriculumBridge,
-} from '@learning-hub/core'
+import { getStandardThresholdConcepts, getStandardMimicryProbes, computeThresholdSignificanceIndex, computeOscillationIndex, evaluateLiminalTrajectory, bridgeThresholdToCurriculum, type LiminalPhase, type ThresholdDiagnosticResult, type ThresholdCurriculumBridge } from '@learning-hub/core/threshold/threshold-engine'
 import { MotionSurface } from '@/motion'
 
 /** One attempt as the oscillation tracker reads it: confidence against performance, 0 to 100 each. */

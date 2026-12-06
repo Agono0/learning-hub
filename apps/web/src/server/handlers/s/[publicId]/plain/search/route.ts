@@ -12,6 +12,7 @@
  * no results offers the navigation rather than an empty page, and a query under the minimum
  * length is refused with a message rather than scanning everything.
  */
+import '../../public-site-lane-catalogs'
 import { sitesRepo } from '@learning-hub/db'
 import { createAppTranslator } from '@/lib/app-translator'
 import {

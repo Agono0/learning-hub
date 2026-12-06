@@ -128,6 +128,10 @@ export function SubscriptionSection({ workspaceId }: { workspaceId?: string }) {
 
   return (
     <Panel title={t.t('s6l.billing.sectionTitle')} icon={<CalendarClock className="h-4 w-4" />}>
+      {/* `== null`, not `=== null`: a read that answers with no body at all (a gateway 200 with
+          `{}`, a route that failed before it built the view) leaves both undefined, and the strict
+          check let the panel through to `view.line.key` and threw the whole billing screen into its
+          error boundary. */}
       {row == null || view.line == null ? (
         <p className="text-sm text-secondary">{t.t('s6l.billing.noRenewal')}</p>
       ) : (
