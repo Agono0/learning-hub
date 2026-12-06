@@ -76,7 +76,6 @@ export function MembersPanel({ workspaceId, members, selfMemberId, t, reload }: 
     try {
       await apiSend('/api/admin/members/role', 'POST', {
         workspaceId,
-        actorId: self.id,
         memberId: target.id,
         newRole,
       })
@@ -88,7 +87,7 @@ export function MembersPanel({ workspaceId, members, selfMemberId, t, reload }: 
       })
       reload()
     } catch (error) {
-      setServerError(writeFailureText(error, 'that change'))
+      setServerError(writeFailureText(error, 'failure.what.change'))
     } finally {
       setBusy(null)
     }
@@ -117,7 +116,7 @@ export function MembersPanel({ workspaceId, members, selfMemberId, t, reload }: 
       })
       reload()
     } catch (error) {
-      setServerError(writeFailureText(error, 'that change'))
+      setServerError(writeFailureText(error, 'failure.what.change'))
     } finally {
       setBusy(null)
     }
@@ -130,7 +129,6 @@ export function MembersPanel({ workspaceId, members, selfMemberId, t, reload }: 
     try {
       await apiSend('/api/admin/members/remove', 'POST', {
         workspaceId,
-        actorId: self.id,
         memberId: removing.id,
         branch,
         transferRecipientId: branch === 'transfer' ? recipientId : undefined,
@@ -139,7 +137,7 @@ export function MembersPanel({ workspaceId, members, selfMemberId, t, reload }: 
       closeRemoval()
       reload()
     } catch (error) {
-      setServerError(writeFailureText(error, 'that change'))
+      setServerError(writeFailureText(error, 'failure.what.change'))
     } finally {
       setBusy(null)
     }

@@ -13,6 +13,7 @@
  */
 import React, { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { Bell, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, IconButton, SelectField, Sheet, TextField, Toggle } from '@/ui'
@@ -89,6 +90,7 @@ export function TaskRemindersDialog({
   onClose,
 }: TaskRemindersDialogProps) {
   const qc = useQueryClient()
+  const { ask, confirmDialog } = useConfirm()
   const [type, setType] = useState<'at_time' | 'relative'>('at_time')
   const [remindAt, setRemindAt] = useState('')
   const [offsetMs, setOffsetMs] = useState(0)
@@ -190,7 +192,16 @@ export function TaskRemindersDialog({
                   label="Remove reminder"
                   size="sm"
                   className="text-tertiary hover:text-danger-text"
-                  onClick={() => remove.mutate(r.id)}
+                  onClick={() => {
+                    void ask({
+                      title: 'Remove this reminder?',
+                      confirmLabel: 'Remove',
+                      cancelLabel: 'Cancel',
+                      destructive: true,
+                    }).then((ok) => {
+                      if (ok) remove.mutate(r.id)
+                    })
+                  }}
                 >
                   <Trash2 className="size-3.5" aria-hidden />
                 </IconButton>
@@ -237,7 +248,7 @@ export function TaskRemindersDialog({
           />
           {add.isError && (
             <p className="text-xs text-danger-text" role="alert">
-              {writeFailureText(add.error, 'that change')}
+              {writeFailureText(add.error, 'failure.what.change')}
             </p>
           )}
           <Button
@@ -269,6 +280,7 @@ export function TaskRemindersDialog({
           )}
         </div>
       </div>
+      {confirmDialog}
     </Sheet>
   )
 }

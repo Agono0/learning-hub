@@ -35,13 +35,15 @@ export const ar: Record<string, string> = {
   'a11.weakness.forecast.dueNow':
     '{count, plural, zero {لا شيء مستحق الآن} one {بطاقة واحدة مستحقة الآن} two {بطاقتان مستحقتان الآن} few {# بطاقات مستحقة الآن} many {# بطاقة مستحقة الآن} other {# بطاقة مستحقة الآن}}',
   'a11.weakness.forecast.currentRetention': 'الاسترجاع الحالي:',
-  'a11.weakness.forecast.inDays': 'بعد {days} يومًا',
+  'a11.weakness.forecast.inDays':
+    'بعد {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'a11.weakness.forecast.reviewDeck': 'راجع المجموعة',
   'a11.weakness.leeches.calloutTitle': 'قاعدة وزنياك الأولى: مبدأ الحد الأدنى من المعلومات',
   'a11.weakness.leeches.calloutBody':
     'تظهر البطاقات المتعثرة عندما تُضمّن البطاقة عدة حقائق في آن واحد أو تفتقر إلى إشارات استرجاع واضحة. يفكك المفكك البطاقات المركبة إلى بطاقات ذرية بحقيقة واحدة لإزالة الاختناقات المعرفية.',
   'a11.weakness.leeches.emptyTitle': 'لا توجد بطاقات متعثرة',
-  'a11.weakness.leeches.emptyBody': 'لم تصل أي من بطاقاتك إلى {lapses} تعثّرات. استرجاع ممتاز!',
+  'a11.weakness.leeches.emptyBody':
+    'لم تصل أي من بطاقاتك إلى {lapses, plural, zero {صفر تعثّر} one {تعثّر واحد} two {تعثّرين} few {# تعثّرات} many {# تعثّرًا} other {# تعثّر}}. استرجاع ممتاز!',
   'a11.weakness.leeches.card':
     'بطاقة متعثرة #{id} · {lapses, plural, zero {لا تعثّرات} one {تعثّر واحد} two {تعثّران} few {# تعثّرات} many {# تعثّرًا} other {# تعثّر}}',
   'a11.weakness.leeches.ladderTitle': 'أنشئ سلّمًا من أربعة مستويات',
@@ -57,4 +59,6 @@ export const ar: Record<string, string> = {
   'a11.weakness.toast.decomposedBody':
     'أُنشئت {count, plural, zero {لا بطاقات} one {بطاقة ذرية واحدة} two {بطاقتان ذريتان} few {# بطاقات ذرية} many {# بطاقة ذرية} other {# بطاقة ذرية}} في مجموعتك.',
   'a11.weakness.toast.decomposeFailed': 'تعذر تفكيك البطاقة',
+  'a11.weakness.toast.nothingNew':
+    'هذه البطاقات موجودة بالفعل، فلم يُنشأ شيء وبقيت هذه البطاقة كما هي.',
 }

@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ownerHeaders, ownerActorId } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-embed-')), 'embed.db')
 
@@ -52,6 +53,9 @@ let publicId = ''
 let nameField = ''
 
 beforeAll(async () => {
+  // The route checks the caller's seat in the form's workspace, and an id with no row behind it
+  // answers the same 404 a missing form gets, so the id this file names is seated first.
+  seatWorkspace('ws-emb')
   store = await import('@learning-hub/db')
   h = {
     forms: await import('@/server/handlers/forms/route'),
@@ -86,6 +90,9 @@ beforeAll(async () => {
   const pub = await h.publish.POST(
     owner(`/api/forms/${formId}/publish`, { actorId: ownerActorId() }),
   )
+  // A refusal here used to be silent: the suite read `.publicId` off the refusal body and failed
+  // twenty lines later on a 404 built from an empty id. The status is asserted where the call is.
+  expect(pub.status).toBe(200)
   publicId = ((await pub.json()) as { publicId: string }).publicId
 })
 
@@ -226,6 +233,76 @@ describe('the framed post (EMB-003)', () => {
     expect(res.status).toBe(200)
     expect(res.headers.get('content-security-policy')).toContain("frame-ancestors 'none'")
   })
+
+  it('reads the frame policy after the body, so an origin revoked mid-post cannot frame the result', async () => {
+    await h.embed.PATCH(
+      patch(`/api/forms/${formId}/embed`, {
+        mode: 'restricted',
+        origins: ['https://a.example'],
+      }),
+    )
+    const answers = new URLSearchParams({
+      [`q_${nameField}`]: 'Amal',
+      idempotencyKey: 'embed-key-0004',
+    }).toString()
+    const encoded = new TextEncoder().encode(answers)
+    // The owner revoking an origin is a write that can land between this route's
+    // form read and its decision. The body stream stands in for that write: it
+    // revokes on the first read, which is the moment the handler starts taking the
+    // post, so a route that decided the frame policy from the pre-body copy answers
+    // with the list the owner had just emptied.
+    let revoked = false
+    const body = new ReadableStream<Uint8Array>(
+      {
+        pull(controller) {
+          if (!revoked) {
+            revoked = true
+            store.upsertFormEmbed(formId, { mode: 'restricted', allowedOrigins: [] })
+          }
+          controller.enqueue(encoded)
+          controller.close()
+        },
+      },
+      // A stream with room pulls itself before anyone reads it, which would revoke
+      // the origin before the handler starts. At zero the only thing that pulls is
+      // a reader, so the write lands where the route reads its body and nowhere else.
+      { highWaterMark: 0 },
+    )
+    const real = new Request(url(`/api/f/${publicId}/submit-plain?embed=1`), {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded',
+        'content-length': String(encoded.byteLength),
+      },
+    })
+    // Served from `body` rather than handed to the Request, so the stream is read
+    // exactly when the route reads the post and nowhere earlier.
+    const req = new Proxy(real, {
+      get(target, prop) {
+        if (prop === 'body') return body
+        const value = Reflect.get(target, prop, target)
+        return typeof value === 'function' ? value.bind(target) : value
+      },
+    })
+    try {
+      const res = await h.submitPlain.POST(req)
+      // The post itself is still answered: the revocation narrows the frame, it
+      // does not refuse the submission.
+      expect(res.status).toBe(200)
+      const csp = res.headers.get('content-security-policy') ?? ''
+      expect(csp).toContain("frame-ancestors 'none'")
+      expect(csp).not.toContain('https://a.example')
+      const html = await res.text()
+      expect(html).not.toContain('lh-embed-config')
+    } finally {
+      await h.embed.PATCH(
+        patch(`/api/forms/${formId}/embed`, {
+          mode: 'restricted',
+          origins: ['https://a.example'],
+        }),
+      )
+    }
+  })
 })
 
 describe('a form that collects files', () => {
@@ -259,6 +336,7 @@ describe('a form that collects files', () => {
     const pub = await h.publish.POST(
       owner(`/api/forms/${fileFormId}/publish`, { actorId: ownerActorId() }),
     )
+    expect(pub.status).toBe(200)
     const filePublicId = ((await pub.json()) as { publicId: string }).publicId
     const res = await h.embed.PATCH(
       patch(`/api/forms/${fileFormId}/embed`, { mode: 'anyone', origins: [] }),

@@ -7,7 +7,7 @@
  * unlocked, and the controller answers with nothing when it is locked.
  */
 import { useCallback, useEffect, useState } from 'react'
-import type { AccessAction, AccessRow } from '@learning-hub/core'
+import { type AccessAction, type AccessRow } from '@learning-hub/core/private-vault/access-log'
 import { Skeleton } from '@/ui'
 import { useAppFormatters } from '@/lib/format'
 import type { PrivateVaultController } from '@/lib/private-vault-controller'
@@ -50,7 +50,7 @@ export function VaultActivity({ ctl, t }: { ctl: PrivateVaultController; t: T })
       <h4 id="pv-activity-h" className="text-sm font-semibold text-strong">
         {t('privatevault.activity.heading')}
       </h4>
-      <p className="text-xs text-tertiary">{t('privatevault.activity.retention')}</p>
+      <p className="text-xs text-tertiary">{t('privatevault.activity.retention', { days: 90 })}</p>
       <div aria-live="polite" aria-busy={rows === null}>
         {recent === null ? (
           <Skeleton className="h-12 w-full" />

@@ -14,7 +14,7 @@
  * what the reader typed a moment earlier.
  */
 import React from 'react'
-import { formatDate } from '@learning-hub/core'
+import { formatDate } from '@learning-hub/core/i18n'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { formStateKey, formStateTone, type FormListSort } from '@learning-hub/core/forms'
 import { Badge, Button, EmptyState, SelectField, TextField } from '@/ui'
@@ -43,7 +43,7 @@ function whenText(value: string | undefined, locale: string): string {
 
 export function FormListSearch({
   t,
-  locale = 'en',
+  locale,
   forms,
   total,
   query,
@@ -54,8 +54,8 @@ export function FormListSearch({
   onSelect,
 }: {
   t: Translator['t']
-  /** The reader's language, for dates. English until the workspace says otherwise. */
-  locale?: string
+  /** The reader's language, for dates. */
+  locale: string
   /** The forms that matched, already filtered and ordered by the server. */
   forms: FormListRowView[]
   /** How many forms the corpus holds before the query, for the count line. */
@@ -76,7 +76,7 @@ export function FormListSearch({
           {t('l7.forms.list.search.label')}
         </h2>
         <p className="text-xs text-tertiary" aria-live="polite">
-          {t('l7.forms.list.count', { shown: String(forms.length), total: String(total) })}
+          {t('l7.forms.list.count', { shown: forms.length, total: total })}
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">

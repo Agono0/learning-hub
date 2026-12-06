@@ -11,7 +11,8 @@ import {
   recordCardVersion,
   withTransaction,
 } from '@learning-hub/db'
-import { lintCard, validateCardContent, type LintResult } from '@learning-hub/core'
+import { lintCard, type LintResult } from '@learning-hub/core/linter'
+import { validateCardContent } from '@learning-hub/core/cards'
 import { contentChanged } from '@learning-hub/core/cards/versions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

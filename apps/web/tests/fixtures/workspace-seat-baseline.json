@@ -1,0 +1,34 @@
+[
+  {
+    "file": "admin/invite-mail/events/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "automations/dry-run/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "cards/bulk/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "f/[publicId]/submit/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "f/[publicId]/upload/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "invites/accept/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "public/pages/[token]/route.ts",
+    "method": "GET"
+  },
+  {
+    "file": "share/[token]/route.ts",
+    "method": "GET"
+  }
+]

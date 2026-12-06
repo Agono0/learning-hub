@@ -13,7 +13,10 @@ import type { ReactNode } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { formatIntervalParts, mergeGradedCard } from '@/lib/interval-label'
 import { useStoredSetting } from '@/lib/settings-store'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { ReviewHeatmap } from '@/components/analytics/ReviewHeatmap'
 import {
   ArrowRight,
   Battery,
@@ -34,6 +37,7 @@ import {
   Zap,
   Volume2,
 } from 'lucide-react'
+import type { IntervalParts } from '@learning-hub/core'
 import type { CardContent, CardFormat, Confidence, Grade } from '@learning-hub/core/types'
 import {
   clozeSegments,
@@ -53,13 +57,13 @@ import {
 } from '@/platform/haptics'
 import {
   applyMistake,
-  evaluateMetacognitiveProfile,
-  evaluateSpokenAnswer,
   initialEnergy,
   MAX_ENERGY,
   stepsToShow,
   workedExampleFade,
-} from '@learning-hub/core'
+} from '@learning-hub/core/review'
+import { evaluateMetacognitiveProfile } from '@learning-hub/core/metacognition'
+import { evaluateSpokenAnswer } from '@learning-hub/core/audio'
 import {
   DEFAULT_SR_CRITERION,
   initialSrState,
@@ -69,23 +73,16 @@ import {
   type SuccessiveState,
 } from '@learning-hub/core/practice'
 import { apiGet, apiSend } from '@/lib/transport'
+import { reportLoad } from '@/lib/review-load-telemetry'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { CardNoteDisclosure } from '@/components/cards/CardNote'
 import { ReviewCapNotice } from '@/components/ReviewCapNotice'
 import { ExercisePractice, type PracticeResponse } from '@/ui/exercises'
-import {
-  Button,
-  CognitiveLoadMeter,
-  EmptyState,
-  InkPad,
-  MetacognitionRadar,
-  MetacognitiveCalibrationCard,
-  PageHeader,
-  SelectField,
-  LoadFailure,
-  Skeleton,
-  useAnnounce,
-} from '@/ui'
+import { CognitiveLoadMeter } from '@/ui/CognitiveLoadMeter'
+import { MetacognitionRadar } from '@/ui/MetacognitionRadar'
+import { MetacognitiveCalibrationCard } from '@/ui/MetacognitiveCalibrationCard'
+import { Button, EmptyState, InkPad, PageHeader, SelectField, Skeleton, useAnnounce } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
 import { CardExplanation } from '@/components/cards/CardExplanation'
 import { resolveReviewKey, REVIEW_KEY_ROWS } from './keymap'
@@ -118,6 +115,8 @@ import {
 } from '@/motion'
 import { motionOK, staggerDelay } from '@/lib/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { teachingCopy } from '@/components/teaching-copy'
+import { systemCopyKey } from '@learning-hub/core/teaching-systems/copy-keys'
 import './review-lane-catalogs'
 
 /** Physics contract (blueprint §3): the signature moments read tokens, never ad-hoc numbers. */
@@ -176,6 +175,8 @@ interface CardRow {
   stability: number
   due: string
   previews?: Record<Grade, string>
+  /** The same intervals as data, so the badge follows the reader's locale (#3222). */
+  intervals?: Partial<Record<Grade, IntervalParts>>
   /** Deck runs delayed feedback (Butler & Roediger 2008): grade blind, no reveal. */
   blind?: boolean
 }
@@ -213,6 +214,8 @@ interface ReviewResponse {
   preReview: PreReview
   revlogId: number
   nextPreviews?: Record<Grade, string>
+  /** The next intervals as data, so a requeued card's badge follows the reader's locale (#3222). */
+  nextIntervals?: Partial<Record<Grade, IntervalParts>>
   intervalDays: number
   xp: number
   streak: { current: number; best: number }
@@ -241,6 +244,8 @@ interface SessionPayload {
   earlyCount?: number
   /** Due reviews held back today by deck review limits. */
   cappedRemainder?: number
+  /** The teaching system a course session runs under (course sessions only). */
+  teaching?: { systemId: string | null; systemLabel: string | null } | null
 }
 
 /** GET /api/settings response — only the learner profile's applied knobs are read here. */
@@ -272,6 +277,23 @@ const GRADES: { grade: Grade; labelKey: string; color: string }[] = [
 ]
 
 /** Front/prompt text of a card (voice review + the corrections restudy list). */
+/**
+ * The card's format label, keyed. The lane already carried these ten keys and nothing read them, so
+ * the card's metadata band showed the raw format id in every language.
+ */
+const REVIEW_FORMAT_KEYS: Record<string, string> = {
+  basic: 'l7.review.format.basic',
+  cloze: 'l7.review.format.cloze',
+  mcq: 'l7.review.format.mcq',
+  typein: 'l7.review.format.typein',
+  occlusion: 'l7.review.format.occlusion',
+  sketch: 'l7.review.format.sketch',
+  proof_step: 'l7.review.format.proof_step',
+  grammar: 'l7.review.format.grammar',
+  matching: 'l7.review.format.matching',
+  exercise: 'l7.review.format.exercise',
+}
+
 function getCardVoicePrompt(card: { content: CardContent; reps?: number }): string {
   const prompt = pickCardPrompt(card)
   if (prompt.text) return prompt.text
@@ -318,6 +340,9 @@ function useT() {
 
 function ReviewPageInner() {
   const locale = useStoredSetting<string>('language.locale')
+  // Digits come from the stored preference, like every other number on the screen: `toFixed` would
+  // print Latin digits even when the reader chose Arabic-Indic.
+  const numerals = useStoredSetting<string>('language.numerals')
   const { t } = useAppTranslator(locale)
   const qc = useQueryClient()
   // ?courseId=<id> → mixed practice across the whole course (auto-starts)
@@ -645,11 +670,7 @@ function ReviewPageInner() {
       // successive relearning: a correct recall still re-queues (without
       // draining energy) while the criterion is unmet
       const requeue = wasMistake || needsAnotherRecall(sr, srCriterion)
-      const updatedCard: CardRow = {
-        ...current,
-        ...data.card,
-        previews: data.nextPreviews ?? current.previews,
-      }
+      const updatedCard: CardRow = mergeGradedCard(current, data)
       const requeuedAt = requeue ? requeueSpaced(updatedCard) : null
       setUndoStack((s) => [
         ...s,
@@ -812,28 +833,13 @@ function ReviewPageInner() {
       gradeMutation.mutate({ cardId: current.id, grade, confidence })
 
       // Background cognitive telemetry & flow-state monitoring (Yerkes-Dodson DDA)
-      void apiSend<{
-        ok: boolean
-        evaluation?: {
-          flowZone: 'boredom' | 'flow' | 'overload'
-          interventionSuggestion?: string
-        }
-      }>('/api/cognitive/load', 'POST', {
+      void reportLoad(apiSend, {
         cardId: current.id,
         responseLatencyMs: elapsed,
-        recentErrorCount: results.slice(-5).filter((r) => r.grade === 1).length,
+        results,
+      }).then((alert) => {
+        if (alert) setFlowAlert(alert)
       })
-        .then((res) => {
-          if (res?.evaluation?.flowZone === 'overload' && res.evaluation.interventionSuggestion) {
-            setFlowAlert({
-              zone: 'overload',
-              message: res.evaluation.interventionSuggestion,
-            })
-          }
-        })
-        .catch(() => {
-          // Telemetry errors must never disrupt review flow
-        })
     },
     [current, gradeMutation, confidence, readRecallTimeMs, results],
   )
@@ -909,7 +915,7 @@ function ReviewPageInner() {
     async (card: CardRow) => {
       if (!card) return
       setIsListening(false)
-      setSpeechFeedback('Reading prompt…')
+      setSpeechFeedback(keys.t('l7.review.voice.reading'))
       try {
         // Hands-free review reads the card aloud, so a formula must be spoken as its source and not
         // as delimiters: `$x^2$` said out loud is "dollar x caret two dollar".
@@ -918,17 +924,17 @@ function ReviewPageInner() {
 
         playChime('listen')
         setIsListening(true)
-        setSpeechFeedback('Listening for your answer…')
+        setSpeechFeedback(keys.t('l7.review.voice.listening'))
 
         const spoken = await listenForSpeech(6000)
         setIsListening(false)
 
         if (!spoken || spoken.trim().length === 0) {
-          setSpeechFeedback('No answer heard. Tap a grade or speak.')
+          setSpeechFeedback(keys.t('l7.review.voice.noAnswer'))
           return
         }
 
-        setSpeechFeedback(`Heard: "${spoken}". Evaluating…`)
+        setSpeechFeedback(keys.t('l7.review.voice.heard', { answer: spoken }))
         const expectedText = getCardVoiceAnswer(card) || 'done'
 
         const evalRes = await apiSend<{
@@ -945,7 +951,11 @@ function ReviewPageInner() {
         if (evalRes.ok) {
           playChime(evalRes.pass ? 'success' : 'fail')
           setSpeechFeedback(evalRes.feedback)
-          await speakText(evalRes.pass ? 'Correct!' : `Answer is: ${plainMathText(expectedText)}`)
+          await speakText(
+            evalRes.pass
+              ? keys.t('l7.review.voice.correct')
+              : keys.t('l7.review.voice.answerIs', { answer: plainMathText(expectedText) }),
+          )
           gradeMutation.mutate({
             cardId: card.id,
             grade: evalRes.grade,
@@ -954,10 +964,12 @@ function ReviewPageInner() {
         }
       } catch {
         setIsListening(false)
-        setSpeechFeedback('Voice recognition error. You can answer manually.')
+        setSpeechFeedback(keys.t('l7.review.voice.error'))
       }
     },
-    [gradeMutation],
+    // Every line the loop speaks or shows comes from `keys.t`, so the callback has to rebuild when
+    // the language does. Without it the feedback stayed in whatever language the loop started in.
+    [gradeMutation, keys],
   )
 
   useEffect(() => {
@@ -1295,6 +1307,10 @@ function ReviewPageInner() {
             )}
           </section>
 
+          {/* RH-001: the review heatmap sits under the deck picker. A streak is worth seeing
+              before a session is chosen, not after it — the component fetches its own range. */}
+          <ReviewHeatmap />
+
           {/* Advanced options live behind one disclosure so the start path is short. The summary
               always states what the session will do. Handlers and state are unchanged. */}
           <details className="group/opts rounded-xl border border-neutral-200 dark:border-(--hub-border)">
@@ -1589,7 +1605,7 @@ function ReviewPageInner() {
                 stats.accuracy >= 80
                   ? t('l7.review.load.optimal')
                   : stats.accuracy <= 55
-                    ? t('l7.review.load.overload')
+                    ? t('l7.review.load.overload', { n: 10 })
                     : t('l7.review.load.moderate')
               }
             />
@@ -1653,7 +1669,7 @@ function ReviewPageInner() {
     return (
       <LoadFailure
         error={session.error}
-        what="this review session"
+        what="failure.what.reviewSession"
         onRetry={() => void session.refetch()}
       />
     )
@@ -1698,6 +1714,20 @@ function ReviewPageInner() {
         />
       </MotionSurface>
 
+      {session.data?.course && session.data.teaching ? (
+        <p className="text-xs text-tertiary">
+          {session.data.teaching.systemId
+            ? t('tch.session.system', {
+                system: teachingCopy(
+                  t,
+                  systemCopyKey(session.data.teaching.systemId, 'label'),
+                  session.data.teaching.systemLabel ?? '',
+                ),
+              })
+            : t('tch.session.default')}
+        </p>
+      ) : null}
+
       <ReviewCapNotice remainder={session.data?.cappedRemainder} />
 
       {mode === 'commute' && (
@@ -1728,7 +1758,7 @@ function ReviewPageInner() {
               <Mic
                 className={`h-3.5 w-3.5 ${isListening ? 'text-danger-text animate-pulse' : ''}`}
               />
-              {isListening ? 'Listening…' : 'Speak'}
+              {isListening ? 'Listening…' : t('l7.review.commute.speak')}
             </Button>
             <Button
               variant="ghost"
@@ -1759,15 +1789,24 @@ function ReviewPageInner() {
           transition={{ duration: duration.micro / 1000, ease: moveEase }}
         >
           <div className="panel min-h-[280px] space-y-4">
-            <div className="flex gap-2 text-xs uppercase tracking-widest text-tertiary">
+            <div className="flex flex-wrap gap-2 text-xs uppercase tracking-widest rtl:tracking-normal text-tertiary">
               <span className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
-                {current.type}
+                {REVIEW_FORMAT_KEYS[current.type]
+                  ? t(REVIEW_FORMAT_KEYS[current.type])
+                  : current.type}
               </span>
               <span className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
-                reps {current.reps}
+                {t('l7.review.meta.reps', { count: current.reps })}
               </span>
               <span className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
-                stability {current.stability.toFixed(1)}d
+                {t('l7.review.meta.stability', {
+                  days: formatNumber(
+                    current.stability,
+                    locale,
+                    { maximumFractionDigits: 1 },
+                    numerals,
+                  ),
+                })}
               </span>
             </div>
 
@@ -1819,11 +1858,8 @@ function ReviewPageInner() {
                         <p className="font-semibold text-status-warning-text">
                           {t('l7.review.hypercorrection')}
                         </p>
-                        <p
-                          dir="ltr"
-                          className="text-[11px] font-normal text-secondary rtl:text-end"
-                        >
-                          {t('l7.review.hypercorrection.cite')}
+                        <p dir="ltr" className="text-11 font-normal text-secondary rtl:text-end">
+                          {t('l7.review.hypercorrection.cite', { year: '2008' })}
                         </p>
                       </div>
                       <button
@@ -1833,7 +1869,7 @@ function ReviewPageInner() {
                            heading's 227px and the English title needs both of its lines. The
                            hit area is grown instead, 2px past each edge, by a pseudo-element
                            that is part of the button and takes no layout space. */
-                        className="relative shrink-0 rounded text-xs font-medium text-status-warning-text after:absolute after:inset-y-0 after:-right-0.5 after:-left-0.5 after:content-[''] hover:text-status-warning-strong focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 inline-flex items-center [@media(pointer:coarse)]:px-2"
+                        className="relative shrink-0 rounded text-xs font-medium text-status-warning-text after:absolute after:inset-y-0 after:-end-0.5 after:-start-0.5 after:content-[''] hover:text-status-warning-strong focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 inline-flex items-center [@media(pointer:coarse)]:px-2"
                       >
                         {t('l7.review.dismiss')}
                       </button>
@@ -1900,12 +1936,13 @@ function ReviewPageInner() {
                           so Arabic "مسافة" was shaped across two fonts and the word came out with
                           a gap inside it. The hint is a word in Arabic, not a keycap. */}
                       {!keyHintsDismissed && (
-                        <kbd className="rounded border border-neutral-200 px-1.5 py-0.5 font-mono text-[11px] text-tertiary rtl:font-sans dark:border-(--hub-border)">
+                        <kbd className="rounded border border-neutral-200 px-1.5 py-0.5 font-mono text-11 text-tertiary rtl:font-sans dark:border-(--hub-border)">
                           {t('l7.review.key.space')}
                         </kbd>
                       )}
                       <Button
                         variant={oralListening ? 'danger' : 'ghost'}
+                        className="min-h-11 min-w-11"
                         onClick={() => void handleOralRecall()}
                         title={t('l7.review.oral.title')}
                       >
@@ -1922,7 +1959,10 @@ function ReviewPageInner() {
                    the cascade plays once per reveal; commit logic untouched. */
                     <MotionSurface id="review.grades" className="flex flex-wrap items-center gap-2">
                       {GRADES.map((g, gradeIdx) => {
-                        const nextLabel = current.previews?.[g.grade]
+                        const nextInterval = current.intervals?.[g.grade]
+                        const nextLabel = nextInterval
+                          ? formatIntervalParts(nextInterval, t)
+                          : current.previews?.[g.grade]
                         const isSuggested = suggestedOralGrade?.grade === g.grade
                         return (
                           <MotionItem key={g.grade} index={gradeIdx}>
@@ -1971,7 +2011,7 @@ function ReviewPageInner() {
                     onClick={() => setKeyReferenceOpen(true)}
                     aria-label={keys.t('l6.reviewKeys.open')}
                     title={keys.t('l6.reviewKeys.open')}
-                    className="rounded-md border border-subtle px-1.5 py-0.5 font-mono text-xs text-tertiary transition hover:text-ac-text"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-subtle px-1.5 py-0.5 font-mono text-xs text-tertiary transition hover:text-ac-text"
                   >
                     ?
                   </button>
@@ -2007,7 +2047,7 @@ function ReviewPageInner() {
                         setGenerationModalOpen(true)
                       }}
                       className="flex items-center gap-1.5 text-xs text-indigo-400 hover:text-indigo-300"
-                      title={t('l7.review.ladder.title')}
+                      title={t('l7.review.ladder.title', { tiers: 4, year: '1978' })}
                     >
                       <Sparkles className="h-3.5 w-3.5" /> {t('l7.review.generationPractice')}
                     </Button>
@@ -2399,7 +2439,7 @@ function CardFront(props: {
           {isSpeechAvailable() && (
             <Button
               variant="ghost"
-              className="shrink-0 border p-2"
+              className="min-h-11 min-w-11 shrink-0 border p-2"
               aria-label={t('l7.review.readAloud.aria')}
               title={t('l7.review.readAloud')}
               onClick={() => speak(plainMathText(front))}

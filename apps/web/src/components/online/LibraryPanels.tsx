@@ -18,18 +18,22 @@ import { Panel } from '@/ui/Panel'
 import { SelectField, TextField } from '@/ui/Field'
 import { apiGet, apiSend } from '@/lib/transport'
 import { writeFailureText } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './online-lane-catalogs'
 
-const LICENSE_PLAIN: Readonly<Record<License, string>> = {
-  CC0: 'CC0 — anyone may reuse it, no credit needed',
-  'CC-BY-4.0': 'CC BY 4.0 — reuse with credit',
-  'CC-BY-SA-4.0': 'CC BY-SA 4.0 — reuse with credit, share alike',
-  ARR: 'All rights reserved — kept on this device only',
-}
+type Translate = ReturnType<typeof useAppTranslator>['t']
 
 /** The licence an item carries, in the words a reader understands. */
-export function licenceLabel(license: string | undefined): string {
-  if (!license) return 'Licence not stated'
-  return (LICENSES as readonly string[]).includes(license) ? license : 'Licence not stated'
+export function licenceLabel(license: string | undefined, t: Translate): string {
+  if (!license) return t('online.hub.library.panel.lic.unstated')
+  return (LICENSES as readonly string[]).includes(license)
+    ? license
+    : t('online.hub.library.panel.lic.unstated')
+}
+
+/** One line on what a licence allows, for the publish form's picker. */
+function licencePlain(license: License, t: Translate): string {
+  return t(`online.hub.library.panel.lic.${license}`)
 }
 
 interface PublishAnswer {
@@ -42,6 +46,7 @@ interface PublishAnswer {
 }
 
 export function LibraryPublishPanel({ onPublished }: { onPublished: () => void }) {
+  const { t } = useAppTranslator()
   const [type, setType] = useState<'deck' | 'course'>('deck')
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -66,16 +71,21 @@ export function LibraryPublishPanel({ onPublished }: { onPublished: () => void }
       }),
     onSuccess: (data) => {
       if (!data.ok) {
-        setNotice({ tone: 'danger', text: data.error ?? 'The publish was refused.' })
+        setNotice({
+          tone: 'danger',
+          text: data.error ?? t('online.hub.library.panel.publish.refused'),
+        })
         return
       }
       setNotice({
         tone: 'success',
         text: data.localDuplicate
-          ? 'Saved as a local copy. An all-rights item is never uploaded.'
+          ? t('online.hub.library.panel.publish.savedLocal')
           : data.localOnly
-            ? 'Published on this device only: the library server could not be reached.'
-            : `Published${data.creditLine ? ` — ${data.creditLine}` : ''}.`,
+            ? t('online.hub.library.panel.publish.localOnly')
+            : data.creditLine
+              ? t('online.hub.library.panel.publish.doneCredit', { credit: data.creditLine })
+              : t('online.hub.library.panel.publish.done'),
       })
       setTitle('')
       setDescription('')
@@ -85,7 +95,7 @@ export function LibraryPublishPanel({ onPublished }: { onPublished: () => void }
     onError: (error) => {
       setNotice({
         tone: 'danger',
-        text: writeFailureText(error, 'that change'),
+        text: writeFailureText(error, 'failure.what.change'),
       })
     },
   })
@@ -93,56 +103,56 @@ export function LibraryPublishPanel({ onPublished }: { onPublished: () => void }
   return (
     <Panel className="space-y-4">
       <div>
-        <h3 className="font-bold">Publish to the library</h3>
-        <p className="text-xs text-tertiary">
-          Say what licence it carries before it leaves this device. A remix keeps the credit line of
-          the item it came from.
-        </p>
+        <h3 className="font-bold">{t('online.hub.library.panel.publish.title')}</h3>
+        <p className="text-xs text-tertiary">{t('online.hub.library.panel.publish.intro')}</p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <TextField
-          label="Title"
+          label={t('online.hub.library.panel.publish.field.title')}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="What the deck or course is about"
+          placeholder={t('online.hub.library.panel.publish.field.titlePlaceholder')}
         />
         <SelectField
-          label="Type"
+          label={t('online.hub.library.panel.publish.field.type')}
           value={type}
           onChange={(e) => setType(e.target.value as 'deck' | 'course')}
         >
-          <option value="deck">Flashcard deck</option>
-          <option value="course">Course</option>
+          <option value="deck">{t('online.hub.library.panel.publish.type.deck')}</option>
+          <option value="course">{t('online.hub.library.panel.publish.type.course')}</option>
         </SelectField>
       </div>
 
       <TextField
-        label="Description"
+        label={t('online.hub.library.panel.publish.field.description')}
         value={description}
         onChange={(e) => setDescription(e.target.value)}
-        placeholder="One or two lines a reader can scan"
+        placeholder={t('online.hub.library.panel.publish.field.descriptionPlaceholder')}
       />
       <TextField
-        label="Tags"
+        label={t('online.hub.library.panel.publish.field.tags')}
         value={tags}
         onChange={(e) => setTags(e.target.value)}
-        placeholder="psychology, memory"
+        placeholder={t('online.hub.library.panel.publish.field.tagsPlaceholder')}
       />
       <SelectField
-        label="Licence"
+        label={t('online.hub.library.panel.publish.field.licence')}
         value={license}
         onChange={(e) => setLicense(e.target.value as License)}
       >
         {LICENSES.map((value) => (
           <option key={value} value={value}>
-            {LICENSE_PLAIN[value]}
+            {licencePlain(value, t)}
           </option>
         ))}
       </SelectField>
 
       {notice && (
-        <Callout tone={notice.tone === 'success' ? 'success' : 'danger'} title="Publish">
+        <Callout
+          tone={notice.tone === 'success' ? 'success' : 'danger'}
+          title={t('online.hub.library.panel.publish.callout')}
+        >
           {notice.text}
         </Callout>
       )}
@@ -152,7 +162,10 @@ export function LibraryPublishPanel({ onPublished }: { onPublished: () => void }
         disabled={publish.isPending || title.trim().length === 0}
         onClick={() => publish.mutate()}
       >
-        <Plus className="h-4 w-4" /> {publish.isPending ? 'Publishing…' : 'Publish'}
+        <Plus className="h-4 w-4" />{' '}
+        {publish.isPending
+          ? t('online.hub.library.panel.publish.busy')
+          : t('online.hub.library.panel.publish.action')}
       </Button>
     </Panel>
   )
@@ -178,6 +191,7 @@ export function LibraryRating({
   authorKey?: string
   installed: boolean
 }) {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [refusal, setRefusal] = useState<string | null>(null)
 
@@ -199,7 +213,7 @@ export function LibraryRating({
       void qc.invalidateQueries({ queryKey: ['library-rating', itemId] })
     },
     onError: (error) => {
-      setRefusal(writeFailureText(error, 'that change'))
+      setRefusal(writeFailureText(error, 'failure.what.change'))
     },
   })
 
@@ -222,18 +236,27 @@ export function LibraryRating({
         </span>
         <span>
           {data && data.count > 0
-            ? `${data.score.toFixed(1)} out of 5 · ${data.count} rating${data.count === 1 ? '' : 's'}`
-            : 'Not rated yet'}
+            ? t('online.hub.library.panel.rating.summary', { max: 5,
+                score: data.score.toFixed(1),
+                count: data.count,
+              })
+            : t('online.hub.library.panel.rating.none')}
         </span>
       </span>
       <span className="flex items-center gap-1">
-        <span className="text-11 uppercase tracking-wide">Your rating</span>
+        <span className="text-11 uppercase tracking-wide">
+          {t('online.hub.library.panel.rating.yours')}
+        </span>
         {[1, 2, 3, 4, 5].map((value) => (
           <button
             key={value}
             type="button"
-            aria-label={`Rate ${value} out of 5`}
-            title={installed ? `Rate ${value} out of 5` : 'Import the item before rating it'}
+            aria-label={t('online.hub.library.panel.rating.rate', { max: 5, value })}
+            title={
+              installed
+                ? t('online.hub.library.panel.rating.rate', { max: 5, value })
+                : t('online.hub.library.panel.rating.importFirst')
+            }
             disabled={rate.isPending || !installed}
             onClick={() => rate.mutate(value)}
             className="rounded p-0.5 text-tertiary disabled:opacity-40"
@@ -267,6 +290,7 @@ interface InstalledThemeAnswer {
 }
 
 export function InstalledThemesPanel() {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [notice, setNotice] = useState<string | null>(null)
 
@@ -284,13 +308,13 @@ export function InstalledThemesPanel() {
     onSuccess: (_data, input) => {
       setNotice(
         input.action === 'rollback'
-          ? 'Went back to the version you had.'
-          : 'Theme removed from this device.',
+          ? t('online.hub.library.panel.themes.rolledBack')
+          : t('online.hub.library.panel.themes.removed'),
       )
       void qc.invalidateQueries({ queryKey: ['online-themes'] })
     },
     onError: (error) => {
-      setNotice(writeFailureText(error, 'that change'))
+      setNotice(writeFailureText(error, 'failure.what.change'))
     },
   })
 
@@ -299,15 +323,12 @@ export function InstalledThemesPanel() {
   return (
     <Panel className="space-y-4">
       <div>
-        <h3 className="font-bold">Themes on this device</h3>
-        <p className="text-xs text-tertiary">
-          A theme installs with the licence its author gave it. An update keeps the version it
-          replaced until you decide, so going back is one press.
-        </p>
+        <h3 className="font-bold">{t('online.hub.library.panel.themes.title')}</h3>
+        <p className="text-xs text-tertiary">{t('online.hub.library.panel.themes.intro')}</p>
       </div>
 
       {themes.length === 0 ? (
-        <p className="text-xs text-faint">No themes installed yet. Install one from the library.</p>
+        <p className="text-xs text-faint">{t('online.hub.library.panel.themes.empty')}</p>
       ) : (
         <ul className="space-y-3">
           {themes.map((theme) => (
@@ -319,11 +340,15 @@ export function InstalledThemesPanel() {
                 <span className="flex items-center gap-1.5">
                   <span className="text-sm font-bold">{theme.name}</span>
                   <Badge tone="neutral">{theme.license}</Badge>
-                  {theme.rtl && <Badge tone="success">RTL</Badge>}
+                  {theme.rtl && (
+                    <Badge tone="success">{t('online.hub.library.panel.themes.rtl')}</Badge>
+                  )}
                 </span>
                 <span className="block text-xs text-tertiary">
-                  Version {theme.version}
-                  {theme.previousVersion ? ` · replaces ${theme.previousVersion}` : ''}
+                  {t('online.hub.library.panel.themes.version', { version: theme.version })}
+                  {theme.previousVersion
+                    ? ` · ${t('online.hub.library.panel.themes.replaces', { version: theme.previousVersion })}`
+                    : ''}
                 </span>
               </span>
               <span className="flex items-center gap-2">
@@ -333,7 +358,10 @@ export function InstalledThemesPanel() {
                     disabled={act.isPending}
                     onClick={() => act.mutate({ action: 'rollback', themeId: theme.themeId })}
                   >
-                    <RefreshCw className="h-4 w-4" /> Back to {theme.previousVersion}
+                    <RefreshCw className="h-4 w-4" />{' '}
+                    {t('online.hub.library.panel.themes.back', {
+                      version: theme.previousVersion ?? '',
+                    })}
                   </Button>
                 )}
                 <Button
@@ -341,7 +369,7 @@ export function InstalledThemesPanel() {
                   disabled={act.isPending}
                   onClick={() => act.mutate({ action: 'remove', themeId: theme.themeId })}
                 >
-                  Remove
+                  {t('online.hub.library.panel.themes.remove')}
                 </Button>
               </span>
             </li>
@@ -370,6 +398,7 @@ interface StatusAnswer {
  * other fact on it - otherwise the screen would only ever know what the server knew at render time.
  */
 export function LibraryStatusChip() {
+  const { t } = useAppTranslator()
   const statusQuery = useQuery<StatusAnswer>({
     queryKey: ['online-status'],
     queryFn: () => apiGet('/api/online/status'),
@@ -378,16 +407,21 @@ export function LibraryStatusChip() {
   const status = statusQuery.data
 
   if (statusQuery.isPending) {
-    return <Badge tone="neutral">Checking whether the library is open…</Badge>
+    return <Badge tone="neutral">{t('online.hub.library.panel.status.checking')}</Badge>
   }
   if (statusQuery.isError || !status) {
-    return <Badge tone="neutral">Could not reach the library just now</Badge>
+    return <Badge tone="neutral">{t('online.hub.library.panel.status.unreachable')}</Badge>
   }
-  if (status.open) return <Badge tone="success">Library open</Badge>
+  const reasonWords =
+    status.reason === 'maintenance' || status.reason === 'incident' || status.reason === 'review'
+      ? t(`online.hub.library.panel.status.reason.${status.reason}`)
+      : null
+  if (status.open) return <Badge tone="success">{t('online.hub.library.panel.status.open')}</Badge>
   return (
     <Badge tone="warning">
-      Library closed{status.reason ? ` (${status.reason})` : ''} — items already on this device keep
-      working
+      {reasonWords
+        ? t('online.hub.library.panel.status.closedReason', { reason: reasonWords })
+        : t('online.hub.library.panel.status.closed')}
     </Badge>
   )
 }
@@ -410,16 +444,18 @@ interface InsightsAnswer {
 
 /** What a publisher may see about their own items, fetched from the insights route. */
 export function PublisherInsightsPanel() {
+  const { t } = useAppTranslator()
   const insightsQuery = useQuery<InsightsAnswer>({
     queryKey: ['online-insights'],
     queryFn: () => apiGet('/api/online/insights'),
   })
 
-  if (insightsQuery.isPending) return <Panel>Loading your publisher insights…</Panel>
+  if (insightsQuery.isPending)
+    return <Panel>{t('online.hub.library.panel.insights.loading')}</Panel>
   if (insightsQuery.isError) {
     return (
-      <Callout tone="danger" title="Insights unavailable">
-        Your install numbers could not be read just now.
+      <Callout tone="danger" title={t('online.hub.library.panel.insights.unavailable.title')}>
+        {t('online.hub.library.panel.insights.unavailable.body')}
       </Callout>
     )
   }
@@ -430,14 +466,15 @@ export function PublisherInsightsPanel() {
   return (
     <Panel className="space-y-3">
       <div>
-        <h3 className="font-bold">How your items are doing</h3>
+        <h3 className="font-bold">{t('online.hub.library.panel.insights.title')}</h3>
         <p className="text-xs text-tertiary">
-          Counts up to {answer?.visibleUntil ?? 'yesterday'}. A day with fewer than five installs
-          reads as “under five” rather than a number, so nobody can be singled out from timing.
+          {t('online.hub.library.panel.insights.intro', {
+            date: answer?.visibleUntil ?? t('online.hub.library.panel.insights.yesterday'),
+          })}
         </p>
       </div>
       {items.length === 0 ? (
-        <p className="text-sm text-tertiary">Nothing of yours is listed yet.</p>
+        <p className="text-sm text-tertiary">{t('online.hub.library.panel.insights.empty')}</p>
       ) : (
         <ul className="space-y-2">
           {items.map((item) => {
@@ -445,12 +482,19 @@ export function PublisherInsightsPanel() {
             return (
               <li key={item.id} className="flex items-center justify-between gap-3 text-sm">
                 <span className="font-medium">
-                  {item.kind} · {item.id}
+                  {item.kind === 'deck' || item.kind === 'course'
+                    ? t(`online.hub.library.panel.type.${item.kind}`)
+                    : item.kind}{' '}
+                  · {item.id}
                 </span>
                 <span className="text-tertiary">
                   {item.series.empty
-                    ? 'No installs in the window yet'
-                    : `Installed on ${latest?.activeInstalls ?? 'under five'} devices`}
+                    ? t('online.hub.library.panel.insights.noInstalls')
+                    : latest?.activeInstalls == null
+                      ? t('online.hub.library.panel.insights.underFive')
+                      : t('online.hub.library.panel.insights.installed', {
+                          count: latest.activeInstalls,
+                        })}
                 </span>
               </li>
             )
@@ -469,8 +513,12 @@ interface BundleAnswer {
   problems?: { kind: string; message: string }[]
 }
 
+/** Raised when the pasted text is not JSON, so `onError` can say so in the catalog's words. */
+class BundleUnreadable extends Error {}
+
 /** Import a bundle file: the manifest goes to the bundle route, which writes one copy per entry. */
 export function BundleImportPanel() {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [text, setText] = useState('')
   const [deckId, setDeckId] = useState('')
@@ -482,36 +530,45 @@ export function BundleImportPanel() {
       try {
         manifest = JSON.parse(text)
       } catch {
-        throw new Error('That is not a bundle file this app can read.')
+        throw new BundleUnreadable()
       }
       return apiSend('/api/online/library/bundle', 'POST', { manifest, deckId })
     },
     onSuccess: (data) => {
       const answer = data as BundleAnswer
+      const imported = answer.imported ?? 0
+      const failed = answer.failed ?? 0
       setNotice(
-        `Imported ${answer.imported ?? 0} item(s)` +
-          ((answer.failed ?? 0) > 0 ? `, ${answer.failed} could not be imported.` : '.') +
-          ' Nothing was activated and your default deck is unchanged.',
+        failed > 0
+          ? t('online.hub.library.panel.bundle.resultFailed', { imported, failed })
+          : t('online.hub.library.panel.bundle.result', { imported }),
       )
       void qc.invalidateQueries({ queryKey: ['online-themes'] })
     },
     onError: (error) => {
-      setNotice(writeFailureText(error, 'that change'))
+      // The write helper never repeats an error's own message, so the one failure that is the
+      // person's own to fix (a file that is not a bundle) is named here, in the catalog's words.
+      setNotice(
+        error instanceof BundleUnreadable
+          ? t('online.hub.library.panel.bundle.unreadable')
+          : writeFailureText(error, 'failure.what.change'),
+      )
     },
   })
 
   return (
     <Panel className="space-y-3">
       <div>
-        <h3 className="font-bold">Import a bundle</h3>
-        <p className="text-xs text-tertiary">
-          A bundle is several items in one file. Each item keeps the licence its author gave it, and
-          an item that is all rights reserved is refused on its own rather than stopping the rest.
-        </p>
+        <h3 className="font-bold">{t('online.hub.library.panel.bundle.title')}</h3>
+        <p className="text-xs text-tertiary">{t('online.hub.library.panel.bundle.intro')}</p>
       </div>
-      <TextField label="Bundle file" value={text} onChange={(e) => setText(e.target.value)} />
       <TextField
-        label="Deck to put them in"
+        label={t('online.hub.library.panel.bundle.file')}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
+      <TextField
+        label={t('online.hub.library.panel.bundle.deck')}
         value={deckId}
         onChange={(e) => setDeckId(e.target.value)}
       />
@@ -519,7 +576,9 @@ export function BundleImportPanel() {
         onClick={() => run.mutate()}
         disabled={run.isPending || text.trim() === '' || deckId.trim() === ''}
       >
-        {run.isPending ? 'Importing…' : 'Import bundle'}
+        {run.isPending
+          ? t('online.hub.library.panel.bundle.busy')
+          : t('online.hub.library.panel.bundle.action')}
       </Button>
       {notice === null ? null : <p className="text-sm">{notice}</p>}
     </Panel>
@@ -541,20 +600,19 @@ interface ChecklistAnswer {
   record?: { completedBy: string; completedAt: number }
 }
 
-/** One line per checklist row: what it asks, and the control for the rows only a person can answer. */
-const ROWS: Readonly<Record<string, { words: string; answer: keyof AnswersView | null }>> = {
-  default_design: { words: 'A default design is set for this workspace', answer: null },
-  policy_set: { words: 'The design policy is in place', answer: null },
-  member_theme_decided: {
-    words: 'Members may choose their own theme',
-    answer: 'memberThemeDecided',
-  },
-  contrast_minimum: { words: 'We have chosen a contrast minimum', answer: 'contrastMinimumChosen' },
-  audit_enabled: { words: 'Audit is on, so every change is recorded', answer: null },
-  exit_plan: {
-    words: 'We have written down how to switch sharing off again',
-    answer: 'exitPlanStated',
-  },
+/** Which person-answered flag each checklist row carries; null rows the app checks itself. */
+const ROW_ANSWER: Readonly<Record<string, keyof AnswersView | null>> = {
+  default_design: null,
+  policy_set: null,
+  member_theme_decided: 'memberThemeDecided',
+  contrast_minimum: 'contrastMinimumChosen',
+  audit_enabled: null,
+  exit_plan: 'exitPlanStated',
+}
+
+/** The row's words from the catalog; an unknown row id is shown as it came. */
+function rowWords(item: string, t: Translate): string {
+  return item in ROW_ANSWER ? t(`online.hub.library.panel.gov.row.${item}`) : item
 }
 
 interface AnswersView {
@@ -564,9 +622,15 @@ interface AnswersView {
 }
 
 /** The state of one row, in words: a bare mark reads as uncertainty rather than as an answer. */
-function stateWords(row: ChecklistRowView): string {
-  if (row.verified) return row.satisfied ? 'checked by the app' : 'the app cannot see this yet'
-  return row.satisfied ? 'you answered this' : 'not answered yet'
+function stateWords(row: ChecklistRowView, t: Translate): string {
+  if (row.verified) {
+    return row.satisfied
+      ? t('online.hub.library.panel.gov.state.verifiedYes')
+      : t('online.hub.library.panel.gov.state.verifiedNo')
+  }
+  return row.satisfied
+    ? t('online.hub.library.panel.gov.state.answeredYes')
+    : t('online.hub.library.panel.gov.state.answeredNo')
 }
 
 /**
@@ -575,6 +639,7 @@ function stateWords(row: ChecklistRowView): string {
  * partial checklist, so this panel cannot pretend the rollout is ready.
  */
 export function GovernanceChecklistPanel() {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [answers, setAnswers] = useState<AnswersView>({
     memberThemeDecided: false,
@@ -595,13 +660,13 @@ export function GovernanceChecklistPanel() {
       const answer = data as ChecklistAnswer
       setNotice(
         answer.record
-          ? `Recorded. Shared designs may be turned on; ${answer.record.completedBy} cleared the checklist.`
-          : 'Every row is satisfied.',
+          ? t('online.hub.library.panel.gov.recorded', { name: answer.record.completedBy })
+          : t('online.hub.library.panel.gov.satisfied'),
       )
       void qc.invalidateQueries({ queryKey: ['online-governance'] })
     },
     onError: (error) => {
-      setNotice(writeFailureText(error, 'that change'))
+      setNotice(writeFailureText(error, 'failure.what.change'))
     },
   })
 
@@ -610,38 +675,39 @@ export function GovernanceChecklistPanel() {
   return (
     <Panel className="space-y-3">
       <div>
-        <h3 className="font-bold">Before your workspace shares designs</h3>
-        <p className="text-xs text-tertiary">
-          Sharing stays off until every row is answered. Three of these the app checks itself; the
-          other three are yours to tick.
-        </p>
+        <h3 className="font-bold">{t('online.hub.library.panel.gov.title')}</h3>
+        <p className="text-xs text-tertiary">{t('online.hub.library.panel.gov.intro')}</p>
       </div>
       <ul className="space-y-2 text-sm">
         {rows.map((row) => {
-          const entry = ROWS[row.item]
-          const answerKey = entry?.answer ?? null
+          const answerKey = ROW_ANSWER[row.item] ?? null
+          const words = rowWords(row.item, t)
           return (
             <li key={row.item} className="flex items-start justify-between gap-3">
               <span className="flex items-start gap-2">
                 {answerKey === null ? (
                   <span aria-hidden="true">{row.satisfied ? '✓' : '·'}</span>
                 ) : (
-                  <input
-                    type="checkbox"
-                    checked={answers[answerKey]}
-                    aria-label={entry?.words ?? row.item}
-                    onChange={(e) => setAnswers({ ...answers, [answerKey]: e.target.checked })}
-                  />
+                  <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                    <input
+                      type="checkbox"
+                      checked={answers[answerKey]}
+                      aria-label={words}
+                      onChange={(e) => setAnswers({ ...answers, [answerKey]: e.target.checked })}
+                    />
+                  </label>
                 )}
-                <span>{entry?.words ?? row.item}</span>
+                <span>{words}</span>
               </span>
-              <span className="shrink-0 text-xs text-tertiary">{stateWords(row)}</span>
+              <span className="shrink-0 text-xs text-tertiary">{stateWords(row, t)}</span>
             </li>
           )
         })}
       </ul>
       <Button onClick={() => submit.mutate()} disabled={submit.isPending}>
-        {submit.isPending ? 'Checking…' : 'Clear the checklist'}
+        {submit.isPending
+          ? t('online.hub.library.panel.gov.busy')
+          : t('online.hub.library.panel.gov.action')}
       </Button>
       {notice === null ? null : <p className="text-sm">{notice}</p>}
     </Panel>

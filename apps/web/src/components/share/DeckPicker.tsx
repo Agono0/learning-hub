@@ -28,7 +28,7 @@ export function DeckPicker({
         const res = await apiGet<{ decks: DeckOptionView[] }>('/api/decks')
         if (!cancelled) setDecks(res.decks ?? [])
       } catch (err) {
-        if (!cancelled) setError(writeFailureText(err, 'that change'))
+        if (!cancelled) setError(writeFailureText(err, 'failure.what.change'))
       }
     })()
     return () => {

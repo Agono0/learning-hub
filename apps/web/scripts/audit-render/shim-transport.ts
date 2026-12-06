@@ -12,6 +12,48 @@ const FIXTURES: Record<string, unknown> = {
     ],
   },
   '/api/active-workspace': { workspaceId: 'ws-1' },
+  // The physiology page reads the log, its insights and the bedtime hour in one response; an empty
+  // object crashes it on `history.find`, which photographs as a blank page.
+  '/api/physio': {
+    history: [
+      {
+        id: 1,
+        date: '2026-12-05',
+        sleepHours: 6.5,
+        sleepQuality: 3,
+        exerciseMinutes: 25,
+        exerciseHoursAfterLearning: 3,
+        caffeineCutoffHour: 14,
+        arousal: 3,
+        notes: 'Late coffee, early start.',
+      },
+      {
+        id: 2,
+        date: '2026-12-04',
+        sleepHours: 7.5,
+        sleepQuality: 4,
+        exerciseMinutes: null,
+        exerciseHoursAfterLearning: null,
+        caffeineCutoffHour: 12,
+        arousal: 4,
+        notes: null,
+      },
+    ],
+    insights: {
+      sleep: {
+        shortSleepMean: 6.2,
+        restMean: 7.6,
+        deltaPct: -18,
+        nShort: 4,
+        nRest: 5,
+        insight: 'Short nights run 18% below rested ones.',
+      },
+      exercise: { hoursAfterLearning: 3, nudge: 'Move earlier when the evening is heavy.' },
+      caffeine: { cutoffHour: 14 },
+      arousal: { value: 3, zone: 'steady', advice: 'Steady enough to start.' },
+    },
+    bedtimeHour: 22,
+  },
   '/api/vault/metadata-policy': {
     learnable: [
       { field: 'vault_items.created_at', key: 'metadata.learn.createdAt' },
@@ -82,4 +124,16 @@ export async function apiSend<T>(): Promise<T> {
 }
 export async function apiSendWithProgress<T>(): Promise<T> {
   return { ok: true } as T
+}
+// A download has to hand the page something it can put on an anchor, or the render proves nothing
+// about the button. A tiny data: URL is a real download the browser will fire an event for.
+export async function apiDownload(): Promise<string | null> {
+  return 'data:text/csv;charset=utf-8,column%0Avalue%0A'
+}
+export async function apiUpload<T>(): Promise<T> {
+  return { ok: true } as T
+}
+// `hubFetch` returns a Response, not a parsed body: the caller reads `.json()`/`.blob()` itself.
+export async function hubFetch(): Promise<Response> {
+  return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } })
 }

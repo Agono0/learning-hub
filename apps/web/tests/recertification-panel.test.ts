@@ -1,14 +1,20 @@
 /** Server render of the bulk re-certification panel (LMS-137). */
 import React from 'react'
 import { renderToString } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { describe, expect, it, vi } from 'vitest'
+import { createTranslator, ensureCatalog } from '@learning-hub/core/i18n/index'
 import { emptyCounts } from '@learning-hub/core/courses'
 import {
   PreviewSheet,
   RecertificationPanel,
   RunStatus,
 } from '../src/components/RecertificationPanel'
+
+// Exercise the component through a translator carrying Arabic lane catalogs during SSR.
+vi.mock('@/lib/use-app-translator', async () => {
+  const { createTranslator: make } = await import('@learning-hub/core/i18n/index')
+  return { useAppTranslator: () => make('ar') }
+})
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 
@@ -50,5 +56,17 @@ describe('RecertificationPanel', () => {
 
   it('renders a loading status first', () => {
     expect(html(React.createElement(RecertificationPanel, { locale: 'ar' }))).toContain('dir="rtl"')
+  })
+
+  // The Arabic intro counts certificates with a plural block, which takes a number. The panel once
+  // passed the count already formatted as a string, and the Arabic render threw, which took the whole
+  // course page down for every Arabic reader (the panel is on every course page).
+  it('renders the intro in Arabic with the batch size as a number', async () => {
+    expect(await ensureCatalog('ar')).toBe(true)
+    const t = createTranslator('ar')
+    expect(() => t.t('l9.recert.intro', { count: 500 })).not.toThrow()
+    expect(() => t.t('l9.recert.intro', { count: '500' })).toThrow(/finite number/)
+    const out = html(React.createElement(RecertificationPanel, { locale: 'ar' }))
+    expect(out).toContain('شهادة')
   })
 })

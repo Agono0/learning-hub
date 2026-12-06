@@ -1,5 +1,7 @@
 # 18.55 Ink zones and regions
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/ui/InkPad.tsx` exists and the import graph reaches it; `packages/core/tests/search.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover ink regions: pages split into zones for writing, diagrams and text. Core reading is 18.4.
@@ -23,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Region saved.
 - **Test plan:** Manual.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/ink/InkRegions.tsx`, `apps/web/src/server/handlers/ink/[ownerType]/[ownerId]/regions/route.ts`, `packages/core/src/zones/gesture.ts`. 3 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ZNE-002 Region types
@@ -45,7 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Types filter.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/zones/mark.ts`, `packages/core/src/zones/style.ts`. 3 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ZNE-003 Region search and jump
@@ -67,7 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Jump works.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/server/ink-regions-source.ts`, `packages/core/src/zones/search.ts`, `packages/core/src/zones/source.ts`. 4 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ZNE-004 Region export
@@ -89,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Caption present.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/ink/InkRegions.tsx`, `apps/web/src/lib/ink-region-png.ts`, `apps/web/src/server/handlers/ink/[ownerType]/[ownerId]/regions/route.ts`. 6 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ZNE-005 Region links to notes
@@ -111,7 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Two way links.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/ink/InkRegionNotes.tsx`, `apps/web/src/components/ink/InkRegions.tsx`, `apps/web/src/components/ink/NoteRegionsPanel.tsx`. 5 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ZNE-006 Auto region suggestions
@@ -133,7 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Nothing sent out.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/zones/style.ts`, `packages/core/src/zones/suggest.ts`. 3 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ZNE-007 Regions on tablets and pen
@@ -155,7 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Undo works.
 - **Test plan:** Manual.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/ink/InkRegions.tsx`, `apps/web/src/lib/ink-pen-prefs.ts`, `packages/core/src/zones/pen.ts`. 2 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ZNE-008 Region tests
@@ -183,5 +185,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Undo restores id and label.
 - **Test plan:** Vitest `packages/core/tests/regions.test.ts`: `empty_label_rejected`, `zero_width_rejected`, `pixels_1000x1400`, `pixels_500x700`, `roundtrip_fraction_0_001`, `drag_clamps_to_edge`, `arrow_moves_0_01`, `escape_restores`, `search_diag_finds_diagram`, `export_sorted_page_y_x`, `delete_undo_same_id`.
 - **Sources:** our design
-- **Baseline:** `[ ]` region functions do not exist; the ink canvas is `apps/web/src/ui/InkPad.tsx` (read) which has no region support.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/zones/export.ts`, `packages/core/src/zones/gesture.ts`, `packages/core/src/zones/mark.ts`. 3 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: region functions do not exist; the ink canvas is `apps/web/src/ui/InkPad.tsx` (read) which has no region support.
 - **Arabic and RTL:** no direction-specific behavior.

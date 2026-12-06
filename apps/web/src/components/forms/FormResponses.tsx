@@ -98,7 +98,7 @@ export function FormResponses({
       setCounts(r.counts)
       setError('')
     } catch (e) {
-      setError(loadFailureText(e, 'this'))
+      setError(loadFailureText(e, 'failure.what.this'))
     } finally {
       setLoaded(true)
     }
@@ -141,7 +141,7 @@ export function FormResponses({
       setRows((cur) => [...cur, ...r.rows])
       setCursor(r.nextCursor)
     } catch (e) {
-      setError(loadFailureText(e, 'this'))
+      setError(loadFailureText(e, 'failure.what.this'))
     } finally {
       setBusy(false)
     }
@@ -152,7 +152,7 @@ export function FormResponses({
       await apiSend(`/api/forms/${formId}/responses/${id}`, 'PATCH', { status })
       await reload()
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     }
   }
 
@@ -162,7 +162,7 @@ export function FormResponses({
       setDeleting(null)
       await reload()
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     }
   }
 
@@ -182,10 +182,10 @@ export function FormResponses({
             counts.complete === 1
               ? 'l7.forms.responses.count.one'
               : 'l7.forms.responses.count.other',
-            { count: String(counts.complete) },
+            { count: counts.complete },
           )}
           {counts.partial > 0
-            ? ` · ${tr.t('l7.forms.responses.partial', { count: String(counts.partial) })}`
+            ? ` · ${tr.t('l7.forms.responses.partial', { count: counts.partial })}`
             : ''}
         </p>
       ) : null}
@@ -235,7 +235,7 @@ export function FormResponses({
                     ? tr.t('l7.forms.rating.summary.empty')
                     : tr.t('l7.forms.rating.summary.line', {
                         average: summary.average.toFixed(1),
-                        count: String(summary.count),
+                        count: summary.count,
                       })}
                 </p>
                 <ul className="space-y-1" aria-label={f.label}>
@@ -251,7 +251,7 @@ export function FormResponses({
                       <span className="text-tertiary">
                         {tr.t('l7.forms.rating.summary.point', {
                           point: String(bucket.position),
-                          count: String(bucket.count),
+                          count: bucket.count,
                         })}
                       </span>
                     </li>

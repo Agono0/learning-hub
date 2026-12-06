@@ -36,6 +36,12 @@ The fix is a bigger box, or declarations built elsewhere and cached: `tsc --emit
 once, then run against the emitted `.d.ts`. No tsconfig on this box gets a web file under 1.2 GB,
 and no flag in this repository's build changes that.
 
+The same closure sets the floor for the typecheck on a box of about 2 GB. On a 1993 MB box,
+`scripts/typecheck-web.sh` kills every partition with exit 137 at a peak of about 1.70 GB, with
+6 or 12 buckets alike, because the shared closure dominates the peak. The kill comes before any
+diagnostic, so `error_lines=0` says nothing about the code. A lane on a box this size should
+report `apps/web` as did-not-fit and not as clean.
+
 ### A live defect this run surfaces, not a ceiling fact
 
 The same one-file run exits 1 on `packages/core/src/access/expiry-notice.ts(38,13)` with `TS18047`
@@ -76,6 +82,19 @@ cd apps/web && NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS='--max-old-space-size=1400
 4. `next start` (a few hundred MB) and drive it with Playwright, `storageState: /tmp/owner.json`,
    seeding `language.locale` (JSON string), `lh-theme` and `lh-onboarding-dismissed` in
    `localStorage` before first paint.
+
+## The typecheck floor on a 2 GB box
+
+`scripts/typecheck-web.sh` cannot complete on a box with about 2 GB of RAM. Measured on a 1993 MB
+box with the native TypeScript compiler (7.0.2): the default partitions (`bucket1`, `bucket6`) and a
+twelve-partition run were each killed by the kernel (exit 137) at a peak of about 1.70 GB, before
+any diagnostic was written (`error_lines=0`). The peak does not fall with fewer files per partition,
+because each partition's program includes the same shared closure (most of `packages/core` and
+`packages/db`), and that closure alone needs about 1.7 GB.
+
+Consequence: on a box like this `packages/core` and `packages/db` can be typechecked, but `apps/web`
+cannot be verified at all. A run there is reported as killed, with its peak, and never as a pass or
+as coverage of the web app. On the CI runner the same partitions peak at 3,583-4,349 MB (see above).
 
 ## What this means for CI
 

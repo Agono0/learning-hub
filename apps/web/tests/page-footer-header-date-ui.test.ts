@@ -11,7 +11,13 @@ const page = { id: 'p1', icon: null, cover: null }
 const noop = () => {}
 const render = (extra: Record<string, unknown>) =>
   renderToStaticMarkup(
-    React.createElement(IdentityView, { page, onPickIcon: noop, onPickCover: noop, ...extra }),
+    React.createElement(IdentityView, {
+      page,
+      onPickIcon: noop,
+      onPickCover: noop,
+      locale: 'en',
+      ...extra,
+    }),
   )
 
 describe('page identity panel carries the footer and header day fields', () => {

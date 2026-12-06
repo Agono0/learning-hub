@@ -126,7 +126,7 @@ Header: repo checked at commit e248f30 of `docs/product-spec-1`. Template: `../0
   - [ ] The studio does not call this module.
 - **Test plan:** unit tests on a scripted session with one conflict.
 - **Sources:** repo verified at e248f30: the session evaluation schema and function.
-- **Baseline:** `[~]` present in the module tree, unused by the studio.
+- **Baseline:** `[x]` implemented: the COVIS session evaluation is part of the `evaluate` diagnostics and the studio shows the verbal and procedural accuracy, conflict count and best fit.
 - **Arabic and RTL:** the insight string is English; no translation path today.
 
 ### CAT-606 The verbal system holds explicit rules of three shapes

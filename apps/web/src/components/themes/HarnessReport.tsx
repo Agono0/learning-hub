@@ -31,7 +31,7 @@ export interface HarnessReportPanelProps {
   report: HarnessReportView | null
   running: boolean
   onRun: () => void
-  t: { t: (key: string, vars?: Record<string, string>) => string }
+  t: { t: (key: string, vars?: Record<string, string | number>) => string }
 }
 
 export function HarnessReportPanel({ report, running, onRun, t }: HarnessReportPanelProps) {
@@ -63,7 +63,11 @@ export function HarnessReportPanel({ report, running, onRun, t }: HarnessReportP
           ) : null}
           <ul className="mt-4 space-y-1">
             {report.findings.map((finding, index) => (
-              <li key={`${finding.check}-${finding.token ?? finding.fixture ?? index}`}>
+              // The mode is part of the key: a contrast or diff finding for the same token runs once
+              // in light and once in dark, and two children with one key made React drop a row.
+              <li
+                key={`${index}-${finding.check}-${finding.mode ?? ''}-${finding.token ?? finding.fixture ?? ''}`}
+              >
                 <span className="font-mono text-xs">{finding.status}</span> · {finding.check}
                 {finding.token ? ` · ${finding.token}` : ''}
                 {finding.fixture ? ` · ${finding.fixture}` : ''} · {finding.detail}

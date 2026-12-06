@@ -18,7 +18,7 @@ type IdContext = { params: Promise<{ id: string }> }
 const bodySchema = z.object({ otherId: z.string().min(1).max(80) })
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const principal = requirePrincipal(req, { workspaceId })
   const { id } = await ctx.params
   return Response.json({
@@ -27,7 +27,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const { id } = await ctx.params
   const body = await readJson(req, bodySchema)
@@ -36,7 +36,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const { id } = await ctx.params
   const otherId = new URL(req.url).searchParams.get('otherId')

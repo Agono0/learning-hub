@@ -3,6 +3,7 @@ export const ar: Record<string, string> = {
   'l9.preview.missing': 'افتح هذه الصفحة من دورة لترى معاينتها.',
   'l9.preview.error': 'تعذر تحميل هذه المعاينة. حاول بعد قليل.',
   'l9.preview.facts': '{level} · {language} · {hours} ساعة',
+  'l9.preview.facts.noHours': '{level} · {language} · {hours}',
   'l9.preview.level.none': 'المستوى غير مذكور',
   'l9.preview.language.none': 'اللغة غير مذكورة',
   'l9.preview.hours.none': 'بلا تقدير زمني',
@@ -20,6 +21,7 @@ export const ar: Record<string, string> = {
   'l9.raid.title': 'الغارة',
   'l9.raid.loading': 'جارٍ تحميل الغارة',
   'l9.raid.missing': 'هذه الغارة غير موجودة. ربما أُغلقت.',
+  'l9.raid.noId': 'لم تُحدَّد غارة. افتح واحدة من قائمة المجتمع.',
   'l9.raid.places': '{joined} من {limit} مكانًا مشغول، والباقي {left}',
   'l9.raid.targetTitle': 'الهدف',
   'l9.raid.target': '{total} من {target} حتى الآن',
@@ -104,11 +106,14 @@ export const ar: Record<string, string> = {
   'l9.catalogue.level.advanced': 'متقدم',
   'l9.catalogue.level.none': 'المستوى غير مذكور',
   'l9.catalogue.language.none': 'اللغة غير مذكورة',
-  'l9.catalogue.band.under5': 'أقل من {max} ساعات',
+  'l9.catalogue.band.under5':
+    'أقل من {max, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'l9.catalogue.band.under20': 'من {min} إلى {max} ساعة',
-  'l9.catalogue.band.over20': 'أكثر من {min} ساعة',
+  'l9.catalogue.band.over20':
+    'أكثر من {min, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'l9.catalogue.hours.none': 'بلا تقدير',
-  'l9.catalogue.hours.estimate': 'نحو {hours} ساعة',
+  'l9.catalogue.hours.estimate':
+    'نحو {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'l9.catalogue.count':
     '{count, plural, zero {لا دورات} one {دورة واحدة} two {دورتان} few {# دورات} many {# دورة} other {# دورة}}',
   'l9.catalogue.empty': 'لا دورة تطابق هذه المرشحات.',
@@ -153,6 +158,32 @@ export const ar: Record<string, string> = {
   'l9.ann.err.noRecipients': 'لا أحد مسجل، فلم يُرسل شيء.',
   'l9.ann.err.staff': 'النشر متاح لفريق الدورة فقط.',
   'l9.ann.err.generic': 'تعذر إكمال ذلك. حاول بعد قليل.',
+  'l9.ann.withdrawnLine': 'تم سحب هذا الإعلان.',
+  'l9.ann.notRecalled': 'لا يمكن استرجاع إشعار تم تسليمه بالفعل.',
+  'l9.ann.err.windowClosed': 'انتهت مهلة السحب البالغة ٢٤ ساعة. اطلب من الدعم سحبه.',
+  'l9.ann.err.badCorrection': 'يجب أن يشير التصحيح إلى إعلان في هذه الدورة.',
+  'l9.ann.important': 'تمييز كمهم',
+  'l9.ann.importantBadge': 'مهم',
+  'l9.ann.generated': 'أُنشئ تلقائيًا من تغيير في الدورة.',
+  'l9.ann.corrects': 'هذا الإعلان يصحح إعلانًا سابقًا.',
+  'l9.ann.warn.email':
+    'تحتوي الرسالة على عنوان بريد إلكتروني. تأكد أنه يجوز مشاركته مع جميع المسجلين.',
+  'l9.ann.warn.phone': 'تحتوي الرسالة على رقم هاتف. تأكد أنه يجوز مشاركته مع جميع المسجلين.',
+  'l9.ann.supportRoute': 'لا تُنشر مخاوف الحماية في إعلان. استخدم صفحة الدعم.',
+  'l9.ann.textOnly': 'الإعلانات نص فقط وتصل إلى جميع المسجلين. لمشاركة ملف أضفه إلى محتوى الدورة.',
+  'l9.ann.resend': 'أرسل مرة أخرى',
+  'l9.ann.resent': 'تم الإرسال مرة أخرى. يُحسب هذا إرسالًا منفصلًا.',
+  'l9.ann.level.label': 'الإشعارات لهذه الدورة',
+  'l9.ann.level.all': 'كل الإعلانات',
+  'l9.ann.level.important': 'المهم فقط',
+  'l9.ann.level.none': 'لا شيء',
+  'l9.ann.level.saved': 'تم الحفظ. يسري من الإعلان القادم.',
+  'l9.ann.level.exception':
+    'حتى مع اختيار «لا شيء» ستُبلَّغ عندما يغيّر تعديل في الدورة ما وُعدت به. تبقى الإعلانات دائمًا في هذه الصفحة.',
+  'l9.ann.delivery': 'التسليم',
+  'l9.ann.delivery.counts':
+    'التسليم: {sent} أُرسل، {held} مؤجل، {inApp} داخل التطبيق فقط، {suppressed} لم يُرسل. هذه أعداد تسليم وليست أعداد قرّاء.',
+  'l9.ann.recipientsAtPost': 'وصل إلى {count} متعلمًا عند النشر. العدد مأخوذ قبل أي سحب.',
   'l9.invites.title': 'الدعوات',
   'l9.invites.join.title': 'انضم برمز',
   'l9.invites.join.label': 'رمز الدعوة',
@@ -320,7 +351,8 @@ export const ar: Record<string, string> = {
   'l9.tutor.find.note': 'أنت المتعلم هنا، لذلك لا تُطابِق نفسك.',
   'l9.tutor.find.err': 'لم ينجح البحث. حاول مرة أخرى.',
   'l9.tutor.err.bad_time': 'يجب أن يكون وقت النهاية بعد البداية.',
-  'l9.tutor.err.too_short': 'يحتاج الوقت إلى {min} دقيقة على الأقل.',
+  'l9.tutor.err.too_short':
+    'يحتاج الوقت إلى {min, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} على الأقل.',
   'l9.tutor.err.overlap': 'هذا يتداخل مع وقت آخر حددته.',
   'l9.tutor.err.too_many': 'يمكنك تحديد {max} وقتًا كحد أقصى.',
   'l9.tutor.err.no_profile': 'احفظ أوقاتك أولًا.',
@@ -1207,6 +1239,8 @@ export const ar: Record<string, string> = {
   'l9.acc.percent25': 'ربع وقت إضافي',
   'l9.acc.percent50': 'نصف وقت إضافي',
   'l9.acc.minutes': 'دقائق',
+  'l9.acc.minutesCount':
+    '{n, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'l9.acc.grant': 'امنح وقتًا إضافيًا',
   'l9.acc.granted': 'الوقت الإضافي سارٍ لهذا المتعلم.',
   'l9.acc.withdraw': 'اسحب',
@@ -1335,7 +1369,8 @@ export const ar: Record<string, string> = {
   'l9.lang.ur': 'الأردية',
   'l9.lang.zh': 'الصينية',
   'l9.del.title': 'حذف مقرر',
-  'l9.del.deleted': 'حُذف المقرر. التسجيلات: 0؛ الشهادات: 0؛ التسليمات: 0؛ محاولات الاختبار: 0.',
+  'l9.del.deleted':
+    'حُذف المقرر. التسجيلات: {enrolments}؛ الشهادات: {certificates}؛ التسليمات: {submissions}؛ محاولات الاختبار: {attempts}.',
   'l9.del.intro':
     'لا يمكن حذف المقرر إلا إذا خلا من الطلاب المسجلين وسجلات التعلم. تُحفظ الشهادات والتسليمات ومحاولات الاختبار.',
   'l9.del.content': 'المحتوى المراد حذفه (مقررات / وحدات / دروس / بطاقات)',
@@ -1387,12 +1422,33 @@ export const ar: Record<string, string> = {
   'l9.exam.limit.none': 'يمكنك أداء هذا الاختبار عدد المرات التي تشاء.',
   'l9.exam.limit.some':
     '{n, plural, zero {ليس لديك محاولات لهذا الاختبار.} one {لديك محاولة واحدة لهذا الاختبار.} two {لديك محاولتان لهذا الاختبار.} few {لديك # محاولات لهذا الاختبار.} many {لديك # محاولة لهذا الاختبار.} other {لديك # محاولة لهذا الاختبار.}}',
+  'l9.exam.retake.limit':
+    '{n, plural, zero {لا يسمح هذا الاختبار بأي محاولة.} one {يسمح هذا الاختبار بمحاولة واحدة وقد استنفدتها.} two {يسمح هذا الاختبار بمحاولتين وقد استنفدتهما.} few {يسمح هذا الاختبار بـ # محاولات وقد استنفدتها.} many {يسمح هذا الاختبار بـ # محاولة وقد استنفدتها.} other {يسمح هذا الاختبار بـ # محاولة وقد استنفدتها.}}',
+  'l9.exam.retake.cooldownMinutes':
+    'يمكنك إعادة هذا الاختبار {n, plural, zero {في أي وقت.} one {بعد دقيقة واحدة.} two {بعد دقيقتين.} few {بعد # دقائق.} many {بعد # دقيقة.} other {بعد # دقيقة.}} تطلب الدورة فاصلًا بين المحاولات.',
+  'l9.exam.retake.cooldownHours':
+    'يمكنك إعادة هذا الاختبار {n, plural, zero {في أي وقت.} one {بعد ساعة واحدة.} two {بعد ساعتين.} few {بعد # ساعات.} many {بعد # ساعة.} other {بعد # ساعة.}} تطلب الدورة فاصلًا بين المحاولات.',
   'l9.exam.cooldownLabel': 'دقائق بين المحاولات',
   'l9.exam.limitLabel': 'أكثر عدد من المحاولات',
   'l9.exam.rulesHint': 'اترك الخانة فارغة لعدم وجود فاصل أو حد.',
   'l9.exam.save': 'احفظ قواعد الإعادة',
   'l9.exam.saved': 'حُفظت قواعد الإعادة.',
   'l9.exam.err': 'لم تنجح العملية. حاول مرة أخرى.',
+  'l9.exam.delete': 'احذف',
+  'l9.exam.deleteAll': 'احذف كل المحاولات',
+  'l9.exam.deleteConfirm': 'أتحذف هذه المحاولة؟',
+  'l9.exam.deleteAllConfirm': 'أتحذف كل محاولاتك لهذا الاختبار؟',
+  'l9.exam.deleteLosesBest': 'ستفقد أفضل نتيجة لك، {score}.',
+  'l9.exam.deleteKeepsBest': 'أفضل نتيجة لك، {score}، تبقى.',
+  'l9.exam.deleteNoneLeft': 'لن تبقى أي محاولة، ويبدأ حد الإعادة من الصفر.',
+  'l9.exam.deleteCertificateSafe': 'الشهادة التي صدرت لك لا تتأثر.',
+  'l9.exam.deleteYes': 'نعم، احذفها',
+  'l9.exam.deleteCancel': 'أبقها',
+  'l9.exam.deleted': 'حُذفت المحاولة.',
+  'l9.exam.deleteUndoHint': 'يمكنك التراجع لمدة',
+  'l9.exam.undo': 'تراجع',
+  'l9.exam.undone': 'أُعيدت المحاولة.',
+  'l9.exam.deleteFailed': 'لم تنجح العملية. حاول مرة أخرى.',
   'l9.audit.title': 'تدقيق الإكمال',
   'l9.audit.intro':
     'يُعاد الحساب من سجلات الدروس والمشاريع والاختبار. التدقيق يعرض فقط ولا يغيّر شيئًا.',
@@ -1432,7 +1488,7 @@ export const ar: Record<string, string> = {
   'l9.rec.loading': 'جارٍ تحميل سجلك',
   'l9.rec.error': 'تعذّر تحميل سجلك. حاول بعد قليل.',
   'l9.rec.window.active':
-    'ما زال المقرر متاحًا لك. بعد انتهائه تبقى أعمالك مقروءة لمدة {days} يومًا.',
+    'ما زال المقرر متاحًا لك. بعد انتهائه تبقى أعمالك مقروءة لمدة {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'l9.rec.window.readable': 'تبقى أعمالك مقروءة حتى {date}. بقي {days} يومًا.',
   'l9.rec.window.expired': 'انتهت المدة في {date}. لم يعد سجلك محفوظًا.',
   'l9.rec.zone': 'التواريخ بالتوقيت العالمي.',
@@ -1442,14 +1498,8 @@ export const ar: Record<string, string> = {
   'l9.rec.feedback': 'الملاحظات',
   'l9.rec.noFeedback': 'لم تُتَح ملاحظات بعد.',
   'l9.rec.correction': 'صُحّحت الدرجة من {from} إلى {to}. السبب: {reason}',
-  'l9.rec.warning': 'سيُحذف سجلك في هذا المقرر قريبًا. نزّل ما تحتاجه أو دوّنه قبل التاريخ أعلاه.',
+  'l9.rec.warning': 'سيُحذف سجلك في هذا المقرر قريبًا. نزّل ما تحتاجه أو دوّنه قبل التاريخ أدناه.',
   'l9.rec.warningOk': 'قرأت هذا',
-  'l9.rec.never.title': 'ما لا يسجله المقرر عنك',
-  'l9.rec.never.time': 'لا وقت قراءة ولا وقت على الصفحة ولا عمق تمرير.',
-  'l9.rec.never.clicks': 'لا تتبع للنقرات. مشاهدة الدرس تُحتسب إكمالًا لا تسجيلًا.',
-  'l9.rec.never.device': 'لا بصمة جهاز ولا سجل عناوين IP ولا موقع.',
-  'l9.rec.never.predict': 'لا توقع لقدرتك.',
-  'l9.rec.never.compare': 'لا مقارنة بين المتعلمين.',
   'l9.pm.title': 'درجة النجاح',
   'l9.pm.loading': 'جارٍ تحميل درجة النجاح',
   'l9.pm.loadError': 'تعذّر تحميل درجة النجاح. حاول مرة أخرى.',
@@ -1536,6 +1586,9 @@ export const ar: Record<string, string> = {
   'l9.verify.privacy':
     'يعرض التحقق عنوان المقرر والحالة والتواريخ. ولا يعرض اسمًا إلا إذا اختار صاحبها إظهاره. ولا يعرض الدرجات أبدًا.',
   'l9.verify.title.page': 'تحقق من شهادة',
+  'l9.rec.keepsPointer':
+    'ما يُحفظ في هذا السجل محدود. القيود مذكورة مرة واحدة تحت «{title}» في هذه الصفحة.',
+  'l9.exp.sameLimits': 'تنطبق القيود نفسها على هذا الملف.',
   'l9.exp.title': 'صدّر كل ما لديك',
   'l9.exp.intro': 'ملف واحد يضم أعمالك ودرجاتك وملاحظاتك المُتاحة وشهاداتك.',
   'l9.exp.loading': 'جارٍ تحميل تفاصيل التصدير',
@@ -1547,7 +1600,7 @@ export const ar: Record<string, string> = {
   'l9.exp.download': 'نزّل الملف',
   'l9.exp.failed': 'تعذّر إنشاء التصدير. لم يتغير شيء. حاول مرة أخرى.',
   'l9.exp.ready':
-    'جاهز. {courses} مقررات، {submissions} تسليمات، {certificates} شهادات. يحتفظ حسابك بكل شيء.',
+    'جاهز. {courses, plural, zero {لا مقررات} one {مقرر واحد} two {مقرران} few {# مقررات} many {# مقررًا} other {# مقرر}}، {submissions, plural, zero {لا تسليمات} one {تسليم واحد} two {تسليمان} few {# تسليمات} many {# تسليمًا} other {# تسليم}}، {certificates, plural, zero {لا شهادات} one {شهادة واحدة} two {شهادتان} few {# شهادات} many {# شهادةً} other {# شهادة}}. يحتفظ حسابك بكل شيء.',
   'l9.cert.title': 'الشهادة',
   'l9.cert.loading': 'جارٍ تحميل الشهادة',
   'l9.cert.loadError': 'تعذّر تحميل الشهادة. حاول بعد قليل.',
@@ -1624,7 +1677,8 @@ export const ar: Record<string, string> = {
   'l9.outline.plan.label': 'دقائق في الأسبوع',
   'l9.outline.plan.none': 'حدّد الدقائق المتاحة أسبوعيًا لعرض الخطة.',
   'l9.outline.plan.summary': 'يحتاج هذا المقرر نحو {minutes} دقيقة على مدى {weeks} أسابيع.',
-  'l9.outline.plan.short': 'ينقصك {minutes} دقيقة عن الوقت الذي يحتاجه المقرر.',
+  'l9.outline.plan.short':
+    'ينقصك {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} عن الوقت الذي يحتاجه المقرر.',
   'l9.outline.plan.week': 'الأسبوع {week} ({minutes} دقيقة): {lessons}',
   'l9.outline.preview.label': 'الصق مخططًا معدّلًا',
   'l9.outline.preview.hint':
@@ -1642,7 +1696,8 @@ export const ar: Record<string, string> = {
     '{total, plural, zero {{percent}% مكتمل، لا دروس} one {{percent}% مكتمل، {done} من درس واحد} two {{percent}% مكتمل، {done} من درسين} few {{percent}% مكتمل، {done} من # دروس} many {{percent}% مكتمل، {done} من # درسًا} other {{percent}% مكتمل، {done} من # درس}}',
   'l9.outline.progress.none': 'لا دروس بعد',
   'l9.outline.progress.next': 'التالي: {title} في {module}',
-  'l9.outline.progress.remaining': 'بقي {minutes} دقيقة في المقرر',
+  'l9.outline.progress.remaining':
+    'بقي {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} في المقرر',
   'l9.outline.stats.line':
     '{cards} بطاقات لكل درس، {perCard} دقيقة لكل بطاقة، أثقل وحدة {heavy}، {over} دروس تتجاوز {threshold} دقيقة',
   'l9.outline.stats.none': 'لا شيء',
@@ -1701,6 +1756,11 @@ export const ar: Record<string, string> = {
   'l9.outline.import.diff.recounted':
     '{count, plural, zero {لا إعادات عدّ} one {إعادة عدّ واحدة} two {إعادتا عدّ} few {# إعادات عدّ} many {# إعادة عدّ} other {# إعادة عدّ}}',
   'l9.outline.import.diff.none': 'لا تغيير: يطابق الدورة كما هي.',
+  'l9.outline.import.change.added': 'إضافة',
+  'l9.outline.import.change.removed': 'حذف',
+  'l9.outline.import.change.renamed': 'إعادة تسمية',
+  'l9.outline.import.change.moved': 'نقل',
+  'l9.outline.import.change.recounted': 'إعادة عدّ',
   'l9.outline.import.health-link': 'سلامة المناهج في الكتالوج',
   'l9.outline.progresspage.title': 'تقدمك',
   'l9.outline.progresspage.lead': 'أين أنت في الدورة، وحدة بوحدة.',
@@ -1709,7 +1769,11 @@ export const ar: Record<string, string> = {
   'l9.outline.progresspage.error': 'تعذر قراءة تقدمك. حاول بعد قليل.',
   'l9.outline.progresspage.open': 'افتح الدرس',
   'l9.outline.progresspage.module.counts': '{done} من {total} مكتمل، {percent}%',
-  'l9.outline.progresspage.module.remaining': 'بقي {minutes} دقيقة هنا',
+  'l9.outline.progresspage.module.remaining':
+    'بقي {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} هنا',
+  'l9.outline.health.retry': 'حاول مرة أخرى',
+  'l9.certificate.claimNote':
+    'المطالبة تسجّل هذه الدورة في شهادتك مع عنوانها وتاريخ إصدارها ورمز التحقق. هي سجل شخصي لإتمام الدورة وليست شهادة معتمدة.',
   'l9.bank.listTitle': 'بنوك الأسئلة',
   'l9.bank.title': 'بنك أسئلة',
   'l9.bank.intro':
@@ -1788,4 +1852,10 @@ export const ar: Record<string, string> = {
   'l9.deps.track.clear': 'الترتيب يوافق كل متطلب سابق.',
   'l9.deps.track.learnerOrder': 'الترتيب الذي يسلكه المتعلم',
   'l9.deps.error': 'تعذر تحميل هذا العرض. حاول بعد قليل.',
+  'l9.mod.blocker.first_mark': 'العلامة الأولى لم تُرصد بعد.',
+  'l9.mod.blocker.second_mark': 'العلامة الثانية لم تُرصد بعد.',
+  'l9.mod.blocker.adjudication': 'العلامتان تختلفان بأكثر من درجة واحدة، ويقرر المحكّم.',
+  'l9.mod.blocker.unmarked_criterion': 'هناك معيار بلا علامة.',
+  'l9.mod.blocker.held': 'هذا المتعلم موقوف.',
+  'l9.mod.blocker.unknown': 'ما زال هناك شيء معلّق قبل أن يمكن الإطلاق.',
 }

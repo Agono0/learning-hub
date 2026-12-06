@@ -1,5 +1,7 @@
 # 27.130 Comments on an encrypted item
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 5 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/server/handlers/pages/[id]/comments/route.ts` exists and the import graph reaches it; `packages/core/tests/notifications.test.ts` imports it; not driven in a browser.
 
 A comment on an encrypted item must be encrypted too. These entries say how comments are kept and shown.
@@ -59,7 +61,7 @@ A comment on an encrypted item must be encrypted too. These entries say how comm
   - [ ] The commented limit is stated.
 - **Test plan:** a notice test, a mute test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no comment notice with fixed text. The notice system that exists is generic (`packages/core/src/notifications.ts:114`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/comments.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no comment notice with fixed text. The notice system that exists is generic (`packages/core/src/notifications.ts:114`).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1238 Mentions
@@ -87,7 +89,7 @@ A comment on an encrypted item must be encrypted too. These entries say how comm
   - [ ] The routing limit is stated.
 - **Test plan:** a mention test, a routing test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no wrapped mention.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/comments.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no wrapped mention.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1239 Editing and deleting a comment
@@ -143,7 +145,7 @@ A comment on an encrypted item must be encrypted too. These entries say how comm
   - [ ] The activity limit is stated.
 - **Test plan:** a reaction test, a display test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no reactions on comments.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/comments.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no reactions on comments.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1241 Attachments in a comment
@@ -171,7 +173,7 @@ A comment on an encrypted item must be encrypted too. These entries say how comm
   - [ ] The size limit is stated.
 - **Test plan:** an attachment test, a preview test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no attachments on comments.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/comments.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no attachments on comments.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1242 Comments after a key rotation
@@ -199,7 +201,7 @@ A comment on an encrypted item must be encrypted too. These entries say how comm
   - [ ] The read limit is stated.
 - **Test plan:** a rotation test, a count test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no re-encryption path for any content.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/comments.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no re-encryption path for any content.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1243 What this cannot promise

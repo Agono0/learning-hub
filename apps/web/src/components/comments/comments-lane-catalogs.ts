@@ -20,8 +20,12 @@
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l4c_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4c-collab'
 import { en as en_s4_s50 } from '@learning-hub/core/i18n/catalogs/lanes/s4-s50'
+import { en as en_m1_state_messages } from '@learning-hub/core/i18n/catalogs/lanes/m1-state-messages'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
+  'failure-what': en_failure_what,
   'l4c-collab': en_l4c_collab,
+  'm1-state-messages': en_m1_state_messages,
   's4-s50': en_s4_s50,
 })

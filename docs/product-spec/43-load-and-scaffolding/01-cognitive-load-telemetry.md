@@ -78,3 +78,5 @@ Header: code read at `docs/product-spec-1` head `22dcf9ba780b4ae7d0fa0e9ffe48427
 - **Sources:** `packages/core/src/cognitive-load/index.ts` (read), `packages/core/src/cognitive-load/intrinsic-load-engine.ts` (read, lines 299 to 540), `apps/cli/src/commands/cognitive-load.ts` (read, header).
 - **Baseline:** [x] corrected Dec 2: `packages/core/src/cognitive-load/index.ts:58` and `packages/core/src/cognitive-load/intrinsic-load-engine.ts:525` both call `computeCognitiveLoadIndex` (`:326` in the same file), so the two evaluators no longer diverge on the same trace.
 - **Arabic and RTL:** No direction-specific behavior.
+
+**Dec 5 acceptance update:** CLO-102: the page's post and banner decision moved to `apps/web/src/lib/review-load-telemetry.ts` and are tested against the real route reply in `apps/web/tests/review-load-telemetry.test.ts` (error burst shows text, clean session none, failed post resolves to null).

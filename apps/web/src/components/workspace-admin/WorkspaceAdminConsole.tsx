@@ -3,10 +3,10 @@
 /**
  * /workspace-admin: the admin console for one workspace (spec 15.4, 15.14, 15.2).
  *
- * Five tabs, and each one carries a set of core rules that had no screen at all:
+ * Eight tabs, and each one carries a set of core rules that had no screen at all:
  * members (a role change that respects the grant ceiling, a removal that names what happens to
- * the member's private pages), ownership transfer, domain join, plan and limits, and the danger
- * zone (scheduled delete, page workspaces).
+ * the member's private pages), ownership transfer, domain join, plan and limits, policy,
+ * announcements to everyone, handover, and the danger zone (scheduled delete, page workspaces).
  *
  * Two things make this different from a form over an API. First, it acts as the signed-in person:
  * the member list says which row that is, so the console never asks "which member are you".
@@ -19,7 +19,8 @@ import type { Translator } from '@learning-hub/core/i18n/index'
 import type { MemberListEntry } from '@learning-hub/core/workspace'
 import { PageHeader, Button, Callout, SelectField, Skeleton, Tabs, EmptyState } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
-import { apiGet, apiSend } from '@/lib/transport'
+import { useViewerPowers } from '@/lib/console-workspace'
+import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { ADMIN_TABS, type AdminTabKey, memberName } from '@/lib/workspace-admin-controller'
 import { MembersPanel } from './MembersPanel'
 import { OwnershipPanel } from './OwnershipPanel'
@@ -31,6 +32,7 @@ import { HandoverPanel } from './HandoverPanel'
 import { ActivityNote } from './ActivityNote'
 import { DangerZonePanel } from './DangerZonePanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeFailureText } from '@/lib/write-failure'
 import './workspace-admin-lane-catalogs'
 
 export interface WorkspaceRow {
@@ -59,10 +61,15 @@ export function WorkspaceAdminConsole() {
 
   const [workspaces, setWorkspaces] = useState<WorkspaceRow[] | null>(null)
   const [workspacesFailed, setWorkspacesFailed] = useState(false)
+  const [workspacesAttempt, setWorkspacesAttempt] = useState(0)
   const [workspaceId, setWorkspaceId] = useState('')
+  // The member list is `members.read` on this workspace; a seat without it is not shown a list its
+  // own route would refuse. Same table, same answer as the nav entry for /workspace-members.
+  const held = useViewerPowers(workspaceId || null)
+  const canReadMembers = held === null ? null : held.includes('members.read')
   const [renaming, setRenaming] = useState(false)
   const [identityNotice, setIdentityNotice] = useState<string | null>(null)
-  const [identityRefused, setIdentityRefused] = useState(false)
+  const [identityFailed, setIdentityFailed] = useState(false)
   const [members, setMembers] = useState<MemberListEntry[] | null>(null)
   const [selfMemberId, setSelfMemberId] = useState<string | null>(null)
   const [membersFailed, setMembersFailed] = useState(false)
@@ -70,6 +77,7 @@ export function WorkspaceAdminConsole() {
 
   useEffect(() => {
     let alive = true
+    setWorkspacesFailed(false)
     apiGet<{ workspaces?: WorkspaceRow[] }>('/api/admin/workspaces')
       .then((body) => {
         if (!alive) return
@@ -77,14 +85,16 @@ export function WorkspaceAdminConsole() {
         setWorkspaces(list)
         setWorkspaceId((cur) => (cur && list.some((w) => w.id === cur) ? cur : (list[0]?.id ?? '')))
       })
-      .catch(() => alive && (setWorkspacesFailed(true), setWorkspaces([])))
+      // A failed read is not an empty list: leave `workspaces` null so the failure branch,
+      // not the no-workspace state, answers.
+      .catch(() => alive && setWorkspacesFailed(true))
     return () => {
       alive = false
     }
-  }, [])
+  }, [workspacesAttempt])
 
   const loadMembers = useCallback(async () => {
-    if (!workspaceId) return
+    if (!workspaceId || canReadMembers !== true) return
     setMembersFailed(false)
     try {
       const body = await apiGet<MembersResponse>('/api/admin/members', {
@@ -98,7 +108,7 @@ export function WorkspaceAdminConsole() {
       setMembers([])
       setSelfMemberId(null)
     }
-  }, [workspaceId])
+  }, [workspaceId, canReadMembers])
 
   useEffect(() => {
     setMembers(null)
@@ -125,7 +135,19 @@ export function WorkspaceAdminConsole() {
           icon={<Building2 className="h-5 w-5" />}
         />
         {workspacesFailed ? (
-          <Callout tone="danger">{t('l7.admin.common.error')}</Callout>
+          <div className="space-y-2" data-testid="workspace-admin-workspaces-failed">
+            <Callout tone="danger">{t('l7.admin.common.error')}</Callout>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setWorkspaces(null)
+                setWorkspacesAttempt((n) => n + 1)
+              }}
+            >
+              {t('l7.admin.common.retry')}
+            </Button>
+          </div>
         ) : (
           <Skeleton className="h-48 w-full" />
         )}
@@ -204,7 +226,7 @@ export function WorkspaceAdminConsole() {
             if (!name || name === workspace.name) return
             setRenaming(true)
             setIdentityNotice(null)
-            setIdentityRefused(false)
+            setIdentityFailed(false)
             void apiSend<{ workspace?: { name: string; slug: string } }>(
               `/api/admin/workspace/identity?workspaceId=${encodeURIComponent(workspace.id)}`,
               'PATCH',
@@ -217,13 +239,19 @@ export function WorkspaceAdminConsole() {
                     ? list.map((w) => (w.id === workspace.id ? { ...w, name: renamed } : w))
                     : list,
                 )
+                setIdentityFailed(false)
                 setIdentityNotice(t('l7.admin.identity.renamed', { name: renamed }))
               })
-              .catch(() => {
-                // The refusal sits next to the control: a caller without settings.workspace is
-                // told which permission the change needs rather than left to guess.
-                setIdentityRefused(true)
-                setIdentityNotice(t('l7.admin.identity.refused'))
+              .catch((error: unknown) => {
+                // A refusal is not a failure. Only a 403 is about the permission, and that line
+                // sits next to the control; a 500, a timeout or an offline browser says the change
+                // did not go through and says nothing about what this person may do.
+                setIdentityFailed(true)
+                setIdentityNotice(
+                  error instanceof HubApiError && error.status === 403
+                    ? t('l7.admin.identity.refused')
+                    : writeFailureText(error, 'failure.what.newName'),
+                )
               })
               .finally(() => setRenaming(false))
           }}
@@ -232,22 +260,38 @@ export function WorkspaceAdminConsole() {
         </Button>
         {identityNotice && (
           <span
-            role={identityRefused ? 'alert' : undefined}
-            className={identityRefused ? 'text-sm text-danger' : 'text-sm text-secondary'}
+            role={identityFailed ? 'alert' : undefined}
+            className={identityFailed ? 'text-sm text-danger' : 'text-sm text-secondary'}
           >
             {identityNotice}
           </span>
         )}
       </div>
 
-      {membersFailed && <Callout tone="danger">{t('l7.admin.common.error')}</Callout>}
+      {membersFailed ? (
+        <div className="space-y-2" data-testid="workspace-admin-members-failed">
+          <Callout tone="danger">{t('l7.admin.common.error')}</Callout>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              setMembers(null)
+              void loadMembers()
+            }}
+          >
+            {t('l7.admin.common.retry')}
+          </Button>
+        </div>
+      ) : null}
 
       {/* DOR-001 rule 3: the mark in plain words with the date, never a scare banner. */}
       {members === null ? null : <ActivityNote members={members} />}
 
-      <Tabs items={tabs} value={tab} onChange={setTab} label={t('l7.admin.page.tabs')} />
+      {canReadMembers === false ? null : (
+        <Tabs items={tabs} value={tab} onChange={setTab} label={t('l7.admin.page.tabs')} />
+      )}
 
-      {shared === null ? (
+      {membersFailed ? null : shared === null ? (
         <Skeleton className="h-64 w-full" />
       ) : tab === 'members' ? (
         <MembersPanel {...shared} />

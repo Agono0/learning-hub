@@ -62,7 +62,7 @@ export function askErrorParams(detail: unknown, locale: string): MessageParams |
   if (!d || typeof d !== 'object') return undefined
   const when = (at: number) => formatDate(new Date(at), locale, { dateStyle: 'medium' })
   if (d.code === 'paused' && typeof d.until === 'number') {
-    return { until: when(d.until), count: d.count ?? 0 }
+    return { until: when(d.until), count: d.count ?? 0, window: 90 }
   }
   if (d.code === 'ask_limit' && typeof d.resetsAt === 'number') {
     return { resets: when(d.resetsAt), limit: d.limit ?? 0 }
@@ -150,8 +150,15 @@ export function IncomingRow({
   )
 }
 
-export function TutorRequestsPanel({ alias, locale = 'en' }: { alias: string; locale?: string }) {
-  const t = useAppTranslator(locale)
+export function TutorRequestsPanel({
+  alias,
+  locale: requestedLocale,
+}: {
+  alias: string
+  locale?: string
+}) {
+  const t = useAppTranslator(requestedLocale)
+  const locale = t.locale
   const [view, setView] = useState<RequestsView | null>(null)
   const [state, setState] = useState<'loading' | 'error' | 'ok'>('loading')
   const [tutor, setTutor] = useState('')

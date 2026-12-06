@@ -88,6 +88,17 @@ async function makeWorkspace() {
     .set({ actorId: asOwner.actorId })
     .where(eq(dbm.workspaceMembers.workspaceId, created.workspaceId))
     .run()
+  // The member flows below invite, accept and re-role people; the free plan allows one seat, which
+  // the owner row holds. The seat cap has its own test (seat-cap-from-plan.test.ts), so this
+  // fixture workspace is on a plan with no seat limit.
+  dbm.saveEntitlementInputs({
+    workspaceId: created.workspaceId,
+    planId: 'paid',
+    grants: [],
+    restrictions: [],
+    resolvedAt: new Date().toISOString(),
+    source: 'billing',
+  })
   const res = Response.json(created, { status: 201 })
   expect(res.status).toBe(201)
   const body = await readJson(res)
@@ -222,6 +233,21 @@ describe('the invite round trip (INV-001/002)', () => {
 })
 
 describe('member admin (ADX-001)', () => {
+  it('takes the acting member from the session when the body names none', async () => {
+    const { workspaceId, ownerId } = await makeWorkspace()
+    // No `actorId` in the body: the session decides who is acting. The refusal proves the route
+    // resolved the caller's member row - it reached the service, which refused because actor and
+    // target are the same row - rather than failing to find the actor at all.
+    const res = await H.memberRole.POST(
+      Req(
+        url('/api/admin/members/role'),
+        post({ workspaceId, memberId: ownerId, newRole: 'admin' }),
+      ),
+    )
+    expect(res.status).toBe(400)
+    expect((await readJson(res)).error).toMatch(/your own role/)
+  })
+
   it('refuses a self role change and an unknown role', async () => {
     const { workspaceId, ownerId } = await makeWorkspace()
     const self = await H.memberRole.POST(
@@ -458,10 +484,14 @@ describe('domains (INV-004)', () => {
     const unverifiedJoin = await H.join.POST(
       Req(
         url('/api/workspaces/domains/join'),
-        post({ workspaceId, email: 'p@team.com', confirmedByJoiner: true }),
+        // The caller's own address, but this fixture's caller holds two: the invite round trip above
+        // links an accepted invite to the same actor, so the address check refuses before the domain
+        // rule is read. The unverified-domain refusal itself is driven in
+        // domains-join-own-address.test.ts, where the caller holds one address.
+        post({ workspaceId, email: 'owner@team.com', confirmedByJoiner: true }),
       ),
     )
-    expect(unverifiedJoin.status).toBe(400)
+    expect(unverifiedJoin.status).toBe(403)
   })
 })
 

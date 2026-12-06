@@ -106,7 +106,7 @@ export function StudySessionStudio() {
       qc.setQueryData(['study-session', 'preview', applied], fresh)
       setChanged(true)
     } catch {
-      setStartError('Could not check the list. Preview again and try once more.')
+      setStartError(t('m1.study.listNotChecked'))
     } finally {
       setChecking(false)
     }
@@ -184,7 +184,7 @@ export function StudySessionStudio() {
             >
               {DUE_WINDOWS.map((w) => (
                 <option key={w.value} value={w.value}>
-                  {DUE_KEY[w.value] ? t(DUE_KEY[w.value]) : w.label}
+                  {DUE_KEY[w.value] ? t(DUE_KEY[w.value], { days: Number(w.value) }) : w.label}
                 </option>
               ))}
             </SelectField>

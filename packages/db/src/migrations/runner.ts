@@ -21,6 +21,13 @@
  * here that the schema does not have.
  */
 import type { RawSqliteHandle } from '../client'
+import {
+  BackfillBlockedError,
+  blocksContractStep,
+  ensureBackfillRecordTable,
+  recordBackfillResult,
+  type BackfillRun,
+} from '@learning-hub/core/integrity/backfill-run'
 
 /** Helpers handed to every migration step (all idempotent). */
 export interface MigrationContext {
@@ -46,6 +53,15 @@ export interface Migration {
   /** Short kebab-case name, e.g. 'curriculum-slugs'. */
   name: string
   up(ctx: MigrationContext): void
+  /**
+   * REL-1005: a migration that copies data states how to check the copy, and the runner executes
+   * that check in the same transaction as `up`. A mismatch — or a scan that stopped at its bound
+   * before reading the table — throws, so the transaction rolls back and the migration is not
+   * recorded: the old column is not dropped while rows disagree, and no half fill is remembered as
+   * done. The result is written to `migration_verifications` either way (rule 8), the blocked row
+   * surviving the rollback because the runner writes it after the transaction has ended.
+   */
+  verify?(ctx: MigrationContext): BackfillRun
 }
 
 /** Result of a run — which migrations were applied just now. */
@@ -148,6 +164,9 @@ export function runMigrations(
     name TEXT NOT NULL,
     applied_at TEXT NOT NULL
   );`)
+  // REL-1005 rule 8: the verification table is bookkeeping beside `schema_migrations`, created here
+  // so the first migration that verifies has somewhere to write, whatever order the schema ships in.
+  ensureBackfillRecordTable(raw)
 
   const done = new Set(
     (raw.prepare('SELECT id FROM schema_migrations').all() as { id: number }[]).map((r) => r.id),
@@ -161,17 +180,33 @@ export function runMigrations(
 
   for (const migration of migrations) {
     if (done.has(migration.id)) continue
-    const appliedNow = raw
-      .transaction((): boolean => {
-        // Re-check under the write lock: another runner may have applied this
-        // exact step while this one waited for it (done was read before that).
-        if (recorded.get(migration.id) !== undefined) return false
-        migration.up(ctx)
-        record.run(migration.id, migration.name, new Date().toISOString())
-        return true
-      })
-      .immediate()
-    if (appliedNow) applied.push({ id: migration.id, name: migration.name })
+    try {
+      const appliedNow = raw
+        .transaction((): boolean => {
+          // Re-check under the write lock: another runner may have applied this
+          // exact step while this one waited for it (done was read before that).
+          if (recorded.get(migration.id) !== undefined) return false
+          migration.up(ctx)
+          if (migration.verify) {
+            const run = migration.verify(ctx)
+            // Recorded inside the transaction, so a passing result commits with the migration it
+            // describes. A blocked one rolls back with it and is written again below.
+            recordBackfillResult(raw, run)
+            if (blocksContractStep(run)) throw new BackfillBlockedError(migration.name, run)
+          }
+          record.run(migration.id, migration.name, new Date().toISOString())
+          return true
+        })
+        .immediate()
+      if (appliedNow) applied.push({ id: migration.id, name: migration.name })
+    } catch (err) {
+      // REL-1005 rule 8: a blocked verification is the result a reader most needs, so it is kept
+      // after the rollback rather than lost with the transaction that found it.
+      if (err instanceof BackfillBlockedError) {
+        recordBackfillResult(raw, err.run)
+      }
+      throw err
+    }
   }
 
   const version =

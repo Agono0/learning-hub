@@ -8,7 +8,9 @@
  * and an IANA `zone` so a week with a daylight saving change totals the same sessions on the same days.
  */
 import { z } from 'zod'
-import { dayWorkload, isValidZone, weekTotals, planWeekStart, planDayAdd } from '@learning-hub/core'
+import { dayWorkload, weekTotals } from '@learning-hub/core/planner/workload'
+import { planWeekStart, planDayAdd } from '@learning-hub/core/planner/plan-days'
+import { isValidZone } from '@learning-hub/core'
 import { listPlannedBlocks, listTimeLogs } from '@learning-hub/db'
 import { pace } from '@learning-hub/core/study-plan-rules'
 import {

@@ -30,6 +30,7 @@ export function WebhooksPanel({
   const { ask, confirmDialog } = useConfirm()
 
   const load = useCallback(() => {
+    setError(false)
     l7.endpoints(workspaceId).then(setList, () => setError(true))
   }, [])
   useEffect(load, [load])
@@ -93,7 +94,7 @@ export function WebhooksPanel({
             {!e.enabled && e.disabledAt !== null && (
               <Callout tone="warning">{t('l7.hooks.disabled')}</Callout>
             )}
-            {e.rotating && <div className="text-sm text-tertiary">{t('l7.hooks.rotating')}</div>}
+            {e.rotating && <div className="text-sm text-tertiary">{t('l7.hooks.rotating', { hours: 24 })}</div>}
             <div className="mt-3 flex flex-wrap gap-2">
               <Button
                 variant="secondary"
@@ -214,7 +215,7 @@ function EndpointSheet({
       const r = await l7.createEndpoint(workspaceId, url, picked)
       onCreated(r.secret)
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     }
   }
   return (

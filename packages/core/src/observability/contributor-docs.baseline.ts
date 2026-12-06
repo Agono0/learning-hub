@@ -6,10 +6,13 @@
  * diff someone reads. `unreachableDocs` is recorded but not enforced - it is the skipped rule, and the
  * reason and the follow-up that removes the skip are in `CONTRIBUTOR_SKIPPED`.
  *
- * `forbiddenTaught` is 4, not 0: CONTRIBUTING.md on main teaches `npm test`, `npm run test:e2e`,
- * `npm run build` and `npm run check` at lines 29, 30, 31 and 34. The rule is right and the guide is
- * wrong; the docs lane owns that fix, and until it lands this number is a ceiling rather than a
- * promise. `unreachableDocs` is 52 of 85 for the same reason, and it is the skipped rule.
+ * Every count below is a ceiling recorded at the commit named in `commit`. The ratchet fails when a
+ * measurement rises above the record, so a number here is an allowance measured once, not a promise
+ * about the tree. A count may be zero, and zero is a measurement: it does not claim that nothing is
+ * taught or that every doc is linked, only that the measurement at that commit found none. The fields
+ * below are the record and no sentence here restates them; the check re-measures the tree and compares,
+ * so a stale count is caught by the run rather than described by prose that goes stale on the next
+ * landing.
  */
 import type { ContributorAnalysis } from './contributor-docs'
 
@@ -19,15 +22,15 @@ export interface ContributorDocsBaseline {
   readonly counts: ContributorAnalysis['counts']
 }
 
-/** Measured on main 13a7b0d84, after merging it into this branch. */
+/** Measured on main; `commit` below names the exact commit. */
 export const CONTRIBUTOR_DOCS_BASELINE: ContributorDocsBaseline = {
-  measuredAt: '2026-12-03T04:25:00.000Z',
-  commit: '13a7b0d84',
+  measuredAt: '2026-12-06T07:19:43.141Z',
+  commit: '62e59aa02',
   counts: {
     gateStated: 1,
-    forbiddenTaught: 4,
+    forbiddenTaught: 0,
     allowedMissing: 0,
-    topLevelDocs: 85,
-    unreachableDocs: 52,
+    topLevelDocs: 99,
+    unreachableDocs: 64,
   },
 }

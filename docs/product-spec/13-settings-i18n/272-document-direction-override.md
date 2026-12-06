@@ -1,8 +1,9 @@
 # 13.272 Document direction override (detailed entries)
 
-Header: repo checked at commit b0b8e40. Template: `../00-entry-template.md`. Entry ids: YNP-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: YNP-001, YNP-002, YNP-003, YNP-004, YNP-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the YNP block: forcing left-to-right or right-to-left for one document. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### YNP-001 Override choices
 

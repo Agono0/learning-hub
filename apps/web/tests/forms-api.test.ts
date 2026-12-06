@@ -6,11 +6,13 @@
  * the public link (valid, invalid, hidden-field crafted, duplicate,
  * honeypot, closed), and read the inbox back.
  */
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { routeTimings, setRouteTimingLogger } from '@/server/route-timing'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ownerHeaders, ownerActorId } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -47,13 +49,14 @@ type Handlers = {
   publicForm: typeof import('@/server/handlers/f/[publicId]/route')
   submit: typeof import('@/server/handlers/f/[publicId]/submit/route')
   draft: typeof import('@/server/handlers/forms/[id]/draft/route')
-  draftToken: typeof import('@/server/handlers/forms/draft/[token]/route')
+  draftToken: typeof import('@/server/handlers/forms/draft/route')
   submissionToken: typeof import('@/server/handlers/forms/submission/[token]/route')
 }
 
 let H: Handlers
 
 beforeAll(async () => {
+  seatWorkspace('ws-api')
   // This suite is about forms, not plans: it publishes more forms than the free plan's five
   // published pages, so its workspace is given the paid set once here. The plan limit itself is
   // proved at the route in plan-forms-limit.test.ts.
@@ -80,7 +83,7 @@ beforeAll(async () => {
     publicForm: await import('@/server/handlers/f/[publicId]/route'),
     submit: await import('@/server/handlers/f/[publicId]/submit/route'),
     draft: await import('@/server/handlers/forms/[id]/draft/route'),
-    draftToken: await import('@/server/handlers/forms/draft/[token]/route'),
+    draftToken: await import('@/server/handlers/forms/draft/route'),
     submissionToken: await import('@/server/handlers/forms/submission/[token]/route'),
   }
 })
@@ -257,7 +260,7 @@ describe('the public form and submit (FFM-003, FRS-001/004/005)', () => {
 })
 
 describe('drafts and the submitter token (FFM-004, FRS-009)', () => {
-  it('saves and resumes a draft, and submitting deletes it', async () => {
+  it('saves and resumes a draft from the body, and submitting deletes it', async () => {
     const { formId, publicId, nameFieldId } = await makePublishedForm()
     await H.draft.POST(
       Req(
@@ -266,8 +269,9 @@ describe('drafts and the submitter token (FFM-004, FRS-009)', () => {
       ),
     )
     const resumed = await readJson(
-      await H.draftToken.GET(Req(url('/api/forms/draft/draft-token-0001'))),
+      await H.draftToken.POST(Req(url('/api/forms/draft'), post({ token: 'draft-token-0001' }))),
     )
+    expect(resumed.formId).toBe(formId)
     expect((resumed.answers as Record<string, string>)[nameFieldId]).toBe('half')
     await H.submit.POST(
       Req(
@@ -275,8 +279,116 @@ describe('drafts and the submitter token (FFM-004, FRS-009)', () => {
         post({ answers: { [nameFieldId]: 'Done' }, draftToken: 'draft-token-0001' }),
       ),
     )
-    const after = await H.draftToken.GET(Req(url('/api/forms/draft/draft-token-0001')))
+    const after = await H.draftToken.POST(
+      Req(url('/api/forms/draft'), post({ token: 'draft-token-0001' })),
+    )
     expect(after.status).toBe(404)
+  })
+
+  it('keeps the read bound to the form the token saved for (#3518, #4208)', async () => {
+    const first = await makePublishedForm()
+    const second = await makePublishedForm()
+    const token = 'draft-token-bound-0001'
+    const saved = await H.draft.POST(
+      Req(
+        url(`/api/forms/${first.formId}/draft`),
+        post({ token, answers: { [first.nameFieldId]: 'first' } }),
+      ),
+    )
+    expect(saved.status).toBe(201)
+    const resumed = await readJson(
+      await H.draftToken.POST(Req(url('/api/forms/draft'), post({ token }))),
+    )
+    expect(resumed.formId).toBe(first.formId)
+    expect(resumed.formId).not.toBe(second.formId)
+    // The same token cannot be rebound to the second form, so it can never read
+    // the second form's draft either.
+    const rebound = await H.draft.POST(
+      Req(
+        url(`/api/forms/${second.formId}/draft`),
+        post({ token, answers: { [second.nameFieldId]: 'x' } }),
+      ),
+    )
+    expect(rebound.status).toBe(409)
+    expect((await readJson(rebound)).code).toBe('draft_token_taken')
+    const stillFirst = await readJson(
+      await H.draftToken.POST(Req(url('/api/forms/draft'), post({ token }))),
+    )
+    expect(stillFirst.formId).toBe(first.formId)
+    expect((stillFirst.answers as Record<string, string>)[first.nameFieldId]).toBe('first')
+  })
+
+  it('reads nothing from a token placed in the URL path', async () => {
+    const { formId, nameFieldId } = await makePublishedForm()
+    const token = 'draft-token-path-0001'
+    await H.draft.POST(
+      Req(url(`/api/forms/${formId}/draft`), post({ token, answers: { [nameFieldId]: 'kept' } })),
+    )
+    // The path segment is not read: with no token in the body the read is a
+    // refused body, not the draft.
+    const noBodyToken = await H.draftToken.POST(Req(url(`/api/forms/draft/${token}`), post({})))
+    expect(noBodyToken.status).toBe(400)
+    expect((await readJson(noBodyToken)).answers).toBeUndefined()
+    // And a body token is the only thing that answers: the path token here
+    // belongs to this draft, the body token to another one, and the answer
+    // follows the body.
+    const other = await makePublishedForm()
+    await H.draft.POST(
+      Req(
+        url(`/api/forms/${other.formId}/draft`),
+        post({ token: 'draft-token-path-0002', answers: { [other.nameFieldId]: 'other' } }),
+      ),
+    )
+    const fromBody = await readJson(
+      await H.draftToken.POST(
+        Req(url(`/api/forms/draft/${token}`), post({ token: 'draft-token-path-0002' })),
+      ),
+    )
+    expect(fromBody.formId).toBe(other.formId)
+    // The path token's own draft was never touched by either call.
+    const pathDraft = await readJson(
+      await H.draftToken.POST(Req(url('/api/forms/draft'), post({ token }))),
+    )
+    expect((pathDraft.answers as Record<string, string>)[nameFieldId]).toBe('kept')
+  })
+
+  it('writes no log line and no route timing that carries the token', async () => {
+    const { formId, nameFieldId } = await makePublishedForm()
+    const token = 'draft-resume-log-safety-0001'
+    const saved = await H.draft.POST(
+      Req(url(`/api/forms/${formId}/draft`), post({ token, answers: { [nameFieldId]: 'half' } })),
+    )
+    expect(saved.status).toBe(201)
+
+    const lines: string[] = []
+    const spies = (['log', 'info', 'debug', 'warn', 'error'] as const).map((name) =>
+      vi.spyOn(console, name).mockImplementation((...args: unknown[]) => {
+        lines.push(args.map((arg) => String(arg)).join(' '))
+      }),
+    )
+    // Route timings are announced on the console by default; capture that line
+    // through the same seam instead of letting it escape the test.
+    setRouteTimingLogger({ warn: (message, line) => lines.push(`${message} ${line}`) })
+    try {
+      const resumed = await H.draftToken.POST(Req(url('/api/forms/draft'), post({ token })))
+      expect(resumed.status).toBe(200)
+      const unknown = await H.draftToken.POST(
+        Req(url('/api/forms/draft'), post({ token: 'draft-unknown-log-safety-001' })),
+      )
+      expect(unknown.status).toBe(404)
+      const refused = await H.draftToken.POST(Req(url('/api/forms/draft'), post({})))
+      expect(refused.status).toBe(400)
+    } finally {
+      for (const spy of spies) spy.mockRestore()
+      setRouteTimingLogger({ warn: (message, line) => console.warn(message, line) })
+    }
+
+    expect(lines.join('\n')).not.toContain(token)
+    for (const timing of routeTimings()) expect(timing.path).not.toContain(token)
+    // The failures above are always kept, and each keeps the route, not the token.
+    expect(
+      routeTimings().filter((timing) => timing.path === '/api/forms/draft').length,
+    ).toBeGreaterThan(1)
   })
 
   it('the submission token reads only its own confirmation; edits are off by default', async () => {

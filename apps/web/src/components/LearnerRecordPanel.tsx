@@ -55,7 +55,7 @@ export function windowLine(rec: CourseRecordRow, t: Translator, locale: string):
 export function RecordBody({
   rec,
   t,
-  locale = 'en',
+  locale,
 }: {
   rec: CourseRecordRow
   t: Translator
@@ -64,7 +64,7 @@ export function RecordBody({
   return (
     <div className="space-y-3">
       <p className="text-sm" data-testid="record-window">
-        {windowLine(rec, t, locale)} <span className="text-faint">{t.t('l9.rec.zone')}</span>
+        {windowLine(rec, t, t.locale)} <span className="text-faint">{t.t('l9.rec.zone')}</span>
       </p>
       {rec.certificate ? (
         <p className="text-sm" data-testid="record-certificate">
@@ -78,7 +78,9 @@ export function RecordBody({
           {rec.submissions.map((s) => (
             <li key={s.id} className="space-y-1 rounded-2xl border border-white/10 p-3 text-sm">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-semibold">{s.assignmentTitle}</h3>
+                <h3 className="font-semibold" dir="auto">
+                  {s.assignmentTitle}
+                </h3>
                 <bdi dir="ltr" className="text-xs text-faint">
                   {s.reference}
                 </bdi>
@@ -86,9 +88,15 @@ export function RecordBody({
               {s.removedFromCourse ? (
                 <p className="text-xs text-faint">{t.t('l9.rec.removed')}</p>
               ) : null}
-              {s.text ? <p className="whitespace-pre-line">{s.text}</p> : null}
+              {s.text ? (
+                <p className="whitespace-pre-line" dir="auto">
+                  {s.text}
+                </p>
+              ) : null}
               {s.files.length > 0 ? (
-                <p className="text-xs text-faint">{s.files.map((f) => f.name).join(', ')}</p>
+                <p className="text-xs text-faint" dir="auto">
+                  {s.files.map((f) => f.name).join(', ')}
+                </p>
               ) : null}
               {s.feedback ? (
                 <div className="space-y-1">
@@ -96,7 +104,7 @@ export function RecordBody({
                     {t.t('l9.rec.feedback')}
                     {s.feedback.total !== null ? ` · ${s.feedback.total}` : ''}
                   </p>
-                  {s.feedback.overallNote ? <p>{s.feedback.overallNote}</p> : null}
+                  {s.feedback.overallNote ? <p dir="auto">{s.feedback.overallNote}</p> : null}
                   {s.corrections.map((c) => (
                     <p key={c.at} className="text-xs text-faint">
                       {t.t('l9.rec.correction', {
@@ -118,23 +126,21 @@ export function RecordBody({
   )
 }
 
-/** What a course never records about you, in one short section on the page. */
-export function NeverKeptList({ t }: { t: Translator }) {
+/**
+ * The limits on what a course keeps are stated once, in "What this course never keeps about you"
+ * (`CourseKeepsSection`, LMS-206). The record says where, in one line, instead of repeating the list.
+ */
+export function KeepsPointer({ t }: { t: Translator }) {
   return (
-    <section className="space-y-1" data-testid="never-kept">
-      <h3 className="text-sm font-semibold">{t.t('l9.rec.never.title')}</h3>
-      <ul className="list-disc space-y-1 ps-5 text-xs text-faint">
-        {['time', 'clicks', 'device', 'predict', 'compare'].map((k) => (
-          <li key={k}>{t.t(`l9.rec.never.${k}`)}</li>
-        ))}
-      </ul>
-    </section>
+    <p className="text-xs text-faint" data-testid="keeps-pointer">
+      {t.t('l9.rec.keepsPointer', { title: t.t('l9.keep.title') })}
+    </p>
   )
 }
 
 export function LearnerRecordPanel({
   courseId,
-  locale = 'en',
+  locale,
 }: {
   courseId: number
   locale?: string
@@ -198,7 +204,7 @@ export function LearnerRecordPanel({
           <RecordBody rec={rec} t={t} locale={locale} />
         </>
       )}
-      <NeverKeptList t={t} />
+      <KeepsPointer t={t} />
     </Panel>
   )
 }

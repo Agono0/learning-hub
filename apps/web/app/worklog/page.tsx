@@ -21,10 +21,14 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, Download, History, Trash2 } from 'lucide-react'
 import { apiDownload, apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, EmptyState, PageHeader, Tabs } from '@/ui'
+import { Badge, Button, EmptyState, PageHeader, Panel, Skeleton, Tabs } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppFormatters } from '@/lib/format'
+import { addDaysToDayKey, dayKeyInZone } from '@learning-hub/core/time-prefs/zone'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
+import { useWorklogTranslator } from './worklog-locale'
+import './worklog-lane-catalogs'
 
 /** The `GET /api/tasks-worklog` rollup shape (S3-18). */
 export interface WorklogRollup {
@@ -49,30 +53,57 @@ export interface SessionLog {
 /** Range keys the tabs switch between. */
 type RangeKey = 'day' | 'week'
 
-/** Local `YYYY-MM-DD` (client-only; SSR renders the pending shell). */
-function localDayKey(offsetDays = 0): string {
-  const d = new Date(Date.now() + offsetDays * 86_400_000)
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${d.getFullYear()}-${m}-${day}`
+/**
+ * Local `YYYY-MM-DD` (client-only; SSR renders the pending shell), stepped in calendar days.
+ *
+ * A day is a day: the step runs on the day key itself, in the reader's zone, so an hour lost to a
+ * spring-forward cannot push the result onto the day before. Stepping by 24-hour slices did exactly
+ * that - six of them reach an hour earlier in local time once the clock has moved, which lands before
+ * midnight and makes the week tab start seven calendar days back instead of six.
+ */
+export function localDayKey(
+  offsetDays = 0,
+  zone: string = Intl.DateTimeFormat().resolvedOptions().timeZone,
+): string {
+  return addDaysToDayKey(dayKeyInZone(new Date(), zone), offsetDays)
 }
 
-/** Calm duration text: minutes under an hour, otherwise `1h 24m` style. */
-export function formatMs(ms: number): string {
-  if (!Number.isFinite(ms) || ms <= 0) return '0m'
-  const minutes = Math.round(ms / 60_000)
-  if (minutes < 60) return `${minutes}m`
-  const h = Math.floor(minutes / 60)
-  const m = minutes % 60
-  return m === 0 ? `${h}h` : `${h}h ${m}m`
+type Translate = (key: string, params?: Record<string, string | number>) => string
+
+/** Calm duration text: minutes under an hour, otherwise hours and minutes, in the reader's units. */
+export function durationText(ms: number, t: Translate): string {
+  const minutes = Number.isFinite(ms) && ms > 0 ? Math.round(ms / 60_000) : 0
+  if (minutes < 60) return t('worklog.duration.minutes', { minutes })
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  return rest === 0
+    ? t('worklog.duration.hours', { hours })
+    : t('worklog.duration.hoursMinutes', { hours, minutes: rest })
+}
+
+/** How a session was recorded, in the reader's words; the stored value if it is a new one. */
+export function sourceText(source: SessionLog['source'], t: Translate): string {
+  switch (source) {
+    case 'manual':
+      return t('worklog.source.manual')
+    case 'focus':
+      return t('worklog.source.focus')
+    case 'idle':
+      return t('worklog.source.idle')
+    default:
+      return source
+  }
 }
 
 export default function WorklogPage() {
   const qc = useQueryClient()
+  const { t } = useWorklogTranslator()
   const [range, setRange] = useState<RangeKey>('day')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [confirmingId, setConfirmingId] = useState<number | null>(null)
+  // The session whose delete failed, so the retry button has something to retry.
+  const [failedId, setFailedId] = useState<number | null>(null)
   const [exporting, setExporting] = useState(false)
 
   // Hydration-safe: ranges are computed after mount so server markup (the
@@ -97,19 +128,23 @@ export default function WorklogPage() {
   /** Task titles for the session rows (the /api/tasks-time rows carry ids). */
   const titleByTask = useMemo(() => {
     const map = new Map<number, string>()
-    for (const t of rollup.data?.perTask ?? []) {
-      if (t.title) map.set(t.taskId, t.title)
+    for (const task of rollup.data?.perTask ?? []) {
+      if (task.title) map.set(task.taskId, task.title)
     }
     return map
   }, [rollup.data])
 
   const deleteSession = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.workLog'),
+    onError: (err, id) => {
+      reportWriteFailure(err, 'failure.what.workLog')
+      setFailedId(id)
+    },
     mutationFn: async (id: number) => {
       await apiSend(`/api/tasks-time/${id}`, 'DELETE')
     },
     onSuccess: () => {
       setConfirmingId(null)
+      setFailedId(null)
       void qc.invalidateQueries({ queryKey: ['tasks-worklog'] })
       void qc.invalidateQueries({ queryKey: ['tasks-time'] })
     },
@@ -151,51 +186,70 @@ export default function WorklogPage() {
       <MotionSurface id="worklog.page">
         <PageHeader
           icon={<History className="h-6 w-6 text-indigo-400" />}
-          title="Worklog"
-          subtitle="Where your tracked time actually went — day by day, task by task"
+          title={t('worklog.title')}
+          subtitle={t('worklog.subtitle')}
         />
       </MotionSurface>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tabs<RangeKey>
-          label="Worklog range"
+          label={t('worklog.range.label')}
           value={range}
           onChange={setRange}
           items={[
-            { key: 'day', label: 'Today' },
-            { key: 'week', label: 'This week' },
+            { key: 'day', label: t('worklog.range.day') },
+            { key: 'week', label: t('worklog.range.week') },
           ]}
         />
         <Button variant="secondary" onClick={() => void exportCsv()} loading={exporting}>
-          <Download className="h-4 w-4" aria-hidden /> Export CSV
+          <Download className="h-4 w-4" aria-hidden /> {t('worklog.export')}
         </Button>
       </div>
 
-      {rollup.isLoading || sessions.isLoading ? (
-        <p className="text-sm text-tertiary">Loading your tracked time…</p>
+      {rollup.isError || sessions.isError ? (
+        // A read that failed is not a quiet day. The empty state below says "No tracked time yet",
+        // which is a statement about the person's work rather than about the request (#2995).
+        <LoadFailure
+          error={rollup.error ?? sessions.error}
+          what={t('worklog.what')}
+          onRetry={() => {
+            void rollup.refetch()
+            void sessions.refetch()
+          }}
+        />
+      ) : rollup.isLoading || sessions.isLoading ? (
+        <div aria-busy="true" className="space-y-4">
+          <span className="sr-only">{t('worklog.loading')}</span>
+          <Skeleton className="h-36 w-full rounded-2xl" />
+          <Skeleton className="h-48 w-full rounded-2xl" />
+        </div>
       ) : !hasActivity ? (
         <EmptyState
           icon={<CalendarDays className="h-8 w-8" aria-hidden />}
-          title="No tracked time yet"
+          title={t('worklog.empty.title')}
         >
-          Start tracking from a task (Today) or a focus session — the sessions land here.
+          {t('worklog.empty.body')}
         </EmptyState>
       ) : (
         <>
-          <section className="panel space-y-4" aria-label="Time rollups">
+          <Panel title={t('worklog.rollups.label')}>
             <div className="flex flex-wrap items-baseline gap-2">
-              <p className="text-2xl font-semibold text-strong">{formatMs(data?.totalMs ?? 0)}</p>
+              <p className="text-2xl font-semibold text-strong">
+                {durationText(data?.totalMs ?? 0, t)}
+              </p>
               <Badge tone="neutral">
-                {range === 'day' ? 'today' : `${data?.from ?? from} → ${data?.to ?? to}`}
+                {range === 'day'
+                  ? t('worklog.badge.today')
+                  : `${dayLabel(data?.from ?? from)} → ${dayLabel(data?.to ?? to)}`}
               </Badge>
               <span className="text-xs text-tertiary">
-                {data?.logCount ?? 0} session{(data?.logCount ?? 0) === 1 ? '' : 's'}
+                {t('worklog.sessions.count', { count: data?.logCount ?? 0 })}
               </span>
             </div>
 
             {(data?.perDay.length ?? 0) > 0 ? (
               <div className="space-y-2">
-                <h3 className="text-xs font-semibold text-secondary">Per day</h3>
+                <h3 className="text-xs font-semibold text-secondary">{t('worklog.perDay')}</h3>
                 {data?.perDay.map((d) => (
                   <div key={d.day} className="flex items-center gap-2">
                     <span className="w-24 shrink-0 text-xs text-tertiary">{dayLabel(d.day)}</span>
@@ -203,9 +257,9 @@ export default function WorklogPage() {
                       className="h-2 rounded-full bg-indigo-500/70"
                       style={{ width: `${Math.max(4, (d.totalMs / maxDayMs) * 100)}%` }}
                       role="img"
-                      aria-label={`${dayLabel(d.day)}: ${formatMs(d.totalMs)}`}
+                      aria-label={`${dayLabel(d.day)}: ${durationText(d.totalMs, t)}`}
                     />
-                    <span className="text-xs text-secondary">{formatMs(d.totalMs)}</span>
+                    <span className="text-xs text-secondary">{durationText(d.totalMs, t)}</span>
                   </div>
                 ))}
               </div>
@@ -213,29 +267,30 @@ export default function WorklogPage() {
 
             {(data?.perTask.length ?? 0) > 0 ? (
               <div className="space-y-2">
-                <h3 className="text-xs font-semibold text-secondary">Per task</h3>
+                <h3 className="text-xs font-semibold text-secondary">{t('worklog.perTask')}</h3>
                 <ul className="space-y-1">
-                  {data?.perTask.map((t) => (
-                    <li key={t.taskId} className="flex items-center justify-between gap-2 text-sm">
+                  {data?.perTask.map((row) => (
+                    <li
+                      key={row.taskId}
+                      className="flex items-center justify-between gap-2 text-sm"
+                    >
                       <span className="min-w-0 truncate text-secondary">
-                        {t.title ?? `Task #${t.taskId}`}
+                        {row.title ?? t('worklog.taskFallback', { id: row.taskId })}
                       </span>
-                      <span className="shrink-0 text-xs text-tertiary">{formatMs(t.totalMs)}</span>
+                      <span className="shrink-0 text-xs text-tertiary">
+                        {durationText(row.totalMs, t)}
+                      </span>
                     </li>
                   ))}
                 </ul>
               </div>
             ) : null}
-          </section>
+          </Panel>
 
-          <section className="panel space-y-3" aria-label="Tracked sessions">
-            <h2 className="text-sm font-semibold text-strong">
-              Sessions ({sessions.data?.logs.length ?? 0})
-            </h2>
-            <p className="text-xs text-tertiary">
-              Logged something twice? Delete the wrong session — the task&apos;s per-day map is
-              re-derived automatically.
-            </p>
+          <Panel
+            title={t('worklog.sessions.count', { count: sessions.data?.logs.length ?? 0 })}
+            description={t('worklog.sessions.help')}
+          >
             <ul className="space-y-2">
               {sessions.data?.logs.map((log) => (
                 <li
@@ -244,11 +299,14 @@ export default function WorklogPage() {
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm text-strong">
-                      {titleByTask.get(log.taskId) ?? `Task #${log.taskId}`}
+                      {titleByTask.get(log.taskId) ?? t('worklog.taskFallback', { id: log.taskId })}
                     </p>
                     <p className="text-xs text-tertiary">
-                      {dayLabel(log.day)} · {formatMs(log.sessionMs)} · {log.source}
-                      {log.startedAt ? ` · started ${startedLabel(log.startedAt)}` : ''}
+                      {dayLabel(log.day)} · {durationText(log.sessionMs, t)} ·{' '}
+                      {sourceText(log.source, t)}
+                      {log.startedAt
+                        ? ` · ${t('worklog.session.started', { time: startedLabel(log.startedAt) })}`
+                        : ''}
                     </p>
                   </div>
                   {confirmingId === log.id ? (
@@ -258,17 +316,20 @@ export default function WorklogPage() {
                         onClick={() => deleteSession.mutate(log.id)}
                         loading={deleteSession.isPending}
                       >
-                        Confirm delete
+                        {t('worklog.delete.confirm')}
                       </Button>
                       <Button variant="ghost" onClick={() => setConfirmingId(null)}>
-                        Keep
+                        {t('worklog.delete.keep')}
                       </Button>
                     </div>
                   ) : (
                     <Button
                       variant="ghost"
                       onClick={() => setConfirmingId(log.id)}
-                      aria-label={`Delete the ${formatMs(log.sessionMs)} session on ${dayLabel(log.day)}`}
+                      aria-label={t('worklog.session.deleteAria', {
+                        duration: durationText(log.sessionMs, t),
+                        day: dayLabel(log.day),
+                      })}
                     >
                       <Trash2 className="h-4 w-4" aria-hidden />
                     </Button>
@@ -278,10 +339,19 @@ export default function WorklogPage() {
             </ul>
             {deleteSession.isError ? (
               <p role="alert" className="text-sm text-secondary">
-                That correction didn&apos;t stick — try again.
+                {t('worklog.delete.failed')}
+                {failedId !== null ? (
+                  <Button
+                    variant="ghost"
+                    onClick={() => deleteSession.mutate(failedId)}
+                    loading={deleteSession.isPending}
+                  >
+                    {t('worklog.delete.retry')}
+                  </Button>
+                ) : null}
               </p>
             ) : null}
-          </section>
+          </Panel>
         </>
       )}
     </div>

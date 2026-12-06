@@ -12,6 +12,8 @@ import { diffVersions, type FormField, type VersionDefinition } from '@learning-
 import { apiGet, apiSend } from '@/lib/transport'
 import { describeDiff } from '@/lib/form-owner'
 import { Button, Callout } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 import { loadFailureText } from '@/lib/load-failure'
 
@@ -39,6 +41,7 @@ export function FormVersions({
   const [result, setResult] = useState<{ broken: string[]; state: string } | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const { t, dir } = useAppTranslator()
 
   const load = useCallback(async () => {
     try {
@@ -50,7 +53,7 @@ export function FormVersions({
       setCurrent(f.fields)
       setError('')
     } catch (e) {
-      setError(loadFailureText(e, 'this'))
+      setError(loadFailureText(e, 'failure.what.this'))
     }
   }, [formId])
   useEffect(() => {
@@ -89,41 +92,51 @@ export function FormVersions({
       await load()
       changed()
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <section aria-labelledby="fv-title" className="space-y-3">
+    <section aria-labelledby="fv-title" dir={dir} className="space-y-3">
       <h2 id="fv-title" className="text-lg font-semibold">
-        Version history
+        {t('l7.forms.versions.title')}
       </h2>
       {error ? <Callout tone="danger">{error}</Callout> : null}
       {result ? (
         <Callout tone={result.broken.length ? 'warning' : 'success'}>
           {result.broken.length
-            ? `Restored. ${result.broken.length} field(s) point at a property that changed or was removed (${result.broken
-                .map(labels)
-                .join(', ')}). The form is ${result.state} until you fix them.`
-            : 'Restored as a new version. Older responses still read correctly.'}
+            ? t('l7.forms.versions.restored.broken', {
+                count: result.broken.length,
+                fields: result.broken.map(labels).join(', '),
+                state: result.state,
+              })
+            : t('l7.forms.versions.restored')}
         </Callout>
       ) : null}
-      {versions.length === 0 ? (
-        <p>No versions yet. A version is saved each time you publish.</p>
-      ) : null}
+      {versions.length === 0 ? <p>{t('l7.forms.versions.empty')}</p> : null}
       <ol className="space-y-2">
         {versions.map((v, i) => {
           const fieldCount = ((v.definition as unknown as VersionDefinition).fields ?? []).length
           return (
             <li key={v.id} className="panel space-y-2">
               <p>
-                <strong>{i === 0 ? 'Latest' : `Version ${versions.length - i}`}</strong>{' '}
+                <strong>
+                  {i === 0
+                    ? t('l7.forms.versions.latest')
+                    : t('l7.forms.versions.number', { n: String(versions.length - i) })}
+                </strong>{' '}
                 <time dateTime={v.createdAt}>
                   {formatMoment(new Date(v.createdAt), currentAppLocale(), 'date-time') ?? ''}
                 </time>
-                , {fieldCount} {fieldCount === 1 ? 'field' : 'fields'}
+                ,{' '}
+                {t(
+                  fieldCount === 1
+                    ? 'l7.forms.versions.fields.one'
+                    : 'l7.forms.versions.fields.other',
+                  { count: fieldCount },
+                )}
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -131,36 +144,33 @@ export function FormVersions({
                   aria-pressed={compare === v.id}
                   onClick={() => setCompare(compare === v.id ? null : v.id)}
                 >
-                  {compare === v.id ? 'Hide changes' : 'Compare with current'}
+                  {compare === v.id ? t('l7.forms.versions.hide') : t('l7.forms.versions.compare')}
                 </Button>
                 {confirm === v.id ? (
                   <>
                     {/* Restoring is the safe direction: a red confirm here would teach people to
                         fear it. The destructive control in this row is the version it replaces. */}
                     <Button variant="primary" loading={busy} onClick={() => restore(v.id)}>
-                      Confirm restore
+                      {t('l7.forms.versions.confirm')}
                     </Button>
                     <Button variant="ghost" onClick={() => setConfirm(null)}>
-                      Cancel
+                      {t('l7.forms.versions.cancel')}
                     </Button>
                   </>
                 ) : (
                   <Button variant="secondary" onClick={() => setConfirm(v.id)}>
-                    Restore this version
+                    {t('l7.forms.versions.restore')}
                   </Button>
                 )}
               </div>
               {confirm === v.id ? (
-                <p className="text-sm">
-                  This saves the fields of this version as a new version. Versions in between are
-                  kept and no response is changed.
-                </p>
+                <p className="text-sm">{t('l7.forms.versions.restore.note')}</p>
               ) : null}
               {compare === v.id ? (
                 lines.length === 0 ? (
-                  <p>This version matches the form as it is now.</p>
+                  <p>{t('l7.forms.versions.same')}</p>
                 ) : (
-                  <ul className="list-inside list-disc" aria-label="Changes since this version">
+                  <ul className="list-inside list-disc" aria-label={t('l7.forms.versions.changes')}>
                     {lines.map((l) => (
                       <li key={l} dir="auto">
                         {l}

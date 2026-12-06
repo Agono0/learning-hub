@@ -58,6 +58,19 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   { id: 'content.comment', area: 'content', label: 'Comment on shared pages' },
   { id: 'content.create', area: 'content', label: 'Create pages, cards and collections' },
   { id: 'content.edit', area: 'content', label: 'Edit shared content' },
+  // Capture is user work: these are the two abilities the capture routes ask for. They live in
+  // the content area rather than an area of their own, because a new area is a change to the
+  // roles screen and its grouping, and that belongs in its own change (rule 3).
+  { id: 'capture.read', area: 'content', label: 'Read the capture inbox, review list and tags' },
+  // No scope grants this ability: configuring the rules that will govern future captures is a
+  // configuration write, not a content write, and the mapping is deliberately absent until there
+  // is a scope for configuration writes. A key that presents it is refused.
+  { id: 'capture.rules', area: 'content', label: 'Run and undo capture rules' },
+  // Arranging captured items is reversible: it destroys nothing and grants nothing. Merging two
+  // tags loses the distinction between them and removing a tag deletes it, and neither can be
+  // undone, so a key is refused those two operations on the same route. Giving them an ability of
+  // their own is a product decision, and until it is taken the route refuses them for key callers.
+  { id: 'capture.organize', area: 'content', label: 'Organize captured items in bulk' },
   { id: 'content.delete', area: 'content', label: 'Delete shared content' },
   { id: 'sharing.invite', area: 'sharing', label: 'Share pages and manage share links' },
   { id: 'sharing.publish', area: 'sharing', label: 'Publish pages to the web' },
@@ -134,6 +147,33 @@ export const ROUTE_CAPABILITIES = {
   readingPage: 'reading.read',
 } as const satisfies Record<string, CapabilityId>
 
+/**
+ * The workspace destinations whose screen reads a workspace capability, and the capability each
+ * one's own route asks for (the same string the handler passes to `requirePrincipal`).
+ *
+ * The navigation and the admin console both read this table, so a destination is offered only to a
+ * viewer whose powers - the ones the route itself would answer with - include its capability.
+ * Before this table the nav offered Members, Roles and the audit log to every seat, and a viewer
+ * without the power clicked into a refusal.
+ */
+export const NAV_DESTINATION_CAPABILITIES: Readonly<Record<string, CapabilityId>> = {
+  '/workspace-members': 'members.read',
+  '/workspace-roles': 'settings.roles',
+  '/workspace-audit': 'audit.read',
+}
+
+/**
+ * Whether a viewer holding `held` may be offered `href`.
+ *
+ * `held` is null when the viewer's powers are not known yet (or there is no workspace in scope):
+ * an unknown answer is not a yes, so a gated destination stays out until the powers arrive.
+ */
+export function destinationVisible(held: readonly string[] | null, href: string): boolean {
+  const needed = NAV_DESTINATION_CAPABILITIES[href]
+  if (!needed) return true
+  return held !== null && held.includes(needed)
+}
+
 const CAPABILITY_ID_SET: ReadonlySet<string> = new Set(CAPABILITIES.map((c) => c.id))
 
 /**
@@ -182,6 +222,9 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     'content.delete',
     'sharing.invite',
     'reading.read',
+    'capture.read',
+    'capture.rules',
+    'capture.organize',
   ),
   commenter: caps('content.read', 'content.comment', 'reading.read'),
   // `reading.read` is granted to the same three roles that hold `content.read`, and only to those:

@@ -51,7 +51,7 @@ export const en: Record<string, string> = {
     'Leeches occur when cards encode multiple facts simultaneously or lack clear retrieval cues. The decomposer breaks complex cards into single-fact atomic cards to eliminate cognitive bottlenecks.',
   'a11.weakness.leeches.emptyTitle': 'No leeches found',
   'a11.weakness.leeches.emptyBody':
-    'None of your cards have reached {lapses} lapses. Great retention!',
+    'None of your cards have reached {lapses, plural, one {# lapse} other {# lapses}}. Great retention!',
   'a11.weakness.leeches.card': 'Leech Card #{id} · {lapses} Lapses',
   'a11.weakness.leeches.ladderTitle': 'Generate 4-tier ladder',
   'a11.weakness.leeches.ladder': 'Ladder',
@@ -64,4 +64,6 @@ export const en: Record<string, string> = {
   'a11.weakness.toast.decomposedTitle': 'Leech decomposed',
   'a11.weakness.toast.decomposedBody': 'Created {count} atomic flashcards in your deck.',
   'a11.weakness.toast.decomposeFailed': 'Failed to decompose card',
+  'a11.weakness.toast.nothingNew':
+    'Those cards already exist, so nothing was created and this card is unchanged.',
 }

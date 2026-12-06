@@ -1,60 +1,270 @@
 name: Release CI
 
-# The complete pipeline, run for a release and never for a pull request or a push to main (owner's
-# rule, 2026-12-05: no CI on PRs at all; main gets the partial typecheck/lint/fast-suite workflow in
-# ci.yml; the build and the full suites live here). Runs on a version tag, the same trigger as
-# native.yml, or by hand.
+# The complete pipeline: a release runs on a version tag (the same trigger as native.yml) or by
+# hand, and never for a pull request (owner's rule, 2026-12-05: no CI on PRs at all; the build and
+# the full suites live here).
+#
+# ONE EXCEPTION, AND IT IS NOT A RELEASE: a push to main that touches a file the static export reads
+# runs the `export` job alone. The raw-key check in that job is a ratchet on main and nothing was
+# running it there, so it could drift unread for as long as no tag was cut; a tag is too rare a
+# moment to notice. The plan job turns the other jobs off for that event (scripts/ci-changes.mjs,
+# releasePlan, --export-only), and `paths:` is the gate: a docs change, a workflow-only change or a
+# change to a package the web app does not depend on starts no run at all.
 #
 # Why the build and a real page render are in it: while ci.yml was paused to typecheck-only, nothing
 # built the app or opened a page, and main showed the error boundary on every route with CI green
 # (#2080, #2082). This workflow does not read LH_CI_TYPE_CHECK_ONLY and does not change it.
+#
+# WHAT THIS RUN SPENDS ITS TIME ON (measured, not guessed; per-job seconds are in the job logs of
+# run 47458319349 and 47456406426 and repeated in the PR body):
+#   route sweep           60 min budget, 265 routes x 4 shots, the longest job in the pipeline
+#   e2e                    6.5 min
+#   next build             6 min, then every browser job waits for it
+#   repo checks            3.5 min
+#   prettier format check  2.5-3.5 min
+#   typecheck              3 min
+#   browser shards         unknown: no run in this repo has ever executed them (see below)
+# So the three levers here are, in order: do not run a job a change cannot affect (the plan job),
+# do not pay twice for work that repeats (the caches below), and do not let the slowest shard
+# decide when the browser suite ends (the shard plan).
+#
+# WHY THE BROWSER SHARDS HAVE NO BASELINE: `ui` needs the production build, and the build job has
+# died in the last three dispatches (a runner shutdown signal ~5 minutes into `next build`, not a
+# compile error), so `ui` and everything else behind `build` has been skipped in every run since
+# this file was written. The shard timings file is therefore empty today and the plan falls back to
+# the old file-order split. The first green run fills it (see scripts/ui-shard-plan.mjs).
+# Two events, two different amounts of work, and they must not be confused:
+#  - a version tag is a release and runs every job. Path filters are not evaluated on a tag push
+#    (docs.github.com, workflow syntax: "Path filters are not evaluated for pushes of tags"), so
+#    the `paths:` list below cannot skip a release; the tag flow is exactly what it was.
+#  - a push to main runs the `export` job and nothing else, and only when the push changed something
+#    the static export reads: the web app, the packages it depends on (apps/web/package.json lists
+#    @learning-hub/core, /db and /ai-adapters), the lockfile, the export scripts, or this file and
+#    the setup action every job uses. A guard's own test is on the list too: a change to a check
+#    always re-runs the thing it guards.
 on:
   push:
+    branches: [main]
     tags: ['v*']
+    paths:
+      - 'apps/web/**'
+      - 'packages/core/**'
+      - 'packages/db/**'
+      - 'packages/ai-adapters/**'
+      - 'bun.lock'
+      - 'package.json'
+      - 'scripts/tauri-web.mjs'
+      - 'scripts/build-hub-worker.mjs'
+      - 'scripts/run-checks.mjs'
+      - 'scripts/check-prerender-raw-keys.mjs'
+      - 'scripts/check-prerender-raw-keys.test.mjs'
+      - '.github/workflows/release-ci.yml'
+      - '.github/actions/**'
   workflow_dispatch:
+    inputs:
+      scope:
+        description: >-
+          auto skips the jobs this branch's diff cannot affect; full runs every job. A tag push
+          runs every job, and so does a dispatch on main; a push to main runs the export job alone.
+        type: choice
+        options: ['auto', 'full']
+        default: 'auto'
+      base:
+        description: >-
+          auto only: the commit to diff against. Empty means the merge base with main. An unknown
+          commit falls back to a full run.
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
-# cancel-in-progress is true on purpose. With false, one run that wedges holds the group for as long as
-# it stays in_progress, and every later run on the same ref queues behind it and never starts a job:
-# a run dispatched at 22:22 on 2026-12-05 sat at zero jobs for 53 minutes and the lock read as a code
-# problem. A job timeout cannot help, because a run with zero jobs has no job to time out. The group is
-# per ref, so only a second run of the same tag or branch cancels the first, and every job below
-# also carries timeout-minutes so a wedged job dies by itself. If a run sits at zero jobs: open the
-# run, read the "Concurrency" note, then cancel it (or dispatch again, which now cancels it).
+# cancel-in-progress is true on purpose. With false, one run that wedges holds the group for as long
+# as it stays in_progress, and every later run on the same ref queues behind it and never starts a
+# job: a run dispatched at 22:22 on 2026-12-05 sat at zero jobs for 53 minutes and the lock read as
+# a code problem. A job timeout cannot help, because a run with zero jobs has no job to time out. The
+# group is per ref, so only a second run of the same tag or branch cancels the first, and every job
+# below also carries timeout-minutes so a wedged job dies by itself. If a run sits at zero jobs: open
+# the run, read the "Concurrency" note, then cancel it (or dispatch again, which now cancels it).
 concurrency:
-  group: release-ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A push to main is keyed by the commit it runs on, so no main run can cancel another one. The
+  # export ratchet on main is the only job this event runs, and it was being cancelled by the next
+  # merge before it finished: at 23:11-23:25 EET on 2026-12-05 main started seven runs and every
+  # completed one was `cancelled`, none of them `success` or `failure`. A run that is cancelled by
+  # the merge behind it is not a check, and a ratchet nobody sees the verdict of drifts unread.
+  #
+  # Tags and manual runs keep the per-ref group with cancel-in-progress, which is right for them: a
+  # second run of the same tag or the same branch is a re-run of the same work. Main runs queue
+  # instead, and a completed run late is worth more than a cancelled run never.
+  group: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && format('release-ci-main-{0}', github.sha) || format('release-ci-{0}', github.ref) }}
+  cancel-in-progress: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/main') }}
 
 env:
   ONNXRUNTIME_NODE_INSTALL: skip
   NEXT_TELEMETRY_DISABLED: '1'
 
 jobs:
-  static:
-    name: Typecheck, lint, format, repo checks
+  # Decides which jobs this run needs, and how the browser suite is split. Every other job is
+  # gated on one output of this job, so the mapping from a changed path to a job lives in
+  # scripts/ci-changes.mjs (releasePlan) where it is unit-tested, not in nineteen `if:` lines.
+  plan:
+    name: Plan the jobs this run needs
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 10
+    outputs:
+      scope: ${{ steps.plan.outputs.scope }}
+      static: ${{ steps.plan.outputs.static }}
+      lint: ${{ steps.plan.outputs.lint }}
+      checks: ${{ steps.plan.outputs.checks }}
+      unit: ${{ steps.plan.outputs.unit }}
+      dom: ${{ steps.plan.outputs.dom }}
+      e2e: ${{ steps.plan.outputs.e2e }}
+      build: ${{ steps.plan.outputs.build }}
+      export: ${{ steps.plan.outputs.export }}
+      render: ${{ steps.plan.outputs.render }}
+      ui: ${{ steps.plan.outputs.ui }}
+      ui_dev_share: ${{ steps.plan.outputs.ui_dev_share }}
+      prod_checks: ${{ steps.plan.outputs.prod_checks }}
+      route_sweep: ${{ steps.plan.outputs.route_sweep }}
+      ui_dev_a11y: ${{ steps.plan.outputs.ui_dev_a11y }}
+      ui_matrix: ${{ steps.shards.outputs.ui_matrix }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The plan diffs this branch against main, so it needs the merge base, not one commit.
+          fetch-depth: 0
+
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version: 1.4.5
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+
+      - name: Decide the scope
+        id: plan
+        # A release run proves a tree, so the safe default is every job. Affected-only is an
+        # opt-in that a manual dispatch on a branch gets, and only when a merge base exists.
+        # A tag push cannot be narrowed at all. The one narrowing is a push to main, which runs the
+        # export job alone: the trigger's `paths:` filter is what says such a push can reach the
+        # export, so there is nothing left to decide here.
+        env:
+          SCOPE: ${{ inputs.scope }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BASE_INPUT: ${{ inputs.base }}
+        run: |
+          set -euo pipefail
+          args=(--release)
+          why=''
+          if [ "$EVENT" = 'push' ] && [ "$REF" = 'refs/heads/main' ]; then
+            # Not a release: one job, the export guard. The other jobs here would re-prove a tree
+            # the next release proves anyway, and a main push is not the moment for a 15-job run.
+            echo 'export-only: a push to main runs the export guard, no other job'
+            args+=(--export-only)
+          elif [ "$EVENT" != 'workflow_dispatch' ]; then
+            why="a $EVENT run is a release: every job"
+          elif [ "$SCOPE" = 'full' ]; then
+            why='scope=full was asked for'
+          elif [ "$REF" = 'refs/heads/main' ]; then
+            why='main is the release branch: every job'
+          else
+            base="$BASE_INPUT"
+            if [ -z "$base" ]; then base=$(git merge-base origin/main HEAD || true); fi
+            if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then
+              args+=(--base "$base")
+              echo "affected-only: $(git rev-list --count "$base"..HEAD) commit(s) ahead of $base"
+            else
+              why="no usable base${base:+ ($base is not in this checkout)}"
+            fi
+          fi
+          if [ -n "$why" ]; then
+            args+=(--full)
+            echo "full run: $why"
+          fi
+          node scripts/ci-changes.mjs "${args[@]}" --github-output | tee "$RUNNER_TEMP/plan.txt"
+          {
+            echo '### Release CI plan'
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/plan.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The browser suite is packed by measured cost, not by file order. With no measurements yet
+      # this prints the same --shard=i/N arguments the job used before.
+      - name: Balance the browser shards
+        id: shards
+        if: steps.plan.outputs.ui == 'true'
+        run: |
+          node scripts/ui-shard-plan.mjs --github-output | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # Typecheck, lint and the repo checks used to be one job of about ten minutes, three steps deep,
+  # where prettier waited for eslint and eslint waited for the typecheck. They are independent: each
+  # reads the tree and none writes anything the others read. Split three ways the run waits for the
+  # slowest of them (~3.5 min) instead of the sum (~10 min).
+  static:
+    name: Typecheck
+    needs: [plan]
+    if: needs.plan.outputs.static == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup
       - name: Typecheck
         run: bun run typecheck
         env:
           NODE_OPTIONS: --max-old-space-size=6144
+
+  lint:
+    name: Lint and format
+    needs: [plan]
+    if: needs.plan.outputs.lint == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup
+      # eslint and prettier both keep a cache keyed by each file's content hash, so an unchanged
+      # file is not re-parsed: prettier's check alone was 161-214s of the old static job. Both
+      # caches are content-addressed, so a stale entry cannot make a badly formatted or a linting
+      # file pass; the only thing a stale entry can do is cost a re-read. The lockfile is in the
+      # key because a plugin or a prettier upgrade invalidates every entry.
+      - name: Restore the lint and format caches
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            .eslintcache
+            node_modules/.cache/prettier
+          key: lint-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            lint-${{ runner.os }}-
       - name: Lint
-        run: bun run lint
+        run: bunx eslint . --cache --cache-location .eslintcache
       - name: Prettier format check
-        run: bun run format:check
+        run: >-
+          bunx prettier --check . --cache
+          --cache-location node_modules/.cache/prettier/.prettier-cache
+
+  checks:
+    name: Repo checks
+    needs: [plan]
+    if: needs.plan.outputs.checks == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # Two members of check:members are diff-based and read `origin/main`:
+          # check:copy-literals runs `git diff --diff-filter=AM origin/main...HEAD` and
+          # check:merge-reverts needs a merge base. The default single-commit clone of a branch has
+          # no origin/main at all, so both failed here with "Not a valid object name origin/main"
+          # and "no merge base between origin/main and HEAD" while passing on main: two checks
+          # reporting failures that did not exist. Same reason the plan job fetches everything.
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
       - name: Repo checks
         run: |
           bun run check:members
@@ -64,19 +274,14 @@ jobs:
 
   unit:
     name: Unit tests (every workspace, every test)
+    needs: [plan]
+    if: needs.plan.outputs.unit == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: 24
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version: 1.4.5
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup
       - name: Create database schema
         run: bun run db:push
       - name: Unit tests
@@ -84,37 +289,27 @@ jobs:
 
   dom:
     name: DOM tests (apps/web, happy-dom)
+    needs: [plan]
+    if: needs.plan.outputs.dom == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: 24
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version: 1.4.5
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup
       - name: DOM tests
         run: bun run test:dom
 
   e2e:
     name: E2E tests
+    needs: [plan]
+    if: needs.plan.outputs.e2e == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: 24
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version: 1.4.5
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup
       - name: Create database schema + seed
         run: |
           bun run db:push
@@ -133,13 +328,14 @@ jobs:
     # the build inside the machine: barrel imports are flattened first (scripts/flatten-barrels.mjs),
     # the persistent Turbopack cache is off in CI (next.config.ts; a fresh runner never reads it back),
     # and 24 GB of swap on the runner's /mnt disk is the margin if the peak is still high.
+    needs: [plan]
+    if: needs.plan.outputs.build == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Setup Node 24
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      - uses: ./.github/actions/setup
         with:
           node-version: 24
       - name: Setup Bun
@@ -163,6 +359,21 @@ jobs:
           sudo swapon /mnt/lh-swapfile
           swapon --show
           free -m
+      # Next says so itself on every run: "No build cache found. Please configure build caching
+      # for faster rebuilds." `.next/cache` is Turbopack's persistent module cache. It is keyed by
+      # module content and config, so a restored entry can only save compiling a module that is
+      # byte-identical to the one it compiled before; it cannot make a failing build pass, and the
+      # typecheck pass that fails a build runs over the whole project either way. `github.sha` in
+      # the key makes a re-run of the same commit an exact hit; the restore-keys reuse the newest
+      # cache for the same lockfile across commits, which is where the win is.
+      - name: Restore the Next build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: apps/web/.next/cache
+          key: next-build-${{ runner.os }}-${{ hashFiles('bun.lock') }}-${{ github.sha }}
+          restore-keys: |
+            next-build-${{ runner.os }}-${{ hashFiles('bun.lock') }}-
+            next-build-${{ runner.os }}-
       - name: Build (next build, the production target)
         # Same steps as `bun run build` (apps/web prebuild, then next build) with one more between
         # them: the hub worker is bundled from the unchanged sources, then barrel imports are
@@ -222,21 +433,20 @@ jobs:
     # The native build ships `next build` with output: 'export' (LEARNING_HUB_TARGET=tauri). It does
     # not fit a 2 GB box (1.7 GB used of 1.99 GB, then 8 MB free), so this job is the only place it is
     # built and proved. Runs the runner's `build` group: `bun run check:export` -> web:tauri.
+    #
+    # No build cache here, on purpose. This job's whole product is the claim that the export builds
+    # from this tree and that its prerendered HTML carries no raw translation keys. A restored
+    # build output or compiler cache could let a stale `.next-tauri` satisfy "The export exists" or
+    # the key scan while the current tree does not build, which is the one failure this job exists
+    # to catch. It is also not slow (49s measured); there is nothing here worth that risk.
+    needs: [plan]
+    if: needs.plan.outputs.export == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Setup Node 24
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: 24
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version: 1.4.5
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - name: Static export (next build, output export)
         run: bun run check:export
         env:
@@ -251,22 +461,14 @@ jobs:
 
   render:
     name: Production build renders its pages
-    needs: [build]
+    needs: [plan, build]
+    if: needs.plan.outputs.render == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Setup Node 24
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: 24
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version: 1.4.5
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - name: Create database schema + seed
         run: |
           bun run db:push
@@ -274,12 +476,18 @@ jobs:
       - name: Get Playwright version
         id: pw
         run: echo "version=$(bunx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      # The browser download is ~150 MB and the same for every job that needs it. The key is the
+      # Playwright version; the restore-keys let a version bump reuse the directory it already
+      # has, because ms-playwright keeps one subdirectory per browser revision and downloads only
+      # the missing one.
       - name: Cache Playwright browsers
         id: pw-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
       - name: Install Playwright browsers
         if: steps.pw-cache.outputs.cache-hit != 'true'
         run: bash scripts/ci-retry.sh bunx playwright install --with-deps chromium
@@ -314,44 +522,28 @@ jobs:
           retention-days: 14
 
   ui:
-    name: Playwright UI smoke (shard ${{ matrix.shard }}/4)
-    # The full browser suite, sharded four ways against the production build. This job used to live
-    # in ci.yml and was planner-scoped to the changed specs; a release run has no diff to scope to,
-    # so every shard runs everything.
-    needs: [build]
+    name: Playwright UI smoke (shard ${{ matrix.shard }}/${{ matrix.total }})
+    # The full browser suite against the production build. The specs each shard runs come from the
+    # plan job (scripts/ui-shard-plan.mjs), which packs them by measured seconds rather than by file
+    # order. Each shard boots its own server on its own port and DB clone, so shards never share
+    # state.
+    needs: [plan, build]
+    if: needs.plan.outputs.ui == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix:
-        # The port is spelled out per shard: GitHub's expression parser rejects
-        # `3100 + matrix.shard` here, and an unparseable workflow runs no jobs at
-        # all rather than failing one - which is exactly what happened from the
-        # commit that introduced it until this one.
-        include:
-          - shard: 1
-            port: 3101
-          - shard: 2
-            port: 3102
-          - shard: 3
-            port: 3103
-          - shard: 4
-            port: 3104
+      # shard, port, total and args come from the plan job. args is a list of spec paths, or
+      # `--shard=i/N` when no timings have been measured yet. The port is spelled out per shard:
+      # GitHub's expression parser rejects `3100 + matrix.shard` here, and an unparseable workflow
+      # runs no jobs at all rather than failing one.
+      matrix: ${{ fromJSON(needs.plan.outputs.ui_matrix) }}
     env:
       UI_SMOKE_PORT: ${{ matrix.port }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Setup Node 24
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: 24
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version: 1.4.5
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - name: Create database schema + seed
         run: |
           bun run db:push
@@ -365,6 +557,8 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
       - name: Install Playwright browsers
         if: steps.pw-cache.outputs.cache-hit != 'true'
         run: bash scripts/ci-retry.sh bunx playwright install --with-deps chromium
@@ -378,12 +572,17 @@ jobs:
           path: apps/web/.next
 
       - name: Playwright UI smoke tests
-        run: bunx playwright test --shard=${{ matrix.shard }}/4
+        # The step has its own limit, a few minutes inside the job's 40, so a shard that runs out of
+        # time fails this step while the job is still alive and the upload below runs. At the job
+        # limit the runner cancels the whole job, and a shard that dies at the wall uploads nothing,
+        # so its failures could never be diagnosed. The job limit itself is unchanged.
+        timeout-minutes: 36
+        run: bunx playwright test ${{ matrix.args }}
         working-directory: apps/web
         env:
           LH_PROD: '1'
-      - name: Upload Playwright artifacts on failure
-        if: failure()
+      - name: Upload Playwright artifacts on failure or timeout
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: playwright-shard-${{ matrix.shard }}
@@ -397,6 +596,8 @@ jobs:
     # Separate from the production smoke: the share wizard publish/join flow needs plain-http
     # loopback invites, which production refuses. Runs ONLY share-wizard-publish-join.spec.ts
     # against `next dev`, with NODE_ENV not production and LH_SHARE_ALLOW_HTTP_LOOPBACK=1.
+    needs: [plan]
+    if: needs.plan.outputs.ui_dev_share == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -405,16 +606,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Setup Node 24
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: 24
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version: 1.4.5
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - name: Create database schema + seed
         run: |
           bun run db:push
@@ -428,6 +620,8 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
       - name: Install Playwright browsers
         if: steps.pw-cache.outputs.cache-hit != 'true'
         run: bash scripts/ci-retry.sh bunx playwright install --with-deps chromium
@@ -457,22 +651,14 @@ jobs:
 
   prod-checks:
     name: Production visual pass, pinned fetch smoke
-    needs: [build]
+    needs: [plan, build]
+    if: needs.plan.outputs.prod_checks == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Setup Node 24
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: 24
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version: 1.4.5
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - name: Create database schema + seed
         run: |
           bun run db:push
@@ -486,6 +672,8 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
       - name: Install Playwright browsers
         if: steps.pw-cache.outputs.cache-hit != 'true'
         run: bash scripts/ci-retry.sh bunx playwright install --with-deps chromium
@@ -529,23 +717,16 @@ jobs:
     # production build (`next start`, not `next dev`, so NODE_ENV-gated readouts do not appear in a
     # shot of the shipped app). It used to be manual-dispatch only and was never in `gate`; here it
     # belongs to a release run. The sweep shoots every route (265 x 4 shots today, expect over an
-    # hour), which is why it is the last job.
-    needs: [build]
+    # hour), which is why it is the last job and why it is the one job a docs-only or
+    # package-only change must not pay for: the plan job gates it on apps/web/app or apps/web/src.
+    needs: [plan, build]
+    if: needs.plan.outputs.route_sweep == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Setup Node 24
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: 24
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version: 1.4.5
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - name: Create database schema + seed
         run: |
           bun run db:push
@@ -559,6 +740,8 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
       - name: Install Playwright browsers
         if: steps.pw-cache.outputs.cache-hit != 'true'
         run: bash scripts/ci-retry.sh bunx playwright install --with-deps chromium
@@ -607,10 +790,12 @@ jobs:
   ui-dev-a11y:
     name: Accessibility fixtures (dev mode)
     # Moved here from ci.yml, where it was gated on the planner's `a11y_dev` output and so could
-    # only fire when a diff touched an a11y fixture path. There are no diff runs any more, so the
-    # gate is gone and the assertions run on every release instead of never. It stays its own job
-    # rather than joining a `ui` shard because those shards serve the production build, and these
-    # fixtures are written for the dev server (LH_PROD=0, playwright.a11y-dev.config.ts).
+    # only fire when a diff touched an a11y fixture path. It stays its own job rather than joining a
+    # `ui` shard because those shards serve the production build, and these fixtures are written for
+    # the dev server (LH_PROD=0, playwright.a11y-dev.config.ts). A release run always runs it; an
+    # affected-only run runs it when a fixture or the UI source under it moved.
+    needs: [plan]
+    if: needs.plan.outputs.ui_dev_a11y == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -619,16 +804,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Setup Node 24
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: 24
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version: 1.4.5
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - name: Create database schema + seed
         run: |
           bun run db:push
@@ -642,6 +818,8 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
       - name: Install Playwright browsers
         if: steps.pw-cache.outputs.cache-hit != 'true'
         run: bash scripts/ci-retry.sh bunx playwright install --with-deps chromium

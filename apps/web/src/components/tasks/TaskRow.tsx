@@ -28,6 +28,7 @@ import {
 import { Badge, IconButton, Menu } from '@/ui'
 import { cx } from '@/ui/cx'
 import { DeadlineBadge, EstimateSpentBadge, PriorityBadge } from './TaskIndicators'
+import { useTasksText } from './use-tasks-text'
 
 /** The task shape the S3-16 handler returns (core TaskItem over JSON). */
 export type TaskRowTask = {
@@ -102,25 +103,26 @@ export function TaskRow({
   onScheduleToday,
   cursor,
 }: TaskRowProps) {
+  const { t } = useTasksText()
   const overdue = task.due !== null && task.due.slice(0, 10) < today
   const tracked = trackedTotal(task)
   const hasTime = task.estimateMs !== null || tracked > 0
 
   const menuItems = [
     {
-      label: 'Open details',
+      label: t('taskspanels.row-open'),
       icon: <ExternalLink className="size-3.5" aria-hidden />,
       onSelect: () => onOpen(task.id),
     },
     {
-      label: 'Duplicate',
+      label: t('taskspanels.row-duplicate'),
       icon: <Copy className="size-3.5" aria-hidden />,
       onSelect: () => onDuplicate(task.id),
     },
     ...(onScheduleToday !== undefined
       ? [
           {
-            label: 'Schedule to today',
+            label: t('taskspanels.row-today'),
             icon: <CalendarClock className="size-3.5" aria-hidden />,
             onSelect: () => onScheduleToday(task.id),
           },
@@ -129,14 +131,14 @@ export function TaskRow({
     ...(onArchive !== undefined
       ? [
           {
-            label: 'Archive',
+            label: t('taskspanels.row-archive'),
             icon: <Archive className="size-3.5" aria-hidden />,
             onSelect: () => onArchive(task.id),
           },
         ]
       : []),
     {
-      label: 'Delete',
+      label: t('taskspanels.row-delete'),
       icon: <Trash2 className="size-3.5" aria-hidden />,
       onSelect: () => onDelete(task.id),
       danger: true,
@@ -160,7 +162,11 @@ export function TaskRow({
         type="button"
         onClick={() => onToggleSelect(task.id)}
         aria-pressed={selected}
-        aria-label={selected ? `Deselect ${task.title}` : `Select ${task.title}`}
+        aria-label={
+          selected
+            ? t('taskspanels.row-deselect', { title: task.title })
+            : t('taskspanels.row-select', { title: task.title })
+        }
         className={cx(
           'flex size-11 shrink-0 items-center justify-center rounded-lg border transition-colors',
           selected
@@ -172,7 +178,7 @@ export function TaskRow({
       </button>
 
       <IconButton
-        label={`Mark “${task.title}” done`}
+        label={t('taskspanels.row-done', { title: task.title })}
         size="sm"
         onClick={() => onComplete(task.id)}
         className="shrink-0 text-status-success-text"
@@ -205,7 +211,9 @@ export function TaskRow({
           {task.due !== null && (
             <Badge tone={overdue ? 'danger' : 'neutral'}>
               <CalendarClock className="size-3" aria-hidden />
-              {overdue ? `Overdue · ${task.due.slice(0, 10)}` : task.due.slice(0, 10)}
+              {overdue
+                ? t('taskspanels.row-overdue', { date: task.due.slice(0, 10) })
+                : task.due.slice(0, 10)}
             </Badge>
           )}
           {task.deadline !== null && <DeadlineBadge deadline={task.deadline} today={today} />}
@@ -215,11 +223,15 @@ export function TaskRow({
       </button>
 
       <div className="flex shrink-0 flex-col">
-        <IconButton label={`Move “${task.title}” up`} size="sm" onClick={() => onMove(task.id, -1)}>
+        <IconButton
+          label={t('taskspanels.row-up', { title: task.title })}
+          size="sm"
+          onClick={() => onMove(task.id, -1)}
+        >
           <ArrowUp className="size-3.5" aria-hidden />
         </IconButton>
         <IconButton
-          label={`Move “${task.title}” down`}
+          label={t('taskspanels.row-down', { title: task.title })}
           size="sm"
           onClick={() => onMove(task.id, 1)}
         >
@@ -229,7 +241,7 @@ export function TaskRow({
 
       {onUnsection !== undefined && (
         <IconButton
-          label={`Remove “${task.title}” from its section`}
+          label={t('taskspanels.row-unsection', { title: task.title })}
           size="sm"
           onClick={() => onUnsection(task.id)}
           className="text-tertiary"
@@ -237,7 +249,11 @@ export function TaskRow({
           <ListMinus className="size-3.5" aria-hidden />
         </IconButton>
       )}
-      <Menu label={`Actions for “${task.title}”`} items={menuItems} className="shrink-0">
+      <Menu
+        label={t('taskspanels.row-actions', { title: task.title })}
+        items={menuItems}
+        className="shrink-0"
+      >
         <MoreVertical className="size-3.5" aria-hidden />
       </Menu>
     </li>

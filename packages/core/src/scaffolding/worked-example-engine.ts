@@ -23,6 +23,16 @@
  */
 
 import { CALIBRATED_SCAFFOLDING_PROBLEMS } from './content'
+import { normalizeArabic } from '../i18n/arabic-text'
+
+/**
+ * Folds an answer for comparison: lowercases Latin text and, for Arabic, drops tashkeel and
+ * tatweel, folds alef and ya variants and maps Arabic-Indic digits, so a correct Arabic answer
+ * is not marked wrong for a vowel mark or a hamza seat (CLO-106, Arabic and RTL).
+ */
+export function foldAnswerText(text: string): string {
+  return normalizeArabic(text.trim(), { lowercase: true })
+}
 
 // TD-05: the multi-domain calibrated problem bank is scenario CONTENT, not
 // logic — it lives in ./content.ts so engine diffs stay about algorithms.
@@ -619,7 +629,7 @@ export class WorkedExampleSession {
     }
 
     this.state.totalAttempts++
-    const cleanUser = userAnswer.trim().toLowerCase()
+    const cleanUser = foldAnswerText(userAnswer)
 
     let isCorrect = false
     if (step.correctOptionIndex !== undefined && step.scaffoldOptions) {
@@ -628,13 +638,13 @@ export class WorkedExampleSession {
       isCorrect = selectedIndex === step.correctOptionIndex
     } else if (step.clozeTarget) {
       // Cloze completion mode
-      isCorrect = cleanUser === step.clozeTarget.toLowerCase().trim()
+      isCorrect = cleanUser === foldAnswerText(step.clozeTarget)
     } else {
       // Free generation / text matching
       isCorrect =
         cleanUser.length > 5 &&
-        (step.content.toLowerCase().includes(cleanUser) ||
-          cleanUser.includes(step.content.toLowerCase()))
+        (foldAnswerText(step.content).includes(cleanUser) ||
+          cleanUser.includes(foldAnswerText(step.content)))
     }
 
     if (isCorrect) {
@@ -676,7 +686,7 @@ export class WorkedExampleSession {
     }
   }
 
-  public useHint(): string {
+  public takeHint(): string {
     this.state.hintsUsed++
     this.updateCognitiveLoad(1.4)
     const step = this.getCurrentStep()

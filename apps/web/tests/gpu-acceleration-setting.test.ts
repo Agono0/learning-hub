@@ -18,7 +18,7 @@ vi.mock('@tauri-apps/api/core', () => ({ invoke }))
 // test is the Android shell, so the shell flag is the part that has to be true.
 vi.mock('@/lib/transport', () => ({ isTauri: true }))
 
-import { SETTINGS_REGISTRY, loadSetting } from '@learning-hub/core'
+import { SETTINGS_REGISTRY, loadSetting } from '@learning-hub/core/settings/registry'
 import { readStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import {
   GPU_ACCELERATION_SETTING,

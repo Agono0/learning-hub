@@ -4,7 +4,7 @@
  * the audit, and writes the audit row and its log row in one transaction, so an audit never exists
  * without its record. The audit changes no learner state.
  */
-import { and, asc, desc, eq, inArray } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm'
 import {
   auditFingerprint,
   auditIsStale,
@@ -231,7 +231,8 @@ export function runAudit(
   const attempts = db
     .select()
     .from(courseExamAttempts)
-    .where(eq(courseExamAttempts.courseId, courseId))
+    // A deleted attempt is gone for the learner (LMS-228), so the audit must not count it.
+    .where(and(eq(courseExamAttempts.courseId, courseId), isNull(courseExamAttempts.deletedAt)))
     .all()
   const enrolled = db
     .select({ id: enrollments.id })

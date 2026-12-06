@@ -2,7 +2,8 @@
 
 /**
  * Diagnostics > Direction audit (LAN-003, REL-706). Paste a class list or a piece of component
- * source and see every physical-direction utility in it (`ml-2`, `left-0`, `text-left`, `border-r`)
+ * source and see every physical-direction utility in it (a left margin, a left offset, left-aligned
+ * text, a right border)
  * with its line and column, the logical utility that replaces it, and the source rewritten with
  * those replacements. An Arabic screen mirrors only through logical utilities, so this is the check
  * to run on a snippet before it goes into a screen.
@@ -12,6 +13,10 @@
  *
  * Copy is in both interface languages here because the shared diagnostics catalogs belong to
  * another lane.
+ *
+ * The examples above and in the two input hints are physical utilities on purpose, since they are
+ * the text the panel audits, so `tests/rtl/physical-direction-baseline.json` records this file at
+ * its current measured count. Change the examples and that number moves with them.
  */
 import { useState } from 'react'
 import { ArrowLeftRight } from 'lucide-react'

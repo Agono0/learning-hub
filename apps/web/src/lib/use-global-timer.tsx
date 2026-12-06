@@ -255,24 +255,32 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
     }
   }
 
-  const settleSession = async (
-    from: FocusTimerState,
-    completed: boolean,
-    at: Date = from.endsAt ? new Date(from.endsAt) : new Date(),
-    actualOverride?: number,
-  ): Promise<FocusSettlement> => {
-    const actualMinutes =
-      actualOverride ??
-      Math.max(0, Math.round((from.plannedMinutes * 60 - remainingSeconds(from, at)) / 60))
-    // A settlement that cannot reach the server is queued, not dropped: these minutes are
-    // the only record of a block the person actually sat through.
-    return settleFocusSession({
-      sessionId: from.serverSessionId ?? null,
-      actualMinutes,
-      completed,
-      leaks: from.leaks,
-    })
-  }
+  /**
+   * Settle a session against the server. Stable across renders: it reads its arguments and module
+   * imports only, so the callbacks that call it can list it as a dependency and keep a dependency
+   * list that is true. It used to be rebuilt every render, which left `end` unable to name it.
+   */
+  const settleSession = useCallback(
+    async (
+      from: FocusTimerState,
+      completed: boolean,
+      at: Date = from.endsAt ? new Date(from.endsAt) : new Date(),
+      actualOverride?: number,
+    ): Promise<FocusSettlement> => {
+      const actualMinutes =
+        actualOverride ??
+        Math.max(0, Math.round((from.plannedMinutes * 60 - remainingSeconds(from, at)) / 60))
+      // A settlement that cannot reach the server is queued, not dropped: these minutes are
+      // the only record of a block the person actually sat through.
+      return settleFocusSession({
+        sessionId: from.serverSessionId ?? null,
+        actualMinutes,
+        completed,
+        leaks: from.leaks,
+      })
+    },
+    [],
+  )
 
   const notify = async (
     event: string,
@@ -437,10 +445,8 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
       void queryClient.invalidateQueries({ queryKey: ['focus'] })
       void queryClient.invalidateQueries({ queryKey: queryKeys.focus })
     },
-    // settleSession is recreated every render; the refs it reads are current. No lint directive
-    // here: this config does not define `react-hooks/exhaustive-deps`, so a disable comment would
-    // suppress nothing and the unused-directive check fails on it.
-    [queryClient, toast],
+    // `settleSession` is a stable callback, so naming it here costs nothing and the list is true.
+    [queryClient, toast, settleSession],
   )
 
   /**
@@ -545,6 +551,18 @@ export function useGlobalTimer(): GlobalTimerApi {
   const ctx = useContext(TimerContext)
   if (!ctx) throw new Error('useGlobalTimer must be used inside <GlobalTimerProvider>')
   return ctx
+}
+
+/**
+ * The timer when a provider is mounted, or null.
+ *
+ * `useGlobalTimer` throws without a provider, which is right for a control that would silently do
+ * nothing without the one shared timer. A page that only *reads* the timer is different: it has
+ * something true to say when there is no provider, namely that no session is running. Requiring the
+ * app-level provider for that turns a read into a crash, and the page renders blank.
+ */
+export function useOptionalGlobalTimer(): GlobalTimerApi | null {
+  return useContext(TimerContext)
 }
 
 async function apiGetPrefs(): Promise<{ prefs: NotificationPrefs; deliveredToday: number } | null> {

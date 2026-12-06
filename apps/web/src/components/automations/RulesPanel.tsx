@@ -67,6 +67,7 @@ export function RulesPanel({
   const [enableRefusal, setEnableRefusal] = useState<string | null>(null)
 
   const load = useCallback(() => {
+    setError(false)
     l7.rules(workspaceId).then(setRules, () => setError(true))
     // The counts are an extra: a failed usage read leaves the list as it was, with no counts.
     fetchAutomationUsage(workspaceId).then(setUsage, () => setUsage(null))
@@ -169,7 +170,7 @@ export function RulesPanel({
                 <div className="truncate font-medium" dir="auto">
                   {r.name}
                 </div>
-                <div className="text-xs text-tertiary" dir="ltr">
+                <div className="text-xs text-tertiary" dir="auto">
                   {r.triggerKind === 'date_field'
                     ? t('l7.date.kind.label')
                     : r.triggerEvent || r.triggerKind}
@@ -822,7 +823,7 @@ function TemplateSheet({
               <TextField
                 key={ph.key}
                 label={t(ph.labelKey)}
-                hint={t(ph.hintKey)}
+                hint={t(ph.hintKey, ph.hintParams)}
                 type={ph.kind === 'number' ? 'number' : 'text'}
                 min={ph.min}
                 max={ph.max}
@@ -1007,7 +1008,7 @@ function RunSteps({ t, steps }: { t: Translator['t']; steps: RunStepView[] }) {
           <li key={step.index} className="flex flex-wrap items-center gap-2">
             <span>{t(ACTION_LABEL[step.type] ?? 'l7.rules.action')}</span>
             {step.outcome === 'failed' ? (
-              <span className="text-rose-600 dark:text-rose-400">
+              <span role="alert" className="text-rose-600 dark:text-rose-400">
                 {step.message ?? t('l7.run.failed')}
               </span>
             ) : step.outcome === 'not-run' ? (

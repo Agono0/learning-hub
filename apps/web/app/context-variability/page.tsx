@@ -8,7 +8,9 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { MapPin } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { EmptyState, LoadFailure, PageHeader, Panel } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { EmptyState, PageHeader, Panel } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import type {
   CtxAudit,
   CtxGoal,
@@ -27,9 +29,12 @@ interface Response {
   goals: CtxGoal[]
 }
 
-const pct = (n: number | null) => (n === null ? 'n/a' : `${Math.round(n * 100)}%`)
+type T = ReturnType<typeof useAppTranslator>['t']
 
-function RateTable({ title, rows }: { title: string; rows: GroupRate[] }) {
+const pct = (n: number | null, na: string) => (n === null ? na : `${Math.round(n * 100)}%`)
+
+function RateTable({ t, title, rows }: { t: T; title: string; rows: GroupRate[] }) {
+  const na = t('contextVariability.na')
   return (
     <div>
       <h3 className="text-xs font-semibold uppercase text-neutral-500">{title}</h3>
@@ -38,11 +43,17 @@ function RateTable({ title, rows }: { title: string; rows: GroupRate[] }) {
           {rows.map((r) => (
             <tr key={r.key}>
               <td className="pe-2">{r.key}</td>
-              <td className="pe-2 text-neutral-500">{r.n} reviews</td>
+              <td className="pe-2 text-neutral-500">
+                {t('contextVariability.rate.reviews', { n: r.n })}
+              </td>
               <td>
                 {r.rate === null
-                  ? 'too few to show'
-                  : `${pct(r.rate)} (${pct(r.low)} to ${pct(r.high)})`}
+                  ? t('contextVariability.rate.tooFew')
+                  : t('contextVariability.rate.range', {
+                      rate: pct(r.rate, na),
+                      low: pct(r.low, na),
+                      high: pct(r.high, na),
+                    })}
               </td>
             </tr>
           ))}
@@ -53,6 +64,9 @@ function RateTable({ title, rows }: { title: string; rows: GroupRate[] }) {
 }
 
 export default function ContextVariabilityPage() {
+  const { t } = useAppTranslator()
+  const na = t('contextVariability.na')
+  const shown = (n: number | null) => pct(n, na)
   const [data, setData] = useState<Response | null>(null)
   const [place, setPlace] = useState('')
   const [goal, setGoal] = useState({ label: '', place: '', startHour: 9, endHour: 12 })
@@ -83,7 +97,7 @@ export default function ContextVariabilityPage() {
       await apiSend(API, 'POST', body)
       await load()
     } catch (e) {
-      setError('Action failed')
+      setError(t('contextVariability.actionFailed'))
     } finally {
       setBusy(false)
     }
@@ -95,11 +109,15 @@ export default function ContextVariabilityPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Context Variability"
-        subtitle="Memory is partly tied to where and when you learned it. Check whether yours travels."
+        title={t('contextVariability.title')}
+        subtitle={t('contextVariability.subtitle')}
       />
       {loadError ? (
-        <LoadFailure error={loadError} what="the context audit" onRetry={() => void load()} />
+        <LoadFailure
+          error={loadError}
+          what="failure.what.contextAudit"
+          onRetry={() => void load()}
+        />
       ) : null}
       {error ? (
         <p dir="auto" role="alert" className="text-sm text-rose-600">
@@ -108,18 +126,20 @@ export default function ContextVariabilityPage() {
       ) : null}
 
       <Panel>
-        <h2 className="text-sm font-semibold">Where are you studying?</h2>
+        <h2 className="text-sm font-semibold">{t('contextVariability.studying.heading')}</h2>
         {data?.open ? (
           <p className="mt-1 text-sm">
-            Studying at <strong>{data.open.place}</strong> since {data.open.startedAt.slice(11, 16)}{' '}
-            UTC.{' '}
+            {t('contextVariability.studying.at')} <strong>{data.open.place}</strong>{' '}
+            {t('contextVariability.studying.since', {
+              time: data.open.startedAt.slice(11, 16),
+            })}{' '}
             <button
               type="button"
               className={btn}
               disabled={busy}
               onClick={() => void act({ action: 'end' })}
             >
-              End session
+              {t('contextVariability.endSession')}
             </button>
           </p>
         ) : null}
@@ -132,17 +152,17 @@ export default function ContextVariabilityPage() {
           }}
         >
           <label className="text-sm">
-            <span className="block text-xs text-neutral-500">Place</span>
+            <span className="block text-xs text-neutral-500">{t('contextVariability.place')}</span>
             <input
               className={input}
               value={place}
               maxLength={60}
-              placeholder="library, home, cafe"
+              placeholder={t('contextVariability.place.placeholder')}
               onChange={(e) => setPlace(e.target.value)}
             />
           </label>
           <button type="submit" className={btn} disabled={busy || place.trim().length < 2}>
-            Start session
+            {t('contextVariability.startSession')}
           </button>
         </form>
       </Panel>
@@ -152,9 +172,12 @@ export default function ContextVariabilityPage() {
           <Panel>
             <p className="text-sm font-medium">{data.report.headline}</p>
             <p className="text-xs text-neutral-500">
-              {data.audit.reviews} reviews in {data.audit.windowDays} days,{' '}
-              {Math.round(data.audit.attributedShare * 100)}% inside a logged session, context
-              spread {Math.round(data.audit.diversity * 100)}%.
+              {t('contextVariability.audit.summary', {
+                reviews: data.audit.reviews,
+                days: data.audit.windowDays,
+                inside: Math.round(data.audit.attributedShare * 100),
+                spread: Math.round(data.audit.diversity * 100),
+              })}
             </p>
             <ul className="mt-2 list-disc ps-5 text-sm">
               {data.report.advice.map((a) => (
@@ -169,48 +192,59 @@ export default function ContextVariabilityPage() {
           </Panel>
 
           <Panel>
-            <h2 className="text-sm font-semibold">Home versus away</h2>
+            <h2 className="text-sm font-semibold">{t('contextVariability.transfer.heading')}</h2>
             {data.audit.transfer.verdict === 'insufficient' ? (
               <p className="mt-1 text-sm text-neutral-500">
-                Not enough cards reviewed both at home and elsewhere yet (needs 6 cards and 10
-                reviews each way).
+                {t('contextVariability.transfer.insufficient')}
               </p>
             ) : (
               <p className="mt-1 text-sm">
-                At home {pct(data.audit.transfer.homeRate)}, away{' '}
-                {pct(data.audit.transfer.awayRate)}. Gap {pct(data.audit.transfer.gap)} (95% range{' '}
-                {pct(data.audit.transfer.gapLow)} to {pct(data.audit.transfer.gapHigh)}), over{' '}
-                {data.audit.transfer.cardsCompared} cards.{' '}
+                {t('contextVariability.transfer.result', {
+                  home: shown(data.audit.transfer.homeRate),
+                  away: shown(data.audit.transfer.awayRate),
+                  gap: shown(data.audit.transfer.gap),
+                  low: shown(data.audit.transfer.gapLow),
+                  high: shown(data.audit.transfer.gapHigh),
+                  cards: data.audit.transfer.cardsCompared,
+                })}{' '}
                 {data.audit.transfer.verdict === 'inconclusive'
-                  ? 'The range includes both no difference and a real one, so this is inconclusive.'
+                  ? t('contextVariability.transfer.inconclusive')
                   : null}
               </p>
             )}
-            <p className="mt-1 text-xs text-neutral-500">
-              Home is the place and time of day of a card&apos;s first two reviews. Reviews outside
-              a logged session are left out. The range resamples cards, but this is still
-              observational: easier cards may simply be reviewed in easier places.
-            </p>
+            <p className="mt-1 text-xs text-neutral-500">{t('contextVariability.transfer.note')}</p>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
-              <RateTable title="By place" rows={data.audit.byPlace} />
-              <RateTable title="By time of day" rows={data.audit.byBucket} />
-              <RateTable title="Weekday or weekend" rows={data.audit.byDayType} />
-              <RateTable title="By noise" rows={data.audit.byNoise} />
+              <RateTable t={t} title={t('contextVariability.byPlace')} rows={data.audit.byPlace} />
+              <RateTable t={t} title={t('contextVariability.byTime')} rows={data.audit.byBucket} />
+              <RateTable
+                t={t}
+                title={t('contextVariability.byDayType')}
+                rows={data.audit.byDayType}
+              />
+              <RateTable t={t} title={t('contextVariability.byNoise')} rows={data.audit.byNoise} />
             </div>
           </Panel>
 
           <Panel>
-            <h2 className="text-sm font-semibold">Cards tied to one context</h2>
+            <h2 className="text-sm font-semibold">{t('contextVariability.bound.heading')}</h2>
             {data.audit.boundCards.length === 0 ? (
-              <EmptyState icon={<MapPin aria-hidden />} title="No context-bound cards">
-                No card with four or more reviews has most of them in one place and time of day.
+              <EmptyState
+                icon={<MapPin aria-hidden />}
+                title={t('contextVariability.bound.emptyTitle')}
+              >
+                {t('contextVariability.bound.emptyBody')}
               </EmptyState>
             ) : (
               <ul className="mt-2 space-y-1 text-sm">
                 {data.audit.boundCards.map((c) => (
                   <li key={c.cardId}>
-                    Card #{c.cardId}: {Math.round(c.topShare * 100)}% of {c.reviews} reviews in{' '}
-                    {c.home.replace('|', ' / ')}. {c.suggestion.why}
+                    {t('contextVariability.bound.line', {
+                      id: c.cardId,
+                      share: Math.round(c.topShare * 100),
+                      reviews: c.reviews,
+                      home: c.home.replace('|', ' / '),
+                      why: c.suggestion.why,
+                    })}
                   </li>
                 ))}
               </ul>
@@ -218,30 +252,35 @@ export default function ContextVariabilityPage() {
           </Panel>
 
           <Panel>
-            <h2 className="text-sm font-semibold">Where you must perform</h2>
+            <h2 className="text-sm font-semibold">{t('contextVariability.goals.heading')}</h2>
             {data.goals.length === 0 ? (
               <p className="mt-1 text-sm text-neutral-500">
-                Add the place and hours of an exam or a talk to see how familiar they are.
+                {t('contextVariability.goals.empty')}
               </p>
             ) : (
               <ul className="mt-2 space-y-3">
                 {data.audit.goals.map((g) => (
                   <li key={g.goalId} className="text-sm">
                     <p className="font-medium">
-                      {g.label}: {g.place}, {g.window} ({g.status}, {Math.round(g.matchShare * 100)}
-                      % of reviews match)
+                      {t('contextVariability.goals.line', {
+                        label: g.label,
+                        place: g.place,
+                        window: g.window,
+                        status: g.status,
+                        match: Math.round(g.matchShare * 100),
+                      })}
                       <button
                         type="button"
                         className={`${btn} ms-2`}
                         disabled={busy}
                         onClick={() => void act({ action: 'goal-archive', id: g.goalId })}
                       >
-                        Archive
+                        {t('contextVariability.goals.archive')}
                       </button>
                     </p>
                     {g.reviewsToFamiliar > 0 ? (
                       <p className="text-xs text-neutral-500">
-                        About {g.reviewsToFamiliar} more reviews there would make it familiar.
+                        {t('contextVariability.goals.more', { n: g.reviewsToFamiliar })}
                       </p>
                     ) : null}
                     <ol className="list-decimal ps-5 text-xs">
@@ -261,7 +300,9 @@ export default function ContextVariabilityPage() {
               }}
             >
               <label className="text-sm">
-                <span className="block text-xs text-neutral-500">Label</span>
+                <span className="block text-xs text-neutral-500">
+                  {t('contextVariability.goals.label')}
+                </span>
                 <input
                   className={input}
                   value={goal.label}
@@ -270,7 +311,9 @@ export default function ContextVariabilityPage() {
                 />
               </label>
               <label className="text-sm">
-                <span className="block text-xs text-neutral-500">Place</span>
+                <span className="block text-xs text-neutral-500">
+                  {t('contextVariability.place')}
+                </span>
                 <input
                   className={input}
                   value={goal.place}
@@ -279,7 +322,9 @@ export default function ContextVariabilityPage() {
                 />
               </label>
               <label className="text-sm">
-                <span className="block text-xs text-neutral-500">From hour</span>
+                <span className="block text-xs text-neutral-500">
+                  {t('contextVariability.goals.fromHour')}
+                </span>
                 <input
                   className={`${input} w-16`}
                   type="number"
@@ -290,7 +335,9 @@ export default function ContextVariabilityPage() {
                 />
               </label>
               <label className="text-sm">
-                <span className="block text-xs text-neutral-500">To hour</span>
+                <span className="block text-xs text-neutral-500">
+                  {t('contextVariability.goals.toHour')}
+                </span>
                 <input
                   className={`${input} w-16`}
                   type="number"
@@ -305,19 +352,22 @@ export default function ContextVariabilityPage() {
                 className={btn}
                 disabled={busy || goal.label.trim().length < 2 || goal.place.trim().length < 2}
               >
-                Add goal
+                {t('contextVariability.goals.add')}
               </button>
             </form>
           </Panel>
 
           {data.sessions.length > 0 ? (
             <Panel>
-              <h2 className="text-sm font-semibold">Recent sessions</h2>
+              <h2 className="text-sm font-semibold">{t('contextVariability.sessions.heading')}</h2>
               <ul className="mt-1 text-xs text-neutral-600">
                 {data.sessions.map((s) => (
                   <li key={s.id}>
-                    {s.startedAt.slice(0, 16).replace('T', ' ')} UTC, {s.place}
-                    {s.endedAt ? '' : ' (open)'}
+                    {t('contextVariability.sessions.line', {
+                      time: s.startedAt.slice(0, 16).replace('T', ' '),
+                      place: s.place,
+                    })}
+                    {s.endedAt ? '' : t('contextVariability.sessions.open')}
                   </li>
                 ))}
               </ul>
@@ -325,7 +375,7 @@ export default function ContextVariabilityPage() {
           ) : null}
         </div>
       ) : (
-        <p className="text-sm text-neutral-500">Loading…</p>
+        <p className="text-sm text-neutral-500">{t('contextVariability.loading')}</p>
       )}
     </div>
   )

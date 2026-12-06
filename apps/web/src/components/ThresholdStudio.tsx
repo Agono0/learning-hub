@@ -12,17 +12,7 @@ import {
 } from 'lucide-react'
 import { Panel, Badge, Tabs } from '@/ui'
 import { ThresholdLiminalHUD } from '@/ui/ThresholdLiminalHUD'
-import {
-  getStandardThresholdConcepts,
-  getStandardMimicryProbes,
-  computeThresholdSignificanceIndex,
-  computeOscillationIndex,
-  evaluateLiminalTrajectory,
-  bridgeThresholdToCurriculum,
-  type LiminalPhase,
-  type ThresholdDiagnosticResult,
-  type ThresholdCurriculumBridge,
-} from '@learning-hub/core'
+import { getStandardThresholdConcepts, getStandardMimicryProbes, computeThresholdSignificanceIndex, computeOscillationIndex, evaluateLiminalTrajectory, bridgeThresholdToCurriculum, type LiminalPhase, type ThresholdDiagnosticResult, type ThresholdCurriculumBridge } from '@learning-hub/core/threshold/threshold-engine'
 import { MotionSurface } from '@/motion'
 
 /** One attempt as the oscillation tracker reads it: confidence against performance, 0 to 100 each. */
@@ -400,6 +390,14 @@ export function ThresholdStudio() {
                           const isSelected = selectedId === opt.id
                           return (
                             <div
+                              role="button"
+                              tabIndex={0}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault()
+                                  e.currentTarget.click()
+                                }
+                              }}
                               key={opt.id}
                               onClick={() => handleSelectOption(probe.id, opt.id)}
                               className={`p-3 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${

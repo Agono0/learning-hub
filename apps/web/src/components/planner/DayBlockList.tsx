@@ -15,12 +15,8 @@
  */
 import React, { useMemo } from 'react'
 import { CalendarClock, TriangleAlert } from 'lucide-react'
-import {
-  busyForDay,
-  resolveConflicts,
-  type CalendarEvent,
-  type PlannerBlock,
-} from '@learning-hub/core'
+import { busyForDay, resolveConflicts } from '@learning-hub/core/planner/conflicts'
+import { type CalendarEvent, type PlannerBlock } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   blockMinutes,
@@ -78,8 +74,8 @@ export function DayBlockList({
         {ordered.length > 0 ? (
           <p className="text-xs text-tertiary">
             {t(ordered.length === 1 ? 'planner.day.blocksCountOne' : 'planner.day.blocksCount', {
-              count: String(ordered.length),
-              minutes: String(plannedMinutes),
+              count: ordered.length,
+              minutes: plannedMinutes,
             })}
           </p>
         ) : null}
@@ -101,44 +97,49 @@ export function DayBlockList({
             return (
               <li
                 key={block.id}
-                className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 rounded-md border border-neutral-200 dark:border-(--hub-border) px-2.5 py-1.5"
+                className="rounded-md border border-neutral-200 dark:border-(--hub-border) px-2.5 py-1.5"
               >
-                <span className="font-mono text-xs text-secondary" dir="ltr">
-                  {t('planner.day.blocksRange', {
-                    from: formatMinuteOfDay(block.startMinute),
-                    to: formatMinuteOfDay(block.endMinute),
-                  })}
-                </span>
-                <span className="min-w-0 grow truncate text-sm">
-                  {block.label?.trim() ? block.label : t('planner.day.blocksUntitled')}
-                </span>
-                <span className="text-xs text-tertiary">
-                  {t('planner.day.blocksMinutes', { minutes: String(blockMinutes(block)) })}
-                </span>
-                {mark?.kind === 'moved' ? (
-                  <span
-                    className="flex items-center gap-1 text-xs text-secondary"
-                    aria-label={t('planner.day.blocksMovedLong', {
-                      from: formatMinuteOfDay(mark.fromStartMinute ?? block.startMinute),
-                      to: formatMinuteOfDay(mark.toStartMinute ?? block.startMinute),
+                {/* The time, the minutes and the moved mark share one meta line and the label gets
+                    the line under it. One shape for every row, so a short label and a long one no
+                    longer wrap differently from each other. */}
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                  <span className="font-mono text-xs text-secondary" dir="ltr">
+                    {t('planner.day.blocksRange', {
+                      from: formatMinuteOfDay(block.startMinute),
+                      to: formatMinuteOfDay(block.endMinute),
                     })}
-                  >
-                    <CalendarClock aria-hidden className="h-3.5 w-3.5" />
-                    {t('planner.day.blocksMovedLabel')}
-                    {/* The two clock times are isolated and read left to right, so an Arabic sentence
+                  </span>
+                  <span className="text-xs text-tertiary">
+                    {t('planner.day.blocksMinutes', { minutes: blockMinutes(block) })}
+                  </span>
+                  {mark?.kind === 'moved' ? (
+                    <span
+                      className="flex items-center gap-1 text-xs text-secondary"
+                      aria-label={t('planner.day.blocksMovedLong', {
+                        from: formatMinuteOfDay(mark.fromStartMinute ?? block.startMinute),
+                        to: formatMinuteOfDay(mark.toStartMinute ?? block.startMinute),
+                      })}
+                    >
+                      <CalendarClock aria-hidden className="h-3.5 w-3.5" />
+                      {t('planner.day.blocksMovedLabel')}
+                      {/* The two clock times are isolated and read left to right, so an Arabic sentence
                         does not flip them into "09:30 to 09:00". */}
-                    <bdi dir="ltr" className="font-mono">
-                      {`${formatMinuteOfDay(mark.fromStartMinute ?? block.startMinute)}\u2013${formatMinuteOfDay(
-                        mark.toStartMinute ?? block.startMinute,
-                      )}`}
-                    </bdi>
-                  </span>
-                ) : mark?.kind === 'unresolved' ? (
-                  <span className="flex items-center gap-1 text-xs text-status-warning-text">
-                    <TriangleAlert aria-hidden className="h-3.5 w-3.5" />
-                    {t('planner.day.blocksUnresolved')}
-                  </span>
-                ) : null}
+                      <bdi dir="ltr" className="font-mono">
+                        {`${formatMinuteOfDay(mark.fromStartMinute ?? block.startMinute)}\u2013${formatMinuteOfDay(
+                          mark.toStartMinute ?? block.startMinute,
+                        )}`}
+                      </bdi>
+                    </span>
+                  ) : mark?.kind === 'unresolved' ? (
+                    <span className="flex items-center gap-1 text-xs text-status-warning-text">
+                      <TriangleAlert aria-hidden className="h-3.5 w-3.5" />
+                      {t('planner.day.blocksUnresolved')}
+                    </span>
+                  ) : null}
+                </div>
+                <div className="mt-0.5 text-sm">
+                  {block.label?.trim() ? block.label : t('planner.day.blocksUntitled')}
+                </div>
               </li>
             )
           })}

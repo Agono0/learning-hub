@@ -39,23 +39,31 @@ export function FormSettingsPanel({
   formId,
   settings,
   timeLimitMinutes,
+  oneResponsePer: storedOneResponsePer,
   saved,
-  locale = 'en',
+  locale: requestedLocale,
 }: {
   formId: string
   settings: Record<string, unknown>
+  /**
+   * ORP-001: the limit as the form row stores it. It is a column, not a setting, so it arrives on
+   * its own prop; reading it from `settings` showed `off` after a save while the server enforced the
+   * chosen mode.
+   */
+  oneResponsePer?: string | null
   /** TMF-001: the stated window, null when the form is untimed. */
   timeLimitMinutes: number | null
   saved: () => void
   /** The reader's locale for the timed copy; English until the workspace is. */
   locale?: string
 }) {
-  const tr = useAppTranslator(locale)
+  const tr = useAppTranslator(requestedLocale)
+  const locale = tr.locale
   // ORP-001: the limit the owner chose, held in the panel until saved with the
   // rest of the settings.
   const [oneResponsePer, setOneResponsePer] = useState<'off' | 'account' | 'email'>(
-    settings.oneResponsePer === 'account' || settings.oneResponsePer === 'email'
-      ? settings.oneResponsePer
+    storedOneResponsePer === 'account' || storedOneResponsePer === 'email'
+      ? storedOneResponsePer
       : 'off',
   )
   // PMK-001: the mark's state, decided by the same function the public page
@@ -93,6 +101,10 @@ export function FormSettingsPanel({
         // TMF-001: the window is its own column, not a setting, because the
         // attempt copies it and a settings write must never move a clock.
         timeLimitMinutes: timedOn ? Number(minutes) : null,
+        // ORP-001: the limit is a form column, so it travels with the save like the window
+        // does. Before this it lived in this component's state and was never sent, so the
+        // toggle changed the screen and nothing else.
+        oneResponsePer,
         settings: {
           notify: { mode, digestHour: Number(hour) },
           uploads: filesOn
@@ -109,7 +121,7 @@ export function FormSettingsPanel({
       setMessage('Saved.')
       saved()
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -118,26 +130,26 @@ export function FormSettingsPanel({
   return (
     <form onSubmit={save} aria-labelledby="fs-title" className="space-y-4">
       <h2 id="fs-title" className="text-lg font-semibold">
-        Notifications and files
+        {tr.t('s4.el.forms.settings.notifications')}
       </h2>
       {error ? <Callout tone="danger">{error}</Callout> : null}
       {message ? <Callout tone="success">{message}</Callout> : null}
 
       <fieldset className="panel space-y-3">
-        <legend className="font-semibold">When a response arrives</legend>
+        <legend className="font-semibold">{tr.t('s4.el.forms.settings.whenResponse')}</legend>
         <SelectField
           label="Tell me"
           value={mode}
           onChange={(e) => setMode(e.target.value as typeof mode)}
-          hint="A digest is one note a day with the count. Notes never contain answers."
+          hint={tr.t('s4.el.forms.settings.digestHint')}
         >
-          <option value="digest">In a daily digest</option>
-          <option value="immediate">As each response arrives</option>
+          <option value="digest">{tr.t('s4.el.forms.settings.digest')}</option>
+          <option value="immediate">{tr.t('s4.el.forms.settings.asArrives')}</option>
           <option value="off">Never</option>
         </SelectField>
         {mode === 'digest' ? (
           <TextField
-            label="Digest hour (0 to 23, your clock)"
+            label={tr.t('s4.el.forms.settings.digestHour')}
             type="number"
             min={0}
             max={23}
@@ -145,10 +157,7 @@ export function FormSettingsPanel({
             onChange={(e) => setHour(e.target.value)}
           />
         ) : null}
-        <p className="text-sm">
-          Delivery follows your Notification Center settings (channel: Form responses): quiet hours,
-          do not disturb and the daily cap all apply.
-        </p>
+        <p className="text-sm">{tr.t('s4.el.forms.settings.deliveryNote')}</p>
       </fieldset>
 
       {/* ORP-001: the limit, its two strengths named in words, and the stated
@@ -211,17 +220,17 @@ export function FormSettingsPanel({
       </fieldset>
 
       <fieldset className="panel space-y-3">
-        <legend className="font-semibold">File uploads</legend>
+        <legend className="font-semibold">{tr.t('s4.el.forms.settings.uploads')}</legend>
         <Toggle
           checked={filesOn}
           onChange={setFilesOn}
-          label="Accept files"
+          label={tr.t('s4.el.forms.settings.acceptFiles')}
           description="Submitters can attach files. SVG and HTML files are refused, not cleaned."
         />
         {filesOn ? (
           <>
             <TextField
-              label="Files per response"
+              label={tr.t('s4.el.forms.settings.filesPerResponse')}
               type="number"
               min={1}
               max={25}
@@ -229,7 +238,7 @@ export function FormSettingsPanel({
               onChange={(e) => setMaxFiles(e.target.value)}
             />
             <TextField
-              label="Largest file (MB)"
+              label={tr.t('s4.el.forms.settings.largestFile')}
               type="number"
               min={1}
               max={15}
@@ -237,7 +246,7 @@ export function FormSettingsPanel({
               onChange={(e) => setMaxMb(e.target.value)}
             />
             <TextField
-              label="Daily storage cap for this form (MB)"
+              label={tr.t('s4.el.forms.settings.dailyCap')}
               type="number"
               min={1}
               max={Math.round(DAILY_UPLOAD_CAP_BYTES / MB)}
@@ -249,7 +258,7 @@ export function FormSettingsPanel({
         ) : null}
       </fieldset>
       <Button type="submit" loading={busy}>
-        Save settings
+        {tr.t('s4.el.forms.settings.save')}
       </Button>
     </form>
   )

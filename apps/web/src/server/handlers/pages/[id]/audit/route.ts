@@ -21,7 +21,7 @@ type Context = { params: Promise<{ id: string }> }
 export const GET = withRoute(async (req: Request, ctx: Context) => {
   requirePrincipal(req)
   const { id } = await ctx.params
-  pageScope(req)
+  pageScope(req, 'content.read')
   const { limit, before } = readQuery(req, query)
   return Response.json({ entries: listPageAudit(id, { limit, before }) })
 })

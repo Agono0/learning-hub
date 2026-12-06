@@ -18,7 +18,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createRandom } from '@learning-hub/core/audio/prng'
-import type { SceneBackground } from '@learning-hub/core'
+import { type SceneBackground } from '@learning-hub/core/ambient/scene'
 import { resolvePresetParams } from '@learning-hub/core/ambient/generated-presets'
 import { transitionPlan } from '@learning-hub/core/motion/transitions'
 import { useStillness } from '@/motion/capability'
@@ -205,7 +205,12 @@ function BackgroundLayer({
               backgroundColor: `hsl(${hue} 45% ${5 + params.intensity * 4}%)`,
               backgroundImage: `linear-gradient(105deg, transparent 8%, hsl(${hue} 75% 52% / ${0.16 + params.intensity * 0.34}) 34%, hsl(${(hue + 80) % 360} 75% 55% / ${0.12 + params.intensity * 0.3}) 58%, transparent 84%)`,
               filter: 'blur(12px)',
-              animation: reducedMotion ? undefined : `scene-hue-rotate ${seconds}s linear infinite`,
+              // Longhands, not the `animation` shorthand: React warns when a shorthand is written
+              // beside one of its longhands (animationPlayState) during a rerender.
+              animationName: reducedMotion ? undefined : 'scene-hue-rotate',
+              animationDuration: reducedMotion ? undefined : `${seconds}s`,
+              animationTimingFunction: reducedMotion ? undefined : 'linear',
+              animationIterationCount: reducedMotion ? undefined : 'infinite',
               animationPlayState: reducedMotion ? undefined : paused ? 'paused' : undefined,
             }}
           />
@@ -216,19 +221,22 @@ function BackgroundLayer({
       const rand = createRandom(background.seed)
       const hue = (Math.floor(rand() * 360) + params.hueShift + 360) % 360
       const seconds = Math.round(60 - params.speed * 40)
-      const animation = reducedMotion
-        ? undefined
-        : `scene-drift ${seconds + 12}s ease-in-out infinite alternate`
+      const animated = !reducedMotion
       return (
         <div
           className="absolute inset-0"
           style={{
             backgroundImage: `radial-gradient(at 20% 30%, hsl(${hue} 60% 35%) 0%, transparent 55%), radial-gradient(at 75% 65%, hsl(${(hue + 60) % 360} 55% 28%) 0%, transparent 55%), radial-gradient(at 50% 90%, hsl(${(hue + 180) % 360} 50% 22%) 0%, transparent 60%)`,
             backgroundColor: '#0a0d18',
-            animation,
+            // Longhands, not the `animation` shorthand, so it never sits beside animationPlayState.
+            animationName: animated ? 'scene-drift' : undefined,
+            animationDuration: animated ? `${seconds + 12}s` : undefined,
+            animationTimingFunction: animated ? 'ease-in-out' : undefined,
+            animationIterationCount: animated ? 'infinite' : undefined,
+            animationDirection: animated ? 'alternate' : undefined,
             // Keep the layer exactly where it is instead of animating frames
             // nobody is looking at (AMB-002.4).
-            animationPlayState: animation && paused ? 'paused' : undefined,
+            animationPlayState: animated && paused ? 'paused' : undefined,
           }}
         />
       )

@@ -11,13 +11,14 @@
  * without a direction check. Domain text is wrapped in a bdi and set ltr: a
  * hostname is not translated and must not reorder inside an Arabic sentence.
  */
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Ban, Globe, Plus, Trash2 } from 'lucide-react'
-import { BLOCKLIST_LIMITS } from '@learning-hub/core'
+import { BLOCKLIST_LIMITS } from '@learning-hub/core/focus-lock/blocklist'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
 
@@ -94,7 +95,12 @@ export function SiteBlockList() {
   })
 
   const entries = list.data?.entries ?? []
-  const hits = new Map((list.data?.hits ?? []).map((h) => [h.pattern ?? h.host, h.hits]))
+  // Built once per payload. The panel re-renders on every keystroke in the add form, and this map
+  // was rebuilt from the whole hit list on each of them; `list.data.hits` is the only input.
+  const hits = useMemo(
+    () => new Map((list.data?.hits ?? []).map((h) => [h.pattern ?? h.host, h.hits])),
+    [list.data?.hits],
+  )
   const conflicts = list.data?.conflicts ?? []
   const atLimit = entries.length >= BLOCKLIST_LIMITS.maxEntries
 
@@ -163,7 +169,12 @@ export function SiteBlockList() {
         </p>
       )}
 
-      {entries.length === 0 ? (
+      {list.isError ? (
+        // A read that failed is not an empty list. The empty branch used to answer a 500 with
+        // "No blocked sites yet", which told the reader their list was empty when nothing had
+        // been read at all (#3723).
+        <LoadFailure error={list.error} what={t('focus.block.title')} onRetry={refresh} />
+      ) : entries.length === 0 ? (
         <div className="rounded-md border border-dashed border-white/10 p-3">
           <p className="font-medium text-strong">{t('focus.block.empty.title')}</p>
           <p className="text-tertiary">{t('focus.block.empty.body')}</p>

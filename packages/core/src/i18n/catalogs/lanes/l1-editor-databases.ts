@@ -25,8 +25,7 @@ export const en: Record<string, string> = {
   'editor.notes.statusSaving': 'Saving…',
   'editor.notes.statusClean': 'No unsaved changes',
   'editor.notes.statusSaved': 'Saved',
-  'editor.notes.saveFailed':
-    'Save failed: {error}. Your edits are still here. Use Save to try again.',
+  'editor.notes.saveFailed': '{error} Your edits are still here. Use Save to try again.',
   'editor.notes.save': 'Save',
   'editor.notes.delete': 'Delete',
   'editor.notes.mine': 'Mine cards from this note',
@@ -42,6 +41,14 @@ export const en: Record<string, string> = {
   'editor.notes.backlinks': 'Backlinks',
   'editor.notes.backlinksEmpty': 'Nothing links here yet.',
   'editor.notes.createFailed': 'Could not create note. Try New note again.',
+  'editor.notes.unsaved.title': 'Unsaved note changes',
+  'editor.notes.unsaved.body':
+    'Save this note before continuing, discard its unsaved edits, or keep editing. There is no automatic recovery copy. A save already in flight may still finish if you leave.',
+  'editor.notes.unsaved.save': 'Save and continue',
+  'editor.notes.unsaved.saving': 'Saving…',
+  'editor.notes.unsaved.discard': 'Discard and continue',
+  'editor.notes.unsaved.keep': 'Keep editing',
+  'editor.notes.unsaved.failed': 'Save failed: {error}. Your edits are still here.',
   'editor.notes.deleteTitle': 'Delete note?',
   'editor.notes.deleteBody':
     'Permanently removes this note and its bullets. Backlinks pointing here will disappear.',

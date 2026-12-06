@@ -34,6 +34,7 @@ import {
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './motivation-lane-catalogs'
 import { MotionSurface } from '@/motion'
 import '../shell-lane-catalogs'
 
@@ -361,6 +362,7 @@ export default function MotivationPage() {
           <LocalizedLoadFailure
             error={goals.error}
             what={t('s4.failure.what.goals')}
+            remedy={t('s4.failure.remedy.motivation')}
             onRetry={() => void goals.refetch()}
           />
         )}
@@ -408,13 +410,13 @@ export default function MotivationPage() {
                       })
                     }
                   >
-                    {g.status === 'done' ? 'reopen' : 'done'}
+                    {g.status === 'done' ? t('motivation.goal.reopen') : t('motivation.goal.done')}
                   </button>
                   <button
                     className="btn-ghost text-xs text-danger-text"
                     onClick={() => setDeleteGoalId(g.id)}
                   >
-                    del
+                    {t('motivation.goal.delete')}
                   </button>
                 </div>
               </div>
@@ -513,6 +515,7 @@ export default function MotivationPage() {
           <LocalizedLoadFailure
             error={commitments.error}
             what={t('s4.failure.what.commitments')}
+            remedy={t('s4.failure.remedy.motivation')}
             onRetry={() => void commitments.refetch()}
           />
         )}
@@ -546,6 +549,7 @@ export default function MotivationPage() {
         <LocalizedLoadFailure
           error={status.error}
           what={t('s4.failure.what.levelStreak')}
+          remedy={t('s4.failure.remedy.motivation')}
           onRetry={() => void status.refetch()}
         />
       )}
@@ -608,6 +612,7 @@ export default function MotivationPage() {
           <LocalizedLoadFailure
             error={quests.error}
             what={t('s4.failure.what.quests')}
+            remedy={t('s4.failure.remedy.motivation')}
             onRetry={() => void quests.refetch()}
           />
         )}
@@ -631,7 +636,7 @@ export default function MotivationPage() {
               </span>
               {!q.done && (
                 <button className="btn-ghost text-xs" onClick={() => completeQuest.mutate(i)}>
-                  mark done
+                  {t('motivation.quest.markDone')}
                 </button>
               )}
             </div>
@@ -645,7 +650,6 @@ export default function MotivationPage() {
           </p>
         )}
       </div>
-
 
       {/* achievements grid */}
       <div className="panel space-y-3">
@@ -663,6 +667,7 @@ export default function MotivationPage() {
           <LocalizedLoadFailure
             error={achievements.error}
             what={t('s4.failure.what.achievements')}
+            remedy={t('s4.failure.remedy.motivation')}
             onRetry={() => void achievements.refetch()}
           />
         )}
@@ -700,7 +705,6 @@ export default function MotivationPage() {
           ))}
         </div>
       </div>
-
 
       {/* ── 30-Tier Seasonal Study Pass ── */}
       <SeasonalStudyPassSection />
@@ -744,7 +748,7 @@ interface SeasonTierItem {
 }
 
 function SeasonalStudyPassSection() {
-  const { t } = useAppTranslator()
+  const { t: tr } = useAppTranslator()
   const qc = useQueryClient()
   const seasonQuery = useQuery<{
     ok: boolean
@@ -782,6 +786,16 @@ function SeasonalStudyPassSection() {
   const percentToNext = data?.progress.percentToNext ?? 0
   const claimed = data?.progress.claimedRewards ?? []
   const tiers = data?.tiers ?? []
+  // The server sends a reward type as an enum; the screen names it rather than swapping its
+  // underscores for spaces (#3480).
+  const rewardLabel = (type: string) =>
+    type.startsWith('theme')
+      ? tr('motivation.reward.theme')
+      : type.startsWith('sound')
+        ? tr('motivation.reward.sound')
+        : type.startsWith('perk')
+          ? tr('motivation.reward.perk')
+          : tr('motivation.reward.other')
 
   return (
     <div className="panel space-y-4">
@@ -804,7 +818,7 @@ function SeasonalStudyPassSection() {
 
         <div className="text-end">
           <div className="text-sm font-bold text-status-warning-text">
-            {t('l6.motivation.seasonXp', { xp: seasonXp })}
+            {tr('l6.motivation.seasonXp', { xp: seasonXp })}
           </div>
           <div className="text-xs text-tertiary">
             {percentToNext}% toward Tier {currentTier + 1}
@@ -824,7 +838,8 @@ function SeasonalStudyPassSection() {
       {seasonFailed && (
         <LocalizedLoadFailure
           error={seasonQuery.error}
-          what={t('s4.failure.what.season')}
+          what={tr('s4.failure.what.season')}
+          remedy={tr('s4.failure.remedy.motivation')}
           onRetry={() => void seasonQuery.refetch()}
         />
       )}
@@ -860,7 +875,7 @@ function SeasonalStudyPassSection() {
                   </div>
                   <div className="mt-2 text-xs font-semibold leading-tight">{t.rewardName}</div>
                   <div className="text-xs text-tertiary uppercase tracking-wider mt-0.5">
-                    {t.rewardType.replace('_', ' ')}
+                    {rewardLabel(t.rewardType)}
                   </div>
                 </div>
 

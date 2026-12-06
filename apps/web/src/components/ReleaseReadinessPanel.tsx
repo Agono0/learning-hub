@@ -19,7 +19,7 @@ import { useMemo, useState } from 'react'
 import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import './lane-catalogs/release-readiness'
 import {
   CHANNEL_MATRIX,
   MIN_SUPPORTED,
@@ -214,7 +214,7 @@ export function ReleaseReadinessPanel() {
             />
           </label>
         </div>
-        <p className="text-xs text-tertiary">{t('release.stagesHint')}</p>
+        <p className="text-xs text-tertiary">{t('release.stagesHint', { max: 100 })}</p>
         {planProblems.length > 0 ? (
           <Callout tone="warning">{planProblems.join(' ')}</Callout>
         ) : (

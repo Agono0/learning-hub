@@ -143,7 +143,7 @@ export function TemplateStudio() {
         const merged = mergeSyncedDrafts(synced.drafts, r.drafts, latest.current)
         for (const d of merged.toUpload) {
           void saveServerDraft(d.doc).catch(() => setServerFailure('save'))
-          for (const rel of d.releases ?? []) void saveServerRelease(rel).catch(() => {})
+          for (const rel of d.releases ?? []) void saveServerRelease(rel).catch(() => setServerFailure('save'))
         }
         latest.current = merged.drafts
         setDrafts(merged.drafts)
@@ -333,9 +333,37 @@ export function TemplateStudio() {
   }, [])
 
   const open = drafts?.find((d) => d.id === openId)
+
+  /**
+   * The failure lines belong to the studio, not to the list: a release the server refused, or a
+   * device store that could not write, is at least as likely while a draft is open as on the list,
+   * and the open-draft branch returns below. Drawn on both branches so a refused save is never
+   * dropped in silence.
+   */
+  const notices = (
+    <>
+      {installsUnreadable && <Callout tone="danger">{t('template.install.unreadable')}</Callout>}
+      {unreadable && <Callout tone="danger">{t('template.studio.unreadable')}</Callout>}
+      {dropped > 0 && (
+        <Callout tone="warning">{t('template.studio.dropped', { count: dropped })}</Callout>
+      )}
+      {localSaveFailed && <Callout tone="warning">{t('template.studio.saveFailed')}</Callout>}
+      {serverFailure && (
+        <Callout tone="warning">
+          {t(
+            serverFailure === 'delete'
+              ? 'template.studio.serverDeleteFailed'
+              : 'template.studio.serverSaveFailed',
+          )}
+        </Callout>
+      )}
+    </>
+  )
+
   if (open)
     return (
-      <>
+      <div className="space-y-4">
+        {notices}
         {installSheet}
         <TemplateEditor
           key={open.id}
@@ -352,7 +380,7 @@ export function TemplateStudio() {
             setOpenId(null)
           }}
         />
-      </>
+      </div>
     )
 
   const fmt = (ms: number) =>
@@ -374,21 +402,7 @@ export function TemplateStudio() {
           </Button>
         }
       />
-      {installsUnreadable && <Callout tone="danger">{t('template.install.unreadable')}</Callout>}
-      {unreadable && <Callout tone="danger">{t('template.studio.unreadable')}</Callout>}
-      {dropped > 0 && (
-        <Callout tone="warning">{t('template.studio.dropped', { count: dropped })}</Callout>
-      )}
-      {localSaveFailed && <Callout tone="warning">{t('template.studio.saveFailed')}</Callout>}
-      {serverFailure && (
-        <Callout tone="warning">
-          {t(
-            serverFailure === 'delete'
-              ? 'template.studio.serverDeleteFailed'
-              : 'template.studio.serverSaveFailed',
-          )}
-        </Callout>
-      )}
+      {notices}
       {installSheet}
       {picking && (
         <Panel title={t('template.studio.new')}>

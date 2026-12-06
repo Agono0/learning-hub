@@ -40,10 +40,22 @@ const BASELINE = join(root, 'scripts', 'number-formatting-baseline.json')
 const ALLOWLIST = join(root, 'scripts', 'formatting-allowlist.json')
 const EXTS = /\.(tsx|ts)$/
 const SKIP = new Set(['node_modules', '.next', 'out', 'tests', 'dist'])
-const SANCTIONED = new Set(['apps/web/src/lib/format.ts', 'apps/web/src/lib/app-locale.ts'])
+/**
+ * The modules that ARE the formatters: a component that builds `Intl.NumberFormat` inline is the
+ * defect this rule names, but these implement the app's formatting for every caller, and a rule
+ * that made them call themselves would only move the construction somewhere else. count-format.ts
+ * is here for the same reason as the other two: it formats a count for a locale the caller passes,
+ * which is the contract a component must not reimplement.
+ */
+const SANCTIONED = new Set([
+  'apps/web/src/lib/format.ts',
+  'apps/web/src/lib/app-locale.ts',
+  'apps/web/src/lib/count-format.ts',
+])
 
 /** Rules where a fixed or absent locale is a defect when the value is shown. */
 export const LOCALE_RULES = [
+  'tofixed-in-copy',
   'locale-less-tolocale',
   'hardcoded-tolocale-locale',
   'hardcoded-format-locale',
@@ -107,6 +119,30 @@ function localeScope(file) {
   return true
 }
 
+/**
+ * `toFixed(...)` inside a `t(...)` call: the number is already a string with the device's Latin
+ * digits before the message ever sees it, so an Arabic screen prints 18.88. The formatters take the
+ * number and resolve the interface's numerals; a `toFixed` in a message argument cannot. (#2326 is
+ * the measured case: the contrast audit's four ratios.)
+ */
+function toFixedInCopy(text) {
+  let count = 0
+  for (const m of text.matchAll(/\bt\(\s*['"`]/g)) {
+    const open = text.indexOf('(', m.index)
+    let depth = 0
+    let end = open
+    for (; end < text.length; end++) {
+      if (text[end] === '(') depth++
+      else if (text[end] === ')') {
+        depth--
+        if (depth === 0) break
+      }
+    }
+    count += (text.slice(open, end + 1).match(/\.toFixed\(/g) ?? []).length
+  }
+  return count
+}
+
 /** Findings for one file's source, before the baseline is applied. */
 export function scanText(text, file = '') {
   const found = []
@@ -121,6 +157,8 @@ export function scanText(text, file = '') {
     if (joined > 0) found.push({ rule: 'number-plus-noun', count: joined })
   }
   if (localeScope(file)) {
+    const fixed = toFixedInCopy(text)
+    if (fixed > 0) found.push({ rule: 'tofixed-in-copy', count: fixed })
     const less = text.match(LOCALE_LESS_TOLOCALE)?.length ?? 0
     if (less > 0) found.push({ rule: 'locale-less-tolocale', count: less })
     const hard = text.match(HARDCODED_TOLOCALE)?.length ?? 0
@@ -227,6 +265,8 @@ function lineOf(file, rule) {
 }
 
 const HINT = {
+  'tofixed-in-copy':
+    'Pass the number to the message and format it with formatAppNumber/formatAppCompact (or the core formatters): toFixed returns a Latin-digit string before the message runs, so the interface numerals never apply.',
   'direct-intl':
     'Use formatAppNumber/formatAppCompact from @/lib/format (or the core formatters), so numerals and the invalid-number dash apply.',
   'number-plus-noun':

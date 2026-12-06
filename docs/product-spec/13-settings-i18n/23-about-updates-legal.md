@@ -1,6 +1,7 @@
 # 13.23 About, updates and legal settings (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (ABT block). Anchors: `packages/core/src/update/index.ts` (verified: updateChannelSchema nightly/beta/stable, platformSchema, `assertHttps`, update manifest and pointer schemas, `compareVersions`).
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: ABT-001, ABT-002, ABT-003, ABT-004, ABT-005, ABT-006, ABT-007. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### ABT-001 Version and build display
 

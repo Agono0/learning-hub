@@ -19,17 +19,11 @@ import {
   validateCeiling,
   type PlannedDay,
 } from '@learning-hub/core/study-plan-rules/pace'
-import {
-  appendHistory,
-  blocksToItems,
-  entryToRow,
-  historyFromRows,
-  placeMoves,
-  planDayAdd,
-  planFingerprint,
-  previewRebalance,
-  type PlanStoredBlock,
-} from '@learning-hub/core'
+import { appendHistory } from '@learning-hub/core/planner/history'
+import { blocksToItems, entryToRow, historyFromRows, placeMoves } from '@learning-hub/core/planner/rebalance-blocks'
+import { planDayAdd } from '@learning-hub/core/planner/plan-days'
+import { planFingerprint, previewRebalance } from '@learning-hub/core/planner/rebalance'
+import { type PlanStoredBlock } from '@learning-hub/core/planner/block-rows'
 import {
   appendPlanHistoryRow,
   listPlanHistory,

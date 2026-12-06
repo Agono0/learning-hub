@@ -25,7 +25,7 @@ const postSchema = z.object({
 const STATUS = { self: 400, 'not-found': 404, exists: 409, limit: 409 } as const
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const { id } = await ctx.params
   const body = await readJson(req, postSchema)
@@ -43,7 +43,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const { id } = await ctx.params
   const otherId = new URL(req.url).searchParams.get('otherId')

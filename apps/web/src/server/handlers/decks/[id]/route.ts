@@ -3,7 +3,7 @@
  */
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { fsrsWeightsSchema } from '@learning-hub/core'
+import { fsrsWeightsSchema } from '@learning-hub/core/fsrs-weights-schema'
 import { mergeDeckOptions, type DeckOptions } from '@learning-hub/core/deck-options/index'
 import { isDeckColor } from '@learning-hub/core/decks/color'
 
@@ -59,7 +59,7 @@ function parseId(id: string): number {
 }
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const { id } = await ctx.params
   const deckId = parseId(id)
   const body = await readJson(req, patchDeckSchema)
@@ -162,7 +162,7 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await ctx.params
   const deckId = parseId(id)
 

@@ -1,0 +1,124 @@
+// Run: node --test scripts/gates-fail-on-findings.test.mjs   (needs tsx, as the gates do)
+//
+// A gate that prints a finding and exits 0 is a report, not a gate. Each case runs the real script
+// against a scratch tree (LH_GATE_ROOT) and reads the exit code: a clean tree passes (the control, so
+// a pass here means something), a planted finding fails, and a baseline entry naming a file that does
+// not exist fails.
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+
+const scripts = dirname(fileURLToPath(import.meta.url))
+
+function scratch(files) {
+  const root = mkdtempSync(join(tmpdir(), 'lh-gate-'))
+  for (const dir of ['apps/web/app', 'apps/web/src', 'packages', 'scripts'])
+    mkdirSync(join(root, dir), { recursive: true })
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true })
+    writeFileSync(join(root, path), text)
+  }
+  return root
+}
+
+function run(script, root, args = []) {
+  const result = spawnSync(process.execPath, ['--import', 'tsx', join(scripts, script), ...args], {
+    env: { ...process.env, LH_GATE_ROOT: root },
+    encoding: 'utf8',
+    cwd: join(scripts, '..'),
+  })
+  return { status: result.status, out: `${result.stdout}${result.stderr}` }
+}
+
+const GATES = [
+  {
+    name: 'check-motion-adoption',
+    script: 'check-motion-adoption.mjs',
+    baseline: ['scripts/motion-baseline.json', (entries) => JSON.stringify({ files: entries })],
+    clean: { 'apps/web/src/Ok.tsx': "import { x } from '@/motion'\nexport const a = 1\n" },
+    planted: { 'apps/web/src/Bad.tsx': "export const a = 'transition-all'\n" },
+    stale: 'apps/web/src/lib/does-not-exist.tsx',
+  },
+  {
+    name: 'check-touch-targets',
+    script: 'check-touch-targets.mjs',
+    baseline: [
+      'scripts/touch-targets-baseline.json',
+      (entries) => JSON.stringify(Object.fromEntries(entries.map((e) => [e, 1]))),
+    ],
+    clean: {
+      'apps/web/src/Ok.tsx': 'export const a = <button className="min-h-11 min-w-11">x</button>\n',
+    },
+    planted: {
+      'apps/web/src/Bad.tsx': 'export const a = <button className="h-6 w-6">x</button>\n',
+    },
+    stale: 'apps/web/src/lib/does-not-exist.tsx',
+  },
+  {
+    name: 'check-plural-args',
+    script: 'check-plural-args.mjs',
+    baseline: ['scripts/plural-args-baseline.json', (entries) => JSON.stringify({ entries })],
+    clean: {
+      'apps/web/src/Ok.tsx': "export const a = t('planner.day.blocksCount', { count: 3 })\n",
+    },
+    planted: {
+      'apps/web/src/Bad.tsx':
+        "export const a = t('planner.day.blocksCount', { count: String(n) })\n",
+    },
+    stale: 'apps/web/src/lib/does-not-exist.tsx|planner.day.blocksCount|count',
+  },
+  {
+    name: 'check-component-mocks',
+    script: 'check-component-mocks.mjs',
+    baseline: [
+      'scripts/component-mocks-baseline.json',
+      (entries) =>
+        JSON.stringify({
+          note: 'harness',
+          entries: entries.map((key) => ({ key, why: 'planted by this harness' })),
+        }),
+    ],
+    clean: {
+      'apps/web/src/components/Ok.tsx': 'export function Ok() {\n  return null\n}\n',
+      'apps/web/tests/ok.test.tsx': "import { Ok } from '@/components/Ok'\n",
+    },
+    planted: {
+      'apps/web/src/components/Bad.tsx': 'export function Bad() {\n  return null\n}\n',
+      'apps/web/tests/bad.test.tsx':
+        "import { vi } from 'vitest'\nvi.mock('@/components/Bad', () => ({ Bad: () => null }))\n",
+    },
+    stale: 'apps/web/src/components/does-not-exist.tsx',
+  },
+
+]
+
+for (const gate of GATES) {
+  const [baselinePath, encode] = gate.baseline
+  const build = (files, entries = []) => scratch({ ...files, [baselinePath]: encode(entries) })
+
+  test(`${gate.name}: a clean tree passes (the control)`, () => {
+    const root = build(gate.clean)
+    const { status, out } = run(gate.script, root)
+    rmSync(root, { recursive: true })
+    assert.equal(status, 0, out)
+  })
+
+  test(`${gate.name}: a planted finding exits non-zero`, () => {
+    const root = build({ ...gate.clean, ...gate.planted })
+    const { status, out } = run(gate.script, root)
+    rmSync(root, { recursive: true })
+    assert.notEqual(status, 0, `the gate printed findings and exited 0:\n${out}`)
+  })
+
+  test(`${gate.name}: a baseline entry naming a missing file exits non-zero`, () => {
+    const root = build(gate.clean, [gate.stale])
+    const { status, out } = run(gate.script, root)
+    rmSync(root, { recursive: true })
+    assert.notEqual(status, 0, `a stale baseline entry passed:\n${out}`)
+    assert.match(out, /does-not-exist/)
+  })
+}

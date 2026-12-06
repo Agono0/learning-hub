@@ -14,12 +14,33 @@ import { OwnerRequest as Request } from './helpers/principal'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-cards-bulk-')), 'c.db')
 
 let PUT: typeof import('../src/server/handlers/cards/route').PUT
+let POST: typeof import('../src/server/handlers/cards/route').POST
+let bulkPost: typeof import('../src/server/handlers/cards/bulk/route').POST
 let deckRefusal: typeof import('../src/server/handlers/cards/route').deckRefusal
 let D: typeof import('@learning-hub/db')
 
 beforeAll(async () => {
   D = await import('@learning-hub/db')
-  ;({ PUT, deckRefusal } = await import('../src/server/handlers/cards/route'))
+  ;({ PUT, POST, deckRefusal } = await import('../src/server/handlers/cards/route'))
+  ;({ POST: bulkPost } = await import('../src/server/handlers/cards/bulk/route'))
+})
+
+function single(deckId: number) {
+  return new Request('http://localhost/api/cards', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ deckId, type: 'basic', content: { front: 'q', back: 'a' } }),
+  })
+}
+
+describe('POST /api/cards', () => {
+  it('refuses a deck that does not exist with 404 deck_not_found, the same code as the bulk path', async () => {
+    const before = D.db.select().from(D.cards).all().length
+    const res = await POST(single(987654))
+    expect(res.status).toBe(404)
+    expect(await res.json()).toMatchObject({ code: 'deck_not_found' })
+    expect(D.db.select().from(D.cards).all().length).toBe(before)
+  })
 })
 
 function bulk(deckId: number) {
@@ -56,5 +77,38 @@ describe('PUT /api/cards?bulk=1', () => {
     const refusal = deckRefusal({ code: 'SQLITE_CONSTRAINT_FOREIGNKEY' })
     expect(refusal?.status).toBe(404)
     expect(deckRefusal(new Error('boom'))).toBeNull()
+  })
+
+  it('refuses a move-deck to a deck that does not exist with 404 deck_not_found', async () => {
+    const [deck] = D.db.insert(D.decks).values({ name: 'Move Deck Test' }).returning().all()
+    const [card] = D.db
+      .insert(D.cards)
+      .values({
+        deckId: deck!.id,
+        type: 'basic',
+        content: { basic: { front: 'q', back: 'a' } },
+        due: '2026-01-01T00:00:00.000Z',
+      })
+      .returning()
+      .all()
+    const res = await bulkPost(
+      new Request('http://localhost/api/cards/bulk', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'apply',
+          ids: [card!.id],
+          action: { action: 'move-deck', deckId: 987654 },
+        }),
+      }),
+    )
+    expect(res.status).toBe(404)
+    expect(await res.json()).toMatchObject({ code: 'deck_not_found' })
+    const stored = D.db
+      .select()
+      .from(D.cards)
+      .all()
+      .find((c) => c.id === card!.id)
+    expect(stored?.deckId).toBe(deck!.id)
   })
 })

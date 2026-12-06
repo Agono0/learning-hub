@@ -137,6 +137,82 @@ const ROWS: Row[] = [
     text: 'Before leaving',
     shows: 'Before leaving',
   },
+  {
+    type: 'column_list',
+    text: '',
+    shows: 'Left column words',
+    structural: true,
+  },
+  {
+    type: 'column',
+    text: '',
+    props: { ratio: 0.5 },
+    parentId: 'b20',
+    shows: 'Left column words',
+    structural: true,
+  },
+  {
+    type: 'column',
+    text: '',
+    props: { ratio: 0.5 },
+    parentId: 'b20',
+    shows: 'Right column words',
+    structural: true,
+  },
+  { type: 'paragraph', text: 'Left column words', parentId: 'b21', shows: 'Left column words' },
+  { type: 'paragraph', text: 'Right column words', parentId: 'b22', shows: 'Right column words' },
+  {
+    type: 'bookmark',
+    text: '',
+    props: { url: 'https://example.com/roaster-guide', title: 'Roaster guide' },
+    shows: 'Roaster guide',
+    structural: true,
+  },
+  {
+    type: 'video',
+    text: '',
+    props: { src: 'https://example.com/pour.mp4', caption: 'Pour over demo' },
+    shows: 'Pour over demo',
+    structural: true,
+  },
+  {
+    type: 'audio',
+    text: '',
+    props: { src: 'https://example.com/kettle.mp3', caption: 'Kettle sounds' },
+    shows: 'Kettle sounds',
+    structural: true,
+  },
+  {
+    type: 'pdf',
+    text: '',
+    props: { src: 'https://example.com/guide.pdf', name: 'Brew guide.pdf' },
+    shows: 'Brew guide.pdf',
+    structural: true,
+  },
+  {
+    type: 'file',
+    text: '',
+    props: { src: 'https://example.com/recipe.zip', name: 'Recipe.zip', size: 2048 },
+    shows: 'Recipe.zip',
+    structural: true,
+  },
+  {
+    type: 'embed',
+    text: '',
+    props: { url: 'https://vimeo.com/123456789', provider: 'vimeo' },
+    shows: 'vimeo',
+    structural: true,
+  },
+  { type: 'tabs', text: '', shows: 'Brew tab words', structural: true },
+  {
+    type: 'tab',
+    text: '',
+    props: { label: 'Brew tab' },
+    parentId: 'b31',
+    shows: 'Brew tab',
+    structural: true,
+  },
+  { type: 'paragraph', text: 'Brew tab words', parentId: 'b32', shows: 'Brew tab words' },
 ]
 
 let seq = 0
@@ -201,14 +277,40 @@ describe('a card embed reads on paper and to a visitor', () => {
 
   it("prints the author's own words when they exist", () => {
     const blocks = build([
-      { type: 'card_embed', text: '', props: { cardId: 'card_fixture', displayText: 'Cell membrane card' }, shows: '' },
+      {
+        type: 'card_embed',
+        text: '',
+        props: { cardId: 'card_fixture', displayText: 'Cell membrane card' },
+        shows: '',
+      },
     ])
     expect(printed(blocks)).toContain('Cell membrane card')
     expect(visitor(blocks)).toContain('Cell membrane card')
   })
 
+  it('keeps the small dashed box around the author words on paper, and no box on the missing line', () => {
+    const withText = printed(
+      build([
+        {
+          type: 'card_embed',
+          text: '',
+          props: { cardId: 'card_fixture', displayText: 'Cell membrane card' },
+          shows: '',
+        },
+      ]),
+    )
+    expect(withText).toMatch(/<p[^>]*border-dashed[^>]*text-sm[^>]*>Cell membrane card<\/p>/)
+    const empty = printed(
+      build([{ type: 'card_embed', text: '', props: { cardId: 'card_fixture' }, shows: '' }]),
+    )
+    expect(empty).toContain(missing)
+    expect(empty).not.toContain('border-dashed')
+  })
+
   it('names the block when the card is not loaded and the author wrote nothing', () => {
-    const blocks = build([{ type: 'card_embed', text: '', props: { cardId: 'card_fixture' }, shows: '' }])
+    const blocks = build([
+      { type: 'card_embed', text: '', props: { cardId: 'card_fixture' }, shows: '' },
+    ])
     expect(printed(blocks)).toContain(missing)
     expect(visitor(blocks)).toContain(missing)
   })
@@ -233,6 +335,17 @@ describe('one page, three readings', () => {
     const markup = visitor(build(ROWS))
     const missing = ROWS.filter((row) => !markup.includes(row.shows)).map((row) => row.type)
     expect(missing).toEqual([])
+  })
+
+  it('draws nothing for a card reference the author never captioned', () => {
+    // Neither reading can open the card, so an uncaptioned embed stays blank rather than printing an
+    // id the reader cannot use; nothing from a deck the visitor may not reach reaches the page.
+    const blocks = build([
+      { type: 'card_embed', text: '', props: { cardId: 'card_9f3a' }, shows: '' },
+    ])
+    for (const markup of [printed(blocks), visitor(blocks)]) {
+      expect(markup).not.toContain('card_9f3a')
+    }
   })
 
   it('moves a block on paper and on the public link, not only in the editor', () => {

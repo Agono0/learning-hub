@@ -8,11 +8,13 @@ import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { PlanItem } from '@learning-hub/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { MIN_RATED_SESSIONS_FOR_FIT } from '@learning-hub/core'
+import { MIN_RATED_SESSIONS_FOR_FIT } from '@learning-hub/core/planner/energy'
 import { CloseDaySheet } from '../src/components/planner/CloseDaySheet'
 import { EnergyCurveCard } from '../src/components/planner/EnergyCurveCard'
 import { NightGuardSheet } from '../src/components/planner/NightGuardSheet'
 import { ConflictBanner, ExamWindowBanner } from '../src/components/planner/DayBanners'
+import { formatCalendarDay } from '../src/lib/app-locale'
+import { renderInLocale } from './support/render-in-locale'
 
 const TODAY = '2026-12-03'
 const en = createTranslator('en')
@@ -58,8 +60,24 @@ describe('CloseDaySheet', () => {
       }),
     )
     // The copy is about the count on the item, not how many items are flagged.
-    expect(out).toContain(en.t('planner.day.closeFlagged', { count: '3' }))
+    expect(out).toContain(en.t('planner.day.closeFlagged', { count: 3 }))
     expect(out).not.toContain('Carried 1 times')
+  })
+
+  it('renders the carried-times line in Arabic, where that message is an ICU plural', () => {
+    // English ships the key as a plain string, so the selector is only interpolated and any value
+    // renders. Arabic ships it as a plural block, and the plural resolver throws unless the
+    // selector is a finite number - the crash this test exists for.
+    const ar = createTranslator('ar')
+    const out = html(
+      renderInLocale(
+        'ar',
+        React.createElement(CloseDaySheet, {
+          items: [item({ state: 'carried', carryCount: 3, kind: 'Problem set' })],
+        }),
+      ),
+    )
+    expect(out).toContain(ar.t('planner.day.closeFlagged', { count: 3 }))
   })
 
   it('offers the carry and replan actions, and says nothing is open when nothing is', () => {
@@ -135,7 +153,12 @@ describe('ExamWindowBanner', () => {
       React.createElement(ExamWindowBanner, { windows, today: TODAY, dayMinutes: 200, items: [] }),
     )
     expect(out).toContain(en.t('planner.day.windowTitle'))
-    expect(out).toContain(en.t('planner.day.windowBadge', { name: 'Finals', date: '2026-12-10' }))
+    expect(out).toContain(
+      en.t('planner.day.windowBadge', {
+        name: 'Finals',
+        date: formatCalendarDay('2026-12-10', 'en'),
+      }),
+    )
     expect(out).toContain(en.t('planner.day.windowSplit', { exam: '140', other: '60' }))
   })
 
@@ -206,9 +229,7 @@ describe('EnergyCurveCard', () => {
   it('starts from the default curve, says how many ratings it still needs, and carries the disclaimer', () => {
     const out = card()
     expect(out).toContain(en.t('planner.day.energyDefault'))
-    expect(out).toContain(
-      en.t('planner.day.energyNeeds', { count: String(MIN_RATED_SESSIONS_FOR_FIT) }),
-    )
+    expect(out).toContain(en.t('planner.day.energyNeeds', { count: MIN_RATED_SESSIONS_FOR_FIT }))
     expect(out).toContain(en.t('planner.day.energyDisclaimer'))
   })
 
