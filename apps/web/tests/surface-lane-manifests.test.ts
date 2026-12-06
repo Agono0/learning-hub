@@ -199,9 +199,6 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
   const baselinedLanesHere = new Set(
     baselinedHere.flatMap((entry) => lanesOfKey.get(entry.split('|')[2]) ?? []),
   )
-  const calledLanesHere = new Set(
-    [...surface.called.keys()].flatMap((key) => lanesOfKey.get(key) ?? []),
-  )
   const derived = [
     ...new Set([...surface.mentioned.keys()].flatMap((key) => lanesOfKey.get(key) ?? [])),
   ]
@@ -211,7 +208,7 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
         // A lane the manifest already names is always in the derivation. The ratchet only relaxes
         // lanes the manifest does not name yet: those reach it through a baselined key or through a
         // literal mention the gate never sees.
-        (manifest.has(lane) || calledLanesHere.has(lane) ||
+        (manifest.has(lane) ||
           (!baselinedLanesHere.has(lane) && !(literalOnlyLanes[dirRel] ?? []).includes(lane))),
     )
     .sort()
