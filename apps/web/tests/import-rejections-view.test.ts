@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { ImportRejections } from '../src/components/ImportRejections'
+import { copy } from './support/copy'
 
 const view = (props: Parameters<typeof ImportRejections>[0]) =>
   renderToStaticMarkup(createElement(ImportRejections, props))
@@ -35,9 +36,9 @@ describe('ImportRejections', () => {
       truncated: true,
       total: 25,
       title: 'Why cards were not imported',
-      moreLabel: 'and 24 more not shown',
+      moreLabel: copy('l6.importRejections.more', { n: 24 }),
     })
-    expect(html).toContain('and 24 more not shown')
+    expect(html).toContain(copy('l6.importRejections.more', { n: 24 }))
   })
 
   it('renders nothing when no card was refused', () => {

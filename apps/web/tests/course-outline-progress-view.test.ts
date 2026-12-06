@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { buildCourseOutline, summariseOutlineProgress } from '@learning-hub/core/courses'
 import { OutlineProgressView } from '../src/components/OutlineProgressView'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { copy } from './support/copy'
 const en = createTranslator('en').t
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
@@ -38,7 +39,7 @@ describe('OutlineProgressView', () => {
     const out = html(createElement(OutlineProgressView, { progress: progressOf(['completed']) }))
     expect(out).toContain('33%')
     expect(out).toContain('1 of 3')
-    expect(out).toContain('17 minutes left in the course')
+    expect(out).toContain(copy('l9.outline.progress.remaining', { minutes: 17 }))
   })
 
   it('names the next lesson, in course order', () => {

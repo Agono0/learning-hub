@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { copy } from './support/copy'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-exam-api-')), 'r.db')
 
@@ -65,7 +66,7 @@ describe('exam attempts API', () => {
       limitNotice: string
     }
     expect(out.retake).toMatchObject({ allowed: false, reason: 'limit' })
-    expect(out.limitNotice).toBe('You have 2 attempts for this exam.')
+    expect(out.limitNotice).toBe(copy('l9.exam.limit.some', { n: 2 }))
     const exam = await import('../src/server/handlers/curriculum/courses/[id]/exam/route')
     const blocked = await exam.POST(
       new Request('http://x/api/curriculum/courses/1/exam', {

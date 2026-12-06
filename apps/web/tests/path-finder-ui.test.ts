@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { PathFinderView, type PathResultView } from '../src/components/pages/PathFinderPanel'
+import { copy } from './support/copy'
 
 const pages = [
   { id: 'p1', title: 'Garden' },
@@ -53,7 +54,7 @@ describe('path finder', () => {
 
   it('counts the other paths of the same length', () => {
     const html = render({ ...chain, alternatives: [chain.steps] })
-    expect(html).toContain('1 other path of the same length')
+    expect(html).toContain(copy('graph.path.alternatives', { count: 1 }))
   })
 
   it('says both ends are the same page', () => {

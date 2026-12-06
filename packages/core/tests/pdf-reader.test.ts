@@ -42,6 +42,7 @@ import {
   type Bookmark,
   type OutlineNode,
 } from '../src/pdf/outline'
+import { copy } from './support/copy'
 
 const word = (text: string, x: number, y: number, w = 0.1, h = 0.02): PdfWord => ({
   text,
@@ -202,7 +203,7 @@ describe('search', () => {
 
   it('says how many pages an empty result searched', () => {
     expect(emptyResultLabel(1)).toBe('No matches on this page')
-    expect(emptyResultLabel(120)).toBe('No matches in 120 pages')
+    expect(emptyResultLabel(120)).toBe(copy('l6.reader.noMatches', { pages: 120 }))
     expect(searchPages('   ', pages)).toEqual([])
   })
 

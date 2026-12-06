@@ -11,6 +11,7 @@ import type { DashboardData } from '../src/server/handlers/dashboard/route'
 import { SYSTEM_COPY_KEYS } from '../src/components/dashboard/systems/copy'
 import { DASHBOARD_SYSTEMS } from '../src/components/dashboard/systems/registry'
 import { stripIsolates } from '@learning-hub/core/i18n/isolate'
+import { copy } from './support/copy'
 import { widgetTitle } from '../src/components/dashboard/systems/blocks'
 import { BUILT_IN_WIDGETS } from '../src/components/dashboard/widgets'
 
@@ -269,7 +270,9 @@ describe('other dashboard labels under ar', () => {
 
   it('English output is unchanged without a copy function', () => {
     const now = new Date('2026-12-01T10:00:00Z')
-    expect(focusBadgeLabel('2026-12-01T09:50:00Z', 25, now)).toBe('Focus running · 15 min left')
+    expect(focusBadgeLabel('2026-12-01T09:50:00Z', 25, now)).toBe(
+      copy('dash.focusBadge.left', { minutes: 15 }),
+    )
     expect(dataAgeLabel(now.getTime() - 60 * 60_000, now.getTime())).toBe('1 hour ago')
   })
 

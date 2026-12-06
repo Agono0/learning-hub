@@ -29,6 +29,7 @@ import {
   withMarks,
   writeHandMarks,
 } from '../src/components/course-authoring/hand-marks-state'
+import { copy } from './support/copy'
 const en = createTranslator('en').t
 
 const stored = (source: string) => serializeState({ ...defaultState(), source })
@@ -130,7 +131,7 @@ describe('HandMarksStudio states', () => {
     expect(h).toContain('This course could not be read')
     expect(h).toContain('bad 7')
     expect(h).not.toContain('bad 8')
-    expect(h).toContain('3 more problems not shown.')
+    expect(h).toContain(copy('a14.hand.error.more', { count: 3 }))
   })
 
   it('ok renders every section with the course', () => {

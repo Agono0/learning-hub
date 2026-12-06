@@ -12,6 +12,7 @@ import {
   personName,
   type PresencePerson,
 } from '../src/components/collab/PresenceStack'
+import { copy } from './support/copy'
 
 const person = (over: Partial<PresencePerson> & { userId: string }): PresencePerson => ({
   state: 'viewing',
@@ -32,7 +33,7 @@ describe('PresenceStack', () => {
     )
     expect(html.match(/data-testid="presence-avatar-/g)).toHaveLength(8)
     expect(html).toContain('+3')
-    expect(html).toContain('11 people on this page')
+    expect(html).toContain(copy('collab.presence.stack-label', { count: 11 }))
   })
 
   it('puts a device badge on a person with two devices only', () => {

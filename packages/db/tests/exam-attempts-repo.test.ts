@@ -93,7 +93,7 @@ describe('exam attempts', () => {
     repo.setRetakeRules(courseId, { cooldownMinutes: null, maxAttempts: 3 }, 'o', T0, db)
     const limited = repo.getExamAttempts(courseId, T0 + 3 * DAY, db)!
     expect(limited.retake).toMatchObject({ allowed: false, reason: 'limit' })
-    expect(limited.limitNotice).toBe('You have 3 attempts for this exam.')
+    expect(limited.limitNotice).toBe(en('l9.exam.limit.some', { n: 3 }))
   })
 
   it('refuses a bad rule and an unknown course', () => {
