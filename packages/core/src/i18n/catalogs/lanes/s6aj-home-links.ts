@@ -17,8 +17,6 @@ export const en: Record<string, string> = {
   's6aj.home.hide': 'Hide',
   's6aj.home.cards': 'Pinned',
   's6aj.home.cardsEmpty': 'Pin pages to see them here.',
-  's6aj.home.cardsRemoved':
-    '{count, plural, one {# pinned page is not readable, so it was dropped} other {# pinned pages are not readable, so they were dropped}}',
   's6aj.home.note.dismiss': 'Dismiss',
   's6aj.home.landing': 'Where the app opens',
   's6aj.home.landing.home': 'Home',

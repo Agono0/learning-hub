@@ -18,6 +18,11 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { en as panelsEn } from '@learning-hub/core/i18n/catalogs/lanes/p1-designer-panels'
+import { en as studiosEn } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-studios'
+import { en as builderEn } from '@learning-hub/core/i18n/catalogs/lanes/l11-template-builder'
+import { en as settingsEn } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en as formsEn } from '@learning-hub/core/i18n/catalogs/lanes/l7-forms-export'
 import { PUBLIC_ROUTES } from '@learning-hub/core'
 import { ownerActorId, ownerHeaders } from './helpers/principal'
 
@@ -85,7 +90,10 @@ beforeAll(async () => {
       await pages.POST(
         owner(`/api/pages?${scope}`, {
           method: 'POST',
-          ...json({ title: 'Live', markdown: '# Live\n' }),
+          ...json({
+            title: panelsEn['designerPanels.option.live'],
+            markdown: `# ${panelsEn['designerPanels.option.live']}\n`,
+          }),
         }),
       )
     ).json()
@@ -148,7 +156,14 @@ async function seedRest(workspaceId: string): Promise<void> {
           ownerId: ownerActorId(),
           title: 'Signup',
           properties: [
-            { id: 'p1', name: 'Name', type: 'text', config: {}, position: 'a', deletedAt: null },
+            {
+              id: 'p1',
+              name: studiosEn['s4r.tags.01'],
+              type: 'text',
+              config: {},
+              position: 'a',
+              deletedAt: null,
+            },
           ],
         }),
       }),
@@ -250,13 +265,21 @@ async function seedRest(workspaceId: string): Promise<void> {
 
   // Link-held things: calendar feed, page share, course share, invite, plan share.
   fx.feedToken = newFeedToken()
-  store.createFeedToken({ label: 'Phone', token: fx.feedToken })
-  const pageRow = store.createStoredPage({ workspaceId, title: 'Shared', markdown: 'x' })
+  store.createFeedToken({ label: builderEn['template.canvas.phone'], token: fx.feedToken })
+  const pageRow = store.createStoredPage({
+    workspaceId,
+    title: settingsEn['shell.navShort.shared'],
+    markdown: 'x',
+  })
   fx.shareToken = (
     await store.createShareLink({ pageId: pageRow.id, role: 'viewer', createdBy: 'u1' })
   ).token
   const d = getDb()
-  const track = d.insert(store.tracks).values({ title: 'Numbers' }).returning().all()[0]!
+  const track = d
+    .insert(store.tracks)
+    .values({ title: formsEn['l7.forms.rating.shape.numbers'] })
+    .returning()
+    .all()[0]!
   const courseId = d
     .insert(store.courses)
     .values({ trackId: track.id, title: 'Fractions', createdAt: new Date().toISOString() })
@@ -355,8 +378,8 @@ async function seedRest(workspaceId: string): Promise<void> {
       attemptId: 1,
       workspaceId,
       code: fx.examCode,
-      examNameEn: 'Exam',
-      examNameAr: 'Exam',
+      examNameEn: settingsEn['shell.navShort.exam-sim'],
+      examNameAr: settingsEn['shell.navShort.exam-sim'],
       issuerName: 'Issuer',
       points: 9,
       maxPoints: 10,

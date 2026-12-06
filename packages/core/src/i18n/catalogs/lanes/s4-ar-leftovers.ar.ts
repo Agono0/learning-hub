@@ -125,8 +125,7 @@ export const ar: Record<string, string> = {
   's4l.weekly.06':
     'ألصق رد روبوت المحادثة هنا. سيُتحقق منه وفق المخطط نفسه الذي يلتزم به أي مزوّد داخلي…',
   's4l.weekly.pasteLabel': 'الرد الذي وصل إليك',
-  's4l.weekly.validateHint':
-    'يتحقق من الرد ويستخدمه لهذا الأسبوع. لا يتغير شيء إن لم يكن مطابقًا.',
+  's4l.weekly.validateHint': 'يتحقق من الرد ويستخدمه لهذا الأسبوع. لا يتغير شيء إن لم يكن مطابقًا.',
   's4l.weekly.07': 'المراجعات',
   's4l.weekly.08': 'الاحتفاظ الحقيقي',
   's4l.weekly.09': 'دقائق التركيز',
@@ -157,12 +156,15 @@ export const ar: Record<string, string> = {
   's4l.weekly.transportEmpty': 'قُرئ الرد ولم يذكر أي اقتراح.',
   's4l.weekly.transportMissing': 'وصل الرد بدون قائمة اقتراحات، فلم يُضف شيء. الصقه مرة أخرى.',
   's4l.weekly.loading': 'جارٍ تحميل أسبوعك…',
-  's4l.weekly.passed': '{n} صحيحة',
-  's4l.weekly.mature': '{n} مراجعة لبطاقات راسخة · الهدف {target}٪',
+  's4l.weekly.passed':
+    '{n, plural, zero {لا شيء صحيح} one {إجابة واحدة صحيحة} two {إجابتان صحيحتان} few {# إجابات صحيحة} many {# إجابة صحيحة} other {# إجابة صحيحة}}',
+  's4l.weekly.mature':
+    '{n, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}} لبطاقات راسخة · الهدف {target}٪',
   's4l.weekly.streak': 'الأفضل {best} · {freezes} تجميد',
   's4l.weekly.atRisk': ' · في خطر اليوم!',
   's4l.weekly.dayTip': '{date}: {reviews} مراجعة، {correct} صحيحة',
-  's4l.weekly.dueTip': '{date}: {count} بطاقة مستحقة',
+  's4l.weekly.dueTip':
+    '{date}: {count, plural, zero {لا بطاقات مستحقة} one {بطاقة واحدة مستحقة} two {بطاقتان مستحقتان} few {# بطاقات مستحقة} many {# بطاقة مستحقة} other {# بطاقة مستحقة}}',
   's4l.weekly.ai': 'مدرّب بالذكاء الاصطناعي',
   's4l.weekly.manual': 'الوضع اليدوي (قائم على القواعد)',
   's4l.weekly.copyEnvelope': 'انسخ المغلّف',
@@ -183,7 +185,6 @@ export const ar: Record<string, string> = {
   's4l.difficulty.subtitle':
     'فائدة الأساليب عند دنلوسكي وآخرين (2013) مقابل ما فعلته فعلًا: مقيسة حيث أمكن، ومُبلَّغة ذاتيًا حيث لم يمكن، وصريحة في الفرق بينهما.',
   's4l.difficulty.stale': 'نعرض تدقيق زيارتك الأخيرة ريثما يُحدَّث.',
-  's4l.difficulty.errTitle': 'تعذّر تحميل القياسات',
   's4l.difficulty.errBody':
     'تعذّر تحميل التدقيق المقيس. راجع بعض البطاقات ثم أعد التحميل. يحتاج التدقيق إلى قياسات سجل المراجعة للتباعد والتناوب.',
   's4l.difficulty.reading': 'جارٍ قراءة سجل مراجعتك…',
@@ -196,10 +197,9 @@ export const ar: Record<string, string> = {
   's4l.tasks-detail.cancel': 'إلغاء',
   's4l.tasks-detail.projectDeleteTitle': 'حذف هذا المشروع؟',
   's4l.tasks-detail.projectDeleteBody':
-    'سيُزال المشروع وتنتقل مهامه البالغ عددها {n} إلى صندوق الوارد، ويبقى سجل الوقت والتاريخ. لا يمكن التراجع عن ذلك.',
-  's4l.tasks-detail.tagDeleteTitle': 'حذف هذا الوسم؟',
+    'سيُزال المشروع وتنتقل مهامه البالغ عددها {n, plural, zero {صفر مهمة} one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمةً} other {# مهمة}} إلى صندوق الوارد، ويبقى سجل الوقت والتاريخ. لا يمكن التراجع عن ذلك.',
   's4l.tasks-detail.tagDeleteBody':
-    'سيُزال الوسم من مهامه البالغ عددها {n}. لن تُحذف المهام نفسها. لا يمكن التراجع عن ذلك.',
+    'سيُزال الوسم من مهامه البالغ عددها {n, plural, zero {صفر مهمة} one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمةً} other {# مهمة}}. لن تُحذف المهام نفسها. لا يمكن التراجع عن ذلك.',
   's4l.tasks-detail.projectEmptyLead': 'لا مهام في هذا المشروع بعد. أضفها من',
   's4l.tasks-detail.projectEmptyTail': 'باستخدام',
   's4l.tasks-detail.saved': 'تم الحفظ.',

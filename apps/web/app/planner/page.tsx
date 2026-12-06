@@ -49,6 +49,8 @@ import { WorkloadCard } from '@/components/planner/WorkloadCard'
 import { TodayBlocksCard } from '@/components/planner/TodayBlocksCard'
 import { DeadlinesCard } from '@/components/planner/DeadlinesCard'
 import { WeekSuggestionsCard } from '@/components/planner/WeekSuggestionsCard'
+import { PlanExportCard } from '@/components/planner/PlanExportCard'
+import { PlanImportCard } from '@/components/planner/PlanImportCard'
 import { MonthCard } from '@/components/planner/MonthCard'
 import { RebalanceCard } from '@/components/planner/RebalanceCard'
 import { PlanHistoryCard } from '@/components/planner/PlanHistoryCard'
@@ -295,6 +297,22 @@ export default function PlannerPage() {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['study-plan'] }),
   })
 
+  // One planned block out of today's list (spec 08.05): the row carries the button, the route
+  // removes that block and nothing else, and the day is refetched so the counts and the conflict
+  // marks are read again rather than adjusted here.
+  const [deletingBlockId, setDeletingBlockId] = useState<number | null>(null)
+  const deleteBlockMutation = useMutation({
+    onError: (err) => {
+      setDeletingBlockId(null)
+      reportWriteFailure(err, 'failure.what.plannedBlock')
+    },
+    mutationFn: (id: number) => apiSend(`/api/planner/blocks/${id}`, 'DELETE'),
+    onSuccess: () => {
+      setDeletingBlockId(null)
+      void qc.invalidateQueries({ queryKey: ['planner-blocks', todayKey] })
+    },
+  })
+
   const derivedExams = (data?.courses ?? [])
     .filter((c): c is PlannerCourse & { examDate: string } => !!c.examDate)
     .map((c) => ({
@@ -418,6 +436,11 @@ export default function PlannerPage() {
           today={todayKey}
           calendarFailed={busyFailed}
           loading={blocksLoading}
+          deletingId={deletingBlockId}
+          onDelete={(block) => {
+            setDeletingBlockId(block.id)
+            deleteBlockMutation.mutate(block.id)
+          }}
         />
       </section>
 
@@ -489,6 +512,8 @@ export default function PlannerPage() {
           <DeadlinesCard />
 
           <WeekSuggestionsCard />
+          <PlanExportCard />
+          <PlanImportCard />
 
           <MonthCard />
 

@@ -17,7 +17,7 @@ export const ar: Record<string, string> = {
   'ui.kit.cognitive-load.zone-underload-note':
     'المادة تفتقر إلى الاحتكاك الكافي؛ فكّر في رفع صعوبة التدريب.',
   'ui.kit.cognitive-load.zone-overload-note':
-    'سعة الذاكرة العاملة مشبعة؛ فكّر في فاصل استعادة مدته 5 دقائق.',
+    'سعة الذاكرة العاملة مشبعة؛ فكّر في فاصل استعادة مدته {minutes} دقائق.',
   'ui.kit.cognitive-load.germane': 'الحمل المولِّد',
   'ui.kit.cognitive-load.intrinsic': 'الحمل الداخلي',
   'ui.kit.cognitive-load.extraneous': 'الحمل الخارجي',

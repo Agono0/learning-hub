@@ -83,7 +83,7 @@ export function VaultHistoryPanel({
   versions,
   limit,
   canWrite,
-  locale = 'en',
+  locale,
   page = 1,
   formatSavedAt,
   formatSize,

@@ -29,7 +29,6 @@ export const en: Record<string, string> = {
   'exam.reminders.reason.suppress_channel': 'the exam countdown channel is off',
   'exam.reminders.reason.suppress_channel_hours': 'outside the channel hours',
   'exam.reminders.reason.suppress_cap': 'the daily cap was reached',
-  'exam.reminders.failed': "We couldn't save your reminders. Try again.",
 
   // The teacher's board (ARE-216).
   'exam.board.title': 'Exam board',

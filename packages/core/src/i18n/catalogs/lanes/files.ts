@@ -253,6 +253,8 @@ import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
 import { en as en_p4_page_trash } from './p4-page-trash'
+import { en as en_pln_export } from './pln-export'
+import { en as en_pln_import } from './pln-import'
 import { en as en_pln_page } from './pln-page'
 import { en as en_pln_task_templates } from './pln-task-templates'
 import { en as en_pln_workload } from './pln-workload'
@@ -571,6 +573,8 @@ import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
 import { ar as ar_p2_page_building } from './p2-page-building.ar'
 import { ar as ar_p4_page_trash } from './p4-page-trash.ar'
+import { ar as ar_pln_export } from './pln-export.ar'
+import { ar as ar_pln_import } from './pln-import.ar'
 import { ar as ar_pln_page } from './pln-page.ar'
 import { ar as ar_pln_task_templates } from './pln-task-templates.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
@@ -900,6 +904,8 @@ export const LANE_FILES: Record<
   'p1-designer-panels': { en: en_p1_designer_panels, ar: ar_p1_designer_panels },
   'p2-page-building': { en: en_p2_page_building, ar: ar_p2_page_building },
   'p4-page-trash': { en: en_p4_page_trash, ar: ar_p4_page_trash },
+  'pln-export': { en: en_pln_export, ar: ar_pln_export },
+  'pln-import': { en: en_pln_import, ar: ar_pln_import },
   'pln-page': { en: en_pln_page, ar: ar_pln_page },
   'pln-task-templates': { en: en_pln_task_templates, ar: ar_pln_task_templates },
   'pln-workload': { en: en_pln_workload, ar: ar_pln_workload },

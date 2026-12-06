@@ -44,7 +44,7 @@ export function WeaknessRadarPanel({ radar, t }: WeaknessRadarPanelProps) {
               </span>
               <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-(--hub-border)">
                 <div
-                  className="h-full rounded-full bg-rose-400"
+                  className="h-full rounded-full bg-status-success-strong"
                   style={{ width: `${Math.round(s.pKnown * 100)}%` }}
                 />
               </div>

@@ -2734,6 +2734,23 @@ export const PRESETS = {
     },
   },
 
+  /** Blocks nested inside a column and inside a tab (#3842): they must draw, not disappear. */
+  nested: {
+    page: 'nested.html',
+    // The shell loads `nested-bundle.js`; the runner builds it when it is not on disk.
+    bundles: ['nested'],
+    states: [{ label: 'nested', query: '', vars: {} }],
+    widths: [
+      { width: 360, height: 900 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light'],
+    themeMode: 'atelier',
+    settle: 600,
+    readOnly: true,
+    name: 'nested/nested-{state}-{width}-{theme}.png',
+  },
+
   /**
    * `/forms` with a form open: the Embed and Abuse tabs, which are the two panels a forms PR keeps
    * changing and no shot has ever shown.
@@ -2749,6 +2766,15 @@ export const PRESETS = {
    */
   'forms-fixture': {
     page: 'forms-fixture.html',
+    // The shell picks its entry from the query: `forms-bundle.js` in English, `forms-ar-bundle.js`
+    // for `lang=ar`. Both have to exist or the Arabic states shoot a blank page, so the runner
+    // builds whichever is missing before the first shot.
+    bundles: ['forms', 'forms-ar'],
+    // The shell answers every read from a stub and the only click is the Embed chip, which is a tab
+    // and not a write control. A run's probe (`fetches`) shows GET only - workspaces, databases, the
+    // form list, the embed payload, the abuse payload, purge-burst - so this preset makes no claim
+    // about a write and says so rather than declaring an empty `writes` list.
+    readOnly: true,
     states: [
       { label: 'embed', query: 'form=f1&tab=embed', vars: { tab: 'embed' } },
       { label: 'embed-ar', query: 'form=f1&tab=embed&lang=ar', vars: { tab: 'embed' } },

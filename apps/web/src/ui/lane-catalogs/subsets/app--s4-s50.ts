@@ -38,7 +38,7 @@ registerLaneCatalogs({
     "physiology.log.loading": "Loading…",
     "physiology.log.metric.gap": "Retention gap",
     "physiology.log.metric.restedDays": "Rested days",
-    "physiology.log.metric.shortDays": "<6h days",
+    "physiology.log.metric.shortDays": "<{hours}h days",
     "physiology.log.noCutoff": "No cutoff logged yet.",
     "physiology.log.noExercise": "no exercise logged yet",
     "physiology.log.ownRecord": "Kept as your own record. The app does not advise on caffeine.",

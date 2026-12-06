@@ -241,26 +241,6 @@ export const ar: Record<string, string> = {
   'arena.nemesis.emptyCard': '(بطاقة فارغة)',
   'arena.nemesis.footnote':
     'مبني على التقييمات التي تسجلها بنفسك في الساحة. معين تدريبي وليس نتيجة مقيسة.',
-  'arena.coach.reopen': 'كيف تعمل الساحة',
-  'arena.coach.duel.title': 'قائمة مراجعتك في صورة مبارزة',
-  'arena.coach.duel.body':
-    'تعرض الساحة البطاقات المستحقة نفسها التي تعرضها جلسة مراجعتك المعتادة. كل تقييم تعطيه هنا مراجعة حقيقية: تتحدث الجدولة والسلاسل والإتقان كما هو معتاد تمامًا.',
-  'arena.coach.guardian.title': 'الحارس هو قائمتك',
-  'arena.coach.guardian.body':
-    'شريط صحته هو البطاقات المتبقية في هذه الجولة. أنهِ كل البطاقات لتفوز، فالحارس لا ينهي جلستك مبكرًا، وتراجع القائمة كاملة دائمًا.',
-  'arena.coach.crit.title': 'الضربات والضربات الحرجة',
-  'arena.coach.crit.body':
-    'الإجابة الصحيحة تسدد ضربة. والإجابة السريعة الواثقة الصحيحة تحقق ضربة حرجة بنقاط إضافية. النقاط تغذية راجعة فقط: العملات ونقاط الخبرة تأتي دائمًا من استرجاع أمين.',
-  'arena.coach.shield.title': 'الدروع والهجمات المضادة',
-  'arena.coach.shield.body':
-    'إجابتا «مجددًا» و«صعب» تتيحان للحارس الرد بهجوم مضاد. يمتص درعك الضربات الأولى، وتصلحه سلاسل الإجابات الصحيحة. إذا نفدت نقاط حياتك انتهت الجولة بهزيمة، لكن المراجعات تبقى محتسبة.',
-  'arena.coach.boss.title': 'الزعماء وتغيير اليوم',
-  'arena.coach.boss.body':
-    'الجولات التي تبلغ {min} تحديًا فأكثر تواجه زعيمًا يتصاعد عبر ثلاث مراحل مع هبوط نقاط حياته. ويغيّر معدّل يومي القواعد كل يوم، ويعرض شعار البوابة دائمًا التغيير النشط.',
-  'arena.coach.progress': '{step} من {total}',
-  'arena.coach.back': 'السابق',
-  'arena.coach.skip': 'تخطي',
-  'arena.coach.next': 'التالي',
   'arena.export.failed': 'فشل التصدير',
   'arena.export.failedBody': 'حاول مرة أخرى بعد قليل.',
   'arena.export.busy': 'جارٍ التصدير…',
@@ -278,7 +258,6 @@ export const ar: Record<string, string> = {
   'arena.timeline.grade.good': 'جيد',
   'arena.timeline.grade.easy': 'سهل',
   'arena.timeline.unknown': 'غير معروف',
-  'arena.timeline.confidentMiss': 'ثقة زائفة',
   'arena.timeline.attempt': 'الجولة {run}، المحاولة {attempt}: {grade} خلال {seconds} ثانية',
   'arena.timeline.attemptMiss':
     'الجولة {run}، المحاولة {attempt}: {grade} خلال {seconds} ثانية (ثقة زائفة)',

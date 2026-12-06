@@ -12,8 +12,10 @@ export const en: Record<string, string> = {
   'l7d.resurface.kept': 'Kept',
   'l7d.resurface.discarded': 'Discarded, undo available',
   'l7d.resurface.suggestLabel': 'Suggested by simple rules, not by AI',
-  'l7d.resurface.suggestCount': '{n} suggested',
+    'l7d.resurface.suggestCount':
+    '{n, plural, zero {none suggested} one {# suggested} two {# suggested} few {# suggested} many {# suggested} other {# suggested}}',
   'l7d.resurface.itemLineUnmeasured':
     '{left} left today, counts as seen after {seconds}s on screen',
-  'l7d.resurface.clozeCount': '{n} cards made, {m} dropped because the answer was not in the text',
+    'l7d.resurface.clozeCount':
+    '{n, plural, zero {no cards made} one {# card made} two {# cards made} few {# cards made} many {# cards made} other {# cards made}}, {m, plural, zero {none dropped} one {# dropped} two {# dropped} few {# dropped} many {# dropped} other {# dropped}} because the answer was not in the text',
 }

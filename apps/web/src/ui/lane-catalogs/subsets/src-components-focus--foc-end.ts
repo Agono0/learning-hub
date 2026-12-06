@@ -10,7 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "foc-end": {
-    "focEnd.offer.line": "{n} of the planned minutes are left.",
+    "focEnd.offer.line": "{n, plural, zero {no} one {#} two {#} few {#} many {#} other {#}} of the planned minutes are left.",
     "focEnd.offer.no": "No",
     "focEnd.offer.start": "Start the remaining {n} min",
   },

@@ -182,17 +182,19 @@ describe('the automation meter reads the engine, not the meter table (#2890)', (
   it('usage-readings reports the engine count for the automation key', async () => {
     const readings = await import('@/server/usage-readings')
     const db = await import('@learning-hub/db')
-    seedRuns('local', 2)
     const now = new Date().toISOString()
     const quota = db.workspaceRunQuota('local', Date.parse(now))
+    // Count before seeding, so the assertion is a delta and does not rest on what the /api/usage
+    // case above left in this same default workspace.
+    const before = db.automationsRepo.countRunsSince('local', Date.parse(quota.periodStart))
+    seedRuns('local', 2)
     const engine = db.automationsRepo.countRunsSince('local', Date.parse(quota.periodStart))
     // The meter table holds no row for this key; the only count that exists is the run rows.
     // `readMeter` answers null, not undefined, when the window has no row.
     expect(
       db.readMeter({ limitKey: 'automation_runs_monthly', windowStart: quota.periodStart }),
     ).toBeNull()
-    // Three runs from the /api/usage case above and two here, in the same default workspace.
-    expect(engine).toBe(5)
+    expect(engine).toBe(before + 2)
     expect(readings.currentUsageByLimit('UTC', now).automation_runs_monthly).toBe(engine)
   })
 

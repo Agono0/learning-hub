@@ -1726,7 +1726,6 @@ export {
   touchSyncDevice,
   listSyncDevices,
   recordDeletionTombstone,
-  recordTombstone,
   listTombstones,
   deleteTombstone,
   type SyncProviderKind,

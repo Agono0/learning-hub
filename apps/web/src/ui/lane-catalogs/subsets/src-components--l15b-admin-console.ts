@@ -75,7 +75,7 @@ registerLaneCatalogs({
     "admin.sessions.endGo": "End sessions for {name}",
     "admin.sessions.endNotAllowed": "Only an owner or an admin can end a member's sessions.",
     "admin.sessions.endReason": "Reason (sent to the member)",
-    "admin.sessions.ended": "{count} sessions ended for {name}.",
+    "admin.sessions.ended": "{count, plural, zero {no sessions} one {# session} two {# sessions} few {# sessions} many {# sessions} other {# sessions}} ended for {name}.",
     "admin.sessions.lastActive": "Last active",
     "admin.sessions.none": "No active sessions",
     "admin.sessions.refused": "The session counts could not be read for this workspace.",

@@ -9,6 +9,7 @@
  */
 // React in scope for the classic JSX runtime vitest uses.
 import React, { useState } from 'react'
+import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { Download, Search, Trash2 } from 'lucide-react'
 import { formatDate, formatTime } from '@learning-hub/core/i18n/index'
@@ -75,7 +76,18 @@ export default function DeletionLogPage() {
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <PageHeader title={t('deletions.title')} subtitle={t('deletions.subtitle')} />
+      <PageHeader
+        title={t('deletions.title')}
+        subtitle={t('deletions.subtitle')}
+        actions={
+          // Account deletion is a different screen from this log: the log lists items a person
+          // deleted, and this is the request that removes the account itself. It had no door
+          // anywhere in the app, so the settings reachability gate failed on it.
+          <Link href="/settings/account-deletion" className="text-ac-text text-sm underline">
+            {t('deletion.title')}
+          </Link>
+        }
+      />
       <p className="text-xs text-tertiary">{t('deletions.retention')}</p>
 
       <Panel className="space-y-4">

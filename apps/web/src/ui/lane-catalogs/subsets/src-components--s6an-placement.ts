@@ -15,7 +15,7 @@ registerLaneCatalogs({
     "placementCheck.link": "Not sure where to start? Take the short placement check.",
     "placementCheck.link.done": "Your placement: {unit}. See it or take the check again.",
     "placementCheck.loadFailed": "The placement check could not be loaded.",
-    "placementCheck.meta": "{count} questions, about {minutes} minutes",
+    "placementCheck.meta": "{count, plural, zero {no questions} one {# question} two {# questions} few {# questions} many {# questions} other {# questions}}, about {minutes, plural, zero {# minutes} one {# minute} two {# minutes} few {# minutes} many {# minutes} other {# minutes}}",
     "placementCheck.multiHint": "Choose every answer that applies.",
     "placementCheck.notOpen": "This course is not open yet, so there is nothing to place you in.",
     "placementCheck.plan.note": "Your plan starts at {unit}, where your placement check put you. Earlier units come after it, and every lesson stays open.",

@@ -27,7 +27,7 @@ export const ar: Record<string, string> = {
   'fbStudio.analyzer.intro':
     'الصق عبارات التغذية الراجعة (عبارة في كل سطر). يصنّف المصنّف الشفاف كل عبارة في مستوى من مستويات هاتي وتيمبرلي، وينبّه إلى مخاطر تركيز الانتباه على الذات في نظرية FIT، ويدقق المجموعة وفق إرشادات شوت للتغذية الراجعة التكوينية.',
   'fbStudio.analyzer.statements': 'عبارات التغذية الراجعة',
-  'fbStudio.analyzer.placeholder': 'مثال: أنت ذكي جدا، أحسنت!\nراجع الوحدات في الخطوة 2.',
+  'fbStudio.analyzer.placeholder': 'مثال: أنت ذكي جدا، أحسنت!\nراجع الوحدات في الخطوة التالية.',
   'fbStudio.analyzer.analyze': 'حلّل التغذية الراجعة',
   'fbStudio.analyzer.perStatement': 'التصنيف لكل عبارة',
   'fbStudio.analyzer.confidence': 'الثقة {percent}%',
@@ -80,16 +80,18 @@ export const ar: Record<string, string> = {
   'iiStudio.builder.contrastWarning':
     'التباين الذهني يضاعف فاعلية الأسلوب: سمِّ العقبة التي تُفشل هذه العادة عادة، وخطط للرد المشروط عليها (أويتنغن وغولفيتزر 2010).',
   'iiStudio.projection.intro':
-    'حاكِ سجل التزام وأسقط آلية العادة على منحنى لالي وزملائه (2009). يبلغ الالتزام التام نحو 95% عند الوسيط البالغ 66 يوما؛ والأيام الفائتة تفوّت مكسبها لكنها لا تعيد التقدم إلى الصفر.',
+    'حاكِ سجل التزام وأسقط آلية العادة على منحنى لالي وزملائه (2009). يبلغ الالتزام التام نحو {plateauPct}% عند الوسيط البالغ {medianDays} يوما؛ والأيام الفائتة تفوّت مكسبها لكنها لا تعيد التقدم إلى الصفر.',
   'iiStudio.projection.days': 'أيام الممارسة حتى الآن',
   'iiStudio.projection.adherencePct': 'الالتزام (%)',
   'iiStudio.projection.complexity': 'تعقيد السلوك (1 = بسيط)',
   'iiStudio.projection.project': 'إسقاط الآلية',
   'iiStudio.projection.current': 'الآلية الحالية',
   'iiStudio.projection.daysTo': 'أيام للوصول إلى نحو 95%',
-  'iiStudio.projection.referenceMedian': 'الوسيط المرجعي: {days} يوما (لالي 2009)',
+  'iiStudio.projection.referenceMedian':
+    'الوسيط المرجعي: {days, plural, zero {صفر يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}} (لالي 2009)',
   'iiStudio.projection.adherence': 'الالتزام',
-  'iiStudio.projection.streak': 'السلسلة الحالية: {days} يوما',
+  'iiStudio.projection.streak':
+    'السلسلة الحالية: {days, plural, zero {صفر يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   'iiStudio.deck.planAnatomy': 'بطاقات بنية الخطة',
   'iiStudio.deck.obstacleDrills': 'تدريبات العقبات (MCII)',
   'iiStudio.deck.title': 'مجموعة جسر FSRS-6',

@@ -64,9 +64,6 @@ export const ar: Record<string, string> = {
   'exam.content.templates.meta': '{sections} أقسام، {minutes} دقيقة',
   'exam.content.drill.weakest': 'تدرّب على أضعف قسم',
   'exam.content.drill.weakestNamed': 'تدرّب على أضعف قسم: {name}',
-  'exam.content.drill.hubTitle': 'تدرّب على ما أخطأت فيه',
-  'exam.content.drill.hubBody': 'بنقرة واحدة يبدأ تمرين موقوت على أضعف قسم في آخر جلسة لك.',
-  'exam.content.drill.none': 'لا توجد جلسة للتدرّب منها بعد.',
   'exam.content.resume.rule':
     'إذا حفظ هذا الجهاز والخادم إجابتين مختلفتين، تفوز الإجابة التي عُدّلت أكثر. وعند التعادل تفوز الأحدث حفظًا، ثم نسخة الخادم.',
   'exam.content.resume.recovered':

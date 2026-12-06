@@ -19,6 +19,7 @@ import {
 } from '@learning-hub/core/blocks/table-edit'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
+import { Scroller } from '@/ui/Scroller'
 import type { BlockRenderProps } from '../contract'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../pages-lane-catalogs'
@@ -63,7 +64,7 @@ export function TableEditor({ dir, source, setSource }: BlockRenderProps) {
   }
   return (
     <div dir={dir} className="my-2" onMouseDown={(e) => e.stopPropagation()}>
-      <div className="overflow-x-auto">
+      <Scroller>
         <table className="w-full border-collapse text-sm">
           <tbody>
             {cells.map((row, r) => (
@@ -105,7 +106,7 @@ export function TableEditor({ dir, source, setSource }: BlockRenderProps) {
             ))}
           </tbody>
         </table>
-      </div>
+      </Scroller>
       <div
         role="toolbar"
         aria-label={t('editor.render.table.cell', {

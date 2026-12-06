@@ -58,11 +58,9 @@ export const ar: Record<string, string> = {
   'syncQueue.copyCode': 'انسخ الرمز',
   'syncQueue.copied': 'تم النسخ',
   'syncQueue.copyFailed': 'تعذّر النسخ. حدّد الرمز وانسخه يدويًا',
-  'syncQueue.codeLabel': 'رمز الخطأ',
   'syncQueue.stuck':
     '{count, plural, zero {لا شيء ينتظر أكثر من يوم} one {تغيير واحد ينتظر أكثر من يوم} two {تغييران ينتظران أكثر من يوم} few {# تغييرات تنتظر أكثر من يوم} many {# تغييرًا ينتظر أكثر من يوم} other {# تغيير ينتظر أكثر من يوم}}',
   'syncQueue.stuckHint': 'الأقدم أولًا في القائمة.',
   'syncQueue.actionFor': 'إجراء هذا التغيير: {action}',
   'syncQueue.oneRowOnly': 'المحاولة ترسل هذا التغيير وحده، ويبقى الباقي في مكانه.',
-  'syncQueue.size': '{size}',
 }

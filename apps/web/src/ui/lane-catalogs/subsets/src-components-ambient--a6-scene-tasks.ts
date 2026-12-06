@@ -17,7 +17,7 @@ registerLaneCatalogs({
     "ambient.tasks.complete": "Mark {title} done",
     "ambient.tasks.empty": "No open tasks. Add the one thing you are here to finish.",
     "ambient.tasks.error": "Could not load your tasks. Your scene is unchanged.",
-    "ambient.tasks.hidden": "{count} more waiting",
+    "ambient.tasks.hidden": "{count, plural, zero {nothing more waiting} one {# more waiting} two {# more waiting} few {# more waiting} many {# more waiting} other {# more waiting}}",
     "ambient.tasks.progress": "{done} done, {open} open",
     "ambient.tasks.retry": "Try again",
     "ambient.tasks.setCurrent": "Work on {title}",

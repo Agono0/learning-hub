@@ -21,7 +21,7 @@ registerLaneCatalogs({
     "l7.study.decks.none": "You have no decks yet, so this session can only search every card.",
     "l7.study.decks.retry": "Try again",
     "l7.study.due": "Due",
-    "l7.study.empty.body": "Pick filters and preview the cards. Nothing starts until you press Start.",
+    "l7.study.empty.body": "Pick filters and preview the cards; the session starts from the preview.",
     "l7.study.empty.title": "Choose what to study",
     "l7.study.headline": "{selected} picked from {matched} that match, out of {scanned} scanned. Taken {time} UTC.",
     "l7.study.howToRead": "How to read this",

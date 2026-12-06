@@ -20,7 +20,6 @@ export const ar: Record<string, string> = {
   'studysync.status.tooLarge': 'هذه الخطة أكبر من أن تُحفظ على الخادم. تبقى على هذا الجهاز.',
   'studysync.status.conflictLoop':
     'جهاز آخر يواصل تعديل هذه الخطة، فتعذّر حفظها. حاول مرة أخرى بعد قليل.',
-  'studysync.saveNow': 'احفظ الآن',
 
   'chunks.title': 'مقاطع القراءة',
   'chunks.subtitle': 'اقرأ مستندًا طويلًا على شكل أجزاء يمكنك إنهاؤها',
@@ -33,11 +32,13 @@ export const ar: Record<string, string> = {
   'chunks.empty.title': 'لا أجزاء بعد',
   'chunks.empty.body': 'حدّد عدد الصفحات ثم قسّم المستند. سيتتبع كل جزء تقدّمه وملخصه وتظليلاته.',
   'chunks.progress.heading': 'التقدّم',
-  'chunks.progress.line': 'اكتمل {done} من {total} أجزاء، وقُرئ {percent}% من الصفحات',
+    'chunks.progress.line':
+    'اكتمل {done} من {total, plural, zero {لا أجزاء} one {جزء واحد} two {جزأين} few {# أجزاء} many {# جزءًا} other {# جزء}}، وقُرئ {percent}% من الصفحات',
   'chunks.progress.next': 'الجزء التالي للقراءة هو {name} (الصفحات {start} إلى {end}).',
   'chunks.progress.first': 'الجزء الأول',
   'chunks.progress.planText': 'الخطة كنص',
-  'chunks.progress.files': '{count} ملفات: {names}',
+    'chunks.progress.files':
+    '{count, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفًا} other {# ملف}}: {names}',
   'chunks.part.pages': 'الصفحات {start} إلى {end}',
   'chunks.part.due': 'موعده {day}',
   'chunks.part.late': 'متأخر',
@@ -47,7 +48,8 @@ export const ar: Record<string, string> = {
   'chunks.part.noSummary': 'لا ملخص بعد.',
   'chunks.part.highlights':
     '{count, plural, zero {لا تظليلات} one {تظليل واحد} two {تظليلان} few {# تظليلات} many {# تظليلًا} other {# تظليل}}، اسم التصدير {file}',
-  'chunks.highlights.heading': 'التظليلات ({count})',
+    'chunks.highlights.heading':
+    'التظليلات ({count, plural, zero {لا شيء} one {تظليل واحد} two {تظليلان} few {# تظليلات} many {# تظليلًا} other {# تظليل}})',
   'chunks.highlights.page': 'الصفحة',
   'chunks.highlights.passage': 'المقطع',
   'chunks.highlights.passagePlaceholder': 'ما تريد الاحتفاظ به',
@@ -77,18 +79,15 @@ export const ar: Record<string, string> = {
   'resurface.undo.restored': 'تمت الاستعادة.',
   'resurface.undo.expired': 'انتهت مهلة التراجع، ويبقى المقتطف مستبعدًا.',
   'resurface.empty.body': 'أضف مقتطفًا، أو عُد غدًا: يظهر كل عنصر مرة واحدة في اليوم على الأكثر.',
-  'resurface.queue.line':
-    '{count, plural, zero {قائمة اليوم: لا عناصر} one {قائمة اليوم: عنصر واحد} two {قائمة اليوم: عنصران} few {قائمة اليوم: # عناصر} many {قائمة اليوم: # عنصرًا} other {قائمة اليوم: # عنصر}}',
-  'resurface.empty.source': 'تُبنى القائمة مرة كل يوم من المقتطفات التي احتفظت بها أثناء القراءة.',
   'resurface.item.heading': 'عنصر اليوم: {why}',
   'resurface.item.line':
     'تبقّى {left} اليوم، القوة {strength}، يُحسب كمرئي بعد {seconds} ثوانٍ على الشاشة',
-  'resurface.item.line.unseen': 'تبقّى {left} اليوم، يُحسب كمرئي بعد {seconds} ثوانٍ على الشاشة',
   'resurface.keep': 'احتفظ',
   'resurface.discard': 'استبعد',
   'resurface.suggest.label': '{label}: {count}',
   'resurface.suggest.keep': 'احتفظ: {text}',
-  'resurface.suggest.ticked': '{count} محدّد',
+    'resurface.suggest.ticked':
+    '{count, plural, zero {لم يحدد شيء} one {عنصر واحد محدد} two {عنصران محددان} few {# عناصر محددة} many {# عنصرًا محددًا} other {# عنصر محدد}}',
   'resurface.suggest.none': 'حدّد واحدا لحفظه',
   'resurface.suggest.save': 'احفظ المحدّد',
   'resurface.suggest.nothing': 'لم تحدّد شيئًا، فلم يُحفظ شيء.',

@@ -64,6 +64,7 @@ registerLaneCatalogs({
     "diagnostics.duplicates.liveIndex": "enforced here by {index}",
     "diagnostics.duplicates.reachedLimit": "A read hit its row cap, so a count on this screen is a floor, not a total.",
     "diagnostics.duplicates.recheck": "Check again",
+    "diagnostics.duplicates.retry": "Run the check again",
     "diagnostics.duplicates.severity.s2": "claim problem",
     "diagnostics.duplicates.severity.ticket": "to fix",
     "diagnostics.duplicates.state.clean": "nothing repeated",

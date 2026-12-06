@@ -13,6 +13,13 @@ import {
 } from '../src/components/diagnostic-copy-keys'
 import { A11Y_RULES } from '@learning-hub/core/quality-suites'
 import { budgetAction, budgetState, isOutage } from '@learning-hub/core/reliability'
+import { SIZE_FAMILIES, type SizeFamily } from '@learning-hub/core/diagnostics/size'
+import { en as capacityEn } from '@learning-hub/core/i18n/catalogs/lanes/w2-diagnostics-space'
+import { ar as capacityAr } from '@learning-hub/core/i18n/catalogs/lanes/w2-diagnostics-space.ar'
+
+const CAPACITY_FAMILY_KEYS = Object.fromEntries(
+  SIZE_FAMILIES.map((family) => [family, `diagnostics.space.family.${family}`]),
+) as Record<SizeFamily, `diagnostics.space.family.${SizeFamily}`>
 
 const maps = [
   BUDGET_ACTION_KEYS,
@@ -55,6 +62,29 @@ describe('known translation ids', () => {
       }
     })
   }
+
+  it('maps every capacity family to an existing English and Arabic key', () => {
+    for (const [locale, catalog] of [
+      ['en', capacityEn],
+      ['ar', capacityAr],
+    ] as const) {
+      const { t } = createAppTranslator(locale, 'auto')
+      for (const family of SIZE_FAMILIES) {
+        const key = CAPACITY_FAMILY_KEYS[family]
+        const value = tKnown(t, CAPACITY_FAMILY_KEYS, family, 'diagnostics.space.family.rest')
+        expect(value).toBe(catalog[key])
+        expect(value).toBe(t(key))
+        expect(value).not.toBe(key)
+        expect(value.length).toBeGreaterThan(0)
+        if (locale === 'ar') expect(value).toMatch(/[\u0600-\u06ff]/)
+      }
+      for (const id of ['future-family', '__proto__', 'constructor', 'toString', '']) {
+        expect(tKnown(t, CAPACITY_FAMILY_KEYS, id, 'diagnostics.space.family.rest')).toBe(
+          t('diagnostics.space.family.rest'),
+        )
+      }
+    }
+  })
 
   it('maps each budget action produced by core', () => {
     for (const failed of [0, 60, 100, 200]) {

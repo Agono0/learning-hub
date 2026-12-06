@@ -29,6 +29,12 @@ const files = list
   .filter(
     (f) => !f.startsWith('node_modules/') && !/(^|\/)\.next\//.test(f) && !/(^|\/)dist\//.test(f),
   )
+  // scripts/fixtures/ holds inputs that exist in order to fail. partition-tsc/syntax.ts is 24 bytes
+  // of `export const broken = {` so project-partition-tsc.test.mjs can prove the typecheck reports
+  // `syntax-aborted` instead of a clean partition; a fixture esbuild can build tests nothing. #4520
+  // added it and this gate went red on the file it was written to break, so the sweep starts
+  // outside the fixtures.
+  .filter((f) => !f.startsWith('scripts/fixtures/'))
 
 const loaderFor = (f) =>
   f.endsWith('.tsx') ? 'tsx' : f.endsWith('.mts') ? 'ts' : f.endsWith('.cts') ? 'ts' : 'ts'

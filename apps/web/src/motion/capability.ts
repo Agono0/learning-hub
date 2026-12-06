@@ -21,12 +21,6 @@
  */
 
 import { useEffect, useState } from 'react'
-import {
-  degradeOnMiss,
-  sessionReset,
-  type MotionLevel,
-} from '@learning-hub/core/motion/degradation'
-import { reducedMotionActive } from '@learning-hub/core/motion/reduced-motion'
 
 export type MotionTier = 'off' | 'low' | 'std' | 'high'
 
@@ -51,32 +45,31 @@ export const SERVER_CAPABILITY: MotionCapability = {
 }
 
 /**
- * Reduced motion is on, either from the OS or from the app's e-ink theme. The answer is the core
- * rule (`reducedMotionActive`): this function only reads the browser and passes the facts in. The
- * e-ink theme is the in-app setting, so it can only make the result stricter.
+ * Reduced motion is on, either from the OS or from the app's e-ink theme.
+ *
+ * The motion law takes the preference as an input rather than reading it, so this is the one place
+ * that reads it: the system preference wins, and the e-ink theme is the in-app setting, so it can
+ * only make the result stricter, never switch motion back on over a system request.
  */
 export function prefersStillness(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) return true
-  return reducedMotionActive({
-    system: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-    app: document.documentElement.classList.contains('theme-e-ink') ? true : null,
-  })
+  const system = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const eInk = document.documentElement.classList.contains('theme-e-ink')
+  return system || eInk
 }
 
 /**
- * The core degradation level a device starts at. A constrained device begins one step down the
- * core order (fewer layers) rather than at full motion; reduced motion is a still frame.
+ * The tier a device gets. Reduced motion is a still frame (`off`); a constrained device starts a
+ * step down at `low` rather than at full motion; `std`/`high` split on pointer and viewport.
  */
-export function startingLevel(input: { reduced: boolean; constrained: boolean }): MotionLevel {
-  if (input.reduced) return 'still'
-  return degradeOnMiss(sessionReset(), input.constrained).level
-}
-
-/** The app's tier for a core degradation level; `std`/`high` split on pointer and viewport. */
-export function tierForLevel(level: MotionLevel, richDevice: boolean): MotionTier {
-  if (level === 'still') return 'off'
-  if (level !== 'full') return 'low'
-  return richDevice ? 'high' : 'std'
+export function tierFor(device: {
+  reduced: boolean
+  constrained: boolean
+  richDevice: boolean
+}): MotionTier {
+  if (device.reduced) return 'off'
+  if (device.constrained) return 'low'
+  return device.richDevice ? 'high' : 'std'
 }
 
 /** Read the current capability. Browser only; returns {@link SERVER_CAPABILITY} elsewhere. */
@@ -100,7 +93,7 @@ export function readMotionCapability(): MotionCapability {
     // A phone in one hand: a coarse pointer on a small viewport is the shape that cannot
     // afford stagger chains or story effects.
     (coarse && narrow)
-  const tier = tierForLevel(startingLevel({ reduced, constrained }), !coarse && wide)
+  const tier = tierFor({ reduced, constrained, richDevice: !coarse && wide })
   return { tier, reduced, coarse, saveData, cores }
 }
 

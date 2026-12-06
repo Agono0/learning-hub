@@ -27,17 +27,12 @@ export const ar: Record<string, string> = {
   'review.status.all': 'الكل',
   'review.status.count':
     '{count, plural, zero {لا تعليقات} one {تعليق واحد} two {تعليقان} few {# تعليقات} many {# تعليقًا} other {# تعليق}}',
-  'review.pins.count':
-    '{count, plural, zero {لا دبابيس} one {دبوس واحد} two {دبوسان} few {# دبابيس} many {# دبوسًا} other {# دبوس}}',
   'review.pins.empty': 'لا تعليقات بعد.',
   'review.list.title': 'التعليقات',
-  'review.list.note': 'ملاحظة',
-  'review.list.notePlaceholder': 'اكتب ملاحظة',
   'review.list.status': 'الحالة',
   'review.summary.title': 'ملخّص',
   'review.summary.download': 'نزّل الملخّص',
   'review.summary.filtered': 'يغطّي هذا الملف: {statuses}.',
-  'review.summary.empty': 'لا شيء لتلخيصه بعد.',
   'review.compare.title': 'قارن النسخ',
   'review.compare.save': 'احفظ هذه النسخة',
   'review.compare.saved': 'حُفظت النسخة.',
@@ -53,7 +48,6 @@ export const ar: Record<string, string> = {
   'review.due.tomorrow': 'مستحق غدًا',
   'review.due.inDays':
     '{count, plural, zero {مستحق اليوم} one {مستحق بعد يوم واحد} two {مستحق بعد يومين} few {مستحق بعد # أيام} many {مستحق بعد # يومًا} other {مستحق بعد # يوم}}',
-  'review.due.optIn': 'ذكّرني',
   'review.due.done': 'تم',
   'review.due.quiet': 'تنتظر التذكيرات انتهاء ساعات الهدوء.',
   'review.due.outstanding':

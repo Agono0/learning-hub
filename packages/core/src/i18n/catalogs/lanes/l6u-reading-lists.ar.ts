@@ -27,7 +27,8 @@ export const ar: Record<string, string> = {
   'l6u.lists.delete': 'حذف القائمة',
   'l6u.lists.pages': '{read} من {total} صفحة',
   'l6u.lists.missingDoc': 'مستند لم يعد على الرف',
-  'l6u.lists.missingCount': '{count} مستندات في هذه القائمة لم تعد على الرف.',
+  'l6u.lists.missingCount':
+    '{count, plural, zero {لا مستندات} one {مستند واحد} two {مستندان} few {# مستندات} many {# مستندًا} other {# مستند}} في هذه القائمة لم تعد على الرف.',
   'l6u.lists.itemNote': 'سطرك عنه',
   'l6u.lists.up': 'تحريك لأعلى',
   'l6u.lists.down': 'تحريك لأسفل',
@@ -42,7 +43,8 @@ export const ar: Record<string, string> = {
   'l6u.next.pin': 'ثبّت',
   'l6u.next.unpin': 'ألغِ التثبيت',
   'l6u.next.skip': 'تخطَّ',
-  'l6u.next.skippedCount': '{count} متخطّاة. التخطي لا يمسّ القائمة.',
+  'l6u.next.skippedCount':
+    '{count, plural, zero {لا مستندات متخطّاة} one {مستند واحد متخطّى} two {مستندان متخطّيان} few {# مستندات متخطّاة} many {# مستندًا متخطّى} other {# مستند متخطّى}}. التخطي لا يمسّ القائمة.',
   'l6u.next.restore': 'أعد المتخطّاة',
   'l6u.views.title': 'العروض',
   'l6u.views.intro': 'العرض مرشّح محفوظ وترتيب.',
@@ -67,7 +69,8 @@ export const ar: Record<string, string> = {
   'l6u.export.plain': 'نص عادي',
   'l6u.export.includeNotes': 'ضمّن أسطرك',
   'l6u.export.includeNotesHint': 'أغلقه لتصدير العناوين فقط.',
-  'l6u.export.preview': '{count} مستندات، تُحفظ باسم {filename}',
+  'l6u.export.preview':
+    '{count, plural, zero {لا مستندات} one {مستند واحد} two {مستندان} few {# مستندات} many {# مستندًا} other {# مستند}}، تُحفظ باسم {filename}',
   'l6u.export.confirm': 'هذا ينسخ القائمة وينزّل الملف.',
   'l6u.export.confirmAction': 'نعم، صدّرها',
   'l6u.export.cancel': 'إلغاء',
@@ -75,15 +78,6 @@ export const ar: Record<string, string> = {
   'l6u.export.done': 'نُسخت ونُزّلت.',
 
   // The whole device state as a file (slice S15, READ-5).
-  'l6u.state.title': 'قوائمك وألسنتك في ملف',
-  'l6u.state.intro':
-    'يحمل الملف كل قائمة بترتيبها وأيام استحقاقها وعروضها المحفوظة وتثبيتها وتجاوزاتها، مع الألسنة والأزواج المفتوحة.',
-  'l6u.state.download': 'نزّل الملف',
-  'l6u.state.import': 'اختر ملفًا',
   'l6u.state.ready':
     'جاهز للاستيراد (القوائم: {lists}، العروض: {views}، الألسنة: {tabs}). هذا يستبدل ما على هذا الجهاز.',
-  'l6u.state.confirmAction': 'استبدل',
-  'l6u.state.cancel': 'إلغاء',
-  'l6u.state.failed': 'هذا الملف ليس ملف حالة قراءة. لم يتغيّر شيء.',
-  'l6u.state.done': 'تم الاستيراد.',
 }

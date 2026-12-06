@@ -605,8 +605,6 @@ export const en: Record<string, string> = {
   's4r.tags.06': 'No tasks carry this tag yet — add',
   's4r.tags.07': 'in the Tasks add-bar.',
   's4r.tags.08': 'Delete the tag "{name}"?',
-  's4r.tags.09':
-    'Tasks keep their work; the tag and the links from tasks to it are removed, and this cannot be undone.',
   's4r.tags.10': 'Delete tag',
   's4r.tags.11': 'Keep it',
   's4r.projects.01': 'Title',
@@ -656,7 +654,6 @@ export const en: Record<string, string> = {
   's4n.workload.optimal': 'Optimal Load (<{n})',
   's4n.workload.over': 'Over Capacity Spike (>{n})',
   's4n.workload.target': 'Target Cap: {n} / day',
-  's4n.workload.deckOpt': '{name} ({n})',
   's4n.tasks.tasksN': 'Tasks ({n})',
   's4n.weekly.validate': 'Validate & use',
   's4n.weekly.validating': 'Validating…',
@@ -685,9 +682,6 @@ export const en: Record<string, string> = {
   's4n.dyn.load': 'Cognitive Load: {n}/10',
   's4n.dyn.cycle': 'Mediation cycle complete. Evaluated {n} prompt(s).',
   's4n.dyn.adlL': 'ADL: {n}%',
-  's4n.dyn.pdlL': 'PDL: {n}%',
-  's4n.dyn.overload': 'Overload: ~{n}%',
-  's4n.dyn.zpdActive': '⚡ Active ZPD Bandwidth (+{n}%)',
   's4n.dyn.autonomy': 'Autonomy Score: {n, number, 0}%',
   's4n.dyn.near': 'Near Transfer (Surface Change)',
   's4n.dyn.medium': 'Medium Transfer (Context Shift)',
@@ -776,7 +770,6 @@ export const en: Record<string, string> = {
   's4q.dd.ssrs': 'SS: {ss} | RS: {rs}%',
   's4q.cc.deep': 'Discriminated Deep Invariants ({n})',
   's4q.cc.distract': 'Superficial Distractors Flagged ({n})',
-  's4q.cf.coverage': '{h}/6 Hats · {l}/4 Lenses',
   's4q.gm.title': 'Generation Effect Matrix: {c}',
   's4q.eq.triads': '{n} Triads',
   's4q.eq.predictions': '{n} Predictions',
@@ -1084,21 +1077,15 @@ export const en: Record<string, string> = {
   's4m.categorization.authors': 'Rosch (1975) · Rosch & Mervis (1975) · Nosofsky (1986)',
   's4m.categorization.intro':
     'Categories have internal structure: a robin is a better bird than a penguin, an unseen center can be abstracted from distorted patterns, and stored exceptions can outpredict a category average (Rosch 1975; Posner & Keele 1970; Medin & Schaffer 1978). Study the exemplars, rate typicality, classify old and never-seen items — the engine then fits both formal representations to YOUR responses.',
-  's4m.categorization.nothingSubmitted':
-    'Nothing submitted yet — rate at least three items in Phase 2 and classify a few in Phase 3, then run the evaluation.',
-  's4m.categorization.evalFailed':
-    'Evaluation failed — the local engine fallback also errored. Check the console and try again.',
-  's4m.categorization.phasesLabel': 'Categorization studio phases',
-  's4m.categorization.phase.study': '1 · Study',
-  's4m.categorization.phase.rate': '2 · Rate Typicality',
-  's4m.categorization.phase.classify': '3 · Classify',
-  's4m.categorization.phase.insight': '4 · Insight & Deck',
+  's4m.categorization.phase.study': '{phase} · Study',
+  's4m.categorization.phase.rate': '{phase} · Rate Typicality',
+  's4m.categorization.phase.classify': '{phase} · Classify',
+  's4m.categorization.phase.insight': '{phase} · Insight & Deck',
   's4m.categorization.exemplarStudy': 'Exemplar Study: {title}',
   's4m.categorization.roschNorm': 'Rosch norm {value}',
-  's4m.categorization.rate.title': 'Typicality Ratings (Rosch 1975 scale)',
   's4m.categorization.rate.count': '{count, plural, one {# rated} other {# rated}}',
   's4m.categorization.rate.help':
-    'Rate how good an example of its category each item is: 1 = very good example, 7 = very poor example (Rosch 1975). Rate at least 3 items — the engine correlates your gradient with the norms and with family-resemblance predictions.',
+    'Rate how good an example of its category each item is: 1 = very good example, 7 = very poor example (Rosch 1975). Rate at least {min, plural, one {# item} other {# items}} — the engine correlates your gradient with the norms and with family-resemblance predictions.',
   's4m.categorization.neverStudied': ' · never studied',
   's4m.categorization.rateAria': 'Rate {label}',
   's4m.categorization.rating.1': 'very good',
@@ -1109,23 +1096,14 @@ export const en: Record<string, string> = {
   's4m.categorization.rating.6': 'very poor',
   's4m.categorization.rating.7': 'borderline',
   's4m.categorization.nextClassify': 'Next: Classify Items',
-  's4m.categorization.classify.title': 'Classification Trials (old + transfer)',
   's4m.categorization.classify.count': '{count, plural, one {# classified} other {# classified}}',
   's4m.categorization.classify.help':
     'Assign each item to a category. Old items were studied; transfer items are NEW — your accuracy on them is the generalization metric (Posner & Keele 1970). Response patterns are fitted against both formal models, so respond as you truly believe, not by pattern-matching to "correct" answers.',
   's4m.categorization.transferItem': 'TRANSFER — never studied',
   's4m.categorization.oldItem': 'old item',
   's4m.categorization.classifyAria': 'Classify {label}',
-  's4m.categorization.submitAnalyze': 'Submit & Analyze',
-  's4m.categorization.runEvalFirst':
-    'Run the evaluation (Phase 3 button or the header action) to unlock the model comparison, diagnostic items and telemetry.',
-  's4m.categorization.map.title': 'Category map',
-  's4m.categorization.map.build': 'Build map',
-  's4m.categorization.map.building': 'Scaling…',
   's4m.categorization.map.help':
     "A two-dimensional map of this set's items. Positions come from the item features (multidimensional scaling); the colour is the item's own category and a ring marks an item you classified against it. The map claims relative position only, never the meaning of an axis.",
-  's4m.categorization.map.failed': 'Map scaling failed — try again.',
-  's4m.categorization.map.empty': 'This set has no test items to place.',
   's4m.categorization.map.aria': 'Category map for {setId}: {items} in two dimensions',
   's4m.categorization.map.items': '{count, plural, one {# item} other {# items}}',
   's4m.categorization.map.point': '{label} · {category}',
@@ -1143,19 +1121,13 @@ export const en: Record<string, string> = {
   's4m.categorization.stress.fair': 'fair',
   's4m.categorization.stress.poor': 'poor',
   's4m.categorization.planner.title': 'Diagnostic Trial Planner',
-  's4m.categorization.planner.plan': 'Plan 6 Trials',
   's4m.categorization.planner.planning': 'Planning…',
   's4m.categorization.planner.help':
     'Trials where the prototype and exemplar models disagree are the only ones that can discriminate which representation you use (Medin & Schaffer 1978 designed the 5-4 structure exactly for this). Classify these first.',
-  's4m.categorization.planner.failed':
-    'Trial planning failed — try again, or classify the transfer items directly in Phase 3.',
   's4m.categorization.schedule.title':
     'Study Schedule (next {count, plural, one {# day} other {# days}})',
-  's4m.categorization.schedule.plan': 'Plan Schedule',
   's4m.categorization.schedule.help':
     'Expanding retrieval practice on mastered categories (Landauer & Bjork 1978) interleaved with the daily frontier block (Kang 2016). Refresh is retrieval, not re-reading — rest days are part of the design.',
-  's4m.categorization.schedule.failed':
-    'Schedule planning failed — try again, or keep practicing the frontier block above.',
   's4m.categorization.schedule.today': 'Today',
   's4m.categorization.schedule.dayPlus': 'Day +{offset}',
   's4m.categorization.schedule.rest': 'rest day',
@@ -1165,13 +1137,8 @@ export const en: Record<string, string> = {
   's4m.categorization.schedule.frontier': 'frontier',
   's4m.categorization.schedule.refresh': 'refresh #{ordinal}',
   's4m.categorization.schedule.trials': '{count, plural, one {# trial} other {# trials}}',
-  's4m.categorization.deck.title': 'FSRS Review Deck',
   's4m.categorization.deck.generate': 'Generate Cards',
   's4m.categorization.deck.generating': 'Synthesizing…',
-  's4m.categorization.deck.help':
-    'Four cards — one per core phenomenon (typicality gradient, prototype abstraction, exemplar exceptions, attention strategy) — with stability scaled by your CRI.',
-  's4m.categorization.deck.failed':
-    'Card synthesis failed — run the evaluation first, then try generating again.',
   's4m.categorization.deck.summary': '{cards} · CRI baseline {baseline}/100',
   's4m.categorization.deck.cards': '{count, plural, one {# card} other {# cards}}',
   's4m.categorization.deck.fsrs': 'S: {stability}d · D: {difficulty}',
@@ -1184,10 +1151,6 @@ export const en: Record<string, string> = {
   's4m.categorization.resetScenario': 'Reset This Scenario',
   's4m.categorization.footer':
     'Engine: family resemblance (Rosch & Mervis 1975), GCM with attention fitting (Nosofsky 1986), prototype abstraction (Posner & Keele 1970), rule contrast (Ashby & Gott 1988).',
-  's4m.categorization.diag.title': 'Model diagnostics',
-  's4m.categorization.diag.help':
-    'Three comparisons the engine can make from this round: the typicality the category probabilities predict, which representation fits your choices better, and whether a verbal rule or gradual procedural learning carried the session.',
-  's4m.categorization.diag.run': 'Run the evaluation to build the diagnostics for this round.',
   's4m.categorization.diag.fuzzHeading':
     'Predicted typicality from category probabilities (1 = very good example)',
   's4m.categorization.diag.fuzzRow': '{band} · predicted {predicted}',
@@ -1198,33 +1161,20 @@ export const en: Record<string, string> = {
   's4m.categorization.band.moderate_fuzziness': 'moderate fuzziness',
   's4m.categorization.band.high_fuzziness': 'high fuzziness',
   's4m.categorization.band.maximally_ambiguous': 'maximally ambiguous',
-  's4m.categorization.diag.aicHeading': 'Prototype vs exemplar (AIC)',
   's4m.categorization.diag.aicBody':
     'Favours {model} · evidence ratio {ratio}× · ΔAIC {delta}. {summary}',
   's4m.categorization.model.prototype': 'prototype',
   's4m.categorization.model.exemplar': 'exemplar',
   's4m.categorization.model.undifferentiated': 'neither (undifferentiated)',
-  's4m.categorization.diag.aicEmpty':
-    'Classify at least one item to compare the two representations.',
-  's4m.categorization.diag.sysHeading': 'Verbal vs procedural system',
   's4m.categorization.diag.sysBody':
     'Verbal {verbal}% · procedural {procedural}% · {conflicts} · best fit {best}. {insight}',
   's4m.categorization.diag.conflicts': '{count, plural, one {# conflict} other {# conflicts}}',
   's4m.categorization.system.verbal': 'verbal',
   's4m.categorization.system.procedural': 'procedural',
   's4m.categorization.system.dual_system': 'dual system',
-  's4m.categorization.diag.sysEmpty': 'Classify at least one item to evaluate the two systems.',
-  's4m.categorization.saving': 'saving…',
-  's4m.categorization.saved': 'saved',
-  's4m.categorization.notSaved': 'not saved',
   's4m.categorization.history.count': '{count, plural, one {# session} other {# sessions}}',
   's4m.categorization.history.exportFailed':
     'Could not export your session history — try again in a moment.',
-  's4m.categorization.history.loadFailed':
-    'Could not load your session history — check the connection and try reopening the studio.',
-  's4m.categorization.history.emptyTitle': 'No sessions recorded yet',
-  's4m.categorization.history.emptyBody':
-    'Complete an evaluation above — each finished session is saved here with its metrics. A session is a completed event: start new rather than resuming.',
   's4m.categorization.history.accuracy': '{accuracy}% accuracy',
   's4m.categorization.band.featural_guesser': 'Featural guesser',
   's4m.categorization.band.typicality_sensate': 'Typicality sensate',

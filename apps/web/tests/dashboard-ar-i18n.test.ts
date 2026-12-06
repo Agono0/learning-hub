@@ -13,7 +13,7 @@ import { DASHBOARD_SYSTEMS } from '../src/components/dashboard/systems/registry'
 import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 import { widgetTitle } from '../src/components/dashboard/systems/blocks'
 import { BUILT_IN_WIDGETS } from '../src/components/dashboard/widgets'
-
+import { copy } from './support/copy'
 /**
  * The Today dashboard under Arabic. Two guards:
  * 1. A source scan: no component under the dashboard may carry English as a JSX text node or as a
@@ -269,7 +269,9 @@ describe('other dashboard labels under ar', () => {
 
   it('English output is unchanged without a copy function', () => {
     const now = new Date('2026-12-01T10:00:00Z')
-    expect(focusBadgeLabel('2026-12-01T09:50:00Z', 25, now)).toBe('Focus running · 15 min left')
+    expect(focusBadgeLabel('2026-12-01T09:50:00Z', 25, now)).toBe(
+      copy('dash.focusBadge.left', { minutes: 15 }),
+    )
     expect(dataAgeLabel(now.getTime() - 60 * 60_000, now.getTime())).toBe('1 hour ago')
   })
 

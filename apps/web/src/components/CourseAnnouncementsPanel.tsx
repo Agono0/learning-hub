@@ -24,6 +24,7 @@ import {
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatAppNumber } from '@/lib/format'
 import './shared-lane-catalogs'
 
 export interface AnnouncementRow {
@@ -37,26 +38,15 @@ export interface AnnouncementRow {
   withdrawnAt?: number | null
 }
 
-const fmt = (locale: string, n: number) => new Intl.NumberFormat(locale).format(n)
-
 /** The teacher's delivery line. The word is delivery, and it says it does not count readers. */
-export function DeliveryLine({
-  counts,
-  t,
-  locale,
-}: {
-  counts: DeliveryCounts
-  t: Translator
-  locale?: string
-}) {
-  const l = locale ?? t.locale
+export function DeliveryLine({ counts, t }: { counts: DeliveryCounts; t: Translator }) {
   return (
     <p className="text-xs text-faint" data-testid="announcement-delivery">
       {t.t('l9.ann.delivery.counts', {
-        sent: fmt(l, counts.sent),
-        held: fmt(l, counts.held),
-        inApp: fmt(l, counts.inAppOnly),
-        suppressed: fmt(l, counts.suppressed),
+        sent: formatAppNumber(counts.sent),
+        held: formatAppNumber(counts.held),
+        inApp: formatAppNumber(counts.inAppOnly),
+        suppressed: formatAppNumber(counts.suppressed),
       })}
     </p>
   )
@@ -171,10 +161,10 @@ export function AnnouncementList({
             )}
             {onWithdraw ? (
               <p className="text-xs text-faint">
-                {t.t('l9.ann.recipientsAtPost', { count: fmt(locale ?? t.locale, a.recipients) })}
+                {t.t('l9.ann.recipientsAtPost', { count: a.recipients })}
               </p>
             ) : null}
-            {counts ? <DeliveryLine counts={counts} t={t} locale={locale} /> : null}
+            {counts ? <DeliveryLine counts={counts} t={t} /> : null}
             <div className="flex flex-wrap items-center gap-3 text-xs text-faint">
               <a href={discussionHref} className="underline">
                 {t.t('l9.ann.askInDiscussion')}

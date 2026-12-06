@@ -28,7 +28,6 @@ export const en: Record<string, string> = {
     'This plan is too large to save to the server. It stays on this device.',
   'studysync.status.conflictLoop':
     'Another device keeps changing this plan, so it could not be saved. Try again in a moment.',
-  'studysync.saveNow': 'Save now',
 
   'chunks.title': 'Chunks',
   'chunks.subtitle': 'Read one long document as parts you can finish',
@@ -42,11 +41,13 @@ export const en: Record<string, string> = {
   'chunks.empty.body':
     'Set a page count and cut the document. Every part then tracks its own progress, summary and highlights.',
   'chunks.progress.heading': 'Progress',
-  'chunks.progress.line': '{done} of {total} parts done, {percent}% of the pages read',
+    'chunks.progress.line':
+    '{done} of {total, plural, zero {no parts} one {# part} two {# parts} few {# parts} many {# parts} other {# parts}} done, {percent}% of the pages read',
   'chunks.progress.next': 'The next part to read is {name} (pages {start} to {end}).',
   'chunks.progress.first': 'First part',
   'chunks.progress.planText': 'Plan as text',
-  'chunks.progress.files': '{count} files: {names}',
+    'chunks.progress.files':
+    '{count, plural, zero {no files} one {# file} two {# files} few {# files} many {# files} other {# files}}: {names}',
   'chunks.part.pages': 'pages {start} to {end}',
   'chunks.part.due': 'due {day}',
   'chunks.part.late': 'late',
@@ -56,7 +57,8 @@ export const en: Record<string, string> = {
   'chunks.part.noSummary': 'No summary yet.',
   'chunks.part.highlights':
     '{count, plural, one {# highlight} other {# highlights}}, export name {file}',
-  'chunks.highlights.heading': 'Highlights ({count})',
+    'chunks.highlights.heading':
+    'Highlights ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
   'chunks.highlights.page': 'Page',
   'chunks.highlights.passage': 'Passage',
   'chunks.highlights.passagePlaceholder': 'What you want to keep',
@@ -86,19 +88,15 @@ export const en: Record<string, string> = {
   'resurface.undo.expired': 'The undo window has passed; the excerpt stays discarded.',
   'resurface.empty.body':
     'Add an excerpt, or come back tomorrow: each item is shown once a day at most.',
-  'resurface.queue.line':
-    '{count, plural, =0 {Today’s queue: 0 items} one {Today’s queue: # item} other {Today’s queue: # items}}',
-  'resurface.empty.source':
-    'The queue is built once a day from the excerpts you kept while reading.',
   'resurface.item.heading': 'Today’s item: {why}',
   'resurface.item.line':
     '{left} left today, strength {strength}, counts as seen after {seconds}s on screen',
-  'resurface.item.line.unseen': '{left} left today, counts as seen after {seconds}s on screen',
   'resurface.keep': 'Keep',
   'resurface.discard': 'Discard',
   'resurface.suggest.label': '{label}: {count}',
   'resurface.suggest.keep': 'Keep: {text}',
-  'resurface.suggest.ticked': '{count} ticked',
+    'resurface.suggest.ticked':
+    '{count, plural, zero {none ticked} one {# ticked} two {# ticked} few {# ticked} many {# ticked} other {# ticked}}',
   'resurface.suggest.none': 'Tick one to save it',
   'resurface.suggest.save': 'Save ticked',
   'resurface.suggest.nothing': 'Nothing ticked, so nothing was saved.',

@@ -26,10 +26,7 @@ export const en: Record<string, string> = {
   's6l.billing.pauseThreePeriods': 'Pause for three periods',
   's6l.billing.pauseNote':
     'Reading and exporting never stop while paused. Paid-only writing stops, and so does anything that costs money.',
-  's6l.billing.cancelConfirm':
-    'Cancelling stops renewal at the end of this period. Nothing is deleted, and you keep reading and exporting.',
   's6l.billing.stepUp': 'Prove it is you before this changes your subscription.',
-  's6l.billing.refused': 'That change was not made: {reason}',
   's6l.billing.loadFailed': 'The subscription could not be loaded.',
   's6l.billing.noticeTitle': 'Subscription dates',
   's6l.billing.noticeRenewal': 'Your subscription renews on {date}.',
@@ -37,7 +34,6 @@ export const en: Record<string, string> = {
   's6l.billing.noticeTrialEnding': 'Your trial ends on {date}.',
   's6l.billing.noticeResume': 'Your paused workspace resumes on {date}.',
   's6l.billing.noticeEnded': 'Your subscription ended on {date}.',
-  'notifications.channel.billing_renewal.title': 'Subscription dates',
 
   // ── The kept cleaned source (SNAP-1) ─────────────────────────────────────
   's6l.snapshot.settingTitle': 'Keep the cleaned source of a captured page',
@@ -59,7 +55,6 @@ export const en: Record<string, string> = {
   's6l.snapshot.notKeptGone': 'The cleaned source is no longer kept.',
   's6l.snapshot.openSource': 'Open the stored source',
   's6l.snapshot.deleteNow': 'Delete it now',
-  's6l.snapshot.deleted': 'The cleaned source was deleted.',
   's6l.snapshot.deleteFailed': 'The cleaned source could not be deleted.',
   's6l.snapshot.totalBytes': 'Stored on this device: {size}',
 }

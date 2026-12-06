@@ -249,8 +249,10 @@ export const en: Record<string, string> = {
   'studios.dual.empty': 'No schemata available. Add a schema to begin.',
   'studios.dual.exportPending': 'Exporting cards...',
   'studios.dual.exportSuccess': 'Exported {count} dual-coded cards to review engine!',
-  'studios.dual.cardsCount': 'FSRS Cards ({count})',
-  'studios.dual.logogenCount': 'Verbal Logogens ({count})',
+  'studios.dual.cardsCount':
+    'FSRS Cards ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
+  'studios.dual.logogenCount':
+    'Verbal Logogens ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
   'studios.dual.tourStep': 'Segmented Process Tour (Step {step} of {total})',
   'studios.dual.selectStep': 'Go to step {step}',
   'studios.repr.saveFailed': 'Could not add the cards. Your practice is unchanged. Try again.',
@@ -396,7 +398,6 @@ export const en: Record<string, string> = {
   'studios.proto.classifyTitle': 'Classification Trials (old + transfer)',
   'studios.proto.mapTitle': 'Category map',
   'studios.proto.planTitle': 'Diagnostic Trial Planner',
-  'studios.proto.scheduleTitle': 'Study Schedule (next 7 days)',
   'studios.proto.deckTitle': 'FSRS Review Deck',
   'studios.proto.diagnosticsTitle': 'Model diagnostics',
   'studios.proto.historyEmptyTitle': 'No sessions recorded yet',

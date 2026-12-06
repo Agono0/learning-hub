@@ -8,13 +8,9 @@ export const en: Record<string, string> = {
   'l11d.publish.intro':
     'Nothing is published until you press the button below. You can withdraw a release later; installed copies stay.',
   'l11d.publish.open': 'Review and publish',
-  'l11d.publish.running': 'Running checks',
   'l11d.publish.ready': 'Ready to publish',
   'l11d.publish.blocked':
     '{count, plural, one {Fix # error before publishing.} other {Fix # errors before publishing.}}',
-  'l11d.publish.warnings':
-    '{count, plural, one {# warning. You can still publish.} other {# warnings. You can still publish.}}',
-  'l11d.publish.summary': 'What will be published',
   'l11d.publish.version': 'Version',
   'l11d.publish.size': 'Size',
   'l11d.publish.sizeValue': '{kb} KB in {files, plural, one {# file} other {# files}}',
@@ -64,8 +60,6 @@ export const en: Record<string, string> = {
   'l11d.needs.widgets': '{count, plural, one {# kind of widget} other {# kinds of widgets}}',
   'l11d.needs.sources':
     '{count, plural, one {Reads # value from your study data} other {Reads # values from your study data}}',
-  'l11d.needs.content': 'Decks and plans it expects',
-  'l11d.needs.capabilities': 'What it may do',
   'l11d.cap.readLearnerData': 'Read counts and averages from your own study data on this device.',
   'l11d.cap.storeLearnerInput': 'Keep what you type or tick in it.',
   'l11d.cap.openExternalLink': 'Open a web page, only after you confirm.',

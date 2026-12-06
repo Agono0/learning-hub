@@ -4,21 +4,4 @@
  */
 export const en: Record<string, string> = {
   'outline.empty': 'This document has no contents. Headings will show here if it has any.',
-  'outline.guessed': 'These titles were guessed from the type sizes. Rename one to keep it.',
-  'outline.truncated': 'Showing the first {count} entries.',
-  'outline.pane.title': 'Contents',
-  'outline.pane.expand': 'Open section',
-  'outline.pane.collapse': 'Close section',
-  'outline.search.empty': 'No section matches this search.',
-  'outline.search.count': '{count, plural, one {# section} other {# sections}}',
-  'outline.notes.count': '{count, plural, one {# note} other {# notes}}',
-  'outline.notes.none': 'No notes in this section.',
-  'outline.notes.title': 'Sections with notes',
-  'outline.progress.label': '{percent} percent read',
-  'outline.progress.hidden': 'Progress hidden',
-  'outline.jump.next': 'Next section',
-  'outline.jump.previous': 'Previous section',
-  'outline.jump.start': 'Start of the document, {title}',
-  'outline.jump.end': 'End of the document, {title}',
-  'outline.jump.section': 'Section, {title}',
 }

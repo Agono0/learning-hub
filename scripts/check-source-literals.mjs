@@ -33,6 +33,15 @@
  *   capital letter and no sentence punctuation is a Tailwind class list, not a sentence;
  * - a prose line inside a multi-line template literal, which reads as JSX text to this heuristic.
  *
+ * Two shapes are read as constructs rather than as lines, because a line that is part of one is not a
+ * literal however much it reads like prose:
+ * - a member of a multi-line `import { ... }` list (`type ArenaChallenge,`), and
+ * - a property of a multi-line object or options object (`count: d?.reviews ?? 0,`), which is a key
+ *   and a value, not a sentence.
+ *
+ * A line that starts with a JavaScript statement keyword is not read as prose either: `return
+ * formatAppSize(bytes)` is a statement, and no JSX text node begins with `return` or `const`.
+ *
  * Two modes, and the second one is a fallback, not a feature:
  * - with git able to answer, only added or changed lines in `apps/web/app` and `apps/web/src` are
  *   read, against `--base` (default `origin/main`, or `CI_BASE`);
@@ -102,17 +111,51 @@ export function isHardcodedCopy(raw) {
   return true
 }
 
+/** The words that start a JavaScript statement, which no JSX text node can start with. */
+const STATEMENT_START = /^(?:return|const|let|var|if|for|while|await|throw|export|import|type|interface|function|switch|case|default|else|try|catch|finally|do|new|delete|yield|async|class|enum|declare|break|continue)\b/
+
 /** Whether a whole line is bare JSX text rather than code. */
 export function isProseLine(line) {
   const text = line.trim()
   if (!text || text.length < 3) return false
+  if (STATEMENT_START.test(text)) return false
   if (/[<>{};=]/.test(text)) return false
   if (/^\/\/|^\*|^\/\*|^\)|^\]|^\}|^,/.test(text)) return false
   return isHardcodedCopy(text)
 }
 
+/** A line inside a multi-line `import { ... }` list: a member name, never copy. */
+export function opensImportBlock(line) {
+  const text = line.trim()
+  if (!/^import\b/.test(text)) return false
+  return !/\bfrom\s+['"]/.test(text) && !/;\s*$/.test(text)
+}
+
+/** A line that can be a member of an import list: `name,`, `type Name,`, `x as y,`, `}`. */
+const IMPORT_MEMBER = /^(?:\}|\*|(?:type\s+)?[A-Za-z_$][\w$]*(?:\s+as\s+[A-Za-z_$][\w$]*)?)\s*,?$/
+
+/**
+ * Whether a line closes the import block it is in.
+ *
+ * Three ways, and the third is the one that matters: the block closes on its own specifier
+ * (`} from 'x'`), on a `;`, and on any line that could not be a member of an import list. That last
+ * one is the cap. Without it an import that never closes - a truncated file, a stray `{` in a
+ * comment - would swallow every line after it and turn findings into silence, which is worse than
+ * the false positives this change exists to remove.
+ */
+export function closesImportBlock(line) {
+  const text = line.trim()
+  if (/\bfrom\s+['"]/.test(text) || /^['"]/.test(text) || /;\s*$/.test(text)) return true
+  return !IMPORT_MEMBER.test(text)
+}
+
+/** A property line in an object or an options object: `key: value,` is a key, not a sentence. */
+export function isPropertyLine(line) {
+  return /^[A-Za-z_$][\w$]*\s*:\s*\S/.test(line.trim())
+}
+
 /** The hardcoded strings on one source line. */
-export function literalsOnLine(line) {
+export function literalsOnLine(line, options = {}) {
   const found = []
   const code = line.replace(/\/\/.*$/, '')
   for (const match of code.matchAll(ATTR_LITERAL)) {
@@ -123,7 +166,7 @@ export function literalsOnLine(line) {
     const text = unescape(match[1]).replace(/\s+/g, ' ').trim()
     if (isHardcodedCopy(text)) found.push({ text })
   }
-  if (found.length === 0 && isProseLine(line)) found.push({ text: line.trim() })
+  if (found.length === 0 && !options.inConstruct && isProseLine(line)) found.push({ text: line.trim() })
   return found
 }
 
@@ -188,10 +231,23 @@ export function sourceFiles(root = ROOT) {
 /** Findings for one file: hardcoded strings on the given lines, or on every line when none given. */
 export function findingsFor(file, src, lines) {
   const found = []
+  let inImport = false
   src.split('\n').forEach((line, index) => {
     const lineNumber = index + 1
+    let inConstruct = false
+    if (inImport) {
+      inConstruct = true
+      if (closesImportBlock(line)) inImport = false
+    } else if (opensImportBlock(line)) {
+      inConstruct = true
+      inImport = true
+    } else if (isPropertyLine(line)) {
+      inConstruct = true
+    }
     if (lines && !lines.has(lineNumber)) return
-    for (const hit of literalsOnLine(line)) found.push({ file, line: lineNumber, text: hit.text })
+    for (const hit of literalsOnLine(line, { inConstruct })) {
+      found.push({ file, line: lineNumber, text: hit.text })
+    }
   })
   return found
 }

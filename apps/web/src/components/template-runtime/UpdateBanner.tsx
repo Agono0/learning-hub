@@ -1,5 +1,6 @@
 import React from 'react'
 import type { UpdateBannerState } from '@learning-hub/core/template-package'
+import { STALE_AFTER_DAYS } from '@learning-hub/core/template-package/update-check'
 import './template-runtime-lane-catalogs'
 
 type T = (key: string, values?: Record<string, string | number>) => string
@@ -55,7 +56,7 @@ export function UpdateBanner({
   if (state.state === 'stale') {
     return (
       <div className={shell} role="status">
-        <span>{t('template.update.stale')}</span>
+        <span>{t('template.update.stale', { days: STALE_AFTER_DAYS })}</span>
       </div>
     )
   }

@@ -16,7 +16,15 @@ vi.mock('@/lib/use-app-translator', () => ({
     dir: 'ltr',
   }),
 }))
-vi.mock('@/lib/settings-store', () => ({ useStoredSetting: () => 'front' }))
+const store = vi.hoisted(() => ({ cardAudio: 'front' }))
+vi.mock('@/lib/settings-store', () => ({
+  // Key-aware, because the component reads the card-audio row and the locale and the rate through
+  // the same hook: one value for all three is what let the old mock hide the ordering bug.
+  useStoredSetting: (key: string) =>
+    key === 'audio.autoplay-cards' ? store.cardAudio : key === 'language.locale' ? 'en' : 1,
+  readStoredSetting: () => undefined,
+  writeStoredSetting: () => {},
+}))
 vi.mock('../src/platform/haptics', () => ({ hapticLight: vi.fn(), hapticWarning: vi.fn() }))
 
 import { AudioCommuteStudio } from '../src/components/AudioCommuteStudio'
@@ -46,6 +54,7 @@ class FakeUtterance {
 }
 
 beforeEach(() => {
+  store.cardAudio = 'front'
   audio.recognition = []
   audio.utterance = null
   audio.order = []
@@ -87,6 +96,20 @@ describe('AudioCommuteStudio speech and recognition', () => {
     })
 
     expect(audio.order).toEqual(['speech-start', 'recognition-start'])
+    expect(audio.recognition).toHaveLength(1)
+  })
+
+  it('starts recognition at once when the card front is not spoken', async () => {
+    store.cardAudio = 'back'
+    render(<AudioCommuteStudio cards={[{ id: 1, front: 'Front prompt', back: socialCatalog['l9.buddies.check.answer'] }]} />)
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 's4n.commute.playSession' }))
+    })
+
+    // Nothing is read out, so nothing has to finish before the mic may open: it opens immediately,
+    // which is the path the branch's version had no case for at all.
+    expect(audio.order).toEqual(['recognition-start'])
     expect(audio.recognition).toHaveLength(1)
   })
 })

@@ -18,6 +18,7 @@
  */
 
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatAppNumber } from '@/lib/format'
 import React, { useMemo, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -191,6 +192,9 @@ function ratingLabel(t: StudioT, rating: number): string {
   }
   return labels[rating] ?? String(rating)
 }
+
+// The fewest typicality ratings the studio treats as enough; the badge tone and the help copy read the same number.
+const MIN_RATED_ITEMS = 3
 
 export function PrototypeExemplarStudio() {
   const { t } = useAppTranslator()
@@ -498,22 +502,22 @@ export function PrototypeExemplarStudio() {
         items={[
           {
             key: 'study',
-            label: t('s4m.categorization.phase.study'),
+            label: t('s4m.categorization.phase.study', { phase: 1 }),
             icon: <BookOpen className="h-3.5 w-3.5" />,
           },
           {
             key: 'rate',
-            label: t('s4m.categorization.phase.rate'),
+            label: t('s4m.categorization.phase.rate', { phase: 2 }),
             icon: <Sparkles className="h-3.5 w-3.5" />,
           },
           {
             key: 'classify',
-            label: t('s4m.categorization.phase.classify'),
+            label: t('s4m.categorization.phase.classify', { phase: 3 }),
             icon: <Target className="h-3.5 w-3.5" />,
           },
           {
             key: 'insight',
-            label: t('s4m.categorization.phase.insight'),
+            label: t('s4m.categorization.phase.insight', { phase: 4 }),
             icon: <Scale className="h-3.5 w-3.5" />,
           },
         ]}
@@ -549,7 +553,7 @@ export function PrototypeExemplarStudio() {
                             {stimulus.normativeTypicality !== undefined && (
                               <span className="text-tertiary">
                                 {t('s4m.categorization.roschNorm', {
-                                  value: stimulus.normativeTypicality.toFixed(2),
+                                  value: formatAppNumber(stimulus.normativeTypicality, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
                                 })}
                               </span>
                             )}
@@ -576,14 +580,14 @@ export function PrototypeExemplarStudio() {
         <Panel
           title={t('studios.proto.rateTitle')}
           actions={
-            <Badge tone={ratedCount >= 3 ? 'success' : 'warning'}>
+            <Badge tone={ratedCount >= MIN_RATED_ITEMS ? 'success' : 'warning'}>
               {t('s4m.categorization.rate.count', { count: ratedCount })}
             </Badge>
           }
           className="space-y-3"
         >
           <p dir="auto" className="text-xs leading-relaxed text-secondary">
-            {t('s4m.categorization.rate.help')}
+            {t('s4m.categorization.rate.help', { min: MIN_RATED_ITEMS })}
           </p>
           <div className="space-y-2">
             {activeSet.testItems.map((stimulus) => (
@@ -781,7 +785,7 @@ export function PrototypeExemplarStudio() {
                       </span>
                       <Badge tone={trial.isTransfer ? 'warning' : 'neutral'}>
                         {trial.isTransfer ? 'transfer' : 'old'} · split{' '}
-                        {trial.divergence.toFixed(2)}
+                        {formatAppNumber(trial.divergence, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </Badge>
                     </div>
                     <p className="mt-1 text-11 leading-relaxed text-tertiary">{trial.rationale}</p>
@@ -1010,8 +1014,8 @@ export function CategorizationDiagnosticsPanel({
               <p className="mt-1 text-secondary">
                 {t('s4m.categorization.diag.aicBody', {
                   model: modelLabel(t, diagnostics.modelEvidence.preferredModel),
-                  ratio: diagnostics.modelEvidence.evidenceRatio.toFixed(2),
-                  delta: diagnostics.modelEvidence.deltaAic.toFixed(2),
+                  ratio: formatAppNumber(diagnostics.modelEvidence.evidenceRatio, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                  delta: formatAppNumber(diagnostics.modelEvidence.deltaAic, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
                   summary: diagnostics.modelEvidence.subsystemSummary,
                 })}
               </p>
@@ -1312,7 +1316,7 @@ function FeatureRow({ set, features }: { set: CategorySet; features: number[] })
       <div className="scroll-x mt-1 flex gap-2 text-11 text-tertiary">
         {features.map((value, dim) => (
           <span key={dim} className="shrink-0 whitespace-nowrap">
-            {set.dimensionLabels[dim]?.split(' (')[0] ?? `dim ${dim + 1}`}: {value.toFixed(2)}
+            {set.dimensionLabels[dim]?.split(' (')[0] ?? `dim ${dim + 1}`}: {formatAppNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         ))}
       </div>

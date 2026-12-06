@@ -14,11 +14,6 @@ export const ar: Record<string, string> = {
   'l11b.report.notMonitored': 'قال الناشر إنه لا يقرأ الإبلاغات، فليس مرجَّحًا أن يُرى شيء هنا.',
   'l11b.report.rateLimited': 'أرسلت إبلاغات كثيرة على هذه المجموعة اليوم. حاول غدًا.',
   'l11b.report.failed': 'تعذّر إرسال البلاغ. حاول مرة أخرى.',
-  'l11b.report.mine.title': 'إبلاغاتك على هذه المجموعة',
-  'l11b.report.mine.empty': 'لم تُبلِغ عن شيء في هذه المجموعة.',
-  'l11b.report.state.open': 'مفتوح',
-  'l11b.report.state.closedByUpdate': 'أُصلح في تحديث',
-  'l11b.report.state.dismissed': 'مغلق',
   'l11b.report.queue.title': 'البطاقات المُبلَّغ عنها',
   'l11b.report.queue.empty': 'لا إبلاغات مفتوحة على هذه المجموعة.',
   'l11b.report.queue.count':

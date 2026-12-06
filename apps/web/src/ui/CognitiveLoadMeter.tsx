@@ -29,6 +29,9 @@ export interface CognitiveLoadMeterProps {
  * The zone's words live in the `ui-kit-telemetry` lane, not here: a module-level map cannot call
  * the translator hook, so it holds the keys and the render resolves them.
  */
+/** The restorative interval the overload note names: one number, one place. */
+const RESTORATIVE_INTERVAL_MIN = 5
+
 const ZONE_CONFIG = {
   optimal_flow: {
     labelKey: 'ui.kit.cognitive-load.zone-optimal',
@@ -152,7 +155,7 @@ export function CognitiveLoadMeter({
           <span className="font-semibold text-neutral-900 dark:text-neutral-100">
             {t('ui.kit.cognitive-load.advisory')}{' '}
           </span>
-          {recommendation || t(cfg.noteKey)}
+          {recommendation || t(cfg.noteKey, { minutes: RESTORATIVE_INTERVAL_MIN })}
         </div>
       </div>
     </MotionSurface>

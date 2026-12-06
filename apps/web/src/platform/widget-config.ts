@@ -13,8 +13,6 @@
  * no second cache to reconcile.
  */
 
-import { z } from 'zod'
-
 /** The things a widget can show, in the order the settings page lists them. */
 export const WIDGET_CONTENT_IDS = ['due', 'streak', 'next', 'focus'] as const
 export type WidgetContentId = (typeof WIDGET_CONTENT_IDS)[number]
@@ -66,17 +64,16 @@ export const DEFAULT_WIDGET_CONFIG: WidgetConfig = {
 }
 
 /**
- * The wire shape. Defaults on every field so a config written by an older build (missing
- * `density`, say) still loads; `.catch()` at the call site turns a corrupt blob into the default
- * config rather than an error the settings page has to explain.
+ * The offered value at `value`, or `undefined` when it is not one of them. The coercion is written
+ * out rather than done by a schema validator: `zod` is 443 KB minified, this module is reached from
+ * the root layout, and the whole of what it needs is four closed sets, a filter and a nearest-value
+ * snap (see the zod entry in packages/core/src/perf/heavy-modules.json).
  */
-export const widgetConfigSchema = z.object({
-  content: z.array(z.enum(WIDGET_CONTENT_IDS)).default(DEFAULT_WIDGET_CONFIG.content),
-  accent: z.enum(WIDGET_ACCENTS).default(DEFAULT_WIDGET_CONFIG.accent),
-  theme: z.enum(WIDGET_THEMES).default(DEFAULT_WIDGET_CONFIG.theme),
-  density: z.enum(WIDGET_DENSITIES).default(DEFAULT_WIDGET_CONFIG.density),
-  refreshMinutes: z.number().int().default(DEFAULT_WIDGET_CONFIG.refreshMinutes),
-})
+function offered<T extends string>(list: readonly T[], value: unknown): T | undefined {
+  return typeof value === 'string' && (list as readonly string[]).includes(value)
+    ? (value as T)
+    : undefined
+}
 
 /**
  * Coerce anything into a usable config: unknown ids dropped, duplicates removed, rows put back in
@@ -85,32 +82,31 @@ export const widgetConfigSchema = z.object({
  * selected is a real choice, and the renderer says so in words instead of drawing a blank card.
  */
 export function normalizeWidgetConfig(raw: unknown): WidgetConfig {
-  // Filter the content list BEFORE the schema sees it: zod's enum rejects the whole array for one
-  // unknown id, which would silently reset a learner's three chosen rows to the defaults. A corrupt
-  // `content` (not an array at all) is dropped instead, so the field's own default applies.
   const candidate: Record<string, unknown> =
     typeof raw === 'object' && raw !== null ? { ...(raw as Record<string, unknown>) } : {}
+  // An unknown id is dropped rather than rejecting the list: one id this build does not know would
+  // otherwise reset a learner's three chosen rows to the defaults. A corrupt `content` (not an array
+  // at all) falls back to the field's default the same way a missing one does.
+  let content: WidgetContentId[] = DEFAULT_WIDGET_CONFIG.content
   if ('content' in candidate) {
     const list = candidate.content
-    if (!Array.isArray(list)) {
-      delete candidate.content
-    } else {
-      candidate.content = list.filter(
-        (id): id is WidgetContentId =>
-          typeof id === 'string' && (WIDGET_CONTENT_IDS as readonly string[]).includes(id),
-      )
-    }
+    content = Array.isArray(list)
+      ? list.filter(
+          (id): id is WidgetContentId =>
+            typeof id === 'string' && (WIDGET_CONTENT_IDS as readonly string[]).includes(id),
+        )
+      : DEFAULT_WIDGET_CONFIG.content
   }
-  const parsed = widgetConfigSchema.safeParse(candidate)
-  const value = parsed.success ? parsed.data : DEFAULT_WIDGET_CONFIG
-  const chosen = new Set(value.content)
-  const content = WIDGET_CONTENT_IDS.filter((id) => chosen.has(id)).slice(0, MAX_WIDGET_ROWS)
+  const refresh = candidate.refreshMinutes
   return {
-    content,
-    accent: value.accent,
-    theme: value.theme,
-    density: value.density,
-    refreshMinutes: nearestRefreshMinutes(value.refreshMinutes),
+    content: orderedWidgetRows(content),
+    accent: offered(WIDGET_ACCENTS, candidate.accent) ?? DEFAULT_WIDGET_CONFIG.accent,
+    theme: offered(WIDGET_THEMES, candidate.theme) ?? DEFAULT_WIDGET_CONFIG.theme,
+    density: offered(WIDGET_DENSITIES, candidate.density) ?? DEFAULT_WIDGET_CONFIG.density,
+    refreshMinutes:
+      typeof refresh === 'number' && Number.isInteger(refresh)
+        ? nearestRefreshMinutes(refresh)
+        : DEFAULT_WIDGET_CONFIG.refreshMinutes,
   }
 }
 

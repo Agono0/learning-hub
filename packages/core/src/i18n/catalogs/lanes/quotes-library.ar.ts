@@ -1,7 +1,6 @@
 export const ar: Record<string, string> = {
   'quotes.title': 'الاقتباسات',
   'quotes.subtitle': 'اقتباس واحد كل يوم، مع قصة قائله ولماذا بقي.',
-  'quotes.error.fallback': 'يرجى المحاولة مرة أخرى بعد لحظة.',
   'quotes.daily.errorTitle': 'تعذر تحميل اقتباس اليوم',
   'quotes.daily.empty': 'لا توجد اقتباسات بعد. أضف اقتباسًا من الأسفل.',
   'quotes.daily.caption': 'اقتباس اليوم · {date} · ثابت طوال اليوم',

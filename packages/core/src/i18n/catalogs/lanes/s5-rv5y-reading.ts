@@ -48,7 +48,8 @@ export const en = {
   's5rv5y.hl.discard': 'Discard',
   's5rv5y.hl.toDrafts': 'To card drafts',
   's5rv5y.hl.copy': 'Copy',
-  's5rv5y.hl.selected': '{count} selected',
+  's5rv5y.hl.selected':
+    '{count, plural, zero {none selected} one {# selected} two {# selected} few {# selected} many {# selected} other {# selected}}',
   's5rv5y.hl.dates': 'Dates',
   's5rv5y.hl.calendarGregorian': 'gregorian',
   's5rv5y.hl.calendarHijri': 'hijri',
@@ -62,7 +63,8 @@ export const en = {
   's5rv5y.hl.rowCard': 'card {id}',
   's5rv5y.hl.empty': 'No highlights match.',
   's5rv5y.hl.selectRow': 'Select highlight {id}',
-  's5rv5y.hl.cardDrafts': 'Card drafts ({count})',
+  's5rv5y.hl.cardDrafts':
+    'Card drafts ({count, plural, zero {none} one {# draft} two {# drafts} few {# drafts} many {# drafts} other {# drafts}})',
   's5rv5y.hl.frontFor': 'Front for highlight {id}',
   's5rv5y.hl.deck': 'Deck',
   's5rv5y.hl.chooseDeck': 'Choose a deck',
@@ -82,19 +84,6 @@ export const en = {
   's5rv5y.export.json': 'JSON',
 
   // The reader-tools page's own words.
-  's5rv5y.tools.subtitle':
-    'What the reading core actually does: ink regions in reading order, footnotes and quotes taken from the passage, and the fragment library.',
-  's5rv5y.tools.region': 'Region {index}',
   's5rv5y.tools.regionPage': 'p. 4',
-  's5rv5y.tools.footnotes': 'Footnotes in the passage',
-  's5rv5y.tools.quote': 'A quote taken from the passage',
-  's5rv5y.tools.endnotes': '{count} notes would move to the end of the document.',
-  's5rv5y.tools.library': 'Fragment library',
-  's5rv5y.tools.libraryCounts': '{count} fragments: {breakdown}',
-  's5rv5y.tools.nothingSaved': 'Nothing saved yet.',
-  's5rv5y.tools.libraryEmptyHint':
-    'Save a highlight, a diagram or an ink selection and it lands here with its tags.',
-  's5rv5y.tools.noQuoteHint':
-    'Select text in the reader and choose Quote to keep it with its source.',
   's5rv5y.tools.fragmentKinds': '{count} {kind}',
 } as const

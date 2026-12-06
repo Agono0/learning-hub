@@ -4,17 +4,4 @@
  * catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'exam.arabic.mode.transliteration': 'Type Arabic with Latin letters',
-  'exam.arabic.mode.onScreen': 'On-screen Arabic keyboard',
-  'exam.arabic.mode.off': 'Use my keyboard layout',
-  'exam.arabic.hint.latinRun': 'You are typing Latin letters in an Arabic answer.',
-  'exam.arabic.candidates.title': 'Choose the word',
-  'exam.arabic.tashkeel.show': 'Show diacritics',
-  'exam.arabic.tashkeel.hide': 'Hide diacritics',
-  'exam.arabic.tashkeel.author': 'Author original',
-  'exam.arabic.search.placeholder': 'Search questions in Arabic',
-  'exam.arabic.search.empty': 'No question matches that spelling',
-  'exam.arabic.numerals.western': 'Western numerals',
-  'exam.arabic.numerals.arabicIndic': 'Arabic-Indic numerals',
-  'exam.arabic.direction.rtl': 'Right to left',
 }

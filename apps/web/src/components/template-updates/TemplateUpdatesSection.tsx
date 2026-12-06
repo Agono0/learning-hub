@@ -23,10 +23,15 @@ import {
   recordCheck,
   staleNoticeDue,
   markStaleNotified,
+  STALE_AFTER_DAYS,
   type CheckState,
   type CheckTrigger,
 } from '@learning-hub/core/template-package/update-check'
-import { pruneSnapshots, planRollback, SNAPSHOT_RETENTION_MS } from '@learning-hub/core/template-package/snapshot'
+import {
+  pruneSnapshots,
+  planRollback,
+  SNAPSHOT_RETENTION_MS,
+} from '@learning-hub/core/template-package/snapshot'
 import { resultSummary } from '@learning-hub/core/template-package/conflicts'
 import type { MergeConflict } from '@learning-hub/core/template-package/merge'
 import {
@@ -61,7 +66,6 @@ const Ver = ({ v }: { v: string }) => (
   </bdi>
 )
 
-
 /** The newest release of this template that is above the installed version. */
 export function newestRelease(
   install: StoredInstall,
@@ -88,7 +92,10 @@ interface CheckAnswer {
  * One check against the local release feed. A hosted feed passes its own answer here; a release
  * that is not newer is a 304, so nothing is downloaded and the ETag stays.
  */
-export function localFeedAnswer(install: StoredInstall, releases: readonly UpdateRelease[]): CheckAnswer {
+export function localFeedAnswer(
+  install: StoredInstall,
+  releases: readonly UpdateRelease[],
+): CheckAnswer {
   const next = newestRelease(install, releases)
   return next ? { status: 200, etag: `"${next.version}"` } : { status: 304, etag: null }
 }
@@ -140,14 +147,28 @@ export function TemplateUpdatesSection({
   const runCheck = useCallback(
     (install: StoredInstall, trigger: CheckTrigger) => {
       const state = readCheck(install.id) ?? EMPTY_CHECK_STATE
-      if (!shouldCheck(state, trigger, { now: now(), ...connection }).check) return
+      // The two fields are read one by one, so the dependency list below names exactly what this
+      // callback captures: spreading `connection` captured the object and made the list a guess.
+      if (
+        !shouldCheck(state, trigger, {
+          now: now(),
+          metered: connection.metered,
+          saveData: connection.saveData,
+        }).check
+      )
+        return
       const answer = checkAnswer(install, releases[install.install.templateId] ?? [])
-      let next = recordCheck(state, {
-        status: answer.status === 304 ? 'unchanged' : answer.status === 200 ? 'available' : 'failed',
-      }, now())
+      let next = recordCheck(
+        state,
+        {
+          status:
+            answer.status === 304 ? 'unchanged' : answer.status === 200 ? 'available' : 'failed',
+        },
+        now(),
+      )
       if (staleNoticeDue(next, now())) {
         next = markStaleNotified(next, now())
-        setNotice(t('template.updates.check.stale'))
+        setNotice(t('template.updates.check.stale', { days: STALE_AFTER_DAYS }))
       }
       saveCheck(install.id, next)
       setChecks((prev) => ({ ...prev, [install.id]: next }))
@@ -213,7 +234,9 @@ export function TemplateUpdatesSection({
       stored: install,
       snapshot,
       now: at,
-      store: { saveInstall: (next) => onChange(installs.map((x) => (x.id === next.id ? next : x))) },
+      store: {
+        saveInstall: (next) => onChange(installs.map((x) => (x.id === next.id ? next : x))),
+      },
     })
     if (out.ok) {
       // The sheet described the update that was just undone; leaving it open would show its
@@ -227,23 +250,30 @@ export function TemplateUpdatesSection({
     }
   }
 
-  const rows = useMemo(
-    () =>
-      installs.map((install) => {
-        const list = releases[install.install.templateId] ?? []
-        const release = newestRelease(install, list)
-        const pin = readPin(install.id)
-        const pending = release ? pendingUpdate(install.install, release as PendingRelease) : null
-        return { install, release, pending, pinned: pin !== null && pin.version === install.install.version }
-      }),
-    [installs, releases, tick],
-  )
+  const rows = useMemo(() => {
+    // `readPin` reads storage, which a memo cannot see, so a rollback bumps `tick` to rebuild
+    // these rows. The counter is read here rather than listed as a dependency nothing uses.
+    void tick
+    return installs.map((install) => {
+      const list = releases[install.install.templateId] ?? []
+      const release = newestRelease(install, list)
+      const pin = readPin(install.id)
+      const pending = release ? pendingUpdate(install.install, release as PendingRelease) : null
+      return {
+        install,
+        release,
+        pending,
+        pinned: pin !== null && pin.version === install.install.version,
+      }
+    })
+  }, [installs, releases, tick])
 
   const waiting = rows.filter((r) => r.pending && !r.pinned).length
   // A pinned copy has a newer release it was deliberately held back from: "up to date" would be
   // false, and the row already says it was skipped.
   const skipped = rows.filter((r) => r.pending && r.pinned).length
-  const snapshots = (install: StoredInstall) => readSnapshots(install.id).filter((s) => at - s.createdAt <= SNAPSHOT_RETENTION_MS)
+  const snapshots = (install: StoredInstall) =>
+    readSnapshots(install.id).filter((s) => at - s.createdAt <= SNAPSHOT_RETENTION_MS)
 
   if (installs.length === 0) return null
 
@@ -328,7 +358,9 @@ export function TemplateUpdatesSection({
                       <Ver v={pending.fromVersion} /> → <Ver v={pending.toVersion} />
                     </span>
                     <span className="text-xs text-tertiary">
-                      {t('template.updates.size', { kb: Math.max(1, Math.round(pending.sizeBytes / 1024)) })}
+                      {t('template.updates.size', {
+                        kb: Math.max(1, Math.round(pending.sizeBytes / 1024)),
+                      })}
                     </span>
                   </div>
                   {pending.note ? (
@@ -339,7 +371,10 @@ export function TemplateUpdatesSection({
                   {pending.summary && (
                     <p className="text-xs text-tertiary" data-testid="generated-summary">
                       {t('template.updates.summary', {
-                        pages: pending.summary.pages.added + pending.summary.pages.removed + pending.summary.pages.changed,
+                        pages:
+                          pending.summary.pages.added +
+                          pending.summary.pages.removed +
+                          pending.summary.pages.changed,
                         widgets: pending.summary.widgets,
                         strings: pending.summary.strings,
                       })}
@@ -352,7 +387,15 @@ export function TemplateUpdatesSection({
                   {open && <p>{t('template.updates.openNow')}</p>}
                   <div className="flex flex-wrap items-center gap-2">
                     <Button
-                      disabled={!mayApplyNow({ level: pending.level, autoApply, templateOpen: open, pinned, tapped: true }) && open}
+                      disabled={
+                        !mayApplyNow({
+                          level: pending.level,
+                          autoApply,
+                          templateOpen: open,
+                          pinned,
+                          tapped: true,
+                        }) && open
+                      }
                       onClick={() => apply(install, release)}
                       data-testid="apply-update"
                     >

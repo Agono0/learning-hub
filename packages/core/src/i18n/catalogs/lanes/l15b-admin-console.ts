@@ -35,7 +35,8 @@ export const en: Record<string, string> = {
   'admin.sessions.endReason': 'Reason (sent to the member)',
   'admin.sessions.endGo': 'End sessions for {name}',
   'admin.sessions.endCancel': 'Cancel',
-  'admin.sessions.ended': '{count} sessions ended for {name}.',
+  'admin.sessions.ended':
+    '{count, plural, zero {no sessions} one {# session} two {# sessions} few {# sessions} many {# sessions} other {# sessions}} ended for {name}.',
   'admin.residency.changeable': 'This workspace can be moved to another region.',
   'admin.import.createNeedsCheck':
     'Check the file first; invitations are created only for the rows the check would invite.',
@@ -52,7 +53,6 @@ export const en: Record<string, string> = {
   'admin.residency.state.live': 'live',
   'admin.residency.state.planned': 'planned',
   'admin.residency.fixed': 'The region is fixed for the life of the workspace.',
-  'admin.residency.movePath': 'A move path exists for this workspace.',
   'admin.residency.noMovePath':
     'There is no move path in this release, so the region cannot be changed here.',
 
@@ -91,7 +91,6 @@ export const en: Record<string, string> = {
   'admin.import.create': 'Create invitations',
   'admin.import.noEmail':
     'Invitations are created here and are not emailed. Copy each link and share it yourself; until it is accepted the person sees the invitation page for this workspace.',
-  'admin.import.link': 'Invitation link',
   'admin.import.copyHint': 'Copy this link and send it to:',
 
   'admin.health.row.plan_and_trial': 'Plan and trial',

@@ -242,7 +242,7 @@ export default function SourcesPage() {
       </div>
 
       {duplicates.length > 0 && (
-        <Callout tone="warning">{t('capsrc.dupes', { n: duplicates.length })}</Callout>
+        <Callout tone="warning">{t('capsrc.dupes', { n: dupeIds.size })}</Callout>
       )}
 
       {showForm && (
@@ -349,6 +349,12 @@ export default function SourcesPage() {
             {t('capsrc.retry')}
           </Button>
         </Callout>
+      ) : sources.length === 0 && q.trim() ? (
+        <EmptyState title={t('capsrc.noMatch', { q: q.trim() })}>
+          <Button variant="ghost" type="button" onClick={() => setQ('')}>
+            {t('capsrc.clearSearch')}
+          </Button>
+        </EmptyState>
       ) : sources.length === 0 ? (
         <EmptyState title={t('capsrc.empty')} />
       ) : (

@@ -7,7 +7,7 @@
  * choice is kept on this device only. Images use the stored alt text; one with none gets a
  * hidden marker so it can be found. Links open in a new tab without the opener.
  */
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { FileText, Paperclip } from 'lucide-react'
 import {
   allowHost,
@@ -17,6 +17,11 @@ import {
 } from '@learning-hub/core/blocks/media'
 import { AddressForm } from './AddressForm'
 import { useStoredSetting } from '@/lib/settings-store'
+import {
+  PLAYBACK_SAVE_INTERVAL_MS,
+  playbackResumePoint,
+  rememberPlayback,
+} from '@/lib/playback-memory'
 import { cx } from '@/ui/cx'
 import type { BlockRenderProps } from '../contract'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -44,6 +49,8 @@ export function MediaBlock({ dir, meta, source, readOnly, setSource }: BlockRend
   const { t } = useAppTranslator(locale)
   const [hosts, setHosts] = useState<string[] | null>(null)
   useEffect(() => setHosts(readHosts()), [])
+  /** When the playing video last wrote its position, so a timeupdate does not write every frame. */
+  const lastSaved = useRef(0)
   if (meta.kind !== 'media') return null
   const m = meta
   if (m.src === '') {
@@ -130,6 +137,27 @@ export function MediaBlock({ dir, meta, source, readOnly, setSource }: BlockRend
           className="max-w-full rounded-lg"
           style={style}
           onMouseDown={stop}
+          // BLK-052.4: the video comes back where this device left it. The block's own start time
+          // is the floor, so a remembered position never rewinds past where the block begins.
+          onLoadedMetadata={(e) => {
+            const el = e.currentTarget
+            const at = playbackResumePoint(m.src, Date.now(), m.startAt ?? 0)
+            if (at === null || !Number.isFinite(el.duration) || at >= el.duration) return
+            el.currentTime = at
+          }}
+          onTimeUpdate={(e) => {
+            const el = e.currentTarget
+            const now = Date.now()
+            if (now - lastSaved.current < PLAYBACK_SAVE_INTERVAL_MS) return
+            lastSaved.current = now
+            rememberPlayback(m.src, el.currentTime, el.duration, now)
+          }}
+          // A pause is where a reader leaves, and it is also where a video that played to its end
+          // lands: the memory drops an entry that far in, so the next open starts at the top.
+          onPause={(e) => {
+            lastSaved.current = Date.now()
+            rememberPlayback(m.src, e.currentTarget.currentTime, e.currentTarget.duration)
+          }}
         />
         {caption}
       </figure>

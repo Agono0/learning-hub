@@ -6,7 +6,6 @@ export const en: Record<string, string> = {
   'vaultepoch.title': 'The vault epoch',
   'vaultepoch.description':
     'Removing a person starts a new epoch: their key wraps are deleted, everyone else moves to the new epoch, and content written from then on cannot be opened with an older wrap. Nothing is re-encrypted.',
-  'vaultepoch.loading': 'Reading the epoch record…',
   'vaultepoch.readFailed': 'The epoch record could not be read.',
   'vaultepoch.readFailedNote':
     'While it cannot be read, this screen claims nothing about this workspace’s epoch.',
@@ -25,10 +24,7 @@ export const en: Record<string, string> = {
     'One row per person and device. A device writes its wrap when it unlocks the vault, so a device that has not come back is visible here.',
   'vaultepoch.wraps.empty':
     'No device has recorded a wrap yet. A device writes one when it unlocks the vault.',
-  'vaultepoch.wraps.custodian': 'Custodian',
-  'vaultepoch.wraps.device': 'Device',
   'vaultepoch.wraps.epoch': 'Epoch',
-  'vaultepoch.wraps.state': 'State',
   'vaultepoch.wraps.current': 'Current',
   'vaultepoch.wraps.behind': 'Behind',
   'vaultepoch.wraps.pending': 'Pending',

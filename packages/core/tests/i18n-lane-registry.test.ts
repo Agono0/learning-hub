@@ -39,7 +39,10 @@ function catalogFiles(): string[] {
   return readdirSync(LANES)
     .filter(
       (name) =>
-        name.endsWith('.ts') && !name.endsWith('.ar.ts') && !NOT_CATALOGS.has(name.slice(0, -3)),
+        name.endsWith('.ts') &&
+        !name.endsWith('.ar.ts') &&
+        !name.endsWith('.d.ts') &&
+        !NOT_CATALOGS.has(name.slice(0, -3)),
     )
     .map((name) => name.slice(0, -3))
     .sort()
@@ -48,7 +51,11 @@ function catalogFiles(): string[] {
 describe('lane catalog registry', () => {
   it('the module map matches the directory, so nothing is invisible to this file', () => {
     const fromGlob = Object.keys(modules)
-      .map((path) => path.split('/').pop()!.replace(/\.ts$/, ''))
+      .map((path) => path.split('/').pop()!)
+      // A declaration is not a catalog: `lane-loaders.d.ts` declares the loader map and carries no
+      // copy, so it is excluded here the same way the directory scan excludes it.
+      .filter((file) => !file.endsWith('.d.ts'))
+      .map((file) => file.replace(/\.ts$/, ''))
       .filter((name) => !name.endsWith('.ar') && !NOT_CATALOGS.has(name))
       .sort()
     expect(fromGlob).toEqual(catalogFiles())

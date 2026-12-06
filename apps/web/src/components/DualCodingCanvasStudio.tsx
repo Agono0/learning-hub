@@ -28,6 +28,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { hapticLight, hapticMedium } from '@/platform/haptics'
 import { Badge } from '@/ui/Feedback'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatAppPercent } from '@/lib/format'
 
 export interface DualCodingCanvasStudioProps {
   initialConcept?: string
@@ -564,7 +565,7 @@ export function DualCodingCanvasStudio({
             {t('s4m.dualcodingcanvas.16')}
           </span>
           <div className="text-lg font-mono font-bold text-neutral-900 dark:text-neutral-100">
-            {Math.round(analysis.verbalRetention * 100)}%
+            {formatAppPercent(analysis.verbalRetention)}
           </div>
           <span dir="auto" className="text-11 text-tertiary">
             {t('s4m.dualcodingcanvas.17')}
@@ -576,7 +577,7 @@ export function DualCodingCanvasStudio({
             {t('s4m.dualcodingcanvas.18')}
           </span>
           <div className="text-lg font-mono font-bold text-status-success-text dark:text-status-success-text">
-            {Math.round(analysis.compositeRetention * 100)}%
+            {formatAppPercent(analysis.compositeRetention)}
           </div>
           <span dir="auto" className="text-11 text-tertiary">
             {t('s4m.dualcodingcanvas.19')}

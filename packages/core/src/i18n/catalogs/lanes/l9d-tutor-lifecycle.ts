@@ -16,7 +16,6 @@ export const en: Record<string, string> = {
   'l9.lifecycle.err.notTutor': 'This account has no tutor profile yet.',
   'l9.lifecycle.err.noWindows': 'Set at least one availability window before returning.',
   'l9.lifecycle.err.generic': 'That did not go through. Try again in a moment.',
-  'l9.lifecycle.history': 'Stopped {stopped}, {count} declined',
   'l9.lifecycle.blockTitle': 'Learners you do not take',
   'l9.lifecycle.blockHint':
     'A blocked learner is not told. They see the same answer as a decline, and you can lift it any time.',

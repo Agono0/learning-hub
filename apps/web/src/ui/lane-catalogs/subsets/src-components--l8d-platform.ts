@@ -10,7 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l8d-platform": {
-    "platform.device.find.count": "{count} matches",
+    "platform.device.find.count": "{count, plural, zero {no matches} one {# match} two {# matches} few {# matches} many {# matches} other {# matches}}",
     "platform.device.find.label": "Find a rule",
     "platform.device.find.next": "Next match",
     "platform.device.find.none": "No match",
@@ -21,7 +21,7 @@ registerLaneCatalogs({
     "platform.device.loading": "Reading this device…",
     "platform.device.privacy.description": "Hides those rows from this page. The count follows what is shown.",
     "platform.device.privacy.label": "Hide sign-in and vault rows",
-    "platform.device.section.rows": "{count} rules",
+    "platform.device.section.rows": "{count, plural, zero {no rules} one {# rule} two {# rules} few {# rules} many {# rules} other {# rules}}",
     "platform.device.subtitle": "What this app will do on the device it is running on, read from the same rules the app enforces. Nothing here changes your data.",
     "platform.device.summary": "{rows} rules across {sections} parts of the device.",
     "platform.device.title": "This device",
@@ -35,7 +35,7 @@ registerLaneCatalogs({
     "platform.intake.note": "A link can open a screen or fill a search. It never changes your data on its own.",
     "platform.intake.reason.other": "Other",
     "platform.intake.recent.title": "Recent events",
-    "platform.intake.resume.body": "{pending} of {total} files are still waiting. Finished files will not import again.",
+    "platform.intake.resume.body": "{pending} of {total, plural, zero {no files} one {# file} two {# files} few {# files} many {# files} other {# files}} are still waiting. Finished files will not import again.",
     "platform.intake.resume.discard": "Discard the rest",
     "platform.intake.resume.discard.confirm": "Discard the rest of this import?",
     "platform.intake.resume.discard.failed": "Could not discard the import.",

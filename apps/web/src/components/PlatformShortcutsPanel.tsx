@@ -24,7 +24,7 @@ import {
   type ShortcutGroup,
 } from '@learning-hub/core/platform-shortcuts'
 import { MotionSurface } from '@/motion'
-import { Callout, PageHeader } from '@/ui'
+import { Callout, PageHeader, Panel } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
@@ -62,14 +62,8 @@ export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string
         />
 
         {GROUPS.map((group) => (
-          <section
-            key={group}
-            className="rounded-2xl border border-neutral-200 bg-surface p-5 dark:border-(--hub-border)"
-          >
-            <h2 className="text-sm font-medium text-strong">
-              {t(`platform.shortcuts.group.${group}`)}
-            </h2>
-            <ul className="mt-3 flex flex-col gap-2 text-sm text-secondary">
+          <Panel key={group} title={t(`platform.shortcuts.group.${group}`)}>
+            <ul className="flex flex-col gap-2 text-sm text-secondary">
               {rows
                 .filter((row) => row.group === group)
                 .map((row) => (
@@ -84,13 +78,10 @@ export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string
                   </li>
                 ))}
             </ul>
-          </section>
+          </Panel>
         ))}
 
-        <section className="rounded-2xl border border-neutral-200 bg-surface p-5 dark:border-(--hub-border)">
-          <h2 className="text-sm font-medium text-strong">
-            {t('platform.shortcuts.conflicts.title')}
-          </h2>
+        <Panel title={t('platform.shortcuts.conflicts.title')}>
           {conflicts.length === 0 ? (
             <p className="mt-1 text-sm text-secondary">{t('platform.shortcuts.conflicts.none')}</p>
           ) : (
@@ -109,7 +100,7 @@ export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string
             </Callout>
           )}
           <p className="mt-3 text-xs text-tertiary">{t('platform.shortcuts.keyLanguage')}</p>
-        </section>
+        </Panel>
       </MotionSurface>
     </div>
   )

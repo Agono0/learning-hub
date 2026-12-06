@@ -34,6 +34,7 @@
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
 import { join, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { reportSlack } from './lib/baseline-slack.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const BASELINE = join(root, 'scripts', 'number-formatting-baseline.json')
@@ -215,6 +216,34 @@ function allowance(file, rule, allowlist, baseline) {
 }
 
 /** Every file/rule whose count is above its allowance. */
+/** The counts above the allowlist: the debt a baseline has to record, and nothing else. */
+export function debt(current, allowlist = {}) {
+  const out = {}
+  for (const [file, rules] of Object.entries(current)) {
+    for (const [rule, count] of Object.entries(rules)) {
+      const over = count - (allowlist[file]?.[rule]?.max ?? 0)
+      if (over > 0) {
+        out[file] = out[file] ?? {}
+        out[file][rule] = over
+      }
+    }
+  }
+  return out
+}
+
+/** Debt a baseline records that the tree no longer owes. */
+export function debtSlack(current, allowlist = {}, baseline = {}) {
+  const now = debt(current, allowlist)
+  const out = []
+  for (const [file, rules] of Object.entries(baseline)) {
+    for (const [rule, was] of Object.entries(rules)) {
+      const is = now[file]?.[rule] ?? 0
+      if (is < was) out.push(`${file} ${rule}: baseline ${was}, now ${is}`)
+    }
+  }
+  return out.sort()
+}
+
 export function violations(current, allowlist = {}, baseline = {}) {
   const bad = []
   for (const [file, rules] of Object.entries(current)) {
@@ -281,19 +310,28 @@ const HINT = {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const current = countAll()
+  const allowlist = loadAllowlist()
   if (process.argv.includes('--update')) {
+    // Only the debt above the allowlist goes in the baseline. Recording every finding is what made
+    // the two paths disagree: the check allows `allowlist max + baseline`, so an allowlisted site
+    // written here as debt was given a second allowance, and no run of --update could be read back
+    // as clean by the check that wrote it.
     const sorted = Object.fromEntries(
-      Object.entries(current).sort(([a], [b]) => a.localeCompare(b)),
+      Object.entries(debt(current, allowlist))
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([file, rules]) => [
+          file,
+          Object.fromEntries(Object.entries(rules).sort(([a], [b]) => a.localeCompare(b))),
+        ]),
     )
     writeFileSync(BASELINE, JSON.stringify(sorted, null, 2) + '\n')
     const total = Object.values(sorted).reduce(
       (a, r) => a + Object.values(r).reduce((x, y) => x + y, 0),
       0,
     )
-    console.log(`baseline written: ${Object.keys(sorted).length} files, ${total} findings`)
+    console.log(`baseline written: ${Object.keys(sorted).length} files, ${total} findings of debt`)
   } else {
-    const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
-    const allowlist = loadAllowlist()
+    const baseline = requireBaseline(BASELINE, 'baseline')
     const bad = violations(current, allowlist, baseline)
     if (bad.length) {
       for (const b of bad) {
@@ -305,9 +343,33 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       }
       process.exit(1)
     }
+    if (
+      reportSlack({
+        gate: 'numbers',
+        entries: debtSlack(current, allowlist, baseline),
+        command: 'node scripts/check-number-formatting.mjs --update',
+        unit: 'baselined site(s)',
+      })
+    ) {
+      process.exit(1)
+    }
     const t = totals(current, allowlist, baseline)
     console.log(
       `numbers: ok (${t.defects} locale-following sites, ${t.decided} allowlisted fixed-locale sites, ${t.debt} baselined sites, none above allowance)`,
     )
   }
+}
+
+/**
+ * A gate's baseline is its memory of what was already wrong. Absent, the gate would compare the
+ * tree against nothing and report no findings - "nothing is wrong" and "I have no baseline" would
+ * read the same, in the one situation where the baseline matters most. So an absent file is an
+ * error naming the file, not an empty baseline. A present file that is empty still means "no debt".
+ */
+function requireBaseline(file, what) {
+  if (!existsSync(file)) {
+    console.error(`check-number-formatting: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    process.exit(1)
+  }
+  return JSON.parse(readFileSync(file, 'utf8'))
 }

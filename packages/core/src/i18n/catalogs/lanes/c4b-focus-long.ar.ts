@@ -7,9 +7,9 @@ export const ar: Record<string, string> = {
   'c4b.long.elapsed': 'المنقضي',
   'c4b.long.left': 'المتبقي',
   'c4b.long.overtime': 'وقت إضافي',
-  'c4b.long.overtimeValue': '{n} دقيقة بعد النهاية المخطّطة',
+  'c4b.long.overtimeValue':
+    '{n, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} بعد النهاية المخطّطة',
   'c4b.long.capped': 'أكثر من ست عشرة ساعة',
-  'c4b.long.extend': 'مدّ الجلسة',
   'c4b.long.pause': 'إيقاف مؤقت',
   'c4b.long.resume': 'استئناف',
   'c4b.long.end': 'أنهِ الجلسة',
@@ -22,7 +22,6 @@ export const ar: Record<string, string> = {
   'c4b.long.noSync': 'المؤقّت مشترك، أما ساعة الحائط فغير متزامنة.',
   'c4b.long.noAdvice': 'لا نصائح هنا عن وقت العمل أو النوم.',
   'c4b.long.labelClaim': 'عنوان الشاشة لا يدّعي فائدة.',
-  'c4b.long.timeSetting': 'إعداد عرض وقت اليوم',
   'c4b.long.recorded': 'يُسجَّل بداية الجلسة ونهايتها.',
   'c4b.long.report': 'تقرير الجلسة',
   'c4b.long.planned': 'المخطّط',
@@ -34,5 +33,6 @@ export const ar: Record<string, string> = {
   'c4b.long.exportJson': 'تنزيل JSON',
   'c4b.long.exportWarn': 'هذا التصدير كبير، لذا يُبثّ ويُنبَّه قبله.',
   'c4b.long.empty': 'لا جلسات بعد.',
-  'c4b.long.minutes': '{n} دقيقة',
+  'c4b.long.minutes':
+    '{n, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
 }

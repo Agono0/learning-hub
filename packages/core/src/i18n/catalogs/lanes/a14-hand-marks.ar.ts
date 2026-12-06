@@ -9,14 +9,14 @@ export const ar: Record<string, string> = {
   'a14.hand.empty.body': 'افتح صفحة تأليف المقررات، الصق مقرر أو استورده، وبعدين ارجع هنا.',
   'a14.hand.empty.action': 'روح لتأليف المقررات',
   'a14.hand.error.title': 'مقدرناش نقرا المقرر ده',
-  'a14.hand.error.more': 'فيه {count} مشاكل تانية مش معروضة.',
+  'a14.hand.error.more':
+    'فيه {count, plural, zero {لا مشاكل تانية معروضة} one {مشكلة واحدة تانية معروضة} two {مشكلتين تانيتين معروضتين} few {# مشاكل تانية معروضة} many {# مشكلة تانية معروضة} other {# مشكلة تانية معروضة}}.',
   'a14.hand.copyFailed': 'تعذّر نسخ العلامات. حاول مرة أخرى.',
   'a14.hand.saveFailed': 'المتصفح منع الحفظ. علاماتك شغالة في الصفحة دي بس هتضيع لما تخرج.',
   'a14.hand.counts': '{matches} علامة مطابقة · {levels} علامة مستوى · {outcomes} علامة مخرجات',
   'a14.hand.computed': 'تلقائي',
   'a14.hand.byHand': 'بإيدك',
   'a14.hand.clear': 'امسح',
-  'a14.hand.note': 'ليه؟ (اختياري)',
   'a14.hand.noteLimit': 'لحد {max} حرف.',
   'a14.hand.issues.title':
     '{count, plural, zero {مفيش علامات محتاجة نظرة} one {علامة محتاجة نظرة} two {علامتين محتاجين نظرة} few {# علامات محتاجة نظرة} many {# علامة محتاجة نظرة} other {# علامة محتاجة نظرة}}',
@@ -55,7 +55,6 @@ export const ar: Record<string, string> = {
   'a14.hand.slug.hint':
     'الـ slug هو الاسم القصير اللي بيتعرف بيه الدرس أو الوحدة. لو غيّرته بيتغيّر المفتاح اللي تقدّم المتعلمين متخزّن عليه.',
   'a14.hand.slug.field': 'معرّف {title}',
-  'a14.hand.slug.free': 'متاح',
   'a14.hand.slug.suggest': 'استخدم "{slug}"',
   'a14.hand.slug.problem.empty': 'المعرّف فاضي.',
   'a14.hand.slug.problem.too-long': 'المعرّف طويل أوي.',
@@ -65,7 +64,6 @@ export const ar: Record<string, string> = {
   'a14.hand.slug.problem.taken': 'عنصر تاني بيستخدم المعرّف ده.',
   'a14.hand.slug.renameLearners':
     'فيه متعلمين عندهم تقدّم تحت "{from}". لو غيّرته لـ "{to}" التقدّم ده مش هيتنقل.',
-  'a14.hand.slug.renameNone': '"{from}" هيبقى "{to}".',
   'a14.hand.plan.title': 'خطة من تقديرات الوقت',
   'a14.hand.plan.hint':
     'بتوزّع الدروس اللي لسه ماخلصتهاش على أيام المذاكرة بترتيب المقرر. الدرس من غير وقت بياخد تخمين من حجم محتواه.',

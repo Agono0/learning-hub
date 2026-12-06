@@ -14,7 +14,7 @@ registerLaneCatalogs({
     "notes.paths.brokenTitle": "Titles that cannot be a path",
     "notes.paths.createNote": "Create a note",
     "notes.paths.customLabel": "Link text, when you want your own",
-    "notes.paths.deeper": "{count} deeper notes",
+    "notes.paths.deeper": "{count, plural, zero {no deeper notes} one {# deeper note} two {# deeper notes} few {# deeper notes} many {# deeper notes} other {# deeper notes}}",
     "notes.paths.empty": "Nothing here yet",
     "notes.paths.linkTitle": "A link to a note",
     "notes.paths.loadFailed": "The notes could not be loaded. Try again.",

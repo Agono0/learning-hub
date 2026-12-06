@@ -86,6 +86,8 @@ export const MEMBERS = [
   // named it, so twelve stale subsets accumulated across seven landings - including one made
   // stale by a copy change alone. This is the entry that makes that drift fail a build.
   'check:surface-catalogs',
+  // Check declared and registered lanes against the surface graph, not only key coverage.
+  'check:surface-lane-manifests',
   // check-surface-lanes checks each surface's manifest; this checks what the surface actually
   // registers, the half that was unguarded. The script shipped without an npm script, so nothing
   // ran it: seven findings sat in the tree, six of them one harness entry filling the English
@@ -107,6 +109,7 @@ export const MEMBERS = [
   'check:client-graph',
   'check:shim-exports',
   'check:touch-targets',
+  'check:touch-targets:test',
   'check:route-bytes',
   // The gate's own unit cases. They sat in NOT_IN_RUNNER under "covered by check:tooling
   // (route-bytes-domains) and check:route-bytes", and neither covered them: check:tooling runs
@@ -114,6 +117,12 @@ export const MEMBERS = [
   // gate rather than its cases. One case was red on main behind that sentence.
   'test:route-bytes',
   'check:workflow-routing',
+  // The workflow files' shape check shipped with its unit cases in check:tooling and no runner
+  // entry, so a build never ran it; the guard below named it instead. It passes on main today.
+  'check:workflow-shape',
+  // The plan files' shape check. Declared in package.json with no runner entry, so a build never
+  // ran it; its nine unit cases pass on main. The guard below named it one name at a time.
+  'check:plan-shape',
   'check:callers',
   'check:spec',
   // The spec-13 manifest is a snapshot of the settings registry, so it goes stale the moment a
@@ -130,6 +139,9 @@ export const MEMBERS = [
   'check:upsert-scope',
   'check:upsert-scope:test',
   'check:migration-order',
+  // The migration registry ids: 446 files, no id problem. Declared in package.json with no runner
+  // entry, so a build never ran it either.
+  'check:migration-ids',
   // Migrations are numbered by hand on separate branches, so two open PRs can claim the same number
   // and no single PR's CI can see it (#3796). The script reads every open PR from the API, so it
   // needs GITHUB_TOKEN: on CI it refuses without one rather than passing quietly, and locally it

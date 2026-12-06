@@ -37,6 +37,7 @@ import { VaultAtRestPanel } from '@/components/VaultAtRestPanel'
 import { StorageSizePanel } from '@/components/settings/StorageSizePanel'
 import { disableAtRest, enableAtRest, readAtRestState, resumeAtRest } from '@/lib/vault-at-rest'
 import '../settings-lane-catalogs'
+import { currentNumerals } from '@/lib/format'
 
 interface SceneRow {
   id: string
@@ -48,9 +49,9 @@ interface SceneRow {
 /** Human-readable byte size with Latin digits (spec 13.11). */
 function formatBytes(bytes: number, locale: string): string {
   if (bytes >= 1024 * 1024) {
-    return `\u2066${formatNumber(bytes / (1024 * 1024), locale, { maximumFractionDigits: 1 })} MB\u2069`
+    return `\u2066${formatNumber(bytes / (1024 * 1024), locale, { maximumFractionDigits: 1 }, currentNumerals())} MB\u2069`
   }
-  return `\u2066${formatNumber(Math.ceil(bytes / 1024), locale)} KB\u2069`
+  return `\u2066${formatNumber(Math.ceil(bytes / 1024), locale, undefined, currentNumerals())} KB\u2069`
 }
 
 export default function StorageSettingsPage() {

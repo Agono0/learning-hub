@@ -24,7 +24,6 @@ export const ar: Record<string, string> = {
   'planShare.panel.copy': 'انسخ الرابط',
   'planShare.panel.copied': 'تم النسخ',
   'planShare.panel.included': 'ما يخرج',
-  'planShare.panel.excluded': 'ما يبقى معك',
   'planShare.panel.withdraw': 'اسحب المشاركة',
   'planShare.panel.withdrawn': 'مسحوبة',
   'planShare.panel.active': 'نشطة',
@@ -45,7 +44,6 @@ export const ar: Record<string, string> = {
   'planShare.action.failed':
     'لم ينجح ذلك. لم يتغيّر شيء - تحقّق من قائمة المشاركات قبل المحاولة مرة أخرى.',
   'planShare.panel.loadFailed': 'تعذّرت قراءة مشاركاتك.',
-  'planShare.panel.open': 'افتح الصفحة المشتركة',
 
   // ── مشاركة الخطة: صفحة القارئ ───────────────────────────────────────────────────────────────
   'planShare.view.title': 'خطة دراسة مشتركة',
@@ -99,7 +97,6 @@ export const ar: Record<string, string> = {
   'planShare.accept.action': 'اقبل الدعوة',
   'planShare.accept.done': 'تم القبول. يمكنك فتح الصفحة المشتركة الآن.',
   'planShare.accept.wrongAccount': 'هذه الدعوة لحساب آخر. سجّل الدخول بالحساب الذي خُصصت له الدعوة.',
-  'planShare.accept.expired': 'انتهت صلاحية هذه الدعوة. اطلب من المالك دعوة جديدة.',
   'planShare.accept.notFound': 'هذه الدعوة غير متاحة.',
   'planShare.accept.notPending':
     'هذه الدعوة لم تعد مفتوحة: قد تكون انتهت صلاحيتها أو سُحبت أو قُبلت بالفعل.',
@@ -124,7 +121,6 @@ export const ar: Record<string, string> = {
   'workspaceWelcome.dismissNote': 'لا تعود، على هذا الجهاز أو غيره.',
   'workspaceWelcome.nothingCreated': 'لم يُنشأ لك شيء: لا صفحة نموذجية ولا مجموعة بطاقات.',
   'workspaceWelcome.members': 'الأعضاء والأدوار',
-  'workspaceWelcome.pages': 'صفحات يمكنك قراءتها',
   'workspaceWelcome.skipToContent': 'تجاوز إلى المحتوى',
   'workspaceWelcome.loadFailed': 'تعذّرت قراءة مساحة العمل هذه.',
   'workspaceWelcome.tokenMissing': 'رابط الدعوة هذا ناقص. اطلب رابطًا جديدًا.',
@@ -163,18 +159,11 @@ export const ar: Record<string, string> = {
   'sharedDetail.backToShared': 'العودة إلى المواد المشتركة',
 
   // ── تلميحات البدء (ONB-1) ──────────────────────────────────────────────────────────────────
-  'onboardingTips.title': 'تلميحات',
   'onboardingTips.replay': 'اعرض التلميح مرة أخرى',
   'onboardingTips.reset': 'أعد ضبط كل التلميحات',
   'onboardingTips.resetBody': 'تعود كل التلميحات التي أخفيتها. لا يتغير شيء آخر.',
-  'onboardingTips.resetDone': 'عادت كل التلميحات.',
   'onboardingTips.silence': 'أخفِ هذا التلميح نهائيًا',
   'onboardingTips.silenced': 'مخفي نهائيًا',
-  'onboardingTips.replayed': 'أُعيد عرضه',
-  'onboardingTips.skip': 'تجاوز',
-  'onboardingTips.later': 'لاحقًا',
-  'onboardingTips.skipNote': 'التجاوز لا يفقدك شيئًا؛ كل خطوة تبقى متاحة من الإعدادات.',
-  'onboardingTips.step': 'الخطوة {n} من {total}',
   'onboardingTips.loadFailed': 'تعذّرت قراءة تلميحاتك.',
 
   // ── تحديد الموضع (ONB-1) ──────────────────────────────────────────────────────────────────
@@ -184,10 +173,7 @@ export const ar: Record<string, string> = {
   'placement.start': 'خُذ الاختبار القصير',
   'placement.skip': 'ابدأ من الدرس الأول',
   'placement.item': 'السؤال {n} من {total}',
-  'placement.answer': 'تحقق',
   'placement.result.title': 'تبدأ من {unit}',
-  'placement.result.body':
-    '{correct} من {total} صحيحة. الاختبار القصير تحديد تقريبي: تتعدّل الخطة مع عملك، ولا يُقفل أي درس.',
   'placement.result.open': 'افتح المقرر',
   'placement.noBank': 'لا توجد أسئلة في هذا المقرر لتحديد موضعك بعد، فتبدأ من الدرس الأول.',
   'placement.already': 'حُدّد موضعك في {unit} بتاريخ {date}.',

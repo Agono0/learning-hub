@@ -8,7 +8,7 @@ export const en: Record<string, string> = {
     'Tell the author of a unit what lost you. Only the author sees it, it is never a rating, and it reaches no one else.',
   'lmsfb.course': 'Course id',
   'lmsfb.unit': 'Unit id',
-  'lmsfb.edition': 'Edition, for example 2026-autumn',
+  'lmsfb.edition': 'Edition, for example {example}',
   'lmsfb.kind': 'What kind of note',
   'lmsfb.kind.unclear': 'Unclear',
   'lmsfb.kind.error': 'Looks wrong',
@@ -40,8 +40,6 @@ export const en: Record<string, string> = {
   'lmsfb.queue.cancel': 'Cancel',
   'lmsfb.queue.damaged':
     '{count, plural, one {# saved note could not be read and was skipped.} other {# saved notes could not be read and were skipped.}}',
-  'lmsfb.queue.offline': 'No connection. The note stays here and sends later.',
-  'lmsfb.queue.serverRefused': 'The server refused it: {reason}',
   'lmsfb.mine.title': 'Your notes',
   'lmsfb.mine.count': '{count, plural, one {# note sent} other {# notes sent}}',
   'lmsfb.mine.empty': 'You have not sent a note yet.',
@@ -56,7 +54,7 @@ export const en: Record<string, string> = {
   'lmsfb.unit.action': 'Notes to the author of this unit',
   'lmsfb.unit.hint':
     'Something here lost you? Tell its author. Only they see it, and it is never a rating.',
-  'lmsfb.unit.needEdition': 'Say which edition you are reading, for example 2026-autumn.',
+  'lmsfb.unit.needEdition': 'Say which edition you are reading, for example {example}.',
   'lmsfb.insight.title': 'What learners said about each unit',
   'lmsfb.insight.window':
     '{days, plural, one {Notes from the last # day} other {Notes from the last # days}}. Compared only with your own units.',

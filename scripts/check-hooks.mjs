@@ -90,8 +90,8 @@ function lintTree() {
 }
 
 const current = findingsFrom(lintTree())
-const allowlist = existsSync(ALLOWLIST) ? JSON.parse(readFileSync(ALLOWLIST, 'utf8')) : {}
-const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
+const allowlist = requireBaseline(ALLOWLIST, 'allowlist')
+const baseline = requireBaseline(BASELINE, 'baseline')
 
 if (process.argv.includes('--update')) {
   const next = Object.fromEntries(
@@ -141,3 +141,17 @@ const allowed = Object.keys(allowlist).reduce((a, key) => a + (current[key] ?? 0
 console.log(
   `hooks: ok (${baselined} baselined in ${Object.keys(baseline).length} entries, ${allowed} allowlisted, ${total} findings in all, none new or stale)`,
 )
+
+/**
+ * A gate's baseline is its memory of what was already wrong. Absent, the gate would compare the
+ * tree against nothing and report no findings - "nothing is wrong" and "I have no baseline" would
+ * read the same, in the one situation where the baseline matters most. So an absent file is an
+ * error naming the file, not an empty baseline. A present file that is empty still means "no debt".
+ */
+function requireBaseline(file, what) {
+  if (!existsSync(file)) {
+    console.error(`check-hooks: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    process.exit(1)
+  }
+  return JSON.parse(readFileSync(file, 'utf8'))
+}

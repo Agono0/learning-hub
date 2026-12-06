@@ -2322,6 +2322,8 @@ import * as s6CourseAuthoringRoute from '../server/handlers/course-authoring/rou
 import * as s6DatabaseLockRoute from '../server/handlers/databases/[id]/lock/route'
 import * as s6DatabaseConvertRoute from '../server/handlers/databases/[id]/properties/convert/route'
 import * as s6PlannerRemindersRoute from '../server/handlers/planner/reminders/route'
+import * as plannerExportIcsRoute from '../server/handlers/planner/export.ics/route'
+import * as plannerImportIcsRoute from '../server/handlers/planner/import.ics/route'
 import * as soundPacksRoute from '../server/handlers/marketplace/sound-packs/route'
 import * as soundPacksWithdrawRoute from '../server/handlers/marketplace/sound-packs/withdraw/route'
 import * as soundPacksUpdatesRoute from '../server/handlers/marketplace/sound-packs/updates/route'
@@ -2362,6 +2364,8 @@ add('course-authoring', s6CourseAuthoringRoute)
 add('databases/[id]/lock', s6DatabaseLockRoute)
 add('databases/[id]/properties/convert', s6DatabaseConvertRoute)
 add('planner/reminders', s6PlannerRemindersRoute)
+add('planner/export.ics', plannerExportIcsRoute)
+add('planner/import.ics', plannerImportIcsRoute)
 // S5-RV5A: search inside a document's stored text layers, and the write path for recognized text
 // (spec 18/15 TLR-002 to TLR-004; migration 701).
 import * as readerDocSearchRoute from '../server/handlers/reader/documents/[id]/search/route'

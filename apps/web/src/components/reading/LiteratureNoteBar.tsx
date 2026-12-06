@@ -13,7 +13,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { BookOpen, FileText, Plus, RefreshCw, Repeat } from 'lucide-react'
-import { apiGet, apiSend } from '@/lib/transport'
+import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { Button } from '@/ui'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 
@@ -67,9 +67,7 @@ export function LiteratureNoteBar({ sourceId }: { sourceId: number }) {
         'POST',
         { insertHighlights: true, format: 'plain' },
       )
-      setNoteLine(
-        res.inserted > 0 ? t('l18.inbox.note.inserted', { count: String(res.inserted) }) : null,
-      )
+      setNoteLine(res.inserted > 0 ? t('l18.inbox.note.inserted', { count: res.inserted }) : null)
       await load()
     } catch {
       setNoteLine(t('l18.inbox.error'))
@@ -90,7 +88,7 @@ export function LiteratureNoteBar({ sourceId }: { sourceId: number }) {
       )
       setNoteLine(
         res.inserted > 0
-          ? t('l18.inbox.note.inserted', { count: String(res.inserted) })
+          ? t('l18.inbox.note.inserted', { count: res.inserted })
           : t('l18.inbox.note.none'),
       )
     } catch {
@@ -108,11 +106,13 @@ export function LiteratureNoteBar({ sourceId }: { sourceId: number }) {
       await apiSend('/api/cards/from-note', 'POST', { noteId: note.note.id, deckId })
       setNoteLine(t('l18.inbox.review.created'))
     } catch (error) {
-      const message = error instanceof Error ? error.message : ''
+      // The refusal is the route's machine code, so read that. The error's own message can be a
+      // fragment of a server page, and it never reaches the line the person reads.
+      const code = error instanceof HubApiError ? error.code : null
       setNoteLine(
-        /no-quote/.test(message)
+        code === 'no-quote'
           ? t('l18.inbox.review.noQuote')
-          : /no-title/.test(message)
+          : code === 'no-title'
             ? t('l18.inbox.review.noTitle')
             : t('l18.inbox.error'),
       )

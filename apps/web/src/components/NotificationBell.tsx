@@ -120,9 +120,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
   // load the reminder opt-in once
   useEffect(() => {
     setReminders(localStorage.getItem(REMINDERS_KEY) === '1')
-    setDismissed(
-      readDismissed(localStorage.getItem(DISMISSED_KEY), readerTodayKey()),
-    )
+    setDismissed(readDismissed(localStorage.getItem(DISMISSED_KEY), readerTodayKey()))
   }, [])
 
   // One local reminder per day, only when enabled AND the OS permission is
@@ -277,6 +275,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
               {items.map((n, index) => (
                 <li key={n.id} className="flex items-start gap-1">
                   <Link
+                    prefetch={false}
                     href={n.href}
                     onClick={() => setOpen(false)}
                     className="block min-w-0 flex-1 rounded-lg px-2 py-1.5 hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"

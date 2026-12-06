@@ -18,7 +18,7 @@ registerLaneCatalogs({
     "a14.hand.empty.action": "Go to course authoring",
     "a14.hand.empty.body": "Open the course authoring page, paste or import a course, then come back here.",
     "a14.hand.empty.title": "No course to mark yet",
-    "a14.hand.error.more": "{count} more problems not shown.",
+    "a14.hand.error.more": "There {count, plural, zero {are no more problems} one {is # more problem} two {are # more problems} few {are # more problems} many {are # more problems} other {are # more problems}} not shown.",
     "a14.hand.error.title": "This course could not be read",
     "a14.hand.export": "Copy marks as JSON",
     "a14.hand.exported": "Copied",

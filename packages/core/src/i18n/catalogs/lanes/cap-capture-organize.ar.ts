@@ -35,7 +35,6 @@ export const ar: Record<string, string> = {
   'caporg.splitConfirm': 'قسّم هذه اللقطة',
   'caporg.splitDone':
     '{n, plural, zero {لم يحدث تقسيم.} one {تم التقسيم إلى لقطة واحدة.} two {تم التقسيم إلى لقطتين.} few {تم التقسيم إلى # لقطات.} many {تم التقسيم إلى # لقطة.} other {تم التقسيم إلى # لقطة.}}',
-  'caporg.bulkTitle': 'تعديل جماعي',
   'caporg.bulkAddTags': 'إضافة وسوم، مفصولة بفواصل',
   'caporg.bulkRemoveTags': 'إزالة وسوم، مفصولة بفواصل',
   'caporg.bulkCourse': 'المقرر (اتركه فارغًا لإبقاء الحالي)',
@@ -49,7 +48,6 @@ export const ar: Record<string, string> = {
   'caporg.setFolder': 'تعيين مجلد للمحدد',
   'caporg.unfile': 'إخراج المحدد من المجلدات',
   'caporg.unfiled': 'غير مصنف',
-  'caporg.folderMoveTitle': 'نقل مجلد أو حله',
   'caporg.folderFrom': 'من مجلد',
   'caporg.folderTo': 'إلى مجلد',
   'caporg.moveFolder': 'نقل المجلد',
@@ -59,14 +57,14 @@ export const ar: Record<string, string> = {
   'caporg.tagsTitle': 'الوسوم',
   'caporg.tagsEmpty': 'لا توجد وسوم بعد.',
   'caporg.tagRename': 'إعادة تسمية',
-  'caporg.tagMerge': 'دمج',
   'caporg.tagRemove': 'إزالة',
   'caporg.tagFrom': 'الوسم',
   'caporg.tagTo': 'الاسم الجديد',
-  'caporg.tagMergeInto': 'ادمج في',
   'caporg.tagConfirmTitle': 'تأكيد تغيير الوسم',
-  'caporg.tagConfirmRename': 'إعادة تسمية #{from} إلى #{to} في {n} لقطات؟',
-  'caporg.tagConfirmRemove': 'إزالة #{tag} من {n} لقطات؟ لن تُحذف أي لقطة.',
+  'caporg.tagConfirmRename':
+    'إعادة تسمية #{from} إلى #{to} في {n, plural, zero {لا لقطات} one {لقطة واحدة} two {لقطتين} few {# لقطات} many {# لقطة} other {# لقطة}}؟',
+  'caporg.tagConfirmRemove':
+    'إزالة #{tag} من {n, plural, zero {لا لقطات} one {لقطة واحدة} two {لقطتين} few {# لقطات} many {# لقطة} other {# لقطة}}؟ لن تُحذف أي لقطة.',
   'caporg.tagTypeToConfirm': 'اكتب {tag} للتأكيد',
   'caporg.tagConfirm': 'تأكيد',
   'caporg.tagCancel': 'إلغاء',
@@ -112,7 +110,6 @@ export const ar: Record<string, string> = {
   'capdg.topTags': 'أبرز الوسوم',
   'capdg.bySource': 'حسب المصدر',
   'capdg.search': 'ابحث داخل هذا الملخص',
-  'capdg.tagFilter': 'وسم',
   'capdg.matches':
     '{n, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}',
   'capdg.export': 'نسخ كـ Markdown',
@@ -166,5 +163,4 @@ export const ar: Record<string, string> = {
   'capsrc.style': 'النمط',
   'capsrc.copy': 'نسخ',
   'capsrc.copied': 'تم النسخ.',
-  'capsrc.error': 'حدث خطأ ما. راجع الحقول وحاول مرة أخرى.',
 }

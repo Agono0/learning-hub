@@ -11,5 +11,4 @@ export const en: Record<string, string> = {
   'collab.search.link.gone.search': 'Search again',
   'collab.search.link.revoked': 'You no longer have access to "{title}".',
   'collab.search.link.revoked.request': 'Request access',
-  'collab.search.link.revoked.requestSent': 'Request sent. An owner of the page decides.',
 }

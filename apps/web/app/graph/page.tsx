@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 
 /**
@@ -185,7 +186,7 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
             .map((p) =>
               p.masteryPct == null
                 ? `${p.name} (no data)`
-                : `${p.name} ${Math.round(p.masteryPct * 100)}%`,
+                : `${p.name} ${formatAppPercent(p.masteryPct)}`,
             )
             .join(' · ')}
         </p>
@@ -528,6 +529,9 @@ export default function GraphPage() {
             <AlertDialogCancel>Keep chain</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
+              // A slow delete could be fired twice from this dialog; the mutation owns the state,
+              // so the control that starts it has to show it (issue #2347).
+              disabled={deleteEdgeMutation.isPending}
               onClick={() => {
                 if (edgeToRemove) deleteEdgeMutation.mutate(edgeToRemove.id)
               }}

@@ -3,5 +3,4 @@
  * popup's Save page card. Add this lane's keys here, in both locales, and nowhere else.
  */
 export const en: Record<string, string> = {
-  'capture.ext.popup.saveTitle': 'Save this page',
 }

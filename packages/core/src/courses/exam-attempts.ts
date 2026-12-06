@@ -128,8 +128,26 @@ export function retakeNoticeKey(
     : { key: 'l9.exam.retake.cooldownHours', params: { n: Math.ceil(min / 60) } }
 }
 
-/** The line shown before starting, so a limit is known up front. */
-export function attemptLimitNotice(policy: RetakePolicy): string {
+/** The catalog key and parameters for the line shown before starting. */
+export function attemptLimitNoticeKey(policy: RetakePolicy): {
+  key: string
+  params?: Record<string, number>
+} {
+  return policy.maxAttempts === null
+    ? { key: 'l9.exam.limit.none' }
+    : { key: 'l9.exam.limit.some', params: { n: policy.maxAttempts } }
+}
+
+/**
+ * The line shown before starting, so a limit is known up front. Pass the reader's translator and it
+ * comes back in their language; without one (the CLI, the headless server) it is the English sentence.
+ */
+export function attemptLimitNotice(
+  policy: RetakePolicy,
+  t?: (key: string, params?: Record<string, number>) => string,
+): string {
+  const { key, params } = attemptLimitNoticeKey(policy)
+  if (t) return t(key, params)
   return policy.maxAttempts === null
     ? 'You can take this exam as many times as you like.'
     : `You have ${policy.maxAttempts} attempts for this exam.`

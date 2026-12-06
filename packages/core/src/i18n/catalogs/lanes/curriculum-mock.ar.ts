@@ -20,9 +20,6 @@ export const ar: Record<string, string> = {
   'cls.mock.worryStart': 'انتهى التفريغ، ابدأ المؤقت',
   'cls.mock.paperTitle':
     '{title}: {count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}',
-  'cls.mock.timeLeft': 'الوقت المتبقي',
-  'cls.mock.answerLetter': 'حرف الإجابة (a/b/c…)',
-  'cls.mock.answerText': 'إجابتك…',
   'cls.mock.submit': 'سلّم الورقة',
   'cls.mock.toastGraded': 'تم تصحيح الاختبار التجريبي',
   'cls.mock.result':
