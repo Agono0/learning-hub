@@ -15,7 +15,10 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { Trash2 } from 'lucide-react'
-import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
+import { Badge, Callout, EmptyState, Skeleton } from '@/ui/Feedback'
+import { Button } from '@/ui/Button'
+import { PageHeader } from '@/ui/PageHeader'
+import { Panel } from '@/ui/Panel'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../settings-lane-catalogs'
