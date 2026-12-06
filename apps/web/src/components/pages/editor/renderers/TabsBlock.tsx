@@ -155,7 +155,7 @@ export function TabsBlock({ dir, meta, source, readOnly, setSource }: BlockRende
         )}
       </div>
       {refused && (
-        <p role="alert" className="mt-1 text-xs text-red-600">
+        <p role="alert" className="mt-1 text-xs text-danger-text">
           {t('editor.render.tabs.labelRequired')}
         </p>
       )}
