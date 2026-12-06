@@ -19,6 +19,7 @@
  */
 
 import { createTranslator, type Translator } from '../i18n'
+import { CATALOGS } from '../i18n/catalogs/registry'
 import { en as enHistoryWords } from '../i18n/catalogs/lanes/l11b-deck-history'
 import { ar as arHistoryWords } from '../i18n/catalogs/lanes/l11b-deck-history.ar'
 import { encodeCursor, pageAfter } from '../publicapi/cursor'
@@ -133,7 +134,12 @@ const HISTORY_WORDS: Record<string, Record<string, string>> = {
 }
 
 function translator(locale: string): Translator {
-  return createTranslator(locale, HISTORY_WORDS)
+  // The summary is frozen into the row at write time, so the lane must resolve here even when
+  // the caller never loaded it: layer this lane under whatever the registry already holds.
+  return createTranslator(locale, {
+    en: { ...HISTORY_WORDS.en, ...(CATALOGS.en ?? {}) },
+    ar: { ...HISTORY_WORDS.ar, ...(CATALOGS.ar ?? {}) },
+  })
 }
 
 /**
