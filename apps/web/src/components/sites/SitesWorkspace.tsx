@@ -30,8 +30,7 @@ import { writeFailureText } from '@/lib/write-failure'
 export interface WaitingPage {
   pageId: string
   title: string
-  /** Null when the page's stored version could not be read, so there is no count to show. */
-  required: number | null
+  required: number
   approved: number
 }
 
@@ -267,13 +266,11 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                 <ul className="mt-1 list-disc ps-5">
                   {waiting.map((page) => (
                     <li key={page.pageId}>
-                      {page.required === null
-                        ? page.title
-                        : t('l7.sites.waiting.page', {
-                            title: page.title,
-                            have: page.approved,
-                            need: page.required,
-                          })}
+                      {t('l7.sites.waiting.page', {
+                        title: page.title,
+                        have: page.approved,
+                        need: page.required,
+                      })}
                     </li>
                   ))}
                 </ul>

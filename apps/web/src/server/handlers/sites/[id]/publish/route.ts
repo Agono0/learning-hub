@@ -49,7 +49,7 @@ export const POST = withRoute(async (req: Request) => {
         return {
           pageId: page.pageId,
           title: page.title,
-          required: null,
+          required: 0,
           approved: 0,
           unread: true as const,
         }
@@ -61,7 +61,7 @@ export const POST = withRoute(async (req: Request) => {
       ): page is {
         pageId: string
         title: string
-        required: number | null
+        required: number
         approved: number
         unread: boolean
       } => page !== null,
