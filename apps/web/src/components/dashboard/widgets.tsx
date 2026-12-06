@@ -411,9 +411,10 @@ function AgendaWidget({ data: d }: WidgetProps) {
                         {item.titleKey ? tUser(item.titleKey, item.titleParams) : item.title}
                       </bdi>
                       {(item.detailKey || item.detail) && (
-                        <span className="text-tertiary">
-                          {' '}
-                          ·{' '}
+                        // Two sentences, separated by space and colour rather than by a neutral
+                        // character: under RTL the bidi algorithm moves a lone dot and drags the
+                        // full stop of the first sentence with it (#3433).
+                        <span className="text-tertiary ms-1.5">
                           <bdi>
                             {item.detailKey
                               ? tUser(item.detailKey, item.detailParams)
