@@ -625,18 +625,18 @@
       "POST": "capability:capture.rules"
     },
     "/api/capture/sources/[id]/attach": {
-      "POST": "capability:capture.sources"
+      "POST": "capability:capture.rules"
     },
     "/api/capture/sources/[id]": {
-      "PATCH": "capability:capture.sources",
-      "DELETE": "capability:capture.sources"
+      "PATCH": "capability:capture.rules",
+      "DELETE": "capability:capture.rules"
     },
     "/api/capture/sources/bibliography": {
-      "GET": "capability:capture.sources"
+      "GET": "capability:capture.read"
     },
     "/api/capture/sources": {
-      "GET": "capability:capture.sources",
-      "POST": "capability:capture.sources"
+      "GET": "capability:capture.read",
+      "POST": "capability:capture.rules"
     },
     "/api/capture/usage": {
       "GET": "capability:capture.read"
