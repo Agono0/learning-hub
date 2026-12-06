@@ -237,6 +237,9 @@ import { studySessionEditsMigration } from './326-study-session-edits'
 import { studySessionBreakMinutesMigration } from './746-study-session-break-minutes'
 import { focusSessionProtocolMigration } from './748-focus-session-protocol'
 import { actorPreferencesMigration } from './749-actor-preferences'
+import { deckExportableMigration } from './750-deck-exportable'
+import { deckSettingsUndosMigration } from './751-deck-settings-undos'
+import { cardReportsMigration } from './752-card-reports'
 import { captureAutoTagPatternsMigration } from './327-capture-auto-tag-patterns'
 import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
 import { oneTimeSecretsMigration } from './329-one-time-secrets'
@@ -1107,6 +1110,16 @@ export const MIGRATIONS: readonly Migration[] = [
   // the owner's AI key. Number 749, the ledger's next free number. The backfill copies the owner's
   // three values in and is idempotent (`ON CONFLICT DO NOTHING`).
   actorPreferencesMigration,
+  // A deck's export permission (PRK-002): the flag a channel set on the card, read by the export API
+  // and the print view so both answer the same. Additive and guarded. Number 750, moved off 455
+  // because main's 455 is `tutor-stop-notices`.
+  deckExportableMigration,
+  // One row per deck settings reset, holding the prior option values and preset so the undo restores
+  // them rather than guessing. Number 751, moved above the ledger ceiling.
+  deckSettingsUndosMigration,
+  // Reporting a shared card's error to its publisher: a sourceKey and a reason, nothing of the
+  // subscriber's own copy. Number 752, moved above the ledger ceiling.
+  cardReportsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
