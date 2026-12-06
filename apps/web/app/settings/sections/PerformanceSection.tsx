@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import '../settings-lane-catalogs'
 import { SectionHeader } from '@/components/ui/section-header'
 import {
   clearRequestSamples,
@@ -17,13 +19,13 @@ import {
  * act on. The list is per path and slowest first, so one bad endpoint cannot hide
  * behind hundreds of fast ones.
  *
- * Copy is English-only for now, like the rest of this settings block.
  */
 function formatMs(ms: number): string {
   return ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`
 }
 
 export function PerformanceSection() {
+  const { t } = useAppTranslator()
   const [rows, setRows] = useState<PathSummary[]>([])
   const [empty, setEmpty] = useState(true)
 
@@ -39,14 +41,10 @@ export function PerformanceSection() {
 
   return (
     <div className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-white p-4 dark:bg-(--hub-panel)">
-      <SectionHeader title="Slow requests" />
-      <p className="mt-1 text-sm text-[var(--text-tertiary)]">
-        Calls that took over a second, or failed. Kept for this session only.
-      </p>
+      <SectionHeader title={t('settings.requests.title')} />
+      <p className="mt-1 text-sm text-[var(--text-tertiary)]">{t('settings.requests.body')}</p>
       {empty ? (
-        <p className="mt-2 text-sm text-[var(--text-tertiary)]">
-          Nothing slow recorded yet. This fills in as you use the app.
-        </p>
+        <p className="mt-2 text-sm text-[var(--text-tertiary)]">{t('settings.requests.empty')}</p>
       ) : (
         <>
           <table className="mt-3 w-full text-sm">
