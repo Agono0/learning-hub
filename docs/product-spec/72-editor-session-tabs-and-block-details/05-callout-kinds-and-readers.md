@@ -38,3 +38,13 @@ Header: read at `origin/main` `16a06ea13e61649d8dfd4b29c2e7480225160483`. Files:
 - **Sources:** `callouts.ts`, `CalloutBlock.tsx`, `live-preview.ts` (callout parts), `markdown.ts` (quote and callout branch), `contract.ts` (read); test files (listed, not run).
 - **Baseline:** [x] for the metadata table and the renderer, both on main at `16a06ea1`. The three reader observations in rules 7 to 9 are UNVERIFIED notes and do not change the baseline.
 - **Arabic and RTL:** the label comes from the catalog, which carries Arabic for all eight `editor.render.callout.*` keys, and the renderer applies the block's `dir`, so an Arabic callout body and header align right. The title is user text and is not direction-forced, so an English title inside an Arabic callout keeps its own order. The kind word itself is matched in lower case ASCII, so an Arabic word in the bracket is not a known kind and follows the unknown-kind path.
+
+### EDX-106 follow-up: one reader, folds, verified (this PR)
+
+The three UNVERIFIED notes above were run against the code and are now settled.
+
+- **Rule 8 was true and is fixed.** `markdown.ts` stored `[!abstract]` as a quote while `live-preview.ts` drew a callout. Both now call `parseCalloutFirstLine` from `callouts.ts` (through `parseKnownCalloutLine` for a whole `>` line in the live preview, and directly in `markdown.ts`). A kind outside `CALLOUT_KINDS` is a quote in both, so the same source looks the same before and after a save. `CALLOUT_RE` is gone from `live-preview.ts`.
+- **Rule 7 is fixed.** `parseCalloutFirstLine` now has two production callers, so it is no longer test-only.
+- **Rule 9 is fixed.** The fold marker is part of the grammar: `parseCalloutFirstLine` returns `fold` (`'+'`, `'-'` or `''`), the block model keeps it as a `fold` prop only when present, and `calloutMarker` writes it back (`> [!tip]- Title`). Before this change the block model left `-` inside the title text. `CalloutBlock` shows a toggle button for a foldable callout (`aria-expanded`, labelled from `editor.render.callout.collapse` / `.expand`, Arabic included). `-` starts closed, `+` starts open. Folding is view state: it writes nothing to the page and clicking the toggle does not activate the block.
+- **Nested quotes.** `> > [!note] x` is still a quote: the block model reads the first line after the first `>` has been stripped and does not strip a second one.
+- **Tests:** `packages/core/tests/blocks-callouts.test.ts` (fold, known-line gate, marker write-back, both readers agree on unknown and on folded kinds, round trip) and `apps/web/tests/editor-renderers.test.ts` (closed, open and no-fold renders).

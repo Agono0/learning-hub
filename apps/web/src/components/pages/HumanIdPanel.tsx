@@ -10,7 +10,7 @@ const FALLBACK: Record<string, string> = {
   's6aj.humanId.format': 'Id format for new pages',
   's6aj.humanId.prefix': 'Prefix and number (ZK-0042)',
   's6aj.humanId.timestamp': 'Timestamp (12 digits)',
-  's6aj.humanId.prefixLabel': 'Prefix, 1 to 6 letters',
+  's6aj.humanId.prefixLabel': 'Prefix, 1 to {max} letters',
   's6aj.humanId.save': 'Save',
   's6aj.humanId.saved': 'Saved',
   's6aj.humanId.mixed': 'This workspace already holds both kinds; existing ids keep their format.',
@@ -103,7 +103,7 @@ export function HumanIdView({
               </label>
               {kind === 'prefix' && (
                 <input
-                  aria-label={t('s6aj.humanId.prefixLabel')}
+                  aria-label={t('s6aj.humanId.prefixLabel', { max: 6 })}
                   value={prefix}
                   onChange={(e) => setPrefix(e.target.value)}
                   maxLength={6}

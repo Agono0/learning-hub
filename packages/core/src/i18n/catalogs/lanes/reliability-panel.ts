@@ -52,7 +52,7 @@ const EN = {
   'reliability.nightlyEscalate': 'Escalate: the nightly has failed too many times in a row.',
   'reliability.nightlyOk': 'No escalation needed.',
   'reliability.targetsHeading': 'Targets',
-  'reliability.minutesBudget': 'Allowed failure minutes in 30 days',
+  'reliability.minutesBudget': 'Allowed failure minutes in {days} days',
   'reliability.source': 'Where it is measured',
   'reliability.reason': 'Reason for the change',
   'reliability.addTarget': 'Save target',

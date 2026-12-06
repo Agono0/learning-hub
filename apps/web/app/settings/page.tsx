@@ -95,8 +95,8 @@ import {
   TextField,
   Toggle,
   useToast,
-  LoadFailure,
 } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { PermissionGate } from '@/ui/PermissionGate'
 import { motionOK } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -592,7 +592,7 @@ export default function SettingsPage() {
       } else if (res.mode === 'set') {
         setFsrsMessage({
           ok: true,
-          text: t('settings.fsrs.msg.saved', {
+          text: t('settings.fsrs.msg.saved', { weights: 21,
             suffix: res.rescheduledCards
               ? t('settings.fsrs.msg.rescheduled', { count: res.rescheduledCards })
               : '',
@@ -614,7 +614,7 @@ export default function SettingsPage() {
       } else {
         setFsrsMessage({
           ok: true,
-          text: t('settings.fsrs.msg.personalized', {
+          text: t('settings.fsrs.msg.personalized', { weights: 21,
             suffix: res.rescheduledCards
               ? t('settings.fsrs.msg.personalizedRescheduled', { count: res.rescheduledCards })
               : '',
@@ -917,7 +917,7 @@ export default function SettingsPage() {
             onChange={setReviewTarget}
             format={(v) => t('settings.scheduler.format.reviews', { count: v })}
           />
-          <p className="mt-1 text-xs text-tertiary">{t('settings.scheduler.reviewTargetHint')}</p>
+          <p className="mt-1 text-xs text-tertiary">{t('settings.scheduler.reviewTargetHint', { target: 20 })}</p>
         </section>
       </MotionSurface>
 
@@ -1102,7 +1102,7 @@ export default function SettingsPage() {
               </Badge>
             }
           />
-          <p className="text-xs text-tertiary">{t('settings.fsrs.intro')}</p>
+          <p className="text-xs text-tertiary">{t('settings.fsrs.intro', { weights: 21, minReviews: 50 })}</p>
 
           {fsrsQuery.data?.active && fsrsQuery.data.baseline && (
             <KeyMetricRow
@@ -1139,7 +1139,7 @@ export default function SettingsPage() {
 
           <TextArea
             className="[&_textarea]:min-h-16 [&_textarea]:font-mono [&_textarea]:text-xs"
-            label={t('settings.fsrs.weights.label')}
+            label={t('settings.fsrs.weights.label', { weights: 21 })}
             value={weightsDraft}
             onChange={(e) => setWeightsDraft(e.target.value)}
             placeholder={FSRS6_DEFAULT_WEIGHTS.join(', ')}
@@ -1192,7 +1192,7 @@ export default function SettingsPage() {
               <AlertDialogHeader>
                 <AlertDialogTitle>{t('settings.fsrs.resetDialog.title')}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  {t('settings.fsrs.resetDialog.body')}
+                  {t('settings.fsrs.resetDialog.body', { weights: 21 })}
                   {rescheduleOnSave ? t('settings.fsrs.resetDialog.rescheduleNote') : ''}
                 </AlertDialogDescription>
               </AlertDialogHeader>

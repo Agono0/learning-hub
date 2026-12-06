@@ -25,7 +25,8 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Bidi, Callout, EmptyState, LoadFailure, PageHeader, Skeleton } from '@/ui'
+import { Bidi, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import {
   AlertDialog,

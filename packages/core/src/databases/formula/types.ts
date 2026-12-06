@@ -119,6 +119,23 @@ export interface FormulaProperty {
   config?: { options?: FormulaOption[] }
 }
 
+/**
+ * One row reached through a relation property. `value` reads a property of that
+ * row by name and returns null when the row has no such property.
+ */
+export interface FormulaRelatedRow {
+  id: string
+  title: string
+  value(name: string): FormulaValue
+}
+
+/**
+ * Rows a relation property points at, by relation property name (FN-084 to
+ * FN-086). The engine never loads storage itself: a caller that has the related
+ * database supplies this, and an absent resolver makes those functions empty.
+ */
+export type FormulaRelationResolver = (relationName: string) => FormulaRelatedRow[]
+
 export interface FormulaContext {
   row: FormulaRow
   properties: readonly FormulaProperty[]
@@ -134,6 +151,8 @@ export interface FormulaContext {
   depthLimit?: number
   /** Already-computed sibling formulas, keyed by property id. */
   formulaValues?: Record<string, FormulaValue>
+  /** Injected related rows; absent resolver returns an empty relation. */
+  relations?: FormulaRelationResolver
   /** Locale for text comparisons and sorting. Defaults to `en`. */
   locale?: string
 }
