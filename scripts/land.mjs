@@ -30,6 +30,16 @@
  *   node scripts/land.mjs 4530 --token-file ~/.gh-token        # land
  *   node scripts/land.mjs 4530 --token-file ~/.gh-token --dry-run
  *
+ * ## The only diff that counts
+ *
+ * Do not decide a landing from `git diff origin/main...<head>`. Three dots is the branch's own
+ * changes since it diverged, and a branch that is days behind and has merged main into itself shows
+ * work main already got from another lane: on 2026-12-06 three pull requests landed whose three-dot
+ * diff named source files that had been on main for hours, so each added one test file and one
+ * added a generated tsconfig artifact. The diff that answers "what does this add" is the merge
+ * result against main - exactly the tree this script builds and prints. Read that file list, and
+ * compare it to what the pull request says it does before the merge goes in.
+ *
  * The token is read from `GITHUB_TOKEN`, `GH_TOKEN`, or `--token-file`, and is also used as the git
  * credential for the fetch and the push, so one flag is enough in a clone with no credential
  * helper. It does not merge main into the branch, run gates, or check commit identity: those need
