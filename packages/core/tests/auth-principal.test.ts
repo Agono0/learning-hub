@@ -177,7 +177,7 @@ describe('resolvePrincipal', () => {
   })
 
   describe('bearer keys', () => {
-    it('are narrowed to their scopes and pinned to their workspace', () => {
+    it('are narrowed to their scopes, listed in the emitted sorted order, and pinned to their workspace', () => {
       const l = lookup({
         key: { ok: true, actorId: OWNER, workspaceId: 'ws1', scopes: ['page:read'], keyId: 'k1' },
       })
