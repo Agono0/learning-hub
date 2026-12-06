@@ -61,6 +61,8 @@ server is down fails at the call site, and whether the person sees an error depe
 component catches the throw. At `d5b0caa7c` that is 761 `apiSend` call sites in 348 files (364
 `apiSend(` and 397 `apiSend<` in `apps/web/src`, excluding `transport.ts` itself).
 
+The queue is not a promise that nothing is lost either. The caps below drop the oldest entry when the count or the bytes pass their limit, and the 7 day limit discards entries that waited too long. `enqueueWrite` returns what it dropped; the page save does not read that value, so a dropped write is not announced.
+
 What follows is the storage and the rules for the queue, and the three surfaces that read it:
 `OfflineQueueSection` in settings, the count in `ReachabilityBanner`, and `PlatformOutboxSection`.
 They are real. What they show is what a write path queued, and only those two paths queue.
