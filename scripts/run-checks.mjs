@@ -172,7 +172,6 @@ export const NOT_IN_RUNNER = {
   'test:dom': 'its own CI job (ci.yml dom)',
   'test:e2e': 'its own CI job (release-ci.yml e2e)',
   'test:ui': 'its own CI job (release-ci.yml ui)',
-  'test:ux-shots': 'screenshot tooling test, run with the shots workflows',
   'test:vendor-sqlite-wasm': 'native build tooling test, not a repo guard',
   'test:update-manifest': 'native build tooling test, not a repo guard',
   'test:route-bytes': 'covered by check:tooling (route-bytes-domains) and check:route-bytes',
