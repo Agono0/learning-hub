@@ -47,6 +47,6 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   const { id } = await ctx.params
   const { limit, before } = readQuery(req, query)
   return historyAction(() =>
-    Response.json(listStoredPageHistory(id, pageScope(req), undefined, { limit, before })),
+    Response.json(listStoredPageHistory(id, pageScope(req, 'content.read'), undefined, { limit, before })),
   )
 })

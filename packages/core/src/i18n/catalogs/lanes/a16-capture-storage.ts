@@ -4,7 +4,12 @@
  * must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'capture.storage.value': '{used} of {total} used',
+  'capture.storage.value': '{used} {usedUnit} of {total} {totalUnit} used',
+  'capture.storage.unit.b': 'B',
+  'capture.storage.unit.kb': 'KB',
+  'capture.storage.unit.mb': 'MB',
+  'capture.storage.unit.gb': 'GB',
+  'capture.storage.unit.tb': 'TB',
   'capture.storage.unknown': 'This browser does not report how much storage is used.',
   'capture.storage.consequence':
     'Captures stay on this device until they send. If it fills up, a new capture is held in this page only.',
