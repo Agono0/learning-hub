@@ -35,6 +35,10 @@ const VIEW = {
   progress: { reflections: null },
   prevLessonId: null,
   nextLessonId: null,
+  neighbours: { prev: null, next: null },
+  courseProgress: { completed: 1, total: 4 },
+  track: [{ id: 7, title: 'Photosynthesis', status: 'in_progress', current: true }],
+  exam: null,
 }
 
 const lessonAction = vi.fn(async (_id: number, body: { action: string; reflections?: string[] }) => {
