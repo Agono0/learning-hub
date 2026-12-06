@@ -4347,6 +4347,7 @@ CREATE TABLE IF NOT EXISTS `plan_shares` (
   `copy_count` integer NOT NULL DEFAULT 0,
   `scope_changes` text NOT NULL,
   `created_at` integer NOT NULL,
+  `snapshot` text,
   `revoked_at` integer,
   `revoked_reason` text
 );

@@ -2301,6 +2301,7 @@ import * as s6SharePlanWithdrawRoute from '../server/handlers/share/plan/withdra
 import * as s6SharePlanInviteRoute from '../server/handlers/share/plan/invite/route'
 import * as s6SharePlanInviteAcceptRoute from '../server/handlers/share/plan/invite/accept/route'
 import * as s6SharePlanViewRoute from '../server/handlers/share/plan/view/route'
+import * as s6SharePlanGroupRoute from '../server/handlers/share/plan/group/route'
 import * as s6WorkspaceWelcomeRoute from '../server/handlers/workspace-welcome/route'
 import * as s6OnboardingPlacementRoute from '../server/handlers/onboarding/placement/route'
 import * as s6OnboardingPlacementResultRoute from '../server/handlers/onboarding/placement/result/route'
@@ -2340,6 +2341,7 @@ add('access/workspace-grants', s6AccessWorkspaceGrantsRoute)
 add('share/plan/invite', s6SharePlanInviteRoute)
 add('share/plan/invite/accept', s6SharePlanInviteAcceptRoute)
 add('share/plan/view', s6SharePlanViewRoute)
+add('share/plan/group', s6SharePlanGroupRoute)
 add('workspace-welcome', s6WorkspaceWelcomeRoute)
 add('onboarding/placement', s6OnboardingPlacementRoute)
 add('onboarding/placement/result', s6OnboardingPlacementResultRoute)
