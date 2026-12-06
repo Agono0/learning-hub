@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 580,
+    "refuse": 553,
     "scopes": 386,
     "seat": 94,
-    "capability": 546,
+    "capability": 573,
     "none": 127
   },
   "routes": {
@@ -718,60 +718,60 @@
       "PUT": "scopes:requireLearner"
     },
     "/api/cognitive-load": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/difficulty-audit": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/dual-coding": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/feynman-eval": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/flow-state": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/generation": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/gkt": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/hypercorrection": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/interleaving": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/load": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/metacognition": {
-      "GET": "capability",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/pretesting": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/structural-invariance": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/tmr": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/collab/live": {
       "GET": "capability:collab.read",
