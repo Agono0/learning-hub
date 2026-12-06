@@ -354,7 +354,7 @@
     },
     {
       "path": ".github/workflows/route-smoke.yml",
-      "sha256": "f675943d4e3cb4f53b8152ebc3b53958b6271597bb4615f5a5bcc8272533168e",
+      "sha256": "715852fbe3b8cba858f32c72d947857342c03df73869f16e0a629a34d1d21e8c",
       "directScripts": [
         "build"
       ],
