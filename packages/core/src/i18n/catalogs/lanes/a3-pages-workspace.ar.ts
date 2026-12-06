@@ -29,7 +29,8 @@ export const ar: Record<string, string> = {
   'pagesWs.tree.refuse.missing': 'هذه الصفحة غير متاحة هنا.',
   'pagesWs.tree.refuse.self': 'الصفحة موجودة هناك بالفعل.',
   'pagesWs.tree.refuse.descendant': 'لا يمكن نقل الصفحة إلى صفحاتها الفرعية.',
-  'pagesWs.tree.refuse.depth': 'يمكن تداخل الصفحات حتى 12 مستوى فقط.',
+  'pagesWs.tree.refuse.depth':
+    'يمكن تداخل الصفحات حتى {max, plural, zero {صفر مستويات} one {مستوى واحد} two {مستويين} few {# مستويات} many {# مستوى} other {# مستوى}} فقط.',
   'pagesWs.tree.refuse.locked': 'صفحة الوجهة مقفلة.',
   'pagesWs.tree.refuse.workspace': 'لا يمكن نقل الصفحات بين مساحات العمل هنا.',
   'pagesWs.fav.title': 'المفضلة',
@@ -38,7 +39,8 @@ export const ar: Record<string, string> = {
   'pagesWs.fav.unpin': 'إزالة من المفضلة',
   'pagesWs.fav.up': 'تحريك للأعلى',
   'pagesWs.fav.down': 'تحريك للأسفل',
-  'pagesWs.fav.limit': 'يمكنك تثبيت 50 صفحة كحد أقصى.',
+  'pagesWs.fav.limit':
+    'يمكنك تثبيت {max, plural, zero {صفر صفحات} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} كحد أقصى.',
   'pagesWs.fav.invalid': 'يمكن تثبيت الصفحات الموجودة فقط.',
   'pagesWs.fav.failed': 'تعذّر تغيير قائمة المفضلة.',
   'pagesWs.fav.collapse': 'طيّ المفضلة',

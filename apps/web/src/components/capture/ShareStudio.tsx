@@ -123,9 +123,10 @@ function refusalLine(
   refusal: 'items' | 'bytes' | null,
   dropped: number,
 ): string {
-  const limit = t(
-    refusal === 'items' ? 'capture.i18n.share.limitItems' : 'capture.i18n.share.limitBytes',
-  )
+  const limit =
+    refusal === 'items'
+      ? t('capture.i18n.share.limitItems')
+      : t('capture.i18n.share.limitBytes', { mb: HANDOFF_MAX_BYTES / (1024 * 1024) })
   return t('capture.i18n.share.refusalFull', { limit, dropped })
 }
 
@@ -657,7 +658,7 @@ export function ShareStudio() {
               <p className="text-xs text-tertiary">{t('capture.i18n.share.mixesDirection')}</p>
             )}
             {trimmedTitle.truncated && (
-              <Callout tone="warning">{t('capture.i18n.share.titleCut')}</Callout>
+              <Callout tone="warning">{t('capture.i18n.share.titleCut', { characters: 300 })}</Callout>
             )}
           </>
         )}
@@ -835,6 +836,7 @@ export function ShareStudio() {
           {t('capture.i18n.share.handoff', {
             used: formatContainerSize(t, containerBytes),
             max: formatContainerSize(t, HANDOFF_MAX_BYTES),
+            mb: HANDOFF_MAX_BYTES / (1024 * 1024),
           })}
         </p>
       )}

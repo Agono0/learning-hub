@@ -62,7 +62,7 @@ export const en: Record<string, string> = {
   's6aj.humanId.format': 'Id format for new pages',
   's6aj.humanId.prefix': 'Prefix and number (ZK-0042)',
   's6aj.humanId.timestamp': 'Timestamp (12 digits)',
-  's6aj.humanId.prefixLabel': 'Prefix, 1 to 6 letters',
+  's6aj.humanId.prefixLabel': 'Prefix, 1 to {max} letters',
   's6aj.humanId.save': 'Save',
   's6aj.humanId.saved': 'Saved',
   's6aj.humanId.next': 'Next id: {id}',

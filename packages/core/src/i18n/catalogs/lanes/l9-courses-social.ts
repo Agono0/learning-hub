@@ -1329,7 +1329,7 @@ export const en: Record<string, string> = {
   'l9.lang.zh': 'Chinese',
   'l9.del.title': 'Deleting a course',
   'l9.del.deleted':
-    'Course deleted. Enrolments: 0; certificates: 0; submissions: 0; exam attempts: 0.',
+    'Course deleted. Enrolments: {enrolments}; certificates: {certificates}; submissions: {submissions}; exam attempts: {attempts}.',
   'l9.del.intro':
     'Only a course with no enrolled learners or learning records can be deleted. Certificates, submissions and exam attempts must be kept.',
   'l9.del.content': 'Content to delete (courses / units / lessons / cards)',
