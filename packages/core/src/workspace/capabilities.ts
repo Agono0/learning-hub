@@ -309,9 +309,9 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
   commenter: caps('content.read', 'content.comment', 'reading.read'),
   // `reading.read` is granted to the same three roles that hold `content.read`, and only to those:
   // it mirrors the family's read capability rather than deciding who should be able to read a
-  // book. No reader route admits a member session anyway (`requirePrincipal` without
-  // `allowMember` refuses one first), so the grant keeps the catalog honest without widening a
-  // single route's reach.
+  // book. The reader family admits a member session and decides by the member's seat in the
+  // source's workspace (`sourceFor` in handlers/reading/guard.ts), so this grant is the reach
+  // itself: without it a member who may open a shared book cannot annotate it.
   viewer: caps('content.read', 'reading.read'),
 }
 

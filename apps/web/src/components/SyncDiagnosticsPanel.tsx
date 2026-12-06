@@ -145,7 +145,7 @@ export function SyncDiagnosticsPanel() {
   return (
     <section
       className="panel space-y-3"
-      aria-label="Sync diagnostics"
+      lang="en" aria-label="Sync diagnostics"
       data-testid="sync-diagnostics"
     >
       <SectionHeader title="Sync diagnostics" />
@@ -159,7 +159,7 @@ export function SyncDiagnosticsPanel() {
 
         <div className="mt-3 space-y-4">
           {query.isPending && (
-            <div className="space-y-2" aria-busy="true" aria-label="Loading sync diagnostics">
+            <div className="space-y-2" aria-busy="true" lang="en" aria-label="Loading sync diagnostics">
               <Skeleton className="h-5" />
               <Skeleton className="h-5" />
             </div>
@@ -176,7 +176,7 @@ export function SyncDiagnosticsPanel() {
 
           {d && (
             <>
-              <div className="space-y-1.5" aria-label="Status">
+              <div className="space-y-1.5" lang="en" aria-label="Status">
                 <Row label="State">{STATE_TEXT[d.status.state]}</Row>
                 <Row label="Pending changes">
                   {d.pendingChanges === null ? (
@@ -218,7 +218,7 @@ export function SyncDiagnosticsPanel() {
               </div>
 
               {d.lastPush && (
-                <div className="space-y-1.5" aria-label="Last push">
+                <div className="space-y-1.5" lang="en" aria-label="Last push">
                   <h3 className="font-medium">Last push</h3>
                   <Row label="When">
                     <Time iso={d.lastPush.at} />
@@ -231,7 +231,7 @@ export function SyncDiagnosticsPanel() {
               )}
 
               {d.lastMerge && (
-                <div className="space-y-1.5" aria-label="Last merge">
+                <div className="space-y-1.5" lang="en" aria-label="Last merge">
                   <h3 className="font-medium">Last merge into this device</h3>
                   <Row label="When">
                     <Time iso={new Date(d.lastMerge.at).toISOString()} />
@@ -287,7 +287,7 @@ export function SyncDiagnosticsPanel() {
               )}
 
               {d.status.recentErrors.length > 0 && (
-                <div className="space-y-1.5" aria-label="Recent errors">
+                <div className="space-y-1.5" lang="en" aria-label="Recent errors">
                   <h3 className="font-medium">Recent errors ({d.status.recentErrors.length})</h3>
                   <ul className="space-y-1">
                     {d.status.recentErrors.map((e, i) => (
@@ -302,7 +302,7 @@ export function SyncDiagnosticsPanel() {
               )}
 
               {d.recentConflicts.length > 0 && (
-                <div className="space-y-1.5" aria-label="Recent conflicts">
+                <div className="space-y-1.5" lang="en" aria-label="Recent conflicts">
                   <h3 className="font-medium">
                     Recent conflicts ({d.recentConflicts.length}
                     {d.mergeTotals.conflicts > d.recentConflicts.length

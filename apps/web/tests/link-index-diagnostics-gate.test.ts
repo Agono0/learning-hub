@@ -1,7 +1,7 @@
 /**
  * The link index diagnostics route: reading the numbers is open to a member, and the three actions
  * that change the index (prune-orphans, rebuild-workspace, repair-corruption) need the
- * `link-index.manage` capability. A read-scoped key gets the read and a 403 on every action; a key cannot be minted with the
+ * `content.edit` capability. A read-scoped key gets the read and a 403 on every action; a key cannot be minted with the
  * capability at all (it is not a known scope), so the actions are the owner's alone.
  */
 import { mkdtempSync } from 'node:fs'
@@ -96,7 +96,7 @@ it('does not let a key be minted with the manage capability', async () => {
       workspaceId: keyWorkspaceId,
       principalId: owner.actorId,
       label: 'm',
-      scopes: ['link-index.manage'],
+      scopes: ['content.edit'],
     }),
   ).toThrow(/Unknown scope/)
 })

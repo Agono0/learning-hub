@@ -15,7 +15,9 @@
  */
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '../src/i18n/index'
+import { ar as S4_STUDIOS_AR } from '../src/i18n/catalogs/lanes/s4-ar-studios.ar'
 import { ar as L3_AR } from '../src/i18n/catalogs/lanes/l3-designer-settings.ar'
+import { ar as L6_AR } from '../src/i18n/catalogs/lanes/l6-learning-capture.ar'
 
 /** Arabic isolates every interpolated value by default (LAN-003 rule 2), so numbers sit in FSI/PDI. */
 const iso = (text: string) => `\u2068${text}\u2069`
@@ -123,5 +125,32 @@ describe('a lane quantity follows the stored numerals preference', () => {
     expect(() =>
       arabic.t('settings.appearance.accent.passes', { ratio: '4.51' as unknown as number }),
     ).toThrow(/settings\.appearance\.accent\.passes/)
+  })
+})
+
+/**
+ * The audio-commute pause countdown. It was `(ms / 1000).toFixed(1)` printed straight into the
+ * dial, so the one figure the learner watches during a pause was Latin in every locale.
+ */
+describe('the pause countdown follows the numerals preference', () => {
+  it('writes the remaining seconds to one place, with the Arabic unit', () => {
+    const arabic = createTranslator('ar', { ar: S4_STUDIOS_AR }, { numerals: 'arab' })
+    expect(arabic.t('s4l.audio-commute.pauseCountdown', { seconds: 2.4 })).toContain('٢٫٤')
+
+    const latin = createTranslator('ar', { ar: S4_STUDIOS_AR }, { numerals: 'latn' })
+    expect(latin.t('s4l.audio-commute.pauseCountdown', { seconds: 2.4 })).toContain('2.4')
+ * The reader toolbar's two settings readouts. They printed the value beside the label with
+ * `toFixed` and a bare number, outside the translator, so the only number on the button was Latin
+ * in every locale.
+ */
+describe('the reading toolbar readouts follow the numerals preference', () => {
+  it('writes the line spacing to one place and the line width as a whole number', () => {
+    const arabic = createTranslator('ar', { ar: L6_AR }, { numerals: 'arab' })
+    expect(arabic.t('l6.epub.lineHeight', { value: 1.6 })).toContain('١٫٦')
+    expect(arabic.t('l6.epub.measure', { value: 60 })).toContain('٦٠')
+
+    const latin = createTranslator('ar', { ar: L6_AR }, { numerals: 'latn' })
+    expect(latin.t('l6.epub.lineHeight', { value: 1.6 })).toContain('1.6')
+    expect(latin.t('l6.epub.measure', { value: 60 })).toContain('60')
   })
 })

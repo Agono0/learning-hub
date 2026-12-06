@@ -17,7 +17,7 @@ export function pickHint(t: Translate, selectedTitle: string | null): string {
 
 /** The accessible name of a tray chip. Its selected state is announced by aria-pressed. */
 export function trayChipLabel(t: Translate, title: string): string {
-  return t('planner.board.trayAria', { title })
+  return t('planner.board.trayItemAria', { title })
 }
 
 /** The accessible name of a day's button, so a list of seven identical buttons is told apart. */

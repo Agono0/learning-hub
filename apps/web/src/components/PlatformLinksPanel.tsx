@@ -187,7 +187,7 @@ export function PlatformLinksPanel() {
             className="w-80 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 font-mono text-sm"
             value={link}
             onChange={(event) => setLink(event.target.value)}
-            aria-label="Link to check"
+            lang="en" aria-label="Link to check"
           />
           <Button size="sm" variant="secondary" onClick={() => void checkLink()}>
             Check
