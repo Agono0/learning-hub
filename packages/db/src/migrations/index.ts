@@ -133,6 +133,10 @@ import { linkCardTargetsMigration } from './712-link-card-targets'
 import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
+import { examAttemptLearnerMigration } from './741-exam-attempt-learner'
+import { examAttemptPassedNullableMigration } from './742-exam-attempt-passed-nullable'
+import { examAttemptDeletedAtMigration } from './743-exam-attempt-deleted-at'
+import { examAttemptAnswersMigration } from './744-exam-attempt-answers'
 import { xpDedupeMigration } from './727-xp-dedupe'
 import { partyRaidsWorkspaceMigration } from './718-party-raids-workspace'
 import { inviteAcceptedIdentityMigration } from './725-invite-accepted-identity'
@@ -1031,6 +1035,18 @@ export const MIGRATIONS: readonly Migration[] = [
   // `source_trash`, backfilled from the snapshot where the snapshot carries the value. It exists so
   // a trash listing filters on a column instead of reading `snapshot.source.workspace_id`.
   sourceTrashWorkspaceMigration,
+  // Who sat an exam attempt. Number 741: one nullable column on `course_exam_attempts`, so a second
+  // learner on the same database stops inheriting the first one's score, count and retake limit.
+  examAttemptLearnerMigration,
+  // An attempt that is a score only. Number 742: `course_exam_attempts.passed` becomes nullable, so a
+  // course that states no pass mark stores "no result" instead of a fail against a default of 0.8.
+  examAttemptPassedNullableMigration,
+  // A learner can delete an attempt. Number 743: one nullable `deleted_at` on `course_exam_attempts`,
+  // so a delete is a mark the learner can take back for ten seconds instead of a row that is gone.
+  examAttemptDeletedAtMigration,
+  // The learner's own answers per attempt. Number 744: one nullable JSON column on
+  // `course_exam_attempts`, null on every earlier row, so a review can show what was written.
+  examAttemptAnswersMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
