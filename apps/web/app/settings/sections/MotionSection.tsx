@@ -15,7 +15,7 @@
  * changing it here changes it for the whole app rather than for this panel.
  */
 import { useState } from 'react'
-import { SETTINGS_REGISTRY } from '@learning-hub/core'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
 import {
   MAX_TRANSITION_MS,
   NO_PARALLAX,

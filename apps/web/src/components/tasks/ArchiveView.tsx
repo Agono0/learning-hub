@@ -12,11 +12,12 @@
 import React from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, RotateCcw } from 'lucide-react'
-import type { ArchiveTier } from '@learning-hub/core'
+import type { ArchiveTier } from '@learning-hub/core/tasks/archive'
 import { apiGet, apiSend } from '@/lib/transport'
 import { loadFailureText } from '@/lib/load-failure'
 import { Badge, Button, EmptyState } from '@/ui'
 import { writeFailureText } from '@/lib/write-failure'
+import { useTasksText } from './use-tasks-text'
 
 /** One row of `GET /api/tasks/archive`: the task content the list needs, plus its tier. */
 export interface ArchivedTaskRow {
@@ -35,9 +36,9 @@ export interface ArchiveViewProps {
   onRestored?: (taskId: number) => void
 }
 
-const TIER_TITLES: Record<ArchiveTier, string> = {
-  young: 'Recently archived',
-  old: 'Deep storage',
+const TIER_TITLE_KEYS: Record<ArchiveTier, string> = {
+  young: 'taskspanels.archive-young',
+  old: 'taskspanels.archive-old',
 }
 
 /** `YYYY-MM-DD` from the archive timestamp; a date is enough to find a task by. */
@@ -47,6 +48,7 @@ export function archivedDay(iso: string): string {
 }
 
 export function ArchiveView({ onRestored }: ArchiveViewProps) {
+  const { t } = useTasksText()
   const queryClient = useQueryClient()
   const archiveQ = useQuery({
     queryKey: ['tasks-archive'],
@@ -66,11 +68,12 @@ export function ArchiveView({ onRestored }: ArchiveViewProps) {
     },
   })
 
-  if (archiveQ.isLoading) return <p className="text-xs text-tertiary">Loading the archive…</p>
+  if (archiveQ.isLoading)
+    return <p className="text-xs text-tertiary">{t('taskspanels.archive-loading')}</p>
   if (archiveQ.isError) {
     return (
       <p className="text-xs text-danger-text" role="alert">
-        The archive could not be read. {loadFailureText(archiveQ.error, 'your archive')}
+        {t('taskspanels.archive-error')} {loadFailureText(archiveQ.error, 'failure.what.archive')}
       </p>
     )
   }
@@ -80,8 +83,11 @@ export function ArchiveView({ onRestored }: ArchiveViewProps) {
 
   if (rows.length === 0) {
     return (
-      <EmptyState icon={<Archive className="h-6 w-6" aria-hidden />} title="Nothing archived">
-        Finished tasks land here once the archive pass picks them up. Restore brings one back.
+      <EmptyState
+        icon={<Archive className="h-6 w-6" aria-hidden />}
+        title={t('taskspanels.archive-empty-title')}
+      >
+        {t('taskspanels.archive-empty-body')}
       </EmptyState>
     )
   }
@@ -90,16 +96,16 @@ export function ArchiveView({ onRestored }: ArchiveViewProps) {
     <div className="space-y-4">
       {restore.isError && (
         <p className="text-xs text-danger-text" role="alert">
-          {writeFailureText(restore.error, 'that change')}
+          {writeFailureText(restore.error, 'failure.what.change')}
         </p>
       )}
       {(['young', 'old'] as const).map((tier) => {
         const members = rows.filter((row) => row.tier === tier)
         if (members.length === 0) return null
         return (
-          <section key={tier} className="space-y-2" aria-label={TIER_TITLES[tier]}>
+          <section key={tier} className="space-y-2" aria-label={t(TIER_TITLE_KEYS[tier])}>
             <div className="flex items-center justify-between">
-              <p className="label">{TIER_TITLES[tier]}</p>
+              <p className="label">{t(TIER_TITLE_KEYS[tier])}</p>
               <Badge tone="neutral">{counts[tier]}</Badge>
             </div>
             <ul className="divide-y divide-neutral-200 text-sm dark:divide-(--hub-border)">
@@ -110,7 +116,7 @@ export function ArchiveView({ onRestored }: ArchiveViewProps) {
                       {row.task.title}
                     </span>
                     <span className="block text-xs text-tertiary">
-                      Archived {archivedDay(row.archivedAt)}
+                      {t('taskspanels.archive-archived', { day: archivedDay(row.archivedAt) })}
                     </span>
                   </span>
                   <Button
@@ -119,7 +125,8 @@ export function ArchiveView({ onRestored }: ArchiveViewProps) {
                     disabled={restore.isPending}
                     onClick={() => restore.mutate(row.task.id)}
                   >
-                    <RotateCcw className="size-3.5" aria-hidden /> Restore
+                    <RotateCcw className="size-3.5" aria-hidden />{' '}
+                    {t('taskspanels.archive-restore')}
                   </Button>
                 </li>
               ))}
@@ -127,7 +134,9 @@ export function ArchiveView({ onRestored }: ArchiveViewProps) {
           </section>
         )
       })}
-      {restore.isPending && <p className="text-xs text-tertiary">Restoring…</p>}
+      {restore.isPending && (
+        <p className="text-xs text-tertiary">{t('taskspanels.archive-restoring')}</p>
+      )}
     </div>
   )
 }

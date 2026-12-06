@@ -14,7 +14,7 @@
 
 import { useEffect, useRef } from 'react'
 import { createRandom } from '@learning-hub/core/audio/prng'
-import type { SceneOverlay } from '@learning-hub/core'
+import { type SceneOverlay } from '@learning-hub/core/ambient/scene'
 import { reduceLayers } from '@learning-hub/core/motion/budget'
 import { useScenePower } from './useScenePower'
 

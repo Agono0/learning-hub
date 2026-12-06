@@ -13,6 +13,13 @@
       "reason": "builds a YYYY-MM-DD date key for grouping, comparison or a file name"
     }
   ],
+  "apps/web/src/lib/count-format.ts": [
+    {
+      "rule": "direct-intl",
+      "max": 1,
+      "reason": "this file is where formatCount implements the reader's numerals: the one new Intl.NumberFormat(locale) is the implementation the direct-intl rule tells components to call instead, so the rule points at its own implementation"
+    }
+  ],
   "apps/web/src/lib/workspace-audit-controller.ts": [
     {
       "rule": "hardcoded-format-locale",
@@ -109,6 +116,13 @@
       "rule": "hardcoded-format-locale",
       "max": 1,
       "reason": "reads one field out of a named zone with formatToParts; the value read is a number, not text on a screen"
+    }
+  ],
+  "packages/core/src/databases/group-date.ts": [
+    {
+      "rule": "hardcoded-format-locale",
+      "max": 1,
+      "reason": "builds a YYYY-MM-DD day key in a zone for grouping and comparison, not display text: the fixed en-US format is the canonical key, the reader's numerals are applied when it is shown"
     }
   ],
   "packages/core/src/databases/operators.ts": [

@@ -89,6 +89,8 @@ export function NemesisPanel({
   const [openCard, setOpenCard] = useState<number | null>(null)
 
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void refreshKey
     let live = true
     setFailed(false)
     apiGet<NemesisPayload>('/api/arena/nemesis', { limit: 5 })
@@ -150,7 +152,7 @@ export function NemesisPanel({
                     <span className="ms-auto text-xs text-faint">
                       {t.t('arena.nemesis.score', {
                         score: c.nemesisScore,
-                        seconds: (c.avgTimeMs / 1000).toFixed(1),
+                        seconds: c.avgTimeMs / 1000,
                       })}
                     </span>
                   </div>

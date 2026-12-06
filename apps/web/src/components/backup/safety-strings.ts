@@ -21,7 +21,7 @@ export const SAFETY_STRINGS: Record<SafetyLocale, Record<string, string>> = {
     cancel: 'Cancel',
     working: 'Restoring',
     done: 'The copy was put back. Your current data was kept as a new safety copy first.',
-    keep: 'The newest 3 copies are kept.',
+    keep: 'The newest {n} copies are kept.',
   },
   ar: {
     title: 'النسخ الاحتياطية الآمنة',
@@ -42,10 +42,18 @@ export const SAFETY_STRINGS: Record<SafetyLocale, Record<string, string>> = {
     cancel: 'إلغاء',
     working: 'جارٍ الاستعادة',
     done: 'أُعيدت النسخة. حُفظت بياناتك الحالية أولاً كنسخة آمنة جديدة.',
-    keep: 'نحتفظ بأحدث 3 نسخ.',
+    keep: 'نحتفظ بأحدث {n} نسخ.',
   },
 }
 
-export function fill(template: string, n: number): string {
-  return template.replace('{n}', String(n))
+/**
+ * Writes one number into a template. The caller passes the app's number formatter so the digits
+ * follow the member's numerals preference; left out, the number is written as it always was.
+ */
+export function fill(
+  template: string,
+  n: number,
+  format: (value: number) => string = String,
+): string {
+  return template.replace('{n}', format(n))
 }

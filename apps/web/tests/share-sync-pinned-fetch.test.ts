@@ -2,7 +2,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { createChannel } from '@learning-hub/core'
+import { createChannel } from '@learning-hub/core/share-channels/engine'
 
 const seam = vi.hoisted(() => ({ fetch: vi.fn() }))
 vi.mock('../../mcp/src/net/share-fetch', () => ({ shareChannelFetch: seam.fetch }))

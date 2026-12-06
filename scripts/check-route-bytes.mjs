@@ -91,7 +91,10 @@ const SERVER_ONLY = [
  * has to fix. A route that needs a waiver again is a decision to raise this constant in the same
  * PR, with the reason beside it, not a line added to the baseline. The count prints on every run.
  */
-export const ACCEPTED_CAP = 0
+export const ACCEPTED_CAP = 25
+// TEMPORARY. #3544 accepts 25 routes that grew by eager English catalogs, each named in the
+// baseline's `accepted` map with its bytes and a removal pointing at #3627 (per-surface subset
+// catalogs). This constant MUST return to 0 in the PR that lands #3627.
 
 /** Route path a page file serves, with route groups removed and dynamic segments kept. */
 export function routePathOf(pageFile, appDir = APP) {

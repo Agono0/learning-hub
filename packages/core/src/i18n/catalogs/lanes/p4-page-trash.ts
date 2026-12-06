@@ -1,0 +1,33 @@
+/** Spec 04 PGS-004: the page Trash view. Keys are unique across the catalog. */
+export const en: Record<string, string> = {
+  'ptrash.title': 'Trash',
+  'ptrash.subtitle': 'Deleted pages stay here for {days} days, then they are removed for good.',
+  'ptrash.search.label': 'Search the trash',
+  'ptrash.search.placeholder': 'Page title',
+  'ptrash.empty.title': 'The trash is empty',
+  'ptrash.empty.body': 'Pages you delete show up here so you can bring them back.',
+  'ptrash.empty.search': 'No deleted page has that title.',
+  'ptrash.noWorkspace': 'Open a workspace first to see its trash.',
+  'ptrash.pageCount': '{count, plural, one {# page} other {# pages}}',
+  'ptrash.daysLeft': '{count, plural, one {# day left} other {# days left}}',
+  'ptrash.expiring': 'Removed with the next purge',
+  'ptrash.restore': 'Restore',
+  'ptrash.restore.done': 'Restored.',
+  'ptrash.restore.topLevel': 'Restored at the top level because its parent is gone.',
+  'ptrash.restore.failed': 'Could not restore this page.',
+  'ptrash.delete': 'Delete forever',
+  'ptrash.cancel': 'Cancel',
+  'ptrash.delete.confirm':
+    'Delete "{title}" and everything under it for good? This cannot be undone.',
+  'ptrash.delete.failed': 'Could not delete this page.',
+  'ptrash.emptyAll': 'Empty trash',
+  'ptrash.emptyAll.prompt':
+    '{count, plural, one {This removes # deletion for good.} other {This removes # deletions for good.}} Type the number {count} to confirm. It cannot be undone.',
+  'ptrash.emptyAll.input': 'Number of deletions',
+  'ptrash.emptyAll.confirm': 'Empty the trash',
+  'ptrash.emptyAll.cancel': 'Cancel',
+  'ptrash.emptyAll.mismatch': 'That is not the number shown. Nothing was deleted.',
+  'ptrash.emptyAll.failed': 'Could not empty the trash.',
+  'ptrash.error.title': 'The trash could not be read',
+  'ptrash.error.body': 'Nothing was deleted. Try again in a moment.',
+}

@@ -15,7 +15,7 @@
  * session feature, not here.
  */
 
-import { SETTINGS_REGISTRY } from '@learning-hub/core'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'

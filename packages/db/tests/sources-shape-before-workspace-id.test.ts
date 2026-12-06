@@ -37,7 +37,11 @@ export const SOURCES_INDEXES_BEFORE_WORKSPACE_ID = [
 ]
 
 /** The full-text triggers on `sources` at capture. They need `fts_sources`, so they are text only here. */
-export const SOURCES_FTS_TRIGGERS_AT_CAPTURE = ['fts_sources_ai', 'fts_sources_au', 'fts_sources_ad']
+export const SOURCES_FTS_TRIGGERS_AT_CAPTURE = [
+  'fts_sources_ai',
+  'fts_sources_au',
+  'fts_sources_ad',
+]
 
 /** `PRAGMA table_info("sources")` at capture: name, type, notnull, dflt_value, pk. */
 export const SOURCES_COLUMNS_BEFORE_WORKSPACE_ID = [

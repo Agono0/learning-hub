@@ -6,10 +6,12 @@
  */
 import React, { useState } from 'react'
 import {
+  SAFETY_KEEP,
   ageLabelParts,
   undoConfirmed,
   type SafetySnapshot,
 } from '@learning-hub/core/backup-safety/index'
+import { useAppFormatters } from '@/lib/format'
 import { SAFETY_STRINGS, fill, type SafetyLocale } from './safety-strings'
 
 export interface SafetyCopiesPanelProps {
@@ -24,6 +26,7 @@ export interface SafetyCopiesPanelProps {
 }
 
 export function SafetyCopiesPanel(props: SafetyCopiesPanelProps) {
+  const { number } = useAppFormatters()
   const s = SAFETY_STRINGS[props.locale]
   const dir = props.locale === 'ar' ? 'rtl' : 'ltr'
   const [openId, setOpenId] = useState<string | null>(props.initialOpenId ?? null)
@@ -60,8 +63,8 @@ export function SafetyCopiesPanel(props: SafetyCopiesPanelProps) {
                       {snap.reason === 'replace' ? s.reasonReplace : s.reasonUndo}
                     </p>
                     <p className="text-xs text-secondary">
-                      {fill(s[age.unit]!, age.n)} ·{' '}
-                      {fill(s.size, Math.max(1, Math.round(snap.bytes / 1024)))}
+                      {fill(s[age.unit]!, age.n, number)} ·{' '}
+                      {fill(s.size, Math.max(1, Math.round(snap.bytes / 1024)), number)}
                     </p>
                   </div>
                   {!open ? (
@@ -122,7 +125,7 @@ export function SafetyCopiesPanel(props: SafetyCopiesPanelProps) {
           })}
         </ul>
       )}
-      <p className="text-xs text-secondary">{s.keep}</p>
+      <p className="text-xs text-secondary">{fill(s.keep, SAFETY_KEEP, number)}</p>
     </section>
   )
 }

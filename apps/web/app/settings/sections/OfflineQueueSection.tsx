@@ -2,10 +2,12 @@
 
 import { useCallback, useState } from 'react'
 import { SectionHeader } from '@/components/ui/section-header'
-import { clearQueue, describeAge, loadQueue, removeWrite } from '@/lib/offline-queue'
+import { clearQueue, loadQueue, queueAge, removeWrite } from '@/lib/offline-queue'
 import { flushQueuedWrites, sendQueuedWrite, usePendingWrites } from '@/lib/offline-writes'
 import { scrubPath } from '@/lib/request-timing'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { writeFailureText } from '@/lib/write-failure'
+import '../settings-lane-catalogs'
 
 /**
  * Settings section for work that has not reached the server yet.
@@ -14,19 +16,35 @@ import { writeFailureText } from '@/lib/write-failure'
  * send it now, or throw it away. A queue nobody can inspect is indistinguishable from
  * work that vanished.
  *
- * Copy is English-only for now; this section has no translated strings yet and I would
- * rather ship plain text than half a locale.
+ * Every sentence here is a key in the settings lane catalogs (s39-settings-states, en and ar),
+ * so the section reads in the member's language. The queue entries keep their stored labels;
+ * a known label is translated, and any other label or request path is shown as stored.
  */
-function describe(entry: { label?: string; method: string; path: string }): string {
-  // The queue needs the real path to replay it; the list does not need to show ids.
-  const action = entry.label ?? `${entry.method} ${scrubPath(entry.path)}`
-  return action
+
+/** Labels the app writes into the queue, mapped to their message keys. */
+const LABEL_KEYS: Record<string, string> = {
+  'focus session': 's39.offq.label.focusSession',
 }
 
 export function OfflineQueueSection() {
+  const { t } = useAppTranslator()
   const { entries } = usePendingWrites()
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<string | null>(null)
+
+  const describe = (entry: { label?: string; method: string; path: string }): string => {
+    // The queue needs the real path to replay it; the list does not need to show ids.
+    if (entry.label !== undefined && LABEL_KEYS[entry.label]) return t(LABEL_KEYS[entry.label]!)
+    return entry.label ?? `${entry.method} ${scrubPath(entry.path)}`
+  }
+
+  const describeAgo = (createdAt: number, now: number): string => {
+    const age = queueAge(createdAt, now)
+    if (age.unit === 'now') return t('s39.offq.age.now')
+    if (age.unit === 'min') return t('s39.offq.age.min', { count: age.count })
+    if (age.unit === 'hour') return t('s39.offq.age.hour', { count: age.count })
+    return t('s39.offq.age.day', { count: age.count })
+  }
 
   const sendAll = useCallback(async () => {
     setBusy(true)
@@ -34,46 +52,50 @@ export function OfflineQueueSection() {
     try {
       const result = await flushQueuedWrites()
       const parts: string[] = []
-      if (result.sent > 0) parts.push(`${result.sent} sent`)
+      if (result.sent > 0) parts.push(t('s39.offq.part.sent', { count: result.sent }))
       if (result.rejected.length > 0) {
-        parts.push(`${result.rejected.length} refused by the server and dropped`)
+        parts.push(t('s39.offq.part.refused', { count: result.rejected.length }))
       }
-      if (result.expired.length > 0)
-        parts.push(`${result.expired.length} too old to send and dropped`)
-      if (result.remaining > 0) parts.push(`${result.remaining} still waiting`)
-      setNote(parts.length > 0 ? parts.join(', ') : 'Nothing was waiting.')
+      if (result.expired.length > 0) {
+        parts.push(t('s39.offq.part.expired', { count: result.expired.length }))
+      }
+      if (result.remaining > 0) parts.push(t('s39.offq.part.waiting', { count: result.remaining }))
+      setNote(parts.length > 0 ? parts.join(t('s39.offq.part.join')) : t('s39.offq.none'))
     } catch (err) {
-      setNote(`Could not send: ${writeFailureText(err, 'failure.what.change')}`)
+      setNote(t('s39.offq.couldNot', { reason: writeFailureText(err, 'failure.what.change') }))
     } finally {
       setBusy(false)
     }
-  }, [])
+  }, [t])
 
-  const sendOne = useCallback(async (id: string) => {
-    setBusy(true)
-    setNote(null)
-    try {
-      const outcome = await sendQueuedWrite(id)
-      setNote(
-        outcome === 'sent'
-          ? 'Sent that change.'
-          : outcome === 'rejected'
-            ? 'The server refused that change, so it was dropped.'
-            : 'Still no answer from the server. It is still waiting.',
-      )
-    } finally {
-      setBusy(false)
-    }
-  }, [])
+  const sendOne = useCallback(
+    async (id: string) => {
+      setBusy(true)
+      setNote(null)
+      try {
+        const outcome = await sendQueuedWrite(id)
+        setNote(
+          outcome === 'sent'
+            ? t('s39.offq.sentOne')
+            : outcome === 'rejected'
+              ? t('s39.offq.refusedOne')
+              : t('s39.offq.noAnswerOne'),
+        )
+      } finally {
+        setBusy(false)
+      }
+    },
+    [t],
+  )
 
   const discardOne = (id: string) => {
     removeWrite(id)
-    setNote('Discarded one waiting change.')
+    setNote(t('s39.offq.discardedOne'))
   }
 
   const discardAll = () => {
     clearQueue()
-    setNote('Discarded every waiting change. Nothing was sent.')
+    setNote(t('s39.offq.discardedAll'))
   }
 
   const now = Date.now()
@@ -81,22 +103,19 @@ export function OfflineQueueSection() {
 
   return (
     <section id="settings-offline-queue" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
-      <SectionHeader title="Waiting to be sent" />
-      <p className="text-xs text-tertiary">
-        Changes made while the server could not be reached are kept here and sent in the order you
-        made them. Nothing on this list has reached the server yet.
-      </p>
+      <SectionHeader title={t('s39.offq.title')} />
+      <p className="text-xs text-tertiary">{t('s39.offq.intro')}</p>
 
       {shown.length === 0 ? (
-        <p className="text-sm text-secondary">Nothing is waiting.</p>
+        <p className="text-sm text-secondary">{t('s39.offq.empty')}</p>
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => void sendAll()} disabled={busy} className="btn">
-              {busy ? 'Sending…' : `Send ${shown.length} now`}
+              {busy ? t('s39.offq.sending') : t('s39.offq.sendAll', { count: shown.length })}
             </button>
             <button type="button" onClick={discardAll} disabled={busy} className="btn-secondary">
-              Discard all
+              {t('s39.offq.discardAll')}
             </button>
           </div>
 
@@ -109,9 +128,9 @@ export function OfflineQueueSection() {
                 <span className="min-w-0 truncate">
                   <span className="font-medium">{describe(entry)}</span>{' '}
                   <span className="text-xs text-tertiary">
-                    · {describeAge(entry.createdAt, now)}
+                    · {describeAgo(entry.createdAt, now)}
                     {entry.attempts > 0
-                      ? ` · ${entry.attempts} ${entry.attempts === 1 ? 'try' : 'tries'}`
+                      ? ` · ${t('s39.offq.tries', { count: entry.attempts })}`
                       : ''}
                   </span>
                 </span>
@@ -122,14 +141,14 @@ export function OfflineQueueSection() {
                     disabled={busy}
                     className="text-xs underline underline-offset-2"
                   >
-                    Send now
+                    {t('s39.offq.sendNow')}
                   </button>
                   <button
                     type="button"
                     onClick={() => discardOne(entry.id)}
                     className="text-xs text-danger-text underline underline-offset-2"
                   >
-                    Discard
+                    {t('s39.offq.discard')}
                   </button>
                 </span>
               </li>
@@ -144,10 +163,7 @@ export function OfflineQueueSection() {
         </p>
       ) : null}
 
-      <p className="text-xs text-tertiary">
-        A change the server refuses is dropped rather than retried forever, and a change older than
-        seven days is dropped unsent.
-      </p>
+      <p className="text-xs text-tertiary">{t('s39.offq.footer')}</p>
     </section>
   )
 }

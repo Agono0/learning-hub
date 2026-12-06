@@ -133,6 +133,19 @@ export const A11Y_RULES: readonly A11yRule[] = [
       return out
     },
   },
+  {
+    id: 'modal-needs-trap',
+    summary:
+      'A file that claims aria-modal="true" also renders the kit FocusTrap or calls useModalOverlay: a modal promise without a trap leaves the page reachable by Tab, so the screen reader is told the page is gone while the keyboard can still walk it.',
+    check: (s) => {
+      const out: number[] = []
+      const re = /aria-modal\s*=\s*["']true["']/g
+      let m: RegExpExecArray | null
+      while ((m = re.exec(s))) out.push(lineOf(s, m.index))
+      if (out.length === 0) return []
+      return /FocusTrap|useModalOverlay/.test(s) ? [] : out
+    },
+  },
 ]
 
 export interface KnownException {
@@ -154,58 +167,8 @@ export const KNOWN_EXCEPTIONS: readonly KnownException[] = []
  * KNOWN_EXCEPTIONS, which is a short capped list of accepted cases.
  */
 export const BASELINE: Readonly<Record<string, Readonly<Record<string, number>>>> = {
-  'app/canvas/page.tsx': { 'click-needs-keyboard': 1 },
-  'app/decks/page.tsx': { 'error-text-needs-alert': 3 },
-  'app/mindmap/page.tsx': { 'click-needs-keyboard': 1 },
-  'app/online/page.tsx': { 'click-needs-keyboard': 1 },
-  'app/schedule/page.tsx': { 'click-needs-keyboard': 2 },
-  'app/settings/page.tsx': { 'error-text-needs-alert': 1, 'external-link-rel': 1 },
-  'app/settings/storage/page.tsx': { 'error-text-needs-alert': 1 },
-  'app/sleep-tmr/page.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/AdaptiveExamStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/AnchoredInstructionStudio.tsx': {
-    'click-needs-keyboard': 1,
-    'error-text-needs-alert': 1,
-  },
-  'src/components/ArgumentationStudio.tsx': { 'click-needs-keyboard': 3 },
-  'src/components/Bookmarks.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/CollaborativeScriptsStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/ComplexProblemSolvingStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/ContrastingCasesStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/CounterfactualStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/CourseOutlinePanel.tsx': { 'error-text-needs-alert': 2 },
-  'src/components/CoveragePaceCard.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/DeckDoctorSheet.tsx': { 'error-text-needs-alert': 2 },
-  'src/components/DeliberatePracticeStudio.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/DesirableDifficultyStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/DualCodingStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/DynamicAssessmentStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/InquiryStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/ModelInquiryStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/OntologicalShiftStudio.tsx': { 'click-needs-keyboard': 4 },
-  'src/components/PeerInstructionStudio.tsx': { 'click-needs-keyboard': 4 },
-  'src/components/ProductiveFailureStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/PushSettingsPanel.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/QuickReviewWidget.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/SchemaDistillationStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/SelfExplanationStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/SocraticDialecticStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/SyncDiagnosticsPanel.tsx': { 'error-text-needs-alert': 2 },
-  'src/components/SystemDynamicsStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/TagPane.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/ThresholdStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/VaultHealthStudio.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/WorkspaceRegionDialog.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/ambient/MixerPanel.tsx': { 'icon-button-name': 1 },
-  'src/components/automations/RulesPanel.tsx': { 'error-text-needs-alert': 1 },
   'src/components/designer/EntityPicker.tsx': { 'click-needs-keyboard': 1 },
   'src/components/designer/SettingsSearch.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/exam-profiles/ExamSittingStudio.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/pages/LinksPanel.tsx': { 'error-text-needs-alert': 1 },
   'src/components/pages/designer/ChecklistBlock.tsx': { 'smooth-scroll-needs-guard': 1 },
-  'src/components/pages/designer/SelectableBlock.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/template-studio/TemplateEditor.tsx': { 'click-needs-keyboard': 1 },
   'src/ui/DeliberatePracticeHUD.tsx': { 'error-text-needs-alert': 1 },
-  'src/ui/FeynmanExplanationCard.tsx': { 'click-needs-keyboard': 1 },
-  'src/ui/ToulminArgumentHUD.tsx': { 'click-needs-keyboard': 1 },
 }

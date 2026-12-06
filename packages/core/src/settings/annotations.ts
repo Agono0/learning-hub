@@ -62,6 +62,10 @@ export const EXTRA_KEYWORDS: Readonly<Record<string, Words>> = {
     en: ['darken scene', 'scene brightness'],
     ar: ['اظلام المشهد', 'سطوع المشهد'],
   },
+  'focus.scene.immersive': {
+    en: ['immersive scene', 'full screen focus'],
+    ar: ['مشهد غامر', 'تركيز بشاشة كاملة'],
+  },
   'focus.scene.name': { en: ['scene title', 'rename scene'], ar: ['عنوان المشهد', 'تسمية المشهد'] },
   'focus.scene.window-morning': {
     en: ['morning time', 'sunrise window'],

@@ -66,9 +66,10 @@ export const en: Record<string, string> = {
   's4.el.rh.empty':
     'No reviews in this range yet. The cells stay empty rather than shading activity that never happened.',
   's4.el.rh.aria.year':
-    'Review activity for the last 53 weeks, one column per week, ⁨{from}⁩ to ⁨{to}⁩',
+    'Review activity for the last {count, plural, one {# week} other {# weeks}}, one column per week, ⁨{from}⁩ to ⁨{to}⁩',
   's4.el.rh.aria.month': 'Review activity for the month, ⁨{from}⁩ to ⁨{to}⁩',
   's4.el.rh.aria.week': 'Review activity for the week, ⁨{from}⁩ to ⁨{to}⁩',
+  's4.el.rh.scrollHint': 'Scroll sideways to see earlier weeks.',
   's4.el.analytics.calibration.title': 'Metacognitive Calibration & Reliability Diagram',
   's4.el.analytics.calibration.subtitle':
     'Murphy (1973) & Lichtenstein (1982): Measures whether your predicted memory retention matches reality.',
@@ -399,6 +400,8 @@ export const en: Record<string, string> = {
   's4.el.backup.export.empty.link': 'Decks & Cards',
   's4.el.backup.export.empty.post': '.',
   's4.el.backup.restore.title': 'Smart Merge or Restore whole-database backup',
+  's4.el.backup.link.safety': 'Open the safety copies',
+  's4.el.backup.link.legacy': 'Check an older backup file',
   's4.el.backup.restore.body.pre': 'Pick any backup ',
   's4.el.backup.restore.body.mid':
     ' (plain or E2EE encrypted). Smart Merge unions your offline reviews, XP, notes, and decks without wiping local progress; Replace All performs a clean destructive restore.',
@@ -519,6 +522,29 @@ export const en: Record<string, string> = {
   's4.el.failure.recovery.unknown':
     'Try again. If it repeats, copy the details below and report it.',
 
+  // ---- the taxonomy's own titles: a crash callout names the failure itself, not the action ----
+  // Each English value is core's `COPY[code].title` character for character (pinned by
+  // apps/web/tests/errors-ar-i18n.test.ts); the recovery half above is the same taxonomy's second
+  // sentence and was already keyed.
+  's4.el.failure.title.offline': "You're offline",
+  's4.el.failure.title.server': 'The server hit a problem',
+  's4.el.failure.title.not_found': "That item doesn't exist (or was deleted)",
+  's4.el.failure.title.validation': 'That input needs a small fix',
+  's4.el.failure.title.unauthorized': 'You need to sign in for this',
+  's4.el.failure.title.timeout': 'This took too long',
+  's4.el.failure.title.storage': "Couldn't save to this device",
+  's4.el.failure.title.rate_limited': 'Too many requests right now',
+  's4.el.failure.title.conflict': 'This changed somewhere else',
+  's4.el.failure.title.too_large': 'That is too large to send',
+  's4.el.failure.title.unknown': 'Something unexpected happened',
+  's4.el.failure.reload': 'Reload the page',
+  // The kit's own retry action: `s4.failure.retry` is the same sentence in lane s4-s50, which the
+  // shared UI surface does not load, and a boundary inside the kit cannot depend on a lane the kit
+  // does not paint. Same wording, so the two cannot read differently.
+  's4.el.failure.retry': 'Try again',
+  's4.el.failure.problemCode': 'Problem code: {code}',
+  's4.el.failure.reportIfRepeats': 'Report this if it repeats.',
+
   // ---- analytics units and the insights section ----
   's4.el.analytics.unit.seconds': '{n}s',
   's4.el.analytics.forecast.axisDays': 'in {count, plural, one {# day} other {# days}}',
@@ -551,4 +577,37 @@ export const en: Record<string, string> = {
   's4.el.platformServer.redactionRule':
     'Every fragment the secret list names is replaced with {token}',
   's4.el.platformServer.unit.ms': '{ms} ms',
+  's4.el.platformServer.reason.type-mismatch': 'event type not subscribed',
+  's4.el.platformServer.reason.rejected-by-filter': 'rejected by its filter',
+  's4.el.probe.push.reason.prune': 'the push service says this endpoint no longer exists',
+  's4.el.probe.push.reason.keep': 'a failure that may pass, so the subscription stays',
+
+  // ---- /forms settings and fields editor ----
+  's4.el.forms.settings.notifications': 'Notifications and files',
+  's4.el.forms.settings.whenResponse': 'When a response arrives',
+  's4.el.forms.settings.digest': 'In a daily digest',
+  's4.el.forms.settings.asArrives': 'As each response arrives',
+  's4.el.forms.settings.deliveryNote':
+    'Delivery follows your Notification Center settings (channel: Form responses): quiet hours, do not disturb and the daily cap all apply.',
+  's4.el.forms.settings.uploads': 'File uploads',
+  's4.el.forms.settings.save': 'Save settings',
+  's4.el.forms.settings.digestHint':
+    'A digest is one note a day with the count. Notes never contain answers.',
+  's4.el.forms.settings.digestHour': 'Digest hour (0 to 23, your clock)',
+  's4.el.forms.settings.acceptFiles': 'Accept files',
+  's4.el.forms.settings.filesPerResponse': 'Files per response',
+  's4.el.forms.settings.largestFile': 'Largest file (MB)',
+  's4.el.forms.settings.dailyCap': 'Daily storage cap for this form (MB)',
+  's4.el.forms.fields.none': 'No fields yet. Add one below.',
+  's4.el.forms.fields.save': 'Save field',
+  's4.el.forms.fields.addOne': 'Add a field',
+  's4.el.forms.fields.allOnForm':
+    'Every writable property of this database is already on the form.',
+  's4.el.forms.fields.add': 'Add field',
+  's4.el.forms.fields.helpLabel': 'Help text',
+  's4.el.forms.fields.longest': 'Longest answer (characters)',
+  's4.el.forms.fields.smallest': 'Smallest value',
+  's4.el.forms.fields.largest': 'Largest value',
+  's4.el.forms.fields.mostOptions': 'Most options a person can choose',
+  's4.el.forms.fields.nameHint': 'Leave empty to use the property name.',
 }

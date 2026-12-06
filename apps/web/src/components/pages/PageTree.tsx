@@ -260,13 +260,15 @@ export function PageTree({
                 <span className="w-8 shrink-0" />
               )}
               {onSelect && (
-                <input
-                  type="checkbox"
-                  aria-label={`${t('s6d.bulk.selectRow')}: ${row.page.title || t('pagesWs.untitledPage')}`}
-                  className="h-4 w-4 shrink-0"
-                  checked={selectedIds?.has(row.page.id) ?? false}
-                  onChange={() => onSelect(row.page.id, 'toggle')}
-                />
+                <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                  <input
+                    type="checkbox"
+                    aria-label={`${t('s6d.bulk.selectRow')}: ${row.page.title || t('pagesWs.untitledPage')}`}
+                    className="h-4 w-4 shrink-0"
+                    checked={selectedIds?.has(row.page.id) ?? false}
+                    onChange={() => onSelect(row.page.id, 'toggle')}
+                  />
+                </label>
               )}
               <button
                 tabIndex={-1}

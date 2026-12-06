@@ -16,16 +16,11 @@
 
 import { useConfirm } from '@/components/ui/use-confirm'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import {
-  dayKey,
-  endedEarly,
-  exportHistoryTable,
-  formatNumber,
-  historyPage,
-  sceneOptions,
-  weeklyTotal,
-  type FocusSessionRecord,
-} from '@learning-hub/core'
+import { dayKey } from '@learning-hub/core/streaks'
+import { exportHistoryTable, sceneOptions } from '@learning-hub/core/focus/session-history'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { type FocusSessionRecord } from '@learning-hub/core/focus/session-record'
+import { endedEarly, historyPage, weeklyTotal } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -118,7 +113,7 @@ export function SessionHistory({ locale }: { locale: string }) {
     try {
       await apiSend(`/api/sessions?from=${from}&to=${to}&count=${count}`, 'DELETE')
     } catch (err) {
-      setMessage(writeFailureText(err, 'that change'))
+      setMessage(writeFailureText(err, 'failure.what.change'))
     }
     await load()
   }
@@ -143,7 +138,7 @@ export function SessionHistory({ locale }: { locale: string }) {
           {week.sessions === 0
             ? t('focus.history.weekEmpty')
             : t('focus.history.week', {
-                minutes: n(minutesOf(week.focusedSeconds)),
+                minutes: minutesOf(week.focusedSeconds),
                 count: week.sessions,
               })}
         </p>

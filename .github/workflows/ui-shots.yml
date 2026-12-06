@@ -26,6 +26,7 @@ on:
   # A pull request runs it only when it touches what the specs drive, so the shots stay evidence
   # rather than a 60-minute tax on every pull request.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'apps/web/src/**'
       - 'apps/web/tests/ui/**'
@@ -43,6 +44,7 @@ concurrency:
 jobs:
   shots:
     name: Render the section's screens
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -65,8 +67,15 @@ jobs:
         with:
           bun-version: 1.4.5
 
+      # `npm ci` never got past install tonight: onnxruntime-node's postinstall (`node
+      # ./script/install`) downloads a platform binary and timed out with `AggregateError
+      # [ETIMEDOUT]` (job 145758542403), so the job failed 25 times out of 25 and uploaded nothing -
+      # not the shots, not even the Playwright report. ci.yml installs from the same lockfile with
+      # `bun install --frozen-lockfile` and runs the same `bun run` scripts, and Bun does not run
+      # dependency postinstall scripts, so the download that fails is never attempted. Same
+      # lockfile, same install, no postinstall.
       - name: Install dependencies
-        run: npm ci --prefer-offline --no-audit --no-fund
+        run: bun install --frozen-lockfile
 
       # A fresh clone has no data/learning-hub.db and the UI test server clones it per run.
       - name: Create database schema + seed
@@ -106,9 +115,22 @@ jobs:
           free -m
 
       - name: Build
+        # release-ci.yml's Production build recipe, because it is the one that fits: the hub worker
+        # is bundled from the unchanged sources, barrel imports are flattened in this checkout only,
+        # then next builds. `npm run build` does the first and the last of those and skips the
+        # flatten, so Turbopack pays the whole of @learning-hub/db and @learning-hub/core once per
+        # route entry: 14,912 MB resident and killed before "Collecting page data" on the measurement
+        # in scripts/flatten-barrels.mjs, 3,889 MB with the handlers out of the graph. The job does
+        # complete at ~14.6 GB today on the 24 GB swap below, but a job that needs 14.6 GB plus swap
+        # is the job that gets cancelled when the runner pool is tight. Nothing is committed from the
+        # flatten; it rewrites import specifiers in this checkout only.
         run: |
           set -o pipefail
-          npm run build 2>&1 | tee "$RUNNER_TEMP/next-build.log"
+          (
+            node scripts/build-hub-worker.mjs
+            node scripts/flatten-barrels.mjs
+            cd apps/web && bun run next build
+          ) 2>&1 | tee "$RUNNER_TEMP/next-build.log"
         env:
           NODE_OPTIONS: --max-old-space-size=6144
 
@@ -124,7 +146,11 @@ jobs:
             tests/ui/automations-shots.spec.ts \
             tests/ui/billing-shots.spec.ts \
             tests/ui/exam-surfaces-shots.spec.ts \
-            tests/ui/focus-session-states.spec.ts
+            tests/ui/focus-session-states.spec.ts \
+            tests/ui/home-widgets-visual.spec.ts \
+            tests/ui/review-heatmap-shots.spec.ts \
+            tests/ui/planner-page-shots.spec.ts \
+            tests/ui/lesson-course-taking-shots.spec.ts
 
       - name: Upload the shots
         if: always()

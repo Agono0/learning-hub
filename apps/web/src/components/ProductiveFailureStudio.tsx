@@ -29,7 +29,8 @@ import {
   pfiText,
   RATINGS_PENDING_TEXT,
 } from '@/lib/pf-studio'
-import { Badge, Button, Panel, ProductiveFailureHUD, Tabs } from '@/ui'
+import { Badge, Button, Panel, Tabs } from '@/ui'
+import { ProductiveFailureHUD } from '@/ui/ProductiveFailureHUD'
 import {
   AlertTriangle,
   ArrowRight,
@@ -47,8 +48,10 @@ import {
   XCircle,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function ProductiveFailureStudio() {
+  const { t } = useAppTranslator()
   const [activeTab, setActiveTab] = useState<
     'exploration' | 'impasse' | 'consolidation' | 'transfer'
   >('exploration')
@@ -244,9 +247,9 @@ export function ProductiveFailureStudio() {
     return generatePFFSRSCards(scenario, metrics)
   }, [scenario, metrics])
 
+  // Nothing is written here, so the label says what actually happened and stays put.
   const handleExportDeck = () => {
     setDeckExported(true)
-    setTimeout(() => setDeckExported(false), 3000)
   }
 
   // Order guard and the honest labels (PFS-003): the canonical solution waits for one of the
@@ -1135,6 +1138,14 @@ export function ProductiveFailureStudio() {
 
                         return (
                           <div
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault()
+                                e.currentTarget.click()
+                              }
+                            }}
                             key={opt.id}
                             onClick={() => handleSelectTransferOption(probe.probeId, opt.id)}
                             className={`p-3 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${optionStyle}`}
@@ -1211,7 +1222,7 @@ export function ProductiveFailureStudio() {
                 className="text-xs px-3 py-1.5 flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" />
-                {deckExported ? 'Deck Synchronized!' : 'Export to Review Deck'}
+                {deckExported ? t('s4m.deck.builtNotSaved') : 'Export to Review Deck'}
               </Button>
             </div>
 
@@ -1220,6 +1231,14 @@ export function ProductiveFailureStudio() {
                 const isFlipped = flippedCardIdx === idx
                 return (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={idx}
                     onClick={() => setFlippedCardIdx(isFlipped ? null : idx)}
                     className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2)/50 hover:border-neutral-300 dark:hover:border-neutral-700 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] space-y-2 min-h-[140px] flex flex-col justify-between"

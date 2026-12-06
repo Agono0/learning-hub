@@ -73,13 +73,17 @@ async function fixture(name: string) {
   const preview: MergePreviewSend = (body) => send({ ...body })
   const commit: MergeCommitSend = (body, fingerprint) => send({ ...body, fingerprint })
   const live = async () =>
-    ((await (await H.db.GET(req(`databases/${d.id}?${scope}`), ctx(d.id))).json()) as {
-      rowCount: number
-    }).rowCount
+    (
+      (await (await H.db.GET(req(`databases/${d.id}?${scope}`), ctx(d.id))).json()) as {
+        rowCount: number
+      }
+    ).rowCount
   const trash = async () =>
-    ((await (await H.bulk.GET(req(`databases/${d.id}/bulk?${scope}`), ctx(d.id))).json()) as {
-      rows: { id: string }[]
-    }).rows.map((r) => r.id)
+    (
+      (await (await H.bulk.GET(req(`databases/${d.id}/bulk?${scope}`), ctx(d.id))).json()) as {
+        rows: { id: string }[]
+      }
+    ).rows.map((r) => r.id)
   return { d, scope, rows, bodies, send, preview, commit, live, trash }
 }
 

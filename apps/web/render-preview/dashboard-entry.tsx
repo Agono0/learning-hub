@@ -49,7 +49,10 @@ const DASHBOARD = {
       kind: 'lesson',
       href: '/lessons/42',
       title: 'Eigenvalues and eigenvectors',
-      context: 'Linear algebra · 12 minutes in',
+      // The handler sends the course title alone as the context (route.ts, openLoops). The
+      // '12 minutes in' this fixture used to append was the fixture's own copy, and it made an
+      // English phrase look like untranslated product text.
+      context: 'Linear algebra',
       at: '2026-12-04T19:20:00.000Z',
     },
     {
@@ -61,19 +64,27 @@ const DASHBOARD = {
     },
   ],
   agenda: [
+    // The real payload carries catalog keys next to its English text (packages/core/src/agenda.ts),
+    // and the widget prefers the keys. A fixture without them renders English in an Arabic frame and
+    // makes a translated block look untranslated, so these mirror what the handler actually sends.
     {
       kind: 'review',
-      title: '18 cards are ready',
-      detail: 'About 6 minutes at your pace.',
+      title: 'Review 18 due cards',
       href: '/review',
       priority: 1,
+      titleKey: 'agenda.row.review',
+      titleParams: { count: 18 },
     },
     {
       kind: 'focus',
-      title: 'Focus block',
-      detail: '25 minutes planned today, none done yet.',
+      title: 'One focus block (25 min)',
+      detail: '25 min done today',
       href: '/focus',
       priority: 2,
+      titleKey: 'agenda.row.focus',
+      titleParams: { minutes: 25 },
+      detailKey: 'agenda.row.focusDone',
+      detailParams: { minutes: 25 },
     },
   ],
   notifications: [],
@@ -132,6 +143,18 @@ if (layoutName) {
   } catch {
     /* private mode: the page falls back to the shipped dashboard */
   }
+}
+
+// The saved documents, so a probe can assert that a system's own arrangement was written and
+// survived a switch, rather than inferring it from what the page happens to draw.
+;(window as unknown as { __dashboard: unknown }).__dashboard = {
+  layouts: () =>
+    [...LAYOUTS.entries()].map(([id, v]) => ({
+      id,
+      items: (v.doc as { items?: unknown[] } | undefined)?.items?.length ?? 0,
+      doc: v.doc,
+      updatedAt: v.updatedAt,
+    })),
 }
 
 function layoutsApi(url: string, init?: RequestInit): unknown {

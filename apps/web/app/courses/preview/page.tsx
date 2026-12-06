@@ -73,13 +73,10 @@ function Preview() {
             </h1>
             {preview.subtitle ? <p className="text-sm text-secondary">{preview.subtitle}</p> : null}
             <p className="text-xs text-tertiary" data-testid="preview-facts">
-              {t.t('l9.preview.facts', {
+              {t.t(preview.estHours == null ? 'l9.preview.facts.noHours' : 'l9.preview.facts', {
                 level: preview.level ?? t.t('l9.preview.level.none'),
                 language: preview.language ?? t.t('l9.preview.language.none'),
-                hours:
-                  preview.estHours == null
-                    ? t.t('l9.preview.hours.none')
-                    : String(preview.estHours),
+                hours: preview.estHours == null ? t.t('l9.preview.hours.none') : preview.estHours,
               })}
             </p>
           </header>
@@ -96,8 +93,7 @@ function Preview() {
               {preview.units.map((unit) => (
                 <li key={unit.title}>
                   <p className="text-sm">
-                    {unit.title} —{' '}
-                    {t.t('l9.preview.unit.count', { count: String(unit.lessonCount) })}
+                    {unit.title} — {t.t('l9.preview.unit.count', { count: unit.lessonCount })}
                   </p>
                   <ul className="mt-1 space-y-1 ps-4">
                     {unit.lessons.map((lesson) => (

@@ -27,7 +27,8 @@ export const ar: Record<string, string> = {
   'focus.block.reason.blocklist': 'هذا الموقع في القائمة التي تحتفظ بها لتبتعد عنه.',
   'focus.block.reason.loopback': 'التطبيق نفسه متاح دائمًا أثناء الجلسة.',
   'focus.block.reason.allowed': 'لا شيء يحظر هذا الموقع الآن.',
-  'focus.block.limit': '{count, plural, zero {لا يمكنك إضافة مواقع إلى هذه القائمة.} one {يمكنك الاحتفاظ بموقع واحد فقط في هذه القائمة.} two {يمكنك الاحتفاظ بموقعين فقط في هذه القائمة.} few {يمكنك الاحتفاظ بما يصل إلى # مواقع في هذه القائمة.} many {يمكنك الاحتفاظ بما يصل إلى # موقعًا في هذه القائمة.} other {يمكنك الاحتفاظ بما يصل إلى # موقع في هذه القائمة.}}',
+  'focus.block.limit':
+    '{count, plural, zero {لا يمكنك إضافة مواقع إلى هذه القائمة.} one {يمكنك الاحتفاظ بموقع واحد فقط في هذه القائمة.} two {يمكنك الاحتفاظ بموقعين فقط في هذه القائمة.} few {يمكنك الاحتفاظ بما يصل إلى # مواقع في هذه القائمة.} many {يمكنك الاحتفاظ بما يصل إلى # موقعًا في هذه القائمة.} other {يمكنك الاحتفاظ بما يصل إلى # موقع في هذه القائمة.}}',
   'scenes.order.title': 'ترتيب المشاهد',
   'scenes.order.moveUp': 'تحريك لأعلى',
   'scenes.order.moveDown': 'تحريك لأسفل',
@@ -62,7 +63,8 @@ export const ar: Record<string, string> = {
   'ambient.presets.noChannels': 'شغّل صوتًا واحدًا على الأقل قبل حفظ الإعداد.',
   'ambient.presets.saved': 'حُفظ الإعداد.',
   'ambient.presets.failed': 'لم يُحفظ الإعداد. لم يتغير شيء.',
-  'ambient.presets.switched': 'جارٍ تبديل المشهد. تخفت الأصوات خلال {seconds} ثانية.',
+  'ambient.presets.switched':
+    'جارٍ تبديل المشهد. تخفت الأصوات خلال {seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.',
   'ambient.scenes.hidden.control': 'المشاهد المخفية ({count})',
   'ambient.scenes.hidden.show': 'أظهر {name} في القائمة',
   'ambient.scenes.hidden.failed': 'لم يُعَد المشهد إلى القائمة. حاول مرة أخرى.',

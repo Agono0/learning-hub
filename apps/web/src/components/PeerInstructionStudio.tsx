@@ -16,7 +16,8 @@ import {
   type ConcepTestSuite,
   type PIMetrics,
 } from '@learning-hub/core/peer-instruction'
-import { Badge, Button, Panel, PeerInstructionHUD, ProgressBar, Tabs } from '@/ui'
+import { Badge, Button, Panel, ProgressBar, Tabs } from '@/ui'
+import { PeerInstructionHUD } from '@/ui/PeerInstructionHUD'
 import {
   ArrowRight,
   BookOpen,
@@ -35,8 +36,10 @@ import {
   XCircle,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PeerInstructionStudio() {
+  const { t } = useAppTranslator()
   const [activeTab, setActiveTab] = useState<
     'initial_vote' | 'peer_discussion' | 'revote' | 'isomorphic_transfer'
   >('initial_vote')
@@ -116,9 +119,9 @@ export function PeerInstructionStudio() {
     return generatePIFSRSCards(suite, metrics)
   }, [suite, metrics])
 
+  // Nothing is written here, so the label says what actually happened and stays put.
   const handleExportDeck = () => {
     setDeckExported(true)
-    setTimeout(() => setDeckExported(false), 3000)
   }
 
   return (
@@ -237,6 +240,14 @@ export function PeerInstructionStudio() {
                 const isSelected = q1InitialVote === opt.id
                 return (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={opt.id}
                     onClick={() => {
                       if (!q1InitialSubmitted) setQ1InitialVote(opt.id)
@@ -559,6 +570,14 @@ export function PeerInstructionStudio() {
 
                 return (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={opt.id}
                     onClick={() => {
                       if (!q1RevoteSubmitted) setQ1Revote(opt.id)
@@ -717,6 +736,14 @@ export function PeerInstructionStudio() {
 
                 return (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={opt.id}
                     onClick={() => {
                       if (!q2TransferSubmitted) setQ2TransferVote(opt.id)
@@ -794,7 +821,7 @@ export function PeerInstructionStudio() {
                 className="text-xs px-3 py-1.5 flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" />
-                {deckExported ? 'Deck Synchronized!' : 'Export to Review Deck'}
+                {deckExported ? t('s4m.deck.builtNotSaved') : 'Export to Review Deck'}
               </Button>
             </div>
 
@@ -803,6 +830,14 @@ export function PeerInstructionStudio() {
                 const isFlipped = flippedCardIdx === idx
                 return (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={idx}
                     onClick={() => setFlippedCardIdx(isFlipped ? null : idx)}
                     className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2)/50 hover:border-neutral-300 dark:hover:border-neutral-700 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] space-y-2 min-h-[140px] flex flex-col justify-between"

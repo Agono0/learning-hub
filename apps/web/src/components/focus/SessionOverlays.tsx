@@ -23,7 +23,7 @@
 
 import { useState } from 'react'
 import { Coffee, Play, X } from 'lucide-react'
-import { formatNumber, type WrapUpSummary } from '@learning-hub/core'
+import { type WrapUpSummary } from '@learning-hub/core/focus/session'
 import {
   WRAP_UP_ACTIONS,
   type WrapUpAction,
@@ -163,10 +163,8 @@ export function WrapUpPanel({
   const { t } = useAppTranslator(locale)
   const [note, setNote] = useState('')
   const [noteSaved, setNoteSaved] = useState(false)
-  // A plural message formats its own argument, so a count goes in as a number; a plain
-  // placeholder takes the formatted string.
+  // A plural message formats its own argument, so a count goes in as a number.
   const minutesCount = (s: number) => Math.round(s / 60)
-  const minutes = (s: number) => formatNumber(minutesCount(s), locale)
   const view = wrapUpView({
     focusedSeconds: wrapUp.focusedSeconds,
     plannedMinutes: wrapUp.plannedMinutes,
@@ -224,7 +222,7 @@ export function WrapUpPanel({
           <div className="col-span-2 text-xs text-tertiary">
             {t('focus.wrapup.breaksLine', {
               count: wrapUp.breaks,
-              minutes: minutes(wrapUp.breakSeconds),
+              minutes: minutesCount(wrapUp.breakSeconds),
             })}
           </div>
         )}
