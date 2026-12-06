@@ -12,7 +12,7 @@ registerLaneCatalogs({
   "l6-learning-capture": {
     "l6.studyTimer.break": "Break",
     "l6.studyTimer.breakField": "Break minutes",
-    "l6.studyTimer.breakHelp": "Sets the length of every break this session runs. It is not saved with the session.",
+    "l6.studyTimer.breakHelp": "Sets the length of every break this session runs. It is saved with the session.",
     "l6.studyTimer.breakWaits": "Break starts after this card",
     "l6.studyTimer.corrected": "Includes corrected sessions: {n} min.",
     "l6.studyTimer.edited": "edited",

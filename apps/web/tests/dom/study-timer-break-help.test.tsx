@@ -85,9 +85,11 @@ describe('the break field', () => {
   })
 
   it('exists in both catalogs, with the same words the field uses', () => {
-    expect(en[HELP]).toContain('not saved with the session')
+    expect(en[HELP]).toContain('is saved with the session')
+    expect(en[HELP]).not.toContain('not saved')
     expect(en[HELP]).toContain('every break this session runs')
-    expect(ar[HELP]).toContain('لا يُحفظ مع الجلسة')
+    expect(ar[HELP]).toContain('يُحفظ مع الجلسة')
+    expect(ar[HELP]).not.toContain('لا يُحفظ')
     expect(ar[HELP]).toContain('كل استراحة')
   })
 })
