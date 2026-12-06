@@ -372,7 +372,7 @@ const nemesis = {
 }
 const realFetch = window.fetch.bind(window)
 
-function answer(method: string, path: string, body: unknown, out: unknown) {
+function respond(method: string, path: string, body: unknown, out: unknown) {
   calls.push({ method, path, body, status: 200 })
   return new Response(JSON.stringify(out), {
     status: 200,
@@ -387,20 +387,20 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   if (!path.includes('/api/')) return realFetch(input, init)
   const raw = init?.body ? String(init.body) : ''
   const sent = raw ? (JSON.parse(raw) as unknown) : undefined
-  if (path === '/api/arena/history') return answer(method, path, sent, historyPayload())
-  if (path === '/api/arena/progress') return answer(method, path, sent, progress)
-  if (path === '/api/arena/nemesis') return answer(method, path, sent, nemesis)
+  if (path === '/api/arena/history') return respond(method, path, sent, historyPayload())
+  if (path === '/api/arena/progress') return respond(method, path, sent, progress)
+  if (path === '/api/arena/nemesis') return respond(method, path, sent, nemesis)
   if (path === '/api/arena' && method === 'POST')
-    return answer(method, path, sent, settlementResponse(settle((sent ?? {}) as SettleBody)))
+    return respond(method, path, sent, settlementResponse(settle((sent ?? {}) as SettleBody)))
   if (path === '/api/arena') {
     sessionsServed += 1
-    return answer(method, path, sent, { ...session, runId: `run-harness-${sessionsServed}` })
+    return respond(method, path, sent, { ...session, runId: `run-harness-${sessionsServed}` })
   }
   if (path === '/api/decks')
-    return answer(method, path, sent, {
+    return respond(method, path, sent, {
       decks: [{ id: 1, name: 'Biology 101', emoji: '🧬', due: 5 }],
     })
-  return answer(method, path, sent, { ok: true })
+  return respond(method, path, sent, { ok: true })
 }) as typeof window.fetch
 
 // The settlements and the request log, for a preset's interact and check (#3274). `__harnessCalls`

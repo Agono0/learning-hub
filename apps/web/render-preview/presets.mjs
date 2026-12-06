@@ -1744,6 +1744,16 @@ export const PRESETS = {
    * anything moved. The row it names now leaves the agenda `/api/dashboard` answers from, and this
    * state asserts that: the focus row is next up, the card's own "Not today" hides it, and the card
    * the read then draws is the review row.
+   *
+   * `system=grid` is load-bearing, not decoration: `NextUpCard` is drawn only by the grid system
+   * (apps/web/app/page.tsx:377-379, `system.kind === 'grid' ? <><NextUpCard data={d} />`), and every
+   * other system answers "what is next" with its own blocks (apps/web/app/page.tsx:467-468 mounts
+   * `SystemHost` in the other branch). Opened in `choose`, this state shot the "choose what is next"
+   * tiles with the agenda behind a collapsed section, so the control it means to press was never on
+   * the page. There is also no `/api/layouts` write to declare here: the only POST to that route is
+   * the arrangement seed in use-arrangement.ts:94-103, and `SystemHost` is the only caller, so the
+   * grid system sends none. Declaring one would fail as "no matching request was sent"
+   * (write-proofs.mjs:117-121).
    */
   dashboard: {
     legacy: null,
@@ -1751,7 +1761,7 @@ export const PRESETS = {
     states: [
       {
         label: 'agenda-skip',
-        query: 'agenda=focus-first',
+        query: 'system=grid&agenda=focus-first',
         widths: [{ width: 390, height: 900 }],
       },
     ],
