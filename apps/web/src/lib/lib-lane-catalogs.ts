@@ -57,8 +57,10 @@ import { en as en_l5_owner_auth } from '@learning-hub/core/i18n/catalogs/lanes/l
 import { en as en_l9b_tutor_attendance } from '@learning-hub/core/i18n/catalogs/lanes/l9b-tutor-attendance'
 import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 import { en as en_wgt_home_widgets } from '@learning-hub/core/i18n/catalogs/lanes/wgt-home-widgets'
+import { en as en_u1_duration_units } from '@learning-hub/core/i18n/catalogs/lanes/u1-duration-units'
 
 registerLaneCatalogs({
+  'u1-duration-units': en_u1_duration_units,
   'a15-settings-a11y': en_a15_settings_a11y,
   'a16-capture-accessibility': en_a16_capture_accessibility,
   'a16-capture-quick': en_a16_capture_quick,

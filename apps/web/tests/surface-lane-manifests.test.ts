@@ -283,6 +283,18 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
     'l5-security-vault':
       'registered by billing-lane-catalogs.ts; no l5 key is visible to the derivation under this surface',
   },
+  'app/review': {
+    'u1-duration-units':
+      'the interval badge is built by formatIntervalParts (src/lib/interval-label), which picks unit.duration.* at runtime from the unit on the interval, so this surface holds no literal key the derivation can see (#3222)',
+  },
+  'app/practice': {
+    'u1-duration-units':
+      'the interval badge is built by formatIntervalParts (src/lib/interval-label), which picks unit.duration.* at runtime from the unit on the interval, so this surface holds no literal key the derivation can see (#3222)',
+  },
+  'app/arena-3d': {
+    'u1-duration-units':
+      'the interval badge is built by formatIntervalParts (src/lib/interval-label), which picks unit.duration.* at runtime from the unit on the interval, so this surface holds no literal key the derivation can see (#3222)',
+  },
   app: {
     'wiring-S6-AE':
       'the render sweep found its keys raw on /srl; several are camelCase and invisible to the derivation',
