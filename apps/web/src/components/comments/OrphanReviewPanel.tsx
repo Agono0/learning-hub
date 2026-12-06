@@ -8,7 +8,7 @@
  * one to put the thread back. Nothing is guessed on their behalf: the old offsets stopped pointing
  * at anything, which is why the thread is in this list.
  */
-import React from 'react'
+import React, { useState } from 'react'
 import Link from 'next/link'
 import type { OrphanView, ReanchorCandidate } from '@learning-hub/core/comments/index'
 import { Button, EmptyState, Panel } from '@/ui'
@@ -38,6 +38,12 @@ export function OrphanReviewPanel({
   onDelete,
   busyThreadId = null,
 }: OrphanReviewPanelProps) {
+  // A thread whose anchor an edit removed is the only copy of something a
+  // person wrote, and `DELETE /api/comments/:id` does not give it back. The
+  // button asks first, in the same two steps the forms builder uses for a
+  // field: the first press names what will happen, the second does it.
+  const [confirming, setConfirming] = useState<string | null>(null)
+
   if (orphans.length === 0)
     return (
       <EmptyState
@@ -106,14 +112,33 @@ export function OrphanReviewPanel({
               >
                 Put it back here
               </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={busy}
-                onClick={() => onDelete(orphan.threadId)}
-              >
-                Delete thread
-              </Button>
+              {confirming === orphan.threadId ? (
+                <>
+                  <Button
+                    size="sm"
+                    variant="danger"
+                    loading={busy}
+                    onClick={() => {
+                      setConfirming(null)
+                      onDelete(orphan.threadId)
+                    }}
+                  >
+                    Delete it for good
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setConfirming(null)}>
+                    Keep it
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={busy}
+                  onClick={() => setConfirming(orphan.threadId)}
+                >
+                  Delete thread
+                </Button>
+              )}
             </div>
           </Panel>
         )

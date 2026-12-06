@@ -20,12 +20,7 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react'
-import {
-  PretestingSession,
-  evaluatePretestingSession,
-  type PretestCardState,
-  type PretestingSessionReport,
-} from '@learning-hub/core'
+import { PretestingSession, evaluatePretestingSession, type PretestCardState, type PretestingSessionReport } from '@learning-hub/core/pretesting'
 import { cx } from '../ui/cx'
 import { hapticHeavy, hapticLight, hapticWarning } from '../platform/haptics'
 

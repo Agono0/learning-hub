@@ -130,9 +130,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - 7. A run that stops part way reports the accounts completed and the accounts pending, and the pending ones keep their scheduled date.
   - 8. A test runs the job twice and asserts the second run reports zero counts for the same account.
 - **Data:** `deletion_runs` (`new`): id, started_at, finished_at, accounts_completed, accounts_failed, counts_json.
-- **API and events:** a worker job. Events: `deletion.run.completed`, `deletion.run.failed` (`new`).
+- **API and events:** a scheduled job in a Node host, not in the worker. Events: `deletion.run.completed`, `deletion.run.failed` (`new`). The Node host arrives with PR #3745, and the run is not in the worker because the sweep needs `packages/db/src/client.ts` while the worker's only binding is D1, which `apps/worker/wrangler.toml:15-20` has commented out.
 - **UI:** none in the learner app; an internal run list.
-- **Repo placement:** `packages/core/src/deletion/run.ts` (`new`), job in `apps/worker/src/` (`new` work).
+- **Repo placement:** `packages/core/src/deletion/run.ts` (`new`, with PR #3745), run by the Node host that PR adds. Not `apps/worker/src/`: the worker cannot host it, for the reason on the API line above.
 - **Dependencies:** REL-1903, REL-1902, REL-1504.
 - **Acceptance:**
   - [ ] One transaction per account.
@@ -140,7 +140,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The run is idempotent and reports zero on a second pass.
   - [ ] Totals are unchanged after a run.
 - **Test plan:** a double-run test; a forced-failure test with one account in a batch of three; a totals-unchanged test.
-- **Sources:** our design; the worker job host is `apps/worker/src/index.ts` and the review is REL-1504.
+- **Sources:** our design; the Node host comes with PR #3745 and the review is REL-1504.
 - **Baseline:** `[ ]` no deletion job.
 - **Arabic and RTL:** Not applicable to the learner app; the internal run list is English.
 

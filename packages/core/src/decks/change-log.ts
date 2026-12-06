@@ -19,6 +19,9 @@
  */
 
 import { createTranslator, type Translator } from '../i18n'
+import { CATALOGS } from '../i18n/catalogs/registry'
+import { en as enHistoryWords } from '../i18n/catalogs/lanes/l11b-deck-history'
+import { ar as arHistoryWords } from '../i18n/catalogs/lanes/l11b-deck-history.ar'
 import { encodeCursor, pageAfter } from '../publicapi/cursor'
 
 /** The kinds of change that get a line. Each maps to one catalog template. */
@@ -118,8 +121,25 @@ export interface DeckChangeLine {
   at: string
 }
 
+/**
+ * The words of this log, carried by this module (#3332). The lane that holds them is registered
+ * for the decks surface and loaded on demand elsewhere, so a caller that writes a line without
+ * either (the db layer, an import handler) got the key back from `t.t` and stored it as the
+ * summary. The row is frozen at write time, so a key stored once stays a key. Handing the
+ * translator exactly these two maps makes the sentence independent of what happens to be loaded.
+ */
+const HISTORY_WORDS: Record<string, Record<string, string>> = {
+  en: enHistoryWords,
+  ar: arHistoryWords,
+}
+
 function translator(locale: string): Translator {
-  return createTranslator(locale)
+  // The summary is frozen into the row at write time, so the lane must resolve here even when
+  // the caller never loaded it: layer this lane under whatever the registry already holds.
+  return createTranslator(locale, {
+    en: { ...HISTORY_WORDS.en, ...(CATALOGS.en ?? {}) },
+    ar: { ...HISTORY_WORDS.ar, ...(CATALOGS.ar ?? {}) },
+  })
 }
 
 /**

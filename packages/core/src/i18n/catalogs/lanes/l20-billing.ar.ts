@@ -5,6 +5,9 @@ export const ar: Record<string, string> = {
   'billing.error': 'تعذّر تحميل سجلات الفواتير.',
   'billing.retry': 'أعد المحاولة',
   'billing.owner-only': 'شاشة الفواتير لمالك المساحة وجهات الاتصال الخاصة بالفواتير.',
+  'billing.owner-only.names': 'اطلب من {owners} أن يفتح لك الفواتير.',
+  'billing.owner-only.hint': 'مالك المساحة يستطيع فتح هذه الشاشة، ويمنحك الوصول من قائمة الأعضاء.',
+  'billing.owner-only.members': 'اعرض أعضاء مساحة العمل',
   'billing.record-only':
     'هذه سجلات فقط. لا شيء في هذه الشاشة يخصم من بطاقة أو يبدأ عملية دفع أو يحفظ بيانات بطاقة.',
   'billing.currency': 'عملة الفواتير',
@@ -67,6 +70,8 @@ export const ar: Record<string, string> = {
   'billing.settings.invalid':
     'رُفضت هذه القيمة. العملة رمز من ثلاثة أحرف، والمنطقة الزمنية اسم منطقة مثل Africa/Cairo.',
   'billing.settings.open': 'افتح شاشة الفواتير',
+  'billing.settings.failed': 'تعذّر حفظ التغيير. أعد المحاولة بعد قليل.',
+  'billing.settings.workspace.missing': 'افتح صفحة أولًا. إعدادات الفوترة تخص مساحة عمل.',
   'billing.records.title': 'سجلات الفواتير',
   'billing.records.subtitle':
     'ترقيم الفواتير، وبيانات البائع، ومدة الاحتفاظ، وبريد الفواتير، والأرشيف، كما تقرأها القواعد التي تملكها.',
@@ -161,7 +166,8 @@ export const ar: Record<string, string> = {
   'billing.records.seller.field.contact': 'بيانات الاتصال',
   'billing.records.seller.ok': 'بيانات البائع كاملة: {name}',
   'billing.records.seller.missing': 'بيانات البائع ناقصة: {fields}',
-  'billing.records.currency.window': 'يمكن تغيير عملة الفوترة مرة كل {months} شهرًا.',
+  'billing.records.currency.window':
+    'يمكن تغيير عملة الفوترة مرة كل {months, plural, zero {صفر أشهر} one {شهر واحد} two {شهرين} few {# أشهر} many {# شهرًا} other {# شهر}}.',
   'billing.records.currency.window-next':
     'آخر تغيير للعملة كان في {on}؛ التغيير التالي متاح في {from}.',
   'billing.records.planask.member': 'المالك هو من يقرّر. سترى جوابه هنا.',
@@ -219,4 +225,6 @@ export const ar: Record<string, string> = {
   'billing.records.archive.preset.last-quarter': 'الربع الماضي',
   'billing.records.archive.preset.all': 'كل الفترات',
   'billing.records.archive.presets': 'إعدادات الأرشيف: {presets}',
+  'stepup.unavailable':
+    'إثبات الهوية غير متاح في هذا الإصدار بعد، فلم يُسجَّل شيء ولم تُحسب أي محاولة.',
 }

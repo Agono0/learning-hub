@@ -39,13 +39,20 @@ describe('shortcuts settings page (PLAT-049, PLAT-170)', () => {
     expect(out).toContain('لوحة الأوامر')
     expect(out).toContain('Ctrl+K')
     expect(out).toContain('لا يوجد اختصاران يستخدمان المفاتيح نفسها.')
-    expect(out).toContain('الالتقاط السريع من أي مكان')
+    // The capture row is still in the table; the switch section that used to sit under it is gone.
+    expect(out).toContain('فتح الالتقاط السريع')
   })
 
-  it('starts with the global hotkey off, in the page locale', () => {
-    expect(html('en')).toContain('>Off<')
-    const ar = html('ar')
-    expect(ar).toContain('متوقف')
-    expect(ar).not.toContain('>Off<')
+  it('draws no global-capture switch, in either locale', () => {
+    // The switch wrote `platform.shortcuts.global-capture`, and no shell in this repo registers a
+    // global hotkey: the web app binds nothing for it and apps/native has no global-shortcut
+    // binding, so the control reported a state nothing acted on. It is removed, not left saying
+    // "Off" over a preference no shell reads.
+    for (const locale of ['en', 'ar']) {
+      const out = html(locale)
+      expect(out, locale).not.toContain('role="switch"')
+      expect(out, locale).not.toContain('>Off<')
+      expect(out, locale).not.toContain('global-capture-shell-note')
+    }
   })
 })

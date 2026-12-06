@@ -23,7 +23,7 @@ import {
   sortForms,
 } from '@learning-hub/core/forms'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { assertClaim, requirePrincipal } from '@/lib/auth'
+import { assertClaim, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 const querySchema = z.object({
   databaseId: z.string().trim().min(1).max(200),
@@ -79,6 +79,11 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const { timezone, properties, ...input } = await readJson(req, bodySchema)
   assertClaim(principal, input.ownerId)
+  // Creating a form writes into a workspace, so the caller needs a seat in the one it names. The
+  // publish route already asks this same function, and an unseated caller it answers not-found
+  // for; a create that accepted the same id would be a write into another workspace's data by
+  // someone who is not a member of it, and the two routes would disagree about one rule.
+  requireWorkspaceMember(principal, input.workspaceId)
   // The property snapshot travels in settings so every later publish
   // versions it (FRS-006 rule 5 versions consent; FFM-008 versions fields).
   const form = createForm({

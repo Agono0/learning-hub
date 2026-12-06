@@ -416,7 +416,7 @@ export default function ConstellationPage() {
             ref={canvasRef}
             onClick={onCanvasClick}
             className="block w-full cursor-pointer"
-            aria-label="Concept graph. Use the concept list below to inspect concepts with a keyboard."
+            aria-label={t('s4m.constellation.graphAria')}
             role="img"
           />
           <div className="absolute bottom-2 start-2 flex flex-wrap items-center gap-3 rounded-lg bg-black/60 px-3 py-1.5 text-xs text-neutral-300">
@@ -440,7 +440,7 @@ export default function ConstellationPage() {
             <Button
               variant="ghost"
               icon={<X className="h-4 w-4" />}
-              aria-label="Close concept details"
+              aria-label={t('s4m.constellation.closeDetails')}
               onClick={() => {
                 setSelectedId(null)
                 setAlert(null)

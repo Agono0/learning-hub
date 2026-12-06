@@ -26,7 +26,7 @@ export const ar: Record<string, string> = {
   'exam.profile.presetDisclaimer':
     'هذه نقاط بداية قابلة للتعديل وليست صيغ امتحانات رسمية. تحقق من القواعد المنشورة الحالية لجهة امتحانك قبل الاعتماد على الأرقام.',
   'exam.profiles.questions':
-    '{count, plural, zero {# أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}',
+    '{count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}',
   'exam.profiles.minutes': '{minutes} دقيقة',
   'exam.profiles.sections':
     '{count, plural, zero {لا أقسام} one {قسم واحد} two {قسمان} few {# أقسام} many {# قسمًا} other {# قسم}}',
@@ -255,7 +255,8 @@ export const ar: Record<string, string> = {
   'exam.retake.cooldown': 'انتظار بين الجلسات',
   'exam.retake.maxPerDay': 'جلسات في اليوم',
   'exam.retake.hours': 'ساعات الانتظار',
-  'exam.retake.perDay': 'جلسات خلال {hours} ساعة',
+  'exam.retake.perDay':
+    'جلسات خلال {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'exam.retake.wait.minutes': '{minutes} د',
   'exam.retake.wait.hours': '{hours} س {minutes} د',
   'exam.retake.blocked': 'يمكنك أداء هذه الورقة مرة أخرى بعد {wait}.',
@@ -375,7 +376,8 @@ export const ar: Record<string, string> = {
   'settings.motion.colFull': 'الكامل',
   'settings.motion.colReduced': 'عند التقليل',
   'settings.motion.colNow': 'الآن',
-  'settings.motion.ms': '{ms} مِللي ثانية',
+  'settings.motion.ms':
+    '{ms, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}}',
   'settings.motion.name.screen': 'تغيير الشاشة',
   'settings.motion.name.sheet': 'اللوحة المنبثقة',
   'settings.motion.name.page': 'تقليب الصفحة',
@@ -387,7 +389,8 @@ export const ar: Record<string, string> = {
   'settings.motion.turn.fade': 'تلاشٍ',
   'settings.motion.turn.slide': 'انزلاق',
   'settings.motion.turn.none': 'بلا',
-  'settings.motion.pageTurnNow': 'تقليب الصفحة الآن {style} ويستغرق {ms} مِللي ثانية.',
+  'settings.motion.pageTurnNow':
+    'تقليب الصفحة الآن {style} ويستغرق {ms, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}}.',
   'settings.motion.sheet': 'اللوحة المنبثقة',
   'settings.motion.sheetNow':
     'لوحة مطلوب منها قطع {asked} بكسل تتحرك {capped} بكسل (الحد {cap})، وتصل بـ{motion}، ولها حاجب: {scrim}.',
@@ -399,7 +402,8 @@ export const ar: Record<string, string> = {
   'settings.motion.dismiss.button': 'زر',
   'settings.motion.dismiss.escape': 'مفتاح الهروب',
   'settings.motion.dismiss.gesture': 'سحب',
-  'settings.motion.budgetOk': 'لا يتجاوز أي انتقال {max} مِللي ثانية، ولكل انتقال نسخة مخففة.',
+  'settings.motion.budgetOk':
+    'لا يتجاوز أي انتقال {max, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}}، ولكل انتقال نسخة مخففة.',
   'settings.motion.budgetBad': 'تجاوز الحد أو تنقصه نسخة مخففة: {ids}',
   'settings.motion.noParallax': 'لا يستخدم التطبيق تأثير المنظور المتوازي أبدا.',
   'note-graph.alt.title': 'مسارات بديلة',
@@ -443,6 +447,10 @@ export const ar: Record<string, string> = {
   'notes.paths.up': 'مستوى واحد أعلى',
   'notes.paths.virtual': 'لا ملاحظة تحمل هذا المسار بنفسه؛ هو موضع مشتق من الملاحظات تحته.',
   'notes.paths.empty': 'لا شيء هنا بعد',
+  'notes.paths.noNotesYet': 'لا توجد ملاحظات بعد',
+  'notes.paths.noNotesHint': 'أنشئ ملاحظة وستظهر هنا مرتبة حسب مسارها.',
+  'notes.paths.createNote': 'أنشئ ملاحظة',
+  'notes.paths.previewOf': 'معاينة للملاحظة "{page}"',
   'notes.paths.deeper': '{count} ملاحظة أعمق',
   'notes.paths.linkTitle': 'رابط إلى ملاحظة',
   'notes.paths.targetLabel': 'عنوان الملاحظة المرتبطة',
@@ -455,4 +463,7 @@ export const ar: Record<string, string> = {
   'notes.paths.custom.empty': 'لا يكون نص الرابط فارغا.',
   'notes.paths.renameLabel': 'اسم أو مسار جديد',
   'notes.paths.renameOk': 'تصبح هذه الملاحظة {path}',
+  'exam.sim.loading': 'جارٍ تحميل محاكي الاختبار',
+  'exam.sim.remaining': 'الوقت المتبقي',
+  'exam.sim.questions': 'أسئلة الاختبار',
 }

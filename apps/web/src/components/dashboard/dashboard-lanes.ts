@@ -14,6 +14,7 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const COMPONENT_DASHBOARD_LANES = [
+  'failure-what',
   'l10b-inbox-insights',
   'l3-designer-settings',
   'l3-page-designer-layout',

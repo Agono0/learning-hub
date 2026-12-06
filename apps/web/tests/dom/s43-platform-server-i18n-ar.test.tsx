@@ -23,6 +23,7 @@ vi.mock('@/lib/transport', () => ({
 }))
 
 import PlatformServerDiagnosticsPage from '../../app/diagnostics/platform-server/page'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 /** Machine tokens allowed to stay in Latin letters. */
 const ALLOWED = [
@@ -52,14 +53,13 @@ function englishLaneValuesIn(root: HTMLElement): string[] {
   )
   const hay = `${body} ${attrs.join(' ')}`
   const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const strip = (s: string) => s.replace(/[\u2066\u2067\u2068\u2069]/g, '')
   // A value whose Arabic translation keeps the same Latin run (brand lists) is not a leftover.
-  const arStripped = new Set(Object.values(laneAr).map(strip))
+  const arStripped = new Set(Object.values(laneAr).map(stripIsolates))
   return Object.values(laneEn).filter(
     (value) =>
       !value.includes('{') &&
       /[A-Za-z]/.test(value) &&
-      !arStripped.has(strip(value)) &&
+      !arStripped.has(stripIsolates(value)) &&
       new RegExp(`\\b${esc(value)}\\b`).test(hay),
   )
 }

@@ -35,7 +35,8 @@ export const ar: Record<string, string> = {
   'a11.weakness.forecast.dueNow':
     '{count, plural, zero {لا شيء مستحق الآن} one {بطاقة واحدة مستحقة الآن} two {بطاقتان مستحقتان الآن} few {# بطاقات مستحقة الآن} many {# بطاقة مستحقة الآن} other {# بطاقة مستحقة الآن}}',
   'a11.weakness.forecast.currentRetention': 'الاسترجاع الحالي:',
-  'a11.weakness.forecast.inDays': 'بعد {days} يومًا',
+  'a11.weakness.forecast.inDays':
+    'بعد {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'a11.weakness.forecast.reviewDeck': 'راجع المجموعة',
   'a11.weakness.leeches.calloutTitle': 'قاعدة وزنياك الأولى: مبدأ الحد الأدنى من المعلومات',
   'a11.weakness.leeches.calloutBody':
@@ -57,4 +58,6 @@ export const ar: Record<string, string> = {
   'a11.weakness.toast.decomposedBody':
     'أُنشئت {count, plural, zero {لا بطاقات} one {بطاقة ذرية واحدة} two {بطاقتان ذريتان} few {# بطاقات ذرية} many {# بطاقة ذرية} other {# بطاقة ذرية}} في مجموعتك.',
   'a11.weakness.toast.decomposeFailed': 'تعذر تفكيك البطاقة',
+  'a11.weakness.toast.nothingNew':
+    'هذه البطاقات موجودة بالفعل، فلم يُنشأ شيء وبقيت هذه البطاقة كما هي.',
 }

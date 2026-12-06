@@ -4,7 +4,8 @@
  * user content or credentials. The sanitizer from telemetry runs on every
  * string field.
  */
-import { REDACTED, SECRET_KEYS } from '@learning-hub/core'
+import { SECRET_KEYS } from '@learning-hub/core/permissions/redact'
+import { REDACTED } from '@learning-hub/core'
 import { sanitizeString } from './telemetry'
 
 export const LOG_LEVELS = ['debug', 'info', 'warn', 'error'] as const

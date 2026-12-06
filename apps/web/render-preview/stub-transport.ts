@@ -98,7 +98,8 @@ function errorFor(status: number, bodyText: string, retryAfter: string | null): 
 
 /** The real module's shared success path: non-ok throws, an empty body parses as undefined. */
 async function read<T>(res: Response): Promise<T> {
-  if (!res.ok) throw errorFor(res.status, await res.text().catch(() => ''), res.headers.get('retry-after'))
+  if (!res.ok)
+    throw errorFor(res.status, await res.text().catch(() => ''), res.headers.get('retry-after'))
   const text = await res.text()
   if (text === '') return undefined as T
   return JSON.parse(text) as T
@@ -153,7 +154,8 @@ export async function apiDownload(
   options?: RequestOptions,
 ): Promise<string | null> {
   const res = await fetch(path, { signal: options?.signal })
-  if (!res.ok) throw errorFor(res.status, await res.text().catch(() => ''), res.headers.get('retry-after'))
+  if (!res.ok)
+    throw errorFor(res.status, await res.text().catch(() => ''), res.headers.get('retry-after'))
   return ''
 }
 
@@ -206,7 +208,8 @@ export async function apiStream(
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
   })
-  if (!res.ok) throw errorFor(res.status, await res.text().catch(() => ''), res.headers.get('retry-after'))
+  if (!res.ok)
+    throw errorFor(res.status, await res.text().catch(() => ''), res.headers.get('retry-after'))
   const sid = res.headers.get('x-session-id')
   if (sid && onSessionId) onSessionId(sid)
   const reader = res.body?.getReader()

@@ -52,7 +52,17 @@ export function defaultFilterContext(now = Date.now()): FilterContext {
 
 /** Operand shape an operator needs from the editor and the validator. */
 export type OperandKind =
-  'none' | 'text' | 'number' | 'option' | 'options' | 'boolean' | 'day' | 'window' | 'row' | 'range'
+  | 'none'
+  | 'text'
+  | 'number'
+  | 'option'
+  | 'options'
+  | 'boolean'
+  | 'day'
+  | 'day_range'
+  | 'window'
+  | 'row'
+  | 'range'
 
 export interface FilterOperatorSpec {
   id: FilterOperator
@@ -279,6 +289,34 @@ function windowDays(clause: FilterCondition): number {
   if (typeof days !== 'number' || !Number.isInteger(days) || days < 1 || days > 3650)
     throw new DatabaseError('invalid_filter', 'A day window must be from 1 to 3650 days')
   return days
+}
+
+/**
+ * The operand window of `date.overlaps` (DBS-115): `value` is its first day and the optional
+ * `value2` its last, so a single day is a one-day window and needs no second field.
+ */
+function dayWindow(clause: FilterCondition): [string, string] {
+  const from = dayOperand(clause)
+  if (clause.value2 === undefined) return [from, from]
+  const to = clause.value2
+  if (typeof to !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(to))
+    throw new DatabaseError('invalid_filter', 'Choose a calendar day')
+  if (to < from) throw new DatabaseError('invalid_filter', 'The range ends before it starts')
+  return [from, to]
+}
+
+/**
+ * A row's own day range for overlap (DBS-115 rules 2 and 3): a value with an end is a range, a
+ * value with a start only is that single day, and a range whose end is before its start is a data
+ * issue that matches nothing rather than a filter error.
+ */
+function rowDayRange(value: CellValue, timeZone: string): [string, string] | null {
+  const from = dayOf(value, timeZone)
+  if (from === null) return null
+  if (!isDateValue(value) || !value.end) return [from, from]
+  const to = value.hasTime ? localDay(value.end, timeZone) : value.end.slice(0, 10)
+  if (to === null) return [from, from]
+  return to < from ? null : [from, to]
 }
 
 function textMatch(
@@ -616,6 +654,18 @@ const specs: FilterOperatorSpec[] = [
     },
   },
   {
+    id: 'date.overlaps',
+    types: DATE_TYPES,
+    operand: 'day_range',
+    kind: 'positive',
+    match: (_p, v, c, ctx) => {
+      const row = rowDayRange(v, ctx.timeZone)
+      if (row === null) return false
+      const [from, to] = dayWindow(c)
+      return row[0] <= to && from <= row[1]
+    },
+  },
+  {
     id: 'date.is_empty',
     types: ['date'],
     operand: 'none',
@@ -863,6 +913,9 @@ export function validateClause(
       break
     case 'day':
       dayOperand(normalized)
+      break
+    case 'day_range':
+      dayWindow(normalized)
       break
     case 'window':
       windowDays(normalized)

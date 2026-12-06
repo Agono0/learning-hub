@@ -3,7 +3,7 @@
 import React from 'react'
 
 import { useEffect, useRef, useState } from 'react'
-import { timerView } from '@learning-hub/core'
+import { timerView } from '@learning-hub/core/exam-sim/timing'
 import { useStoredSetting } from '@/lib/settings-store'
 import Link from 'next/link'
 import { useMutation, useQuery } from '@tanstack/react-query'
@@ -338,7 +338,7 @@ export default function ExamSimulatorPage() {
       <div
         className="container max-w-4xl space-y-6 py-6"
         aria-busy="true"
-        aria-label="Loading exam simulator"
+        aria-label={t('exam.sim.loading')}
       >
         <PageHeader
           title="Mock Exam Simulator"
@@ -525,7 +525,7 @@ export default function ExamSimulatorPage() {
 
               <div
                 role="timer"
-                aria-label="Remaining time"
+                aria-label={t('exam.sim.remaining')}
                 className={`flex items-center gap-1.5 font-mono text-base font-bold tabular-nums px-2.5 py-1 rounded-md ${
                   isUrgent
                     ? 'bg-rose-100 text-danger-text animate-pulse dark:bg-rose-950/60 dark:text-danger-text'
@@ -562,7 +562,11 @@ export default function ExamSimulatorPage() {
             </div>
 
             {/* Question Palette Buttons */}
-            <div role="tablist" aria-label="Exam questions" className="flex flex-wrap gap-1.5 pt-1">
+            <div
+              role="tablist"
+              aria-label={t('exam.sim.questions')}
+              className="flex flex-wrap gap-1.5 pt-1"
+            >
               {examData.questions.map((q, idx) => {
                 const hasAns = !!answers[q.cardId]?.trim()
                 const isFlg = flagged.has(q.cardId)
@@ -595,7 +599,7 @@ export default function ExamSimulatorPage() {
                         e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')
                       tabs?.[next]?.focus()
                     }}
-                    className={`relative h-9 w-9 min-h-[36px] min-w-[36px] rounded-xl text-xs font-medium transition-colors ${
+                    className={`relative h-9 w-9 min-h-[36px] min-w-[36px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 rounded-xl text-xs font-medium transition-colors ${
                       isCur
                         ? 'ring-2 ring-indigo-500 font-bold bg-indigo-50 text-ac-text dark:bg-indigo-950/80 dark:text-indigo-300'
                         : isFlg
