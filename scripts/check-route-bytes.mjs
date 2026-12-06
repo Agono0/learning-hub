@@ -82,6 +82,8 @@ const ROOT = process.env.ROUTE_BYTES_ROOT
 const WEB = join(ROOT, 'apps/web')
 const APP = join(WEB, 'app')
 const BASELINE = join(ROOT, 'scripts/route-bytes-baseline.json')
+/** What each route cost before #3544, the number an accepted entry's removal rule points at. */
+const PRE_3544 = join(ROOT, 'scripts/route-bytes-pre-3544.json')
 const ENTRY_DIR = join(WEB, '.next-route-bytes')
 const OUT_DIR = join(ENTRY_DIR, 'out')
 
@@ -304,6 +306,15 @@ export function baselineGuards(rows, baseline, previousRoutes = null) {
   return failures
 }
 
+/** The pre-#3544 routes, or null when the file is missing (an older checkout). */
+function readPre3544() {
+  try {
+    return JSON.parse(readFileSync(PRE_3544, 'utf8')).routes ?? null
+  } catch {
+    return null
+  }
+}
+
 /** The routes recorded by the baseline on the base branch, or null when git cannot say. */
 function previousBaselineRoutes() {
   for (const ref of ['origin/main', 'main']) {
@@ -319,6 +330,25 @@ function previousBaselineRoutes() {
     }
   }
   return null
+}
+
+/**
+ * Accepted entries whose route is back under the bytes it cost before #3544.
+ *
+ * Each accepted entry's removal rule says to delete it at that point, and the check is against the
+ * pre-#3544 number rather than the accepted one: the accepted bytes are a ceiling somebody set when
+ * they gave up, so a route can sit comfortably under it for days while the debt is already paid. The
+ * gate cannot delete an entry on its own - that is a change to the baseline - but it can say the
+ * entry is due, every run, so the list shrinks without anyone having to remember to look.
+ */
+export function paidDownEntries(accepted, rows, preRoutes) {
+  if (!preRoutes) return []
+  const measured = new Map(rows.map((row) => [row.route, row.bytes]))
+  return Object.keys(accepted).filter((route) => {
+    const before = preRoutes[route]
+    const bytes = measured.get(route)
+    return before !== undefined && bytes !== undefined && bytes < before
+  })
 }
 
 /**
@@ -605,6 +635,7 @@ function main(argv) {
       console.log(`  ${kbf(row.bytes).padStart(9)}  ${row.route}  (${packages})`)
     }
     const accepted = baseline.accepted ?? {}
+    const pre3544 = readPre3544()
     console.log(`accepted entries: ${Object.keys(accepted).length} of a cap of ${ACCEPTED_CAP}`)
     // Each accepted entry prints the measurement beside the ceiling it was given, and how much of
     // the tolerance is left before it fails again. A ceiling whose remaining headroom is invisible
@@ -618,8 +649,19 @@ function main(argv) {
         bytes === undefined
           ? 'not measured this run'
           : `${kbf(Math.abs(bytes - waiver.bytes))} ${bytes >= waiver.bytes ? 'over' : 'under'} the accepted bytes, ${kbf(Math.max(0, limit - bytes))} of headroom left`
+      const before = pre3544?.[route]
+      const versus =
+        before === undefined || bytes === undefined
+          ? ''
+          : `, ${bytes < before ? `${kbf(before - bytes)} under` : `${kbf(bytes - before)} over`} its pre-#3544 ${kbf(before)}`
       console.log(
-        `accepted ${route} at ${kbf(waiver.bytes)}, measured ${bytes === undefined ? '-' : kbf(bytes)}: ${standing} (${waiver.reason})`,
+        `accepted ${route} at ${kbf(waiver.bytes)}, measured ${bytes === undefined ? '-' : kbf(bytes)}: ${standing}${versus} (${waiver.reason})`,
+      )
+    }
+    const paidDown = paidDownEntries(accepted, rows, pre3544)
+    if (paidDown.length) {
+      console.log(
+        `paid down: ${paidDown.join(', ')} ${paidDown.length === 1 ? 'is' : 'are'} under the bytes ${paidDown.length === 1 ? 'it' : 'they'} cost before #3544 - each entry's own removal rule says to delete ${paidDown.length === 1 ? 'it' : 'them'}`,
       )
     }
     if (strict && failures.length === 0) {

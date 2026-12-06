@@ -107,6 +107,9 @@ export function NoteGraphView() {
   }, [])
 
   useEffect(() => {
+    // Bumped by the retry control: the read runs again on the same workspace and nothing else
+    // changes, so the counter is read here rather than listed as a dependency nothing uses.
+    void attempt
     let live = true
     setFailed(false)
     resolveWorkspaceId(pagesRequest, window.localStorage.getItem(WORKSPACE_KEY))
@@ -320,7 +323,7 @@ export function NoteGraphView() {
         <ul className="mt-4 space-y-1 text-sm" data-testid="note-graph-list">
           {drawnNodes.map((n) => (
             <li key={n.id}>
-              <Link href={pageLink(n.id)} className="underline">
+              <Link prefetch={false} href={pageLink(n.id)} className="underline">
                 {n.title || 'Untitled'}
               </Link>{' '}
               <span className="opacity-70">{t('graph.local.degree', { count: n.degree })}</span>

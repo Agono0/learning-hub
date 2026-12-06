@@ -77,6 +77,8 @@ export function WorkspaceAdminConsole() {
   const [tab, setTab] = useState<AdminTabKey>('members')
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void workspacesAttempt
     let alive = true
     setWorkspacesFailed(false)
     apiGet<{ workspaces?: WorkspaceRow[] }>('/api/admin/workspaces')

@@ -307,6 +307,7 @@ function OpenLoopsWidget({ data: d }: WidgetProps) {
               <li key={loop.kind + loop.href}>
                 <MotionItem index={i}>
                   <Link
+                    prefetch={false}
                     href={loop.href}
                     className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
                   >
@@ -405,6 +406,7 @@ function AgendaWidget({ data: d }: WidgetProps) {
               <li key={item.kind + item.href}>
                 <MotionItem index={i}>
                   <Link
+                    prefetch={false}
                     href={item.href}
                     className="flex items-baseline gap-2 rounded px-1 py-0.5 hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
                   >

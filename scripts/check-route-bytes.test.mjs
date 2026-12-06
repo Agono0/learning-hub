@@ -9,6 +9,7 @@ import {
   ACCEPTED_CAP,
   baselineGuards,
   firstLoadBytes,
+  paidDownEntries,
   pressureOf,
   regressions,
   routePathOf,
@@ -466,4 +467,24 @@ test('baselineGuards fails an emptied baseline and a shrunk one, with the counts
     ),
     [],
   )
+})
+
+test('paidDownEntries names accepted routes that are back under their pre-#3544 bytes', () => {
+  const rows = [
+    { route: '/a', bytes: 100 },
+    { route: '/b', bytes: 300 },
+    { route: '/c', bytes: 50 },
+  ]
+  const accepted = { '/a': {}, '/b': {}, '/c': {} }
+  const pre = { '/a': 200, '/b': 200, '/c': 40 }
+  // /a is under its old cost, /b is over it, /c is over by 10 bytes: only /a is due
+  assert.deepEqual(paidDownEntries(accepted, rows, pre), ['/a'])
+})
+
+test('paidDownEntries says nothing when the file or the row is missing', () => {
+  const rows = [{ route: '/a', bytes: 100 }]
+  assert.deepEqual(paidDownEntries({ '/a': {} }, rows, null), [])
+  assert.deepEqual(paidDownEntries({ '/a': {} }, rows, {}), [])
+  // an accepted route the run did not measure is not evidence of a paid-down debt
+  assert.deepEqual(paidDownEntries({ '/x': {} }, rows, { '/x': 500 }), [])
 })

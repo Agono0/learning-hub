@@ -113,6 +113,8 @@ export function WorkspaceAuditStudio() {
   // Members of the chosen workspace: the "read as" picker.
   useEffect(() => {
     if (!workspaceId) return
+    // retry counter: bumping it re-runs this effect
+    void membersAttempt
     let alive = true
     setMembers(null)
     setMembersFailed(false)

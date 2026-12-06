@@ -103,7 +103,9 @@ export function useScrollState(
       ro?.disconnect()
       mo?.disconnect()
     }
-  }, [ref, edge])
+    // `edge` is not read here: it only feeds the mask computed below, so it is not a dependency
+    // of this effect. Listing it re-ran the measurement on a width change it does not use.
+  }, [ref])
 
   return {
     start: state.start,
