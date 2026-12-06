@@ -158,14 +158,30 @@ export const POST = withRoute(async (req: Request) => {
           }
           continue
         }
-        // A submitted answer is scored here, from the stored card. The client's own `outcome` is
-        // not consulted when it sent an answer: the browser does not decide a score.
-        const outcome =
-          r.answer !== undefined
-            ? gradeMockAnswer(card as unknown as MockCard, r.answer, body.formatMatch ?? true)
-              ? 1
-              : 0
-            : (r.outcome ?? (r.grade ? outcomeFrom(r.grade, r.confidence ?? 1) : 0))
+        // A submitted answer is scored here, from the stored card: the card is turned into the
+        // question the paper would have asked, and the answer is graded against that question's key.
+        // Grading the raw card instead would read a key the card does not carry. The client's own
+        // `outcome` is not consulted when it sent an answer: the browser does not decide a score.
+        let outcome: number
+        if (r.answer !== undefined) {
+          const question = buildMockExam(
+            [
+              {
+                id: card.id,
+                type: card.type,
+                content: card.content,
+                skillId: card.skillId,
+                deckId: card.deckId,
+              },
+            ],
+            { minutes: 600, formatMatch: body.formatMatch ?? true },
+          ).questions[0]
+          // A card that cannot be an exam question has no key to grade against: it is not scored.
+          if (!question) continue
+          outcome = gradeMockAnswer(question, r.answer) ? 1 : 0
+        } else {
+          outcome = r.outcome ?? (r.grade ? outcomeFrom(r.grade, r.confidence ?? 1) : 0)
+        }
         const correct = outcome >= 0.5
         if (card.skillId) {
           const applied = applySkillResponse(tx, { skillId: card.skillId, outcome, correct })

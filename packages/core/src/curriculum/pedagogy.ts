@@ -9,6 +9,7 @@ import { bktUpdate, unlockProbability } from '../bkt'
 import { dateKeyOf } from '../streaks'
 import { masteryLevelFor, type MasteryLevel, type CardContent, type CardFormat } from '../types'
 import { exerciseToText } from '../practice/to-text'
+import { clozeSegments } from '../cards'
 
 const DAY_MS = 86_400_000
 
@@ -438,29 +439,35 @@ export interface MockQuestion {
   points: number
 }
 
-/** A question as the exam-taker may see it: no grading keys at all. */
-export type PublicMockQuestion = Omit<MockQuestion, 'answers' | 'correctIndex'>
+/**
+ * A mock question as the exam-taker's browser may hold it: the paper, never the key.
+ * Built by naming the fields that may go, so a field added to MockQuestion stays on the server
+ * until it is added here.
+ */
+export interface PublicMockQuestion {
+  index: number
+  cardId: number
+  format: CardFormat
+  prompt: string
+  options?: string[]
+  skillId?: number | null
+  points: number
+}
 
-/** A mock exam safe to hand to the browser. */
 export interface PublicMockExam extends Omit<MockExam, 'questions'> {
   questions: PublicMockQuestion[]
 }
 
-/**
- * Strip the grading keys from a paper before it leaves the server.
- *
- * The keys used to ride along with the questions and the page graded from them, which made the
- * browser the authority on the score. Nothing on the client needs them: the taker sends the answer
- * they gave and the server rebuilds the question from the stored card with `gradeMockAnswer`.
- */
-export function publicMockQuestion(question: MockQuestion): PublicMockQuestion {
-  // The two grading keys are dropped by construction, not deleted after a cast. `answers` is
-  // required on MockQuestion and `correctIndex` is optional, so the cast that made both optional
-  // still left `answers` required and `delete` refused it (TS2790); destructuring says the same
-  // thing without asking the type system to believe a lie. What is left is exactly
-  // PublicMockQuestion, so the second cast goes too.
-  const { answers: _answers, correctIndex: _correctIndex, ...publicQuestion } = question
-  return publicQuestion
+export function publicMockQuestion(q: MockQuestion): PublicMockQuestion {
+  return {
+    index: q.index,
+    cardId: q.cardId,
+    format: q.format,
+    prompt: q.prompt,
+    ...(q.options ? { options: q.options } : {}),
+    skillId: q.skillId ?? null,
+    points: q.points,
+  }
 }
 
 export function publicMockExam(exam: MockExam): PublicMockExam {
@@ -468,21 +475,19 @@ export function publicMockExam(exam: MockExam): PublicMockExam {
 }
 
 /**
- * Score one answer against the stored card, by the same rule the paper was built with: a choice
- * question accepts the option's letter or its text, everything else accepts any listed answer.
+ * Whether a typed answer is right for a question that still carries its key. A choice question
+ * takes the option's letter (a, b, c...) or its text; everything else takes any accepted answer.
+ * Comparison ignores case and surrounding space.
  */
-export function gradeMockAnswer(card: MockCard, answer: string, formatMatch = true): boolean {
-  const question = questionFromCard(card, formatMatch)
-  if (!question) return false
-  const given = answer.trim().toLowerCase()
-  if (!given) return false
-  if (question.options && question.correctIndex !== undefined) {
+export function gradeMockAnswer(q: MockQuestion, given: string): boolean {
+  const answer = given.trim().toLowerCase()
+  if (q.options && q.correctIndex !== undefined) {
     return (
-      String.fromCharCode(97 + question.correctIndex) === given ||
-      (question.options[question.correctIndex] ?? '').toLowerCase() === given
+      String.fromCharCode(97 + q.correctIndex) === answer ||
+      (q.options[q.correctIndex] ?? '').toLowerCase() === answer
     )
   }
-  return question.answers.some((a) => a.toLowerCase() === given)
+  return q.answers.some((a) => a.toLowerCase() === answer)
 }
 
 /** A complete mock exam: timed questions, points and format-match flag. */
@@ -516,7 +521,15 @@ function questionFromCard(card: MockCard, formatMatch: boolean): MockQuestion | 
       return { ...base, format: 'basic', prompt: c.basic.front, answers: [c.basic.back] }
     case 'cloze':
       if (!c.cloze) return null
-      return { ...base, format: 'cloze', prompt: c.cloze.text, answers: c.cloze.answers }
+      // The stored text carries the answer as {{c1::answer}}; the question shows a blank instead.
+      return {
+        ...base,
+        format: 'cloze',
+        prompt: clozeSegments(c.cloze.text)
+          .map((seg) => (seg.kind === 'blank' ? '____' : seg.text))
+          .join(''),
+        answers: c.cloze.answers,
+      }
     case 'mcq':
       if (!c.mcq) return null
       return {
