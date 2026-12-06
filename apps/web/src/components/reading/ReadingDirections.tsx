@@ -394,7 +394,7 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
                 className="h-1"
               />
             </div>
-            <div className="mt-3 max-h-[54vh] max-w-[68ch] overflow-y-auto text-[15px] leading-7">
+            <div className="mt-3 max-h-[54vh] max-w-[68ch] overflow-y-auto text-[0.9375rem] leading-7">
               <Markdown>{detail.fragment.text}</Markdown>
             </div>
             <div className="mt-3 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
