@@ -35,7 +35,7 @@ function dueRows(nowMs: number) {
 
 /** GET /api/exam-dates/reminders/dispatch - what would fire now, without firing it. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const nowMs = Date.now()
   return Response.json({
     due: dueRows(nowMs)
@@ -54,7 +54,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/exam-dates/reminders/dispatch - deliver everything due now. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const now = new Date()
   const nowMs = now.getTime()
   const prefs = getNotificationPrefs()

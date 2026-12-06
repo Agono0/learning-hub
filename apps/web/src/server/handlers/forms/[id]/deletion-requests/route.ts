@@ -11,7 +11,7 @@ import { formParams, notFound } from '../../guard'
 const querySchema = z.object({ status: z.enum(['open', 'deleted', 'declined']).optional() })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = formParams(req)
   if (!getForm(id)) return notFound()
   const { status } = readQuery(req, querySchema)

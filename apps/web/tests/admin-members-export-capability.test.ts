@@ -13,44 +13,27 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
-import { restrictedBearerHeaders, restrictedPrincipalLookup } from './helpers/restricted-principal'
+import { mintRestrictedKey, type RestrictedKey } from './helpers/restricted-principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-members-export-')), 'test.db')
 
-const pin = vi.hoisted(() => ({ workspaceId: 'ws-test' }))
-
-// The specifier is the deep module, not the package index: `apps/web/src/lib/auth.ts` imports
-// `principalLookup` from `@learning-hub/db/repos/owner-auth` since 5e81df2a2, so a mock of the index
-// intercepts nothing and the real lookup answers 401 `unknown_key` for the test bearer.
-vi.mock('@learning-hub/db/repos/owner-auth', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@learning-hub/db/repos/owner-auth')>()
-  return {
-    ...real,
-    principalLookup: () => {
-      const lookup = real.principalLookup()
-      return {
-        ...restrictedPrincipalLookup(lookup, {
-          scopes: ['page:read'],
-          workspaceId: pin.workspaceId,
-        }),
-        actorOwnsOrBelongs: lookup.actorOwnsOrBelongs,
-      }
-    },
-  }
-})
+// The key is real: #4861 replaced the `principalLookup` mock seam with a minted API key, because a
+// mocked lookup proves only that the mock was reached. `mintRestrictedKey` writes a key row with the
+// scopes named here, and the real `authenticateKey`, `resolvePrincipal` and `hasCapability` run.
 
 const ORIGIN = 'http://localhost'
 
 let store: typeof import('@learning-hub/db')
 let owner: TestOwner
+let key: RestrictedKey
 let route: typeof import('@/server/handlers/admin/members-export/route')
 let workspaceId: string
 let ownerMemberId: string
 
 const asKey = (path: string) =>
-  new Request(new URL(path, ORIGIN), { method: 'GET', headers: restrictedBearerHeaders(ORIGIN) })
+  new Request(new URL(path, ORIGIN), { method: 'GET', headers: key.headers })
 
 beforeAll(async () => {
   store = await import('@learning-hub/db')
@@ -61,7 +44,8 @@ beforeAll(async () => {
     creatorEmail: 'owner@example.test',
     creatorLanguage: 'en',
   }).workspaceId
-  pin.workspaceId = workspaceId
+  // `page:read` grants content capabilities and no members one, which is the refusal this asserts.
+  key = mintRestrictedKey(owner, { scopes: ['page:read'], workspaceId, origin: ORIGIN })
   ownerMemberId = store
     .getDb()
     .select()

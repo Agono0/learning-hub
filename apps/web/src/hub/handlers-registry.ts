@@ -2328,6 +2328,7 @@ import * as soundPacksRoute from '../server/handlers/marketplace/sound-packs/rou
 import * as soundPacksWithdrawRoute from '../server/handlers/marketplace/sound-packs/withdraw/route'
 import * as soundPacksUpdatesRoute from '../server/handlers/marketplace/sound-packs/updates/route'
 import * as s6amSettingsSync from '../server/handlers/settings/sync/route'
+import * as preferencesRoute from '../server/handlers/preferences/route'
 import * as s6SharePlanCopyRoute from '../server/handlers/share/plan/copy/route'
 import * as s6AccessWorkspaceGrantsRoute from '../server/handlers/access/workspace-grants/route'
 add('admin/workspace-rules', s6AdminWorkspaceRulesRoute)
@@ -2338,6 +2339,7 @@ add('marketplace/sound-packs', soundPacksRoute)
 add('marketplace/sound-packs/withdraw', soundPacksWithdrawRoute)
 add('marketplace/sound-packs/updates', soundPacksUpdatesRoute)
 add('settings/sync', s6amSettingsSync)
+add('preferences', preferencesRoute)
 add('share/plan/copy', s6SharePlanCopyRoute)
 add('access/workspace-grants', s6AccessWorkspaceGrantsRoute)
 add('share/plan/invite', s6SharePlanInviteRoute)

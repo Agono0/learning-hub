@@ -18,6 +18,7 @@
     "motion-map": "node scripts/motion-map.mjs --write",
     "check:motion-map": "node scripts/motion-map.mjs --check",
     "check:parses": "node scripts/check-esbuild-parses.mjs",
+    "check:schema-ddl": "tsx scripts/gen-schema-ddl-snapshot.ts --check",
     "check:migration-order": "tsx scripts/check-migration-order.ts",
     "check:migration-collisions": "node scripts/check-migration-collisions.mjs",
     "check:identity": "node scripts/check-commit-identity.mjs",

@@ -9,7 +9,7 @@ import * as siteNavRepo from '@learning-hub/db/repos/site-nav'
 import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { z } from 'zod'
 import { withRoute, readJson } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
 import { emitSiteEvent } from '../../events'
 
@@ -23,6 +23,7 @@ const redirectSchema = z
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const id = siteIdParam(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
@@ -32,6 +33,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const id = siteIdParam(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
@@ -56,6 +58,7 @@ export const POST = withRoute(async (req: Request) => {
 
 export const DELETE = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.delete')
   const id = siteIdParam(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()

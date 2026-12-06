@@ -185,7 +185,7 @@ export function PlatformRuntimeSurfacePanel() {
   }, [loadReport])
 
   return (
-    <section className="space-y-4" aria-label="Platform runtime">
+    <section className="space-y-4" lang="en" aria-label="Platform runtime">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="flex items-center gap-2 text-base font-semibold">

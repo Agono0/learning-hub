@@ -50,7 +50,7 @@ async function blockId(ctx: unknown): Promise<number> {
 
 /** GET /api/planner/blocks/:id */
 export const GET = withRoute(async (req: Request, ctx?: unknown) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const block = getPlannedBlock(await blockId(ctx))
   if (!block) throw new ApiError(404, 'Block not found')
   return Response.json({ ok: true, block })
@@ -58,7 +58,7 @@ export const GET = withRoute(async (req: Request, ctx?: unknown) => {
 
 /** PATCH /api/planner/blocks/:id { status: 'in-progress' } */
 export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = await blockId(ctx)
   const body = await readJson(req, patchSchema)
   if ('writeBack' in body) {
@@ -89,7 +89,7 @@ export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
 
 /** DELETE /api/planner/blocks/:id — remove this one block, leaving the rest of its day alone. */
 export const DELETE = withRoute(async (req: Request, ctx?: unknown) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const removed = removePlannedBlock(await blockId(ctx))
   if (!removed) throw new ApiError(404, 'Block not found')
   return Response.json({ ok: true, id: removed.id, date: removed.date })

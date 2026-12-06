@@ -32,7 +32,7 @@ const bodySchema = z.object({
 const MAX_BODY_BYTES = 8 * 1024 * 1024
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema, { maxBytes: MAX_BODY_BYTES })
   if (!isValidZone(body.zone)) throw new ApiError(400, 'zone is not a time zone this app knows')
 

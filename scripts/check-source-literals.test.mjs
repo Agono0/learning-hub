@@ -327,6 +327,48 @@ test('the copy lines the construct rule went quiet on are read', () => {
   assert.deepEqual(missing, [])
 })
 
+test('an optional type member is a member, not a sentence', () => {
+  const src = [
+    'export interface MagnetProps {',
+    '  children: React.ReactNode',
+    '  /** How far outside the child box the pointer still pulls, in px. */',
+    '  padding?: number',
+    '  strength?: number',
+    '  className?: string',
+    '}',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/components/Magnet.tsx', src, null), [])
+})
+
+test('a type member whose right-hand side is words is still copy', () => {
+  const src = ['interface Copy {', '  note?: Click the cross icon to dismiss', '}'].join('\n')
+  assert.equal(findingsFor('apps/web/src/components/Copy.tsx', src, null).length, 1)
+})
+
+test('a quoted class list is a class list, not a sentence', () => {
+  const grid =
+    "        'grid w-full grid-cols-2 items-stretch gap-1 rounded-lg border border-(--glass-border) p-1 sm:flex',"
+  assert.deepEqual(literalsOnLine(grid), [])
+  const focus =
+    "        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--ac-strong)',"
+  assert.deepEqual(literalsOnLine(focus), [])
+})
+
+test('a quoted sentence with spaces is still copy', () => {
+  // The unwrapping must not turn "quoted" into "class list": a quoted Tailwind list is not copy, and
+  // a quoted sentence is. This one asserts the count, so it passes on both gates and proves the
+  // narrowing did not open a hole rather than describing the finding text.
+  assert.equal(literalsOnLine("        'Save your changes before you leave.',").length, 1)
+  assert.equal(literalsOnLine("  'Please confirm you want to delete this page',").length, 1)
+})
+
+test('a JSX text node is still copy after the narrowing', () => {
+  assert.deepEqual(
+    literalsOnLine('<p className="text-sm">Card 1 of 9</p>').map((f) => f.text),
+    ['Card 1 of 9'],
+  )
+})
+
 test('--all reads the whole tree and finds a planted sentence without any diff', () => {
   const root = scratch({ ...CLEAN, ...PLANTED })
   const { status, out } = run(root, {}, ['--all'])

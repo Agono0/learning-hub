@@ -152,3 +152,72 @@ export function newColumnsMarkdown(n: number): string {
   const cols = ratios.map((r) => `  <!--lh:block {"type":"column","props":{"ratio":${r}}}-->\n    `)
   return [head, ...cols].join('\n')
 }
+
+/** One line of a column body with the column's own level taken off: the dedent `parseColumns` does. */
+function dedentColumnLine(line: string): string {
+  return line.replace(/^ {2}/, '').replace(/^ {2}/, '')
+}
+
+/** The whitespace `dedentColumnLine` takes off a line, so a rewrite can put the same amount back. */
+function columnIndent(line: string): string {
+  return line.slice(0, line.length - dedentColumnLine(line).length)
+}
+
+/** Line range of column `index`'s body: after its carrier, up to the next column carrier or the end. */
+function columnBodyLines(
+  lines: readonly string[],
+  index: number,
+): { at: number; stop: number } | null {
+  const carriers: number[] = []
+  for (let i = 1; i < lines.length; i += 1) {
+    const m = COLUMN_RE.exec(lines[i]!)
+    if (m && carrierProps(m[1]!, 'column') !== null) carriers.push(i)
+  }
+  const at = carriers[index]
+  if (at === undefined) return null
+  return { at, stop: index + 1 < carriers.length ? carriers[index + 1]! : lines.length }
+}
+
+/**
+ * Replace column `index`'s body in `source` (BLK-060, the write half of a nested block).
+ *
+ * Only the lines that hold the body are rewritten. Every carrier line and every line outside that
+ * run comes back byte for byte, so a write can never drop a carrier and delete a block, and a body
+ * that is unchanged returns `source` itself:
+ * `setColumnBody(source, i, parseColumns(source)!.columns[i]!.body) === source`.
+ */
+export function setColumnBody(source: string, index: number, body: string): string {
+  const lines = source.replace(/\r\n?/g, '\n').split('\n')
+  const span = columnBodyLines(lines, index)
+  if (!span) return source
+  const run = lines.slice(span.at + 1, span.stop)
+  if (
+    run
+      .map(dedentColumnLine)
+      .join('\n')
+      .replace(/^\s+|\s+$/g, '') === body
+  )
+    return source
+  // Blank lines above and below the body are the spacing around the block, so they stay put.
+  const first = run.findIndex((l) => l.trim() !== '')
+  const last =
+    first < 0 ? -1 : run.length - 1 - [...run].reverse().findIndex((l) => l.trim() !== '')
+  const written: string[] = []
+  if (body !== '') {
+    body.split('\n').forEach((line, k) => {
+      const was = first >= 0 && first + k <= last ? run[first + k]! : undefined
+      if (line === '') written.push(was !== undefined && was.trim() === '' ? was : '')
+      else written.push(`${was !== undefined ? columnIndent(was) : '    '}${line}`)
+    })
+  }
+  const out =
+    first < 0
+      ? [...lines.slice(0, span.at + 1), ...written, ...run, ...lines.slice(span.stop)]
+      : [
+          ...lines.slice(0, span.at + 1 + first),
+          ...written,
+          ...run.slice(last + 1),
+          ...lines.slice(span.stop),
+        ]
+  return out.join('\n')
+}

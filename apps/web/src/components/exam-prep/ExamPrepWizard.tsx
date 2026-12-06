@@ -109,7 +109,7 @@ export function ExamPrepWizard({
           Choose a deadline, choose the cards, then test a realistic pace. Previewing does not save
           anything. Switching planning modes resets this form.
         </p>
-        <ol className="mb-4 flex flex-wrap gap-2 text-sm" aria-label="Plan progress">
+        <ol className="mb-4 flex flex-wrap gap-2 text-sm" lang="en" aria-label="Plan progress">
           {STEPS.map((label, i) => (
             <li
               key={label}

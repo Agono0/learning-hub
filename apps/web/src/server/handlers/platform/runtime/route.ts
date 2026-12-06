@@ -23,7 +23,7 @@ import {
 import { z } from 'zod'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { createAppTranslator } from '@/lib/app-translator'
+import { createAppTranslator, numeralsPreference } from '@/lib/app-translator'
 
 const noStore = { 'cache-control': 'no-store' }
 
@@ -47,7 +47,7 @@ function boolParam(raw: string | null, fallback = false): boolean {
 
 /** The report the screen renders, from the request's headers and the device's own readings. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const url = new URL(req.url)
   const params = url.searchParams
 
@@ -134,7 +134,7 @@ function queueFrom(value: unknown): Parameters<typeof buildOutboxView>[0] {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   // `readJson` takes a schema: zod at the boundary, as every other route does. The body is checked
   // field by field below, so the schema is `z.unknown()`; the size cap is the route's own, because
   // a queue dump is legitimately larger than the default body limit.
@@ -162,9 +162,10 @@ export const POST = withRoute(async (req: Request) => {
   )
   const nowMs = typeof record.nowMs === 'number' ? record.nowMs : Date.now()
   const locale = typeof record.locale === 'string' ? record.locale : 'en'
-  const numerals = typeof record.numerals === 'string' ? record.numerals : ''
   // The drain's two lines are copy now, so the handler hands down a translator rather than a locale.
-  const t = createAppTranslator(locale, numerals, { grouping: true })
+  // This route has no settings store, but it is told the reader's numerals in the body, so it passes
+  // that through the factory's own sanitizer rather than answering in digits the reader did not pick.
+  const t = createAppTranslator(locale, numeralsPreference(record.numerals), { grouping: true })
   const appInForeground = record.appInForeground !== false
   const drain =
     record.drain && typeof record.drain === 'object'
