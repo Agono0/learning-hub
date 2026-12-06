@@ -424,6 +424,14 @@ const DRIVEN: Row[] = [
     },
     untouched: () => auditRows(),
   },
+  {
+    id: 'admin/storage',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/storage/route')
+      return m.GET(req(c, `/api/admin/storage?workspaceId=${c.workspaceId}`))
+    },
+  },
 ]
 
 /**
@@ -446,7 +454,6 @@ const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/members/import/commit': 'covered by admin-member-invite-capability.test.ts',
   'admin/restore-points': 'covered by backup-safety-restore-capability.test.ts',
   'admin/runtime': 'open, needs a capability name: #4957 — the handler asks for none at all',
-  'admin/storage': 'not yet driven: no fixture written',
   'admin/workspace-rules': 'not yet driven: no fixture written',
   'admin/workspace/delete': 'covered by admin-danger-delete-steps-capability.test.ts',
   'admin/workspace/delete/cancel': 'covered by admin-danger-delete-steps-capability.test.ts',
@@ -505,6 +512,14 @@ beforeAll(async () => {
         deactivatedBy: 'member-fixture-actor',
       },
     ])
+    .run()
+  // The admin workspace and the page workspace are two tables, and a whole-workspace read such as
+  // the storage breakdown walks the page rows under a page workspace. The fixture names one id in
+  // both, so the key pinned to it and the owner session reach the same workspace either way.
+  store
+    .getDb()
+    .insert(store.pageWorkspaces)
+    .values({ id: workspaceId, name: 'Admin console refusals', createdAt: Date.now() })
     .run()
   key = mintRestrictedKey(owner, { scopes: ['page:read'], workspaceId, origin: ORIGIN })
 })
