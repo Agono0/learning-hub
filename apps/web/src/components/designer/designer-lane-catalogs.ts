@@ -27,7 +27,6 @@ import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/fa
 registerLaneCatalogs({
   'p1-designer-panels': en_p1_designer_panels,
   'l3-designer-settings': en_l3_designer_settings,
-  'p1-designer-panels': en_p1_designer_panels,
   't5-platform-edges': en_t5_platform_edges,
   'a15-route-focus': en_a15_route_focus,
   'failure-what': en_failure_what,
