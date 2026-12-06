@@ -603,7 +603,7 @@
     },
     {
       "path": "scripts/check-key-route-ratchet.mjs",
-      "sha256": "b05d46ccfef83746dc4a6728790af32bf88167c64bda48cceedf42d376b0a615",
+      "sha256": "f2c52393676c9240fddc818fedc1e244904cff4e6d06be27d4347c8dd5f4c291",
       "directScriptReferences": [
         "check:key-routes"
       ]
