@@ -51,7 +51,7 @@ import {
   tickReadingSession,
 } from '@learning-hub/core/reading-session'
 import { type IdleClassification } from '@learning-hub/core/tasks/idle'
-import { type ReadingSession } from '@learning-hub/core'
+import type { ReadingSession } from '@learning-hub/core/reading-session'
 import {
   COVERAGE_ZONE_HIGH,
   COVERAGE_ZONE_LOW,
