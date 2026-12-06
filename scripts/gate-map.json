@@ -823,7 +823,7 @@
     },
     {
       "path": "scripts/check-unused-ratchet.mjs",
-      "sha256": "f7ec3483da17935b5b1e60126d9e701772de9384faff28fcb17b9da5b29cf8cf",
+      "sha256": "44a32f96e0cffbc7cc72dcc4943083a260661ce554a086d3750c04b26cfa6361",
       "directScriptReferences": [
         "check:unused"
       ]
