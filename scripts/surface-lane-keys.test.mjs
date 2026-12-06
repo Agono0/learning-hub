@@ -27,6 +27,30 @@ test('literal-only lanes stay excluded until a call needs them; eager lanes stay
   )
 })
 
+test('a lane the manifest already names stays when only a literal mentions it', () => {
+  assert.deepEqual(
+    deriveSurfaceLanes(
+      new Set(['other.literal']),
+      new Set(),
+      lanes,
+      [],
+      ['literal-lane'],
+      ['literal-lane'],
+    ),
+    ['literal-lane'],
+  )
+  assert.deepEqual(
+    deriveSurfaceLanes(new Set(['other.literal']), new Set(), lanes, [], ['literal-lane'], []),
+    [],
+  )
+})
+
+test('a called key without the gate key shape names no lane', () => {
+  const hyphenated = 'bil-integrity.seller.error'
+  const map = new Map([[hyphenated, ['bil-integrity']]])
+  assert.deepEqual(deriveSurfaceLanes(new Set(), new Set([hyphenated]), map, []), [])
+})
+
 test('both quote styles, camelCase, and member calls use the gate call syntax', () => {
   assert.deepEqual(
     [...calledSurfaceKeys(`opts.t('${key}', {}); t("other.literal"); const x = 'not.a.call'`)],
