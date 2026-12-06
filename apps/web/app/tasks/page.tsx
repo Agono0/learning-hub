@@ -395,9 +395,9 @@ export default function TasksPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <PageHeader title="Tasks" subtitle="Today and Inbox — one calm list" />
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-2 text-xs text-tertiary">
             <span className="sr-only">Group the list</span>
             <select
@@ -445,14 +445,16 @@ export default function TasksPage() {
         </div>
       )}
 
-      <Panel className="mb-4">
-        <AddTaskBar
-          todayIso={today === '' ? null : today}
-          tags={tagsQ.data?.tags ?? []}
-          projects={projectsQ.data?.projects ?? []}
-          onCreated={invalidate}
-        />
-      </Panel>
+      {loadError === null && (
+        <Panel className="mb-4">
+          <AddTaskBar
+            todayIso={today === '' ? null : today}
+            tags={tagsQ.data?.tags ?? []}
+            projects={projectsQ.data?.projects ?? []}
+            onCreated={invalidate}
+          />
+        </Panel>
+      )}
 
       <StaleDataNotice state={tasksRead ?? { status: 'loading' }} />
       {loading ? (
