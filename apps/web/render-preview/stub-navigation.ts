@@ -12,8 +12,23 @@ export function usePathname(): string {
   return new URLSearchParams(window.location.search).get('pathname') ?? window.location.pathname
 }
 
+/**
+ * The segment params a harness page stands in for: `?params={"publicId":"solar-notes"}`.
+ *
+ * Without this the shim answered `{}` for every dynamic route, so a component that reads
+ * `useParams()` rendered its miss or empty state and the frame was of the wrong screen. A route
+ * entry supplies the segment the way a real request would; anything unreadable is `{}`, which keeps
+ * a non-dynamic page behaving exactly as before.
+ */
 export function useParams<T = Record<string, string>>(): T {
-  return {} as T
+  const raw = new URLSearchParams(window.location.search).get('params')
+  if (!raw) return {} as T
+  try {
+    const parsed = JSON.parse(raw)
+    return (parsed && typeof parsed === 'object' ? parsed : {}) as T
+  } catch {
+    return {} as T
+  }
 }
 
 export function useRouter() {
