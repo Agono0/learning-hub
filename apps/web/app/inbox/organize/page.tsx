@@ -410,13 +410,15 @@ export default function InboxOrganizePage() {
           <ul data-testid="organize-list" className="m-0 list-none space-y-2 p-0">
             {items.map((c) => (
               <li key={c.id} className={`flex items-start gap-2 p-3 ${GLASS}`}>
-                <input
-                  type="checkbox"
-                  className="mt-1"
-                  checked={selected.has(c.id)}
-                  onChange={() => toggle(c.id)}
-                  aria-label={`#${c.id}`}
-                />
+                <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                  <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={selected.has(c.id)}
+                    onChange={() => toggle(c.id)}
+                    aria-label={`#${c.id}`}
+                  />
+                </label>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm" dir="auto">
                     {c.text}
