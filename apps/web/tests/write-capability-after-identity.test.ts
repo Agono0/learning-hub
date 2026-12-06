@@ -24,8 +24,12 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-ws-delete-gate
 /** Read at request time: the workspace the key is scoped to is created in `beforeAll`. */
 let keyWorkspaceId = 'ws-test'
 
-vi.mock('@learning-hub/db', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@learning-hub/db')>()
+// Mocked where `apps/web/src/lib/auth.ts` reads the lookup from. #4814 (5e81df2a2) moved that
+// import off the `@learning-hub/db` index and onto this deep module, so a mock on the index
+// intercepted nothing: the real `authenticateKey` ran, refused the test bearer as `key_refused`,
+// and every keyed request answered 401 before any route code ran.
+vi.mock('@learning-hub/db/repos/owner-auth', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@learning-hub/db/repos/owner-auth')>()
   return {
     ...real,
     principalLookup: () =>
