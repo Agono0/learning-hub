@@ -1,17 +1,5 @@
 [
   {
-    "file": "admin/audit-export/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "admin/audit-export/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "admin/audit/export/route.ts",
-    "method": "GET"
-  },
-  {
     "file": "admin/audit/route.ts",
     "method": "GET"
   },
@@ -20,24 +8,8 @@
     "method": "POST"
   },
   {
-    "file": "admin/members-export/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "admin/members/remove/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "admin/members/role/route.ts",
-    "method": "POST"
-  },
-  {
     "file": "admin/members/route.ts",
     "method": "PATCH"
-  },
-  {
-    "file": "admin/ownership/transfer/route.ts",
-    "method": "POST"
   },
   {
     "file": "automations/dry-run/route.ts",
