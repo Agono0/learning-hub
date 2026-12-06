@@ -27,13 +27,13 @@ const bodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { templateId } = readQuery(req, querySchema)
   return Response.json({ releases: listTemplateReleases(templateId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   try {
     const release = addTemplateRelease({
@@ -54,7 +54,7 @@ const confirmSchema = z.object({
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, confirmSchema)
   const result = confirmTemplateReleaseRights(body)
   if (!result.ok) return Response.json({ ok: false, code: 'release-not-found' }, { status: 404 })
