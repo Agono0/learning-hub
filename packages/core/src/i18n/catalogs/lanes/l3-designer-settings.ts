@@ -2121,6 +2121,7 @@ export const en: Record<string, string> = {
   'dash.quick.error': 'Could not load due cards.',
   'dash.quick.allDone': 'All done for this minute. Check back after your next session.',
   'dash.quick.clear': 'Nothing due — the queue is clear. Check back after your next session.',
+  'dash.quick.addDeck': 'Add a deck or import cards to start reviewing.',
   'dash.quick.cardN': 'Card #{id}',
   'dash.quick.noAnswer': 'No answer text on this card. Open it in the full review to see it.',
   'dash.quick.gradeHonest': 'Grade honestly — this feeds the same FSRS pipeline as a full session.',
