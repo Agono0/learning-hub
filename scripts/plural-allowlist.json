@@ -113,6 +113,7 @@
   "marketplace.update.tokens": "a count that follows a colon after a label; no counted noun in the sentence",
   "onboardingTips.step": "position in a sequence: Step {n} of {total}",
   "online.hub.raid.dmg": "a signed value on a mass noun (\"+{n} dmg\"); no counted noun agrees with the number",
+  "outbound.reason.address": "the argument is a category label (\"private\", \"loopback\", \"link-local\"), not a number; \"address\" is the noun it qualifies and never pluralises",
   "path.skipped": "an adjective for a suppressed non-human plural (\"{count} متقنة سابقًا، مستبعدة\"); the noun it agrees with is not in the sentence, and such an adjective stays feminine singular at every count",
   "placement.item": "position in a sequence: Question {n} of {total}",
   "placement.result.body": "score fraction: {correct} of {total} right, the total has no noun",
