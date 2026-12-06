@@ -24,7 +24,7 @@ import {
 } from '@/lib/file-quarantine-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useConfirm } from '@/components/ui/use-confirm'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
 
 interface WorkspaceRow {
   id: string

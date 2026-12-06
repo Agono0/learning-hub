@@ -23,7 +23,7 @@ import { OVERVIEW_ITEM_CAP, capabilityLabel } from '@learning-hub/core/access/ov
 import { Download, FolderOpen, ShieldCheck } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l5-access-overview'
 
 export interface OverviewRow {
   workspaceId: string

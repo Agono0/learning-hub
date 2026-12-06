@@ -29,7 +29,7 @@ import {
   type RoleDraft,
 } from '@/lib/workspace-roles-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
 
 interface WorkspaceRow {
   id: string

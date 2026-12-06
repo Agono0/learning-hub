@@ -17,7 +17,7 @@ import { apiGet } from '@/lib/transport'
 import { formatAppDateTime, formatAppTime, formatAppSize } from '@/lib/format'
 import { Skeleton } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--s40-diagnostics-copy'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface SyncErrorEntry {
