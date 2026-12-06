@@ -18,7 +18,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  await requirePrincipal(req)
+  await requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const body = await readJson(req, bodySchema)
   const installed = installFromCollection(id, body.themeId)

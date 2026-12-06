@@ -38,12 +38,12 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  await requirePrincipal(req)
+  await requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ collections: listThemeCollections() })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = await requirePrincipal(req)
+  const principal = await requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const { ownerKind, ...rest } = body
   const created = createThemeCollection({
