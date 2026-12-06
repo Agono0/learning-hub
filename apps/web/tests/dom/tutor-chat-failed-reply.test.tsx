@@ -24,7 +24,11 @@ vi.mock('@/lib/use-app-translator', () => ({
   useAppTranslator: () => ({
     locale: 'en',
     dir: 'ltr',
-    t: (key: string) => key,
+    // Identity for every key, except the one this case reads: the page takes the failure copy
+    // through the catalog, so the mock answers it the way the catalog does and the assertion stays
+    // about the sentence a reader sees rather than about the key.
+    t: (key: string) =>
+      key === 'tutorChat.error.reply' ? 'The reply could not be loaded. Try sending again.' : key,
   }),
 }))
 vi.mock('@/components/TransportPanel', () => ({
