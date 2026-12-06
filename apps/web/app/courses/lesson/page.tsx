@@ -165,7 +165,7 @@ function PracticeSection({
   const t = useCoursesT()
   return (
     <section ref={revealRef} className="space-y-3" aria-label={t.t('cls.lesson.practice')}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+      <div className="flex items-baseline justify-between">
         <h2 className="text-lg font-semibold">{t.t('cls.lesson.practice')}</h2>
         <span className="text-xs text-tertiary">
           {t.t('cls.lesson.answered', { done: answered, total: exercises.length })}
