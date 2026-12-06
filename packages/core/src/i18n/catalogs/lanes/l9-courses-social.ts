@@ -24,6 +24,7 @@ export const en: Record<string, string> = {
   'l9.raid.title': 'The raid',
   'l9.raid.loading': 'Loading the raid',
   'l9.raid.missing': 'That raid is not here. It may have been closed.',
+  'l9.raid.noId': 'No raid is selected. Open one from the community list.',
   'l9.raid.places': '{joined} of {limit} places taken, {left} left',
   'l9.raid.targetTitle': 'The target',
   'l9.raid.target': '{total} of {target} so far',
