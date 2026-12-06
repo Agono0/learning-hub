@@ -11,6 +11,7 @@
  * See AGENTS.md → "Change the database".
  */
 import { examAttemptDiacriticsPolicyMigration } from './528-exam-attempt-diacritics-policy'
+import { planShareSnapshotMigration } from './729-plan-share-snapshot'
 import { learnerStudyStateMigration } from './607-learner-study-state'
 import { featureFlagsMigration } from './535-feature-flags'
 import { baseline } from './001-baseline'
@@ -1012,6 +1013,7 @@ export const MIGRATIONS: readonly Migration[] = [
   teachingSystemsMigration,
   // The workspace a reading source belongs to. Number 716: one defaulted column on `sources`.
   sourcesWorkspaceMigration,
+  // The plan snapshot a share was published with. Number 725: one nullable column on `plan_shares`.
   // The workspace a party raid belongs to. Number 718 (provisional): one defaulted column on `party_raids`.
   partyRaidsWorkspaceMigration,
   // Who accepted a workspace invite, from what the server knew (issue #3934). Number 725, provisional:
@@ -1021,6 +1023,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // `source_trash`, backfilled from the snapshot where the snapshot carries the value. It exists so
   // a trash listing filters on a column instead of reading `snapshot.source.workspace_id`.
   sourceTrashWorkspaceMigration,
+  // The plan snapshot a share was published with. Number 729: one nullable column on `plan_shares`.
+  planShareSnapshotMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
