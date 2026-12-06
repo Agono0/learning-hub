@@ -198,6 +198,18 @@ describe('collapseByFolder', () => {
     ])
   })
 
+  it('collapses a folder whose files share a licence and an author but not a provenance line', () => {
+    // The launcher set: added in one commit, regenerated in another, one author, one licence. The
+    // credit is the licence and the author; two provenance sentences do not make two credits.
+    const rows = [
+      at('res/mipmap-hdpi/a.png', { source: 'commit e6ce2d65e' }),
+      at('res/mipmap-hdpi/b.png', { source: 'commit e6ce2d65e' }),
+      at('res/mipmap-hdpi/c.png', { source: 'commit 0cc73b81f' }),
+      at('res/mipmap-hdpi/d.png', { source: 'generated from apps/native/icon.svg' }),
+    ]
+    expect(collapseByFolder(rows)).toEqual([{ folder: 'res', count: 4, row: rows[0] }])
+  })
+
   it('keeps every line when the folder is small', () => {
     expect(collapseByFolder([at('d/1.png'), at('d/2.png')]).map((o) => o.folder)).toEqual([
       'd/1.png',
