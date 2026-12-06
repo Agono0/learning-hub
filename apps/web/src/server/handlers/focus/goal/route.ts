@@ -18,7 +18,7 @@
  */
 import { z } from 'zod'
 import { listSessionRecords } from '@learning-hub/db'
-import { dayKey } from '@learning-hub/core'
+import { dayKey } from '@learning-hub/core/streaks'
 import {
   DEFAULT_FOCUS_GOAL_SETTINGS,
   FOCUS_BLOCK_MINUTES_RANGE,

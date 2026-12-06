@@ -7,7 +7,11 @@
  * never had (a plugin installed later).
  */
 import { describe, expect, it } from 'vitest'
-import { DASHBOARD_LAYOUT_ID, layoutFor, layoutFromLegacyOrder } from '@learning-hub/core/layout-engine'
+import {
+  DASHBOARD_LAYOUT_ID,
+  layoutFor,
+  layoutFromLegacyOrder,
+} from '@learning-hub/core/layout-engine'
 import { editingDoc, withMissingWidgets, type WidgetMeta } from '@/lib/dashboard-layout'
 import { duplicateName, freeName } from '@/lib/layout-switcher'
 

@@ -1,7 +1,7 @@
 {
   "app/feynman/page.tsx": 1,
   "app/focus/page.tsx": 1,
-  "app/review/page.tsx": 4,
+  "app/review/page.tsx": 3,
   "app/world/page.tsx": 1,
   "src/components/BreathingCoherenceStudio.tsx": 1,
   "src/components/ConstellationStudio.tsx": 1,

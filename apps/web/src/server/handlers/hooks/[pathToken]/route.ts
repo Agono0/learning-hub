@@ -26,11 +26,13 @@ import {
   INBOUND_SIGNATURE_HEADERS,
   InboundWebhookError,
   createInboundRateTracker,
+  hashCallerAddress,
   hashPathToken,
   parseInboundBody,
   verifyInboundCall,
 } from '@learning-hub/core/webhooks/inbound'
 import { ApiError, readBoundedBodyText, withRoute } from '@/lib/api'
+import { clientAddress } from '@/server/public-limits'
 
 /** The pinned sender, same contract as the site events: the runtime's fetch, own hosts refused. */
 const send: Sender = async (req) => {
@@ -73,7 +75,15 @@ export const POST = withRoute(async (req: Request) => {
 
   // Rule 7: the address is public, so the flood control comes before any lookup. The refusal is
   // the same plain 429 whether or not the token exists, so it is not an oracle for guessing.
-  if (inboundRate.check(hashPathToken(pathToken), Date.now()) === 'refuse')
+  //
+  // The window is counted per caller where the install can tell callers apart: `clientAddress` reads
+  // the rightmost hop no trusted proxy appended, and returns null unless `LH_TRUSTED_PROXIES` names
+  // the proxy in front, so a direct install keeps the path token as the key exactly as before. The
+  // address is hashed, so the tracker holds no address; `createInboundRateTracker` says what each
+  // window is worth and which one is the real budget.
+  const caller = clientAddress(req)
+  const limitKey = caller ? hashCallerAddress(caller) : hashPathToken(pathToken)
+  if (inboundRate.check(limitKey, Date.now()) === 'refuse')
     return Response.json({ error: 'Too many requests' }, { status: 429 })
 
   const endpoint = inboundWebhooksRepo.endpointByPathToken(pathToken)

@@ -6,7 +6,7 @@
  * the controls in the order the panel lists them.
  */
 import React, { useRef } from 'react'
-import { SETTINGS_REGISTRY, type SettingValue } from '@learning-hub/core'
+import { SETTINGS_REGISTRY, type SettingValue } from '@learning-hub/core/settings/registry'
 import { buildQuickAccess, nextQuickIndex } from '@learning-hub/core/discover/quick'
 import { RegistryRow } from './RegistryRow'
 import { readStoredSetting, useStoredSetting } from '@/lib/settings-store'

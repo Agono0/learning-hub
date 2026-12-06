@@ -7,13 +7,8 @@
  * The panel is controlled: the caller owns the key work and the resumable job (ENC-062) and passes its state in.
  */
 import React, { useState } from 'react'
-import {
-  AT_REST_DISABLE_WORD,
-  MIN_PASSPHRASE_LENGTH,
-  effectiveMode,
-  type AtRestJob,
-  type AtRestMode,
-} from '@learning-hub/core'
+import { AT_REST_DISABLE_WORD, effectiveMode, type AtRestJob, type AtRestMode } from '@learning-hub/core/private-vault/at-rest'
+import { MIN_PASSPHRASE_LENGTH } from '@learning-hub/core/private-vault/key-ring'
 import { Badge, Button, Callout, TextField, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { createAppTranslator } from '@/lib/app-translator'

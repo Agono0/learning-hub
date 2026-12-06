@@ -5,7 +5,12 @@
  *
  * Read-only. The console renders it; nothing here applies a migration or seeds anything.
  */
-import { SEED_PRODUCTION_OVERRIDE, readSchemaStatus, seedGuard } from '@learning-hub/db'
+import {
+  SEED_PRODUCTION_OVERRIDE,
+  SEED_PRODUCTION_OVERRIDE_VALUE,
+  readSchemaStatus,
+  seedGuard,
+} from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -21,6 +26,15 @@ export const GET = withRoute(async (req: Request) => {
   })
   return Response.json({
     schema,
-    seed: { allowed: seed.allowed, refusal: seed.refusal ?? null, message: seed.message },
+    seed: {
+      allowed: seed.allowed,
+      // The machine code, so the console can word the refusal in the reader's language.
+      refusal: seed.refusal ?? null,
+      // The variable that would allow a seed here, kept apart from the guard's own log line: the
+      // console names it in the reader's language and shows the value as something to copy.
+      override: seed.allowed
+        ? null
+        : { name: SEED_PRODUCTION_OVERRIDE, value: SEED_PRODUCTION_OVERRIDE_VALUE },
+    },
   })
 })

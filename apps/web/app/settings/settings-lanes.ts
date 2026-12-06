@@ -14,15 +14,13 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const APP_SETTINGS_LANES = [
-  'a15-settings-a11y',
   'a16-capture-quick',
-  'a16-capture-scan',
+  'a16-destructive',
   'a16-discover',
   'a16-shared-device',
   'a16b-cognitive-forms',
-  'c4-focus-scene',
   'cognitive-prefs-S6-U',
-  'editor-mixed-S6-V',
+  'failure-what',
   'l11b-calendar-feed',
   'l12-asset-credits',
   'l12-device-discovery',
@@ -37,7 +35,6 @@ export const APP_SETTINGS_LANES = [
   's39-settings-states',
   's56-tokens-removal',
   's6a-settings',
-  's6am-surgery-prefs',
   'vlt-epoch',
   'wiring-S6-AE',
 ] as const

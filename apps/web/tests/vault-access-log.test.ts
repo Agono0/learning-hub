@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  ACCESS_LOG_ACTIONS,
-  ACCESS_LOG_KEY,
-  ACCESS_LOG_RETENTION_DAYS,
-  acceptsFailedRow,
-  appendAccessRow,
-  readAccessLog,
-  sanitizeRow,
-} from '@learning-hub/core'
+import { ACCESS_LOG_ACTIONS, ACCESS_LOG_RETENTION_DAYS, acceptsFailedRow, appendAccessRow, readAccessLog, sanitizeRow } from '@learning-hub/core/private-vault/access-log'
+import { ACCESS_LOG_KEY } from '@learning-hub/core/private-vault/clipboard'
 import { PrivateVaultController, type StorageLike } from '../src/lib/private-vault-controller'
 
 class MemStorage implements StorageLike {

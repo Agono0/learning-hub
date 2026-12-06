@@ -71,7 +71,6 @@ export function ReadingStudio({ className }: { className?: string }) {
         page={1}
         widthPx={width}
         deviceId={device}
-        shared={false}
       />
       <WordsPanel docId={docId} />
       <ReaderDisplayPanel language={language} />

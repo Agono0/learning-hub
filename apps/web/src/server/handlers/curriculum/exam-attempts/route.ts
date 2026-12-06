@@ -1,8 +1,11 @@
 /**
  * Exam attempts of one course (LMS-224 to LMS-226). GET lists the attempts with the best and latest
  * labels, the retake decision and the limit notice; with `attemptId` it returns that attempt's
- * question-by-question review. POST sets the retake rules and is course staff only. Attempts are
- * the signed-in owner's; nothing here takes a learner id.
+ * question-by-question review. POST sets the retake rules and is course staff only.
+ *
+ * An attempt row does not name the learner who sat it, so these reads cannot be scoped to the
+ * caller. Until it does, both reads are for course staff only. Do not loosen the identity gate
+ * (`courseActor` admits only the owner today) without giving the attempt its learner first.
  */
 import { z } from 'zod'
 import { getExamAttempts, reviewExamAttempt, setRetakeRules } from '@learning-hub/db'
@@ -18,6 +21,14 @@ const bodySchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const actor = await courseActor(req)
+  if (actor.role !== 'publisher') {
+    throw new ApiError(
+      403,
+      'Exam attempts do not record who sat them yet, so only course staff can read them',
+      undefined,
+      'staff_only',
+    )
+  }
   const url = new URL(req.url)
   const courseId = Number(url.searchParams.get('courseId'))
   if (!Number.isInteger(courseId) || courseId <= 0) {
