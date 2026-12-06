@@ -1778,11 +1778,13 @@
     {
       "route": "settings/billing",
       "name": "settings-billing",
-      "sha": "5d143fec2350ed290c30a91de3590bdf0ed0800e",
+      "sha": "16c3c1d7e1ba2683ccf2a0a68f673c02550dd266",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "seen",
-      "states": ["locked", "editable"]
+      "verdict": "rendered",
+      "states": [
+        "Rendered offline from apps/web/render-preview/settings-billing-entry.tsx, which mounts the real route inside the app shell box at this page blob; 360/1280 dark+light, all four frames inspected, no horizontal overflow at either width. Data is a fixture: a workspace with three invoices, so the currency is fixed and the notice about changing it through support is the state shown, plus the four seller keys the invoice reads. Backend not exercised."
+      ]
     },
     {
       "route": "settings/browser",
