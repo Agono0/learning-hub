@@ -4,6 +4,8 @@
  * the Standard tab, and each tab says in one line what it does, in both languages. The copy keys are
  * read from the two catalogs so a missing Arabic line fails here rather than on a screen.
  */
+import { en as p1DesignerPanelsEn } from '@learning-hub/core/i18n/catalogs/lanes/p1-designer-panels'
+import { ar as p1DesignerPanelsAr } from '@learning-hub/core/i18n/catalogs/lanes/p1-designer-panels.ar'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -54,8 +56,8 @@ describe('focus copy catalogs', () => {
   })
 
   it('the page title is a plain word in both languages', () => {
-    expect(en['focPhone.page.title']).toBe('Focus')
-    expect(ar['focPhone.page.title']).toBe('التركيز')
+    expect(en['focPhone.page.title']).toBe(p1DesignerPanelsEn['designer.group.focus'])
+    expect(ar['focPhone.page.title']).toBe(p1DesignerPanelsAr['designer.group.focus'])
   })
 
   it('the empty history line drops the internal word "leak"', () => {
