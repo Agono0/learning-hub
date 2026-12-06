@@ -175,12 +175,32 @@ export function isIdentifierDigit(text, index, length) {
  * Arabic prose. Years in a citation, a numbered-list label, and digits next to
  * an operator or an identifier are all literal on purpose.
  */
+
+/**
+ * True when offset `i` sits inside an ICU message argument's style element, as in
+ * `{seconds, number, 1}` or `{n, number, 0}`. Those digits are how the value is formatted, not a
+ * number in the sentence, and rewriting them would change the formatting.
+ */
+export function insideIcuStyle(text, i) {
+  const open = text.lastIndexOf('{', i)
+  if (open === -1) return false
+  const close = text.indexOf('}', i)
+  if (close === -1) return false
+  const inside = text.slice(open + 1, close)
+  // A style element follows two commas: {name, type, style}.
+  return (inside.match(/,/g) ?? []).length >= 2
+}
+
 export function quantityDigits(ar) {
   const out = []
   for (const m of ar.matchAll(/\d+/g)) {
     const i = m.index ?? 0
     const len = m[0].length
     if (isIdentifierDigit(ar, i, len)) continue
+    // {seconds, number, 1}: the third element of an ICU argument is its style, not a quantity. The
+    // digit run sits inside a brace argument that already has two commas behind it, so it is the
+    // fixed-fraction-digits setting the value is formatted with, never a number written into prose.
+    if (insideIcuStyle(ar, i)) continue
     const before = ar.slice(0, i)
     const after = ar.slice(i + len)
     // "Windows 11", "HTTP 404", "Safari 17": a digit run that immediately follows a Latin-script
@@ -233,6 +253,12 @@ export function isInputSyntax(value) {
   return text.split(/\s+/).every((token) => /^[A-Za-z_][\w.-]*:\S+$/.test(token))
 }
 
+
+/** A generated file name: Latin, a {placeholder} somewhere, and a file extension at the end. */
+export function isFileName(text) {
+  return /\{/.test(text) && /^[\w{}.+-]+\.(json|csv|txt|md|pdf|zip|ics)$/.test(text)
+}
+
 /** Findings for one key, before the baseline is applied. */
 export function scanValue(key, en, ar) {
   const found = []
@@ -240,6 +266,11 @@ export function scanValue(key, en, ar) {
   // Keys ending `.en` hold a deliberately English string kept next to its `.ar` twin (the form
   // time estimates a respondent sees in the form's own language), so they are not Arabic prose.
   if (/\.en$/.test(key)) return found
+
+  // vault-archive-{date}.json - a file name the reader sees on disk, built from a placeholder and
+  // an extension. Translating it would break the export, the same class as the path and the query
+  // example isInputSyntax already exempts.
+  if (!ARABIC.test(ar) && isFileName(ar)) return found
 
   if (!ARABIC.test(ar) && !isInputSyntax(ar) && !isFormula(ar)) {
     // Placeholders are not prose: {title} must not read as the English word "title".
