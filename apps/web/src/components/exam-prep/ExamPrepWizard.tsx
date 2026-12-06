@@ -88,7 +88,7 @@ export function ExamPrepWizard({
     try {
       const query = guidedPrepQuery(input)
       // Validate the current choices again, not a stale preview request.
-      if (input.deckIds.some((id) => !decks.data?.decks.some((deck) => deck.id === id)))
+      if (input.deckIds.some((id) => !decks.data?.decks?.some((deck) => deck.id === id)))
         throw new Error('A selected deck is no longer available. Choose your materials again.')
       setBusy(true)
       const response = await apiGet<ExamPrepResponse>('/api/exam-prep', query)
@@ -308,7 +308,7 @@ export function ExamPrepWizard({
             </p>
             <p>
               {input.deckIds
-                .map((id) => decks.data?.decks.find((deck) => deck.id === id)?.name ?? `Deck ${id}`)
+                .map((id) => decks.data?.decks?.find((deck) => deck.id === id)?.name ?? `Deck ${id}`)
                 .join(', ')}
             </p>
             <p>

@@ -60,7 +60,7 @@ export function ExportsPanel({ t }: { t: Translator['t'] }) {
   }, [])
 
   const ws = ctx?.find((w) => w.id === workspaceId)
-  const actor = ws?.members.find((m) => m.id === actorId)
+  const actor = ws?.members?.find((m) => m.id === actorId)
 
   if (error) return <Callout tone="danger">{t('l7.common.error')}</Callout>
   if (ctx === null) return <p className="text-sm text-tertiary">{t('l7.common.loading')}</p>
@@ -82,7 +82,7 @@ export function ExportsPanel({ t }: { t: Translator['t'] }) {
             const next = ctx.find((w) => w.id === e.target.value)
             setWorkspaceId(e.target.value)
             setActorId(
-              next?.members.find((m) => m.role === 'owner')?.id ?? next?.members[0]?.id ?? '',
+              next?.members?.find((m) => m.role === 'owner')?.id ?? next?.members?.[0]?.id ?? '',
             )
           }}
         >
@@ -97,7 +97,7 @@ export function ExportsPanel({ t }: { t: Translator['t'] }) {
           value={actorId}
           onChange={(e) => setActorId(e.target.value)}
         >
-          {ws?.members.map((m) => (
+          {ws?.members?.map((m) => (
             <option key={m.id} value={m.id}>
               {m.displayName} ({m.role})
             </option>
