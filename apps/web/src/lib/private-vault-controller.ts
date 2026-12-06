@@ -17,35 +17,13 @@
  * against a COPY of the stored vault (the slow key derivation is the only guard there),
  * and it cannot protect against malware on the device while the vault is open.
  */
-import {
-  ACCESS_LOG_KEY,
-  DEFAULT_RELOCK,
-  WATERMARK_DEFAULT_ENABLED,
-  WATERMARK_DEFAULT_HANDLE,
-  normalizeWatermarkHandle,
-  appendAccessRow,
-  readAccessLog,
-  type AccessAction,
-  type AccessRow,
-  VaultCryptoError,
-  createVaultKey,
-  gateAttempt,
-  initialAttemptState,
-  normalizeRelock,
-  openItem,
-  recordSuccess,
-  recordWrong,
-  relockReason,
-  rewrapVaultKey,
-  sealItem,
-  unlockVaultKey,
-  unlockVaultKeyWithRecovery,
-  type AttemptState,
-  type LockReason,
-  type RelockSettings,
-  type SealedItem,
-  type WrappedVaultKey,
-} from '@learning-hub/core'
+import { ACCESS_LOG_KEY } from '@learning-hub/core/private-vault/clipboard'
+import { DEFAULT_RELOCK, normalizeRelock, relockReason, type RelockSettings } from '@learning-hub/core/private-vault/relock'
+import { WATERMARK_DEFAULT_ENABLED, WATERMARK_DEFAULT_HANDLE, normalizeWatermarkHandle } from '@learning-hub/core/private-vault/watermark'
+import { appendAccessRow, readAccessLog, type AccessAction, type AccessRow } from '@learning-hub/core/private-vault/access-log'
+import { VaultCryptoError, type SealedItem, type WrappedVaultKey } from '@learning-hub/core/private-vault/vault-key'
+import { gateAttempt, initialAttemptState, recordSuccess, recordWrong } from '@learning-hub/core/private-vault/unlock-attempts'
+import { createVaultKey, openItem, rewrapVaultKey, sealItem, unlockVaultKey, unlockVaultKeyWithRecovery, type AttemptState, type LockReason } from '@learning-hub/core'
 import {
   FIRST_EPOCH,
   readableAtEpoch,

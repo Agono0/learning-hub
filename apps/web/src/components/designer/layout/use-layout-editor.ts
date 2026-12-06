@@ -40,7 +40,7 @@ export function useLayoutEditor(layoutId: string | null) {
       const result = await apiGet<{ layouts: LayoutRow[] }>('/api/layouts?surface=page')
       if (mounted.current) setLayouts(result.layouts ?? [])
     } catch (cause) {
-      if (mounted.current) setError(loadFailureText(cause, 'this'))
+      if (mounted.current) setError(loadFailureText(cause, 'failure.what.this'))
     }
   }, [])
 
@@ -66,7 +66,7 @@ export function useLayoutEditor(layoutId: string | null) {
       })
       .catch((cause: unknown) => {
         if (cancelled) return
-        setError(loadFailureText(cause, 'this'))
+        setError(loadFailureText(cause, 'failure.what.this'))
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -97,7 +97,7 @@ export function useLayoutEditor(layoutId: string | null) {
         setUpdatedAt(result.updatedAt)
       } catch (cause) {
         if (mounted.current) {
-          setError(writeFailureText(cause, 'that change'))
+          setError(writeFailureText(cause, 'failure.what.change'))
         }
       } finally {
         if (mounted.current) setSaving(false)
@@ -119,7 +119,7 @@ export function useLayoutEditor(layoutId: string | null) {
         return result.doc
       } catch (cause) {
         if (mounted.current) {
-          setError(writeFailureText(cause, 'that change'))
+          setError(writeFailureText(cause, 'failure.what.change'))
         }
         return null
       }

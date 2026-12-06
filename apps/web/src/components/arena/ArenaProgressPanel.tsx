@@ -77,6 +77,19 @@ export function bestsLines(
   return out
 }
 
+/**
+ * A tier's name in the reader's language. The ladder's words are the product's, not the player's,
+ * so they come from the lane; a tier the catalogue does not know yet keeps the server's label
+ * rather than showing a key.
+ */
+export function tierLabel(
+  tier: { key: string; name: string },
+  t: Translator = createAppTranslator('en', 'latn'),
+): string {
+  const key = `arena.progress.tier.${tier.key}`
+  return t.has(key) ? t.t(key) : tier.name
+}
+
 /** One-line rank caption: what is left to the next tier, or that the ladder is topped. */
 export function rankCaption(
   rank: ProgressPayload['rank'],
@@ -84,7 +97,11 @@ export function rankCaption(
 ): string {
   if (!rank.next) return t.t('arena.progress.captionTop', { points: rank.points })
   const left = rank.next.min - rank.points
-  return t.t('arena.progress.captionNext', { points: rank.points, left, tier: rank.next.name })
+  return t.t('arena.progress.captionNext', {
+    points: rank.points,
+    left,
+    tier: tierLabel(rank.next, t),
+  })
 }
 
 /** Pad the oldest-first day list so the first column starts on Monday (UTC). */
@@ -109,6 +126,8 @@ export function ArenaProgressPanel({ refreshKey }: { refreshKey?: unknown }): Re
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void refreshKey
     let live = true
     setFailed(false)
     apiGet<ProgressPayload>('/api/arena/progress', {
@@ -137,7 +156,7 @@ export function ArenaProgressPanel({ refreshKey }: { refreshKey?: unknown }): Re
         <Medal className="h-4 w-4 text-faint" aria-hidden="true" />
         <h3 className="text-sm font-semibold">{t.t('arena.progress.title')}</h3>
         <Badge tone="accent">
-          <span data-testid="arena-rank-name">{data.rank.tier.name}</span>
+          <span data-testid="arena-rank-name">{tierLabel(data.rank.tier, t)}</span>
         </Badge>
         <span className="text-xs text-faint" data-testid="arena-rank-caption">
           {rankCaption(data.rank, t)}

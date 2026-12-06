@@ -74,14 +74,12 @@ describe('the break field', () => {
     mount()
     await waitFor(() => expect(screen.getByText(HELP)).toBeTruthy())
     const described = document.querySelectorAll('[aria-describedby]')
-    const input = [...document.querySelectorAll('input')].find((el) =>
-      (el.getAttribute('aria-describedby') ?? '').length > 0,
+    const input = [...document.querySelectorAll('input')].find(
+      (el) => (el.getAttribute('aria-describedby') ?? '').length > 0,
     )
     expect(input).toBeTruthy()
     const ids = String(input?.getAttribute('aria-describedby')).split(/\s+/)
-    const text = ids
-      .map((id) => document.getElementById(id)?.textContent ?? '')
-      .join(' ')
+    const text = ids.map((id) => document.getElementById(id)?.textContent ?? '').join(' ')
     expect(text).toContain(HELP)
     expect(described.length).toBeGreaterThan(0)
   })

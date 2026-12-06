@@ -24,6 +24,13 @@
  *
  * Flags: this is a pass-through. It adds nothing, so a caller that passes a flag the native
  * compiler does not accept gets the compiler's own error rather than a different one.
+ *
+ * Exit codes: a compiler's own status is passed through unchanged. 2 is this wrapper's answer for
+ * "no compiler ran": either there was none to run, or the compiler was killed by a signal (an OOM
+ * kill on a small box) and therefore verified nothing. The message says which, and names the
+ * compiler, the signal and the project, so a log tells them apart; the code alone does not, because
+ * 2 is the repo's existing "could not run" convention (scripts/merge-reverts, check-client-graph,
+ * check-migration-collisions, check-wiring, check-spec-map) and a gate already reads it that way.
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, readlinkSync, realpathSync } from 'node:fs'
@@ -63,6 +70,10 @@ function candidate(pkg) {
 }
 
 function resolveCompiler() {
+  // Tests only: a stub compiler lets the tests drive a killed child, an exit 1 and an exit 0
+  // through this wrapper instead of testing a copy of its logic.
+  const forced = process.env.TSC_NATIVE_FORCE_BIN
+  if (forced) return { bin: forced, how: 'forced by TSC_NATIVE_FORCE_BIN (tests only)' }
   const pkg = platformPackage()
   const dirs = pkg
     ? [
@@ -103,7 +114,20 @@ if (found.how.startsWith('javascript'))
 
 const result = spawnSync(found.bin, process.argv.slice(2), { stdio: 'inherit', cwd: process.cwd() })
 if (result.error) {
-  console.error(`tsc-native: could not run ${found.bin}: ${result.error.message}`)
+  console.error(`tsc-native: could not run ${found.bin} (${found.how}): ${result.error.message}`)
   process.exit(2)
 }
-process.exit(result.status === null ? 2 : result.status)
+// A signal is the memory wall, not a type error: the kernel kills the compiler when the box runs out,
+// and the exit status is null. It must not read as tsc's own exit 2 (a configuration error) or as a
+// typecheck that failed: nothing was compiled, so nothing was verified. 2 says "could not run" in
+// this repo's convention, and the message names the compiler, the signal and the project so the log
+// says what died and which project was not checked.
+if (result.status === null) {
+  const project = process.argv.slice(2).join(' ') || 'the current project'
+  console.error(
+    `tsc-native: ${found.how} was killed by ${result.signal ?? 'a signal'} while checking ${project}; nothing was verified`,
+  )
+  process.exit(2)
+}
+if (result.status !== 0) console.error(`tsc-native: ${found.how} exited ${result.status}`)
+process.exit(result.status)

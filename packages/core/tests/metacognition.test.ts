@@ -5,10 +5,9 @@ import {
   formatFrictionMarkdown,
   generateMetacognitiveActionCard,
 } from '../src/journal/metacognition'
-import {
-  METACOGNITION_MIN_TRIALS,
-  evaluateMetacognitiveCalibrationProfile,
-} from '../src/metacognition/hypercorrection-engine'
+import { METACOGNITION_MIN_TRIALS } from '../src/metacognition/hypercorrection-engine'
+import { evaluateMetacognitiveCalibrationProfile } from '../src/metacognition/hypercorrection-engine.schema'
+
 
 describe('Metacognitive Reflection & Calibration Suite', () => {
   it('correctly diagnoses overconfidence and calibration bias', () => {

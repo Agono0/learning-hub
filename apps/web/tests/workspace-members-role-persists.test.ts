@@ -4,8 +4,8 @@
  * The DOM test next to this one proves the request carries the actor id. It cannot prove the write
  * lands, and the defect it fixes was exactly a request that looked well-formed and was refused one
  * layer further in. So this suite runs the route: an owner changes a member's role, the row in the
- * database says so afterwards, and the shape the page used to send is shown to land: the route took
- * the actor from the body once, refused a body without one, and takes it from the session now.
+ * database says so afterwards, and the shape the page used to send is shown to be refused with the
+ * role left where it was.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
@@ -89,10 +89,11 @@ describe('/workspace-members role change', () => {
     expect(roleOf(workspaceId, memberId)).toBe('editor')
   })
 
-  it('accepts the body the page used to send, because the session names the actor now', async () => {
-    // This used to answer 400 and leave the role where it was: the route required `actorId` in the
-    // body, and the page could not know its own member row. The session decides now, so the same
-    // request reaches the row it names.
+  it('takes the actor from the session when the body omits it', async () => {
+    // This used to expect a 400: the body had to name actorId. The handler now derives it from
+    // the principal, because requiring it made every role change from that screen a 400, and a
+    // body that still carries one has it stripped rather than honoured. So the property worth
+    // pinning is that the change lands under the CALLER, not that an old shape is refused.
     const { workspaceId, memberId } = seed()
     const res = await roleRoute.POST(
       asOwner.request('/api/admin/members/role', {
@@ -105,7 +106,7 @@ describe('/workspace-members role change', () => {
   })
 
   it('tells the page which member row is the caller', async () => {
-    const { workspaceId, ownerMemberId } = seed()
+    const { workspaceId, ownerMemberId, memberId } = seed()
     const res = await principalsRoute.GET(
       asOwner.request(`/api/workspace/principals?workspaceId=${workspaceId}`),
     )

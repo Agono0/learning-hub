@@ -5,10 +5,11 @@
  */
 import { queryId } from '@/lib/query-params'
 import { z } from 'zod'
-import { extractEpubBytes } from '@learning-hub/core'
+import { extractEpubBytes } from '@learning-hub/core/ingest'
 import {
   createSource,
   deleteSource,
+  LOCAL_WORKSPACE_ID,
   listSourceLibrary,
   listSources,
   readingStateRepo,
@@ -16,6 +17,8 @@ import {
 import { codedHtmlLimit } from './_codes-html'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourceFor } from './guard'
+import { sourcesWorkspace } from './_workspace'
 import { outlineFromPdf, type PdfOutlineSource } from '@/server/pdf-outline'
 import { persistImportedBook } from '@/server/reading-book'
 import { configuredRecognizer, runRecognition, seedNativeLayers } from '@/server/page-text-layers'
@@ -39,10 +42,12 @@ const libraryQuerySchema = z.object({
   offset: z.coerce.number().int().min(0).max(100000).default(0),
 })
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // The request's scope: the pin, or the install's own workspace for the unpinned owner, and
+  // nothing else. The repo takes it as a required argument, so every read below carries it.
+  const workspaceId = sourcesWorkspace(requirePrincipal(req))
   const params = new URL(req.url).searchParams
   const scoped = ['q', 'kind', 'status', 'limit', 'offset'].some((key) => params.has(key))
-  if (!scoped) return Response.json({ sources: listSources({ limit: 200 }) })
+  if (!scoped) return Response.json({ sources: listSources({ workspaceId, limit: 200 }) })
   const parsed = libraryQuerySchema.safeParse(Object.fromEntries(params))
   if (!parsed.success)
     throw new ApiError(
@@ -53,13 +58,16 @@ export const GET = withRoute(async (req: Request) => {
     )
   const { q, ...scope } = parsed.data
   return Response.json({
-    ...listSourceLibrary({ ...scope, query: q }),
+    ...listSourceLibrary({ workspaceId, ...scope, query: q }),
     scope: { query: q, kind: scope.kind, status: scope.status },
   })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // A source is written into the caller's workspace. Without this the row took the schema
+  // default and a key pinned to a workspace created rows outside it.
+  const principal = requirePrincipal(req)
+  const workspaceId = principal.workspaceId ?? LOCAL_WORKSPACE_ID
   const contentType = req.headers.get('content-type') ?? ''
 
   if (contentType.includes('multipart/form-data')) {
@@ -91,7 +99,7 @@ export const POST = withRoute(async (req: Request) => {
       const pdf = await getDocumentProxy(buffer)
       const merged = await extractText(pdf, { mergePages: true })
       const text = merged.text
-      const source = createSource({ kind: 'pdf', title, content: text, priority })
+      const source = createSource({ workspaceId, kind: 'pdf', title, content: text, priority })
       // Page by page as well, so the reader can navigate, search and remember a position in this file. A
       // page whose layer is empty is stored as image only, which is what the reader offers OCR for.
       const perPage = await extractText(pdf, { mergePages: false })
@@ -153,6 +161,7 @@ export const POST = withRoute(async (req: Request) => {
       }
       const title = customTitle || extracted.title || file.name.replace(/\.epub$/i, '')
       const source = createSource({
+        workspaceId,
         kind: 'epub',
         title,
         content: extracted.content,
@@ -175,7 +184,7 @@ export const POST = withRoute(async (req: Request) => {
         throw new ApiError(400, 'uploaded text file is empty', undefined, 'empty_text_file')
       const title = customTitle || file.name.replace(/\.(md|markdown|txt)$/i, '')
       const kind = rawName.endsWith('.txt') ? 'paste' : 'markdown'
-      const source = createSource({ kind, title, content: text, priority })
+      const source = createSource({ workspaceId, kind, title, content: text, priority })
       return Response.json({ ok: true, source, characters: text.length })
     }
 
@@ -190,6 +199,7 @@ export const POST = withRoute(async (req: Request) => {
 
   const body = await readJson(req, pasteSourceSchema)
   const source = createSource({
+    workspaceId,
     kind: body.kind ?? 'paste',
     title: body.title,
     content: body.content,
@@ -200,12 +210,17 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // The delete names its capability like its siblings do, and the row decides which source: the
+  // query string used to be the only thing between a caller and any id on the install. A member
+  // session is admitted here and decided by its seat and role in the row's workspace, which
+  // `sourceFor` reads; a capability asked for before the row is read would refuse every member.
+  const principal = requirePrincipal(req, { allowMember: true })
   const url = new URL(req.url)
   const id = queryId(url.searchParams, 'id')
   if (id === null)
     return Response.json({ error: 'id required', code: 'id_required' }, { status: 400 })
 
-  deleteSource(id)
+  sourceFor(principal, id, 'content.delete')
+  deleteSource(id, { workspaceId: sourcesWorkspace(principal) })
   return Response.json({ ok: true })
 })

@@ -88,6 +88,17 @@ async function makeWorkspace() {
     .set({ actorId: asOwner.actorId })
     .where(eq(dbm.workspaceMembers.workspaceId, created.workspaceId))
     .run()
+  // The member flows below invite, accept and re-role people; the free plan allows one seat, which
+  // the owner row holds. The seat cap has its own test (seat-cap-from-plan.test.ts), so this
+  // fixture workspace is on a plan with no seat limit.
+  dbm.saveEntitlementInputs({
+    workspaceId: created.workspaceId,
+    planId: 'paid',
+    grants: [],
+    restrictions: [],
+    resolvedAt: new Date().toISOString(),
+    source: 'billing',
+  })
   const res = Response.json(created, { status: 201 })
   expect(res.status).toBe(201)
   const body = await readJson(res)
@@ -473,10 +484,14 @@ describe('domains (INV-004)', () => {
     const unverifiedJoin = await H.join.POST(
       Req(
         url('/api/workspaces/domains/join'),
-        post({ workspaceId, email: 'p@team.com', confirmedByJoiner: true }),
+        // The caller's own address, but this fixture's caller holds two: the invite round trip above
+        // links an accepted invite to the same actor, so the address check refuses before the domain
+        // rule is read. The unverified-domain refusal itself is driven in
+        // domains-join-own-address.test.ts, where the caller holds one address.
+        post({ workspaceId, email: 'owner@team.com', confirmedByJoiner: true }),
       ),
     )
-    expect(unverifiedJoin.status).toBe(400)
+    expect(unverifiedJoin.status).toBe(403)
   })
 })
 

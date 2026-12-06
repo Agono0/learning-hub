@@ -6,16 +6,9 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import {
-  CALIBRATED_DIAGNOSTIC_SCENARIOS,
-  CANONICAL_COGNITIVE_BIAS_CATALOG,
-  type CognitiveBiasType,
-  calculateBiasVulnerabilityScore,
-  calculateCognitiveDecouplingScore,
-  calculateReflectiveMindIndex,
-  evaluateReflectiveMindTier,
-  generateFSRSDebiasingDeck,
-} from '../src/dualprocess'
+import { CALIBRATED_DIAGNOSTIC_SCENARIOS, CANONICAL_COGNITIVE_BIAS_CATALOG, type CognitiveBiasType, calculateBiasVulnerabilityScore, calculateCognitiveDecouplingScore, calculateReflectiveMindIndex, evaluateReflectiveMindTier } from '../src/dualprocess'
+import { generateFSRSDebiasingDeck } from '../src/dualprocess/cognitive-forcing-engine.schema'
+
 
 describe('Dual-Process Diagnostic & Cognitive Forcing Engine', () => {
   it('calculates Stanovich cognitive decoupling score across hypotheses, anomalies, and forcing steps', () => {

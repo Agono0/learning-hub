@@ -87,7 +87,7 @@ export function MembersPanel({ workspaceId, members, selfMemberId, t, reload }: 
       })
       reload()
     } catch (error) {
-      setServerError(writeFailureText(error, 'that change'))
+      setServerError(writeFailureText(error, 'failure.what.change'))
     } finally {
       setBusy(null)
     }
@@ -116,7 +116,7 @@ export function MembersPanel({ workspaceId, members, selfMemberId, t, reload }: 
       })
       reload()
     } catch (error) {
-      setServerError(writeFailureText(error, 'that change'))
+      setServerError(writeFailureText(error, 'failure.what.change'))
     } finally {
       setBusy(null)
     }
@@ -137,7 +137,7 @@ export function MembersPanel({ workspaceId, members, selfMemberId, t, reload }: 
       closeRemoval()
       reload()
     } catch (error) {
-      setServerError(writeFailureText(error, 'that change'))
+      setServerError(writeFailureText(error, 'failure.what.change'))
     } finally {
       setBusy(null)
     }
