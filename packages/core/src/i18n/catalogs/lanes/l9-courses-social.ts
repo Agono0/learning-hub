@@ -1738,6 +1738,9 @@ export const en: Record<string, string> = {
   'l9.outline.progresspage.open': 'Open the lesson',
   'l9.outline.progresspage.module.counts': '{done} of {total} done, {percent}%',
   'l9.outline.progresspage.module.remaining': '{minutes} minutes left here',
+  'l9.outline.health.retry': 'Try again',
+  'l9.certificate.claimNote':
+    'Claiming records this course on your certificate with its title, the issue date and a verification code. It is a personal record of completion, not an accredited credential.',
   'l9.bank.listTitle': 'Question banks',
   'l9.bank.title': 'Question bank',
   'l9.bank.intro':

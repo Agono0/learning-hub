@@ -1724,6 +1724,9 @@ export const ar: Record<string, string> = {
   'l9.outline.progresspage.open': 'افتح الدرس',
   'l9.outline.progresspage.module.counts': '{done} من {total} مكتمل، {percent}%',
   'l9.outline.progresspage.module.remaining': 'بقي {minutes} دقيقة هنا',
+  'l9.outline.health.retry': 'حاول مرة أخرى',
+  'l9.certificate.claimNote':
+    'المطالبة تسجّل هذه الدورة في شهادتك مع عنوانها وتاريخ إصدارها ورمز التحقق. هي سجل شخصي لإتمام الدورة وليست شهادة معتمدة.',
   'l9.bank.listTitle': 'بنوك الأسئلة',
   'l9.bank.title': 'بنك أسئلة',
   'l9.bank.intro':
