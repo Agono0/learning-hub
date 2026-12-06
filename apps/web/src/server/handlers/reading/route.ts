@@ -44,7 +44,7 @@ const libraryQuerySchema = z.object({
 export const GET = withRoute(async (req: Request) => {
   // The request's scope: the pin, or the install's own workspace for the unpinned owner, and
   // nothing else. The repo takes it as a required argument, so every read below carries it.
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'reading.read' }))
   const params = new URL(req.url).searchParams
   const scoped = ['q', 'kind', 'status', 'limit', 'offset'].some((key) => params.has(key))
   if (!scoped) return Response.json({ sources: listSources({ workspaceId, limit: 200 }) })
@@ -66,7 +66,7 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   // A source is written into the caller's workspace. Without this the row took the schema
   // default and a key pinned to a workspace created rows outside it.
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const workspaceId = principal.workspaceId ?? LOCAL_WORKSPACE_ID
   const contentType = req.headers.get('content-type') ?? ''
 

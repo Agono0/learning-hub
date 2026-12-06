@@ -58,7 +58,7 @@ function analyze(text: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'reading.read' })
   const { limit, analyzeText } = readQuery(req, getQuerySchema)
   return Response.json({
     ok: true,
@@ -87,7 +87,7 @@ async function resolveDeckId(requested?: number): Promise<number | null> {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postBodySchema)
 
   switch (body.action) {
