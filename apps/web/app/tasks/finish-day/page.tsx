@@ -36,7 +36,7 @@ export interface FinishDayResponse {
   archive: { archived: number[]; promoted: number[]; restored: number[] }
 }
 interface TasksResponse {
-  tasks: import('@learning-hub/core').TaskItem[]
+  tasks: import('@learning-hub/core/tasks').TaskItem[]
 }
 interface TagsResponse {
   tags: Array<{ id: number; name: string }>

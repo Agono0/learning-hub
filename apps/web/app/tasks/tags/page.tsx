@@ -14,12 +14,8 @@ import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Tags as TagsIcon, Trash2 } from 'lucide-react'
-import {
-  filterTasksByTags,
-  workContextTotals,
-  type TagFilterMode,
-  dayKeyInZone,
-} from '@learning-hub/core'
+import { dayKeyInZone } from '@learning-hub/core'
+import { filterTasksByTags, workContextTotals, type TagFilterMode } from '@learning-hub/core/tasks'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cachedPlaceholder } from '@/lib/query-cache-persist'
 import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
