@@ -51,6 +51,23 @@ describe('the accessibility home', () => {
       announcedBefore,
     )
   })
+
+  it('says the same sentence again when the same reset happens twice', () => {
+    render(<AccessibilitySettingsPage />)
+    const motion = document.getElementById('a11y-motion')!
+    const resetMotion = within(motion).getByRole('button', { name: 'Reset Motion' })
+    set('appearance.reduced-motion', 'reduce')
+    fireEvent.click(resetMotion)
+    const first = document.querySelector('[data-a11y-home-status]')!
+    expect(first.textContent).toBe('1 setting in Motion reset')
+    set('appearance.reduced-motion', 'reduce')
+    fireEvent.click(resetMotion)
+    const second = document.querySelector('[data-a11y-home-status]')!
+    // The same sentence in a new node: on main the region was rewritten with identical text, so
+    // the DOM did not change and a reader who reset the same group twice heard the second not at all.
+    expect(second).not.toBe(first)
+    expect(second.textContent).toBe('1 setting in Motion reset')
+  })
 })
 
 describe('quick access', () => {
