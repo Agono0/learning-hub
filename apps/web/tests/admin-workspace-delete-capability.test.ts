@@ -16,16 +16,11 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
-import { restrictedBearerHeaders, restrictedPrincipalLookup } from './helpers/restricted-principal'
+import { mintRestrictedKey, type RestrictedKey } from './helpers/restricted-principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-ws-delete-cap-')), 'api.db')
-
-vi.mock('@learning-hub/db', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@learning-hub/db')>()
-  return { ...real, principalLookup: () => restrictedPrincipalLookup(real.principalLookup()) }
-})
 
 const ORIGIN = 'http://localhost:3000'
 const WS = 'ws-test'
@@ -36,12 +31,13 @@ type Mod = typeof import('@/server/handlers/admin/workspace/delete/route')
 
 let route: Mod
 let owner: TestOwner
+let key: RestrictedKey
 
 /** A bearer request: no cookie, so the session branch cannot answer for the key. */
 const keyed = (path: string, method = 'GET', body?: unknown) =>
   new Request(new URL(path, ORIGIN), {
     method,
-    headers: { ...restrictedBearerHeaders(ORIGIN), 'content-type': 'application/json' },
+    headers: { ...key.headers, 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 
@@ -75,6 +71,9 @@ beforeAll(async () => {
       removedAt: null,
     })
     .run()
+  // A key that holds no scope granting the danger capability: the refusal under test is the
+  // capability check, not the credential.
+  key = mintRestrictedKey(owner, { scopes: ['page:read'], workspaceId: WS, origin: ORIGIN })
   route = await import('@/server/handlers/admin/workspace/delete/route')
 })
 
