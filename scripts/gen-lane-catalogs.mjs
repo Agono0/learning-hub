@@ -15,7 +15,8 @@
  *
  *   en-lanes.ts  English maps, read by lanes/index (first paint)
  *   ar-lanes.ts  Arabic maps, read by lanes/ar (on demand only)
- *   lane-loaders.ts  one `import()` per lane's English map, read by catalogs/registry (ensureLanes)
+ *   lane-loaders.mjs one `import()` per lane's English map, read by catalogs/registry (ensureLanes),
+ *                    with a lane-free lane-loaders.d.ts beside it so the type program reads one line
  *   files.ts     LANE_FILES, every lane as { en, ar } for tests and tools; no app code reads it
  *
  *   node scripts/gen-lane-catalogs.mjs          # write
@@ -31,7 +32,7 @@ const dir = join(root, 'packages/core/src/i18n/catalogs/lanes')
 const REGISTRY = new Set(['index', 'files', 'ar', 'en-lanes', 'ar-lanes', 'lane-loaders'])
 
 const lanes = readdirSync(dir)
-  .filter((f) => f.endsWith('.ts') && !f.endsWith('.ar.ts'))
+  .filter((f) => f.endsWith('.ts') && !f.endsWith('.ar.ts') && !f.endsWith('.d.ts'))
   .map((f) => f.slice(0, -3))
   .filter((n) => !REGISTRY.has(n))
   .sort()
@@ -75,16 +76,31 @@ const out = {
     ']',
     '',
   ].join('\n'),
-  'lane-loaders.ts': [
+  // The runtime map is .mjs and its declaration is .d.ts, on purpose. A dynamic `import()` is
+  // still a module the type checker loads, so a .ts loader map put every lane catalog into the
+  // program of every file that reached the registry (23 designer files pulled 981, 608 of them
+  // lanes). The declaration says the same thing in one line, and a bundler still sees one split
+  // point per lane.
+  'lane-loaders.mjs': [
     banner([
       "One on-demand loader per lane's English map, read by ../registry (ensureLanes). Each branch is",
       'written out so a bundler sees a split point per lane. The Arabic maps are not named here:',
       'they stay reachable only through ./ar, so this module cannot undo the Arabic split.',
     ]),
     '',
-    'export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, string> }>> = {',
+    'export const LANE_LOADERS = {',
     ...lanes.map((l) => `  '${l}': () => import('./${l}'),`),
     '}',
+    '',
+  ].join('\n'),
+  'lane-loaders.d.ts': [
+    banner([
+      'The declaration for ./lane-loaders.mjs, written without naming a lane so the type program',
+      'reads this instead of 608 catalog modules. The shape is the runtime file\'s own shape, so',
+      'nothing a consumer types against changes.',
+    ]),
+    '',
+    'export declare const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, string> }>>',
     '',
   ].join('\n'),
   'files.ts': [
