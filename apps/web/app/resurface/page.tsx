@@ -355,8 +355,27 @@ export default function ResurfacePage() {
             </div>
           )}
 
-          {!current ? (
-            <EmptyState title={t('l7d.resurface.empty')} description={t('resurface.empty.body')} />
+          {queue.items.length === 0 ? (
+            // The day's structure stays when the queue is empty: the card frame, the queue line
+            // with its count, and the empty sentence inside the frame. Branching on `current`
+            // replaced all three with a bare box exactly when a new reader needs to see that a
+            // queue exists (#2371). `state.queue === null` is a queue that was never built, which
+            // is not the same as one that was built and finished; the count line is only true for
+            // the second.
+            <section className="panel rounded-xl p-4" aria-label={t('resurface.title')}>
+              {state.queue === null ? null : (
+                <p className="text-11 text-tertiary">
+                  {t('l7d.resurface.itemLineUnmeasured', {
+                    left: 0,
+                    seconds: Math.round(SEEN_MIN_MS / 1000),
+                  })}
+                </p>
+              )}
+              <EmptyState
+                title={t('l7d.resurface.empty')}
+                description={t('resurface.empty.body')}
+              />
+            </section>
           ) : (
             <section className="panel rounded-xl p-4" aria-labelledby="item-title">
               <h2
