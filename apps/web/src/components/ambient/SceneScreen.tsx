@@ -46,7 +46,7 @@ import {
   X,
 } from 'lucide-react'
 import { formatAppNumber } from '@/lib/format'
-import type { Scene } from '@learning-hub/core'
+import { type Scene } from '@learning-hub/core/ambient/scene'
 import { contentName } from '@learning-hub/core/ambient/content-names'
 import { clockText, type ClockFormat } from '@learning-hub/core/focus/clock/clock-display'
 import { EXTENSION_OPTIONS_MIN } from '@learning-hub/core/focus/long/extension'
@@ -247,7 +247,7 @@ export function SceneScreen({
     if (!result) return
     if (result.ok) {
       setRefusal(null)
-      announce(t('ambient.screen.session.extended', { minutes: formatAppNumber(minutes) }))
+      announce(t('ambient.screen.session.extended', { minutes }))
       return
     }
     setRefusal(result.refused ?? null)
@@ -411,12 +411,12 @@ export function SceneScreen({
               </p>
             )}
             {session.inBreak && (
-              <p className="mt-1 text-10 uppercase tracking-widest text-emerald-200">
+              <p className="mt-1 text-10 uppercase tracking-widest text-status-success-text">
                 {t('ambient.screen.session.break')}
               </p>
             )}
             {session.paused && (
-              <p className="mt-1 text-10 uppercase tracking-widest text-amber-200">
+              <p className="mt-1 text-10 uppercase tracking-widest text-status-warning-text">
                 {t('ambient.screen.timerPaused')}
               </p>
             )}
@@ -471,7 +471,7 @@ export function SceneScreen({
       {refusal !== null && (
         <p
           role="status"
-          className="absolute inset-x-4 bottom-40 z-[55] mx-auto max-w-md rounded-xl bg-black/70 px-3 py-2 text-center text-xs text-amber-200 backdrop-blur"
+          className="absolute inset-x-4 bottom-40 z-[55] mx-auto max-w-md rounded-xl bg-black/70 px-3 py-2 text-center text-xs text-status-warning-text backdrop-blur"
         >
           {t('ambient.screen.session.extendRefused', { reason: refusal })}
         </p>

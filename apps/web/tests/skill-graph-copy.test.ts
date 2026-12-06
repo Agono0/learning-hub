@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { skillGraphText } from '@/lib/skill-graph-copy'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 describe('skill graph counts line', () => {
   it.each([
@@ -12,7 +13,7 @@ describe('skill graph counts line', () => {
     [100, 100, '100 مهارة، 100 رابط'],
   ])('Arabic %i skills and %i links', (nodes, edges, expected) => {
     const text = skillGraphText('ar', 'counts', { nodes, edges })
-    expect(text.replace(/[\u2066-\u2069]/g, '')).toBe(expected)
+    expect(stripIsolates(text)).toBe(expected)
   })
 
   it('English keeps one and many apart', () => {

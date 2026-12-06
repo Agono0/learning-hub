@@ -96,7 +96,9 @@ export function decideInviteAccept(input: {
     return {
       ok: false,
       reason: `this invite was already used${invite.acceptedBy ? `; ${maskAddress(invite.acceptedBy)} joined with it` : ''}`,
-      alreadyJoinedBy: invite.acceptedBy ?? undefined,
+      // Only an address is shown back. Rows written before #3934 can hold any string the client sent
+      // ('self', a name, an id), and echoing that tells the caller nothing true.
+      alreadyJoinedBy: invite.acceptedBy?.includes('@') ? invite.acceptedBy : undefined,
     }
   }
   if (Date.parse(input.now) > Date.parse(invite.expiresAt)) {

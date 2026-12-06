@@ -43,9 +43,10 @@ import {
   triageHighlight,
   updateHighlightLink,
 } from '@learning-hub/db'
-import { extractHighlightCandidates } from '@learning-hub/core'
+import { extractHighlightCandidates } from '@learning-hub/core/reading'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '../_workspace'
 
 const resurfaceParamsSchema = z.object({
   mode: z.string().optional(),
@@ -115,13 +116,13 @@ function positiveParam(raw: string | null, name: string): number {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const workspaceId = sourcesWorkspace(requirePrincipal(req))
   const url = new URL(req.url)
   const parsed = resurfaceParamsSchema.safeParse(Object.fromEntries(url.searchParams))
   const mode = url.searchParams.get('mode')
   if (mode === 'resurface') {
     const limit = parsed.success ? (parsed.data.limit ?? 10) : 10
-    const resurfaced = resurfaceHighlightsQuery({ limit })
+    const resurfaced = resurfaceHighlightsQuery({ workspaceId, limit })
     // read-only: strength/lastReviewedAt are NOT touched here anymore — the
     // client opts in via POST { seenIds } (passive reads must not inflate memory)
     return Response.json({ resurface: resurfaced })
@@ -141,7 +142,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const workspaceId = sourcesWorkspace(requirePrincipal(req))
   const body = await readJson(
     req,
     z.union([restoreSchema, seenSchema, manualSchema, extractSchema]),
@@ -173,7 +174,7 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if ('manual' in body && body.manual) {
-    const row = createManualHighlight({ sourceId: body.sourceId, ...body.manual })
+    const row = createManualHighlight({ sourceId: body.sourceId, ...body.manual }, { workspaceId })
     if (!row)
       return Response.json(
         { error: 'source or card not found', code: 'source_or_card_not_found' },
@@ -182,7 +183,7 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({ ok: true, highlight: row }, { status: 201 })
   }
 
-  const source = getSource(body.sourceId)
+  const source = getSource(body.sourceId, { workspaceId })
   if (!source)
     return Response.json({ error: 'source not found', code: 'source_not_found' }, { status: 404 })
   const text = body.text?.trim() || source.content

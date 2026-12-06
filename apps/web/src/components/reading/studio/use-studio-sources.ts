@@ -10,6 +10,7 @@
  * done), and `paused` is device-local because the library has no column for it — a pause is the
  * reader's own choice (state.ts), so it lives where the reader made it.
  */
+import { sharedRead } from '@/lib/shared-read'
 import { useCallback, useEffect, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
@@ -119,7 +120,9 @@ export function useStudioSources(): StudioSourcesState {
     let live = true
     setLoading(true)
     setError(false)
-    apiGet<{ sources: SourceRow[] }>('/api/reading', { limit: 100 })
+    sharedRead(`library:${nonce}`, () =>
+      apiGet<{ sources: SourceRow[] }>('/api/reading', { limit: 100 }),
+    )
       .then((result) => {
         if (!live) return
         setRows(result.sources ?? [])

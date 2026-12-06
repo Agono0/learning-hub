@@ -6,7 +6,8 @@
  * normalised, so a stored string nobody recognises falls back to the default level instead of
  * reaching a threshold lookup.
  */
-import { normalizeContrastLevel, type ContrastLevel } from '@learning-hub/core'
+import { normalizeContrastLevel } from '@learning-hub/core/settings/theme-compliance'
+import { type ContrastLevel } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 
 export function useContrastLevel(): ContrastLevel {

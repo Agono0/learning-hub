@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { computeDailyTarget, type WeeklyPlan } from '@learning-hub/core'
+import { computeDailyTarget } from '@learning-hub/core/planner/daily-target'
+import { type WeeklyPlan } from '@learning-hub/core/study-plan'
 import { dailyTargetView } from '../src/lib/daily-target-view'
 
 const plan: WeeklyPlan = {

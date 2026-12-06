@@ -39,7 +39,13 @@ document.body.className =
 
 const decks = [
   { id: 1, name: ar ? 'أفعال عربية' : 'Arabic verbs', emoji: '📚', due: 24, total: 120 },
-  { id: 2, name: ar ? 'علم الأحياء — انقسام الخلية' : 'Biology — cell division', emoji: '🧬', due: 8, total: 64 },
+  {
+    id: 2,
+    name: ar ? 'علم الأحياء — انقسام الخلية' : 'Biology — cell division',
+    emoji: '🧬',
+    due: 8,
+    total: 64,
+  },
   { id: 3, name: ar ? 'تصميم الأنظمة' : 'Systems design', emoji: '🧠', due: 3, total: 40 },
 ]
 
@@ -62,7 +68,11 @@ function basic(id: number, front: string, back: string) {
 
 const shortCard = ar
   ? basic(11, 'ما هو مبدأ التكرار المتباعد؟', 'مراجعة المادة في لحظة قريبة من النسيان، لا قبلها.')
-  : basic(11, 'What is the core idea of spaced repetition?', 'Review at the edge of forgetting, not before it.')
+  : basic(
+      11,
+      'What is the core idea of spaced repetition?',
+      'Review at the edge of forgetting, not before it.',
+    )
 
 const secondCard = ar
   ? basic(
@@ -77,8 +87,16 @@ const secondCard = ar
     )
 
 const thirdCard = ar
-  ? basic(13, 'ماذا يقيس معامل الصعوبة في FSRS؟', 'مدى ثبات المادة في ذاكرة المتعلم مقابل سهولة استرجاعها.')
-  : basic(13, 'What does the difficulty factor in FSRS measure?', 'How stubborn a card is for this learner, apart from how easy it is to recall today.')
+  ? basic(
+      13,
+      'ماذا يقيس معامل الصعوبة في FSRS؟',
+      'مدى ثبات المادة في ذاكرة المتعلم مقابل سهولة استرجاعها.',
+    )
+  : basic(
+      13,
+      'What does the difficulty factor in FSRS measure?',
+      'How stubborn a card is for this learner, apart from how easy it is to recall today.',
+    )
 
 const longCard = ar
   ? basic(
@@ -100,7 +118,8 @@ if (state !== 'setup' && !params.get('cardIds')) {
   window.history.replaceState(null, '', next.toString())
 }
 
-const cards = state === 'long' ? [longCard, secondCard, thirdCard] : [shortCard, secondCard, thirdCard]
+const cards =
+  state === 'long' ? [longCard, secondCard, thirdCard] : [shortCard, secondCard, thirdCard]
 
 const sessionBody = { cards: state === 'empty' ? [] : cards, course: null, corrections: [] }
 

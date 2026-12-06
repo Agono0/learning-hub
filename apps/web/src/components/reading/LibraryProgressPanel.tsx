@@ -36,21 +36,8 @@ import {
   type SourceRow as ProgressSource,
 } from '@learning-hub/core/reading/progress-export'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import { type LibrarySourceRow } from '@/lib/reading-library-query'
 import './reading-lane-catalogs'
-
-/** One row of `/api/reading`'s list answer, narrowed to what the progress view reads. */
-interface LibrarySource {
-  id: number
-  kind: string
-  title: string
-  url?: string | null
-  content?: string
-  priority: number
-  position: number
-  status: string
-  addedAt?: string
-  lastReadAt?: string | null
-}
 
 /** One annotation from `/api/highlights`, narrowed to its source and triage state. */
 interface AnnotationRow {
@@ -77,6 +64,8 @@ function download(name: string, body: string, type: string): void {
 export function LibraryProgressPanel({
   className,
   variant = 'full',
+  sources: handed,
+  sourcesFailed = false,
 }: {
   className?: string
   /**
@@ -84,31 +73,47 @@ export function LibraryProgressPanel({
    * already lists the same sources: `/reading` does, in its shelf (issue #2373).
    */
   variant?: 'full' | 'export'
+  /**
+   * The library rows the page already read, or `null` while that read is in flight. Undefined keeps
+   * this panel's own read, for a caller with no library of its own to hand over. `/reading` mounts
+   * three surfaces over one list, and each of them asking for it was three reads of one thing per
+   * page open (#2373).
+   */
+  sources?: LibrarySourceRow[] | null
+  /** The page's read failed, so the panel says so instead of showing an empty library. */
+  sourcesFailed?: boolean
 }) {
   const { t, dir } = useReadingTranslator()
-  const [sources, setSources] = useState<LibrarySource[] | null>(null)
+  const [sources, setSources] = useState<LibrarySourceRow[] | null>(handed ?? null)
   const [annotations, setAnnotations] = useState<AnnotationRow[]>([])
   const [sort, setSort] = useState<ProgressSort>('progress')
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(sourcesFailed ? 'l6b.progress.loadError' : null)
   const [notice, setNotice] = useState<string | null>(null)
+  // One read owner: the page when it hands the rows over, this panel otherwise.
+  const ownsLibrary = handed === undefined
 
   const load = useCallback(async () => {
     try {
-      const [library, highlights] = await Promise.all([
-        apiGet<{ sources?: LibrarySource[] }>('/api/reading'),
-        apiGet<{ highlights?: AnnotationRow[] }>('/api/highlights'),
-      ])
-      setSources(library.sources ?? [])
+      const highlights = await apiGet<{ highlights?: AnnotationRow[] }>('/api/highlights')
       setAnnotations(highlights.highlights ?? [])
-      setError(null)
+      if (ownsLibrary) {
+        const library = await apiGet<{ sources?: LibrarySourceRow[] }>('/api/reading')
+        setSources(library.sources ?? [])
+      }
+      if (!sourcesFailed) setError(null)
     } catch {
       setError('l6b.progress.loadError')
     }
-  }, [])
+  }, [ownsLibrary, sourcesFailed])
 
   useEffect(() => {
     void load()
   }, [load])
+
+  // The page's rows land after this panel mounts, and a saved position replaces them in place.
+  useEffect(() => {
+    if (handed !== undefined) setSources(handed)
+  }, [handed])
 
   const rows = useMemo(() => (sources ?? []).map(libraryRowFromSource), [sources])
   const ordered = useMemo(() => sortRows(rows, sort), [rows, sort])

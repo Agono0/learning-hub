@@ -26,7 +26,13 @@ const NOTES = join(WEB, 'src/motion/surface-notes.ts')
 const json = process.argv.includes('--json')
 const strict = process.argv.includes('--strict')
 
-/** Every `'id': {` key inside MOTION_SURFACES, with its archetype and purpose. */
+/**
+ * Every `'id': {` key inside MOTION_SURFACES, with its archetype and purpose.
+ *
+ * An id may carry more than one dot (`courses.lesson.page`, `decks.page.list`). The pattern here
+ * used to allow exactly one, so every `.page` and `.list` surface - nineteen of them - was invisible
+ * to this report while TypeScript saw them in the registry.
+ */
 function readRegistry() {
   const source = readFileSync(SURFACES, 'utf8')
   const start = source.indexOf('export const MOTION_SURFACES')
@@ -37,14 +43,14 @@ function readRegistry() {
   const purposes = new Map()
   const declaredIn = new Map()
   const notesSource = readFileSync(NOTES, 'utf8')
-  const notesRe = /'([a-z][A-Za-z0-9-]*\.[A-Za-z0-9-]+)'\s*:\s*\{([\s\S]*?)\n {2}\}/g
+  const notesRe = /'([a-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)+)'\s*:\s*\{([\s\S]*?)\n {2}\}/g
   let n
   while ((n = notesRe.exec(notesSource))) {
     purposes.set(n[1], n[2].match(/purpose:\s*'([^']+)'/)?.[1] ?? '?')
     const where = n[2].match(/implementedIn:\s*'([^']+)'/)?.[1]
     if (where) declaredIn.set(n[1], where.split(' (')[0])
   }
-  const re = /'([a-z][A-Za-z0-9-]*\.[A-Za-z0-9-]+)'\s*:\s*\{([\s\S]*?)\n {2}\}/g
+  const re = /'([a-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)+)'\s*:\s*\{([\s\S]*?)\n {2}\}/g
   let m
   while ((m = re.exec(body))) {
     const spec = m[2]
@@ -84,8 +90,8 @@ const files = [...walk(join(WEB, 'src')), ...walk(join(WEB, 'app')), ...walk(joi
  * (`id={variant === 'sheet' ? 'nav.sheet' : 'nav.sidebar'}`), so every quoted id-shaped token
  * in the tag counts. `motionSurfaceSpec('…')` lookups count too.
  */
-const ID_TOKEN = /['"]([a-z][A-Za-z0-9-]*\.[A-Za-z0-9-]+)['"]/g
-const SPEC_LOOKUP = /motionSurfaceSpec\(\s*['"]([a-z][A-Za-z0-9-]*\.[A-Za-z0-9-]+)['"]/g
+const ID_TOKEN = /['"]([a-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)+)['"]/g
+const SPEC_LOOKUP = /motionSurfaceSpec\(\s*['"]([a-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)+)['"]/g
 
 function surfaceTags(text) {
   const tags = []

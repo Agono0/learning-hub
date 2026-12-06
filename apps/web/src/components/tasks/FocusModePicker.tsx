@@ -10,12 +10,7 @@
  */
 import React, { useMemo, useState } from 'react'
 import { Coffee, Hourglass, Timer } from 'lucide-react'
-import {
-  countdownMinutesFor,
-  defaultFocusModeState,
-  FOCUS_STRATEGIES,
-  type FocusStrategy,
-} from '@learning-hub/core'
+import { countdownMinutesFor, defaultFocusModeState, FOCUS_STRATEGIES, type FocusStrategy } from '@learning-hub/core/tasks/focus-modes'
 import { Button } from '@/ui'
 
 /** How each strategy reads on the chip (calm, verb-first). */
