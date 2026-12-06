@@ -804,7 +804,10 @@ jobs:
           ) &
           sampler=$!
           trap 'kill "$sampler" 2>/dev/null || true' EXIT
-          node scripts/build-hub-worker.mjs
+          # Web target: the worker is only spawned when usesHubWorker is true (Tauri, or the static
+          # export it produces), so building it here wrote ~20 MB and 45 files into public/hub that
+          # this deploy never fetches. `--only-tauri` skips it unless LEARNING_HUB_TARGET is tauri.
+          node scripts/build-hub-worker.mjs --only-tauri
           node scripts/flatten-barrels.mjs
           cd apps/web
           bun run next build
