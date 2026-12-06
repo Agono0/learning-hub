@@ -194,7 +194,7 @@ class Parser {
     }
   }
 
-  private parseFormulaNode['at']rgument(): FormulaNode {
+  private parseArgument(): FormulaNode {
     const token = this.peek()
     if (
       token.kind === 'identifier' &&
