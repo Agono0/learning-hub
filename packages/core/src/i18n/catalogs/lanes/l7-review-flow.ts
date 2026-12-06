@@ -329,7 +329,7 @@ export const en: Record<string, string> = {
     'Suspended and buried cards are never picked. Previewing changes nothing.',
   'l7.study.empty.title': 'Choose what to study',
   'l7.study.empty.body':
-    'Pick filters and preview the cards. Nothing starts until you press Start.',
+    'Pick filters and preview the cards; the session starts from the preview.',
   'l7.study.buildError':
     'Could not build the session. If you have a very large collection, choose one deck.',
   'l7.study.startError':
