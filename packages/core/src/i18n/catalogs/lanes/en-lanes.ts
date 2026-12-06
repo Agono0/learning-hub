@@ -296,6 +296,8 @@ import { en as en_t2_plan_sharing } from './t2-plan-sharing'
 import { en as en_t4_reachability } from './t4-reachability'
 import { en as en_t5_platform_edges } from './t5-platform-edges'
 import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
+import { en as en_tasks_panels } from './tasks-panels'
+import { en as en_tasks_plan_tomorrow } from './tasks-plan-tomorrow'
 import { en as en_tch_teaching } from './tch-teaching'
 import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
@@ -601,6 +603,8 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_t4_reachability,
   en_t5_platform_edges,
   en_t7_ambient_resurface,
+  en_tasks_panels,
+  en_tasks_plan_tomorrow,
   en_tch_teaching,
   en_transport_panel,
   en_tutor_page,

@@ -111,4 +111,6 @@ export const en: Record<string, string> = {
   'failure.what.drillSource': 'your drill',
   'failure.what.copiedPlans': 'your copied plans',
   'failure.what.oralAnswers': 'your oral answers',
+  'failure.what.savedView': 'your saved view',
+  'failure.what.planTomorrow': 'your plan for tomorrow',
 }

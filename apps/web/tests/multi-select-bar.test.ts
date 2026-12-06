@@ -54,7 +54,7 @@ describe('MultiSelectBar announcement wiring (TRW-103 acceptance: announced once
 
   it('announces the count through the shared polite announcer', () => {
     expect(source).toContain("import { useAnnounce } from '@/ui/LiveAnnouncer'")
-    expect(source).toContain('announce(`${count} selected`)')
+    expect(source).toMatch(/announce\(\s*t\(\s*'taskspanels\.multi-selected'/)
   })
 
   it('announces only when the count changes, not on every render', () => {
