@@ -16,6 +16,7 @@ export const en: Record<string, string> = {
   'ptrash.restore.topLevel': 'Restored at the top level because its parent is gone.',
   'ptrash.restore.failed': 'Could not restore this page.',
   'ptrash.delete': 'Delete forever',
+  'ptrash.cancel': 'Cancel',
   'ptrash.delete.confirm':
     'Delete "{title}" and everything under it for good? This cannot be undone.',
   'ptrash.delete.failed': 'Could not delete this page.',
