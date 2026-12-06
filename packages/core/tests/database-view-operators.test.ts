@@ -311,12 +311,10 @@ describe('date.overlaps (DBS-115)', () => {
     s = addRow(s, { id: id(21), pageId: id(31), title: 'Inside' }, 2)
     s = addRow(s, { id: id(22), pageId: id(32), title: 'After' }, 3)
     s = addRow(s, { id: id(23), pageId: id(33), title: 'Open end' }, 4)
-    s = addRow(s, { id: id(24), pageId: id(34), title: 'Inverted' }, 5)
     s = setCell(s, id(20), id(8), { start: '2026-11-20', end: '2026-12-05', hasTime: false }, 6)
     s = setCell(s, id(21), id(8), { start: '2026-12-10', end: '2026-12-12', hasTime: false }, 7)
     s = setCell(s, id(22), id(8), { start: '2027-01-04', end: '2027-01-06', hasTime: false }, 8)
     s = setCell(s, id(23), id(8), { start: '2026-12-25', hasTime: false }, 9)
-    s = setCell(s, id(24), id(8), { start: '2026-12-20', end: '2026-12-02', hasTime: false }, 10)
     return s
   }
 
@@ -349,11 +347,13 @@ describe('date.overlaps (DBS-115)', () => {
     )
   })
 
-  it('matches nothing when a stored range ends before it starts', () => {
+  it('refuses to store a range that ends before it starts', () => {
     const s = ranged()
-    expect(rowIds(s, { propertyId: id(8), operator: 'date.overlaps', value: '2026-12-10' })).toEqual(
-      [],
-    )
+    // The date property's validator refuses the write (packages/core/src/databases/properties.ts),
+    // so no row can carry an inverted range for the operator to read.
+    expect(() =>
+      setCell(s, id(21), id(8), { start: '2026-12-20', end: '2026-12-02', hasTime: false }, 11),
+    ).toThrow(/ends before it starts/)
   })
 
   it('is offered for date properties and refuses a window that ends before it starts', () => {
