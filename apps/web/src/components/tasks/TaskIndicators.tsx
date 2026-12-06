@@ -14,6 +14,7 @@ import React from 'react'
 import { CalendarClock, Clock, Flag } from 'lucide-react'
 import { formatTrackedDuration } from '@learning-hub/core/i18n'
 import { Badge } from '@/ui'
+import { describePriority, type TaskPriority } from '@learning-hub/core/tasks'
 import { useTasksText } from './use-tasks-text'
 
 /** Total tracked ms across a task's per-day map. */
@@ -88,17 +89,20 @@ export function EstimateSpentBadge({
   )
 }
 
-const PRIORITY_LABEL: Record<string, string> = { low: 'p3', medium: 'p2', high: 'p1' }
 const PRIORITY_TONE: Record<string, 'danger' | 'warning' | 'neutral'> = {
   low: 'neutral',
   medium: 'warning',
   high: 'danger',
 }
 
-/** Priority indicator — `p1`/`p2`/`p3` chips; `none` renders nothing (calm). */
-export function PriorityBadge({ priority }: { priority: string }) {
-  const label = PRIORITY_LABEL[priority]
-  if (label === undefined) return null
+/**
+ * Priority indicator — "High priority" and friends, from the shared `describePriority`;
+ * `none` renders nothing (calm). The old chips said `p1`/`p2`/`p3`, which is SP's
+ * short code and reads as jargon anywhere a learner is looking at their own task.
+ */
+export function PriorityBadge({ priority }: { priority: TaskPriority }) {
+  const label = describePriority(priority)
+  if (label === '') return null
   return (
     <Badge tone={PRIORITY_TONE[priority] ?? 'neutral'}>
       <Flag className="size-3" aria-hidden />
