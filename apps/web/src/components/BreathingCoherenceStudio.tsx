@@ -17,17 +17,16 @@ import {
   Zap,
 } from 'lucide-react'
 import { IconButton } from '@/ui'
-import {
-  BREATHING_PROTOCOLS,
-  evaluateBreathCycle,
-  type BreathingProtocol,
-} from '@learning-hub/core/coherence'
+import { type BreathingProtocol } from '@learning-hub/core/coherence'
+
 import { hapticLight, hapticMedium } from '../platform/haptics'
 import { getSharedAudioContext } from '../lib/audio-graph'
 import { cx } from '../ui/cx'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/components/lane-catalogs/s61-coherence-studio'
+import { BREATHING_PROTOCOLS, evaluateBreathCycle } from '@learning-hub/core/coherence/coherence.schema'
+
 
 export interface BreathingCoherenceStudioProps {
   onNavigateToReview?: () => void

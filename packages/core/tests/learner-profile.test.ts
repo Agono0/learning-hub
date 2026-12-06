@@ -15,11 +15,11 @@ import {
   describeChanges,
   knobsToRecord,
   LEARNER_PRESETS,
-  learnerProfileSchema,
   PROFILE_QUESTIONS,
   profileFromPreset,
   type ProfileAnswers,
 } from '../src/learner-profile'
+import { learnerProfileSchema } from '../src/learner-profile/schemas'
 
 function answerAll(picks: Record<string, string>): ProfileAnswers {
   const out: ProfileAnswers = {}
