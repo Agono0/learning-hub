@@ -71,19 +71,29 @@ export function PlannedVersusDone() {
     enabled: firstDay !== null,
   })
 
+  // A 200 is not a payload: both reads are rendered as lists, so a body without its list (a proxy,
+  // a partial deploy, a handler answering `{}`) is a failed read and takes the failure branch,
+  // instead of handing `undefined` to `weekView` and throwing inside it.
+  const blocksShapeFailed = blocks.data !== undefined && !Array.isArray(blocks.data?.blocks)
+  const sessionsShapeFailed = sessions.data !== undefined && !Array.isArray(sessions.data?.sessions)
+
   const rows = useMemo(
     () =>
-      firstDay === null || !blocks.data || !sessions.data
+      firstDay === null ||
+      blocksShapeFailed ||
+      sessionsShapeFailed ||
+      !blocks.data ||
+      !sessions.data
         ? null
         : weekView({
             firstDay,
             blocks: blocks.data.blocks,
             sessions: sessions.data.sessions,
           }),
-    [firstDay, blocks.data, sessions.data],
+    [firstDay, blocks.data, sessions.data, blocksShapeFailed, sessionsShapeFailed],
   )
 
-  const failed = blocks.isError || sessions.isError
+  const failed = blocks.isError || sessions.isError || blocksShapeFailed || sessionsShapeFailed
 
   return (
     <Panel

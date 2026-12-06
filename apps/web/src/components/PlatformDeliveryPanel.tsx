@@ -68,14 +68,22 @@ export function PlatformDeliveryPanel({ locale }: { locale?: string } = {}) {
   })
 
   const data = deliveries.data
+  // A 200 is not a payload: the panel prints `push.devices`, `push.endpoints` and `records`, so a
+  // body without them is the same failure as a rejected request and says so, instead of throwing
+  // on the first field it reads.
+  const shapeOk =
+    data === undefined ||
+    (typeof data?.push?.devices === 'number' &&
+      Array.isArray(data?.push?.endpoints) &&
+      Array.isArray(data?.records))
 
   return (
     <Panel title={t('c6.delivery.title')} description={t('c6.delivery.subtitle')}>
-      {deliveries.isError ? (
+      {deliveries.isError || !shapeOk ? (
         <Callout tone="danger">{t('diagnostics.hub.unmeasured')}</Callout>
       ) : null}
 
-      {data ? (
+      {shapeOk && data ? (
         <div className="mt-3 space-y-3 text-xs">
           <p className="opacity-70">{t('c6.delivery.devices', { count: data.push.devices })}</p>
           {data.push.endpoints.length > 0 ? (
