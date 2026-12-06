@@ -6,10 +6,18 @@ export const ar: Record<string, string> = {
   'capture.settings.nextCapture': 'يسري التغيير على الالتقاط التالي، لا على التقاط جارٍ.',
 
   'capture.settings.row.destinations.label': 'الوجهات',
+  'capture.settings.row.storage.label': 'التخزين',
   'capture.settings.row.diagnostics.label': 'التشخيص',
+  'capture.settings.row.notifications.label': 'إشعارات الالتقاط',
+  'capture.settings.row.extension.label': 'إضافة المتصفح',
   'capture.settings.row.transfer.label': 'ملف إعدادات الالتقاط',
   'capture.settings.row.audio.label': 'الصوت والتسجيل',
   'capture.settings.row.defaults.label': 'الافتراضي لكل سطح',
+  'capture.settings.row.scan-language.label': 'لغات المسح',
+  'capture.settings.row.scan-handwriting.label': 'الكتابة اليدوية',
+  'capture.settings.row.scan-keep-image.label': 'الاحتفاظ بصورة المسح',
+  'capture.settings.row.scan-pack-ar.label': 'حزمة اللغة العربية',
+  'capture.settings.row.scan-pack-en.label': 'حزمة اللغة الإنجليزية',
 
   'capture.settings.value.destinations': '{remembered} محفوظة، {pinned} مثبّتة',
   'capture.settings.value.diagnostics':

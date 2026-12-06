@@ -91,6 +91,20 @@ describe('settings → capture, the rows', () => {
       expect(RAW_KEY.test(label.trim()), label).toBe(false)
       expect(consequence.trim()).not.toBe('')
     }
+    // The words themselves, not just "not a key": these rows derive their label key from the row
+    // key (`rowLabelKey`), so a missing catalog slot is only visible as the raw key on screen.
+    for (const key of [
+      'storage',
+      'notifications',
+      'extension',
+      'scan-language',
+      'scan-handwriting',
+      'scan-keep-image',
+    ]) {
+      const row = document.querySelector(`[data-testid="capture-row-${key}"]`) as HTMLElement
+      const label = row.querySelector('span')?.textContent?.trim()
+      expect(label, key).toBe(laneEn[`capture.settings.row.${key}.label`])
+    }
   })
 
   it('the notification switch is the preference the sender reads, and off says what that means', async () => {
