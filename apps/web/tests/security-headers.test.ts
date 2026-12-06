@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { embedHosts } from '@learning-hub/core'
+import { hostMatches } from '@learning-hub/core/embeds/hosts'
 import nextConfig, { securityHeaders } from '../next.config'
 
 /** The catch-all rule's headers as a key -> value map. */
@@ -37,8 +37,8 @@ describe('web target security headers', () => {
     // alone does not, which is why both are on the provider.
     const map = await catchAll()
     expect(map['Content-Security-Policy']).toContain('https://*.youtube-nocookie.com')
-    expect(embedHosts.hostMatches('*.youtube-nocookie.com', 'www.youtube-nocookie.com')).toBe(true)
-    expect(embedHosts.hostMatches('youtube-nocookie.com', 'www.youtube-nocookie.com')).toBe(false)
+    expect(hostMatches('*.youtube-nocookie.com', 'www.youtube-nocookie.com')).toBe(true)
+    expect(hostMatches('youtube-nocookie.com', 'www.youtube-nocookie.com')).toBe(false)
   })
 
   it('never caches API responses and hides the framework banner', async () => {

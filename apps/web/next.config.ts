@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import type { NextConfig } from 'next'
-import { embedHosts } from '@learning-hub/core'
+import { EMBED_PROVIDERS, type EmbedProvider } from '@learning-hub/core/embeds/hosts'
 
 /**
  * App version baked into the bundle for Settings > Updates (O1-14). Read from
@@ -139,9 +139,7 @@ const browserAliases: Record<string, { browser: string }> = {
  * why every provider lists both. Pure and exported so a test can read the exact string the server
  * would emit, since `next build` cannot run on these boxes.
  */
-export function frameSrcDirective(
-  providers: readonly { hosts: readonly string[] }[] = embedHosts.EMBED_PROVIDERS,
-): string {
+export function frameSrcDirective(providers: readonly EmbedProvider[] = EMBED_PROVIDERS): string {
   const origins: string[] = []
   for (const provider of providers) {
     for (const host of provider.hosts) {
