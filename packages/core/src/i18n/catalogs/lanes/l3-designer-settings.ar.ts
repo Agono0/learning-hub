@@ -157,6 +157,8 @@ export const ar: Record<string, string> = {
   'shell.navShort.tasks-projects': 'المشاريع',
   'shell.nav.tasks-tags': 'الوسوم',
   'shell.navShort.tasks-tags': 'الوسوم',
+  'shell.nav.tags': 'سجل الوسوم',
+  'shell.navShort.tags': 'السجل',
   'shell.nav.habits': 'العادات',
   'shell.nav.motivation': 'الدافعية',
   'shell.nav.journal': 'اليوميات',
@@ -734,7 +736,8 @@ export const ar: Record<string, string> = {
     'ما قد يطلبه Learning HUB من هذا الجهاز، ولماذا، وما الذي يظل يعمل إن رفضت.',
   'permission.center.loadError.title': 'تعذّرت قراءة أذونات الجهاز',
   'permission.center.loadError.body':
-    'حجب متصفحك أو عارض الويب استعلام الأذونات. أعد تحميل الصفحة للمحاولة مرة أخرى. بياناتك لم تتأثر.',
+    'حجب متصفحك أو عارض الويب استعلام الأذونات. لم يُفقد شيء؛ أعد محاولة القراءة.',
+  'permission.center.loadError.retry': 'تحقق مرة أخرى',
   'permission.center.readiness.title': 'جاهزية الجهاز',
   'permission.center.readiness.none': 'لا حاجة إلى أذونات على هذه المنصة',
   'permission.center.readiness.all': 'كل الأذونات ممنوحة',

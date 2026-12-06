@@ -11,7 +11,11 @@ import { nextOffset, previousOffset } from './pager'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, Plus } from 'lucide-react'
-import { CONFIRM_WORDS, type CardBulkAction } from '@learning-hub/core/browser/index'
+import {
+  CONFIRM_WORDS,
+  type BrowserSort,
+  type CardBulkAction,
+} from '@learning-hub/core/browser/index'
 import {
   MAX_SELECTED_ROWS,
   hiddenSelectedCount,
@@ -153,6 +157,10 @@ export function CardBrowser() {
   const [draft, setDraft] = useState<ActionDraft | null>(null)
   const [typed, setTyped] = useState('')
   const [fingerprint, setFingerprint] = useState<string | null>(null)
+  // The server already parses `sort` and `dir` against a fixed allowlist and orders the candidates
+  // there; this page simply never asked. Defaults match the server's: newest first.
+  const [sort, setSort] = useState<BrowserSort>('created')
+  const [dir, setDir] = useState<'asc' | 'desc'>('desc')
   const [undo, setUndo] = useState<BulkUndo | null>(null)
   const [notice, setNotice] = useState<{ tone: 'ok' | 'warn'; text: string } | null>(null)
   // The pinned bar shows Suspend, Delete and one disclosure; the other five actions are behind it.
@@ -168,6 +176,31 @@ export function CardBrowser() {
   const [addIssues, setAddIssues] = useState<string[]>([])
   const draftRef = useRef<HTMLElement | null>(null)
 
+  // A sorted view is linkable: the order is adopted from the address on arrival and written back
+  // when it changes. Nothing else on this page is in the URL yet, so only the order goes in.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const incomingSort = params.get('sort')
+    if (incomingSort === 'created' || incomingSort === 'due' || incomingSort === 'text')
+      setSort(incomingSort)
+    const incomingDir = params.get('dir')
+    if (incomingDir === 'asc' || incomingDir === 'desc') setDir(incomingDir)
+  }, [])
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    // The default order is left out of the address, so an unsorted view keeps a clean URL.
+    if (sort === 'created' && dir === 'desc') {
+      params.delete('sort')
+      params.delete('dir')
+    } else {
+      params.set('sort', sort)
+      params.set('dir', dir)
+    }
+    const search = params.toString()
+    window.history.replaceState(null, '', search ? `?${search}` : window.location.pathname)
+  }, [sort, dir])
+
   const filterParams = useMemo(
     () => ({
       deckId: deckId ?? undefined,
@@ -175,10 +208,12 @@ export function CardBrowser() {
       suspended: suspended === null ? undefined : suspended ? 'true' : 'false',
       tags: tag.trim() || undefined,
       q: q.trim() || undefined,
+      sort,
+      dir,
       pageSize,
       offset,
     }),
-    [deckId, state, suspended, tag, q, offset, pageSize],
+    [deckId, state, suspended, tag, q, sort, dir, offset, pageSize],
   )
 
   const decks = useQuery({
@@ -637,6 +672,34 @@ export function CardBrowser() {
             }}
           />
         </label>
+
+        {/* The order the server already supports and the page never asked for. The field list is the
+            server's own allowlist, so a value the page can send is one the server will accept. */}
+        <label className="flex w-full flex-col gap-1 text-sm sm:w-auto">
+          <span>{t('cards.browser.sort')}</span>
+          <select
+            className="w-full rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-600 sm:w-auto"
+            value={sort}
+            onChange={(event) => {
+              setOffset(0)
+              setSort(event.target.value as BrowserSort)
+            }}
+          >
+            <option value="created">{t('cards.browser.sort.created')}</option>
+            <option value="due">{t('cards.browser.sort.due')}</option>
+            <option value="text">{t('cards.browser.sort.text')}</option>
+          </select>
+        </label>
+        <button
+          className="btn-ghost"
+          onClick={() => {
+            setOffset(0)
+            setDir(dir === 'asc' ? 'desc' : 'asc')
+          }}
+          aria-label={t('cards.browser.sort.dir')}
+        >
+          {dir === 'asc' ? t('cards.browser.sort.asc') : t('cards.browser.sort.desc')}
+        </button>
 
         {/* The size is asked for, not assumed: a request above the read's own limit comes back
             clamped, and the number under the total says so rather than quietly showing fewer. */}

@@ -16,7 +16,8 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { schemaIndexSql, schemaTableSql } from '../src/schema-ddl'
 
-const TABLE_COUNT = 609
+const TABLE_COUNT = 610
+const INDEX_COUNT = 622
 const INDEX_COUNT = 619
 
 function render(): string {

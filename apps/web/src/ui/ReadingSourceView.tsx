@@ -9,6 +9,7 @@
  * needs for its dynamic segment.
  */
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
@@ -59,6 +60,9 @@ export function ReadingSourceView() {
         <p className="text-sm opacity-70" data-testid="reader-missing">
           {t('l6.reader.notFound')}
         </p>
+        <Link href="/reading" className="btn mt-3 inline-flex min-h-11 items-center">
+          {t('l6.reader.backToLibrary')}
+        </Link>
       </div>
     )
   }
