@@ -58,6 +58,9 @@ export const MEMBERS = [
   'check:duplicate-exports',
   'check:export-ambiguity',
   'check:barrel-imports',
+  // A component rendered from two places is how a settings panel ends up on screen twice
+  // with two copies of its state; the multi-mount set is baselined and only a new one fails.
+  'check:mounts',
   'check:scripts',
   'check:api',
   // check:i18n is four scripts chained with &&; each is its own step so one that cannot start
