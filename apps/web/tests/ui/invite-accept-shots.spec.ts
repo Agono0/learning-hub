@@ -39,8 +39,15 @@ for (const locale of ['en', 'ar'] as const) {
         })
         expect(ws.ok(), await ws.text()).toBeTruthy()
         const { workspaceId } = await ws.json()
+        // The invite route takes the owner's member id, not the account id; the principals route returns it.
+        const principals = await request.get(
+          `/api/workspace/principals?workspaceId=${encodeURIComponent(workspaceId)}`,
+        )
+        expect(principals.ok(), await principals.text()).toBeTruthy()
+        const { selfMemberId } = (await principals.json()) as { selfMemberId: string | null }
+        expect(selfMemberId).toBeTruthy()
         const inv = await request.post('/api/workspaces/invites', {
-          data: { workspaceId, actorId, email: 'new@example.com', role: 'editor' },
+          data: { workspaceId, actorId: selfMemberId, email: 'new@example.com', role: 'editor' },
           headers: { origin },
         })
         expect(inv.status(), await inv.text()).toBe(201)

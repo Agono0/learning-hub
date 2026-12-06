@@ -22,6 +22,7 @@ import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton, Tabs } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useConfirm } from '@/components/ui/use-confirm'
 import {
   CourseGlossaryView,
   HighlightedText,
@@ -87,6 +88,7 @@ const asTerm = (row: TermRow) => ({
 export function TermsGlossary() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
+  const { ask, confirmDialog } = useConfirm()
 
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
   const [tab, setTab] = useState<'terms' | 'course' | 'lookup'>('terms')
@@ -538,7 +540,22 @@ export function TermsGlossary() {
                             <Plus aria-hidden className="size-4" />
                             <span className="sr-only">{t('terms.card.make')}</span>
                           </Button>
-                          <Button variant="ghost" onClick={() => void remove(term.id)}>
+                          <Button
+                            variant="ghost"
+                            onClick={() => {
+                              void (async () => {
+                                // A delete drops the term and every link that points at it, and the
+                                // server has no undo, so it asks first with the app's own confirm.
+                                const ok = await ask({
+                                  title: t('terms.delete.confirmTitle'),
+                                  description: t('terms.delete.confirmBody'),
+                                  confirmLabel: t('terms.delete.confirmAction'),
+                                  destructive: true,
+                                })
+                                if (ok) await remove(term.id)
+                              })()
+                            }}
+                          >
                             <Trash2 aria-hidden className="size-4" />
                             <span className="sr-only">{t('terms.delete')}</span>
                           </Button>
@@ -644,6 +661,7 @@ export function TermsGlossary() {
           ) : null}
         </Panel>
       ) : null}
+      {confirmDialog}
     </div>
   )
 }

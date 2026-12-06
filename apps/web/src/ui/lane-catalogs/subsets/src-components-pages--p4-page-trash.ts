@@ -32,7 +32,7 @@ registerLaneCatalogs({
     "ptrash.restore.failed": "Could not restore this page.",
     "ptrash.search.label": "Search the trash",
     "ptrash.search.placeholder": "Page title",
-    "ptrash.subtitle": "Deleted pages stay here for 30 days, then they are removed for good.",
+    "ptrash.subtitle": "Deleted pages stay here for {days} days, then they are removed for good.",
     "ptrash.title": "Trash",
   },
 })

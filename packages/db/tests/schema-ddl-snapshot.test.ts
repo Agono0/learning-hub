@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest'
 import { schemaIndexSql, schemaTableSql } from '../src/schema-ddl'
 
 const TABLE_COUNT = 608
-const INDEX_COUNT = 616
+const INDEX_COUNT = 617
 
 function render(): string {
   const tables = schemaTableSql()
