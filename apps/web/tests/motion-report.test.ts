@@ -77,6 +77,18 @@ describe('motion report', () => {
     expect(report.registered).toBe(Object.keys(MOTION_SURFACES).length)
   })
 
+  it('finds the render site of a surface id with two dots (#3491)', () => {
+    // The usage scan had the same one-dot pattern the registry scan had, so every `.page` and
+    // `.list` surface that is rendered was reported as "not rendered yet". These render through
+    // `<MotionSurface>` today; a one-dot pattern would put them back in `unrendered`.
+    for (const id of ['backup.safety.page', 'notes.transfer.page', 'courses.page.list']) {
+      const row = report.surfaces.find((s) => s.id === id)
+      expect(row?.bucket, id).toBe('rendered')
+      expect(row?.files.length, id).toBeGreaterThan(0)
+    }
+    expect(report.unrendered).toEqual([])
+  })
+
   it('defines each bucket by its evidence', () => {
     for (const row of report.surfaces) {
       if (row.bucket === 'rendered') expect(row.files.length, row.id).toBeGreaterThan(0)
