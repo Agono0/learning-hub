@@ -19,6 +19,7 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { MotionSurface } from '@/motion'
 import { writeFailureText } from '@/lib/write-failure'
 import { localizedFailureText } from '@/lib/localized-failure'
+import { formatAppDate } from '@/lib/format'
 
 interface PhysioLog {
   id: number
@@ -255,14 +256,21 @@ export default function PhysiologyPage() {
           {/* daily log form */}
           <div className="panel space-y-3">
             <div className="flex items-center justify-between">
-              <p className="label">Today&apos;s log</p>
+              <p className="label">{t('physiology.log.today')}</p>
               {savedMsg && (
                 <span className="celebrate text-xs text-status-success-text">{savedMsg}</span>
               )}
             </div>
             <p className="text-xs text-tertiary">
-              Saving to {localToday()}. These numbers are entered by you, not measured. A blank
-              field keeps what was saved before.
+              {/* The day is a formatted date in the reader's locale and numerals, not the ISO key
+                  the API takes: an Arabic reader should not be handed 2026-12-06. */}
+              {t('physiology.log.savingTo', {
+                date: formatAppDate(new Date(`${localToday()}T12:00:00`), {
+                  weekday: 'long',
+                  month: 'long',
+                  day: 'numeric',
+                }),
+              })}
             </p>
             {errorMsg && (
               <p role="alert" className="text-xs text-rose-700 dark:text-rose-400">
@@ -322,7 +330,7 @@ export default function PhysiologyPage() {
               </label>
               <label className="space-y-1">
                 <span className="label flex items-center gap-1">
-                  <Coffee className="h-3 w-3" /> caffeine cutoff (0-23h) · stored only
+                  <Coffee className="h-3 w-3" /> {t('physiology.log.caffeineCutoff')}
                 </span>
                 <input
                   className="input"
@@ -354,7 +362,7 @@ export default function PhysiologyPage() {
               />
             </div>
             <button className="btn" onClick={() => save.mutate()} disabled={save.isPending}>
-              Save log
+              {t('physiology.log.save')}
             </button>
           </div>
 
@@ -396,14 +404,12 @@ export default function PhysiologyPage() {
                   ? `Last logged cutoff: ${String(lastCutoff).padStart(2, '0')}:00`
                   : failed
                     ? '—'
-                    : 'No cutoff logged yet.'}
+                    : t('physiology.log.noCutoff')}
               </p>
-              <p className="text-xs text-tertiary">
-                Kept as your own record. The app does not advise on caffeine.
-              </p>
+              <p className="text-xs text-tertiary">{t('physiology.log.ownRecord')}</p>
             </div>
             <div className="panel space-y-2">
-              <p className="label">Yerkes-Dodson zone</p>
+              <p className="label">{t('physiology.log.arousalZone')}</p>
               <p className="text-sm capitalize text-body">
                 {i?.arousal.zone && i.arousal.zone !== 'unrated' ? i.arousal.zone : '—'}
                 {i?.arousal.value != null ? ` (arousal ${i.arousal.value}/10)` : ''}
@@ -462,7 +468,7 @@ export default function PhysiologyPage() {
                             disabled={remove.isPending}
                             onClick={() => void confirmDelete(h.date)}
                           >
-                            Delete day
+                            {t('physiology.log.deleteDay')}
                           </button>
                         </td>
                       </tr>
@@ -475,7 +481,7 @@ export default function PhysiologyPage() {
                     className="btn-secondary mt-2 text-xs"
                     onClick={() => setShown((n) => n + PAGE_ROWS * 2)}
                   >
-                    Show older
+                    {t('physiology.log.showOlder')}
                   </button>
                 )}
               </div>
