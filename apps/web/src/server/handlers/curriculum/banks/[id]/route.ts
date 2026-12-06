@@ -29,7 +29,7 @@ import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { routeId, type IdContext } from '../../_shared'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = { visibility: 'workspace' as const, capability: 'courses.bank.manage' }
+export const access = { visibility: 'workspace' as const, capability: 'courses.staff' }
 
 const exercise = exerciseSchema as unknown as z.ZodType<Record<string, unknown>>
 
