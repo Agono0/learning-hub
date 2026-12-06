@@ -219,6 +219,8 @@ export const en: Record<string, string> = {
   'l7.keys.rotate': 'Replace key',
   'l7.keys.revoke.title': 'Revoke this key?',
   'l7.keys.revoke.body': 'Anything using it stops working on its next request.',
+  'l7.keys.rotate.title': 'Replace this key?',
+  'l7.keys.rotate.body': 'The current key stops working right away. Update anything that uses it.',
   'l7.export.page.title': 'Exports',
   'l7.export.page.subtitle':
     'Take the member list or the audit log out as a file. Nothing here runs on a schedule.',
