@@ -369,6 +369,15 @@ function JournalPageInner() {
         </button>
       </div>
 
+      {savedMsg && (
+        <span
+          role={saveFailed ? 'alert' : 'status'}
+          className={`text-xs ${saveFailed ? 'text-status-warning-text' : 'celebrate text-status-success-text'}`}
+        >
+          {savedMsg}
+        </span>
+      )}
+
       {viewMode === 'log' ? (
         <StudyLogPanel />
       ) : viewMode === 'history' ? (
@@ -428,14 +437,6 @@ function JournalPageInner() {
         <div className="panel space-y-3">
           <div className="flex items-center justify-between">
             <p className="label">{formDate}</p>
-            {savedMsg && (
-              <span
-                role={saveFailed ? 'alert' : 'status'}
-                className={`text-xs ${saveFailed ? 'text-status-warning-text' : 'celebrate text-status-success-text'}`}
-              >
-                {savedMsg}
-              </span>
-            )}
           </div>
 
           {rollover === 'ask' && (

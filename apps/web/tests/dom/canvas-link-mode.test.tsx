@@ -9,7 +9,7 @@
  */
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 const { canvases, sends } = vi.hoisted(() => ({
@@ -70,7 +70,7 @@ async function openCanvas(title = 'Test canvas') {
   fireEvent.change(select, { target: { value: (option as HTMLOptionElement).value } })
   const first = (await screen.findByDisplayValue('first card')).parentElement as HTMLElement
   const second = (await screen.findByDisplayValue('second card')).parentElement as HTMLElement
-  return { first, second, board: first.parentElement?.parentElement as HTMLElement }
+  return { first, second, client, board: first.parentElement?.parentElement as HTMLElement }
 }
 
 const savedEdges = () =>
@@ -134,5 +134,27 @@ describe('/canvas link mode', () => {
     await vi.waitFor(() => expect(sends.length).toBe(1))
     // This payload is what the API's endpoint check accepts: both endpoints are in items.
     expect(savedEdges()).toEqual([{ id: 'e-real', from: 'it-1', to: 'it-2' }])
+  })
+})
+
+describe('unsaved canvas edits (#3196 lead 6)', () => {
+  it('keeps edited text when the same canvas is refetched and shows its unsaved state', async () => {
+    const { client } = await openCanvas()
+    fireEvent.change(screen.getByDisplayValue('first card'), {
+      target: { value: 'Unsaved local edit' },
+    })
+    expect(screen.getByText(/Unsaved changes/i)).toBeTruthy()
+    await act(async () => {
+      client.setQueryData(['canvases'], {
+        canvases: canvases.map((row) => ({
+          ...row,
+          updatedAt: '2026-02-01T00:00:00.000Z',
+          items: row.items.map((item) => ({ ...item })),
+        })),
+      })
+    })
+    expect(screen.getByDisplayValue('Unsaved local edit')).toBeTruthy()
+    expect(screen.queryByDisplayValue('first card')).toBeNull()
+    expect(screen.getByText(/Unsaved changes/i)).toBeTruthy()
   })
 })
