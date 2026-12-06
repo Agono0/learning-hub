@@ -63,6 +63,23 @@ test('a padded icon control that reaches the minimum is not a finding', () => {
   assert.deepEqual(findTouchTargets(src), [])
 })
 
+// The gate's hint used to name `[@media(pointer:coarse)]:min-h-11` as the fix. The
+// below-wcag-minimum decision reads only the fine-pointer box (touch-targets-rules.ts:175 for
+// controls, :327 for native inputs), so that class alone clears nothing: the padded icon control is
+// still 20px, and a native checkbox is still unmeasured. A base box of 24px plus the coarse floor is
+// what clears it.
+test('the coarse floor alone does not clear a finding; a 24px base box plus it does', () => {
+  const COARSE = '[@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11'
+  const coarseOnly = `<button className="rounded-full p-0.5 ${COARSE}"><svg className="size-4" /></button>\n`
+  const still = findTouchTargets(coarseOnly)
+  assert.equal(still.length, 1)
+  assert.equal(still[0].kind, 'below-wcag-minimum')
+  assert.equal(still[0].px, 20)
+  assert.equal(findSmallNativeInputs(`<input type="checkbox" className="${COARSE}" />\n`).length, 1)
+  const base = `<button className="h-6 w-6 ${COARSE}"><svg className="size-4" /></button>\n`
+  assert.deepEqual(findTouchTargets(base), [])
+})
+
 test('a control with no box and no icon is not measured', () => {
   assert.deepEqual(findTouchTargets('<button className="font-medium">Save</button>\n'), [])
 })

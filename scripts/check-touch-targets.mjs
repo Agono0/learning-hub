@@ -64,7 +64,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       )
       for (const r of raised) console.error(`  ${r.file}: baseline ${r.was}, now ${r.now}`)
       console.error(
-        'Fix the controls (add [@media(pointer:coarse)]:min-h-11, and min-w-11 for icon-only controls, or use IconButton/Button).',
+        'Fix the controls: give each a base box of at least 24px (h-6 w-6 on the control, or py-0.5 on the label wrapping a checkbox). The coarse floor alone does not clear a below-wcag-minimum finding, which is read off the fine-pointer box.',
+      )
+      console.error(
+        'Then add [@media(pointer:coarse)]:min-h-11 for the 44px touch floor, and min-w-11 too for icon-only controls, or use IconButton/Button, which already do both.',
       )
       console.error(
         'A reviewed change that must record more passes --allow-increase; the ratchet is not lowered by rerunning it.',
@@ -76,7 +79,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(
       `baseline written: ${Object.keys(sorted).length} files, ${Object.values(sorted).reduce((a, b) => a + b, 0)} controls`,
     )
-    for (const r of raised) console.error(`raised ${r.file}: ${r.was} -> ${r.now} (--allow-increase)`)
+    for (const r of raised)
+      console.error(`raised ${r.file}: ${r.was} -> ${r.now} (--allow-increase)`)
     process.exit(0)
   }
   const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
@@ -95,7 +99,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         console.error(`  line ${f.line} <${f.tag}> ${f.token} = ${f.px}px (${f.kind})`)
     }
     console.error(
-      'Add [@media(pointer:coarse)]:min-h-11 (and min-w-11 for icon-only controls) or use IconButton/Button.',
+      'A base box of at least 24px (h-6 w-6 on the control, or py-0.5 on the label wrapping a checkbox) plus [@media(pointer:coarse)]:min-h-11 for the 44px touch floor clears these; add min-w-11 too for icon-only controls, or use IconButton/Button.',
     )
   }
   const slackFound = reportSlack({
