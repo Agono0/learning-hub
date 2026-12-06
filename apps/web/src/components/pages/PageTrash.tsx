@@ -11,11 +11,13 @@ import React, { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { RotateCcw, Search, Trash2 } from 'lucide-react'
 import type { PageTrashEntry } from '@learning-hub/core/pages/trash'
+import { TRASH_RETENTION_DAYS } from '@learning-hub/core/trash/retention'
 import { formatDate, formatTime } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useConfirm } from '@/components/ui/use-confirm'
 import './pages-lane-catalogs'
 
 type Notice = { tone: 'success' | 'danger'; key: string }
@@ -92,17 +94,25 @@ export function PageTrash() {
       }),
   })
 
-  const confirmDelete = (e: PageTrashEntry) => {
-    if (
-      typeof window === 'undefined' ||
-      window.confirm(t('ptrash.delete.confirm', { title: e.title }))
-    )
-      remove.mutate(e)
+  // The app's own confirmation surface instead of window.confirm (design law §2 law 4: calm
+  // surfaces only). `ask` resolves true on the action button and false on cancel or Escape.
+  const { ask, confirmDialog } = useConfirm()
+  const confirmDelete = async (e: PageTrashEntry) => {
+    const ok = await ask({
+      title: t('ptrash.delete.confirm', { title: e.title }),
+      confirmLabel: t('ptrash.delete'),
+      cancelLabel: t('ptrash.cancel'),
+      destructive: true,
+    })
+    if (ok) remove.mutate(e)
   }
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <PageHeader title={t('ptrash.title')} subtitle={t('ptrash.subtitle')} />
+      <PageHeader
+        title={t('ptrash.title')}
+        subtitle={t('ptrash.subtitle', { days: TRASH_RETENTION_DAYS })}
+      />
       <Panel className="space-y-4">
         {workspaceId === '' ? (
           <Callout tone="info" title={t('ptrash.title')}>
@@ -220,7 +230,7 @@ export function PageTrash() {
                       >
                         <RotateCcw className="h-4 w-4" /> {t('ptrash.restore')}
                       </Button>
-                      <Button variant="ghost" onClick={() => confirmDelete(e)}>
+                      <Button variant="ghost" onClick={() => void confirmDelete(e)}>
                         <Trash2 className="h-4 w-4" /> {t('ptrash.delete')}
                       </Button>
                     </div>
@@ -231,6 +241,7 @@ export function PageTrash() {
           </>
         )}
       </Panel>
+      {confirmDialog}
     </div>
   )
 }

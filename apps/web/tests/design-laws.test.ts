@@ -334,11 +334,31 @@ function undefinedTokenUses(sources: Map<string, string>, defined: Set<string>):
   return [...sites].map(([name, file]) => `${name} (first at ${file})`).sort()
 }
 
+/**
+ * Custom properties next/font declares on the document. `app/layout.tsx` loads the faces with
+ * `Noto_Naskh_Arabic({ variable: '--font-arabic-naskh' })`, so the property exists at runtime while
+ * no CSS file names it; a scan of stylesheets alone reports the component that uses it as a hole.
+ * Read from the app tree rather than listed by hand, so a face added or removed there is accounted
+ * for the same way.
+ */
+function nextFontDefinitions(): Set<string> {
+  const defined = new Set<string>()
+  for (const file of walk(join(WEB, 'app'))) {
+    if (!/\.(ts|tsx)$/.test(file)) continue
+    for (const m of stripComments(readFileSync(file, 'utf8')).matchAll(
+      /variable:\s*'(--[a-zA-Z0-9-]+)'/g,
+    ))
+      defined.add(m[1])
+  }
+  return defined
+}
+
 describe('design laws: custom properties resolve', () => {
   it('every var(--token) in a component is defined by the app CSS or the Tailwind theme', () => {
     const defined = new Set([
       ...definedCustomProperties(),
       ...arbitraryPropertyDefinitions(sourceOf),
+      ...nextFontDefinitions(),
     ])
     const missing = undefinedTokenUses(sourceOf, defined)
     expect(missing, `var() names nothing defines:\n${missing.join('\n')}`).toEqual([])

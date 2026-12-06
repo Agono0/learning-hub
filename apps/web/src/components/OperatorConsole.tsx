@@ -151,8 +151,17 @@ export function OperatorConsole() {
           className="rounded border border-current/20 bg-transparent p-2"
           value={workspaceId}
           onChange={(event) => {
-            setWorkspaceId(event.target.value)
+            // A reason, a ticked confirmation and an outcome belong to the workspace they were
+            // given in. Carrying them across would arm a permanent action with a confirmation the
+            // operator gave for a different workspace, so the switch clears them along with the
+            // catalogue on screen, which is still the previous workspace's until the load returns.
+            setSelected('')
+            setReason('')
+            setConfirmed(false)
             setOutcome(null)
+            setError(null)
+            setList(null)
+            setWorkspaceId(event.target.value)
           }}
         >
           <option value="">{t('s6f.operator.chooseWorkspace')}</option>

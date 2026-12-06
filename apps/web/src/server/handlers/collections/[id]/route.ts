@@ -31,7 +31,7 @@ const patchSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const principal = requirePrincipal(req, { workspaceId })
   const id = (await ctx.params).id
   const view = collectionsRepo.getCollection({ workspaceId, ownerId: principal.actorId }, id)
@@ -40,7 +40,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const id = (await ctx.params).id
   const body = await readJson(req, patchSchema)
@@ -57,7 +57,7 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const id = (await ctx.params).id
   const result = collectionsRepo.deleteCollection({ workspaceId, ownerId: principal.actorId }, id)

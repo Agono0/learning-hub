@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   LearnerRecordPanel,
-  NeverKeptList,
+  KeepsPointer,
   RecordBody,
   windowLine,
   type CourseRecordRow,
@@ -66,17 +66,38 @@ describe('RecordBody', () => {
   })
 })
 
-describe('NeverKeptList and panel', () => {
-  it('lists what is never recorded', () => {
-    const out = html(React.createElement(NeverKeptList, { t }))
-    expect(out).toContain('No prediction of your ability.')
-    expect(out).toContain('No comparison between learners.')
+describe('KeepsPointer and panel', () => {
+  it('points at the one list of what is never kept, and does not repeat it', () => {
+    const out = html(React.createElement(KeepsPointer, { t }))
+    expect(out).toContain(t.t('l9.keep.title'))
+    expect(out).not.toContain('No prediction of your ability.')
+    expect(out).not.toContain('No comparison between learners.')
   })
 
-  it('renders the title, a loading state and the never-kept section', () => {
+  it('renders the title, a loading state and the pointer to the never-kept section', () => {
     const out = html(React.createElement(LearnerRecordPanel, { courseId: 1 }))
     expect(out).toContain(t.t('l9.rec.title'))
     expect(out).toContain(t.t('l9.rec.loading'))
-    expect(out).toContain('never-kept')
+    expect(out).toContain('keeps-pointer')
+  })
+})
+
+describe('authored fields resolve their own direction (#3293)', () => {
+  it('puts dir="auto" on the title, submission text, file names and feedback note', () => {
+    const rec: CourseRecordRow = {
+      ...base,
+      submissions: [
+        {
+          ...base.submissions[0]!,
+          text: 'I spaced my reviews.',
+          files: [{ name: 'notes.pdf' } as CourseRecordRow['submissions'][number]['files'][number]],
+          feedback: { total: 8, overallNote: 'Good work.', releasedAt: 1 },
+        },
+      ],
+    }
+    const out = html(React.createElement(RecordBody, { rec, t: createTranslator('ar') }))
+    for (const text of ['Still life', 'I spaced my reviews.', 'notes.pdf', 'Good work.']) {
+      expect(out, text).toMatch(new RegExp(`dir="auto"[^>]*>${text.replace('.', '\\.')}<`))
+    }
   })
 })

@@ -238,7 +238,7 @@ function Lesson() {
       </div>
     )
   if (error) return <LoadFailure error={error} what="this lesson" onRetry={() => void refetch()} />
-  if (!data) return <Callout tone="danger">Lesson not found</Callout>
+  if (!data) return <Callout tone="danger">{t.t('cls.lesson.notFound')}</Callout>
 
   const { lesson, course, module, exercises } = data
   const content = lesson.content ?? { body: '' }
@@ -281,23 +281,28 @@ function Lesson() {
           </span>
         </div>
         {data.track.length > 0 && (
-          <ol aria-label={t.t('cls.lesson.trackLabel')} className="flex gap-1">
-            {data.track.map((step) => (
-              <li key={step.id} className="min-w-0 flex-1">
-                <Link
-                  href={`/courses/lesson?id=${step.id}`}
-                  title={step.title}
-                  aria-label={`${step.title} · ${t.t(STATUS_KEY[step.status])}`}
-                  aria-current={step.current ? 'step' : undefined}
-                  className={`block h-2 rounded-full [@media(pointer:coarse)]:h-3 ${
-                    step.status === 'completed'
-                      ? 'bg-indigo-500 dark:bg-indigo-400'
-                      : 'bg-surface-elevated'
-                  } ${step.current ? 'ring-2 ring-ac-text ring-offset-1 ring-offset-surface' : ''}`}
-                />
-              </li>
-            ))}
-          </ol>
+          <Link
+            href={`/courses/course?id=${course.id}`}
+            aria-label={t.t('cls.lesson.trackLabel')}
+            className="flex min-w-0 items-center rounded-md [@media(pointer:coarse)]:min-h-11"
+          >
+            {/* The dots are decoration: where the learner is in the course, at a glance. The
+                target is this one link to the course's lesson list. Per-dot links were 8px tall,
+                and widening them would have overlapped their neighbours' taps. */}
+            <ol aria-hidden className="flex w-full gap-1">
+              {data.track.map((step) => (
+                <li key={step.id} className="min-w-0 flex-1">
+                  <span
+                    className={`block h-2 rounded-full [@media(pointer:coarse)]:h-3 ${
+                      step.status === 'completed'
+                        ? 'bg-indigo-500 dark:bg-indigo-400'
+                        : 'bg-surface-elevated'
+                    } ${step.current ? 'ring-2 ring-ac-text ring-offset-1 ring-offset-surface' : ''}`}
+                  />
+                </li>
+              ))}
+            </ol>
+          </Link>
         )}
       </div>
 
@@ -307,6 +312,11 @@ function Lesson() {
           final state server-side and animates client-side only when motionOK(). */}
       <MotionSurface id="courses.lesson.page">
         <header className="space-y-2">
+          {data.position.total > 0 && (
+            <p className="text-xs text-tertiary">
+              {t.t('cls.lesson.position', { n: data.position.index, total: data.position.total })}
+            </p>
+          )}
           <h1 dir="auto" className="text-2xl font-bold tracking-tight">
             {lesson.title}
           </h1>
@@ -564,7 +574,9 @@ function Lesson() {
               count: data.exam.questions,
               pass: Math.round(data.exam.passScore * 100),
             })}
-            {data.exam.minutes ? ` · ${t.t('cls.exam.aboutMinutes', { n: data.exam.minutes })}` : ''}
+            {data.exam.minutes
+              ? ` · ${t.t('cls.exam.aboutMinutes', { n: data.exam.minutes })}`
+              : ''}
           </p>
           <p className="text-sm">
             {data.courseProgress.total > 0 &&
@@ -594,12 +606,6 @@ function Lesson() {
       <LessonDiscussion courseId={course.id} lessonId={lesson.id} locale={locale} />
     </div>
   )
-}
-
-const STATUS_KEY: Record<string, string> = {
-  completed: 'cls.course.status.completed',
-  in_progress: 'cls.course.status.in_progress',
-  not_started: 'cls.course.status.not_started',
 }
 
 const LESSON_TYPE_KEY: Record<string, string> = {

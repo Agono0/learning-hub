@@ -1,7 +1,7 @@
 /** Spec 04 PGS-004: the page Trash view (Modern Standard Arabic). */
 export const ar: Record<string, string> = {
   'ptrash.title': 'سلة المحذوفات',
-  'ptrash.subtitle': 'تبقى الصفحات المحذوفة هنا 30 يومًا ثم تُزال نهائيًا.',
+  'ptrash.subtitle': 'تبقى الصفحات المحذوفة هنا {days} يومًا ثم تُزال نهائيًا.',
   'ptrash.search.label': 'ابحث في سلة المحذوفات',
   'ptrash.search.placeholder': 'عنوان الصفحة',
   'ptrash.empty.title': 'سلة المحذوفات فارغة',
@@ -18,6 +18,7 @@ export const ar: Record<string, string> = {
   'ptrash.restore.topLevel': 'تم الاسترجاع في المستوى الأعلى لأن الصفحة الأم لم تعد موجودة.',
   'ptrash.restore.failed': 'تعذّر استرجاع هذه الصفحة.',
   'ptrash.delete': 'حذف نهائي',
+  'ptrash.cancel': 'إلغاء',
   'ptrash.delete.confirm': 'هل تريد حذف "{title}" وكل ما تحتها نهائيًا؟ لا يمكن التراجع عن ذلك.',
   'ptrash.delete.failed': 'تعذّر حذف هذه الصفحة.',
   'ptrash.emptyAll': 'إفراغ السلة',

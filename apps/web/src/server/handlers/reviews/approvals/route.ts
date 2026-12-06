@@ -24,7 +24,7 @@ const querySchema = z
 export const GET = withRoute(async (req: Request) => {
   // A member may read the state; the seat is checked by pageScope and the page below.
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
   requirePageAccess(principal, workspaceId, query.pageId, 'content.read', 'read')
   const page = await pageAction(() => scopedPage(query.pageId, workspaceId))
@@ -51,7 +51,7 @@ const decideSchema = z
 export const POST = withRoute(async (req: Request) => {
   // A reviewer may be a member, not only the owner: their seat and their access to the page decide.
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const input = await readJson(req, decideSchema)
   requirePageAccess(principal, workspaceId, input.pageId, 'content.read', 'write')
   const page = await pageAction(() => scopedPage(input.pageId, workspaceId))

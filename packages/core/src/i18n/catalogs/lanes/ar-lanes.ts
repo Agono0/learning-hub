@@ -98,6 +98,7 @@ import { ar as ar_cap_i18n_core } from './cap-i18n-core.ar'
 import { ar as ar_cap_provenance } from './cap-provenance.ar'
 import { ar as ar_cap_settings } from './cap-settings.ar'
 import { ar as ar_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U.ar'
+import { ar as ar_courses_index } from './courses-index.ar'
 import { ar as ar_courses_learner } from './courses-learner.ar'
 import { ar as ar_curriculum_mock } from './curriculum-mock.ar'
 import { ar as ar_editor_mixed_S6_V } from './editor-mixed-S6-V.ar'
@@ -239,6 +240,7 @@ import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
 import { ar as ar_p2_page_building } from './p2-page-building.ar'
+import { ar as ar_p4_page_trash } from './p4-page-trash.ar'
 import { ar as ar_pln_page } from './pln-page.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
 import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
@@ -278,7 +280,6 @@ import { ar as ar_s6ad_library_copy } from './s6ad-library-copy.ar'
 import { ar as ar_s6aj_home_links } from './s6aj-home-links.ar'
 import { ar as ar_s6ak_operator_areas } from './s6ak-operator-areas.ar'
 import { ar as ar_s6al_pause_notes } from './s6al-pause-notes.ar'
-import { ar as ar_p4_page_trash } from './p4-page-trash.ar'
 import { ar as ar_s6am_surgery_prefs } from './s6am-surgery-prefs.ar'
 import { ar as ar_s6an_placement } from './s6an-placement.ar'
 import { ar as ar_s6b_search_library } from './s6b-search-library.ar'
@@ -288,16 +289,21 @@ import { ar as ar_s6f_operator_console } from './s6f-operator-console.ar'
 import { ar as ar_s6j_product_areas } from './s6j-product-areas.ar'
 import { ar as ar_s6l_billing_snapshot } from './s6l-billing-snapshot.ar'
 import { ar as ar_s6m_inbox } from './s6m-inbox.ar'
+import { ar as ar_sync_queue } from './sync-queue.ar'
+import { ar as ar_share_recipient_pages_S52 } from './share-recipient-pages-S52.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t2_plan_sharing } from './t2-plan-sharing.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
 import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
+import { ar as ar_tasks_panels } from './tasks-panels.ar'
+import { ar as ar_tasks_plan_tomorrow } from './tasks-plan-tomorrow.ar'
 import { ar as ar_tch_teaching } from './tch-teaching.ar'
 import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
-import { ar as ar_ui_exercises } from './ui-exercises.ar'
 import { ar as ar_u1_duration_units } from './u1-duration-units.ar'
+import { ar as ar_ui_exercises } from './ui-exercises.ar'
+import { ar as ar_vault_archive_S27 } from './vault-archive-S27.ar'
 import { ar as ar_vault_items } from './vault-items.ar'
 import { ar as ar_vlt_epoch } from './vlt-epoch.ar'
 import { ar as ar_w2_diagnostics_space } from './w2-diagnostics-space.ar'
@@ -400,6 +406,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_cap_provenance,
   ar_cap_settings,
   ar_cognitive_prefs_S6_U,
+  ar_courses_index,
   ar_courses_learner,
   ar_curriculum_mock,
   ar_editor_mixed_S6_V,
@@ -541,6 +548,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_online_hub,
   ar_p1_designer_panels,
   ar_p2_page_building,
+  ar_p4_page_trash,
   ar_pln_page,
   ar_pln_workload,
   ar_pro_guest_reader,
@@ -580,7 +588,6 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_s6aj_home_links,
   ar_s6ak_operator_areas,
   ar_s6al_pause_notes,
-  ar_p4_page_trash,
   ar_s6am_surgery_prefs,
   ar_s6an_placement,
   ar_s6b_search_library,
@@ -590,16 +597,21 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_s6j_product_areas,
   ar_s6l_billing_snapshot,
   ar_s6m_inbox,
+  ar_sync_queue,
+  ar_share_recipient_pages_S52,
   ar_t1_study_sync,
   ar_t2_plan_sharing,
   ar_t4_reachability,
   ar_t5_platform_edges,
   ar_t7_ambient_resurface,
+  ar_tasks_panels,
+  ar_tasks_plan_tomorrow,
   ar_tch_teaching,
   ar_transport_panel,
   ar_tutor_page,
-  ar_ui_exercises,
   ar_u1_duration_units,
+  ar_ui_exercises,
+  ar_vault_archive_S27,
   ar_vault_items,
   ar_vlt_epoch,
   ar_w2_diagnostics_space,

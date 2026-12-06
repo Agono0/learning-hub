@@ -29,7 +29,7 @@ function excerptLimit(req: Request): number {
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const id = await routeId(ctx)
   const max = excerptLimit(req)
   return pageAction(() => {

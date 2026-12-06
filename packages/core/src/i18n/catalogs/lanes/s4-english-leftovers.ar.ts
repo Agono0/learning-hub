@@ -396,6 +396,8 @@ export const ar: Record<string, string> = {
   's4.el.backup.export.empty.link': 'المجموعات والبطاقات',
   's4.el.backup.export.empty.post': '.',
   's4.el.backup.restore.title': 'دمج ذكي أو استعادة نسخة كامل قاعدة البيانات',
+  's4.el.backup.link.safety': 'فتح نسخ الأمان الاحتياطية',
+  's4.el.backup.link.legacy': 'فحص ملف نسخة احتياطية أقدم',
   's4.el.backup.restore.body.pre': 'اختر أي نسخة احتياطية ',
   's4.el.backup.restore.body.mid':
     ' (صريحة أو مشفرة طرف-لطرف). الدمج الذكي يوحّد مراجعاتك دون اتصال ونقاط XP وملاحظاتك ومجموعاتك دون مسح التقدم المحلي؛ أما «استبدال الكل» فيجري استعادة إتلافية نظيفة.',
@@ -504,7 +506,8 @@ export const ar: Record<string, string> = {
     'نعرض ما جرى تحميله سابقًا. أعد الاتصال ثم أعد المحاولة، فلم يضِع شيء.',
   's4.el.failure.recovery.server':
     'انتظر قليلًا ثم أعد المحاولة. إن استمر الفشل فأعد المحاولة بعد بضع دقائق.',
-  's4.el.failure.recovery.not_found': 'ارجع وحدّث القائمة، فقد يكون الرابط قديمًا.',
+  's4.el.failure.recovery.not_found': 'أعد المحاولة بعد لحظة.',
+  's4.failure.remedy.motivation': 'لم يتغيّر شيء في هذه الصفحة، ولم يُرسل ما كتبته.',
   's4.el.failure.recovery.validation': 'راجع الحقول المحدَّدة ثم أعد المحاولة.',
   's4.el.failure.recovery.unauthorized': 'سجّل الدخول من جديد ثم تابع من حيث توقفت.',
   's4.el.failure.recovery.timeout': 'أعد المحاولة، فالمحاولة الثانية عادةً أسرع من الأولى.',
