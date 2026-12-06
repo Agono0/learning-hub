@@ -141,7 +141,7 @@ registerLaneCatalogs({
     "s4m.categorization.phase.study": "{phase} · Study",
     "s4m.categorization.planner.help": "Trials where the prototype and exemplar models disagree are the only ones that can discriminate which representation you use (Medin & Schaffer 1978 designed the 5-4 structure exactly for this). Classify these first.",
     "s4m.categorization.rate.count": "{count, plural, one {# rated} other {# rated}}",
-    "s4m.categorization.rate.help": "Rate how good an example of its category each item is: 1 = very good example, 7 = very poor example (Rosch 1975). Rate at least 3 items — the engine correlates your gradient with the norms and with family-resemblance predictions.",
+    "s4m.categorization.rate.help": "Rate how good an example of its category each item is: 1 = very good example, 7 = very poor example (Rosch 1975). Rate at least {min, plural, one {# item} other {# items}} — the engine correlates your gradient with the norms and with family-resemblance predictions.",
     "s4m.categorization.rateAria": "Rate {label}",
     "s4m.categorization.rating.1": "very good",
     "s4m.categorization.rating.2": "good",

@@ -1098,7 +1098,7 @@ export const en: Record<string, string> = {
   's4m.categorization.rate.title': 'Typicality Ratings (Rosch 1975 scale)',
   's4m.categorization.rate.count': '{count, plural, one {# rated} other {# rated}}',
   's4m.categorization.rate.help':
-    'Rate how good an example of its category each item is: 1 = very good example, 7 = very poor example (Rosch 1975). Rate at least 3 items — the engine correlates your gradient with the norms and with family-resemblance predictions.',
+    'Rate how good an example of its category each item is: 1 = very good example, 7 = very poor example (Rosch 1975). Rate at least {min, plural, one {# item} other {# items}} — the engine correlates your gradient with the norms and with family-resemblance predictions.',
   's4m.categorization.neverStudied': ' · never studied',
   's4m.categorization.rateAria': 'Rate {label}',
   's4m.categorization.rating.1': 'very good',

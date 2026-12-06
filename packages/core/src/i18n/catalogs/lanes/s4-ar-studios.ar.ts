@@ -1094,7 +1094,7 @@ export const ar: Record<string, string> = {
   's4m.categorization.rate.count':
     '{count, plural, zero {لا تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}}',
   's4m.categorization.rate.help':
-    'قيّم مدى جودة كل عنصر كمثال لفئته: 1 = مثال جيد جدًا، 7 = مثال ضعيف جدًا (روش 1975). قيّم 3 عناصر على الأقل، فيربط المحرّك تدرّجك بالمعايير وبتنبؤات التشابه الأسري.',
+    'قيّم مدى جودة كل عنصر كمثال لفئته: 1 = مثال جيد جدًا، 7 = مثال ضعيف جدًا (روش 1975). قيّم {min, plural, zero {لا عناصر} one {عنصرًا واحدًا} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}} على الأقل، فيربط المحرّك تدرّجك بالمعايير وبتنبؤات التشابه الأسري.',
   's4m.categorization.neverStudied': ' · لم يُدرَس من قبل',
   's4m.categorization.rateAria': 'قيّم {label}',
   's4m.categorization.rating.1': 'جيد جدًا',
