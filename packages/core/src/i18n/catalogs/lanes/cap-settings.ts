@@ -14,10 +14,18 @@ export const en: Record<string, string> = {
 
   // Row labels, one per row the section renders.
   'capture.settings.row.destinations.label': 'Destinations',
+  'capture.settings.row.storage.label': 'Storage',
   'capture.settings.row.diagnostics.label': 'Diagnostics',
+  'capture.settings.row.notifications.label': 'Notifications for capture',
+  'capture.settings.row.extension.label': 'The browser extension',
   'capture.settings.row.transfer.label': 'Capture settings file',
   'capture.settings.row.audio.label': 'Voice and audio',
   'capture.settings.row.defaults.label': 'Defaults per surface',
+  'capture.settings.row.scan-language.label': 'Scanning languages',
+  'capture.settings.row.scan-handwriting.label': 'Handwriting',
+  'capture.settings.row.scan-keep-image.label': 'Keep the scanned image',
+  'capture.settings.row.scan-pack-ar.label': 'Arabic language pack',
+  'capture.settings.row.scan-pack-en.label': 'English language pack',
 
   // Row values.
   'capture.settings.value.destinations': '{remembered} remembered, {pinned} pinned',
