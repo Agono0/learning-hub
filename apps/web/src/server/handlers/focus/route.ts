@@ -8,7 +8,7 @@ import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/focus — recent sessions (newest first) + the currently running one. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const rows = db
     .select()
     .from(focusSessions)
@@ -33,7 +33,7 @@ const startSessionSchema = z.object({
 
 /** POST /api/focus { plannedMinutes, type?, task? } — start a session. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, startSessionSchema)
   const task = body.task?.trim() || null
 
