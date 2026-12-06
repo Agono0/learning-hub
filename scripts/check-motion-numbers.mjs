@@ -5,8 +5,12 @@
  * slow|story`), never from a number typed at the call site. Two rules:
  *
  *   1. `duration-<digits>` and `duration-[<n>ms|s]` utilities fail. Use `duration-(--duration-base)`.
- *   2. An `infinite` animation fails unless it is one of the three named loops: breathe, glow-pulse,
- *      shimmer.
+ *   2. An `infinite` animation fails unless it is one of the named loops in ALLOWED_LOOPS: breathe,
+ *      glow-pulse, shimmer, and the three glass-field drift loops the ambient layer runs.
+ *
+ * Vendored library files (`apps/web/src/components/reactbits/**`) are not scanned: they are byte
+ * identical to upstream and are never edited, so a source rule on them can only be satisfied by
+ * breaking them. Their motion conformance is the app's gate at mount, not this scan.
  *
  * Existing offenders live in EXEMPTIONS below, one row per file and rule with the exact count. The
  * rows are a ratchet, not a licence: a file with MORE hits than its row fails (new debt), and a row
@@ -25,7 +29,25 @@ import { sourceFileFilter } from './lib/source-files.mjs'
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const EXTS = /\.(tsx|ts|css)$/
 const SKIP = new Set(['node_modules', '.next', 'out', 'tests', 'dist'])
-const ALLOWED_LOOPS = new Set(['breathe', 'glow-pulse', 'shimmer'])
+const ALLOWED_LOOPS = new Set([
+  'breathe',
+  'glow-pulse',
+  'shimmer',
+  // The ambient glass field (apps/web/app/globals.css, `.glass-field__wash--1..3`): three
+  // deliberately slow drifts (46s, 61s, 74s) on one layer mounted behind all content. They are the
+  // living background the design asks for by name, they carry no text, and `GlassField` gates them
+  // on `useStillness()` so they never run under reduced motion, e-ink or the in-app switch. This is
+  // a named allowance with a reason, not a stray loop.
+  'glass-field-drift-1',
+  'glass-field-drift-2',
+  'glass-field-drift-3',
+])
+
+/**
+ * Files that are never scanned: vendored library source, copied byte for byte. A style rule cannot
+ * be applied to them without editing them, and editing them is what the vendoring rule forbids.
+ */
+const VENDORED = [/^apps\/web\/src\/components\/reactbits\//]
 
 export const RULES = {
   'duration-number': (text) =>
@@ -129,8 +151,9 @@ export function scan(dirs = [join(root, 'apps', 'web'), join(root, 'packages')])
       const p = join(d, e.name)
       if (e.isDirectory()) walk(p)
       else if (EXTS.test(e.name) && include(p)) {
-        const counts = countText(readFileSync(p, 'utf8'))
         const rel = relative(root, p).split('\\').join('/')
+        if (VENDORED.some((re) => re.test(rel))) continue
+        const counts = countText(readFileSync(p, 'utf8'))
         for (const [rule, n] of Object.entries(counts)) out[`${rel}|${rule}`] = n
       }
     }

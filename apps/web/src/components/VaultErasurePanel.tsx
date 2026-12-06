@@ -14,7 +14,8 @@ import { MotionSurface } from '@/motion'
 import { vaultNameOrNull } from '@learning-hub/core/private-vault/vault-name'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l19-vault-shred'
+import '@/ui/lane-catalogs/subsets/src-components--l5v-vault-erase'
 
 interface ShredEntry {
   id: number

@@ -66,6 +66,8 @@ registerLaneCatalogs({
     "taskspanels.detail-type-url": "URL",
     "taskspanels.detail-value": "Value",
     "taskspanels.detail-value-ph": "https://… or a file path",
+    "taskspanels.evaluation.energy": "Energy today",
+    "taskspanels.evaluation.impact": "Impact today",
     "taskspanels.group-due": "Due day",
     "taskspanels.group-none": "No grouping",
     "taskspanels.group-priority": "Priority",

@@ -33,7 +33,8 @@ import { useLocalJson } from '@/lib/local-json'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, Panel } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l6x-excerpts'
+import '@/ui/lane-catalogs/subsets/src-components--t7-ambient-resurface'
 import { readerTodayKey } from '@/lib/reader-day'
 
 const STALE_KEY = {

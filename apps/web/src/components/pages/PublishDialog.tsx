@@ -418,7 +418,9 @@ export function PublishDialog({
                 </label>
 
                 <p className="text-sm opacity-80">
-                  {t('publish.privateCount', { count: page?.privateBlockCount ?? 0 })}
+                  {(page?.privateBlockCount ?? 0) === 0
+                    ? t('publish.privateCountNone')
+                    : t('publish.privateCount', { count: page?.privateBlockCount ?? 0 })}
                 </p>
                 <ul className="list-disc space-y-1 ps-5 text-sm opacity-80">
                   {[...(payload?.rules.visible ?? []), ...(payload?.rules.never ?? [])].map(

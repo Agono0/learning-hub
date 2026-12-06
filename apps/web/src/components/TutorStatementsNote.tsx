@@ -10,7 +10,7 @@ import { Panel } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9c-tutor-counter'
 
 export const STATEMENT_KEYS = [
   'l9.statement.selfDeclared',

@@ -5,6 +5,8 @@
  * (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  'c4.scene.selectedLandmark': 'Selected landmark',
+  'c4.scene.landmarks': 'Study landmarks',
   'c4.scene.title': 'Focus scene',
   'c4.scene.subtitle':
     'The clock, the dimming and the time of day, as they appear while a session runs.',

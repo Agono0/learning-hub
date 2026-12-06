@@ -58,7 +58,7 @@ export function DayBlockList({
    */
   onDelete?: (block: DayBlock) => void
   /** The block whose delete is in flight, so its own button is the one that reads as busy. */
-  deletingId?: number | null
+  deletingId?: string | null
 }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
