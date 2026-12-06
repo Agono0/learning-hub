@@ -7,9 +7,17 @@
  * produce a single pack. This drives the real handler with a real workspace, deck and cards rather
  * than a pool made to fit the presets, because a pool made to fit the presets is what hid the bug.
  */
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { EXAM_PROFILE_PRESETS } from '@learning-hub/core/exam-profiles'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
+
+// A file of its own, like the other route suites. Sharing one database file between runs meant the
+// workspace this suite creates each time counted against the five-per-24-hours creation limit, so
+// after five runs the whole file failed in beforeAll with a ValidationError and every test skipped.
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-exam-packs-')), 'db.sqlite')
 
 let owner: TestOwner
 let workspaceId: string

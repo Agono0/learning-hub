@@ -15,6 +15,7 @@ import { formatDate, formatTime } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton, TextField } from '@/ui'
+import { ConfirmDialog } from '@/ui/ConfirmDialog'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './pages-lane-catalogs'
 
@@ -38,6 +39,10 @@ export function PageTrash() {
   const [search, setSearch] = useState('')
   const [notice, setNotice] = useState<Notice | null>(null)
   const [emptying, setEmptying] = useState(false)
+  // The row waiting on the app's own confirmation surface. `window.confirm` blocks the thread,
+  // cannot be styled or translated with the app's copy, and is the one thing the design gate
+  // refuses; ConfirmDialog is the surface ui-design-signature §3.4 names for this.
+  const [pendingDelete, setPendingDelete] = useState<PageTrashEntry | null>(null)
   const [typed, setTyped] = useState('')
   useEffect(() => setWorkspaceId(activeWorkspace()), [])
 
@@ -92,13 +97,7 @@ export function PageTrash() {
       }),
   })
 
-  const confirmDelete = (e: PageTrashEntry) => {
-    if (
-      typeof window === 'undefined' ||
-      window.confirm(t('ptrash.delete.confirm', { title: e.title }))
-    )
-      remove.mutate(e)
-  }
+  const confirmDelete = (e: PageTrashEntry) => setPendingDelete(e)
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -231,6 +230,20 @@ export function PageTrash() {
           </>
         )}
       </Panel>
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title={t('ptrash.delete.confirm', { title: pendingDelete?.title ?? '' })}
+        confirmLabel={t('ptrash.delete')}
+        cancelLabel={t('destructive.confirm.cancel')}
+        destructive
+        pending={remove.isPending}
+        onConfirm={() => {
+          const row = pendingDelete
+          setPendingDelete(null)
+          if (row) remove.mutate(row)
+        }}
+        onCancel={() => setPendingDelete(null)}
+      />
     </div>
   )
 }

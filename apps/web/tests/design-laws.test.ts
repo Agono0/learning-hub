@@ -316,6 +316,25 @@ function arbitraryPropertyDefinitions(sources: Map<string, string>): Set<string>
   return defined
 }
 
+/**
+ * Custom properties `next/font` declares. A `next/font` loader takes `variable: '--font-x'` and the
+ * generated class puts that property on the element it is applied to, so a component may read it
+ * with `var(--font-x)` while no stylesheet in this repo contains the name. A scan of CSS files alone
+ * reports every such use as a hole; the second occurrence is what proved this was a blind spot and
+ * not a one-off (#3997's family). Read the declarations, not a list of names: a new face is covered
+ * the moment it is declared.
+ */
+function nextFontVariableDefinitions(): Set<string> {
+  const defined = new Set<string>()
+  for (const file of walk(join(WEB, 'app'))) {
+    if (!/\.tsx?$/.test(file)) continue
+    for (const m of stripComments(readFileSync(file, 'utf8')).matchAll(/variable:\s*['"](--[a-zA-Z0-9-]+)['"]/g)) {
+      defined.add(m[1]!)
+    }
+  }
+  return defined
+}
+
 /** Every `var(--x)` a component uses that no CSS file defines, with one site for each. */
 function undefinedTokenUses(sources: Map<string, string>, defined: Set<string>): string[] {
   const sites = new Map<string, string>()
@@ -339,6 +358,7 @@ describe('design laws: custom properties resolve', () => {
     const defined = new Set([
       ...definedCustomProperties(),
       ...arbitraryPropertyDefinitions(sourceOf),
+      ...nextFontVariableDefinitions(),
     ])
     const missing = undefinedTokenUses(sourceOf, defined)
     expect(missing, `var() names nothing defines:\n${missing.join('\n')}`).toEqual([])

@@ -14,6 +14,7 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const COMPONENT_PAGES_LANES = [
+  'a16-destructive',
   'a3-pages-workspace',
   'a4-external-links',
   'a4-heading-anchors',
