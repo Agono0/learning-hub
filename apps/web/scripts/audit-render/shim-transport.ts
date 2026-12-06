@@ -12,6 +12,48 @@ const FIXTURES: Record<string, unknown> = {
     ],
   },
   '/api/active-workspace': { workspaceId: 'ws-1' },
+  // The physiology page reads the log, its insights and the bedtime hour in one response; an empty
+  // object crashes it on `history.find`, which photographs as a blank page.
+  '/api/physio': {
+    history: [
+      {
+        id: 1,
+        date: '2026-12-05',
+        sleepHours: 6.5,
+        sleepQuality: 3,
+        exerciseMinutes: 25,
+        exerciseHoursAfterLearning: 3,
+        caffeineCutoffHour: 14,
+        arousal: 3,
+        notes: 'Late coffee, early start.',
+      },
+      {
+        id: 2,
+        date: '2026-12-04',
+        sleepHours: 7.5,
+        sleepQuality: 4,
+        exerciseMinutes: null,
+        exerciseHoursAfterLearning: null,
+        caffeineCutoffHour: 12,
+        arousal: 4,
+        notes: null,
+      },
+    ],
+    insights: {
+      sleep: {
+        shortSleepMean: 6.2,
+        restMean: 7.6,
+        deltaPct: -18,
+        nShort: 4,
+        nRest: 5,
+        insight: 'Short nights run 18% below rested ones.',
+      },
+      exercise: { hoursAfterLearning: 3, nudge: 'Move earlier when the evening is heavy.' },
+      caffeine: { cutoffHour: 14 },
+      arousal: { value: 3, zone: 'steady', advice: 'Steady enough to start.' },
+    },
+    bedtimeHour: 22,
+  },
   '/api/vault/metadata-policy': {
     learnable: [
       { field: 'vault_items.created_at', key: 'metadata.learn.createdAt' },

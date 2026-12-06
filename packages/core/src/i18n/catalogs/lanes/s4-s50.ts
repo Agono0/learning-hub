@@ -19,6 +19,12 @@ export const en: Record<string, string> = {
   's4.failure.what.commitments': 'your commitment contracts',
   's4.failure.what.season': 'your season progress',
   's4.failure.what.physio': 'your physiology log',
+  'physiology.page.title': 'Physiology & Autonomic Resonance',
+  'physiology.page.subtitle':
+    'Paced breathing at 0.1 Hz, sleep, and the physiology you log yourself.',
+  'physiology.tab.circadian': 'Circadian & Cognitive Peaks',
+  'physiology.tab.coherence': 'Coherence & Pacer Studio',
+  'physiology.tab.log': 'Daily Log & Correlations',
   's4.failure.what.telemetry': 'your review-log telemetry',
   's4.failure.what.commentInbox': 'your comment inbox',
   's4.failure.what.orphans': 'the orphaned comments',
