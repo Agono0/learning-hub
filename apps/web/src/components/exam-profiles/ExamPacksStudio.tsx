@@ -23,17 +23,8 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { formatMoment } from '@/lib/app-locale'
 import { reportWriteFailure } from '@/lib/write-failure'
-import {
-  Button,
-  Callout,
-  EmptyState,
-  IconButton,
-  LoadFailure,
-  PageHeader,
-  Panel,
-  Sheet,
-  Skeleton,
-} from '@/ui'
+import { Button, Callout, EmptyState, IconButton, PageHeader, Panel, Sheet, Skeleton } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './exam-profiles-lane-catalogs'
 
@@ -120,7 +111,7 @@ export function ExamPacksStudio() {
       {packsQ.isError ? (
         <LoadFailure
           error={packsQ.error}
-          what="your exam packs"
+          what="failure.what.examPacks"
           onRetry={() => void packsQ.refetch()}
         />
       ) : packs.length === 0 ? (

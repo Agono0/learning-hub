@@ -14,13 +14,9 @@
  * the note above the list says so.
  */
 import { useCallback, useEffect, useState } from 'react'
-import type {
-  DiscoveredPeer,
-  DiscoveryController,
-  DiscoveryState,
-  LanSessionHost,
-  StartedSession,
-} from '@learning-hub/core'
+import { type DiscoveredPeer } from '@learning-hub/core/discovery/peers'
+import { type DiscoveryController, type DiscoveryState } from '@learning-hub/core/discovery/controller'
+import { type LanSessionHost, type StartedSession } from '@learning-hub/core/local-sync/lan-session-host'
 import { Radar } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, Toggle } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
@@ -103,6 +99,8 @@ export function DiscoveryPanel({
   // The shell owns the socket; when it is there, this panel is its surface. Off the desktop build
   // there is no bridge, and the notice below is the whole truth about that.
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void bridgeAttempt
     if (discovery) return
     setBridgeError(null)
     let opened: NativeDiscovery | null = null

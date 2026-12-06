@@ -11,7 +11,8 @@ import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { FocusSession, defaultSessionDraft, dayKey } from '@learning-hub/core'
+import { FocusSession, defaultSessionDraft } from '@learning-hub/core/focus/session'
+import { dayKey } from '@learning-hub/core/streaks'
 
 const net = vi.hoisted(() => ({ apiGet: vi.fn(), apiSend: vi.fn() }))
 

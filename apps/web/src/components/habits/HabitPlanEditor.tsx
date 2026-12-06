@@ -12,12 +12,9 @@
  */
 import { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import {
-  HABIT_ANCHORS,
-  type HabitSchedule,
-  type HabitTarget,
-  type WeekStart,
-} from '@learning-hub/core'
+import { HABIT_ANCHORS } from '@learning-hub/core/habits/stack'
+import { type HabitSchedule, type HabitTarget } from '@learning-hub/core/habits/schedule'
+import { type WeekStart } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../shared-lane-catalogs'
@@ -104,7 +101,7 @@ export function HabitPlanEditor({
       setMessage(t('habits.plan.saved'))
       void qc.invalidateQueries({ queryKey: ['habit-insights', habitId] })
     },
-    onError: (e) => setMessage(writeFailureText(e, 'that change')),
+    onError: (e) => setMessage(writeFailureText(e, 'failure.what.change')),
   })
 
   const set = (patch: Partial<PlanDto>) => setPlan((p) => ({ ...p, ...patch }))

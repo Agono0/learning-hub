@@ -68,14 +68,6 @@ function Answer({
   t: (key: string, vars?: Record<string, string | number>) => string
   locale: string
 }) {
-  if (answer.state === 'not_valid') {
-    return (
-      <Panel className="space-y-2 p-5" data-testid="exam-verify-not-valid">
-        <p className="text-sm font-semibold">{t('exam.verify.notValid')}</p>
-        <p className="text-xs text-tertiary">{t('exam.verify.limits')}</p>
-      </Panel>
-    )
-  }
   if (answer.state === 'revoked') {
     const date = new Intl.DateTimeFormat(locale === 'ar' ? 'ar' : 'en', {
       dateStyle: 'medium',
@@ -93,7 +85,17 @@ function Answer({
       </Panel>
     )
   }
-  const a = answer.attestation
+  // Only an explicit `valid` answer with an attestation shows the valid panel. Anything else,
+  // including an unknown state or a missing attestation, shows the same short not-valid copy.
+  const a = answer.state === 'valid' ? answer.attestation : null
+  if (answer.state !== 'valid' || !a) {
+    return (
+      <Panel className="space-y-2 p-5" data-testid="exam-verify-not-valid">
+        <p className="text-sm font-semibold">{t('exam.verify.notValid')}</p>
+        <p className="text-xs text-tertiary">{t('exam.verify.limits')}</p>
+      </Panel>
+    )
+  }
   const date = new Intl.DateTimeFormat(locale === 'ar' ? 'ar' : 'en', {
     dateStyle: 'medium',
   }).format(new Date(a.issuedAtMs))

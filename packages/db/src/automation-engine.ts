@@ -506,6 +506,9 @@ export async function retryDueRuns(
   const now = o.now ?? Date.now()
   let n = 0
   for (const run of repo.dueRetries(now, db)) {
+    // Claim the run before executing it: a sweep that overlaps this one (or a restart after a
+    // crash) reads the same row as due, and the claim is what decides which caller runs it.
+    if (!repo.claimDueRun(run.id, now, db)) continue
     const row = repo.getRule(run.ruleId, db)
     if (!row || !row.enabled || row.pausedReason) {
       // The rule was turned off or paused in the meantime: drop the retry (stale-drop).

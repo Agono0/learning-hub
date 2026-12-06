@@ -8,15 +8,10 @@
  * and mirrored layout in Arabic (logical spacing only, no left/right classes).
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import {
-  ACCESS_LOG_KEY,
-  WATERMARK_OPACITY,
-  captureLimitKeys,
-  watermarkText,
-  SecretClipboard,
-  appendAccessRow,
-  type AccessRow,
-} from '@learning-hub/core'
+import { ACCESS_LOG_KEY, SecretClipboard } from '@learning-hub/core/private-vault/clipboard'
+import { WATERMARK_OPACITY, watermarkText } from '@learning-hub/core/private-vault/watermark'
+import { captureLimitKeys } from '@learning-hub/core/private-vault/capture-note'
+import { appendAccessRow, type AccessRow } from '@learning-hub/core/private-vault/access-log'
 import { Copy, KeyRound, Lock, LockOpen, Plus, Settings2, ShieldAlert, Trash2 } from 'lucide-react'
 import { VaultShredDialog } from './VaultShredDialog'
 import {

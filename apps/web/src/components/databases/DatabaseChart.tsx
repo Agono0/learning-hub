@@ -54,6 +54,8 @@ export function DatabaseChart({
     (settings.chartType === 'number' || !!settings.groupPropertyId) &&
     (settings.aggregation === 'count' || !!property)
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void revision
     setResult(null)
     setError('')
     if (!setup) return
