@@ -19,6 +19,7 @@ import type { Translator } from '@learning-hub/core/i18n/index'
 import type { MemberListEntry } from '@learning-hub/core/workspace'
 import { PageHeader, Button, Callout, SelectField, Skeleton, Tabs, EmptyState } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useViewerPowers } from '@/lib/console-workspace'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { ADMIN_TABS, type AdminTabKey, memberName } from '@/lib/workspace-admin-controller'
 import { MembersPanel } from './MembersPanel'
@@ -61,6 +62,10 @@ export function WorkspaceAdminConsole() {
   const [workspaces, setWorkspaces] = useState<WorkspaceRow[] | null>(null)
   const [workspacesFailed, setWorkspacesFailed] = useState(false)
   const [workspaceId, setWorkspaceId] = useState('')
+  // The member list is `members.read` on this workspace; a seat without it is not shown a list its
+  // own route would refuse. Same table, same answer as the nav entry for /workspace-members.
+  const held = useViewerPowers(workspaceId || null)
+  const canReadMembers = held === null ? null : held.includes('members.read')
   const [renaming, setRenaming] = useState(false)
   const [identityNotice, setIdentityNotice] = useState<string | null>(null)
   const [identityFailed, setIdentityFailed] = useState(false)
@@ -85,7 +90,7 @@ export function WorkspaceAdminConsole() {
   }, [])
 
   const loadMembers = useCallback(async () => {
-    if (!workspaceId) return
+    if (!workspaceId || canReadMembers !== true) return
     setMembersFailed(false)
     try {
       const body = await apiGet<MembersResponse>('/api/admin/members', {
@@ -99,7 +104,7 @@ export function WorkspaceAdminConsole() {
       setMembers([])
       setSelfMemberId(null)
     }
-  }, [workspaceId])
+  }, [workspaceId, canReadMembers])
 
   useEffect(() => {
     setMembers(null)
@@ -252,7 +257,9 @@ export function WorkspaceAdminConsole() {
       {/* DOR-001 rule 3: the mark in plain words with the date, never a scare banner. */}
       {members === null ? null : <ActivityNote members={members} />}
 
-      <Tabs items={tabs} value={tab} onChange={setTab} label={t('l7.admin.page.tabs')} />
+      {canReadMembers === false ? null : (
+        <Tabs items={tabs} value={tab} onChange={setTab} label={t('l7.admin.page.tabs')} />
+      )}
 
       {shared === null ? (
         <Skeleton className="h-64 w-full" />
