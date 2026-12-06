@@ -1,0 +1,185 @@
+'use client'
+
+/**
+ * Inactive-rendering of a tabs block in the live preview (BLK-062.1, BLK-062.2, BLK-270).
+ *
+ * ARIA tabs pattern: a tablist of buttons with roving focus, arrow keys, Home and End (the arrows
+ * swap in right to left), and one visible panel. The active tab is view state held here, never
+ * written into the document. Editing (when the page is not read only): rename a tab inline, where
+ * an empty label is refused and the tab bar shakes rather than deleting anything; add a tab up to
+ * eight; remove a tab after a confirm that names it, its content moving to the previous tab.
+ */
+import React, { useId, useRef, useState } from 'react'
+import {
+  TABS_MAX,
+  TABS_MIN,
+  activeIndex,
+  addTab,
+  labelAccepted,
+  nextTabIndex,
+  removeTab,
+  renameTab,
+  tabIds,
+} from '@learning-hub/core/blocks/tabs'
+import { useStoredSetting } from '@/lib/settings-store'
+import { Markdown } from '@/ui/Markdown'
+import type { BlockRenderProps } from '../contract'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../pages-lane-catalogs'
+
+export function TabsBlock({ dir, meta, source, readOnly, setSource }: BlockRenderProps) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
+  const [requested, setRequested] = useState<number | null>(null)
+  const [editing, setEditing] = useState<number | null>(null)
+  const [refused, setRefused] = useState(false)
+  const instanceId = useId()
+  const buttons = useRef<(HTMLButtonElement | null)[]>([])
+  if (meta.kind !== 'tabs') return null
+  const tabs = meta.tabs
+  const active = activeIndex(tabs.length, requested)
+  const blockId = `tabs-${instanceId.replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const select = (i: number) => {
+    setRequested(i)
+    buttons.current[i]?.focus()
+  }
+  const commitLabel = (i: number, value: string) => {
+    if (!labelAccepted(value)) {
+      setRefused(true)
+      return
+    }
+    setRefused(false)
+    setEditing(null)
+    setSource?.(renameTab(source, i, value))
+  }
+  return (
+    <div dir={dir} onMouseDown={(e) => e.stopPropagation()}>
+      <div
+        role="tablist"
+        aria-label={t('editor.render.tabs.group', { count: tabs.length })}
+        data-refused={refused ? 'true' : undefined}
+        className="flex gap-1 overflow-x-auto border-b border-neutral-300 data-[refused=true]:animate-pulse dark:border-(--hub-border)"
+      >
+        {tabs.map((tab, i) => {
+          const ids = tabIds(blockId, i)
+          return editing === i ? (
+            <input
+              key={i}
+              autoFocus
+              defaultValue={tab.label}
+              aria-label={t('editor.render.tabs.labelField', { n: i + 1 })}
+              aria-invalid={refused}
+              maxLength={60}
+              className="min-w-0 rounded border border-neutral-300 px-2 py-1 text-sm"
+              onBlur={() => {
+                setEditing(null)
+                setRefused(false)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') commitLabel(i, e.currentTarget.value)
+                if (e.key === 'Escape') {
+                  setEditing(null)
+                  setRefused(false)
+                }
+              }}
+            />
+          ) : (
+            <button
+              key={i}
+              ref={(el) => {
+                buttons.current[i] = el
+              }}
+              type="button"
+              role="tab"
+              id={ids.tab}
+              aria-selected={i === active}
+              aria-controls={ids.panel}
+              tabIndex={i === active ? 0 : -1}
+              className={`shrink-0 border-b-2 px-3 py-1 text-sm ${
+                i === active
+                  ? 'border-indigo-500 font-semibold'
+                  : 'border-transparent text-secondary'
+              }`}
+              onClick={() => select(i)}
+              onDoubleClick={() => !readOnly && setEditing(i)}
+              onKeyDown={(e) => {
+                const next = nextTabIndex(tabs.length, i, e.key, dir)
+                if (next !== i || e.key === 'Home' || e.key === 'End') {
+                  e.preventDefault()
+                  select(next)
+                }
+                if (e.key === 'F2' && !readOnly) setEditing(i)
+              }}
+            >
+              {tab.label}
+            </button>
+          )
+        })}
+        {!readOnly && (
+          <>
+            <button
+              type="button"
+              aria-label={t('editor.render.tabs.rename', { label: tabs[active]?.label ?? '' })}
+              className="shrink-0 px-2 text-xs text-secondary"
+              onClick={() => setEditing(active)}
+            >
+              {t('editor.render.tabs.renameShort')}
+            </button>
+            <button
+              type="button"
+              disabled={tabs.length >= TABS_MAX}
+              aria-label={t('editor.render.tabs.add')}
+              className="shrink-0 px-2 text-sm disabled:opacity-40"
+              onClick={() => {
+                setSource?.(addTab(source))
+                setRequested(tabs.length)
+              }}
+            >
+              +
+            </button>
+            <button
+              type="button"
+              disabled={tabs.length <= TABS_MIN}
+              aria-label={t('editor.render.tabs.remove', { label: tabs[active]?.label ?? '' })}
+              className="shrink-0 px-2 text-sm disabled:opacity-40"
+              onClick={() => {
+                const label = tabs[active]?.label ?? ''
+                if (!window.confirm(t('editor.render.tabs.removeConfirm', { label }))) return
+                setSource?.(removeTab(source, active))
+                setRequested(Math.max(0, active - 1))
+              }}
+            >
+              −
+            </button>
+          </>
+        )}
+      </div>
+      {refused && (
+        <p role="alert" className="mt-1 text-xs text-red-600">
+          {t('editor.render.tabs.labelRequired')}
+        </p>
+      )}
+      {tabs.map((tab, i) => {
+        const ids = tabIds(blockId, i)
+        return (
+          <div
+            key={i}
+            role="tabpanel"
+            id={ids.panel}
+            aria-labelledby={ids.tab}
+            hidden={i !== active}
+            className="py-2 text-sm"
+          >
+            {tab.body.trim() === '' ? (
+              <p className="text-secondary">{t('editor.render.tabs.empty')}</p>
+            ) : (
+              <Markdown>{tab.body}</Markdown>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+export default TabsBlock

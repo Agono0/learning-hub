@@ -27,6 +27,12 @@ export * from './live-preview'
 export * from './document-history'
 export * from './checklist'
 export * from './links'
+export * from './columns'
+export * from './tabs'
+export * from './bookmark'
+export * from './date-line'
+export * from './media'
+export * from './table-edit'
 
 function buildDefaultRegistry(): BlockRegistry {
   const registry = createRegistry()
