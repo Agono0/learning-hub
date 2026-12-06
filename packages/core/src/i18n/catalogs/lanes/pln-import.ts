@@ -8,7 +8,7 @@ export const en: Record<string, string> = {
     'Pick a calendar file. You will see what would change before anything is written, and a file you import twice changes nothing the second time.',
   'pln.import.choose': 'Choose a calendar file',
   'pln.import.privacy':
-    'The file is sent to this app for a preview. Import these saves the accepted blocks to your plan. Titles are not logged.',
+    'The file is sent to this app’s server to be read and is not kept. Import these saves the accepted blocks to your plan.',
   'pln.import.preview': 'What this file would do, {from} to {to}',
   'pln.import.add': '{count, plural, one {# new block} other {# new blocks}}',
   'pln.import.update': '{count, plural, one {# block updated} other {# blocks updated}}',

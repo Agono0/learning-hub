@@ -61,7 +61,7 @@ describe('PlanImportCard', () => {
     expect(out).toContain('Import a calendar file into the plan')
     expect(out).toContain('Choose a calendar file')
     expect(out).toContain(
-      'The file is sent to this app for a preview. Import these saves the accepted blocks',
+      'The file is sent to this app’s server to be read and is not kept. Import these saves the accepted blocks',
     )
   })
 
