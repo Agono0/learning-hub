@@ -562,10 +562,25 @@ export interface VersionListEntry {
   sizeBand: 'tiny' | 'small' | 'medium' | 'large'
 }
 
+/**
+ * The size bands, in kilobytes, because that is what the badge tells the reader and the reader is
+ * told where the edge is. The bytes follow from this one source, and the comparison stays in bytes
+ * and stays inclusive, so lifting the numbers cannot move a band edge by a byte.
+ */
+export const SIZE_BAND_KB = { tiny: 4, small: 64, medium: 256 } as const
+
+const KIB = 1024
+
+export const SIZE_BAND_BYTES = {
+  tiny: SIZE_BAND_KB.tiny * KIB,
+  small: SIZE_BAND_KB.small * KIB,
+  medium: SIZE_BAND_KB.medium * KIB,
+} as const
+
 export function sizeBand(bytes: number): VersionListEntry['sizeBand'] {
-  if (bytes <= 4 * 1024) return 'tiny'
-  if (bytes <= 64 * 1024) return 'small'
-  if (bytes <= 256 * 1024) return 'medium'
+  if (bytes <= SIZE_BAND_BYTES.tiny) return 'tiny'
+  if (bytes <= SIZE_BAND_BYTES.small) return 'small'
+  if (bytes <= SIZE_BAND_BYTES.medium) return 'medium'
   return 'large'
 }
 

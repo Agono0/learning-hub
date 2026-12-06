@@ -40,6 +40,8 @@ import {
   rotationRewrapsVersions,
   saveOrder,
   sealVersion,
+  SIZE_BAND_BYTES,
+  SIZE_BAND_KB,
   sizeBand,
   storageCost,
   unwrapFingerprintKey,
@@ -276,6 +278,17 @@ describe('ENC-384 what a version list reveals', () => {
     expect(sizeBand(10_000)).toBe('small')
     expect(sizeBand(200_000)).toBe('medium')
     expect(sizeBand(900_000)).toBe('large')
+  })
+
+  it('bands at the edge the badge prints, inclusive and in bytes', () => {
+    expect(SIZE_BAND_KB).toEqual({ tiny: 4, small: 64, medium: 256 })
+    expect(SIZE_BAND_BYTES).toEqual({ tiny: 4096, small: 65536, medium: 262144 })
+    expect(sizeBand(SIZE_BAND_BYTES.tiny)).toBe('tiny')
+    expect(sizeBand(SIZE_BAND_BYTES.tiny + 1)).toBe('small')
+    expect(sizeBand(SIZE_BAND_BYTES.small)).toBe('small')
+    expect(sizeBand(SIZE_BAND_BYTES.small + 1)).toBe('medium')
+    expect(sizeBand(SIZE_BAND_BYTES.medium)).toBe('medium')
+    expect(sizeBand(SIZE_BAND_BYTES.medium + 1)).toBe('large')
   })
 
   it('pages at 50 versions', () => {
