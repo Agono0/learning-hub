@@ -151,8 +151,10 @@ export default function InkPage() {
     void (async () => {
       let loaded: InkStroke[] = []
       try {
-        const body = await apiGet<{ strokes: { id: string; payload: unknown }[] }>(STROKES_URL)
-        for (const item of body.strokes) {
+        const body = await apiGet<{ strokes?: { id: string; payload: unknown }[] }>(STROKES_URL)
+        // A reply without a list is read as no strokes. A partial or unexpected body used to throw
+        // "e is not iterable" here and take the whole page to the error boundary (#3358).
+        for (const item of Array.isArray(body.strokes) ? body.strokes : []) {
           const s = decodeStroke(item.id, item.payload)
           if (s) {
             loaded.push(s)
@@ -187,9 +189,10 @@ export default function InkPage() {
     })()
     void (async () => {
       try {
-        const body = await apiGet<{ presets: InkPreset[]; stored: boolean }>('/api/ink/presets')
+        const body = await apiGet<{ presets?: InkPreset[]; stored: boolean }>('/api/ink/presets')
         presetsStored.current = body.stored
-        if (alive) setPresets(body.presets)
+        // Same guard as the strokes read: no list is an empty list, not a crash in the strip.
+        if (alive) setPresets(Array.isArray(body.presets) ? body.presets : [])
       } catch {
         if (alive) {
           setError((e) => e ?? t('l6.ink.presetLoadError'))
