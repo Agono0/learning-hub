@@ -4,7 +4,7 @@
 import { queryLimit } from '@/lib/query-params'
 import { z } from 'zod'
 import { calculateElo } from '@learning-hub/core/guilds'
-import { listRecentDuels, recordDuelResult } from '@learning-hub/db/repos/guilds'
+import { duelRatings, listRecentDuels, recordDuelResult } from '@learning-hub/db/repos/guilds'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -14,8 +14,6 @@ const recordDuelSchema = z.object({
   winnerAlias: z.string().optional(),
   player1Score: z.number().int().nonnegative(),
   player2Score: z.number().int().nonnegative(),
-  player1CurrentElo: z.number().int().default(1200),
-  player2CurrentElo: z.number().int().default(1200),
 })
 
 export const GET = withRoute(async (req: Request) => {
@@ -59,15 +57,20 @@ export const POST = withRoute(async (req: Request) => {
 
   const p2Outcome: 1.0 | 0.5 | 0.0 = p1Outcome === 1.0 ? 0.0 : p1Outcome === 0.0 ? 1.0 : 0.5
 
-  const player1NewElo = calculateElo(body.player1CurrentElo, body.player2CurrentElo, p1Outcome)
-  const player2NewElo = calculateElo(body.player2CurrentElo, body.player1CurrentElo, p2Outcome)
+  // The ratings come from the stored duel history, not from the request (#2835): the body used to
+  // carry both current ratings, so a caller chose the numbers the reply reported a change from.
+  const ratings = duelRatings()
+  const player1CurrentElo = ratings[body.player1Alias] ?? 1200
+  const player2CurrentElo = ratings[body.player2Alias] ?? 1200
+  const player1NewElo = calculateElo(player1CurrentElo, player2CurrentElo, p1Outcome)
+  const player2NewElo = calculateElo(player2CurrentElo, player1CurrentElo, p2Outcome)
 
   return Response.json({
     ok: true,
     duel,
     eloUpdates: {
-      player1: { previous: body.player1CurrentElo, next: player1NewElo },
-      player2: { previous: body.player2CurrentElo, next: player2NewElo },
+      player1: { previous: player1CurrentElo, next: player1NewElo },
+      player2: { previous: player2CurrentElo, next: player2NewElo },
     },
   })
 })

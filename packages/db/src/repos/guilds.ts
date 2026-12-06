@@ -5,8 +5,12 @@
  * - 1v1 Review Duel Match Records
  */
 import { rowLimit } from '../limits'
-import { and, desc, eq, sql } from 'drizzle-orm'
-import { calculateGuildLevel, calculateSeasonProgress } from '@learning-hub/core/guilds'
+import { and, asc, desc, eq, sql } from 'drizzle-orm'
+import {
+  calculateElo,
+  calculateGuildLevel,
+  calculateSeasonProgress,
+} from '@learning-hub/core/guilds'
 import { getDb } from '../client'
 import { guildMembers, guilds, reviewDuels, seasonalProgress } from '../schema'
 import { withTransaction } from '../transaction'
@@ -244,6 +248,34 @@ export function recordDuelResult(data: {
     .all()
 
   return duel!
+}
+
+/**
+ * Every alias's current rating, replayed from the stored duel history (#2835).
+ *
+ * `review_duels` has no rating column, so the only rating the server can honestly report is the one
+ * its own records produce. Replaying them in order from 1200 gives the same numbers a live ladder
+ * would, and takes the figure out of the request body where a caller could set it.
+ */
+export function duelRatings(): Record<string, number> {
+  const db = getDb()
+  const rows = db
+    .select()
+    .from(reviewDuels)
+    .orderBy(asc(reviewDuels.completedAt), asc(reviewDuels.id))
+    .all()
+  const ratings: Record<string, number> = {}
+  for (const row of rows) {
+    const player1 = ratings[row.player1Alias] ?? 1200
+    const player2 = ratings[row.player2Alias] ?? 1200
+    const player1Outcome: 1.0 | 0.5 | 0.0 =
+      row.winnerAlias === row.player1Alias ? 1.0 : row.winnerAlias === row.player2Alias ? 0.0 : 0.5
+    const player2Outcome: 1.0 | 0.5 | 0.0 =
+      player1Outcome === 1.0 ? 0.0 : player1Outcome === 0.0 ? 1.0 : 0.5
+    ratings[row.player1Alias] = calculateElo(player1, player2, player1Outcome)
+    ratings[row.player2Alias] = calculateElo(player2, player1, player2Outcome)
+  }
+  return ratings
 }
 
 export function listRecentDuels(limit = 10) {
