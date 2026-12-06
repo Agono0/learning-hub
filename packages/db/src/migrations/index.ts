@@ -136,6 +136,7 @@ import { sourcesWorkspaceMigration } from './716-sources-workspace'
 import { partyRaidsWorkspaceMigration } from './718-party-raids-workspace'
 import { inviteAcceptedIdentityMigration } from './725-invite-accepted-identity'
 import { sourceTrashWorkspaceMigration } from './728-source-trash-workspace'
+import { guildMembersUniqueAliasMigration } from './729-guild-members-unique-alias'
 import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -1021,6 +1022,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // `source_trash`, backfilled from the snapshot where the snapshot carries the value. It exists so
   // a trash listing filters on a column instead of reading `snapshot.source.workspace_id`.
   sourceTrashWorkspaceMigration,
+  // One guild per person, kept by the database (issue #3954). Number 729, provisional: merges any
+  // duplicate alias onto its newest row (adding up xp_contributed), promotes a leader where the
+  // merge removed one, then makes the alias unique. Exact alias, matching every repo's comparison.
+  guildMembersUniqueAliasMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

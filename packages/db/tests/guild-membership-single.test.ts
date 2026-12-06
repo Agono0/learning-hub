@@ -58,16 +58,21 @@ describe('a person in two guilds', () => {
     expect(getMyGuildMembership('ann')?.guildId).toBe(b.id)
   })
 
-  it('answers the newest row, the same every time, if a second row ever exists', () => {
+  it('refuses a second row for one alias, so "my guild" has one answer', () => {
     const a = createGuild({ name: 'C', tag: 'CC', leaderAlias: 'leadC' })
     const b = createGuild({ name: 'D', tag: 'DD', leaderAlias: 'leadD' })
     db.insert(guildMembers)
       .values({ guildId: a.id, alias: 'zoe', role: 'member', xpContributed: 0 })
       .run()
-    db.insert(guildMembers)
-      .values({ guildId: b.id, alias: 'zoe', role: 'member', xpContributed: 0 })
-      .run()
-    expect(listMyGuildMemberships('zoe').map((m) => m.guildId)).toEqual([b.id, a.id])
-    for (let i = 0; i < 3; i++) expect(getMyGuildMembership('zoe')?.guildId).toBe(b.id)
+    // The rule used to be kept only by the join paths (#3916 made the read pick the newest row).
+    // Migration 729 makes the database keep it: a second row cannot be written at all.
+    expect(() =>
+      db
+        .insert(guildMembers)
+        .values({ guildId: b.id, alias: 'zoe', role: 'member', xpContributed: 0 })
+        .run(),
+    ).toThrow(/UNIQUE/)
+    expect(listMyGuildMemberships('zoe').map((m) => m.guildId)).toEqual([a.id])
+    expect(getMyGuildMembership('zoe')?.guildId).toBe(a.id)
   })
 })
