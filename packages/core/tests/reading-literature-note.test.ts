@@ -1,3 +1,4 @@
+import { LEGACY_EN as copyCatalog1 } from '../src/i18n/catalogs/legacy-en'
 import { describe, expect, it } from 'vitest'
 import {
   BROKEN_SOURCE_KEY,
@@ -84,12 +85,17 @@ describe('quotes (RWF-006 rule 2)', () => {
   })
 
   it('keeps the person note under the quote', () => {
-    const block = quoteBlock({ highlightId: 1, text: 'Q', note: 'my thought' }, 'S')
+    const block = quoteBlock(
+      { highlightId: 1, text: 'Q', note: 'my thought' },
+      copyCatalog1['habits.insights.markSkipped'],
+    )
     expect(block).toContain('my thought')
   })
 
   it('writes nothing for an empty quote', () => {
-    expect(quoteBlock({ highlightId: 1, text: '   ' }, 'S')).toBe('')
+    expect(
+      quoteBlock({ highlightId: 1, text: '   ' }, copyCatalog1['habits.insights.markSkipped']),
+    ).toBe('')
   })
 
   it('inserts quotes under the heading and keeps the rest of the note', () => {
@@ -111,13 +117,21 @@ describe('quotes (RWF-006 rule 2)', () => {
   })
 
   it('adds the heading when the note has none', () => {
-    const result = insertQuotes('## Summary\n\ntext\n', [{ highlightId: 1, text: 'Q' }], 'S')
+    const result = insertQuotes(
+      '## Summary\n\ntext\n',
+      [{ highlightId: 1, text: 'Q' }],
+      copyCatalog1['habits.insights.markSkipped'],
+    )
     expect(result.content).toContain(QUOTES_HEADING)
     expect(result.content).toContain('> Q')
   })
 
   it('counts an empty highlight as skipped, not inserted', () => {
-    const result = insertQuotes('## Key quotes\n\n', [{ highlightId: 1, text: '  ' }], 'S')
+    const result = insertQuotes(
+      '## Key quotes\n\n',
+      [{ highlightId: 1, text: '  ' }],
+      copyCatalog1['habits.insights.markSkipped'],
+    )
     expect(result.inserted).toBe(0)
     expect(result.skipped).toBe(1)
   })

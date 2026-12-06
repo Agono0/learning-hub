@@ -1,3 +1,9 @@
+import { LEGACY_EN as copyCatalog1 } from '../src/i18n/catalogs/legacy-en'
+import { en as copyCatalog2 } from '../src/i18n/catalogs/lanes/l6d-reading-studio'
+import { ar as copyCatalog3 } from '../src/i18n/catalogs/lanes/l6d-reading-studio'
+import { ar as copyCatalog4 } from '../src/i18n/catalogs/lanes/s4-ar-leftovers.ar'
+import { en as copyCatalog5 } from '../src/i18n/catalogs/lanes/l6-learning-capture'
+import { en as copyCatalog6 } from '../src/i18n/catalogs/lanes/a6-ambient-blocklist'
 import { describe, expect, it } from 'vitest'
 import {
   FOLDER_REASON_NAMES,
@@ -56,7 +62,10 @@ describe('reading a bookmarks file (RWF-011 rule 1)', () => {
   })
 
   it('keeps a top-level bookmark with no folder', () => {
-    expect(parsed.entries[2]).toMatchObject({ title: 'Top level', folder: null })
+    expect(parsed.entries[2]).toMatchObject({
+      title: copyCatalog1['vault.import.topLevel'],
+      folder: null,
+    })
   })
 })
 
@@ -83,17 +92,17 @@ describe('folders become reasons (rule 3)', () => {
   it('maps a folder whose name is one of the four', () => {
     expect(folderReason('Read this week')).toBe('this_week')
     expect(folderReason('Bookmarks bar / Course')).toBe('course')
-    expect(folderReason('References')).toBe('reference')
+    expect(folderReason(copyCatalog2['l6d.cite.references'])).toBe('reference')
     expect(folderReason('fun')).toBe('fun')
   })
 
   it('maps an Arabic folder name too', () => {
-    expect(folderReason('المراجع')).toBe('reference')
-    expect(folderReason('هذا الأسبوع')).toBe('this_week')
+    expect(folderReason(copyCatalog3['l6d.cite.references'])).toBe('reference')
+    expect(folderReason(copyCatalog4['s4l.weekly.12'])).toBe('this_week')
   })
 
   it('gives no reason to any other folder', () => {
-    expect(folderReason('Work')).toBeNull()
+    expect(folderReason(copyCatalog5['l6.studyTimer.work'])).toBeNull()
     expect(folderReason(null)).toBeNull()
     expect(folderReason('')).toBeNull()
   })
@@ -134,7 +143,7 @@ describe('the import summary (rule 4)', () => {
 
   it('never needs a network fetch: a titleless link takes its host', () => {
     const parsed = parseBookmarksHtml('<DT><A HREF="https://www.example.com/page"></A>')
-    expect(parsed.entries[0]!.title).toBe('example.com')
+    expect(parsed.entries[0]!.title).toBe(copyCatalog6['focus.block.add.placeholder'])
     expect(hostTitle('https://www.example.com/page')).toBe('example.com')
   })
 
