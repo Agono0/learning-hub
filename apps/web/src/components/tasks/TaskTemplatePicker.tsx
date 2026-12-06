@@ -107,7 +107,7 @@ export function TaskTemplatePicker({ onCreated }: { onCreated: () => void }) {
     [filling],
   )
 
-  async function useTemplate(): Promise<void> {
+  async function applyTemplate(): Promise<void> {
     if (!filling || busy) return
     setBusy(true)
     setError(null)
@@ -261,7 +261,7 @@ export function TaskTemplatePicker({ onCreated }: { onCreated: () => void }) {
                   type="button"
                   className="min-h-[44px]"
                   disabled={busy}
-                  onClick={() => void useTemplate()}
+                  onClick={() => void applyTemplate()}
                 >
                   {t('pln.templates.createTask')}
                 </Button>
