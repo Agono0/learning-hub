@@ -25,7 +25,7 @@ const BAD_TEXT = new Set(['empty', 'too-long'])
 export const GET = withRoute(async (req: Request, ctx: Context) => {
   requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   return Response.json({
     aliases: listPageAliases({ workspaceId, pageId: id }),
     limit: ALIAS_MAX,
