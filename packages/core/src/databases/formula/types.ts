@@ -92,11 +92,13 @@ export type FormulaNode =
   | { kind: 'binary'; op: BinaryOp; left: FormulaNode; right: FormulaNode; at: Position }
   | { kind: 'call'; name: string; args: FormulaNode[]; at: Position }
   | { kind: 'method'; receiver: FormulaNode; name: string; args: FormulaNode[]; at: Position }
-  | { kind: 'lambda'; param: string; body: FormulaNode; at: Position }
+  | { kind: 'lambda'; params: string[]; body: FormulaNode; at: Position }
   | { kind: 'list'; items: FormulaNode[]; at: Position }
 
 /** The row a formula is evaluated against. Structural, so callers pass their own row type. */
 export interface FormulaRow {
+  /** The row's own id. `id()` returns it, so a formula can name the row it is computed for. */
+  id: string
   title: string
   values: Record<string, unknown>
   createdAt: number

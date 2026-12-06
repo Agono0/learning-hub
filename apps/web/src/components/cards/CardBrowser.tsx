@@ -366,17 +366,11 @@ export function CardBrowser() {
             onClick={() => setMoreOpen((open) => !open)}
           >
             {t('cards.browser.moreActions')}
-            <ChevronDown
-              className={`size-4 ${moreOpen ? 'rotate-180' : ''}`}
-              aria-hidden
-            />
+            <ChevronDown className={`size-4 ${moreOpen ? 'rotate-180' : ''}`} aria-hidden />
           </button>
         </div>
         {moreOpen && (
-          <fieldset
-            id={moreId}
-            className="m-0 flex flex-wrap items-center gap-2 border-0 p-0"
-          >
+          <fieldset id={moreId} className="m-0 flex flex-wrap items-center gap-2 border-0 p-0">
             <button className="btn" onClick={() => choose({ action: 'unsuspend' })}>
               {t('cards.browser.action.unsuspend')}
             </button>
@@ -809,6 +803,10 @@ export function CardBrowser() {
                     // right half of every row is empty space, so most of the row looked tappable and
                     // did nothing. A click on the box itself still goes through its own onChange; a
                     // click on anything interactive inside the row is left alone.
+                    // A pointer shortcut, not the only way in: the checkbox in the row carries the
+                    // keyboard path and the same toggle, so the row adds a bigger tap target without
+                    // adding a control a keyboard cannot reach.
+                    data-a11y-pointer-shortcut="the checkbox in the row is the control"
                     onClick={(event) => {
                       if ((event.target as HTMLElement).closest('input, button, a, label')) return
                       toggle(String(row.id), event.shiftKey)

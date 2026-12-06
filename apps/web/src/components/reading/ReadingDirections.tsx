@@ -19,7 +19,7 @@
  */
 import React, { useState } from 'react'
 import { BookOpen, ChevronDown, ListChecks, Plus, Sparkles, ArrowRight } from 'lucide-react'
-import { Button, PageHeader, ProgressBar, Tabs } from '@/ui'
+import { Button, PageHeader, ProgressBar, Scroller, Tabs } from '@/ui'
 // The barrel does not re-export Markdown on purpose (src/ui/index.ts:119); it is imported directly.
 import { Markdown } from '@/ui/Markdown'
 import { formatPercent, withNumberingSystem } from '@learning-hub/core/i18n/index'
@@ -419,41 +419,45 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
           aria-label={c('b.shelfRail')}
           className="mt-3 -mx-4 border-t border-neutral-200 bg-white/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur dark:border-(--hub-border) dark:bg-(--hub-panel)/95"
         >
-          <ul className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-            {sources.map((source) => {
-              const active = source.id === props.activeId
-              return (
-                <li key={source.id} className="shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => onSelect(source.id)}
-                    aria-pressed={active}
-                    className={`flex h-11 max-w-[190px] items-center gap-2 rounded-xl border px-3 text-xs ${
-                      active
-                        ? 'border-indigo-500 bg-indigo-500/10 text-body'
-                        : 'border-neutral-200 text-secondary dark:border-(--hub-border)'
-                    }`}
-                  >
-                    <span dir="auto" className="truncate">
-                      {source.title}
-                    </span>
-                    <span className="shrink-0 text-tertiary">
-                      {pct(source.position, lang, numerals)}
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
-            <li className="shrink-0">
-              <button
-                type="button"
-                onClick={onAddSource}
-                className="flex h-11 items-center gap-1 rounded-xl border border-dashed border-neutral-300 px-3 text-xs text-secondary dark:border-(--hub-border)"
-              >
-                <Plus className="h-4 w-4" aria-hidden /> {c('b.add')}
-              </button>
-            </li>
-          </ul>
+          {/* The shelf rail can outgrow a 360 card, so it carries the fade cue rather than cutting a
+              source at the edge with no sign that more of them exist. */}
+          <Scroller className="pb-1 [scrollbar-width:none]">
+            <ul className="flex w-max gap-2">
+              {sources.map((source) => {
+                const active = source.id === props.activeId
+                return (
+                  <li key={source.id} className="shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => onSelect(source.id)}
+                      aria-pressed={active}
+                      className={`flex h-11 max-w-[190px] items-center gap-2 rounded-xl border px-3 text-xs ${
+                        active
+                          ? 'border-indigo-500 bg-indigo-500/10 text-body'
+                          : 'border-neutral-200 text-secondary dark:border-(--hub-border)'
+                      }`}
+                    >
+                      <span dir="auto" className="truncate">
+                        {source.title}
+                      </span>
+                      <span className="shrink-0 text-tertiary">
+                        {pct(source.position, lang, numerals)}
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
+              <li className="shrink-0">
+                <button
+                  type="button"
+                  onClick={onAddSource}
+                  className="flex h-11 items-center gap-1 rounded-xl border border-dashed border-neutral-300 px-3 text-xs text-secondary dark:border-(--hub-border)"
+                >
+                  <Plus className="h-4 w-4" aria-hidden /> {c('b.add')}
+                </button>
+              </li>
+            </ul>
+          </Scroller>
         </nav>
       </MotionSurface>
     )
