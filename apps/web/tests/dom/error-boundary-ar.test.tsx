@@ -38,7 +38,7 @@ const body = () => plain(document.body.textContent ?? '')
 describe('a crash callout', () => {
   it('is Arabic on an Arabic screen', async () => {
     render(
-      <ErrorBoundary label="لوحة">
+      <ErrorBoundary label="قسم الاختبار">
         <Crashes />
       </ErrorBoundary>,
     )
@@ -46,7 +46,7 @@ describe('a crash callout', () => {
     expect(body()).toContain(CATALOGS.ar['s4.el.failure.recovery.unknown'])
     expect(body()).toContain(CATALOGS.ar['s4.el.failure.retry'])
     expect(body()).not.toContain(CATALOGS.en['s4.el.failure.title.unknown'])
-    expect(body()).not.toContain('Try again')
+    expect(body()).not.toContain(CATALOGS.en['s4.el.failure.retry'])
   })
 
   it("is still core's own sentence on an English screen", async () => {

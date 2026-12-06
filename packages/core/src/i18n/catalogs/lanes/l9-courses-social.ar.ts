@@ -105,11 +105,14 @@ export const ar: Record<string, string> = {
   'l9.catalogue.level.advanced': 'متقدم',
   'l9.catalogue.level.none': 'المستوى غير مذكور',
   'l9.catalogue.language.none': 'اللغة غير مذكورة',
-  'l9.catalogue.band.under5': 'أقل من {max} ساعات',
+  'l9.catalogue.band.under5':
+    'أقل من {max, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'l9.catalogue.band.under20': 'من {min} إلى {max} ساعة',
-  'l9.catalogue.band.over20': 'أكثر من {min} ساعة',
+  'l9.catalogue.band.over20':
+    'أكثر من {min, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'l9.catalogue.hours.none': 'بلا تقدير',
-  'l9.catalogue.hours.estimate': 'نحو {hours} ساعة',
+  'l9.catalogue.hours.estimate':
+    'نحو {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'l9.catalogue.count':
     '{count, plural, zero {لا دورات} one {دورة واحدة} two {دورتان} few {# دورات} many {# دورة} other {# دورة}}',
   'l9.catalogue.empty': 'لا دورة تطابق هذه المرشحات.',
@@ -321,7 +324,8 @@ export const ar: Record<string, string> = {
   'l9.tutor.find.note': 'أنت المتعلم هنا، لذلك لا تُطابِق نفسك.',
   'l9.tutor.find.err': 'لم ينجح البحث. حاول مرة أخرى.',
   'l9.tutor.err.bad_time': 'يجب أن يكون وقت النهاية بعد البداية.',
-  'l9.tutor.err.too_short': 'يحتاج الوقت إلى {min} دقيقة على الأقل.',
+  'l9.tutor.err.too_short':
+    'يحتاج الوقت إلى {min, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} على الأقل.',
   'l9.tutor.err.overlap': 'هذا يتداخل مع وقت آخر حددته.',
   'l9.tutor.err.too_many': 'يمكنك تحديد {max} وقتًا كحد أقصى.',
   'l9.tutor.err.no_profile': 'احفظ أوقاتك أولًا.',
@@ -1441,7 +1445,7 @@ export const ar: Record<string, string> = {
   'l9.rec.loading': 'جارٍ تحميل سجلك',
   'l9.rec.error': 'تعذّر تحميل سجلك. حاول بعد قليل.',
   'l9.rec.window.active':
-    'ما زال المقرر متاحًا لك. بعد انتهائه تبقى أعمالك مقروءة لمدة {days} يومًا.',
+    'ما زال المقرر متاحًا لك. بعد انتهائه تبقى أعمالك مقروءة لمدة {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'l9.rec.window.readable': 'تبقى أعمالك مقروءة حتى {date}. بقي {days} يومًا.',
   'l9.rec.window.expired': 'انتهت المدة في {date}. لم يعد سجلك محفوظًا.',
   'l9.rec.zone': 'التواريخ بالتوقيت العالمي.',
@@ -1633,7 +1637,8 @@ export const ar: Record<string, string> = {
   'l9.outline.plan.label': 'دقائق في الأسبوع',
   'l9.outline.plan.none': 'حدّد الدقائق المتاحة أسبوعيًا لعرض الخطة.',
   'l9.outline.plan.summary': 'يحتاج هذا المقرر نحو {minutes} دقيقة على مدى {weeks} أسابيع.',
-  'l9.outline.plan.short': 'ينقصك {minutes} دقيقة عن الوقت الذي يحتاجه المقرر.',
+  'l9.outline.plan.short':
+    'ينقصك {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} عن الوقت الذي يحتاجه المقرر.',
   'l9.outline.plan.week': 'الأسبوع {week} ({minutes} دقيقة): {lessons}',
   'l9.outline.preview.label': 'الصق مخططًا معدّلًا',
   'l9.outline.preview.hint':
@@ -1651,7 +1656,8 @@ export const ar: Record<string, string> = {
     '{total, plural, zero {{percent}% مكتمل، لا دروس} one {{percent}% مكتمل، {done} من درس واحد} two {{percent}% مكتمل، {done} من درسين} few {{percent}% مكتمل، {done} من # دروس} many {{percent}% مكتمل، {done} من # درسًا} other {{percent}% مكتمل، {done} من # درس}}',
   'l9.outline.progress.none': 'لا دروس بعد',
   'l9.outline.progress.next': 'التالي: {title} في {module}',
-  'l9.outline.progress.remaining': 'بقي {minutes} دقيقة في المقرر',
+  'l9.outline.progress.remaining':
+    'بقي {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} في المقرر',
   'l9.outline.stats.line':
     '{cards} بطاقات لكل درس، {perCard} دقيقة لكل بطاقة، أثقل وحدة {heavy}، {over} دروس تتجاوز {threshold} دقيقة',
   'l9.outline.stats.none': 'لا شيء',
@@ -1723,7 +1729,8 @@ export const ar: Record<string, string> = {
   'l9.outline.progresspage.error': 'تعذر قراءة تقدمك. حاول بعد قليل.',
   'l9.outline.progresspage.open': 'افتح الدرس',
   'l9.outline.progresspage.module.counts': '{done} من {total} مكتمل، {percent}%',
-  'l9.outline.progresspage.module.remaining': 'بقي {minutes} دقيقة هنا',
+  'l9.outline.progresspage.module.remaining':
+    'بقي {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} هنا',
   'l9.outline.health.retry': 'حاول مرة أخرى',
   'l9.certificate.claimNote':
     'المطالبة تسجّل هذه الدورة في شهادتك مع عنوانها وتاريخ إصدارها ورمز التحقق. هي سجل شخصي لإتمام الدورة وليست شهادة معتمدة.',

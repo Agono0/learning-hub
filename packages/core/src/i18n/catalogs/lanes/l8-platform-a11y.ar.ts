@@ -255,7 +255,8 @@ export const ar: Record<string, string> = {
   'exam.retake.cooldown': 'انتظار بين الجلسات',
   'exam.retake.maxPerDay': 'جلسات في اليوم',
   'exam.retake.hours': 'ساعات الانتظار',
-  'exam.retake.perDay': 'جلسات خلال {hours} ساعة',
+  'exam.retake.perDay':
+    'جلسات خلال {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'exam.retake.wait.minutes': '{minutes} د',
   'exam.retake.wait.hours': '{hours} س {minutes} د',
   'exam.retake.blocked': 'يمكنك أداء هذه الورقة مرة أخرى بعد {wait}.',

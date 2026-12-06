@@ -458,7 +458,8 @@ export const ar: Record<string, string> = {
   'backup.health.verify-failed': 'غير مطابقة لقائمتها',
   'backup.health.verify-unverified': 'لم تُفحص',
   'backup.health.banner-never': 'لم تُنسخ مساحة العمل هذه احتياطيًا قط.',
-  'backup.health.banner-days': 'آخر نسخة كانت قبل {days} يومًا.',
+  'backup.health.banner-days':
+    'آخر نسخة كانت قبل {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'backup.health.dismiss': 'إخفاء لمدة 7 أيام',
   'backup.health.dismissed': 'أُخفي لمدة 7 أيام.',
   'backup.health.failed-load': 'لم تُحمّل حالة النسخ الاحتياطي.',

@@ -42,7 +42,8 @@ export const ar: Record<string, string> = {
   'exam.oral.retention.title': 'احفظ هذا التسجيل',
   'exam.oral.retention.keep': 'حتى أحذفه',
   'exam.oral.retention.afterGrading': 'احذفه بعد التصحيح',
-  'exam.oral.retention.days': 'احذفه بعد {days} يومًا',
+  'exam.oral.retention.days':
+    'احذفه بعد {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'exam.oral.save': 'احفظ هذه الإجابة',
   'exam.oral.saved': 'تم حفظ الإجابة',
   'exam.oral.neverAudio':

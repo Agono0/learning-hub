@@ -4,7 +4,8 @@
  */
 export const ar: Record<string, string> = {
   'capture.i18n.quick.title': 'التقاط سريع',
-  'capture.i18n.quick.openBudget': 'فُتح خلال {ms} مللي ثانية',
+  'capture.i18n.quick.openBudget':
+    'فُتح خلال {ms, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}}',
   'capture.i18n.quick.captured': 'تم الالتقاط',
   'capture.i18n.quick.field': 'الالتقاط',
   'capture.i18n.quick.placeholder': 'اكتب ثم اضغط Enter. زر Escape يحفظه كمسودة.',
@@ -60,11 +61,13 @@ export const ar: Record<string, string> = {
   'capture.i18n.share.noLockPreview': 'لا تظهر معاينة على شاشة القفل.',
   'capture.i18n.share.nextAttempt': 'المحاولة التلقائية التالية بعد {seconds} ثانية.',
   'capture.i18n.share.attemptsSpent': 'انتهت المحاولات التلقائية؛ يبقى العنصر هنا كعنصر فاشل.',
-  'capture.i18n.share.payloadKept': 'يُحتفظ بالمحتوى {days} أيام بعد الفشل.',
+  'capture.i18n.share.payloadKept':
+    'يُحتفظ بالمحتوى {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} بعد الفشل.',
   'capture.i18n.share.payloadPassed': 'تجاوز المحتوى مهلة الأيام السبعة ويُحذف مع إشعار واحد.',
   'capture.i18n.share.retry': 'أعد محاولة هذه المشاركة',
   'capture.i18n.share.openInInbox': 'افتحه في صندوق الوارد',
-  'capture.i18n.share.removedAfter': 'حُذفت مشاركة فاشلة بعد {days} أيام.',
+  'capture.i18n.share.removedAfter':
+    'حُذفت مشاركة فاشلة بعد {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'capture.i18n.share.sizeNeverRetried':
     'لا تُعاد محاولة مشاركة رُفضت لحجمها، لأن الانتظار لا يصغّرها.',
   'capture.i18n.share.lockPrivacy': 'يشمل إعداد خصوصية شاشة القفل إشعارات المشاركة أيضًا.',
@@ -208,7 +211,8 @@ export const ar: Record<string, string> = {
   'capture.i18n.templates.unknownAt': '{name} عند الموضع {index}',
   'capture.i18n.templates.preview': 'معاينة',
   'capture.i18n.templates.previewFresh': 'المعاينة محدّثة.',
-  'capture.i18n.templates.previewWait': 'المعاينة التالية بعد {ms} مللي ثانية.',
+  'capture.i18n.templates.previewWait':
+    'المعاينة التالية بعد {ms, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}}.',
   'capture.i18n.templates.direction': 'اتجاه المحتوى: {direction} {source}',
   'capture.i18n.templates.dirRtl': 'من اليمين إلى اليسار',
   'capture.i18n.templates.dirLtr': 'من اليسار إلى اليمين',
