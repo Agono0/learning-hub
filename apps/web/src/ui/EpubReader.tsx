@@ -27,10 +27,10 @@ import {
   type Typography,
 } from '@learning-hub/core/epub/reader'
 import { HIGHLIGHT_COLORS, type HighlightColor } from '@learning-hub/core/annotations/layer'
-import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/l6-learning-capture'
+import './lane-catalogs/subsets/src-ui--l6-learning-capture'
 
 interface Highlight {
   key: string
@@ -47,13 +47,32 @@ export interface EpubReaderProps {
   content: string
 }
 
-/** Typography is stored as four scalars, each a registry setting (declared in core settings/reader-defaults.ts). */
+/**
+ * Typography is stored as four scalars on this device. They are the reader's own keys, not rows in
+ * the settings registry (which throws on an id it does not declare, and crashed the reader on
+ * open), so they are read and written here, tolerating blocked storage and corrupt values.
+ */
 const TYPOGRAPHY_KEYS = {
   fontScale: 'reader.fontScale',
   lineHeight: 'reader.lineHeight',
   measure: 'reader.measure',
   theme: 'reader.theme',
 } as const
+function readTypographyKey(key: string): unknown {
+  try {
+    const raw = window.localStorage.getItem(key)
+    return raw === null ? undefined : JSON.parse(raw)
+  } catch {
+    return undefined
+  }
+}
+function writeTypographyKey(key: string, value: number | string): void {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // Blocked storage: the choice still applies for this session.
+  }
+}
 const newKey = (prefix: string) =>
   `${prefix}-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`
 
@@ -69,10 +88,16 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
   useEffect(() => {
     setTypo(
       clampTypography({
-        fontScale: Number(readStoredSetting(TYPOGRAPHY_KEYS.fontScale)),
-        lineHeight: Number(readStoredSetting(TYPOGRAPHY_KEYS.lineHeight)),
-        measure: Number(readStoredSetting(TYPOGRAPHY_KEYS.measure)),
-        theme: readStoredSetting(TYPOGRAPHY_KEYS.theme) as Typography['theme'],
+        fontScale: Number(
+          readTypographyKey(TYPOGRAPHY_KEYS.fontScale) ?? DEFAULT_TYPOGRAPHY.fontScale,
+        ),
+        lineHeight: Number(
+          readTypographyKey(TYPOGRAPHY_KEYS.lineHeight) ?? DEFAULT_TYPOGRAPHY.lineHeight,
+        ),
+        measure: Number(readTypographyKey(TYPOGRAPHY_KEYS.measure) ?? DEFAULT_TYPOGRAPHY.measure),
+        theme:
+          (readTypographyKey(TYPOGRAPHY_KEYS.theme) as Typography['theme']) ??
+          DEFAULT_TYPOGRAPHY.theme,
       }),
     )
   }, [])
@@ -135,10 +160,10 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
   const changeTypography = useCallback((next: Typography) => {
     const clamped = clampTypography(next)
     setTypo(clamped)
-    writeStoredSetting(TYPOGRAPHY_KEYS.fontScale, clamped.fontScale)
-    writeStoredSetting(TYPOGRAPHY_KEYS.lineHeight, clamped.lineHeight)
-    writeStoredSetting(TYPOGRAPHY_KEYS.measure, clamped.measure)
-    writeStoredSetting(TYPOGRAPHY_KEYS.theme, clamped.theme)
+    writeTypographyKey(TYPOGRAPHY_KEYS.fontScale, clamped.fontScale)
+    writeTypographyKey(TYPOGRAPHY_KEYS.lineHeight, clamped.lineHeight)
+    writeTypographyKey(TYPOGRAPHY_KEYS.measure, clamped.measure)
+    writeTypographyKey(TYPOGRAPHY_KEYS.theme, clamped.theme)
   }, [])
 
   const readSelection = useCallback(() => {
@@ -345,7 +370,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
                       onClick={() => setColor(c)}
                       aria-pressed={color === c}
                       aria-label={t(`l6.reader.color.${c}`)}
-                      className={`h-5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-5 rounded-full border ${color === c ? 'ring-2 ring-offset-1' : ''}`}
+                      className={`h-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-6 rounded-full border ${color === c ? 'ring-2 ring-offset-1' : ''}`}
                       data-color={c}
                     />
                   ))}

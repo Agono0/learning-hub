@@ -59,8 +59,11 @@ export function InstallSheet({
   }, [])
   const canInstall = level !== 'view' && status !== 'duplicate'
 
-  // Inline, not modal: the sheet renders where the template was chosen and the page behind it stays
-  // usable, so it is a non-modal dialog and says so.
+  // The sheet renders where the template was chosen, but it takes focus, keeps Tab inside, and
+  // marks the page behind it inert (`useModalOverlay` above), so it is a modal dialog and says so.
+  // Without `aria-modal` the page really is inert and a screen reader user is never told: their
+  // virtual cursor is free to walk into content they cannot reach. The trap is the dialog's root,
+  // so the attribute lands on the section (the same shape `FirstRunScreen` and `TagPane` use).
   return (
     <FocusTrap
       as="section"
@@ -71,6 +74,7 @@ export function InstallSheet({
       }}
       tabIndex={-1}
       role="dialog"
+      aria-modal="true"
       aria-labelledby={headingId}
       aria-busy={busy}
       data-testid="install-sheet"

@@ -17,7 +17,10 @@ import {
   getPlanCourses,
   getSavedStudyPlan,
 } from '@learning-hub/db'
-import { computeDailyTarget, toICS, dayKey, type WeeklyPlan } from '@learning-hub/core'
+import { computeDailyTarget } from '@learning-hub/core/planner/daily-target'
+import { toICS } from '@learning-hub/core/ics'
+import { dayKey } from '@learning-hub/core/streaks'
+import { type WeeklyPlan } from '@learning-hub/core/study-plan'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

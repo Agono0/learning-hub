@@ -29,9 +29,15 @@ vi.mock('@/lib/transport', () => {
     HubApiError,
     apiGet: async (path: string) => {
       server.calls.push({ method: 'GET', path })
-      if (path.startsWith('/api/admin/workspaces'))
-        return { workspaces: [{ id: 'ws-first' }, { id: 'ws-second' }] }
       if (path.startsWith('/api/me/handle-available')) return { available: true }
+      if (path.startsWith('/api/me?workspaceId=')) return { principal: { handle: 'saved-handle' } }
+      if (path === '/api/me')
+        return {
+          memberships: [
+            { workspaceId: 'ws-first', name: 'First', role: 'owner' },
+            { workspaceId: 'ws-second', name: 'Second', role: 'member' },
+          ],
+        }
       return {}
     },
     apiSend: async (path: string, method: string, body?: unknown) => {
@@ -73,9 +79,7 @@ describe('AccountPrincipalSection', () => {
 
   it('sends the resolved workspace with the availability check', async () => {
     const { container } = render(<AccountPrincipalSection />)
-    await waitFor(() =>
-      expect(server.calls.some((call) => call.path.startsWith('/api/admin/workspaces'))).toBe(true),
-    )
+    await waitFor(() => expect(server.calls.some((call) => call.path === '/api/me')).toBe(true))
 
     fireEvent.change(inputs(container)[0]!, { target: { value: 'reader-handle' } })
 
@@ -94,6 +98,9 @@ describe('AccountPrincipalSection', () => {
   it('does not call a failed save a taken handle', async () => {
     server.failPatch = { status: 500 }
     const { container } = render(<AccountPrincipalSection />)
+    // The seed read lands after the first render and writes the fields, so typing before it arrives
+    // leaves the button disabled with an empty handle. Wait for the saved value, then type.
+    await waitFor(() => expect(inputs(container)[0]!.value).toBe('saved-handle'))
     fireEvent.change(inputs(container)[0]!, { target: { value: 'reader-handle' } })
     fireEvent.click(screen.getByText('principal.handle.save'))
 
@@ -104,6 +111,9 @@ describe('AccountPrincipalSection', () => {
   it('still says taken when the handle really is taken', async () => {
     server.failPatch = { status: 409, code: 'handle_taken' }
     const { container } = render(<AccountPrincipalSection />)
+    // The seed read lands after the first render and writes the fields, so typing before it arrives
+    // leaves the button disabled with an empty handle. Wait for the saved value, then type.
+    await waitFor(() => expect(inputs(container)[0]!.value).toBe('saved-handle'))
     fireEvent.change(inputs(container)[0]!, { target: { value: 'reader-handle' } })
     fireEvent.click(screen.getByText('principal.handle.save'))
 

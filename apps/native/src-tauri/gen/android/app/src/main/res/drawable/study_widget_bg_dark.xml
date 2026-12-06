@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark widget surface. The radius matches the app's rounded glass cards; the colour is the
+     Atelier near-black the app's own cards sit on. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#12121A" />
+    <corners android:radius="22dp" />
+</shape>

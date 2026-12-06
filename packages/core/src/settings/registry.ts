@@ -43,7 +43,6 @@ import { LOCALE_CODES } from '../i18n/locales'
 import { annotate } from './annotations'
 import { L3_SETTING_DEFS } from './l3-definitions'
 import { LOCAL_SYNC_SETTING_DEFS } from './local-sync-defaults'
-import { READER_TYPOGRAPHY_DEFS } from './reader-defaults'
 import { STUDY_DEFAULT_DEFS } from './study-defaults'
 import { DASHBOARD_SETTING_DEFS } from './dashboard-defaults'
 
@@ -78,6 +77,12 @@ export interface SettingDef {
   descriptionKey: string
   /** Values the description names (a limit, a count), so the number is not written into the sentence. */
   descriptionParams?: Record<string, string | number>
+  /**
+   * Values an option's label names, keyed by option value: `{ '12h': { hours: 12 } }`. A label
+   * that names a number gets it from here, so no catalog value carries a digit of its own and the
+   * number goes through the reader's own formatter.
+   */
+  optionParams?: Record<string, Record<string, string | number>>
   type: 'boolean' | 'number' | 'string' | 'enum' | 'string-list'
   /** Every setting must declare a default (build fails otherwise). */
   default: SettingValue
@@ -164,6 +169,14 @@ function isValidValue(def: SettingDef, value: unknown): value is SettingValue {
     case 'string-list':
       return Array.isArray(value) && value.every((v) => typeof v === 'string')
   }
+}
+
+/** The values an option's label names, for the renderer that draws that option. */
+export function settingOptionParams(
+  def: Pick<SettingDef, 'optionParams'>,
+  option: string,
+): Record<string, string | number> | undefined {
+  return def.optionParams?.[option]
 }
 
 /** The description a row shows: the catalog text with this setting's `descriptionParams` filled in. */
@@ -822,7 +835,6 @@ export const SETTINGS_REGISTRY = defineRegistry(
     },
     ...L3_SETTING_DEFS,
     ...STUDY_DEFAULT_DEFS,
-    ...READER_TYPOGRAPHY_DEFS,
     ...DASHBOARD_SETTING_DEFS,
     // Lane L26: discovery and local sync settings (see local-sync-defaults.ts).
     // Device scope throughout, so SET-004 keeps them out of sync payloads.

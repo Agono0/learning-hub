@@ -63,7 +63,8 @@ export const ar: Record<string, string> = {
   'ambient.presets.noChannels': 'شغّل صوتًا واحدًا على الأقل قبل حفظ الإعداد.',
   'ambient.presets.saved': 'حُفظ الإعداد.',
   'ambient.presets.failed': 'لم يُحفظ الإعداد. لم يتغير شيء.',
-  'ambient.presets.switched': 'جارٍ تبديل المشهد. تخفت الأصوات خلال {seconds} ثانية.',
+  'ambient.presets.switched':
+    'جارٍ تبديل المشهد. تخفت الأصوات خلال {seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.',
   'ambient.scenes.hidden.control': 'المشاهد المخفية ({count})',
   'ambient.scenes.hidden.show': 'أظهر {name} في القائمة',
   'ambient.scenes.hidden.failed': 'لم يُعَد المشهد إلى القائمة. حاول مرة أخرى.',

@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 607 CREATE TABLE, 613 CREATE INDEX
+-- schema-ddl snapshot: 607 CREATE TABLE, 615 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -4121,6 +4121,7 @@ CREATE TABLE IF NOT EXISTS `palaces` (
 CREATE TABLE IF NOT EXISTS `party_raids` (
   `id` text PRIMARY KEY NOT NULL,
   `event_id` text,
+  `workspace_id` text NOT NULL DEFAULT 'local',
   `state_json` text NOT NULL,
   `target` integer NOT NULL,
   `ends_at` text,
@@ -5176,7 +5177,8 @@ CREATE TABLE IF NOT EXISTS `source_trash` (
   `snapshot_json` text NOT NULL,
   `highlight_count` integer NOT NULL DEFAULT 0,
   `deleted_at` text NOT NULL,
-  `expires_at` text NOT NULL
+  `expires_at` text NOT NULL,
+  `workspace_id` text NOT NULL DEFAULT 'local'
 );
 CREATE TABLE IF NOT EXISTS `sources` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -6215,6 +6217,9 @@ CREATE TABLE IF NOT EXISTS `workspace_invites` (
   `expires_at` text NOT NULL,
   `accepted_at` text,
   `accepted_by` text,
+  `accepted_by_actor_id` text,
+  `accepted_member_id` text,
+  `accepted_by_source` text,
   `revoked_at` text,
   `resend_count` integer NOT NULL DEFAULT 0,
   `last_sent_at` text,
@@ -6431,6 +6436,7 @@ CREATE TABLE IF NOT EXISTS `xp_events` (
   `source` text NOT NULL,
   `amount` integer NOT NULL,
   `meta` text,
+  `dedupe_key` text,
   `created_at` text NOT NULL
 );
 CREATE UNIQUE INDEX IF NOT EXISTS `academic_calendar_versions_calendar_version_uq` ON `academic_calendar_versions` (`calendar_id`, `version`);
@@ -6671,8 +6677,8 @@ CREATE INDEX IF NOT EXISTS `form_audit_log_form_idx` ON `form_audit_log` (`form_
 CREATE INDEX IF NOT EXISTS `form_deletion_requests_form_idx` ON `form_deletion_requests` (`form_id`, `status`);
 CREATE INDEX IF NOT EXISTS `form_drafts_token_idx` ON `form_drafts` (`token_hash`);
 CREATE INDEX IF NOT EXISTS `form_fields_form_idx` ON `form_fields` (`form_id`, `position`);
-CREATE INDEX IF NOT EXISTS `form_response_identities_key_idx` ON `form_response_identities` (`form_id`, `identity_key`);
-CREATE INDEX IF NOT EXISTS `form_submission_keys_unique_idx` ON `form_submission_keys` (`form_id`, `key_hash`);
+CREATE UNIQUE INDEX IF NOT EXISTS `form_response_identities_key_idx` ON `form_response_identities` (`form_id`, `identity_key`);
+CREATE UNIQUE INDEX IF NOT EXISTS `form_submission_keys_unique_idx` ON `form_submission_keys` (`form_id`, `key_hash`);
 CREATE INDEX IF NOT EXISTS `form_submission_tokens_row_idx` ON `form_submission_tokens` (`row_id`);
 CREATE INDEX IF NOT EXISTS `form_submissions_form_idx` ON `form_submissions` (`form_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `form_submissions_database_idx` ON `form_submissions` (`database_id`);
@@ -6943,6 +6949,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `skills_name_idx` ON `skills` (`name`);
 CREATE INDEX IF NOT EXISTS `social_limit_lifts_target_idx` ON `social_limit_lifts` (`target`, `until`);
 CREATE INDEX IF NOT EXISTS `source_trash_expires_idx` ON `source_trash` (`expires_at`);
 CREATE INDEX IF NOT EXISTS `source_trash_source_idx` ON `source_trash` (`source_id`);
+CREATE INDEX IF NOT EXISTS `source_trash_workspace_idx` ON `source_trash` (`workspace_id`);
 CREATE INDEX IF NOT EXISTS `sources_priority_idx` ON `sources` (`priority`);
 CREATE INDEX IF NOT EXISTS `spatial_attempts_created_idx` ON `spatial_attempts` (`created_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `sq3r_sessions_source_idx` ON `sq3r_sessions` (`source_id`);
@@ -7046,3 +7053,4 @@ CREATE UNIQUE INDEX IF NOT EXISTS `workspace_terms_acc_member_idx` ON `workspace
 CREATE UNIQUE INDEX IF NOT EXISTS `workspace_vault_epochs_ws_epoch_uq` ON `workspace_vault_epochs` (`workspace_id`, `epoch`);
 CREATE UNIQUE INDEX IF NOT EXISTS `workspaces_slug_idx` ON `workspaces` (`slug`);
 CREATE INDEX IF NOT EXISTS `xp_created_idx` ON `xp_events` (`created_at`);
+CREATE UNIQUE INDEX IF NOT EXISTS `xp_events_dedupe_idx` ON `xp_events` (`source`, `dedupe_key`) WHERE "xp_events"."dedupe_key" is not null;

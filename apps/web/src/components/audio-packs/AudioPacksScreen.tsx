@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Package } from 'lucide-react'
-import type { InstalledPackRecord } from '@learning-hub/core'
+import { type InstalledPackRecord } from '@learning-hub/core/audio/packs'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'

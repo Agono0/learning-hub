@@ -35,3 +35,32 @@ export function loadGsap(): Promise<LoadedGsap> {
   )
   return cached
 }
+
+/**
+ * The gsap namespace, as a type only. A component that annotates `gsap.TweenVars` or
+ * `gsap.core.Timeline` imports it from here with `import type`, so the library is never
+ * imported as a value outside this module and never executes at module scope.
+ */
+export type { gsap } from 'gsap'
+
+/** What `loadGsapSplitText()` resolves with: the loaded core plus the SplitText plugin class. */
+export interface LoadedGsapSplitText extends LoadedGsap {
+  SplitText: (typeof import('gsap/SplitText'))['SplitText']
+}
+
+let splitCached: Promise<LoadedGsapSplitText> | null = null
+
+/**
+ * Load GSAP + ScrollTrigger (through {@link loadGsap}) and the SplitText plugin once, registering
+ * the plugin. Kept separate from `loadGsap()` so callers that only need core + ScrollTrigger never
+ * download the splitter. Same rule as the rest of this module: client-only, call inside an effect.
+ */
+export function loadGsapSplitText(): Promise<LoadedGsapSplitText> {
+  splitCached ??= Promise.all([loadGsap(), import('gsap/SplitText')]).then(
+    ([{ gsap, ScrollTrigger }, splitModule]) => {
+      gsap.registerPlugin(splitModule.SplitText)
+      return { gsap, ScrollTrigger, SplitText: splitModule.SplitText }
+    },
+  )
+  return splitCached
+}

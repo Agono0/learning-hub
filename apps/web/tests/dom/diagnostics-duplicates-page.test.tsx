@@ -34,8 +34,9 @@ const T = {
 // No beforeEach that touches the stub: with one in place, the failed-read test below fails with the
 // stubbed HubApiError as an unhandled error, although the same test passes without it. Every test
 // sets its own stub value instead.
-// The reason is server-supplied data the page prints as given (not catalog copy), so the fixture is
-// an opaque token, defined once and asserted by name.
+// The reason is server-supplied, and the page never prints it: it maps the set key to catalog copy
+// and falls back to a generic line for a key it does not know. The fixture keeps an opaque token so
+// the test can prove that token never reaches the screen.
 const UNCHECKED_REASON = 'reason-token-1'
 
 const base = {
@@ -68,10 +69,30 @@ describe('/diagnostics/duplicates', () => {
     const unchecked = await screen.findByTestId('duplicates-unchecked')
     expect(stub.get).toHaveBeenCalledWith('/api/diagnostics/duplicates')
     expect(within(unchecked).getByText('some-set')).toBeTruthy()
-    expect(unchecked.textContent).toContain(UNCHECKED_REASON)
+    // An unknown set key gets the generic line, and the server's own reason string is never printed.
+    expect(unchecked.textContent).toContain(
+      enDiag['diagnostics.duplicates.unchecked.reason.unknown']!,
+    )
+    expect(unchecked.textContent).not.toContain(UNCHECKED_REASON)
     expect(unchecked.textContent).toContain('idx_missing_one')
     // clean: no finding rows
     expect(document.querySelectorAll('[data-testid^="duplicate-"]').length).toBe(0)
+  })
+
+  it('a set the page knows the reason for says that reason', async () => {
+    stub.get.mockResolvedValue({
+      ...base,
+      unchecked: [
+        ...base.unchecked,
+        { key: 'accepted-answer-per-question', reason: 'reason-token-2' },
+      ],
+    })
+    mount()
+    const unchecked = await screen.findByTestId('duplicates-unchecked')
+    expect(unchecked.textContent).toContain(
+      enDiag['diagnostics.duplicates.unchecked.reason.acceptedAnswer']!,
+    )
+    expect(unchecked.textContent).not.toContain('reason-token-2')
   })
 
   it('a dirty report shows one row per finding and tells data from schema problems', async () => {

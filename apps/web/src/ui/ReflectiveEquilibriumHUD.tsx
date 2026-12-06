@@ -31,8 +31,8 @@ import { Badge } from './Feedback'
 import { ProgressBar } from './Progress'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s4-ar-studios'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui--s4-ar-studios'
+import './lane-catalogs/subsets/src-ui--s57-hud-keys'
 
 export interface ReflectiveEquilibriumHUDProps {
   evaluation: ReflectiveEquilibriumEvaluation

@@ -28,11 +28,18 @@ const json = async (r: Response) => (await r.json()) as Body
 let L: typeof import('@/server/handlers/access/links/route')
 let schema: typeof import('@learning-hub/db')
 let db: import('@learning-hub/db').LearningHubDB
+let P1 = ''
 
 beforeAll(async () => {
   L = await import('@/server/handlers/access/links/route')
   schema = await import('@learning-hub/db')
   db = schema.getDb()
+  // A link names a page that exists (a page that does not is a 404).
+  P1 = schema.createStoredPage({
+    workspaceId: schema.createPageWorkspace('Access pages').id,
+    title: 'Linked page',
+    markdown: 'x',
+  }).id
 })
 
 let seq = 0
@@ -104,7 +111,7 @@ describe('share links', () => {
           workspaceId: ws,
           // A member the caller is not. The handler ignores it and acts as the signed-in person.
           viewerMemberId: admin,
-          pageId: 'p1',
+          pageId: P1,
           role: 'commenter',
           expiry: '1d',
           pageTitle: 'Plan',
@@ -124,14 +131,14 @@ describe('share links', () => {
     expect(await schema.resolveAccessLinkToken(made.token)).toMatchObject({
       active: true,
       role: 'commenter',
-      pageId: 'p1',
+      pageId: P1,
     })
     expect(await schema.resolveAccessLinkToken('not-a-token')).toEqual({ active: false })
     expect(
       await schema.resolveAccessLinkToken(made.token, { nowMs: Date.now() + 2 * 86_400_000 }),
     ).toEqual({ active: false })
     const list = await json(
-      await L.GET(Req(`/api/access/links?workspaceId=${ws}&viewerMemberId=${admin}&pageId=p1`)),
+      await L.GET(Req(`/api/access/links?workspaceId=${ws}&viewerMemberId=${admin}&pageId=${P1}`)),
     )
     expect(list.links).toHaveLength(1)
     expect(JSON.stringify(list)).not.toContain(made.token)
@@ -161,18 +168,18 @@ describe('share links', () => {
     const bad = await L.POST(
       send('/api/access/links', 'POST', {
         workspaceId: ws,
-        pageId: 'p1',
+        pageId: P1,
         role: 'editor',
       }),
     )
     expect(bad.status).toBeGreaterThanOrEqual(400)
     // Naming a member who does hold the capability does not lend it to the caller.
     const no = await L.POST(
-      send('/api/access/links', 'POST', { workspaceId: ws, viewerMemberId: admin, pageId: 'p1' }),
+      send('/api/access/links', 'POST', { workspaceId: ws, viewerMemberId: admin, pageId: P1 }),
     )
     expect(no.status).toBe(403)
     const empty = await json(
-      await L.GET(Req(`/api/access/links?workspaceId=${ws}&viewerMemberId=${admin}&pageId=p1`)),
+      await L.GET(Req(`/api/access/links?workspaceId=${ws}&viewerMemberId=${admin}&pageId=${P1}`)),
     )
     expect(empty.links).toEqual([])
   })

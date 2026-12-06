@@ -15,12 +15,8 @@
  */
 import React, { useMemo } from 'react'
 import { CalendarClock, TriangleAlert } from 'lucide-react'
-import {
-  busyForDay,
-  resolveConflicts,
-  type CalendarEvent,
-  type PlannerBlock,
-} from '@learning-hub/core'
+import { busyForDay, resolveConflicts } from '@learning-hub/core/planner/conflicts'
+import { type CalendarEvent, type PlannerBlock } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   blockMinutes,
@@ -79,7 +75,7 @@ export function DayBlockList({
           <p className="text-xs text-tertiary">
             {t(ordered.length === 1 ? 'planner.day.blocksCountOne' : 'planner.day.blocksCount', {
               count: ordered.length,
-              minutes: String(plannedMinutes),
+              minutes: plannedMinutes,
             })}
           </p>
         ) : null}

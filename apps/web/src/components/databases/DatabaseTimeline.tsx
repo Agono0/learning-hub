@@ -79,6 +79,8 @@ export function DatabaseTimeline({
     return () => clearInterval(timer)
   }, [settings.showToday])
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void revision
     setResult(null)
     if (!property) return
     let alive = true

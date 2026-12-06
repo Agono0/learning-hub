@@ -36,7 +36,13 @@
     "apps/cli": { "entry": ["src/index.ts!"], "project": ["src/**!"] },
     "apps/worker": { "entry": ["src/index.ts!"], "project": ["src/**!"] },
     "apps/extension": {
-      "entry": ["build.mjs!", "src/service-worker.ts!", "src/popup.ts!", "src/blocked.ts!"],
+      "entry": [
+        "build.mjs!",
+        "src/service-worker.ts!",
+        "src/popup.ts!",
+        "src/blocked.ts!",
+        "src/options.ts!"
+      ],
       "project": ["src/**!", "build.mjs!"]
     },
     "packages/core": {

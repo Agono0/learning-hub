@@ -4,7 +4,7 @@
  * text come from the owner and are never translated here. Numbers use the
  * language's digits and size units use its words.
  */
-import { formatNumber } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
 
 export type FormLang = 'en' | 'ar'
 

@@ -73,6 +73,8 @@ export function ResidencyPanel({ locale }: { locale?: string }) {
   }, [lookupKey])
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void reloadKey
     if (!workspaceId) return
     let alive = true
     apiGet<RegionBody>(`/api/workspace/region?workspaceId=${encodeURIComponent(workspaceId)}`)
