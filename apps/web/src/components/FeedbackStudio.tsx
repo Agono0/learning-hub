@@ -44,7 +44,7 @@ import {
 } from 'lucide-react'
 import { MathText } from '@/ui/MathText'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l48-practice-studios'
 
 type StudioTab = 'practice' | 'analyzer' | 'deck'
 
