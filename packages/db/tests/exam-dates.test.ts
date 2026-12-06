@@ -198,3 +198,33 @@ describe('academic calendar repo (ARE-081)', () => {
     expect(examDatesRepo.listAcademicCalendarVersions(created.calendar.id, { db })).toEqual([])
   })
 })
+
+/**
+ * ARE-080 rule 3: the shared-date read. It has no caller yet (the function carries the note), so
+ * this pins what it does today, not what a route should do with it: every row that carries a
+ * workspace, from every workspace, and nothing unshared. A future caller that needs it scoped has
+ * to change these tests on purpose.
+ */
+describe('listSharedExamDates (ARE-080 rule 3)', () => {
+  it('returns shared dates from every workspace and leaves unshared ones out', async () => {
+    const db = await setup()
+    const { examDatesRepo } = await import('../src/repos')
+    examDatesRepo.createExamDate(dateDraft({ title: 'Our school', workspaceId: 'ws-own' }), { db })
+    examDatesRepo.createExamDate(
+      dateDraft({ title: 'Another school', date: '2026-12-22', workspaceId: 'ws-other' }),
+      { db },
+    )
+    examDatesRepo.createExamDate(dateDraft({ title: 'Kept private', date: '2026-12-24' }), { db })
+    expect(examDatesRepo.listSharedExamDates({ db }).map((d) => d.title)).toEqual([
+      'Our school',
+      'Another school',
+    ])
+  })
+
+  it('takes no workspace argument, so nothing can scope it to a caller', async () => {
+    const { examDatesRepo } = await import('../src/repos')
+    // A required first parameter would make this 1. Today the only parameter is the optional opts,
+    // which names a db and a clock and nothing about who is asking.
+    expect(examDatesRepo.listSharedExamDates.length).toBe(0)
+  })
+})
