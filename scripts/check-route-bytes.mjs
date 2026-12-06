@@ -442,6 +442,11 @@ export function bundleOptions(entryPoints, outdir, web = WEB) {
     tsconfig: join(web, 'tsconfig.json'),
     jsx: 'automatic',
     platform: 'browser',
+    // esbuild's default extension list has no `.mjs`, and the lane table the i18n registry imports
+    // (`./lanes/lane-loaders`) is a generated `.mjs` module with a `.d.ts` beside it. Without this,
+    // every page entry fails to resolve it and the instrument dies before it measures anything.
+    // TypeScript and Next both resolve `.mjs` already; this only teaches the bundler what they know.
+    resolveExtensions: ['.tsx', '.ts', '.jsx', '.js', '.mjs', '.css', '.json'],
     loader: { '.css': 'empty', '.svg': 'dataurl' },
     // Node builtins and the runtime the app never bundles are resolved by Next, not by esbuild.
     external: [
