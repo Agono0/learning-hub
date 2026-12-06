@@ -110,4 +110,5 @@ export const ar: Record<string, string> = {
   'failure.what.encryptionSetting': 'إعداد التشفير الخاص بك',
   'failure.what.drillSource': 'تدريبك',
   'failure.what.copiedPlans': 'خططك المنسوخة',
+  'failure.what.oralAnswers': 'إجاباتك الشفهية',
 }
