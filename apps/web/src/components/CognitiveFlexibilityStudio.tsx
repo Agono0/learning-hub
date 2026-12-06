@@ -452,7 +452,7 @@ export function CognitiveFlexibilityStudio({
                         </Badge>
                       </div>
                       <span className="text-xs text-status-info-text font-mono">
-                        {t('s4q.cf.pdi', { n: (1 / 6).toFixed(2) })}
+                        {t('s4q.cf.pdi', { n: 1 / 6 })}
                       </span>
                     </div>
 
