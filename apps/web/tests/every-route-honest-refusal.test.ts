@@ -123,6 +123,14 @@ describe('every route answers honestly for a thing that does not exist', () => {
         `${noMethod.length} whose handler exports no HTTP method${list(noMethod)}`,
     )
     expect(uncovered, 'routes the sweep cannot reach: no handler import it can resolve').toEqual([])
+    // A floor, so a sweep that walked nothing cannot pass: with no routes every list above is empty.
+    // Measured on main f3c48bfd3 (2026-12-06): 1054 routes, 1017 probed, 37 public. The floor sits
+    // below the probed count by about 7% so deleting a few routes does not trip it and losing the
+    // route tree does.
+    expect(
+      probedRoutes,
+      `probed ${probedRoutes} of ${ROUTES.length} routes`,
+    ).toBeGreaterThanOrEqual(950)
     // Known faults, written down so the list can only shrink. A route listed here that now
     // answers honestly must be removed from it (the next assertion says so).
     const known = Object.keys(KNOWN_FAULTS)
