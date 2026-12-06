@@ -31,7 +31,7 @@ export function StudyDefaultsSection() {
       <SectionHeader
         title={t('settings.section.studyDefaults')}
         action={
-          <Magnet>
+          <Magnet strength={0.12}>
             <SectionResetButton section="study" />
           </Magnet>
         }
