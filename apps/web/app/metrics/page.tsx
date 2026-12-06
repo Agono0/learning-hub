@@ -172,7 +172,7 @@ export default function MetricsPage() {
   /** Review counts per day within the window. */
   const reviewDays: MetricDay[] = useMemo(() => {
     if (!reviews.data || today === '') return []
-    return reviews.data.heatmap
+    return (reviews.data.heatmap ?? [])
       .map((p) => ({ day: p.date.slice(0, 10), value: p.count }))
       .filter((d) => d.day >= rangeStart && d.day <= today)
   }, [reviews.data, rangeStart, today])

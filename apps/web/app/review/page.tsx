@@ -425,7 +425,7 @@ function ReviewPageInner() {
   const profileLimitAppliedRef = useRef(false)
   useEffect(() => {
     if (profileLimitAppliedRef.current) return
-    const raw = settingsData?.settings.learnerProfile?.appliedKnobs?.reviewDefaultLimit
+    const raw = settingsData?.settings?.learnerProfile?.appliedKnobs?.reviewDefaultLimit
     if (raw === undefined) return
     const n = Number(raw)
     if (!Number.isFinite(n) || n < 1) return
