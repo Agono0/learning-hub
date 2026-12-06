@@ -300,6 +300,9 @@ export default function AudioCommutePage() {
     const graded = inputsRef.current
     if (graded.length === 0) return
     postedRef.current = true
+    // The round POST holds the shared gate until it settles: `sentCountRef` only advances on
+    // success, so without this a pagehide during the save flushes the same cards again (#2953).
+    flushingRef.current = true
     saveSession.mutate(graded, {
       onSuccess: () => {
         sentCountRef.current = graded.length
@@ -307,6 +310,9 @@ export default function AudioCommutePage() {
       onError: () => {
         // Let the retry button post the same round again.
         postedRef.current = false
+      },
+      onSettled: () => {
+        flushingRef.current = false
       },
     })
   }, [saveSession])
