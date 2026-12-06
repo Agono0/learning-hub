@@ -55,13 +55,13 @@ export function answerFor(deckId: number, dayKey: string) {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const deckId = deckIdOf((await ctx.params).id)
   return Response.json(answerFor(deckId, dayKeyFrom(req)))
 })
 
 export const PUT = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const deckId = deckIdOf((await ctx.params).id)
   const body = await readJson(req, saveSchema)
   const parsed = parseWeeklyPattern(body.pattern)

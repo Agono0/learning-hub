@@ -4,6 +4,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (SYN block). Anchors: `packages/db/src/backup.ts` (verified: `DEVICE_LOCAL_TABLES` = sync_configs, focus_bridge, online_identity, push_subscriptions; AI endpoint settings are device-local and never restored from snapshots, verified comment), `packages/db/src/cloud-sync.ts`, `packages/db/src/sync.ts`, `packages/core/src/crypto-sync.ts` (verified: sha256, hmacSha256, canonicalJson, constantTimeEqual helpers). Folder 26 owns sync mechanics; this file covers the user-facing settings surface only.
 
+Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifest.py`: no mark was raised to [x]; a [ ] became [~] only where the cited module exists, because existence is not proof that the behavior was driven.
+
 ### SYN-001 Sync on or off per account
 
 - **Parent / sub-features:** 13/01 general account area.
@@ -22,7 +24,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Toggling off produces zero sync requests (test with a network spy).
 - **Test plan:** Unit; manual.
 - **Sources:** Repo code (verified modules).
-- **Baseline:** [~] sync exists; [ ] settings surface.
+- **Baseline:** [~] at 68a0b66a `packages/db/src/cloud-sync.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** State strings are catalog entries.
 
 ### SYN-002 Device list and sign-out
@@ -43,7 +45,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A revoked device's next sync request fails (handler test).
 - **Test plan:** Handler; UI.
 - **Sources:** Repo code (sync modules).
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Device names render bidi-safe (ARB-003).
 
 ### SYN-003 Conflict resolution policy
@@ -64,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Each policy resolves a fixture conflict as specified (unit tests).
 - **Test plan:** Unit; handler; UI.
 - **Sources:** Repo code (sync module).
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] at 68a0b66a `packages/db/src/sync.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Conflict screen follows LAN-002 direction.
 
 ### SYN-004 Sync over metered connections
@@ -85,7 +87,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Wifi-only mode issues no requests on a simulated metered connection (unit test).
 - **Test plan:** Unit; manual.
 - **Sources:** Repo code (sync modules).
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Strings are catalog entries.
 
 ### SYN-005 Device-local settings are labeled
@@ -106,7 +108,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A restore fixture keeps the local AI endpoint row unchanged (unit test, verified behavior).
 - **Test plan:** Unit; manual.
 - **Sources:** Repo code (verified comment and rule).
-- **Baseline:** [x] behavior exists; [ ] labels.
+- **Baseline:** [x] at 68a0b66a no path is cited exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Captions are catalog entries.
 
 ### SYN-006 Sync status and diagnostics
@@ -127,7 +129,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Each error class renders its mapped description (unit test).
 - **Test plan:** Unit; UI.
 - **Sources:** Repo code (sync modules).
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Error strings are catalog entries.
 
 ### SYN-007 End-to-end encryption indicator
@@ -148,5 +150,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Pairing codes match across two devices with the same key (unit test).
 - **Test plan:** Unit; manual.
 - **Sources:** Repo code (verified helpers).
-- **Baseline:** [x] crypto exists; [ ] indicator UI.
+- **Baseline:** [x] at 68a0b66a `packages/core/src/crypto-sync.ts` exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Strings are catalog entries.

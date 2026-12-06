@@ -20,6 +20,7 @@
  *   node scripts/check-spec-honesty.mjs            # report and exit 1 on a violation
  *   node scripts/check-spec-honesty.mjs --fix      # rewrite folder README counts
  *   node scripts/check-spec-honesty.mjs --strict   # also resolve pinned commits
+ *   node scripts/check-spec-honesty.mjs --unresolved # name the done marks whose placement is absent
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
@@ -229,6 +230,13 @@ function main(argv) {
     console.log(
       `${unplaced.length} entry(s) marked done name a placement that is not in this tree (report only).`,
     )
+    // --unresolved names them. Bounded so the output stays readable, and it changes nothing about
+    // pass/fail: the list is still report-only, as it was before this option existed.
+    if (argv.includes('--unresolved')) {
+      const limit = Number(process.env.SPEC_HONESTY_LIST_LIMIT ?? '') || 50
+      for (const entry of unplaced.slice(0, limit)) console.log(`  ${entry.file}: ${entry.reason}`)
+      if (unplaced.length > limit) console.log(`  … and ${unplaced.length - limit} more`)
+    }
   }
   if (violations.length === 0) {
     console.log('No violations.')

@@ -65,7 +65,7 @@ export const en: Record<string, string> = {
   'support.crash.never':
     'Never a memory snapshot, a heap dump, a thread dump, or the workspace id, not even hashed.',
   'support.crash.cap':
-    'Capped at 256 KB and shortened from the middle, so the last events survive.',
+    'Capped at {kb} KB and shortened from the middle, so the last events survive.',
   'support.crash.preview': 'Preview a report',
   'support.crash.notSent':
     'This build has no crash endpoint, so your choice is saved and nothing is sent.',

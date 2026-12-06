@@ -1,6 +1,7 @@
 # 13.66 Advanced and developer options (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anchors: diagnostics STG-005, performance STR block, sync (verified `crypto-sync.ts`), archive limits (verified `archive-limits.ts`).
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: DVO-001, DVO-002, DVO-003, DVO-004, DVO-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### DVO-001 Advanced section gating
 

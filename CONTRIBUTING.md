@@ -18,11 +18,13 @@ npm run db:seed    # quotes + achievements + defaults (idempotent)
 npm run dev        # http://localhost:3000
 ```
 
-Before opening a PR, verify what you can and say what you ran. A pull request gets part of CI, not
-all of it: `pr-checks.yml` runs `check:route-bytes`, `check:plural` and `check:render-manifest` against
-the merge base, and `ci.yml` runs a scoped typecheck, lint, format, commitlint and the tests for the
-workspaces the change touches. The `check:members` list, the production build and the browser suites
-run on the push to `main` only. The commands:
+Before opening a PR, verify what you can and say what you ran. A pull request gets a path-aware
+slice of CI, not the whole pipeline: `pr-checks.yml` runs `check:route-bytes`, `check:plural` and
+`check:render-manifest` in delta mode against the merge base, and `ci.yml` carries a pull_request
+trigger of its own, so the cheap set - plan, typecheck, lint, format, commitlint, unit and
+affected-workspace tests - runs from the moment the PR opens. The production build, e2e and the
+browser shards follow when the PR is marked Ready. `check:members` runs on a PR whose plan says code
+changed, judged against the base commit so only a red this change added fails. The commands:
 
 ```bash
 npm run typecheck          # every workspace's tsc --noEmit

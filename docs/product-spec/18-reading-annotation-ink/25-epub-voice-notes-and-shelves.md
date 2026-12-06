@@ -1,5 +1,7 @@
 # 18.25 EPUB, voice notes and shelves
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 5 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/ingest.ts` exists and the import graph reaches it; `packages/core/tests/ingest.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover EPUB reading, anchors, footnotes, fixed layout, book search, voice notes and shelves. Core reading is 18.4.
@@ -27,7 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Original unchanged.
 - **Test plan:** fixture EPUB test.
 - **Sources:** `packages/core/src/ingest.ts` (verified) for ingest flow; EPUB parser choice open (unverified).
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/EpubImportCheck.tsx`, `packages/core/src/reading/epub-nav.ts`, `packages/core/src/reading/epub-preflight.ts`. 2 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### EPB-002 EPUB annotation anchors
@@ -53,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Cross device equal.
 - **Test plan:** unit.
 - **Sources:** `packages/core/src/anchored/` (verified).
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/app/reading/book/[id]/ReaderBookRoute.tsx`, `apps/web/app/reading/book/[id]/page.tsx`, `apps/web/src/components/reading/ReaderBook.tsx`. 4 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### EPB-003 EPUB footnotes and links
@@ -85,7 +87,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] `mc<sup>2</sup>` is stored as an exponent, not `mc2`.
 - **Test plan:** Tests (core import; none exist for EPUB notes): `noteref_fused_today` (documents `divides.1 Then`), `noteref_becomes_footnote_reference` (fails today), `footnote_definition_at_chapter_end`, `missing_target_marker_kept_loss_counted`, `internal_link_dropped_today` (documents), `internal_link_kept_with_offset` (fails today), `sup_position_lost_today` (documents `mc2`), `sup_kept_as_exponent` (fails today); web: `back_stack_returns_exact_offset`, `back_stack_max_50`, `external_link_confirm_dialog`, `popover_keyboard_and_escape_focus_return`.
 - **Sources:** `packages/core/src/ingest.ts` (lines 88 to 125 and 126 to 275: `htmlFragmentToMarkdown`, `extractEpubBytes`) read in full for those ranges; the outputs quoted below come from running copies of those functions with the repo's own `archive-limits.ts` and fflate, on small EPUB files built here (not the repo test runner), so they are observed results on the stated inputs.
-- **Baseline:** `[ ]` footnotes, links, the popover and back stack do not exist; chapters import as flat text (`[x]`, observed); the old UI rules describe a viewer that is not in the repo files read.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/epub-links.ts`. 2 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: footnotes, links, the popover and back stack do not exist; chapters import as flat text (`[x]`, observed); the old UI rules describe a viewer that is not in the repo files read.
 - **Arabic and RTL:** Footnote labels in Arabic books may use Arabic digits and are kept as written; the popover mirrors in a right to left layout.
 
 ### EPB-004 Fixed layout and comics in EPUB
@@ -119,7 +121,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The import summary reports skipped short sections.
 - **Test plan:** Tests (core import, using small built EPUB fixtures; none exist for these): `fixed_layout_refused_today` (documents the error), `fixed_layout_imports_pages` (fails today), `layout_flag_read_from_opf`, `percent_href_urierror_today` (documents), `percent_href_imports` (fails today), `percent20_href_imports`, `short_chapter_under_20_dropped_today`, `short_chapters_counted_in_summary`, `image_only_reflow_viewer_notice`, `pages_over_400_limit_message`, `image_over_8mb_refused`; web: `text_options_disabled_for_fixed`, `spread_two_pages`.
 - **Sources:** `packages/core/src/ingest.ts` (lines 88 to 125 and 126 to 275: `htmlFragmentToMarkdown`, `extractEpubBytes`) read in full for those ranges; the outputs quoted below come from running copies of those functions with the repo's own `archive-limits.ts` and fflate, on small EPUB files built here (not the repo test runner), so they are observed results on the stated inputs.
-- **Baseline:** `[ ]` fixed layout and comics are not supported (observed: refused at import); the EPUB text import with limits, spine order and short chapter rule exists (`[x]`, observed); the percent address crash is a defect.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/FixedLayoutSpread.tsx`, `apps/web/src/server/handlers/reading/page/route.ts`, `apps/web/src/server/reading-book.ts`. 3 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: fixed layout and comics are not supported (observed: refused at import); the EPUB text import with limits, spine order and short chapter rule exists (`[x]`, observed); the percent address crash is a defect.
 - **Arabic and RTL:** Right to left comics (manga) use right to left page order; the spine's `page-progression-direction` attribute must be read to set the spread order (not read by the importer today, by reading).
 
 ### EPB-005 Search inside a book
@@ -145,7 +147,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Arabic fold.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/ReaderSearchSheet.tsx`, `apps/web/src/server/handlers/reading/search/route.ts`, `packages/core/src/reading/book-search.ts`. 2 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** Arabic fold per shared rule.
 
 ### EPB-006 Audio annotations

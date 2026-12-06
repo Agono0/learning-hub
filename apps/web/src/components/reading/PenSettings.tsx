@@ -43,7 +43,14 @@ export function PenSettings() {
     setStore(parsePenStore(readDeviceStorage(PEN_STORE_KEY)))
   }, [])
 
-  if (!store) return null
+  if (!store) {
+    return (
+      <div className="space-y-3" aria-busy="true">
+        <p className="text-sm text-secondary">{t('pen.intro')}</p>
+        <div className="btn min-h-11 w-40 animate-pulse opacity-50" aria-hidden="true" />
+      </div>
+    )
+  }
   const settings = settingsForDevice(store, device)
   const change = (next: PenSettingsValue) => {
     const saved = saveSettings(store, next)

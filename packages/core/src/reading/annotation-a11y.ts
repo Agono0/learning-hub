@@ -59,9 +59,16 @@ export function annotationFocusStops(annotations: readonly AccessibleAnnotation[
 /** True when a margin marker may take focus. It never may: the list is the entry point (rule 3). */
 export const MARGIN_MARKERS_ARE_FOCUSABLE = false
 
-/** The catalog key and count for the line that greets a list as it opens (rule 5). */
-export function annotationCountKey(count: number): { key: string; count: number } {
-  return { key: 'l6.reader.a11y.count', count }
+/**
+ * The catalog key and the variables for the line that greets a list as it opens (rule 5).
+ *
+ * The parameter is named `n` because that is the name `l6.reader.a11y.count` reads in both
+ * catalogs (`{n, plural, ...}`). It used to be called `count`, so the call site handed the message a
+ * parameter it does not read and the plural formatter threw "plural {n} needs a finite number, got
+ * nothing" - on every page that had annotations, in English as well as Arabic.
+ */
+export function annotationCountKey(count: number): { key: string; n: number } {
+  return { key: 'l6.reader.a11y.count', n: count }
 }
 
 /** What deleting an annotation says, undo included, so the action is never a silent disappearance. */

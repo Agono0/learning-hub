@@ -4,6 +4,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry in `00-index.md` (BAK block). Anchors: `packages/core/src/anki-export.ts` (verified: `formatAnkiTxt` TSV with RFC-4180 quoting, skips mcq/typein/occlusion/proof_step/grammar/matching; `exportDeckToJSON` / `parseHubDeckJson` lossless for all formats), `packages/core/src/anki-import/`, `packages/core/src/anki.ts` (`parseAnkiTxt`, byte-exact round-trip), `packages/core/src/crypto-sync.ts` (verified: encrypted sync).
 
+Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifest.py`: no mark was raised to [x]; a [ ] became [~] only where the cited module exists, because existence is not proof that the behavior was driven.
+
 ### BAK-001 Export format setting
 
 - **Parent / sub-features:** 13/01 general data area.
@@ -22,7 +24,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A deck with occlusion cards shows the notice when TSV is picked (UI test).
 - **Test plan:** Unit (formatters exist, verified round-trip); UI.
 - **Sources:** Repo code (verified module).
-- **Baseline:** [x] formatters exist; [ ] settings surface.
+- **Baseline:** [x] at 68a0b66a `packages/core/src/anki-export.ts` exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Notice strings are catalog entries.
 
 ### BAK-002 Export scope setting
@@ -43,7 +45,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Whole-collection TSV omits state fields (unit test).
 - **Test plan:** Unit; handler.
 - **Sources:** Repo code (verified formatters).
-- **Baseline:** [ ] scope surface not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Counts use FMT-001 formatting.
 
 ### BAK-003 Import behavior setting
@@ -64,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Each mode has a fixture-based handler test.
 - **Test plan:** Handler; unit (parsers verified).
 - **Sources:** Repo code (verified parsers).
-- **Baseline:** [x] parsers exist; [ ] mode surface.
+- **Baseline:** [x] at 68a0b66a `packages/core/src/anki.ts` exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Summary strings are catalog entries.
 
 ### BAK-004 Automatic local backup
@@ -85,7 +87,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Retention keeps exactly 5 files (unit test with a fake clock).
 - **Test plan:** Unit; manual.
 - **Sources:** Repo code (crypto-sync verified).
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Banner strings are catalog entries.
 
 ### BAK-005 Storage usage indicator
@@ -106,7 +108,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Sizes match the platform-reported usage within 5 percent (manual check).
 - **Test plan:** Manual; unit formatting.
 - **Sources:** Repo code (storage layers).
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Size formatting per FMT-005 (Arabic units).
 
 ### BAK-006 Data deletion controls
@@ -127,7 +129,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Each deletion flow has a handler test including the confirmation gate.
 - **Test plan:** Handler; manual.
 - **Sources:** Repo code (archive patterns).
-- **Baseline:** [~] partial; this entry standardizes.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** Confirmation strings are catalog entries; the typed value is the email, never a translated word.
 
 ### BAK-007 Diagnostics sharing
@@ -148,7 +150,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] With the toggle off, no diagnostic request leaves the app (test with a network spy).
 - **Test plan:** Unit; manual.
 - **Sources:** Repo code (telemetry layer proposal).
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Description strings are catalog entries.
 
 ### BAK-008 Export of user data on account closure
@@ -169,5 +171,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] The flow cannot complete without an explicit export-or-skip choice (UI test).
 - **Test plan:** UI; handler.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Strings are catalog entries.

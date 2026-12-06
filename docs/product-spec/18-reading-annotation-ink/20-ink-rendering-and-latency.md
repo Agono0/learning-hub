@@ -1,5 +1,7 @@
 # 18.20 Ink rendering quality and latency
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 3 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/ui/InkPad.tsx` exists and the import graph reaches it; `packages/core/tests/ink-frame-budget.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how a stroke looks while it is being drawn and how quickly it appears under the pen: smoothing, width, pressure, and the budget for a frame. The stroke model is 18.1 (INK-001) and the tools are 18.8 (IKT-001); this file is the render path. Verified anchor: `apps/web/src/ui/InkPad.tsx` holds six colors, widths 2, 4 and 8, stroke history undo and a PNG data URL, so width is a fixed choice and there is no pressure or smoothing today.
@@ -62,7 +64,7 @@ As built (S5-RV5w): the budget accounting and the refine-after-the-stroke pass o
   - [ ] Ruler straight lines stay straight.
 - **Test plan:** unit on the maximum displacement, visual comparison of the three levels, grid snap check.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no smoothing exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/ink/frame-budget.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no smoothing exists.
 - **Not built:** smoothing is a pass over the points the pad has just captured; the pad stores the points it captured, and a smoothing pass added in the reader would have to rewrite stored strokes that other devices already read. The three levels, the one-point displacement limit and the ruler case wait on the pad.
 - **Arabic and RTL:** the preview stroke follows interface direction only for its chrome.
 
@@ -148,7 +150,7 @@ As built (S5-RV5w): the budget accounting and the refine-after-the-stroke pass o
   - [ ] Highlights are untouched by erasing.
 - **Test plan:** unit on partial erase ranges, manual erase and undo, highlight check.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no eraser preview exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/ink/index.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no eraser preview exists.
 - **Not built:** `packages/core/src/ink/index.ts` erases whole strokes (`eraseStrokes`) and cuts the covered part out of one (`erasePixels`), which is rules 2 and 5's shape, but the preview before release (rules 1, 3), the one undo step per drag (rule 4) and the eraser size in page units (rule 6) are the pad's pointer handling, which this slice does not own.
 - **Arabic and RTL:** no direction-specific behavior.
 
@@ -233,6 +235,6 @@ As built (S5-RV5w): the budget accounting and the refine-after-the-stroke pass o
   - [ ] No latency claim appears outside diagnostics.
 - **Test plan:** manual diagnostics check on two devices, unit on the counters, regression run.
 - **Sources:** our design; no vendor latency figure is adopted.
-- **Baseline:** `[ ]` no measurement exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/ink/frame-budget.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no measurement exists.
 - **Not built:** measuring pointer sample to drawn pixel is inside the pad's loop, and the diagnostics screen belongs beside the ink settings the pad owns. `packages/core/src/ink/save-queue.ts` counts what it sent, coalesced and failed, which is the one number the reader can honestly report about its own writes; nothing is sent off the device (rule 4).
 - **Arabic and RTL:** the diagnostics screen follows interface direction.

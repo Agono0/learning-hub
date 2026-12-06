@@ -25,4 +25,5 @@ export const COMPONENT_SETTINGS_LANES = [
   'l7-forms-export',
   's39-settings-states',
   's6a-settings',
+  'sync-queue',
 ] as const

@@ -66,8 +66,8 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
     'PUBLIC_BY_DESIGN: a respondent begins a timed attempt on a published form, sent by whoever holds the form link and before they have any session; the publicId is the only credential. The handler reads nothing but that form, records one attempt row (only the hash of the attempt token is stored) and returns the token, deadline and time disclosure, never form content or other respondents data. It answers the same 404 for a draft or unknown form, 400 for an untimed form and 409 for a closed one.',
   'api/f/[publicId]/upload':
     'PUBLIC_BY_DESIGN: an upload attached to a published form submission, by whoever holds the form link',
-  'api/forms/draft/[token]':
-    'PUBLIC_BY_DESIGN: the save-and-resume token is the credential - random, stored hashed, expires in 30 days, and the answers never live in the token; the submitter has no session yet',
+  'api/forms/draft':
+    'PUBLIC_BY_DESIGN: the save-and-resume token is the credential - random, stored hashed, expires in 30 days, and the answers never live in the token; the submitter has no session yet. The token travels in the request body, never in the URL, so it cannot reach an access log or a referrer header',
   'api/forms/submission/[token]':
     'PUBLIC_BY_DESIGN: the confirmation token is the credential - issued once, stored hashed, and it is the only thing a submitter holds',
   'api/forms/submission/[token]/deletion-request':
@@ -175,6 +175,10 @@ export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
     'per-learner: the handler calls requirePrincipal with allowMember before it reads a body or touches the database, which refuses a caller with no principal (401); any signed-in learner, owner or member, reaches only the record keyed by their own principal.actorId and never by anything in the request, a key must hold study.state, and a write from a stale revision is refused with 409',
   'api/nearby/preview':
     "owner-only: the handler calls requirePrincipal before it answers, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); the preview reports what this device would send and predicts a merge against a change set, so it reads this device's own sync state",
+  'api/review/practice':
+    'per-capability: the handler calls requirePrincipal with content.read before it reads the card, which refuses a caller with no principal (401) and a principal that does not hold content.read (403 capability_missing); the answer is one card, read-only, and a key reaches it only through a page, row, deck, form or event scope',
+  'api/scenes':
+    'per-capability: each method calls requirePrincipal before it reads or writes, which refuses a caller with no principal (401) and a principal that does not hold the capability for that method: GET needs content.read, POST (an upsert) needs content.edit, DELETE needs content.delete (403 capability_missing); a key reaches the list through a read scope and the save through a write scope, and no scope grants the delete',
 }
 
 /** True when a route path is declared, either public or guarded with a named rule. */

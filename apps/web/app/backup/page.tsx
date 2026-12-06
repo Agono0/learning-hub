@@ -524,7 +524,7 @@ export default function BackupPage() {
     setRestorePassphrase('')
     if (file.name.endsWith('.apkg')) {
       if (file.size > APKG_MAX_BYTES) {
-        log({ kind: 'error', text: t('s4.el.backup.import.apkgTooLarge', { name: file.name }) })
+        log({ kind: 'error', text: t('s4.el.backup.import.apkgTooLarge', { mb: 50, name: file.name }) })
         return
       }
       const payload = bytesToBase64(new Uint8Array(await file.arrayBuffer()))
@@ -533,7 +533,7 @@ export default function BackupPage() {
     }
 
     if (file.size > 64 * 1024 * 1024) {
-      log({ kind: 'error', text: t('s4.el.backup.import.tooLarge') })
+      log({ kind: 'error', text: t('s4.el.backup.import.tooLarge', { mb: 64 }) })
       return
     }
     const text = await file.text()
@@ -700,8 +700,8 @@ export default function BackupPage() {
             >
               <option value="none">{t('s4.el.backup.sync.provider.none')}</option>
               <option value="github">{t('s4.el.backup.sync.provider.github')}</option>
-              <option value="dropbox">{t('s4.el.backup.sync.provider.dropbox')}</option>
-              <option value="gdrive">{t('s4.el.backup.sync.provider.gdrive')}</option>
+              <option value="dropbox">{t('s4.el.backup.sync.provider.dropbox', { gb: 2 })}</option>
+              <option value="gdrive">{t('s4.el.backup.sync.provider.gdrive', { gb: 15 })}</option>
               <option value="webdav">{t('s4.el.backup.sync.provider.webdav')}</option>
             </select>
           </label>
@@ -1117,9 +1117,8 @@ export default function BackupPage() {
         <SectionHeader
           icon={Download}
           title={t('s4.el.backup.export.title')}
-          count={decks.data?.decks.length}
           action={
-            decks.isError ? undefined : (
+            decks.isError || decks.isLoading ? undefined : (
               <span className="text-xs text-tertiary">
                 <span ref={deckCountRef}>{decks.data?.decks.length ?? 0}</span>{' '}
                 {t('s4.el.backup.export.count', { count: decks.data?.decks.length ?? 0 })}
@@ -1187,6 +1186,14 @@ export default function BackupPage() {
       {/* whole-db merge / restore */}
       <div className="panel space-y-3">
         <SectionHeader icon={DatabaseBackup} title={t('s4.el.backup.restore.title')} />
+        <p className="flex flex-wrap gap-3 text-sm">
+          <Link className="underline" href="/backup/safety">
+            {t('s4.el.backup.link.safety')}
+          </Link>
+          <Link className="underline" href="/backup/legacy-scan">
+            {t('s4.el.backup.link.legacy')}
+          </Link>
+        </p>
         <p className="text-xs text-tertiary">
           {t('s4.el.backup.restore.body.pre')}
           <code dir="ltr" className="rounded px-1">

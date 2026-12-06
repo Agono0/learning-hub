@@ -1420,6 +1420,14 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
           <div className="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-3">
             {guilds.map((g) => (
               <div
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    e.currentTarget.click()
+                  }
+                }}
                 key={g.id}
                 onClick={() => setSelectedGuildId(g.id)}
                 className={`cursor-pointer rounded-xl border p-4 transition-colors ${
@@ -1643,7 +1651,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                 disabled={contributeMutation.isPending}
               >
                 <Zap className="h-3.5 w-3.5 text-status-warning-text" />{' '}
-                {t('online.hub.clans.contribute')}
+                {t('online.hub.clans.contribute', { n: 100 })}
               </Button>
               <Button
                 onClick={() => joinMutation.mutate(selectedGuildId)}

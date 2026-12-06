@@ -1,31 +1,9 @@
 # 13.342 Orientation lock preference (detailed entries)
 
-Header: repo checked at commit 344d1fc. Template: `../00-entry-template.md`. Entry ids: DHP-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: DHP-002, DHP-003, DHP-004. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the DHP block: whether the screen turns with the device. Every entry follows the entry template.
-
-### DHP-001 Style choices
-
-- **Parent / sub-features:** Settings -> Interface -> Orientation
-- **What it does:** the app follows the device, stays upright or stays sideways.
-- **Rules and edge cases:**
-  1. Follow device is the default, tested.
-  2. The choice persists per device, tested.
-  3. A preview shows each, tested.
-  4. Every choice works by keyboard, tested.
-  5. Values are proposals [unverified], tested.
-- **Data:** Per-device choice.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Picker with preview.
-- **Repo placement:** Settings -> Interface; layout.
-- **Dependencies:** the Settings interface options.
-- **Acceptance:**
-  - [ ] Style choices behavior (unit tests).
-  - [ ] Style choices display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Layout follows the reading direction.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### DHP-002 Per-surface lock
 
@@ -41,7 +19,7 @@ This file details the DHP block: whether the screen turns with the device. Every
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; layout.
-- **Dependencies:** DHP-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Per-surface lock behavior (unit tests).
   - [ ] Per-surface lock display (UI test).
@@ -64,7 +42,7 @@ This file details the DHP block: whether the screen turns with the device. Every
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; layout.
-- **Dependencies:** DHP-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Layout after turn behavior (unit tests).
   - [ ] Layout after turn display (UI test).
@@ -87,7 +65,7 @@ This file details the DHP block: whether the screen turns with the device. Every
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; layout.
-- **Dependencies:** DHP-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] System lock behavior (unit tests).
   - [ ] System lock display (UI test).
@@ -95,26 +73,3 @@ This file details the DHP block: whether the screen turns with the device. Every
 - **Sources:** Platform and typography knowledge.
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** Direction independent.
-
-### DHP-005 Reset
-
-- **Parent / sub-features:** Settings -> Interface -> Orientation
-- **What it does:** one action restores defaults.
-- **Rules and edge cases:**
-  1. Reset is a labeled button, tested.
-  2. It needs no confirmation, tested.
-  3. Other options stay unchanged, tested.
-  4. Reset is local, tested.
-  5. The preview updates, tested.
-- **Data:** Defaults.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Button.
-- **Repo placement:** Settings -> Interface; layout.
-- **Dependencies:** DHP-001, the Settings interface options.
-- **Acceptance:**
-  - [ ] Reset behavior (unit tests).
-  - [ ] Reset display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Label localizes.

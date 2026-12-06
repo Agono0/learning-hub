@@ -99,6 +99,27 @@ export function courseBankPin(
   )
 }
 
+/**
+ * The items of one bank at one version, exactly as they were frozen. An attempt stores the bank and
+ * version it was graded against, so a review reads the items the learner actually saw rather than
+ * whatever the course pins today.
+ */
+export function examItemsAtVersion(
+  bankId: number,
+  version: number,
+  database?: LearningHubDB,
+): BankItem[] | null {
+  const db = database ?? getDb()
+  const row = db
+    .select({ snapshot: questionBankVersions.snapshot })
+    .from(questionBankVersions)
+    .where(
+      and(eq(questionBankVersions.bankId, bankId), eq(questionBankVersions.version, version)),
+    )
+    .get()
+  return row ? row.snapshot : null
+}
+
 /** The items a course's exam draws from, frozen at the version it pinned (rule 4). */
 export function examItemsForCourse(
   courseId: number,
@@ -107,18 +128,9 @@ export function examItemsForCourse(
   const db = database ?? getDb()
   const pin = courseBankPin(courseId, db)
   if (!pin) return null
-  const row = db
-    .select({ snapshot: questionBankVersions.snapshot })
-    .from(questionBankVersions)
-    .where(
-      and(
-        eq(questionBankVersions.bankId, pin.bankId),
-        eq(questionBankVersions.version, pin.pinnedVersion),
-      ),
-    )
-    .get()
-  if (!row) return null
-  return { bankId: pin.bankId, bankVersion: pin.pinnedVersion, items: row.snapshot }
+  const items = examItemsAtVersion(pin.bankId, pin.pinnedVersion, db)
+  if (!items) return null
+  return { bankId: pin.bankId, bankVersion: pin.pinnedVersion, items }
 }
 
 /** Attempts already graded from this bank, per course: those marks are awarded and cannot move. */
@@ -126,7 +138,7 @@ function attemptsByCourse(db: Db, bankId: number): Map<number, number> {
   const rows = db
     .select({ courseId: courseExamAttempts.courseId, n: sql<number>`count(*)` })
     .from(courseExamAttempts)
-    .where(eq(courseExamAttempts.bankId, bankId))
+    .where(and(eq(courseExamAttempts.bankId, bankId), isNull(courseExamAttempts.deletedAt)))
     .groupBy(courseExamAttempts.courseId)
     .all()
   return new Map(rows.map((r) => [r.courseId, Number(r.n)]))

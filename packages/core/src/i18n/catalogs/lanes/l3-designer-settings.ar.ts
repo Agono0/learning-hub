@@ -157,6 +157,8 @@ export const ar: Record<string, string> = {
   'shell.navShort.tasks-projects': 'المشاريع',
   'shell.nav.tasks-tags': 'الوسوم',
   'shell.navShort.tasks-tags': 'الوسوم',
+  'shell.nav.tags': 'سجل الوسوم',
+  'shell.navShort.tags': 'السجل',
   'shell.nav.habits': 'العادات',
   'shell.nav.motivation': 'الدافعية',
   'shell.nav.journal': 'اليوميات',
@@ -315,12 +317,12 @@ export const ar: Record<string, string> = {
   'diagnostics.capacity.contract.why.cost': 'الكلفة',
   'diagnostics.capacity.contract.why.personRecord': 'يُجاب من سجل الشخص',
   'diagnostics.capacity.tablesMeasured': 'جداول مقاسة',
-  'diagnostics.capacity.growing': 'تنمو فوق 20 بالمئة',
+  'diagnostics.capacity.growing': 'تنمو فوق {percent} بالمئة',
   'diagnostics.capacity.notReported': 'لا تبلغ عنها الإحصاءات',
   'diagnostics.capacity.flags.title': 'رايات النمو',
   'diagnostics.capacity.flags.row': '{table} نما {percent} بالمئة أسبوعا بأسبوع',
   'diagnostics.capacity.flags.emptyTitle': 'لم ينم شيء فوق الحصة',
-  'diagnostics.capacity.flags.emptyBody': 'كل جدول بقي داخل 20 بالمئة أسبوعا بأسبوع.',
+  'diagnostics.capacity.flags.emptyBody': 'كل جدول بقي داخل {percent} بالمئة أسبوعا بأسبوع.',
   'diagnostics.capacity.tables.title': 'الجداول',
   'diagnostics.capacity.tables.header.table': 'الجدول',
   'diagnostics.capacity.tables.header.rows': 'الصفوف (تقدير)',
@@ -527,6 +529,7 @@ export const ar: Record<string, string> = {
   'shell.nav.file-quarantine': 'الملفات المحتجزة',
   'shell.nav.settings': 'الإعدادات',
   'shell.nav.settings-sub-processors': 'المعالجون الفرعيون',
+  'shell.nav.settings-account': 'الحساب',
   'shell.nav.settings-developer': 'أدوات المطوّرين',
   'shell.nav.settings-residency': 'موقع تخزين البيانات',
   'shell.nav.settings-log-redaction': 'محتوى السجلات',
@@ -570,6 +573,7 @@ export const ar: Record<string, string> = {
   'notif.loadError.body': 'لم تستجب خدمة الإعدادات. أعد المحاولة بعد لحظة. لم يتغير شيء.',
   'notif.gate.reason': 'تسليم القنوات أدناه عبر النظام',
   'notif.master.label': 'السماح بالإشعارات',
+  'notif.master.title': 'الإشعارات',
   'notif.master.description':
     'المفتاح الرئيسي. إيقافه يعني ألا يتواصل Learning HUB مع نظام إشعارات جهازك أبدًا. تبقى اللافتات داخل التطبيق تعمل.',
   'notif.usedToday': 'استُخدم {used} من {cap} إشعارًا للنظام اليوم.',
@@ -577,7 +581,8 @@ export const ar: Record<string, string> = {
   'notif.dnd.active': 'نشط · {left}',
   'notif.dnd.off': 'أوقف عدم الإزعاج',
   'notif.dnd.1h': 'ساعة واحدة',
-  'notif.dnd.3h': '3 ساعات',
+  'notif.dnd.3h':
+    '{hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'notif.dnd.until_tomorrow_morning': 'حتى صباح الغد',
   'notif.left.m': '{m} د',
   'notif.left.hm': '{h} س {m} د',
@@ -734,7 +739,8 @@ export const ar: Record<string, string> = {
     'ما قد يطلبه Learning HUB من هذا الجهاز، ولماذا، وما الذي يظل يعمل إن رفضت.',
   'permission.center.loadError.title': 'تعذّرت قراءة أذونات الجهاز',
   'permission.center.loadError.body':
-    'حجب متصفحك أو عارض الويب استعلام الأذونات. أعد تحميل الصفحة للمحاولة مرة أخرى. بياناتك لم تتأثر.',
+    'حجب متصفحك أو عارض الويب استعلام الأذونات. لم يُفقد شيء؛ أعد محاولة القراءة.',
+  'permission.center.loadError.retry': 'تحقق مرة أخرى',
   'permission.center.readiness.title': 'جاهزية الجهاز',
   'permission.center.readiness.none': 'لا حاجة إلى أذونات على هذه المنصة',
   'permission.center.readiness.all': 'كل الأذونات ممنوحة',
@@ -862,10 +868,13 @@ export const ar: Record<string, string> = {
   'updates.interval.label': 'فترة الفحص',
   'updates.interval.hint': 'كم مرة يبحث التطبيق عن نسخة أحدث.',
   'updates.interval.1': 'كل ساعة',
-  'updates.interval.6': 'كل 6 ساعات',
-  'updates.interval.12': 'كل 12 ساعة',
+  'updates.interval.6':
+    'كل {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
+  'updates.interval.12':
+    'كل {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'updates.interval.24': 'يوميًا',
-  'updates.interval.72': 'كل 3 أيام',
+  'updates.interval.72':
+    'كل {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'updates.interval.168': 'أسبوعيًا',
   'updates.wifi.label': 'نزّل عبر الواي فاي فقط',
   'updates.wifi.description': 'انتظر شبكة غير محدودة الاستهلاك قبل تنزيل التحديثات.',
@@ -1171,6 +1180,11 @@ export const ar: Record<string, string> = {
   'notifications.channel.capture_waiting.maxFrequency': 'إشعار واحد يتحدث عدده',
   'notifications.channel.capture_waiting.offConsequence':
     'لن يتم إبلاغك بوجود لقطة مشاركة منتظرة أو بتعذر إرسالها',
+  'notifications.channel.course_announcement.description':
+    'يخبرك عندما ينشر المعلم رسالة في دورة أنت مسجل فيها',
+  'notifications.channel.course_announcement.maxFrequency': 'مرة لكل إعلان',
+  'notifications.channel.course_announcement.offConsequence':
+    'تبقى الإعلانات ظاهرة في صفحة الدورة، لكن لن يصلك إشعار بها',
   'notifications.channel.league.description': 'يعرض نتائج الدوري وتغيّر الترتيب',
   'notifications.channel.league.maxFrequency': 'مرة أسبوعيًا كحد أقصى',
   'notifications.channel.league.offConsequence': 'تظهر نتائج الدوري داخل التطبيق فقط',
@@ -1324,7 +1338,7 @@ export const ar: Record<string, string> = {
   'designer.inspector.title': 'إعدادات المكوّن',
   'designer.inspector.close': 'إغلاق',
   'designer.inspector.current': 'الإعدادات الحالية',
-  'designer.inspector.truncated': 'الإعدادات طويلة، لذا يتوقف العرض عند 64 كيلوبايت.',
+  'designer.inspector.truncated': 'الإعدادات طويلة، لذا يتوقف العرض عند {kb} كيلوبايت.',
   'designer.inspector.paste': 'الصق إعدادات لتحل مكانها',
   'designer.inspector.expected': 'المتوقع {type}',
   'designer.inspector.changed': 'سيتغير ما يلي',
@@ -1488,7 +1502,8 @@ export const ar: Record<string, string> = {
   'designer.print.comments': 'تبقى التعليقات خارج الورقة. افتح عرض المشاركة لطباعتها.',
   'notifications.snooze.action': 'ذكّرني لاحقًا',
   'notifications.snooze.1h': 'بعد ساعة',
-  'notifications.snooze.3h': 'بعد 3 ساعات',
+  'notifications.snooze.3h':
+    'بعد {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'notifications.snooze.until_tomorrow_morning': 'صباح الغد',
   'notifications.snooze.title': 'مؤجَّلة',
   'notifications.snooze.empty': 'لا شيء مؤجَّل.',
@@ -1532,7 +1547,9 @@ export const ar: Record<string, string> = {
   'rooms.field.titlePlaceholder': 'مثال: جولة تركيز',
   'rooms.field.workInterval': 'مدة فترة العمل',
   'rooms.field.code': 'رمز الغرفة',
-  'rooms.field.codePlaceholder': 'مثال: ⁨7K4W9M⁩',
+  // The example code is Latin and starts with a digit, so in an Arabic line the digit and the letters
+  // split into two runs. The isolate keeps the code whole and leaves the colon with the Arabic word.
+  'rooms.field.codePlaceholder': 'مثال: \u20687K4W9M\u2069',
   'rooms.option.minutes':
     '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'rooms.option.minutesStandard':
@@ -1664,7 +1681,8 @@ export const ar: Record<string, string> = {
     'فوق {high}٪ يجدوَل المجدول مراجعات أكثر بكثير مقابل مكاسب ضئيلة — {sweet}٪ هي النقطة المثلى.',
   'settings.scheduler.sessionLength': 'طول جلسة التركيز',
   'settings.scheduler.reviewTarget': 'هدف المراجعات اليومي',
-  'settings.scheduler.reviewTargetHint': 'تمتلئ حلقة مراجعات اليوم حتى هذا العدد. الافتراضي 20.',
+  'settings.scheduler.reviewTargetHint':
+    'تمتلئ حلقة مراجعات اليوم حتى هذا العدد. الافتراضي {target}.',
   'settings.scheduler.format.min':
     '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'settings.scheduler.format.reviews':
@@ -1687,12 +1705,12 @@ export const ar: Record<string, string> = {
   'settings.fsrs.badge.personalized': 'مخصصة (21 و)',
   'settings.fsrs.badge.default': 'FSRS-6 الافتراضية',
   'settings.fsrs.intro':
-    'يدرّب أوزان FSRS-6 ذات المعاملات الـ21 مباشرة على سجل مراجعاتك المحلي (تنظيم MAP نحو افتراضيات المجتمع؛ يتطلب 50 مراجعة متباعدة على الأقل).',
+    'يدرّب أوزان FSRS-6 ذات المعاملات الـ{weights} مباشرة على سجل مراجعاتك المحلي (تنظيم MAP نحو افتراضيات المجتمع؛ يتطلب {minReviews} مراجعة متباعدة على الأقل).',
   'settings.fsrs.metric.spacedTransitions': 'انتقالات متباعدة',
   'settings.fsrs.metric.defaultLogLoss': 'Log-Loss الافتراضي',
   'settings.fsrs.metric.activeLogLoss': 'Log-Loss النشط',
   'settings.fsrs.metric.calibrationRmse': 'RMSE المعايرة',
-  'settings.fsrs.weights.label': '21 وزنًا لـFSRS-6 (مفصولة بفواصل، متوافقة مع Anki)',
+  'settings.fsrs.weights.label': '{weights} وزنًا لـFSRS-6 (مفصولة بفواصل، متوافقة مع Anki)',
   'settings.fsrs.reschedule':
     'أعد جدولة البطاقات المراجعة الحالية بإعادة تشغيل سجل المراجعات النشط',
   'settings.fsrs.optimize.idle': 'حسّن الأوزان',
@@ -1701,19 +1719,19 @@ export const ar: Record<string, string> = {
   'settings.fsrs.reset': 'إعادة الافتراضيات',
   'settings.fsrs.resetDialog.title': 'إعادة الضبط إلى افتراضيات FSRS-6؟',
   'settings.fsrs.resetDialog.body':
-    'يتخلص من أوزانك الـ21 المخصصة ويعيد الجدولة إلى افتراضيات المجتمع.',
+    'يتخلص من أوزانك الـ{weights} المخصصة ويعيد الجدولة إلى افتراضيات المجتمع.',
   'settings.fsrs.resetDialog.rescheduleNote':
     ' ستُعاد جدولة البطاقات المراجعة الحالية من سجل المراجعات.',
   'settings.fsrs.resetDialog.cancel': 'احتفظ بأوزاني',
   'settings.fsrs.msg.reset': 'أُعيد الضبط إلى افتراضيات FSRS-6{suffix}.',
   'settings.fsrs.msg.rescheduled':
     ' (أُعيدت جدولة {count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
-  'settings.fsrs.msg.saved': 'حُفظت 21 وزنًا مخصصًا{suffix}.',
+  'settings.fsrs.msg.saved': 'حُفظت {weights} وزنًا مخصصًا{suffix}.',
   'settings.fsrs.msg.need':
     'يلزم {min} انتقالًا متباعدًا على الأقل لتخصيص الأوزان (حاليًا {current}).',
   'settings.fsrs.msg.alreadyOptimal':
     'أوزان FSRS-6 الافتراضية تطابق بالفعل الملاءمة المخصصة أو تتفوق عليها على سجلك الحالي.',
-  'settings.fsrs.msg.personalized': 'خُصّصت 21 وزنًا لـFSRS-6{suffix}.',
+  'settings.fsrs.msg.personalized': 'خُصّصت {weights} وزنًا لـFSRS-6{suffix}.',
   'settings.fsrs.msg.personalizedRescheduled':
     ' وأُعيدت جدولة {count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'settings.fsrs.msg.failed': 'فشل تحديث معاملات FSRS',
@@ -2122,6 +2140,7 @@ export const ar: Record<string, string> = {
   'dash.quick.error': 'تعذّر تحميل البطاقات المستحقة.',
   'dash.quick.allDone': 'انتهيت من هذه الدقيقة. عُد بعد جلستك القادمة.',
   'dash.quick.clear': 'لا شيء مستحق، والقائمة فارغة. عُد بعد جلستك القادمة.',
+  'dash.quick.addDeck': 'أضف مجموعة بطاقات أو استورد بطاقات لتبدأ المراجعة.',
   'dash.quick.cardN': 'بطاقة رقم {id}',
   'dash.quick.noAnswer': 'لا يوجد نص إجابة على هذه البطاقة. افتحها في المراجعة الكاملة لرؤيتها.',
   'dash.quick.gradeHonest': 'قيّم بصدق، فهذا يغذّي نفس نظام الجدولة المستخدم في الجلسة الكاملة.',
@@ -2160,6 +2179,11 @@ export const ar: Record<string, string> = {
     'إزاي الصفحة الرئيسية بتعرض يومك. كل طريقة بتحتفظ بترتيبها الخاص.',
   'dash.system.title': 'طرق عرض اليوم',
   'dash.system.close': 'إغلاق',
+  'settings.dashboard.system.option.choose': 'اختار اللي بعده',
+  'settings.dashboard.system.option.rail': 'يومك بالترتيب',
+  'settings.dashboard.system.option.deck': 'حاجة واحدة في المرة',
+  'settings.dashboard.system.option.grid': 'كل حاجة مع بعض',
+  'dash.system.notSaved': 'ما اتقدرش نحفظ الاختيار ده. طريقتك الحالية زي ما هي.',
   'dash.system.keeps': 'كل طريقة لعرض اليوم بترتيبها الخاص. التبديل بينها ما بيغيّرش الباقي.',
   'dash.sys.choose.label': 'اختار اللي بعده',
   'dash.sys.choose.blurb': 'تلات حاجات تقدر تبدأها، والباقي بضغطة تحت.',
@@ -2228,4 +2252,23 @@ export const ar: Record<string, string> = {
   'dash.mark.suggested': 'مقترح',
   'dash.systems.openNow': 'مفتوح الآن',
   'dash.systems.hiddenOnThisPage': 'مخفي في هذه الصفحة.',
+  'diagnostics.hub.group.interface': 'الواجهة',
+  'diagnostics.hub.group.service': 'الخدمة والنشر',
+  'diagnostics.hub.direction.title': 'فحص الاتجاه',
+  'diagnostics.hub.direction.body':
+    'ألصق قائمة الفئات أو مصدر المكوّن، لترى أي جانب فيزيائي يحتاج إلى مقابله المنطقي في العربية.',
+  'diagnostics.hub.quality.title': 'فحوص الجودة',
+  'diagnostics.hub.quality.body': 'فحوص إمكانية الوصول والترجمة، تُجرى على ما يراه القارئ.',
+  'diagnostics.hub.translations.title': 'فحوص الترجمة',
+  'diagnostics.hub.translations.body':
+    'فحص الرسائل على كل رسالة إنجليزية، والمسارات التي ينقص نصها العربي مفاتيح يملكها النص الإنجليزي.',
+  'diagnostics.hub.flags.title': 'مفاتيح الميزات',
+  'diagnostics.hub.flags.body':
+    'مفاتيح الميزات التي يعلنها هذا الإصدار، وما تُفضي إليه هنا، ومفاتيح الإيقاف التي يمكن سحبها أثناء الحوادث.',
+  'diagnostics.hub.reliability.title': 'الموثوقية',
+  'diagnostics.hub.reliability.body':
+    'ميزانيات الأخطاء، وقواعد الانقطاع، والتشغيلات الليلية، والأهداف.',
+  'diagnostics.hub.platformServer.title': 'خادم المنصة',
+  'diagnostics.hub.platformServer.body':
+    'هل هذا النشر مكشوف: كيف يرتبط الخادم، وما الذي يحميه، ومساراته وسياسته.',
 }

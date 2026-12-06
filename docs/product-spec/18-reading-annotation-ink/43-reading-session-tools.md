@@ -1,5 +1,7 @@
 # 18.43 Reading session tools
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 3 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/reading.ts` exists and the import graph reaches it; `packages/core/tests/reading-extractor.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover timers, goals, session summaries and focus aids in the reader. Core reading is 18.4.
@@ -79,7 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Both languages.
 - **Test plan:** unit and UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/sessions/summary.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FCL-004 Focus mode in the reader
@@ -157,7 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Both languages.
 - **Test plan:** unit and UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/sessions/breaks.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FCL-007 Session history view
@@ -213,5 +215,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] No streak wording exists in any summary string.
 - **Test plan:** Vitest `packages/core/tests/reading-session.test.ts`: `active_0_30_60_is_60`, `five_events_100s_apart_400s`, `gap_121s_idle`, `leave_return_not_counted`, `goal_1200s_announces_once`, `timer_off_stores_nothing`, `summary_15min_2_sessions`, `no_streak_words` (scans all summary strings).
 - **Sources:** our design
-- **Baseline:** `[ ]` timer functions do not exist; the closest existing reading logic is in `packages/core/src/reading.ts` (read) which has no timer.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/sessions/summary.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: timer functions do not exist; the closest existing reading logic is in `packages/core/src/reading.ts` (read) which has no timer.
 - **Arabic and RTL:** no direction-specific behavior.
