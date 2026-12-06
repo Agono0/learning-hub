@@ -301,6 +301,17 @@ async function seedRest(workspaceId: string): Promise<void> {
     creatorEmail: 'owner@team.com',
     creatorLanguage: 'en',
   })
+  // The free plan seats one person, and the owner already holds it, so an invite into a freshly
+  // created workspace answers 409 no_seat. This probe is about the invite link's own effects, so the
+  // fixture takes a plan with no seat limit, the way the seat-cap tests do.
+  store.saveEntitlementInputs({
+    workspaceId: created.workspaceId,
+    planId: 'paid',
+    grants: [],
+    restrictions: [],
+    resolvedAt: new Date().toISOString(),
+    source: 'billing',
+  })
   const member = d
     .select()
     .from(store.workspaceMembers)
@@ -370,6 +381,10 @@ const H = '@/server/handlers/'
 
 /** The public GETs this file exercises against a live fixture, keyed by their declared route. */
 const PROBES: Record<string, () => Promise<Response>> = {
+  // The installed app's share target is public because an OS share posts multipart and may arrive
+  // while the app is signed out. GET is not the capability: the handoff id plus the owner cookie
+  // POST set are, so a bare GET is a 404 and writes nothing.
+  'capture/share-target': () => get('/capture/share-target')('../app/capture/share-target/route'),
   'api/public/pages/[token]': () =>
     get(`/api/public/pages/${token}`, tokenCtx(token))(`${H}public/pages/[token]/route`),
   'api/auth/pair': () => get('/api/auth/pair')(`${H}auth/pair/route`),
@@ -475,6 +490,10 @@ const ALLOWED_FIRST_READ_WRITES: Record<string, { tables: string[]; why: string 
 
 /** Routes that answer something other than 200 to a bare request, and why. */
 const EXPECTED_STATUS: Record<string, { status: number; why: string }> = {
+  'capture/share-target': {
+    status: 404,
+    why: 'a GET with no handoff id is answered 404 unknown handoff: the id and the owner cookie are the capability',
+  },
   'api/auth/setup': {
     status: 403,
     why: 'native first-run set-up answers only a request the hub worker marked in-process; a bare request is refused',
@@ -500,9 +519,9 @@ describe('public GET routes write nothing a live fixture can show', () => {
     })
   }
 
-  it('a published site refreshes its search index on the first read after an edit, once', async () => {
-    // NAV-002 rule 8: a page edited after publish is searched as it reads now. That is the one write
-    // the site read makes, and it happens once per edit, never per request.
+  it('a published site writes no search index on a read after an edit', async () => {
+    // The site read only reads the index: publishing writes it and the search answer refreshes it,
+    // so an edited page is not re-indexed by a visitor's read (NAV-002 rule 8 is served there now).
     const mod = await import('@/server/handlers/s/[publicId]/route')
     const get = () => (mod.GET as Handler)(anon(`/api/s/${fx.sitePublicId}`), rt(fx.sitePublicId))
     store.updateStoredPage(fx.siteRootId, fx.workspaceId, { markdown: 'Welcome, edited.' })
@@ -515,7 +534,6 @@ describe('public GET routes write nothing a live fixture can show', () => {
     // JSON body back into rows (migrateLocked), once. Every page read after any body write does
     // this, with no site involved. Named here so a fourth table cannot join them.
     expect(changedTables(before, afterFirst)).toEqual([
-      'site_search_docs',
       'workspace_blocks',
       'workspace_page_bodies',
     ])
