@@ -4,7 +4,7 @@ The page audits filed during the 5 December sweep, moved out of the issue tracke
 
 This is not a defect list. A concrete defect that was still present at the tip was taken out of its audit and filed as its own item, so it can be fixed and verified on its own. What is left here is design: what a page is for, what is wrong with how it presents itself, and which direction it should take. Where a direction is waiting on a decision, the section names the issue holding it.
 
-Pages: 259. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 2026. The 88 sections from #2562 to #2924 were compiled by the 321-640 lane at 02:12 and appended here on 6 December. Three of that range do not archive: #2733 stays open because its findings are behaviour rather than design, and #2738 and #2893 are carried by #3103 and #2854. Headline findings are quoted from the audit, not rewritten.
+Pages: 264. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 2026. The 88 sections from #2562 to #2924 were compiled by the 321-640 lane at 02:12 and appended here on 6 December. Three of that range do not archive: #2733 stays open because its findings are behaviour rather than design, and #2738 and #2893 are carried by #3103 and #2854. Five more were written here on 6 December from their own issue bodies (#3467, #3480, #3494, #3543, #3554). Headline findings are quoted from the audit, not rewritten.
 
 ## /courses/course (issue #2303)
 
@@ -2751,3 +2751,62 @@ Pages: 259. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 202
 - **Still open at the tip:** all six. `parseIds` at `:59`, no live region, `dir={dir}` only at `:116` and `:141` with the fallback before it, `grid-cols-2` at `:219`, `aria-pressed` at `:225`, `formatInterval` unchanged. Security is clean: the handler is read-only, gated at `route.ts:28`, and `realHref` is built from the row id.
 - **Redesign it feeds:** not stated in the audit
 - **Full text:** #2924
+
+## /focus (issue #3467)
+
+- **What the page is for:** the focus session page, `apps/web/app/focus/page.tsx` (1,738 lines), with the session, the distraction panel and the session history in one component.
+- **Headline findings:**
+  - **Translated at the top and English in the history.** `useAppTranslator` is imported at `:106` and `tShared` is called throughout (`:850`, `:911`, `:1049`, `:1070`, `:1086`), while the session history and the distraction panel never went through it: `:300` "Distraction apps", `:301-302` "These are logged when a focus session catches you switching to them.", `:325` "Nothing logged yet.", `:1561` `title="Session history"`, `:1571` `<Callout tone="danger" title="Couldn't load session history">`, `:1575` `<EmptyState title="No sessions yet">`. An Arabic reader gets an Arabic page whose bottom third is English, and the one failure sentence on the page is English too.
+  - **The catalog home for this page is nearly empty.** `packages/core/src/i18n/catalogs/lanes/a15-route-focus.ts` holds one key (`shell.skipNav`) and its Arabic side mirrors that one key, so a reader looking for this page's own copy has no file to find it in. The focus strings that are translated live in the `c4*` and `focPhone.*` lanes.
+  - **What is right and should be kept:** the history failure is not drawn as an empty list.
+- **Basis:** code read at `30e2428079`; nothing was rendered.
+- **Still open at the tip:** not re-checked after the audit's own read at `30e2428079`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #3467
+
+## /motivation (issue #3480)
+
+- **What the page is for:** the motivation page, `apps/web/app/motivation/page.tsx` (894 lines): WOOP goals, streaks, quests and season XP.
+- **Headline findings:**
+  - **The page has a translator and uses it seven times, all of them failure sentences or one badge.** `useAppTranslator` is taken at `:114`; every call is a `LocalizedLoadFailure` sentence (`:363`, `:515`, `:548`, `:610`, `:665`, `:827`) or the season XP badge (`:807`). Every other visible word is an English literal written inline, so in an Arabic session the page reads as English inside an Arabic shell.
+  - **The merged PR that says otherwise only localized one string.** `757ba4f07` (#1929) covers "planner/ingest/motivation copy in both locales", and its own description of the motivation part is "the Season XP badge is `l6.motivation.seasonXp`". Nothing here is a regression from it; the page was never localized past that one line.
+  - **The literals by region:** header `:229-230`; the WOOP form section title `:244`, the hint `:247`, the six labels `:254-:337`, the placeholders `:259-:330`, the button `:352` and the research sentence `:318-321`; then the goal cards.
+- **Basis:** code read at `30e2428079`; nothing was rendered and no test was written.
+- **Still open at the tip:** not re-checked after the audit's own read at `30e2428079`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #3480
+
+## /exam-sim (issue #3494)
+
+- **What the page is for:** the exam simulation entry, `apps/web/app/exam-sim/page.tsx` (994 lines), four views in one file: setup, active sitting, score and remediation.
+- **Headline findings:**
+  - **The submission confirmation is English-only.** `:623-648`: the sheet title ("Submit with unanswered questions?"), both buttons ("Keep working", "Submit exam") and the body stating the consequence ("You still have N unanswered question(s). Unanswered questions are graded as incorrect.") are literals. A candidate working in Arabic meets the one screen that decides whether their paper is submitted, in English, and the count is pluralised in English by hand (`confirmUnanswered === 1 ? '' : 's'`), which cannot work for Arabic at all.
+  - **The sitting's status labels are English-only.** `role="timer" aria-label="Remaining time"` at `:528`, "Exam Mode" at `:521`, "Question {n} of {total}".
+  - **A half-translated surface.** `t('exam.profiles.title')`, `t('exam.dates.title')`, `t('exam.packs.title')` and `t('exam.history.title')` at `:373-385` are translated while 24 user-visible strings around them are English literals, so the split lands on the strings that matter most.
+- **Basis:** code read at `30e2428079`; `next dev` OOM-kills `next-server` on this box, so nothing was driven.
+- **Still open at the tip:** not re-checked after the audit's own read at `30e2428079`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #3494
+
+## /inbox/organize (issue #3543)
+
+- **What the page is for:** the capture-organize page, `apps/web/app/inbox/organize/page.tsx` (835 lines) in one component, through `/api/capture/organize/*`.
+- **Headline findings:**
+  - **Translation is clean on both scans, and that is worth saying precisely.** The markup scan found 0 English literals and the state scan found 0; the page translates through `t(...)` throughout, sets its write-failure copy from `t('caporg.error')` with a comment saying why it is never `e.message` (`:124-127`), and uses `dir="auto"` on user text.
+  - **Bulk apply is enabled with nothing to apply, and reports success.** `:520` disables the button only when nothing is selected. With items selected and all three fields empty, the click POSTs `{ ids, addTags: [], removeTags: [] }` to `/api/capture/organize/bulk`, changes nothing, and the toast at `:223` says `t('caporg.bulkDone', { n: r.changed })` with `n: 0`. A reader takes "0 changed" as a bug in the app rather than as "you did not ask for anything". The same section already does it right for the folder field.
+- **Basis:** code read at `30e2428079`; `next dev` OOM-kills `next-server` on this box, so nothing was driven.
+- **Still open at the tip:** not re-checked after the audit's own read at `30e2428079`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #3543
+
+## /settings (issue #3554)
+
+- **What the page is for:** the settings index, `apps/web/app/settings/page.tsx` (211 `t()` calls), which mounts one section that has no translator at all: `apps/web/app/settings/sections/OfflineQueueSection.tsx`, mounted at `page.tsx:919`.
+- **Headline findings:**
+  - **The mounted section is English end to end, in markup and in state.** The section is 153 lines with zero `t()` calls. `:71` `setNote('Discarded one waiting change.')` and `:76` `setNote('Discarded every waiting change. Nothing was sent.')` both render as the section's note after a discard; `:60-64` chooses the outcome sentence from `'The server refused that change, so it was dropped.'` and `'Still no answer from the server. It is still waiting.'`; `:86` `SectionHeader title="Waiting to be sent"`, `:87-90` the paragraph explaining that changes made while the server was unreachable are held in order, and `:93` `Nothing is waiting.`
+  - **In an Arabic session the whole block reads as English inside an Arabic settings page**, including the sentence that tells the person what happened to a change they made.
+  - **Why it was missed, which is the part worth keeping:** a scan for JSX text and for `title`/`label`/`placeholder`/`aria-label`/`description`/`hint` props finds nothing here. Every string is a literal passed to a state setter or a fragment assembled inside a callback, and a markup scan cannot see either.
+- **Basis:** code read at `30e2428079`; nothing rendered, no test written.
+- **Still open at the tip:** not re-checked after the audit's own read at `30e2428079`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #3554
