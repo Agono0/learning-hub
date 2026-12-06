@@ -587,7 +587,7 @@ export function BlueprintStudio() {
         </EmptyState>
       ) : (
         <Panel title="Installed methods">
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Installed study methods">
+          <div className="flex flex-wrap gap-2" role="tablist" lang="en" aria-label="Installed study methods">
             {library.installed.map((b) => (
               <Button
                 key={b.id}

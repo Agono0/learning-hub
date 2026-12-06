@@ -290,7 +290,7 @@ export function PlatformCapabilitiesPanel() {
                   className="w-72 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 text-sm"
                   value={secretText}
                   onChange={(event) => setSecretText(event.target.value)}
-                  aria-label="Text to check"
+                  lang="en" aria-label="Text to check"
                 />
               </Bench>
               <Bench
@@ -302,7 +302,7 @@ export function PlatformCapabilitiesPanel() {
                   className="w-72 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 text-sm"
                   value={url}
                   onChange={(event) => setUrl(event.target.value)}
-                  aria-label="Link to check"
+                  lang="en" aria-label="Link to check"
                 />
               </Bench>
             </>
@@ -325,7 +325,7 @@ export function PlatformCapabilitiesPanel() {
                   className="w-32 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 text-sm"
                   value={timeText}
                   onChange={(event) => setTimeText(event.target.value)}
-                  aria-label="Typed time"
+                  lang="en" aria-label="Typed time"
                 />
               </Bench>
               <Bench
@@ -410,7 +410,7 @@ export function PlatformCapabilitiesPanel() {
                 className="w-72 rounded-md border border-(--ac-soft) bg-transparent px-2 py-1 text-sm"
                 value={markup}
                 onChange={(event) => setMarkup(event.target.value)}
-                aria-label="Markup to paste"
+                lang="en" aria-label="Markup to paste"
               />
             </Bench>
           ) : null}

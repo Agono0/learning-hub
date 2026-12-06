@@ -22,7 +22,7 @@ export function ExamPrepStudio() {
   const [mode, setMode] = useState<'guided' | 'advanced'>('guided')
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Planning mode">
+      <div className="flex flex-wrap gap-2" role="group" lang="en" aria-label="Planning mode">
         <Button
           variant={mode === 'guided' ? 'primary' : 'secondary'}
           aria-pressed={mode === 'guided'}
