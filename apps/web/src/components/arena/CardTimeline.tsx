@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react'
 import { Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../shared-lane-catalogs'
 
 /** The translator shape these helpers need: a key and its params, nothing else. */
 type Translate = (key: string, params?: Record<string, string | number>) => string

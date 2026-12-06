@@ -32,6 +32,7 @@ import {
   type ReportState,
 } from '@learning-hub/core/courses/item-report'
 import { getDb, type LearningHubDB } from '../client'
+import { assertScopeHeld, scopeHeld } from './scope-guard'
 import {
   courseChangelogEntries,
   courseFeedbackIssues,
@@ -266,11 +267,24 @@ function writeNote(workspaceId: string, courseId: string, note: Note, db: Learni
     shareName: note.shareName ?? false,
     readAt: note.readAt ?? null,
   }
+  // The key pins the workspace, but the set still carries the course: a note id from another
+  // course would be re-pointed at this one.
+  assertScopeHeld(db, {
+    table: courseFeedbackNotes,
+    tableName: 'course_feedback_notes',
+    key: and(
+      eq(courseFeedbackNotes.workspaceId, values.workspaceId),
+      eq(courseFeedbackNotes.id, values.id),
+    ),
+    column: courseFeedbackNotes.courseId,
+    expected: values.courseId,
+  })
   db.insert(courseFeedbackNotes)
     .values(values)
     .onConflictDoUpdate({
       target: [courseFeedbackNotes.workspaceId, courseFeedbackNotes.id],
       set: values,
+      setWhere: scopeHeld(courseFeedbackNotes.courseId, values.courseId),
     })
     .run()
 }
@@ -439,11 +453,22 @@ function writeIssue(
     reason: issue.reason ?? null,
     at,
   }
+  assertScopeHeld(db, {
+    table: courseFeedbackIssues,
+    tableName: 'course_feedback_issues',
+    key: and(
+      eq(courseFeedbackIssues.workspaceId, values.workspaceId),
+      eq(courseFeedbackIssues.id, values.id),
+    ),
+    column: courseFeedbackIssues.courseId,
+    expected: values.courseId,
+  })
   db.insert(courseFeedbackIssues)
     .values(values)
     .onConflictDoUpdate({
       target: [courseFeedbackIssues.workspaceId, courseFeedbackIssues.id],
       set: values,
+      setWhere: scopeHeld(courseFeedbackIssues.courseId, values.courseId),
     })
     .run()
   return issue
