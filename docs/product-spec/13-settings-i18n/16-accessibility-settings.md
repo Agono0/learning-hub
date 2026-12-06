@@ -127,7 +127,7 @@ Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifes
   - [ ] 150 percent scale keeps every verified target size intact (UI audit).
 - **Test plan:** UI; manual.
 - **Sources:** Repo code (design tokens module exists).
-- **Baseline:** [~] at 68a0b66a the registry declares `appearance.minimum-text-size-floor`. (raised from [ ])
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** Arabic preview uses real Arabic sample text, never transliteration.
 
 ### ACC-028 Flashcard accessibility defaults
