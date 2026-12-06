@@ -162,6 +162,8 @@ export const en: Record<string, string> = {
   'shell.navShort.tasks-projects': 'Projects',
   'shell.nav.tasks-tags': 'Tags',
   'shell.navShort.tasks-tags': 'Tags',
+  'shell.nav.tags': 'Tag registry',
+  'shell.navShort.tags': 'Registry',
   'shell.nav.habits': 'Habits',
   'shell.nav.motivation': 'Motivation',
   'shell.nav.journal': 'Journal',
@@ -752,7 +754,8 @@ export const en: Record<string, string> = {
     'What Learning HUB may ask of this device, why, and what keeps working if you say no.',
   'permission.center.loadError.title': "Couldn't read device permissions",
   'permission.center.loadError.body':
-    'Your browser or webview blocked the permission query. Reload the page to try again. Your data is unaffected.',
+    'Your browser or webview blocked the permission query. Nothing was lost; try the read again.',
+  'permission.center.loadError.retry': 'Check again',
   'permission.center.readiness.title': 'Device readiness',
   'permission.center.readiness.none': 'No permissions needed on this platform',
   'permission.center.readiness.all': 'All permissions granted',
