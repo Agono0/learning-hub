@@ -194,6 +194,7 @@ import { en as en_l4c_search_results } from './l4c-search-results'
 import { en as en_l4c_search_share } from './l4c-search-share'
 import { en as en_l4d_p10_collab } from './l4d-p10-collab'
 import { en as en_l5_access_overview } from './l5-access-overview'
+import { en as en_l5_access_review } from './l5-access-review'
 import { en as en_l5_owner_auth } from './l5-owner-auth'
 import { en as en_l5_security_vault } from './l5-security-vault'
 import { en as en_l51_course_new } from './l51-course-new'
@@ -511,6 +512,7 @@ import { ar as ar_l4c_search_results } from './l4c-search-results.ar'
 import { ar as ar_l4c_search_share } from './l4c-search-share.ar'
 import { ar as ar_l4d_p10_collab } from './l4d-p10-collab.ar'
 import { ar as ar_l5_access_overview } from './l5-access-overview.ar'
+import { ar as ar_l5_access_review } from './l5-access-review'
 import { ar as ar_l5_owner_auth } from './l5-owner-auth.ar'
 import { ar as ar_l5_security_vault } from './l5-security-vault.ar'
 import { ar as ar_l51_course_new } from './l51-course-new.ar'
@@ -839,6 +841,7 @@ export const LANE_FILES: Record<
   'l4c-search-share': { en: en_l4c_search_share, ar: ar_l4c_search_share },
   'l4d-p10-collab': { en: en_l4d_p10_collab, ar: ar_l4d_p10_collab },
   'l5-access-overview': { en: en_l5_access_overview, ar: ar_l5_access_overview },
+  'l5-access-review': { en: en_l5_access_review, ar: ar_l5_access_review },
   'l5-owner-auth': { en: en_l5_owner_auth, ar: ar_l5_owner_auth },
   'l5-security-vault': { en: en_l5_security_vault, ar: ar_l5_security_vault },
   'l51-course-new': { en: en_l51_course_new, ar: ar_l51_course_new },

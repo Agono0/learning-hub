@@ -192,6 +192,7 @@ import { ar as ar_l4c_search_results } from './l4c-search-results.ar'
 import { ar as ar_l4c_search_share } from './l4c-search-share.ar'
 import { ar as ar_l4d_p10_collab } from './l4d-p10-collab.ar'
 import { ar as ar_l5_access_overview } from './l5-access-overview.ar'
+import { ar as ar_l5_access_review } from './l5-access-review'
 import { ar as ar_l5_owner_auth } from './l5-owner-auth.ar'
 import { ar as ar_l5_security_vault } from './l5-security-vault.ar'
 import { ar as ar_l51_course_new } from './l51-course-new.ar'
@@ -511,6 +512,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l4c_search_share,
   ar_l4d_p10_collab,
   ar_l5_access_overview,
+  ar_l5_access_review,
   ar_l5_owner_auth,
   ar_l5_security_vault,
   ar_l51_course_new,
