@@ -68,7 +68,7 @@ const failureText = (err: unknown): string => {
 }
 
 export default function PhysiologyPage() {
-  const { t } = useAppTranslator()
+  const { t, has } = useAppTranslator()
   const qc = useQueryClient()
   const router = useRouter()
   const [activeView, setActiveView] = useState<'circadian' | 'coherence' | 'log'>('circadian')
@@ -280,7 +280,7 @@ export default function PhysiologyPage() {
             <div className="grid gap-2 sm:grid-cols-3">
               <label className="space-y-1">
                 <span className="label flex items-center gap-1">
-                  <BedDouble className="h-3 w-3" /> sleep (h) · insights, sleep card
+                  <BedDouble className="h-3 w-3" /> {t('physiology.log.f.sleep')}
                 </span>
                 <input
                   className="input"
@@ -293,7 +293,7 @@ export default function PhysiologyPage() {
                 />
               </label>
               <label className="space-y-1">
-                <span className="label">sleep quality (1-5, 5 is best) · insights</span>
+                <span className="label">{t('physiology.log.f.quality')}</span>
                 <input
                   className="input"
                   type="number"
@@ -305,7 +305,7 @@ export default function PhysiologyPage() {
               </label>
               <label className="space-y-1">
                 <span className="label flex items-center gap-1">
-                  <Dumbbell className="h-3 w-3" /> exercise (min) · insights
+                  <Dumbbell className="h-3 w-3" /> {t('physiology.log.f.exercise')}
                 </span>
                 <input
                   className="input"
@@ -317,7 +317,7 @@ export default function PhysiologyPage() {
                 />
               </label>
               <label className="space-y-1">
-                <span className="label">exercise, hours after learning · timing card</span>
+                <span className="label">{t('physiology.log.f.exerciseTiming')}</span>
                 <input
                   className="input"
                   type="number"
@@ -343,7 +343,7 @@ export default function PhysiologyPage() {
               </label>
               <label className="space-y-1">
                 <span className="label flex items-center gap-1">
-                  <Gauge className="h-3 w-3" /> arousal (1-10) · zone card
+                  <Gauge className="h-3 w-3" /> {t('physiology.log.f.arousal')}
                 </span>
                 <input
                   className="input"
@@ -356,7 +356,7 @@ export default function PhysiologyPage() {
               </label>
               <input
                 className="input sm:col-span-3"
-                placeholder="Notes"
+                placeholder={t('physiology.log.f.notes')}
                 value={form.notes}
                 onChange={(e) => setForm({ ...form, notes: e.target.value })}
               />
@@ -369,39 +369,58 @@ export default function PhysiologyPage() {
           {/* insight cards */}
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="panel space-y-2">
-              <p className="label">Sleep vs retention</p>
-              <p className="text-sm text-body">{i?.sleep.insight ?? waiting}</p>
+              <p className="label">{t('physiology.log.card.sleep')}</p>
+              {/* The server writes these sentences in English; dir="auto" is what keeps a full
+                  stop at the end of the sentence instead of flipping it to the other side in an
+                  Arabic page. */}
+              <p className="text-sm text-body">
+                <bdi dir="auto">{i?.sleep.insight ?? waiting}</bdi>
+              </p>
               <KeyMetricRow
                 columns={3}
                 metrics={[
-                  { label: '<6h days', value: String(i?.sleep.nShort ?? 0) },
-                  { label: 'Rested days', value: String(i?.sleep.nRest ?? 0) },
                   {
-                    label: 'Retention gap',
+                    label: t('physiology.log.metric.shortDays'),
+                    value: String(i?.sleep.nShort ?? 0),
+                  },
+                  {
+                    label: t('physiology.log.metric.restedDays'),
+                    value: String(i?.sleep.nRest ?? 0),
+                  },
+                  {
+                    label: t('physiology.log.metric.gap'),
+                    // "18.0 pp" is a number and its unit: in an RTL card bidi puts the unit first
+                    // ("pp 18.0") unless the pair is isolated LTR.
                     value:
-                      i?.sleep.deltaPct != null
-                        ? `${Math.abs(i.sleep.deltaPct).toFixed(1)} pp`
-                        : '—',
+                      i?.sleep.deltaPct != null ? (
+                        <bdi dir="ltr">{`${Math.abs(i.sleep.deltaPct).toFixed(1)} pp`}</bdi>
+                      ) : (
+                        '—'
+                      ),
                   },
                 ]}
               />
             </div>
             <div className="panel space-y-2">
-              <p className="label">Exercise timing (van Dongen 2016)</p>
-              <p className="text-sm text-body">{i?.exercise.nudge ?? waiting}</p>
+              <p className="label">{t('physiology.log.card.exercise')}</p>
+              <p className="text-sm text-body">
+                <bdi dir="auto">{i?.exercise.nudge ?? waiting}</bdi>
+              </p>
               <p className="text-xs text-tertiary">
                 {i?.exercise.hoursAfterLearning != null
-                  ? `last logged: T+${i.exercise.hoursAfterLearning}h`
+                  ? t('physiology.log.lastLogged', { h: i.exercise.hoursAfterLearning })
                   : failed
                     ? '—'
-                    : 'no exercise logged yet'}
+                    : t('physiology.log.noExercise')}
               </p>
             </div>
             <div className="panel space-y-2">
-              <p className="label">Caffeine cutoff</p>
+              <p className="label">{t('physiology.log.card.caffeine')}</p>
               <p className="text-sm text-body">
                 {lastCutoff != null
-                  ? `Last logged cutoff: ${String(lastCutoff).padStart(2, '0')}:00`
+                  ? t('physiology.log.lastCutoff', {
+                      time: `${String(lastCutoff).padStart(2, '0')}:00`,
+                    })
                   : failed
                     ? '—'
                     : t('physiology.log.noCutoff')}
@@ -411,36 +430,47 @@ export default function PhysiologyPage() {
             <div className="panel space-y-2">
               <p className="label">{t('physiology.log.arousalZone')}</p>
               <p className="text-sm capitalize text-body">
-                {i?.arousal.zone && i.arousal.zone !== 'unrated' ? i.arousal.zone : '—'}
-                {i?.arousal.value != null ? ` (arousal ${i.arousal.value}/10)` : ''}
+                {/* A zone the catalog does not name yet keeps the value the API sent rather than
+                    printing a key: a new zone should read as its own name, not as
+                    "physiology.zone.x". */}
+                {i?.arousal.zone && i.arousal.zone !== 'unrated'
+                  ? has(`physiology.zone.${i.arousal.zone}`)
+                    ? t(`physiology.zone.${i.arousal.zone}`)
+                    : i.arousal.zone
+                  : '—'}
+                {i?.arousal.value != null
+                  ? ` ${t('physiology.log.arousalValue', { value: i.arousal.value })}`
+                  : ''}
               </p>
-              <p className="text-xs text-tertiary">{i?.arousal.advice ?? AROUSAL_UNRATED_ADVICE}</p>
+              <p className="text-xs text-tertiary">
+                <bdi dir="auto">{i?.arousal.advice ?? AROUSAL_UNRATED_ADVICE}</bdi>
+              </p>
             </div>
           </div>
 
           {/* history */}
           <div className="panel min-w-0 max-w-full">
-            <p className="label mb-2">History</p>
+            <p className="label mb-2">{t('physiology.log.history')}</p>
             {failed ? (
               <p className="text-sm text-tertiary">{waiting}</p>
             ) : data.isPending ? (
-              <p className="text-sm text-tertiary">Loading…</p>
+              <p className="text-sm text-tertiary">{t('physiology.log.loading')}</p>
             ) : (data.data?.history.length ?? 0) === 0 ? (
-              <p className="text-sm text-tertiary">No logs yet — save today&apos;s numbers.</p>
+              <p className="text-sm text-tertiary">{t('physiology.log.empty')}</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-start text-xs">
                   <thead className="text-tertiary">
                     <tr>
-                      <th className="py-1 pe-3">date</th>
-                      <th className="py-1 pe-3">sleep</th>
-                      <th className="py-1 pe-3">quality</th>
-                      <th className="py-1 pe-3">exercise</th>
-                      <th className="py-1 pe-3">T+</th>
-                      <th className="py-1 pe-3">arousal</th>
-                      <th className="py-1 pe-3">notes</th>
+                      <th className="py-1 pe-3">{t('physiology.log.col.date')}</th>
+                      <th className="py-1 pe-3">{t('physiology.log.col.sleep')}</th>
+                      <th className="py-1 pe-3">{t('physiology.log.col.quality')}</th>
+                      <th className="py-1 pe-3">{t('physiology.log.col.exercise')}</th>
+                      <th className="py-1 pe-3">{t('physiology.log.col.tplus')}</th>
+                      <th className="py-1 pe-3">{t('physiology.log.col.arousal')}</th>
+                      <th className="py-1 pe-3">{t('physiology.log.col.notes')}</th>
                       <th className="py-1">
-                        <span className="sr-only">actions</span>
+                        <span className="sr-only">{t('physiology.log.col.actions')}</span>
                       </th>
                     </tr>
                   </thead>
@@ -450,18 +480,29 @@ export default function PhysiologyPage() {
                         key={h.id}
                         className="border-t border-neutral-200 dark:border-(--hub-border)"
                       >
-                        <td className="py-1.5 pe-3">{h.date}</td>
+                        <td className="py-1.5 pe-3">
+                          {/* The stored value is a day key; the table shows it the way the
+                              sentence above it is shown, in the reader's own numerals. */}
+                          <bdi dir="ltr">
+                            {formatAppDate(new Date(`${h.date}T12:00:00`), {
+                              month: 'short',
+                              day: 'numeric',
+                            })}
+                          </bdi>
+                        </td>
                         <td className="py-1.5 pe-3">{h.sleepHours ?? '—'}</td>
                         <td className="py-1.5 pe-3">{h.sleepQuality ?? '—'}</td>
                         <td className="py-1.5 pe-3">{h.exerciseMinutes ?? '—'}</td>
                         <td className="py-1.5 pe-3">
-                          {h.exerciseHoursAfterLearning != null
-                            ? `+${h.exerciseHoursAfterLearning}h`
-                            : '—'}
+                          {h.exerciseHoursAfterLearning != null ? (
+                            <bdi dir="ltr">{`+${h.exerciseHoursAfterLearning}h`}</bdi>
+                          ) : (
+                            '—'
+                          )}
                         </td>
                         <td className="py-1.5 pe-3">{h.arousal ?? '—'}</td>
                         <td className="py-1.5 pe-3 max-w-40 truncate">{h.notes ?? ''}</td>
-                        <td className="py-1.5">
+                        <td className="py-1.5 whitespace-nowrap">
                           <button
                             type="button"
                             className="text-xs text-rose-700 dark:text-rose-400 underline"
