@@ -50,6 +50,7 @@ export const SHARED_COMPONENT_LANES = [
   'l20-billing',
   'l3-designer-settings',
   'l4-sync-collab',
+  'l48-practice-studios',
   'l4c-collab',
   'l5-access-overview',
   'l5-owner-auth',

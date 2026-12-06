@@ -271,3 +271,10 @@ The single place decisions live. Both sides of the push read and append here.
 - **Scope:** `packages/core/src/templates/builtins/`, `apps/web/src/server/handlers/templates/route.ts`, `apps/web/src/server/handlers/pages/route.ts`, `apps/web/src/components/pages/NewPageStarterPicker.tsx`, `PageWorkspace.tsx`, `TemplateGallery.tsx`, their tests. No migration, no schema change, no new dependency.
 - **Status:** Active.
 - **Not decided here:** whether a starter may also create child pages or seed cards. It does neither; a starter writes one page body.
+
+## 2026-12-05 - Lexicon checks match whole words, in every script
+
+- **Decision:** A cue, risk phrase or audit marker in the Feedback Studio and the Implementation Intentions rubric counts only when it stands as a whole word or phrase, judged with Unicode letter and digit lookarounds. ASCII `\b` is not used for this: it sees no boundary around an Arabic word. Text is folded with `normalizeArabic` before matching, and an Arabic cue may wear the article "ال".
+- **Why:** Substring matching read "deadline" as a specific reference, "wince" as a reason and "checkout" as a verification prompt, and non-English feedback matched nothing at all, so Arabic feedback scored as English task feedback with zero confidence. Scores for English text change only where a marker used to match inside a longer word.
+- **Scope:** `packages/core/src/feedback-studio`, `packages/core/src/implementation-intentions`. Not the other engines.
+- **Status:** Active.
