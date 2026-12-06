@@ -25,7 +25,8 @@
  *   node scripts/check-render-manifest.mjs [--manifest PATH] [--base SHA] [--json]
  *
  * Exit codes: 0 every changed page has a seen verdict, 1 stale routes found,
- * 2 the check itself could not run (manifest unreadable).
+ * 2 the check itself could not run (manifest unreadable, or a row carries a verdict this gate
+ *   does not know - an unknown word is a data error, never a route nobody has seen).
  *
  * Companion tests: scripts/check-render-manifest.test.mjs
  */
@@ -41,6 +42,25 @@ const DEFAULT_MANIFEST = 'docs/render-shots.json'
 
 /** Verdicts that mean someone holds a picture of the page the row describes. */
 export const SEEN_VERDICTS = new Set(['rendered', 'captured'])
+
+/**
+ * Every verdict the manifest is allowed to carry. A verdict outside this set is not a route nobody
+ * has seen: it is a word this gate does not understand, and silently treating it as "not seen" is
+ * how a third vocabulary gets in. "seen" was in the file 37 times and meant nothing to the gate,
+ * while reading to a person as though someone had looked.
+ */
+export const KNOWN_VERDICTS = new Set([...SEEN_VERDICTS, 'unrun', 'failed', 'not rendered', 'no route'])
+
+/**
+ * The rows whose verdict this gate does not know. Exported so the refusal can be tested without a
+ * git tree: an unknown word is a data error, not a route nobody has seen.
+ *
+ * @param {Array<{route?: string, verdict?: string}>} rows
+ */
+export function unknownVerdicts(rows) {
+  return rows.filter((row) => !KNOWN_VERDICTS.has(row?.verdict ?? 'missing'))
+}
+
 
 /** A page file the sweep would shoot: a page.(tsx|jsx|js) anywhere under apps/web/app. */
 export function isPageFile(file) {
@@ -252,6 +272,17 @@ export function run({ root = ROOT, manifestPath = DEFAULT_MANIFEST, base } = {})
   }
   const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'))
   const rows = manifest.routes ?? []
+  const unknown = unknownVerdicts(rows)
+  if (unknown.length > 0) {
+    const named = unknown
+      .slice(0, 10)
+      .map((row) => `${row?.route ?? '<no route>'}="${row?.verdict ?? '<missing>'}"`)
+      .join(', ')
+    throw new Error(
+      `${unknown.length} row(s) carry a verdict this gate does not know (${named}${unknown.length > 10 ? ', ...' : ''}). ` +
+        `Known verdicts: ${[...KNOWN_VERDICTS].join(', ')}. Fix the row; do not teach the gate a new word here.`,
+    )
+  }
   const routeFiles = liveRouteFiles(root)
   const visited = visitedPaths(specSources(root))
   const shootable = (route) => canShoot(route, visited)
