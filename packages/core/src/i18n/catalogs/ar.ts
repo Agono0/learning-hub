@@ -1311,6 +1311,8 @@ export const ar: Record<string, string> = {
   'editor.render.callout.question': 'سؤال',
   'editor.render.callout.quote': 'اقتباس',
   'editor.render.callout.success': 'تم بنجاح',
+  'editor.render.callout.collapse': 'طيّ الملاحظة',
+  'editor.render.callout.expand': 'توسيع الملاحظة',
   'editor.render.math.ariaLabel': 'معادلة',
   'editor.render.math.error': 'تعذر عرض هذه المعادلة.',
   'editor.render.footnote.label': 'حاشية {label}',

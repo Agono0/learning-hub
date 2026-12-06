@@ -1310,6 +1310,8 @@ export const LEGACY_EN: Record<string, string> = {
   'editor.render.callout.question': 'Question',
   'editor.render.callout.quote': 'Quote',
   'editor.render.callout.success': 'Success',
+  'editor.render.callout.collapse': 'Collapse callout',
+  'editor.render.callout.expand': 'Expand callout',
   'editor.render.math.ariaLabel': 'Equation',
   'editor.render.math.error': 'Could not render this equation.',
   'editor.render.footnote.label': 'Footnote {label}',
