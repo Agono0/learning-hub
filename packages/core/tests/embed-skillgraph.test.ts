@@ -78,6 +78,18 @@ describe('embed hosts (KNW-350)', () => {
       reason: 'no-id',
     })
     expect(providerFor('youtu.be')).toMatchObject({ id: 'youtube' })
+    // The nocookie twin of a youtube.com URL is the same video on the host the embed template
+    // already uses, so it must decide the same way. The ambient scene background frames
+    // https://www.youtube-nocookie.com/embed/<id> directly, which is why the bare domain and the
+    // wildcard are both on the provider.
+    expect(providerFor('www.youtube-nocookie.com')).toMatchObject({ id: 'youtube' })
+    expect(providerFor('youtube-nocookie.com')).toMatchObject({ id: 'youtube' })
+    expect(decideEmbed({ url: 'https://www.youtube-nocookie.com/embed/abc123' })).toEqual({
+      kind: 'frame',
+      providerId: 'youtube',
+      src: 'https://www.youtube-nocookie.com/embed/abc123',
+      sandbox: ['allow-scripts', 'allow-same-origin', 'allow-presentation'],
+    })
   })
 
   it('removes a host at once and counts embeds per host', () => {

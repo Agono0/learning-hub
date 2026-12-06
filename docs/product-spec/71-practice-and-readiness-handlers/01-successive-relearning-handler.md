@@ -11,11 +11,11 @@ Reading, not running: every claim comes from reading the code. Anything only a r
 - **Parent / sub-features:** area 71 practice and readiness handlers. Children: none. Sibling RDH-102 (POST). Contract: DISC-981.
 - **What it does:** `GET /api/practice/successive-relearning?suiteId=` returns a brand-new relearning plan for one calibrated suite, plus the computed review queue and an audit of that fresh plan. Nothing is stored: the plan is built in memory and handed to the client, which sends it back on every POST.
 - **Rules and edge cases:**
-  1. `GET` is wrapped in `withRoute` and calls `requirePrincipal(req)` first, exactly like the POST beside it: an anonymous request answers 401 `{ error: 'Sign in to continue', code: 'auth_required' }`, and a throw out of the plan build answers the shared envelope `{ error: 'Internal error' }` with 500.
+  1. The handler is `export const GET = withRoute(...)` and calls `requirePrincipal(req)`, like the POST beside it, so an unexpected throw answers `{ error: 'Internal error' }` with status 500 and the call is written to the route timings. Pinned by `apps/web/tests/successive-relearning-get-envelope.test.ts` (#3779).
   2. `suiteId` comes from the query string; a missing or unknown id silently falls back to `CALIBRATED_SUCCESSIVE_SUITES.distributed_systems`. There is no 404 for a bad suite id.
   3. The plan is fixed-shape: id `sr-plan-<suite.id>`, `targetCriterion: 2`, `currentSessionIndex: 0`, `scheduleDays: [1, 3, 7, 16, 35]`, empty `sessionHistory`, and `createdAt`/`updatedAt` set to the server's `new Date().toISOString()` at request time.
   4. Every suite item becomes a relearning item through `createRelearningItem` with `acquisitionCriterion: 2`, carrying the item's id, prompt, target answer, concept cluster and mnemonic cue.
-  5. The constructed plan is validated by `relearningPlanSchema.parse` before it is returned, so a malformed suite definition throws here rather than shipping a bad plan. That throw is shaped by `withRoute` (rule 1) as a 500, not as a 400.
+  5. The constructed plan is validated by `relearningPlanSchema.parse` before it is returned, so a malformed suite definition throws here rather than shipping a bad plan. Because of rule 1, that throw is shaped by `withRoute` (500, shared envelope).
   6. The response is `{ ok: true, plan, queue, audit }` where `queue = computeQueueState(plan)` and `audit = generateRelearningAudit(plan)` (no explicit `nowIso`, unlike the POST paths).
 - **Data:** no tables read or written; the plan JSON is the payload, shaped by `relearningPlanSchema` from `@learning-hub/core/successive-relearning`.
 - **API and events:** `GET /api/practice/successive-relearning`. No events.

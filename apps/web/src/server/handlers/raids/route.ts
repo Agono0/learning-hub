@@ -19,11 +19,12 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   const created = createPartyRaid({
     target: body.target,
     eventId: body.eventId ?? null,
+    workspaceId: principal.workspaceId ?? 'local',
     endsAt: body.endsAt ?? null,
     bossName: body.bossName,
   })

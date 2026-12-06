@@ -1420,6 +1420,14 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
           <div className="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-3">
             {guilds.map((g) => (
               <div
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    e.currentTarget.click()
+                  }
+                }}
                 key={g.id}
                 onClick={() => setSelectedGuildId(g.id)}
                 className={`cursor-pointer rounded-xl border p-4 transition-colors ${
@@ -1471,7 +1479,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
         )}
       />
 
-      <StudyBuddiesPanel alias={identity?.alias || 'Learner'} locale={locale} />
+      <StudyBuddiesPanel locale={locale} />
 
       <GuildRolesPanel guildId={selectedGuildId} alias={identity?.alias || 'Learner'} />
 
@@ -1508,15 +1516,15 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       <TutorStatementsNote />
       <TutorLifecyclePanel alias={identity?.alias || 'Learner'} />
 
-      <TutorsPanel alias={identity?.alias || 'Learner'} locale={locale} />
+      <TutorsPanel locale={locale} />
 
-      <TutorSessionsPanel alias={identity?.alias || 'Learner'} locale={locale} />
+      <TutorSessionsPanel locale={locale} />
 
       <TutorAttendancePanel alias={identity?.alias || 'Learner'} />
 
       <TutorCounterPanel alias={identity?.alias || 'Learner'} />
 
-      <SafeguardingPanel alias={identity?.alias || 'Learner'} />
+      <SafeguardingPanel />
 
       <TutorRequestsPanel alias={identity?.alias || 'Learner'} locale={locale} />
 

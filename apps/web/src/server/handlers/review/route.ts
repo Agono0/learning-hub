@@ -18,6 +18,7 @@
  */
 import { queryLimit } from '@/lib/query-params'
 import { and, eq, inArray, lte, notInArray, sql } from 'drizzle-orm'
+import { tzOffsetValueSchema } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import {
   db,
@@ -34,16 +35,11 @@ import {
   type DelayedFeedbackCorrection,
   type ReviewPayload,
 } from '@learning-hub/db'
-import {
-  buildSession,
-  checkHypercorrection,
-  dayKey,
-  interleaveBy,
-  interleaveBySemanticDistance,
-  previewGrades,
-  type Grade,
-  type SessionMode,
-} from '@learning-hub/core'
+import { buildSession, interleaveBy } from '@learning-hub/core/review'
+import { checkHypercorrection, interleaveBySemanticDistance } from '@learning-hub/core/cognitive-load'
+import { dayKey } from '@learning-hub/core/streaks'
+import { type Grade } from '@learning-hub/core/types'
+import { previewGrades, type SessionMode } from '@learning-hub/core'
 import {
   describeResolution,
   resolveTeachingConfig,
@@ -59,6 +55,7 @@ import {
   planReviewCap,
 } from '@learning-hub/core/deck-options/index'
 import { readJson, withRoute } from '@/lib/api'
+import { intervalRecord } from '@/lib/interval-label'
 import { requirePrincipal } from '@/lib/auth'
 import { ensureEnginesLoaded } from '@/server/engine'
 import { parseCardIds } from './card-ids'
@@ -76,7 +73,7 @@ const reviewBodySchema = z.object({
     .optional(),
   // tz threading ONLY: client's new Date().getTimezoneOffset() so the response
   // `day` buckets into the user's local day (nothing else in this route changed)
-  tzOffset: z.number().int().min(-720).max(840).optional().default(0),
+  tzOffset: tzOffsetValueSchema.optional().default(0),
 })
 
 async function globalFsrsConfig(): Promise<{
@@ -341,7 +338,10 @@ export const GET = withRoute(async (req: Request) => {
     const recentRatings = await db.all<{ rating: number }>(sql`
       SELECT r.rating AS rating
       FROM revlog r JOIN cards c ON c.id = r.card_id
-      WHERE c.deck_id IN (${sql.join(accuracyDeckIds.map((id) => sql`${id}`), sql`, `)})
+      WHERE c.deck_id IN (${sql.join(
+        accuracyDeckIds.map((id) => sql`${id}`),
+        sql`, `,
+      )})
         AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = r.id)
       ORDER BY r.reviewed_at DESC
       LIMIT 50
@@ -382,10 +382,14 @@ export const GET = withRoute(async (req: Request) => {
       const deckCfg = deckById.get(c.deckId)
       const retention = deckCfg?.desiredRetention ?? globalCfg.desiredRetention
       const weights = deckCfg?.fsrsWeights ?? globalCfg.fsrsWeights
-      const previews = toPreviewRecord(await previewGrades(c, retention, { now, weights }))
+      const gradePreviews = await previewGrades(c, retention, { now, weights })
+      const previews = toPreviewRecord(gradePreviews)
+      // The same intervals as data, so a surface can format them in the reader's locale (#3222).
+      // The finished strings stay: they are the fallback until the surfaces all read the parts.
+      const intervals = intervalRecord(gradePreviews)
       // Delayed feedback (Butler & Roediger 2008): the answer stays hidden and
       // the grade is committed blind, so per-card `blind` travels with the card.
-      return { ...c, previews, blind: deckCfg?.delayedFeedback ?? false }
+      return { ...c, previews, intervals, blind: deckCfg?.delayedFeedback ?? false }
     }),
   )
 
@@ -433,7 +437,16 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // A grade writes the schedule and the review log, so it asks for the capability that names a
+  // learner's study state (#3901, #3130). A key cannot hold it: `SCOPE_CAPABILITIES` maps no scope
+  // to `study.state`, so every key is refused here until a `review:write` scope exists, which is the
+  // deliberate answer rather than un-gating this route.
+  //
+  // Not `requireLearner`: that helper admits member sessions (`allowMember: true`), and this route
+  // is owner-only today, like its own GET above. Widening who may grade is a different change with
+  // its own question (which learner a member's grade belongs to), so this gate keeps the caller set
+  // exactly as it is and only narrows what a key can reach.
+  requirePrincipal(req, { capability: 'study.state' })
   ensureEnginesLoaded()
   const body = await readJson(req, reviewBodySchema)
   const payload: ReviewPayload = {
@@ -455,12 +468,16 @@ export const POST = withRoute(async (req: Request) => {
     .from(decks)
     .where(eq(decks.id, result.card.deckId))
     .limit(1)
-  const nextPreviews = toPreviewRecord(
-    await previewGrades(result.card, deckCfg?.desiredRetention ?? globalCfg.desiredRetention, {
+  const nextGradePreviews = await previewGrades(
+    result.card,
+    deckCfg?.desiredRetention ?? globalCfg.desiredRetention,
+    {
       now,
       weights: deckCfg?.fsrsWeights ?? globalCfg.fsrsWeights,
-    }),
+    },
   )
+  const nextPreviews = toPreviewRecord(nextGradePreviews)
+  const nextIntervals = intervalRecord(nextGradePreviews)
 
   const cardContent =
     typeof result.card.content === 'object' && result.card.content
@@ -485,6 +502,7 @@ export const POST = withRoute(async (req: Request) => {
     preReview: result.preReview, // full pre-review snapshot for the client undo buffer
     revlogId: result.revlog.id,
     nextPreviews,
+    nextIntervals,
     due: result.card.due,
     intervalDays: result.card.scheduledDays,
     xp: result.xpEarned,
@@ -503,7 +521,7 @@ export const POST = withRoute(async (req: Request) => {
  * `recall-formats` system has these excluded from its sessions entirely (Rowland 2014: recall
  * formats beat recognition formats), which is a change to what is served, not to how it is shown.
  */
-const RECOGNITION_FORMATS: ('mcq')[] = ['mcq']
+const RECOGNITION_FORMATS: 'mcq'[] = ['mcq']
 
 /** Formats whose cards are word-like, where the interleaving evidence reverses (Brunmair & Richter 2019). */
 const WORD_FORMATS = new Set(['basic', 'cloze', 'typein', 'grammar', 'matching'])

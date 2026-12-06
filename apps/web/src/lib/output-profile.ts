@@ -8,9 +8,9 @@
 import {
   classifyOutputLabel,
   parseOutputProfiles,
-  type OutputKind,
   type OutputProfiles,
-} from '@learning-hub/core'
+} from '@learning-hub/core/audio/volume-safety'
+import { type OutputKind } from '@learning-hub/core/audio'
 import { writeDeviceStorage } from '@/lib/device-storage'
 
 const KEY = 'ambient.output-profiles.v1'

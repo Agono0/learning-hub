@@ -14,7 +14,10 @@ import { beforeAll, expect, it } from 'vitest'
 import { addPageWorkspaceMember, issueMemberSession } from '@learning-hub/db'
 import { ownerHeaders } from './helpers/principal'
 
-process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-canvas-write-need-')), 'db.sqlite')
+process.env.LEARNING_HUB_DB = join(
+  mkdtempSync(join(tmpdir(), 'lh-canvas-write-need-')),
+  'db.sqlite',
+)
 
 let H: {
   workspaces: typeof import('@/server/handlers/workspaces/route')
@@ -60,7 +63,9 @@ const EMPTY_CANVAS = JSON.stringify({ nodes: [], edges: [] })
 
 it('a viewer seat is refused on canvas create, overwrite, delete and import; an editor is not', async () => {
   const { workspace } = await (
-    await H.workspaces.POST(ownerReq('workspaces', 'POST', { action: 'create', name: 'Canvas writes' }))
+    await H.workspaces.POST(
+      ownerReq('workspaces', 'POST', { action: 'create', name: 'Canvas writes' }),
+    )
   ).json()
   const workspaceId = workspace.id as string
 
@@ -123,11 +128,19 @@ it('a viewer seat is refused on canvas create, overwrite, delete and import; an 
 
   // Delete.
   expect(
-    (await H.canvas.DELETE(memberReq(viewer, path(`vault/canvases/${canvasId}`), 'DELETE'), ctx(canvasId)))
-      .status,
+    (
+      await H.canvas.DELETE(
+        memberReq(viewer, path(`vault/canvases/${canvasId}`), 'DELETE'),
+        ctx(canvasId),
+      )
+    ).status,
   ).toBe(404)
   expect(
-    (await H.canvas.DELETE(memberReq(editor, path(`vault/canvases/${canvasId}`), 'DELETE'), ctx(canvasId)))
-      .status,
+    (
+      await H.canvas.DELETE(
+        memberReq(editor, path(`vault/canvases/${canvasId}`), 'DELETE'),
+        ctx(canvasId),
+      )
+    ).status,
   ).toBe(200)
 })

@@ -104,9 +104,12 @@ export const ar: Record<string, string> = {
   'l7.tab.keys': 'مفاتيح الواجهة',
   'l7.common.loading': 'جارٍ التحميل',
   'l7.forms.responses.title': 'الردود',
-  'l7.forms.responses.count.one': '{count, plural, zero {لا ردود مكتملة} one {رد مكتمل واحد} two {ردان مكتملان} few {# ردود مكتملة} many {# ردًّا مكتملًا} other {# رد مكتمل}}',
-  'l7.forms.responses.count.other': '{count, plural, zero {لا ردود مكتملة} one {رد مكتمل واحد} two {ردان مكتملان} few {# ردود مكتملة} many {# ردًّا مكتملًا} other {# رد مكتمل}}',
-  'l7.forms.responses.partial': '{count, plural, zero {لا إجابات لسؤال واحد} one {إجابة واحدة لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال} two {إجابتان لسؤال واحد، تُحسبان منفصلتين وتُستبعدان من نسبة الإكمال} few {# إجابات لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال} many {# إجابة لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال} other {# إجابة لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال}}',
+  'l7.forms.responses.count.one':
+    '{count, plural, zero {لا ردود مكتملة} one {رد مكتمل واحد} two {ردان مكتملان} few {# ردود مكتملة} many {# ردًّا مكتملًا} other {# رد مكتمل}}',
+  'l7.forms.responses.count.other':
+    '{count, plural, zero {لا ردود مكتملة} one {رد مكتمل واحد} two {ردان مكتملان} few {# ردود مكتملة} many {# ردًّا مكتملًا} other {# رد مكتمل}}',
+  'l7.forms.responses.partial':
+    '{count, plural, zero {لا إجابات لسؤال واحد} one {إجابة واحدة لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال} two {إجابتان لسؤال واحد، تُحسبان منفصلتين وتُستبعدان من نسبة الإكمال} few {# إجابات لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال} many {# إجابة لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال} other {# إجابة لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال}}',
   'l7.forms.responses.show': 'اعرض',
   'l7.forms.responses.filter.all': 'كل الردود',
   'l7.forms.responses.filter.new': 'جديد',
@@ -207,8 +210,11 @@ export const ar: Record<string, string> = {
   'l7.keys.rotate': 'استبدال المفتاح',
   'l7.keys.revoke.title': 'إلغاء هذا المفتاح؟',
   'l7.keys.revoke.body': 'سيتوقف كل ما يستخدمه عند طلبه التالي.',
+  'l7.keys.rotate.title': 'استبدال هذا المفتاح؟',
+  'l7.keys.rotate.body': 'يتوقف المفتاح الحالي فورًا. حدّث كل ما يستخدمه.',
   'l7.export.page.title': 'التصدير',
-  'l7.export.page.subtitle': 'أخرج قائمة الأعضاء أو سجل التدقيق كملف. لا يعمل شيء هنا بجدول زمني.',
+  'l7.export.page.subtitle':
+    'أخرج قائمة الأعضاء أو سجل التدقيق كملف، أو شغّل تصديرًا كاملًا الآن أو وفق جدول أسبوعي أو شهري.',
   'l7.export.ctx.workspace': 'مساحة العمل',
   'l7.export.ctx.actor': 'التصدير باسم',
   'l7.export.ctx.empty.title': 'لا توجد مساحة عمل بعد',
@@ -384,9 +390,9 @@ export const ar: Record<string, string> = {
   'l7.templates.weekly.body':
     'يرسل لك إشعارًا مرة في الأسبوع، في اليوم والساعة اللذين تختارهما، لمراجعة أسبوعك.',
   'l7.templates.weekly.weekday': 'يوم الأسبوع',
-  'l7.templates.weekly.weekday.hint': '0 هو الأحد، و6 هو السبت.',
+  'l7.templates.weekly.weekday.hint': '{first} هو الأحد، و{last} هو السبت.',
   'l7.templates.weekly.hour': 'الساعة',
-  'l7.templates.weekly.hour.hint': 'من 0 إلى 23، بتوقيتك.',
+  'l7.templates.weekly.hour.hint': 'من {min} إلى {max}، بتوقيتك.',
   'l7.templates.weekly.zone': 'المنطقة الزمنية',
   'l7.templates.weekly.zone.hint': 'مثال: Africa/Cairo.',
   'l7.run.backfill': 'تعبئة سابقة',
@@ -595,8 +601,7 @@ export const ar: Record<string, string> = {
   'l7.wmg.create.events': 'الأحداث (مفصولة بفواصل)',
   'l7.wmg.create.submit': 'إنشاء الاشتراك',
   'l7.wmg.create.busy': 'جارٍ الإنشاء…',
-  'l7.wmg.secret.once':
-    'يظهر هذا السر مرة واحدة. انسخه الآن؛ يحتاجه المستقبِل للتحقق من التوقيعات.',
+  'l7.wmg.secret.once': 'يظهر هذا السر مرة واحدة. انسخه الآن؛ يحتاجه المستقبِل للتحقق من التوقيعات.',
   'l7.wmg.health.healthy': 'سليم',
   'l7.wmg.health.failing': 'يتعثّر',
   'l7.wmg.health.dead': 'في قائمة الرسائل الميتة',
@@ -605,7 +610,7 @@ export const ar: Record<string, string> = {
   'l7.wmg.never': 'لم يُسلَّم قط',
   'l7.wmg.rotate': 'تدوير السر',
   'l7.wmg.rotate.confirm':
-    'التدوير الآن؟ يستمر السر الحالي في التحقق لمدة {hours} ساعة لتتمكن من تحديث المستقبِل دون انقطاع.',
+    'التدوير الآن؟ يستمر السر الحالي في التحقق لمدة {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}} لتتمكن من تحديث المستقبِل دون انقطاع.',
   'l7.wmg.rotate.yes': 'نعم، دوّر',
   'l7.wmg.disable': 'تعطيل',
   'l7.wmg.disable.warn':
@@ -624,7 +629,7 @@ export const ar: Record<string, string> = {
   'l7.wmg.delivery.replay': 'إعادة الإرسال',
   'l7.wmg.delivery.replayed': 'أُدرج في الطابور من جديد كـ',
   'l7.wmg.delivery.trimmed':
-    'حُذف نص الحمولة المخزّن بعد {days} أيام؛ تُحفظ البيانات الوصفية فقط، لذا لا يمكن إعادة الإرسال.',
+    'حُذف نص الحمولة المخزّن بعد {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}؛ تُحفظ البيانات الوصفية فقط، لذا لا يمكن إعادة الإرسال.',
   'l7.wmg.delivery.test': 'اختباري',
   'l7.wmg.error': 'حدث خطأ ما. حاول مجددًا.',
   'l7.forms.publish.action': 'نشر النموذج',
@@ -717,7 +722,7 @@ export const ar: Record<string, string> = {
   'l7.admin.members.remove.confirm': 'إزالة العضو',
   'l7.admin.members.remove.saved': 'تمت إزالة {name}.',
   'l7.admin.members.remove.restore':
-    'لا يمكن التراجع هنا. يمكن للدعم استعادة العضو المُزال خلال {days} يومًا.',
+    'لا يمكن التراجع هنا. يمكن للدعم استعادة العضو المُزال خلال {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   // The Arabic for the three nav entries is unsigned: written here so the screen is not English
   // in an Arabic shell, and to be read and corrected by the owner before it is relied on.
   'shell.nav.workspace-members': 'الأعضاء',
@@ -787,7 +792,8 @@ export const ar: Record<string, string> = {
   'l7.admin.plan.over.none': 'لا شيء يتجاوز حده الآن.',
   'l7.admin.plan.over.used': 'يستخدم {used} من {limit}',
   'l7.admin.plan.over.waysOut': 'الحلول المتاحة: {ways}',
-  'l7.admin.plan.over.clearWindow': 'يظهر الإصلاح خلال {seconds} ثانية.',
+  'l7.admin.plan.over.clearWindow':
+    'يظهر الإصلاح خلال {seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.',
   'l7.admin.plan.limits.title': 'جدول الحدود',
   'l7.admin.plan.limits.key': 'الحد',
   'l7.admin.plan.limits.unit': 'الوحدة',
@@ -822,7 +828,8 @@ export const ar: Record<string, string> = {
     'حذف مساحة العمل خطوتان مع مهلة {days} يومًا: تصبح للقراءة فقط الآن، ولا تُحذف إلا بعد تأكيد جديد في نهاية المهلة.',
   'l7.admin.danger.delete.typed': 'اكتب اسم مساحة العمل',
   'l7.admin.danger.delete.typedHint': 'اكتب {name} بالضبط.',
-  'l7.admin.danger.delete.schedule': 'جدولة الحذف بعد {days} يومًا',
+  'l7.admin.danger.delete.schedule':
+    'جدولة الحذف بعد {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'l7.admin.danger.delete.scheduled':
     'تمت جدولة الحذف. مساحة العمل للقراءة فقط حتى ذلك الحين، ويمكنك الإلغاء.',
   'l7.admin.danger.delete.pending': 'الحذف مجدول في {date}، بعد {days} يومًا من الآن.',
@@ -902,6 +909,7 @@ export const ar: Record<string, string> = {
   'l7.admin.danger.reason.owner': 'المالك وحده يستطيع حذف مساحة العمل.',
   'l7.admin.danger.reason.scheduled': 'يوجد حذف مجدول بالفعل. ألغه أولًا أو انتظر وقت التأكيد.',
   'l7.admin.danger.reason.typeName': 'اكتب اسم مساحة العمل كما هو تمامًا للمتابعة.',
-  'l7.admin.danger.reason.hasContent': 'لمساحة العمل هذه محتوى أو سجل. استخدم الحذف المجدول بمهلته بدلًا من ذلك.',
+  'l7.admin.danger.reason.hasContent':
+    'لمساحة العمل هذه محتوى أو سجل. استخدم الحذف المجدول بمهلته بدلًا من ذلك.',
   'l7.admin.danger.reason.generic': 'هذا الحذف غير متاح الآن.',
 }

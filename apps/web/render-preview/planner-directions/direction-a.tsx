@@ -37,7 +37,7 @@ import { TaskPlannerBoard } from '@/components/tasks/TaskPlannerBoard'
 import { CalendarSubscriptions } from '@/components/CalendarSubscriptions'
 import { CalendarFeedPanel } from '@/components/calendar-feed/CalendarFeedPanel'
 import type { WeeklyPlanShape } from '@/components/StudyPlannerMatrix'
-import type { DailyTarget } from '@learning-hub/core'
+import { type DailyTarget } from '@learning-hub/core/planner/daily-target'
 import { Measure, hhmm, useDay } from './shared'
 import { plannerFixtureData } from '../planner-fixtures'
 

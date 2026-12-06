@@ -24,7 +24,8 @@ import {
   FSRSDualCodedCard,
   ReferentialConnection,
 } from '@learning-hub/core/multimodal/dual-coding-engine'
-import { Badge, Button, DualCodingHUD, Panel } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { DualCodingHUD } from '@/ui/DualCodingHUD'
 import { Markdown } from '@/ui/Markdown'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
@@ -388,6 +389,14 @@ export function DualCodingStudio({
 
                   return (
                     <div
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          e.currentTarget.click()
+                        }
+                      }}
                       key={logogen.id}
                       onClick={() => handleSelectLogogen(logogen.id)}
                       className={`cursor-pointer rounded-xl border p-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
@@ -825,12 +834,17 @@ export function DualCodingStudio({
                         hapticLight()
                         setCurrentStepIdx(idx)
                       }}
-                      className={`h-2.5 rounded-lg transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
-                        idx === currentStepIdx
-                          ? 'w-6 bg-indigo-600'
-                          : 'w-2.5 bg-neutral-100 dark:bg-(--hub-panel-2)-foreground/30 bg-neutral-100 dark:bg-(--hub-panel-2)-foreground/50'
-                      }`}
-                    />
+                      className="grid h-6 w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 place-items-center"
+                    >
+                      <span
+                        aria-hidden
+                        className={`block h-2.5 rounded-lg transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+                          idx === currentStepIdx
+                            ? 'w-6 bg-indigo-600'
+                            : 'w-2.5 bg-neutral-100 dark:bg-(--hub-panel-2)-foreground/30 bg-neutral-100 dark:bg-(--hub-panel-2)-foreground/50'
+                        }`}
+                      />
+                    </button>
                   ))}
                 </div>
 
@@ -855,6 +869,14 @@ export function DualCodingStudio({
               <div className="space-y-2">
                 {currentSchema.stageSteps.map((step, idx) => (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={idx}
                     onClick={() => {
                       hapticLight()

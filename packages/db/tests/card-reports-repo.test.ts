@@ -92,7 +92,7 @@ describe('the publisher queue', () => {
     file({ id: 'a', reporterUserId: 'u1' })
     file({ id: 'b', reporterUserId: 'u2' })
     file({ id: 'c', reporterUserId: 'u3', sourceKey: 'deck/card-9' })
-    const queue = publisherQueueForChannel('ch-1', { database: db })
+    const queue = publisherQueueForChannel('ch-1', { database: db }).groups
     expect(queue.map((g) => [g.sourceKey, g.count])).toEqual([
       ['deck/card-7', 2],
       ['deck/card-9', 1],
@@ -117,6 +117,6 @@ describe('closing and dismissing', () => {
     const report = file({ id: 'a' })
     expect(dismissCardReport(report.id, NOW, { database: db })).toBe(true)
     expect(dismissCardReport(report.id, NOW, { database: db })).toBe(false)
-    expect(publisherQueueForChannel('ch-1', { database: db })).toEqual([])
+    expect(publisherQueueForChannel('ch-1', { database: db }).groups).toEqual([])
   })
 })

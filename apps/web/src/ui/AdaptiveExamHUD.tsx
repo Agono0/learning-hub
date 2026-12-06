@@ -11,7 +11,7 @@ import {
 import { cx } from './cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
-import './lane-catalogs/s54-hud-keys'
+import './lane-catalogs/subsets/src-ui--s54-hud-keys'
 
 export interface AdaptiveExamHUDProps {
   currentTheta: number
@@ -157,7 +157,7 @@ export function AdaptiveExamHUD({
               ±{currentSem.toFixed(2)}
             </span>
             <span className="text-10 text-faint font-mono">
-              {t('s54.adaptive-exam.sem-target', { n: targetSem.toFixed(2) })}
+              {t('s54.adaptive-exam.sem-target', { n: targetSem })}
             </span>
           </div>
         </div>

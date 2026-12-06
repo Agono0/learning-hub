@@ -17,7 +17,7 @@
 import React, { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, Plus, RotateCcw, Trash2, Undo2 } from 'lucide-react'
-import { counterStreak, countSkippedLogs } from '@learning-hub/core'
+import { counterStreak, countSkippedLogs } from '@learning-hub/core/tasks/counters'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
@@ -205,7 +205,7 @@ export function SimpleCounters({ today }: SimpleCountersProps) {
       setName('')
       invalidate()
     },
-    onError: (e) => setPageError(writeFailureText(e, 'that change')),
+    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
   const counters = countersQ.data?.counters ?? []

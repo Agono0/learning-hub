@@ -2,7 +2,7 @@
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { InAppNoticesView } from '../src/components/settings/InAppNotices'
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')

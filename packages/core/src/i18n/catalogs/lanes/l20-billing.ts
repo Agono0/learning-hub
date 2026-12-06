@@ -10,6 +10,10 @@ export const en: Record<string, string> = {
   'billing.error': 'The billing records could not be loaded.',
   'billing.retry': 'Try again',
   'billing.owner-only': 'The billing screen is for the workspace owner and the billing contacts.',
+  'billing.owner-only.names': 'Ask {owners} to open billing for you.',
+  'billing.owner-only.hint':
+    'The workspace owner can open this screen, and can give you access from the member list.',
+  'billing.owner-only.members': 'See the workspace members',
   'billing.record-only':
     'These are records. Nothing on this screen charges a card, starts a payment or stores card details.',
   'billing.currency': 'Billing currency',
@@ -75,6 +79,8 @@ export const en: Record<string, string> = {
   'billing.settings.invalid':
     'That value was refused. A currency is a three-letter code; a timezone is a named zone like Africa/Cairo.',
   'billing.settings.open': 'Open the billing screen',
+  'billing.settings.failed': 'The change could not be saved. Try again in a moment.',
+  'billing.settings.workspace.missing': 'Open a page first. Billing settings belong to a workspace.',
   'billing.records.title': 'Billing records',
   'billing.records.subtitle':
     'Invoice numbering, the seller block, retention, the invoice mail and the archive, read from the rules that own them.',

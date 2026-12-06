@@ -311,6 +311,9 @@ export const ar: Record<string, string> = {
   'bookmarks.error': 'تعذر تحميل الإشارات المرجعية.',
   'bookmarks.retry': 'إعادة المحاولة',
   'bookmarks.drag.hint': 'اسحب لإعادة الترتيب أو الإفلات في مجموعة',
+  'bookmarks.move.up': 'نقل لأعلى',
+  'bookmarks.move.down': 'نقل لأسفل',
+  'bookmarks.group.picker': 'المجموعة',
   'bookmarks.open': 'فتح',
   'status.default.none': 'بلا حالة',
   'status.default.draft': 'مسودة',
@@ -544,4 +547,5 @@ export const ar: Record<string, string> = {
   'search.empty.idle.title': 'ابحث في مكتبتك',
   'search.empty.idle.body':
     'كل ملاحظة وبطاقة ودرس وإبراز وفكرة ومدخل مفكرة واقتباس ومصدر ومشروع وخريطة ذهن ولوحة وقصر ذاكرة وهدف وعادة والتقاطة وجلسة SQ3R ومحادثة معلّم، في صندوق واحد.',
+  'graph.workspace.aria': 'الصفحات والروابط بينها',
 }

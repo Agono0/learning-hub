@@ -13,14 +13,7 @@
  */
 import React, { useEffect, useState } from 'react'
 import { MoonStar } from 'lucide-react'
-import {
-  afterAccept,
-  afterOverride,
-  nightGuardDecision,
-  scheduleForTomorrow,
-  type NextCommitment,
-  type NightGuardPrefs,
-} from '@learning-hub/core'
+import { afterAccept, afterOverride, nightGuardDecision, scheduleForTomorrow, type NextCommitment, type NightGuardPrefs } from '@learning-hub/core/planner/night-guard'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
 import { hydratePlannerDay, readGuardPrefs, writeGuardPrefs } from '@/lib/planner-day'

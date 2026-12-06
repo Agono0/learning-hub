@@ -303,6 +303,9 @@ export const en: Record<string, string> = {
   'bookmarks.error': 'Bookmarks could not be loaded.',
   'bookmarks.retry': 'Retry',
   'bookmarks.drag.hint': 'Drag to reorder or drop into a group',
+  'bookmarks.move.up': 'Move up',
+  'bookmarks.move.down': 'Move down',
+  'bookmarks.group.picker': 'Group',
   'bookmarks.open': 'Open',
   'status.default.none': 'No status',
   'status.default.draft': 'Draft',
@@ -530,4 +533,5 @@ export const en: Record<string, string> = {
   'search.empty.idle.title': 'Search your library',
   'search.empty.idle.body':
     'Every note, card, lesson, highlight, idea, journal entry, quote, source, project, mind map, canvas, palace, goal, habit, capture, SQ3R session and tutor chat — one box.',
+  'graph.workspace.aria': 'Pages and the links between them',
 }

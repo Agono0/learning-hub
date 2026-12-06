@@ -14,7 +14,7 @@ export const en: Record<string, string> = {
   's54.adaptive-exam.latent-ability': 'Latent Ability (θ)',
   's54.adaptive-exam.percentile': '{n}th %ile',
   's54.adaptive-exam.sem': 'Measurement Precision (SEM)',
-  's54.adaptive-exam.sem-target': '(target ≤ {n})',
+  's54.adaptive-exam.sem-target': '(target ≤ {n, number, 2})',
   's54.adaptive-exam.convergence': 'Confidence Convergence',
   's54.adaptive-exam.converged': '{n}% Converged',
   's54.adaptive-exam.item-difficulty': 'Item Difficulty (b)',
@@ -112,6 +112,16 @@ export const en: Record<string, string> = {
   's54.cardiac.adjust-pacer': 'Adjust Pacer',
   's54.cardiac.prime-focus': 'Prime Focus (2 min)',
   's54.cardiac.insight': 'Autonomic Insight:',
+  's54.cardiac.recommend.no-signal':
+    'No heart-rate signal is connected on this page, so no pulse-interval baseline can be built here. The studio below paces your breathing and counts the cycles and the taps you enter.',
+  's54.cardiac.recommend.sympathetic-stress':
+    'Elevated heart rate and low HRV indicate sympathetic stress. Complete {minutes} minutes of {hz} Hz breathing before high-stakes testing.',
+  's54.cardiac.recommend.deep-parasympathetic':
+    'High parasympathetic vagal tone detected. You are calm and receptive — ideal state for long-term memory consolidation and synthesis.',
+  's54.cardiac.recommend.fatigued':
+    'Low autonomic variability indicates cognitive fatigue or depleted stamina. Consider a {minutes}-minute rest or light retrieval practice.',
+  's54.cardiac.recommend.balanced-readiness':
+    'Balanced autonomic equilibrium. Working memory bandwidth and prefrontal focus are in an optimal operational window.',
 
   's54.apprenticeship.title': 'Cognitive Apprenticeship Status',
   's54.apprenticeship.stage-modeling': '1. Modeling',

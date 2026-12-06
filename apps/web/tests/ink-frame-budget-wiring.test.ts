@@ -48,6 +48,9 @@ describe('IRQ-001 in the pad', () => {
     const finish = handler('finish')
     expect(finish).toContain('endStroke(')
     expect(finish).toContain('refinementLevel(')
+    // The fallback is the drawn points, not the reported ones: a held stroke snaps a shape for the
+    // screen and stores the points the hand drew (`VectorInkPad.tsx:544-545`), so `drawn` is what
+    // the level falls back to.
     expect(finish).toContain('ended?.refined ?? drawn')
   })
 

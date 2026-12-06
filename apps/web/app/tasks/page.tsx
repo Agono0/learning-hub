@@ -40,12 +40,17 @@ import {
   saveTaskViewSettings,
   type TaskViewSettings,
 } from '@/lib/task-view-settings'
-import type { TrashEntry } from '@learning-hub/core'
+import type { TrashEntry } from '@learning-hub/core/tasks'
+import { dayKeyInZone } from '@learning-hub/core'
 import { putTrashEntry, removeTrashEntry } from '@/lib/task-trash'
 import { peekTaskUndo, popTaskUndo, pushTaskUndo, type TaskUndoEntry } from '@/lib/task-undo'
 import { taskKeyAction } from '@/lib/task-keys'
 import { loadShortcutOverrides } from '@/lib/shortcut-overrides'
 import { writeFailureText } from '@/lib/write-failure'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
+import { readState } from '@/lib/read-state'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 
 /**
  * Windowing threshold (S3-99): below it plain rendering keeps today's
@@ -81,9 +86,11 @@ export default function TasksPage() {
   const [sectionName, setSectionName] = useState('')
   const [pageError, setPageError] = useState<string | null>(null)
 
+  // The reader's calendar day, not the UTC date (#3143): `calendar.timezone`, else the device zone.
+  const { zone } = useCalendarPrefs()
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
-  }, [])
+    setToday(dayKeyInZone(new Date(), zone))
+  }, [zone])
 
   // The list reads through the offline-aware cache (ODN-008): a failed call shows the last good
   // answer with its age above the list, instead of an empty screen or a silent old list.
@@ -385,13 +392,14 @@ export default function TasksPage() {
     // (react-hooks/exhaustive-deps is not a registered rule in this repo.)
   }, [displayTasks, cursorIndex, openTaskId, completeM])
 
+  const { t } = useAppTranslator()
   const loading = tasksQ.isLoading || tagsQ.isLoading || projectsQ.isLoading || sectionsQ.isLoading
   const loadError = tasksQ.error ?? tagsQ.error ?? projectsQ.error ?? sectionsQ.error
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
       <div className="flex items-start justify-between gap-3">
-        <PageHeader title="Tasks" subtitle="Today and Inbox — one calm list" />
+        <PageHeader title={t('s4.page.tasks.title')} subtitle={t('s4.page.tasks.subtitle')} />
         <div className="flex shrink-0 items-center gap-2">
           <label className="flex items-center gap-2 text-xs text-tertiary">
             <span className="sr-only">Group the list</span>
@@ -434,9 +442,18 @@ export default function TasksPage() {
 
       {loadError !== null && (
         <div className="mb-4">
-          <Callout tone="danger" title="Tasks could not be loaded">
-            Pull to refresh, or check your data folder.
-          </Callout>
+          <LocalizedLoadFailure
+            error={loadError}
+            what={t('s4.failure.what.tasks')}
+            onRetry={() =>
+              void Promise.all([
+                tasksQ.refetch(),
+                tagsQ.refetch(),
+                projectsQ.refetch(),
+                sectionsQ.refetch(),
+              ])
+            }
+          />
         </div>
       )}
 
@@ -458,7 +475,8 @@ export default function TasksPage() {
             </li>
           ))}
         </ul>
-      ) : tasks.length === 0 ? (
+      ) : readState({ isLoading: loading, error: loadError, isEmpty: tasks.length === 0 }) ===
+        'empty' ? (
         <EmptyState
           icon={<ListChecks className="size-8" aria-hidden />}
           title="Your list is empty"

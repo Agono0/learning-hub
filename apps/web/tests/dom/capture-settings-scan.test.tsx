@@ -8,7 +8,7 @@
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { LANGUAGE_PACKS } from '@learning-hub/core/capture/scan-defaults'
 
 vi.mock('@/lib/transport', async (importOriginal) => {

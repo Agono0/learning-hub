@@ -81,6 +81,8 @@ document scrolls sideways, the width of each table, the frame's own `bg=` and `p
 preset's own probe, and any console or page error. It exits non-zero on a sideways scroll or a
 failed check, so a shot can gate a lane.
 
+A full-page screenshot is not a real viewport at its bottom: fixed chrome is painted at the viewport position while the page content is extended, so a long full-page PNG can place the fixed bottom bar over content even when a person can scroll that content clear of it. Check the actual viewport at maximum scroll before filing an overlap. For example, the course catalogue at 390×844 has document height 920px and max scrollY 76px; at that position the last card ends at y=731.6px and the fixed nav starts at y=787px, leaving 55.4px clearance. The full-page frame looked overlapped, but the viewport capture confirmed no obstruction.
+
 `bg=` and `panel=` are read back from the PNG the shot just wrote: `bg` is the most common pixel of
 the picture and `panel` the pixel at the centre of the first `.panel` box (no `.panel`, no `panel=`).
 They used to print `--hub-bg`/`--hub-panel`, which are tokens: `--hub-bg` resolves on `:root` in both
@@ -209,8 +211,14 @@ that presses a write control or checks for "saved", "applied", "deleted", "added
 declare the requests it asserts (`write-proofs.mjs`):
 
 ```js
-writes: [{ state: 'delete', method: 'POST', path: '/api/cards/bulk',
-           where: (body) => body.mode === 'apply' && body.action?.action === 'delete' }]
+writes: [
+  {
+    state: 'delete',
+    method: 'POST',
+    path: '/api/cards/bulk',
+    where: (body) => body.mode === 'apply' && body.action?.action === 'delete',
+  },
+]
 ```
 
 `shoot.mjs` reads the page's recorded requests after the shot and fails the run when a declared write
@@ -219,11 +227,11 @@ no `writes` is refused before it shoots; one that makes no write claim says `rea
 
 Say in a report only what the stub behind it can back:
 
-| the fixture behind the page      | the run can claim                                                              |
-| -------------------------------- | ------------------------------------------------------------------------------ |
-| answers every request one body   | the page rendered. Nothing about any request                                   |
-| records requests, holds no state | "the page sent `POST /api/x` with this body". Not that anything changed        |
-| records and holds state          | the above, and "the next read showed the change" for the collections it holds  |
+| the fixture behind the page      | the run can claim                                                             |
+| -------------------------------- | ----------------------------------------------------------------------------- |
+| answers every request one body   | the page rendered. Nothing about any request                                  |
+| records requests, holds no state | "the page sent `POST /api/x` with this body". Not that anything changed       |
+| records and holds state          | the above, and "the next read showed the change" for the collections it holds |
 
 The two sweep transports follow this. `stub-transport-full` holds `POST` (append), `PATCH`/`PUT` (merge
 by id) and `DELETE` (remove) and records every call; a write for an id it does not hold is a 404 and an

@@ -16,7 +16,7 @@ import {
   PAIRING_FAILURE_CODES,
   guidanceFor,
   type PairingFailureCode,
-} from '@learning-hub/core'
+} from '@learning-hub/core/local-sync/pairing-failures'
 import {
   failureStageFor,
   isLocalSessionErrorCode,
@@ -51,6 +51,7 @@ import {
 } from '@/lib/discovery-bridge'
 import { getDeviceIdentity } from '@/lib/device'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppFormatters } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
@@ -228,7 +229,7 @@ export function RecentSyncsList({
               <span className="text-(--ac-text)">{record.peerLabel}</span>
               <span className="text-xs text-secondary">
                 {record.state === 'done'
-                  ? t('nearby.history.done', { count: String(changes) })
+                  ? t('nearby.history.done', { count: changes })
                   : `${t('nearby.history.failed')} · ${'stageKey' in outcome ? t(outcome.stageKey) : ''}`}
                 {' · '}
                 {formatTime(record.endedAt)}
@@ -516,13 +517,17 @@ export function ConflictsSection({
 }) {
   const [rows, setRows] = useState<ConflictRow[]>([])
   const [busy, setBusy] = useState<string | null>(null)
+  // A refused or broken read is not the same state as a successful empty one (#2995).
+  const [failure, setFailure] = useState<unknown>(null)
 
   const load = useCallback(async () => {
     try {
       const res = await apiGet<{ conflicts: ConflictRow[] }>('/api/nearby/conflicts?all=1')
       setRows(res.conflicts ?? [])
-    } catch {
+      setFailure(null)
+    } catch (e) {
       setRows([])
+      setFailure(e)
     }
   }, [])
 
@@ -544,6 +549,16 @@ export function ConflictsSection({
     },
     [load],
   )
+
+  if (failure !== null) {
+    return (
+      <LocalizedLoadFailure
+        error={failure}
+        what="the nearby conflict list"
+        onRetry={() => void load()}
+      />
+    )
+  }
 
   if (rows.length === 0) return null
 
@@ -724,11 +739,10 @@ export function TrustedDevicesList({
                       : `${t('nearby.devices.lastSync', { time: formatTime(peer.lastSyncAt) })}${
                           peer.lastSession && peer.lastSession.state === 'done'
                             ? ` · ${t('nearby.devices.lastResult', {
-                                count: String(
+                                count:
                                   peer.lastSession.inserted +
-                                    peer.lastSession.updated +
-                                    peer.lastSession.tombstoned,
-                                ),
+                                  peer.lastSession.updated +
+                                  peer.lastSession.tombstoned,
                               })}`
                             : ''
                         }`
@@ -1209,7 +1223,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
             tone: 'success',
             text:
               resumed > 0
-                ? t('nearby.sync.resumed', { count: String(resumed), ...counts })
+                ? t('nearby.sync.resumed', { count: resumed, ...counts })
                 : t('nearby.sync.done', counts),
           })
         } else {
@@ -1350,16 +1364,33 @@ export function NearbyPanel({ locale }: { locale?: string }) {
   }, [t])
 
   const cancelSession = useCallback(async () => {
-    if (session) {
+    // Closing the sheet is how a person cancels, so a cancel that never reached the server must not
+    // be drawn as done: the session stays on screen, the failure is reported, and they can try
+    // again. `confirmCode` below handles the same endpoint the same way.
+    if (!session) {
+      setPairError(null)
+      setSheet('closed')
+      return
+    }
+    try {
       await apiSend('/api/nearby/pairing', 'POST', {
         action: 'cancel',
         sessionId: session.sessionId,
-      }).catch(() => undefined)
+      })
+    } catch (err) {
+      const detail =
+        err instanceof HubApiError && err.detail && typeof err.detail === 'object'
+          ? (err.detail as { session?: PairingSnapshot })
+          : null
+      // The server hands back the session it kept, so the countdown keeps running on the truth.
+      if (detail?.session) setSession(detail.session)
+      setPairError(t('nearby.pair.error'))
+      return
     }
     setSession(null)
     setPairError(null)
     setSheet('closed')
-  }, [session])
+  }, [session, t])
 
   const confirmCode = useCallback(async () => {
     if (!session) return

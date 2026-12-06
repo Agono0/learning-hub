@@ -113,7 +113,7 @@ export function ScanToCards() {
       setCards([])
       setStatus('Saved to the deck.')
     } catch (e) {
-      setStatus(writeFailureText(e, 'that change'))
+      setStatus(writeFailureText(e, 'failure.what.change'))
     } finally {
       setSaving(false)
     }
