@@ -54,7 +54,7 @@ export function CardiacCoherenceHUD({
   onOpenStudio,
   className,
 }: CardiacCoherenceHUDProps) {
-  const { t } = useAppTranslator()
+  const { t, has } = useAppTranslator()
   const metrics = useMemo<HrvMetrics>(() => {
     const measured = calculateHrvMetrics(interBeatIntervals)
     if (!metricsOverride) return measured
@@ -95,8 +95,8 @@ export function CardiacCoherenceHUD({
         : metrics.recommendationCode
     if (!code) return own ?? metrics.recommendation
     const key = recommendationKey(code)
-    return t.has(key) ? t(key, RECOMMENDATION_PARAMS[code]) : (own ?? metrics.recommendation)
-  }, [metrics, metricsOverride, t])
+    return has(key) ? t(key, RECOMMENDATION_PARAMS[code]) : (own ?? metrics.recommendation)
+  }, [metrics, metricsOverride, t, has])
 
   if (metrics.signal === 'none') {
     // No pulse data: show the gap and the way to fill it. Printing a heart rate here would be the
