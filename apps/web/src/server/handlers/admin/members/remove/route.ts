@@ -7,6 +7,7 @@
 import { z } from 'zod'
 import {
   applyMembershipChangeToSessions,
+  memberIdForActor,
   readWorkspaceAccessRevision,
   removeMember,
   workspaceLabel,
@@ -30,7 +31,13 @@ export const POST = withRoute(async (req: Request) => {
   // The actor comes from the session, not the body (#2901): the members screen sends no actor id and
   // every removal from it was a 400. See the role route for the same change and why it is safe.
   const actorId = principal.actorId
-  assertMemberClaim(principal, body.workspaceId, actorId)
+  // Same shape as the role route: the claim check resolves a member ROW id, so the session's
+  // account actor is resolved to the caller's own row before it is handed over (#3244).
+  const selfMemberId = memberIdForActor(body.workspaceId, actorId)
+  if (selfMemberId === null) {
+    throw new ApiError(403, 'Not allowed', undefined, 'actor_mismatch')
+  }
+  assertMemberClaim(principal, body.workspaceId, selfMemberId)
   if (body.reassignTo === body.memberId) {
     throw new ApiError(400, 'content cannot be reassigned to the member being removed')
   }
