@@ -646,7 +646,7 @@
     },
     {
       "path": "scripts/check-perf-budget.mjs",
-      "sha256": "52daf23d933ba6847a9c9991ffa2958ca6ca24093a02e017bd16e88666c3bd54",
+      "sha256": "af009284471b47995a43256711d9a1c74823c1bd800f6e5aa5fea5f720386069",
       "directScriptReferences": [
         "check:perf"
       ]
