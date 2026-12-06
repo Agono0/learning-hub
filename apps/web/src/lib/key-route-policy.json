@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 763,
-    "scopes": 349,
-    "seat": 97,
-    "capability": 397,
+    "refuse": 756,
+    "scopes": 356,
+    "seat": 94,
+    "capability": 400,
     "none": 127
   },
   "routes": {
@@ -1574,7 +1574,7 @@
       "POST": "refuse"
     },
     "/api/forms/[id]/deletion-requests/[requestId]": {
-      "PATCH": "refuse"
+      "PATCH": "scopes:requireKeyHolds"
     },
     "/api/forms/[id]/deletion-requests": {
       "GET": "refuse"
@@ -1583,8 +1583,8 @@
       "POST": "refuse"
     },
     "/api/forms/[id]/embed": {
-      "GET": "refuse",
-      "PATCH": "refuse"
+      "GET": "capability:content.read",
+      "PATCH": "scopes:requireKeyHolds"
     },
     "/api/forms/[id]/export.csv": {
       "GET": "refuse"
@@ -1600,11 +1600,11 @@
       "DELETE": "refuse"
     },
     "/api/forms/[id]/publish": {
-      "POST": "seat:requireWorkspaceMember"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/forms/[id]/purge-burst": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/forms/[id]/responses/[rowId]": {
       "GET": "refuse",
@@ -1623,7 +1623,7 @@
       "DELETE": "refuse"
     },
     "/api/forms/[id]/versions/[versionId]/restore": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/forms/[id]/versions": {
       "GET": "refuse"
@@ -1632,11 +1632,11 @@
       "POST": "none"
     },
     "/api/forms/notices": {
-      "GET": "seat:requireSeat"
+      "GET": "scopes:requireKeyHolds"
     },
     "/api/forms": {
-      "GET": "refuse",
-      "POST": "seat:requireWorkspaceMember"
+      "GET": "capability:content.read",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/forms/submission/[token]/deletion-request": {
       "POST": "none"
