@@ -116,6 +116,31 @@ export function crashPlatform(value: string): CrashPlatform | null {
   return (CRASH_PLATFORMS as readonly string[]).includes(value) ? (value as CrashPlatform) : null
 }
 
+/**
+ * A platform for a report that is going to be sent anyway: anything unrecognised becomes `other`.
+ *
+ * `crashPlatform` is the strict read, for deciding whether to send at all. This is the forgiving
+ * one, for a report that has already been built: a dropped report is never the fallback.
+ */
+export function crashPlatformOrOther(value: string | undefined): CrashPlatform {
+  return crashPlatform(value ?? '') ?? 'other'
+}
+
+/** Sanitize every string in a context object, one level of nesting deep (rule 1). */
+export function sanitizeContext(data: Record<string, unknown>): Record<string, unknown> {
+  const sanitized: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(data)) {
+    if (typeof value === 'string') {
+      sanitized[key] = stripCrashSecrets(value)
+    } else if (value && typeof value === 'object' && !Array.isArray(value)) {
+      sanitized[key] = sanitizeContext(value as Record<string, unknown>)
+    } else {
+      sanitized[key] = value
+    }
+  }
+  return sanitized
+}
+
 /** Reporting never retries and never blocks the app (rule 6). */
 export interface ReportDeliveryContract {
   retries: false
