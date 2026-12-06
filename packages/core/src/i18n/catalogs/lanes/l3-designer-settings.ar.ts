@@ -1765,7 +1765,11 @@ export const ar: Record<string, string> = {
   'settings.permissions.heading': 'أذونات الجهاز',
   'settings.permissions.openCenter': 'افتح مركز الأذونات',
   'settings.permissions.intro':
-    'ما يسمح به هذا الجهاز لـLearning HUB — حالة مباشرة، ومكان هادئ واحد للمنح أو المراجعة.',
+    // "لـLearning HUB" runs the lam's tatweel into the Latin L, so the product name reads as if an
+    // Arabic letter were part of it. Neither a space nor an isolate (U+2066 ... U+2069) fixes that:
+    // the tatweel still touches the glyph. The Arabic word for "the app" puts a letter boundary
+    // between the preposition and the Latin name instead.
+    'ما يسمح به هذا الجهاز لتطبيق Learning HUB — حالة مباشرة، ومكان هادئ واحد للمنح أو المراجعة.',
   'settings.profile.heading': 'ملف المتعلم',
   'settings.profile.intro':
     'يضبط طول الجلسة والاحتفاظ والجرعات اليومية حسب طريقة تعلمك. تبقى المقابض التي غيّرها قابلة للتعديل أدناه — الملف يقترح وأنت تقرر.',
