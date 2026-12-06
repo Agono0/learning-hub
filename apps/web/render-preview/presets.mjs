@@ -240,6 +240,9 @@ const SCREEN_CHECK = (probe) => [
   ...probe.bars.flatMap(barChecks),
 ]
 
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
 export const PRESETS = {
   /** The two presets below shoot with `themeMode: 'both'`: `app/layout.tsx:117` sets `data-theme="atelier"`
    * unconditionally, so a frame without the attribute is a palette the app never paints. The older
@@ -2764,6 +2767,72 @@ export const PRESETS = {
    * `FormsWorkspace`), which is the route a notice links to, so the shot lands on the panel under
    * review without a click.
    */
+  /**
+   * The dashboard inside its real `AppShell` (#2207): what the owner sees, not a route in a column.
+   *
+   * The palette is set explicitly and the mode is the frame's own, so a palette whose character is
+   * light can be photographed light. Two steps the entry cannot know about are here rather than in
+   * it, both from SHELL-FRAMES.md: the shell's logo is an absolute `/icon.svg` that a `file://`
+   * document cannot resolve, and the first-run permission nudges queue over the header.
+   */
+  'dashboard-shell': {
+    page: 'dashboard-shell.html',
+    bundles: ['dashboard-shell'],
+    // The shell posts its layout state on mount; declaring it is the harness's accounting, not a
+    // claim that anything was saved - the page is a file:// document with no server behind it.
+    writes: [{ method: 'POST', path: '/api/layouts' }],
+    states: [{ label: 'atelier', query: '', vars: {} }],
+    widths: [
+      { width: 360, height: 900 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light'],
+    themeMode: 'palette',
+    palette: 'atelier',
+    // The phone frame is the viewport: the bottom tab bar is fixed, and a full-page capture pastes
+    // it into the middle of the image, which reads as a broken layout.
+    fullPage: false,
+    settle: 900,
+    name: 'shell/shell-{state}-{width}-{theme}.png',
+    interact: async (page, ctx) => {
+      const icon = readFileSync(join(import.meta.dirname, '..', 'public', 'icon.svg'))
+      // Carry the runner's palette into storage, then reload: the shell's own ThemeSync reads the
+      // palette and resolves the mode from it, so the frame is the app's resolution and not a class
+      // the harness painted on.
+      //
+      // `LH_SEED_THEME=0` photographs the nothing-stored path, where the palette alone decides the
+      // mode - the case #2207 is about. Otherwise the frame's mode is stored explicitly, because a
+      // dark-first palette cannot be shot light (nor a light-first one dark) any other way. The seed
+      // runs as an init script so it is in place before the reloaded document's own scripts read it.
+      const palette = await page.evaluate(() => document.documentElement.dataset.theme || 'atelier')
+      const seedTheme = process.env.LH_SEED_THEME === '0' ? null : ctx.theme
+      await page.addInitScript(
+        ({ name, theme }) => {
+          try {
+            localStorage.setItem('lh-palette', name)
+            if (theme) localStorage.setItem('lh-theme', theme)
+            else localStorage.removeItem('lh-theme')
+          } catch {
+            // storage restrictions are not this frame's subject
+          }
+        },
+        { name: palette, theme: seedTheme },
+      )
+      // The route has to exist before the document asks for the icon, so reload once with it in place.
+      await page.route('**/icon.svg', (route) =>
+        route.fulfill({ status: 200, contentType: 'image/svg+xml', body: icon }),
+      )
+      await page.reload({ waitUntil: 'load' })
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        const later = page.getByRole('button', { name: 'Later' })
+        if ((await later.count()) === 0) break
+        await later.first().click({ timeout: 2000 }).catch(() => {})
+        await page.waitForTimeout(200)
+      }
+      return {}
+    },
+  },
+
   'forms-fixture': {
     page: 'forms-fixture.html',
     // The shell picks its entry from the query: `forms-bundle.js` in English, `forms-ar-bundle.js`
