@@ -11,7 +11,8 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Badge, Button, Callout, EmptyState, LoadFailure, Panel, Tabs } from '@/ui'
+import { Badge, Button, Callout, EmptyState, Panel, Tabs } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import {
   legacyMigrationDone,
   markLegacyMigrated,
