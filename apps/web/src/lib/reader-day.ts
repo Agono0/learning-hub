@@ -20,10 +20,14 @@
  *     wall clock in the zone rather than doing offset arithmetic, so a
  *     daylight-change day cannot shift the key.
  *
- * Reads go through the settings store, which returns the registry default on
- * the server and before mount, so this is safe to call from a component's
- * first render; a caller that must not paint a day before the device is read
- * keeps its own hydration guard.
+ * The two settings are read straight out of device storage instead of through
+ * `@/lib/settings-store`, and that is deliberate: the store imports the whole
+ * settings registry, which reaches zod, and a module a dozen pages import for
+ * a day key must not put ~175,000 module bytes on them (#2294 measures the same
+ * chain from `settings-store`). The stored value is written by that store with
+ * `JSON.stringify`, so the same shape is read back here, and the same
+ * validation is applied: a value the registry would reject falls back to the
+ * device, never to a literal.
  */
 import {
   dayKeyInZone,
@@ -31,17 +35,29 @@ import {
   isValidZone,
   MAX_DAY_START_HOUR,
 } from '@learning-hub/core/time-prefs/zone'
-import { readStoredSetting } from './settings-store'
+
+/** One stored setting as the settings store wrote it, or `undefined` when there is none. */
+function storedSetting(id: string): unknown {
+  if (typeof window === 'undefined') return undefined
+  try {
+    const raw = window.localStorage.getItem(id)
+    return raw === null ? undefined : JSON.parse(raw)
+  } catch {
+    // Blocked storage, or a value written by something else: the device zone and
+    // midnight are the only honest answers left.
+    return undefined
+  }
+}
 
 /** The reader's IANA zone: the stored choice, else the device's, never a literal. */
 export function readerZone(): string {
-  const stored = readStoredSetting<string>('calendar.timezone')
+  const stored = storedSetting('calendar.timezone')
   return isValidZone(stored) ? stored : detectDeviceZone()
 }
 
 /** The hour the reader's day starts, 0..6 (`calendar.day-start-hour`). */
 function readerDayStartHour(): number {
-  const stored = readStoredSetting<number>('calendar.day-start-hour')
+  const stored = storedSetting('calendar.day-start-hour')
   if (typeof stored !== 'number' || !Number.isFinite(stored)) return 0
   if (stored < 0 || stored > MAX_DAY_START_HOUR) return 0
   return Math.trunc(stored)
