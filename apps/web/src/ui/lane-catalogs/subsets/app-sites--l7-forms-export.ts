@@ -10,9 +10,9 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l7-forms-export": {
-    "l7.sites.empty.body": "A site publishes one page and the sub-pages you tick.",
-    "l7.sites.empty.title": "No sites yet",
+    "l7.common.loading": "Loading",
     "l7.sites.page.subtitle": "Publish a page tree as a small public site, and decide who can read it.",
     "l7.sites.page.title": "Sites",
+    "l7.sites.retry": "Try again",
   },
 })
