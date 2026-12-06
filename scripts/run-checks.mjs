@@ -132,6 +132,9 @@ export const MEMBERS = [
   'check:route-handlers',
   'check:spec-map',
   'check:tooling',
+  // Guards the list above: a test file under scripts/ that no script or workflow step runs
+  // is not coverage. Ten of the thirteen #3224 found are members now, two carry a reason there.
+  'check:unrun-tests',
   // The CI planner and the changed-file helper each shipped a test that nothing ran. Both pass in
   // under two seconds together, so they are members rather than a stated exception.
   'ci:changes:test',
