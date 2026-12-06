@@ -291,6 +291,7 @@ import { en as en_s6f_operator_console } from './s6f-operator-console'
 import { en as en_s6j_product_areas } from './s6j-product-areas'
 import { en as en_s6l_billing_snapshot } from './s6l-billing-snapshot'
 import { en as en_s6m_inbox } from './s6m-inbox'
+import { en as en_share_recipient_pages_S52 } from './share-recipient-pages-S52'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t2_plan_sharing } from './t2-plan-sharing'
 import { en as en_t4_reachability } from './t4-reachability'
@@ -301,6 +302,7 @@ import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
 import { en as en_u1_duration_units } from './u1-duration-units'
 import { en as en_ui_exercises } from './ui-exercises'
+import { en as en_vault_archive_S27 } from './vault-archive-S27'
 import { en as en_vault_items } from './vault-items'
 import { en as en_vlt_epoch } from './vlt-epoch'
 import { en as en_w2_diagnostics_space } from './w2-diagnostics-space'
@@ -595,6 +597,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_s6j_product_areas,
   en_s6l_billing_snapshot,
   en_s6m_inbox,
+  en_share_recipient_pages_S52,
   en_t1_study_sync,
   en_t2_plan_sharing,
   en_t4_reachability,
@@ -605,6 +608,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_tutor_page,
   en_u1_duration_units,
   en_ui_exercises,
+  en_vault_archive_S27,
   en_vault_items,
   en_vlt_epoch,
   en_w2_diagnostics_space,

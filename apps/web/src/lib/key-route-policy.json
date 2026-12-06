@@ -3,9 +3,9 @@
   "counts": {
     "routes": 1058,
     "methods": 1691,
-    "refuse": 973,
+    "refuse": 949,
     "scopes": 288,
-    "seat": 83,
+    "seat": 107,
     "capability": 176,
     "none": 171
   },
@@ -57,10 +57,10 @@
       "GET": "refuse"
     },
     "/api/admin/audit/summary": {
-      "GET": "refuse"
+      "GET": "seat:requireSeat"
     },
     "/api/admin/audit/verify": {
-      "POST": "refuse"
+      "POST": "seat:requireSeat"
     },
     "/api/admin/compliance": {
       "GET": "capability:settings.workspace"
@@ -84,7 +84,7 @@
       "DELETE": "refuse"
     },
     "/api/admin/flags": {
-      "GET": "refuse",
+      "GET": "seat:requireSeat",
       "PATCH": "capability:settings.workspace"
     },
     "/api/admin/health": {
@@ -321,7 +321,7 @@
       "POST": "refuse"
     },
     "/api/automation-index": {
-      "GET": "refuse"
+      "GET": "seat:requireSeat"
     },
     "/api/automation-messages": {
       "GET": "refuse",
@@ -356,17 +356,17 @@
       "POST": "refuse"
     },
     "/api/automations/from-template": {
-      "POST": "refuse"
+      "POST": "seat:requireSeat"
     },
     "/api/automations": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "seat:requireSeat",
+      "POST": "seat:requireSeat"
     },
     "/api/automations/templates": {
       "GET": "refuse"
     },
     "/api/automations/usage": {
-      "GET": "refuse"
+      "GET": "seat:requireSeat"
     },
     "/api/backup/due": {
       "POST": "scopes:pageScope"
@@ -1599,7 +1599,7 @@
       "GET": "none"
     },
     "/api/forms/notices": {
-      "GET": "refuse"
+      "GET": "seat:requireSeat"
     },
     "/api/forms": {
       "GET": "refuse",
@@ -1947,7 +1947,7 @@
       "GET": "refuse"
     },
     "/api/me/handle-available": {
-      "GET": "seat:requireWorkspaceMember"
+      "GET": "seat:requireSeat"
     },
     "/api/me/reads": {
       "GET": "refuse"
@@ -2150,8 +2150,8 @@
       "POST": "refuse"
     },
     "/api/online/library/governance": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "seat:requireSeat",
+      "POST": "seat:requireSeat"
     },
     "/api/online/library/manage": {
       "GET": "refuse",
@@ -2185,22 +2185,22 @@
       "POST": "refuse"
     },
     "/api/operator/actions": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "seat:requireSeat",
+      "POST": "seat:requireSeat"
     },
     "/api/operator/areas": {
-      "GET": "refuse",
+      "GET": "seat:requireSeat",
       "POST": "refuse"
     },
     "/api/operator/audit": {
-      "GET": "refuse"
+      "GET": "seat:requireSeat"
     },
     "/api/operator/grants/reads": {
-      "POST": "refuse"
+      "POST": "seat:requireSeat"
     },
     "/api/operator/grants": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "seat:requireSeat",
+      "POST": "seat:requireSeat"
     },
     "/api/pages/[id]/access-requests/[requestId]/decide": {
       "POST": "scopes:pageScope"
@@ -2955,7 +2955,7 @@
       "POST": "refuse"
     },
     "/api/security/quarantine": {
-      "GET": "refuse",
+      "GET": "seat:requireSeat",
       "POST": "refuse"
     },
     "/api/selections/[id]": {
@@ -3589,8 +3589,8 @@
       "POST": "scopes:pageScope"
     },
     "/api/vault/health/marks": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "seat:requireSeat",
+      "POST": "seat:requireSeat"
     },
     "/api/vault/import": {
       "POST": "scopes:pageScope"
@@ -3641,7 +3641,7 @@
       "GET": "refuse"
     },
     "/api/webhooks/events": {
-      "GET": "refuse"
+      "GET": "seat:requireSeat"
     },
     "/api/webhooks/inbound/[id]/rotate": {
       "POST": "refuse"
@@ -3658,8 +3658,8 @@
       "POST": "refuse"
     },
     "/api/webhooks": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "seat:requireSeat",
+      "POST": "seat:requireSeat"
     },
     "/api/weekly": {
       "GET": "refuse"

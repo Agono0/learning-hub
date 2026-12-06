@@ -2103,6 +2103,7 @@ import * as decksIdResetSettingsReg from '../server/handlers/decks/[id]/reset-se
 import * as decksIdResetSettingsUndoReg from '../server/handlers/decks/[id]/reset-settings/undo/route'
 import * as meReg from '../server/handlers/me/route'
 import * as meHandleAvailableReg from '../server/handlers/me/handle-available/route'
+import * as meWorkspacesReg from '../server/handlers/me/workspaces/route'
 import * as nearbyConflictsReg from '../server/handlers/nearby/conflicts/route'
 import * as nearbyEventsReg from '../server/handlers/nearby/events/route'
 import * as nearbyHistoryReg from '../server/handlers/nearby/history/route'
@@ -2140,6 +2141,7 @@ add('decks/[id]/reset-settings', decksIdResetSettingsReg)
 add('decks/[id]/reset-settings/undo', decksIdResetSettingsUndoReg)
 add('me', meReg)
 add('me/handle-available', meHandleAvailableReg)
+add('me/workspaces', meWorkspacesReg)
 add('nearby/conflicts', nearbyConflictsReg)
 add('nearby/events', nearbyEventsReg)
 add('nearby/history', nearbyHistoryReg)
