@@ -107,7 +107,13 @@ export function VaultMetadataNote({ locale }: { locale?: string }) {
               {t('metadata.timing.title')}
             </h2>
             <p className="mt-2 text-sm text-tertiary">
-              {t('metadata.sizes.line', { first: body.buckets[0], last: body.maxItemBytes })}
+              {t('metadata.sizes.line', {
+                // Numbers, not strings: the translator writes them in the reader's digits and
+                // isolates them in an Arabic sentence, and a hand-replaced template would do
+                // neither (and would show the raw template if this message ever gains a plural).
+                first: body.buckets[0] ?? 0,
+                last: body.maxItemBytes,
+              })}
             </p>
             <p className="mt-1 text-sm text-tertiary">
               {t('metadata.timing.line', {
