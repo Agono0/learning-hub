@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-06",
-  "unreachable": 460,
+  "unreachable": 471,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/access/expiry-notice.ts",
@@ -53,6 +53,7 @@
     "packages/core/src/content/rules.ts",
     "packages/core/src/content/text-blocks.ts",
     "packages/core/src/convert/index.ts",
+    "packages/core/src/courses/feedback-guards.ts",
     "packages/core/src/crypto-random.ts",
     "packages/core/src/curriculum/lhcf/publish.ts",
     "packages/core/src/data-lifecycle.ts",
@@ -157,7 +158,6 @@
     "packages/core/src/import/mapping.ts",
     "packages/core/src/incident-response.ts",
     "packages/core/src/incident-response/index.ts",
-    "packages/core/src/integrity/backfill-check.ts",
     "packages/core/src/integrity/counts.ts",
     "packages/core/src/integrity/orphans.ts",
     "packages/core/src/keyfirst/flows.ts",
@@ -215,6 +215,17 @@
     "packages/core/src/observability/docs-links.ts",
     "packages/core/src/observability/spec-registry.baseline.ts",
     "packages/core/src/observability/spec-registry.ts",
+    "packages/core/src/original-ideas/audio-rights.ts",
+    "packages/core/src/original-ideas/capability-probe.ts",
+    "packages/core/src/original-ideas/conjugation-grid.ts",
+    "packages/core/src/original-ideas/hijri-window.ts",
+    "packages/core/src/original-ideas/index.ts",
+    "packages/core/src/original-ideas/joining-drills.ts",
+    "packages/core/src/original-ideas/large-marks.ts",
+    "packages/core/src/original-ideas/normalization-ladder.ts",
+    "packages/core/src/original-ideas/package-recall.ts",
+    "packages/core/src/original-ideas/vocalization-density.ts",
+    "packages/core/src/original-ideas/wall-clock-schedule.ts",
     "packages/core/src/outline/build.ts",
     "packages/core/src/outline/fixtures.ts",
     "packages/core/src/outline/guess.ts",
@@ -245,8 +256,6 @@
     "packages/core/src/platform-api-error-hook/index.ts",
     "packages/core/src/platform-arena-settlement/index.ts",
     "packages/core/src/platform-audio/index.ts",
-    "packages/core/src/platform-back.ts",
-    "packages/core/src/platform-back/index.ts",
     "packages/core/src/platform-backup-body-limit/index.ts",
     "packages/core/src/platform-board-views/index.ts",
     "packages/core/src/platform-boss-raid/index.ts",
@@ -435,6 +444,7 @@
     "packages/core/src/template-doc/assets.ts",
     "packages/core/src/template-doc/fonts.ts",
     "packages/core/src/template-doc/text.ts",
+    "packages/core/src/template-package/update-check.ts",
     "packages/core/src/test-health.ts",
     "packages/core/src/test-health/index.ts",
     "packages/core/src/test-support/determinism.ts",
@@ -459,6 +469,7 @@
     "packages/core/src/webhooks/catalog.ts",
     "packages/db/src/driver/sqlite-wasm-drizzle.ts",
     "packages/db/src/migrations/reading-book.ts",
+    "packages/db/src/migrations/registry-ids.ts",
     "packages/db/src/push.ts",
     "packages/db/src/repos/exam-grading.ts",
     "packages/db/src/repos/vault-versions.ts",
@@ -535,6 +546,26 @@
         "packages/core/src/errors/schema.ts"
       ],
       "why": "the two modules outside the removed domains that also lost their path in the same change: `blocks/text-schema.ts` is imported only by `pages/normalize.ts`, and `errors/schema.ts` by nothing outside its own package, so neither has a name-level path to a route or a page. Wire or delete."
+    },
+    {
+      "at": "80aa3b694, d68c736e6, 9148c1fcf, 536265996",
+      "prefixes": [
+        "packages/core/src/courses/feedback-guards.ts",
+        "packages/core/src/original-ideas/audio-rights.ts",
+        "packages/core/src/original-ideas/capability-probe.ts",
+        "packages/core/src/original-ideas/conjugation-grid.ts",
+        "packages/core/src/original-ideas/hijri-window.ts",
+        "packages/core/src/original-ideas/index.ts",
+        "packages/core/src/original-ideas/joining-drills.ts",
+        "packages/core/src/original-ideas/large-marks.ts",
+        "packages/core/src/original-ideas/normalization-ladder.ts",
+        "packages/core/src/original-ideas/package-recall.ts",
+        "packages/core/src/original-ideas/vocalization-density.ts",
+        "packages/core/src/original-ideas/wall-clock-schedule.ts",
+        "packages/core/src/template-package/update-check.ts",
+        "packages/db/src/migrations/registry-ids.ts"
+      ],
+      "why": "four landings on 2026-12-06 brought these modules in without a reader: the brainstorm layer's original-idea engines (80aa3b694, eleven), the courses feedback guards (d68c736e6), the template-package update check (9148c1fcf) and the migration registry ids guard (536265996). Each needs the same decision as the rest of this file: wire it to a route or a page, or delete it."
     }
   ]
 }
