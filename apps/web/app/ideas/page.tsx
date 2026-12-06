@@ -21,7 +21,7 @@ import type { IdeaStage } from '@learning-hub/core/types'
 import { useStoredSetting } from '@/lib/settings-store'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Callout, EmptyState, PageHeader, Skeleton, useToast } from '@/ui'
+import { Callout, EmptyState, PageHeader, Skeleton, useToast, TextArea, TextField } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useConfirm } from '@/components/ui/use-confirm'
@@ -302,6 +302,7 @@ export default function IdeasPage() {
 
       <div className="panel flex flex-wrap gap-2">
         <input
+          aria-label={tr('ideas.capture.label')}
           className="input flex-1"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -540,14 +541,14 @@ export default function IdeasPage() {
           <h2 className="flex items-center gap-2 text-sm font-semibold">
             <Users className="h-4 w-4" /> Brainwriting session
           </h2>
-          <input
-            className="input"
+          <TextField
+            label="Topic"
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
             placeholder="Topic…"
           />
-          <textarea
-            className="input min-h-24"
+          <TextArea
+            label="Your ideas, one per line"
             value={userIdeasText}
             onChange={(e) => setUserIdeasText(e.target.value)}
             placeholder={
@@ -582,8 +583,9 @@ export default function IdeasPage() {
                 }}
               />
               <div className="space-y-1">
-                <textarea
-                  className="input min-h-16 text-xs"
+                <TextArea
+                  label="Your own 6-3-5 rounds, one idea per line"
+                  className="text-xs"
                   placeholder={
                     'No chatbot either? Paste your own 6-3-5 rounds here, one idea per line — the same dedupe merge runs on them.'
                   }
