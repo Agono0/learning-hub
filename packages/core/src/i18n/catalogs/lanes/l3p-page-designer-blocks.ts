@@ -21,6 +21,7 @@ export const en: Record<string, string> = {
   'designer.kind.image': 'Image',
   'designer.kind.table': 'Table',
   'designer.kind.flashcard': 'Flashcards',
+  'designer.kind.card_embed': 'Card',
   'designer.kind.counter': 'Counter',
   'designer.kind.steps': 'Steps',
   'designer.kind.date': 'Date',

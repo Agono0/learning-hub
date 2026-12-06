@@ -19,7 +19,7 @@ import {
 import { Badge } from './Feedback'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s4-ar-studios'
+import './lane-catalogs/subsets/src-ui--s4-ar-studios'
 
 export interface DeliberatePracticeHUDProps {
   readonly zpdFrontier: ZPDFrontierState

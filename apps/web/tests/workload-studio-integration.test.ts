@@ -5,13 +5,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import {
-  balanceWorkload,
-  catchUpBacklog,
-  forecastWorkload,
-  workloadBalanceSchema,
-  type WorkloadCardItem,
-} from '@learning-hub/core'
+import { balanceWorkload, catchUpBacklog, forecastWorkload, workloadBalanceSchema, type WorkloadCardItem } from '@learning-hub/core/workload'
 
 describe('Workload Balancer Studio Suite', () => {
   const now = new Date('2026-11-17T12:00:00Z')

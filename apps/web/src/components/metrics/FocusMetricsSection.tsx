@@ -15,7 +15,7 @@ import React, { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Flame, Timer } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
-import { LoadFailure } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 interface FocusMetrics {
   range: number
@@ -94,7 +94,7 @@ export function FocusMetricsSection() {
       {focus.isError && (
         <LoadFailure
           error={focus.error}
-          what="your focus time"
+          what="failure.what.focusTime"
           onRetry={() => void focus.refetch()}
         />
       )}
@@ -155,7 +155,7 @@ export function FocusMetricsSection() {
       {streak.isError && (
         <LoadFailure
           error={streak.error}
-          what="your streak"
+          what="failure.what.streak"
           onRetry={() => void streak.refetch()}
         />
       )}

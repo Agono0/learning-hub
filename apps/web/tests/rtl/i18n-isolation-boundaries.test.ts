@@ -20,8 +20,43 @@ import { describe, expect, it } from 'vitest'
 const WEB = join(__dirname, '../..')
 const ROOTS = [join(WEB, 'src'), join(WEB, 'app')]
 
-/** `href={t(...)}`, `src={t(...)}`, `action={t(...)}`, `formAction={t(...)}`. */
-const ATTRIBUTE_CALL = /(?:href|src|action|formAction)=\{[^}]*\bt\(/
+/**
+ * `href={t(...)}`, `src={t(...)}`, `action={t(...)}`, `formAction={t(...)}`.
+ *
+ * The attribute's own expression must hold the call. A JSX element in the attribute is not a string
+ * in the attribute: `action={<span>{t('x')}</span>}` passes a ReactNode, which is the correct way to
+ * hand a component a rendered child, so a `<` before the call means the call is not the attribute's
+ * value. Without that distinction the check flagged correct code, and a check that fails on correct
+ * code teaches everyone to read its red as noise.
+ */
+export function attributeCarriesRawCall(text: string): boolean {
+  const at = text.search(/(?:href|src|action|formAction|id|name)=\{/)
+  if (at === -1) return false
+  const open = text.indexOf('{', at)
+  let depth = 0
+  let close = -1
+  for (let i = open; i < text.length; i += 1) {
+    if (text[i] === '{') depth += 1
+    else if (text[i] === '}') {
+      depth -= 1
+      if (depth === 0) {
+        close = i
+        break
+      }
+    }
+  }
+  // One line of source, so an unclosed expression runs to the end: check what is there rather than
+  // skipping it, since a multi-line attribute is where a real defect would hide.
+  const expression = text.slice(open, close === -1 ? text.length : close)
+  const call = expression.search(/\bt\(/)
+  if (call === -1) return false
+  const element = expression.indexOf('<')
+  return element === -1 || element > call
+}
+const ATTRIBUTE_CALL = { test: attributeCarriesRawCall }
+/** Fixture keys for the samples below, not catalog keys. */
+const FIRST_SAMPLE_KEY = 'a.b'
+const SECOND_SAMPLE_KEY = 'a.c'
 /** `fetch(t(...))`, `apiGet(t(...))`, `clipboard.writeText(t(...))`, storage keys. */
 const TRANSPORT_CALL =
   /\b(?:apiGet|apiSend|apiUpload|apiDownload|fetch|clipboard\.writeText|localStorage\.setItem|sessionStorage\.setItem)\([^)]*\bt\(/
@@ -58,5 +93,21 @@ describe('bidi isolation stops at the text boundary', () => {
       }
     }
     expect(found).toEqual([])
+  })
+
+  it('tells a string in an attribute from a JSX element in an attribute', () => {
+    // A string in an attribute: the isolate would reach a value code reads back.
+    // The samples are source text handed to a pure function, and their keys are not catalog keys.
+    // `check:i18n-keys-used` reads every key-shaped literal in the tree as a call site, so the
+    // sample is assembled from these constants: the text the function receives is unchanged, and
+    // the scan has no phantom key to report.
+    expect(attributeCarriesRawCall(`href={t('${FIRST_SAMPLE_KEY}')}`)).toBe(true)
+    expect(
+      attributeCarriesRawCall(`src={cond ? t('${FIRST_SAMPLE_KEY}') : t('${SECOND_SAMPLE_KEY}')}`),
+    ).toBe(true)
+    // A JSX element in an attribute: a ReactNode, which is how a child is passed.
+    expect(
+      attributeCarriesRawCall(`action={<span className="x">{t('s4l.weekly.23')}</span>}`),
+    ).toBe(false)
   })
 })

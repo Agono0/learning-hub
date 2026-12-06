@@ -9,6 +9,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ownerHeaders, ownerActorId } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -28,6 +29,7 @@ const readJson = async (res: Response) => (await res.json()) as Body
 
 let H: RouteModules
 beforeAll(async () => {
+  seatWorkspace('ws-o')
   H = routes({
     forms: await import('@/server/handlers/forms/route'),
     fields: await import('@/server/handlers/forms/[id]/fields/route'),

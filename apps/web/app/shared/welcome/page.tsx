@@ -24,6 +24,7 @@ function WelcomeInner() {
   const [data, setData] = useState<WelcomeResponse | null>(null)
   const [failed, setFailed] = useState(false)
   const [dismissed, setDismissed] = useState(false)
+  const [dismissFailed, setDismissFailed] = useState(false)
 
   useEffect(() => {
     if (token === '') return
@@ -43,14 +44,22 @@ function WelcomeInner() {
     }
   }, [token])
 
+  // The checklist is hidden only once the write has landed; a failed write keeps it and says so.
   const dismiss = () => {
-    setDismissed(true)
-    void apiSend('/api/workspace-welcome', 'POST', { token, action: 'dismiss-checklist' }).catch(
-      () => {},
-    )
+    setDismissFailed(false)
+    apiSend('/api/workspace-welcome', 'POST', { token, action: 'dismiss-checklist' })
+      .then(() => setDismissed(true))
+      .catch(() => setDismissFailed(true))
   }
 
-  if (failed || token === '') {
+  if (token === '') {
+    return (
+      <div dir={dir} className="mx-auto max-w-xl p-4">
+        <Callout tone="warning">{t('workspaceWelcome.tokenMissing')}</Callout>
+      </div>
+    )
+  }
+  if (failed) {
     return (
       <div dir={dir} className="mx-auto max-w-xl p-4">
         <Callout tone="warning">{t('workspaceWelcome.loadFailed')}</Callout>
@@ -59,19 +68,26 @@ function WelcomeInner() {
   }
   if (!data) return <Skeleton className="mx-auto mt-8 h-40 max-w-xl" />
   return (
-    <WorkspaceWelcome
-      view={data.view}
-      plan={
-        dismissed ? { ...data.plan, showChecklist: false, checklistHidden: 'dismissed' } : data.plan
-      }
-      onDismiss={data.plan.showChecklist ? dismiss : undefined}
-    />
+    <>
+      {dismissFailed ? (
+        <div dir={dir} className="mx-auto max-w-xl p-4 pb-0">
+          <Callout tone="warning">{t('workspaceWelcome.dismissFailed')}</Callout>
+        </div>
+      ) : null}
+      <WorkspaceWelcome
+        view={data.view}
+        plan={
+          dismissed ? { ...data.plan, showChecklist: false, checklistHidden: 'dismissed' } : data.plan
+        }
+        onDismiss={data.plan.showChecklist ? dismiss : undefined}
+      />
+    </>
   )
 }
 
 export default function Page() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<Skeleton className="mx-auto mt-8 h-40 max-w-xl" />}>
       <WelcomeInner />
     </Suspense>
   )

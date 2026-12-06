@@ -105,12 +105,31 @@ const COPY = {
   },
 } as const
 
+/**
+ * The flag channel from the build's real update channel (LH_UPDATE_CHANNEL, baked by next.config.ts).
+ * NODE_ENV cannot tell them apart: every built app, nightly and play included, runs as production.
+ * Mapping: play is the store build, nightly is the dev-facing channel, beta is beta, anything else is prod.
+ */
+function flagChannel(updateChannel: string | undefined): 'dev' | 'beta' | 'store' | 'prod' {
+  if (process.env.NODE_ENV !== 'production') return 'dev'
+  switch (updateChannel) {
+    case 'play':
+      return 'store'
+    case 'beta':
+      return 'beta'
+    case 'nightly':
+      return 'dev'
+    default:
+      return 'prod'
+  }
+}
+
 export function FeatureFlagsPanel() {
   const locale = useStoredSetting<string>('language.locale')
   const lang = locale === 'ar' ? 'ar' : 'en'
   const words = COPY[lang]
   const today = new Date().toISOString().slice(0, 10)
-  const channel = process.env.NODE_ENV === 'production' ? 'prod' : 'dev'
+  const channel = flagChannel(process.env.LH_UPDATE_CHANNEL)
   const flags = registeredFlags()
   const resolved = new Map(resolveAllFlags({ channel, today }).map((r) => [r.key, r]))
   const hygiene = flagHygiene(today)

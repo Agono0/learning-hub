@@ -582,7 +582,7 @@ export function DatabaseTable({
                   tabIndex={-1}
                   aria-hidden="true"
                   title={t('database.grid.handleHelp')}
-                  className="absolute bottom-0 end-0 z-20 h-4 w-4 cursor-crosshair touch-none rounded-sm border border-neutral-500 bg-white dark:bg-neutral-950"
+                  className="absolute bottom-0 end-0 z-20 h-6 w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 cursor-crosshair touch-none rounded-sm border border-neutral-500 bg-white dark:bg-neutral-950"
                   onPointerDown={(e) => {
                     e.currentTarget.setPointerCapture(e.pointerId)
                   }}

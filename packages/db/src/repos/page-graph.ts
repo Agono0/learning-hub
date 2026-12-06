@@ -13,16 +13,11 @@ import {
 } from '@learning-hub/core/pages/index'
 import type { StoredBlock } from '@learning-hub/core/history/index'
 import { getDb, type LearningHubDB } from '../client'
-import {
-  workspacePages,
-  workspacePageAliases,
-  workspacePageBodies,
-  workspacePageLinks,
-} from '../schema'
+import { workspacePages, workspacePageAliases, workspacePageBodies } from '../schema'
 import { assertStoredWorkspace } from './workspaces'
 import { invalidatePageBlocks, readPageBlocks } from './blocks'
 import { recordPageBodySnapshot, snapshotProps } from './page-history'
-import { rebuildWorkspacePageLinks } from './page-links'
+import { rebuildWorkspacePageLinks, workspaceLinkRows } from './page-links'
 import { withTransaction } from '../transaction'
 
 function livePages(db: LearningHubDB, workspaceId: string): Page[] {
@@ -35,12 +30,10 @@ function livePages(db: LearningHubDB, workspaceId: string): Page[] {
     .filter((p) => p.deletedAt === null)
 }
 
-function linkRows(db: LearningHubDB, pages: readonly Page[]): PageLink[] {
+function linkRows(db: LearningHubDB, workspaceId: string, pages: readonly Page[]): PageLink[] {
   const ids = new Set(pages.map((p) => p.id))
-  return db
-    .select()
-    .from(workspacePageLinks)
-    .all()
+  if (ids.size === 0) return []
+  return workspaceLinkRows(workspaceId, db)
     .filter((r) => ids.has(r.sourcePageId))
     .map((r) => ({
       sourcePageId: r.sourcePageId,
@@ -63,7 +56,7 @@ export function storedLinkGraph(
   only?: ReadonlySet<string>,
 ) {
   const pages = livePages(db, workspaceId).filter((p) => only === undefined || only.has(p.id))
-  return buildLinkGraph(pages, linkRows(db, pages), workspaceId)
+  return buildLinkGraph(pages, linkRows(db, workspaceId, pages), workspaceId)
 }
 
 /**
@@ -78,7 +71,7 @@ export function storedLinkGraphWithFacts(
   only?: ReadonlySet<string>,
 ) {
   const pages = livePages(db, workspaceId).filter((p) => only === undefined || only.has(p.id))
-  const graph = buildLinkGraph(pages, linkRows(db, pages), workspaceId)
+  const graph = buildLinkGraph(pages, linkRows(db, workspaceId, pages), workspaceId)
   const byId = new Map(pages.map((p) => [p.id, p]))
   return {
     ...graph,
@@ -115,7 +108,7 @@ export function storedOutgoingLinks(
   const pages = livePages(db, workspaceId)
   const titles = new Map(pages.map((p) => [p.id, p.title]))
   if (!titles.has(pageId)) return []
-  return linkRows(db, pages)
+  return linkRows(db, workspaceId, pages)
     .filter((l) => l.sourcePageId === pageId)
     .map((l) => ({
       sourceBlockId: l.sourceBlockId,
