@@ -163,8 +163,8 @@ export const en: Record<string, string> = {
   'sharedDetail.versionHistory': 'Version history ({count})',
   'sharedDetail.currentTag': '(current)',
   'sharedDetail.noChangelog': 'no changelog',
-  'sharedDetail.itemsCount': '{count} items',
-  'sharedDetail.moreItems': '…and {count} more',
+  'sharedDetail.itemsCount': '{count, plural, one {# item} other {# items}}',
+  'sharedDetail.moreItems': '…and {count, plural, one {# more} other {# more}}',
   'sharedDetail.backToShared': 'Back to Shared Materials',
 
   // ── Onboarding tips (ONB-1) ──────────────────────────────────────────────────────────────────

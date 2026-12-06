@@ -11,12 +11,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
+  DEPENDABOT,
   ENV_VARS,
   GITHUB_COMMITTER,
   REQUIRED,
   commitProblems,
   identityProblem,
   isPlaceholderEmail,
+  looksLikePlaceholderAddress,
   identitySource,
   parseIdent,
 } from './check-commit-identity.mjs'
@@ -369,4 +371,65 @@ test('fails an owner-authored commit whose committer is a placeholder', () => {
   const result = check(dir, {}, ['--range', `${base}..HEAD`])
   assert.equal(result.status, 1)
   assert.match(result.stderr, /committer email "agent@instinct\.com" is a placeholder/)
+})
+
+test('names a placeholder committer by its shape, and keeps the generic reason for anyone else', () => {
+  // "committer is neither the owner nor GitHub" is true of x@a.b.c and of a real colleague alike,
+  // and the two need different fixes: one is a tool with no identity configured, the other is a
+  // person. The shaped address is named as a placeholder; a real one keeps the generic sentence.
+  const owner = { name: REQUIRED.name, email: REQUIRED.email }
+  const shaped = commitProblems({ author: owner, committer: { name: 'x', email: 'x@a.b.c' } })
+  assert.ok(shaped.some((reason) => /committer email "x@a\.b\.c" is a placeholder/.test(reason)))
+  assert.ok(shaped.some((reason) => /committer is neither the owner/.test(reason)))
+
+  const colleague = commitProblems({
+    author: owner,
+    committer: { name: 'Ahmed', email: 'ahmed@users.noreply.github.com' },
+  })
+  assert.ok(!colleague.some((reason) => /is a placeholder/.test(reason)))
+  assert.ok(colleague.some((reason) => /committer is neither the owner/.test(reason)))
+
+  // The shape is narrow on purpose: a one-character local part at a real domain is a person.
+  assert.equal(looksLikePlaceholderAddress('a@gmail.com'), false)
+  assert.equal(looksLikePlaceholderAddress('x@example.com'), false)
+  assert.equal(looksLikePlaceholderAddress('x@a.b.c'), true)
+  assert.equal(looksLikePlaceholderAddress('a@b.c'), true)
+  assert.equal(looksLikePlaceholderAddress('x@a.b.c.'), false)
+})
+
+test('admits dependabot as an author only with GitHub as the committer', () => {
+  // A dependency bump is not a claim about who wrote the code, and its commit cannot be rewritten by
+  // anyone, so it is the one bot identity the gate admits. The exception is the exact pair and the
+  // GitHub committer: a second bot, this bot under another address, or this bot with any other
+  // committer still fails, so it cannot widen into "bots are allowed".
+  assert.deepEqual(commitProblems({ author: DEPENDABOT, committer: GITHUB_COMMITTER }), [])
+  for (const committer of [
+    { name: REQUIRED.name, email: REQUIRED.email },
+    { name: DEPENDABOT.name, email: DEPENDABOT.email },
+    { name: 'renovate[bot]', email: 'bot@renovateapp.com' },
+  ]) {
+    assert.notDeepEqual(commitProblems({ author: DEPENDABOT, committer }), [])
+  }
+  assert.notDeepEqual(
+    commitProblems({
+      author: { name: DEPENDABOT.name, email: '49699333+dependabot[bot]@users.noreply.example' },
+      committer: GITHUB_COMMITTER,
+    }),
+    [],
+  )
+  assert.notDeepEqual(
+    commitProblems({
+      author: { name: 'dependabot', email: DEPENDABOT.email },
+      committer: GITHUB_COMMITTER,
+    }),
+    [],
+  )
+  // The owner stays the rule: a normal commit is still judged exactly as before.
+  assert.deepEqual(
+    commitProblems({
+      author: { name: REQUIRED.name, email: REQUIRED.email },
+      committer: GITHUB_COMMITTER,
+    }),
+    [],
+  )
 })

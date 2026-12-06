@@ -74,6 +74,10 @@
       "types": "./src/blocks/index.ts",
       "default": "./src/blocks/index.ts"
     },
+    "./embeds/hosts": {
+      "types": "./src/embeds/hosts.ts",
+      "default": "./src/embeds/hosts.ts"
+    },
     "./access": {
       "types": "./src/access/index.ts",
       "default": "./src/access/index.ts"

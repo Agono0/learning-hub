@@ -5,9 +5,11 @@
  * `positionWord` is the exact character offset the reader stopped at. It is saved with the
  * rounded `position` percent and wins on the next read, so "continue reading" lands on the word
  * the reader left, not on the start of the paragraph that percent rounds to (spec 18.75).
- * Every handler calls `requirePrincipal(req)` first. A bare gate only refuses a caller with no
- * principal, so it cannot tell a narrow key from a wide one: each method names the capability it
- * needs, and a key's scopes are translated through `SCOPE_CAPABILITIES` before the answer.
+ * Every handler calls `requirePrincipal(req, { allowMember: true })` first: a member session is a
+ * principal, and whether it may act on THIS row is `sourceFor`'s question, because the workspace is
+ * the row's rather than the request's. Each method then names the capability it needs, and
+ * `sourceFor` reads it from the caller's seat and role in the row's workspace (a key's scopes are
+ * translated through `SCOPE_CAPABILITIES` before that, so a narrow key is refused there).
  */
 import { z } from 'zod'
 import { deleteSource, getSourceDetail, updateSource } from '@learning-hub/db'
@@ -32,20 +34,20 @@ function parseId(id: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const sourceId = parseId(id)
-  sourceFor(principal, sourceId)
+  sourceFor(principal, sourceId, 'content.read')
   const detail = getSourceDetail(sourceId)
   if (!detail) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   return Response.json(detail)
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const sourceId = parseId(id)
-  sourceFor(principal, sourceId)
+  sourceFor(principal, sourceId, 'content.edit')
   const body = await readJson(req, patchSourceSchema)
 
   const updated = updateSource(sourceId, body)
@@ -54,10 +56,10 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const principal = requirePrincipal(req, { capability: 'content.delete' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const sourceId = parseId(id)
-  sourceFor(principal, sourceId)
+  sourceFor(principal, sourceId, 'content.delete')
   deleteSource(sourceId)
   return Response.json({ ok: true })
 })

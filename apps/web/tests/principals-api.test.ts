@@ -61,10 +61,9 @@ beforeAll(async () => {
         workspaceId: WS,
         email: 'viewer@studio.test',
         displayName: 'Vera',
+        handle: 'vera',
         role: 'viewer',
         state: 'active',
-        // Holds a handle so the caller's own row can be refused a duplicate one.
-        handle: 'taken_handle',
         joinedAt: now,
       },
     ])
@@ -137,17 +136,38 @@ describe('PATCH /api/me', () => {
     expect(first.status).toBe(200)
     expect(((await first.json()) as { handle: string }).handle).toBe('owner_one')
 
+    // The handle is unique per workspace (PRM-101 rule 2), so a handle another member holds is
+    // refused. The collision is raised against the caller's own row: this route writes nobody
+    // else's, and the case-insensitivity is the point of sending the same value in caps.
     const taken = await PATCH_ME(
       owner.request('/api/me', {
         method: 'PATCH',
         headers: { 'content-type': 'application/json', origin: 'http://localhost' },
-        // The caller's own row, not another member's: the route only edits the caller's row,
-        // so the collision has to come from the handle a different row already holds.
-        body: JSON.stringify({ workspaceId: WS, handle: 'TAKEN_HANDLE' }),
+        body: JSON.stringify({ workspaceId: WS, handle: 'VERA' }),
       }),
     )
     expect(taken.status).toBe(409)
     expect(((await taken.json()) as { code: string }).code).toBe('handle_taken')
+  })
+
+  it("refuses another member's row, for the handle and for the address", async () => {
+    // `/api/me` is the caller's own row for every caller, the install owner included. The members
+    // routes merge, suspend and restore; none of them edits a handle or an address, so a memberId
+    // that is not the caller's is refused by name rather than honoured or ignored.
+    for (const body of [
+      { workspaceId: WS, memberId: 'm-viewer', handle: 'vera_two' },
+      { workspaceId: WS, memberId: 'm-viewer', email: 'vera@new.test' },
+    ]) {
+      const res = await PATCH_ME(
+        owner.request('/api/me', {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json', origin: 'http://localhost' },
+          body: JSON.stringify(body),
+        }),
+      )
+      expect(res.status).toBe(403)
+      expect(((await res.json()) as { code: string }).code).toBe('not_your_principal')
+    }
   })
 
   it('changes the address in place and marks it unverified', async () => {
@@ -155,14 +175,14 @@ describe('PATCH /api/me', () => {
       owner.request('/api/me', {
         method: 'PATCH',
         headers: { 'content-type': 'application/json', origin: 'http://localhost' },
-        body: JSON.stringify({ workspaceId: WS, email: 'vera@new.test' }),
+        body: JSON.stringify({ workspaceId: WS, email: 'owner@new.test' }),
       }),
     )
     expect(res.status).toBe(200)
     const body = (await res.json()) as { memberId: string; email: string; emailVerified: boolean }
     expect(body).toMatchObject({
       memberId: owner.actorId,
-      email: 'vera@new.test',
+      email: 'owner@new.test',
       emailVerified: false,
     })
   })
