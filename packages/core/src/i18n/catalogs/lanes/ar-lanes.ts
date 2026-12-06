@@ -240,6 +240,7 @@ import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
 import { ar as ar_p2_page_building } from './p2-page-building.ar'
+import { ar as ar_pln_task_templates } from './pln-task-templates.ar'
 import { ar as ar_p4_page_trash } from './p4-page-trash.ar'
 import { ar as ar_pln_page } from './pln-page.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
@@ -543,6 +544,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_online_hub,
   ar_p1_designer_panels,
   ar_p2_page_building,
+  ar_pln_task_templates,
   ar_p4_page_trash,
   ar_pln_page,
   ar_pln_workload,
