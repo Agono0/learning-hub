@@ -153,8 +153,10 @@ export const ar: Record<string, string> = {
   'sharedDetail.versionHistory': 'سجل الإصدارات ({count})',
   'sharedDetail.currentTag': '(الحالي)',
   'sharedDetail.noChangelog': 'لا يوجد سجل تغييرات',
-  'sharedDetail.itemsCount': '{count} عنصرًا',
-  'sharedDetail.moreItems': '…و{count} أخرى',
+  'sharedDetail.itemsCount':
+    '{count, plural, zero {لا عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}',
+  'sharedDetail.moreItems':
+    '…و{count, plural, zero {لا شيء آخر} one {واحد آخر} two {اثنان آخران} few {# أخرى} many {# أخرى} other {# أخرى}}',
   'sharedDetail.backToShared': 'العودة إلى المواد المشتركة',
 
   // ── تلميحات البدء (ONB-1) ──────────────────────────────────────────────────────────────────
