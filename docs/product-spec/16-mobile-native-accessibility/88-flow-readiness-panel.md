@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Accuracy 0.96 with ratio 0.7 gives boredom.
   - [ ] Accuracy 0.69 gives anxiety.
 - **Test plan:** Existing tests in `flow.test.ts` (4): 'identifies flow zone when accuracy and pacing are balanced', 'detects anxiety zone when accuracy drops or latency spikes', 'detects boredom zone when mastery is high and latency is very rapid', 'triggers restorative break when 90-minute ultradian limit is reached'. New: `flow_score_100_at_accuracy_0_85`, `fatigue_at_60min_accuracy_0_60_score_le_40` (expected fail today: 60), `fatigue_at_85min`, `anxiety_boundary_0_70_is_flow_or_anxiety` (0.70 is not anxiety, 0.699 is), `anxiety_via_latency_0_74_ratio_1_5`, `boredom_boundary_0_94`, `phase_boundaries_45_80`, `minute_82_suggests_rest_after_fix`, `strain_default_3`, `ratio_floor_0_1`.
-- **Sources:** `apps/web/src/components/FlowStatePanel.tsx`, `packages/core/src/flow/index.ts`, `apps/web/src/server/handlers/cognitive/flow-state/route.ts`, `apps/web/app/focus/page.tsx` (line 716) and `packages/core/tests/flow.test.ts` (read).
+- **Sources:** `apps/web/src/components/FlowStatePanel.tsx`, `packages/core/src/flow/index.ts`, `apps/web/src/server/handlers/cognitive/flow-state/route.ts`, `apps/web/tests/flow-state-no-fabricated-numbers.test.ts` and `packages/core/tests/flow.test.ts` (read).
 - **Baseline:** `[x]` the engine and 4 tests exist (verified); the fatigue score cap and the 80 minute rest rule are `[ ]`.
 - **Arabic and RTL:** Advice text exists in Arabic; the rule line shows percentages with the chosen digits.
 
@@ -36,7 +36,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Parent / sub-features:** FLR-001.
 - **What it does:** What the card shows and what it really sends.
 - **Rules and edge cases:**
-  1. Verified: the card sits on the focus page as `<FlowStatePanel />` with no props, so it is not wired to the real focus timer; `elapsedMinutes` is 0 and the minutes slider starts at 1 (max of 1 and the rounded value).
+  1. Verified: no page mounts the card. It was taken off `/focus` in 7848cb30 (#2258) because the page passed no props, so `elapsedMinutes` was 0 and every figure on it was invented. The component is kept on disk, unmounted, and `apps/web/tests/flow-state-no-fabricated-numbers.test.ts` keeps it that way until a real accuracy source and the timer's own elapsed minutes can feed it. When mounted with no props the minutes slider starts at 1 (max of 1 and the rounded value).
   2. Verified controls: a minutes slider 1 to 90 (step 1) and an accuracy slider 30 to 100 (step 5), both labeled; the GET asks `/api/cognitive/flow-state?elapsedMinutes=&accuracy=` on every slider change (no debounce), with cards answered set to twice the minutes.
   3. Verified: 'Grade strain 1/5, 3/5, 5/5' buttons POST telemetry in which latency is fixed at 2500 for both actual and expected and cards answered is minutes times 2, so the grade is built from the sliders and the strain only; real review telemetry is not used. The result is shown as if it were measured.
   4. Verified: results show the zone badge (flow, boredom, anxiety, fatigue), recommendation, ultradian phase and minutes left, a score bar and number, the suggested action with the challenge to skill ratio; loading shows a pulse block; failure shows 'Flow assessment failed to load - check the connection and retry.' with no retry button.
@@ -58,7 +58,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The score bar has progressbar semantics.
   - [ ] The card says when values are set by hand.
 - **Test plan:** Tests (new, `apps/web/tests/flow-state-panel.test.tsx`; none by that name, `cognitive-dual-coding-flow-api.test.ts` tests the API): `initial_minutes_from_prop`, `initial_minutes_min_1_when_0`, `slider_debounce_300ms_one_request`, `strain_radio_1_to_5`, `post_body_uses_real_latency_when_given`, `failure_shows_retry`, `score_bar_progressbar_role`, `zone_badge_text_not_color_only`, `hand_set_values_note_shown`, `aria_pressed_not_on_plain_buttons`.
-- **Sources:** `apps/web/src/components/FlowStatePanel.tsx`, `packages/core/src/flow/index.ts`, `apps/web/src/server/handlers/cognitive/flow-state/route.ts`, `apps/web/app/focus/page.tsx` (line 716) and `packages/core/tests/flow.test.ts` (read).
+- **Sources:** `apps/web/src/components/FlowStatePanel.tsx`, `packages/core/src/flow/index.ts`, `apps/web/src/server/handlers/cognitive/flow-state/route.ts`, `apps/web/tests/flow-state-no-fabricated-numbers.test.ts` and `packages/core/tests/flow.test.ts` (read).
 - **Baseline:** `[x]` the card, both sliders and the API calls exist (verified); wiring to the real timer, real telemetry, debounce, retry and semantics are `[ ]`.
 - **Arabic and RTL:** Sliders and labels mirror in right to left; numbers use the chosen digits; `font-mono` numbers stay left to right.
 
@@ -86,6 +86,6 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Declining the advice silences it for 30 minutes.
   - [ ] The info sheet lists the same numbers as the code.
 - **Test plan:** Tests (new): `note_visible_under_advice`, `block_45_scales_boundaries` (boundaries 22.5 and 40.05, fatigue at 42.3), `block_default_90_unchanged`, `take_rest_timer_not_auto_started`, `decline_silences_30_min` (fake clock), `info_numbers_match_constants` (reads the engine constants), `nothing_sent_besides_local_request`.
-- **Sources:** `apps/web/src/components/FlowStatePanel.tsx`, `packages/core/src/flow/index.ts`, `apps/web/src/server/handlers/cognitive/flow-state/route.ts`, `apps/web/app/focus/page.tsx` (line 716) and `packages/core/tests/flow.test.ts` (read) and our design.
+- **Sources:** `apps/web/src/components/FlowStatePanel.tsx`, `packages/core/src/flow/index.ts`, `apps/web/src/server/handlers/cognitive/flow-state/route.ts`, `apps/web/tests/flow-state-no-fabricated-numbers.test.ts` and `packages/core/tests/flow.test.ts` (read) and our design.
 - **Baseline:** `[~]` fixed thresholds and the 90 minute constant exist (verified); the note, block length setting, info sheet, rest timer and silence rule are `[ ]`.
 - **Arabic and RTL:** Texts exist in Arabic; the sources note is shown in English only.
