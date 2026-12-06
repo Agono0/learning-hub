@@ -167,7 +167,7 @@ before its replacement exists.
 | **C3** | the worker delegates | `apps/worker/src/telemetry.ts` calls core's sanitizer and the moved `redactUrlCredentials`; its own copies go | depends on C1 |
 | **C4** | the preview route reads the device setting | `support/crash-report/route.ts` stops trusting `body.consent` (section 2.9) | independent, and it lands before the sink so the consent story is coherent when GlitchTip arrives |
 | **C5** | the sink swap | GlitchTip lands in the same commit that removes GitHub issue creation and `GITHUB_ISSUE_TOKEN` from both env types (`apps/worker/src/index.ts:51`, `telemetry.ts:280`) | **no commit may exist in which a crash has no destination**: in that commit a real crash is held locally and lost with the tab. If GlitchTip cannot land here, C5 waits |
-| **C6** | delete the duplicate | `platform-crash-telemetry` and the seam's dead helpers | only after the worker imports core, which is C3 (see the correction in 2.6: it also deletes its test) |
+| **C6** | *no commit* | nothing is deleted | the worker importing the contract in C3 is what removes the duplicate. `platform-crash-telemetry` stays: its test is the guard that the worker has not drifted, and deleting a guard to remove a module is the wrong trade (section 2.6) |
 
 The risks, each one the reason the order is what it is:
 
@@ -420,11 +420,12 @@ there is exactly one place that can decide not to send.
 | DNT / GPC respected | `navigator.doNotTrack === '1'` or `navigator.globalPrivacyControl === true` sends nothing. This is a browser-level signal, not a new settings surface |
 | inert without env, never in tests | `NEXT_PUBLIC_UMAMI_HOST` + `NEXT_PUBLIC_UMAMI_WEBSITE_ID` unset → no-op; `NODE_ENV === 'test'` / `VITEST` → no-op |
 
-**There is no in-app analytics opt-out today.** The only consent in the app is
-`privacy.crash-reports.mode`, which is about crashes. This plan does not invent a settings
-surface; it says plainly that a `privacy.analytics.mode` setting with a switch is the right
-follow-up and needs a UI decision from the owner, and until then the browser's DNT/GPC is the only
-opt-out a person has.
+**`privacy.analytics.mode` is decided: yes.** It mirrors `crashMode()`'s shape — device scope,
+`review | automatic | off` becomes `on | off`, default `on` — and it governs Umami the way
+`crashMode` governs the seam. **Off means no request leaves the device at all**, not a request
+without identifiers. The setting lands with its own row in the registry and its keys in both
+catalogs, in the same commit as the module that reads it. Browser DNT/GPC is checked as well,
+because a person who set it at the browser level should not have to find a switch.
 
 ### 5.3 Umami features, one row each
 
@@ -542,9 +543,10 @@ events/month that is ~2.1 GB, before grouping. With tracing at 1% instead of 10%
 transactions + 21,000 spans + 750 errors ≈ 28,700 events ≈ **0.9 GB**. Heroku Postgres Essential-0
 is 1 GB ($5), Essential-1 is 10 GB ($9).
 
-**Recommendation:** start at `GLITCHTIP_TRACES_SAMPLE_RATE=0.1` with retention 30 days on
-Essential-1. If he would rather stay on 1 GB, set the rate to 0.01 — the p50/p95 still converges
-at 1% of 5,000 requests a day.
+**Decided: `GLITCHTIP_TRACES_SAMPLE_RATE=0.01`**, retention 30 days. At this traffic 10% buys no
+extra confidence and costs ~2.3x the volume; 1% of 5,000 requests a day is still 1,500
+transactions a month, which shows the shape of a slow route. The rate is a Config Var, so raising
+it later is a `heroku config:set` and no deploy.
 
 **Umami storage** is row-per-event in its own Postgres: 66,000 rows/month at ~1 KB ≈ 66 MB/month,
 ~800 MB/year. Essential-0's 1 GB is a year at this rate; Essential-1 is the safer first choice.
@@ -616,6 +618,9 @@ Both services need their own Postgres and their own process. They cannot share t
 Basic dyno: GlitchTip's install guide gives 256 MB minimum and 512 MB recommended for the
 all-in-one image, and Umami is a Node server that wants a few hundred MB. The app is already on
 that dyno.
+
+Both are written as env-configured endpoints, so a Heroku app and a VPS differ only in two
+values. **He picks**; the document does not choose for him.
 
 **Option A — his own machine (free).** Docker Compose on any box he already owns with ~1.5 GB of
 RAM free: GlitchTip all-in-one + its Postgres, Umami + its Postgres. Hosting cost: **$0**. This is
@@ -707,14 +712,16 @@ decides; the `privacy.analytics.mode` setting with its switch; native crash repo
 
 ---
 
-## 14. Open questions for the owner
+## 14. Decisions (settled, not open)
 
-1. ~~Two consents~~ **Settled** (section 2.9): one consent, `crashMode()` reads it, the preview
-   route stops trusting the request body, `crashReportConsent` stays a pure description.
-2. **Identity in analytics**: may the app send its existing public id as Umami's distinct id and as
-   GlitchTip's `user.id`? Without it there is no per-learner retention and no "how many people hit
-   this"; with it, analytics stops being anonymous. This plan says no until he says yes.
-3. **Where the two services run**: his own machine (free) or two more Heroku apps ($28/month).
-4. **The analytics opt-out**: does he want a `privacy.analytics.mode` switch (new settings UI), or
-   is browser DNT/GPC enough for now?
-5. **Tracing rate**: 10% (better p95, ~2.1 GB of Postgres) or 1% (~0.9 GB, Essential-0 at $5)?
+1. **Consent.** One consent with two roles (section 2.9): `crashMode()` reads it, the preview route
+   stops trusting the request body, `crashReportConsent` stays a pure description.
+2. **Identity.** The app's existing public id where a signed-in person exists, a random per-device
+   id where none does (`getDeviceIdentity().deviceId`, a UUID in localStorage), and nothing else:
+   no email, no name, no content, ever. If the public id is not already exposed to the client, no
+   route is added to expose it for analytics; the device id is used instead.
+3. **Where the services run.** Env-configured endpoints, so Heroku and a VPS are both just values.
+   Section 11 gives both with their real costs and does not pick.
+4. **Analytics opt-out.** `privacy.analytics.mode`, mirroring `crashMode`'s shape, default on, off
+   means no request leaves the device (section 5.2). Browser DNT/GPC is honoured too.
+5. **Tracing.** 1% to start, a Config Var (section 8).
