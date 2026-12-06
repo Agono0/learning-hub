@@ -9,6 +9,7 @@ import { bktUpdate, unlockProbability } from '../bkt'
 import { dateKeyOf } from '../streaks'
 import { masteryLevelFor, type MasteryLevel, type CardContent, type CardFormat } from '../types'
 import { exerciseToText } from '../practice/to-text'
+import { clozeSegments } from '../cards'
 
 const DAY_MS = 86_400_000
 
@@ -453,6 +454,18 @@ export interface PublicMockExam extends Omit<MockExam, 'questions'> {
  * browser the authority on the score. Nothing on the client needs them: the taker sends the answer
  * they gave and the server rebuilds the question from the stored card with `gradeMockAnswer`.
  */
+/**
+ * A cloze prompt still carries its answer: the card's text holds `{{c1::answer}}`, and the browser
+ * renders the blank itself. Handing that text out with `answers` dropped would leave the key inside
+ * the prompt, which is the same leak by another name. The blank goes in at the boundary the paper
+ * leaves by; grading reads `answers`, never the prompt.
+ */
+function blankClozePrompt(prompt: string): string {
+  return clozeSegments(prompt)
+    .map((segment) => (segment.kind === 'blank' ? '____' : segment.text))
+    .join('')
+}
+
 export function publicMockQuestion(question: MockQuestion): PublicMockQuestion {
   // The two grading keys are dropped by construction, not deleted after a cast. `answers` is
   // required on MockQuestion and `correctIndex` is optional, so the cast that made both optional
@@ -460,6 +473,9 @@ export function publicMockQuestion(question: MockQuestion): PublicMockQuestion {
   // thing without asking the type system to believe a lie. What is left is exactly
   // PublicMockQuestion, so the second cast goes too.
   const { answers: _answers, correctIndex: _correctIndex, ...publicQuestion } = question
+  if (question.format === 'cloze') {
+    return { ...publicQuestion, prompt: blankClozePrompt(question.prompt) }
+  }
   return publicQuestion
 }
 

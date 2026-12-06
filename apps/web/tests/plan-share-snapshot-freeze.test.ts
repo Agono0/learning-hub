@@ -118,7 +118,7 @@ describe('the published snapshot', () => {
     const made = createPlanShare({ planId, actorId: owner.actorId, visibility: 'link' })
     if (!made.ok) throw new Error(made.refusal)
     const db = getDb()
-    // A share created before migration 725 has no snapshot. That is the only way to reach the path.
+    // A share created before migration 730 has no snapshot. That is the only way to reach the path.
     db.update(planShares).set({ snapshot: null }).where(eq(planShares.id, made.share.id)).run()
 
     const frozen = read(made.token, 1_800_000_000_000)

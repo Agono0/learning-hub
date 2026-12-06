@@ -499,7 +499,7 @@ export const planShares = table(
     /**
      * The `PlanSnapshot` the share was published from, as JSON (PLN-230 rule 4). A viewer sees this
      * and not live `study_plans` rows, so an edit after publishing does not reach a link already
-     * out. Null only on a share created before migration 725; it is frozen on its first read.
+     * out. Null only on a share created before migration 730; it is frozen on its first read.
      */
     snapshot: text('snapshot', { mode: 'json' }).$type<Record<string, unknown> | null>(),
     revokedAt: integer('revoked_at'),

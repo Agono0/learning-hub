@@ -1,5 +1,7 @@
 # 27.69 When the clock is wrong
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 5 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/identity-crypto.ts` exists and the import graph reaches it; `packages/core/tests/identity-crypto.test.ts` imports it; not driven in a browser.
 
 Keys have lifetimes, and lifetimes need a clock. These entries say what the vault does when a device's clock disagrees with the rest.
@@ -61,7 +63,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The export path is stated.
 - **Test plan:** a read test, a sign refusal test, an export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: nothing refuses signing on a clock that runs ahead.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/clock-window.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: nothing refuses signing on a clock that runs ahead.
 - **Arabic and RTL:** The refusal is Arabic and the direction is stated in words.
 
 ### ENC-682 A clock that is far behind
@@ -91,7 +93,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The never synced limit is stated.
 - **Test plan:** an expiry test, an order test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: nothing handles a clock that runs behind, and no separate message exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/clock-window.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: nothing handles a clock that runs behind, and no separate message exists.
 - **Arabic and RTL:** The message is Arabic with the offset in Arabic digits.
 
 ### ENC-683 A key window that expires while the device is offline
@@ -151,7 +153,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The owner control limit is stated.
 - **Test plan:** a clock back test, a counter reset test, a lock test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no monotonic counter for vault timers (a grep for performance.now and monotonic returns no helper).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/clock-window.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no monotonic counter for vault timers (a grep for performance.now and monotonic returns no helper).
 - **Arabic and RTL:** No user facing text beyond the help, which is Arabic.
 
 ### ENC-685 Two devices with clocks that disagree
@@ -241,7 +243,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The time server limit is stated.
 - **Test plan:** a zone test, a manual change test, a render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: nothing tells a time zone change from a clock error.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/clock-window.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: nothing tells a time zone change from a clock error.
 - **Arabic and RTL:** The banner is Arabic and the zone name stays Latin.
 
 ### ENC-688 A key window on a device with no clock
@@ -271,7 +273,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The export path is stated.
 - **Test plan:** a grace test, a signing test, a reinstall test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no grace window for a device with no clock.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/clock-window.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no grace window for a device with no clock.
 - **Arabic and RTL:** The message is Arabic.
 
 ### ENC-689 What a correct clock cannot promise

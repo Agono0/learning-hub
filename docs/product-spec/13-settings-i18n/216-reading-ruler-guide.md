@@ -1,8 +1,9 @@
 # 13.216 Reading ruler guide (detailed entries)
 
-Header: repo checked at commit 933b7de. Template: `../00-entry-template.md`. Entry ids: BVH-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: BVH-001, BVH-002, BVH-003, BVH-004, BVH-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the BVH block: a highlight band that follows the reader's line to help focus on long text. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### BVH-001 Ruler on and off
 

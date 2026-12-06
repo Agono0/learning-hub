@@ -3,6 +3,8 @@ export const ar: Record<string, string> = {
   'access.overview.subtitle':
     'كل مساحة أنت عضو فيها، ودورك فيها، والعناصر التي يمكنك قراءتها. الأعداد محسوبة من صلاحياتك، لا من العناصر التي فتحتها.',
   'access.overview.error.load': 'تعذّر تحميل صلاحياتك. حاول مرة أخرى.',
+  'access.overview.loading': 'جارٍ تحميل مساحة العمل هذه…',
+  'access.overview.retry': 'حاول مجددًا',
   'access.overview.rows.label': 'مساحاتك',
   'access.overview.row.items': '{count} عنصر يمكنك قراءته',
   'access.overview.row.items.hidden': 'الوصول هنا موقوف، لذلك لا يُعرض العدد',

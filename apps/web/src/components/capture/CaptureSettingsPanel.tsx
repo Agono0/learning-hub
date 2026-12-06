@@ -49,7 +49,7 @@ import {
   type ScanDefaults,
   type ScanLanguage,
 } from '@learning-hub/core/capture/scan-defaults'
-import { quotaShare, splitBytes } from '@learning-hub/core/platform-storage/quota'
+import { quotaShare, splitBytes, type ByteUnit } from '@learning-hub/core/platform-storage/quota'
 import { clearOfflineCaches, localOutboxStore } from '@/lib/capture-outbox-store'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { shareHandoffStore } from '@/lib/share-handoff-idb'
@@ -82,15 +82,32 @@ type Deck = { id: number; name: string }
 
 type Translate = ReturnType<typeof useAppTranslator>['t']
 
+/** The unit word for a byte scale, from the catalog, so the sentence around it decides the order. */
+function unitWord(t: Translate, unit: ByteUnit): string {
+  switch (unit) {
+    case 'B':
+      return t('capture.storage.unit.b')
+    case 'KB':
+      return t('capture.storage.unit.kb')
+    case 'MB':
+      return t('capture.storage.unit.mb')
+    case 'GB':
+      return t('capture.storage.unit.gb')
+    case 'TB':
+      return t('capture.storage.unit.tb')
+  }
+}
+
 /**
  * The storage row: used of quota in the app's digit set, one consequence line, and from
- * `QUOTA_SHED_RATIO` of the quota a warning that says what to do. `size` writes a byte count in the
- * app's digits. Nothing here reads the browser, so a test can hand it any estimate.
+ * `QUOTA_SHED_RATIO` of the quota a warning that says what to do. The byte count goes to the
+ * message as a number and the message carries the unit word, so the unit is translated with the
+ * sentence instead of being glued on by the call site. Nothing here reads the browser, so a test
+ * can hand it any estimate.
  */
 export function storageRow(
   estimate: { usage?: number; quota?: number } | null,
   t: Translate,
-  size: (bytes: number) => string,
 ): PanelRow {
   const { share, warn, usageBytes, quotaBytes } = quotaShare(estimate)
   if (share === null || usageBytes === null || quotaBytes === null) {
@@ -100,10 +117,17 @@ export function storageRow(
       actionHref: null,
     }
   }
+  const used = splitBytes(usageBytes)
+  const total = splitBytes(quotaBytes)
   return {
     ...row(
       'storage',
-      t('capture.storage.value', { used: size(usageBytes), total: size(quotaBytes) }),
+      t('capture.storage.value', {
+        used: used.value,
+        usedUnit: unitWord(t, used.unit),
+        total: total.value,
+        totalUnit: unitWord(t, total.unit),
+      }),
       warn
         ? t('capture.storage.warnConsequence', { percent: Math.floor(share * 100) })
         : t('capture.storage.consequence'),
@@ -331,7 +355,7 @@ export function CaptureSettingsPanel() {
       state: 'ok',
       actionHref: null,
     },
-    storageRow(estimate, t, size),
+    storageRow(estimate, t),
     {
       ...row(
         'notifications',

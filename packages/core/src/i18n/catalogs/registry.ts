@@ -247,15 +247,6 @@ export async function ensureAllLanes(): Promise<void> {
 }
 
 /**
- * Fills `CATALOGS.en` in place from a whole English catalog. For server code, tests and scripts,
- * which need every key synchronously and never ship in a route (see the header). `registerCatalog`
- * is not used because it replaces the object the lane loader and the live views hold.
- */
-export function registerWholeEnglish(whole: Catalog): void {
-  Object.assign(CATALOGS.en!, whole)
-}
-
-/**
  * Which lane tag put each key into `CATALOGS.en`, so a second registration of the same key can be
  * compared instead of silently overwriting the first one. Held on the registry state rather than in
  * this module, for the reason the header gives: a Next build has one copy of this module per graph,
@@ -263,6 +254,24 @@ export function registerWholeEnglish(whole: Catalog): void {
  * a whole-catalog registration, and a lane is allowed to shadow those.
  */
 const laneKeyOwner: Map<string, string> = (registry.laneKeyOwner ??= new Map<string, string>())
+
+/**
+ * Fills `CATALOGS.en` in place from a whole English catalog. For server code, tests and scripts,
+ * which need every key synchronously and never ship in a route (see the header). `registerCatalog`
+ * is not used because it replaces the object the lane loader and the live views hold.
+ *
+ * A key a lane already owns keeps the lane's words (#3799). A whole catalog is a copy of the bundle
+ * as it was built, and a lane registers when its surface renders, so the lane is the newer of the
+ * two by construction; assigning over it is how a stale copy reverted a lane's sentence with
+ * nothing logged and nothing failing. A key with no lane owner is written as before.
+ */
+export function registerWholeEnglish(whole: Catalog): void {
+  const en = CATALOGS.en!
+  for (const [key, value] of Object.entries(whole)) {
+    if (laneKeyOwner.has(key)) continue
+    en[key] = value
+  }
+}
 
 /** What a set of lane maps would do to the catalog, worked out without doing it. */
 export interface LaneCatalogInspection {

@@ -14,6 +14,13 @@
  *  3. Server code (apps/web/src/server) has no source for the preference, so it passes the string
  *     literal 'latn' as createAppTranslator's second argument, never a variable, and never uses
  *     the hook.
+ *  4. A component that calls `t(...)` binds `t` in the file. `FormFieldsEditor` and
+ *     `FormSettingsPanel` both bound only `tr` (`const tr = useAppTranslator(locale)`) and called a
+ *     bare `t(...)`, so mounting either one threw `ReferenceError: t is not defined` in English as
+ *     well as Arabic, and nothing caught it because the only test that mounted the workspace mocked
+ *     the component to `null`. A bound name here is any declaration the AST can see: a destructured
+ *     `{ t }` (including a props parameter), `const t =`, an import, a function parameter. This is a
+ *     file-level rule on purpose - a call that resolves to an outer scope is still bound.
  *
  * Parse-driven (TypeScript AST), so comments and strings that mention these names do not count.
  */
@@ -34,6 +41,24 @@ function* walk(dir) {
     if (e.isDirectory()) yield* walk(p)
     else if (/\.(ts|tsx)$/.test(e.name)) yield p
   }
+}
+
+/** Every name the file declares: destructured bindings, parameters, variables, imports. */
+export function boundNames(sf) {
+  const bound = new Set()
+  const visit = (n) => {
+    if (ts.isBindingElement(n) && ts.isIdentifier(n.name)) bound.add(n.name.text)
+    else if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name)) bound.add(n.name.text)
+    else if (ts.isParameter(n) && ts.isIdentifier(n.name)) bound.add(n.name.text)
+    else if (ts.isImportSpecifier(n)) bound.add((n.propertyName ?? n.name).text)
+    else if (ts.isImportClause(n) && n.name) bound.add(n.name.text)
+    else if (ts.isNamespaceImport(n)) bound.add(n.name.text)
+    else if ((ts.isFunctionDeclaration(n) || ts.isClassDeclaration(n)) && n.name)
+      bound.add(n.name.text)
+    ts.forEachChild(n, visit)
+  }
+  visit(sf)
+  return bound
 }
 
 const calleeName = (call) =>
@@ -61,6 +86,7 @@ export function scan(rootDir = root) {
         file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
       )
       const server = rel.startsWith('apps/web/src/server/')
+      const bound = boundNames(sf)
       const at = (n) => `${rel}:${sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1}`
       const visit = (n) => {
         if (
@@ -82,6 +108,8 @@ export function scan(rootDir = root) {
             findings.push({ rule: 'direct-construction', at: at(n) })
           if (name === 'localeNumberingSystem')
             findings.push({ rule: 'own-numbering-system', at: at(n) })
+          if (ts.isIdentifier(n.expression) && n.expression.text === 't' && !bound.has('t'))
+            findings.push({ rule: 'unbound-translator-call', at: at(n) })
           if (server && name === 'useAppTranslator')
             findings.push({ rule: 'hook-on-server', at: at(n) })
           if (server && name === 'createAppTranslator') {

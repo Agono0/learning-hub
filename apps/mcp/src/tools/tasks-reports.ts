@@ -4,7 +4,7 @@
  * handlers use.
  */
 import { z } from 'zod'
-import { dayKeySchema } from '@learning-hub/core'
+import { dayKeySchema } from '@learning-hub/core/tasks'
 import {
   createTaskViewRow,
   deleteTaskViewRow,

@@ -42,7 +42,8 @@ export const ar: Record<string, string> = {
   'a11.weakness.leeches.calloutBody':
     'تظهر البطاقات المتعثرة عندما تُضمّن البطاقة عدة حقائق في آن واحد أو تفتقر إلى إشارات استرجاع واضحة. يفكك المفكك البطاقات المركبة إلى بطاقات ذرية بحقيقة واحدة لإزالة الاختناقات المعرفية.',
   'a11.weakness.leeches.emptyTitle': 'لا توجد بطاقات متعثرة',
-  'a11.weakness.leeches.emptyBody': 'لم تصل أي من بطاقاتك إلى {lapses} تعثّرات. استرجاع ممتاز!',
+  'a11.weakness.leeches.emptyBody':
+    'لم تصل أي من بطاقاتك إلى {lapses, plural, zero {صفر تعثّر} one {تعثّر واحد} two {تعثّرين} few {# تعثّرات} many {# تعثّرًا} other {# تعثّر}}. استرجاع ممتاز!',
   'a11.weakness.leeches.card':
     'بطاقة متعثرة #{id} · {lapses, plural, zero {لا تعثّرات} one {تعثّر واحد} two {تعثّران} few {# تعثّرات} many {# تعثّرًا} other {# تعثّر}}',
   'a11.weakness.leeches.ladderTitle': 'أنشئ سلّمًا من أربعة مستويات',

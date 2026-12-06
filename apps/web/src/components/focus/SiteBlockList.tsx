@@ -11,7 +11,7 @@
  * without a direction check. Domain text is wrapped in a bdi and set ltr: a
  * hostname is not translated and must not reorder inside an Arabic sentence.
  */
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Ban, Globe, Plus, Trash2 } from 'lucide-react'
 import { BLOCKLIST_LIMITS } from '@learning-hub/core/focus-lock/blocklist'
@@ -95,7 +95,12 @@ export function SiteBlockList() {
   })
 
   const entries = list.data?.entries ?? []
-  const hits = new Map((list.data?.hits ?? []).map((h) => [h.pattern ?? h.host, h.hits]))
+  // Built once per payload. The panel re-renders on every keystroke in the add form, and this map
+  // was rebuilt from the whole hit list on each of them; `list.data.hits` is the only input.
+  const hits = useMemo(
+    () => new Map((list.data?.hits ?? []).map((h) => [h.pattern ?? h.host, h.hits])),
+    [list.data?.hits],
+  )
   const conflicts = list.data?.conflicts ?? []
   const atLimit = entries.length >= BLOCKLIST_LIMITS.maxEntries
 

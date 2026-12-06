@@ -2,7 +2,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { type CalendarPrefs } from '@learning-hub/core/settings/calendar-prefs'
-import type { type PaceResult } from '@learning-hub/core'
+import type { PaceResult } from '@learning-hub/core'
 import { formatDatePref } from '@learning-hub/core/settings/calendar-prefs'
 import { paceLine } from '@/lib/pace-line'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'

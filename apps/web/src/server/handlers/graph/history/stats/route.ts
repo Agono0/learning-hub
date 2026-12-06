@@ -19,7 +19,7 @@ const querySchema = z
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
   backfillLinkEvents(workspaceId, principal.actorId)
   const points = storedGrowthStats(workspaceId)

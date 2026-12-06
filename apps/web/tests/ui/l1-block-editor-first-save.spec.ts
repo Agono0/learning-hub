@@ -18,6 +18,7 @@ async function openPage(page: Page, workspace: string, title: string) {
     timeout: 20000,
   })
   await page.getByRole('button', { name: 'New page', exact: true }).click()
+  await page.getByTestId('new-page-starter-blank').click()
   await expect(page.getByLabel('Title', { exact: true })).toBeVisible({ timeout: 25000 })
   await page.getByLabel('Title', { exact: true }).fill(title)
 }

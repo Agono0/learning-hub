@@ -108,7 +108,17 @@ for (const groupFiles of groups) {
     JSON.stringify(
       {
         extends: join(root, 'apps/web/tsconfig.json'),
-        compilerOptions: { noEmit: true, skipLibCheck: true, incremental: false },
+        compilerOptions: {
+          noEmit: true,
+          skipLibCheck: true,
+          incremental: false,
+          // This config lives under os.tmpdir(), so nothing above it carries the repo's
+          // node_modules/@types and every file that touches `process` or `node:fs` reports TS2591
+          // "Cannot find name 'process'" whether or not the code is fine. Name the types here, at the
+          // root, so a clean run means clean and a real TS2591 in someone's file still shows.
+          types: ['node'],
+          typeRoots: [join(root, 'node_modules/@types')],
+        },
         include: [],
         files: groupFiles,
       },

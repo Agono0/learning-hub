@@ -18,7 +18,7 @@ const bodySchema = z.object({ scope: z.enum(['personal', 'workspace']) }).strict
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const id = await routeId(ctx)
   const body = await readJson(req, bodySchema)
   try {

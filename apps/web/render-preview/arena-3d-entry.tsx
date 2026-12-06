@@ -1,9 +1,17 @@
 /**
- * Browser harness for /arena-3d (S4-S65). `?state=setup|duel|summary&lang=en|ar`.
+ * Browser harness for /arena-3d (S4-S65). `?state=setup|duel|summary|settle-twice&lang=en|ar`.
  * The page's default export is mounted as it is, inside a stand-in for AppShell's content box.
- * `duel` and `summary` drive the page's own buttons (deck, start, reveal, Sure, Good), so the HUD
- * is what a run really draws. The 3D canvas is decorative; shoot with reduced motion for the DOM
- * version. API answers are a fetch stub in the shapes `app/arena-3d/page.tsx` reads.
+ * `duel`, `summary` and `settle-twice` drive the page's own buttons (deck, start, reveal, Sure,
+ * Good, play again), so the HUD is what a run really draws. The 3D canvas is decorative; shoot with
+ * reduced motion for the DOM version. API answers are a fetch stub in the shapes
+ * `app/arena-3d/page.tsx` reads.
+ *
+ * `POST /api/arena` does not answer a canned settlement (#3274). It derives the settlement from the
+ * exchanges the page sent - rounds, correct, accuracy, best combo, score, coins, xp - appends it
+ * under the run id the session issued, and answers a later `/api/arena/history` with that run in it.
+ * Two runs therefore produce two settlements that differ in the numbers, which is what makes "the
+ * arena scored the round that was played" assertable. `window.__arena` exposes the settlements and
+ * the recorded calls; `settle-twice` plays two runs so a probe can compare them.
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
@@ -161,26 +169,160 @@ const session = {
   },
   modifier: null,
 }
-const settlement = {
-  ok: true,
-  schedule: [],
-  summary: {
-    result: 'victory',
-    rounds: 5,
-    correct: 5,
-    accuracy: 1,
-    bestCombo: 5,
-    crits: 2,
-    score: 980,
-    coins: 18,
-    xp: 70,
-  },
-  reviewXp: 25,
-  coinsAwarded: 18,
-  coinBalance: 230,
-  achievements: [],
-  streak: { current: 3, best: 4 },
-  drill: null,
+/**
+ * One settled run, as the harness holds it. `runId` is the identity the session issued and the page
+ * settles against; `rowId` is the id its history row carries, so the run list keeps numeric ids like
+ * the ones it already holds. A settlement is merged by `runId`: settling the same run twice replaces
+ * its row instead of appending a second copy.
+ */
+interface SettledRun {
+  runId: string
+  rowId: number
+  result: 'victory' | 'defeat'
+  rounds: number
+  correct: number
+  accuracy: number
+  bestCombo: number
+  crits: number
+  score: number
+  coins: number
+  xp: number
+  createdAt: string
+}
+
+/** A request the page made, in order: what it sent and what it was answered. */
+interface HarnessCall {
+  method: string
+  path: string
+  body: unknown
+  status: number
+}
+
+const calls: HarnessCall[] = []
+const settlements: SettledRun[] = []
+/** Each session read is a new run, the way a server issues one per start. */
+let sessionsServed = 0
+let nextRowId = 900
+
+/** The exchanges the page settles with: card, grade, confidence and time. No crit flag is sent. */
+interface SettleBody {
+  runId?: string
+  exchanges?: { cardId?: number; grade?: number; confidence?: number; timeMs?: number }[]
+  bestCombo?: number
+  result?: string
+}
+
+/** The longest run of grades 3 and above, in the order they were sent. */
+function comboOf(exchanges: { grade?: number }[]): number {
+  let best = 0
+  let run = 0
+  for (const exchange of exchanges) {
+    if (Number(exchange.grade) >= 3) {
+      run += 1
+      best = Math.max(best, run)
+    } else run = 0
+  }
+  return best
+}
+
+/**
+ * The settlement the POST answers, derived from what the page sent. Score, coins and xp are a
+ * function of the rounds and the grades in them, so two different runs cannot answer the same
+ * numbers; `crits` is 0 because the body carries no crit flag and the fixture will not invent one.
+ */
+function settle(body: SettleBody): SettledRun {
+  const exchanges = Array.isArray(body.exchanges) ? body.exchanges : []
+  const rounds = exchanges.length
+  const correct = exchanges.filter((exchange) => Number(exchange.grade) >= 3).length
+  const bestCombo = Number.isFinite(body.bestCombo) ? Number(body.bestCombo) : comboOf(exchanges)
+  const result =
+    body.result === 'victory' || body.result === 'defeat'
+      ? body.result
+      : correct * 2 >= rounds
+        ? 'victory'
+        : 'defeat'
+  const score = correct * 120 + bestCombo * 60 + rounds * 20
+  const row: SettledRun = {
+    runId: String(body.runId ?? ''),
+    rowId: nextRowId,
+    result,
+    rounds,
+    correct,
+    accuracy: rounds ? Math.round((correct / rounds) * 100) / 100 : 0,
+    bestCombo,
+    crits: 0,
+    score,
+    coins: Math.round(score / 60),
+    xp: correct * 10 + rounds * 4,
+    createdAt: new Date().toISOString(),
+  }
+  const at = settlements.findIndex((settled) => settled.runId === row.runId)
+  if (at >= 0) settlements[at] = { ...row, rowId: settlements[at]!.rowId }
+  else {
+    nextRowId += 1
+    settlements.push(row)
+  }
+  return settlements[at >= 0 ? at : settlements.length - 1]!
+}
+
+/** The response shape `SettlementResponse` in the page, built from the row that was stored. */
+function settlementResponse(row: SettledRun) {
+  return {
+    ok: true,
+    schedule: [],
+    summary: {
+      result: row.result,
+      rounds: row.rounds,
+      correct: row.correct,
+      accuracy: row.accuracy,
+      bestCombo: row.bestCombo,
+      crits: row.crits,
+      score: row.score,
+      coins: row.coins,
+      xp: row.xp,
+    },
+    reviewXp: Math.round(row.xp / 3),
+    coinsAwarded: row.coins,
+    coinBalance: 212 + settlements.reduce((sum, settled) => sum + settled.coins, 0),
+    achievements: [],
+    streak: { current: 3, best: 4 },
+    drill: null,
+  }
+}
+
+/**
+ * What a later history read answers: the settled runs first, and the totals moved by them, so a
+ * write that landed shows up in the next read rather than only in the response that made it.
+ */
+function historyPayload() {
+  const settled = settlements.map((row) => ({
+    id: row.rowId,
+    result: row.result,
+    rounds: row.rounds,
+    correct: row.correct,
+    bestCombo: row.bestCombo,
+    score: row.score,
+    coins: row.coins,
+    xp: row.xp,
+    createdAt: row.createdAt,
+  }))
+  const rounds = history.stats.rounds + settlements.reduce((sum, row) => sum + row.rounds, 0)
+  const correct = history.stats.correct + settlements.reduce((sum, row) => sum + row.correct, 0)
+  return {
+    ...history,
+    runs: [...settled, ...history.runs],
+    stats: {
+      ...history.stats,
+      runs: history.stats.runs + settlements.length,
+      rounds,
+      correct,
+      accuracy: rounds ? Math.round((correct / rounds) * 100) / 100 : 0,
+      bestCombo: Math.max(history.stats.bestCombo, ...settlements.map((row) => row.bestCombo), 0),
+      bestScore: Math.max(history.stats.bestScore, ...settlements.map((row) => row.score), 0),
+      totalCoins: history.stats.totalCoins + settlements.reduce((sum, row) => sum + row.coins, 0),
+      totalXp: history.stats.totalXp + settlements.reduce((sum, row) => sum + row.xp, 0),
+    },
+  }
 }
 const progress = {
   rank: {
@@ -229,24 +371,46 @@ const nemesis = {
   redeemed: [],
 }
 const realFetch = window.fetch.bind(window)
+
+function respond(method: string, path: string, body: unknown, out: unknown) {
+  calls.push({ method, path, body, status: 200 })
+  return new Response(JSON.stringify(out), {
+    status: 200,
+    headers: { 'content-type': 'application/json' },
+  })
+}
+
 window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input)
   const method = (init?.method ?? 'GET').toUpperCase()
-  const json = (b: unknown) =>
-    new Response(JSON.stringify(b), {
-      status: 200,
-      headers: { 'content-type': 'application/json' },
+  const path = url.split('?')[0] ?? url
+  if (!path.includes('/api/')) return realFetch(input, init)
+  const raw = init?.body ? String(init.body) : ''
+  const sent = raw ? (JSON.parse(raw) as unknown) : undefined
+  if (path === '/api/arena/history') return respond(method, path, sent, historyPayload())
+  if (path === '/api/arena/progress') return respond(method, path, sent, progress)
+  if (path === '/api/arena/nemesis') return respond(method, path, sent, nemesis)
+  if (path === '/api/arena' && method === 'POST')
+    return respond(method, path, sent, settlementResponse(settle((sent ?? {}) as SettleBody)))
+  if (path === '/api/arena') {
+    sessionsServed += 1
+    return respond(method, path, sent, { ...session, runId: `run-harness-${sessionsServed}` })
+  }
+  if (path === '/api/decks')
+    return respond(method, path, sent, {
+      decks: [{ id: 1, name: 'Biology 101', emoji: '🧬', due: 5 }],
     })
-  if (url.includes('/api/arena/history')) return json(history)
-  if (url.includes('/api/arena/progress')) return json(progress)
-  if (url.includes('/api/arena/nemesis')) return json(nemesis)
-  if (url.includes('/api/arena') && method === 'POST') return json(settlement)
-  if (url.includes('/api/arena?')) return json(session)
-  if (url.includes('/api/decks'))
-    return json({ decks: [{ id: 1, name: 'Biology 101', emoji: '🧬', due: 5 }] })
-  if (url.includes('/api/')) return json({ ok: true })
-  return realFetch(input, init)
+  return respond(method, path, sent, { ok: true })
 }) as typeof window.fetch
+
+// The settlements and the request log, for a preset's interact and check (#3274). `__harnessCalls`
+// is the name write-proofs.mjs reads, so a declared `writes` entry is asserted against this log.
+;(window as unknown as { __arena: unknown }).__arena = {
+  settlements: () => settlements,
+  calls: () => calls,
+  history: () => historyPayload(),
+}
+;(window as unknown as { __harnessCalls: unknown }).__harnessCalls = () => calls
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 async function waitFor<T>(find: () => T | null | undefined, ms = 8000): Promise<T | null> {
@@ -260,21 +424,38 @@ async function waitFor<T>(find: () => T | null | undefined, ms = 8000): Promise<
 }
 const byId = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`)
 
+/** One run through the page's own controls: start, then one answer per grade given. */
+async function playRun(grades: boolean[]) {
+  ;(await waitFor(() => byId('arena-start')))?.click()
+  await waitFor(() => byId('arena-session'))
+  for (const good of grades) await answer(good)
+  await waitFor(() => byId('arena-results'))
+}
+
 async function drive() {
   if (state === 'setup') return
   const deck = await waitFor(() => byId('arena-deck-1'))
   deck?.click()
   await sleep(150)
-  ;(await waitFor(() => byId('arena-start')))?.click()
-  await waitFor(() => byId('arena-session'))
   if (state === 'duel') {
+    ;(await waitFor(() => byId('arena-start')))?.click()
+    await waitFor(() => byId('arena-session'))
     // One answer in, so the HP bar, combo and guardian bar are not at their starting values.
     await answer(true)
     await answer(false)
     return
   }
-  for (let i = 0; i < cards.length; i++) await answer(true)
-  await waitFor(() => byId('arena-results'))
+  if (state === 'settle-twice') {
+    // Two runs, so two settlements with different numbers land in the store. The deck stays
+    // selected across play-again, so the second run only has to press start.
+    await playRun(cards.map(() => true))
+    ;(await waitFor(() => byId('arena-play-again')))?.click()
+    await waitFor(() => byId('arena-setup'))
+    await sleep(150)
+    await playRun(cards.map((_, index) => index !== 1))
+    return
+  }
+  await playRun(cards.map(() => true))
 }
 async function answer(good: boolean) {
   const reveal = await waitFor(() => byId('arena-reveal'), 4000)

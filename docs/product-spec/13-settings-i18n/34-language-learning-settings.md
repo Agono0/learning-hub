@@ -2,7 +2,8 @@
 
 **Status:** reachable - `packages/core/src/language.ts` exists and the import graph reaches it; `packages/core/tests/language.test.ts` imports it; not driven in a browser.
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (LNG block). Anchors: `packages/core/src/language.ts` (verified: `checkOneT` with OneTResult, `buildGrammarCard`, `chunkDigits`), `packages/core/src/sentence-mining.ts` (verified to exist).
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: LNG-001, LNG-002, LNG-003, LNG-004, LNG-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### LNG-001 Target language profile
 

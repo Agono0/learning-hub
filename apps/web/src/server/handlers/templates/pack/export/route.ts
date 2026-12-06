@@ -23,7 +23,7 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
   const wanted = (query.ids ?? '')
     .split(',')

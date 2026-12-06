@@ -10,7 +10,7 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { issueInviteToken } from '@learning-hub/core/share-channels'
-import { Badge, Button, Callout, TextField } from '@/ui'
+import { Badge, Button, Callout, EmptyState, LoadFailure, TextField } from '@/ui'
 import {
   copyToClipboard,
   newInviteSecret,
@@ -27,9 +27,12 @@ export function InviteManager({ channelId }: { channelId: string }) {
   const [label, setLabel] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  /** The last failed read of the invite list. A write failure stays in `error`. */
+  const [loadError, setLoadError] = useState<unknown>(null)
   const [createdLink, setCreatedLink] = useState<string | null>(null)
 
   const load = useCallback(async () => {
+    setLoadError(null)
     try {
       const res = await shareAction<{ ok: boolean; invites: InviteRowView[] }>({
         action: 'invite-list',
@@ -37,7 +40,7 @@ export function InviteManager({ channelId }: { channelId: string }) {
       })
       setInvites(res.invites ?? [])
     } catch (err) {
-      setError(writeFailureText(err, 'failure.what.change'))
+      setLoadError(err)
     }
   }, [channelId])
 
@@ -116,10 +119,15 @@ export function InviteManager({ channelId }: { channelId: string }) {
         </Callout>
       )}
       {error && <Callout tone="warning">{error}</Callout>}
+      {loadError !== null && (
+        <LoadFailure error={loadError} what="the invites" onRetry={() => void load()} />
+      )}
       {invites === null ? (
-        <p className="text-sm text-tertiary">Loading invites…</p>
+        loadError === null ? (
+          <p className="text-sm text-tertiary">Loading invites…</p>
+        ) : null
       ) : invites.length === 0 ? (
-        <p className="text-sm text-tertiary">No invites yet.</p>
+        <EmptyState title="No invites yet" />
       ) : (
         <ul className="space-y-2">
           {invites.map((invite) => (

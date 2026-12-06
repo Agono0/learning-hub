@@ -100,6 +100,7 @@ import { en as en_cap_i18n_core } from './cap-i18n-core'
 import { en as en_cap_provenance } from './cap-provenance'
 import { en as en_cap_settings } from './cap-settings'
 import { en as en_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U'
+import { en as en_context_variability_page } from './context-variability-page'
 import { en as en_courses_index } from './courses-index'
 import { en as en_courses_learner } from './courses-learner'
 import { en as en_curriculum_mock } from './curriculum-mock'
@@ -161,6 +162,8 @@ import { en as en_l15_security_settings } from './l15-security-settings'
 import { en as en_l15b_admin_console } from './l15b-admin-console'
 import { en as en_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin'
 import { en as en_l18_ocr_text_layer } from './l18-ocr-text-layer'
+import { en as en_l18_reading_inbox } from './l18-reading-inbox'
+import { en as en_l18_review_mode } from './l18-review-mode'
 import { en as en_l18_terms_glossary } from './l18-terms-glossary'
 import { en as en_l18_terms_glossary_S6_I } from './l18-terms-glossary-S6-I'
 import { en as en_l19_vault_shred } from './l19-vault-shred'
@@ -168,6 +171,8 @@ import { en as en_l1c_editor_ui } from './l1c-editor-ui'
 import { en as en_l2_pages_collab } from './l2-pages-collab'
 import { en as en_l2_pages_graph } from './l2-pages-graph'
 import { en as en_l20_billing } from './l20-billing'
+import { en as en_l22_account_deletion } from './l22-account-deletion'
+import { en as en_l23_original_ideas } from './l23-original-ideas'
 import { en as en_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I'
 import { en as en_l26_timezone } from './l26-timezone'
 import { en as en_l3_design_marketplace } from './l3-design-marketplace'
@@ -176,6 +181,8 @@ import { en as en_l3_page_designer_layout } from './l3-page-designer-layout'
 import { en as en_l34_card_browser_bulk } from './l34-card-browser-bulk'
 import { en as en_l3p_page_designer_blocks } from './l3p-page-designer-blocks'
 import { en as en_l4_sync_collab } from './l4-sync-collab'
+import { en as en_l47_debate_page } from './l47-debate-page'
+import { en as en_l48_practice_studios } from './l48-practice-studios'
 import { en as en_l4c_collab } from './l4c-collab'
 import { en as en_l4c_collab_editing } from './l4c-collab-editing'
 import { en as en_l4c_collab_status } from './l4c-collab-status'
@@ -191,6 +198,7 @@ import { en as en_l4d_p10_collab } from './l4d-p10-collab'
 import { en as en_l5_access_overview } from './l5-access-overview'
 import { en as en_l5_owner_auth } from './l5-owner-auth'
 import { en as en_l5_security_vault } from './l5-security-vault'
+import { en as en_l51_course_new } from './l51-course-new'
 import { en as en_l5c_permissions_audit } from './l5c-permissions-audit'
 import { en as en_l5d_invites } from './l5d-invites'
 import { en as en_l5e_principals } from './l5e-principals'
@@ -237,6 +245,7 @@ import { en as en_l9b_tutor_attendance } from './l9b-tutor-attendance'
 import { en as en_l9c_tutor_counter } from './l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle'
 import { en as en_lms_discussion } from './lms-discussion'
+import { en as en_lms_feedback } from './lms-feedback'
 import { en as en_m1_state_messages } from './m1-state-messages'
 import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_online_hub } from './online-hub'
@@ -244,6 +253,7 @@ import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
 import { en as en_p4_page_trash } from './p4-page-trash'
 import { en as en_pln_page } from './pln-page'
+import { en as en_pln_task_templates } from './pln-task-templates'
 import { en as en_pln_workload } from './pln-workload'
 import { en as en_pro_guest_reader } from './pro-guest-reader'
 import { en as en_quotes_library } from './quotes-library'
@@ -291,16 +301,22 @@ import { en as en_s6f_operator_console } from './s6f-operator-console'
 import { en as en_s6j_product_areas } from './s6j-product-areas'
 import { en as en_s6l_billing_snapshot } from './s6l-billing-snapshot'
 import { en as en_s6m_inbox } from './s6m-inbox'
+import { en as en_share_recipient_pages_S52 } from './share-recipient-pages-S52'
+import { en as en_sync_queue } from './sync-queue'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t2_plan_sharing } from './t2-plan-sharing'
 import { en as en_t4_reachability } from './t4-reachability'
 import { en as en_t5_platform_edges } from './t5-platform-edges'
 import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
+import { en as en_tasks_panels } from './tasks-panels'
+import { en as en_tasks_plan_tomorrow } from './tasks-plan-tomorrow'
 import { en as en_tch_teaching } from './tch-teaching'
 import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
 import { en as en_u1_duration_units } from './u1-duration-units'
 import { en as en_ui_exercises } from './ui-exercises'
+import { en as en_ui_kit_telemetry } from './ui-kit-telemetry'
+import { en as en_vault_archive_S27 } from './vault-archive-S27'
 import { en as en_vault_items } from './vault-items'
 import { en as en_vlt_epoch } from './vlt-epoch'
 import { en as en_w2_diagnostics_space } from './w2-diagnostics-space'
@@ -401,6 +417,7 @@ import { ar as ar_cap_i18n_core } from './cap-i18n-core.ar'
 import { ar as ar_cap_provenance } from './cap-provenance.ar'
 import { ar as ar_cap_settings } from './cap-settings.ar'
 import { ar as ar_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U.ar'
+import { ar as ar_context_variability_page } from './context-variability-page.ar'
 import { ar as ar_courses_index } from './courses-index.ar'
 import { ar as ar_courses_learner } from './courses-learner.ar'
 import { ar as ar_curriculum_mock } from './curriculum-mock.ar'
@@ -462,6 +479,8 @@ import { ar as ar_l15_security_settings } from './l15-security-settings.ar'
 import { ar as ar_l15b_admin_console } from './l15b-admin-console.ar'
 import { ar as ar_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin.ar'
 import { ar as ar_l18_ocr_text_layer } from './l18-ocr-text-layer.ar'
+import { ar as ar_l18_reading_inbox } from './l18-reading-inbox.ar'
+import { ar as ar_l18_review_mode } from './l18-review-mode.ar'
 import { ar as ar_l18_terms_glossary } from './l18-terms-glossary.ar'
 import { ar as ar_l18_terms_glossary_S6_I } from './l18-terms-glossary-S6-I.ar'
 import { ar as ar_l19_vault_shred } from './l19-vault-shred.ar'
@@ -469,6 +488,8 @@ import { ar as ar_l1c_editor_ui } from './l1c-editor-ui.ar'
 import { ar as ar_l2_pages_collab } from './l2-pages-collab.ar'
 import { ar as ar_l2_pages_graph } from './l2-pages-graph.ar'
 import { ar as ar_l20_billing } from './l20-billing.ar'
+import { ar as ar_l22_account_deletion } from './l22-account-deletion.ar'
+import { ar as ar_l23_original_ideas } from './l23-original-ideas.ar'
 import { ar as ar_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I.ar'
 import { ar as ar_l26_timezone } from './l26-timezone.ar'
 import { ar as ar_l3_design_marketplace } from './l3-design-marketplace.ar'
@@ -477,6 +498,8 @@ import { ar as ar_l3_page_designer_layout } from './l3-page-designer-layout.ar'
 import { ar as ar_l34_card_browser_bulk } from './l34-card-browser-bulk.ar'
 import { ar as ar_l3p_page_designer_blocks } from './l3p-page-designer-blocks.ar'
 import { ar as ar_l4_sync_collab } from './l4-sync-collab.ar'
+import { ar as ar_l47_debate_page } from './l47-debate-page.ar'
+import { ar as ar_l48_practice_studios } from './l48-practice-studios.ar'
 import { ar as ar_l4c_collab } from './l4c-collab.ar'
 import { ar as ar_l4c_collab_editing } from './l4c-collab-editing.ar'
 import { ar as ar_l4c_collab_status } from './l4c-collab-status.ar'
@@ -492,6 +515,7 @@ import { ar as ar_l4d_p10_collab } from './l4d-p10-collab.ar'
 import { ar as ar_l5_access_overview } from './l5-access-overview.ar'
 import { ar as ar_l5_owner_auth } from './l5-owner-auth.ar'
 import { ar as ar_l5_security_vault } from './l5-security-vault.ar'
+import { ar as ar_l51_course_new } from './l51-course-new.ar'
 import { ar as ar_l5c_permissions_audit } from './l5c-permissions-audit.ar'
 import { ar as ar_l5d_invites } from './l5d-invites.ar'
 import { ar as ar_l5e_principals } from './l5e-principals.ar'
@@ -538,6 +562,7 @@ import { ar as ar_l9b_tutor_attendance } from './l9b-tutor-attendance.ar'
 import { ar as ar_l9c_tutor_counter } from './l9c-tutor-counter.ar'
 import { ar as ar_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle.ar'
 import { ar as ar_lms_discussion } from './lms-discussion.ar'
+import { ar as ar_lms_feedback } from './lms-feedback.ar'
 import { ar as ar_m1_state_messages } from './m1-state-messages.ar'
 import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_online_hub } from './online-hub.ar'
@@ -545,6 +570,7 @@ import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
 import { ar as ar_p2_page_building } from './p2-page-building.ar'
 import { ar as ar_p4_page_trash } from './p4-page-trash.ar'
 import { ar as ar_pln_page } from './pln-page.ar'
+import { ar as ar_pln_task_templates } from './pln-task-templates.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
 import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
@@ -592,16 +618,22 @@ import { ar as ar_s6f_operator_console } from './s6f-operator-console.ar'
 import { ar as ar_s6j_product_areas } from './s6j-product-areas.ar'
 import { ar as ar_s6l_billing_snapshot } from './s6l-billing-snapshot.ar'
 import { ar as ar_s6m_inbox } from './s6m-inbox.ar'
+import { ar as ar_share_recipient_pages_S52 } from './share-recipient-pages-S52.ar'
+import { ar as ar_sync_queue } from './sync-queue.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t2_plan_sharing } from './t2-plan-sharing.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
 import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
+import { ar as ar_tasks_panels } from './tasks-panels.ar'
+import { ar as ar_tasks_plan_tomorrow } from './tasks-plan-tomorrow.ar'
 import { ar as ar_tch_teaching } from './tch-teaching.ar'
 import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
 import { ar as ar_u1_duration_units } from './u1-duration-units.ar'
 import { ar as ar_ui_exercises } from './ui-exercises.ar'
+import { ar as ar_ui_kit_telemetry } from './ui-kit-telemetry.ar'
+import { ar as ar_vault_archive_S27 } from './vault-archive-S27.ar'
 import { ar as ar_vault_items } from './vault-items.ar'
 import { ar as ar_vlt_epoch } from './vlt-epoch.ar'
 import { ar as ar_w2_diagnostics_space } from './w2-diagnostics-space.ar'
@@ -713,6 +745,7 @@ export const LANE_FILES: Record<
   'cap-provenance': { en: en_cap_provenance, ar: ar_cap_provenance },
   'cap-settings': { en: en_cap_settings, ar: ar_cap_settings },
   'cognitive-prefs-S6-U': { en: en_cognitive_prefs_S6_U, ar: ar_cognitive_prefs_S6_U },
+  'context-variability-page': { en: en_context_variability_page, ar: ar_context_variability_page },
   'courses-index': { en: en_courses_index, ar: ar_courses_index },
   'courses-learner': { en: en_courses_learner, ar: ar_courses_learner },
   'curriculum-mock': { en: en_curriculum_mock, ar: ar_curriculum_mock },
@@ -774,6 +807,8 @@ export const LANE_FILES: Record<
   'l15b-admin-console': { en: en_l15b_admin_console, ar: ar_l15b_admin_console },
   'l15c-c8-workspace-admin': { en: en_l15c_c8_workspace_admin, ar: ar_l15c_c8_workspace_admin },
   'l18-ocr-text-layer': { en: en_l18_ocr_text_layer, ar: ar_l18_ocr_text_layer },
+  'l18-reading-inbox': { en: en_l18_reading_inbox, ar: ar_l18_reading_inbox },
+  'l18-review-mode': { en: en_l18_review_mode, ar: ar_l18_review_mode },
   'l18-terms-glossary': { en: en_l18_terms_glossary, ar: ar_l18_terms_glossary },
   'l18-terms-glossary-S6-I': { en: en_l18_terms_glossary_S6_I, ar: ar_l18_terms_glossary_S6_I },
   'l19-vault-shred': { en: en_l19_vault_shred, ar: ar_l19_vault_shred },
@@ -781,6 +816,8 @@ export const LANE_FILES: Record<
   'l2-pages-collab': { en: en_l2_pages_collab, ar: ar_l2_pages_collab },
   'l2-pages-graph': { en: en_l2_pages_graph, ar: ar_l2_pages_graph },
   'l20-billing': { en: en_l20_billing, ar: ar_l20_billing },
+  'l22-account-deletion': { en: en_l22_account_deletion, ar: ar_l22_account_deletion },
+  'l23-original-ideas': { en: en_l23_original_ideas, ar: ar_l23_original_ideas },
   'l24-exam-profiles-S6-I': { en: en_l24_exam_profiles_S6_I, ar: ar_l24_exam_profiles_S6_I },
   'l26-timezone': { en: en_l26_timezone, ar: ar_l26_timezone },
   'l3-design-marketplace': { en: en_l3_design_marketplace, ar: ar_l3_design_marketplace },
@@ -789,6 +826,8 @@ export const LANE_FILES: Record<
   'l34-card-browser-bulk': { en: en_l34_card_browser_bulk, ar: ar_l34_card_browser_bulk },
   'l3p-page-designer-blocks': { en: en_l3p_page_designer_blocks, ar: ar_l3p_page_designer_blocks },
   'l4-sync-collab': { en: en_l4_sync_collab, ar: ar_l4_sync_collab },
+  'l47-debate-page': { en: en_l47_debate_page, ar: ar_l47_debate_page },
+  'l48-practice-studios': { en: en_l48_practice_studios, ar: ar_l48_practice_studios },
   'l4c-collab': { en: en_l4c_collab, ar: ar_l4c_collab },
   'l4c-collab-editing': { en: en_l4c_collab_editing, ar: ar_l4c_collab_editing },
   'l4c-collab-status': { en: en_l4c_collab_status, ar: ar_l4c_collab_status },
@@ -804,6 +843,7 @@ export const LANE_FILES: Record<
   'l5-access-overview': { en: en_l5_access_overview, ar: ar_l5_access_overview },
   'l5-owner-auth': { en: en_l5_owner_auth, ar: ar_l5_owner_auth },
   'l5-security-vault': { en: en_l5_security_vault, ar: ar_l5_security_vault },
+  'l51-course-new': { en: en_l51_course_new, ar: ar_l51_course_new },
   'l5c-permissions-audit': { en: en_l5c_permissions_audit, ar: ar_l5c_permissions_audit },
   'l5d-invites': { en: en_l5d_invites, ar: ar_l5d_invites },
   'l5e-principals': { en: en_l5e_principals, ar: ar_l5e_principals },
@@ -850,6 +890,7 @@ export const LANE_FILES: Record<
   'l9c-tutor-counter': { en: en_l9c_tutor_counter, ar: ar_l9c_tutor_counter },
   'l9d-tutor-lifecycle': { en: en_l9d_tutor_lifecycle, ar: ar_l9d_tutor_lifecycle },
   'lms-discussion': { en: en_lms_discussion, ar: ar_lms_discussion },
+  'lms-feedback': { en: en_lms_feedback, ar: ar_lms_feedback },
   'm1-state-messages': { en: en_m1_state_messages, ar: ar_m1_state_messages },
   'onboarding-tips-S6-G': { en: en_onboarding_tips_S6_G, ar: ar_onboarding_tips_S6_G },
   'online-hub': { en: en_online_hub, ar: ar_online_hub },
@@ -857,6 +898,7 @@ export const LANE_FILES: Record<
   'p2-page-building': { en: en_p2_page_building, ar: ar_p2_page_building },
   'p4-page-trash': { en: en_p4_page_trash, ar: ar_p4_page_trash },
   'pln-page': { en: en_pln_page, ar: ar_pln_page },
+  'pln-task-templates': { en: en_pln_task_templates, ar: ar_pln_task_templates },
   'pln-workload': { en: en_pln_workload, ar: ar_pln_workload },
   'pro-guest-reader': { en: en_pro_guest_reader, ar: ar_pro_guest_reader },
   'quotes-library': { en: en_quotes_library, ar: ar_quotes_library },
@@ -904,16 +946,25 @@ export const LANE_FILES: Record<
   's6j-product-areas': { en: en_s6j_product_areas, ar: ar_s6j_product_areas },
   's6l-billing-snapshot': { en: en_s6l_billing_snapshot, ar: ar_s6l_billing_snapshot },
   's6m-inbox': { en: en_s6m_inbox, ar: ar_s6m_inbox },
+  'share-recipient-pages-S52': {
+    en: en_share_recipient_pages_S52,
+    ar: ar_share_recipient_pages_S52,
+  },
+  'sync-queue': { en: en_sync_queue, ar: ar_sync_queue },
   't1-study-sync': { en: en_t1_study_sync, ar: ar_t1_study_sync },
   't2-plan-sharing': { en: en_t2_plan_sharing, ar: ar_t2_plan_sharing },
   't4-reachability': { en: en_t4_reachability, ar: ar_t4_reachability },
   't5-platform-edges': { en: en_t5_platform_edges, ar: ar_t5_platform_edges },
   't7-ambient-resurface': { en: en_t7_ambient_resurface, ar: ar_t7_ambient_resurface },
+  'tasks-panels': { en: en_tasks_panels, ar: ar_tasks_panels },
+  'tasks-plan-tomorrow': { en: en_tasks_plan_tomorrow, ar: ar_tasks_plan_tomorrow },
   'tch-teaching': { en: en_tch_teaching, ar: ar_tch_teaching },
   'transport-panel': { en: en_transport_panel, ar: ar_transport_panel },
   'tutor-page': { en: en_tutor_page, ar: ar_tutor_page },
   'u1-duration-units': { en: en_u1_duration_units, ar: ar_u1_duration_units },
   'ui-exercises': { en: en_ui_exercises, ar: ar_ui_exercises },
+  'ui-kit-telemetry': { en: en_ui_kit_telemetry, ar: ar_ui_kit_telemetry },
+  'vault-archive-S27': { en: en_vault_archive_S27, ar: ar_vault_archive_S27 },
   'vault-items': { en: en_vault_items, ar: ar_vault_items },
   'vlt-epoch': { en: en_vlt_epoch, ar: ar_vlt_epoch },
   'w2-diagnostics-space': { en: en_w2_diagnostics_space, ar: ar_w2_diagnostics_space },

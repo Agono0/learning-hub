@@ -61,3 +61,17 @@ describe('the @/ui barrel carries no lane-catalog side effects', () => {
     expect(barrelModules()).toContain('Toggle')
   })
 })
+
+
+describe('load-failure consumers use the lane-owning component path', () => {
+  it.each([
+    'app/graph/page.tsx',
+    'app/settings/page.tsx',
+    'src/components/WorkloadBalancerModal.tsx',
+  ])('%s does not request LoadFailure from the UI barrel', (file) => {
+    const source = readFileSync(join(UI, '../..', file), 'utf8')
+    expect(source).toMatch(/import\s*\{\s*LoadFailure\s*\}\s*from\s*['"]@\/ui\/LoadFailure['"]/)
+    const imports = [...source.matchAll(/import\s*\{([^}]+)\}\s*from\s*['"]@\/ui['"]/g)]
+    expect(imports.some((match) => /\bLoadFailure\b/.test(match[1]!))).toBe(false)
+  })
+})

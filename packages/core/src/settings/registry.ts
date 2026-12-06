@@ -95,6 +95,11 @@ export interface SettingDef {
   audienceNote?: string
   /** Allowed values for type 'enum'. */
   options?: readonly string[]
+  /**
+   * Catalog key per enum option, so the row shows the words for a value instead of the raw
+   * stored value. An option with no key is shown as its raw value (never a missing string).
+   */
+  optionLabelKeys?: Readonly<Record<string, string>>
   /** Min/max for type 'number'. */
   min?: number
   max?: number

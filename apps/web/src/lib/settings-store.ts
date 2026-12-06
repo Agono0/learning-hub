@@ -163,8 +163,18 @@ export function readStoredSetting<T extends SettingValue = SettingValue>(id: str
  * (`visitOnly`) and the change is broadcast like a stored one, so the
  * notice's "applies to this visit only and will not survive a reload" is
  * what actually happens rather than what the screen says.
+ *
+ * `announce: false` says the caller is about to report this change itself. A control that writes
+ * several settings in one action - a group reset, a profile apply - then prints one sentence with
+ * the count, and the shell must not also announce each row in its own words: the reader heard the
+ * same action twice in two wordings. The change event still fires, so the shell keeps its snapshot,
+ * the undo over the burst and the storage-failure path.
  */
-export function writeStoredSetting(id: string, value: SettingValue): boolean {
+export function writeStoredSetting(
+  id: string,
+  value: SettingValue,
+  options: { announce?: boolean } = {},
+): boolean {
   const def = SETTINGS_REGISTRY.get(id)
   if (!def) throw new Error(`unknown setting id: ${id}`)
   if (loadSetting(def, value).fellBack) return false
@@ -176,11 +186,19 @@ export function writeStoredSetting(id: string, value: SettingValue): boolean {
     // it shows it instead of snapping back and the rest of the app reads the same value.
     visitOnly.set(id, value)
     readSoFar.set(id, value)
-    window.dispatchEvent(new CustomEvent(SETTINGS_CHANGED_EVENT, { detail: { id } }))
+    window.dispatchEvent(
+      new CustomEvent(SETTINGS_CHANGED_EVENT, {
+        detail: { id, announce: options.announce !== false },
+      }),
+    )
     return false
   }
   visitOnly.delete(id)
-  window.dispatchEvent(new CustomEvent(SETTINGS_CHANGED_EVENT, { detail: { id } }))
+  window.dispatchEvent(
+    new CustomEvent(SETTINGS_CHANGED_EVENT, {
+      detail: { id, announce: options.announce !== false },
+    }),
+  )
   return true
 }
 

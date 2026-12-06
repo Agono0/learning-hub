@@ -1,8 +1,9 @@
 # 13.242 Reading break reminder (detailed entries)
 
-Header: repo checked at commit 2b62fde. Template: `../00-entry-template.md`. Entry ids: NHT-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: NHT-001, NHT-002, NHT-003, NHT-004, NHT-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the NHT block: an optional gentle reminder to rest after long reading. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### NHT-001 Reminder on or off
 

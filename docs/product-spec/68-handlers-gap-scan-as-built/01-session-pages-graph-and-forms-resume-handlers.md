@@ -103,9 +103,9 @@ Coverage check: the nine handlers below had no mention by path or route in the s
 ### SPR-804 Resume a form draft and serve a stored upload
 
 - **Parent / sub-features:** none in this folder. Related: folder 14 entries 21 (save and resume) and 43 (file upload field), folder 54 (public form handlers), folder 63 entry 01 (owner form handlers, including the draft save route).
-- **What it does:** `GET /api/forms/draft/:token` returns the saved answers of a draft so a respondent can continue. `GET /api/forms/uploads/:hash` returns the bytes of an uploaded file.
+- **What it does:** `POST /api/forms/draft` returns the saved answers of a draft, with the token in the request body, so a respondent can continue. `GET /api/forms/uploads/:hash` returns the bytes of an uploaded file.
 - **Rules and edge cases:**
-  1. The draft token is the last path segment, URL-decoded. The table keeps only a hash of it, found with `hashSecret(token)`.
+  1. The draft token travels in the request body (`{ token }`, 16 to 300 trimmed) and is never read from the URL: a bearer token in a path segment reaches access logs, proxy and CDN logs and referrer headers. The retired path-segment route (`forms/draft/[token]`) no longer exists, so a token in a path reads nothing. The table keeps only a hash of it, found with `hashSecret(token)`.
   2. A draft past its `expiresAt` answers the same 404 `Not found` as an unknown token. The comparison is a string comparison of ISO timestamps, `row.expiresAt < now`. A draft is not deleted by this read.
   3. A found draft answers `{ formId, answers, expiresAt }`. The route does not check that the form is still published or not deleted. AS-BUILT, `[unverified]` by run.
   4. Saving a draft (`POST` under `forms/:id/draft`) extends `expiresAt` by the retention days, and the submit path deletes the draft (repo comment, rule 6). Both are outside this entry.
@@ -115,9 +115,9 @@ Coverage check: the nine handlers below had no mention by path or route in the s
   8. Blobs are stored as base64 text in `form_upload_blobs` and decoded to bytes on every read. `[unverified]` by run for large files.
   9. Orphan cleanup (`purgeOrphanUploads`) removes unclaimed upload rows older than a grace period and then unreferenced blobs. It is outside this route and the caller was not searched.
 - **Data:** reads `form_drafts` (`tokenHash`, `formId`, `answers` JSON, `expiresAt`, index `form_drafts_token_idx`) and `form_upload_blobs` (`hash`, `mime`, `bytes`, `dataBase64`). No writes. No migration.
-- **API and events:** two `GET` routes. Shims for both exist at `apps/web/app/api/forms/draft/[token]/route.ts` and `apps/web/app/api/forms/uploads/[hash]/route.ts` (read). No events.
+- **API and events:** one `POST` route for the draft and one `GET` route for uploads. Shims for both exist at `apps/web/app/api/forms/draft/route.ts` and `apps/web/app/api/forms/uploads/[hash]/route.ts` (read). No events.
 - **UI:** none read. Which public form component calls the draft route was not searched.
-- **Repo placement:** `apps/web/src/server/handlers/forms/draft/[token]/route.ts`, `forms/uploads/[hash]/route.ts`, `forms/guard.ts` (`tokenParam`, `notFound`, `segmentAfter`), `packages/db/src/repos/forms.ts` (`getFormDraft`, `getUploadBlob`).
+- **Repo placement:** `apps/web/src/server/handlers/forms/draft/route.ts`, `forms/uploads/[hash]/route.ts`, `forms/guard.ts` (`notFound`, `segmentAfter`), `packages/db/src/repos/forms.ts` (`getFormDraft`, `getUploadBlob`).
 - **Dependencies:** the rules in folder 14 entries 21 and 43; folder 63 entry 01.
 - **Acceptance:**
   - [ ] A valid token returns the saved answers and `expiresAt`.
@@ -127,5 +127,5 @@ Coverage check: the nine handlers below had no mention by path or route in the s
   - [ ] The response mime equals the stored mime, whatever the request sent.
 - **Test plan:** handler tests for each status and header above. Existing test file by name only, contents not read: `apps/web/tests/forms-api.test.ts`.
 - **Sources:** both handlers, `guard.ts` lines 1 to 55, `forms.ts` lines 515 to 545 and 915 to 950, `schema.ts` lines 3882 to 3895 and 4023 to 4029 (read, verified).
-- **Baseline:** [x] `apps/web/src/server/handlers/forms/draft/[token]/route.ts`.
+- **Baseline:** [x] `apps/web/src/server/handlers/forms/draft/route.ts`.
 - **Arabic and RTL:** no direction-specific behavior. Answers are returned as stored JSON.

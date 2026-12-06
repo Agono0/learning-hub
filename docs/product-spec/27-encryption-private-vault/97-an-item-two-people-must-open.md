@@ -1,5 +1,7 @@
 # 27.97 An item two people must open
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 10 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 One item is sensitive enough that one person alone should not open it. These entries say how a two person unlock works.
 
 ### ENC-960 An item key is split between two holders
@@ -29,7 +31,7 @@ One item is sensitive enough that one person alone should not open it. These ent
   - [ ] The lost part limit is stated.
 - **Test plan:** a split test, a one part test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing: no secret sharing exists anywhere. `private-vault/key-ring.ts:37` wraps the whole data key for one owner, so there is no split to make.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/dual-control.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing: no secret sharing exists anywhere. `private-vault/key-ring.ts:37` wraps the whole data key for one owner, so there is no split to make.
 - **Arabic and RTL:** The holder list is Arabic.
 
 ### ENC-961 How the two parts meet
@@ -59,7 +61,7 @@ One item is sensitive enough that one person alone should not open it. These ent
   - [ ] The two accounts limit is stated.
 - **Test plan:** a session test, a code test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; no combining step exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/dual-control.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; no combining step exists.
 - **Arabic and RTL:** The session screen is Arabic.
 
 ### ENC-962 A holder who is unavailable
@@ -89,7 +91,7 @@ One item is sensitive enough that one person alone should not open it. These ent
   - [ ] The loss limit is stated.
 - **Test plan:** an absent action test, a replacement test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; `packages/core/src/access/effective-role.ts` resolves a role and holds no holder state.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/dual-control.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; `packages/core/src/access/effective-role.ts` resolves a role and holds no holder state.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-963 A dual control item that a holder leaves
@@ -119,7 +121,7 @@ One item is sensitive enough that one person alone should not open it. These ent
   - [ ] The departure limit is stated.
 - **Test plan:** a removal test, a line test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; there is no holder record to remove.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/dual-control.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; there is no holder record to remove.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-964 A dual control item that is copied
@@ -149,7 +151,7 @@ One item is sensitive enough that one person alone should not open it. These ent
   - [ ] The trusted holders limit is stated.
 - **Test plan:** a refusal test, a reveal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; `private-vault/clipboard.ts:37` copies a revealed value and knows nothing of holders.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/dual-control.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; `private-vault/clipboard.ts:37` copies a revealed value and knows nothing of holders.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-965 A dual control item in a folder
@@ -179,7 +181,7 @@ One item is sensitive enough that one person alone should not open it. These ent
   - [ ] The narrower limit is stated.
 - **Test plan:** a folder test, a holder test, a move test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; `packages/core/src/vault/paths.ts` holds folder paths and no grant.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/dual-control.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; `packages/core/src/vault/paths.ts` holds folder paths and no grant.
 - **Arabic and RTL:** The audiences are Arabic.
 
 ### ENC-966 A dual control item whose holders are both offline
@@ -209,7 +211,7 @@ One item is sensitive enough that one person alone should not open it. These ent
   - [ ] The present limit is stated.
 - **Test plan:** a creation test, a late join test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; `vault/sync.ts:34` batches writes and has no holder handshake.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/dual-control.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; `vault/sync.ts:34` batches writes and has no holder handshake.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-967 A dual control item that is deleted
@@ -239,7 +241,7 @@ One item is sensitive enough that one person alone should not open it. These ent
   - [ ] The two person limit is stated.
 - **Test plan:** a delete test, a refusal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; no item delete exists, and `shred.ts:13` is vault level.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/dual-control.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; no item delete exists, and `shred.ts:13` is vault level.
 - **Arabic and RTL:** The confirmation is Arabic.
 
 ### ENC-968 A dual control item in an archived workspace
@@ -269,7 +271,7 @@ One item is sensitive enough that one person alone should not open it. These ent
   - [ ] The reading limit is stated.
 - **Test plan:** an archive test, a replacement test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; no archived state reaches an item.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/dual-control.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; no archived state reaches an item.
 - **Arabic and RTL:** The state is Arabic.
 
 ### ENC-969 What a two person open cannot promise
@@ -299,5 +301,5 @@ One item is sensitive enough that one person alone should not open it. These ent
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no limits copy for a two person open.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/dual-control.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no limits copy for a two person open.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

@@ -17,7 +17,8 @@ import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, ArchiveRestore, Copy, FolderKanban, Plus } from 'lucide-react'
-import { type TaskItem, workContextTotals, dayKeyInZone } from '@learning-hub/core'
+import { dayKeyInZone } from '@learning-hub/core'
+import { type TaskItem, workContextTotals } from '@learning-hub/core/tasks'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
@@ -154,7 +155,9 @@ export default function ProjectsPage() {
             {project.title}
           </Link>
           {project.backlogFlag && <Badge tone="warning">backlog</Badge>}
-          {todayMs > 0 && <Badge tone="neutral">{Math.round(todayMs / 60_000)}m today</Badge>}
+          {tasksQ.error === null && todayMs > 0 && (
+            <Badge tone="neutral">{Math.round(todayMs / 60_000)}m today</Badge>
+          )}
         </div>
         {project.notes !== null && project.notes.trim() !== '' && (
           <p className="mt-1 line-clamp-2 text-xs text-tertiary">{project.notes}</p>
@@ -211,7 +214,17 @@ export default function ProjectsPage() {
           <LocalizedLoadFailure
             error={projectsQ.error}
             what={t('s4.failure.what.projects')}
+            remedy={t('s4.failure.remedy.projects')}
             onRetry={() => void projectsQ.refetch()}
+          />
+        </div>
+      )}
+      {tasksQ.error !== null && (
+        <div className="mb-4">
+          <LocalizedLoadFailure
+            error={tasksQ.error}
+            what={t('s4.failure.what.tasks')}
+            onRetry={() => void tasksQ.refetch()}
           />
         </div>
       )}

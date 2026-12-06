@@ -10,6 +10,8 @@ export const en: Record<string, string> = {
   'access.overview.subtitle':
     'Every workspace you are in, the role you hold there, and the items you can read. Counts come from your access, not from what you have opened.',
   'access.overview.error.load': 'Could not load your access. Try again.',
+  'access.overview.loading': 'Loading this workspace…',
+  'access.overview.retry': 'Try again',
   'access.overview.rows.label': 'Your workspaces',
   'access.overview.row.items': '{count} items you can read',
   'access.overview.row.items.hidden': 'Your access here is paused, so the count is hidden',

@@ -27,12 +27,12 @@ const body = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   return Response.json({ schedule: getBackupSchedule(workspaceId) })
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'settings.workspace')
   const input = await readJson(req, body)
   if (input.keep !== undefined) {
     const keep = validateKeep(input.keep)

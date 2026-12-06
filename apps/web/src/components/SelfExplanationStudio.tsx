@@ -521,6 +521,14 @@ export function SelfExplanationStudio({
                     const isSelected = selectedInversionId === opt.id
                     return (
                       <div
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            e.currentTarget.click()
+                          }
+                        }}
                         key={opt.id}
                         onClick={() => {
                           hapticLight()
@@ -619,6 +627,14 @@ export function SelfExplanationStudio({
                 const isSelected = idx === sessionState.currentStepIndex
                 return (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={st.stepId}
                     onClick={() => {
                       hapticLight()

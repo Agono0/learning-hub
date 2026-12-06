@@ -250,7 +250,9 @@ export function createPlanShare(
     }
   }
   const actorIsGroupMember =
-    groupId === null ? undefined : (input.actorIsGroupMember ?? isGroupMemberOf(groupId, sharerHandle, { db }))
+    groupId === null
+      ? undefined
+      : (input.actorIsGroupMember ?? isGroupMemberOf(groupId, sharerHandle, { db }))
   const result = createShare(existing.map(toShare), {
     id: newShareId(),
     planId: String(input.planId),
@@ -653,7 +655,7 @@ export function readSharedPlan(
     isGroupMember: (groupId) => isGroupMemberOf(Number(groupId), input.signedInHandle, { db }),
   })
   if (!lookup.found) return { found: false }
-  // The stored snapshot is the share. Only a share created before migration 725 has none, and it is
+  // The stored snapshot is the share. Only a share created before migration 730 has none, and it is
   // frozen on this first read: one write, then the same row every time, so a legacy link stops
   // tracking live edits from the moment someone opens it rather than never stopping.
   let snapshot = (row.snapshot ?? null) as PlanSnapshot | null
@@ -690,24 +692,25 @@ export function ownerHandle(opts: { db?: LearningHubDB } = {}): string {
   return owner
 }
 
-/** The mode a share is live in, for the owner's own screen. */
 /**
- * PLN-236 rule 2: when someone deletes their account, every share they own is withdrawn and every
- * link returns not-found from that moment.
+ * PLN-236 rule 2: what a deleted account must lose from the sharing model.
  *
- * The deletion registry (`packages/db/src/deletion-inventory.ts`) can see `plan_shares`, because it
- * has `owner_id`, and it deletes those rows. It cannot see `plan_share_invites`: that table names a
- * share and a handle, never a person, so `registryGaps` has nothing to match and no line can count
- * it. Two consequences, and this function is both:
+ * The deletion registry (`packages/db/src/deletion-inventory.ts`, on the deletion-run branch) can see
+ * `plan_shares`, because it has `owner_id`, and it deletes those rows. It cannot see
+ * `plan_share_invites`: that table names a share and a handle, never a person, so `registryGaps` has
+ * nothing to match and no line can count it. Two consequences, and this function is both:
  *
- * 1. The shares are withdrawn with the reason `owner_deleted` before the run removes the rows, so a
- *    link is already answering not-found and the tombstone (the kept token hash) stays until the
- *    row goes.
- * 2. The invites this account accepted on someone else's share are voided, which the registry
- *    cannot do. Without this, the account is deleted and its handle still opens a friend's plan,
- *    because the only thing that resolved it was a row on the friend's share.
+ * 1. The shares the account owns are withdrawn with the reason `owner_deleted` before the run
+ *    removes the rows, so a link is already answering not-found and the tombstone (the kept token
+ *    hash) stays until the row goes.
+ * 2. The invites the account accepted on someone else's share are voided, which the registry cannot
+ *    do. Without this, the account is deleted and the handle it accepted with still opens a friend's
+ *    plan, because the only thing that resolved it was a row on the friend's share.
  *
  * Idempotent: a second call finds nothing active and reports zero, so a retried run is harmless.
+ *
+ * NO CALL SITE YET. The caller is the account-deletion run, which is not on main; this ships as a
+ * tested function waiting for it rather than as a hook wired to nothing.
  */
 export function revokePlanAccessForDeletedAccount(
   input: { actorId: string; handle?: string | null; now?: number },
@@ -715,7 +718,7 @@ export function revokePlanAccessForDeletedAccount(
 ): { sharesWithdrawn: number; invitesVoided: number } {
   const db = opts.db ?? getDb()
   const now = input.now ?? Date.now()
-  const live = ['pending', 'accepted']
+  const live = ['pending', 'accepted'] as const
   let invitesVoided = 0
 
   const owned = db
@@ -762,6 +765,8 @@ export function revokePlanAccessForDeletedAccount(
 
   return { sharesWithdrawn: owned.length, invitesVoided }
 }
+
+/** The mode a share is live in, for the owner's own screen. */
 
 export function shareMode(share: PlanShare): PlanShareMode {
   return share.scope.mode

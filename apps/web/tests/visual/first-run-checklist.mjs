@@ -119,6 +119,7 @@ async function compileCss(markupByLocale) {
   const css = readFileSync(entry, 'utf8').replace("@import 'katex/dist/katex.min.css';", '')
   const loader = async (id, base) => {
     const cands = [
+      resolve(base, id),
       resolve(dirname(base), id),
       join(WEB, 'node_modules', id),
       join(ROOT, 'node_modules', id),

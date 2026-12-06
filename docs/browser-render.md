@@ -49,3 +49,25 @@ Two examples ship with it: `apps/web/tests/browser/table-block-direction.mjs` (a
 - **Not translated.** Entries pass `t = (key) => key`, so the toolbar in a screenshot reads `editor.block.table.deleteCol`. That is the harness having no translator, not a missing catalog entry. Do not file a bug about untranslated buttons.
 - **Not the whole app.** It renders one component, not a route. Booting the app itself is a different job: `next dev` compiling `/tasks` is killed on a 2 GB box (the log stops at "Compiling /tasks ..." with no error and the process is gone), so a full page render needs a production build and enough memory.
 - **Not a CI gate.** Nothing runs this automatically.
+
+## Running a route sweep on a box that can serve one
+
+The database a served run needs is built once:
+
+```bash
+npm run db:push   # Schema ready at data/learning-hub.db (723 tables, migration v732)
+npm run db:seed   # quotes 127, achievements 28, distraction_apps 6, mnemonic_tables 20
+```
+
+Then, on a box that compiles a route in under a minute:
+
+```bash
+node tests/ui/setup/with-test-server.mjs          # serves http://localhost:3100
+node scripts/ux-shots.mjs http://localhost:3100  # 360 and 1280, dark and light
+```
+
+`ux-shots.mjs` takes the base URL as its first argument and defaults to `http://localhost:3000`, so the port the test server uses has to be named.
+
+**Measured limit, 2026-12-06, on a 1993 MB / 1 CPU box.** The server answers `Ready in 437ms`, then prints `Compiling instrumentation Node.js ...` and `Compiling / ...` and does not answer a request for `/` within 97 s (`node fetch`) or 100 s (`curl`). A route sweep cannot run there inside a command window, which is the same wall the section above describes from the other direction. A production build is further away than the dev compile that already dies.
+
+**Route queue for a sweep of the 2026-12-06 landings**, newest first, from the last 40 merges: `/weakness`, `/graph`, `/reading`, `/settings`, `/`, `/tasks/finish-day`, `/backup`, `/share/plan`, `/review`, `/tasks`, `/tasks/projects`, `/tasks/projects/detail`, `/tasks/tags`, `/tasks/tags/detail`, `/courses/catalogue`, `/focus`, `/courses/preview`, `/courses/authoring/outlines`.

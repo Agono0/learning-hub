@@ -12,7 +12,7 @@
 
 import { type InstalledPackRecord } from '@learning-hub/core/audio/packs'
 import { type PackImportReport } from '@learning-hub/core/audio/pack-import'
-import { importPackFromArchive, importPackFromFiles } from '@learning-hub/core'
+import { importPackFromArchive, importPackFromFiles } from '@learning-hub/core/audio'
 
 export type PackImportEvent = 'soundpack.imported'
 

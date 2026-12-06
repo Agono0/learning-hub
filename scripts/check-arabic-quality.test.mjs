@@ -198,3 +198,64 @@ test('digits, a count and Arabic copy are not reported as another script', () =>
   )
   assert.deepEqual(scanValue('k', 'Save the deck', 'احفظ المجموعة'), [])
 })
+
+test('an ICU style argument is formatting, not a number written into prose', () => {
+  // {x, number, N}: the third element is fixed-fraction-digits. Rewriting it changes formatting.
+  assert.deepEqual(quantityDigits('{seconds, number, 1}s per card'), [])
+  assert.deepEqual(quantityDigits('{n, number, 0}%'), [])
+  assert.deepEqual(quantityDigits('PDI Contribution: +{n, number, 2}'), [])
+  assert.deepEqual(quantityDigits('{n, number, 1} per min'), [])
+})
+
+test('a digit inside a nested plural or select branch is still prose', () => {
+  // The branch body is its own brace argument, so the style skip must not reach inside it: a
+  // number written there is exactly the defect the rule exists for.
+  // Arabic either side of the digit, so the Latin-product-name exemption cannot be what answers:
+  // the only reason this is quiet is the ICU style skip, and it must not reach inside the branch.
+  assert.notDeepEqual(quantityDigits('{count, plural, one {تبقى 1 يومًا} other {تبقى # أيام}}'), [])
+  assert.notDeepEqual(quantityDigits('{n, select, a {عناصر 2} other {عناصر 3}}'), [])
+  assert.notDeepEqual(quantityDigits('تبقى {count, plural, one {يوم 1} other {أيام}}'), [])
+})
+
+test('the file-name exemption covers machine syntax only', () => {
+  assert.deepEqual(scanValue('k', 'vault-archive-{date}.json', 'vault-archive-{date}.json'), [])
+  assert.deepEqual(scanValue('k', 'report-{n}.pdf', 'report-{n}.pdf'), [])
+  // A placeholder with English prose around it is not a file name and is still reported.
+  assert.equal(scanValue('k', 'Download {count} files', 'Download {count} files')[0].rule, 'untranslated')
+  // Latin prose that merely ends in a word is not a file name either.
+  assert.equal(scanValue('k', 'Export vault', 'Export vault')[0].rule, 'untranslated')
+})
+
+test('the style skip reads the containing argument, not any earlier brace', () => {
+  // The old two-comma span looked back to an argument that had already closed and forward to a
+  // later one, so a digit in prose between two arguments was skipped. It is prose, not a style.
+  assert.notDeepEqual(quantityDigits('{a, b, c} نص 1 {d, e, f}'), [])
+  assert.notDeepEqual(quantityDigits('{x, number, 0} ثم 2 صفحة {y}'), [])
+  // A digit before and after a real style argument is still prose.
+  assert.notDeepEqual(quantityDigits('1 {count, number, 0}'), [])
+  assert.notDeepEqual(quantityDigits('{count, number, 0} و 3 عناصر'), [])
+})
+
+test('a plural or select branch is prose even when the branch itself has commas', () => {
+  assert.notDeepEqual(quantityDigits('{n, plural, one {أ, ب, 1} other {#}}'), [])
+  assert.notDeepEqual(quantityDigits('{n, select, a {س, ص, 2} other {س}}'), [])
+})
+
+test('an English key with no Arabic entry at all is reported', () => {
+  const found = scanValue('k', 'Save the deck', undefined)
+  assert.equal(found[0]?.rule, 'untranslated')
+  assert.match(found[0].why, /no Arabic entry/)
+})
+
+test('collectFindings walks the union, so an en-only key is a finding', async () => {
+  const lanes = [
+    {
+      file: 'lanes/x.ts',
+      en: { 'a.save': 'Save the deck', 'b.keep': 'Keep it' },
+      ar: { 'b.keep': 'احفظه' },
+    },
+  ]
+  const current = await collectFindings(lanes)
+  assert.equal(current['lanes/x.ts:a.save'], 'no Arabic entry for this key')
+  assert.equal(current['lanes/x.ts:b.keep'], undefined)
+})

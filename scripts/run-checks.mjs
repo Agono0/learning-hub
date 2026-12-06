@@ -46,10 +46,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 /** Steps of `check:members`, in the order the old chain ran them, then the newly wired ones. */
 export const MEMBERS = [
+  'check:gate-map',
+  'check:gate-map:test',
   'check:parses',
   'check:dupe-keys',
   'check:dupbind',
   'check:stray-python',
+  'check:backfill-verification',
   'check:handler-reachability',
   'check:route-wiring',
   'check:duplicate-exports',
@@ -74,6 +77,12 @@ export const MEMBERS = [
   // lang="en", and nine translator shapes it must not report as defects.
   'check:a11y-labels:test',
   'check:surface-lanes',
+  // check-surface-lanes checks each surface's manifest; this checks what the surface actually
+  // registers, the half that was unguarded. The script shipped without an npm script, so nothing
+  // ran it: seven findings sat in the tree, six of them one harness entry filling the English
+  // catalog with Arabic lane maps.
+  'check:lane-registrations',
+  'check:lane-registrations:test',
   'check:route-baseline',
   'check:honest-refusal',
   'check:anonymous-refusal',
@@ -105,6 +114,8 @@ export const MEMBERS = [
   'check:sweep-baseline',
   'check:supply-chain',
   'check:direction',
+  'check:upsert-scope',
+  'check:upsert-scope:test',
   'check:migration-order',
   // Migrations are numbered by hand on separate branches, so two open PRs can claim the same number
   // and no single PR's CI can see it (#3796). The script reads every open PR from the API, so it
@@ -124,6 +135,7 @@ export const MEMBERS = [
   'test:shot-manifest',
   'check:copy-literals',
   'check:source-literals',
+  'check:ui-strings',
   'check:deps',
   'check:hub-registry',
   'check:motion',
@@ -160,6 +172,12 @@ export const MEMBERS = [
   // ran: a check with no test in the runner can stop checking, and this one's file was written
   // without a script or a step pointing at it.
   'check:translators:test',
+  // A component whose only appearance in the suite is a stub that cannot render it is a component
+  // nothing exercises, which is how FormFieldsEditor and FormSettingsPanel stayed dead on mount
+  // (#3826). The gate reports the component, not the stub, because isolating a page from a heavy
+  // child is legitimate and the suite does it fifty times; the baseline carries a reason per entry.
+  'check:component-mocks',
+  'check:component-mocks:test',
   'check:unused',
   'check:wiring',
   'check:client-graph:test',
@@ -177,7 +195,9 @@ export const GROUPS = { members: MEMBERS, build: BUILD }
  */
 export const NOT_IN_RUNNER = {
   'check:identity':
-    'checks the identity a clone would commit as, which is meaningless on a CI runner whose identity is a bot; the hooks run it locally as a fast path and pr-checks.yml runs it in range mode over a pull request\'s own commits, which is the coverage',
+    "checks the identity a clone would commit as, which is meaningless on a CI runner whose identity is a bot; the hooks run it locally as a fast path and pr-checks.yml runs it in range mode over a pull request's own commits, which is the coverage",
+  'write:ui-strings':
+    "writes the hardcoded-copy baseline and refuses to run on anything but main; a writer, never a check",
   check:
     'local alias: typecheck, lint, check:members, test:dom, test. Every check in it is a runner step or a separate CI job',
   'check:ci': 'alias: check:members then test:dom',
@@ -392,9 +412,9 @@ async function main() {
   const required = requiredTools(runner)
   const missing = missingTools(required, (tool) => hasTool(root, tool))
   if (missing.length) {
-    const why = required.filter((x) => missing.includes(x.name ?? x.bin)).map(
-      (x) => `${x.name ?? x.bin} (${x.why})`,
-    )
+    const why = required
+      .filter((x) => missing.includes(x.name ?? x.bin))
+      .map((x) => `${x.name ?? x.bin} (${x.why})`)
     console.log(`PREFLIGHT: tools missing: ${missing.join(', ')}\n  ${why.join('\n  ')}`)
   } else
     console.log(
