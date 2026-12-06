@@ -10,7 +10,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { Bell } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { isPushSubscribed, isPushSupported, subscribeToPush } from '@/platform/pwa'
-import { PermissionGate } from '@/ui'
+import { PermissionGate } from '@/ui/PermissionGate'
 import { useStoredSetting } from '@/lib/settings-store'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -83,7 +83,9 @@ export function PushSettingsPanel() {
         <PermissionGate permission="notifications" reason={t('push.reason')} />
       )}
       {enable.isError && (
-        <p className="text-xs text-danger-text">{(enable.error as Error).message}</p>
+        <p role="alert" className="text-xs text-danger-text">
+          {(enable.error as Error).message}
+        </p>
       )}
     </section>
   )

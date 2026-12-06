@@ -394,3 +394,94 @@ test('release plan: export-only does not depend on what changed', () => {
     assert.equal(release(files, { exportOnly: true }).export, 'true')
   }
 })
+
+// The five small workspaces finish in 31 seconds between them (run 47539887661: cli 7s, extension
+// 2s, mcp 11s, server 5s, worker 6s) and each still held a runner for its whole job. One leg runs
+// the five in turn and gives four runners back to the pool. Every member still reports its own
+// result: the leg fails at the end naming every member that failed.
+const SMALL = [
+  {
+    name: '@learning-hub/cli',
+    dir: 'apps/cli',
+    deps: [],
+    hasTest: true,
+    hasTypecheck: true,
+    vitest: true,
+  },
+  {
+    name: '@learning-hub/extension',
+    dir: 'apps/extension',
+    deps: [],
+    hasTest: true,
+    hasTypecheck: true,
+    vitest: true,
+  },
+  {
+    name: '@learning-hub/mcp',
+    dir: 'apps/mcp',
+    deps: [],
+    hasTest: true,
+    hasTypecheck: true,
+    vitest: true,
+  },
+  {
+    name: '@learning-hub/server',
+    dir: 'apps/server',
+    deps: [],
+    hasTest: true,
+    hasTypecheck: true,
+    vitest: true,
+  },
+  {
+    name: '@learning-hub/worker',
+    dir: 'apps/worker',
+    deps: [],
+    hasTest: true,
+    hasTypecheck: true,
+    vitest: true,
+  },
+]
+
+test('the small workspaces share one leg, and every member is still reported', () => {
+  const r = plan([], { workspaces: SMALL, exists: () => true, full: true })
+  const legs = JSON.parse(r.unit_legs)
+  assert.equal(legs.length, 1, 'five small workspaces, one leg')
+  const leg = legs[0]
+  assert.deepEqual(
+    leg.members,
+    SMALL.map((w) => w.name),
+    'every member is in the leg',
+  )
+  assert.equal(leg.mode, 'all')
+  assert.equal(leg.wall_seconds, 300, 'twice the measured 31s, at the five-minute floor')
+  // A workspace in two legs is work paid for twice.
+  for (const member of leg.members) {
+    assert.equal(
+      legs.filter((l) => l.workspace === member).length,
+      0,
+      `${member} has a leg of its own as well as the group`,
+    )
+  }
+})
+
+test('a change to one member keeps that member its own leg, not a group of one', () => {
+  const r = plan(['apps/mcp/src/tool.ts'], { workspaces: SMALL, exists: () => true })
+  const legs = JSON.parse(r.unit_legs)
+  assert.deepEqual(
+    legs.map((l) => l.workspace),
+    ['@learning-hub/mcp'],
+  )
+  assert.equal(legs[0].members, undefined)
+})
+
+test('grouping keeps a big workspace out of the small leg', () => {
+  // web is the workspace that needed sharding; it must never be folded in with the seconds-long ones.
+  const legs = JSON.parse(run([], { full: true }).unit_legs)
+  const grouped = legs.find((l) => l.members)
+  assert.equal(grouped, undefined, 'no group in the fixture: only extension has tests there')
+  const web = legs.filter((l) => l.workspace === '@learning-hub/web')
+  assert.ok(web.length > 1, 'web is still sharded')
+  assert.ok(
+    web.every((l) => l.shard),
+    'each web leg carries its shard',
+  )})

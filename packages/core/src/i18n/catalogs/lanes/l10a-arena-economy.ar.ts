@@ -135,7 +135,7 @@ export const ar: Record<string, string> = {
   'arena.settlement.streakOne':
     'سلسلة: {days} يوم. كل بطاقة جُدولت بالمحرك نفسه الذي يستخدمه طابور المراجعة.',
   'arena.settlement.streakMany':
-    'سلسلة: {days} يومًا. كل بطاقة جُدولت بالمحرك نفسه الذي يستخدمه طابور المراجعة.',
+    'سلسلة: {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}. كل بطاقة جُدولت بالمحرك نفسه الذي يستخدمه طابور المراجعة.',
   'arena.settlement.emptyTitle': 'لم تكتمل التسوية',
   'arena.settlement.emptyBody':
     'انتهت الجولة محليًا لكن الدرجات لم تُسجّل. ابدأ جولة جديدة لمراجعة تلك البطاقات — ما زالت مستحقة.',

@@ -98,7 +98,7 @@ export function Tabs<K extends string>({ items, value, onChange, label, idPrefix
         role="tablist"
         aria-label={label}
         style={fade ? { maskImage: fade, WebkitMaskImage: fade } : undefined}
-        className="scroll-x relative flex max-w-full gap-1"
+        className="scroll-x relative flex max-w-full scroll-px-6 gap-1"
       >
         {items.map((item, i) => {
           const active = item.key === value && !item.disabled

@@ -14,3 +14,13 @@ describe('exam setup pace hint', () => {
     expect(paceHint(10, NaN)).toBe('')
   })
 })
+
+describe('paceHintParts', () => {
+  it('gives the same pace as the English line, as data', async () => {
+    const { paceHintParts } = await import('../src/lib/exam-pace')
+    expect(paceHintParts(10, 15)).toEqual({ perQuestionSeconds: 90, note: null })
+    expect(paceHintParts(30, 5)).toEqual({ perQuestionSeconds: 10, note: 'tight' })
+    expect(paceHintParts(5, 45)).toEqual({ perQuestionSeconds: 540, note: 'loose' })
+    expect(paceHintParts(0, 15)).toBeNull()
+  })
+})

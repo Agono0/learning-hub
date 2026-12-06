@@ -70,7 +70,7 @@ describe('catalog ↔ UI wiring contract', () => {
     const { STATUS_PRESENTATION } = await import('../src/components/PermissionCenter')
     for (const status of ['granted', 'denied', 'undetermined', 'manual', 'unsupported'] as const) {
       const p = STATUS_PRESENTATION[status]
-      expect(p.label.length).toBeGreaterThan(0)
+      expect(p.labelKey).toMatch(/^permission\.status\./)
       expect(p.tone).toBeDefined()
       // Color is never the only signal: every status carries an icon + text.
       expect(p.icon).toBeDefined()

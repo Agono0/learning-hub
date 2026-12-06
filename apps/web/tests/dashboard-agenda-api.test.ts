@@ -42,13 +42,16 @@ it('reads "journaled today" on the local day the journal page writes (JRA-202)',
   const dashboard = await import('@/server/handlers/dashboard/route')
   const db = await import('@learning-hub/db')
   const { dayKey } = await import('@learning-hub/core')
-  // A far-west offset whose local day is a different calendar day from UTC for most of the
+  // A far-west offset whose local day is a different calendar day from UTC for half of the
   // clock. The row is written for exactly that local day, so the assertion holds at any hour.
-  const tzOffset = 840
+  // 720 is UTC-12, the widest real zone in this direction; the query window is -840..720 in
+  // `getTimezoneOffset` minutes, so 840 here would be a UTC-14 that does not exist and the
+  // handler would rightly fall back to UTC (#3142).
+  const tzOffset = 720
   const localToday = dayKey(new Date(), tzOffset)
   db.upsertJournalEntry({ date: localToday, smallWins: 'wrote today' })
 
-  const local = (await (await dashboard.GET(req('dashboard?tzOffset=840'))).json()) as Dash
+  const local = (await (await dashboard.GET(req('dashboard?tzOffset=720'))).json()) as Dash
   expect(local.agenda.some((i) => i.kind === 'journal')).toBe(false)
 
   // Without the offset the handler falls back to the UTC day, which is the old behavior.

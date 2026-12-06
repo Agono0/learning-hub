@@ -51,6 +51,17 @@ export function groupedGridRows(
   return items
 }
 
+/** True when the group is collapsed (DBS-148). */
+export function isGroupCollapsed(collapsed: readonly string[], key: string | null): boolean {
+  return collapsed.includes(groupId(key))
+}
+
+/** Collapse or expand one group, returning a new list so the caller's state is not mutated. */
+export function toggleCollapsedGroup(collapsed: readonly string[], key: string | null): string[] {
+  const id = groupId(key)
+  return collapsed.includes(id) ? collapsed.filter((entry) => entry !== id) : [...collapsed, id]
+}
+
 /** The row ids a grouped table shows, in display order. */
 export function groupedRowIds(result: QueryResult, collapsed: readonly string[] = []): string[] {
   return groupedGridRows(result, collapsed).flatMap((item) =>

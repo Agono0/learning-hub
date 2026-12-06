@@ -8,7 +8,7 @@
  */
 import { useState } from 'react'
 import { Clipboard } from 'lucide-react'
-import { formatRunShareText, type ShareRunInput } from '@learning-hub/core'
+import { formatRunShareText, type ShareRunInput } from '@learning-hub/core/arena/share'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 

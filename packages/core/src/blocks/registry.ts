@@ -14,7 +14,7 @@
  * for fields this app does not know, and its unknown keys are kept so that writing it
  * back does not strip data (BLK-005).
  */
-import { z } from 'zod'
+import type { z } from 'zod'
 
 export const DEFAULT_MAX_DEPTH = 12
 export const MIN_MAX_DEPTH = 6

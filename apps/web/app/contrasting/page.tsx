@@ -20,7 +20,7 @@ export default function ContrastingCasesPage() {
   // container — one animation owner per element).
   const studioRevealRef = useGsapReveal<HTMLDivElement>()
   return (
-    <MotionSurface id="contrasting.page" as="div" className="container mx-auto space-y-6">
+    <MotionSurface id="contrasting.page" as="div" className="space-y-6">
       <PageHeader title={t('s4l.contrasting.01')} subtitle={t('s4l.contrasting.02')} />
 
       <div ref={studioRevealRef}>
