@@ -763,6 +763,7 @@ export const en: Record<string, string> = {
   'permission.center.loadError.body':
     'Your browser or webview blocked the permission query. Nothing was lost; try the read again.',
   'permission.center.loadError.retry': 'Check again',
+  'settings.permissions.checking': 'Checking device permissions…',
   'permission.center.readiness.title': 'Device readiness',
   'permission.center.readiness.none': 'No permissions needed on this platform',
   'permission.center.readiness.all': 'All permissions granted',

@@ -745,6 +745,7 @@ export const ar: Record<string, string> = {
   'permission.center.loadError.body':
     'حجب متصفحك أو عارض الويب استعلام الأذونات. لم يُفقد شيء؛ أعد محاولة القراءة.',
   'permission.center.loadError.retry': 'تحقق مرة أخرى',
+  'settings.permissions.checking': 'جارٍ التحقق من أذونات الجهاز…',
   'permission.center.readiness.title': 'جاهزية الجهاز',
   'permission.center.readiness.none': 'لا حاجة إلى أذونات على هذه المنصة',
   'permission.center.readiness.all': 'كل الأذونات ممنوحة',
