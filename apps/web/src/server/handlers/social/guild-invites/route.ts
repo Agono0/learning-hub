@@ -11,7 +11,7 @@ import {
   leaveGuildChecked,
   listGuildInvites,
   revokeGuildInvite,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/guild-invites'
 import { INVITE_CODE_LENGTH } from '@learning-hub/core/groups'
 import { sha256Hex } from '@learning-hub/core/crypto-sync'
 import { readJson, withRoute } from '@/lib/api'

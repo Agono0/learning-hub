@@ -12,7 +12,10 @@
  */
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, cards, lessons, tutorPracticeSessionsRepo } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { cards } from '@learning-hub/db/schema/01-content'
+import { lessons } from '@learning-hub/db/schema/04-curriculum'
+import * as tutorPracticeSessionsRepo from '@learning-hub/db/repos/tutor-practice-sessions'
 import { SOCRATIC_SYSTEM } from '@learning-hub/core/ai'
 import { evaluateSocraticTurn, type SocraticCardContext } from '@learning-hub/core/socratic-ladder'
 import { type TutorSessionTurn } from '@learning-hub/core/tutor-practice/session-record'

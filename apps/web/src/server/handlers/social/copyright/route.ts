@@ -14,7 +14,7 @@ import {
   respondToTakedown,
   restoreItem,
   takeDown,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/copyright'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 import { guardWrite, limitRefusal } from '@/server/social/write-guard'

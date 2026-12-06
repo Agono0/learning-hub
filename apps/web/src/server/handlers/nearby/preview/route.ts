@@ -7,7 +7,7 @@
  *       prose conflicts the merge would surface. Nothing is written and nothing is sent.
  */
 import { previewMerge, summarizeChangeSet } from '@learning-hub/core/local-sync/merge-preview'
-import { backupAll } from '@learning-hub/db'
+import { backupAll } from '@learning-hub/db/backup'
 import { readJson, withRoute } from '@/lib/api'
 import { z } from 'zod'
 import { requirePrincipal } from '../access'

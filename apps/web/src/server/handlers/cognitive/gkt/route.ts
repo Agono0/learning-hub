@@ -8,14 +8,20 @@
  *        atomically, with a root-cause alert naming the weakest prerequisite).
  */
 import { z } from 'zod'
-import { propagateGktBelief, topologicalSortGkt, wouldIntroduceCycle, type GktEdge, type GktNode } from '@learning-hub/core/gkt'
+import {
+  propagateGktBelief,
+  topologicalSortGkt,
+  wouldIntroduceCycle,
+  type GktEdge,
+  type GktNode,
+} from '@learning-hub/core/gkt'
 import {
   addConceptDagEdge,
   getConceptDag,
   getConceptDagNode,
   updateNodeMasteries,
   upsertConceptDagNode,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/gkt'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

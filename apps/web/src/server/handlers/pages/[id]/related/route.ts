@@ -6,7 +6,7 @@
  * section that holds a page winning. Hidden pairs are the signed-in person's own. A page the
  * workspace does not hold answers 404, so a refusal never confirms a page exists elsewhere.
  */
-import { storedRelatedPanel } from '@learning-hub/db'
+import { storedRelatedPanel } from '@learning-hub/db/repos/page-relations'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'

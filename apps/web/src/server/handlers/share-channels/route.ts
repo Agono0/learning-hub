@@ -17,24 +17,56 @@ import { requirePrincipal } from '@/lib/auth'
 import { outboundFetch } from '@/server/bounded-fetch'
 import { allowManifestFetch, clientAddress, clientKey } from '@/server/public-limits'
 import {
-  createChannelProposal,
-  decideChannelProposal,
+  fileCardReport,
+  listCardReports,
+  publisherQueueForChannel,
+  dismissCardReport,
+} from '@learning-hub/db/repos/card-reports'
+import {
+  hostedChannelAnalytics,
+  subscriptionSyncStats,
+} from '@learning-hub/db/repos/share-channel-analytics'
+import { hostedChannelAudience } from '@learning-hub/db/repos/share-channel-audience'
+import {
+  saveCollection,
+  getCollection,
+  listCollections,
+  deleteCollection,
+} from '@learning-hub/db/repos/share-channel-collections'
+import {
   getHostedChannel,
   hostChannel,
-  listChannelProposals,
   listHostedChannels,
   publishHostedChannelVersion,
   setHostedChannelManifest,
   unhostChannel,
   closeHostedChannel,
   setHostedChannelSourceDeck,
-  hostedChannelAudience,
-  hostedChannelAnalytics,
-  subscriptionSyncStats,
-  saveCollection,
-  getCollection,
-  listCollections,
-  deleteCollection,
+} from '@learning-hub/db/repos/share-channel-host'
+import { importChannelDeck, importChannelCourse } from '@learning-hub/db/repos/share-channel-import'
+import {
+  registerChannelInvite,
+  listChannelInvites,
+  revokeChannelInvite,
+  revokeAllChannelInvites,
+} from '@learning-hub/db/repos/share-channel-invites'
+import {
+  createChannelProposal,
+  decideChannelProposal,
+  listChannelProposals,
+} from '@learning-hub/db/repos/share-channel-proposals'
+import {
+  publishDeckAsChannel,
+  publishCourseAsChannel,
+  publishDeckUpdateFromLibrary,
+} from '@learning-hub/db/repos/share-channel-publish'
+import {
+  unsubscribeFacts,
+  endChannelSubscription,
+  restoreRemovedCards,
+  clearSubscriptionEnd,
+} from '@learning-hub/db/repos/share-channel-unsubscribe'
+import {
   DbChannelSyncStore,
   listChannelSubscriptions,
   listSubscriptionSyncTargets,
@@ -42,27 +74,9 @@ import {
   refreshSubscriptionManifestView,
   setSubscriptionHost,
   setSubscriptionInviteToken,
-  syncSubscriptionOverHttp,
-  syncAllSubscriptions,
-  importChannelDeck,
-  importChannelCourse,
-  publishDeckAsChannel,
-  publishCourseAsChannel,
-  publishDeckUpdateFromLibrary,
-  registerChannelInvite,
-  listChannelInvites,
-  revokeChannelInvite,
-  revokeAllChannelInvites,
-  unsubscribeFacts,
-  endChannelSubscription,
-  restoreRemovedCards,
-  clearSubscriptionEnd,
-  fileCardReport,
-  listCardReports,
-  publisherQueueForChannel,
-  dismissCardReport,
-} from '@learning-hub/db'
-import type { FetchLike } from '@learning-hub/db'
+} from '@learning-hub/db/repos/share-channels'
+import { syncSubscriptionOverHttp, syncAllSubscriptions } from '@learning-hub/db/share-channel-sync'
+import type { FetchLike } from '@learning-hub/db/share-channel-sync'
 import {
   UNSUBSCRIBE_UNDO_SECONDS,
   endedStateLine,

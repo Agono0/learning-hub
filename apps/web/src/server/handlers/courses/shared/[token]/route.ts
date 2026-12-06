@@ -10,7 +10,9 @@
  * the catalogue preview would not.
  */
 import { eq } from 'drizzle-orm'
-import { getDb, courses, readShareLink } from '@learning-hub/db'
+import { getDb } from '@learning-hub/db/client'
+import { readShareLink } from '@learning-hub/db/repos/course-share-links'
+import { courses } from '@learning-hub/db/schema/04-curriculum'
 import { buildCoursePreview } from '@learning-hub/core/course-path'
 import { withRoute } from '@/lib/api'
 

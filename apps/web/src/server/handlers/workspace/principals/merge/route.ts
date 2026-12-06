@@ -8,7 +8,8 @@
  * page both accounts hold refuse it too, rather than picking a winner.
  */
 import { z } from 'zod'
-import { memberIdForActor, mergePrincipals } from '@learning-hub/db'
+import { mergePrincipals } from '@learning-hub/db/repos/principals'
+import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

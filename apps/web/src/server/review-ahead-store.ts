@@ -11,7 +11,8 @@
  * carries the real number and `shown` carries what the response holds.
  */
 import { and, asc, eq, gt, isNull, lt, lte, or, sql } from 'drizzle-orm'
-import { cards, db } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { cards } from '@learning-hub/db/schema/01-content'
 import {
   isAheadWindowValid,
   planAheadSession,

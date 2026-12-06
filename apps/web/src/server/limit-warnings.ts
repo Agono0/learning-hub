@@ -4,12 +4,9 @@
  * `core/admin/limit-warnings` for the state and the words, and remembers what the owner was told.
  * An unmeasured meter is skipped, never read as zero (USE-001 rule 5).
  */
-import {
-  AUTOMATION_RUNS_LIMIT_KEY,
-  limitWarningsRepo,
-  readMeter,
-  resolveWorkspaceEntitlements,
-} from '@learning-hub/db'
+import { AUTOMATION_RUNS_LIMIT_KEY } from '@learning-hub/db/repos/automation-quota'
+import { readMeter, resolveWorkspaceEntitlements } from '@learning-hub/db/repos/plans-usage'
+import * as limitWarningsRepo from '@learning-hub/db/repos/limit-warnings'
 import { decideNotice, readLimit, type LimitWarning } from '@learning-hub/core/admin/limit-warnings'
 import { METERS, windowFor } from '@learning-hub/core/usage'
 import { automationRunsUsed } from '@/server/automation-usage'

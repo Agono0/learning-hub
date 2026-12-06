@@ -5,7 +5,7 @@
  * Only workspace-shared presets (or your own) can be copied; the copy is
  * personal, counts toward the 30 preset cap, and survives unsharing.
  */
-import { copyGraphPreset } from '@learning-hub/db'
+import { copyGraphPreset } from '@learning-hub/db/repos/graph-presets'
 import { withRoute } from '@/lib/api'
 import { routeId, type IdContext } from '../../../../pages/_collab'
 import { mapProblem, pageScope } from '../../../_shared'

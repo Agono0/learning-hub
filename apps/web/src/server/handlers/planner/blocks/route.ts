@@ -17,11 +17,11 @@ import { z } from 'zod'
 import { placeWeeklyPlan } from '@learning-hub/core/planner/place'
 import { type WeeklyPlan } from '@learning-hub/core/study-plan'
 import {
-  getSavedStudyPlan,
   listPlannedBlocks,
   replacePlannedBlocks,
   unassignedSecondsByDay,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/planned-blocks'
+import { getSavedStudyPlan } from '@learning-hub/db/repos/study-plan'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 

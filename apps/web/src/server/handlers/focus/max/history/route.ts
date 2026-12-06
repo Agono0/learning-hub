@@ -7,7 +7,7 @@
  * reuse it unchanged.
  */
 import { z } from 'zod'
-import { listMaxFocusExits, listMaxFocusSessions } from '@learning-hub/db'
+import { listMaxFocusExits, listMaxFocusSessions } from '@learning-hub/db/repos/focus-lock'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

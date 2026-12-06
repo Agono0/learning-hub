@@ -1,6 +1,10 @@
 /** /api/vault/canvases/:id?workspaceId=... : read, save or delete one canvas. */
 import { z } from 'zod'
-import { deleteWorkspaceCanvas, getWorkspaceCanvas, updateWorkspaceCanvas } from '@learning-hub/db'
+import {
+  deleteWorkspaceCanvas,
+  getWorkspaceCanvas,
+  updateWorkspaceCanvas,
+} from '@learning-hub/db/repos/vault'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../../pages/route'
 

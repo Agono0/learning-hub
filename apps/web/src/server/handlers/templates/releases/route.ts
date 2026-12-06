@@ -7,7 +7,7 @@
  *                              an existing version is a 409, an invalid document is a 400.
  */
 import { z } from 'zod'
-import { addTemplateRelease, listTemplateReleases } from '@learning-hub/db'
+import { addTemplateRelease, listTemplateReleases } from '@learning-hub/db/repos/template-builder'
 import type { TemplateDocument } from '@learning-hub/core/template-doc'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { mapTemplateStoreError } from '../store-error'

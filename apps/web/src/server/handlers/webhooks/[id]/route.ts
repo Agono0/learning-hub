@@ -1,6 +1,6 @@
 /** /api/webhooks/:id?workspaceId= : read, change (url, events, enable, threshold) or delete. */
 import { z } from 'zod'
-import { webhooksRepo } from '@learning-hub/db'
+import * as webhooksRepo from '@learning-hub/db/repos/webhooks'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireEndpointWorkspace } from '../_seat'

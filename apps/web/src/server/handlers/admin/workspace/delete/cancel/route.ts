@@ -3,7 +3,7 @@
  * one action during the grace period (ADX-006 rule 3, spec 15.4).
  */
 import { z } from 'zod'
-import { cancelWorkspaceDelete } from '@learning-hub/db'
+import { cancelWorkspaceDelete } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 

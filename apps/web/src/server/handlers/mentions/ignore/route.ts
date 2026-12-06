@@ -4,7 +4,7 @@
  * future match of a title on the page (scope `target`), spec 05 KNW-311 rules 4 and 5.
  */
 import { z } from 'zod'
-import { ignoreMention } from '@learning-hub/db'
+import { ignoreMention } from '@learning-hub/db/repos/link-analytics'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { guard, pageScope } from '../../links/_shared'

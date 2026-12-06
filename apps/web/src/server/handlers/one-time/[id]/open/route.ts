@@ -6,7 +6,7 @@
  * that returns the ciphertext, so a reader cannot fetch the content without counting, and the count
  * moves before the caller decrypts (ENC-542 rules 2 and 3). No reader identity is written.
  */
-import { claimOneTimeReadById } from '@learning-hub/db'
+import { claimOneTimeReadById } from '@learning-hub/db/repos/one-time-secrets'
 import { ApiError, withRoute } from '@/lib/api'
 import { oneTimeId } from '../../_shared'
 

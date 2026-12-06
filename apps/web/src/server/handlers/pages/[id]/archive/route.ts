@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { archiveStoredPage } from '@learning-hub/db'
+import { archiveStoredPage } from '@learning-hub/db/repos/pages'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'

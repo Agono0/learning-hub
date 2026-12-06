@@ -4,12 +4,9 @@
  *   share row at the approver's level, so the person can open the page straight away (PGS-323).
  */
 import { z } from 'zod'
-import {
-  decideAccessRequest,
-  getAccessRequest,
-  pageAccessFor,
-  setPageGrant,
-} from '@learning-hub/db'
+import { decideAccessRequest, getAccessRequest } from '@learning-hub/db/repos/access-requests'
+import { pageAccessFor } from '@learning-hub/db/repos/page-access'
+import { setPageGrant } from '@learning-hub/db/repos/page-permissions'
 import { checkGrantCeiling } from '@learning-hub/core/access/ceiling'
 import { grantRoleForLevel } from '@learning-hub/core/access/grant-role'
 import { resolveRoleCapabilities } from '@learning-hub/core/workspace/capabilities'

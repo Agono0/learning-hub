@@ -3,7 +3,7 @@
  * Works identically on web (Node) and Windows/Android Tauri Web Worker (OPFS).
  */
 import { z } from 'zod'
-import { getStarterCatalogStatus, installStarterPack } from '@learning-hub/db'
+import { getStarterCatalogStatus, installStarterPack } from '@learning-hub/db/starter-catalog'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

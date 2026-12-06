@@ -44,8 +44,8 @@
  * counted as a capture. Refusals carry a machine `code` and never stored content or a stack trace.
  */
 import { z } from 'zod'
-import { createQuickCaptureOnce } from '@learning-hub/db'
-import { captureMailRepo } from '@learning-hub/db'
+import { createQuickCaptureOnce } from '@learning-hub/db/repos/power-tools'
+import * as captureMailRepo from '@learning-hub/db/repos/capture-mail'
 import {
   aliasFiling,
   inboundRefusal,

@@ -5,7 +5,7 @@
  * Completing a won't-do task is a domain error (400, code
  * `wontdo-cannot-complete`) — reopen it first.
  */
-import { completeTaskItem } from '@learning-hub/db'
+import { completeTaskItem } from '@learning-hub/db/repos/tasks'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, taskNotFound, type IdContext } from '../../_shared'

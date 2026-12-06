@@ -11,14 +11,10 @@
  *   read side actually offers is accepted, so the endpoint cannot be used to write arbitrary links.
  */
 import { z } from 'zod'
-import {
-  getStoredPage,
-  listPageTags,
-  setLinkAnnotation,
-  storedLinkGraph,
-  storedOutgoingLinks,
-  updateStoredPage,
-} from '@learning-hub/db'
+import { listPageTags } from '@learning-hub/db/repos/note-tag-index'
+import { storedLinkGraph, storedOutgoingLinks } from '@learning-hub/db/repos/page-graph'
+import { setLinkAnnotation } from '@learning-hub/db/repos/page-link-annotations'
+import { getStoredPage, updateStoredPage } from '@learning-hub/db/repos/pages'
 import {
   MAX_LINK_CONTEXT,
   commonNeighbours,

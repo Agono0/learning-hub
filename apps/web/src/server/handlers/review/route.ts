@@ -20,26 +20,27 @@ import { queryLimit } from '@/lib/query-params'
 import { and, eq, inArray, lte, notInArray, sql } from 'drizzle-orm'
 import { tzOffsetValueSchema } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
+import { db } from '@learning-hub/db/client'
 import {
-  db,
-  cardEmbeddings,
-  cards,
-  courses,
-  decks,
-  executeReview,
-  latestActiveRevlogByCard,
   listDelayedFeedbackCorrections,
-  courseTeaching,
-  teachingAdaptation,
-  userSettings,
   type DelayedFeedbackCorrection,
-  type ReviewPayload,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/delayed-feedback'
+import { latestActiveRevlogByCard } from '@learning-hub/db/repos/review-recent'
+import { courseTeaching, teachingAdaptation } from '@learning-hub/db/repos/teaching-systems'
+import { executeReview, type ReviewPayload } from '@learning-hub/db/review-service'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
+import { courses } from '@learning-hub/db/schema/04-curriculum'
+import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
+import { cardEmbeddings } from '@learning-hub/db/schema/15-desktop-mobile-power-tools-m12'
 import { buildSession, interleaveBy } from '@learning-hub/core/review'
-import { checkHypercorrection, interleaveBySemanticDistance } from '@learning-hub/core/cognitive-load'
+import {
+  checkHypercorrection,
+  interleaveBySemanticDistance,
+} from '@learning-hub/core/cognitive-load'
 import { dayKey } from '@learning-hub/core/streaks'
 import { type Grade } from '@learning-hub/core/types'
-import { previewGrades, type SessionMode } from '@learning-hub/core'
+import { previewGrades } from '@learning-hub/core/fsrs'
+import type { SessionMode } from '@learning-hub/core/review'
 import {
   describeResolution,
   resolveTeachingConfig,

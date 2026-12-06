@@ -16,7 +16,7 @@ import {
   getCoursePaces,
   getPlanCourses,
   getSavedStudyPlan,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/study-plan'
 import { computeDailyTarget } from '@learning-hub/core/planner/daily-target'
 import { toICS } from '@learning-hub/core/ics'
 import { dayKey } from '@learning-hub/core/streaks'

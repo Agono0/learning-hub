@@ -9,7 +9,7 @@ import {
   createPageTreeCanvas,
   createWorkspaceCanvas,
   listWorkspaceCanvases,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/vault'
 import { readJson, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../pages/route'
 
@@ -22,7 +22,9 @@ const schema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) =>
-  pageAction(() => Response.json({ canvases: listWorkspaceCanvases(pageScope(req, 'content.read')) })),
+  pageAction(() =>
+    Response.json({ canvases: listWorkspaceCanvases(pageScope(req, 'content.read')) }),
+  ),
 )
 
 export const POST = withRoute(async (req: Request) => {

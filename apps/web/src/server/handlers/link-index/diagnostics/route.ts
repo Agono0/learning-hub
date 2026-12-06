@@ -12,15 +12,17 @@ import { z } from 'zod'
 import {
   countLinkIndexRows,
   getLinkIndexState,
-  listQuarantine,
-  pruneQuarantine,
-  quarantineIndexRows,
-  listStoredPages,
   listWorkspaceLinkRows,
   pruneLinkIndexRows,
   rebuildLinkIndex,
   setLinkIndexState,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/link-index'
+import {
+  listQuarantine,
+  pruneQuarantine,
+  quarantineIndexRows,
+} from '@learning-hub/db/repos/link-index-quarantine'
+import { listStoredPages } from '@learning-hub/db/repos/pages'
 import { diagnosticsActions, diagnosticsValues } from '@learning-hub/core/link-index/diagnostics'
 import { resolutionCounts } from '@learning-hub/core/link-index/resolve'
 import {

@@ -6,7 +6,7 @@
  * its state/timestamps — restore brings it back unchanged.
  */
 import { z } from 'zod'
-import { archiveTaskItem } from '@learning-hub/db'
+import { archiveTaskItem } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, type IdContext } from '../../_shared'

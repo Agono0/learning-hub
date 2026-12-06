@@ -9,14 +9,16 @@
  * Access: requirePrincipal is the first call, as in every other route.
  */
 import { eq } from 'drizzle-orm'
-import { cardPreviewText } from '@learning-hub/core'
+import { cardPreviewText } from '@learning-hub/core/cards'
 import {
   describeFilter,
   filterKey,
   pageCandidates,
   parseBrowserFilter,
 } from '@learning-hub/core/browser/index'
-import { db, decks, readBrowserCandidates } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { readBrowserCandidates } from '@learning-hub/db/repos/card-browser'
+import { decks } from '@learning-hub/db/schema/01-content'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -9,7 +9,8 @@
 import { buildBook } from '@learning-hub/core/reading/reader-book'
 import { detectBookDirection } from '@learning-hub/core/reading/reader-direction'
 import { type BookSection } from '@learning-hub/core/reading/book-structure'
-import { storeBook, storeBookPages, type SourceRow } from '@learning-hub/db'
+import type { SourceRow } from '@learning-hub/db/repos/reading'
+import { storeBook, storeBookPages } from '@learning-hub/db/repos/reading-book'
 import { ApiError } from '@/lib/api'
 
 export interface ExtractedBook {

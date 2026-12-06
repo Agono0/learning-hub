@@ -1,7 +1,15 @@
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
-import { deleteJournalEntry, listJournalEntries, upsertJournalEntry } from '@learning-hub/db'
-import { JOURNAL_BACKDATE_WINDOW_DAYS, journalDateWindowError, validateJournalEntry } from '@learning-hub/core/journal'
+import {
+  deleteJournalEntry,
+  listJournalEntries,
+  upsertJournalEntry,
+} from '@learning-hub/db/repos/journal'
+import {
+  JOURNAL_BACKDATE_WINDOW_DAYS,
+  journalDateWindowError,
+  validateJournalEntry,
+} from '@learning-hub/core/journal'
 import { dayKey } from '@learning-hub/core/streaks'
 import { jsonError, readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

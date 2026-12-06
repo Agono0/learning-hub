@@ -14,7 +14,7 @@ import {
   revoke,
   setHolderName,
   setValidity,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/certificate-lifecycle'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 

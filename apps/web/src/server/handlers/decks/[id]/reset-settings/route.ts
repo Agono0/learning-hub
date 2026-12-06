@@ -9,17 +9,16 @@
  */
 import { desc, eq } from 'drizzle-orm'
 import { resetDecision } from '@learning-hub/core/deck-options/preset'
+import { db } from '@learning-hub/db/client'
 import {
   attachDeckToPreset,
-  db,
   deckOwnOptions,
   deckPresetById,
-  deckSettingsUndos,
-  decks,
   defaultDeckPreset,
   presetOptions,
-  withTransaction,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/deck-presets'
+import { deckSettingsUndos, decks } from '@learning-hub/db/schema/01-content'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

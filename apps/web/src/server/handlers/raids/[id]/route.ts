@@ -5,7 +5,7 @@
  * raid total from damage, and a list ordered by contribution is the ranking the spec rules out. A
  * stored state that fails validation is refused as stored, not repaired on the way out.
  */
-import { getPartyRaid, getPartyRaidWorkspace } from '@learning-hub/db'
+import { getPartyRaid, getPartyRaidWorkspace } from '@learning-hub/db/repos/party-raids'
 import { raidJoinRules, raidTargetPercent } from '@learning-hub/core/community'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'

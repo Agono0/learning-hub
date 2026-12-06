@@ -25,8 +25,8 @@ import {
   listInstalledThemes,
   removeTheme,
   rollbackTheme,
-  type OnlineThemeRow,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/online-themes'
+import type { OnlineThemeRow } from '@learning-hub/db/schema/57-offline-exam-packs-spec-24-07-are-086-to-are'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

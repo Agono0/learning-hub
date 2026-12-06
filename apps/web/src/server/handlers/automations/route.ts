@@ -6,7 +6,7 @@
  * the closed action list) before anything is stored; a bad draft is a 422 with a code.
  */
 import { z } from 'zod'
-import { automationsRepo } from '@learning-hub/db'
+import * as automationsRepo from '@learning-hub/db/repos/automations'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertClaim, requirePrincipal, requireSeat } from '@/lib/auth'
 import { l7Guard } from '../l7-errors'

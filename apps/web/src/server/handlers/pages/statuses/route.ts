@@ -7,7 +7,11 @@
  *      five defaults stay, 8 values at most (400 with a code otherwise).
  */
 import { z } from 'zod'
-import { countPagesByStatus, listStatuses, saveStatuses } from '@learning-hub/db'
+import {
+  countPagesByStatus,
+  listStatuses,
+  saveStatuses,
+} from '@learning-hub/db/repos/page-workflow'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../route'

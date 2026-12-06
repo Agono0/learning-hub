@@ -5,14 +5,14 @@
  */
 import { z } from 'zod'
 import {
-  appendPageAudit,
-  deleteThreadComment,
   editCommentBody,
   getCommentPage,
   getCommentWorkspace,
   getModerateComment,
-  pageAccessFor,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/comment-moderation'
+import { deleteThreadComment } from '@learning-hub/db/repos/comments'
+import { pageAccessFor } from '@learning-hub/db/repos/page-access'
+import { appendPageAudit } from '@learning-hub/db/repos/page-audit'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { notFound, pageScope, refuse } from '../../pages/_collab'

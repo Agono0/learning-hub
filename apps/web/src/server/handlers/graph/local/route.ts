@@ -19,7 +19,9 @@
  * filter travels in the URL: `filterQuery` is the canonical string the client
  * puts back, and a pinned filter survives a note change.
  */
-import { getStoredPage, storedGraphNodeFacts, storedLinkGraph } from '@learning-hub/db'
+import { storedGraphNodeFacts } from '@learning-hub/db/repos/graph-facts'
+import { storedLinkGraph } from '@learning-hub/db/repos/page-graph'
+import { getStoredPage } from '@learning-hub/db/repos/pages'
 import { buildLocalGraphView, parseLocalGraphQuery } from '@learning-hub/core/knowledge-graph/local'
 import {
   applyLocalGraphFilter,

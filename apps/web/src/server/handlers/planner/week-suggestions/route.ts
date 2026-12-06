@@ -10,7 +10,8 @@
 import { z } from 'zod'
 import { planDayAdd, planDayRange, planWeekStart } from '@learning-hub/core/planner/plan-days'
 import { weekSuggestions, type WeekDayFigures } from '@learning-hub/core/planner/week-suggestions'
-import { listPlannedBlocks, listTimeLogs } from '@learning-hub/db'
+import { listPlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
+import { listTimeLogs } from '@learning-hub/db/repos/tasks'
 import { requirePrincipal } from '@/lib/auth'
 import { readQuery, withRoute } from '@/lib/api'
 

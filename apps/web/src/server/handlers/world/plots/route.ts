@@ -3,7 +3,12 @@
  */
 import { queryLimit } from '@/lib/query-params'
 import { z } from 'zod'
-import { addForestPlot, countForestPlots, getForestPlots, getUserAvatar } from '@learning-hub/db'
+import {
+  addForestPlot,
+  countForestPlots,
+  getForestPlots,
+  getUserAvatar,
+} from '@learning-hub/db/repos/world'
 import { plotSpiralPosition } from '@learning-hub/core/world'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

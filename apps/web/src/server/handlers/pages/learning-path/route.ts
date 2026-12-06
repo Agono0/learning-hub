@@ -17,16 +17,15 @@
  */
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
+import { db } from '@learning-hub/db/client'
+import { storedOutgoingLinks } from '@learning-hub/db/repos/page-graph'
 import {
   acceptLearningPath,
-  db,
-  listStoredPages,
-  mastery,
   readLearningPlan,
   setLearningPlanLock,
-  skills,
-  storedOutgoingLinks,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/page-learning-plans'
+import { listStoredPages } from '@learning-hub/db/repos/pages'
+import { mastery, skills } from '@learning-hub/db/schema/04-curriculum'
 import {
   acceptPath,
   computeLearningPath,

@@ -7,7 +7,7 @@
  * never mailed, digested or handed to an automation.
  */
 import { z } from 'zod'
-import { memberUsageRepo } from '@learning-hub/db'
+import * as memberUsageRepo from '@learning-hub/db/repos/member-usage'
 import { memberUsageCsv } from '@learning-hub/core/admin/member-usage'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

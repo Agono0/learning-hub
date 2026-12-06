@@ -8,13 +8,12 @@
  *        shows again, because dismissal is per person per note id.
  */
 import { z } from 'zod'
+import { getHomePrefs, setHomePrefs } from '@learning-hub/db/repos/home-prefs'
 import {
   clearWorkspaceHomeNote,
-  getHomePrefs,
   getWorkspaceHomeNote,
-  setHomePrefs,
   setWorkspaceHomeNote,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/workspace-home-notes'
 import { noteVisible, validateNote } from '@learning-hub/core/pages/home-layout'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

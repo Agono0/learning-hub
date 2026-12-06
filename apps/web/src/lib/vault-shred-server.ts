@@ -26,7 +26,8 @@ import {
   type ShredStep,
   type ShredStore,
 } from '@learning-hub/core/private-vault/shred'
-import { deleteOneTimeSecretsForOwner, vaultKeysRepo } from '@learning-hub/db'
+import { deleteOneTimeSecretsForOwner } from '@learning-hub/db/repos/one-time-secrets'
+import * as vaultKeysRepo from '@learning-hub/db/repos/vault-keys'
 import {
   SHRED_GENESIS,
   shredRecordDigest,

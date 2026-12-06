@@ -11,7 +11,12 @@
  */
 import { z } from 'zod'
 import { IDEA_LIMITS } from '@learning-hub/core/ideas'
-import { createIdea, listIdeas, type IdeaLinkType, type IdeaStage } from '@learning-hub/db'
+import {
+  createIdea,
+  listIdeas,
+  type IdeaLinkType,
+  type IdeaStage,
+} from '@learning-hub/db/repos/ideas'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

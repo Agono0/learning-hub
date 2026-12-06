@@ -17,7 +17,7 @@
  * body field a respondent could set on their own.
  */
 import '../public-form-lane-catalogs'
-import { getFormByPublicId, listFormFields, readFormEmbed } from '@learning-hub/db'
+import { getFormByPublicId, listFormFields, readFormEmbed } from '@learning-hub/db/repos/forms'
 import { createAppTranslator } from '@/lib/app-translator'
 import {
   embedDecision,

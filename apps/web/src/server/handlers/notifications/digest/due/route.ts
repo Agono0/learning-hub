@@ -6,7 +6,9 @@
  * A cron calls this: `curl -X POST -H 'authorization: Bearer <owner key>' .../api/notifications/digest/due`.
  * Nothing in this file cares how the call is scheduled.
  */
-import { latestDigestRun, listDigestSubscribers, runDigestFor } from '@learning-hub/db'
+import { runDigestFor } from '@learning-hub/db/repos/digest-runner'
+import { latestDigestRun } from '@learning-hub/db/repos/digest-runs'
+import { listDigestSubscribers } from '@learning-hub/db/repos/digest-settings'
 import { nextDigestAt } from '@learning-hub/core/notification-center/digest'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

@@ -14,7 +14,9 @@
  * dedupes on event id), skipping one is not.
  */
 import { HeldEventQueue, type SyncHistoryEvent } from '@learning-hub/core/local-sync/held-events'
-import { syncCursorsRepo, syncEventsRepo, type LearningHubDB } from '@learning-hub/db'
+import type { LearningHubDB } from '@learning-hub/db/client'
+import * as syncCursorsRepo from '@learning-hub/db/repos/sync-cursors'
+import * as syncEventsRepo from '@learning-hub/db/repos/sync-events'
 
 /** The listener name this queue keeps its cursor under. */
 export const HELD_EVENTS_LISTENER = 'held-events'

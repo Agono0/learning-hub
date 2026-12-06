@@ -15,7 +15,8 @@ import {
   type Answers,
   type GovernanceFacts,
 } from '@learning-hub/core/online/governance'
-import { auditRetentionDays, getActiveDesign } from '@learning-hub/db'
+import { getActiveDesign } from '@learning-hub/db/repos/designs'
+import { auditRetentionDays } from '@learning-hub/db/repos/workspace-audit-trail'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 

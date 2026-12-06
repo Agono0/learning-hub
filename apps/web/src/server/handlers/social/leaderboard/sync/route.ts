@@ -4,7 +4,7 @@
  * `updateFriendSync`: friends are read-only public gists, no auth, no server.
  */
 import type { FriendStats } from '@learning-hub/core/share'
-import { listFriends, updateFriendSync } from '@learning-hub/db'
+import { listFriends, updateFriendSync } from '@learning-hub/db/repos/social'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { BoundedFetchError, boundedFetchText } from '@/server/bounded-fetch'

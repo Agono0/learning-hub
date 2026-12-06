@@ -1,11 +1,6 @@
 import { z } from 'zod'
-import {
-  getGoal,
-  getQuote,
-  linkGoalQuote,
-  listQuotesForGoal,
-  unlinkGoalQuote,
-} from '@learning-hub/db'
+import { getGoal, linkGoalQuote, unlinkGoalQuote } from '@learning-hub/db/repos/goals'
+import { getQuote, listQuotesForGoal } from '@learning-hub/db/repos/quotes'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

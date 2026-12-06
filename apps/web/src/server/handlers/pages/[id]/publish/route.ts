@@ -14,18 +14,18 @@
  * publish back on restores the same address and a retired address never points at another page.
  */
 import { z } from 'zod'
+import { readPageBlocks } from '@learning-hub/db/repos/blocks'
+import { getPagePermissionSettings } from '@learning-hub/db/repos/page-permissions'
+import { listStoredPages } from '@learning-hub/db/repos/pages'
 import {
   expirePublishedPages,
-  getPagePermissionSettings,
   getPublishedPage,
   listLivePublishedPages,
-  listStoredPages,
   publishTokenUsed,
-  readPageBlocks,
   retirePublishToken,
   revokePublishedDescendants,
   savePublishedPage,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/published-pages'
 import {
   PUBLIC_EXPOSURE_RULES,
   newPublishToken,

@@ -8,15 +8,11 @@
 import { safeMessage } from '../../../errors'
 import { z } from 'zod'
 import { and, eq, sql } from 'drizzle-orm'
-import {
-  awardXp,
-  cards,
-  db,
-  decks,
-  getChatSession,
-  gradeChatSession,
-  xpEvents,
-} from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { getChatSession, gradeChatSession } from '@learning-hub/db/repos/canvas'
+import { awardXp } from '@learning-hub/db/repos/xp'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
+import { xpEvents } from '@learning-hub/db/schema/06-motivation-events'
 import { FEYNMAN_GRADER } from '@learning-hub/core/ai/prompts'
 import { feynmanGradeSchema } from '@learning-hub/core/ai/transport'
 import { requireAI, AIUnavailableError } from '@/lib/ai'

@@ -17,7 +17,7 @@
  * staring at a blank frame.
  */
 import '../../public-form-lane-catalogs'
-import { getFormByPublicId, readFormEmbed } from '@learning-hub/db'
+import { getFormByPublicId, readFormEmbed } from '@learning-hub/db/repos/forms'
 import { createAppTranslator } from '@/lib/app-translator'
 import {
   embedDecision,

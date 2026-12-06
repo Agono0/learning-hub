@@ -9,7 +9,9 @@
  * A quota that cannot be read answers null, and every reader treats null as "not measured" rather
  * than as zero (USE-001 rule 5).
  */
-import { LOCAL_WORKSPACE_ID, automationsRepo, workspaceRunQuota } from '@learning-hub/db'
+import { workspaceRunQuota } from '@learning-hub/db/repos/automation-quota'
+import { LOCAL_WORKSPACE_ID } from '@learning-hub/db/repos/plans-usage'
+import * as automationsRepo from '@learning-hub/db/repos/automations'
 
 export function automationRunsUsed(
   workspaceId: string = LOCAL_WORKSPACE_ID,

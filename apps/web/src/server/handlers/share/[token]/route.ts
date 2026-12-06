@@ -19,7 +19,7 @@ import {
   shareBlocksToText,
   shareReaderDirection,
 } from '@learning-hub/core/permissions'
-import { resolveShareLink, touchShareLinkLastUsed } from '@learning-hub/db'
+import { resolveShareLink, touchShareLinkLastUsed } from '@learning-hub/db/repos/share-links'
 import { withRoute } from '@/lib/api'
 
 const SHARE_HEADERS = {

@@ -3,7 +3,7 @@
  * courses. The learner is the verified caller: a `userId`, `learnerId` or `actorId` query is
  * refused. There is no listing of anyone else's certificates (LMS-233 rule 6).
  */
-import { listMyCertificates } from '@learning-hub/db'
+import { listMyCertificates } from '@learning-hub/db/repos/my-certificates'
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 

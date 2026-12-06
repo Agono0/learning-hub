@@ -5,7 +5,7 @@
  */
 import { z } from 'zod'
 import { INBOX_FILTERS, inboxCounts } from '@learning-hub/core/comments/index'
-import { listAllInboxEntries, listCommentInbox } from '@learning-hub/db'
+import { listAllInboxEntries, listCommentInbox } from '@learning-hub/db/repos/comment-inbox'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/_collab'

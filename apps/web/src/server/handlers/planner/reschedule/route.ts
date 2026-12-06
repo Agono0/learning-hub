@@ -14,9 +14,18 @@
  * from the caller as `window.busy` and never move. Past days and a block the caller marks pinned never move.
  */
 import { z } from 'zod'
-import { rescheduleOnConflict, rescheduleOnEarlyFinish, undoReschedule, type PlanBlockRow } from '@learning-hub/core/planner/reschedule'
-import { rowsToStored, storedToRows, type PlanStoredBlock } from '@learning-hub/core/planner/block-rows'
-import { listPlannedBlocks, replacePlannedBlocks } from '@learning-hub/db'
+import {
+  rescheduleOnConflict,
+  rescheduleOnEarlyFinish,
+  undoReschedule,
+  type PlanBlockRow,
+} from '@learning-hub/core/planner/reschedule'
+import {
+  rowsToStored,
+  storedToRows,
+  type PlanStoredBlock,
+} from '@learning-hub/core/planner/block-rows'
+import { listPlannedBlocks, replacePlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 

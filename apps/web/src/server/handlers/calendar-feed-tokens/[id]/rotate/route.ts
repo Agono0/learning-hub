@@ -7,7 +7,7 @@
  * Access: requirePrincipal is the first call.
  */
 import { feedAddress, newFeedToken } from '@learning-hub/core/calendar-feed'
-import { listFeedTokens, rotateFeedToken } from '@learning-hub/db'
+import { listFeedTokens, rotateFeedToken } from '@learning-hub/db/repos/calendar-feed-tokens'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

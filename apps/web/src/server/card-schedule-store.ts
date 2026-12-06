@@ -10,7 +10,9 @@ import {
   type ScheduleFields,
   scheduleFieldsOf,
 } from '@learning-hub/core/cards/schedule-actions'
-import { cards, db, withTransaction } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { cards } from '@learning-hub/db/schema/01-content'
+import { withTransaction } from '@learning-hub/db/transaction'
 
 export interface ScheduleCardRow {
   id: number

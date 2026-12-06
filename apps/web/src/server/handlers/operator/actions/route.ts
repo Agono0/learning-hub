@@ -21,12 +21,8 @@ import {
   type SupportContext,
 } from '@learning-hub/core/admin/support-actions'
 import { consoleRows, runConsoleAction } from '@learning-hub/core/operator/console'
-import {
-  getWorkspaceSettings,
-  listMembers,
-  operatorActionCounts,
-  recordOperatorAction,
-} from '@learning-hub/db'
+import { operatorActionCounts, recordOperatorAction } from '@learning-hub/db/repos/operator-actions'
+import { getWorkspaceSettings, listMembers } from '@learning-hub/db/repos/workspace-admin'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 

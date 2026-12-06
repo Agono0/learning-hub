@@ -8,7 +8,8 @@
  *
  * Access: requirePrincipal is the first call.
  */
-import { getSavedSelection, runStudySession } from '@learning-hub/db'
+import { getSavedSelection } from '@learning-hub/db/repos/saved-selections'
+import { runStudySession } from '@learning-hub/db/repos/study-session'
 import { db } from '@/lib/db'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

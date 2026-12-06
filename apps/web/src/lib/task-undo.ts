@@ -17,7 +17,7 @@ import {
   type UndoOp,
 } from '@learning-hub/core/tasks/undo'
 import { trashEntrySchema } from '@learning-hub/core/tasks/trash'
-import { type UndoEntry } from '@learning-hub/core'
+import type { UndoEntry } from '@learning-hub/core/tasks/undo'
 import { type TrashEntry } from '@learning-hub/core/tasks'
 
 const KEY = 'lh:task-undo'

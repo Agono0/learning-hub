@@ -13,7 +13,7 @@
  * the page and the API cannot disagree about whether the form is open.
  */
 import './public-form-lane-catalogs'
-import { countSubmissions, getFormByPublicId, listFormFields } from '@learning-hub/db'
+import { countSubmissions, getFormByPublicId, listFormFields } from '@learning-hub/db/repos/forms'
 import {
   UPLOAD_DEFAULTS,
   platformMarkState,

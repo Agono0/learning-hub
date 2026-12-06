@@ -6,7 +6,11 @@
  * The server stores what the studio measured. It does not re-derive correctness.
  */
 import { z } from 'zod'
-import { listSpatialAttempts, recordSpatialAttempt, SPATIAL_HISTORY_LIMIT } from '@learning-hub/db'
+import {
+  listSpatialAttempts,
+  recordSpatialAttempt,
+  SPATIAL_HISTORY_LIMIT,
+} from '@learning-hub/db/repos/spatial-attempts'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

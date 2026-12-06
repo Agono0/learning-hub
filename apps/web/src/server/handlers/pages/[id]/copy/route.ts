@@ -13,7 +13,9 @@
  * and the current version from the history rows.
  */
 import { z } from 'zod'
-import { listStoredPageHistory, pageAccessFor, pageNoCopyRepo } from '@learning-hub/db'
+import { pageAccessFor } from '@learning-hub/db/repos/page-access'
+import { listStoredPageHistory } from '@learning-hub/db/repos/page-history'
+import * as pageNoCopyRepo from '@learning-hub/db/repos/page-no-copy'
 import { roleRank } from '@learning-hub/core/access'
 import { createAppTranslator } from '@/lib/app-translator'
 import { copySearchResult } from '@learning-hub/core/search/copy'

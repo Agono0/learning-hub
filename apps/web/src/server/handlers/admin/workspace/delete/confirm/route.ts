@@ -5,7 +5,7 @@
  * (rule 8); the record keeps id, dates and actor, no content (rule 9).
  */
 import { z } from 'zod'
-import { confirmWorkspaceDelete } from '@learning-hub/db'
+import { confirmWorkspaceDelete } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 

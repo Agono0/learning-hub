@@ -46,10 +46,8 @@ import {
   authoredCourses,
   bankOfItem,
   closeCourseFeedbackIssue,
-  courseAttemptResults,
   declineItemReport,
   editCourseReleaseNote,
-  examItemsForCourse,
   getCourseFeedbackNote,
   getCourseFeedbackReply,
   getCourseReleaseNote,
@@ -64,7 +62,9 @@ import {
   replyToCourseFeedback,
   saveCourseReleaseNote,
   withdrawCourseFeedbackNote,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/course-authoring'
+import { courseAttemptResults } from '@learning-hub/db/repos/exam-attempts'
+import { examItemsForCourse } from '@learning-hub/db/repos/question-banks'
 import {
   changelogDocument,
   countsLine,

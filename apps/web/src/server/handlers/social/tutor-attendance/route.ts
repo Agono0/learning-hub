@@ -9,7 +9,7 @@ import {
   cancelSessionBooking,
   joinSessionRoom,
   requestPauseFor,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/tutor-attendance'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'

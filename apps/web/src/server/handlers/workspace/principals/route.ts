@@ -9,7 +9,8 @@
  * render one answer instead of two guesses.
  */
 import { z } from 'zod'
-import { listPrincipals, memberIdForActor } from '@learning-hub/db'
+import { listPrincipals } from '@learning-hub/db/repos/principals'
+import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

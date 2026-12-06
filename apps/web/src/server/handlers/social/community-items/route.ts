@@ -6,15 +6,8 @@
  * decision, its path and a reason. There is no price anywhere.
  */
 import { z } from 'zod'
+import { copyItem, copiesOf, setCreditVisible } from '@learning-hub/db/repos/community-copies'
 import {
-  canReadLog,
-  closeReport,
-  copyItem,
-  copiesOf,
-  fileReport,
-  openReports,
-  reportsForItem,
-  setCreditVisible,
   itemFor,
   listedItems,
   pushUpdate,
@@ -22,7 +15,14 @@ import {
   reviewQueue,
   shareItem,
   unshareItem,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/community-items'
+import {
+  closeReport,
+  fileReport,
+  openReports,
+  reportsForItem,
+} from '@learning-hub/db/repos/community-reports'
+import { canReadLog } from '@learning-hub/db/repos/moderation-log'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 import { guardWrite, limitRefusal, suspensionRefusal } from '@/server/social/write-guard'

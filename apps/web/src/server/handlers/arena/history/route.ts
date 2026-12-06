@@ -9,16 +9,16 @@
  */
 import { queryLimit } from '@/lib/query-params'
 import { inArray } from 'drizzle-orm'
+import { db } from '@learning-hub/db/client'
 import {
-  db,
-  decks,
   getArenaStats,
   getArenaStatsByDeck,
   getArenaStatsByGuardian,
   listArenaRuns,
   listArenaRunsForExport,
   type ArenaRunRow,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/arena'
+import { decks } from '@learning-hub/db/schema/01-content'
 import { paceStats } from '@learning-hub/core/arena/progression'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { linkStoredMention, storedUnlinkedMentions } from '@learning-hub/db'
+import { linkStoredMention, storedUnlinkedMentions } from '@learning-hub/db/repos/page-graph'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'
@@ -10,7 +10,9 @@ type Context = { params: Promise<{ id: string }> }
 export const GET = withRoute(async (req: Request, ctx: Context) => {
   requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  return pageAction(() => Response.json({ mentions: storedUnlinkedMentions(id, pageScope(req, 'content.read')) }))
+  return pageAction(() =>
+    Response.json({ mentions: storedUnlinkedMentions(id, pageScope(req, 'content.read')) }),
+  )
 })
 
 /**

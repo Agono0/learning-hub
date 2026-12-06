@@ -9,7 +9,8 @@
  * since the preview) is refused with 409 so a stale preview never writes.
  */
 import { z } from 'zod'
-import { blockedPageIds, importStoredVault, livePageIds, listStoredPages } from '@learning-hub/db'
+import { listStoredPages } from '@learning-hub/db/repos/pages'
+import { blockedPageIds, importStoredVault, livePageIds } from '@learning-hub/db/repos/vault'
 import {
   VaultReadError,
   planVaultImport,

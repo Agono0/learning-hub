@@ -18,7 +18,9 @@
  *   rubric afterwards changes nothing that was already marked.
  */
 import { and, asc, eq } from 'drizzle-orm'
-import { db, examAttempts, examOralAnswers } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { examAttempts } from '@learning-hub/db/schema/51-exam-system-profiles-spec-24-01-are-001'
+import { examOralAnswers } from '@learning-hub/db/schema/57-offline-exam-packs-spec-24-07-are-086-to-are'
 import { z } from 'zod'
 import {
   DEFAULT_ORAL_RUBRIC,

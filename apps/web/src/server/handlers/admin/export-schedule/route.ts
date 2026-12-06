@@ -3,7 +3,7 @@
  * replaces it (the zone is always stated), DELETE turns it off. Owner only.
  */
 import { z } from 'zod'
-import { exportBundlesRepo } from '@learning-hub/db'
+import * as exportBundlesRepo from '@learning-hub/db/repos/export-bundles'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'

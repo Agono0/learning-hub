@@ -8,15 +8,14 @@
  *       Study data outside the template is not touched (rule 2): the snapshot holds this copy only.
  */
 import { z } from 'zod'
+import { saveTemplateInstall, listTemplateInstalls } from '@learning-hub/db/repos/template-builder'
 import {
   listAppliedUpdates,
   listSnapshots,
   markUpdateRolledBack,
   saveSnapshot,
-  saveTemplateInstall,
   setInstallPreferences,
-  listTemplateInstalls,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/template-updates'
 import { planRollback, restoreSnapshot, snapshotInstall } from '@learning-hub/core/template-package'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -26,7 +25,9 @@ const bodySchema = z.object({ now: z.number().int().positive().optional() }).str
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   requirePrincipal(req)
   const { id } = await ctx.params
-  const body = await readJson(req, bodySchema).catch(() => ({ now: undefined as number | undefined }))
+  const body = await readJson(req, bodySchema).catch(() => ({
+    now: undefined as number | undefined,
+  }))
   const now = body.now ?? Date.now()
   const record = listTemplateInstalls().find((install) => install.id === id)
   if (!record) return Response.json({ error: 'Install not found' }, { status: 404 })

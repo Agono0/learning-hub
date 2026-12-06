@@ -9,7 +9,7 @@
  * request named, at any workspace that had a domain verified.
  */
 import { z } from 'zod'
-import { joinViaDomain } from '@learning-hub/db'
+import { joinViaDomain } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
 import { requireOwnAddress, requirePrincipal } from '@/lib/auth'
 import { seatLimit } from '@/server/admin-console'

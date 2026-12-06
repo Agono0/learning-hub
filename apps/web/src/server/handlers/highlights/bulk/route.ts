@@ -14,7 +14,7 @@ import {
   bulkTriageAnnotations,
   listAnnotations,
   undoBulkTriage,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/annotations'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

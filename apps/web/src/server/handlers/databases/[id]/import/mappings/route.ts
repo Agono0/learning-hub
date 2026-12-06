@@ -11,7 +11,7 @@ import {
   clearDatabaseImportMappings,
   listDatabaseImportMappings,
   recallStoredMapping,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/database-import-mappings'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, type DatabaseContext } from '../../../route'

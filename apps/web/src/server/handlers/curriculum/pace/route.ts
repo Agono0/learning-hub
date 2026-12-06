@@ -9,7 +9,8 @@
  */
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, examDates, lessons, units } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { examDates, lessons, units } from '@learning-hub/db/schema/04-curriculum'
 import {
   coveragePace,
   countdownLabel,

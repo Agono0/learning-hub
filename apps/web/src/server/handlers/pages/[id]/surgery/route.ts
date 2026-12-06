@@ -15,13 +15,13 @@
  * the note search panel, so the preview a person sees and the write that follows cannot disagree.
  */
 import { z } from 'zod'
+import { pageAccessFor } from '@learning-hub/db/repos/page-access'
 import {
   createStoredPage,
   listStoredPages,
-  pageAccessFor,
   updateStoredPage,
   changeStoredPageTree,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/pages'
 import { roleRank } from '@learning-hub/core/access'
 import {
   planMergePreview,

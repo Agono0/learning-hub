@@ -7,7 +7,7 @@
 import { z } from 'zod'
 import { buildFeedImportReport } from '@learning-hub/core/time-prefs/feeds'
 import { parseCalendarFeed } from '@learning-hub/core/ics'
-import { getFeedSecretUrl, listFeeds, recordFeedAttempt } from '@learning-hub/db'
+import { getFeedSecretUrl, listFeeds, recordFeedAttempt } from '@learning-hub/db/repos/time-prefs'
 import { jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { fetchFeedText } from '@/server/feed-fetch'

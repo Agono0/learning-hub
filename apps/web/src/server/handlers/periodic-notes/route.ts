@@ -4,7 +4,7 @@ import {
   listPeriodicStoredPages,
   openPeriodicStoredPage,
   setWeekStart,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/note-system'
 import {
   PERIODIC_KINDS,
   WEEK_STARTS,

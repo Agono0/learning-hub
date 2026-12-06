@@ -2,7 +2,7 @@
  * DELETE /api/pages/[id]/guests/[guestId]?workspaceId= — remove a guest; their page access ends in
  * the same call, and their open sessions stop within a minute (PGS-325).
  */
-import { removePageGuest } from '@learning-hub/db'
+import { removePageGuest } from '@learning-hub/db/repos/page-guests'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { notFound, pageAction, pageScope } from '../../../_collab'

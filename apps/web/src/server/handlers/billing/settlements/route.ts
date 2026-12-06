@@ -26,7 +26,7 @@ import {
   listInvoiceSettlements,
   markInvoiceSettled,
   reverseInvoiceSettlement,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/invoice-settlements'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {

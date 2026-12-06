@@ -4,7 +4,7 @@
  * DELETE /api/tasks-sections/[id] — sections have no dependents.
  */
 import { z } from 'zod'
-import { deleteSection, updateSection } from '@learning-hub/db'
+import { deleteSection, updateSection } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { routeId, taskErrorResponse, type IdContext } from '../../tasks/_shared'
 import { requirePrincipal } from '@/lib/auth'

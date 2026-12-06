@@ -12,7 +12,7 @@
  */
 import { z } from 'zod'
 import { busyFromAcademicPeriods } from '@learning-hub/core/planner/conflicts'
-import { examDatesRepo } from '@learning-hub/db'
+import * as examDatesRepo from '@learning-hub/db/repos/exam-dates'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

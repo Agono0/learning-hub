@@ -11,14 +11,10 @@
  * reaches every workspace, and replacing it with a workspace-bound one would narrow it.
  */
 import { z } from 'zod'
-import {
-  acceptInvite,
-  getDb,
-  issueMemberSession,
-  memberSeatLapsed,
-  workspaceRulesRepo,
-  writeAudit,
-} from '@learning-hub/db'
+import { getDb } from '@learning-hub/db/client'
+import { issueMemberSession, memberSeatLapsed } from '@learning-hub/db/repos/member-sessions'
+import { acceptInvite, writeAudit } from '@learning-hub/db/repos/workspace-admin'
+import * as workspaceRulesRepo from '@learning-hub/db/repos/workspace-rules'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, sessionCookie } from '@/lib/auth'
 

@@ -12,7 +12,11 @@
  * query and is checked against the principal's workspace; no actor or owner field is accepted.
  */
 import { z } from 'zod'
-import { HistorySettingsError, getHistorySettings, setHistorySettings } from '@learning-hub/db'
+import {
+  HistorySettingsError,
+  getHistorySettings,
+  setHistorySettings,
+} from '@learning-hub/db/repos/history-retention'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/route'

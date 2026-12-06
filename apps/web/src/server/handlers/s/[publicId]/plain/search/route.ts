@@ -13,7 +13,7 @@
  * length is refused with a message rather than scanning everything.
  */
 import '../../public-site-lane-catalogs'
-import { sitesRepo } from '@learning-hub/db'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { createAppTranslator } from '@/lib/app-translator'
 import {
   plainSiteSearchHtml,

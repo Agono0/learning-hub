@@ -16,7 +16,8 @@
  * a file behind a rule never reaches an anonymous reader.
  */
 import '../public-site-lane-catalogs'
-import { siteNavRepo, sitesRepo } from '@learning-hub/db'
+import * as siteNavRepo from '@learning-hub/db/repos/site-nav'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { pageDocCount, searchEnabled, searchSite } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { siteDocKinds } from '@/lib/site-search-params'

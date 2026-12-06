@@ -1,4 +1,5 @@
-import type { Grade, IntervalParts } from '@learning-hub/core'
+import type { IntervalParts } from '@learning-hub/core/fsrs'
+import type { Grade } from '@learning-hub/core/types'
 
 /**
  * Format a due interval for a reader, from the parts core hands out rather than from a finished

@@ -3,7 +3,7 @@
  * (PRM-354 rule 2). Returns the ids that changed so the screen can say the count.
  */
 import { z } from 'zod'
-import { revokeOtherSessions } from '@learning-hub/db'
+import { revokeOtherSessions } from '@learning-hub/db/repos/auth-sessions'
 import { readJson, withRoute } from '@/lib/api'
 import { assertClaim, requirePrincipal } from '@/lib/auth'
 

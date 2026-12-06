@@ -13,7 +13,7 @@
  *   here as structured fields).
  */
 import { z } from 'zod'
-import { createTaskItem, listTaskItems } from '@learning-hub/db'
+import { createTaskItem, listTaskItems } from '@learning-hub/db/repos/tasks'
 import { createTaskInputSchema } from '@learning-hub/core/tasks'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

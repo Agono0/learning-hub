@@ -3,7 +3,7 @@
  * the session and marks the region confirmed; refusing ends it and marks it suspicious.
  */
 import { z } from 'zod'
-import { resolveRegionChallenge } from '@learning-hub/db'
+import { resolveRegionChallenge } from '@learning-hub/db/repos/session-regions'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

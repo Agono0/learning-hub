@@ -5,7 +5,7 @@ import {
   listHiddenSceneIds,
   listScenes,
   saveScene,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/scenes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

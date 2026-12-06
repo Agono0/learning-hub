@@ -21,7 +21,7 @@ import {
   logContextSession,
   runContextAuditDb,
   startContextSession,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/context-variability'
 
 const noise = z.enum(['quiet', 'moderate', 'loud'])
 

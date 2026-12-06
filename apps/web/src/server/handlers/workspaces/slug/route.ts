@@ -4,7 +4,7 @@
  * slug, which is never reused while the redirect lives.
  */
 import { z } from 'zod'
-import { changeWorkspaceSlug } from '@learning-hub/db'
+import { changeWorkspaceSlug } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 

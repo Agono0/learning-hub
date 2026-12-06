@@ -18,7 +18,7 @@ import {
   LOCAL_WORKSPACE_ID,
   readMeter,
   resolveWorkspaceEntitlements,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/plans-usage'
 import { ApiError } from '@/lib/api'
 
 const LIMIT_KEY = 'ai_requests_monthly'

@@ -7,7 +7,7 @@
  */
 import { z } from 'zod'
 import { fsrsWeightsSchema } from '@learning-hub/core/fsrs-weights-schema'
-import { getFsrsStatus, optimizeAndPersistFsrs } from '@learning-hub/db'
+import { getFsrsStatus, optimizeAndPersistFsrs } from '@learning-hub/db/repos/fsrs'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

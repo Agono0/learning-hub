@@ -7,7 +7,12 @@
  * window for good. Sync tombstones are never touched by a purge.
  */
 import { z } from 'zod'
-import { listSourceTrash, purgeSource, purgeSourceTrash, restoreSource } from '@learning-hub/db'
+import {
+  listSourceTrash,
+  purgeSource,
+  purgeSourceTrash,
+  restoreSource,
+} from '@learning-hub/db/repos/source-trash'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourcesWorkspace } from '../_workspace'

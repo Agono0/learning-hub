@@ -1,0 +1,21 @@
+Re-cut of #3748 onto current main. The branch's commits were authored by a non-owner account, which the commit-identity gate rejects.
+
+## What this is
+
+`scripts/lib/baseline-slack.mjs`: `slackEntries`, `slackCounts` and `reportSlack`, with their cases. A baseline is a ceiling, not a cushion, so the gates that own one now fail when it still allows something the tree no longer does, and print the exact command that clears it. Wired into the motion, plural-args, surface-lanes and touch-targets gates. `scripts/check-touch-targets.test.mjs` and `check:touch-targets:test` come with it, and `check:touch-targets:test` is a runner step so the run-checks guard stays green.
+
+Main's newer logic in each gate is kept rather than replaced: the surface-lane manifest problems stay unratcheted, the motion gate keeps `--advisory` and its stale-path check, the touch-targets gate keeps its regression list, and the plural-args gate keeps its `missingBaselinePaths` check.
+
+## What the branch carried that this does not
+
+- Its rewrite of `scripts/check-copy-literals.mjs` and the re-keyed `copy-literal-baseline.json`. Main has since replaced that gate's design (comment stripping, `isCopyShaped`, the `file:line|text` baseline key), so the branch's version would revert it. Main's copy-literal gate and baseline are kept untouched.
+- `apps/web/src/server/handlers/readiness/route.ts` and its two tests: another lane's work, not gate tooling.
+- Several `package.json` edits that would have deleted scripts main added since (check:migration-collisions, check:upsert-scope, check:source-literals, check:plural-calls, gen:ratchets, typecheck:changed and others). Only the new entries are taken.
+
+## Evidence
+
+- `check:tooling` (`node --test`, 458 tests): 454 pass, 4 fail, and the same four fail on untouched main with the same names: "this repository is green against its own baseline", "a subpath the exports map does not reach is counted and not judged", "a name a subpath module does not export is missing, not skipped", and "--ratchet --strict on this tree prints its verdict and agrees with the baseline file". Nothing new is red here.
+- `tsx --test scripts/check-touch-targets.test.mjs`: 3 pass. `node --test scripts/run-checks.test.mjs scripts/lib/baseline-slack.test.mjs`: 26 pass.
+- Gates on this head, each run on its own: motion exit 0; plural-args exit 0; surface-lanes exit 0 (105 manifests, 16055 lane key uses, 0 violations); copy-literals exit 0; touch-targets exit 0 after one stale entry was removed from its baseline (`apps/web/app/courses/lesson/page.tsx`, recorded 1, now 0), which is the slack this PR exists to catch.
+- `check-commit-identity.mjs --range origin/main..HEAD`: 2 commits, author and committer Abdelrhman Mohamed <100796146+Agono0@users.noreply.github.com>.
+- CI is off by order: local evidence only.

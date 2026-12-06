@@ -6,7 +6,7 @@
  */
 import { z } from 'zod'
 import { dryRun, type AutomationRule } from '@learning-hub/core/automations'
-import { automationsRepo } from '@learning-hub/db'
+import * as automationsRepo from '@learning-hub/db/repos/automations'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'

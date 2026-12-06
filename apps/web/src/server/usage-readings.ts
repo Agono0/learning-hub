@@ -5,7 +5,8 @@
  * the same USE-001 counts the usage screen shows (LMT-001 rule 2).
  */
 import { METERS, windowFor } from '@learning-hub/core/usage'
-import { AUTOMATION_RUNS_LIMIT_KEY, LOCAL_WORKSPACE_ID, readMeter } from '@learning-hub/db'
+import { AUTOMATION_RUNS_LIMIT_KEY } from '@learning-hub/db/repos/automation-quota'
+import { LOCAL_WORKSPACE_ID, readMeter } from '@learning-hub/db/repos/plans-usage'
 import { automationRunsUsed } from '@/server/automation-usage'
 
 /** Current measured value per metered limit key, in the named timezone's window. */

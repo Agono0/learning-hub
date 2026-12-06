@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { HistoryError } from '@learning-hub/core/history/index'
-import { listStoredPageHistory } from '@learning-hub/db'
+import { listStoredPageHistory } from '@learning-hub/db/repos/page-history'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'
@@ -47,6 +47,8 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   const { id } = await ctx.params
   const { limit, before } = readQuery(req, query)
   return historyAction(() =>
-    Response.json(listStoredPageHistory(id, pageScope(req, 'content.read'), undefined, { limit, before })),
+    Response.json(
+      listStoredPageHistory(id, pageScope(req, 'content.read'), undefined, { limit, before }),
+    ),
   )
 })

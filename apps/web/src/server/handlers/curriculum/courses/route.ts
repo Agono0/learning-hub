@@ -1,5 +1,5 @@
 /** GET /api/curriculum/courses — the course catalog with progress and "continue" links. */
-import { listCourses } from '@learning-hub/db'
+import { listCourses } from '@learning-hub/db/repos/learning'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

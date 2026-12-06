@@ -8,7 +8,7 @@
 import { z } from 'zod'
 import { buildBook } from '@learning-hub/core/reading/reader-book'
 import { makePosition } from '@learning-hub/core/reading/reader-position'
-import { getBook, listBookPages, saveReadingPosition } from '@learning-hub/db'
+import { getBook, listBookPages, saveReadingPosition } from '@learning-hub/db/repos/reading-book'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

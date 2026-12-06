@@ -25,15 +25,13 @@ import {
   tzOffsetQueryValueSchema,
   tzOffsetValueSchema,
 } from '@learning-hub/core/platform-api-envelope'
+import { NoSeatError, RateLimitedError } from '@learning-hub/db/repos/invites'
 import {
-  CardNotFoundError,
   EmailTakenError,
   HandleTakenError,
   MergeRefusedError,
-  NoSeatError,
-  RateLimitedError,
-  ValidationError,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/principals'
+import { CardNotFoundError, ValidationError } from '@learning-hub/db/review-service'
 import { recordRouteTiming } from '@/server/route-timing'
 import { principalOf } from './request-principal'
 import {

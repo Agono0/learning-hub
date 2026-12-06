@@ -4,16 +4,16 @@
 import { queryLimit } from '@/lib/query-params'
 import { z } from 'zod'
 import { eq } from 'drizzle-orm'
+import { db } from '@learning-hub/db/client'
 import {
   contributeGuildXp,
   createGuild,
-  db,
   getGuild,
-  guilds,
   joinGuild,
   listGuildMembers,
   listGuilds,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/guilds'
+import { guilds } from '@learning-hub/db/schema/17-multiplayer-guilds-1v1-duels-seasonal-progre'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 import { guardWrite, suspensionRefusal } from '@/server/social/write-guard'

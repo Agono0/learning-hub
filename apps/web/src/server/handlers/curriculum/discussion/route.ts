@@ -22,21 +22,25 @@ import { z } from 'zod'
 import {
   acceptAnswer,
   answerById,
-  appealRemoval,
-  askQuestion,
-  countCourseQuestions,
-  courseShowsSearch,
   editAnswer,
-  editQuestion,
+  postAnswer,
+  unansweredQuestions,
+} from '@learning-hub/db/repos/discussion-answers'
+import {
+  appealRemoval,
   discussionOpenAppeals,
   discussionOpenReports,
-  postAnswer,
+  reportItem,
+} from '@learning-hub/db/repos/discussion-moderation'
+import {
+  askQuestion,
+  countCourseQuestions,
+  editQuestion,
   questionById,
   readQuestions,
   removeOwnQuestion,
-  reportItem,
-  unansweredQuestions,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/discussion-questions'
+import { courseShowsSearch } from '@learning-hub/db/repos/discussion-search'
 import { REASONS } from '@learning-hub/core/discussion'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

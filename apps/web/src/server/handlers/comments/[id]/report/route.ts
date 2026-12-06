@@ -3,7 +3,7 @@
  * notice to page admins only. The author is never told.
  */
 import { z } from 'zod'
-import { getCommentWorkspace, reportComment } from '@learning-hub/db'
+import { getCommentWorkspace, reportComment } from '@learning-hub/db/repos/comment-moderation'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { newId, notFound, pageScope, refuse } from '../../../pages/_collab'

@@ -31,7 +31,7 @@ import {
   allReports,
   listReports,
   ReportConflictError,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/marketplace-trust'
 import { readJson, withRoute } from '@/lib/api'
 import { safeMessage } from '@/server/handlers/errors'
 import { requirePrincipal } from '@/lib/auth'

@@ -8,7 +8,7 @@
 import { z } from 'zod'
 import { historyFromRows } from '@learning-hub/core/planner/rebalance-blocks'
 import { planHistoryPage } from '@learning-hub/core/planner/history'
-import { listPlanHistory } from '@learning-hub/db'
+import { listPlanHistory } from '@learning-hub/db/repos/plan-history'
 import { requirePrincipal } from '@/lib/auth'
 import { readQuery, withRoute } from '@/lib/api'
 

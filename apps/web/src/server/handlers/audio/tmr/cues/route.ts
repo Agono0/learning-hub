@@ -18,8 +18,8 @@ import {
   mintTmrCuesForRecentReviews,
   recordSleepTmrPlayback,
   upsertTmrCue,
-} from '@learning-hub/db'
-import { recordCircadianAudioSession } from '@learning-hub/db'
+} from '@learning-hub/db/repos/circadian'
+import { recordCircadianAudioSession } from '@learning-hub/db/repos/circadian'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

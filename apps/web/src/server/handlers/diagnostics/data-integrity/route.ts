@@ -13,7 +13,11 @@
  * writes through the same cell path the grid uses.
  */
 import { z } from 'zod'
-import { db, findDataIntegrityProblems, repairDataIntegrity } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import {
+  findDataIntegrityProblems,
+  repairDataIntegrity,
+} from '@learning-hub/db/repos/data-integrity'
 import {
   DATA_INTEGRITY_LIMIT,
   INTEGRITY_CHECKS,

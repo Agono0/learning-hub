@@ -9,7 +9,7 @@
  * resolve to without a conflict (AMB-14103 rule 3).
  */
 import { z } from 'zod'
-import { setSceneHidden } from '@learning-hub/db'
+import { setSceneHidden } from '@learning-hub/db/repos/scenes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

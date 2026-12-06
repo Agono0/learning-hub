@@ -5,7 +5,7 @@
  * DELETE /api/tasks-reminders/[id].
  */
 import { z } from 'zod'
-import { deleteTaskReminderRow, updateTaskReminderRow } from '@learning-hub/db'
+import { deleteTaskReminderRow, updateTaskReminderRow } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, type IdContext } from '../../tasks/_shared'

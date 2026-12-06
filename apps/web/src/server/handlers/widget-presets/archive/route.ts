@@ -6,7 +6,7 @@
  * unknown. Identity is the session via `requirePrincipal`; the payload names a preset, never a user.
  */
 import { z } from 'zod'
-import { archivePreset, PresetConflictError } from '@learning-hub/db'
+import { archivePreset, PresetConflictError } from '@learning-hub/db/repos/widget-presets'
 import { readJson, withRoute } from '@/lib/api'
 import { safeMessage } from '@/server/handlers/errors'
 import { requirePrincipal } from '@/lib/auth'

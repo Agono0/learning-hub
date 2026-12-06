@@ -5,7 +5,7 @@
  */
 import { z } from 'zod'
 import { requestDecision } from '@learning-hub/core/auth/index'
-import { touchSession } from '@learning-hub/db'
+import { touchSession } from '@learning-hub/db/repos/auth-sessions'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireSessionOwner } from '@/server/session-claim'
