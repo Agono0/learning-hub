@@ -237,6 +237,7 @@ import { en as en_l9b_tutor_attendance } from './l9b-tutor-attendance'
 import { en as en_l9c_tutor_counter } from './l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle'
 import { en as en_lms_discussion } from './lms-discussion'
+import { en as en_lms_feedback } from './lms-feedback'
 import { en as en_m1_state_messages } from './m1-state-messages'
 import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_online_hub } from './online-hub'
@@ -543,6 +544,7 @@ import { ar as ar_l9b_tutor_attendance } from './l9b-tutor-attendance.ar'
 import { ar as ar_l9c_tutor_counter } from './l9c-tutor-counter.ar'
 import { ar as ar_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle.ar'
 import { ar as ar_lms_discussion } from './lms-discussion.ar'
+import { ar as ar_lms_feedback } from './lms-feedback.ar'
 import { ar as ar_m1_state_messages } from './m1-state-messages.ar'
 import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_online_hub } from './online-hub.ar'
@@ -860,6 +862,7 @@ export const LANE_FILES: Record<
   'l9c-tutor-counter': { en: en_l9c_tutor_counter, ar: ar_l9c_tutor_counter },
   'l9d-tutor-lifecycle': { en: en_l9d_tutor_lifecycle, ar: ar_l9d_tutor_lifecycle },
   'lms-discussion': { en: en_lms_discussion, ar: ar_lms_discussion },
+  'lms-feedback': { en: en_lms_feedback, ar: ar_lms_feedback },
   'm1-state-messages': { en: en_m1_state_messages, ar: ar_m1_state_messages },
   'onboarding-tips-S6-G': { en: en_onboarding_tips_S6_G, ar: ar_onboarding_tips_S6_G },
   'online-hub': { en: en_online_hub, ar: ar_online_hub },

@@ -239,6 +239,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'l9c-tutor-counter': () => import('./l9c-tutor-counter'),
   'l9d-tutor-lifecycle': () => import('./l9d-tutor-lifecycle'),
   'lms-discussion': () => import('./lms-discussion'),
+  'lms-feedback': () => import('./lms-feedback'),
   'm1-state-messages': () => import('./m1-state-messages'),
   'onboarding-tips-S6-G': () => import('./onboarding-tips-S6-G'),
   'online-hub': () => import('./online-hub'),

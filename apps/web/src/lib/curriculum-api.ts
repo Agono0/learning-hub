@@ -46,7 +46,8 @@ export type ImportResponse =
 
 export interface ExamResponse {
   exercises: Exercise[]
-  passScore: number
+  /** Null when the course states no pass mark: the page then shows a score only. */
+  passScore: number | null
   minutes: number | null
   bestScore: number | null
   attempts: number
@@ -58,8 +59,9 @@ export interface ExamResponse {
 
 export interface ExamResult {
   score: number
-  passed: boolean
-  passScore: number
+  /** Null when the course states no pass mark (LMS-225 rule 7): never a pass or a fail. */
+  passed: boolean | null
+  passScore: number | null
   results: (Pick<GradeResult, 'score' | 'correct' | 'feedback'> & {
     pending: boolean
     /** Sent with the graded result, not with the questions. */

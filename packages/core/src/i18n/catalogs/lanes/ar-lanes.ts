@@ -235,6 +235,7 @@ import { ar as ar_l9b_tutor_attendance } from './l9b-tutor-attendance.ar'
 import { ar as ar_l9c_tutor_counter } from './l9c-tutor-counter.ar'
 import { ar as ar_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle.ar'
 import { ar as ar_lms_discussion } from './lms-discussion.ar'
+import { ar as ar_lms_feedback } from './lms-feedback.ar'
 import { ar as ar_m1_state_messages } from './m1-state-messages.ar'
 import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_online_hub } from './online-hub.ar'
@@ -543,6 +544,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l9c_tutor_counter,
   ar_l9d_tutor_lifecycle,
   ar_lms_discussion,
+  ar_lms_feedback,
   ar_m1_state_messages,
   ar_onboarding_tips_S6_G,
   ar_online_hub,
