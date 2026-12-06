@@ -60,6 +60,7 @@ import { EAGER_LANE_TAGS } from '../packages/core/src/i18n/catalogs/registry.ts'
 import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
 import { execFileSync } from 'node:child_process'
 import ts from 'typescript'
+import { SURFACE_KEY as KEY, calledSurfaceKeys } from './lib/surface-lane-keys.mjs'
 import { EXEMPT_ROOTS } from './surface-lane-exempt.mjs'
 
 const args = process.argv.slice(2)
@@ -96,8 +97,6 @@ const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/
  */
 const TEST_DIRS = new Set(['tests', '__tests__'])
 const MANIFEST = /-lanes\.ts$/
-const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
-const CALLS = [/\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g, /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g]
 /** Parse translation calls for the map without changing the existing gate's scan. */
 function mapCalls(file, text) {
   const tree = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
@@ -274,24 +273,19 @@ for (const file of files) {
     keys++
     for (const lane of keyToLanes(key)) if (!EAGER_LANE_TAGS.includes(lane)) literalLanes.add(lane)
   }
-  for (const re of CALLS) {
-    re.lastIndex = 0
-    let m
-    while ((m = re.exec(text)) !== null) {
-      const key = m[1]
-      if (!KEY.test(key) || !allLaneKeys.has(key)) continue
-      checked++
-      if (!dir) {
-        // A directory that paints a lane key and holds no manifest: nothing loads that lane for it.
-        if (!eager.has(key) && !legacy.has(key)) add('orphan', file, key, keyToLanes(key).join(','))
-        continue
-      }
-      const own = new Set(
-        surfaces.get(dir).lanes.flatMap((l) => Object.keys(LANE_FILES[l]?.en ?? {})),
-      )
-      if (own.has(key) || eager.has(key) || legacy.has(key)) continue
-      add('uncovered', file, key, keyToLanes(key).join(','))
+  for (const key of calledSurfaceKeys(text)) {
+    if (!KEY.test(key) || !allLaneKeys.has(key)) continue
+    checked++
+    if (!dir) {
+      // A directory that paints a lane key and holds no manifest: nothing loads that lane for it.
+      if (!eager.has(key) && !legacy.has(key)) add('orphan', file, key, keyToLanes(key).join(','))
+      continue
     }
+    const own = new Set(
+      surfaces.get(dir).lanes.flatMap((l) => Object.keys(LANE_FILES[l]?.en ?? {})),
+    )
+    if (own.has(key) || eager.has(key) || legacy.has(key)) continue
+    add('uncovered', file, key, keyToLanes(key).join(','))
   }
   if (mapped) {
     perFile.set(file, { dir, keys, dynamic: calls.dynamic, lanes: [...literalLanes].sort() })

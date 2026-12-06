@@ -39,7 +39,7 @@ const body = z.discriminatedUnion('action', [
 ])
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   requireWorkspaceOwner(req, workspaceId)
   // Only the pages this caller may open go in the archive (the page resolver's answer).
   const all = listStoredPages(workspaceId)
@@ -84,7 +84,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'settings.workspace')
   const input = await readJson(req, body)
   const bytes = Uint8Array.from(Buffer.from(input.archive, 'base64'))
   if (input.action === 'restore') {
