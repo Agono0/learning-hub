@@ -2737,6 +2737,8 @@ export const PRESETS = {
   /** Blocks nested inside a column and inside a tab (#3842): they must draw, not disappear. */
   nested: {
     page: 'nested.html',
+    // The shell loads `nested-bundle.js`; the runner builds it when it is not on disk.
+    bundles: ['nested'],
     states: [{ label: 'nested', query: '', vars: {} }],
     widths: [
       { width: 360, height: 900 },
