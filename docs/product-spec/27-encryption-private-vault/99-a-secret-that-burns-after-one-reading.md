@@ -1,5 +1,7 @@
 # 27.99 A secret that burns after one reading
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 9 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 Some secrets are meant to be read once. These entries say what the product can and cannot enforce.
 
 ### ENC-980 A one time secret is deleted by the read
@@ -29,7 +31,7 @@ Some secrets are meant to be read once. These entries say what the product can a
   - [ ] The read not reading limit is stated.
 - **Test plan:** an open test, a second open test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; the nearest is a link with an expiry (`access/share-link.ts:16`), which does not burn on read.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/one-time.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; the nearest is a link with an expiry (`access/share-link.ts:16`), which does not burn on read.
 - **Arabic and RTL:** The view is Arabic.
 
 ### ENC-981 A one time secret that a person shares
@@ -59,7 +61,7 @@ Some secrets are meant to be read once. These entries say what the product can a
   - [ ] The forwarded link limit is stated.
 - **Test plan:** a token test, a second use test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; `share-link.ts:75` resolves a link and records no read.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/one-time.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; `share-link.ts:75` resolves a link and records no read.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-982 A one time secret that is never opened
@@ -89,7 +91,7 @@ Some secrets are meant to be read once. These entries say what the product can a
   - [ ] The never arrived limit is stated.
 - **Test plan:** an expiry test, an early delete test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; no expiry timer exists on a secret.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/one-time.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; no expiry timer exists on a secret.
 - **Arabic and RTL:** The field is Arabic.
 
 ### ENC-983 A one time secret read on a device that then goes offline
@@ -119,7 +121,7 @@ Some secrets are meant to be read once. These entries say what the product can a
   - [ ] The unsynced device limit is stated.
 - **Test plan:** an offline test, a line test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; `vault/sync.ts:34` carries no read receipt.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/one-time.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; `vault/sync.ts:34` carries no read receipt.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-984 A one time secret that a person copies
@@ -149,7 +151,7 @@ Some secrets are meant to be read once. These entries say what the product can a
   - [ ] The copy limit is stated.
 - **Test plan:** a line test, a copy test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; `private-vault/clipboard.ts:17` clears after thirty seconds and cannot burn an item.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/one-time.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; `private-vault/clipboard.ts:17` clears after thirty seconds and cannot burn an item.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-985 A one time secret with two recipients
@@ -179,7 +181,7 @@ Some secrets are meant to be read once. These entries say what the product can a
   - [ ] The queue limit is stated.
 - **Test plan:** a refusal test, a two item test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; `access/ceiling.ts` caps a share and knows nothing of recipients.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/one-time.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; `access/ceiling.ts` caps a share and knows nothing of recipients.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-986 A one time secret whose read fails partway
@@ -209,7 +211,7 @@ Some secrets are meant to be read once. These entries say what the product can a
   - [ ] The network burn limit is stated.
 - **Test plan:** a failed read test, a line test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; no partial-read state exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/one-time.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; no partial-read state exists.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-987 A one time secret in a workspace
@@ -239,7 +241,7 @@ Some secrets are meant to be read once. These entries say what the product can a
   - [ ] The first come limit is stated.
 - **Test plan:** a grants test, a second person test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; a workspace role (`access/effective-role.ts`) is not a one-time grant.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/one-time.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; a workspace role (`access/effective-role.ts`) is not a one-time grant.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-988 A one time secret that a person wants to see twice
@@ -269,7 +271,7 @@ Some secrets are meant to be read once. These entries say what the product can a
   - [ ] The guard limit is stated.
 - **Test plan:** a confirm test, a refresh test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; no second-read refusal exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/one-time.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; no second-read refusal exists.
 - **Arabic and RTL:** The confirm is Arabic.
 
 ### ENC-989 What a one time secret cannot promise

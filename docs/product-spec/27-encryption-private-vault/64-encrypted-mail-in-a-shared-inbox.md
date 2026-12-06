@@ -1,5 +1,7 @@
 # 27.64 Encrypted mail in a shared inbox
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/online/content-safety.ts` exists and the import graph reaches it; `packages/core/tests/online-content-safety.test.ts` imports it; not driven in a browser.
 
 A shared address receives mail that several people handle. These entries say who can decrypt a message, how a forwarded message behaves, and what the service keeps.
@@ -31,7 +33,7 @@ A shared address receives mail that several people handle. These entries say who
   - [ ] The envelope field list is fixed.
 - **Test plan:** a membership test, a rotation test, an envelope field check.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no shared inbox module exists: `packages/core/src/vault/inbox.ts` is absent and there is no mail module in `packages/core/src`. The only `inbox` in the tree is the task bucket for untagged work (`packages/core/src/tasks/shared.ts:39`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/encrypted-inbox.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no shared inbox module exists: `packages/core/src/vault/inbox.ts` is absent and there is no mail module in `packages/core/src`. The only `inbox` in the tree is the task bucket for untagged work (`packages/core/src/tasks/shared.ts:39`).
 - **Arabic and RTL:** The membership screen is Arabic and addresses stay in Latin characters.
 
 ### ENC-631 A member who should not read one thread
@@ -61,7 +63,7 @@ A shared address receives mail that several people handle. These entries say who
   - [ ] Rotations are independent.
 - **Test plan:** a thread key test, an addition test, a rotation test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no per-thread key.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/encrypted-inbox.ts`, `packages/core/src/private-vault/inbox.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no per-thread key.
 - **Arabic and RTL:** The unavailable body text is one Arabic sentence.
 
 ### ENC-632 An attachment on an encrypted message
@@ -91,7 +93,7 @@ A shared address receives mail that several people handle. These entries say who
   - [ ] Forwarding re-encrypts.
 - **Test plan:** a key derivation test, a scan test, a forward test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no encrypted attachment path and no scanning service. A grep for malware, virusScan and clamav finds only content-safety word lists (`packages/core/src/online/content-safety.ts:27`), and the only attachments field in the product schema is a JSON string array on a row (`packages/db/src/schema.ts:6373`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/encrypted-inbox.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no encrypted attachment path and no scanning service. A grep for malware, virusScan and clamav finds only content-safety word lists (`packages/core/src/online/content-safety.ts:27`), and the only attachments field in the product schema is a JSON string array on a row (`packages/db/src/schema.ts:6373`).
 - **Arabic and RTL:** The scan result is one Arabic sentence.
 
 ### ENC-633 A message from outside the workspace
@@ -151,7 +153,7 @@ A shared address receives mail that several people handle. These entries say who
   - [ ] The record has no body.
 - **Test plan:** a forward test, a recipient list test, a provenance test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no forwarding path for an encrypted message.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/encrypted-inbox.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no forwarding path for an encrypted message.
 - **Arabic and RTL:** The provenance line is one Arabic sentence.
 
 ### ENC-635 Search over an encrypted inbox
@@ -181,7 +183,7 @@ A shared address receives mail that several people handle. These entries say who
   - [ ] The scope limit is stated.
 - **Test plan:** an index scope test, a query path test, a rebuild test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no device-side search over messages (`packages/core/src/search/` holds only `packages/core/src/search/query-parser.ts` and `packages/core/src/search/tag-chips.ts`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/encrypted-inbox.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no device-side search over messages (`packages/core/src/search/` holds only `packages/core/src/search/query-parser.ts` and `packages/core/src/search/tag-chips.ts`).
 - **Arabic and RTL:** The search box is Arabic.
 
 ### ENC-636 Retention of an encrypted message
@@ -211,7 +213,7 @@ A shared address receives mail that several people handle. These entries say who
   - [ ] The copy limit is stated.
 - **Test plan:** a retention test, a hold test, a key reference test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no retention for messages, and no key destruction at all (see file 59).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/encrypted-inbox.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no retention for messages, and no key destruction at all (see file 59).
 - **Arabic and RTL:** The retention setting is Arabic with the period in Arabic digits.
 
 ### ENC-637 An inbox member's device is lost
@@ -241,7 +243,7 @@ A shared address receives mail that several people handle. These entries say who
   - [ ] The cached mail limit is stated.
 - **Test plan:** a rotation test, a notice test, a decrypt test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no remote wipe (see file 58) and no inbox key to rotate.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/encrypted-inbox.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no remote wipe (see file 58) and no inbox key to rotate.
 - **Arabic and RTL:** The notice is Arabic.
 
 ### ENC-638 The audit record of an inbox
@@ -271,7 +273,7 @@ A shared address receives mail that several people handle. These entries say who
   - [ ] Retention applies.
 - **Test plan:** an audit test, a subject scan test, a report test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no inbox audit class exists: `packages/core/src/permissions/audit-events.ts` is absent and no `AuditEvent` type exists in apps/web/src, packages/core/src or packages/db/src; audit rows are literal actions passed to `writeAudit`, for example `member.removed` at `packages/db/src/repos/workspace-admin.ts:456`.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/encrypted-inbox.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no inbox audit class exists: `packages/core/src/permissions/audit-events.ts` is absent and no `AuditEvent` type exists in apps/web/src, packages/core/src or packages/db/src; audit rows are literal actions passed to `writeAudit`, for example `member.removed` at `packages/db/src/repos/workspace-admin.ts:456`.
 - **Arabic and RTL:** The report screen is Arabic.
 
 ### ENC-639 What an encrypted inbox cannot promise

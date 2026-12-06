@@ -1,5 +1,7 @@
 # 27.129 A health check of the secrets a person keeps
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 2 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/components/VaultHealthStudio.tsx` exists and the import graph reaches it; `apps/web/tests/vault-health-controller.test.ts` imports it; not driven in a browser.
 
 A check can point out weak or reused secrets. These entries say how it runs without sending secrets anywhere.
@@ -143,7 +145,7 @@ A check can point out weak or reused secrets. These entries say how it runs with
   - [ ] The prefix limit is stated.
 - **Test plan:** a prefix test, a text test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no breach lookup of any kind. A grep for breach, hibp, pwned and k-anonymity returns only unrelated prose.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/health-check.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no breach lookup of any kind. A grep for breach, hibp, pwned and k-anonymity returns only unrelated prose.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1233 Acting on a finding
@@ -199,7 +201,7 @@ A check can point out weak or reused secrets. These entries say how it runs with
   - [ ] The guess limit is stated.
 - **Test plan:** a summary test, a range test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no workspace view of counts. The marks route is per person (`apps/web/src/server/handlers/vault/health/marks/route.ts:2`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/health-check.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no workspace view of counts. The marks route is per person (`apps/web/src/server/handlers/vault/health/marks/route.ts:2`).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1235 What this cannot promise
