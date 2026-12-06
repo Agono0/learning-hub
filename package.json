@@ -94,6 +94,7 @@
     "check:route-handlers": "tsx --tsconfig apps/web/tsconfig.json scripts/check-route-handlers.ts",
     "check:spec": "node scripts/check-spec-honesty.mjs",
     "check:tests": "node scripts/check-test-hygiene.mjs",
+    "check:sweep-baseline": "node --test scripts/sweep-baseline.test.mjs",
     "check:supply-chain": "node scripts/check-supply-chain.mjs",
     "check:motion": "node scripts/check-motion-adoption.mjs --strict",
     "check:perf": "node scripts/check-perf-budget.mjs --strict",
