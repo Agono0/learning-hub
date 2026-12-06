@@ -49,6 +49,7 @@ import { SubscriptionSection } from '../../src/components/billing/SubscriptionSe
 import { en as billingLane } from '@learning-hub/core/i18n/catalogs/lanes/s6l-billing-snapshot'
 import { en as pauseLane } from '@learning-hub/core/i18n/catalogs/lanes/s6al-pause-notes'
 import { en as stepUpLane } from '@learning-hub/core/i18n/catalogs/lanes/l5-security-vault'
+import { en as billingLane20 } from '@learning-hub/core/i18n/catalogs/lanes/l20-billing'
 
 /** A plural message's `other` branch, braces and `{slots}` intact. */
 const otherBranch = (message: string): string | undefined => {
@@ -174,7 +175,9 @@ describe('the subscription panel', () => {
         0,
       ),
     )
-    expect(screen.getByText(copy(stepUpLane, 'stepup.unavailable'))).toBeTruthy()
+    // `stepup.unavailable` is the billing lane's sentence, not the step-up lane's: the panel reads
+    // it from `l20-billing`, and the test was reading the lane that stopped carrying it.
+    expect(screen.getByText(copy(billingLane20, 'stepup.unavailable'))).toBeTruthy()
     expect(apiSend.mock.calls.some(([path]) => path === '/api/auth/step-up')).toBe(false)
   })
 
