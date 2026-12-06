@@ -105,6 +105,13 @@ export interface NavItem {
   label: string
   icon: LucideIcon
   /**
+   * Offered only when the screen behind it can resolve what it needs for this viewer. The one
+   * entry that sets it, `/settings/admin`, acts on a workspace that comes from
+   * `GET /api/workspaces`, which is owner-only (`src/lib/auth.ts`); for anyone else the entry
+   * opens a console whose every panel refuses. See {@link navForViewer}.
+   */
+  ownerOnly?: boolean
+  /**
    * Compact form of {@link label} for space-tight chrome (phone tab bar;
    * ≤8 chars, unambiguous). Only set when `label` splits into more than one
    * word — single-word labels are already short. A11y surfaces (aria-label,
@@ -658,7 +665,7 @@ export const NAV: NavGroup[] = [
       { href: '/workspace-admin', label: 'Workspace admin', icon: Building2 },
       { href: '/access', label: 'What I can reach', icon: ShieldCheck },
       { href: '/access/grants', label: 'Access grants', icon: ShieldCheck, shortLabel: 'Grants' },
-      { href: '/settings/admin', label: 'Admin settings', icon: ShieldCheck },
+      { href: '/settings/admin', label: 'Admin settings', icon: ShieldCheck, ownerOnly: true },
       { href: '/settings/security', label: 'Security', icon: ShieldCheck },
       { href: '/sessions', label: 'Sessions', icon: MonitorSmartphone },
       { href: '/step-up', label: 'Proof of identity', icon: KeyRound },
@@ -727,6 +734,22 @@ export const NAV: NavGroup[] = [
     ],
   },
 ]
+
+/**
+ * The navigation a viewer may see, from the one fact that decides it.
+ *
+ * `adminConsoleReachable` is not a role guess: it is whether the console's own workspace lookup -
+ * the same `useConsoleWorkspace` query the panels use - produced a workspace. When it did not, the
+ * `/settings/admin` entry leads to a screen that can only refuse, so it is left out; groups that
+ * empty out are dropped rather than rendered as bare headings.
+ */
+export function navForViewer(adminConsoleReachable: boolean): NavGroup[] {
+  if (adminConsoleReachable) return NAV
+  return NAV.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => item.ownerOnly !== true),
+  })).filter((group) => group.items.length > 0)
+}
 
 export const DEFAULT_COLLAPSED_GROUPS: string[] = NAV.filter((g) => g.defaultCollapsed).map(
   (g) => g.group,
