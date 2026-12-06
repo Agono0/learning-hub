@@ -120,7 +120,7 @@ export function HabitInsights({ habitId, locale }: { habitId: number; locale: st
       <div className="grid gap-2 sm:grid-cols-3">
         {data.stats.windows.map((w) => (
           <div key={w.windowDays} className="panel space-y-1">
-            <p className="label">{t('habits.insights.window', { days: n(w.windowDays) })}</p>
+            <p className="label">{t('habits.insights.window', { days: w.windowDays })}</p>
             <p className="text-xl font-semibold">
               {w.notEnoughData || w.percent === null
                 ? t('habits.insights.notEnough')

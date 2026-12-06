@@ -283,7 +283,7 @@ export function FocusScenePanel({
         </div>
         <p className="text-11 text-tertiary">
           {t('c4.scene.dim.floor', { floor: formatAppNumber(Math.round(DIM_FLOOR * 100)) })}{' '}
-          {t('c4.scene.dim.restored', { seconds: formatAppNumber(RESTORE_SECONDS) })}
+          {t('c4.scene.dim.restored', { seconds: RESTORE_SECONDS })}
         </p>
       </div>
 

@@ -59,6 +59,11 @@ export function CoveragePaceCard({ courseId }: { courseId: number }) {
   }, [savedZone])
   const dayHours = today && zone ? dayLengthHours(today, zone) : 24
 
+  // The plural block takes the number itself and applies the reader's numerals preference. A
+  // fractional day length is held to one decimal, which is the digit the reader sees, so the form
+  // the block picks always agrees with the number printed in it.
+  const dayHoursCount = Number.isInteger(dayHours) ? dayHours : Number(dayHours.toFixed(1))
+
   const cap = /^\d{1,4}$/.test(capacity.trim()) ? Number(capacity.trim()) : null
   const q = useQuery({
     queryKey: ['curriculum-pace', courseId, today, cap],
@@ -139,7 +144,10 @@ export function CoveragePaceCard({ courseId }: { courseId: number }) {
         <p className="mb-2 text-xs text-tertiary">
           {t('l6.pace.zone', { zone })}
           {dayHours !== 24 &&
-            ` ${t('l6.pace.dayLength', { h: Number.isInteger(dayHours) ? dayHours : dayHours.toFixed(1), zone })}`}
+            ` ${t('l6.pace.dayLength', {
+              h: dayHoursCount,
+              zone,
+            })}`}
         </p>
       )}
       {q.isError ? (

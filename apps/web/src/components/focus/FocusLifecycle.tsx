@@ -27,7 +27,6 @@ import { FocusSession, defaultSessionDraft, type SessionDraft, type SessionOutco
 import { InterruptionTracker, STATE_WRITE_INTERVAL_SECONDS, isBreakStale, shouldAutoResume } from '@learning-hub/core/focus/interruption'
 import { CUE_VISUAL_KEYS, DEFAULT_CUE_SETTINGS, NO_ALLOWANCE, decideCue, grantAllowance, milestoneDue, speakerSilenced, type AppCueId, type CueSettings } from '@learning-hub/core/focus/app-sounds'
 import { dayKey } from '@learning-hub/core/streaks'
-import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { decideRestore } from '@learning-hub/core'
 import { minuteOfDay } from '@/lib/notice-policy'
 import {
@@ -1247,7 +1246,7 @@ export function FocusLifecycle({
             {awayNotice.minutes === null
               ? t('focus.notice.sessionEndedShared')
               : t('focus.notice.sessionEnded', {
-                  minutes: formatNumber(awayNotice.minutes, locale),
+                  minutes: awayNotice.minutes,
                 })}{' '}
             <button
               type="button"
