@@ -88,7 +88,7 @@ export interface AccountRunCounts {
   readonly deleted: Readonly<Record<string, number>>
   readonly anonymised: Readonly<Record<string, number>>
   /** What the store revoked on other people's objects, or null when the store has no such step. */
-  readonly revoked: { readonly sharesWithdrawn: number; readonly invitesVoided: number } | null
+  readonly revoked: ReturnType<NonNullable<DeletionStore['revokeAccount']>> | null
 }
 
 export type AccountRunOutcome =
