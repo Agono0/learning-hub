@@ -1,8 +1,9 @@
 # 13.256 Pointer size (detailed entries)
 
-Header: repo checked at commit f28dc85. Template: `../00-entry-template.md`. Entry ids: FPW-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: FPW-001, FPW-002, FPW-003, FPW-004, FPW-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the FPW block: how large the in-app pointer hints are. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### FPW-001 Pointer hint size
 

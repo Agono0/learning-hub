@@ -4,6 +4,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upgrades the short RMD entries from `02-notifications-reminders-calendar-sync.md`. Anchors verified in `packages/core/src/reminders/index.ts`: `REMINDER_KINDS` (7 kinds), `reminderSettingsSchema` (enabled, quietStart and quietEnd HH:MM 24-hour regex, dailyCap int 1..10 default 3, allowedKinds), `ReminderCandidate` (kind, title, body, actionUrl, priority), `UserFacts`, `isQuietHours`, `extractTimeHHMM`, `planReminders`. RMD-010 and RMD-011 are already full entries in `03-notifications-detailed.md`.
 
+Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifest.py`: no mark was raised to [x]; a [ ] became [~] only where the cited module exists, because existence is not proof that the behavior was driven.
+
 ### RMD-001 Reminder targets and time zone modes
 
 - **Parent / sub-features:** RMD (reminders). Children: RMD-010 lifecycle (03 file).
@@ -24,7 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] A deleted target clears the reminder (handler test).
 - **Test plan:** Unit zone math; handler.
 - **Sources:** Repo code (verified shapes).
-- **Baseline:** `[~]` `packages/core/src/reminders/schedule.ts` has `fireInstant` for both zone modes and `targetOutcome`, tested across Cairo and New York; the target model, creation-time zone choice and handlers are not built.
+- **Baseline:** [~] at 68a0b66a `apps/web/src/server/handlers/reminders`, `packages/core/src/reminders/index.ts` exist; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Zone names from CLDR via Intl; editor strings are catalog entries.
 
 ### RMD-002 Recurrence rules
@@ -47,7 +49,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] The preview matches the evaluator (test).
 - **Test plan:** Unit table; UI.
 - **Sources:** Our design.
-- **Baseline:** `[~]` `fireDays`, `previewFires` and `validateRule` cover daily, weekly, monthly by date and by weekday, every-N, and the three end conditions in a 26-case file; no editor, storage or scheduler uses them.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** Recurrence descriptions are catalog strings with plural forms (I18N-005).
 
 ### RMD-003 Date-relative reminders
@@ -68,7 +70,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Moving a date by 2 days moves the reminder by 2 days (handler test).
 - **Test plan:** Handler; unit.
 - **Sources:** Repo code (modules verified).
-- **Baseline:** `[~]` `offsetMinutes`, `relativeFireInstant` and `onAnchorChange` are tested; no date property or handler calls them.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** Offset descriptions are plural-sensitive catalog strings.
 
 ### RMD-004 Reminders for other people
@@ -89,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] A pending share fires nothing (handler test).
 - **Test plan:** Handler; manual two-account script.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Request strings are catalog entries.
 
 ### RMD-005 Missed reminders
@@ -110,7 +112,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Three missed reminders yield one group (unit test).
 - **Test plan:** Unit; manual with device clock tricks.
 - **Sources:** Our design.
-- **Baseline:** `[~]` `planMissed` and `acknowledgeGroup` group by the 24 hour window and the time-critical flag, tested; the in-app item and the class list are not built.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** Group strings are plural-sensitive (I18N-005).
 
 ### RMD-006 Exact alarms and platform fallbacks
@@ -131,7 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Denied exact alarm yields inexact scheduling with the marker (test with platform stub).
 - **Test plan:** Unit with stub; manual on Android.
 - **Sources:** Repo code (dispatcher verified); permission catalog per folder 11.
-- **Baseline:** [~] dispatcher exists; fallback marking not verified.
+- **Baseline:** [~] at 68a0b66a `apps/web/src/platform/reminders.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Marker and prompt strings are catalog entries.
 
 ### RMD-007 Reminder list management
@@ -152,7 +154,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Bulk delete removes exactly the selected rows (handler test).
 - **Test plan:** Handler; UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Strings are catalog entries.
 
 ### RMD-020 Reminder planning and priority order
@@ -174,7 +176,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] sentToday suppression has a test per kind.
 - **Test plan:** Unit table.
 - **Sources:** Repo code (verified).
-- **Baseline:** [x] planReminders exists; ordering tests are the gap.
+- **Baseline:** [x] at 68a0b66a `packages/core/src/reminders/index.ts` exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Candidate titles and bodies are catalog strings (I18N-001).
 
 ### RMD-021 Reminder copy comes from the catalog
@@ -196,7 +198,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] A fixture with an Arabic course title inside an English body renders correctly (visual).
 - **Test plan:** Parity check; visual fixture.
 - **Sources:** Repo code (candidate shape verified).
-- **Baseline:** [ ] catalog does not exist yet.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Core requirement.
 
 ### RMD-022 Click feedback loop
@@ -217,7 +219,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Priority decay applies after the fixture window (unit test).
 - **Test plan:** Unit; handler.
 - **Sources:** Repo code (clickedToday verified).
-- **Baseline:** [~] clicks record; adaptation is new.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** Note strings are catalog entries.
 
 ### RMD-023 Reminder settings schema validation
@@ -239,5 +241,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] The cap conflict has a recorded decision (doc check).
 - **Test plan:** Unit table.
 - **Sources:** Repo code (both schemas verified).
-- **Baseline:** [~] schema exists; conflict unresolved.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** Validation messages are catalog entries.

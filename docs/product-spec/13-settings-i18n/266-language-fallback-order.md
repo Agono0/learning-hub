@@ -1,8 +1,9 @@
 # 13.266 Language fallback order (detailed entries)
 
-Header: repo checked at commit 11828d1. Template: `../00-entry-template.md`. Entry ids: RBT-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: RBT-001, RBT-002, RBT-003, RBT-004, RBT-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the RBT block: which language shows when a text is missing in the chosen one. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### RBT-001 Fallback list
 
