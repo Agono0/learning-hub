@@ -75,7 +75,7 @@ function submissionFor(
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     success: true,
     debates: CANONICAL_SCIENTIFIC_DEBATES,
@@ -83,7 +83,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, ArgumentationActionSchema)
   const debate = resolveDebate(body.debateId)
 
