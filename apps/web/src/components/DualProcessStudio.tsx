@@ -19,10 +19,25 @@
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
-import { CALIBRATED_DIAGNOSTIC_SCENARIOS, CANONICAL_COGNITIVE_BIAS_CATALOG, type BiasCatalogEntry, type CognitiveBiasType, type DiagnosticScenario, type DualProcessSessionMetrics, type FSRSDebiasingCard, type MindSystem, type ReflectiveMindTier, calculateBiasVulnerabilityScore, calculateCognitiveDecouplingScore, calculateReflectiveMindIndex, evaluateReflectiveMindTier } from '@learning-hub/core/dualprocess'
+import {
+  CALIBRATED_DIAGNOSTIC_SCENARIOS,
+  CANONICAL_COGNITIVE_BIAS_CATALOG,
+  type BiasCatalogEntry,
+  type CognitiveBiasType,
+  type DiagnosticScenario,
+  type DualProcessSessionMetrics,
+  type FSRSDebiasingCard,
+  type MindSystem,
+  type ReflectiveMindTier,
+  calculateBiasVulnerabilityScore,
+  calculateCognitiveDecouplingScore,
+  calculateReflectiveMindIndex,
+  evaluateReflectiveMindTier,
+} from '@learning-hub/core/dualprocess'
 
 import { apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, DualProcessHUD, Panel } from '@/ui'
+import { DualProcessHUD } from '@/ui/DualProcessHUD'
+import { Badge, Button, Panel } from '@/ui'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {

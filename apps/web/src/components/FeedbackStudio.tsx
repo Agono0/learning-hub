@@ -29,7 +29,8 @@ import {
   type FeedbackClassification,
   type FLMetrics,
 } from '@learning-hub/core/feedback-studio'
-import { Badge, Button, Callout, FeedbackStudioHUD, Panel, StatCard, Tabs, TextArea } from '@/ui'
+import { FeedbackStudioHUD } from '@/ui/FeedbackStudioHUD'
+import { Badge, Button, Callout, Panel, StatCard, Tabs, TextArea } from '@/ui'
 import {
   AlertTriangle,
   BookOpen,

@@ -22,6 +22,7 @@ import { formatTracked } from '@learning-hub/core/tasks/time-tracking'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, ButtonLink, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { PlanTomorrow } from '@/components/tasks/PlanTomorrow'
 import { SectionHeader } from '@/components/ui/section-header'
 import { writeFailureText } from '@/lib/write-failure'
@@ -36,7 +37,7 @@ export interface FinishDayResponse {
   archive: { archived: number[]; promoted: number[]; restored: number[] }
 }
 interface TasksResponse {
-  tasks: import('@learning-hub/core').TaskItem[]
+  tasks: import('@learning-hub/core/tasks').TaskItem[]
 }
 interface TagsResponse {
   tags: Array<{ id: number; name: string }>
@@ -99,13 +100,14 @@ export default function FinishDayPage() {
     for (const t of tagsQ.data?.tags ?? []) map.set(t.id, t.name)
     return map
   }, [tagsQ.data])
+  const { t } = useAppTranslator()
   const loading = tasksQ.isLoading
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
       <PageHeader
-        title="Finish the day"
-        subtitle="Close out today, archive what is done, and set up tomorrow"
+        title={t('s4.page.finishDay.title')}
+        subtitle={t('s4.page.finishDay.subtitle')}
       />
 
       {pageError !== null && (

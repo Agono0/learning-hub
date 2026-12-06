@@ -28,6 +28,7 @@ import {
   type RowEdit,
 } from '@learning-hub/core/databases/structure-lock'
 import { getDb, type LearningHubDB } from '../client'
+import { assertScopeHeld, scopeHeld } from './scope-guard'
 import {
   databases,
   databaseProperties,
@@ -210,18 +211,43 @@ export function mutateStoredDatabase(
     for (const p of after.properties) {
       if (JSON.stringify(before.properties.find((x) => x.id === p.id)) === JSON.stringify(p))
         continue
+      // The property id is the conflict target, so a property that already belongs to another
+      // database would have its name, type and config rewritten here. The caller's database lookup
+      // pins the database being edited, never the property id inside it.
+      assertScopeHeld(handle, {
+        table: databaseProperties,
+        tableName: 'database_properties',
+        key: eq(databaseProperties.id, p.id),
+        column: databaseProperties.databaseId,
+        expected: id,
+      })
       handle
         .insert(databaseProperties)
         .values({ ...p, databaseId: id })
-        .onConflictDoUpdate({ target: databaseProperties.id, set: p })
+        .onConflictDoUpdate({
+          target: databaseProperties.id,
+          set: p,
+          setWhere: scopeHeld(databaseProperties.databaseId, id),
+        })
         .run()
     }
     for (const v of after.views) {
       if (JSON.stringify(before.views.find((x) => x.id === v.id)) === JSON.stringify(v)) continue
+      assertScopeHeld(handle, {
+        table: databaseViews,
+        tableName: 'database_views',
+        key: eq(databaseViews.id, v.id),
+        column: databaseViews.databaseId,
+        expected: id,
+      })
       handle
         .insert(databaseViews)
         .values({ ...v, databaseId: id })
-        .onConflictDoUpdate({ target: databaseViews.id, set: v })
+        .onConflictDoUpdate({
+          target: databaseViews.id,
+          set: v,
+          setWhere: scopeHeld(databaseViews.databaseId, id),
+        })
         .run()
     }
     for (const v of before.views)
