@@ -25,7 +25,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const { id } = formParams(req)
   const form = getForm(id)
   if (!form) return notFound()

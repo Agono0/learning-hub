@@ -16,7 +16,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../guard'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = formParams(req)
   const form = getForm(id)
   if (!form) return notFound()
