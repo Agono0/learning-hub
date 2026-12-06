@@ -116,6 +116,41 @@ export interface SessionRecordView {
   summary?: { inserted: number; updated: number; tombstoned: number }
 }
 
+/** The poll cadence the two live lists share: fast enough for a live bar, quiet when nothing runs. */
+const POLL_INTERVAL_MS = 2000
+
+/**
+ * Poll while the document is visible. A hidden tab draws nothing, so the interval stops instead of
+ * spending requests on a screen nobody is looking at, and it starts again, with one immediate read,
+ * when the tab comes back. That first read sits inside the same guard, so a panel that mounts in a
+ * hidden tab waits for the first visible moment rather than polling from behind it.
+ */
+function useVisiblePoll(poll: () => void | Promise<void>): void {
+  useEffect(() => {
+    let timer: ReturnType<typeof setInterval> | null = null
+    const stop = () => {
+      if (timer === null) return
+      clearInterval(timer)
+      timer = null
+    }
+    const start = () => {
+      if (timer !== null) return
+      void poll()
+      timer = setInterval(() => void poll(), POLL_INTERVAL_MS)
+    }
+    const sync = () => {
+      if (document.visibilityState === 'hidden') stop()
+      else start()
+    }
+    sync()
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      document.removeEventListener('visibilitychange', sync)
+      stop()
+    }
+  }, [poll])
+}
+
 /**
  * The stage a failure belongs to, in plain words (LSYN-037 rule 2): raw error codes stay out of the
  * UI. The rule itself lives in core (`failureStageFor`), so this sheet and the server cannot drift.
@@ -974,6 +1009,13 @@ export function NearbyPanel({ locale }: { locale?: string }) {
   } | null>(null)
   /** Consecutive pairing failures, so the third one offers help instead of another retry. */
   const failureStreak = useRef(new FailureStreak())
+  // The failure card and the streak behind it belong to the attempt that made them, so every way
+  // out of an attempt drops both: a cancel that left them behind made the next attempt open on a
+  // verdict it never earned.
+  const clearPairFailure = useCallback(() => {
+    failureStreak.current.reset()
+    setPairFailure(null)
+  }, [])
   const [pairNotice, setPairNotice] = useState<string | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const [code, setCode] = useState('')
@@ -1037,11 +1079,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
         .finally(() => setHeldBusy(false))
     )
   }, [])
-  useEffect(() => {
-    void loadHeld()
-    const timer = setInterval(() => void loadHeld(), 2000)
-    return () => clearInterval(timer)
-  }, [loadHeld])
+  useVisiblePoll(loadHeld)
 
   const loadSessions = useCallback(() => {
     apiGet<{
@@ -1097,11 +1135,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
   }, [t, formatters])
 
   // Session progress is poll-based: fast enough for a live bar, quiet when nothing runs.
-  useEffect(() => {
-    loadSessions()
-    const timer = setInterval(loadSessions, 2000)
-    return () => clearInterval(timer)
-  }, [loadSessions])
+  useVisiblePoll(loadSessions)
 
   // Read-only discovery: which paired devices are announcing a hosted session right now. The
   // shell owns the socket; off the desktop build there is no bridge and no Join button appears.
@@ -1355,6 +1389,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
     // again. `confirmCode` below handles the same endpoint the same way.
     if (!session) {
       setPairError(null)
+      clearPairFailure()
       setSheet('closed')
       return
     }
@@ -1375,8 +1410,9 @@ export function NearbyPanel({ locale }: { locale?: string }) {
     }
     setSession(null)
     setPairError(null)
+    clearPairFailure()
     setSheet('closed')
-  }, [session, t])
+  }, [session, t, clearPairFailure])
 
   const confirmCode = useCallback(async () => {
     if (!session) return
@@ -1590,7 +1626,10 @@ export function NearbyPanel({ locale }: { locale?: string }) {
         open={sheet !== 'closed'}
         onClose={() => {
           if (sheet === 'show') void cancelSession()
-          else setSheet('closed')
+          else {
+            clearPairFailure()
+            setSheet('closed')
+          }
         }}
         title={t('nearby.pair.title')}
         closeLabel={t('nearby.pair.cancel')}
@@ -1684,7 +1723,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
                 variant="ghost"
                 onClick={() => {
                   setPairError(null)
-                  setPairFailure(null)
+                  clearPairFailure()
                   setSheet('choose')
                 }}
               >
