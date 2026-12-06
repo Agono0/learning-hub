@@ -89,7 +89,8 @@ export const en: Record<string, string> = {
   'a14.hand.plan.farOff': 'author time far from the content size',
   'a14.hand.plan.unplaced':
     '{minutes} minutes do not fit in these days. Add days or minutes; nothing was cut.',
-  'a14.hand.plan.summary': '{placed} minutes placed in {days, plural, one {# day} other {# days}}.',
+  'a14.hand.plan.summary':
+    '{placed, plural, one {# minute} other {# minutes}} placed in {days, plural, one {# day} other {# days}}.',
   'a14.hand.plan.blockMinutes': '{minutes} min',
   'a14.hand.plan.done': 'Finished lessons (comma separated slugs)',
   'a14.hand.merge.title': 'Before you merge: learner progress',

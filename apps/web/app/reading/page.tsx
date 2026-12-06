@@ -1148,7 +1148,7 @@ export default function ReadingPage() {
                         <div className="flex gap-2">
                           <input
                             className="input flex-1"
-                            placeholder={tIdle('l6.rpage.questionPlaceholder')}
+                            placeholder={tIdle('l6.rpage.questionPlaceholder', { days: 7 })}
                             value={newQuestion}
                             onChange={(e) => setNewQuestion(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && addGuidingQuestion(newQuestion)}

@@ -27,6 +27,7 @@ import { MotionSurface } from '@/motion'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { readerTodayKey } from '@/lib/reader-day'
 
 export interface SettleRow {
   number: string
@@ -60,7 +61,7 @@ const SETTLE_ACTION = 'billing.settle'
 const REVERSE_ACTION = 'billing.reverse'
 
 function today(): string {
-  return new Date().toISOString().slice(0, 10)
+  return readerTodayKey()
 }
 
 export function BillingSettlePanel({

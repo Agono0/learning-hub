@@ -1,5 +1,7 @@
 # 27.60 Restoring an old backup over a newer vault
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 7 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/components/backup/BackupInspectionPanel.tsx` exists and the import graph reaches it; `apps/web/tests/backup-inspection-state.test.ts` imports it; not driven in a browser.
 
 A person can restore a backup that is older than what is on their devices. These entries say what the vault does with the gap, and what it refuses.
@@ -61,7 +63,7 @@ A person can restore a backup that is older than what is on their devices. These
   - [ ] The report is broken down by epoch.
 - **Test plan:** an epoch test, a missing key test, a partial restore test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: there is no epoch in the vault, so no backup can carry one (see file 54).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/backup-restore-guard.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: there is no epoch in the vault, so no backup can carry one (see file 54).
 - **Arabic and RTL:** Epoch numbers stay in Latin digits.
 
 ### ENC-592 A restore that conflicts with a pending write
@@ -91,7 +93,7 @@ A person can restore a backup that is older than what is on their devices. These
   - [ ] Deleting it follows the normal rules.
 - **Test plan:** a pending write test, a conflict copy test, a delete test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no vault restore, so no conflict between a restore and a pending write.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/backup-restore-guard.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no vault restore, so no conflict between a restore and a pending write.
 - **Arabic and RTL:** The conflict label is Arabic.
 
 ### ENC-593 A restore onto a device that has never enrolled
@@ -121,7 +123,7 @@ A person can restore a backup that is older than what is on their devices. These
   - [ ] No device record is written from the backup.
 - **Test plan:** a refusal test, a ceremony ordering test, a device record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no vault restore and no enrolment gate on one.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/backup-restore-guard.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no vault restore and no enrolment gate on one.
 - **Arabic and RTL:** The one sentence is a single Arabic sentence.
 
 ### ENC-594 A restore the person should not do
@@ -151,7 +153,7 @@ A person can restore a backup that is older than what is on their devices. These
   - [ ] Only the owner can override.
 - **Test plan:** a refusal per rule test, an override test, a delegate test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no vault restore to refuse.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/backup-restore-guard.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no vault restore to refuse.
 - **Arabic and RTL:** The refusal is Arabic with the reason as its own sentence.
 
 ### ENC-595 A restore that runs for a long time
@@ -181,7 +183,7 @@ A person can restore a backup that is older than what is on their devices. These
   - [ ] Sync is not blocked.
 - **Test plan:** a resume test, a duplicate test, a cancel test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no resumable restore job for vault content.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/backup-restore-guard.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no resumable restore job for vault content.
 - **Arabic and RTL:** The progress line is Arabic with counts in Arabic digits.
 
 ### ENC-596 A restore of a backup from another account
@@ -241,7 +243,7 @@ A person can restore a backup that is older than what is on their devices. These
   - [ ] A refusal replaces the summary.
 - **Test plan:** a summary test, an all zero test, a refusal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: `apps/web/src/components/vault/` is not a directory, so there is no restore summary.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/backup-restore-guard.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: `apps/web/src/components/vault/` is not a directory, so there is no restore summary.
 - **Arabic and RTL:** The four lines are Arabic with counts in Arabic digits.
 
 ### ENC-598 A restore that leaves the vault half old and half new
@@ -271,7 +273,7 @@ A person can restore a backup that is older than what is on their devices. These
   - [ ] The mark and item are one transaction.
 - **Test plan:** a mark test, a repeat restore test, a transaction test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no restore, so no half-finished state to describe.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/backup-restore-guard.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no restore, so no half-finished state to describe.
 - **Arabic and RTL:** The mark label is a short Arabic phrase.
 
 ### ENC-599 What a restore cannot promise

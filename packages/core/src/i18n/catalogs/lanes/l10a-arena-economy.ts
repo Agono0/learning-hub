@@ -292,4 +292,12 @@ export const en: Record<string, string> = {
   'arena.copy.summary': 'Copy run summary',
   'arena.copy.copied': 'Copied',
   'arena.copy.failed': 'Copy failed',
+  'arena.share.victory': 'Review Arena practice run: Victory vs {foe}',
+  'arena.share.defeat': 'Review Arena practice run: Defeat vs {foe}',
+  'arena.share.boss': '{name} (boss)',
+  'arena.share.stats':
+    '{correct}/{rounds} correct ({percent}%) · best combo {combo} · {crits, plural, one {# crit} other {# crits}} · score {score}',
+  'arena.share.twist': 'Twist: {name}',
+  'arena.share.rank': 'Practice rank: {name}',
+  'arena.share.selfReported': 'Self-reported practice log.',
 }

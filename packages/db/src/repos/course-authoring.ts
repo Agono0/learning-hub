@@ -252,6 +252,25 @@ export function getCourseFeedbackNote(
   return row ? toNote(row) : null
 }
 
+/**
+ * The course a stored note belongs to. A withdraw or a read names a course in its request, but the
+ * note already has one: writing the request's value back would move a note to another course's
+ * inbox on one wrong id, so the stored course wins.
+ */
+function storedCourseId(
+  workspaceId: string,
+  id: string,
+  fallback: string,
+  db: LearningHubDB,
+): string {
+  const [row] = db
+    .select({ courseId: courseFeedbackNotes.courseId })
+    .from(courseFeedbackNotes)
+    .where(and(eq(courseFeedbackNotes.workspaceId, workspaceId), eq(courseFeedbackNotes.id, id)))
+    .all()
+  return row?.courseId ?? fallback
+}
+
 function writeNote(workspaceId: string, courseId: string, note: Note, db: LearningHubDB): void {
   const values = {
     id: note.id,
@@ -328,7 +347,12 @@ export function withdrawCourseFeedbackNote(
   if (!note) return { ok: false, refused: 'missing' }
   const result = coreWithdrawNote(note)
   if (!result.ok) return result
-  writeNote(input.workspaceId, input.courseId, result.note, db)
+  writeNote(
+    input.workspaceId,
+    storedCourseId(input.workspaceId, input.id, input.courseId, db),
+    result.note,
+    db,
+  )
   return result
 }
 
@@ -340,7 +364,12 @@ export function markCourseFeedbackRead(
   const note = getCourseFeedbackNote(input.workspaceId, input.id, db)
   if (!note) return null
   const next = coreMarkRead(note, input.at)
-  writeNote(input.workspaceId, input.courseId, next, db)
+  writeNote(
+    input.workspaceId,
+    storedCourseId(input.workspaceId, input.id, input.courseId, db),
+    next,
+    db,
+  )
   return next
 }
 

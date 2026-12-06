@@ -1,6 +1,6 @@
 # 20.23 Course exam attempts
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Grounded in `packages/db/src/schema.ts` `courseExamAttempts` (line 551): `id`, `courseId` with cascade delete, `score` as a 0 to 1 fraction, `passed` boolean, `results` a JSON array of per-question scores in exam order, `takenAt`, index `course_exam_attempts_course_idx`. The table has no user column, which is a finding: one learner per local database is assumed. No cap on attempts or cooldown was found by search of `packages/core/src`.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Grounded in `packages/db/src/schema.ts` `courseExamAttempts` (line 551): `id`, `courseId` with cascade delete, `score` as a 0 to 1 fraction, `passed` boolean, `results` a JSON array of per-question scores in exam order, `takenAt`, index `course_exam_attempts_course_idx`. The table has no user column, which is a finding: one learner per local database is assumed. A search of `packages/core/src` does find the retake and pass-mark rules, in `courses/exam-attempts.ts`, together with the settings tables they read, so the "no cap, no cooldown" reading this header first carried was wrong. The baselines below are corrected against the code as it stands, and each one names what is still missing.
 
 ### LMS-223 Recording an exam attempt
 
@@ -18,14 +18,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Data:** `course_exam_attempts`, existing.
 - **API and events:** no new route. Events: `exam.attempt.recorded` (`new`).
 - **UI:** a result screen.
-- **Repo placement:** `packages/db/src/schema.ts:551`, `packages/core/src/courses/exam.ts` (`new`) `[unverified]` whether a module exists.
+- **Repo placement:** `packages/db/src/schema/04-curriculum.ts:383` (`courseExamAttempts`), `packages/core/src/courses/exam-attempts.ts` (`validateAttempt`, built), `packages/db/src/repos/learning.ts` (`recordExamAttempt`).
 - **Dependencies:** LMS-130.
 - **Acceptance:**
   - [ ] An out of range score is refused.
   - [ ] The pass state is stored at write time.
 - **Test plan:** a range test; a length test; a transaction test.
 - **Sources:** `packages/db/src/schema.ts:551`.
-- **Baseline:** `[x]` the table exists, validation is `[unverified]`.
+- **Baseline:** `[~]` the table, the validation and the write are built. `validateAttempt` refuses an out-of-range score, a results array whose length is not the question count, a result outside 0 to 1, and a time that is not UTC; `recordExamAttempt` computes the score from the per-question results and stores `passed` once, in one transaction. Tests cover the refusals in `packages/core/tests/courses-exams-announcements.test.ts`. Still open: the exam route grades the exam's own questions and does not call `validateAttempt` on the way in, so the guard is a tested pure function rather than a check on the write path.
 - **Arabic and RTL:** Scores show as percent in the user's numerals.
 
 ### LMS-224 Retaking an exam
@@ -44,14 +44,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Data:** a cooldown and a limit on the course spec (`new`).
 - **API and events:** none new.
 - **UI:** an attempts list.
-- **Repo placement:** `packages/core/src/courses/exam.ts` (`new`).
+- **Repo placement:** `packages/core/src/courses/exam-attempts.ts` (built), `packages/db/src/repos/exam-attempts.ts` (`getRetakePolicy`, `getExamAttempts`), `apps/web/src/components/ExamAttemptsPanel.tsx`.
 - **Dependencies:** LMS-223, LMS-210.
 - **Acceptance:**
   - [ ] Every attempt is a new row.
   - [ ] The limit is shown before starting.
 - **Test plan:** a three-attempt test; a cooldown test; a limit test.
 - **Sources:** `packages/db/src/schema.ts:551`.
-- **Baseline:** `[ ]` no cooldown or limit found.
+- **Baseline:** `[x]` built: `canRetake`, `getRetakePolicy` and `attemptLimitNotice` over `course_exam_settings` (`cooldown_minutes`, `max_attempts`, both optional), with `bestAndLatest` for the labelled best and latest. A retake inserts a new row, the exam route refuses one with a 409 and the reason in words, and `ExamAttemptsPanel` shows the limit before the learner starts. Tests: `packages/core/tests/courses-exams-announcements.test.ts`, `apps/web/tests/exam-attempts-api.test.ts`.
 - **Arabic and RTL:** Time left uses the user's numerals.
 
 ### LMS-225 Pass mark and what it means
@@ -70,14 +70,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Data:** `pass_mark` on the course spec (`new`).
 - **API and events:** none new. Events: `course.passmark.changed` (`new`).
 - **UI:** a pass mark field and a result line.
-- **Repo placement:** `packages/core/src/courses/exam.ts` (`new`).
+- **Repo placement:** `packages/core/src/courses/exam-attempts.ts` (built), `packages/db/src/repos/exam-attempts.ts` (`getRetakePolicy`, `getExamAttempts`), `apps/web/src/components/ExamAttemptsPanel.tsx`.
 - **Dependencies:** LMS-223.
 - **Acceptance:**
   - [ ] A score at the mark passes.
   - [ ] History is not rewritten.
 - **Test plan:** an at-the-mark test; a history test; a no-mark test.
 - **Sources:** `packages/db/src/schema.ts:551`.
-- **Baseline:** `[ ]` no pass mark field found in the table, spec shape not read.
+- **Baseline:** `[~]` the mark and the decision are built: `validPassMark` (above 0, up to 1), `decidePassed` (equal passes) and `effectivePassMark` over `course_pass_marks`, with `course_pass_mark_audit` keeping each change. `passed` is stored at record time, so a later change never rewrites an attempt. Still open: rule 7. `decidePassed` can answer null for a course with no mark, but the exam route falls back to the spec's 0.8, so a course that states no mark still stores a pass or fail instead of a score alone.
 - **Arabic and RTL:** The result line mirrors.
 
 ### LMS-226 Per-question results and review
@@ -96,14 +96,14 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Data:** none new beyond a stored answer, `proposal`.
 - **API and events:** `GET /api/courses/:id/exam-attempts/:attempt` (`new`).
 - **UI:** a review list.
-- **Repo placement:** `packages/core/src/courses/exam-review.ts` (`new`).
+- **Repo placement:** `packages/core/src/courses/exam-attempts.ts` (`reviewAttempt`, `reviewAvailable`), `apps/web/src/components/ExamAttemptsPanel.tsx`.
 - **Dependencies:** LMS-223.
 - **Acceptance:**
   - [ ] Partial scores show as fractions.
   - [ ] Removed questions are shown as removed.
 - **Test plan:** a partial test; a removed-question test; a link test.
 - **Sources:** `packages/db/src/schema.ts:551`.
-- **Baseline:** `[ ]` no review found.
+- **Baseline:** `[~]` the review is built: `reviewAttempt` reads `results` in order and returns correct, missed, partial with its fraction, or removed when the question has left the bank, and `reviewAvailable` applies the 90-day proposal. `ExamAttemptsPanel` renders it. Still open: rule 3, the learner's own answer, because the attempt row keeps scores and not the answers chosen; and the `GET /api/courses/:id/exam-attempts/:attempt` route named above, since the panel reads the existing attempts response instead.
 - **Arabic and RTL:** Mark labels are words as well as icons.
 
 ### LMS-227 Exam attempts with more than one learner on a device
@@ -129,7 +129,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] A schema-shape test exists.
 - **Test plan:** a schema-shape test; a merge test; a deletion test.
 - **Sources:** `packages/db/src/schema.ts:551`.
-- **Baseline:** `[x]` the finding is confirmed by reading the table.
+- **Baseline:** `[~]` the finding is confirmed by reading the table: `courseExamAttempts` has no user column, so two learners on one database cannot be told apart. Still open: rule 6, since there is no per-learner deletion for attempts to follow, and rule 8, the schema-shape test that would notice the column being added.
 - **Arabic and RTL:** The help note is in both languages.
 
 ### LMS-228 Attempt history and storage size
@@ -148,12 +148,12 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Data:** none new.
 - **API and events:** `DELETE /api/courses/:id/exam-attempts/:attempt` (`new`).
 - **UI:** a delete action with a confirm line.
-- **Repo placement:** `packages/core/src/courses/exam.ts` (`new`).
+- **Repo placement:** `packages/core/src/courses/exam-attempts.ts` (built), `packages/db/src/repos/exam-attempts.ts` (`getRetakePolicy`, `getExamAttempts`), `apps/web/src/components/ExamAttemptsPanel.tsx`.
 - **Dependencies:** LMS-223.
 - **Acceptance:**
   - [ ] Delete states what is lost.
   - [ ] A certificate is unaffected.
 - **Test plan:** a one-of-three test; a certificate test; an undo test.
 - **Sources:** `packages/db/src/schema.ts:551`.
-- **Baseline:** `[ ]` no delete path found.
+- **Baseline:** `[~]` the count is built (`getCourseOverview` returns the attempt count for the course page) and nothing prunes an attempt. Still open, and the reason this entry stays open: no delete path exists. A search finds no delete of `courseExamAttempts` anywhere, so rules 3, 4, 6 and 7 (delete one or all, state the best score lost, keep an issued certificate, undo for ten seconds) have nothing to stand on yet.
 - **Arabic and RTL:** The confirm line mirrors.

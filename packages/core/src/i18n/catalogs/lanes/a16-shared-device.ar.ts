@@ -105,7 +105,7 @@ export const ar: Record<string, string> = {
   'shell.navShort.sites': 'المواقع',
   'shell.nav.workspace-admin': 'إدارة مساحة العمل',
   'shell.nav.settings-platform-runtime': 'بيئة تشغيل المنصة',
-  'shell.nav.settings-shortcuts': 'اختصارات لوحة المفاتيح',
+  'shell.nav.settings-platform-failures': 'أعطال المنصة',
 
   'subprocessors.title': 'المعالجون الفرعيون',
   'subprocessors.intro':

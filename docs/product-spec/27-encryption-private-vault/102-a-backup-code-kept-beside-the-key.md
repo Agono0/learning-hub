@@ -1,5 +1,7 @@
 # 27.102 A backup code kept beside the key
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 3 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 A person keeps a second way in. These entries say how a backup code is made and what it is worth.
 
 ### ENC-1010 A backup code is a second copy of the key
@@ -119,7 +121,7 @@ A person keeps a second way in. These entries say how a backup code is made and 
   - [ ] The shared vault limit is stated.
 - **Test plan:** an invalidation test, a rotation test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing detects or revokes a code shared by mistake; rotation happens only when asked (`key-ring.ts:334`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/vault/backup-code.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing detects or revokes a code shared by mistake; rotation happens only when asked (`key-ring.ts:334`).
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-1014 A code on a device that is lost
@@ -149,7 +151,7 @@ A person keeps a second way in. These entries say how a backup code is made and 
   - [ ] The real loss limit is stated.
 - **Test plan:** an absent action test, a removal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; a recovery key is not bound to a device.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/vault/backup-code.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; a recovery key is not bound to a device.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-1015 A code that is used from another country
@@ -179,7 +181,7 @@ A person keeps a second way in. These entries say how a backup code is made and 
   - [ ] The weak signal limit is stated.
 - **Test plan:** a region test, a repeat test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; no unlock path checks a location (`key-ring.ts:243,254`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/vault/backup-code.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; no unlock path checks a location (`key-ring.ts:243,254`).
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-1016 A code that a person stores in the vault

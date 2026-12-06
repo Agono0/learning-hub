@@ -47,6 +47,10 @@ const SKIP = new Set([
   '.git',
   'coverage',
   '.render-preview',
+  // A test file cannot render a surface (#3341), and the surface gate skips the same two directories
+  // (scripts/check-surface-lanes.mjs, #3776), so the two cannot disagree about a violation.
+  'tests',
+  '__tests__',
   // Generated per-surface subsets (`scripts/gen-surface-catalogs.mjs`). They register catalogs and
   // call nothing, and they all live under `src/ui`, so counting their keys as this surface's paint
   // would credit every lane in the repo to `src/ui`. Their coverage is checked at the end of this file.

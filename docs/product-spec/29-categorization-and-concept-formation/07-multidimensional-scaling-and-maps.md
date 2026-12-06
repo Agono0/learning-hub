@@ -176,7 +176,7 @@ Header: repo checked at commit e248f30 of `docs/product-spec-1`. Template: `../0
   - [ ] The gap is recorded in this spec.
 - **Test plan:** static check of the action union and the panel list.
 - **Sources:** repo verified at e248f30: the handler's actions and the studio's panels.
-- **Baseline:** `[ ]` absent from the product.
+- **Baseline:** `[x]` implemented since this entry was written: the handler has a `map` action and the studio has a Category map panel. The rules above describe the state before that change.
 - **Arabic and RTL:** no direction-specific behaviour.
 
 ### CAT-708 Scaling is deterministic and refuses a single stimulus

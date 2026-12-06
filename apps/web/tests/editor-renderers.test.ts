@@ -7,6 +7,8 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import type { CalloutFold } from '@learning-hub/core/blocks/callouts'
+import { LEGACY_EN as legacyEn } from '@learning-hub/core/i18n/catalogs/legacy-en'
 import { editorRenderers } from '../src/components/pages/editor/renderers'
 import type { BlockRenderProps } from '../src/components/pages/editor/contract'
 
@@ -28,6 +30,38 @@ describe('CalloutBlock', () => {
     expect(html).toContain('Warning')
     expect(html).toContain('Read this')
     expect(html).toContain('<strong>bold</strong>')
+  })
+
+  it('a "-" fold starts closed: header and toggle, no body, aria-expanded false', () => {
+    const html = render({
+      kind: 'callout',
+      calloutKind: 'tip',
+      title: 'Folded title',
+      body: 'secret body',
+      fold: '+-'.charAt(1) as CalloutFold,
+    })
+    expect(html).toContain('Folded title')
+    expect(html).not.toContain('secret body')
+    expect(html).toContain('aria-expanded="false"')
+    expect(html).toContain(legacyEn['editor.render.callout.expand'])
+  })
+
+  it('a "+" fold starts open with the body shown and a collapse toggle', () => {
+    const html = render({
+      kind: 'callout',
+      calloutKind: 'tip',
+      title: 'Open title',
+      body: 'visible body',
+      fold: '+',
+    })
+    expect(html).toContain('visible body')
+    expect(html).toContain('aria-expanded="true"')
+    expect(html).toContain(legacyEn['editor.render.callout.collapse'])
+  })
+
+  it('a callout with no fold marker has no toggle', () => {
+    const html = render({ kind: 'callout', calloutKind: 'tip', title: '', body: 'x' })
+    expect(html).not.toContain('aria-expanded')
   })
 
   it('falls back to note for an unknown kind', () => {

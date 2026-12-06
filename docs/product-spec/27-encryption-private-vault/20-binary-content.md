@@ -1,5 +1,7 @@
 # 27.20 Binary content in the vault
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 5 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/components/PrivateVaultStudio.tsx` exists and the import graph reaches it; `apps/web/tests/storage.test.ts` imports it; not driven in a browser.
 
 Screenshots, scans and documents are the most common vault content after passwords. These entries cover previews, derived data and the processing that must stay local.
@@ -57,7 +59,7 @@ Screenshots, scans and documents are the most common vault content after passwor
   - [ ] The metadata test exists.
 - **Test plan:** the metadata test in CI, manual script (lock the vault and open the list).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no preview or thumbnail of a vault file. `thumbnail|thumb` over `packages/core/src/private-vault`, `packages/core/src/vault` and `apps/web/src/components/PrivateVaultStudio.tsx`: 0 hits; the 21 hits elsewhere are the marketplace cache and a recent-apps rule. Control: `thumbnailKey` (`packages/core/src/marketplace/offline.ts:60`). Nearest is `DbImageStore` (`apps/web/src/server/storage.ts:67`), which stores the image itself.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/binary-content.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no preview or thumbnail of a vault file. `thumbnail|thumb` over `packages/core/src/private-vault`, `packages/core/src/vault` and `apps/web/src/components/PrivateVaultStudio.tsx`: 0 hits; the 21 hits elsewhere are the marketplace cache and a recent-apps rule. Control: `thumbnailKey` (`packages/core/src/marketplace/offline.ts:60`). Nearest is `DbImageStore` (`apps/web/src/server/storage.ts:67`), which stores the image itself.
 - **Arabic and RTL:** The placeholder has no text and the item title is masked while locked.
 
 ### ENC-192 Reading text out of an image stays local
@@ -85,7 +87,7 @@ Screenshots, scans and documents are the most common vault content after passwor
   - [ ] The no-network test exists.
 - **Test plan:** the no-network test in CI, manual script (recognize a fixture image).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: nothing reads text out of an image. `\bocr\b|recognizeText|textRecognition` over `packages/core/src` and `apps/web/src`: 0 hits; the wider `ocr` matched 110 lines only because it sits inside words such as "endocrine". Control: `embedKindForName` (`packages/core/src/vault/mime.ts:47`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/binary-content.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: nothing reads text out of an image. `\bocr\b|recognizeText|textRecognition` over `packages/core/src` and `apps/web/src`: 0 hits; the wider `ocr` matched 110 lines only because it sits inside words such as "endocrine". Control: `embedKindForName` (`packages/core/src/vault/mime.ts:47`).
 - **Arabic and RTL:** The failure line is one Arabic sentence and the toggle label is two words.
 
 ### ENC-193 Viewing a binary item
@@ -113,7 +115,7 @@ Screenshots, scans and documents are the most common vault content after passwor
   - [ ] The viewer clears on three events.
 - **Test plan:** manual script per format, integration test on the blob revocation.
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no viewer component for a vault file; no file under `apps/web/src/components` is named for a vault file or a preview. Nearest is the file route (`apps/web/src/server/handlers/vault/files/[id]/route.ts:15`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/binary-content.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no viewer component for a vault file; no file under `apps/web/src/components` is named for a vault file or a preview. Nearest is the file route (`apps/web/src/server/handlers/vault/files/[id]/route.ts:15`).
 - **Arabic and RTL:** The warning line is Arabic and the file name is as authored.
 
 ### ENC-194 Large files in the vault
@@ -169,7 +171,7 @@ Screenshots, scans and documents are the most common vault content after passwor
   - [ ] The GPS test exists.
 - **Test plan:** the GPS test in CI, manual script (add a phone photo).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: nothing strips metadata from a file. `exif|stripMetadata|metadataStrip` over both trees: 0. Nearest is `mimeForName` (`packages/core/src/vault/mime.ts:42`), which reads the extension.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/binary-content.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: nothing strips metadata from a file. `exif|stripMetadata|metadataStrip` over both trees: 0. Nearest is `mimeForName` (`packages/core/src/vault/mime.ts:42`), which reads the extension.
 - **Arabic and RTL:** The line is one Arabic sentence listing four items.
 
 ### ENC-196 Deleting a binary item and its derived data
@@ -281,5 +283,5 @@ Screenshots, scans and documents are the most common vault content after passwor
   - [ ] The pixels-only test exists.
 - **Test plan:** the pixels-only test in CI, manual script (search for a word in an image).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no searchable text is kept for a vault file. `extractedText|extracted_text` over both trees: 0 for the vault; `searchText` in `packages/core/src/marketplace/catalog.ts:36` and `packages/core/src/pages/shortcut-help.ts:124` are unrelated. Nearest is the file route above.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/binary-content.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no searchable text is kept for a vault file. `extractedText|extracted_text` over both trees: 0 for the vault; `searchText` in `packages/core/src/marketplace/catalog.ts:36` and `packages/core/src/pages/shortcut-help.ts:124` are unrelated. Nearest is the file route above.
 - **Arabic and RTL:** Snippets follow the recognized text's own direction.

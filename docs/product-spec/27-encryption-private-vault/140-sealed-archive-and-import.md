@@ -15,7 +15,7 @@ That is stated in ENC-1319's baseline rather than pretended.
 - **What it does:** The whole vault leaves the device as one JSON file whose readable part carries the format, the version and the export time, and whose every title and body sits inside one encrypted envelope.
 - **Rules and edge cases:**
   - 1. The readable header is `{format: 'lh-vault-archive', v: 1, exportedAt, envelope}` and nothing else; a title in the clear is a failure of the format, not a display choice.
-  - 2. The envelope is the product's existing one (`sync-crypto.ts`): PBKDF2-HMAC-SHA256, AES-256-GCM, a fresh 16 byte salt and 12 byte iv per call, and the iteration count stored with the ciphertext, so an old file opens after an upgrade.
+  - 2. The envelope is the product's existing one (`sync-crypto.ts`): PBKDF2-HMAC-SHA256, `AES-256-GCM`, a fresh 16 byte salt and 12 byte iv per call, and the iteration count stored with the ciphertext, so an old file opens after an upgrade.
   - 3. The export passphrase is at least 12 characters (ENC-002) and is not stored anywhere, so a forgotten export passphrase is unrecoverable by design.
   - 4. An empty vault is refused rather than exported, so an empty file is never mistaken for a backup.
   - 5. The item count is capped at the vault cap (2,000) and the file at 16 MiB; both are refused before anything is sealed or parsed.

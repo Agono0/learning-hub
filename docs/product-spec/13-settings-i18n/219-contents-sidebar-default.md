@@ -1,8 +1,9 @@
 # 13.219 Contents sidebar default state (detailed entries)
 
-Header: repo checked at commit 933b7de. Template: `../00-entry-template.md`. Entry ids: GPY-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: GPY-001, GPY-002, GPY-003, GPY-004, GPY-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the GPY block: whether the table of contents sidebar starts open or closed on documents. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### GPY-001 Sidebar default
 

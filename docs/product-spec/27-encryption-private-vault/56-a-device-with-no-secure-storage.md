@@ -1,5 +1,7 @@
 # 27.56 A device with no secure storage
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 Some devices have no key store worth the name. These entries say what the vault does there, what protection is lost, and why it still runs.
 
 ### ENC-550 When the platform has no usable key store
@@ -29,7 +31,7 @@ Some devices have no key store worth the name. These entries say what the vault 
   - [ ] The three result test exists.
 - **Test plan:** a simulated platform test per result, an upgrade re-check test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no capability check exists: `packages/core/src/vault/keystore-capability.ts` is absent, and nothing in `packages/core/src/vault/` (23 modules) or `packages/core/src/private-vault/` (13 modules) asks what the platform can store.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/weak-device.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no capability check exists: `packages/core/src/vault/keystore-capability.ts` is absent, and nothing in `packages/core/src/vault/` (23 modules) or `packages/core/src/private-vault/` (13 modules) asks what the platform can store.
 - **Arabic and RTL:** The three result labels are short Arabic phrases.
 
 ### ENC-551 Wrapping with the PIN only
@@ -89,7 +91,7 @@ Some devices have no key store worth the name. These entries say what the vault 
   - [ ] The gate test exists.
 - **Test plan:** a gate test, a copy test, an acknowledgement record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: `apps/web/src/components/vault/` is not a directory.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/weak-device.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: `apps/web/src/components/vault/` is not a directory.
 - **Arabic and RTL:** The screen is Arabic with one sentence per statement.
 
 ### ENC-553 A weak device in a workspace that requires a key store
@@ -119,7 +121,7 @@ Some devices have no key store worth the name. These entries say what the vault 
   - [ ] The policy change records the affected count.
 - **Test plan:** a policy test, a grace period test, a copy test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no workspace policy names device capability.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/weak-device.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no workspace policy names device capability.
 - **Arabic and RTL:** The refusal is one Arabic sentence with the date in Arabic digits.
 
 ### ENC-554 A device whose key store works but cannot attest
@@ -149,7 +151,7 @@ Some devices have no key store worth the name. These entries say what the vault 
   - [ ] The three device states are shown.
 - **Test plan:** an attestation test, a string scan test, an upgrade test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: a grep for attest over apps/web/src, packages/core/src and packages/db/src returns nothing, so no attestation is read and none is claimed.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/weak-device.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: a grep for attest over apps/web/src, packages/core/src and packages/db/src returns nothing, so no attestation is read and none is claimed.
 - **Arabic and RTL:** The three state labels are short Arabic phrases.
 
 ### ENC-555 A shared or borrowed device
@@ -179,7 +181,7 @@ Some devices have no key store worth the name. These entries say what the vault 
   - [ ] The flag is per device.
 - **Test plan:** a session only test, a restart test, a flag scope test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/weak-device.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists.
 - **Arabic and RTL:** The extra line is one Arabic sentence.
 
 ### ENC-556 Performance on an old device
@@ -209,7 +211,7 @@ Some devices have no key store worth the name. These entries say what the vault 
   - [ ] Slow devices are noted, not blocked.
 - **Test plan:** a timing test on the oldest device, a constant count test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no PIN-wrap module and no measured unlock time anywhere.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/weak-device.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no PIN-wrap module and no measured unlock time anywhere.
 - **Arabic and RTL:** The progress line is a short Arabic phrase.
 
 ### ENC-557 Moving to a device with a key store
@@ -239,7 +241,7 @@ Some devices have no key store worth the name. These entries say what the vault 
   - [ ] The new route is recorded.
 - **Test plan:** a move test, an epoch check test, a device list test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: `packages/core/src/vault/device-move.ts` is absent.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/device-move.ts`, `packages/core/src/private-vault/weak-device.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: `packages/core/src/vault/device-move.ts` is absent.
 - **Arabic and RTL:** The one sentence is a single Arabic sentence.
 
 ### ENC-558 The device record
@@ -269,7 +271,7 @@ Some devices have no key store worth the name. These entries say what the vault 
   - [ ] The field list is one constant.
 - **Test plan:** a field set test, a visibility test, a deletion test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: `packages/db/src/schema.ts` has no device-key table.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/weak-device.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: `packages/db/src/schema.ts` has no device-key table.
 - **Arabic and RTL:** The record labels are Arabic and times use Arabic digits.
 
 ### ENC-559 What a device without a key store cannot promise

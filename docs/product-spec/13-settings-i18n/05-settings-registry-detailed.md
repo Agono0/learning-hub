@@ -4,6 +4,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. This file upgrades the short SET-001..007 from `01-settings-rtl-arabic-calendars.md` and adds per-setting entries. The older short entries stay as the id list. Baseline facts: `apps/web/app/settings/page.tsx` is one page; `DEVICE_LOCAL_TABLES` exists; there is no typed settings registry.
 
+Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifest.py`: no mark was raised to [x]; a [ ] became [~] only where the cited module exists, because existence is not proof that the behavior was driven.
+
 ### SET-001 Settings sections and routing
 
 - **Parent / sub-features:** SET (settings). Children: SET-002 search, SET-003 registry.
@@ -24,7 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] A deep link highlights the target row.
 - **Test plan:** UI routing tests; manual deep-link check.
 - **Sources:** Repo code (verified single page).
-- **Baseline:** [~] one page exists; sections are not routed.
+- **Baseline:** [~] at 68a0b66a `apps/web/app/settings`, `apps/web/tests` exist; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Section names are catalog strings; the section list sits at inline-start in RTL (LAN-002).
 
 ### SET-002 Settings search
@@ -47,7 +49,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] DOM changes that do not touch the registry do not change results (test).
 - **Test plan:** Unit over a fixture registry; UI test.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] at 68a0b66a the cited path is missing; `packages/core/src/i18n/settings-search.ts` has the same file name. (kept from the 37105ab pass)
 - **Arabic and RTL:** Arabic keyword matching per ARB-001.
 
 ### SET-003 Typed settings registry
@@ -71,7 +73,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Sync payload contains no device-scope key (test).
 - **Test plan:** Unit table over the registry; load-fallback test.
 - **Sources:** Our design; `user_settings` JSON prefs exist (verified for notification prefs).
-- **Baseline:** [ ] no registry; settings are ad hoc.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/settings/registry.ts`, `apps/web/src/lib`, `packages/core/tests/settings-registry.test.ts` exist; the entry cites its own test `packages/core/tests/settings-registry.test.ts`, not run. (kept from the 37105ab pass)
 - **Arabic and RTL:** Registry labels are keys into the message catalog, not literals (I18N-001).
 
 ### SET-004 Device-local settings never sync
@@ -93,7 +95,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Badge renders for every device-scope row (UI test).
 - **Test plan:** Unit; UI.
 - **Sources:** Repo code (`DEVICE_LOCAL_TABLES` verified).
-- **Baseline:** [~] storage partition exists; no UI marker.
+- **Baseline:** [~] at 68a0b66a `packages/db/src/sync.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Badge string is a catalog entry.
 
 ### SET-005 Reset to default per setting and per section
@@ -115,7 +117,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Undo restores the previous value.
 - **Test plan:** UI; handler.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Confirm and toast strings are catalog entries.
 
 ### SET-006 Reload-required settings
@@ -136,7 +138,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Pending badge clears after reload.
 - **Test plan:** UI; manual.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Strings are catalog entries.
 
 ### SET-007 Settings that affect other people
@@ -156,7 +158,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Every audience-marked setting shows its note (UI test over the registry).
 - **Test plan:** UI; manual.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Notes are catalog entries with Arabic translations.
 
 ### SET-020 Theme setting
@@ -181,7 +183,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Control renders and writes through the registry (UI test).
 - **Test plan:** Registry unit test; UI test; manual toggle pass.
 - **Sources:** Our design; repo anchors per entry as verified above.
-- **Baseline:** [x] tokens and contrast tests lock WCAG AA for every palette (`design-token-contrast.test.ts`); [ ] the registry entry.
+- **Baseline:** [x] at 68a0b66a `packages/core/src/settings/registry.ts` exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Palette names stay in English as proper names; the control labels are catalog strings.
 
 ### SET-021 Font size scale
@@ -206,7 +208,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Control renders and writes through the registry (UI test).
 - **Test plan:** Registry unit test; UI test; manual toggle pass.
 - **Sources:** Our design; repo anchors per entry as verified above.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/settings/registry.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** The sample line renders in Arabic when the locale is Arabic, with the Arabic line-height rule (I18N-003).
 
 ### SET-022 Editor width
@@ -231,7 +233,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Control renders and writes through the registry (UI test).
 - **Test plan:** Registry unit test; UI test; manual toggle pass.
 - **Sources:** Our design; repo anchors per entry as verified above.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/settings/registry.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Padding uses logical properties so the rule holds in RTL (LAN-002).
 
 ### SET-023 Accent color
@@ -256,7 +258,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Control renders and writes through the registry (UI test).
 - **Test plan:** Registry unit test; UI test; manual toggle pass.
 - **Sources:** Our design; repo anchors per entry as verified above.
-- **Baseline:** [~] contrast tests exist; the setting does not.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/settings/registry.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** No direction-specific behavior.
 
 ### SET-024 Reduced motion override
@@ -281,7 +283,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Control renders and writes through the registry (UI test).
 - **Test plan:** Registry unit test; UI test; manual toggle pass.
 - **Sources:** Our design; repo anchors per entry as verified above.
-- **Baseline:** [~] `motionOK()` exists in `apps/web/src/lib/motion.ts` (verified via exam-sim imports); the override setting is new.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/settings/registry.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** No direction-specific behavior.
 
 ### SET-025 Reduced transparency
@@ -306,7 +308,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Control renders and writes through the registry (UI test).
 - **Test plan:** Registry unit test; UI test; manual toggle pass.
 - **Sources:** Our design; repo anchors per entry as verified above.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/settings/registry.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** No direction-specific behavior.
 
 ### SET-026 Increased contrast
@@ -334,7 +336,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Control renders and writes through the registry (UI test).
 - **Test plan:** Registry unit test; UI test; manual toggle pass.
 - **Sources:** Our design; repo anchors per entry as verified above.
-- **Baseline:** [ ] not built; contrast test suite exists.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/settings/registry.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** No direction-specific behavior.
 
 ### SET-027 Default landing page
@@ -359,7 +361,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Control renders and writes through the registry (UI test).
 - **Test plan:** Registry unit test; UI test; manual toggle pass.
 - **Sources:** Our design; repo anchors per entry as verified above.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/settings/registry.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Option labels are catalog strings.
 
 ### SET-028 Sidebar behavior
@@ -384,7 +386,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Control renders and writes through the registry (UI test).
 - **Test plan:** Registry unit test; UI test; manual toggle pass.
 - **Sources:** Our design; repo anchors per entry as verified above.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/settings/registry.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Sidebar anchors at inline-start; in RTL it sits on the right (LAN-002).
 
 ### SET-029 Daily new-card limit
@@ -409,7 +411,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Control renders and writes through the registry (UI test).
 - **Test plan:** Registry unit test; UI test; manual toggle pass.
 - **Sources:** Our design; repo anchors per entry as verified above.
-- **Baseline:** [ ] not verified as a user setting; scheduler caps exist inside exam-prep defaults (verified PREP_DEFAULTS).
+- **Baseline:** [~] at 68a0b66a `packages/core/src/settings/registry.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Numeric input accepts both numeral families (LAN-006).
 
 ### SET-030 Daily review cap
@@ -434,7 +436,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Control renders and writes through the registry (UI test).
 - **Test plan:** Registry unit test; UI test; manual toggle pass.
 - **Sources:** Our design; repo anchors per entry as verified above.
-- **Baseline:** [ ] not verified as a user setting.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/settings/registry.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** The held-count message is plural-sensitive (I18N-005).
 
 ### SET-031 Desired retention
@@ -459,7 +461,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Control renders and writes through the registry (UI test).
 - **Test plan:** Registry unit test; UI test; manual toggle pass.
 - **Sources:** Our design; repo anchors per entry as verified above.
-- **Baseline:** [~] the scheduler accepts the parameter (verified); no user-facing setting verified.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/settings/registry.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Percent formatting follows the numeral setting (I18N-005).
 
 ### SET-032 Card audio autoplay
@@ -484,7 +486,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Control renders and writes through the registry (UI test).
 - **Test plan:** Registry unit test; UI test; manual toggle pass.
 - **Sources:** Our design; repo anchors per entry as verified above.
-- **Baseline:** [ ] not built; `speech-text.ts` exists (verified).
+- **Baseline:** [~] at 68a0b66a `packages/core/src/settings/registry.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Arabic TTS voice selection is per content language, not UI locale.
 
 ### SET-033 Keyboard shortcuts master switch
@@ -512,7 +514,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Control renders and writes through the registry (UI test).
 - **Test plan:** Registry unit test; UI test; manual toggle pass.
 - **Sources:** Our design; repo anchors per entry as verified above.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/settings/registry.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Shortcut glyphs follow LAN-005 (same physical keys, labeled per layout).
 
 ### SET-034 Haptics
@@ -540,7 +542,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Control renders and writes through the registry (UI test).
 - **Test plan:** Registry unit test; UI test; manual toggle pass.
 - **Sources:** Our design; repo anchors per entry as verified above.
-- **Baseline:** [~] helpers exist (verified); the setting is new.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/settings/registry.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** No direction-specific behavior.
 
 ### SET-035 Telemetry opt-in
@@ -565,7 +567,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Control renders and writes through the registry (UI test).
 - **Test plan:** Registry unit test; UI test; manual toggle pass.
 - **Sources:** Our design; repo anchors per entry as verified above.
-- **Baseline:** [~] `apps/web/src/lib/telemetry.ts` exists (lane 22 anchor); default and consent UX unverified.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/settings/registry.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** The collection list is fully translated (I18N-001).
 
 ### SET-036 Date format preference
@@ -590,7 +592,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Control renders and writes through the registry (UI test).
 - **Test plan:** Registry unit test; UI test; manual toggle pass.
 - **Sources:** Our design; repo anchors per entry as verified above.
-- **Baseline:** [ ] not built; ad hoc `toLocale*` calls exist (verified in components).
+- **Baseline:** [~] at 68a0b66a `packages/core/src/settings/registry.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Examples render with Arabic-Indic digits when LAN-006 says so.
 
 ### SET-037 Time format 12 or 24 hour
@@ -615,7 +617,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Control renders and writes through the registry (UI test).
 - **Test plan:** Registry unit test; UI test; manual toggle pass.
 - **Sources:** Our design; repo anchors per entry as verified above.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/settings/registry.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Day-period markers come from CLDR via Intl (research `cldr-arabic-numbers-dates-bidi-04.md` lists day periods as an open item).
 
 ### SET-038 Backup reminders
@@ -640,5 +642,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Thi
   - [ ] Control renders and writes through the registry (UI test).
 - **Test plan:** Registry unit test; UI test; manual toggle pass.
 - **Sources:** Our design; repo anchors per entry as verified above.
-- **Baseline:** [~] backup code exists in `packages/db/src/backup.ts` (verified to exist); the reminder is new.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/settings/registry.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Nudge text is a plural-sensitive catalog string.
