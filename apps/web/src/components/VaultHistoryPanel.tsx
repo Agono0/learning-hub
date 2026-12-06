@@ -35,6 +35,7 @@ import {
   versionListPage,
   type Comparison,
   type VersionRecord,
+  SIZE_BAND_KB,
 } from '@learning-hub/core/private-vault/versions'
 import { Badge, Button, Callout } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -67,6 +68,15 @@ const BAND_KEY = {
   medium: 'vaultitems.history.band.medium',
   large: 'vaultitems.history.band.large',
 } as const
+
+// The edges the badge prints come from the same constants sizeBand compares against, so the copy
+// cannot describe a band the code does not use.
+const BAND_PARAMS: Record<keyof typeof BAND_KEY, Record<string, number>> = {
+  tiny: { size: SIZE_BAND_KB.tiny },
+  small: { from: SIZE_BAND_KB.tiny, to: SIZE_BAND_KB.small },
+  medium: { from: SIZE_BAND_KB.small, to: SIZE_BAND_KB.medium },
+  large: { size: SIZE_BAND_KB.medium },
+}
 
 export function VaultHistoryPanel({
   itemId,
@@ -142,7 +152,7 @@ export function VaultHistoryPanel({
                 <span className="text-xs text-tertiary">
                   {formatSavedAt(entry.savedAt)}
                 </span>
-                <Badge>{t(BAND_KEY[entry.sizeBand])}</Badge>
+                <Badge>{t(BAND_KEY[entry.sizeBand], BAND_PARAMS[entry.sizeBand])}</Badge>
                 {record?.pinned ? <Badge>{t('vaultitems.history.pinned')}</Badge> : null}
               </span>
               <span className="flex items-center gap-1">
