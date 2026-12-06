@@ -190,6 +190,36 @@ export { type SessionPhase } from './focus/session'
 export { type SessionMode } from './review'
 export { type SessionRecord } from './successive-relearning/successive-relearning-engine'
 export { type UndoEntry } from './tasks/undo'
+
+/**
+ * TD-02: a host reaches the /cognitive/* input schemas from the package root, which is what the
+ * contract promises it. #3012 and #4476 took the domain barrels off the root so six engines stop
+ * reaching every client graph, and these schemas went with them without moving anywhere a host
+ * imports. Named re-exports put back exactly the schemas, not `export *` of the engines beside
+ * them, so the bundle keeps the saving the split was for.
+ */
+export {
+  crissCrossStepAttemptSchema,
+  flexibilityEvaluateInputSchema,
+} from './flexibility/cognitive-flexibility-engine'
+export {
+  interactivityAnalysisInputSchema,
+  PaasMentalEffortInputSchema,
+} from './interactivity/element-interactivity-engine'
+export {
+  equilibriumSessionStateSchema,
+  equilibriumEvaluateInputSchema,
+} from './equilibrium/reflective-equilibrium-engine'
+export { relearningSavingsInputSchema } from './successive-relearning/successive-relearning-engine.schema'
+export {
+  collaborativePartnerInputSchema,
+  collaborativeDeckInputSchema,
+} from './collaborative/collaborative-engine'
+export {
+  invarianceAttemptSchema,
+  invariancePlanQuerySchema,
+} from './interleaving/structural-invariance-engine'
+export { judgmentOfLearningSchema } from './metacognition/metacognition.schema'
 export { type JoinResult } from './knowledge-graph/compute-cache'
 export { SessionRegistry } from './local-sync/session'
 // A signed-request window has one home, and the co-editing session imports it from there rather than

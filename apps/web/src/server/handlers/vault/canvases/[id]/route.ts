@@ -11,7 +11,7 @@ const patchSchema = z
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const { id } = await ctx.params
   return pageAction(() => {
-    const canvas = getWorkspaceCanvas(id, pageScope(req))
+    const canvas = getWorkspaceCanvas(id, pageScope(req, 'content.read'))
     if (!canvas) throw new ApiError(404, 'Canvas not found')
     return Response.json({ canvas })
   })

@@ -270,6 +270,10 @@ export const en: Record<string, string> = {
   'quarantine.row.queued': 'queued {time}',
   'quarantine.row.transitions': '{n} recorded steps',
   'quarantine.action.clean': 'Mark clean',
+  'quarantine.verdict.confirmTitle': 'Apply a verdict to {id}?',
+  'quarantine.verdict.confirmBody':
+    'This records "{state}" for the file and changes whether it can be opened. There is no undo.',
+  'quarantine.verdict.confirmAction': 'Record the verdict',
   'quarantine.action.blocked': 'Mark blocked',
   'quarantine.action.unscannable': 'Mark unscannable',
   'quarantine.stuck.title': 'A check never reported',
