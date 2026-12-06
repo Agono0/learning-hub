@@ -326,7 +326,9 @@ export function ReaderBlocks({
           const checked = block.props.checked === true
           return (
             <p id={block.id} key={block.id} className="my-1 flex items-start" dir="auto">
-              <input type="checkbox" checked={checked} readOnly aria-hidden className="mt-1" />
+              <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                <input type="checkbox" checked={checked} readOnly aria-hidden className="mt-1" />
+              </label>
               <span className={checked ? 'line-through opacity-70' : undefined}>
                 {/* A real space, so the box never touches the first letter when no stylesheet says so. */}
                 {'\u00A0'}
@@ -559,6 +561,19 @@ export function ReaderRefusal({ t }: { t: (key: string) => string }) {
   )
 }
 
+/**
+ * What a failed load means to the visitor. Only a 403 is a refusal and only a missing or
+ * withdrawn page is "gone". A 5xx, a 429, a timeout or a device with no network says nothing about
+ * the page, so it must not tell the visitor the address was taken down (#2840).
+ */
+export function refusalFor(failure: unknown): 'denied' | 'gone' | 'unavailable' {
+  if (!(failure instanceof HubApiError)) return 'unavailable'
+  if (failure.status === 403) return 'denied'
+  if (failure.status >= 500 || failure.status === 429 || failure.status === 408)
+    return 'unavailable'
+  return 'gone'
+}
+
 /** The reader. `t` is the translator the public layout provides. */
 export function PublicReader({
   token,
@@ -572,7 +587,9 @@ export function PublicReader({
   const [data, setData] = useState<ReaderPayload | null>(null)
   // `refused` keeps the reason: a page the visitor may not open is not the same as a page that is
   // gone, and the refusal names the action, the reason and the next step (PGS-325).
-  const [refused, setRefused] = useState<'denied' | 'gone' | 'leak' | null>(null)
+  const [refused, setRefused] = useState<'denied' | 'gone' | 'leak' | 'unavailable' | null>(null)
+  // Bumped by "Try again" so the load runs once more without a page reload (#2840).
+  const [attempt, setAttempt] = useState(0)
   const [theme, setTheme] = useState<Theme>('light')
   const [finding, setFinding] = useState(false)
   const [reporting, setReporting] = useState(false)
@@ -620,6 +637,8 @@ export function PublicReader({
   }, [theme])
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     let cancelled = false
     void (async () => {
       try {
@@ -651,13 +670,13 @@ export function PublicReader({
         meta.setAttribute('content', payload.meta.robots)
       } catch (failure) {
         if (cancelled) return
-        setRefused(failure instanceof HubApiError && failure.status === 403 ? 'denied' : 'gone')
+        setRefused(refusalFor(failure))
       }
     })()
     return () => {
       cancelled = true
     }
-  }, [token])
+  }, [token, attempt])
 
   const submitReport = useCallback(async () => {
     setReported(null)
@@ -670,14 +689,9 @@ export function PublicReader({
       setReporting(false)
       setDetail('')
     } catch (failure) {
-      if (failure instanceof HubApiError && failure.status === 429) {
-        setReported('limited')
-      } else {
-        // Any other failure (a refusal, a server error, or no connection) must say so. The reason
-        // and the words stay in state, so the form can be opened again with them still in it.
-        setReported('failed')
-        setReporting(false)
-      }
+      // Any failure other than the rate limit must say so: the form stays open with the text in it,
+      // so the visitor knows to send it again rather than believing it went.
+      setReported(failure instanceof HubApiError && failure.status === 429 ? 'limited' : 'failed')
     }
   }, [detail, reason, token])
 
@@ -753,10 +767,39 @@ export function PublicReader({
 
   if (refused) {
     if (refused === 'gone') return <ReaderRefusal t={t} />
-    const message = messageFor({
-      id: refused === 'denied' ? 'page.denied.view' : 'page.denied.view',
+    if (refused === 'unavailable') {
+      return (
+        <div className="mx-auto max-w-lg px-6 py-24 text-center" data-public-unavailable="true">
+          <h1 className="text-xl font-semibold">{t('publish.reader.unavailable')}</h1>
+          <p className="mt-2 text-sm text-tertiary">{t('publish.reader.unavailableHint')}</p>
+          <button
+            type="button"
+            className="mt-4 min-h-11 rounded-md border border-current px-4 text-sm"
+            onClick={() => {
+              setRefused(null)
+              setAttempt((n) => n + 1)
+            }}
+          >
+            {t('publish.reader.retry')}
+          </button>
+        </div>
+      )
+    }
+    // A permission denial and a payload refused by the render-side check are different causes, so
+    // they never share copy: the leak notice says what happened and that the owner can be told.
+    const denied = messageFor({
+      id: 'page.denied.view',
       language: locale === 'ar' ? 'ar' : 'en',
     })
+    const message =
+      refused === 'leak'
+        ? {
+            ...denied,
+            action: t('publish.reader.leakAction'),
+            reason: t('publish.reader.leakReason'),
+            nextStep: t('publish.reader.leakNextStep'),
+          }
+        : denied
     return (
       <div className="mx-auto max-w-lg px-6 py-24" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
         <h1 className="text-xl font-semibold">{message.action}</h1>
@@ -854,7 +897,9 @@ export function PublicReader({
               <p className="mb-2 text-tertiary">{t('publish.reader.reportLimited')}</p>
             ) : null}
             {reported === 'failed' ? (
-              <p className="mb-2 text-tertiary">{t('publish.reader.reportFailed')}</p>
+              <p role="alert" className="mb-2 text-tertiary">
+                {t('publish.reader.reportFailed')}
+              </p>
             ) : null}
             {reporting ? (
               <form

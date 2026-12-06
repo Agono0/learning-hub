@@ -116,6 +116,45 @@ Simulates realistic end-to-end user workflows:
 
 ---
 
+## Scan Tests: A Green Has to Be Able to Fail
+
+Some checks cannot exercise behaviour: the thing that goes wrong needs a database, a browser, or a
+render this checkout does not have. Those become **scan tests** - a source check that asserts a shape
+is present, or that a wrong shape is gone from a family of files. They are useful and this repository
+has several. They also fail in a way nothing else does: a scan that matches nothing passes.
+
+The rule: **run a new scan against the tree where the defect is present, and watch it fail.**
+
+Two ways a scan goes quiet, both seen in one night:
+
+- **The pattern is narrower than the code.** A scan for `apiGet(` misses `apiGet<Shape>(`, because the
+  transport helpers are generic. It found nothing, and "found nothing" read as "there is nothing".
+- **The scan and its pins disagree.** When a per-file pin fails and the scan beside it passes, the
+  scan is wrong. The pin is the redundant half, not the broken one. That asymmetry is the cheapest
+  signal there is that a scan's pattern does not describe the code.
+
+A scan is a claim that absence is meaningful, so it has to be checked where the thing is present. A
+green from a scan that has never been red is not evidence; it is a test that cannot fail.
+
+## Claims About the Repository: Main Is All You Have
+
+The same failure in another costume, and it cost three duplicate branches in one night.
+
+A clone that has only fetched `main` cannot see a remote branch, and an unfetched branch looks
+exactly like a missing object. So `git cat-file -e <sha>` failing, or a grep of the tree finding
+nothing, says something about **main** and nothing at all about the repository.
+
+- Before claiming a commit, a branch or a fix does not exist, run `git ls-remote origin` or fetch all
+  refs. "Not in my clone" is not "not in the repository".
+- Before opening a PR for an issue, list the remote heads and look for the issue number or the same
+  intent. If a branch already does the work, say so on the issue and let that branch be the fix; a
+  second implementation costs a reviewer a comparison and adds nothing.
+- Claims about `main` are safe, because `main` is what a main-only clone has.
+
+Both rules here are the same rule: **a check narrower than the claim it supports is not evidence.**
+
+---
+
 ## Test Execution Commands
 
 ```bash

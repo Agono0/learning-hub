@@ -32,13 +32,18 @@ function Raid() {
 
   const [raid, setRaid] = useState<RaidView | null>(null)
   const [result, setResult] = useState<RaidResultView | null>(null)
-  const [status, setStatus] = useState<'loading' | 'ready' | 'missing' | 'none'>('loading')
+  // No id in the link is its own state: the page used to ask `/api/raids/` - the collection, with a
+  // trailing slash - and the collection route exports POST only, so the answer was a 405 and the
+  // reader was told the raid was missing (#2946).
+  const [status, setStatus] = useState<'loading' | 'ready' | 'missing' | 'no-id'>(
+    id ? 'loading' : 'no-id',
+  )
   const [busy, setBusy] = useState(false)
   const [refusal, setRefusal] = useState<RaidRefusal | null>(null)
 
   const load = useCallback(async () => {
     if (!id) {
-      setStatus('none')
+      setStatus('no-id')
       return
     }
     try {
@@ -74,13 +79,17 @@ function Raid() {
     setBusy(false)
   }
 
-  if (status === 'loading' || status === 'missing' || status === 'none' || !raid) {
+  if (status !== 'ready' || !raid) {
     return (
       <div role="status" className="mx-auto flex max-w-3xl flex-col gap-2 p-6">
         <h1 className="text-xl font-semibold">{t.t('l9.raid.title')}</h1>
         <p className="text-sm">
           {t.t(
-            status === 'loading' ? 'l9.raid.loading' : status === 'none' ? 'l9.raid.none' : 'l9.raid.missing',
+            status === 'loading'
+              ? 'l9.raid.loading'
+              : status === 'no-id'
+                ? 'l9.raid.noId'
+                : 'l9.raid.missing',
           )}
         </p>
       </div>

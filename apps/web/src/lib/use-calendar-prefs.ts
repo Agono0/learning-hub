@@ -14,7 +14,7 @@
  * `calendar.timezone` itself decides the zone in a second place, and the two
  * places drift; `tests/calendar-zone-single-source.test.ts` fails if one does.
  */
-import { resolveCalendarPrefs, type CalendarPrefs } from '@learning-hub/core'
+import { resolveCalendarPrefs, type CalendarPrefs } from '@learning-hub/core/settings/calendar-prefs'
 import { useStoredSetting } from '@/lib/settings-store'
 
 export function useCalendarPrefs(): CalendarPrefs {

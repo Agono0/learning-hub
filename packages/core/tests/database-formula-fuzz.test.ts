@@ -64,7 +64,7 @@ const properties: FormulaPropertyLike[] = [
 ]
 
 const context: FormulaContext = {
-  row: { title: 'Row', values: { 'p-amount': 3, 'p-notes': 'text' }, createdAt: 0, updatedAt: 0 },
+  row: { id: 'row-1', title: 'Row', values: { 'p-amount': 3, 'p-notes': 'text' }, createdAt: 0, updatedAt: 0 },
   properties,
   now: Date.parse('2026-11-01T00:00:00Z'),
   timeZone: 'Africa/Cairo',

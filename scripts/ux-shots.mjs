@@ -23,6 +23,63 @@ export const DEFAULT_OUT = resolve(tmpdir(), 'ux-shots')
 export const WIDTHS = [360, 1280]
 export const THEMES = ['dark', 'light']
 export const NOT_FOUND = ['definitely-not-a-route', '404']
+
+/**
+ * Text that means the shot is not of the page. An unpaired production build answers every route
+ * with the pairing screen, and a screenshot of that is a screenshot, not a render of the route.
+ * A state may add its own `forbid` strings (a lesson shot that says "No lesson selected" never
+ * reached the lesson).
+ */
+export const GATE_TEXTS = ['Pair this browser']
+
+/**
+ * What a route says when it has nothing to show, by route name. A seeded run (`--seeded`) fails any
+ * shot of these routes that says it. The strings are the English catalog values the pages render
+ * (packages/core/src/i18n/catalogs/lanes/courses-learner.ts and curriculum-mock.ts), read from the
+ * catalogs and not from memory: cls.exam.noCourse, cls.lesson.none, cls.courses.starterTitle,
+ * cls.courses.customTitle (both only in the empty list), cls.courses.loadError, cls.mock.noCourses.
+ */
+export const ROUTE_FORBID = {
+  courses: [
+    'Start in one click with the built-in starter library',
+    'Or build a custom course on any topic',
+    'Could not load courses',
+  ],
+  'courses-course': ['No course selected'],
+  'courses-lesson': ['No lesson selected'],
+  curriculum: ['No courses yet. Generate one.'],
+}
+
+/**
+ * The query a seeded run puts on the plain shot of a route that reads ?id=. Without an id these
+ * pages can only show their empty state, so a seeded shot of them has to carry the seeded row.
+ */
+export function seededQuery(name, seeded) {
+  if (!seeded) return ''
+  if (name === 'courses-course') return `id=${seeded.courseId}`
+  if (name === 'courses-lesson') return `id=${seeded.lessonId}`
+  return ''
+}
+
+/** The ids file seed-harness-data.ts writes, checked before a run trusts it. */
+export function parseSeeded(text) {
+  const data = JSON.parse(text)
+  for (const key of ['courseId', 'lessonId']) {
+    if (!Number.isInteger(data[key]) || data[key] < 1)
+      throw new Error(`the seeded ids file has no usable ${key}`)
+  }
+  return { courseId: data.courseId, lessonId: data.lessonId }
+}
+
+/** The first gate or forbidden string found in the page text, or null when the page is the page. */
+export function pageProblem(text, forbid = []) {
+  const body = String(text ?? '')
+  if (body.trim() === '') return 'the page is empty'
+  for (const needle of [...GATE_TEXTS, ...forbid]) {
+    if (body.includes(needle)) return `the page shows "${needle}"`
+  }
+  return null
+}
 export const APP_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../apps/web/app')
 export const MANIFEST_PATH = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -697,6 +754,9 @@ export function stateInventoryErrors(routes, statesTable = STATES, fixtures = FI
   for (const name of Object.keys(fixtures)) {
     if (!names.has(name)) errors.push(`FIXTURES.${name} has no route in the inventory`)
   }
+  for (const name of Object.keys(ROUTE_FORBID)) {
+    if (!names.has(name)) errors.push(`ROUTE_FORBID.${name} has no route in the inventory`)
+  }
   return errors
 }
 
@@ -921,7 +981,7 @@ async function captureRoute(
   width,
   theme,
   count,
-  { query = '', state = '', dir, eInk = false, path, pdf = false, scroll } = {},
+  { query = '', state = '', dir, eInk = false, path, pdf = false, scroll, forbid = [] } = {},
 ) {
   const response = await page.goto(stateUrl(base, path ?? route, query), {
     waitUntil: 'load',
@@ -958,6 +1018,9 @@ async function captureRoute(
   await page.waitForTimeout(600)
   const file = `${out}/${shotName(name, width, theme, state)}.png`
   await page.screenshot({ path: file, fullPage: !scrolled })
+  // The shot is kept as evidence, and a shot of a gate or an empty state is not a capture.
+  const problem = pageProblem(await page.evaluate(() => document.body?.innerText ?? ''), forbid)
+  if (problem) throw new Error(`${problem}, so this is not a render of ${route || '/'}`)
   if (pdf) {
     // The print layout, as paper sees it: print media, the sheet's own @page size.
     await page.emulateMedia({ media: 'print' })
@@ -974,11 +1037,12 @@ async function captureRoute(
 /** One state shot: its own context, because the media feature is a context option. */
 async function captureStateShot(
   browser,
-  { base, out, route, name, width, theme, state, fixture, count },
+  { base, out, route, name, width, theme, state, fixture, count, storageState, seeded },
 ) {
   const effectiveTheme = state.theme ?? theme
   const context = await browser.newContext({
     viewport: { width, height: 900 },
+    ...(storageState ? { storageState } : {}),
     ...(state.media === 'reduce' ? { reducedMotion: 'reduce' } : {}),
   })
   try {
@@ -986,13 +1050,14 @@ async function captureStateShot(
     await context.addInitScript(seedPage, seed)
     const page = await context.newPage()
     await captureRoute(page, base, out, route, name, width, effectiveTheme, count, {
-      query: state.query ?? '',
+      query: state.query ?? seededQuery(name, seeded),
       state: state.state,
       dir: seed.dir,
       eInk: seed.eInk,
       path: state.path,
       pdf: state.pdf === true,
       scroll: state.scroll,
+      forbid: [...(state.forbid ?? []), ...(seeded ? (ROUTE_FORBID[name] ?? []) : [])],
     })
   } finally {
     await context.close()
@@ -1011,6 +1076,8 @@ export async function captureUxShots({
   waitForServer = waitUp,
   validateRoutes = true,
   appRoot = APP_ROOT,
+  storageState,
+  seeded,
 } = {}) {
   const routeErrors = validateRoutes ? routeInventoryErrors(routes, appRoot) : []
   // The tables are checked against the full inventory, not the selected subset: --only settings
@@ -1039,7 +1106,10 @@ export async function captureUxShots({
   try {
     for (const theme of themes) {
       for (const width of widths) {
-        const context = await browser.newContext({ viewport: { width, height: 900 } })
+        const context = await browser.newContext({
+          viewport: { width, height: 900 },
+          ...(storageState ? { storageState } : {}),
+        })
         try {
           await context.addInitScript((value) => {
             localStorage.setItem('lh-theme', value)
@@ -1049,7 +1119,10 @@ export async function captureUxShots({
           for (const [route, name] of routes) {
             count++
             try {
-              await captureRoute(page, base, out, route, name, width, theme, count)
+              await captureRoute(page, base, out, route, name, width, theme, count, {
+                query: seededQuery(name, seeded),
+                forbid: seeded ? (ROUTE_FORBID[name] ?? []) : [],
+              })
               if (results[name] !== 'failed') results[name] = 'captured'
             } catch (error) {
               results[name] = 'failed'
@@ -1080,6 +1153,8 @@ export async function captureUxShots({
                 state,
                 fixture: fixtures[name],
                 count,
+                storageState,
+                seeded,
               })
               if (!resultsStates[name]) resultsStates[name] = []
               if (!resultsStates[name].includes(state.state)) resultsStates[name].push(state.state)
@@ -1109,6 +1184,11 @@ function flag(argv, name) {
 
 /**
  * Usage: node scripts/ux-shots.mjs [BASE_URL] [OUT_DIR] [--only a,b] [--limit N] [--manifest PATH]
+ *          [--storage-state PATH] [--seeded IDS_JSON] [--strict]
+ *        --seeded reads the ids file seed-harness-data.ts wrote, shoots the ?id= routes with those
+ *        ids, and fails any shot of a route that says it has nothing (ROUTE_FORBID).
+ *        --storage-state loads a Playwright session (a paired owner) into every browser context.
+ *        --strict exits 1 when any shot failed, including a shot of a gate or an empty state.
  *        node scripts/ux-shots.mjs --list      prints "N routes, M shots" and exits
  *        node scripts/ux-shots.mjs --write-manifest   rewrites docs/render-shots.json, no browser
  */
@@ -1117,12 +1197,16 @@ export async function runCli(argv = process.argv.slice(2)) {
   const only = flag(args, '--only')?.split(',').filter(Boolean)
   const limit = Number(flag(args, '--limit')) || undefined
   const manifestPath = flag(args, '--manifest') ?? MANIFEST_PATH
+  const storageState = flag(args, '--storage-state')
+  const strict = args.includes('--strict')
+  const seededPath = flag(args, '--seeded')
   const list = args.includes('--list')
   const writeOnly = args.includes('--write-manifest')
   const positional = args.filter((a) => !a.startsWith('--'))
   const base = positional[0] ?? DEFAULT_BASE
   const out = positional[1] ?? DEFAULT_OUT
   try {
+    const seeded = seededPath ? parseSeeded(await readFile(seededPath, 'utf8')) : undefined
     const all = discoverRoutes()
     const routes = selectRoutes(all, { only, limit })
     console.log(summaryLine(routes))
@@ -1138,8 +1222,21 @@ export async function runCli(argv = process.argv.slice(2)) {
       await save({})
       return null
     }
-    const { count, results, resultsStates } = await captureUxShots({ base, out, routes })
+    const { count, results, resultsStates } = await captureUxShots({
+      base,
+      out,
+      routes,
+      storageState,
+      seeded,
+    })
     await save(results, resultsStates)
+    const failed = Object.entries(results).filter(([, verdict]) => verdict === 'failed')
+    if (strict && failed.length) {
+      console.error(
+        `STRICT: ${failed.length} route(s) failed: ${failed.map(([n]) => n).join(', ')}`,
+      )
+      process.exitCode = 1
+    }
     return count
   } catch (error) {
     console.error(error)

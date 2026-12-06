@@ -69,9 +69,13 @@ describe('limit warnings panel', () => {
     await waitFor(() => expect(screen.queryByText('s6e.limits.dismiss')).toBeNull())
   })
 
-  it('says the admin screen is the owner’s when the read is refused', async () => {
+  it('says the read failed, not that the reader may not see it', async () => {
     apiGet.mockRejectedValue(new Error('forbidden'))
     render(<LimitWarningsPanel workspaceId="w1" t={t} />)
-    await waitFor(() => expect(screen.getByText('security.adminOnly')).toBeTruthy())
+    // A failed read is not a refusal: telling a member they lack permission when the truth is that
+    // a fetch broke is the defect this panel is written against.
+    await waitFor(() => expect(screen.getByText('security.readFailed')).toBeTruthy())
+    expect(screen.getByText('security.readFailed.retry')).toBeTruthy()
+    expect(screen.queryByText('security.adminOnly')).toBeNull()
   })
 })

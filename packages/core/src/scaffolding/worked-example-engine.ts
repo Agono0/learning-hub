@@ -676,7 +676,7 @@ export class WorkedExampleSession {
     }
   }
 
-  public useHint(): string {
+  public takeHint(): string {
     this.state.hintsUsed++
     this.updateCognitiveLoad(1.4)
     const step = this.getCurrentStep()

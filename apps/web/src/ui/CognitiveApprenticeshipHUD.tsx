@@ -15,7 +15,7 @@ import {
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Panel, ProgressBar } from '@/ui'
 import { Brain, CheckCircle2, Compass, Eye, Layers, Sparkles, Users } from 'lucide-react'
-import './lane-catalogs/s54-hud-keys'
+import './lane-catalogs/subsets/src-ui--s54-hud-keys'
 
 export interface CognitiveApprenticeshipHUDProps {
   readonly currentStage: ApprenticeshipStage

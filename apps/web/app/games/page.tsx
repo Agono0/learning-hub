@@ -1,5 +1,7 @@
 'use client'
 
+import { syncFailureText } from '@/lib/failure-reason-keys'
+
 import React from 'react'
 
 /**
@@ -42,7 +44,6 @@ import {
   Button,
   Callout,
   EmptyState,
-  GenerationMatrixHUD,
   IconButton,
   PageHeader,
   Panel,
@@ -51,6 +52,7 @@ import {
   Tabs,
   TextField,
 } from '@/ui'
+import { GenerationMatrixHUD } from '@/ui/GenerationMatrixHUD'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import {
@@ -761,6 +763,7 @@ function SocialLeaderboardSection() {
           />
           <div className="flex items-end">
             <Button
+              type="submit"
               variant="primary"
               className="w-full"
               disabled={!alias.trim() || !gistUrl.trim() || addFriendMutation.isPending}
@@ -834,7 +837,7 @@ function SocialLeaderboardSection() {
         </div>
         {syncFailed.length > 0 && (
           <Callout tone="warning" title="Could not sync">
-            {syncFailed.map((f) => `${f.alias} (${f.reason})`).join(', ')}
+            {syncFailed.map((f) => `${f.alias} (${syncFailureText(f.reason)})`).join(', ')}
           </Callout>
         )}
       </Panel>

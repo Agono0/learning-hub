@@ -210,7 +210,9 @@ test('a refused split keeps everything that was typed', async ({ page }) => {
   await page.keyboard.type(' and more')
   release()
 
-  await expect(surface.locator('p[role="alert"]')).toContainText('The change was refused')
+  await expect(surface.locator('p[role="alert"]')).toContainText(
+    "Couldn't save that change. Wait a moment and try again. If it keeps failing, try again in a few minutes.",
+  )
   await expect(surface.locator('textarea')).toHaveCount(1)
   await expect(surface.locator('textarea')).toHaveValue('Kickoff notes and more')
   await expect(page.locator('textarea:focus')).toHaveValue('Kickoff notes and more')

@@ -11,6 +11,7 @@ import {
   flushQueue,
   loadQueue,
   pruneQueue,
+  queueAge,
   removeWrite,
 } from '@/lib/offline-queue'
 
@@ -161,5 +162,13 @@ describe('offline write queue', () => {
     expect(describeAge(t0, t0 + 5 * 60_000)).toBe('5 min ago')
     expect(describeAge(t0, t0 + 3 * 3_600_000)).toBe('3 h ago')
     expect(describeAge(t0, t0 + 2 * 86_400_000)).toBe('2 d ago')
+  })
+
+  it('gives the age as a unit and a count, so the list can translate and pluralise it', () => {
+    const t0 = 1_000_000
+    expect(queueAge(t0, t0 + 5_000)).toEqual({ unit: 'now' })
+    expect(queueAge(t0, t0 + 5 * 60_000)).toEqual({ unit: 'min', count: 5 })
+    expect(queueAge(t0, t0 + 3 * 3_600_000)).toEqual({ unit: 'hour', count: 3 })
+    expect(queueAge(t0, t0 + 2 * 86_400_000)).toEqual({ unit: 'day', count: 2 })
   })
 })

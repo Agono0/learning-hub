@@ -40,7 +40,7 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
       setBursts(b.suggestions)
       setError('')
     } catch (e) {
-      setError(loadFailureText(e, 'this'))
+      setError(loadFailureText(e, 'failure.what.this'))
     }
   }, [formId])
   useEffect(() => {
@@ -65,7 +65,7 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
       setPreview({ sampleId, count: r.count })
       setMessage('')
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -85,7 +85,7 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
       setPreview(null)
       await load()
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }

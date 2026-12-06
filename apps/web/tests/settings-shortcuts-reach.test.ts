@@ -18,8 +18,12 @@ describe('the shortcuts settings screen is reachable from the navigation', () =>
 
     const entries = ALL_NAV_ITEMS.filter((i) => i.href === '/settings/shortcuts')
     expect(entries).toHaveLength(1)
-    expect(navItemLabel(entries[0]!, createTranslator('en').t)).toBe('Keyboard shortcuts')
-    expect(navItemLabel(entries[0]!, createTranslator('ar').t)).toBe('اختصارات لوحة المفاتيح')
+    // The nav name is the shell's own key, so a settings screen's title and its nav entry can differ.
+    const enT = createTranslator('en')
+    const arT = createTranslator('ar')
+    expect(navItemLabel(entries[0]!, enT.t)).toBe(enT.t('shell.nav.settings-shortcuts'))
+    expect(navItemLabel(entries[0]!, arT.t)).toBe(arT.t('shell.nav.settings-shortcuts'))
+    expect(arT.t('shell.nav.settings-shortcuts')).not.toBe(enT.t('shell.nav.settings-shortcuts'))
   })
 
   it('sits in the same navigation group as the other settings pages', () => {

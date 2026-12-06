@@ -162,16 +162,17 @@ export default function InboxRulesPage() {
     }
   }
 
-  // The preview is a read, so it is a query that runs on the button. A failed preview is shown
-  // as a failed read; it is not filed as a failed change to a rule.
+  // A question, not a change: this asked the server what the rules would catch and, when the read
+  // failed, told the person their rule change had failed (#3132). A query with `enabled: false`,
+  // fired by refetch(), keeps a failed read out of the write-failure channel and lets the preview
+  // area say the preview did not load.
   const preview = useQuery({
-    queryKey: ['capture-rules-preview'],
+    queryKey: ['capture-rules-preview', stop],
     queryFn: () =>
       apiGet<{ preview: PreviewHit[]; captures: PreviewCapture[] }>(
         `/api/capture/rules/preview?stopOnFirstMatch=${stop ? '1' : '0'}`,
       ),
     enabled: false,
-    retry: false,
   })
 
   return (
@@ -305,7 +306,7 @@ export default function InboxRulesPage() {
         </div>
       </form>
 
-      {preview.isError && (
+      {preview.error !== null && (
         <Callout tone="danger">
           <span>{t('l6.rules.loadError')}</span>{' '}
           <Button variant="ghost" type="button" onClick={() => void preview.refetch()}>

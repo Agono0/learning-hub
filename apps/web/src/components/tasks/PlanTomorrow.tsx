@@ -14,8 +14,9 @@
 import React, { useMemo, useState } from 'react'
 import { CalendarPlus, ChevronLeft } from 'lucide-react'
 import { useMutation } from '@tanstack/react-query'
-import { parseShortSyntax, type TaskItem } from '@learning-hub/core'
-import { tomorrowsTasks } from '@learning-hub/core'
+import { parseShortSyntax } from '@learning-hub/core/tasks/short-syntax'
+import { type TaskItem } from '@learning-hub/core/tasks/shared'
+import { tomorrowsTasks } from '@learning-hub/core/tasks/today'
 import { apiSend } from '@/lib/transport'
 import { Button, TextField } from '@/ui'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
@@ -140,7 +141,7 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
       )}
       {add.isError && (
         <p className="text-xs text-danger-text" role="alert">
-          {writeFailureText(add.error, 'that change')}
+          {writeFailureText(add.error, 'failure.what.change')}
         </p>
       )}
 

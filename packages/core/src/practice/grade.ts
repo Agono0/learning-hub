@@ -106,6 +106,11 @@ const graders: { [T in ExerciseType]: Grader<T> } = {
   multi(e, a) {
     // Score every option as a yes/no decision: picking a correct one or
     // leaving out a wrong one both count.
+    // Nothing ticked is no answer. Without this, leaving out every wrong option earned credit for
+    // a learner who ticked and then unticked, or who submitted an empty list.
+    if (a.choices.length === 0) {
+      return result(0, ['No option was chosen.'])
+    }
     const want = new Set(e.answers)
     const got = new Set(a.choices)
     let right = 0

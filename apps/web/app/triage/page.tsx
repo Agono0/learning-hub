@@ -15,7 +15,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Check, SkipForward, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Button, EmptyState, LoadFailure, PageHeader, Skeleton, useToast } from '@/ui'
+import { Button, EmptyState, PageHeader, Skeleton, useToast } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import {
   applyDecision,
   buildTriageQueue,
@@ -50,6 +51,8 @@ export default function HighlightTriagePage() {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     let alive = true
     setLoading(true)
     void (async () => {
@@ -106,6 +109,9 @@ export default function HighlightTriagePage() {
   // The effect, not the request's `finally`, is what applies it: `decide` closes over the
   // queue and the index, and those only change on the next render.
   useEffect(() => {
+    // `settled` is the trigger, not a value this reads: the drain runs after a save comes back,
+    // and the counter is how this render knows one did.
+    void settled
     if (busy.current) return
     const next = pending.current
     if (next === null) return
@@ -149,7 +155,7 @@ export default function HighlightTriagePage() {
         <div className="mt-4">
           <LoadFailure
             error={loadError}
-            what="your highlights"
+            what="failure.what.highlights"
             onRetry={() => setAttempt((n) => n + 1)}
           />
         </div>

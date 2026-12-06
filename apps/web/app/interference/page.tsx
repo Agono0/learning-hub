@@ -9,7 +9,8 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { Copy } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { drillLogBody } from '@/lib/interference-drill'
-import { EmptyState, LoadFailure, PageHeader, Panel } from '@/ui'
+import { EmptyState, PageHeader, Panel } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import type { Drill, InfAudit, InfReport, PairReport } from '@learning-hub/core/interference'
 import {
   evidenceLine,

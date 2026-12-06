@@ -15,7 +15,7 @@
  * orders alternates of the same length by the most recently updated note on the
  * route.
  */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   ALT_PATH_VISITED_CAP,
@@ -24,11 +24,12 @@ import {
   type AlternateReason,
 } from '@learning-hub/core/knowledge-graph/path-alt'
 import type { LinkGraph } from '@learning-hub/core/pages/link-graph'
-import { pagesRequest } from '@/lib/pages-api'
-import { resolveWorkspaceId } from '@/lib/notes-actions'
+import { apiGet } from '@/lib/transport'
+import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { useStoredSetting } from '@/lib/settings-store'
 import { pageLink } from '@/lib/page-navigation'
 import { Panel } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './knowledge-lane-catalogs'
 
@@ -75,8 +76,6 @@ export function routeSummary(
   }
 }
 
-const WORKSPACE_KEY = 'pages-active-workspace'
-
 export function AlternateRoutesPanel({
   graph,
   initialFrom = '',
@@ -94,18 +93,31 @@ export function AlternateRoutesPanel({
     [translator],
   )
 
-  // /api/pages refuses a request with no workspace, so the list waits for the id the pages screens
-  // resolve the same way (the stored one, else the first workspace).
-  const workspaceQ = useQuery({
-    queryKey: ['pages-workspace'],
-    queryFn: () =>
-      resolveWorkspaceId(pagesRequest, window.localStorage.getItem(WORKSPACE_KEY)),
-  })
-  const workspaceId = workspaceQ.data ?? null
+  const [workspaceId, setWorkspaceId] = useState('')
+
+  // `/api/pages` refuses any request without a workspace id (`pageScope`, pages/route.ts:81), so
+  // this list never arrived and the screen said "The notes could not be loaded" on every load
+  // (#3004). The id comes from the house resolver the sites and glossary screens use: the
+  // remembered workspace when it is one the account can see, else the first visible one.
+  useEffect(() => {
+    let alive = true
+    void loadActiveWorkspaceId()
+      .then((id) => {
+        if (alive) setWorkspaceId(id)
+      })
+      .catch(() => {
+        if (alive) setWorkspaceId('')
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
+
   const pagesQ = useQuery({
     queryKey: ['pages', workspaceId],
-    queryFn: () => pagesRequest<{ pages: PageRow[] }>('pages', workspaceId ?? undefined),
-    enabled: workspaceId !== null,
+    queryFn: () =>
+      apiGet<{ pages: PageRow[] }>(`/api/pages?workspaceId=${encodeURIComponent(workspaceId)}`),
+    enabled: workspaceId !== '',
   })
   const updatedAt = useMemo(() => {
     const map = new Map<string, number>()
@@ -162,6 +174,16 @@ export function AlternateRoutesPanel({
           </select>
         </label>
       </div>
+
+      {pagesQ.isError ? (
+        // The routes come from the graph the page handed in, so the panel can still answer; what it
+        // cannot do is name the notes. Say that, instead of drawing bare ids as titles (#4021).
+        <LoadFailure
+          error={pagesQ.error}
+          what={t('note-graph.alt.title')}
+          onRetry={() => void pagesQ.refetch()}
+        />
+      ) : null}
 
       <p className="text-sm" data-testid="alt-reason">
         {t(

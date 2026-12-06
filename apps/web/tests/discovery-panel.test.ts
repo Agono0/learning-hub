@@ -13,16 +13,12 @@
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import {
-  DiscoveryController,
-  LanSessionHost,
-  LanSessionServer,
-  addressRecords,
-  buildResponse,
-  decodeDnsMessage,
-  serviceRecords,
-} from '@learning-hub/core'
-import type { AdvertisedService } from '@learning-hub/core'
+import { DiscoveryController } from '@learning-hub/core/discovery/controller'
+import { LanSessionHost } from '@learning-hub/core/local-sync/lan-session-host'
+import { LanSessionServer } from '@learning-hub/core/local-sync/lan-server'
+import { addressRecords, serviceRecords } from '@learning-hub/core/discovery/announce'
+import { buildResponse, decodeDnsMessage } from '@learning-hub/core/discovery/wire'
+import { type AdvertisedService } from '@learning-hub/core/discovery/announce'
 import { DiscoveryPanel } from '../src/components/DiscoveryPanel'
 import { openNativeDiscovery } from '../src/lib/discovery-bridge'
 
