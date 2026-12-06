@@ -1358,6 +1358,7 @@ export const LEGACY_EN: Record<string, string> = {
   'editor.render.embed.invalid': 'Enter a web address that starts with http or https.',
   'editor.render.embed.plainTitle': 'Link (not an allowed embed)',
   'editor.render.embed.plain':
+    'This site is not on the embed list, so it opens as a link instead of a frame.',
   'editor.render.embed.frame': 'Embedded {provider}',
   'editor.render.embed.open': 'Open {provider} in a new tab',
   'editor.render.tabs.group': '{count, plural, one {# tab} other {# tabs}}',
@@ -1367,9 +1368,11 @@ export const LEGACY_EN: Record<string, string> = {
   'editor.render.tabs.add': 'Add a tab',
   'editor.render.tabs.remove': 'Remove tab {label}',
   'editor.render.tabs.removeConfirm':
+    'Remove the tab "{label}"? Its content moves to the neighboring tab.',
   'editor.render.tabs.labelRequired': 'A tab needs a name.',
   'editor.render.tabs.empty': 'This tab is empty.',
   'editor.render.media.consent':
+    'This image is hosted on {host}. Loading it tells that site you opened this page.',
   'editor.render.media.consentAllow': 'Load images from this site',
   'editor.render.media.video': 'Video',
   'editor.render.media.audio': 'Audio',

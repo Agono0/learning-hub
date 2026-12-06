@@ -1362,15 +1362,18 @@ export const ar: Record<string, string> = {
   'editor.render.embed.frame': '{provider} مضمّن',
   'editor.render.embed.open': 'افتح {provider} في تبويب جديد',
   'editor.render.tabs.group':
+    '{count, plural, zero {لا علامات تبويب} one {علامة تبويب واحدة} two {علامتا تبويب} few {# علامات تبويب} many {# علامة تبويب} other {# علامة تبويب}}',
   'editor.render.tabs.labelField': 'اسم علامة التبويب {n}',
   'editor.render.tabs.rename': 'أعد تسمية علامة التبويب {label}',
   'editor.render.tabs.renameShort': 'إعادة تسمية',
   'editor.render.tabs.add': 'أضف علامة تبويب',
   'editor.render.tabs.remove': 'احذف علامة التبويب {label}',
   'editor.render.tabs.removeConfirm':
+    'هل تحذف علامة التبويب "{label}"؟ ينتقل محتواها إلى علامة التبويب المجاورة.',
   'editor.render.tabs.labelRequired': 'تحتاج علامة التبويب إلى اسم.',
   'editor.render.tabs.empty': 'علامة التبويب هذه فارغة.',
   'editor.render.media.consent':
+    'هذه الصورة مستضافة على {host}. تحميلها يخبر ذلك الموقع أنك فتحت هذه الصفحة.',
   'editor.render.media.consentAllow': 'حمّل الصور من هذا الموقع',
   'editor.render.media.video': 'فيديو',
   'editor.render.media.audio': 'صوت',
