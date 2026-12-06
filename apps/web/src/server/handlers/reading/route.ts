@@ -7,6 +7,7 @@ import { queryId } from '@/lib/query-params'
 import { z } from 'zod'
 import { extractEpubBytes } from '@learning-hub/core/ingest'
 import { LOCAL_WORKSPACE_ID } from '@learning-hub/db/repos/plans-usage'
+import { countWords } from '@learning-hub/core/word-count'
 import {
   createSource,
   deleteSource,
@@ -40,13 +41,35 @@ const libraryQuerySchema = z.object({
   status: z.enum(['all', 'queued', 'reading', 'done']).default('all'),
   limit: z.coerce.number().int().min(1).max(100).default(24),
   offset: z.coerce.number().int().min(0).max(100000).default(0),
+  /**
+   * `lean` answers with what the reading shelf renders plus a word count, and no document bodies
+   * (#2378). The reader asks for the default `full` because it needs the text itself.
+   */
+  fields: z.enum(['full', 'lean']).default('full'),
 })
+
+/** One shelf row: everything the studio draws, and the length it would otherwise count itself. */
+function leanSource(row: ReturnType<typeof listSourceLibrary>['sources'][number]) {
+  return {
+    id: row.id,
+    kind: row.kind,
+    title: row.title,
+    url: row.url,
+    priority: row.priority,
+    position: row.position,
+    positionWord: row.positionWord,
+    status: row.status,
+    addedAt: row.addedAt,
+    lastReadAt: row.lastReadAt,
+    wordCount: countWords(row.content ?? ''),
+  }
+}
 export const GET = withRoute(async (req: Request) => {
   // The request's scope: the pin, or the install's own workspace for the unpinned owner, and
   // nothing else. The repo takes it as a required argument, so every read below carries it.
   const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
   const params = new URL(req.url).searchParams
-  const scoped = ['q', 'kind', 'status', 'limit', 'offset'].some((key) => params.has(key))
+  const scoped = ['q', 'kind', 'status', 'limit', 'offset', 'fields'].some((key) => params.has(key))
   if (!scoped) return Response.json({ sources: listSources({ workspaceId, limit: 200 }) })
   const parsed = libraryQuerySchema.safeParse(Object.fromEntries(params))
   if (!parsed.success)
@@ -56,9 +79,10 @@ export const GET = withRoute(async (req: Request) => {
       undefined,
       'invalid_query',
     )
-  const { q, ...scope } = parsed.data
+  const { q, fields, ...scope } = parsed.data
+  const library = listSourceLibrary({ workspaceId, ...scope, query: q })
   return Response.json({
-    ...listSourceLibrary({ workspaceId, ...scope, query: q }),
+    ...(fields === 'lean' ? { ...library, sources: library.sources.map(leanSource) } : library),
     scope: { query: q, kind: scope.kind, status: scope.status },
   })
 })
