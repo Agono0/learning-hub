@@ -38,6 +38,7 @@
     "check:export-ambiguity": "node scripts/check-export-ambiguity.mjs",
     "check:barrel-imports": "node scripts/check-barrel-imports.mjs",
     "gen:route-baseline": "tsx scripts/generate-undeclared-routes.ts",
+    "gen:ratchets": "tsx scripts/rebaseline-ratchets.ts",
     "dev": "bun run --filter @learning-hub/web dev",
     "build": "bun run --filter @learning-hub/web build",
     "build:packages": "bun run --filter @learning-hub/core build && bun run --filter @learning-hub/db build && bun run --filter @learning-hub/ai-adapters build && bun run --filter @learning-hub/cli build",
