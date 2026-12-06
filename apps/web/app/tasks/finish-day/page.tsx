@@ -18,7 +18,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, CalendarCheck, PartyPopper } from 'lucide-react'
-import { formatTracked } from '@learning-hub/core'
+import { formatTracked } from '@learning-hub/core/tasks/time-tracking'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, ButtonLink, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
