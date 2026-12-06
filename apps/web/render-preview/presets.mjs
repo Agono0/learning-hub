@@ -2798,16 +2798,25 @@ export const PRESETS = {
       const icon = readFileSync(join(import.meta.dirname, '..', 'public', 'icon.svg'))
       // Carry the runner's palette into storage, then reload: the shell's own ThemeSync reads the
       // palette and resolves the mode from it, so the frame is the app's resolution and not a class
-      // the harness painted on. A dark frame stores `lh-theme`; a light one stores nothing, which is
-      // the case #2207 is about - nothing stored, and the palette decides.
+      // the harness painted on.
+      //
+      // `LH_SEED_THEME=0` photographs the nothing-stored path, where the palette alone decides the
+      // mode - the case #2207 is about. Otherwise the frame's mode is stored explicitly, because a
+      // dark-first palette cannot be shot light (nor a light-first one dark) any other way. The seed
+      // runs as an init script so it is in place before the reloaded document's own scripts read it.
       const palette = await page.evaluate(() => document.documentElement.dataset.theme || 'atelier')
-      await page.evaluate(
+      const seedTheme = process.env.LH_SEED_THEME === '0' ? null : ctx.theme
+      await page.addInitScript(
         ({ name, theme }) => {
-          localStorage.setItem('lh-palette', name)
-          if (theme === 'dark') localStorage.setItem('lh-theme', 'dark')
-          else localStorage.removeItem('lh-theme')
+          try {
+            localStorage.setItem('lh-palette', name)
+            if (theme) localStorage.setItem('lh-theme', theme)
+            else localStorage.removeItem('lh-theme')
+          } catch {
+            // storage restrictions are not this frame's subject
+          }
         },
-        { name: palette, theme: ctx.theme },
+        { name: palette, theme: seedTheme },
       )
       // The route has to exist before the document asks for the icon, so reload once with it in place.
       await page.route('**/icon.svg', (route) =>
