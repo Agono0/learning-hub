@@ -95,3 +95,15 @@ describe('REL-1902 what is deleted and what is kept', () => {
     ).toEqual([])
   })
 })
+
+describe('a required registry is enforced, not only typed', () => {
+  it('refuses a gap check with no registry, instead of checking against every kind', () => {
+    const oneArgument = registryGaps as unknown as (known: readonly string[]) => readonly string[]
+    expect(() => oneArgument(['pages'])).toThrow(/needs the registry/)
+  })
+
+  it('refuses a plan with no registry, instead of planning nothing', () => {
+    const oneArgument = deletionPlan as unknown as (counts: Record<string, number>) => unknown
+    expect(() => oneArgument({})).toThrow(/needs the registry/)
+  })
+})
