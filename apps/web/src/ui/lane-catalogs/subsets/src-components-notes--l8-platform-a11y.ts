@@ -12,6 +12,7 @@ registerLaneCatalogs({
   "l8-platform-a11y": {
     "notes.paths.brokenHint": "Each of these is a note whose title would not resolve as a path. Renaming it to a path fixes it.",
     "notes.paths.brokenTitle": "Titles that cannot be a path",
+    "notes.paths.createNote": "Create a note",
     "notes.paths.customLabel": "Link text, when you want your own",
     "notes.paths.deeper": "{count} deeper notes",
     "notes.paths.empty": "Nothing here yet",
@@ -20,6 +21,9 @@ registerLaneCatalogs({
     "notes.paths.loading": "Loading the workspace",
     "notes.paths.namespace": "Namespace {path}",
     "notes.paths.needTarget": "Type a note title above to see what the link reads like.",
+    "notes.paths.noNotesHint": "Create a note and it will show up here, grouped by its path.",
+    "notes.paths.noNotesYet": "No notes yet",
+    "notes.paths.previewOf": "Preview for the note \"{page}\"",
     "notes.paths.renameLabel": "New name or path",
     "notes.paths.renameOk": "This note would become {path}",
     "notes.paths.rootNamespace": "Top level",

@@ -11,6 +11,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "l4d-p10-collab": {
     "diagnostics.column.label": "Value",
+    "diagnostics.error": "The link index could not be read. Try again in a moment.",
     "diagnostics.no-workspace": "Open a page first. The link index belongs to a workspace.",
   },
 })

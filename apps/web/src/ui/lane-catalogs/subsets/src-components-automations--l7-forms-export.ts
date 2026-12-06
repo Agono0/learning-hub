@@ -133,6 +133,8 @@ registerLaneCatalogs({
     "l7.keys.revoke.title": "Revoke this key?",
     "l7.keys.revoked": "Revoked",
     "l7.keys.rotate": "Replace key",
+    "l7.keys.rotate.body": "The current key stops working right away. Update anything that uses it.",
+    "l7.keys.rotate.title": "Replace this key?",
     "l7.keys.scopes": "Access",
     "l7.keys.scopes.note": "Write access includes read access for the same item.",
     "l7.keys.value.body": "Copy it now. It is shown once and cannot be read again.",

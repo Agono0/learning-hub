@@ -49,8 +49,6 @@ registerLaneCatalogs({
     "platform.shortcuts.conflicts.none": "No two actions share a combo.",
     "platform.shortcuts.conflicts.row": "{combo} is used by {first} and {second}.",
     "platform.shortcuts.conflicts.title": "Conflicts",
-    "platform.shortcuts.global.description": "Opens the capture box over other apps. Off until you turn it on, and paused while a fullscreen app is in front.",
-    "platform.shortcuts.global.label": "Quick capture from anywhere",
     "platform.shortcuts.keyLanguage": "Key names stay in English in every language.",
     "platform.shortcuts.subtitle": "The same keys on every platform: Control on Windows and Linux, Command on macOS. Key names stay in English so they match your keyboard.",
     "platform.shortcuts.title": "Keyboard shortcuts",

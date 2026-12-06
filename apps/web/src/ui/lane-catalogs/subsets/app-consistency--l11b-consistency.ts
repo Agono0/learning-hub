@@ -10,9 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l11b-consistency": {
-    "consistency.error": "Couldn't load your consistency",
     "consistency.loading": "Loading consistency",
-    "consistency.retry": "Try again",
     "consistency.subtitle": "Every day your streak counted, and every day something covered it.",
     "consistency.title": "Consistency",
   },

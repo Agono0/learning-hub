@@ -13,5 +13,6 @@ registerLaneCatalogs({
     "ambient.scenes.hidden.control": "Hidden scenes ({count})",
     "ambient.scenes.hidden.failed": "That scene was not brought back. Try again.",
     "ambient.scenes.hidden.show": "Show {name} in the list",
+    "focus.block.remove": "Remove",
   },
 })

@@ -11,5 +11,6 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "l7d-resurface": {
     "l7d.resurface.empty": "Nothing to revisit today",
+    "l7d.resurface.itemLineUnmeasured": "{left} left today, counts as seen after {seconds}s on screen",
   },
 })

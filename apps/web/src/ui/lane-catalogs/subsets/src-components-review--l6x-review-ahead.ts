@@ -12,6 +12,7 @@ registerLaneCatalogs({
   "l6x-review-ahead": {
     "l6x.ahead.blocked": "The ahead offer appears when nothing is due today. Reviewing ahead while cards are due would be a way around the cards that matter.",
     "l6x.ahead.blockedTitle": "Today’s queue is not finished",
+    "l6x.ahead.capped": "Showing {shown} of {total} cards in this window. The price above counts the cards shown.",
     "l6x.ahead.dayCount": "{count, plural, one {# card} other {# cards}}",
     "l6x.ahead.days": "Borrowed days",
     "l6x.ahead.dueCount": "{count, plural, one {# card} other {# cards}} due today",

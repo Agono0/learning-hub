@@ -10,7 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l7-forms-export": {
-    "l7.export.page.subtitle": "Take the member list or the audit log out as a file. Nothing here runs on a schedule.",
+    "l7.export.page.subtitle": "Take the member list or the audit log out as a file, or run a full export now or on a weekly or monthly schedule.",
     "l7.export.page.title": "Exports",
   },
 })

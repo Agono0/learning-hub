@@ -10,6 +10,13 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l10a-arena-economy": {
+    "arena.copy.copied": "Copied",
+    "arena.copy.failed": "Copy failed",
+    "arena.copy.summary": "Copy run summary",
+    "arena.estimate.boss": "A boss guardian joins at this length.",
+    "arena.estimate.caveat": "Fewer cards may be dealt when fewer are due.",
+    "arena.estimate.personal": "About {minutes} min at your pace over {runs} runs.",
+    "arena.estimate.typical": "About {minutes} min at a typical pace.",
     "arena.export.busy": "Exporting…",
     "arena.export.button": "Export {format}",
     "arena.export.failed": "Export failed",
@@ -49,5 +56,14 @@ registerLaneCatalogs({
     "arena.progress.streak": "{count, plural, one {Streak # day} other {Streak # days}}",
     "arena.progress.title": "Practice rank",
     "arena.progress.winStreak": "Longest win streak",
+    "arena.timeline.attemptsAria": "Attempt history, oldest first",
+    "arena.timeline.facts": "Attempts: {attempts} over {runs} · best streak {streak}",
+    "arena.timeline.faster": "Getting faster",
+    "arena.timeline.loadFailed": "The card history could not be loaded.",
+    "arena.timeline.range": "Fastest {fastest}s to slowest {slowest}s",
+    "arena.timeline.slower": "Getting slower",
+    "arena.timeline.steady": "Steady pace",
+    "arena.timeline.unknown": "Unknown",
+    "arena.timeline.unknownTrend": "Not enough attempts for a pace trend",
   },
 })

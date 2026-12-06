@@ -33,6 +33,7 @@ registerLaneCatalogs({
     "devices.empty.body": "When you pair another install, it shows here with the key you confirmed. Pairing needs both devices open and a short code.",
     "devices.empty.title": "No paired devices yet",
     "devices.error.body": "Check this device and try again. Nothing was changed.",
+    "devices.error.retry": "Try again",
     "devices.error.title": "Could not load paired devices",
     "devices.list.title": "Devices on this account",
     "devices.pair.again": "Pair another device",

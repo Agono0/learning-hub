@@ -18,7 +18,7 @@ registerLaneCatalogs({
     "l6.deckOptions.easyDaysHint": "Reviews that would land on these days move to a nearby normal day when possible.",
     "l6.deckOptions.errCap": "Enter a whole number from {min} to {max}, or leave it empty.",
     "l6.deckOptions.errEasy": "Keep at least one weekday normal.",
-    "l6.deckOptions.errHold": "Enter a whole number from 0 to {max}.",
+    "l6.deckOptions.errHold": "Enter a whole number from {min} to {max}.",
     "l6.deckOptions.errInterval": "Enter at least {days} days, or leave it empty.",
     "l6.deckOptions.hold": "Hold back sibling cards (days)",
     "l6.deckOptions.holdHint": "After you see one card from a note, its siblings wait this long. {off} turns it off.",

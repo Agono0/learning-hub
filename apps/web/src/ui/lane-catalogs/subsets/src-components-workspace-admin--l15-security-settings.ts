@@ -11,5 +11,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "l15-security-settings": {
     "security.adminOnly": "Only the workspace owner can change these policies. You can read them here, but the save buttons are disabled.",
+    "security.readFailed": "This could not be read.",
+    "security.readFailed.retry": "Try again",
   },
 })

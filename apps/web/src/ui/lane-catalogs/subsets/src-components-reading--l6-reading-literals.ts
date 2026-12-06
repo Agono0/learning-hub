@@ -16,6 +16,7 @@ registerLaneCatalogs({
     "l6x.lib.loading": "Loading library…",
     "l6x.lib.moreError": "Could not load more. Loaded sources are unchanged.",
     "l6x.lib.rowSummary": "{kind} · {percent}% · priority {priority} · {status}",
+    "l6x.lib.rowSummaryDone": "{kind} · priority {priority} · {status}",
     "l6x.lib.title": "Reading library, by priority",
     "l6x.status.other": "Other",
   },

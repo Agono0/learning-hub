@@ -10,6 +10,8 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "are-board": {
+    "exam.common.retry": "Try again",
+    "exam.history.profilesFailed": "We could not load your profiles, so the profile filter is not shown.",
     "exam.reminders.edit": "Edit reminders",
     "exam.reminders.fires.milestone": "{days}, {at}",
     "exam.reminders.fires.morningOf": "Morning of the exam, {at}",

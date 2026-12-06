@@ -14,5 +14,8 @@ registerLaneCatalogs({
     "exam.history.title": "Exam history",
     "exam.packs.title": "Offline exam packs",
     "exam.profiles.title": "Exam papers",
+    "exam.sim.loading": "Loading exam simulator",
+    "exam.sim.questions": "Exam questions",
+    "exam.sim.remaining": "Remaining time",
   },
 })

@@ -25,6 +25,7 @@ registerLaneCatalogs({
     "graph.filter.title": "Filter",
     "graph.local.degree": "{count, plural, one {# link} other {# links}}",
     "graph.local.title": "Local graph",
+    "graph.workspace.aria": "Pages and the links between them",
     "insights.code-note": "Code blocks count in characters ({count}) but not in words or reading time.",
     "insights.count.reading": "Reading time",
     "insights.health.copied": "List copied",

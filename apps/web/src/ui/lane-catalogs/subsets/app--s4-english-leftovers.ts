@@ -41,7 +41,6 @@ registerLaneCatalogs({
     "s4.el.analytics.leaks.label": "Focus leaks — tab switches per day (honesty first)",
     "s4.el.analytics.leaks.row": "⁨{date}⁩: {leaks} leaks / {sessions, plural, one {# session} other {# sessions}}",
     "s4.el.analytics.leaks.rowAvg": "· avg {avg}",
-    "s4.el.analytics.loadError.title": "Couldn't load analytics",
     "s4.el.analytics.loading": "Loading analytics",
     "s4.el.analytics.retention.footnote": "{count, plural, one {# mature review} other {# mature reviews}} · target 90%",
     "s4.el.analytics.retention.label": "True retention (reviews you passed)",
@@ -179,6 +178,5 @@ registerLaneCatalogs({
     "s4.el.failure.what.change": "that change",
     "s4.el.failure.what.decks": "your decks",
     "s4.el.failure.what.this": "this",
-    "s4.el.shared.loadFailure.tryAgain": "Try again",
   },
 })

@@ -33,6 +33,7 @@ registerLaneCatalogs({
     "editor.block.image.src": "Image address",
     "editor.block.menu.empty": "No block matches",
     "editor.block.menu.title": "Add a block",
+    "editor.block.paragraph.aria": "paragraph block",
     "editor.block.redo": "Redo",
     "editor.block.selected": "{count} blocks selected",
     "editor.block.table.addCol": "Add column",

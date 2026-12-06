@@ -21,6 +21,7 @@ registerLaneCatalogs({
     "pln.blocks.note": "Blocks never move into the past or onto a pinned block.",
     "pln.blocks.nothingMoved": "Moved. No other block needed to change.",
     "pln.blocks.retry": "Try again",
+    "pln.blocks.startAt": "Start at",
     "pln.blocks.title": "Today’s study blocks",
     "pln.blocks.undo": "Undo",
     "pln.blocks.undone": "Undone.",

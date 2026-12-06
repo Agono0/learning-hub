@@ -14,7 +14,7 @@ registerLaneCatalogs({
     "lwd.change": "{from} becomes {to}",
     "lwd.dayAria": "{weekday}: {mark}",
     "lwd.default": "Every day is normal for now.",
-    "lwd.err": "The pattern was not saved. Nothing changed.",
+    "lwd.err": "The pattern was not saved. Deck options are saved separately and were not changed by this.",
     "lwd.groupLabel": "Day kind for each weekday",
     "lwd.hidePreview": "Hide the preview",
     "lwd.intro": "Pick a kind for each weekday. A lighter day aims at half your daily limit. A rest day aims at nothing and never blocks a review.",

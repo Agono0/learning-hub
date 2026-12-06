@@ -13,6 +13,7 @@ registerLaneCatalogs({
     "links.depth": "Depth",
     "links.localGraph": "Local graph",
     "links.localGraph.empty": "No linked pages to draw.",
+    "links.localGraphAria": "Pages linked to this page",
     "links.mentions.cancel": "Cancel",
     "links.mentions.confirmBody": "Each one becomes a link in its own page, and the whole list is one undo step.",
     "links.mentions.confirmTitle": "Link all {count} mentions to {title}?",

@@ -46,7 +46,6 @@ registerLaneCatalogs({
     "l6u.lists.pages": "{read} of {total} pages",
     "l6u.lists.pickDoc": "Pick a document",
     "l6u.lists.remove": "Remove",
-    "l6u.lists.title": "Reading lists",
     "l6u.lists.up": "Move up",
     "l6u.lists.which": "List",
     "l6u.next.empty": "Nothing queued. Add documents to a list and they appear here.",

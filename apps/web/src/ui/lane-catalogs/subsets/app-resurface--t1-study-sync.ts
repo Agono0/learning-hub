@@ -13,7 +13,7 @@ registerLaneCatalogs({
     "resurface.add.action": "Add",
     "resurface.add.heading": "Add an excerpt",
     "resurface.add.library": "{count, plural, one {# excerpt} other {# excerpts}} in your library. The queue is fixed for {day}.",
-    "resurface.add.placeholder": "A passage worth coming back to",
+    "resurface.add.placeholder": "A passage to revisit",
     "resurface.cloze.check": "{kept} kept, {dropped} dropped against the excerpt the card was made from.",
     "resurface.cloze.dropped": "Dropped: that word is not in the excerpt as written.",
     "resurface.cloze.heading": "Cloze card",

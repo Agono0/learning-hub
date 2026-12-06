@@ -10,6 +10,8 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l6-learning-capture": {
+    "l6.practice.badLink.body": "The card list in this link is not valid. Open practice again from a saved search.",
+    "l6.practice.badLink.title": "This practice link is broken",
     "l6.practice.badge": "Practice",
     "l6.practice.done.review": "Go to review",
     "l6.practice.done.title": "Practice finished",

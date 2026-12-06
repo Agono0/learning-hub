@@ -91,7 +91,6 @@ registerLaneCatalogs({
     "diagnostics.hub.subtitle": "What the app knows about itself: the specification's own checks, and how big it is.",
     "diagnostics.hub.summary.capacity": "{tables, plural, zero {no tables} one {# table} two {# tables} few {# tables} many {# tables} other {# tables}}, {growing, plural, zero {none growing} one {# growing} two {# growing} few {# growing} many {# growing} other {# growing}}, {when}",
     "diagnostics.hub.summary.fixture": ", fixture numbers",
-    "diagnostics.hub.summary.integrity": "{problems, plural, zero {nothing to fix} one {# row} other {# rows}}, {repairable, plural, zero {none repairable} one {# repairable} other {# repairable}}, {bytes}",
     "diagnostics.hub.summary.links": "{cards, plural, zero {no card names a deleted note} one {# card names a deleted note} other {# cards name a deleted note}}, {bullets, plural, zero {no bullet names a deleted card} one {# bullet names a deleted card} other {# bullets name a deleted card}}",
     "diagnostics.hub.summary.specHonesty": "{dangling, plural, zero {no dangling citations} one {# dangling citation} two {# dangling citations} few {# dangling citations} many {# dangling citations} other {# dangling citations}}, {duplicates, plural, zero {no duplicate ids} one {# duplicate id} two {# duplicate ids} few {# duplicate ids} many {# duplicate ids} other {# duplicate ids}}, {when} at {commit}",
     "diagnostics.hub.title": "Diagnostics",

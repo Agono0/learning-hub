@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l7-forms-export": {
+    "l7.common.error": "Something went wrong. Try again.",
     "l7.common.loading": "Loading",
     "l7.page.subtitle": "Rules that react to events, webhooks that tell other tools, and keys for scripts.",
     "l7.page.title": "Automations and API",

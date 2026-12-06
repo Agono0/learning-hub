@@ -23,7 +23,6 @@ registerLaneCatalogs({
     "c4.lock.elements": "The locked screen",
     "c4.lock.endedEarly": "The record says this session ended early.",
     "c4.lock.exit": "Leave this screen",
-    "c4.lock.idle": "Start a session and this screen takes over: five elements and an exit control, nothing else.",
     "c4.lock.keepBoth": "Another device already has a session running. Both keep running, and their time is never added together.",
     "c4.lock.kept": "The time so far is kept: {minutes}.",
     "c4.lock.noExitHere": "This lock belongs to another device. It can only be ended there.",
