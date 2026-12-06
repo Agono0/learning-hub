@@ -440,6 +440,10 @@ export const courseAnnouncements = table(
     recipients: integer('recipients').notNull(),
     /** Withdrawing hides it from the course page and keeps the record. */
     withdrawnAt: integer('withdrawn_at'),
+    /** 'routine', 'important' or 'material_change' (the generated notice of LMS-195). Migration 719. */
+    kind: text('kind').notNull().default('routine'),
+    /** The earlier announcement this one corrects (LMS-196 rule 4): a correction is a new row. */
+    correctsId: integer('corrects_id'),
   },
   (t) => [index('course_announcements_course_idx').on(t.courseId, t.postedAt)],
 )
