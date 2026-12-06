@@ -20,6 +20,7 @@ import {
   loadMemberCapabilities,
   LOCAL_WORKSPACE_ID,
   memberIdForActor,
+  sourceWorkspaceOf,
   type SourceRow,
 } from '@learning-hub/db'
 import { hasCapability } from '@learning-hub/core/auth/index'
@@ -82,10 +83,17 @@ export function sourceFor(
   sourceId: number,
   need: ReadingNeed = 'content.read',
 ): SourceRow {
-  const source = getSource(sourceId)
+  // The row's workspace is read first and is the scope of everything after it: `sourceWorkspaceOf`
+  // answers the id's workspace and never its content, and `getSource` is given that workspace, so
+  // the read here and every write that follows share one scope by construction (the required
+  // argument is what makes forgetting one impossible). A missing row and a row in someone else's
+  // workspace get the same 404, so neither answer says which ids exist.
+  const workspaceId = sourceWorkspaceOf(sourceId)
+  if (workspaceId === null) throw notFound()
+  if (!mayActIn(principal, workspaceId)) throw notFound()
+  const source = getSource(sourceId, { workspaceId })
   if (!source) throw notFound()
-  if (!mayActIn(principal, source.workspaceId)) throw notFound()
-  if (!mayDo(principal, source.workspaceId, need))
+  if (!mayDo(principal, workspaceId, need))
     throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
   return source
 }
