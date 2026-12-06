@@ -24,6 +24,10 @@ export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
   requireSeat(principal, workspaceId)
+  // Flags say which features this workspace runs and, by their absence, which are being withheld:
+  // that is configuration, not page content, so it asks for the same capability as the flip below.
+  // Without this line the route answered any authenticated key, and a page:read key read it.
+  requirePrincipal(req, { capability: 'settings.workspace', workspaceId })
   const store = readFlagStore()
   const flags = Object.values(store.snapshot).map((flag) => ({
     name: flag.name,
