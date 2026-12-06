@@ -27,6 +27,7 @@ import {
 } from '@learning-hub/core/webhooks'
 import { encodeCursor, pageAfter } from '@learning-hub/core/publicapi'
 import { getDb, type LearningHubDB } from '../client'
+import { claimDueRetryRow } from './retry-claim'
 import {
   hubEvents,
   installSecrets,
@@ -395,12 +396,15 @@ export function endpointRow(id: string, db: LearningHubDB = getDb()): WebhookEnd
   return db.select().from(webhookEndpoints).where(eq(webhookEndpoints.id, id)).get() ?? null
 }
 
-/** Mark a retrying delivery as handled so the next sweep does not pick it up again. */
-export function closeDelivery(id: string, db: LearningHubDB = getDb()): void {
-  db.update(webhookDeliveries)
-    .set({ status: 'failed', nextAttemptAt: null })
-    .where(eq(webhookDeliveries.id, id))
-    .run()
+/**
+ * Claim a due retry delivery (L7): close its marker, conditionally, so only the sweep that wins
+ * the row sends it. The marker is still closed before the send, which is this path's existing
+ * at-least-once rule (a crash between the send and `recordAttempt` can repeat a delivery, and the
+ * receiver dedupes on the delivery key); what the condition adds is that two workers reading the
+ * same due list cannot both send the same attempt.
+ */
+export function claimDueDelivery(id: string, now: number, db: LearningHubDB = getDb()): boolean {
+  return claimDueRetryRow(db, webhookDeliveries, id, { status: 'failed', nextAttemptAt: null }, now)
 }
 
 /** Deliveries waiting for a retry that is now due. */

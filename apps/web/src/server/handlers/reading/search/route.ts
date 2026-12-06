@@ -5,12 +5,8 @@
  * reflowed book is searched chapter by chapter; a fixed book page by page, over the text layer each page carried at
  * import, so a book of pure pictures answers with no hits rather than an error.
  */
-import {
-  chapterPlainText,
-  searchBook,
-  cleanBookQuery,
-  type BookSearchUnit,
-} from '@learning-hub/core'
+import { chapterPlainText } from '@learning-hub/core/reading/reader-line'
+import { searchBook, cleanBookQuery, type BookSearchUnit } from '@learning-hub/core/reading/book-search'
 import { getBook, listBookPages } from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

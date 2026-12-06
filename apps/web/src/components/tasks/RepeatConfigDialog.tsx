@@ -248,7 +248,7 @@ export function RepeatConfigDialog({
         </div>
         {save.isError && (
           <p className="text-xs text-danger-text" role="alert">
-            {writeFailureText(save.error, 'that change')}
+            {writeFailureText(save.error, 'failure.what.change')}
           </p>
         )}
       </div>

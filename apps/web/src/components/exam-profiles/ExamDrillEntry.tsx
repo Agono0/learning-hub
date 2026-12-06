@@ -11,6 +11,7 @@ import { useQuery } from '@tanstack/react-query'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { DrillPanel } from './ExamAttemptInsights'
 import './exam-profiles-lane-catalogs'
 
@@ -60,6 +61,15 @@ export function ExamDrillEntry() {
     queryFn: () => apiGet<{ source: DrillSource | null }>('/api/exam-attempts/drill'),
     refetchOnWindowFocus: false,
   })
+  if (q.isError) {
+    return (
+      <LocalizedLoadFailure
+        error={q.error}
+        what={t('failure.what.drillSource')}
+        onRetry={() => void q.refetch()}
+      />
+    )
+  }
   if (!q.data) return null
   return <ExamDrillEntryView source={q.data.source} t={t} arabic={locale.startsWith('ar')} />
 }

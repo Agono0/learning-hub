@@ -233,7 +233,10 @@ describe('shell wiring (source contract)', () => {
     expect(shell).toContain('aria-labelledby={titleId}')
     expect(shell).toContain('<h2 id={titleId}')
     expect(shell).toContain('aria-controls={moreOpen ? moreSheetId : undefined}')
-    expect(shell).toContain('<MoreSheet id={moreSheetId}')
+    // Props are formatted one per line when the call grows, so this matches the element and the id
+    // it is given rather than one exact line layout; what it guards is that the sheet is the same
+    // element the tab's aria-controls names.
+    expect(shell).toMatch(/<MoreSheet\s+id=\{moreSheetId\}/)
   })
 
   it('the backdrop is decoration rather than a focusable full-screen button', () => {

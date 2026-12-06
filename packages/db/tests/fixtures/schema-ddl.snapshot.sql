@@ -4121,6 +4121,7 @@ CREATE TABLE IF NOT EXISTS `palaces` (
 CREATE TABLE IF NOT EXISTS `party_raids` (
   `id` text PRIMARY KEY NOT NULL,
   `event_id` text,
+  `workspace_id` text NOT NULL DEFAULT 'local',
   `state_json` text NOT NULL,
   `target` integer NOT NULL,
   `ends_at` text,

@@ -22,7 +22,7 @@
  * The export guard is the end-to-end check and needs a full `next build` export; this is the part
  * that holds without one, and it fails on the exact edit that would silently undo the fix.
  */
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { transformSync } from 'esbuild'
@@ -79,6 +79,8 @@ const SURFACES: Surface[] = [
     ],
   },
 ]
+
+const ROOT = join(WEB, '..', '..')
 
 const read = (file: string): string => readFileSync(join(WEB, file), 'utf8')
 const escape = (value: string): string => value.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
@@ -139,6 +141,44 @@ describe.each(SURFACES)('$route parses', (surface) => {
   it('parses, so its registration is code and not text', () => {
     const failure = parseError(surface.file, read(surface.file))
     expect(failure, `${surface.file} does not parse: ${failure}`).toBeNull()
+  })
+})
+
+/**
+ * Where a static import lands on disk, or null for a package this test cannot resolve without
+ * node_modules. `transformSync` above answers "does this parse", and it resolves nothing, so an
+ * import of a module that does not exist passes it (#3027). This closes that: every relative,
+ * `@/` and `@learning-hub/core/` specifier in the file has to name a module that is really there.
+ * Other workspace packages are left alone rather than guessed at.
+ */
+const resolveSpecifier = (specifier: string, file: string): string | null => {
+  if (specifier.startsWith('@learning-hub/core/')) {
+    return join(ROOT, 'packages', 'core', 'src', specifier.slice('@learning-hub/core/'.length))
+  }
+  if (specifier.startsWith('@/')) return join(WEB, 'src', specifier.slice(2))
+  if (specifier.startsWith('.')) return join(dirname(join(WEB, file)), specifier)
+  return null
+}
+
+const resolvesToAFile = (base: string): boolean =>
+  ['', '.ts', '.tsx', '.mts', '/index.ts', '/index.tsx'].some((ext) => existsSync(`${base}${ext}`))
+
+const specifiersIn = (source: string): string[] => {
+  const found: string[] = []
+  for (const match of source.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)) found.push(match[1])
+  for (const match of source.matchAll(/^\s*import\s+['"]([^'"]+)['"]/gm)) found.push(match[1])
+  return found
+}
+
+describe.each(SURFACES)('$route resolves its imports', (surface) => {
+  it('names modules that exist, so its registration is in a file that can build', () => {
+    const specifiers = specifiersIn(read(surface.file))
+    expect(specifiers.length).toBeGreaterThan(0)
+    const missing = specifiers.filter((specifier) => {
+      const base = resolveSpecifier(specifier, surface.file)
+      return base !== null && !resolvesToAFile(base)
+    })
+    expect(missing, `${surface.file} imports modules that do not exist`).toEqual([])
   })
 })
 

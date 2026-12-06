@@ -13,6 +13,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createTranslator } from '@learning-hub/core/i18n'
 import { en as laneEn } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 import { ar as laneAr } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers.ar'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 const ANALYTICS = {
   forecast: [{ date: '2026-12-05', count: 3 }],
@@ -92,14 +93,13 @@ function englishLaneValuesIn(root: HTMLElement): string[] {
   )
   const hay = `${body} ${attrs.join(' ')}`
   const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const strip = (s: string) => s.replace(/[\u2066\u2067\u2068\u2069]/g, '')
   // A value whose Arabic translation keeps the same Latin run (brand lists) is not a leftover.
-  const arStripped = new Set(Object.values(laneAr).map(strip))
+  const arStripped = new Set(Object.values(laneAr).map(stripIsolates))
   return Object.values(laneEn).filter(
     (value) =>
       !value.includes('{') &&
       /[A-Za-z]/.test(value) &&
-      !arStripped.has(strip(value)) &&
+      !arStripped.has(stripIsolates(value)) &&
       new RegExp(`\\b${esc(value)}\\b`).test(hay),
   )
 }

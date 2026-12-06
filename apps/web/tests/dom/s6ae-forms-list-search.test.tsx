@@ -9,6 +9,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 const asked: string[] = []
+/** One list read that fails, so the failure line can be watched being replaced. */
+let failNextList = false
 const row = (id: string, title: string) => ({
   id,
   title,
@@ -30,6 +32,10 @@ vi.mock('@/lib/transport', async (importOriginal) => {
     ...actual,
     apiGet: async (path: string) => {
       asked.push(path)
+      if (path.startsWith('/api/forms?') && failNextList) {
+        failNextList = false
+        throw new Error('list read failed')
+      }
       if (path === '/api/workspaces') return { workspaces: [{ id: 'w1', name: 'Home' }] }
       const q = new URL(`http://x${path}`).searchParams.get('q') ?? ''
       const forms = ALL.filter((f) => f.title.toLowerCase().includes(q.toLowerCase()))
@@ -55,6 +61,7 @@ import { FormsWorkspace } from '@/components/forms/FormsWorkspace'
 afterEach(() => {
   cleanup()
   asked.length = 0
+  failNextList = false
 })
 
 describe('FormsWorkspace list search', () => {
@@ -76,6 +83,20 @@ describe('FormsWorkspace list search', () => {
     })
     await waitFor(() => expect(asked.some((p) => p.includes('q=exit'))).toBe(true))
     await waitFor(() => expect(screen.queryByRole('button', { name: /Intake survey/ })).toBeNull())
+    expect(screen.getByRole('button', { name: /Exit ticket/ })).toBeTruthy()
+  })
+
+  it('a read that lands replaces the failure line it left behind', async () => {
+    failNextList = true
+    render(<FormsWorkspace />)
+    await screen.findByRole('alert')
+    const box = document.querySelector('input[type="search"]') as HTMLInputElement
+    await act(async () => {
+      fireEvent.change(box, { target: { value: 'exit' } })
+      await new Promise((r) => setTimeout(r, 300))
+    })
+    // The list arrived, so the sentence about the read that failed is no longer true.
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
     expect(screen.getByRole('button', { name: /Exit ticket/ })).toBeTruthy()
   })
 

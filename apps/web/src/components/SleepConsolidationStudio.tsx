@@ -3,13 +3,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Bed, Eye, EyeOff, Moon, Play, ShieldCheck, Sliders, Sparkles, Square } from 'lucide-react'
 import { IconButton } from '@/ui'
-import {
-  auditionGainForCeiling,
-  calculateSwsWindows,
-  earconPartials,
-  evaluateConsolidationGain,
-  type TmrEarcon,
-} from '@learning-hub/core'
+import { auditionGainForCeiling } from '@learning-hub/core/tmr/sleep-architecture'
+import { calculateSwsWindows } from '@learning-hub/core/tmr'
+import { earconPartials, type TmrEarcon } from '@learning-hub/core/circadian'
+import { evaluateConsolidationGain } from '@learning-hub/core/tmr/neuro-acoustic'
 import { getSharedAudioContext } from '../lib/audio-graph'
 import { hapticLight } from '../platform/haptics'
 import { cx } from '../ui/cx'
@@ -433,7 +430,8 @@ export function SleepConsolidationStudio({
             className="w-full accent-indigo-500"
           />
           <p className="text-10 text-faint">
-            Target cap under 42 dBA so playback stays in whisper range. Nothing on this device measures the room; the number is a target, not a reading.
+            Target cap under 42 dBA so playback stays in whisper range. Nothing on this device
+            measures the room; the number is a target, not a reading.
           </p>
         </div>
       </div>

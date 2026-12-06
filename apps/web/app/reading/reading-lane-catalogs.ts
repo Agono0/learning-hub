@@ -27,14 +27,16 @@ import { en as en_l6_reading_sq3r } from '@learning-hub/core/i18n/catalogs/lanes
 import { en as en_s5_reading_pen } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-pen'
 import { en as en_s5_reading_welcome } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-welcome'
 import { en as en_s5_rv5y_reading } from '@learning-hub/core/i18n/catalogs/lanes/s5-rv5y-reading'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
+  'failure-what': en_failure_what,
   'l6-learning-capture': en_l6_learning_capture,
+  'l6-reading-literals': en_l6_reading_literals,
+  'l6-reading-sq3r': en_l6_reading_sq3r,
   'l6d-reading-studio': en_l6d_reading_studio,
   'l6m-multidoc': en_l6m_multidoc,
   'l6u-reading-lists': en_l6u_reading_lists,
-  'l6-reading-literals': en_l6_reading_literals,
-  'l6-reading-sq3r': en_l6_reading_sq3r,
   's5-reading-pen': en_s5_reading_pen,
   's5-reading-welcome': en_s5_reading_welcome,
   's5-rv5y-reading': en_s5_rv5y_reading,

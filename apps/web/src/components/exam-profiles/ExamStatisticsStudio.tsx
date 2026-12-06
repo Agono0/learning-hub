@@ -20,7 +20,7 @@ import type { ExamStatistics, TopicAccuracy } from '@learning-hub/core/exam-prof
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { Callout, EmptyState, PageHeader, Panel, ProgressBar, Skeleton } from '@/ui'
+import { Button, Callout, EmptyState, PageHeader, Panel, ProgressBar, Skeleton } from '@/ui'
 import './exam-profiles-lane-catalogs'
 
 export interface StatisticsResponse {
@@ -345,7 +345,14 @@ export function ExamStatisticsStudio() {
   )
   if (profilesQ.isLoading) return frame(<Skeleton className="h-40" />)
   if (profilesQ.isError || !profilesQ.data) {
-    return frame(<Callout tone="warning">{t('exam.statistics.failedProfiles')}</Callout>)
+    return frame(
+      <Callout tone="warning">
+        <p>{t('exam.statistics.failed')}</p>
+        <Button variant="secondary" onClick={() => void profilesQ.refetch()}>
+          {t('exam.statistics.retry')}
+        </Button>
+      </Callout>,
+    )
   }
   if (profiles.length === 0) {
     return frame(
@@ -379,7 +386,14 @@ export function ExamStatisticsStudio() {
         </label>
       )}
       {q.isLoading && <Skeleton className="h-40" />}
-      {q.isError && <Callout tone="warning">{t('exam.statistics.failedRead')}</Callout>}
+      {q.isError && (
+        <Callout tone="warning">
+          <p>{t('exam.statistics.failed')}</p>
+          <Button variant="secondary" onClick={() => void q.refetch()}>
+            {t('exam.statistics.retry')}
+          </Button>
+        </Callout>
+      )}
       {q.data && <ExamStatisticsView data={q.data.statistics} t={t} arabic={arabic} />}
     </div>
   )
