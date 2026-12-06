@@ -56,6 +56,10 @@ export async function bundleHubWorker(
     format: 'esm',
     define: { 'process.env.NODE_ENV': '"production"' },
     loader: { '.ts': 'ts', '.tsx': 'tsx', '.mjs': 'js' },
+    // The i18n registry imports its lane table extensionless (`./lanes/lane-loaders`), and since
+    // #4531 that file is a `.mjs`. esbuild's default extension list has no `.mjs`, so without this
+    // the worker bundle cannot resolve it at all and nothing downstream of the build can run.
+    resolveExtensions: ['.tsx', '.ts', '.jsx', '.js', '.mjs', '.css', '.json'],
     tsconfig: resolve(root, 'apps/web/tsconfig.json'),
     logLevel: 'silent',
   }
@@ -89,6 +93,7 @@ export async function bundleHubWorker(
     plugins: [hubWorkerAliasPlugin(root), ...(lazyRegistry ? [lazy] : [])],
     define: { 'process.env.NODE_ENV': '"production"' },
     loader: { '.ts': 'ts', '.tsx': 'tsx', '.mjs': 'js' },
+    resolveExtensions: ['.tsx', '.ts', '.jsx', '.js', '.mjs', '.css', '.json'],
     tsconfig: resolve(root, 'apps/web/tsconfig.json'),
     legalComments: 'none',
     metafile: true,
