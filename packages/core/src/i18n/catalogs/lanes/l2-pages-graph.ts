@@ -86,7 +86,8 @@ export const en: Record<string, string> = {
   'graph.local.depth-label': '{title}: depth {depth}',
   'graph.filter.title': 'Filter',
   'graph.orphans': 'Orphans',
-  'graph.count': '{shown} of {total} pages, {links} links',
+  'graph.count':
+    '{shown} of {total, plural, one {# page} other {# pages}}, {links, plural, one {# link} other {# links}}',
   'graph.failed': 'The graph could not be loaded.',
   'graph.empty': 'No pages yet. Create one to start the graph.',
   'graph.retry': 'Try again',

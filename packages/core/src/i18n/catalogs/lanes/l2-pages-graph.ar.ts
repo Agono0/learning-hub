@@ -84,7 +84,8 @@ export const ar: Record<string, string> = {
   'graph.local.depth-label': '{title}: عمق {depth}',
   'graph.filter.title': 'مرشح',
   'graph.orphans': 'الصفحات اليتيمة',
-  'graph.count': '{shown} من {total} صفحة، و{links} رابطًا',
+  'graph.count':
+    '{shown} من {total, plural, zero {صفر صفحات} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}، {links, plural, zero {لا روابط} one {رابط واحد} two {رابطان} few {# روابط} many {# رابطًا} other {# رابط}}',
   'graph.failed': 'لم نستطع تحميل الرسم.',
   'graph.empty': 'لا صفحات بعد. أنشئ واحدة لتبدأ الرسم.',
   'graph.retry': 'حاول مرة أخرى',
@@ -532,8 +533,7 @@ export const ar: Record<string, string> = {
   'insights.count.reading': 'وقت القراءة',
   'insights.reading.under-1': 'أقل من دقيقة',
   'insights.reading.minutes': '{count} د',
-  'insights.code-note':
-    'كتل الشيفرة تُحسب في الأحرف ({count}) ولا تُحسب في الكلمات ولا وقت القراءة.',
+  'insights.code-note': 'كتل الشيفرة تُحسب في الأحرف ({count}) ولا تُحسب في الكلمات ولا وقت القراءة.',
   'insights.health.run': 'تشغيل فحوص الصحة',
   'insights.health.stale-days': 'قديم بعد (أيام)',
   'insights.health.copy': 'نسخ القائمة',
