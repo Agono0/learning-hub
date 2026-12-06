@@ -4,7 +4,7 @@ The page audits filed during the 5 December sweep, moved out of the issue tracke
 
 This is not a defect list. A concrete defect that was still present at the tip was taken out of its audit and filed as its own item, so it can be fixed and verified on its own. What is left here is design: what a page is for, what is wrong with how it presents itself, and which direction it should take. Where a direction is waiting on a decision, the section names the issue holding it.
 
-Pages: 171. Compiled against origin/main 0cc73b81f, 6 December 2026. Headline findings are quoted from the audit, not rewritten.
+Pages: 257. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 2026. The 86 sections from #2562 to #2924 were compiled by the 321-640 lane at 02:12 and appended here on 6 December; five of that range (#2733, #2738, #2838, #2841, #2893) are not yet written and their issues stay open until they are. Headline findings are quoted from the audit, not rewritten.
 
 ## /courses/course (issue #2303)
 
@@ -1653,3 +1653,1078 @@ Pages: 171. Compiled against origin/main 0cc73b81f, 6 December 2026. Headline fi
 - **Still open at the tip:** Correction to the body Its top item, "no route header", does not hold at this ref: the ready state has an <h1> carrying the outline title ( :92-95 ) and a module/lesson/minute counts line ( :96-102 ). (last pass 2026-12-05)
 - **Redesign it feeds:** none named in the audit
 - **Full text:** #2560
+
+## /courses/course/progress (issue #2562)
+
+
+- **What the page is for:** page audit of `apps/web/app/courses/course/progress/page.tsx`.
+- **Headline findings:**
+  - **No route header**, so the progress view does not name the course it is progress through.
+  - **Six translated keys and 2 call sites**: the page is wired and localized and simply lacks the frame.
+  - **A progress page that does not say what counts as progress.** The view renders the outline's completion and the page never states the rule (lessons finished, marks passed, time spent).
+- **Basis:** No render. The route was measured; `OutlineProgressView` was not opened.
+- **Still open at the tip:** not re-checked after the audit's own read at `14ee12e7`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2562
+
+## /exam-sim/sitting (issue #2565)
+
+
+- **What the page is for:** page audit of `apps/web/app/exam-sim/sitting/page.tsx`.
+- **Headline findings:**
+  - **1,772 lines behind a 27-line page with no header.** The sitting studio is the second largest component in the app (#2513), carries 93 translated keys and 12 call sites, and the route above it has no `PageHeader`, no motion and no translator.
+  - **A timed exam sitting is the one surface where losing state is unacceptable**, and the whole sitting lives in one component's state. Nothing at route level persists or resumes.
+  - **93 translated keys and a 27-line English shell**, so the sitting is localized inside and unlabelled outside.
+- **Basis:** No render. The route was read in full; the 1,772-line studio was measured, not read.
+- **Still open at the tip:** not re-checked after the audit's own read at `14ee12e7`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2565
+
+## /exam-sim/result (issue #2567)
+
+
+- **What the page is for:** page audit of `apps/web/app/exam-sim/result/page.tsx`.
+- **Headline findings:**
+  - **No route header on the page a reader sees after an exam.** The result is the moment the app's credibility is decided, and the route above it has no `PageHeader`, no motion and no translator.
+  - **23 translated keys in the view and an English shell around them**, so the result is localized and its frame is not.
+  - **4 call sites on `/api/exam` with no failure surface at route level**, so a failed result fetch has no defined presentation at the moment the reader most needs one.
+- **Basis:** No render. The route was read in full; the view was measured, not read.
+- **Still open at the tip:** not re-checked after the audit's own read at `14ee12e7`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2567
+
+## /step-up (issue #2568)
+
+
+- **What the page is for:** the step-up studio - six actions with their decision badges, the attempts note, the lock card, the method picker and the code field - `apps/web/src/components/StepUpStudio.tsx`, 217 lines.
+- **Headline findings, and what happened to each:**
+  - The client told the server whether the proof succeeded, and passkey could only ever record a failure. **Gone**: the studio has no write path at all at the tip - `grep -n "apiSend\|POST"` returns nothing in the file - the route refuses with 501 before writing, and `:75` carries the reason. The refused-proof half of the error-copy finding went with it.
+  - **Still open: the session id is a free-text box and every keystroke fires six requests.** `:35` `useState('')`, `:65-71` `useEffect` on `[sessionId, load]`, and `load` is a `Promise.all` over `STEP_UP_ACTIONS` at `:49`. No debounce, no shape check, and no way to pick your own current session without knowing its id.
+  - **Still open: hand-rolled theme pairs.** 16 occurrences of the set the audit named at the tip - `text-black/55` and `dark:text-white/55` three times each, plus `border-black/10`, `bg-white/70`, `dark:bg-white/5`, `dark:border-white/15`, `focus-visible:ring-sky-400`, `text-amber-600` and the `text-black/4x` pair. The audit counted "20+"; the number came down but the shape is the same: a dark-mode decision at every call site, bypassing the token layer.
+  - **Still open: six identical primary buttons.** `:178-186` still renders one `Button` per action row with the same label, `t('stepup.submit')`, and `variant={open ? 'secondary' : 'primary'}`. Rows already allowed or locked are now `disabled`, so fewer are live, but the label still does not name the action being proved.
+  - The load-failure copy is one string for one failure now (`:119-124`), which is correct; the audit's "one string for two failures" was about the empty box and a refused proof, and the refused proof no longer exists.
+- **Basis:** code read of the studio, the route and the store; no render described in the audit.
+- **Still open at the tip:** the free-text session id, the theme pairs and the unnamed primary buttons, all above. The proof half is fixed in e46ea2171.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2568
+
+## /share/plan/accept (issue #2569)
+
+
+- **What the page is for:** page audit of `/share/plan/accept`.
+- **Headline findings:**
+  - **Every refusal that is not 403 or 404 is shown as "expired".** The handler answers 409 with a stable code for each refusal (`handlers/share/plan/invite/accept/route.ts:20-25`: `not-found` 404, `wrong-account` 403, everything else 409 with `result.refusal` as the code), and the screen branches on status only: `403` wrong account, `404` missing, *everything else* "expired" (`PlanInviteAccept.tsx:27-31`). A withdrawn share, an already-accepted invite, a 500 or a dropped connection all tell the reader the invite has expired.
+  - **The screen asks the reader to accept something it never describes.** The body copy says accepting adds you to "the plan this link shows" (`planShare.accept.body`), but the page shows no plan name, no owner handle, no scope and no expiry before the accept button. The one thing an invite should prove - who invited you, to what - is missing, and it is the screen's only decision.
+  - **The invite id comes from the query string and is never validated client-side.** `useSearchParams().get('invite') ?? ''` (`:16`) is sent as-is; an empty string short-circuits to "not found", but any other value is posted and the reader learns what it was only from the refusal state.
+- **Basis:** No render: no running app in this sandbox, so the layout is from source.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2569
+
+## /palace (issue #2570)
+
+
+- **What the page is for:** page audit of `apps/web/app/palace/page.tsx`.
+- **Headline findings:**
+  - **The load-failure branch prints the raw error message to the reader.** `app/palace/page.tsx` renders `{(list.error as Error).message}` inside a `Callout`. The transport builds that message from the response body, so a non-JSON 5xx prints a fragment of the server's error page as page text. `/interference` already fixed exactly this by keeping the error object and rendering `LoadFailure`, which classifies without echoing.
+  - **Two `PageHeader` renders that disagree.** The error branch renders `title="Memory palace"` with a plain header; the normal branch renders `title="Memory Palace"` with an icon and a `3D Palace Studio` action. So a failure changes the page's title casing and drops its action.
+  - **498 lines, zero translated keys, zero translator**, and 8 call sites across `/api/cards` and `/api/palace`.
+- **Basis:** No render. The failure branch and the header block were read; the other 440 lines were measured, not read.
+- **Still open at the tip:** not re-checked after the audit's own read at `14ee12e7`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2570
+
+## /triage (issue #2571)
+
+
+- **What the page is for:** page audit of `apps/web/app/triage/page.tsx`.
+- **Headline findings:**
+  - **Zero translated keys in 195 lines**, on the page whose whole design is a keyboard loop a reader repeats fifty times. Untranslated keyboard hints are the worst case for i18n because the hints are the interface.
+  - **The bulk endpoint is called once per decision** by design (the header says so: a failed request costs one decision rather than the sitting). That is the right trade, and it means a fifty-item triage is fifty writes; there is no batching and no queue, so a dropped connection mid-sitting loses nothing but also cannot resume the position.
+  - **The rules live in `@learning-hub/core/reading/triage-queue` and the page only moves an index.** Good separation, and it means the page has no test of its own keyboard path.
+- **Basis:** No render. The first 40 lines were read in full; the rest was measured.
+- **Still open at the tip:** not re-checked after the audit's own read at `14ee12e7`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2571
+
+## /ink (issue #2572)
+
+
+- **What the page is for:** page audit of `/ink`.
+- **Headline findings:**
+  - **The route renders nothing at all: it throws while rendering the regions panel.** Rendering the page's own bundle throws `TypeError: regions is not iterable` at `countRegionsByKind`, called from `RegionsPanel` (`src/components/ink/InkRegions.tsx:813-816`). `RegionsPanel` destructures `const { regions, mode, filter, draft, selectedId } = state` with no default and then iterates `regions`, so any state without an array takes the whole page down instead of showing an empty panel. The rest of the page - the ink pad, the pen settings, the handwriting search - never renders.
+  - **`مسح` wipes every stroke on the page with no confirmation and no undo.** `clearAll` (`app/ink/page.tsx:246-253`) empties `latest.current`, clears the pad and immediately flushes the removals, so the server rows are deleted in the same pass. The only guard is `disabled={!strokes || strokes.length === 0}`.
+  - **A failed first load leaves an empty pad that looks like a blank page.** On a load error other than 404 the page sets an error callout and `setStrokes([])`, so the reader sees a warning above an empty canvas and cannot tell whether the page had ink that failed to arrive or never had any.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2572
+
+## /notes/transfer (issue #2574)
+
+
+- **What the page is for:** page audit of `apps/web/app/notes/transfer/page.tsx`.
+- **Headline findings:**
+  - **No route header, no translator, no motion** on a 21-line shell over a 601-line import panel. The page that brings a reader's notes in from elsewhere has no frame at all.
+  - **601 lines for an import surface with 33 translated keys and 5 call sites on `/api/notes/import`**, and the route says nothing about what an import will do to existing notes.
+  - **An import is the most consequential action in the notes area and the page does not preview it.** There is no statement of count, duplicates, or merge behaviour before it runs.
+- **Basis:** No render. The route was read in full; the panel was measured, not read.
+- **Still open at the tip:** not re-checked after the audit's own read at `14ee12e7`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2574
+
+## /exam-sim/profiles (issue #2575)
+
+
+- **What the page is for:** page audit of `apps/web/app/exam-sim/profiles/page.tsx`.
+- **Headline findings:**
+  - **15-line route, 900-line studio, 13 call sites, 73 translated keys, no header.** The exam profile page carries the most wiring in the exam family and has no page frame: no `PageHeader`, no motion, no translator at route level.
+  - **The resume banner lives here, not on the sitting.** `ExamResumeBanner` (3 call sites on `/api/exam`) appears on the profile list, so a reader resumes an interrupted sitting from a page about profiles rather than from the sitting it belongs to.
+  - **The studio reads `/api/decks` as well as `/api/exam`**, so the profile surface is where exam papers get bound to decks, and nothing on the page says a profile is what connects a deck to an exam.
+- **Basis:** No render. The route was read in full; both components were measured, not read.
+- **Still open at the tip:** not re-checked after the audit's own read at `14ee12e7`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2575
+
+## /exam-sim/packs (issue #2578)
+
+
+- **What the page is for:** page audit of `apps/web/app/exam-sim/packs/page.tsx`.
+- **Headline findings:**
+  - **No header, no translator at route level**, 12 lines over a 197-line studio: the smallest page in the exam family and the one with no frame.
+  - **5 call sites on `/api/exam` and 15 translated keys**, so the studio is properly localized while the page above it is not.
+  - **A pack is a set of papers and the page never says how a pack differs from a profile.** Two adjacent routes in the same family with overlapping names and no cross-reference.
+- **Basis:** No render. The route was read in full; the studio was measured, not read.
+- **Still open at the tip:** not re-checked after the audit's own read at `14ee12e7`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2578
+
+## /habits (issue #2579)
+
+
+- **What the page is for:** page audit of `apps/web/app/habits/page.tsx`.
+- **Headline findings:**
+  - **Two deep `src/` imports in a client component.** `:6` `import { DOPAMINE_MENU, type DopamineType } from '@learning-hub/core/src/habits'` and `:7` `from '@learning-hub/core/src/streaks'`. `/decks` documents in its own header why this is forbidden (the barrel drags `ai.ts`/`better-sqlite3` into the browser); reaching into `src/` skips the export map entirely and pulls whatever that file imports.
+  - **The check-in has no test.** The only habits test in `tests/` is `metrics-streak-route.test.ts`. The page's primary action (mark a habit done, which posts to `/api/habits/checkin`) is untested.
+  - **No palette command.** The route is in the nav but not in `src/lib/palette-commands.ts`.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2579
+
+## /marketplace (issue #2582)
+
+
+- **What the page is for:** the marketplace - previews, reports waiting for a decision, results with a sort, and the theme and update notices - `apps/web/app/marketplace/page.tsx` and its nine components.
+- **Headline findings:**
+  - `marketplace.preview.body` cannot say "one card": it reads "{n} cards are due today.", so a single card renders "1 cards are due today" in the page's first sentence.
+  - `marketplace.results.count` cannot say "one result": it reads "{count} results, sorted by {sort}", so one match renders "1 results".
+  - The two carried-over classes are clean here: the sweep for `setOffset` / `PAGE_SIZE` / `nextOffset` found none in the page or its nine components.
+- **Basis:** written from the code and the catalog; the page was not driven in the render harness in that run.
+- **Still open at the tip:** `marketplace.preview.body` is still `'{n} cards are due today.'` in `packages/core/src/i18n/catalogs/lanes/l3-design-marketplace.ts:78`; the plural class is tracked in #2566.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2582
+
+## /shared/join (issue #2585)
+
+
+- **What the page is for:** page audit of `/shared/join`.
+- **Headline findings:**
+  - **The page asks the server to fetch a host the visitor controls.** `h= ` from the query string becomes `hostBaseUrl` in a `fetch-manifest` action (`components/share/JoinFlow.tsx:53-62`, `server/handlers/share-channels/route.ts:197-201`), and the server performs the fetch. The defence is real and centralised (`server/bounded-fetch.ts`: literal loopback, private, link-local, CGNAT and unique-local blocked; connect-time address pinning; fail closed when the pinned transport is not registered), but the file states its own gap: it does not resolve DNS, so a public hostname that resolves to a private address is not covered. This page is the reachable entry point to that code path.
+  - **The header is hardcoded English.** `app/shared/join/page.tsx:31-34` passes literal "Join a shared channel" and "Preview what you would get, then join. Nothing is copied until you press Join." while the flow inside is fully translated. Same defect as `/share/plan` (#2559) in the same lane.
+  - **The invite token travels in the fragment and then leaves the browser as a header.** That is the right design and it is worth protecting: the page must never log it, put it in a query, or send it to a third party. I found no code that violates this, but nothing in the page enforces it either.
+- **Basis:** No render: no running app, so layout claims are from source.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2585
+
+## /tasks (issue #2592)
+
+
+- **What the page is for:** the task surface - capture, list, grouping, multi-select, detail sheet, archive, trash, view customizer and shortcuts, all in `apps/web/app/tasks/page.tsx`.
+- **Headline findings:**
+  - `apps/web/app/tasks/page.tsx:394` is hardcoded English and the page imports no translator, so the most-used surface is English-only in an app with an Arabic catalog.
+  - `apps/web/app/tasks/page.tsx:427` is a raw `.btn-ghost` with hand-written 44px sizing instead of the kit `Button`.
+  - One 744-line component owns eight endpoints and 22 controls at first paint, so every task feature lands in one file.
+- **Basis:** code read of the page; the audit describes no render.
+- **Still open at the tip:** `useAppTranslator` still appears zero times in `apps/web/app/tasks/page.tsx`. The palette, the per-header count and the loading and notice states were fixed in `11396b89c` (#2611); the i18n and split items stand, and the i18n class is tracked in #2884.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2592
+
+## /tasks/finish-day (issue #2593)
+
+
+- **What the page is for:** the evening close-out - summary, archive line, plan tomorrow - `apps/web/app/tasks/finish-day/page.tsx`, 229 lines.
+- **Headline findings:**
+  - `:99-101` renders `PageHeader title="Finish the day"` and its subtitle as hardcoded English, so the page's own chrome never translates.
+  - `:136` is a raw `.btn-ghost` with hand-written 44px sizing instead of the kit `Button`.
+  - The three sections at `:165`, `:184` and `:213` share one uppercase tertiary heading style, so summary, archive result and plan read as equals and the flow has no order.
+- **Basis:** code read; no render described.
+- **Still open at the tip:** `useAppTranslator` still appears zero times in the file; the i18n class is tracked in #2884.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2593
+
+## /arena-3d (issue #2594)
+
+
+- **What the page is for:** page audit of `apps/web/app/arena-3d/page.tsx`.
+- **Headline findings:**
+  - Decide whether a 3D arena is the right front door for review at all, then make the DOM HUD the complete experience it claims to be. 2. Translate the arena copy that bypasses the translator. 3. Give the page a header that says what it is, instead of relying on in-canvas chrome.
+- **Basis:** No render.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2594
+
+## /collaborative (issue #2596)
+
+
+- **What the page is for:** page audit of `apps/web/app/collaborative/page.tsx`.
+- **Headline findings:**
+  - Nothing on the shell: this is the template the rest of the family should copy. 2. Audit the studio for state durability. 3. Check the GSAP reveal against reduced-motion in the studio, not just the page.
+- **Basis:** No render.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2596
+
+## /courses/assignments (issue #2597)
+
+
+- **What the page is for:** page audit of `apps/web/app/courses/assignments/page.tsx`.
+- **Headline findings:**
+  - Confirm the four panels do not repeat the same course/assignment picker four times. 2. Check the desk is reachable from the course page, not only by URL. 3. Verify the grading panel's writes are confirmed.
+- **Basis:** No render.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2597
+
+## /courses/banks (issue #2598)
+
+
+- **What the page is for:** page audit of `apps/web/app/courses/banks/page.tsx`.
+- **Headline findings:**
+  - Replace the hand-rolled back-link with a kit control so it matches every other back affordance. 2. Confirm the list has an empty state. 3. Check bank creation is reachable from here.
+- **Basis:** No render.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2598
+
+## /courses/certificate (issue #2599)
+
+
+- **What the page is for:** page audit of `apps/web/app/courses/certificate/page.tsx`.
+- **Headline findings:**
+  - Confirm the print path hides chrome in every theme. 2. Make the claim action state its consequence (what is recorded, whether it can be undone). 3. Check the empty state before the rules are met.
+- **Basis:** No render.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2599
+
+## /courses/dependencies (issue #2600)
+
+
+- **What the page is for:** page audit of `apps/web/app/courses/dependencies/page.tsx`.
+- **Headline findings:**
+  - Replace the hand-written ` ` with a translated PageHeader. 2. Give the route a way to pick a deck or track without hand-editing the query string. 3. Say on screen what the page is for.
+- **Basis:** No render.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2600
+
+## /courses/moderation (issue #2601)
+
+
+- **What the page is for:** page audit of `apps/web/app/courses/moderation/page.tsx`.
+- **Headline findings:**
+  - Same as assignments: check the panels do not repeat the picker. 2. Confirm the adjudication step is irreversible only with a confirm. 3. Check the desk is reachable from the course page.
+- **Basis:** No render.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2601
+
+## /courses/new (issue #2602)
+
+
+- **What the page is for:** page audit of `apps/web/app/courses/new/page.tsx`.
+- **Headline findings:**
+  - Translate the create-or-import flow; 483 lines of English in an Arabic app is the single biggest copy gap in this batch. 2. Make the four steps state where the reader is. 3. Confirm a failed import keeps the pasted text.
+- **Basis:** No render.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2602
+
+## /design (issue #2603)
+
+
+- **What the page is for:** page audit of `apps/web/app/design/page.tsx`.
+- **Headline findings:**
+  - Confirm the editor's own header does not duplicate the page header. 2. Check the marketplace link is the only cross-link and whether that is enough. 3. Verify unsaved-changes behaviour.
+- **Basis:** No render.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2603
+
+## /design/layouts (issue #2604)
+
+
+- **What the page is for:** page audit of `apps/web/app/design/layouts/page.tsx`.
+- **Headline findings:**
+  - Read the layout id on the server or during render rather than in an effect, so the first paint is not an empty designer. 2. Confirm the empty state when no id is present. 3. Check the print plan is honest about what it prints.
+- **Basis:** No render.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2604
+
+## /difficulty (issue #2605)
+
+
+- **What the page is for:** page audit of `apps/web/app/difficulty/page.tsx`.
+- **Headline findings:**
+  - Verify the HUD banner actually labels measured versus self-reported data on screen. 2. Confirm the self-report write is confirmed and undoable. 3. Check the page states what the audit will change.
+- **Basis:** No render.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2605
+
+## /exam-sim/statistics (issue #2606)
+
+
+- **What the page is for:** page audit of `apps/web/app/exam-sim/statistics/page.tsx`.
+- **Headline findings:**
+  - Give the route a header or confirm the studio has one. 2. Add metadata. 3. Check the page is reachable from the exam simulator rather than only by URL.
+- **Basis:** No render.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2606
+
+## /leagues (issue #2607)
+
+
+- **What the page is for:** page audit of `apps/web/app/leagues/page.tsx`.
+- **Headline findings:**
+  - Translate it: 2045 lines, zero translator calls, in an Arabic-first app. 2. Check the duel and tournament actions are confirmed. 3. Give the page a state for a season that has not started.
+- **Basis:** No render.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2607
+
+## /share/bulk (issue #2610)
+
+
+- **What the page is for:** page audit of `/share/bulk`.
+- **Headline findings:**
+  - **The private-vault rule is hardcoded off.** `hasPrivateVaultItem: false` is passed for every page with the comment "No page in this tree carries a private vault item yet, so the rule is ready and does not fire" (`server/handlers/share/bulk/route.ts:56-59`). The plan can refuse a page that holds a private vault item, and today it never can, because the flag is a literal. If a page ever holds one, the refusal depends on someone remembering to change this line.
+  - **The page list is unbounded.** The panel loads every page in the workspace and the handler re-reads them all (`listStoredPages(workspaceId, true)`, `route.ts:48`); the checkbox list has no paging, no search and no virtualisation, so a workspace with a thousand pages renders a thousand rows before the reader can select anything.
+  - **"Anyone with the link" is one checkbox away from a workspace-wide change.** The confirm gate is real and correctly enforced server-side (409 with code `confirm` until `confirmAnyone: true`, `route.ts:62-64`), and the panel mirrors it with a second step, but the copy on the button counts pages and not readers: nothing on the screen says that "anyone" means no sign-in at all.
+- **Basis:** No render: no running app, so layout claims are from source.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2610
+
+## /settings/capture (issue #2654)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/capture/page.tsx`.
+- **Headline findings:**
+  - Audit `src/components/capture/CaptureSettingsPanel.tsx` (756 lines). This audit did not read it.
+  - Check the heading: the route page is only ` ` (5 lines), so the page title, the wiring and the states all live in the panel.
+  - Confirm what `confirming` (CaptureSettingsPanel.tsx:227, used near line 620) protects.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2654
+
+## /settings/device (issue #2656)
+
+
+- **What the page is for:** page audit of `/settings/device`.
+- **Headline findings:**
+  - Fix the visit counter: `bumpVisits()` (PlatformDevicePanel.tsx:44) runs inside `readDevice()` (line 80, called at 106), and the effect that calls it depends on `[locale]` (lines 153-158), so every open and every language change adds a visit. The install rule consumes that number.
+  - Translate the link verdict: ` {verdict} ` prints the raw enum from `navigationDecision`.
+  - Make the language reactive: `readStoredSetting` (line 142) is a one-time read, so a language change elsewhere does not re-render this page.
+- **Basis:** No render.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2656
+
+## /settings/log-redaction (issue #2658)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/log-redaction/page.tsx`.
+- **Headline findings:**
+  - Language: `locale = 'en'` default in the component signature: `useAppTranslator(locale)` computes `const active = locale ?? storedLocale` (apps/web/src/lib/use-app-translator.ts), so a default of 'en' always beats the stored language and the page cannot follow the user's language. The route page passes no locale prop. The same applies on /settings/telemetry, /settings/residency and the top panel of /settings/vault-erasure.
+  - The handler's header comment is false in both of its claims. `src/server/handlers/vault/log-policy/route.ts` lines 9-11 say PUBLIC_BY_DESIGN and 'declared in the core PUBLIC_ROUTES table with this reason'. Read: `api/vault/log-policy` is not in `PUBLIC_ROUTES` (packages/core/src/permissions/guard.ts:50, 53 entries, none of them this route), and the handler calls `requirePrincipal(req)` (line 16), which throws 401 for no credentials and 403 `not_owner` for a non-owner session. So the route is owner-only and unreachable before sign-in, the opposite of what its own comment and the screen's premise say. Either add it to `PUBLIC_ROUTES` and drop the guard, or drop the claim and declare it in `GUARDED_ROUTES`, which guard.ts says is only written when the handler's own code makes the refusal. The repo's own test agrees with the guard, not the comment: `apps/web/tests/vault-family-principal.test.ts` has a case under 'the two policy reads are not public' asserting the route is absent from the core public table and needs a principal like the rest, and it passes.
+  - Stop rendering an empty string when a key is missing: `t(row.descriptionKey ?? '')` and `t(row.reasonKey ?? '')` in LogRedactionAudit.tsx.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2658
+
+## /settings/operator (issue #2659)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/operator/page.tsx`.
+- **Headline findings:**
+  - Switching workspace keeps `selected`, `reason` and `confirmed`: the workspace `onChange` in OperatorConsole.tsx resets only `outcome`. A ticked 'confirm permanent' and a typed reason therefore carry into the other workspace's same-named action, and `run()` sends `confirmPermanent` from that state. Reset all three on workspace change.
+  - Replace the raw HTML controls (select, radio table, input, checkbox, and a button with `border-current/20`) with the kit: `PageHeader`, `SelectField`, `Button`, `TextField`, and `ConfirmDialog` for actions whose undo is none.
+  - Localise the three hard-coded English errors and the raw ISO dates (`new Date(...).toISOString()` for both the outcome and the audit log).
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2659
+
+## /settings/performance (issue #2660)
+
+
+- **What the page is for:** page audit of `apps/web/app/globals.css:405`.
+- **Headline findings:**
+  - `METHOD` (performance/page.tsx, the const near the top) is an English string passed to the model as `method`; move it to the catalog.
+  - The live measurement can only describe this route: it reads Resource Timing for the current `pathname`, which is always /settings/performance. Say so on the page or let the user pick a route to measure; other routes appear only through the committed `perf-report.json` snapshot.
+  - Add an entry point: the only link in app code is the card at the top of /settings/developer, and the file's own comment says the settings index row is not there yet.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2660
+
+## /settings/platform-intake (issue #2662)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/platform-intake/page.tsx`.
+- **Headline findings:**
+  - Make 'Clear log' confirm: PlatformIntakePanel's clear button wipes the visible log at once, while Discard of an entry goes through `ConfirmDialog`. Use the same dialog.
+  - Do not borrow the dialog's cancel label for the clear action: the clear button is labelled `t('focus.confirm.cancel')`, a string from another feature.
+  - Give the route an entry point: it is in no nav or settings index (the page.tsx comment says the index row belongs to the settings-shape lane) and no component links to it.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2662
+
+## /settings/platform-runtime (issue #2663)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/platform-runtime/page.tsx`.
+- **Headline findings:**
+  - Read and audit the three dynamic panels (PlatformLinksPanel, PlatformMetricsPanel, PlatformRuntimePanel). None was opened for this audit; the shell only says they load with `ssr:false` and a Skeleton.
+  - Add an error boundary or a failure state: a panel whose import rejects leaves its Skeleton up with nothing said.
+  - Not rendered, so the page's spacing and its dark and RTL parity are unverified.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2663
+
+## /settings/storage (issue #2666)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/storage/page.tsx`.
+- **Headline findings:**
+  - The remove flow can silently drop scenes: `scenes` is a query with `enabled: confirmRemove !== null`, but the Remove button is live as soon as the row renders. Removing before that query resolves, or after it errors, sends `affectedScenes: []` and skips the scene fallback, so packs are deleted without the scene warning the dialog exists to give.
+  - `onZipChosen` and `onFilesChosen` have no try/catch, so a rejected upload leaves `importing` true and the import UI stuck.
+  - Unpacked imports match by basename only, so two files with the same name in different folders silently overwrite each other with nothing said.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2666
+
+## /settings/sub-processors (issue #2667)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/sub-processors/page.tsx`.
+- **Headline findings:**
+  - The four-column table has no horizontal overflow wrapper, so at 390 the last column is cut or the page scrolls sideways. Wrap it in `overflow-x-auto` (or restack to cards under `sm`).
+  - `readableBy` and `noticeDays` are fetched and never rendered. Either show them or stop fetching them.
+  - `updatedOn` is printed raw, and `dpaLink` goes straight into `href` without checking its scheme.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2667
+
+## /settings/support (issue #2668)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/support/page.tsx`.
+- **Headline findings:**
+  - Five of the seven self-check items are hard-coded `'unknown'`, so the panel reports that it does not know about most of what it checks. Wire them or drop them.
+  - One `failed` flag covers four different actions, so a single failure marks the whole panel failed. Split it per action.
+  - `copied` never resets, so the copy button stays in its copied state after the first use.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2668
+
+## /settings/telemetry (issue #2669)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/telemetry/page.tsx`.
+- **Headline findings:**
+  - Language: `locale = 'en'` default in the component signature: `useAppTranslator(locale)` computes `const active = locale ?? storedLocale` (apps/web/src/lib/use-app-translator.ts), so a default of 'en' always beats the stored language and the page cannot follow the user's language. The route page passes no locale prop.
+  - `.replace()` is called on a translated string to fill a placeholder, which replaces only the first occurrence and only if the catalog keeps the exact token. Use the translator's parameter form.
+  - The three cards repeat the same long class string that log-redaction, residency and vault-erasure also repeat. Extract one `Panel`.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2669
+
+## /settings/vault-erasure (issue #2670)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/vault-erasure/page.tsx`.
+- **Headline findings:**
+  - The page is half English and half the stored language: VaultErasurePanel declares `locale = 'en'`, so the shred half always renders English, while the epoch section renders in the stored language. Fix the default.
+  - The most destructive action on the page is styled as `variant="secondary"` and gated only by a typed word. Make it the danger variant and add a `ConfirmDialog` that states what is destroyed.
+  - `entry.at` is printed raw (an ISO string) in the epoch list, and the epoch section silently drops limits it does not know.
+- **Basis:** No render.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2670
+
+## /themes/collections (issue #2676)
+
+
+- **What the page is for:** page audit of `apps/web/app/themes/collections/page.tsx`.
+- **Headline findings:**
+  - **A collection can be created and never deleted.** The page offers create (`:67`) and install (`:51`) and a list; there is no delete, rename or remove-theme action anywhere in it. A user who makes a collection by mistake keeps it forever, and there is no way to empty one. `type/bug`.
+  - **The create button is hardcoded black.** ` ` (`:130`). This is the page that manages themes, and its own primary button ignores the active theme's tokens; on a dark theme it is a black button on a dark surface. `type/bug`.
+  - **No entry point.** Not in `src/components/nav.ts` and no JSX link anywhere in `src/` or `app/` (both checked): reachable only by typing the URL. `/themes` itself has no page, so this is the only door into collections and it is not signposted.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2676
+
+## /themes/harness (issue #2677)
+
+
+- **What the page is for:** page audit of `apps/web/app/themes/harness/page.tsx`.
+- **Headline findings:**
+  - **The harness can only ever test the offline path.** The request hardcodes `offline: true` (`:52`) and nothing in the page can change it. Half of the matrix a theme harness exists to check — the online path — is unreachable from the only UI that runs it. `type/bug`.
+  - **A developer tool sits in the product surface with no gate.** The page is a raw JSON ` ` seeded with `EXAMPLE`, posting straight to a run endpoint. Either it is a dev tool and belongs behind a flag or a dev route, or it is a user feature and needs a real form. Today it is neither, and no page links to it.
+  - **The report cannot leave the page.** `HarnessReportPanel` renders the result; there is no copy, export or permalink, so a harness run cannot be attached to a bug report — which is the only thing a harness result is for.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2677
+
+## /world (issue #2704)
+
+
+- **What the page is for:** the 3D study world - scene, timers, scholar, coin spending - `apps/web/app/world/page.tsx`, 998 lines, the largest page in its batch.
+- **Headline findings:**
+  - The page is English-only: `grep -c "useAppTranslator"` returns 0, and the two apparent `t('` hits at :53 and :63 are `dynamic()` imports, not translation calls.
+  - The chrome is literal English, including `:56` "Loading world...", `:537` the subtitle, and `:853` "Nothing in this aisle".
+  - The failure path is right and should not be changed: `:553` renders a danger callout when the world read fails, so this page does not have the failed-read-looks-empty defect.
+- **Basis:** read at `925a9e955`; not rendered (no `node_modules` in the worktree), so there is no pixel claim in the audit.
+- **Still open at the tip:** `useAppTranslator` still appears zero times in `apps/web/app/world/page.tsx`; the i18n class is tracked in #2884.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2704
+
+## /world/coins (issue #2705)
+
+
+- **What the page is for:** the study-coin ledger - every signed movement, newest first - `apps/web/app/world/coins/page.tsx`, 203 lines.
+- **Headline findings:**
+  - English-only: zero matches for `useAppTranslator` and zero for `t('`, so every string is a literal, from `:107` "Coin history" to `:142` "No coin movements yet".
+  - The read has a real failure path at `:130` with a sentence naming the cause, and a separate empty state at `:142`, so a 500 and an empty ledger do not look alike. The audit holds this up as the pattern for the lane.
+- **Basis:** read at `925a9e955`; not rendered.
+- **Still open at the tip:** zero `useAppTranslator` in the file; the i18n class is tracked in #2884.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2705
+
+## /settings/privacy (issue #2714)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/privacy/page.tsx`.
+- **Headline findings:**
+  - **The profile lock does not exist.** `ProfileSwitcherPanel.tsx:81-84` builds the shared-device state with a hardcoded lock list:
+  - **Removing a profile is one click with no confirmation, no undo and no mention of what happens to its data.** `:172-178` deletes on click. If the removed profile was active, `activeAfterRemoval` (`:66-74`) silently moves the active pointer to the first remaining profile, so the next reader of the device becomes the active one without anyone being told. The button does not name the profile it will delete; only the `aria-label` does.
+  - **Add and rename go through `window.prompt`.** `:165` and `:187`. The browser prompt is unstyled, cannot follow the page's `dir` (the section sets `dir={dir}` at `:122`, the prompt is always LTR browser chrome), blocks the page, and is not available at all in some embedded shells. It is also the only input on the page that ignores the app's own dialog and form patterns.
+- **Basis:** No render.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2714
+
+## /pages/aliases (issue #2718)
+
+
+- **What the page is for:** the page-alias editor - add and remove alternate names for pages, `apps/web/app/pages/aliases/page.tsx`, 238 lines.
+- **Headline findings:**
+  - A complete alias editor that nothing links to: no `/pages` href in `src/components/nav.ts`, and `/pages/aliases` appears only in `route-titles.ts`. A finished feature reachable only by typing the URL.
+  - Authorization is correct, and the audit corrected its own earlier draft: `requirePrincipal(req, { allowMember: true })` at 26/36/54 is followed by `pageScope(req)` for the read and `pageScope(req, 'content.edit')` for both writes.
+  - No test for the surface: `apps/web/tests/alias-deck.test.ts` covers deck aliases, not page aliases, and nothing exercises add, remove or the refusal path.
+- **Basis:** code read of the route and its handlers; no render described.
+- **Still open at the tip:** no `/pages/aliases` entry in `apps/web/src/components/nav.ts` (count 0). The rest is design and test coverage; no class issue covers it.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2718
+
+## /settings/deletions (issue #2719)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/deletions/page.tsx`.
+- **Headline findings:**
+  - **Nobody can reach the page.** It has no nav entry (`apps/web/src/components/nav.ts` lists fourteen settings routes and this is not one of them) and no in-app link anywhere: a search for `/settings/deletions` across `apps/web/app` and `apps/web/src` outside its own directory and `route-titles.ts` returns nothing. What a user does today that they think is protected: they believe there is a deletion log they can open, because the app logs deletions for them, and there is no route in the product that leads here. Either add it to the settings nav or state in the app where the log lives.
+  - **A row badged "Restorable", with a countdown, offers no way to restore it.** `page.tsx:129-140` prints a success badge `deletions.restorable` and a `deletions.daysLeft` badge for every non-permanent row. Nothing on the row is clickable. The page header (`:7-8`) says "A restorable row points at its trash entry", and `trashEntryId` is in the row type at `:28` and read nowhere else in the file. There is also nothing to point at: no trash page exists (`find apps/web/app -ipath "*trash*"` returns `api/reading/trash/route.ts` and `api/tasks/trash/restore/route.ts` only, no page), and pages have no restore path at all (`apps/web/src/server/handlers/pages/[id]/route.ts:81` moves a page to trash with `changeStoredPageTree(id, workspaceId, { kind: 'trash' })` and nothing turns it back).
+  - **The log is not scoped to a workspace, and a row cannot say which workspace it came from.** The table has no workspace column: `packages/db/src/deletion-log.ts:62-74` inserts `(id, item_type, item_id, title, deleted_at, trash_entry_id, permanent)` and nothing else, and all five call sites pass no workspace (`canvas/[id]/route.ts:65`, `decks/[id]/route.ts:201`, `notes/[id]/route.ts:62`, `pages/[id]/route.ts:84`, `packages/db/src/repos/card-browser.ts:191`). The read is equally unscoped: `listDeletions` (`deletion-log.ts:91-104`) selects `FROM deletion_log WHERE deleted_at >= ?` with no tenant predicate, and the handler passes only `{ q }` (`apps/web/src/server/handlers/recovery/deletions/route.ts:16`).
+- **Basis:** No render.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2719
+
+## /courses/certificates (issue #2721)
+
+
+- **What the page is for:** the issued-certificates list, `apps/web/app/courses/certificates/page.tsx` (29 lines) over `MyCertificatesPanel` (88 lines).
+- **Headline findings:**
+  - The same heading renders twice from the same key: `l9.sheet.listTitle` at page.tsx:23 and at MyCertificatesPanel.tsx:72, so the reader gets "My certificates" as the page header and again immediately under it.
+  - The list is reachable from exactly one page and not from nav.
+  - The page is translated (one `useAppTranslator` in the route, one in the panel), so the "no translator" shape does not apply here.
+- **Basis:** read at `925a9e955`, route and panel in full; not rendered.
+- **Still open at the tip:** `l9.sheet.listTitle` still appears once in each of the two files, so the duplicate heading stands.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2721
+
+## /courses/authoring/outlines (issue #2723)
+
+
+- **What the page is for:** the course-outline authoring screen - structure findings, severity labels, totals - `apps/web/app/courses/authoring/outlines/page.tsx`, 156 lines.
+- **Headline findings:**
+  - Every finding's sentence is English prose built in core and printed raw inside a translated page: `{finding.message}` at page.tsx:135, with seven English `message:` strings in `packages/core/src/courses/outline.ts`.
+  - The page translates its own chrome, so an Arabic author gets an Arabic title, totals and severity labels with an English sentence under each - a mixed state that reads as a bug rather than an omission.
+  - The codes to fix it already exist: `finding.code` is used as the list key at `:131`.
+- **Basis:** read at `925a9e955`, route in full plus the two places the text is built; not rendered.
+- **Still open at the tip:** `grep -c "message:" packages/core/src/courses/outline.ts` still returns 7; the server-reported-string class is tracked in #2588.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2723
+
+## /courses/authoring/import (issue #2724)
+
+
+- **What the page is for:** the outline import preview - the findings and the change list an import would make, `apps/web/app/courses/authoring/import/page.tsx`, 201 lines.
+- **Headline findings:**
+  - The finding sentence and the change detail are English prose built in core and printed inside a translated page: `{finding.message}` at :147, and `{change.detail}` at :177 with five English `detail:` strings in `packages/core/src/courses/outline-import.ts`.
+  - The page writes nothing by design - the endpoint applies nothing and there is no save button - which the audit records as right, not as a defect.
+- **Basis:** read at `925a9e955`, route in full plus the two places the text is built; not rendered.
+- **Still open at the tip:** `grep -c "detail:" packages/core/src/courses/outline-import.ts` still returns 5; carried by #2588.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2724
+
+## /invite/detail (issue #2727)
+
+
+- **What the page is for:** page audit of `/invite/detail`.
+- **Headline findings:**
+  - **The address-binding check never runs, because the client always sends `signedInEmail: null`.** The core refuses an acceptance when the session's address differs from the invite's: `this invite is for ${maskAddress(invite.email)}; sign in with that address to accept it` (`packages/core/src/workspace/accept.ts:105-111`), and it distinguishes `joined-existing-account` from `joined-new-account` by whether that field is present (`:114`). The only client posts `signedInEmail: null` as a literal (`components/InviteAcceptance.tsx:57`), so on the web the mismatch branch is dead code and every acceptance is recorded as `joined-new-account` with the member's email set to the *invite's* address (`accept.ts:118-121`). Any signed-in account holding the link joins as whoever the invite named.
+  - **The Accept button fails silently for a visitor with no session.** `GET /api/invites/[token]` deliberately serves an anonymous caller ("the token is the credential ... this route serves a person who has no session yet"), but `POST /api/invites/accept` requires a principal ("a route that mints a member session must not be reachable without one", `handlers/invites/accept/route.ts:35-38`). The component catches only `terms_required` and rethrows everything else (`:65-77`), and nothing above it catches, so an anonymous accept is an unhandled rejection: the button stops spinning and the card does not change.
+  - **Three of the four state cards have a button that does nothing.** `expired`, `revoked` and `accepted` each render ` {t(...)} ` with no `onClick` (`:38`, `:45`, `:51`). The expired and revoked cards are exactly where the reader needs a way forward, and the accepted card's action is the one the flow was for.
+- **Basis:** No render: no running app, so the claim about the anonymous Accept click is from the component's catch block and the route's `requirePrincipal`, not from a click.
+- **Still open at the tip:** not re-checked after the audit's own read at `925a9e95`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2727
+
+## /tasks/projects (issue #2728)
+
+
+- **What the page is for:** the task-project list and create form, `apps/web/app/tasks/projects/page.tsx`, 335 lines.
+- **Headline findings:**
+  - One translated string on a page of literals: the page has `useAppTranslator` and uses it exactly once, at :226 for the failure text, while the form labels ("Title", "Thesis", "Create") are literals.
+  - The section rows share one header component, so the two lists read as one undifferentiated page.
+- **Basis:** read at `925a9e955`, route in full plus the `SectionHeader` it uses; not rendered.
+- **Still open at the tip:** `useAppTranslator` still appears twice in the file (the import and the one call); carried by #2884.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2728
+
+## /tasks/tags (issue #2729)
+
+
+- **What the page is for:** the task-tag list, colour coding and delete, `apps/web/app/tasks/tags/page.tsx`, 310 lines.
+- **Headline findings:**
+  - No translator and no copy module: the page is English throughout, from :142 "Tags" and :145 the subtitle to :151 the failure line.
+  - The one destructive control's DELETE handler was read as part of the audit.
+- **Basis:** read at `925a9e955`, route in full plus the DELETE handler; not rendered.
+- **Still open at the tip:** `useAppTranslator` still appears zero times in the file; carried by #2884.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2729
+
+## /courses/shared/detail (issue #2731)
+
+
+- **What the page is for:** page audit of `apps/web/app/courses/shared/detail/page.tsx:62-64`.
+- **Headline findings:**
+  - **"Enrolled" is reported and nothing is written.** `POST /api/courses/shared/[token]/enrol` calls `enrolThroughShareLink`, which reads the link row and returns `enrolFromSharedLink`'s result (`packages/db/src/repos/course-share-links.ts:87-104`). That core function builds `{ enrolment: { courseId, learnerId }, event: { name: 'course.enrolled', source: 'share' } }` and returns it (`packages/core/src/course-path/shared.ts:90-106`). I found no insert into an enrolment table and no event emitted on this path. I also searched for a subscriber: the literal `course.enrolled` appears in exactly three places in the whole repo, the result type and the two pure builders (`shared.ts:82,104,118`), with no emitter and no listener anywhere in `apps` or `packages`. `enrolFromCatalogue` has no non-test caller either, and the real `enrollments` table (`schema.ts:8060`) is not touched by anything on the share path. The handler then answers `{ enrolled: true }` (`handlers/courses/shared/[token]/enrol/route.ts:40-45`), and the page shows `l9.shared.enrolled`. As read, the learner sees a success that is not recorded; the one remaining way I could be wrong is a database trigger or an out-of-tree consumer, which I cannot see from the repo.
+  - **Invite-only is enforced by a value the caller sends.** For `visibility: 'invite'` the check is `!input.inviteAccepted` (`shared.ts:96`), and `inviteAccepted` comes from the request: `?invite=1` on the GET (`handlers/courses/shared/[token]/route.ts:25`) and `inviteAccepted: true` in the POST body (`enrol/route.ts:36,40`). `course_share_links` has no invite column or invite table (`schema.ts:7924-7935`), so there is nothing server-side to check it against. Anyone with the token and an account can post `{"inviteAccepted": true}` and pass. The GET has the same shape for `account=1`.
+  - **The page never sends either flag, so invite-only links are unusable and "needs an account" is wrong.** `load` calls `/api/courses/shared/${token}` with no query (`app/courses/shared/detail/page.tsx:41-43`) and the enrol call posts `{}` (`:57`). So an invite-only link always answers `invite_required` and shows `l9.shared.needsInvite`, even to a visitor who holds a valid invite; and `hasAccount` is always false, so a signed-in learner sees the access state meant for a visitor with no account.
+- **Basis:** No render and no running server, so nothing was executed.
+- **Still open at the tip:** not re-checked after the audit's own read at `925a9e95`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2731
+
+## /settings/compliance (issue #2734)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/compliance/page.tsx`.
+- **Headline findings:**
+  - **With no workspace, the page shows a loading skeleton forever.** `workspaceId` starts `null` (`:57`), the first effect sets it from `workspaces[0]` (`:59-63`), the second effect returns early while it is null (`:65-70`), and the render shows ` ` whenever `!body && !failed` (`:99-100`). An empty workspace list, which is the honest state of a fresh instance, therefore produces a spinner that never resolves, with no message and no error. What a user sees today: a page that is permanently loading and no way to tell whether it is broken or empty.
+  - **The page is always English.** `ComplianceChecklistPanel.tsx:53` defaults `locale = 'en'` and the server page passes nothing, so `useAppTranslator` never sees the stored locale. Tracked once for all six affected routes in #2732, with the fix and the test that would have caught it. Fixing it here is dropping the default parameter.
+  - **The per-item action the API computes is never rendered.** The row type carries `action: string` (`:24`), core builds it as `open ${copy.screen}` (`packages/core/src/admin/compliance.ts:133`), and the module's own header says an off item carries "the cost and the action in the same breath" (CPL-002 rule 1, `compliance.ts:17`). The panel renders the title, the detail, the cost for off and partial rows, and a link, and drops the action sentence.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2734
+
+## /settings/billing (issue #2740)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/billing/page.tsx`.
+- **Headline findings:**
+  - **With no workspace, every save silently does nothing.** The workspace comes from `localStorage['pages-active-workspace']` (`:28`, `:88`). When it is missing, `load` returns early (`:92-95`) and sets `loading` false, so the page renders the full form with no data behind it. The timezone field is `disabled={busy}` (`:231`), so it is live; its Save button enables as soon as three characters are typed (`:235`); and `save` then returns at its first line because `workspaceId` is null (`:125`). Nothing is sent, no notice appears, no error appears, and the field keeps the typed value. The same for the seller block: four editable fields, a Save button that enables on the first keystroke (`:275`), and `saveSeller` returning immediately (`:152`).
+  - **Every save failure is reported as a rejected value.** `:137-139` catches everything and shows `billing.settings.invalid`: "That value was refused. A currency is a three-letter code; a timezone is a named zone like Africa/Cairo." A 500, an expired session or an offline device therefore tells the reader their input was wrong. This is the same defect class as the account handle fix in #2701 ("a failed save stops saying taken"): the catch-all names one cause and it is usually not the cause.
+  - **The seller block saves as four independent requests with no rollback.** `:157-163` loops the changed fields and awaits one `PATCH /api/admin/settings` per field. If the third fails, the first two are already written, `savedSeller` is never updated (it is set only after the loop, `:164`), and the screen still shows all four as changed. The user sees "could not be saved" for a change that half landed, and the retry re-sends everything (idempotent per key, so the retry itself is safe).
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2740
+
+## /settings/embeds (issue #2742)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/embeds/page.tsx`.
+- **Headline findings:**
+  - **A site the user adds can never become a frame, and the screen says it can.** `decideEmbed` returns a frame only for a host that matches a built-in provider. For a host that is only on the user's own list it returns `{ kind: 'bookmark', reason: 'no-id' }` (`packages/core/src/embeds/hosts.ts:157-161`), because there is no provider template to build a `src` from. The panel's empty state promises the opposite: "A site you add here can be shown in a frame too" (`EmbedHostsPanel.tsx:55-56`, Arabic `:85`). After adding a site the Check box answers "the link has nothing to embed", which reads as a problem with the link, not with the feature.
+  - **The renderer does not read this list at all.** `decideEmbed` has no caller outside its own test and this panel: `rg -n "decideEmbed" apps packages | grep -v test | grep -v EmbedHostsPanel` returns only its definition in `packages/core/src/embeds/hosts.ts:143`. The key `lh-embed-workspace-hosts` is read and written only inside `EmbedHostsPanel.tsx`. The docblock says "the decisions come from the core embed rules, so this screen and the renderer cannot disagree" (`:11-12`); today they cannot disagree because only one of them exists. Whatever a page does with an embedded link, it is not driven by what this screen decides.
+  - **The list lives in one browser's localStorage under a "workspace" name.** The core parameter is called `workspaceHosts` and the key says `workspace`, but the copy says "on this device" and the store is `window.localStorage`. A workspace owner cannot set it for members, and the list is lost with the browser profile. The save-failed warning is honest about the device case (`words.saveFailed`), but the naming promises more than the storage gives.
+- **Basis:** No render: no running app, so layout is from source.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2742
+
+## /settings/browser (issue #2744)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/browser/page.tsx`.
+- **Headline findings:**
+  - **The page is English only.** No translator, no stored locale, no Arabic copy: the panel title, the three checkboxes, the two number fields, the copy button and both callouts are English literals in the JSX (`:22`, `:49`, `:61`, `:77`, `:112-118`). Tracked for all five affected routes in #2743, with the fix and the test. Nothing page-specific to add.
+  - **The answer goes nowhere.** The panel answers what the install and the extension do, and the page has no link to the screen where either is set up: the extension pairing flow, the device list, or `/settings/devices`. A reader who learns from the panel that the extension is unpaired has to find the pairing screen themselves. Fix: link each fact that names a state to the screen that changes it, or add one line under the panel saying where the install and the pairing live.
+  - **The inputs bypass the kit.** Five controls are raw elements: two number inputs with `className="rounded border px-2 py-1"` (`:63-70`, `:79-86`) and three bare checkboxes (`:97-104`) where the app's `TextField`/`Field` carry the border token, the focus ring, the hint and the error slot. On a dark page the bare `border` class falls back to a default colour rather than `--hub-border`, which is why this panel looks unlike its neighbours. Fix: use the kit fields, as the rest of settings does.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2744
+
+## /settings/direction (issue #2745)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/direction/page.tsx`.
+- **Headline findings:**
+  - **The page about a right-to-left interface is left-to-right and English.** No translator, no stored locale, no Arabic copy: the panel title ("A right-to-left interface"), the three field labels, the four context options, the copy button and both callouts are English literals (`:24-26`, `:46`, `:61`, `:80`, `:90`, `:111-117`). Tracked with the other four in #2743. On this route it is more than an omission: the page's subject is direction and language, and it demonstrates neither.
+  - **The two text fields have no format and no example.** "Interface numerals" (`:79`) and "A number, as typed" (`:90`) accept any string, and the answers are computed from whatever was typed. A reader who types `arabic` instead of `arab` gets answers that look authoritative and are about a context that does not exist. Fix: make the numerals field a select over the values the app supports, and give the number field an example in its hint, the way the billing timezone hint does.
+  - **The inputs bypass the kit**, as on the other four platform what-if panels: raw ` ` and ` ` (`:63-70`, `:79-86`, `:89-97`) instead of `TextField`/`Field`, so no border token, no focus ring, no hint slot. Fix: use the kit fields.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2745
+
+## /settings/platform-failures (issue #2747)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/platform-failures/page.tsx`.
+- **Headline findings:**
+  - **The page is English only.** No translator, no stored locale, no Arabic copy: the panel title ("When something fails"), the four group headings, five platform options, six numeric field labels and the checkbox are English literals (`:27-32` the group headings, `:34-40` the platform options, `:86` the title, and the field labels at `:101`, `:120`, `:130`, `:141`, `:152`, `:163`, with the checkbox sentence at `:186`). Tracked with the other four routes in #2743.
+  - **Six numeric inputs the reader has to invent.** "Bluetooth refusals this session", "Crashes in five minutes", "Crashes within a minute of launch", "Background failures in a row" (`:130-175`): each expects a count from the reader's own recent history, and none says where that number comes from or what a typical value is. A reader who does not know answers with a guess and reads a confident rule back. Fix: a hint per field naming where the number is found (the diagnostics screen, the crash log), or a stated default with "typical" in the label.
+  - **The banner checkbox answers about a date the panel captured when it loaded.** The checkbox's `checked` compares `input.iosBannerLastShownDay === input.today` (the input just above the sentence at `:186`) and `today` comes from `defaultFailureCase()`. Leave the page open past midnight and the answer is about yesterday while the label still says "already showed today". Fix: compute "today" at render, or show the date beside the checkbox so the reader can see which day it means.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2747
+
+## /settings/policy (issue #2748)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/policy/page.tsx`.
+- **Headline findings:**
+  - **The page that says what this install refuses is English only.** No translator, no stored locale, no Arabic copy (`:24-29` the group headings, `:32-37` the checkboxes, `:39-41` the switches, `:76` the title). Tracked with the other four routes in #2743. Of the five affected routes this is the one where being unreadable matters most: the copy *is* the product, and a reader who cannot read it cannot know what the install will refuse.
+  - **Internal state names are rendered as the visible choices.** The five selects print their enum values directly: ` unset `, `on`, `off` (`:114-116`), `stable` and `beta` for the channel (`:132-133`), and `web`, `iOS`, `Android`, `desktop` for where you sign in (`:148-151`). "unset" is a database value, not a sentence a person says. Fix: a label per option, through the catalog once #2743 is fixed, with the stored value kept as the option's `value`.
+  - **The inputs bypass the kit**, as on the other four platform panels: raw ` ` and ` `, one per label in the case editor, so no border token, no focus ring, no hint slot.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2748
+
+## /settings/windows (issue #2754)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/windows/page.tsx`.
+- **Headline findings:**
+  - **Fourteen ungrouped switches.** The case editor is a single grid of fourteen checkboxes (`:48-63`) with labels like "The saved window position is off every display", "The webview is over its memory budget", "Lock-task mode is permitted" and "Real data exists", with no headings between them. A reader has to read all fourteen to find the two that matter to their situation. Fix: group the switches the way the facts are already grouped (saved window, background, webview, device, data), which is a change to the label arrays and the grid, not to the rules.
+  - **The page is English only.** No translator, no stored locale, no Arabic copy: the title, the four platform options, four numeric labels and all fourteen switch labels are English literals. Tracked with the other four routes in #2743.
+  - **The inputs bypass the kit**: raw ` `, ` ` and bare checkboxes, so no border token, no focus ring, no hint slot.
+- **Basis:** No render, no test and no build were run for this comment; every line above is a source read at `0be22812`.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2754
+
+## /settings/updates (issue #2755)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/updates/page.tsx`.
+- **Headline findings:**
+  - **Two i18n systems side by side on one page.** `PlatformUpdatePanel` carries its copy inside the component as 29 inline `{ en: '…', ar: '…' }` pairs (`:31-63` and onward) and reads the stored locale itself; `ReleaseReadinessPanel` uses the lane catalogs and 33 `t()` keys. Both work, and the page therefore has two places to fix a string and no way for the lane tests to see the first one. Tracked with the five English-only routes in #2743, which covers this panel's move to the lanes.
+  - **The two panels do not say how they differ.** One answers "what will this update do to me", the other lists "what a release has to satisfy". A reader arriving from a release note sees two long panels with no sentence separating them, and both use the same Panel chrome and the same fact-list shape. Fix: one line above each panel stating the question it answers, or a single panel with two sections.
+  - **`PlatformUpdatePanel`'s inputs bypass the kit**, as on the other four platform panels: raw ` ` and ` `.
+- **Basis:** No render, no test and no build were run for this comment; every line above is a source read at `0be22812`.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2755
+
+## /settings/account (issue #2756)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/account/page.tsx`.
+- **Headline findings:**
+  - **The page never reads the current handle or address, so both fields start empty.** There is no read of `/api/me` anywhere in the component: `handle` and `email` are both initialised to `''` (`:41-42`), and the only two GETs are `/api/admin/workspaces` and `/api/me/handle-available`. What a person sees today: two empty boxes on the page that is supposed to show them their handle and their address. They cannot see what their handle currently is, they cannot tell whether the address on file is the one they think, and anyone who types their existing handle to confirm it gets whatever verdict the availability route gives for a handle that is already theirs.
+  - **The availability check can land out of order.** `check` clears the pending timer and starts a new one (`:50-63`), but nothing cancels a request already in flight and nothing tags the response: a slow answer for `ali` can arrive after a fast answer for `alice` and set the state to `available` for the wrong value. On a slow connection the hint and the Save button's `disabled` then reflect a handle the person is no longer typing. Fix named: keep a request counter (or an `AbortController`) and drop a response whose value is not the current field value.
+  - **The address's success message claims a verification state the page cannot know.** `:146` renders `principal.email.unverified` in a `role="status"` span as soon as the PATCH resolves. The page never reads the row, so the sentence is a constant rather than a fact about the address; and #2701 records that the address is live for invites immediately while the server marks it unverified. Fix: state what the server actually did (the address is saved and will be used for invites; verification is pending), or read the row back and render its real state.
+- **Basis:** No render of my own.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2756
+
+## /p (issue #2757)
+
+
+- **What the page is for:** page audit of `/p`.
+- **Headline findings:**
+  - **Leaving this screen through the app's own navigation throws away unsaved edits without asking.** The route `/p` is four lines wrapping `PageWorkspace` (`app/p/page.tsx:1-4`), so the screen is the component, and the component is 1,831 lines. Its unsaved-changes guard covers `popstate`, `beforeunload`, switching page, closing a tab and switching workspace (`PageWorkspace.tsx:220-241,501-508,577-599,741-749`). It does not cover an ordinary link click to another route: there is no router blocker anywhere in `apps/web` (no `useBlocker`, no route-leave hook), so clicking the app's nav while the title box is dirty unmounts the screen and the edit is gone, with no prompt. Block bodies survive that (the block surface persists per block on a debounce, `blocks/BlockEditor.tsx:1049-1060`); the title, the icon and any markdown-only edit do not.
+  - **Saving is a whole-value PATCH with no version check.** The save sends `{title, icon, markdown}` to `/api/pages/:id` (`:1418-1440`) with no `If-Match`, no revision and no base version. Two devices editing the same page therefore overwrite each other silently, last write wins, and the losing edit leaves no trace. The offline path makes the same trade deliberately ("it is a whole-value PATCH, so a later retry writes the same body", `:1421-1423`), which is right for a retry and wrong for a second device: a queued save that lands after someone else's edit writes the old body over the new one.
+  - **Thirty-five panels fetch on mount, on every page open.** `PageWorkspace` imports 80 components from its own directory and mounts most of them around the editor. Of those, 35 have a `useEffect` that calls `apiGet`, `apiSend` or `pagesRequest`, so the request fires when a page is opened rather than when the section is looked at: links, related, workflow, approvals, discussion, suggestions, threads, access requests, guests, backup plan, graph insights, graph metrics, path finder, common context, synthesis, slug, workspace home, dead ends, embeds, external links, heading anchors, human ids, home customisation, audit log and the rest. Checked directly in `GraphMetricsPanel.tsx:330-341` (`/api/pages/graph/metrics` on mount, then `if (data === null) return null`, so the panel renders nothing until asked) and `LearningPathPanel.tsx:278-281`. Nothing on the screen says which of them is still loading or which failed.
+- **Basis:** No render and no running server; nothing was clicked.
+- **Still open at the tip:** not re-checked after the audit's own read at `0be22812`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2757
+
+## /settings/devices (issue #2767)
+
+
+- **What the page is for:** page audit of `apps/web/app/settings/devices/page.tsx`.
+- **Headline findings:**
+  - **The only place a paired device is revoked cannot be found.** This is the page that revokes a sync peer, and it has no nav entry and no inbound link (#2751). What a person does today: a device they no longer own stays paired, because the screen that would unpair it is reachable only by typing its URL.
+  - **A failed revoke is reported away from the row that failed.** `revoke` sets one `revokeError` boolean (`:53-60`) and the callout renders above the whole list (`:78`), while the row returns to its normal state. With several devices paired, a reader who revokes two and sees one failure cannot tell which device is still paired. Fix named: keep the failure on the row (`revokeError` keyed by `deviceId`), and re-read the list after a failure so the row shows the server's real state.
+  - **A failed read has no retry.** `failed` renders an `EmptyState` with error copy (`:80-81`) and the only recovery is a page reload, even though `load` is already a stable callback (`:42-51`). Fix: a retry button in the empty state, which is what the deletion log's load failure does.
+- **Still open at the tip:** not re-checked after the audit's own read at `2a727d84`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2767
+
+## /practice-studio (issue #2772)
+
+
+- **What the page is for:** retrieval-practice sittings under load and scaffolding controls - a 7-line route over `PracticeStudio.tsx`, 405 lines: a setup form, a running session, a stored evaluation.
+- **Headline findings:**
+  - The handler gate is owner-only and the page has no matching gate: `handlers/practice-studio/sessions/route.ts:99` and `:114` call `requirePrincipal` with no `allowMember`, while `app/practice-studio/page.tsx` is a 7-line client page with no server check, so a member gets a working form and a 403 on the first request.
+  - One banner for every failure: `PracticeStudio.tsx:87` `const [failed, setFailed] = useState(false)`, four `catch` blocks set it, and `:193` renders one `Callout` above the setup area - so a failed attempt record and a failed initial load read identically, at the top of the page.
+  - A typed number is sent as typed: `toInt` at `:58-61` falls back only for non-numbers, so `99` in a `min={1} max={9}` field is sent and the refusal names no field.
+  - A session cannot be abandoned, only finished: `grep -cE "discard|cancel|abandon"` is 0, and the only actions after start are record and complete.
+- **Basis:** read of the route file, the component and the handler; no render.
+- **Still open at the tip:** all four. `requirePrincipal` at `:99` and `:114` still without `allowMember`; `failed` still one boolean at `:87` and one `Callout` at `:193`; `toInt` unchanged at `:58`; abandon count still 0.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2772
+
+## /review-ahead (issue #2773)
+
+
+- **What the page is for:** the ahead-session offer - whether one is on offer, the price of borrowing, the days, and a link into review on exactly those cards - a 9-line route over `ReviewAheadOffer.tsx`, 234 lines.
+- **Headline findings:**
+  - The day list prints raw ISO dates: `ReviewAheadOffer.tsx:69-71` `function dayLabel(day: string): string { return day }`, rendered at `:144`, so the list reads `2026-12-06`.
+  - A failed load is a dead end: `:90-92` prints the same sentence twice, `:103` hides the window select in exactly the error state, and `grep -c "refetch\|retry"` over the component is 0.
+  - The loading state is not announced: `:87` is a bare `<p>` with no `role="status"`, `aria-live` or `aria-busy`.
+  - The security section's finding - `readAhead` takes no principal and `cards` has no owner column - is the install-global shape #2869 settled: by schema, not a defect.
+- **Basis:** read of the page, the component, the handler and the store; not checked: `planAheadSession`, `aheadPriceValues`, `dueQueueSelector`, `reviewHref` and `MAX_LIST`, so the price arithmetic is unverified.
+- **Still open at the tip:** `dayLabel` still returns its argument at `:70`; still no retry control and still no live region in `ReviewAheadOffer.tsx`.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2773
+
+## /graph/history (issue #2774)
+
+
+- **What the page is for:** graph history over `GraphHistory.tsx`, a canvas of page nodes next to a growth table, with a CSV export.
+- **Fixed since the audit:** a failed stats load was recorded as a success. The catch at `GraphHistory.tsx:116` is now `.catch(() => setFailed(true))`, matching the graph loader at :136, so the growth half can no longer fail silently.
+- **Still open at the tip:**
+  - Export does nothing and says nothing when no workspace is resolved: `GraphHistory.tsx:264-270` still opens the CSV URL only `if (workspaceId)` with no else and no `disabled` on the control, and `GrowthStats` still takes only `{ t, points, onExportCsv }`.
+  - The two halves still disagree about empty: the graph has an explained empty state at :239-241 and the growth table still renders nothing at all under `stats.length > 0 &&` at :259.
+  - Node labels are still drawn untruncated into a fixed viewBox at :230-232.
+- **Basis:** read at its own base; every finding re-checked at `3abac8d6e` by reading the export block, both catches and the empty-state conditions.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2774
+
+## /tasks/tags/detail (issue #2776)
+
+
+- **What the page is for:** one tag's name and colour, the tasks carrying it, and the work time recorded against them - `apps/web/app/tasks/tags/detail/page.tsx`, 255 lines.
+- **Headline findings:**
+  - The write handlers are gated by a principal check and nothing else, and the id in the path is the only thing that selects a row: `handlers/tasks-tags/[id]/route.ts:21` and `:36` call `requirePrincipal(req)`, `updateTaskTag(id, body)` and `deleteTaskTag(id)` take no actor, and `task_tags` has no owner, workspace or user column - `name` is `.unique()` on the whole table.
+  - Delete is one click, with no confirmation and no undo: `grep -c "confirm("` is 0, the success handler navigates away, and `pushTaskUndo` has a single caller in the app (the task list).
+  - The one failure this form can produce is reported in the wrong place: a name clash answers 409 and becomes `writeFailureText(e, 'failure.what.change')` at the foot of the page, while the name field keeps the rejected value with no marker on it.
+  - Save is enabled when nothing has changed: `:222` disables only on an empty name.
+- **Basis:** read of the page, the two handlers and the schema; no render.
+- **Still open at the tip:** all four. Confirm count still 0, `:222` still `disabled={draft.name.trim().length === 0}`, `writeFailureText` still at `:119` and `:128` with `pageError` rendered at `:267`. The id-as-selector security shape is #2750's class; the UI findings are not owned by any class.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2776
+
+## /tasks/projects/detail (issue #2779)
+
+
+- **What the page is for:** one project's title, notes, colour, backlog flag, tasks, bookmarks and five actions - `apps/web/app/tasks/projects/detail/page.tsx`, 471 lines.
+- **Headline findings:**
+  - Every handler is a principal check followed by a call that takes only the id: `handlers/tasks-projects/[id]/route.ts:17`, `:34` and `:49`, plus the three sub-routes, none of which passes an actor; `task_projects` has no owner, workspace or user column, so `DELETE /api/tasks-projects/<id>` removes any project on the install for any session that passes the owner gate.
+  - Three state-changing actions, none confirmed: `grep -c "confirm("` is 0, and delete navigates away with no undo and no soft-delete state to restore from.
+  - Five different failures produce one sentence: `writeFailureText(e, 'failure.what.change')` at `:152`, `:158`, `:164`, `:170` and `:179`, rendered once.
+- **Basis:** read of the page, the four handlers and the schema; no render.
+- **Still open at the tip:** all three. `requirePrincipal` at `:17` and `:34` still without an actor, confirm count still 0, the same five `writeFailureText` call sites.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2779
+
+## /palace-3d (issue #2781)
+
+
+- **What the page is for:** the 3D memory palace - a studio mode over `MemoryPalace3DStudio` and a classic walker, two scenes on one route - `apps/web/app/palace-3d/page.tsx`, 490 lines.
+- **Headline findings:**
+  - Save in Studio mode persists the previous room style: the studio calls `onSaveScene(archetype, loci, palaceId)` with its own state, and the page discards all three arguments - `:309` `onSaveScene={() => { saveLayout.mutate() }}` - then posts the page's `archetype`, which in studio mode is `scene?.environmentArchetype ?? 'roman_villa'` (`:150`). The reader changes the room style, presses Save, sees the new room, and the server keeps the old archetype.
+  - Grading a locus from the studio can fail silently: `:314-320` posts to `/api/review` with `.catch(() => {})`, so a failed grade leaves the card's FSRS state unmoved while the screen showed it landing.
+  - A failed WebGL load renders as an empty black box: `:208-211` is `.catch(() => { sceneHandleRef.current = null })` with no message.
+- **Basis:** the audit's own note: "Render not available: `next build` OOMs on this box and the route needs an owner session with palaces in it."
+- **Still open at the tip:** all three, at the same line numbers; the file is still 490 lines.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2781
+
+## /boards (issue #2793)
+
+
+- **What the page is for:** page audit of `apps/web/app/boards/page.tsx`.
+- **Headline findings:**
+  - **The page is English-only.** No translator, no lane catalog, no `t(...)` anywhere in the file. On
+  - **A failed read renders "No tasks yet".** The empty state is gated on `tasks.length === 0 &&
+  - **Engine vocabulary and raw ISO dates reach the reader.** Every column prints `chip: {label}` (line
+- **Still open at the tip:** not re-checked after the audit's own read at `925a9e95`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2793
+
+## /decks (issue #2803)
+
+
+- **What the page is for:** page audit of `apps/web/app/decks/page.tsx`.
+- **Headline findings:**
+  - **`DeckResetSettings` is rendered twice in the same settings row.** Line 706 and line 718 mount the
+  - **English is hardcoded through the page while the catalogs exist.** The page uses `t('l7.decks.*')`
+  - **Raw stored values reach the reader in the card rows.** `card.due.slice(0, 10)` prints
+- **Basis:** No render this run, under a policy of no local runs.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2803
+
+## /capture/share (issue #2805)
+
+
+- **What the page is for:** page audit of `apps/web/app/capture/share/page.tsx`.
+- **Headline findings:**
+  - **The drain runs every 30 seconds whether or not anyone is looking, and nothing pauses it in a
+  - **The docblock says nothing is followed, and the page offers an Open button for the scanned URL.**
+  - **Two silent failures.** `copyScan` and `copyHeld` catch a clipboard rejection and only clear their
+- **Basis:** No render this run, under a policy of no local runs.
+- **Still open at the tip:** not re-checked after the audit's own read at `the audit base`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2805
+
+## /automations (issue #2810)
+
+
+- **What the page is for:** page audit of `apps/web/app/automations/page.tsx`.
+- **Headline findings:**
+  - **The shell has no failure branch, so a rejected workspace read is "loading" forever.** The effect is
+  - **Every panel pins its read to the workspace id it mounted with, while every write uses the live
+  - **The error banner in every panel is sticky.** `setError(true)` appears in every failure path and
+- **Basis:** No render this run, under a policy of no local runs, so there is no height, no control count at a width and no type census.
+- **Still open at the tip:** not re-checked after the audit's own read at `925a9e95`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2810
+
+## /databases (issue #2821)
+
+
+- **What the page is for:** page audit of `apps/web/app/databases/page.tsx`.
+- **Headline findings:**
+  - **Nine `window.prompt` calls carry every create and rename flow on the page.** Creating a workspace,
+  - **There is no first-run state for a workspace with no collections.** The file does have an empty state: its main branch is `{database && view ? (` at `DatabaseWorkspace.tsx:415`, with the else at `:1118-1121` rendering `database.workspace.empty`, whose Arabic copy is at `l1-editor-databases.ar.ts:114`. A view with no rows is covered separately by `database.presentation.empty` at `DatabaseTable.tsx:798-803`, `DatabaseList.tsx:66` and `DatabaseBoard.tsx:166`. What is missing is the state before any of that: the existing empty state only appears once a database and a view are both selected, so a genuinely empty workspace falls through to whatever renders when neither exists, and that is the gap.
+  - **The timeline and calendar confirm dialogs name a date range in stored format.** Both build the
+- **Still open at the tip:** not re-checked after the audit's own read at `0be22812`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2821
+## /pages/canvas (issue #2868)
+
+
+- **What the page is for:** two unrelated canvases on one URL - `PageCanvas` (968 lines) and `CanvasWorkspace` (799 lines) - mounted from a 19-line wrapper at `apps/web/app/pages/canvas/page.tsx:12-16`, joined by a horizontal rule.
+- **Headline findings:**
+  - The route title is an English note, not a message key: `route-titles.ts` maps `'/pages/canvas'` to `'published canvas, title is the canvas name'` while every other entry in the same map is a key.
+  - Two independent loads, two error surfaces, no page-level state: `PageCanvas` builds its own error text at :127 and `CanvasWorkspace` keeps its own message state and catch at :77 and :92.
+  - One panel announces its state changes (`role="status"` at PageCanvas.tsx:476) and the other does not: `CanvasWorkspace` has no `aria-live`, `role="status"` or `aria-busy`.
+- **Basis:** the wrapper in full, the route-title map and its consumer, and a grep of both components for formatting, hardcoded strings, live regions and catch blocks. The two large components were not read in depth.
+- **Still open at the tip:** the title map still holds the English note at `route-titles.ts:294`.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2868
+
+## /settings/admin (issue #2885)
+
+
+- **What the page is for:** the admin console, 19 lines of route over `AdminConsolePanel.tsx` (756) and `AdminRuntimePanel.tsx` (98), which between them render eight more panels.
+- **Fixed since the audit:** the console no longer acts on `workspaces[0]`. `apps/web/src/lib/console-workspace.ts:24` is rewritten (a864d605d, #2914): one shared selection starting from the workspace the app remembers, a picker that names the workspace, and one store so the picker and the panels cannot disagree. The audit's headline finding, "the console acted on whichever row the store returned first and no panel said which workspace it was", is gone.
+- **Still open at the tip:** the nav offers the console to everyone. `apps/web/src/components/nav.ts:611` adds `{ href: '/settings/admin', ... }` with no capability or owner condition, and the console's workspace list still comes from `/api/workspaces`, which is owner-scoped - so a non-owner who follows the nav entry reaches a console whose every panel is empty or refusing.
+- **Basis:** read at `925a9e95`; the selection rewrite and the nav entry were re-checked at `3abac8d6e`.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2885
+
+## /canvas (issue #2888)
+
+
+- **What the page is for:** page audit of `apps/web/app/canvas/page.tsx`.
+- **Headline findings:**
+  - **The list is the install's canvases, and the handler's own comment says it is the caller's.** `handlers/canvas/route.ts:20-24`:
+  - **Unsaved work is destroyed by switching canvas, silently.** The canvas picker is one `select`:
+  - **There is no keyboard path to move a card.** The item drag is pointer-only (`:190` `onPointerDown`, `:199` `onPointerMove`, `:215` `onPointerUp`, wired at `:419`). `grep -c "onKeyDown"` over the page returns **2**, and both are fields: `:310` (the zoom percent input) and `:363` (the find input). Nothing on a card responds to a key, so a keyboard user can create a card, cannot place it, and cannot connect it.
+- **Still open at the tip:** not re-checked after the audit's own read at `925a9e95`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2888
+
+## /courses/exam (issue #2898)
+
+
+- **What the page is for:** five routes that render page-local English strings with no translator and no copy module, filed once so the fix is one pass.
+- **Headline findings:**
+  - `/courses/exam` (268 lines): `title="No course selected"`, `"That exam is not on this page"`, `"Final exam"`, and a failure path printing the transport's own `error.message`.
+  - `/courses/lesson` (497 lines): `title="Answer"`, `aria-label="Practice"`, `"No lesson selected"`, `"In a nutshell"`, and the same raw-message failure path.
+  - `/courses/new` (483 lines): the whole create-a-course form - six field labels, `"New course"`, the subtitle - in English, the worst of the five.
+  - `/shared/detail` (238 lines): `"Channel not found"` and `"Loading channel"`.
+  - `/shared/join` (60 lines): `"Join a shared channel"`, the subtitle, and `"This link is incomplete"`.
+- **Basis:** the audit's own "Not checked": "The components these pages render. Their copy was not audited here; this issue is the strings written in the five route files. Not run here: no test suite, no server."
+- **Still open at the tip:** four of the five. `/courses/exam` is now translated - `useAppTranslator` is imported at `:31` and called at `:75`, and neither literal above survives (that came with 277d5c4d3). `useAppTranslator` is still 0 in `courses/lesson`, `courses/new`, `shared/detail` and `shared/join`, and `shared/join:33` still reads `title="Join a shared channel"`. The English-only class is tracked in #2884.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2898
+
+## /tasks/import (issue #2900)
+
+
+- **What the page is for:** a 112-line route that pastes a CSV, previews what every row would do, commits the batch and can undo it, rendered through `PlanImportPanel` from the plan-sharing lane.
+- **Headline findings, and what happened to each:**
+  - No first paint: `Suspense fallback={null}`. **Fixed** - `:123-132` now has a skeleton fallback.
+  - No visible heading: no `PageHeader` is imported or rendered. **Still open.** The audit corrected its own earlier claim here - the tab title was never missing, `route-titles.ts:250` and `RouteTitle` cover it - so what is missing is the visible heading above the panel, not the document title.
+  - The notice was one low-opacity sentence for a refusal, a commit and a failed read. **Fixed** - `:102` is a `Callout` with a success/danger tone.
+  - The reader's language came only from `?lang=`. **Fixed** - `:24-30` falls back to `useStoredSetting('language.locale')`.
+  - **Still open: a failure is not told apart from a refusal.** `:39-44` catches everything in `loadBatches` and sets `planShare.import.refused`, the same key a refused import uses, and offers no retry.
+  - **Still open, and owned elsewhere: a tasks route worded by the plan-sharing lane.** `:12-16` imports `PlanImportPanel` from `@/components/plan-sharing/` and borrows `planShare.import.*` keys. That is #2937.
+- **Basis:** the audit's own register, read of the route and the four handlers; no render.
+- **Still open at the tip:** the missing `PageHeader`, the one key for a failure and a refusal, and the borrowed lane. The other three landed in 11396b89c.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2900
+
+## /focus/review (issue #2903)
+
+
+- **What the page is for:** the weekly review - a saved page per week, a skip, the week's three numbers and planned-versus-done - `apps/web/app/focus/review/page.tsx`, 25 lines, over `WeeklyReviewCard` and `PlannedVersusDone`.
+- **Headline findings:**
+  - The saved review and the skip are not scoped to the account: `WEEKLY_REVIEW_STORAGE_KEY = 'focus.review.state'` (`WeeklyReviewCard.tsx:46`) is one localStorage key holding every week's page and skip, and nothing in the key or the payload names the user, so on a shared browser the next account inherits the previous one's skips.
+  - A saved review can never be read back or corrected: `savedPage` is used only to choose which Callout to show (`:143`, `:279`), `savedPage.question` is never rendered, and once saved the week is in `completedWeeks` so the question box disappears for good.
+  - Dates are printed as raw ISO keys: `focWeek.weekOf` is given `week.week` at `:189` and the planner rows print `row.day` directly (`PlannedVersusDone.tsx:117`), so a phone reads "Most focus on 2026-12-03".
+  - The 500-session cap is silent: both cards ask for `limit: 500` (`:117`, `PlannedVersusDone.tsx:69`) and the handler caps, sorts and slices with nothing on screen saying so.
+  - The page fetches `/api/sessions` twice for the same week, under two query keys.
+- **Basis:** read of the route, both cards and both handlers; no render.
+- **Still open at the tip:** all five. Same key at `:46`, `savedPage` still only at `:143` and `:279`, `:189` still passes `week.week`, `:117` still 500, `PlannedVersusDone.tsx:117` still prints `row.day`.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2903
+
+## /practice (issue #2924)
+
+
+- **What the page is for:** the practice queue - one card, a reveal, six grade buttons and a "make it count" link - `apps/web/app/practice/page.tsx`, 256 lines, over one read-only handler.
+- **Headline findings:**
+  - A malformed link reads as "you have nothing to practice": `parseIds` at `:59` returns an empty list for anything that is not a clean positive-integer list, and the page renders the empty state instead of saying the link was bad.
+  - The interval labels are hardcoded English with Latin digits: `formatInterval` (`packages/core/src/fsrs.ts:140-155`) returns `<1m`, `12d`, `2.5mo`, and those strings are what the grade buttons print. Shared with `/review`; the class is #3222.
+  - Nothing announces that the card changed: `next()` clears the reveal and advances the index with no live region and no focus move.
+  - The loading skeleton is outside the direction wrapper, so an Arabic session gets a left-to-right skeleton before hydration.
+  - A grade cannot be changed or cleared: `grade()` only sets a value and `aria-pressed` at `:225` shows the choice, but tapping again does not clear it.
+  - The grade buttons carry no coarse-pointer minimum: `:219` is `grid grid-cols-2 gap-2 sm:grid-cols-4` with `p-2 text-sm` and no `[@media(pointer:coarse)]:min-h-11`.
+- **Basis:** the audit's own "What is not complete": "No render. Nothing here was driven at 390 in light or dark, so the tap-target item is read from the class list, not measured... No live account."
+- **Still open at the tip:** all six. `parseIds` at `:59`, no live region, `dir={dir}` only at `:116` and `:141` with the fallback before it, `grid-cols-2` at `:219`, `aria-pressed` at `:225`, `formatInterval` unchanged. Security is clean: the handler is read-only, gated at `route.ts:28`, and `realHref` is built from the row id.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2924
