@@ -16,7 +16,7 @@ import { issueMemberSession, memberSeatLapsed } from '@learning-hub/db/repos/mem
 import { acceptInvite, writeAudit } from '@learning-hub/db/repos/workspace-admin'
 import * as workspaceRulesRepo from '@learning-hub/db/repos/workspace-rules'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal, sessionCookie } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal, sessionCookie } from '@/lib/auth'
 
 const bodySchema = z.object({
   token: z.string().trim().min(10).max(300),
@@ -33,6 +33,7 @@ export const POST = withRoute(async (req: Request) => {
   // session must not be reachable without one. A member session is allowed here because a member
   // joining a second workspace is the ordinary case.
   const principal = requirePrincipal(req, { allowMember: true })
+  requireKeyHolds(principal, 'content.edit')
   const body = await readJson(req, bodySchema)
   // TOU-001: a workspace with terms gates the join on an explicit acceptance of the current text;
   // one with none has no gate and no record (rule 5). The refusal carries the text to show.

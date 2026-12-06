@@ -190,7 +190,19 @@ export const CAPABILITIES = [
   // does (`*`), and giving a key habits access later is a deliberate scope added next to these.
   { id: 'habits.read', area: 'content', label: 'See habits, their plans, entries and reminders' },
   { id: 'habits.write', area: 'content', label: 'Create, edit, check in and delete habits' },
+  // The vault is the user's own secret store, and the sign-in sessions are the user's own
+  // sessions: neither is workspace content, and neither belongs to a key. They are ordinary
+  // capabilities, held by every built-in role because a member must be able to open their own
+  // vault and end their own sessions, and no scope in `SCOPE_CAPABILITIES` translates to either,
+  // so a key is refused whatever it was minted for.
+  { id: 'vault.read', area: 'content', label: 'Read the secret vault' },
+  { id: 'vault.write', area: 'content', label: 'Add to and change the secret vault' },
+  { id: 'session.manage', area: 'content', label: 'List and revoke sign-in sessions' },
+  // Quarantine is a staff decision about someone else's content, so it rides with admin and the
+  // owner only; no scope grants it and a key is refused.
+  { id: 'security.staff', area: 'danger', label: 'Review and act on quarantined content' },
 ] as const satisfies readonly CapabilityDef[]
+
 
 export type CapabilityId = (typeof CAPABILITIES)[number]['id']
 
@@ -215,6 +227,10 @@ export const ROUTE_CAPABILITIES = {
   readingPage: 'reading.read',
   habitsRead: 'habits.read',
   habitsWrite: 'habits.write',
+  vaultRead: 'vault.read',
+  vaultWrite: 'vault.write',
+  sessionManage: 'session.manage',
+  securityStaff: 'security.staff',
 } as const satisfies Record<string, CapabilityId>
 
 /**
@@ -349,14 +365,17 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     'capture.read',
     'capture.rules',
     'capture.organize',
+    'vault.read',
+    'vault.write',
+    'session.manage',
   ),
-  commenter: caps('content.read', 'content.comment', 'reading.read'),
+  commenter: caps('content.read', 'content.comment', 'reading.read', 'vault.read', 'vault.write', 'session.manage'),
   // `reading.read` is granted to the same three roles that hold `content.read`, and only to those:
   // it mirrors the family's read capability rather than deciding who should be able to read a
   // book. The reader family admits a member session and decides by the member's seat in the
   // source's workspace (`sourceFor` in handlers/reading/guard.ts), so this grant is the reach
   // itself: without it a member who may open a shared book cannot annotate it.
-  viewer: caps('content.read', 'reading.read'),
+  viewer: caps('content.read', 'reading.read', 'vault.read', 'vault.write', 'session.manage'),
 }
 
 /** Role names ordered widest to narrowest; the narrowing walk for rule 4. */

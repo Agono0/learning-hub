@@ -29,7 +29,7 @@ const bodySchema = z.object({ problemId: z.string().min(1).max(120) })
 
 /** POST /api/representations/translation-deck with { problemId }. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { problemId } = await readJson(req, bodySchema)
   const problem = CALIBRATED_REPRESENTATIONAL_PROBLEMS.find((p) => p.id === problemId)
   if (!problem) throw new ApiError(404, 'unknown problem')
