@@ -29,6 +29,30 @@ export const ARTIFACT_PATH = artifactPath(
   'artifact.json',
 )
 
+/**
+ * The same artifact, looked up from both working directories this handler is started in: the app's
+ * (`apps/web`, which is what Next runs with) and the repository's (a test runner or a script started
+ * at the root). The route used to resolve only the app-relative path, so under a root working
+ * directory the read missed a generated artifact that was on disk and the panel reported
+ * `listsAvailable: false` - the same answer it gives for a tree where the lists were never written.
+ * Same class as the capacity console's 404 (PR #4708), a different symptom.
+ */
+const ARTIFACT_PATHS = [
+  ARTIFACT_PATH,
+  artifactPath('packages', 'core', '.spec-honesty', 'artifact.json'),
+]
+
+/** The first candidate that holds the generated lists, or null when none does. */
+export async function readFirstArtifact(
+  paths: readonly string[] = ARTIFACT_PATHS,
+): Promise<SpecHonestyArtifact | null> {
+  for (const path of paths) {
+    const artifact = await readArtifact(path)
+    if (artifact) return artifact
+  }
+  return null
+}
+
 /** The generated lists, or null when this build has none. */
 export async function readArtifact(
   path: string = ARTIFACT_PATH,
@@ -38,7 +62,7 @@ export async function readArtifact(
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  const artifact = await readArtifact()
+  const artifact = await readFirstArtifact()
   if (artifact) {
     return Response.json({
       ok: true,
