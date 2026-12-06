@@ -240,3 +240,22 @@ test('a plural or select branch is prose even when the branch itself has commas'
   assert.notDeepEqual(quantityDigits('{n, plural, one {أ, ب, 1} other {#}}'), [])
   assert.notDeepEqual(quantityDigits('{n, select, a {س, ص, 2} other {س}}'), [])
 })
+
+test('an English key with no Arabic entry at all is reported', () => {
+  const found = scanValue('k', 'Save the deck', undefined)
+  assert.equal(found[0]?.rule, 'untranslated')
+  assert.match(found[0].why, /no Arabic entry/)
+})
+
+test('collectFindings walks the union, so an en-only key is a finding', async () => {
+  const lanes = [
+    {
+      file: 'lanes/x.ts',
+      en: { 'a.save': 'Save the deck', 'b.keep': 'Keep it' },
+      ar: { 'b.keep': 'احفظه' },
+    },
+  ]
+  const current = await collectFindings(lanes)
+  assert.equal(current['lanes/x.ts:a.save'], 'no Arabic entry for this key')
+  assert.equal(current['lanes/x.ts:b.keep'], undefined)
+})

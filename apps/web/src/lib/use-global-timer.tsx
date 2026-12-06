@@ -553,6 +553,18 @@ export function useGlobalTimer(): GlobalTimerApi {
   return ctx
 }
 
+/**
+ * The timer when a provider is mounted, or null.
+ *
+ * `useGlobalTimer` throws without a provider, which is right for a control that would silently do
+ * nothing without the one shared timer. A page that only *reads* the timer is different: it has
+ * something true to say when there is no provider, namely that no session is running. Requiring the
+ * app-level provider for that turns a read into a crash, and the page renders blank.
+ */
+export function useOptionalGlobalTimer(): GlobalTimerApi | null {
+  return useContext(TimerContext)
+}
+
 async function apiGetPrefs(): Promise<{ prefs: NotificationPrefs; deliveredToday: number } | null> {
   try {
     const res = await apiGet<{ ok: boolean; prefs: unknown; deliveredToday?: number }>(

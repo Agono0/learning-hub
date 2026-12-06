@@ -154,6 +154,9 @@ export const en: Record<string, string> = {
     'The reply came back without a suggestions list, so nothing was added. Paste it again.',
   's4l.weekly.loading': 'Loading your week…',
   's4l.weekly.passed': '{n} passed',
+  's4l.weekly.pasteLabel': 'The reply you got back',
+  's4l.weekly.validateHint':
+    'Checks the reply and uses it for this week. Nothing changes if it does not fit.',
   's4l.weekly.mature': '{n} mature reviews · target {target}%',
   's4l.weekly.streak': 'best {best} · {freezes} freeze(s)',
   's4l.weekly.atRisk': ' · at risk today!',

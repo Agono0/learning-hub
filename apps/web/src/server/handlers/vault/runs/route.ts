@@ -4,5 +4,5 @@ import { withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../pages/route'
 
 export const GET = withRoute(async (req: Request) =>
-  pageAction(() => Response.json({ runs: listVaultImportRuns(pageScope(req)) })),
+  pageAction(() => Response.json({ runs: listVaultImportRuns(pageScope(req, 'content.read')) })),
 )

@@ -507,7 +507,9 @@ export const en: Record<string, string> = {
     'Showing what was already loaded. Reconnect and retry — nothing was lost.',
   's4.el.failure.recovery.server':
     'Wait a moment and try again. If it keeps failing, try again in a few minutes.',
-  's4.el.failure.recovery.not_found': 'Go back and refresh the list — the link may be outdated.',
+  's4.el.failure.recovery.not_found': 'Try again in a moment.',
+  's4.failure.remedy.motivation':
+    'Nothing on this page was changed, and nothing you typed was sent.',
   's4.el.failure.recovery.validation': 'Check the highlighted fields and try again.',
   's4.el.failure.recovery.unauthorized': 'Sign in again, then continue where you left off.',
   's4.el.failure.recovery.timeout': 'Try again — a retry is usually faster than the first attempt.',

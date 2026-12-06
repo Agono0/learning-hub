@@ -100,6 +100,7 @@ import {
   Zap,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { destinationVisible } from '@learning-hub/core/workspace/capabilities'
 
 export interface NavItem {
   href: string
@@ -112,6 +113,12 @@ export interface NavItem {
    * opens a console whose every panel refuses. See {@link navForViewer}.
    */
   ownerOnly?: boolean
+  /**
+   * The workspace capability the screen behind this entry reads, when it reads one. Set from
+   * `NAV_DESTINATION_CAPABILITIES` in core, the same table the admin console gates on, so the nav
+   * and the screen cannot disagree about who may open it.
+   */
+  capability?: string
   /**
    * Compact form of {@link label} for space-tight chrome (phone tab bar;
    * ≤8 chars, unambiguous). Only set when `label` splits into more than one
@@ -682,12 +689,12 @@ export const NAV: NavGroup[] = [
       { href: '/session-regions', label: 'Session regions', icon: MapPin },
       { href: '/vault-health', label: 'Secrets health', icon: HeartPulse },
       { href: '/private-vault', label: 'Private vault', icon: KeyRound },
-      { href: '/workspace-audit', label: 'Audit log', icon: ScrollText },
+      { href: '/workspace-audit', label: 'Audit log', icon: ScrollText, capability: 'audit.read' },
       // MXP-001 and 15.09: the members screen and the settings admin console were reachable only
       // by typing the path. Both are entries now, and AppShell expands the group that holds the
       // active route, so neither is behind a collapsed group when a person is on it.
-      { href: '/workspace-members', label: 'Members', icon: Users },
-      { href: '/workspace-roles', label: 'Roles', icon: UserCog },
+      { href: '/workspace-members', label: 'Members', icon: Users, capability: 'members.read' },
+      { href: '/workspace-roles', label: 'Roles', icon: UserCog, capability: 'settings.roles' },
       { href: '/workspace-admin', label: 'Workspace admin', icon: Building2 },
       { href: '/access', label: 'What I can reach', icon: ShieldCheck },
       { href: '/access/grants', label: 'Access grants', icon: ShieldCheck, shortLabel: 'Grants' },
@@ -773,11 +780,19 @@ export const NAV: NavGroup[] = [
  * `/settings/admin` entry leads to a screen that can only refuse, so it is left out; groups that
  * empty out are dropped rather than rendered as bare headings.
  */
-export function navForViewer(adminConsoleReachable: boolean): NavGroup[] {
-  if (adminConsoleReachable) return NAV
+export function navForViewer(
+  adminConsoleReachable: boolean,
+  held: readonly string[] | null = null,
+): NavGroup[] {
   return NAV.map((group) => ({
     ...group,
-    items: group.items.filter((item) => item.ownerOnly !== true),
+    items: group.items.filter(
+      (item) =>
+        (adminConsoleReachable || item.ownerOnly !== true) &&
+        // A gated destination is offered only to a viewer whose powers include its capability; the
+        // table lives in core and is the same one the screen's route asks.
+        (!item.capability || destinationVisible(held, item.href)),
+    ),
   })).filter((group) => group.items.length > 0)
 }
 

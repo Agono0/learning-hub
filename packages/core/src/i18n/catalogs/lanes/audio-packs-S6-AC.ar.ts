@@ -9,8 +9,6 @@ export const ar: Record<string, string> = {
   'audioPacks.listings.title': 'الحزم المنشورة',
   'audioPacks.catalogue':
     'هذه القائمة ما راجعه الناشرون: البيانات والقياسات. الحزمة نفسها تأتي من ناشرها، فثبّت واحدة من ملف وصلك منه.',
-  'audioPacks.listings.failed': 'تعذّر تحميل الحزم المنشورة.',
-  'audioPacks.listings.retry': 'حاول مجددًا',
   'audioPacks.install': 'ثبّت من ملف',
   'audioPacks.install.hint': 'اختر أرشيف الحزمة (.zip). يبقى على هذا الجهاز.',
   'audioPacks.install.done': 'ثُبّتت {name}، الإصدار {version}.',
@@ -19,6 +17,8 @@ export const ar: Record<string, string> = {
   'audioPacks.install.failed': 'تعذّرت قراءة الملف.',
   'audioPacks.listings.empty.title': 'لم تُنشر أي حزمة بعد',
   'audioPacks.listings.empty.body': 'أرسل حزمة من الأسفل. لا تُحفظ إلا إذا اجتازت كل القواعد.',
+  'audioPacks.listings.failed': 'تعذّرت قراءة الحزم المنشورة. هذه ليست قائمة فارغة: الطلب فشل.',
+  'audioPacks.listings.retry': 'أعد المحاولة',
   'audioPacks.listings.row': '{name} من {author}، الإصدار {version}، الترخيص {license}',
   'audioPacks.listings.kind.sound': 'حزمة صوت',
   'audioPacks.listings.kind.scene': 'حزمة مشهد',

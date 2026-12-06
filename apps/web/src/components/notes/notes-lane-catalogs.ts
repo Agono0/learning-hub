@@ -20,10 +20,12 @@
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_a28_notes_transfer } from '@learning-hub/core/i18n/catalogs/lanes/a28-notes-transfer'
 import { en as en_a4_link_display } from '@learning-hub/core/i18n/catalogs/lanes/a4-link-display'
+import { en as en_l1_editor_databases } from '@learning-hub/core/i18n/catalogs/lanes/l1-editor-databases'
 import { en as en_l8_platform_a11y } from '@learning-hub/core/i18n/catalogs/lanes/l8-platform-a11y'
 
 registerLaneCatalogs({
   'a28-notes-transfer': en_a28_notes_transfer,
   'a4-link-display': en_a4_link_display,
+  'l1-editor-databases': en_l1_editor_databases,
   'l8-platform-a11y': en_l8_platform_a11y,
 })

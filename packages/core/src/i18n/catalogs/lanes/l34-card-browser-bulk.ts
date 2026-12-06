@@ -84,6 +84,13 @@ export const en: Record<string, string> = {
   'cards.browser.undo': 'Undo',
   'cards.browser.pagePrev': 'Previous page',
   'cards.browser.pageNext': 'Next page',
+  'cards.browser.sort': 'Sort by',
+  'cards.browser.sort.created': 'Recently added',
+  'cards.browser.sort.due': 'Due date',
+  'cards.browser.sort.text': 'Card text',
+  'cards.browser.sort.dir': 'Sort direction',
+  'cards.browser.sort.asc': 'Ascending',
+  'cards.browser.sort.desc': 'Descending',
   'cards.browser.undone': '{n, plural, one {Put # card back.} other {Put # cards back.}}',
   'cards.browser.undo.refused.reviewed-since':
     'A card here was reviewed after the change, so its new schedule would be lost. Undo refused.',

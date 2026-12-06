@@ -110,3 +110,19 @@ export function parseTabs(raw: string | null): TabsState {
     return EMPTY_TABS
   }
 }
+
+/**
+ * Take the tab list another window wrote, without moving this window's page. The list and the split
+ * come from the other window (so the last writer still wins on those), but the page open here stays
+ * open and active: if the other list dropped it, it is appended back, evicting the oldest tab that is
+ * neither it nor the split when the cap is hit. A malformed value changes nothing.
+ */
+export function adoptRemoteTabs(local: TabsState, raw: string | null): TabsState {
+  if (raw === null) return local
+  const remote = parseTabs(raw)
+  if (remote.tabs.length === 0 && local.tabs.length > 0) return local
+  const active = local.activeId
+  const next = active && !remote.tabs.includes(active) ? openTab(remote, active) : remote
+  const splitId = next.splitId && next.splitId !== active ? next.splitId : null
+  return { tabs: next.tabs, activeId: active ?? next.activeId, splitId }
+}
