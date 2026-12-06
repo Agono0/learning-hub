@@ -463,6 +463,13 @@ export default function DecksPage() {
               >
                 {t('cards.browser.title')}
               </Link>
+              {/* The print sheet (/print) prints the selected deck or cards; it was not reachable from here. */}
+              <Link
+                className="btn-ghost border border-neutral-700 px-3 py-2 text-sm rounded-lg"
+                href="/print"
+              >
+                {t('l11b.print.menu')}
+              </Link>
               <Button
                 variant="primary"
                 onClick={() => setEditing('new')}
