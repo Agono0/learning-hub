@@ -510,8 +510,6 @@ export const en: Record<string, string> = {
   'diagnostics.duplicates.unchecked.body':
     'What this screen could not check, and why. Nothing here is a pass.',
   'diagnostics.duplicates.unchecked.index': 'a unique index with no check behind it: {index}',
-  'diagnostics.duplicates.unchecked.reason.acceptedAnswer':
-    'no table holds a per-question answer: an item keeps its answer inside its exercise document',
   'diagnostics.duplicates.reachedLimit':
     'A read hit its row cap, so a count on this screen is a floor, not a total.',
   'diagnostics.duplicates.why':
