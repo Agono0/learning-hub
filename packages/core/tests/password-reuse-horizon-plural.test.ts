@@ -11,6 +11,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '../src/i18n'
+import { checkPassword } from '../src/workspace/password-policy'
 import { en } from '../src/i18n/catalogs/lanes/s39-settings-states'
 import { ar } from '../src/i18n/catalogs/lanes/s39-settings-states.ar'
 
@@ -42,5 +43,64 @@ describe('the password-reuse refusal', () => {
     expect(enT('s39.pw.fail.reuse-horizon', { n: 1 })).toBe(
       'Choose a password you have not used before.',
     )
+  })
+})
+
+describe('the check that produces the refusal', () => {
+  it('hands the screen a key and its params instead of an English sentence', () => {
+    const policy = { minLength: 12, breachCheck: true, reuseHorizon: 5 }
+    const reused = checkPassword({
+      candidate: 'a-long-previous-password',
+      policy,
+      previousPasswords: ['a-long-previous-password'],
+      knownBreached: false,
+    })
+    expect(reused.ok).toBe(false)
+    if (reused.ok) throw new Error('expected a refusal')
+    expect(reused.failures[0]).toMatchObject({
+      rule: 'reuse-horizon',
+      key: 's39.pw.fail.reuse-horizon',
+      params: { n: 5 },
+    })
+    // The English fallback names the unit too, so a caller with no catalog is not left with "5.".
+    expect(reused.failures[0]!.message).toContain('last 5 passwords')
+  })
+
+  it('does the same for the two neighbouring rules, which had the same defect', () => {
+    const short = checkPassword({
+      candidate: 'short',
+      policy: { minLength: 12, breachCheck: true, reuseHorizon: 0 },
+      previousPasswords: [],
+      knownBreached: false,
+    })
+    if (short.ok) throw new Error('expected a refusal')
+    expect(short.failures[0]).toMatchObject({
+      rule: 'min-length',
+      key: 's39.pw.fail.min-length',
+      params: { n: 12 },
+    })
+
+    const breached = checkPassword({
+      candidate: 'a-long-but-breached-password',
+      policy: { minLength: 12, breachCheck: true, reuseHorizon: 0 },
+      previousPasswords: [],
+      knownBreached: true,
+    })
+    if (breached.ok) throw new Error('expected a refusal')
+    expect(breached.failures[0]).toMatchObject({
+      rule: 'breach-check',
+      key: 's39.pw.fail.breach-check',
+    })
+  })
+
+  it('every key the check hands out exists in both catalogs', () => {
+    for (const key of [
+      's39.pw.fail.min-length',
+      's39.pw.fail.breach-check',
+      's39.pw.fail.reuse-horizon',
+    ]) {
+      expect(en[key], key).toBeTruthy()
+      expect(ar[key], key).toBeTruthy()
+    }
   })
 })
