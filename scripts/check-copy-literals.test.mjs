@@ -176,3 +176,27 @@ test('a finding is keyed on the catalog pair, not on the rendered text', () => {
     [],
   )
 })
+
+// The 50 entries `--migrate-keys` could not map (#3751) were rendered forms of templates, not
+// catalog values: the gate never matched them, so they were slack. Each is resolved by hand in
+// copy-literal-rendered-forms.json. This keeps the resolution true: the catalog key must still
+// exist and the test file must still type the rendered text (or fragment of it).
+test('every hand-resolved rendered form still names a live catalog key and a live test line', async () => {
+  const { readFileSync, existsSync } = await import('node:fs')
+  const { catalogEntries, REPO } = await import('./check-copy-literals.mjs')
+  const ledger = JSON.parse(
+    readFileSync(join(REPO, 'scripts/copy-literal-rendered-forms.json'), 'utf8'),
+  )
+  const pairs = new Set([...catalogEntries().values()].map((h) => `${h.file}:${h.key}`))
+  const bad = []
+  for (const [site, pair] of Object.entries(ledger)) {
+    const bar = site.indexOf('|')
+    const file = site.slice(0, bar)
+    const text = site.slice(bar + 1)
+    if (!pairs.has(pair)) bad.push(`${site}: catalog key ${pair} is gone`)
+    else if (!existsSync(join(REPO, file))) bad.push(`${site}: test file is gone`)
+    else if (!readFileSync(join(REPO, file), 'utf8').includes(text))
+      bad.push(`${site}: no longer typed`)
+  }
+  assert.deepEqual(bad, [])
+})
