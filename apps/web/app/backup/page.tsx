@@ -59,7 +59,6 @@ import {
   type BackupInspection,
   type InspectionState,
 } from '@/lib/backup-inspection-state'
-import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 import '../shell-lane-catalogs'
@@ -606,7 +605,6 @@ export default function BackupPage() {
 
   // GSAP count-up (per-page motion mandate): the export-deck counter. Rewrites
   // textContent in a client effect — SSR/tests keep the static number.
-  const deckCountRef = useGsapCountUp(decks.data?.decks.length ?? 0)
 
   return (
     <MotionSurface id="backup.page" as="div" className="space-y-5">
@@ -1153,7 +1151,6 @@ export default function BackupPage() {
           action={
             decks.isError || decks.isLoading ? undefined : (
               <span className="text-xs text-tertiary">
-                <span ref={deckCountRef}>{decks.data?.decks.length ?? 0}</span>{' '}
                 {t('s4.el.backup.export.count', { count: decks.data?.decks.length ?? 0 })}
               </span>
             )
