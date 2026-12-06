@@ -4,9 +4,9 @@
     "routes": 1084,
     "methods": 1733,
     "refuse": 402,
-    "scopes": 395,
+    "scopes": 396,
     "seat": 101,
-    "capability": 708,
+    "capability": 707,
     "none": 127
   },
   "routes": {
@@ -1114,7 +1114,7 @@
     },
     "/api/curriculum/submissions": {
       "GET": "capability:content.read",
-      "POST": "capability:study.state"
+      "POST": "scopes:requireSessionOnly"
     },
     "/api/curriculum/teaching": {
       "GET": "capability:content.read",
