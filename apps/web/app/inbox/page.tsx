@@ -279,7 +279,7 @@ function CaptureRow({
           <TextField
             type="date"
             label={t('s6m.inbox.bringBackOn')}
-            hint={t('s6m.inbox.bringBackHint')}
+            hint={t('s6m.inbox.bringBackHint', { days: 30 })}
             min={localDate(1)}
             max={localDate(30)}
             value={date}

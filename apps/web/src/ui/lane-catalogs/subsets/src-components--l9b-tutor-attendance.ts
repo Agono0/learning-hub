@@ -18,7 +18,7 @@ registerLaneCatalogs({
     "l9.attend.loading": "Loading your sessions",
     "l9.attend.title": "Join and cancel",
     "l9.cap.current": "Limit: {cap} a week. Slots left this week: {left}.",
-    "l9.cap.err.bad": "Use a whole number from 1 to 50, or leave it empty.",
+    "l9.cap.err.bad": "Use a whole number from {min} to {max}, or leave it empty.",
     "l9.cap.err.generic": "The limit did not save. Try again in a moment.",
     "l9.cap.intro": "Set how many sessions you accept in a week. Requests over the limit wait for next week. Leave it empty for no limit.",
     "l9.cap.label": "Sessions per week",

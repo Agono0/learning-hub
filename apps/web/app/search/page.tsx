@@ -249,7 +249,7 @@ function SearchPageInner() {
           final state server-side and animates client-side only when motionOK()
           allows (reduced-motion / e-ink never see it). */}
       <MotionSurface id="search.page">
-        <PageHeader title={t('search.page.title')} subtitle={t('search.page.subtitle')} />
+        <PageHeader title={t('search.page.title')} subtitle={t('search.page.subtitle', { n: 17 })} />
       </MotionSurface>
 
       <JournalSearchNotice locale={locale} />
@@ -389,6 +389,11 @@ function SearchPageInner() {
               {nlLoading ? t('search.ask.planning') : t('search.ask.submit')}
             </button>
           </div>
+          {/* The question leaves the device to be turned into keywords. A reader has to be told
+              before they type, not after a result arrives. */}
+          <p className="mt-1.5 text-xs text-tertiary" data-testid="nl-disclosure">
+            {t('search.nl.disclosure')}
+          </p>
 
           {nlLimit !== null && (
             <div className="mt-2">

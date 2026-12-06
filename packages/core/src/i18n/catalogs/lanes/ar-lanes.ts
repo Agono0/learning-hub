@@ -98,6 +98,7 @@ import { ar as ar_cap_i18n_core } from './cap-i18n-core.ar'
 import { ar as ar_cap_provenance } from './cap-provenance.ar'
 import { ar as ar_cap_settings } from './cap-settings.ar'
 import { ar as ar_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U.ar'
+import { ar as ar_context_variability_page } from './context-variability-page.ar'
 import { ar as ar_courses_index } from './courses-index.ar'
 import { ar as ar_courses_learner } from './courses-learner.ar'
 import { ar as ar_curriculum_mock } from './curriculum-mock.ar'
@@ -159,6 +160,7 @@ import { ar as ar_l15_security_settings } from './l15-security-settings.ar'
 import { ar as ar_l15b_admin_console } from './l15b-admin-console.ar'
 import { ar as ar_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin.ar'
 import { ar as ar_l18_ocr_text_layer } from './l18-ocr-text-layer.ar'
+import { ar as ar_l18_review_mode } from './l18-review-mode.ar'
 import { ar as ar_l18_terms_glossary } from './l18-terms-glossary.ar'
 import { ar as ar_l18_terms_glossary_S6_I } from './l18-terms-glossary-S6-I.ar'
 import { ar as ar_l19_vault_shred } from './l19-vault-shred.ar'
@@ -166,6 +168,7 @@ import { ar as ar_l1c_editor_ui } from './l1c-editor-ui.ar'
 import { ar as ar_l2_pages_collab } from './l2-pages-collab.ar'
 import { ar as ar_l2_pages_graph } from './l2-pages-graph.ar'
 import { ar as ar_l20_billing } from './l20-billing.ar'
+import { ar as ar_l23_original_ideas } from './l23-original-ideas.ar'
 import { ar as ar_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I.ar'
 import { ar as ar_l26_timezone } from './l26-timezone.ar'
 import { ar as ar_l3_design_marketplace } from './l3-design-marketplace.ar'
@@ -189,6 +192,7 @@ import { ar as ar_l4d_p10_collab } from './l4d-p10-collab.ar'
 import { ar as ar_l5_access_overview } from './l5-access-overview.ar'
 import { ar as ar_l5_owner_auth } from './l5-owner-auth.ar'
 import { ar as ar_l5_security_vault } from './l5-security-vault.ar'
+import { ar as ar_l51_course_new } from './l51-course-new.ar'
 import { ar as ar_l5c_permissions_audit } from './l5c-permissions-audit.ar'
 import { ar as ar_l5d_invites } from './l5d-invites.ar'
 import { ar as ar_l5e_principals } from './l5e-principals.ar'
@@ -235,6 +239,7 @@ import { ar as ar_l9b_tutor_attendance } from './l9b-tutor-attendance.ar'
 import { ar as ar_l9c_tutor_counter } from './l9c-tutor-counter.ar'
 import { ar as ar_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle.ar'
 import { ar as ar_lms_discussion } from './lms-discussion.ar'
+import { ar as ar_lms_feedback } from './lms-feedback.ar'
 import { ar as ar_m1_state_messages } from './m1-state-messages.ar'
 import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_online_hub } from './online-hub.ar'
@@ -406,6 +411,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_cap_provenance,
   ar_cap_settings,
   ar_cognitive_prefs_S6_U,
+  ar_context_variability_page,
   ar_courses_index,
   ar_courses_learner,
   ar_curriculum_mock,
@@ -467,6 +473,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l15b_admin_console,
   ar_l15c_c8_workspace_admin,
   ar_l18_ocr_text_layer,
+  ar_l18_review_mode,
   ar_l18_terms_glossary,
   ar_l18_terms_glossary_S6_I,
   ar_l19_vault_shred,
@@ -474,6 +481,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l2_pages_collab,
   ar_l2_pages_graph,
   ar_l20_billing,
+  ar_l23_original_ideas,
   ar_l24_exam_profiles_S6_I,
   ar_l26_timezone,
   ar_l3_design_marketplace,
@@ -497,6 +505,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l5_access_overview,
   ar_l5_owner_auth,
   ar_l5_security_vault,
+  ar_l51_course_new,
   ar_l5c_permissions_audit,
   ar_l5d_invites,
   ar_l5e_principals,
@@ -543,6 +552,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l9c_tutor_counter,
   ar_l9d_tutor_lifecycle,
   ar_lms_discussion,
+  ar_lms_feedback,
   ar_m1_state_messages,
   ar_onboarding_tips_S6_G,
   ar_online_hub,
