@@ -115,7 +115,7 @@ export function EvaluationSheet({ day, onSaved }: EvaluationSheetProps) {
         <legend className="flex items-center gap-1.5 text-xs text-secondary">
           <Battery className="h-3.5 w-3.5" aria-hidden /> Energy
         </legend>
-        <div className="flex flex-wrap gap-1.5" role="radiogroup" lang="en" aria-label="Energy today">
+        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t('taskspanels.evaluation.energy')}>
           {ENERGY_SCALE.map((s) => (
             <Button
               key={s.value}

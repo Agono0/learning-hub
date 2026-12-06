@@ -32,6 +32,8 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
   ArrowRight,
   CheckCircle2,
   Copy,
@@ -88,6 +90,7 @@ interface AnswerFeedback {
 }
 
 export function InterleavingStudio({
+  const { t } = useAppTranslator()
   initialCategories = CALIBRATED_INVARIANCE_CATEGORIES,
   onExportCards,
   deckId,
@@ -359,7 +362,7 @@ export function InterleavingStudio({
                 <div
                   className="grid grid-cols-1 gap-2 sm:grid-cols-2"
                   role="group"
-                  lang="en" aria-label="Choose the structural category"
+                  aria-label={t('s4m.interleaving.category')}
                 >
                   {categories.map((cat) => {
                     const isChosen = feedback?.chosenCategoryId === cat.id
@@ -578,7 +581,7 @@ export function InterleavingStudio({
                   <select
                     value={effectiveDeckId}
                     onChange={(e) => setSelectedDeckId(Number(e.target.value))}
-                    lang="en" aria-label="Target deck for saved cards"
+                    aria-label={t('s4m.interleaving.targetDeck')}
                     className="panel-inset px-2 py-1.5 text-xs font-medium text-strong"
                   >
                     {decks.map((d) => (

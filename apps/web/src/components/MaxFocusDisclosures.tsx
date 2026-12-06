@@ -21,6 +21,8 @@ import { useEffect, useState } from 'react'
 import { Accessibility, ShieldCheck, ShieldQuestion } from 'lucide-react'
 import { Button, Callout } from '@/ui'
 import {
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
   accessibilityWatcherSupported,
   openAccessibilitySettings,
 } from '@/platform/accessibility-watcher'
@@ -34,6 +36,7 @@ export interface MaxFocusDisclosuresProps {
 
 /** The accessibility disclosure content, as the single source of truth. */
 export function AccessibilityDisclosureContent(): React.ReactElement {
+  const { t } = useAppTranslator()
   return (
     <div className="space-y-2 text-sm text-secondary">
       <p>
@@ -97,7 +100,7 @@ export function MaxFocusDisclosures({
   if (!supported) return null
 
   return (
-    <div className="space-y-3" role="group" lang="en" aria-label="Max Focus permission disclosures">
+    <div className="space-y-3" role="group" aria-label={t('s4m.maxfocus.disclosures')}>
       <Callout tone="accent" title="Before you continue — accessibility permission">
         <AccessibilityDisclosureContent />
       </Callout>
