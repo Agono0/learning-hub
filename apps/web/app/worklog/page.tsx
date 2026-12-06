@@ -22,6 +22,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, Download, History, Trash2 } from 'lucide-react'
 import { apiDownload, apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, PageHeader, Tabs } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppFormatters } from '@/lib/format'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
@@ -171,7 +172,18 @@ export default function WorklogPage() {
         </Button>
       </div>
 
-      {rollup.isLoading || sessions.isLoading ? (
+      {rollup.isError || sessions.isError ? (
+        // A read that failed is not a quiet day. The empty state below says "No tracked time yet",
+        // which is a statement about the person's work rather than about the request (#2995).
+        <LoadFailure
+          error={rollup.error ?? sessions.error}
+          what="your tracked time"
+          onRetry={() => {
+            void rollup.refetch()
+            void sessions.refetch()
+          }}
+        />
+      ) : rollup.isLoading || sessions.isLoading ? (
         <p className="text-sm text-tertiary">Loading your tracked time…</p>
       ) : !hasActivity ? (
         <EmptyState

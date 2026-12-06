@@ -29,6 +29,7 @@ import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { useStoredSetting } from '@/lib/settings-store'
 import { pageLink } from '@/lib/page-navigation'
 import { Panel } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './knowledge-lane-catalogs'
 
@@ -173,6 +174,16 @@ export function AlternateRoutesPanel({
           </select>
         </label>
       </div>
+
+      {pagesQ.isError ? (
+        // The routes come from the graph the page handed in, so the panel can still answer; what it
+        // cannot do is name the notes. Say that, instead of drawing bare ids as titles (#4021).
+        <LoadFailure
+          error={pagesQ.error}
+          what={t('note-graph.alt.title')}
+          onRetry={() => void pagesQ.refetch()}
+        />
+      ) : null}
 
       <p className="text-sm" data-testid="alt-reason">
         {t(

@@ -169,10 +169,25 @@ export function filterKey(filter: BrowserFilter): string {
   return parts.join('&')
 }
 
-/** The filter as a one-line sentence the screen shows above the list, so the total has a meaning. */
-export function describeFilter(filter: BrowserFilter): string {
+/**
+ * A deck name inside a comma-separated sentence. "deck Spanish verbs, state 2" would read as two
+ * clauses, so a name that carries a space or a comma is quoted; a single word is left bare.
+ */
+function nameInSentence(name: string): string {
+  return /[\s,]/.test(name) ? `"${name}"` : name
+}
+
+/**
+ * The filter as a one-line sentence the screen shows above the list, so the total has a meaning.
+ *
+ * The deck arrives as an id and prints as its name when the caller has one: the sentence sits above
+ * a filter field reading "Biology", and "deck 1" next to it reads like a leaked internal value.
+ * With no name (a deck the caller could not read) the id is still printed rather than nothing.
+ */
+export function describeFilter(filter: BrowserFilter, deckName?: string | null): string {
   const parts: string[] = []
-  if (filter.deckId !== null) parts.push(`deck ${filter.deckId}`)
+  if (filter.deckId !== null)
+    parts.push(`deck ${deckName ? nameInSentence(deckName) : filter.deckId}`)
   if (filter.tags.length) parts.push(`tagged ${filter.tags.join(' + ')}`)
   if (filter.state !== null) parts.push(`state ${filter.state}`)
   if (filter.suspended !== null) parts.push(filter.suspended ? 'suspended' : 'not suspended')

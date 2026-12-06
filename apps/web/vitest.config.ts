@@ -34,6 +34,11 @@ export default defineConfig({
           globals: true,
           environment: 'happy-dom',
           testTimeout: 120000,
+          // The DOM job runs `vitest.dom.config.ts`, which installs the Web Audio mock. Without it
+          // here, `--project dom` reported a file red that `bun run test:dom` passes: an audio graph
+          // whose nodes do not exist throws a rejection nothing handles. Two configs for one suite
+          // have to agree about setup as well as about aliases.
+          setupFiles: ['./tests/setup/webaudio.ts', './tests/setup/i18n-catalogs.ts'],
         },
       },
     ],

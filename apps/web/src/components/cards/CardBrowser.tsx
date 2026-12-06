@@ -356,7 +356,11 @@ export function CardBrowser() {
           <button className="btn" onClick={() => choose({ action: 'suspend' })}>
             {t('cards.browser.action.suspend')}
           </button>
-          <button className="btn" onClick={() => choose({ action: 'delete' })}>
+          {/* Suspend is reversible and Delete is not (bulk/route.ts:12, rule 7: the review history
+              leaves with the cards), so they cannot be two identical filled pills a thumb apart.
+              DESIGN.md §6 "danger" is unfilled on purpose: shape and the danger token carry the
+              signal, and the one filled button on the screen stays the reversible one. */}
+          <button className="btn btn-danger" onClick={() => choose({ action: 'delete' })}>
             {t('cards.browser.action.delete')}
           </button>
           <button
@@ -366,17 +370,11 @@ export function CardBrowser() {
             onClick={() => setMoreOpen((open) => !open)}
           >
             {t('cards.browser.moreActions')}
-            <ChevronDown
-              className={`size-4 ${moreOpen ? 'rotate-180' : ''}`}
-              aria-hidden
-            />
+            <ChevronDown className={`size-4 ${moreOpen ? 'rotate-180' : ''}`} aria-hidden />
           </button>
         </div>
         {moreOpen && (
-          <fieldset
-            id={moreId}
-            className="m-0 flex flex-wrap items-center gap-2 border-0 p-0"
-          >
+          <fieldset id={moreId} className="m-0 flex flex-wrap items-center gap-2 border-0 p-0">
             <button className="btn" onClick={() => choose({ action: 'unsuspend' })}>
               {t('cards.browser.action.unsuspend')}
             </button>
@@ -809,6 +807,10 @@ export function CardBrowser() {
                     // right half of every row is empty space, so most of the row looked tappable and
                     // did nothing. A click on the box itself still goes through its own onChange; a
                     // click on anything interactive inside the row is left alone.
+                    // A pointer shortcut, not the only way in: the checkbox in the row carries the
+                    // keyboard path and the same toggle, so the row adds a bigger tap target without
+                    // adding a control a keyboard cannot reach.
+                    data-a11y-pointer-shortcut="the checkbox in the row is the control"
                     onClick={(event) => {
                       if ((event.target as HTMLElement).closest('input, button, a, label')) return
                       toggle(String(row.id), event.shiftKey)
@@ -816,9 +818,16 @@ export function CardBrowser() {
                     className={`cursor-pointer border-t border-neutral-200/60 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:items-start max-sm:gap-x-3 max-sm:gap-y-1 max-sm:py-3 dark:border-neutral-800 ${checked ? 'bg-indigo-600/5' : ''}`}
                   >
                     <td role="cell" className="max-sm:pt-1">
+                      {/* The box is a native control, and a native control paints in the scheme the
+                          browser is told about. Nothing in this app sets `color-scheme: dark` on the
+                          dark theme, so at 390 in dark every unticked box came out a solid white
+                          square - the same weight as a ticked one, which is the one thing a
+                          selection screen cannot afford. Scoped to this control rather than the
+                          theme: it fixes the box without repainting every scrollbar and picker in
+                          the app. */}
                       <input
                         type="checkbox"
-                        className="size-4"
+                        className="size-4 accent-indigo-600 dark:[color-scheme:dark]"
                         checked={checked}
                         aria-label={t('cards.browser.selectRow')}
                         onChange={(event) =>

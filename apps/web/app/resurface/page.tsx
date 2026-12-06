@@ -69,6 +69,9 @@ import { MotionSurface } from '@/motion'
 import { SyncStatusLine } from '@/components/study-sync/SyncStatusLine'
 import { useSurfaceSync } from '@/lib/use-surface-sync'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useDirectionParam } from '@/lib/direction-preview'
+import { ResurfaceDirections } from '@/components/reading/ResurfaceDirections'
 import './resurface-lane-catalogs'
 
 /** The key this screen kept its state under before it was saved to the server. */
@@ -118,6 +121,7 @@ const WRAP_LABEL = 'max-w-full whitespace-normal! text-start'
 
 export default function ResurfacePage() {
   const { t } = useAppTranslator()
+  const locale = useStoredSetting<string>('language.locale')
   const { state, status, hydrated, update, retry } = useSurfaceSync<Saved>(SYNC)
   const [draft, setDraft] = useState('')
   const [offer, setOffer] = useState<UndoOffer | null>(null)
@@ -191,6 +195,18 @@ export default function ResurfacePage() {
     setMessage(t(announced(result)))
   }
 
+  /** One excerpt added by hand, with the same initial strength the engine gives a new row. */
+  const addExcerpt = (text: string) => {
+    const id = newRowId(new Set(rows.map((row) => row.id)))
+    update({
+      rows: [
+        ...rows,
+        { id, sourceId: 0, text, strength: initialStrength(), triaged: 0, lastReviewedAt: null },
+      ],
+      queue: null,
+    })
+  }
+
   const undo = () => {
     if (!offer) return
     const restored = undoDiscard(offer, Date.now())
@@ -254,6 +270,31 @@ export default function ResurfacePage() {
     'rounded-lg border border-neutral-300 bg-transparent px-2 py-1 text-sm dark:border-(--hub-border)'
   const why = current ? explain(currentRow ?? {}, new Date()) : null
 
+  // `?direction=a|b|c` renders a redesign direction in place of the shipped body.
+  const direction = useDirectionParam()
+  if (direction) {
+    const decidedToday = Math.max(
+      0,
+      (state.queue?.items.length ?? queue.items.length) - queue.items.length,
+    )
+    return (
+      <ResurfaceDirections
+        variant={direction}
+        lang={locale === 'ar' ? 'ar' : 'en'}
+        items={queue.items.map((item) => ({
+          id: item.id,
+          text: item.text,
+          lastReviewedAt: rows.find((row) => row.id === item.id)?.lastReviewedAt ?? null,
+        }))}
+        decided={decidedToday}
+        onDecide={decide}
+        onAdd={addExcerpt}
+        libraryCount={rows.length}
+        suggestions={suggestionList.map((item) => item.text)}
+      />
+    )
+  }
+
   return (
     <MotionSurface
       id="resurface.queue"
@@ -285,14 +326,7 @@ export default function ResurfacePage() {
                 onClick={() => {
                   const text = draft.trim()
                   if (!text) return
-                  const id = newRowId(new Set(rows.map((row) => row.id)))
-                  update({
-                    rows: [
-                      ...rows,
-                      { id, sourceId: 0, text, strength: 0.3, triaged: 0, lastReviewedAt: null },
-                    ],
-                    queue: null,
-                  })
+                  addExcerpt(text)
                   setDraft('')
                 }}
               >

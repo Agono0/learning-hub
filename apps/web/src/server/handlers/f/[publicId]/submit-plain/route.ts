@@ -26,8 +26,8 @@ import {
   plainResultHtml,
 } from '@learning-hub/core/forms'
 import { readBoundedBodyText, withRoute } from '@/lib/api'
-import { publicIdParam } from '../../../forms/guard'
-import { POST as submitJson } from '../submit/route'
+import { publicIdParam, rateSecret } from '../../../forms/guard'
+import { POST as submitJson, signPartialProof } from '../submit/route'
 import { withEmbedClient } from '../embed/route'
 import { formHasFileUpload } from '../plain/questions'
 
@@ -129,6 +129,11 @@ export const POST = withRoute(async (req: Request) => {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
+      // EMB-004 rule 2: the marker is this route's decision, and the signature is how the
+      // JSON route can tell that from a stranger setting the same field in a body.
+      ...(questionId === null
+        ? {}
+        : { 'x-lh-partial-proof': signPartialProof(rateSecret, form.id, questionId, Date.now()) }),
       // The same client facts the scripted post carries, so the rate limit
       // counts this submission like any other.
       ...(req.headers.get('user-agent')
