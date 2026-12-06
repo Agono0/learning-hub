@@ -101,6 +101,11 @@ This replaces the single-writer rule that used to stand here ("lanes read this f
 | 711 | link storage lane `feat/link-aliases-711` | `page-aliases`, KNW-282: the normalized form of every alias on `workspace_page_aliases`, allocated 05 Dec |
 | 712 | link storage lane `feat/link-aliases-711` | `link-card-targets`, KNW-320: the (kind, id) index a card's reference list reads, lands after 711, allocated 05 Dec |
 | 713 | `feat/skill-graph-editor` | `skill-subject-graph`, KNW-351 skill graph editor (three new tables), allocated 05 Dec in the 710-716 block |
+| 717 | main (#4342) | `form-key-unique`, atomic form and course-copy writes with unique form keys, landed `6f775053b58`, row backfilled 06 Dec |
+| 718 | main (#3933) | `party-raids-workspace`, party raids scoped to a workspace, landed `75d2b0d4a1f`, row backfilled 06 Dec |
+| 725 | main (#3959) | `invite-accepted-identity`, who accepted a workspace invite is written by the server, landed `9ca036d5a7d`, row backfilled 06 Dec |
+| 727 | main (#3217) | `xp-dedupe`, lesson XP awarded once per completion cycle, landed `c35f684a458`, row backfilled 06 Dec |
+| 728 | main (#4025) | `source-trash-workspace`, landed `da0fc0c14f9`, row backfilled 06 Dec |
 | 741 | #3728 `feat/spec-20-courses-lms-feedback-offline-insight` | `exam-attempt-learner`, one nullable `learner_id` on `course_exam_attempts`, allocated 06 Dec in the 741-744 block |
 | 742 | #3728 `feat/spec-20-courses-lms-feedback-offline-insight` | `exam-attempt-passed-nullable`, `course_exam_attempts.passed` becomes nullable, allocated 06 Dec |
 | 743 | #3728 `feat/spec-20-courses-lms-feedback-offline-insight` | `exam-attempt-deleted-at`, one nullable `deleted_at` on `course_exam_attempts`, allocated 06 Dec |

@@ -32,6 +32,7 @@ import {
   type ReportState,
 } from '@learning-hub/core/courses/item-report'
 import { getDb, type LearningHubDB } from '../client'
+import { assertScopeHeld, scopeHeld } from './scope-guard'
 import {
   courseChangelogEntries,
   courseFeedbackIssues,
@@ -285,22 +286,24 @@ function writeNote(workspaceId: string, courseId: string, note: Note, db: Learni
     shareName: note.shareName ?? false,
     readAt: note.readAt ?? null,
   }
+  // The key pins the workspace, but the set still carries the course: a note id from another
+  // course would be re-pointed at this one.
+  assertScopeHeld(db, {
+    table: courseFeedbackNotes,
+    tableName: 'course_feedback_notes',
+    key: and(
+      eq(courseFeedbackNotes.workspaceId, values.workspaceId),
+      eq(courseFeedbackNotes.id, values.id),
+    ),
+    column: courseFeedbackNotes.courseId,
+    expected: values.courseId,
+  })
   db.insert(courseFeedbackNotes)
     .values(values)
     .onConflictDoUpdate({
       target: [courseFeedbackNotes.workspaceId, courseFeedbackNotes.id],
-      // A repeated client id is the same note, so an edit may change its words, its kind, its state
-      // and its read time. The columns that say whose note it is stay out of the update: a retry that
-      // arrives with another course, unit or learner cannot move the note into another course's inbox
-      // or hand it to someone else. The row it lands on keeps the course it was first stored under.
-      set: {
-        kind: values.kind,
-        body: values.body,
-        state: values.state,
-        at: values.at,
-        shareName: values.shareName,
-        readAt: values.readAt,
-      },
+      set: values,
+      setWhere: scopeHeld(courseFeedbackNotes.courseId, values.courseId),
     })
     .run()
 }
@@ -479,20 +482,22 @@ function writeIssue(
     reason: issue.reason ?? null,
     at,
   }
+  assertScopeHeld(db, {
+    table: courseFeedbackIssues,
+    tableName: 'course_feedback_issues',
+    key: and(
+      eq(courseFeedbackIssues.workspaceId, values.workspaceId),
+      eq(courseFeedbackIssues.id, values.id),
+    ),
+    column: courseFeedbackIssues.courseId,
+    expected: values.courseId,
+  })
   db.insert(courseFeedbackIssues)
     .values(values)
     .onConflictDoUpdate({
       target: [courseFeedbackIssues.workspaceId, courseFeedbackIssues.id],
-      // Same rule as a note: an issue keeps the course and unit it was opened on, and only its
-      // contents move, so a replayed write can never file it under another course.
-      set: {
-        kind: values.kind,
-        edition: values.edition,
-        noteIds: values.noteIds,
-        state: values.state,
-        reason: values.reason,
-        at: values.at,
-      },
+      set: values,
+      setWhere: scopeHeld(courseFeedbackIssues.courseId, values.courseId),
     })
     .run()
   return issue
