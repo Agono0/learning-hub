@@ -171,7 +171,7 @@ export function AnnouncementList({
             )}
             {onWithdraw ? (
               <p className="text-xs text-faint">
-                {t.t('l9.ann.recipientsAtPost', { count: fmt(locale ?? t.locale, a.recipients) })}
+                {t.t('l9.ann.recipientsAtPost', { count: a.recipients })}
               </p>
             ) : null}
             {counts ? <DeliveryLine counts={counts} t={t} locale={locale} /> : null}

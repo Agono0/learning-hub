@@ -432,6 +432,20 @@ const SWEPT = [
   'database.importNew.warnings',
   'habits.insights.repair',
   'habits.practice.removed',
+  // batch 9 of the count transform: the keys that reached main with no baseline entry, across the
+  // reading inbox, the course announcement, the practice studios, the task panels and the template
+  // change log.
+  'l18.inbox.counts',
+  'l18.inbox.note.inserted',
+  'l9.ann.recipientsAtPost',
+  'iiStudio.projection.referenceMedian',
+  'iiStudio.projection.streak',
+  's4l.tasks-detail.projectDeleteBody',
+  's4l.tasks-detail.tagDeleteBody',
+  's4n.workload.bar.over',
+  's4n.workload.bar.under',
+  'vaultitems.history.limit',
+  'template.changelog.generated',
 ]
 
 const arabic = (key: string): string => {
@@ -817,6 +831,40 @@ describe('swept Arabic count messages', () => {
       expect(say('habits.insights.repair', 11)).toBe('إصلاح 11 يومًا فائتًا')
       expect(say('habits.practice.removed', 1)).toBe(
         'أُزيلت مراسي الصلاة من عادة واحدة. العادات وسجلها باقية.',
+      )
+    })
+  })
+
+  describe('batch 9: the keys that reached main unbaselined', () => {
+    it('agrees the noun in a count of quotes, learners, days and cards', () => {
+      expect(say('l18.inbox.note.inserted', 2)).toBe('أُدرج اقتباسان.')
+      expect(say('l18.inbox.note.inserted', 11)).toBe('أُدرج 11 اقتباسًا.')
+      expect(say('l9.ann.recipientsAtPost', 2)).toBe(
+        'وصل إلى متعلمين عند النشر. العدد مأخوذ قبل أي سحب.',
+      )
+      expect(say('iiStudio.projection.streak', 2, { days: 2 })).toBe('السلسلة الحالية: يومان')
+      expect(say('iiStudio.projection.referenceMedian', 100, { days: 100 })).toBe(
+        'الوسيط المرجعي: 100 يوم (لالي 2009)',
+      )
+      expect(say('s4n.workload.bar.over', 2, { day: 'الأحد', weekday: 'أحد' })).toBe(
+        'الأحد (أحد): بطاقتان، فوق الهدف اليومي',
+      )
+      expect(say('s4n.workload.bar.under', 11, { day: 'الأحد', weekday: 'أحد' })).toBe(
+        'الأحد (أحد): 11 بطاقةً، دون الهدف اليومي',
+      )
+      expect(say('vaultitems.history.limit', 2)).toBe('الاحتفاظ بآخر نسختين')
+    })
+
+    it('agrees a fraction of a total and a three-part change log', () => {
+      expect(say('l18.inbox.counts', 11, { unread: 4, total: 11 })).toBe(
+        '4 في الانتظار من 11 محفوظةً',
+      )
+      expect(say('l18.inbox.counts', 2, { unread: 4, total: 2 })).toBe('4 في الانتظار من محفوظتين')
+      expect(say('template.changelog.generated', 3, { pages: 2, widgets: 3, strings: 11 })).toBe(
+        '3 تغييرات: صفحتان، 3 عناصر، 11 نصًا',
+      )
+      expect(say('s4l.tasks-detail.tagDeleteBody', 2)).toBe(
+        'سيُزال الوسم من مهامه البالغ عددها مهمتان. لن تُحذف المهام نفسها. لا يمكن التراجع عن ذلك.',
       )
     })
   })
