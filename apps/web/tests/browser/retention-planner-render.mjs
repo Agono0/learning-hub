@@ -50,6 +50,19 @@ export default {
       )
       check(overflow <= 1, `the page scrolls ${overflow}px sideways at ${look.width}`)
 
+      // The Apply panel reads "Global retention now: 90%". JSX drops a whitespace-only line between
+      // an expression and an element, so the label and the value used to run together.
+      const nowLine = await page.evaluate(() => {
+        const p = [...document.querySelectorAll('p')].find((el) =>
+          /retention now/i.test(el.textContent || ''),
+        )
+        return p ? p.textContent : null
+      })
+      check(nowLine !== null, 'the global-retention line is not on the page')
+      if (nowLine) {
+        check(/now:\s/.test(nowLine), `the label runs into its value: ${JSON.stringify(nowLine)}`)
+      }
+
       const curve = page.locator('[data-testid="retention-curve"]')
       check((await curve.count()) === 1, 'the retention curve did not render')
 
