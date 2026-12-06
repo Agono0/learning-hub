@@ -217,6 +217,28 @@ export function missingTools(tools, has) {
 }
 
 /**
+ * The tools the preflight requires, given the runner that will actually run the steps.
+ *
+ * `pickRunner` already asks the box which package manager it has and falls back to `npm run`, so a
+ * missing bun is not a fact about the run - it is a fact about the steps that call bun themselves,
+ * and each of those reports NO-TOOL on its own line. Requiring bun anyway made a fully green board
+ * exit 1, which is worse than a missing tool: a verdict that says failure when everything passed
+ * teaches everyone to ignore the verdict. So the preflight asks the same question the runner asked
+ * - which package manager will run these steps - instead of asking a different one. Pure.
+ */
+export function requiredTools(runner, tools = TOOLS) {
+  const bunRuns = runner[0] === 'bun'
+  const required = tools.filter((t) => (t.name === 'bun' ? bunRuns : true))
+  if (!bunRuns && !required.some((t) => t.name === 'npm'))
+    required.push({
+      name: 'npm',
+      args: ['--version'],
+      why: 'the runner: bun is absent, so every step runs through `npm run`',
+    })
+  return required
+}
+
+/**
  * A failing step's output, ordered so the finding comes first: the lines that say what went wrong,
  * then the report lines around them. Pure.
  */
@@ -349,16 +371,31 @@ async function main() {
   mkdirSync(logDir, { recursive: true })
   const timeoutMs = Number(process.env.CHECK_STEP_TIMEOUT_MS ?? 1_200_000)
   const runner = pickRunner()
-  const missing = missingTools(TOOLS, (tool) => hasTool(root, tool))
+  const required = requiredTools(runner)
+  const missing = missingTools(required, (tool) => hasTool(root, tool))
   if (missing.length) {
-    const why = TOOLS.filter((x) => missing.includes(x.name ?? x.bin)).map(
+    const why = required.filter((x) => missing.includes(x.name ?? x.bin)).map(
       (x) => `${x.name ?? x.bin} (${x.why})`,
     )
     console.log(`PREFLIGHT: tools missing: ${missing.join(', ')}\n  ${why.join('\n  ')}`)
   } else
     console.log(
-      `PREFLIGHT: all ${TOOLS.length} tools present (${TOOLS.map((x) => x.name ?? x.bin).join(', ')})`,
+      `PREFLIGHT: all ${required.length} tools present (${required.map((x) => x.name ?? x.bin).join(', ')})`,
     )
+  // A tool the runner does not need is not a preflight failure, but its absence is not nothing:
+  // the steps that call it themselves report NO-TOOL, so name them rather than let the table
+  // explain it on its own.
+  const optional = missingTools(
+    TOOLS.filter((t) => !required.includes(t)),
+    (tool) => hasTool(root, tool),
+  )
+  if (optional.length) {
+    const callers = steps.filter((n) => /\bbun\b/.test(scripts[n] ?? ''))
+    console.log(
+      `PREFLIGHT: not needed by the ${runner[0]} runner: ${optional.join(', ')}` +
+        (callers.length ? ` - steps that call it themselves: ${callers.join(', ')}` : ''),
+    )
+  }
   const results = []
   for (const name of steps) {
     if (!scripts[name]) {

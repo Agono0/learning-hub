@@ -11,6 +11,7 @@ import {
   firstLines,
   missingTools,
   renderTable,
+  requiredTools,
 } from './run-checks.mjs'
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
@@ -121,6 +122,19 @@ test('the preflight names every missing tool at once', () => {
     missingTools(TOOLS, (t) => !gone.has(t.name ?? t.bin)),
     ['bun', 'vitest'],
   )
+})
+
+test('the preflight requires bun only when bun is the runner', () => {
+  // On a box without bun, pickRunner falls back to `npm run` and the steps do run. Requiring bun
+  // anyway made a fully green board exit 1 on 2026-12-06, which is a verdict that says failure
+  // when everything passed - worse than the missing tool it reported.
+  const npmRunner = ['npm', ['run', '--silent']]
+  const bunRunner = ['bun', ['run']]
+  const names = (runner) => requiredTools(runner).map((t) => t.name ?? t.bin)
+  assert.ok(!names(npmRunner).includes('bun'), 'a missing bun is not a preflight failure')
+  assert.ok(names(npmRunner).includes('npm'), 'the runner that will actually run is required')
+  assert.ok(names(bunRunner).includes('bun'), 'bun is required when bun runs the steps')
+  assert.ok(!names(bunRunner).includes('npm'), 'npm is not required when bun runs the steps')
 })
 
 test('a failing step prints every finding it has, not the first eight', () => {
