@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 608 CREATE TABLE, 617 CREATE INDEX
+-- schema-ddl snapshot: 609 CREATE TABLE, 619 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
