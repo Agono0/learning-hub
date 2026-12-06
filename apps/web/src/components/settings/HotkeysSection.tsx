@@ -50,7 +50,12 @@ export function HotkeysSection() {
   const fileRef = useRef<HTMLInputElement | null>(null)
   const platform = detectPlatform()
 
-  const defs = useMemo(() => commandBus.all(), [version])
+  const defs = useMemo(() => {
+    // `version` is the store's snapshot count: it re-runs this when a definition is added, it is not
+    // an input to the list.
+    void version
+    return commandBus.all()
+  }, [version])
   const keymap = useMemo(() => effectiveKeymap(defs, overrides), [defs, overrides])
   const conflicts = useMemo(() => findKeymapConflicts(defs, keymap), [defs, keymap])
   const conflictIds = useMemo(() => {

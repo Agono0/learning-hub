@@ -250,7 +250,7 @@ function Catalogue() {
                       {' · '}
                       {row.noEstimate || row.estHours == null
                         ? t.t('l9.catalogue.hours.none')
-                        : t.t('l9.catalogue.hours.estimate', { hours: String(row.estHours) })}
+                        : t.t('l9.catalogue.hours.estimate', { hours: row.estHours })}
                     </span>
                   </div>
                 </li>

@@ -826,34 +826,36 @@ export function CardBrowser() {
                     className={`cursor-pointer border-t border-neutral-200/60 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:items-start max-sm:gap-x-3 max-sm:gap-y-1 max-sm:py-3 dark:border-neutral-800 ${checked ? 'bg-indigo-600/5' : ''}`}
                   >
                     <td role="cell" className="max-sm:pt-1">
-                      {/* The box is drawn rather than left native, for the reason `DatabaseCheckbox`
-                          gives: a native control paints in the scheme the browser is told about, and
-                          in dark that scheme fills an unticked box with grey - the same weight as a
-                          ticked one, which is the one thing a selection screen cannot afford.
-                          Ticking `color-scheme: dark` on the control only traded a white square for
-                          a grey one. Drawn here, unticked is a hollow outline in both themes and
-                          ticked is the accent fill with a white tick. */}
-                      <input
-                        type="checkbox"
-                        className="size-4 shrink-0 cursor-pointer appearance-none rounded-[4px] border border-neutral-400 bg-white bg-center bg-no-repeat align-middle dark:border-neutral-500 dark:bg-neutral-900"
-                        style={
-                          checked
-                            ? {
-                                backgroundColor: 'var(--ac-strong, #4f46e5)',
-                                borderColor: 'var(--ac-strong, #4f46e5)',
-                                backgroundImage: TICK,
-                              }
-                            : undefined
-                        }
-                        checked={checked}
-                        aria-label={t('cards.browser.selectRow')}
-                        onChange={(event) =>
-                          toggle(
-                            String(row.id),
-                            (event.nativeEvent as MouseEvent).shiftKey === true,
-                          )
-                        }
-                      />
+                      <label className="-my-1 inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:-my-3.5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                        {/* The box is drawn rather than left native, for the reason `DatabaseCheckbox`
+                            gives: a native control paints in the scheme the browser is told about, and
+                            in dark that scheme fills an unticked box with grey - the same weight as a
+                            ticked one, which is the one thing a selection screen cannot afford.
+                            Ticking `color-scheme: dark` on the control only traded a white square for
+                            a grey one. Drawn here, unticked is a hollow outline in both themes and
+                            ticked is the accent fill with a white tick. */}
+                        <input
+                          type="checkbox"
+                          className="size-4 shrink-0 cursor-pointer appearance-none rounded-[4px] border border-neutral-400 bg-white bg-center bg-no-repeat align-middle dark:border-neutral-500 dark:bg-neutral-900"
+                          style={
+                            checked
+                              ? {
+                                  backgroundColor: 'var(--ac-strong, #4f46e5)',
+                                  borderColor: 'var(--ac-strong, #4f46e5)',
+                                  backgroundImage: TICK,
+                                }
+                              : undefined
+                          }
+                          checked={checked}
+                          aria-label={t('cards.browser.selectRow')}
+                          onChange={(event) =>
+                            toggle(
+                              String(row.id),
+                              (event.nativeEvent as MouseEvent).shiftKey === true,
+                            )
+                          }
+                        />
+                      </label>
                     </td>
                     <td
                       role="cell"

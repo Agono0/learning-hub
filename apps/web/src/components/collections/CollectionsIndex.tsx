@@ -57,6 +57,8 @@ export function CollectionsIndex() {
   const dragId = useRef<string | null>(null)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void reload
     let alive = true
     setError(null)
     activeWorkspaceId()

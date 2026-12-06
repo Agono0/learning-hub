@@ -433,13 +433,15 @@ export function HighlightList() {
                       : undefined
                   }
                 >
-                  <input
-                    type="checkbox"
-                    aria-label={t('s5rv5y.hl.selectRow', { id: h.id })}
-                    checked={selected.has(h.id)}
-                    onChange={() => toggleId(h.id)}
-                    className="mt-1 h-5 w-5"
-                  />
+                  <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                    <input
+                      type="checkbox"
+                      aria-label={t('s5rv5y.hl.selectRow', { id: h.id })}
+                      checked={selected.has(h.id)}
+                      onChange={() => toggleId(h.id)}
+                      className="mt-1 h-5 w-5"
+                    />
+                  </label>
                   <div className="min-w-0 flex-1">
                     <p dir="auto" className="line-clamp-2">
                       {h.text}

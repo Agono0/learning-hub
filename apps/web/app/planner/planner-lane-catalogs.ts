@@ -23,7 +23,7 @@ import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/fa
 import { en as en_pln_page } from '@learning-hub/core/i18n/catalogs/lanes/pln-page'
 
 registerLaneCatalogs({
-  'pln-page': en_pln_page,
   'a17-route-planner': en_a17_route_planner,
   'failure-what': en_failure_what,
+  'pln-page': en_pln_page,
 })

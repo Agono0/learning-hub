@@ -89,6 +89,8 @@ export function NemesisPanel({
   const [openCard, setOpenCard] = useState<number | null>(null)
 
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void refreshKey
     let live = true
     setFailed(false)
     apiGet<NemesisPayload>('/api/arena/nemesis', { limit: 5 })
