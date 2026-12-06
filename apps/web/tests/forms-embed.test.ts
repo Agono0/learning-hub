@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ownerHeaders, ownerActorId } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-embed-')), 'embed.db')
 
@@ -52,6 +53,9 @@ let publicId = ''
 let nameField = ''
 
 beforeAll(async () => {
+  // The route checks the caller's seat in the form's workspace, and an id with no row behind it
+  // answers the same 404 a missing form gets, so the id this file names is seated first.
+  seatWorkspace('ws-emb')
   store = await import('@learning-hub/db')
   h = {
     forms: await import('@/server/handlers/forms/route'),

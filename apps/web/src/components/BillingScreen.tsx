@@ -133,6 +133,10 @@ export function BillingScreen() {
   const [list, setList] = useState<InvoiceListPayload | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  // The records panel reads on its own. When that read fails, this screen must not keep telling the
+  // reader that nothing has been recorded: the empty prose below is a statement of fact and a failed
+  // read is not one (#2688).
+  const [recordsFailed, setRecordsFailed] = useState(false)
   const [year, setYear] = useState(new Date().getFullYear())
   const [status, setStatus] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
@@ -454,7 +458,7 @@ export function BillingScreen() {
       ) : null}
 
       <MotionSurface id="billing.invoices" as="section">
-        {rows.length === 0 ? (
+        {rows.length === 0 && !recordsFailed ? (
           <EmptyState
             title={filtered ? t('billing.filtered-empty') : t('billing.empty')}
             description={filtered ? t('billing.filtered-empty.hint') : t('billing.empty.hint')}
@@ -588,7 +592,9 @@ export function BillingScreen() {
 
       <BillingTaxPanel />
 
-      {workspaceId ? <BillingRecordsPanel workspaceId={workspaceId} /> : null}
+      {workspaceId ? (
+        <BillingRecordsPanel workspaceId={workspaceId} onReadState={setRecordsFailed} />
+      ) : null}
     </div>
   )
 }

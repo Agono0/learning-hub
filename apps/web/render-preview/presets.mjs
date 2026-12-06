@@ -1690,6 +1690,17 @@ export const PRESETS = {
     reducedMotion: true,
     waitFor: '#screen',
     name: 'arena-3d/{state}-{width}-{theme}.png',
+    // Finishing a run settles it: the page POSTs the exchanges to /api/arena
+    // (`app/arena-3d/page.tsx`, `apiSend('/api/arena', 'POST', …)`), and the entry drives the last
+    // card in the `summary` states, so those two send a write. A recorder run at 360 light shows one
+    // POST /api/arena in each summary state and none in setup or duel, which is why the declaration
+    // is those two states and that endpoint. The harness's wire recorder keeps the method and the
+    // path and not the body, so this asserts the endpoint and the state; a body predicate would need
+    // the entry to expose its own recorder.
+    writes: [
+      { state: 'summary-en', method: 'POST', path: '/api/arena' },
+      { state: 'summary-ar', method: 'POST', path: '/api/arena' },
+    ],
     probe: (page) => page.evaluate(SCREEN_PROBE_SOURCE),
     check: (probe) => SCREEN_CHECK(probe),
   },
