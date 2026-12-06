@@ -26,6 +26,7 @@ import { Button, ButtonLink, TextField } from '@/ui'
 import { AddTaskBar, type ProjectRow, type TagRow } from '@/components/tasks/AddTaskBar'
 import { MultiSelectBar } from '@/components/tasks/MultiSelectBar'
 import { TaskRow, type TaskRowTask } from '@/components/tasks/TaskRow'
+import { useStoredSetting } from '@/lib/settings-store'
 import { WindowedTaskList } from '@/components/tasks/WindowedTaskList'
 import { TaskDetail } from '@/components/tasks/TaskDetail'
 import { GroupedTaskList } from '@/components/tasks/GroupedTaskList'
@@ -90,6 +91,10 @@ export default function TasksPage() {
     setToday(dayKeyInZone(new Date(), zone))
   }, [zone])
 
+  // The reader's language and digits, resolved once here: a due or deadline day is a
+  // calendar day, not the stored ISO string (audit #3198).
+  const locale = useStoredSetting<string>('language.locale')
+  const numerals = useStoredSetting<string>('language.numerals')
   // The list reads through the offline-aware cache (ODN-008): a failed call shows the last good
   // answer with its age above the list, instead of an empty screen or a silent old list.
   const [tasksRead, setTasksRead] = useState<CachedReadState<TasksResponse> | null>(null)
@@ -491,6 +496,8 @@ export default function TasksPage() {
           }
           tagNames={tagNames}
           today={today}
+          locale={locale}
+          numerals={numerals}
           selected={selected}
           onToggleSelect={toggleSelect}
           onComplete={(id) => completeM.mutate(id)}
@@ -517,6 +524,8 @@ export default function TasksPage() {
                     task={task}
                     tagNames={tagNames}
                     today={today}
+                    locale={locale}
+                    numerals={numerals}
                     selected={selected.has(task.id)}
                     onToggleSelect={toggleSelect}
                     onComplete={(id) => completeM.mutate(id)}
@@ -545,6 +554,8 @@ export default function TasksPage() {
                   task={task}
                   tagNames={tagNames}
                   today={today}
+                  locale={locale}
+                  numerals={numerals}
                   selected={selected.has(task.id)}
                   onToggleSelect={toggleSelect}
                   onComplete={(id) => completeM.mutate(id)}
@@ -603,6 +614,8 @@ export default function TasksPage() {
                         task={task}
                         tagNames={tagNames}
                         today={today}
+                        locale={locale}
+                        numerals={numerals}
                         selected={selected.has(task.id)}
                         onToggleSelect={toggleSelect}
                         onComplete={(id) => completeM.mutate(id)}

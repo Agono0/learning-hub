@@ -13,6 +13,7 @@
 import React from 'react'
 import { CalendarClock, Clock, Flag } from 'lucide-react'
 import { Badge } from '@/ui'
+import { formatCalendarDay } from '@/lib/app-locale'
 
 /** Total tracked ms across a task's per-day map. */
 export function spentTotal(timeSpentOnDay: Record<string, number>): number {
@@ -107,14 +108,27 @@ export function PriorityBadge({ priority }: { priority: string }) {
 }
 
 /** Deadline badge — counts down, warns inside 3 days, danger once passed. */
-export function DeadlineBadge({ deadline, today }: { deadline: string | null; today: string }) {
+export function DeadlineBadge({
+  deadline,
+  today,
+  locale,
+  numerals,
+}: {
+  deadline: string | null
+  today: string
+  /** The reader's language, for the passed day (audit #3198). */
+  locale: string
+  numerals: string | null
+}) {
   const urgency = deadlineUrgency(deadline, today)
   if (urgency === 'none' || deadline === null) return null
   const daysLeft = deadlineDaysLeft(deadline, today)
   return (
     <Badge tone={urgency === 'passed' ? 'danger' : 'warning'}>
       <CalendarClock className="size-3" aria-hidden />
-      {urgency === 'passed' ? `Deadline passed ${deadline}` : `Deadline in ${daysLeft}d`}
+      {urgency === 'passed'
+        ? `Deadline passed ${formatCalendarDay(deadline, locale, numerals)}`
+        : `Deadline in ${daysLeft}d`}
     </Badge>
   )
 }
