@@ -4,7 +4,8 @@ export const ar: Record<string, string> = {
     'ما تفعله مساحة العمل الآن: حالتها، وأين يعيش محتواها، والاتفاقية التي قبلتها، واستيراد الأعضاء، والسياسات الأمنية التي تنطبق على كل من فيها.',
 
   'admin.health.title': 'حالة مساحة العمل',
-  'admin.health.refused': 'هذا الملخص لمشرفي مساحة العمل. استهلاكك الخاص في شاشة الاستهلاك.',
+  'admin.health.unreadable': 'تعذّرت قراءة ملخص صحة مساحة العمل.',
+  'admin.health.retry': 'أعد المحاولة',
   'admin.health.computedAt': 'حُسبت في',
   'admin.health.unread': 'لم تقرأها هذه الشاشة بعد، فتعرض كل منها «تعذّرت القراءة» بدل «سليمة»:',
   'admin.health.state.healthy': 'لا مشكلة',
@@ -131,7 +132,8 @@ export const ar: Record<string, string> = {
   'admin.runtime.seed.allowed': 'سيعمل البذر على هذا الهدف.',
   'admin.runtime.seed.refused': 'سيُرفض البذر على هذا الهدف.',
   'admin.runtime.seed.refusedEnvironment': 'الخادم يعمل في وضع الإنتاج، لذا يُرفض البذر هنا.',
-  'admin.runtime.seed.refusedDatabase': 'مسار قاعدة البيانات يشير إلى هدف إنتاجي، لذا يُرفض البذر هنا.',
+  'admin.runtime.seed.refusedDatabase':
+    'مسار قاعدة البيانات يشير إلى هدف إنتاجي، لذا يُرفض البذر هنا.',
   'admin.runtime.seed.override': 'للسماح بالبذر على هذا الهدف، عيّن هذا المتغير:',
   'admin.runtime.unavailable': 'لم يُقرأ: تعذّر تحميل حالة قاعدة البيانات.',
   'admin.import.failedRefused': 'تعذرت دعوته',

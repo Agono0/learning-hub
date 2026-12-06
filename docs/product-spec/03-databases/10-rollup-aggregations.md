@@ -23,7 +23,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] The zero-rows distinction between the two counts tested and documented.
 - **Test plan:** unit fixtures.
 - **Sources:** count aggregations exist in similar products per `notion-inventory-01-databases.md` (verified as concept); the zero-rows rule is our proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] built: `count_all`, `count_values` in `packages/core/src/databases/aggregates.ts`.
 - **Arabic and RTL:** counts display in the user's numerals (LAN-006).
 
 ### DBS-151 Aggregation: count unique
@@ -45,7 +45,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Multi-valued contribution rule tested.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] built: `count_unique` in `packages/core/src/databases/aggregates.ts`.
 - **Arabic and RTL:** text uniqueness with Arabic values follows DBS-100 folding only; DBS-125 loose matching is a filter feature and never affects rollups.
 
 ### DBS-152 Aggregations: count empty and count not empty
@@ -67,7 +67,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Dangling exclusion tested and documented.
 - **Test plan:** unit; property test for the identity.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] built: `count_all`, `count_empty`, `count_not_empty` in `packages/core/src/databases/aggregates.ts`.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DBS-153 Aggregations: percent empty, percent not empty, percent per option
@@ -91,7 +91,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Display rounding versus stored precision test.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] partial: `count_all` exist; missing `percent_per_option`.
 - **Arabic and RTL:** percent sign placement follows the locale (٪ after the number in Arabic), numerals per LAN-006.
 
 ### DBS-154 Aggregation: sum
@@ -115,7 +115,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Overflow error tested.
 - **Test plan:** unit fixtures; property test that sum of parts equals total.
 - **Sources:** proposal.
-- **Baseline:** [~] sum runs: `aggregate` handles it at `packages/core/src/databases/aggregates.ts:118` and rollup columns are computed by `computeRollupTable` (`packages/core/src/databases/rollup.ts:81`). The `rollup-numeric.ts` named above does not exist; the numeric aggregations live in `aggregates.ts`, a consolidation, so the absent path is a docs problem and not a set of missing files. Rule 1 is not built: config validation accepts any aggregation in `ROLLUP_AGGREGATIONS` whatever the target type (`packages/core/src/databases/properties.ts:227`) and `validateRollup` (`packages/core/src/databases/rollup.ts:50`) does not check the type, so `sum` on a text target is accepted and the cell comes out empty instead of refusing with "not summable". The per-type menu exists at `packages/core/src/databases/aggregates.ts:185` and nothing calls it. The decision is to refuse, and #1107 carries it: `aggregationsFor` is wired into the rollup write paths, so creating or re-editing into a type-inappropriate aggregation is refused while a config already stored keeps loading and computes as before. This line records the pre-fix state until #1107 lands, then loses this sentence.
+- **Baseline:** [ ] absent: no operator id in this entry has no implementation in the code.
 - **Arabic and RTL:** result formatting follows the target property format and numerals (LAN-006).
 
 ### DBS-155 Aggregation: average
@@ -138,7 +138,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] All-empty case tested.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] absent: no operator id in this entry has no implementation in the code.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DBS-156 Aggregation: median
@@ -161,7 +161,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] All-empty case tested.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] absent: no operator id in this entry has no implementation in the code.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DBS-157 Aggregations: min and max
@@ -184,7 +184,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Range tie-break tested.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] absent: no operator id in this entry has no implementation in the code.
 - **Arabic and RTL:** date display follows calendar settings (CAL-003).
 
 ### DBS-158 Aggregation: range (max minus min)
@@ -206,7 +206,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Date span day count tested across a daylight change (span is in days, not 24-hour units; pinned).
 - **Test plan:** unit fixtures including a daylight change span.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] absent: no operator id in this entry has no implementation in the code.
 - **Arabic and RTL:** duration labels localize ("١٢ يومًا" with proper Arabic plural forms, LAN plural rules).
 
 ### DBS-159 Aggregations: earliest and latest date
@@ -228,7 +228,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] All-empty case tested.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal; naming familiarity from similar products per `notion-inventory-01-databases.md` (concept only).
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] absent: `earliest_date`, `latest_date` has no implementation in the code.
 - **Arabic and RTL:** display per CAL-003 and LAN-006.
 
 ### DBS-160 Aggregations: checked, unchecked and percent checked
@@ -251,7 +251,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Denominator-zero case tested.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] built: `percent_checked` in `packages/core/src/databases/aggregates.ts`.
 - **Arabic and RTL:** progress bars fill from the right in RTL (mirrored), a visual detail pinned by a visual test.
 
 ### DBS-161 Aggregations: show values and show unique
@@ -275,7 +275,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Type-specific rendering tested for option, person and date targets.
 - **Test plan:** unit and UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] partial: `show_values` exist; missing `show_unique`.
 - **Arabic and RTL:** chips lay out in RTL; "+N more" localizes numerals.
 
 ### DBS-162 Aggregation: concatenate text
@@ -297,7 +297,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Skip rules tested.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] absent: `concat_text` has no implementation in the code.
 - **Arabic and RTL:** the default separator localizes ("، " with the Arabic comma) unless the user overrides it; joined Arabic text keeps its direction per BLK-108.
 
 ### DBS-163 Rollup of rollup: depth limit and cycle guard
@@ -319,7 +319,7 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Missing-source behavior tested.
 - **Test plan:** unit graph tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] absent: `rollup_cycle`, `rollup_depth` has no implementation in the code.
 - **Arabic and RTL:** validation messages are translated.
 
 ### DBS-164 Rollup caching and staleness
@@ -343,5 +343,5 @@ Every entry refines DBS-021 (rollup). A rollup picks a relation property, a targ
   - [ ] Merge-invalidation test with a simulated remote change.
 - **Test plan:** unit; merge simulation test.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] absent: no operator id in this entry has no implementation in the code.
 - **Arabic and RTL:** no direction-specific behavior.

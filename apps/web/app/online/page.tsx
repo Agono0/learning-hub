@@ -1049,12 +1049,14 @@ function CommunityLibrarySection() {
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
                     <Badge tone={item.type === 'deck' ? 'accent' : 'success'}>
-                      {item.type === 'deck' ? 'Deck' : 'Course'}
+                      {item.type === 'deck'
+                        ? t('online.hub.library.panel.type.deck')
+                        : t('online.hub.library.panel.type.course')}
                     </Badge>
-                    <Badge tone="neutral">{licenceLabel(item.license)}</Badge>
+                    <Badge tone="neutral">{licenceLabel(item.license, t)}</Badge>
                   </span>
                   <span className="flex items-center gap-1 text-xs text-tertiary">
-                    By{' '}
+                    {t('online.hub.library.panel.by')}{' '}
                     <OnlineIdentityLabel
                       alias={item.author}
                       verified={item.authorVerified}
@@ -1321,7 +1323,6 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       apiSend('/api/social/guilds', 'POST', {
         action: 'join',
         guildId,
-        alias: identity?.alias || 'Learner',
       }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['guilds-list'] })
@@ -1335,7 +1336,6 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       apiSend('/api/social/guilds', 'POST', {
         action: 'contribute',
         guildId,
-        alias: identity?.alias || 'Learner',
         xp: 100,
       }),
     onSuccess: () => {
@@ -1471,7 +1471,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
         )}
       />
 
-      <StudyBuddiesPanel alias={identity?.alias || 'Learner'} locale={locale} />
+      <StudyBuddiesPanel locale={locale} />
 
       <GuildRolesPanel guildId={selectedGuildId} alias={identity?.alias || 'Learner'} />
 
@@ -1508,15 +1508,15 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       <TutorStatementsNote />
       <TutorLifecyclePanel alias={identity?.alias || 'Learner'} />
 
-      <TutorsPanel alias={identity?.alias || 'Learner'} locale={locale} />
+      <TutorsPanel locale={locale} />
 
-      <TutorSessionsPanel alias={identity?.alias || 'Learner'} locale={locale} />
+      <TutorSessionsPanel locale={locale} />
 
       <TutorAttendancePanel alias={identity?.alias || 'Learner'} />
 
       <TutorCounterPanel alias={identity?.alias || 'Learner'} />
 
-      <SafeguardingPanel alias={identity?.alias || 'Learner'} />
+      <SafeguardingPanel />
 
       <TutorRequestsPanel alias={identity?.alias || 'Learner'} locale={locale} />
 

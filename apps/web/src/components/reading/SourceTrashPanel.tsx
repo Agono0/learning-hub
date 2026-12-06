@@ -34,8 +34,12 @@ export function SourceTrashPanel({
 
   const load = useCallback(async () => {
     try {
-      const res = await apiGet<{ sources: TrashSource[] }>('/api/reading/trash')
-      setRows(res.sources)
+      const res = await apiGet<{ sources?: TrashSource[] }>('/api/reading/trash')
+      // A response without the list blanks the panel instead of taking the page to the error
+      // boundary. This panel renders on every reading page, so one unexpected shape must not cost
+      // the reader the page: #3359 traced that crash to a stub answering {} where the route
+      // answers { sources }.
+      setRows(res.sources ?? [])
     } catch {
       setRows([])
     }

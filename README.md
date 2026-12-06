@@ -106,7 +106,7 @@ find apps/web/app -name page.tsx | wc -l               # pages
 
 **Android is the same Tauri project.** `apps/native/src-tauri/gen/android` is the Gradle project
 (minSdk 26). `scripts/tauri-android.mjs` wraps `tauri android` so the JDK, the NDK and the release
-keystore are found the same way on every machine, and `bun run android:build` produces the signed APKs.
+keystore are found the same way on every machine, and `bun run android:build` produces the signed APKs. That command does not run locally: the nightly and native CI workflows build the signed APKs and upload them as artifacts, and promotion points a channel at an already-signed release without rebuilding.
 
 **Two storage paths, one schema.** On Node (web server, CLI, MCP, headless server) the database is
 `better-sqlite3` at `data/learning-hub.db`, resolved by `packages/db/src/paths.ts`. Inside the Tauri

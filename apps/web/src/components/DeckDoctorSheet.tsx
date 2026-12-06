@@ -150,12 +150,18 @@ export function DeckDoctorSheet({
               {/* Stats pills */}
               <div className="mt-3 flex flex-wrap gap-2 text-xs">
                 {diagnosis.stats.leechCount > 0 && (
-                  <span className="rounded bg-rose-500/20 px-2 py-0.5 font-medium text-danger-text">
+                  <span
+                    role="alert"
+                    className="rounded bg-rose-500/20 px-2 py-0.5 font-medium text-danger-text"
+                  >
                     {diagnosis.stats.leechCount} leech(es)
                   </span>
                 )}
                 {diagnosis.stats.errorCount > 0 && (
-                  <span className="rounded bg-rose-500/20 px-2 py-0.5 font-medium text-danger-text">
+                  <span
+                    role="alert"
+                    className="rounded bg-rose-500/20 px-2 py-0.5 font-medium text-danger-text"
+                  >
                     {diagnosis.stats.errorCount} error(s)
                   </span>
                 )}

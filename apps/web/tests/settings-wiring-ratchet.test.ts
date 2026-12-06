@@ -29,7 +29,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, resolve as pathResolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { SETTINGS_REGISTRY } from '@learning-hub/core'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const WEB = pathResolve(here, '..')
@@ -56,38 +56,80 @@ const BOOT = ['apps/web/src/lib/locale-init.ts', 'apps/web/src/lib/landing-init.
 
 type Wiring = { rendered: boolean; written: boolean; read: boolean }
 
-const escapeRe = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+type Carriers = { tokens: string[]; arrays: string[] }
 
-/**
- * The names a file binds this id to (`export const CALM_SCREENS_ID = 'cognitive.calm-screens'`).
- *
- * A consumer that reads the setting imports the constant and never repeats the string, so a scan
- * for the literal id alone sees the declaration and misses every reader: the four `cognitive.*`
- * settings were reported as unrendered and unread while `ui/Toast.tsx`, `TagPane.tsx` and
- * `cognitive/FlowFrame.tsx` all read them by constant. The alias is still exact - it is only the
- * identifier bound to this one id - so a setting nothing reads stays a finding.
- */
-function aliasesFor(id: string): string[] {
-  const pattern = new RegExp(
-    `\\b([A-Za-z_$][\\w$]*)\\s*(?::\\s*string\\s*)?=\\s*['"\`]${escapeRe(id)}['"\`]`,
-    'g',
-  )
-  const names = new Set<string>()
-  for (const { text } of sources) for (const match of text.matchAll(pattern)) names.add(match[1])
-  return [...names]
+function arrayLiteralAt(text: string, openBracket: number): string {
+  let depth = 0
+  for (let i = openBracket; i < text.length; i += 1) {
+    if (text[i] === '[') depth += 1
+    else if (text[i] === ']') {
+      depth -= 1
+      if (depth === 0) return text.slice(openBracket, i + 1)
+    }
+  }
+  return text.slice(openBracket)
 }
 
-/** Every source that names this setting, by its literal id or by the constant bound to it. */
-function mentionsOf(id: string) {
-  const literals = [`'${id}'`, `"${id}"`]
-  const aliases = aliasesFor(id)
-  const aliasWord = aliases.length
-    ? new RegExp(`\\b(?:${aliases.map(escapeRe).join('|')})\\b`)
-    : null
-  return sources.filter(
-    ({ text }) =>
-      literals.some((q) => text.includes(q)) || (aliasWord ? aliasWord.test(text) : false),
-  )
+/**
+ * The names a setting travels under. A registry id is rarely spelled out where
+ * its control lives, and this test used to look only for the quoted literal:
+ *
+ *   - an exported constant, `export const CALM_SCREENS_ID = 'cognitive.calm-screens'`,
+ *     imported by the component that renders it;
+ *   - an array of defs, `COGNITIVE_PREFERENCE_DEFS: readonly SettingDef[] = [{ id:
+ *     CALM_SCREENS_ID, ... }]`, mapped by a section that renders one row per def and
+ *     writes through the row's own `id` prop.
+ *
+ * Both were invisible, and because rendered, written and read all hang off the same
+ * `mentions` set, one miss reported as three: the four cognitive settings were
+ * reported as "no component renders it; nothing writes it; nothing reads it" while a
+ * mounted settings section rendered and wrote all four.
+ */
+/**
+ * `NAME` -> the literal it is assigned, for every `const NAME = 'value'` in the tree.
+ * Built once: the alternative is a regex per setting per file, which is minutes of
+ * work for 300 settings.
+ */
+const constValues = new Map<string, string>()
+const constAssignment = /(?:const|let|var)\s+([A-Za-z0-9_$]+)\s*(?::[^=]+)?=\s*['"]([^'"]+)['"]/g
+for (const { text } of sources) {
+  for (const match of text.matchAll(constAssignment)) {
+    if (!constValues.has(match[1])) constValues.set(match[1], match[2])
+  }
+}
+
+/** Arrays of SettingDef and the ids each one carries, resolved through the constants. */
+const defArrays: { name: string; ids: string[] }[] = []
+const defArrayDeclaration =
+  /(?:const|let|var)\s+([A-Za-z0-9_$]+)\s*:\s*(?:readonly\s+)?SettingDef\[\]\s*=\s*\[/g
+const idEntry = /id:\s*([A-Za-z0-9_$]+|'[^']+'|"[^"]+")/g
+for (const { text } of sources) {
+  for (const match of text.matchAll(defArrayDeclaration)) {
+    const literal = arrayLiteralAt(text, (match.index as number) + match[0].length - 1)
+    const ids = new Set<string>()
+    for (const entry of literal.matchAll(idEntry)) {
+      const raw = entry[1]
+      if (raw.startsWith("'") || raw.startsWith('"')) ids.add(raw.slice(1, -1))
+      else {
+        const value = constValues.get(raw)
+        if (value) ids.add(value)
+      }
+    }
+    defArrays.push({ name: match[1], ids: [...ids] })
+  }
+}
+
+function carriersFor(id: string): Carriers {
+  const tokens = [`'${id}'`, `"${id}"`]
+  const arrays: string[] = []
+  for (const [name, value] of constValues) if (value === id) tokens.push(name)
+  for (const array of defArrays) {
+    if (array.ids.includes(id)) {
+      arrays.push(array.name)
+      tokens.push(array.name)
+    }
+  }
+  return { tokens, arrays }
 }
 
 /**
@@ -108,12 +150,22 @@ const GENERIC_WRITERS = sources.filter(
     /writeStoredSetting\(id,/.test(text),
 )
 
+/** The names `carriersFor` resolved for this id, without the quoted literals. */
+const aliasesFor = (id: string): string[] =>
+  carriersFor(id).tokens.filter((token) => !token.startsWith("'") && !token.startsWith('"'))
+
+/** Every source that names this setting, by its literal id, the constant bound to it, or its def array. */
+const mentionsOf = (id: string) => {
+  const { tokens } = carriersFor(id)
+  return sources.filter(({ text }) => tokens.some((token) => text.includes(token)))
+}
+
 function wiringFor(id: string): Wiring {
-  const quoted = [`'${id}'`, `"${id}"`]
+  const { tokens } = carriersFor(id)
   const mentions = mentionsOf(id)
   const bootMention = BOOT.some((rel) => {
     const abs = join(REPO, rel)
-    return sources.some(({ file, text }) => file === abs && quoted.some((q) => text.includes(q)))
+    return sources.some(({ file, text }) => file === abs && tokens.some((t) => text.includes(t)))
   })
   return {
     rendered: bootMention || mentions.some(({ file }) => file.endsWith('.tsx')),

@@ -11,12 +11,7 @@
  * stops sync and says plainly that already-synced content stays on both devices.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  FailureStreak,
-  PAIRING_FAILURE_CODES,
-  guidanceFor,
-  type PairingFailureCode,
-} from '@learning-hub/core'
+import { FailureStreak, PAIRING_FAILURE_CODES, guidanceFor, type PairingFailureCode } from '@learning-hub/core/local-sync/pairing-failures'
 import {
   failureStageFor,
   isLocalSessionErrorCode,
@@ -51,6 +46,7 @@ import {
 } from '@/lib/discovery-bridge'
 import { getDeviceIdentity } from '@/lib/device'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppFormatters } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
@@ -516,13 +512,17 @@ export function ConflictsSection({
 }) {
   const [rows, setRows] = useState<ConflictRow[]>([])
   const [busy, setBusy] = useState<string | null>(null)
+  // A refused or broken read is not the same state as a successful empty one (#2995).
+  const [failure, setFailure] = useState<unknown>(null)
 
   const load = useCallback(async () => {
     try {
       const res = await apiGet<{ conflicts: ConflictRow[] }>('/api/nearby/conflicts?all=1')
       setRows(res.conflicts ?? [])
-    } catch {
+      setFailure(null)
+    } catch (e) {
       setRows([])
+      setFailure(e)
     }
   }, [])
 
@@ -544,6 +544,16 @@ export function ConflictsSection({
     },
     [load],
   )
+
+  if (failure !== null) {
+    return (
+      <LocalizedLoadFailure
+        error={failure}
+        what="the nearby conflict list"
+        onRetry={() => void load()}
+      />
+    )
+  }
 
   if (rows.length === 0) return null
 
@@ -884,9 +894,9 @@ export function SyncSessionCard({
           <p className="mt-1 text-xs text-secondary">
             {t(`nearby.session.state.${session.state}`)}
             {' · '}
-            {t('nearby.session.received', { bytes: session.bytesIn })}
+            {t('nearby.session.received', { bytes: formatNumber(session.bytesIn) })}
             {' · '}
-            {t('nearby.session.sent', { bytes: session.bytesOut })}
+            {t('nearby.session.sent', { bytes: formatNumber(session.bytesOut) })}
           </p>
         </div>
         <Button variant="ghost" onClick={onCancel} disabled={busy}>
@@ -1350,16 +1360,33 @@ export function NearbyPanel({ locale }: { locale?: string }) {
   }, [t])
 
   const cancelSession = useCallback(async () => {
-    if (session) {
+    // Closing the sheet is how a person cancels, so a cancel that never reached the server must not
+    // be drawn as done: the session stays on screen, the failure is reported, and they can try
+    // again. `confirmCode` below handles the same endpoint the same way.
+    if (!session) {
+      setPairError(null)
+      setSheet('closed')
+      return
+    }
+    try {
       await apiSend('/api/nearby/pairing', 'POST', {
         action: 'cancel',
         sessionId: session.sessionId,
-      }).catch(() => undefined)
+      })
+    } catch (err) {
+      const detail =
+        err instanceof HubApiError && err.detail && typeof err.detail === 'object'
+          ? (err.detail as { session?: PairingSnapshot })
+          : null
+      // The server hands back the session it kept, so the countdown keeps running on the truth.
+      if (detail?.session) setSession(detail.session)
+      setPairError(t('nearby.pair.error'))
+      return
     }
     setSession(null)
     setPairError(null)
     setSheet('closed')
-  }, [session])
+  }, [session, t])
 
   const confirmCode = useCallback(async () => {
     if (!session) return

@@ -647,7 +647,6 @@ export default function MotivationPage() {
         )}
       </div>
 
-
       {/* achievements grid */}
       <div className="panel space-y-3">
         <SectionHeader
@@ -701,7 +700,6 @@ export default function MotivationPage() {
           ))}
         </div>
       </div>
-
 
       {/* ── 30-Tier Seasonal Study Pass ── */}
       <SeasonalStudyPassSection />

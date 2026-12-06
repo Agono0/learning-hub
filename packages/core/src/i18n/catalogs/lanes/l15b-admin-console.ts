@@ -10,8 +10,8 @@ export const en: Record<string, string> = {
     'What this workspace is doing right now: its health, where its content lives, the agreement it accepted, a member import, and the security policies that apply to everyone in it.',
 
   'admin.health.title': 'Workspace health',
-  'admin.health.refused':
-    'This summary is for workspace admins. Your own usage is on the usage screen.',
+  'admin.health.unreadable': 'The workspace health summary could not be read.',
+  'admin.health.retry': 'Try again',
   'admin.health.computedAt': 'Computed at',
   'admin.health.unread':
     'Not read by this screen yet, so shown as unavailable rather than healthy:',
@@ -146,5 +146,6 @@ export const en: Record<string, string> = {
   'admin.import.failedRefused': 'could not be invited',
   'admin.import.failed.noSeat': 'no free seat: ask an owner to raise the limit',
   'admin.import.failed.rateLimited': 'too many invites just now: try again later',
-  'admin.import.failed.invalid': 'the invite was refused (already a member, already pending or not allowed)',
+  'admin.import.failed.invalid':
+    'the invite was refused (already a member, already pending or not allowed)',
 }

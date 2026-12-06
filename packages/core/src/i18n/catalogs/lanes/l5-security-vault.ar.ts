@@ -321,8 +321,6 @@ export const ar: Record<string, string> = {
   'stepup.error.code': 'لم يتطابق. جرّب مرة أخرى.',
   'stepup.error.session': 'ألصق معرّف الجلسة أولًا.',
   'stepup.error.server': 'لم يُسجَّل الإثبات. جرّب مرة أخرى.',
-  'stepup.unavailable':
-    'إثبات الهوية غير متاح في هذا الإصدار بعد، فلم يُسجَّل شيء ولم تُحسب أي محاولة.',
   'stepup.error.load': 'لم تُحمَّل حالة الإثبات.',
   'stepup.error.title': 'لم يُحمَّل شيء',
   'stepup.error.body': 'تعذّرت قراءة قائمة الإجراءات. لم يتغيّر شيء.',
@@ -591,7 +589,8 @@ export const ar: Record<string, string> = {
   'logs.redacted.message': 'رسالة الخطأ قد تعيد جسماً، فيُسجَّل خطأ الخدمة كرمزه.',
   'logs.debug.title': 'سجل التصحيح',
   'logs.debug.fields': 'لا يضيف إلا التوقيت واسم الحالة',
-  'logs.debug.ttl': 'يخص جهازاً واحداً ويُطفئ نفسه بعد {minutes} دقيقة.',
+  'logs.debug.ttl':
+    'يخص جهازاً واحداً ويُطفئ نفسه بعد {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.',
   'logs.debug.durationMs': 'كم استغرقت الخطوة.',
   'logs.debug.state': 'الحالة التي كانت فيها الخطوة، بالاسم.',
   'logs.review.title': 'ما يصلح له سجل بلا قيم',
@@ -621,7 +620,7 @@ export const ar: Record<string, string> = {
     'يُحشى النص المشفّر إلى فئات من {first} بايت حتى {last}، والعنصر الأكبر من ذلك يُقسَّم إلى أجزاء بهذا الحجم.',
   'metadata.timing.title': 'توقيت الكتابة',
   'metadata.timing.line':
-    'تُجمع الكتابات كل {batch} ثوانٍ على الأكثر، وتُرسل عند توقف الشخص {idle} ثانيتين، مع حتى {jitter} ثانيتين من التأخير العشوائي.',
+    'تُجمع الكتابات كل {batch, plural, zero {صفر ثانية} one {ثانية} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}} على الأكثر، وتُرسل عند توقف الشخص {idle, plural, zero {صفر ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}، مع حتى {jitter, plural, zero {صفر ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}} من التأخير العشوائي.',
   'metadata.timing.remainingTitle': 'ما لا يزال يظهر من التوقيت',
   'metadata.timing.remaining':
     'لا يزال الخادم يرى عدد الدفعات ووقتها، وهذا مفيد على المدى الطويل. ومن كان غير متصل يرسل كل شيء دفعة واحدة عند العودة، وتلك الدفعة مرئية.',
@@ -701,4 +700,7 @@ export const ar: Record<string, string> = {
   'compliance.readAt': 'قُرئ في {at}.',
   'compliance.error.title': 'تعذّرت قراءة الضوابط',
   'compliance.error.body': 'أعد المحاولة بعد قليل. لم يتغير شيء في المساحة.',
+  'compliance.error.retry': 'حاول مرة أخرى',
+  'compliance.workspace.missing': 'افتح صفحة أولًا. تقرأ القائمة ضوابط مساحة العمل.',
+  'compliance.action.label': 'الخطوة التالية:',
 }

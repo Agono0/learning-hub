@@ -16,10 +16,17 @@
  * The imports below mirror the manifest's list one for one; a manifest edit that is not
  * matched here leaves that lane's keys showing as keys on this surface, which is exactly the
  * defect this module exists to remove.
+
+ * `u1-duration-units` is registered here but is not in the manifest: the interval badge is built by
+ * `formatIntervalParts` (`@/lib/interval-label`), which picks `unit.duration.*` at runtime from the
+ * unit on the interval, so this surface holds no literal key the manifest derivation can see. Without
+ * the registration the badge renders the key itself on the English first paint (#3222).
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
+import { en as en_u1_duration_units } from '@learning-hub/core/i18n/catalogs/lanes/u1-duration-units'
 
 registerLaneCatalogs({
   'l6-learning-capture': en_l6_learning_capture,
+  'u1-duration-units': en_u1_duration_units,
 })

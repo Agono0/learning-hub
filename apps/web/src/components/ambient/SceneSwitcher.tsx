@@ -10,7 +10,7 @@
  * they were, so the page that mounts the switcher does not change.
  */
 import dynamic from 'next/dynamic'
-import type { Scene } from '@learning-hub/core'
+import { type Scene } from '@learning-hub/core/ambient/scene'
 
 const SceneSwitcherBody = dynamic(
   () => import('./SceneSwitcherBody').then((m) => m.SceneSwitcherBody),

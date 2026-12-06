@@ -13,7 +13,9 @@ import type { ReactNode } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { formatIntervalParts, mergeGradedCard } from '@/lib/interval-label'
 import { useStoredSetting } from '@/lib/settings-store'
+import { ReviewHeatmap } from '@/components/analytics/ReviewHeatmap'
 import {
   ArrowRight,
   Battery,
@@ -34,6 +36,7 @@ import {
   Zap,
   Volume2,
 } from 'lucide-react'
+import type { IntervalParts } from '@learning-hub/core'
 import type { CardContent, CardFormat, Confidence, Grade } from '@learning-hub/core/types'
 import {
   clozeSegments,
@@ -51,15 +54,9 @@ import {
   hapticWarning,
   hapticHypercorrection,
 } from '@/platform/haptics'
-import {
-  applyMistake,
-  evaluateMetacognitiveProfile,
-  evaluateSpokenAnswer,
-  initialEnergy,
-  MAX_ENERGY,
-  stepsToShow,
-  workedExampleFade,
-} from '@learning-hub/core'
+import { applyMistake, initialEnergy, MAX_ENERGY, stepsToShow, workedExampleFade } from '@learning-hub/core/review'
+import { evaluateMetacognitiveProfile } from '@learning-hub/core/metacognition'
+import { evaluateSpokenAnswer } from '@learning-hub/core/audio'
 import {
   DEFAULT_SR_CRITERION,
   initialSrState,
@@ -82,10 +79,10 @@ import {
   MetacognitiveCalibrationCard,
   PageHeader,
   SelectField,
-  LoadFailure,
   Skeleton,
   useAnnounce,
 } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
 import { CardExplanation } from '@/components/cards/CardExplanation'
 import { resolveReviewKey, REVIEW_KEY_ROWS } from './keymap'
@@ -118,6 +115,8 @@ import {
 } from '@/motion'
 import { motionOK, staggerDelay } from '@/lib/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { teachingCopy } from '@/components/teaching-copy'
+import { systemCopyKey } from '@learning-hub/core/teaching-systems/copy-keys'
 import './review-lane-catalogs'
 
 /** Physics contract (blueprint §3): the signature moments read tokens, never ad-hoc numbers. */
@@ -176,6 +175,8 @@ interface CardRow {
   stability: number
   due: string
   previews?: Record<Grade, string>
+  /** The same intervals as data, so the badge follows the reader's locale (#3222). */
+  intervals?: Partial<Record<Grade, IntervalParts>>
   /** Deck runs delayed feedback (Butler & Roediger 2008): grade blind, no reveal. */
   blind?: boolean
 }
@@ -213,6 +214,8 @@ interface ReviewResponse {
   preReview: PreReview
   revlogId: number
   nextPreviews?: Record<Grade, string>
+  /** The next intervals as data, so a requeued card's badge follows the reader's locale (#3222). */
+  nextIntervals?: Partial<Record<Grade, IntervalParts>>
   intervalDays: number
   xp: number
   streak: { current: number; best: number }
@@ -241,6 +244,8 @@ interface SessionPayload {
   earlyCount?: number
   /** Due reviews held back today by deck review limits. */
   cappedRemainder?: number
+  /** The teaching system a course session runs under (course sessions only). */
+  teaching?: { systemId: string | null; systemLabel: string | null } | null
 }
 
 /** GET /api/settings response — only the learner profile's applied knobs are read here. */
@@ -645,11 +650,7 @@ function ReviewPageInner() {
       // successive relearning: a correct recall still re-queues (without
       // draining energy) while the criterion is unmet
       const requeue = wasMistake || needsAnotherRecall(sr, srCriterion)
-      const updatedCard: CardRow = {
-        ...current,
-        ...data.card,
-        previews: data.nextPreviews ?? current.previews,
-      }
+      const updatedCard: CardRow = mergeGradedCard(current, data)
       const requeuedAt = requeue ? requeueSpaced(updatedCard) : null
       setUndoStack((s) => [
         ...s,
@@ -909,7 +910,7 @@ function ReviewPageInner() {
     async (card: CardRow) => {
       if (!card) return
       setIsListening(false)
-      setSpeechFeedback('Reading prompt…')
+      setSpeechFeedback(keys.t('l7.review.voice.reading'))
       try {
         // Hands-free review reads the card aloud, so a formula must be spoken as its source and not
         // as delimiters: `$x^2$` said out loud is "dollar x caret two dollar".
@@ -918,17 +919,17 @@ function ReviewPageInner() {
 
         playChime('listen')
         setIsListening(true)
-        setSpeechFeedback('Listening for your answer…')
+        setSpeechFeedback(keys.t('l7.review.voice.listening'))
 
         const spoken = await listenForSpeech(6000)
         setIsListening(false)
 
         if (!spoken || spoken.trim().length === 0) {
-          setSpeechFeedback('No answer heard. Tap a grade or speak.')
+          setSpeechFeedback(keys.t('l7.review.voice.noAnswer'))
           return
         }
 
-        setSpeechFeedback(`Heard: "${spoken}". Evaluating…`)
+        setSpeechFeedback(keys.t('l7.review.voice.heard', { answer: spoken }))
         const expectedText = getCardVoiceAnswer(card) || 'done'
 
         const evalRes = await apiSend<{
@@ -945,7 +946,11 @@ function ReviewPageInner() {
         if (evalRes.ok) {
           playChime(evalRes.pass ? 'success' : 'fail')
           setSpeechFeedback(evalRes.feedback)
-          await speakText(evalRes.pass ? 'Correct!' : `Answer is: ${plainMathText(expectedText)}`)
+          await speakText(
+            evalRes.pass
+              ? keys.t('l7.review.voice.correct')
+              : keys.t('l7.review.voice.answerIs', { answer: plainMathText(expectedText) }),
+          )
           gradeMutation.mutate({
             cardId: card.id,
             grade: evalRes.grade,
@@ -954,10 +959,12 @@ function ReviewPageInner() {
         }
       } catch {
         setIsListening(false)
-        setSpeechFeedback('Voice recognition error. You can answer manually.')
+        setSpeechFeedback(keys.t('l7.review.voice.error'))
       }
     },
-    [gradeMutation],
+    // Every line the loop speaks or shows comes from `keys.t`, so the callback has to rebuild when
+    // the language does. Without it the feedback stayed in whatever language the loop started in.
+    [gradeMutation, keys],
   )
 
   useEffect(() => {
@@ -1291,6 +1298,10 @@ function ReviewPageInner() {
             )}
           </section>
 
+          {/* RH-001: the review heatmap sits under the deck picker. A streak is worth seeing
+              before a session is chosen, not after it — the component fetches its own range. */}
+          <ReviewHeatmap />
+
           {/* Advanced options live behind one disclosure so the start path is short. The summary
               always states what the session will do. Handlers and state are unchanged. */}
           <details className="group/opts rounded-xl border border-neutral-200 dark:border-(--hub-border)">
@@ -1351,9 +1362,9 @@ function ReviewPageInner() {
                     <SelectField
                       label={
                         <>
-                          Retrieval criterion{' '}
+                          {t('l7.review.setup.criterion')}{' '}
                           <span className="font-normal normal-case tracking-normal">
-                            (correct recalls after a mistake)
+                            {t('l7.review.setup.criterion.hint')}
                           </span>
                         </>
                       }
@@ -1363,14 +1374,13 @@ function ReviewPageInner() {
                       {Array.from({ length: MAX_SR_CRITERION }, (_, i) => i + 1).map((n) => (
                         <option key={n} value={n}>
                           {n} —{' '}
-                          {n === 1 ? 'one verification recall' : `${n} spaced correct recalls`}
+                          {n === 1
+                            ? t('l7.review.setup.criterion.one')
+                            : t('l7.review.setup.criterion.many', { count: n })}
                         </option>
                       ))}
                     </SelectField>
-                    <p className="mt-2 text-xs text-tertiary">
-                      Successive relearning: a failed card repeats (spaced) until it has been
-                      recalled correctly this many times (Rawson &amp; Dunlosky 2011).
-                    </p>
+                    <p className="mt-2 text-xs text-tertiary">{t('l7.review.setup.successive')}</p>
                   </div>
                 </div>
                 {/* Speed Drill sub-panel (unchanged handlers) */}
@@ -1392,10 +1402,7 @@ function ReviewPageInner() {
                       {speedDrillActive ? t('l7.review.enabled') : t('l7.review.disabled')}
                     </button>
                   </div>
-                  <p className="text-xs text-tertiary mb-2">
-                    Timed retrieval sprints (Kornell 2009): enforces rapid active recall before
-                    surface cues take over.
-                  </p>
+                  <p className="text-xs text-tertiary mb-2">{t('l7.review.speedDrill.body')}</p>
                   {speedDrillActive && (
                     <div className="flex items-center gap-2 pt-1 border-t border-neutral-200 dark:border-(--hub-border) text-xs">
                       <span className="text-faint">{t('l7.review.timePerCard')}</span>
@@ -1463,7 +1470,7 @@ function ReviewPageInner() {
               className="text-xs flex items-center gap-1.5"
               onClick={() => setShowWorkloadModal(true)}
             >
-              <Sliders className="h-4 w-4 text-indigo-400" /> Workload &amp; Easy Days
+              <Sliders className="h-4 w-4 text-indigo-400" /> {t('l7.review.workload')}
             </Button>
             {digestStatus && <span className="text-xs text-faint">{digestStatus}</span>}
           </div>
@@ -1651,7 +1658,7 @@ function ReviewPageInner() {
     return (
       <LoadFailure
         error={session.error}
-        what="this review session"
+        what="failure.what.reviewSession"
         onRetry={() => void session.refetch()}
       />
     )
@@ -1661,7 +1668,7 @@ function ReviewPageInner() {
     return (
       <div className="space-y-3">
         <ReviewCapNotice remainder={session.data?.cappedRemainder} />
-        <div className="panel text-sm text-tertiary">No cards due in this deck.</div>
+        <div className="panel text-sm text-tertiary">{t('l7.review.session.noCardsDue')}</div>
       </div>
     )
   }
@@ -1696,6 +1703,20 @@ function ReviewPageInner() {
         />
       </MotionSurface>
 
+      {session.data?.course && session.data.teaching ? (
+        <p className="text-xs text-tertiary">
+          {session.data.teaching.systemId
+            ? t('tch.session.system', {
+                system: teachingCopy(
+                  t,
+                  systemCopyKey(session.data.teaching.systemId, 'label'),
+                  session.data.teaching.systemLabel ?? '',
+                ),
+              })
+            : t('tch.session.default')}
+        </p>
+      ) : null}
+
       <ReviewCapNotice remainder={session.data?.cappedRemainder} />
 
       {mode === 'commute' && (
@@ -1726,7 +1747,7 @@ function ReviewPageInner() {
               <Mic
                 className={`h-3.5 w-3.5 ${isListening ? 'text-danger-text animate-pulse' : ''}`}
               />
-              {isListening ? 'Listening…' : 'Speak'}
+              {isListening ? 'Listening…' : t('l7.review.commute.speak')}
             </Button>
             <Button
               variant="ghost"
@@ -1828,7 +1849,7 @@ function ReviewPageInner() {
                            heading's 227px and the English title needs both of its lines. The
                            hit area is grown instead, 2px past each edge, by a pseudo-element
                            that is part of the button and takes no layout space. */
-                        className="relative shrink-0 rounded text-xs font-medium text-status-warning-text after:absolute after:inset-y-0 after:-right-0.5 after:-left-0.5 after:content-[''] hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 inline-flex items-center [@media(pointer:coarse)]:px-2"
+                        className="relative shrink-0 rounded text-xs font-medium text-status-warning-text after:absolute after:inset-y-0 after:-end-0.5 after:-start-0.5 after:content-[''] hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 inline-flex items-center [@media(pointer:coarse)]:px-2"
                       >
                         {t('l7.review.dismiss')}
                       </button>
@@ -1842,7 +1863,8 @@ function ReviewPageInner() {
                   <div className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5">
                     <div className="flex items-center justify-between text-xs font-semibold text-status-warning-text">
                       <span className="flex items-center gap-1.5">
-                        <Zap className="h-3.5 w-3.5 text-status-warning-text" /> Speed Drill Sprint
+                        <Zap className="h-3.5 w-3.5 text-status-warning-text" />{' '}
+                        {t('l7.review.speedDrill.banner')}
                       </span>
                       <span className="font-mono text-sm">{speedSecondsLeft}s</span>
                     </div>
@@ -1914,7 +1936,10 @@ function ReviewPageInner() {
                    the cascade plays once per reveal; commit logic untouched. */
                     <MotionSurface id="review.grades" className="flex flex-wrap items-center gap-2">
                       {GRADES.map((g, gradeIdx) => {
-                        const nextLabel = current.previews?.[g.grade]
+                        const nextInterval = current.intervals?.[g.grade]
+                        const nextLabel = nextInterval
+                          ? formatIntervalParts(nextInterval, t)
+                          : current.previews?.[g.grade]
                         const isSuggested = suggestedOralGrade?.grade === g.grade
                         return (
                           <MotionItem key={g.grade} index={gradeIdx}>

@@ -23,16 +23,10 @@
 
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
-import {
-  SETTINGS_REGISTRY,
-  chooseSessionBudgetBytes,
-  checkInstanceName,
-  formatNumber,
-  parseWholeNumber,
-  resolveDiscoverySettings,
-  type BudgetNotice,
-  type SettingDef,
-} from '@learning-hub/core'
+import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core/settings/registry'
+import { chooseSessionBudgetBytes, checkInstanceName, resolveDiscoverySettings, type BudgetNotice } from '@learning-hub/core/local-sync/settings'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { parseWholeNumber } from '@learning-hub/core/settings/study-defaults'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Toggle } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'

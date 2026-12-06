@@ -15,7 +15,8 @@ export const ar: Record<string, string> = {
   'c4.scene.dim.moderate': 'متوسط',
   'c4.scene.dim.brightness': 'السطوع {percent}',
   'c4.scene.dim.pin': 'ثبّت السطوع لهذه الجلسة',
-  'c4.scene.dim.restored': 'يعود السطوع لمدة {seconds} ثانية بعد آخر لمسة.',
+  'c4.scene.dim.restored':
+    'يعود السطوع لمدة {seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}} بعد آخر لمسة.',
   'c4.scene.dim.floor': 'لا ينزل أبدًا تحت {floor} من قيمته الأولى، فيبقى النص مقروءًا.',
   'c4.scene.name.label': 'اسم المشهد',
   'c4.scene.name.refused':
@@ -65,8 +66,8 @@ export const ar: Record<string, string> = {
   'c4.lock.leaveRoom': 'اترك الغرفة',
   'c4.lock.keepBoth': 'جهاز آخر لديه جلسة قائمة. تستمر الجلستان، ولا يُجمع وقتهما أبدًا.',
   'ambient.lock.exit-question': 'أنهِ هذه الجلسة؟',
-  'ambient.lock.exit-end': 'أنهِ الجلسة',
-  'ambient.lock.exit-keep': 'أنهها واحفظ الوقت المنقضي',
+  'ambient.lock.exit-end': 'أنهِ دون حفظ الوقت',
+  'ambient.lock.exit-keep': 'أنهِ واحفظ الوقت المنقضي',
   'ambient.lock.other-device': 'هناك جلسة مقفلة على {device}.',
   'ambient.lock.announce.start': 'بدأت الجلسة',
   'ambient.lock.announce.pause': 'توقفت الجلسة مؤقتًا',
