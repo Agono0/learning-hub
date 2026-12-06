@@ -108,7 +108,7 @@ export function FormVersions({
         <Callout tone={result.broken.length ? 'warning' : 'success'}>
           {result.broken.length
             ? t('l7.forms.versions.restored.broken', {
-                count: String(result.broken.length),
+                count: result.broken.length,
                 fields: result.broken.map(labels).join(', '),
                 state: result.state,
               })
@@ -135,7 +135,7 @@ export function FormVersions({
                   fieldCount === 1
                     ? 'l7.forms.versions.fields.one'
                     : 'l7.forms.versions.fields.other',
-                  { count: String(fieldCount) },
+                  { count: fieldCount },
                 )}
               </p>
               <div className="flex flex-wrap gap-2">
