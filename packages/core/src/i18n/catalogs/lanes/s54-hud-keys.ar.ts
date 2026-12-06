@@ -105,6 +105,16 @@ export const ar: Record<string, string> = {
   's54.cardiac.adjust-pacer': 'تعديل المنظّم',
   's54.cardiac.prime-focus': 'تهيئة التركيز (دقيقتان)',
   's54.cardiac.insight': 'رؤية ذاتية:',
+  's54.cardiac.recommend.no-signal':
+    'لا توجد إشارة لنبض القلب في هذه الصفحة، لذا لا يمكن بناء أساس لفترات النبض هنا. الاستوديو أدناه ينظّم تنفّسك ويحصي الدورات واللمسات التي تُدخلها.',
+  's54.cardiac.recommend.sympathetic-stress':
+    'سرعة القلب المرتفعة وتغيّر النبض المنخفض يدلّان على إجهاد ودّي. أكمل {minutes} دقيقة من التنفّس بتردد {hz} هرتز قبل أي اختبار عالي المخاطر.',
+  's54.cardiac.recommend.deep-parasympathetic':
+    'رُصد نشاط نظير ودّي عميق. أنت هادئ ومتقبّل — الحالة المثلى لتثبيت الذاكرة طويلة المدى والتوليف.',
+  's54.cardiac.recommend.fatigued':
+    'التغيّر الذاتي المنخفض يدل على إجهاد معرفي أو استنفاد للطاقة. خذ راحة {minutes} دقائق أو تمرين استرجاع خفيف.',
+  's54.cardiac.recommend.balanced-readiness':
+    'توازن ذاتي متوازن. سعة الذاكرة العاملة وتركيز الفص الجبهي في نطاق تشغيلي مثالي.',
 
   's54.apprenticeship.title': 'حالة التلمذة المعرفية',
   's54.apprenticeship.stage-modeling': '1. النمذجة',

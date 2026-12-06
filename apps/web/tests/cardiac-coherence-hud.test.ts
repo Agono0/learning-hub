@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import React from 'react'
 import { CardiacCoherenceHUD } from '../src/ui/CardiacCoherenceHUD'
+import { en as HUD_EN } from '@learning-hub/core/i18n/catalogs/lanes/s54-hud-keys'
 
 describe('CardiacCoherenceHUD Component', () => {
   it('renders default resting metrics without crashing', () => {
@@ -74,6 +75,7 @@ describe('CardiacCoherenceHUD Component', () => {
           coherenceTier: 'high',
           autonomicState: 'deep_parasympathetic',
           cognitiveReadinessScore: 95,
+          recommendationCode: 'deep_parasympathetic',
           recommendation: 'Peak parasympathetic vagal coherence established.',
         },
       }),
@@ -84,6 +86,21 @@ describe('CardiacCoherenceHUD Component', () => {
     expect(html).toMatch(/68.*ms/)
     expect(html).toContain('High Coherence')
     expect(html).toContain('Deep Parasympathetic')
+    // The code is what the sentence is keyed on, so the catalog's sentence is printed and the
+    // override's own wording is not. A code-only change that forgot the render would print the
+    // override text here and fail.
+    expect(html).toContain(HUD_EN['s54.cardiac.recommend.deep-parasympathetic'])
+    expect(html).not.toContain('Peak parasympathetic vagal coherence established.')
+  })
+
+  it('keeps a caller sentence that arrives with no code, instead of printing a key', () => {
+    const html = renderToString(
+      React.createElement(CardiacCoherenceHUD, {
+        metricsOverride: { recommendation: 'Peak parasympathetic vagal coherence established.' },
+      }),
+    )
+
     expect(html).toContain('Peak parasympathetic vagal coherence established.')
+    expect(html).not.toContain('s54.cardiac.recommend.')
   })
 })
