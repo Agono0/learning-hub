@@ -11,6 +11,7 @@ import { Bell } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { isPushSubscribed, isPushSupported, subscribeToPush } from '@/platform/pwa'
 import { PermissionGate } from '@/ui/PermissionGate'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useStoredSetting } from '@/lib/settings-store'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -24,9 +25,25 @@ export function PushSettingsPanel() {
   })
 
   const [subscribed, setSubscribed] = React.useState<boolean | null>(null)
+  // The subscription check can fail, and when it did the switch below read "not subscribed" for a
+  // device that is subscribed (#2854). A failed check now gets its own state and its own line.
+  const [subscribedError, setSubscribedError] = React.useState<unknown>(null)
+  const [subscribedAttempt, setSubscribedAttempt] = React.useState(0)
   React.useEffect(() => {
-    void isPushSubscribed().then(setSubscribed)
-  }, [])
+    let live = true
+    setSubscribedError(null)
+    isPushSubscribed().then(
+      (value) => {
+        if (live) setSubscribed(value)
+      },
+      (error: unknown) => {
+        if (live) setSubscribedError(error)
+      },
+    )
+    return () => {
+      live = false
+    }
+  }, [subscribedAttempt])
 
   const enable = useMutation({
     onError: (err) => reportWriteFailure(err, 'your push settings'),
@@ -79,6 +96,13 @@ export function PushSettingsPanel() {
           </button>
         )}
       </div>
+      {subscribedError !== null && (
+        <LocalizedLoadFailure
+          error={subscribedError}
+          what={t('push.title')}
+          onRetry={() => setSubscribedAttempt((count) => count + 1)}
+        />
+      )}
       {supported && configured && (
         <PermissionGate permission="notifications" reason={t('push.reason')} />
       )}
