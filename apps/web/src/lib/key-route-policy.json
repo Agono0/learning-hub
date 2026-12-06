@@ -5,8 +5,8 @@
     "methods": 1733,
     "refuse": 805,
     "scopes": 292,
-    "seat": 114,
-    "capability": 361,
+    "seat": 111,
+    "capability": 364,
     "none": 161
   },
   "routes": {
@@ -57,10 +57,10 @@
       "GET": "scopes:key-scope-check"
     },
     "/api/admin/audit/summary": {
-      "GET": "seat:requireSeat"
+      "GET": "capability:audit.read"
     },
     "/api/admin/audit/verify": {
-      "POST": "seat:requireSeat"
+      "POST": "capability:audit.read"
     },
     "/api/admin/compliance": {
       "GET": "capability:settings.workspace"
@@ -84,7 +84,7 @@
       "DELETE": "capability:audit.read"
     },
     "/api/admin/flags": {
-      "GET": "seat:requireSeat",
+      "GET": "capability:settings.workspace",
       "PATCH": "capability:settings.workspace"
     },
     "/api/admin/health": {
