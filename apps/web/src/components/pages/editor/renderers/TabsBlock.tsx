@@ -9,7 +9,7 @@
  * an empty label is refused and the tab bar shakes rather than deleting anything; add a tab up to
  * eight; remove a tab after a confirm that names it, its content moving to the previous tab.
  */
-import React, { useId, useRef, useState } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 import {
   TABS_MAX,
   TABS_MIN,
@@ -49,9 +49,40 @@ export function TabsBlock({
   const [refused, setRefused] = useState(false)
   const instanceId = useId()
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
-  if (meta.kind !== 'tabs') return null
-  const tabs = meta.tabs
+  const panels = useRef<(HTMLDivElement | null)[]>([])
+  const root = useRef<HTMLDivElement | null>(null)
+  const tabs = meta.kind === 'tabs' ? meta.tabs : []
   const active = activeIndex(tabs.length, requested)
+
+  // BLK-270 rule 5: the browser's own find must reach a tab that is not showing. A panel hidden
+  // with `hidden="until-found"` is skipped on screen and still searched, and the browser fires
+  // `beforematch` on it just before revealing it, which is the moment to switch to that tab.
+  // React's `hidden` prop renders the plain boolean form of the attribute, so the value is set
+  // here. A browser that does not know `until-found` treats the panel as hidden, which is what
+  // every panel did before this.
+  useEffect(() => {
+    panels.current.forEach((panel, i) => {
+      if (!panel) return
+      if (i === active) panel.removeAttribute('hidden')
+      else panel.setAttribute('hidden', 'until-found')
+    })
+  }, [active, tabs.length])
+
+  // `beforematch` does not bubble, so the listener sits on the wrapper in the capture phase and
+  // finds the panel among the ones this block drew.
+  useEffect(() => {
+    const host = root.current
+    if (!host) return
+    const onBeforeMatch = (event: Event) => {
+      const panel = event.target
+      const index = panel === null ? -1 : panels.current.indexOf(panel as HTMLDivElement)
+      if (index >= 0) setRequested(index)
+    }
+    host.addEventListener('beforematch', onBeforeMatch, true)
+    return () => host.removeEventListener('beforematch', onBeforeMatch, true)
+  }, [])
+
+  if (meta.kind !== 'tabs') return null
   const blockId = `tabs-${instanceId.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const select = (i: number) => {
     setRequested(i)
@@ -81,7 +112,7 @@ export function TabsBlock({
     setRequested(Math.max(0, active - 1))
   }
   return (
-    <div dir={dir} onMouseDown={(e) => e.stopPropagation()}>
+    <div ref={root} dir={dir} onMouseDown={(e) => e.stopPropagation()}>
       <Scroller
         role="tablist"
         aria-label={t('editor.render.tabs.group', { count: tabs.length })}
@@ -187,6 +218,9 @@ export function TabsBlock({
         return (
           <div
             key={i}
+            ref={(el) => {
+              panels.current[i] = el
+            }}
             role="tabpanel"
             id={ids.panel}
             aria-labelledby={ids.tab}
