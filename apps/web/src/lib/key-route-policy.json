@@ -3,8 +3,8 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 403,
-    "scopes": 394,
+    "refuse": 402,
+    "scopes": 395,
     "seat": 101,
     "capability": 708,
     "none": 127
@@ -2733,7 +2733,7 @@
     "/api/reader/documents/[id]/bookmarks": {
       "GET": "capability:content.read",
       "POST": "capability:content.edit",
-      "DELETE": "refuse"
+      "DELETE": "scopes:requireSessionOnly"
     },
     "/api/reader/documents/[id]/export": {
       "GET": "capability:content.read"
