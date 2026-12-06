@@ -76,6 +76,7 @@ export const MEMBERS = [
   'check:scope-order',
   'check:numbers',
   'check:plural-args',
+  'check:plural-args:test',
   'check:arabic',
   // The gate's own test, which existed since the check did and was run by nothing - which is how a
   // check that read 582 single-locale files and found nothing kept passing. It runs under tsx
