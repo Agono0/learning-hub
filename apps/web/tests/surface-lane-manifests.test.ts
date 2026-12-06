@@ -294,6 +294,14 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
     'l7-forms-export':
       'no key is visibly called under app/workspace-admin; kept pending owner review rather than risk a runtime-built key',
   },
+  'src/components': {
+    's4-ar-leftovers':
+      'no file under src/components calls a key in this lane, so the derivation cannot name it; the lane is named by app/shell-lanes.ts, and this module carries the registration so a component rendered through the shell does not paint its keys raw; kept pending owner review rather than drop a registration a shell-rendered component may rely on',
+  },
+  'src/components/billing': {
+    'l5-security-vault':
+      'no file under src/components/billing calls a privatevault.* key; the lane is named by src/components/shared-lanes.ts and src/components/pages/pages-lanes.ts, and this module carries the registration for a vault panel rendered from outside this directory; kept pending owner review rather than drop it',
+  },
   'src/components/capture': {
     'a16-capture-clipper':
       'the only mentions under this surface are template ids compared for equality in CaptureClipStudio.tsx, not a paint; kept pending owner review rather than risk a runtime-built key',
