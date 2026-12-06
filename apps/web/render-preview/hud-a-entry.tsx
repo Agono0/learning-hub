@@ -19,13 +19,9 @@ import { CollaborativeScriptsStudio } from '@/components/CollaborativeScriptsStu
 
 import { CollaborativeScriptsHUD } from '@/ui/CollaborativeScriptsHUD'
 import { GenerationMatrixHUD } from '@/ui/GenerationMatrixHUD'
-import {
-  CANONICAL_COLLABORATIVE_SCENARIOS,
-  createGenerationLadder,
-  evaluateCollaborativeDiscourse,
-  evaluateGenerationTrial,
-  generateCollaborativePeerTurn,
-} from '@learning-hub/core'
+import { CANONICAL_COLLABORATIVE_SCENARIOS } from '@learning-hub/core/collaborative/content'
+import { createGenerationLadder, evaluateGenerationTrial } from '@learning-hub/core/generation'
+import { evaluateCollaborativeDiscourse, generateCollaborativePeerTurn } from '@learning-hub/core/collaborative/collaborative-engine'
 
 const scenario = CANONICAL_COLLABORATIVE_SCENARIOS[0]!
 const peerOpen = {

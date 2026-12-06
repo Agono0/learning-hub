@@ -437,14 +437,12 @@ export function computeRecordNaturalKey(
       return `date:${str(row['date'])}`
     case 'mnemonic_tables':
       return `sys:${str(row['system'])}:code:${str(row['code'])}`
-    case 'sources': {
-      // A row with no workspace, or the 'local' default, keeps the key it always had, so existing
-      // tombstones and cross-device matches for local sources do not change. Only a row in another
-      // workspace gets the workspace prefix, so two workspaces' same-titled sources stay two rows.
-      const natural = `title:${str(row['title'])}:created:${str(row['added_at'] || row['created_at'])}`
-      const workspace = str(row['workspace_id'])
-      return workspace && workspace !== 'local' ? `ws:${workspace}:${natural}` : natural
-    }
+    case 'sources':
+      // The workspace comes first, so two workspaces' rows with the same title and the same
+      // added_at are two records and merge as two (#3015). A row from a build that did not know
+      // the column, or a snapshot taken before 716, has none: it is the install's own, the value
+      // the column itself defaults to.
+      return `ws:${str(row['workspace_id']) || 'local'}:title:${str(row['title'])}:created:${str(row['added_at'] || row['created_at'])}`
     case 'sq3r_sessions':
       return `src:${str(row['source_id'])}`
     case 'highlights':
@@ -1764,6 +1762,18 @@ export function legacyRecordNaturalKeys(table: string, row: Record<string, unkno
   if (table === 'goals') {
     const createdAt = str(row['created_at'])
     return createdAt ? [`title::created:${createdAt}`] : []
+  }
+  if (table === 'sources') {
+    // Sources were keyed on title and added_at before the key carried a workspace (#3015). A
+    // tombstone written by a device still on that formula has to keep matching, or a deleted
+    // source comes back on the next merge.
+    //
+    // Only a 'local' row can be the row that tombstone names: before 716 every source was 'local',
+    // so matching the old key against a tenant's row would delete a row that build never saw. A
+    // row with no workspace_id is 'local' too, the column's own default.
+    if ((str(row['workspace_id']) || 'local') !== 'local') return []
+    const createdAt = str(row['added_at'] || row['created_at'])
+    return createdAt ? [`title:${str(row['title'])}:created:${createdAt}`] : []
   }
   return []
 }

@@ -7,7 +7,7 @@
  */
 import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { diagnoseDeck, type DoctorCardInput, type DoctorDeckInput } from '@learning-hub/core'
+import { diagnoseDeck, type DoctorCardInput, type DoctorDeckInput } from '@learning-hub/core/doctor'
 import {
   cards,
   computeRecordNaturalKey,

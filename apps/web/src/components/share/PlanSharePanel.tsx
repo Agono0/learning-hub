@@ -100,8 +100,9 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
       setCopied(false)
       refresh()
     },
-    // The callout under the button (create.isError) is what tells the reader.
-    onError: () => undefined,
+    // The panel already has one place to say an action failed (withdraw and invite use it), so a
+    // create that did not land says it there too rather than looking like a link that was made.
+    onError: () => setActionError(t('planShare.action.failed')),
   })
 
   const withdraw = useMutation({

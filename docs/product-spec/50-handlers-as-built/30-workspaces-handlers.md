@@ -90,7 +90,8 @@ Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template
   1. The five facts (workspace, address, role, inviter, expiry) are decided by core; `expiryDays` is 1 to 30 when given.
   2. The token returns ONCE for the email link; only its hash persists (rule 8).
   3. The seat counts from acceptance, not from invite creation (ENT-004 rule 4).
-  4. Answers 201.
+  4. The seat cap is the workspace's plan, read by the handler (`seatLimit(workspaceId, now)`); the request carries no seat limit of its own, so a caller cannot raise it or remove it (PRM-029).
+  5. Answers 201.
 - **Data:** writes the invite row.
 - **API and events:** `POST /api/workspaces/invites`. No events; the email send is outside this route.
 - **UI:** the invite dialog.
@@ -184,7 +185,7 @@ Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template
 - **What it does:** `POST /api/workspaces/domains/join` joins a workspace through a verified domain.
 - **Rules and edge cases:**
   1. The join is confirmed by the person (`confirmedByJoiner: true` required), never silent (INV-004 rules 4 and 5).
-  2. The seat limit stops the join with a stated reason; the caller passes `seatLimit` (nullable) and the handler forwards it as an option.
+  2. The seat limit stops the join with a stated reason. The cap is the workspace's plan, read by the handler (`seatLimit(workspaceId, now)` in `@/server/admin-console`); the request carries no seat limit of its own, so a caller cannot raise it or remove it (PRM-029).
   3. Answers 201 on success.
 - **Data:** writes the member row.
 - **API and events:** `POST /api/workspaces/domains/join`. No events.

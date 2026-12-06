@@ -3,7 +3,7 @@
  */
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { fsrsWeightsSchema } from '@learning-hub/core'
+import { fsrsWeightsSchema } from '@learning-hub/core/fsrs-weights-schema'
 import { mergeDeckOptions, type DeckOptions } from '@learning-hub/core/deck-options/index'
 import { isDeckColor } from '@learning-hub/core/decks/color'
 

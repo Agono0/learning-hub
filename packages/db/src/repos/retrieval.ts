@@ -23,6 +23,7 @@ import {
   type UntestedMaterialRow,
 } from '@learning-hub/core/retrieval'
 import { getDb, type LearningHubDB } from '../client'
+import { LOCAL_WORKSPACE_ID } from './plans-usage'
 
 /** One panel row: the ranked core facts plus the mining excerpt and deep link. */
 export interface UntestedMaterialItem extends UntestedMaterialRow {
@@ -46,8 +47,17 @@ function hrefFor(kind: UntestedKind): string {
  * `updated_at` falling back to `created_at`), capped at `limit` (default 20).
  * Read-only — never writes. Empty list = everything tested; the panel says so.
  */
-export function listUntestedMaterial(limit = 20, database?: LearningHubDB): UntestedMaterialItem[] {
-  const db = database ?? getDb()
+export function listUntestedMaterial(opts: {
+  workspaceId: string
+  limit?: number
+  db?: LearningHubDB
+}): UntestedMaterialItem[] {
+  const db = opts.db ?? getDb()
+  const limit = opts.limit ?? 20
+  // Notes have no workspace column of their own: a note belongs to the install, so the notes half
+  // of the panel is the install's own workspace's. A tenant workspace sees its own sources and no
+  // notes, rather than the install's notes.
+  const includeNotes = opts.workspaceId === LOCAL_WORKSPACE_ID
 
   // One UNION over both surfaces; NOT EXISTS keeps it a pure scan of the
   // link-back columns with no join fan-out. `trim` skips whitespace-only
@@ -66,11 +76,14 @@ export function listUntestedMaterial(limit = 20, database?: LearningHubDB): Unte
            substr(s.content, 1, ${EXCERPT_CHARS + 1}) AS excerpt
     FROM sources s
     WHERE trim(s.content) != ''
+      AND s.workspace_id = ${opts.workspaceId}
       AND NOT EXISTS (SELECT 1 FROM cards c WHERE c.source = 'sq3r:' || s.id)
       AND NOT EXISTS (
         SELECT 1 FROM highlights h WHERE h.source_id = s.id AND h.card_id IS NOT NULL
       )
-    UNION ALL
+    ${
+      includeNotes
+        ? sql`UNION ALL
     SELECT 'note' AS kind,
            n.id AS id,
            n.title AS title,
@@ -81,7 +94,9 @@ export function listUntestedMaterial(limit = 20, database?: LearningHubDB): Unte
       AND NOT EXISTS (SELECT 1 FROM cards c WHERE c.note_id = n.id)
       AND NOT EXISTS (
         SELECT 1 FROM note_bullets nb WHERE nb.note_id = n.id AND nb.card_id IS NOT NULL
-      )
+      )`
+        : sql``
+    }
   `)
 
   const ranked = rankUntestedMaterial(rows, limit)

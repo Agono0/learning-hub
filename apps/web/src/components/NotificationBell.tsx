@@ -112,9 +112,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
   // load the reminder opt-in once
   useEffect(() => {
     setReminders(localStorage.getItem(REMINDERS_KEY) === '1')
-    setDismissed(
-      readDismissed(localStorage.getItem(DISMISSED_KEY), localDayKey(new Date())),
-    )
+    setDismissed(readDismissed(localStorage.getItem(DISMISSED_KEY), localDayKey(new Date())))
   }, [])
 
   // One local reminder per day, only when enabled AND the OS permission is

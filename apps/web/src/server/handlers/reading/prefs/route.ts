@@ -6,7 +6,7 @@
  */
 import { z } from 'zod'
 import { getReaderSettings, saveReaderSettings } from '@learning-hub/db'
-import { withSetting, type ReaderSettings } from '@learning-hub/core'
+import { withSetting, type ReaderSettings } from '@learning-hub/core/reading/reader-settings'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

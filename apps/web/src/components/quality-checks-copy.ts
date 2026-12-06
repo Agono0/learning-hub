@@ -2,8 +2,8 @@
 const en = {
   title: 'Quality checks',
   intro:
-    'Run the accessibility and localisation checks on this page, on a colour pair and on the real Arabic catalog. Everything runs in your browser; nothing is sent.',
-  pageHeading: 'Accessibility of this page',
+    'Run the basic element checks on this page, a contrast check on a colour pair, and the coverage check on the real Arabic catalog. Everything runs in your browser; nothing is sent.',
+  pageHeading: 'Basic element checks on this page',
   pageRun: 'Check this page',
   pageNone:
     'No problems found in the five rules (image text, form labels, button names, heading order, positive tab order).',
@@ -37,8 +37,8 @@ export type QualityCopyKey = keyof typeof en
 const ar: Record<QualityCopyKey, string> = {
   title: 'فحوصات الجودة',
   intro:
-    'شغّل فحوصات إمكانية الوصول والتعريب على هذه الصفحة، وعلى زوج ألوان، وعلى كتالوج العربية الفعلي. كل شيء يعمل في متصفحك ولا يُرسل شيء.',
-  pageHeading: 'إمكانية الوصول في هذه الصفحة',
+    'شغّل فحص العناصر الأساسية على هذه الصفحة، وفحص التباين لزوج ألوان، وفحص تغطية كتالوج العربية الفعلي. كل شيء يعمل في متصفحك ولا يُرسل شيء.',
+  pageHeading: 'فحص العناصر الأساسية في هذه الصفحة',
   pageRun: 'افحص هذه الصفحة',
   pageNone:
     'لا مشاكل في القواعد الخمس (نص الصور، تسميات الحقول، أسماء الأزرار، ترتيب العناوين، ترتيب Tab الموجب).',

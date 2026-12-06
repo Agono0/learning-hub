@@ -5,12 +5,9 @@
  * due. PATCH marks one returned (once). DELETE cancels a waiting snooze.
  */
 import { z } from 'zod'
-import {
-  DND_PRESETS,
-  isValidZone,
-  snoozeUntil,
-  getNotificationPrefsQuietEnd,
-} from '@learning-hub/core'
+import { DND_PRESETS } from '@learning-hub/core/notification-center'
+import { getNotificationPrefsQuietEnd } from '@learning-hub/core/notification-center/gate'
+import { isValidZone, snoozeUntil } from '@learning-hub/core'
 import {
   addSnooze,
   cancelSnooze,

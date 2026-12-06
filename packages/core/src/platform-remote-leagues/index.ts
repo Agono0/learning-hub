@@ -10,7 +10,7 @@
  */
 import { MAX_MOD_ROWS, MAX_ROSTER_ROWS, cleanName } from '../leagues/remote-roster'
 import { LeagueMutationSchema } from '../leagues/signed-schemas'
-import { z } from 'zod'
+import type { z } from 'zod'
 
 /** The caps the panel renders with, taken from core rather than guessed (PLAT-979 rule 4). */
 export const ROSTER_CAPS = { mods: MAX_MOD_ROWS, roster: MAX_ROSTER_ROWS } as const

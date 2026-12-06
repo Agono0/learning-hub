@@ -12,6 +12,8 @@
  * the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  // ── The deadline: an answer that arrived after the sitting ended ──────────
+  'exam.sitting.deadlinePassed': 'Time ran out for this sitting. Your answer was not saved.',
   // ── Integrity: the disclosure before the sitting starts ──────────────────
   'exam.integrity.sheet.title': 'Before you start: what this sitting records',
   'exam.integrity.mode.allow': 'This exam records nothing about how you sit it.',

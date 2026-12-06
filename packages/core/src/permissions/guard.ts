@@ -58,6 +58,8 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/hooks/[pathToken]': 'an inbound webhook call, verified by its path token or signature',
   'api/capture/mail/inbound':
     'PUBLIC_BY_DESIGN: the mail provider delivers to a capture address before any session exists and cannot hold a cookie; the call is authenticated by the per-address token plus the provider shared secret, both compared in constant time, and a refusal is a code with no content',
+  'capture/share-target':
+    'PUBLIC_BY_DESIGN: the installed app shares into this route from the operating system, which posts multipart and cannot attach an Authorization header, and the app may be signed out at the moment of the share. It reads no session and answers no workspace or learner data: it writes only into a bounded temp handoff store and returns a redirect. The handoff id it mints is bound to a random owner cookie the response sets, and GET and DELETE refuse an id presented without it, so an id alone is not a capability',
   'api/f/[publicId]/submit':
     "PUBLIC_BY_DESIGN: a submission to a published form, sent by whoever holds the form link; the form's own schema decides what it accepts",
   'api/f/[publicId]/start':
@@ -111,7 +113,7 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/auth/setup':
     'native first-run set-up; the handler itself refuses anything but an in-process call',
   'api/public/pages/[token]':
-    'PUBLIC_BY_DESIGN: a published page read by whoever holds its address; the address is the whole credential (random, validated, expires and can be taken down), the response is only what buildPublicView produced with no comments, history or backlinks, a wrong, expired or taken-down address answers the same neutral 404, and reads are rate limited per client. It never requires a principal. It does read a session when one is sent, for one question only - does this reader hold a seat in the publishing workspace - and only to answer a read: a member is served the page, a reader with no seat is served only when the workspace allows guest sessions and otherwise gets that same neutral 404. Nothing on this route writes or changes state.',
+    'PUBLIC_BY_DESIGN: a published page read by whoever holds its address; the address is the whole credential (random, validated, expires and can be taken down), the response is only what buildPublicView produced with no comments, history or backlinks, a wrong, expired or taken-down address answers the same neutral 404, and reads are rate limited per client. It never requires a principal. It does read a session when one is sent, for one question only - does this reader hold a seat in the publishing workspace - and only to answer a read: a member is served the page, a reader with no seat is served only when the workspace allows guest sessions and otherwise gets that same neutral 404. It is not read-only: each read sweeps expired publications and rewrites the published-pages level meter for the workspaces they belonged to, and a read of one page past its date rewrites that meter too. Nothing else on this route writes.',
   'api/public/pages/[token]/report':
     'PUBLIC_BY_DESIGN: a visitor reports a published page without an account; the body is capped at 4 KB before it is read, three per-address and per-page rate caps apply, the reporter is stored only as a non-reversible key, and an unknown, expired or revoked address answers the same 404 as the reader',
   'api/invites/[token]':
@@ -143,6 +145,14 @@ export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
     "admin-only: GET reads each open invitation's mail delivery state and POST resends one, so GET requires members.read and POST requires members.invite for the workspace",
   'api/admin/workspace-rules':
     "admin-only: GET reads the suspension, deletion and terms state and the coarse member activity marker, so it requires members.read for the workspace and a seat in it; POST sets terms, pauses or lifts the owner's own pause, so it requires settings.workspace for that workspace",
+  'api/scenes':
+    'per-capability: the handler calls requirePrincipal with content.read for a read and content.edit for a write before it touches a scene, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and a key whose scopes do not translate to the capability (403 capability_missing)',
+  'api/scenes/[id]':
+    'per-capability: the handler calls requirePrincipal with content.read for a read and content.edit for a write before it touches a scene, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and a key whose scopes do not translate to the capability (403 capability_missing)',
+  'api/scenes/order':
+    'per-capability: the handler calls requirePrincipal with content.read for a read and content.edit for a write before it touches a scene, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and a key whose scopes do not translate to the capability (403 capability_missing)',
+  'api/scenes/slots':
+    'per-capability: the handler calls requirePrincipal with content.read for a read and content.edit for a write before it touches a scene, which refuses a caller with no principal (401), any principal that is not the owner (403 actor_not_owner), and a key whose scopes do not translate to the capability (403 capability_missing)',
   'api/admin/members/import':
     'admin-only: the dry run classifies every address in a CSV against this workspace and creates nothing, but the classification names existing members and pending invites, so it requires the members.read capability for that workspace',
   'api/admin/members/import/commit':

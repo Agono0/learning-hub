@@ -82,7 +82,18 @@ it('refuses a principal from another workspace naming this one, and serves its o
     bearer(`automations/${victimRule.id}?workspaceId=${B}`),
     ctx(victimRule.id),
   )
-  expect(attack.status).toBe(404)
+  // A key pinned to A that names B is refused at the read seam with 403 `wrong_workspace`, before
+  // the route runs: the refusal is about the key's own pin, not about B. The ghost request below
+  // proves that - a workspace id that does not exist answers identically, so this status cannot be
+  // used to learn which workspaces exist.
+  expect(attack.status).toBe(403)
+  expect(((await attack.clone().json()) as { code?: string }).code).toBe('wrong_workspace')
+  const ghost = await autoId.GET(
+    bearer(`automations/${victimRule.id}?workspaceId=ws-does-not-exist`),
+    ctx(victimRule.id),
+  )
+  expect(ghost.status).toBe(attack.status)
+  expect(((await ghost.json()) as { code?: string }).code).toBe('wrong_workspace')
 
   const ownRule = automationsRepo.createRule({
     workspaceId: A,
@@ -107,7 +118,9 @@ it('refuses a cross-workspace enable, which would have rewritten the victim rule
     bearer(`automations/${victimRule.id}/enable`, 'POST', { workspaceId: B, enabled: true }),
     ctx(victimRule.id),
   )
-  expect(res.status).toBe(404)
+  // Same refusal as the read above, and the same reason it leaks nothing: the pin is what answers.
+  expect(res.status).toBe(403)
+  expect(((await res.clone().json()) as { code?: string }).code).toBe('wrong_workspace')
   expect(automationsRepo.getRule(victimRule.id)?.enabled).toBe(false)
 })
 
@@ -121,6 +134,7 @@ it('refuses a cross-workspace delete and leaves the rule in place', async () => 
     bearer(`automations/${victimRule.id}?workspaceId=${B}`, 'DELETE'),
     ctx(victimRule.id),
   )
-  expect(res.status).toBe(404)
+  expect(res.status).toBe(403)
+  expect(((await res.clone().json()) as { code?: string }).code).toBe('wrong_workspace')
   expect(automationsRepo.getRule(victimRule.id)).toBeDefined()
 })

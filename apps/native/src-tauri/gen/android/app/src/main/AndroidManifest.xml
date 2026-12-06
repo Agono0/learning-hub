@@ -93,6 +93,38 @@
             </intent-filter>
         </receiver>
 
+        <!-- Home-screen widget (settings → Home screen widgets). Exported because the LAUNCHER,
+             a different app, binds to this provider to draw and refresh the widget. It holds no
+             app data of its own: only the snapshot the app itself published, and the config the
+             learner chose. `updatePeriodMillis` is 0; StudyWidgetScheduler owns the cadence. -->
+        <receiver
+            android:name=".StudyWidgetProvider"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="dev.learninghub.app.widget.REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/study_widget_info" />
+        </receiver>
+
+        <!-- Reboot, OTA install and clock changes clear a repeating alarm. Repaint the widgets
+             from the stored snapshot and rearm the schedule. Exported so an OEM launcher's
+             package-replaced broadcast is never filtered out; it accepts only these actions and
+             writes nothing but the repaint. -->
+        <receiver
+            android:name=".StudyWidgetRefreshReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <!-- Max Focus Tier 2 watcher (M2-12): window transitions ONLY, no
              content access (canRetrieveWindowContent=false) — disclosure copy
              in MaxFocusDisclosures.tsx mirrors this exactly. -->

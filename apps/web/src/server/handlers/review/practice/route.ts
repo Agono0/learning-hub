@@ -18,7 +18,8 @@
  */
 import { eq } from 'drizzle-orm'
 import { cards, decks, userSettings } from '@learning-hub/db'
-import { cardAnswerText, cardFrontText, previewGrades } from '@learning-hub/core'
+import { cardAnswerText, cardFrontText } from '@learning-hub/core/linter'
+import { previewGrades } from '@learning-hub/core'
 import { practiceRun } from '@learning-hub/core/cards/practice'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

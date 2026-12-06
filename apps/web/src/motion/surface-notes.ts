@@ -60,6 +60,10 @@ export const SURFACE_NOTES = {
     purpose: 'static',
     note: 'The page designer is a block editor with selection and drag; nothing moves except what the person moves.',
   },
+  'billing.invoices': {
+    purpose: 'static',
+    note: 'The billing invoice list: dense records read across rows, so a filter or a page change swaps the table in place instead of animating money.',
+  },
   'public.guest-banner': {
     purpose: 'guide attention',
     cue: 'content-in-place',
@@ -1300,6 +1304,16 @@ export const SURFACE_NOTES = {
     purpose: 'explain hierarchy',
     cue: 'content-in-place',
     note: 'Entrance for app/workload/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'workload.page.foundations': {
+    purpose: 'explain hierarchy',
+    cue: 'content-in-place',
+    note: 'Foundations panel in app/workload/page.tsx: settles in once on arrival, after the studio; opacity and a short rise only, instant under reduced motion.',
+  },
+  'workload.page.header': {
+    purpose: 'explain hierarchy',
+    cue: 'content-in-place',
+    note: 'Page header in app/workload/page.tsx: settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'zpd.page': {
     purpose: 'explain hierarchy',

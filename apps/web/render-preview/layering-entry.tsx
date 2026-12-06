@@ -13,7 +13,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { SEARCH_EXPORT_FORMATS } from '@learning-hub/core/search/export'
 import {
   SearchResultsToolbar,

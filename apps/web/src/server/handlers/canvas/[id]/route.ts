@@ -44,11 +44,41 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   return Response.json({ canvas })
 })
 
+/**
+ * Every edge has to join two items on the same canvas. Until this check existed the schema asked
+ * only for non-empty strings, so any id-shaped string was written verbatim - which is how an edge
+ * whose source was the client's link-mode sentinel reached the row and survived a reload. Endpoints
+ * are read from the patch's own items, or from the stored ones when the patch carries no items, so
+ * a partial patch still validates. This is the second layer under the client fix: it fails loudly
+ * instead of writing a row, and a client that sends an edge to a card that is not on the canvas now
+ * gets an error rather than a silent write.
+ */
+function assertEdgesJoinItems(
+  edges: { id: string; from: string; to: string }[],
+  items: { id: string }[],
+): void {
+  const known = new Set(items.map((item) => item.id))
+  const stray = edges.find((edge) => !known.has(edge.from) || !known.has(edge.to))
+  if (stray)
+    throw new ApiError(
+      400,
+      'edge endpoint is not an item on this canvas',
+      { edge: stray },
+      'canvas_edge_unknown_endpoint',
+    )
+}
+
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   requirePrincipal(req)
   const { id } = await ctx.params
   const canvasId = parseId(id)
   const body = await readJson(req, patchCanvasSchema)
+  if (body.edges && body.edges.length > 0) {
+    const existing = getCanvas(canvasId)
+    if (!existing) return Response.json({ error: 'not found' }, { status: 404 })
+    const items = (body.items ?? existing.items ?? []) as { id: string }[]
+    assertEdgesJoinItems(body.edges, items)
+  }
   const updated = updateCanvas(canvasId, body)
   if (!updated) return Response.json({ error: 'not found' }, { status: 404 })
   return Response.json({ ok: true })

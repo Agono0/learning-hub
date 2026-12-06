@@ -25,7 +25,6 @@ export const GET = withRoute(async (req: Request) => {
  * list so import/share flows can show them (AMB-010 acceptance).
  */
 export const POST = withRoute(async (req: Request) => {
-  // The save is an upsert: an id that already exists is overwritten, so it needs `content.edit`.
   requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, z.unknown())
   const result = saveScene(body)
@@ -35,7 +34,7 @@ export const POST = withRoute(async (req: Request) => {
 
 /** DELETE /api/scenes?id=... — soft-delete; built-ins refuse with 409. */
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.delete' })
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = new URL(req.url).searchParams.get('id') ?? ''
   if (!id) return Response.json({ error: 'id query param required' }, { status: 400 })
   const deleted = deleteScene(id)

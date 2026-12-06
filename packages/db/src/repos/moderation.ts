@@ -303,6 +303,8 @@ export interface ReleaseView {
   due: boolean
   holds: Hold[]
   refusal: string | null
+  /** The blocker codes behind `refusal`, so a screen can say them in its own language. */
+  refusalBlockers: string[]
   outstanding: { submissionId: number; line: string }[]
 }
 
@@ -405,6 +407,7 @@ export function releaseView(
   const record = releaseRecord(assignmentId, db)
   const rows = db.select().from(submissions).where(eq(submissions.assignmentId, assignmentId)).all()
   const outstanding: ReleaseView['outstanding'] = []
+  let firstBlockers: string[] = []
   for (const submission of rows) {
     const view = moderationView(submission.id, db)
     const rubric = getRubric(assignmentId, db)
@@ -413,6 +416,7 @@ export function releaseView(
       unmarked: rubric && !view?.final.value ? rubric.criteria.map((c) => c.id) : [],
     })
     if (blockers.length > 0) {
+      if (outstanding.length === 0) firstBlockers = blockers
       outstanding.push({ submissionId: submission.id, line: refusalLine(blockers) ?? '' })
     }
   }
@@ -428,6 +432,7 @@ export function releaseView(
     due: isDue(record, now),
     holds: record.holds,
     refusal: outstanding.length > 0 ? (outstanding[0]?.line ?? null) : null,
+    refusalBlockers: firstBlockers,
     outstanding,
   }
 }

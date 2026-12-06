@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  ACCESS_LOG_KEY,
-  CLIPBOARD_CLEAR_MS,
-  SecretClipboard,
-  appendAccessRow,
-  type AccessRow,
-} from '@learning-hub/core'
+import { ACCESS_LOG_KEY, CLIPBOARD_CLEAR_MS, SecretClipboard } from '@learning-hub/core/private-vault/clipboard'
+import { appendAccessRow, type AccessRow } from '@learning-hub/core/private-vault/access-log'
 
 function env(over: { marker?: boolean; unreadable?: boolean } = {}) {
   let clip = ''

@@ -2,7 +2,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { createChannel } from '@learning-hub/core'
+import { createChannel } from '@learning-hub/core/share-channels/engine'
 const seam = vi.hoisted(() => ({ fetch: vi.fn() }))
 vi.mock('../../cli/src/net/share-fetch', () => ({ shareChannelFetch: seam.fetch }))
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-cli-pin-')), 'a.db')

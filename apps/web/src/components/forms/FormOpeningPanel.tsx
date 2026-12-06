@@ -101,7 +101,7 @@ export function FormOpeningPanel({
       // The core refuses a past moment, an unknown zone and a clock time that
       // does not exist, each with its own sentence; showing it beats a generic
       // failure the owner cannot act on.
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -152,7 +152,7 @@ export function FormOpeningPanel({
                       setMessage(t('l7.forms.opening.cleared'))
                       saved()
                     } catch (e) {
-                      setError(writeFailureText(e, 'that change'))
+                      setError(writeFailureText(e, 'failure.what.change'))
                     } finally {
                       setBusy(false)
                     }

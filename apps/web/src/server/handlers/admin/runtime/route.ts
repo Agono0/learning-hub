@@ -4,22 +4,19 @@
  * not run, and the seed guard's answer for this target.
  *
  * Read-only. The console renders it; nothing here applies a migration or seeds anything.
- *
- * The payload describes the install, not a workspace, so no workspace capability stands for it and
- * no key scope maps to it. It is for the install owner's own session (or the in-process hub, which
- * is the owner too) only. `CAP_ALL` is held by exactly those principals; a key holds only what its
- * scopes translate to, so a key is refused here even when the key's owner is the install owner.
  */
-import { CAP_ALL } from '@learning-hub/core/auth/index'
-import { SEED_PRODUCTION_OVERRIDE, readSchemaStatus, seedGuard } from '@learning-hub/db'
+import {
+  SEED_PRODUCTION_OVERRIDE,
+  SEED_PRODUCTION_OVERRIDE_VALUE,
+  readSchemaStatus,
+  seedGuard,
+} from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
   // An anonymous caller is refused for its identity before anything about this install is read.
-  // Then the install owner's own session (or the in-process hub) is required: a member is refused as
-  // not the owner, and an owner key is refused for lacking the install-wide capability.
-  requirePrincipal(req, { capability: CAP_ALL })
+  requirePrincipal(req)
   const schema = readSchemaStatus()
   // The same guard the seed itself calls, asked the same question: this process's target.
   const seed = seedGuard({
@@ -29,6 +26,15 @@ export const GET = withRoute(async (req: Request) => {
   })
   return Response.json({
     schema,
-    seed: { allowed: seed.allowed, refusal: seed.refusal ?? null, message: seed.message },
+    seed: {
+      allowed: seed.allowed,
+      // The machine code, so the console can word the refusal in the reader's language.
+      refusal: seed.refusal ?? null,
+      // The variable that would allow a seed here, kept apart from the guard's own log line: the
+      // console names it in the reader's language and shows the value as something to copy.
+      override: seed.allowed
+        ? null
+        : { name: SEED_PRODUCTION_OVERRIDE, value: SEED_PRODUCTION_OVERRIDE_VALUE },
+    },
   })
 })
