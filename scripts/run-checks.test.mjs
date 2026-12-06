@@ -186,3 +186,17 @@ test("the runner's own exit line is not a finding", () => {
 test('a failing step that printed nothing says so', () => {
   assert.deepEqual(findingLines(''), ['(the step printed nothing before it exited)'])
 })
+
+// #3863: the key scanner alone cannot catch stale manifest entries or subset omissions.
+test('surface manifest invariants run as a required repository check', () => {
+  assert.equal(
+    pkg.scripts['check:surface-lane-manifests'],
+    'node scripts/web-vitest.mjs tests/surface-lane-manifests.test.ts',
+  )
+  assert.equal(MEMBERS.filter((name) => name === 'check:surface-lane-manifests').length, 1)
+  assert.equal(
+    MEMBERS.indexOf('check:surface-lane-manifests'),
+    MEMBERS.indexOf('check:surface-catalogs') + 1,
+  )
+  assert.ok(!NOT_IN_RUNNER['check:surface-lane-manifests'])
+})
