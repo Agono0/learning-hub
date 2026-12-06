@@ -23,14 +23,6 @@
       ]
     },
     {
-      "key": "apps/web/src/components/forms/FormAbusePanel.tsx",
-      "why": "FormsWorkspace renders with this panel stubbed so the test reads the workspace's own words. No test mounts the panel.",
-      "stubbedBy": [
-        "apps/web/tests/dom/forms-one-response-per-shows-the-limit.test.tsx",
-        "apps/web/tests/dom/s6ae-forms-list-search.test.tsx"
-      ]
-    },
-    {
       "key": "apps/web/src/components/forms/FormOpeningPanel.tsx",
       "why": "FormsWorkspace renders with this panel stubbed so the test reads the workspace's own words. No test mounts the panel.",
       "stubbedBy": [
@@ -40,22 +32,6 @@
     },
     {
       "key": "apps/web/src/components/forms/FormPublishBar.tsx",
-      "why": "FormsWorkspace renders with this panel stubbed so the test reads the workspace's own words. No test mounts the panel.",
-      "stubbedBy": [
-        "apps/web/tests/dom/forms-one-response-per-shows-the-limit.test.tsx",
-        "apps/web/tests/dom/s6ae-forms-list-search.test.tsx"
-      ]
-    },
-    {
-      "key": "apps/web/src/components/forms/FormResponses.tsx",
-      "why": "FormsWorkspace renders with this panel stubbed so the test reads the workspace's own words. No test mounts the panel.",
-      "stubbedBy": [
-        "apps/web/tests/dom/forms-one-response-per-shows-the-limit.test.tsx",
-        "apps/web/tests/dom/s6ae-forms-list-search.test.tsx"
-      ]
-    },
-    {
-      "key": "apps/web/src/components/forms/FormVersions.tsx",
       "why": "FormsWorkspace renders with this panel stubbed so the test reads the workspace's own words. No test mounts the panel.",
       "stubbedBy": [
         "apps/web/tests/dom/forms-one-response-per-shows-the-limit.test.tsx",
@@ -117,14 +93,6 @@
       "why": "Stubbed by the /settings/developer header test, which reads the header around it. No test mounts it.",
       "stubbedBy": [
         "apps/web/tests/dom/settings-developer-page-header.test.tsx"
-      ]
-    },
-    {
-      "key": "apps/web/src/components/sites/SiteLanguagesPanel.tsx",
-      "why": "The two /sites tests stub this panel and read the workspace and empty state around it. No test mounts it.",
-      "stubbedBy": [
-        "apps/web/tests/dom/sites-empty-state.test.tsx",
-        "apps/web/tests/dom/sites-workspace-mode.test.tsx"
       ]
     },
     {
