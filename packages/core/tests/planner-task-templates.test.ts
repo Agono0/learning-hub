@@ -1,3 +1,5 @@
+import { ar as copyCatalog1 } from '../src/i18n/catalogs/lanes/l51-course-new.ar'
+import { en as copyCatalog2 } from '../src/i18n/catalogs/lanes/sync-queue'
 /**
  * Task templates (spec 19.6, PLN-151): the placeholder rules, the fill, the import refusal and the
  * picker order.
@@ -40,7 +42,7 @@ describe('templatePlaceholders', () => {
 
   it('reads an Arabic placeholder name as one name', () => {
     expect(templatePlaceholders('راجع {{الموضوع}} قبل {{الامتحان}}')).toEqual([
-      'الموضوع',
+      copyCatalog1['l51.courseNew.field.topic'],
       'الامتحان',
     ])
   })
@@ -190,8 +192,16 @@ describe('sortTemplatesForPicker', () => {
       { titlePattern: 'B unused', lastUsedAt: null },
       { titlePattern: 'A unused', lastUsedAt: null },
       { titlePattern: 'Old', lastUsedAt: '2026-11-01T10:00:00.000Z' },
-      { titlePattern: 'New', lastUsedAt: '2026-12-04T10:00:00.000Z' },
+      {
+        titlePattern: copyCatalog2['syncQueue.kind.create'],
+        lastUsedAt: '2026-12-04T10:00:00.000Z',
+      },
     ])
-    expect(sorted.map((t) => t.titlePattern)).toEqual(['New', 'Old', 'A unused', 'B unused'])
+    expect(sorted.map((t) => t.titlePattern)).toEqual([
+      copyCatalog2['syncQueue.kind.create'],
+      'Old',
+      'A unused',
+      'B unused',
+    ])
   })
 })
