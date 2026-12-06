@@ -12,4 +12,8 @@
  * `apps/web/tests/surface-lane-manifests.test.ts` holds the other direction: a lane named here that
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
-export const COMPONENT_HISTORY_LANES = ['l11b-card-versions'] as const
+export const COMPONENT_HISTORY_LANES = [
+  'failure-what',
+  'l11b-card-versions',
+  'l2-pages-collab',
+] as const

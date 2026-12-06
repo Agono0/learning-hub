@@ -18,8 +18,11 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+import { en as en_s60_metrics } from '@learning-hub/core/i18n/catalogs/lanes/s60-metrics'
 import { en as en_s60_metrics } from '@learning-hub/core/i18n/catalogs/lanes/s60-metrics'
 
 registerLaneCatalogs({
+  'failure-what': en_failure_what,
   's60-metrics': en_s60_metrics,
 })

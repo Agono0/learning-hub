@@ -18,8 +18,11 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+import { en as en_l24_exam_profiles_S6_I } from '@learning-hub/core/i18n/catalogs/lanes/l24-exam-profiles-S6-I'
 import { en as en_l24_exam_profiles_S6_I } from '@learning-hub/core/i18n/catalogs/lanes/l24-exam-profiles-S6-I'
 
 registerLaneCatalogs({
+  'failure-what': en_failure_what,
   'l24-exam-profiles-S6-I': en_l24_exam_profiles_S6_I,
 })
