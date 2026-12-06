@@ -118,6 +118,17 @@ export const DEVICE_LOCAL_TABLES: ReadonlySet<string> = new Set([
   'page_reports',
   // Reminder catch-up dismissals (RMD-005): a read marker for the device that showed the group, like the sync skip list.
   'reminder_catchup_acks',
+  // Credentials and the identity this device acts with. These were excluded only by a delete-list
+  // in the cloud-sync caller, which meant every other reader of a backup envelope (a downloaded
+  // file, a share, a restore-merge) carried session token hashes, API key hashes, pairing code
+  // hashes and the install_secrets values. A rule enforced by one caller is not a rule: the
+  // classification lives here, where backupAll and restoreAll both read it.
+  'user_sessions',
+  'owner_identity',
+  'owner_pairings',
+  'owner_pairing_failures',
+  'api_keys',
+  'install_secrets',
 ])
 
 /**
