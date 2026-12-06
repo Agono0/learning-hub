@@ -12,6 +12,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { BookmarkPlus, Play, Trash2 } from 'lucide-react'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { Button, Panel, TextField } from '@/ui'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -36,6 +37,17 @@ export function SavedSelections({ applied }: { applied: Record<string, string> |
   const [name, setName] = useState('')
   const [note, setNote] = useState<string | null>(null)
   const [busy, setBusy] = useState<number | 'save' | null>(null)
+  const { ask, confirmDialog } = useConfirm()
+
+  /** One question before a saved selection goes: the row used to delete on a single click (#5067). */
+  const confirmRemove = async (row: SelectionRow) => {
+    const ok = await ask({
+      title: t.t('l11b.selection.delete'),
+      confirmLabel: t.t('l11b.selection.delete'),
+      destructive: true,
+    })
+    if (ok) await remove(row)
+  }
 
   const load = useCallback(async () => {
     try {
@@ -101,6 +113,7 @@ export function SavedSelections({ applied }: { applied: Record<string, string> |
 
   return (
     <MotionSurface id="selections.saved" className="space-y-2">
+      {confirmDialog}
       <Panel title={t.t('l11b.selection.title')}>
         <div className="space-y-3">
           <p className="text-xs text-secondary">{t.t('l11b.selection.explain')}</p>
@@ -149,7 +162,7 @@ export function SavedSelections({ applied }: { applied: Record<string, string> |
                     </Button>
                     <Button
                       variant="ghost"
-                      onClick={() => void remove(row)}
+                      onClick={() => void confirmRemove(row)}
                       icon={<Trash2 className="h-3.5 w-3.5" aria-hidden />}
                     >
                       {t.t('l11b.selection.delete')}

@@ -28,6 +28,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, EmptyState, Sheet, TextField, useToast } from '@/ui'
+import { useConfirm } from '@/components/ui/use-confirm'
 import './tasks-lane-catalogs'
 
 /** One template as the API returns it. */
@@ -76,6 +77,17 @@ export function TaskTemplatePicker({ onCreated }: { onCreated: () => void }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   const { toast } = useToast()
+  const { ask, confirmDialog } = useConfirm()
+
+  /** One question before a template goes: the row used to delete on a single click (#5067). */
+  const confirmRemoveTemplate = async (row: TemplateRow) => {
+    const ok = await ask({
+      title: t('pln.templates.delete'),
+      confirmLabel: t('pln.templates.delete'),
+      destructive: true,
+    })
+    if (ok) await removeTemplate(row)
+  }
 
   const [open, setOpen] = useState(false)
   const [templates, setTemplates] = useState<TemplateRow[] | null>(null)
@@ -220,6 +232,7 @@ export function TaskTemplatePicker({ onCreated }: { onCreated: () => void }) {
 
   return (
     <>
+      {confirmDialog}
       <Button
         type="button"
         variant="ghost"
@@ -335,7 +348,7 @@ export function TaskTemplatePicker({ onCreated }: { onCreated: () => void }) {
                           type="button"
                           variant="ghost"
                           className="min-h-[44px]"
-                          onClick={() => void removeTemplate(row)}
+                          onClick={() => void confirmRemoveTemplate(row)}
                         >
                           <Trash2 className="size-4" aria-hidden />
                           {t('pln.templates.delete')}

@@ -14,6 +14,7 @@ import { useMutation } from '@tanstack/react-query'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useCachedRead } from '@/lib/offline-reads'
 import { StaleDataNotice } from '@/components/ui/stale-data-notice'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   Button,
@@ -78,6 +79,17 @@ export default function SourcesPage() {
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useAppTranslator(locale)
   const { toast } = useToast()
+  const { ask, confirmDialog } = useConfirm()
+
+  /** One question before a source goes: the row button used to delete on a single click (#5067). */
+  const confirmRemove = async (id: number) => {
+    const ok = await ask({
+      title: t('capsrc.delete'),
+      confirmLabel: t('capsrc.delete'),
+      destructive: true,
+    })
+    if (ok) remove.mutate(id)
+  }
 
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<'author' | 'year' | 'title'>('title')
@@ -208,6 +220,7 @@ export default function SourcesPage() {
 
   return (
     <div dir={dir} className="mx-auto max-w-3xl space-y-4 p-4">
+      {confirmDialog}
       <PageHeader title={t('capsrc.title')} subtitle={t('capsrc.subtitle')} />
 
       {error && <Callout tone="danger">{error}</Callout>}
@@ -406,7 +419,7 @@ export default function SourcesPage() {
                   variant="ghost"
                   className="text-rose-500"
                   type="button"
-                  onClick={() => remove.mutate(s.id)}
+                  onClick={() => void confirmRemove(s.id)}
                 >
                   {t('capsrc.delete')}
                 </Button>
