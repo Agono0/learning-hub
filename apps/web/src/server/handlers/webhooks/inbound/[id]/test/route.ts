@@ -50,7 +50,9 @@ export const POST = withRoute(async (req: Request) => {
   if (!endpoints.some((e) => e.id === id)) throw new ApiError(404, 'Endpoint not found')
   const receivedAt = Date.now()
   const data = { endpointId: id, receivedAt, payload: { test: true } }
-  const { eventId } = await publishEvent(
+  // The delivery counts travel with the answer: a test that reached no endpoint is not the same
+  // answer as a test that reached one, and the caller is the only place a person can learn it.
+  const { eventId, delivered, failed, disabled } = await publishEvent(
     { workspaceId: workspace, type: 'webhook.received', data },
     { send, ownHosts: [new URL(req.url).hostname] },
   )
@@ -62,5 +64,5 @@ export const POST = withRoute(async (req: Request) => {
   } catch {
     // A rule's failure lives in its own run record, never in the test's answer.
   }
-  return Response.json({ ok: true, eventId }, { status: 200 })
+  return Response.json({ ok: true, eventId, delivered, failed, disabled }, { status: 200 })
 })
