@@ -17,7 +17,7 @@ import {
   type PrincipalEvidence,
   type PrincipalRefusal,
 } from '@learning-hub/core/auth/index'
-import { memberActorId, ownerHandle, principalLookup } from '@learning-hub/db'
+import { actorAddresses, memberActorId, ownerHandle, principalLookup } from '@learning-hub/db'
 import { ApiError, jsonError } from './api'
 import { isInProcess } from './in-process-mark'
 import { rememberPrincipal } from './request-principal'
@@ -184,6 +184,39 @@ export function requireKeyHolds(principal: Principal, capability: string): void 
  * Call it after `requirePrincipal` and after the workspace id is parsed, so an anonymous
  * request is refused for its identity (401) before its parameters are judged.
  */
+/**
+ * The caller's own address, or a refusal.
+ *
+ * A join through a verified domain writes a member row for an address, so the address has to be the
+ * caller's own: otherwise the route seats whoever the request names, in a workspace that only asked
+ * for a verified domain. The principal carries an actor id and no address, and there is no account
+ * row to read one from, so the address comes from the caller's own member rows (`actorAddresses`).
+ *
+ * Two answers are refused rather than guessed, because a refusal is the safe side of a route that
+ * hands out membership: no row at all (nothing proves an address for this caller) and more than one
+ * distinct address (the rows disagree about who the caller is).
+ */
+export function requireOwnAddress(principal: Principal, claimed: string): string {
+  const own = actorAddresses(principal.actorId)
+  if (own.length === 0)
+    throw new ApiError(
+      403,
+      'Join with the address your account is known by',
+      undefined,
+      'address_unknown',
+    )
+  if (own.length > 1)
+    throw new ApiError(
+      403,
+      'Your account holds more than one address; join with the one you signed in with',
+      undefined,
+      'address_ambiguous',
+    )
+  if (own[0] !== claimed.trim().toLowerCase())
+    throw new ApiError(403, 'That is not your address', undefined, 'not_your_address')
+  return own[0] as string
+}
+
 export function requireWorkspaceMember(principal: Principal, workspaceId: string): Principal {
   // A key is pinned to one workspace and the pin is the whole of its reach. The seat lookup below
   // answers for the key's owner, who may hold a seat in many workspaces (and, for the install
