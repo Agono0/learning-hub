@@ -21,6 +21,7 @@ export const COMPONENT_PAGES_LANES = [
   'a4-links-mentions',
   'c3-page-canvas',
   'editor-prefs-S6-C',
+  'failure-what',
   'history-company-S6-X',
   'l1-editor-databases',
   'l11-share-reader',

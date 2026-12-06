@@ -44,6 +44,7 @@ import { en as en_c4_focus_scene } from '@learning-hub/core/i18n/catalogs/lanes/
 import { en as en_s6am_surgery_prefs } from '@learning-hub/core/i18n/catalogs/lanes/s6am-surgery-prefs'
 import { en as en_a15_settings_a11y } from '@learning-hub/core/i18n/catalogs/lanes/a15-settings-a11y'
 import { en as en_a16_destructive } from '@learning-hub/core/i18n/catalogs/lanes/a16-destructive'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'a16-shared-device': en_a16_shared_device,
@@ -72,4 +73,5 @@ registerLaneCatalogs({
   's6am-surgery-prefs': en_s6am_surgery_prefs,
   'a15-settings-a11y': en_a15_settings_a11y,
   'a16-destructive': en_a16_destructive,
+  'failure-what': en_failure_what,
 })
