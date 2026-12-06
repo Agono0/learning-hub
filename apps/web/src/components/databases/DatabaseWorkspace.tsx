@@ -34,6 +34,9 @@ import { DatabaseFeed } from './DatabaseFeed'
 import { DatabaseForm } from './DatabaseForm'
 import { DatabaseGallery } from './DatabaseGallery'
 import { DatabaseCalendar } from './DatabaseCalendar'
+import { RowPanel } from './RowPanel'
+import { RowTemplatePicker } from './RowTemplatePicker'
+import { newRowTemplateChoice, type RowTemplate } from '@learning-hub/core/databases/templates'
 import { DatabaseTable } from './DatabaseTable'
 import { DatabaseTransfer } from './DatabaseTransfer'
 import { DatabaseImportNew } from './DatabaseImportNew'
@@ -96,6 +99,36 @@ export function DatabaseWorkspace() {
       : formatDate(date, locale, { dateStyle: 'medium', timeZone: 'UTC' })
   }
   const [selection, setSelection] = useState<RowSelection>({ ids: [], anchor: null })
+  const [openRowId, setOpenRowId] = useState<string | null>(null)
+  useEffect(() => setOpenRowId(null), [scope, id])
+  const [rowTemplates, setRowTemplates] = useState<RowTemplate[]>([])
+  const [pendingRow, setPendingRow] = useState<{
+    title: string
+    values: Record<string, CellValue>
+  } | null>(null)
+  const [viewportWidth, setViewportWidth] = useState(360)
+  useEffect(() => {
+    const update = () => setViewportWidth(window.innerWidth)
+    update()
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
+  }, [])
+  useEffect(() => {
+    setPendingRow(null)
+    setRowTemplates([])
+    if (!id || !scope) return
+    let live = true
+    databaseRequest<{ templates: RowTemplate[] }>(`databases/${id}/row-templates`, scope)
+      .then(({ templates }) => {
+        if (live) setRowTemplates(templates)
+      })
+      .catch((e) => {
+        if (live) setError(loadFailureText(e, 'failure.what.databaseRows'))
+      })
+    return () => {
+      live = false
+    }
+  }, [id, scope, revision])
   const sequence = useRef(0)
   useEffect(() => {
     setSelection({ ids: [], anchor: null })
@@ -281,17 +314,36 @@ export function DatabaseWorkspace() {
       setBusy(false)
     }
   }
+  async function createRowWithTemplate(
+    input: { title: string; values: Record<string, CellValue> },
+    templateId?: string,
+  ) {
+    await action(async () => {
+      const response = await databaseRequest<{ row: { id: string } }>(
+        `databases/${id}/rows`,
+        scope,
+        'POST',
+        {
+          ...input,
+          surface: 'draft',
+          ...(templateId ? { templateId } : {}),
+        },
+      )
+      setPendingRow(null)
+      setOpenRowId(response.row.id)
+      setOffset(0)
+    })
+  }
   async function addRow(group: { propertyId: string; value: CellValue } | null) {
     const title = window.prompt(t('database.workspace.rowTitle'))
     if (title === null) return
-    await action(async () => {
-      await databaseRequest(`databases/${id}/rows`, scope, 'POST', {
-        title,
-        surface: 'draft',
-        ...(group ? { values: { [group.propertyId]: group.value } } : {}),
-      })
-      setOffset(0)
-    })
+    const input = { title, values: group ? { [group.propertyId]: group.value } : {} }
+    const choice = newRowTemplateChoice(rowTemplates, 'grid')
+    if (choice.picker) {
+      setPendingRow(input)
+      return
+    }
+    await createRowWithTemplate(input, choice.templateId ?? undefined)
   }
   async function refreshList() {
     const r = await databaseRequest<{ databases: Summary[] }>('databases', scope)
@@ -356,12 +408,56 @@ export function DatabaseWorkspace() {
       writeDeviceStorage('pages-active-workspace', scope)
   }
 
+  const openRow = database?.rows.find((row) => row.id === openRowId)
   return (
     <div
       className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-neutral-900 sm:px-6 dark:text-neutral-100"
       onClickCapture={carryPageScope}
       onAuxClickCapture={carryPageScope}
     >
+      {pendingRow && (
+        <RowTemplatePicker
+          templates={rowTemplates}
+          locale={locale}
+          onPick={(templateId) => void createRowWithTemplate(pendingRow, templateId)}
+          onBlank={() => void createRowWithTemplate(pendingRow)}
+        />
+      )}
+      {database && openRow && (
+        <div className="fixed inset-y-0 end-0 z-40 max-w-full overflow-auto shadow-xl">
+          <RowPanel
+            database={database}
+            row={openRow}
+            locale={locale}
+            direction={locale === 'ar' ? 'rtl' : 'ltr'}
+            viewportWidth={viewportWidth}
+            order={result.rows.map((row) => row.id)}
+            onNavigate={setOpenRowId}
+            onClose={() => setOpenRowId(null)}
+            onSaveTemplate={() =>
+              action(async () => {
+                await databaseRequest(`databases/${id}/row-templates`, scope, 'POST', {
+                  name: openRow.title || t('database.row.untitled'),
+                  values: openRow.values,
+                })
+              })
+            }
+            onOpenAsPage={() => {
+              writeDeviceStorage('pages-active-workspace', scope)
+              window.location.assign(`/p?pageId=${encodeURIComponent(openRow.pageId)}`)
+            }}
+            onEditCell={(propertyId, value) =>
+              action(async () => {
+                await databaseRequest(`databases/${id}/rows/${openRow.id}`, scope, 'PATCH', {
+                  action: 'cell',
+                  propertyId,
+                  value,
+                })
+              })
+            }
+          />
+        </div>
+      )}
       <header className="mb-6">
         <p className="text-xs uppercase tracking-widest opacity-60">
           {t('database.workspace.local')}
@@ -954,6 +1050,7 @@ export function DatabaseWorkspace() {
                 changed={() => setRevision((r) => r + 1)}
               />
               <DatabaseTable
+                openRow={setOpenRowId}
                 changed={() => setRevision((r) => r + 1)}
                 selected={selection.ids}
                 selectionLabel={t('database.bulk.selection')}

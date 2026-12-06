@@ -84,7 +84,9 @@ export function DatabaseTable({
   createRow,
   selectionLabel,
   changed,
+  openRow,
 }: {
+  openRow?: (rowId: string) => void
   database: DatabaseState
   result: QueryResult
   viewId: string
@@ -364,6 +366,12 @@ export function DatabaseTable({
                     className="min-h-11 min-w-0 break-words py-2 underline"
                     href={`/p?pageId=${encodeURIComponent(row.pageId)}`}
                     dir="auto"
+                    onClick={(event) => {
+                      if (openRow && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+                        event.preventDefault()
+                        openRow(row.id)
+                      }
+                    }}
                   >
                     {row.title || t('database.presentation.untitled')}
                   </a>

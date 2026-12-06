@@ -136,6 +136,7 @@ import { sourcesWorkspaceMigration } from './716-sources-workspace'
 import { partyRaidsWorkspaceMigration } from './718-party-raids-workspace'
 import { inviteAcceptedIdentityMigration } from './725-invite-accepted-identity'
 import { sourceTrashWorkspaceMigration } from './728-source-trash-workspace'
+import { databaseTemplatesMigration } from './721-database-templates'
 import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -1014,6 +1015,8 @@ export const MIGRATIONS: readonly Migration[] = [
   sourcesWorkspaceMigration,
   // The workspace a party raid belongs to. Number 718 (provisional): one defaulted column on `party_raids`.
   partyRaidsWorkspaceMigration,
+  // Database and row templates (spec 03.19). Number 721: two new tables.
+  databaseTemplatesMigration,
   // Who accepted a workspace invite, from what the server knew (issue #3934). Number 725, provisional:
   // three nullable columns and a backfill that marks what it cannot resolve instead of guessing.
   inviteAcceptedIdentityMigration,

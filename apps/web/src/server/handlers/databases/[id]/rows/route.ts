@@ -1,5 +1,9 @@
 import { z } from 'zod'
-import { createStoredDatabaseRow, queryStoredDatabase } from '@learning-hub/db'
+import {
+  createStoredDatabaseRow,
+  createStoredRowFromTemplate,
+  queryStoredDatabase,
+} from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { databaseAction, databaseScope, entityId, cell, type DatabaseContext } from '../../route'
 export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
@@ -31,6 +35,7 @@ export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
     req,
     z
       .object({
+        templateId: entityId.optional(),
         title: z.string().max(4096).optional(),
         values: z.record(entityId, cell).optional(),
         markdown: z.string().max(500000).optional(),
@@ -40,6 +45,13 @@ export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
       .strict(),
   )
   return databaseAction(() =>
-    Response.json({ row: createStoredDatabaseRow(id, databaseScope(req), input) }, { status: 201 }),
+    Response.json(
+      {
+        row: input.templateId
+          ? createStoredRowFromTemplate(id, databaseScope(req), input.templateId, input)
+          : createStoredDatabaseRow(id, databaseScope(req), input),
+      },
+      { status: 201 },
+    ),
   )
 })

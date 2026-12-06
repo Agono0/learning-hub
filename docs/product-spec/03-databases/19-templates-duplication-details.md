@@ -24,7 +24,7 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] Exclusion test (no permissions or history in the payload).
 - **Test plan:** unit.
 - **Sources:** database templates exist per `notion-inventory-01-databases.md` (verified as a concept); payload design proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] core built: `packages/core/src/databases/templates.ts` (payload types, `TEMPLATE_SCHEMA_VERSION` 2, `TEMPLATE_FORBIDDEN_KEYS`, `templatePayloadOf`, `validateTemplatePayload`, `templatePreview`, `nextTemplateVersion`), storage in `packages/db/src/migrations/721-database-templates.ts` and `packages/db/src/repos/database-templates.ts`, routes `apps/web/src/server/handlers/database-templates/`. Payload round-trip and exclusion tests in `packages/core/tests/database-templates.test.ts`.
 - **Arabic and RTL:** names and descriptions `dir="auto"`.
 
 ### DBS-076 Row templates
@@ -47,7 +47,7 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] Body block id freshness tested (two applications share no ids).
 - **Test plan:** unit; UI.
 - **Sources:** row templates exist as a concept per `notion-inventory-01-databases.md` (verified); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] core: `applyRowTemplate` (fresh block ids, nested children included) and `applyRowTemplateToRow` (fill-empty, `replace` option), `row_templates` table and repo, routes under `apps/web/src/server/handlers/databases/[id]/row-templates/`, UI `apps/web/src/components/databases/RowTemplatePicker.tsx`. Apply-then-edit and block-id freshness tested.
 - **Arabic and RTL:** template names `dir="auto"`; body blocks keep their direction rules.
 
 ### DBS-077 Default templates and picker behavior
@@ -69,7 +69,7 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] Per-entry-point template selection matrix tested (grid, form, automation, import).
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `newRowTemplateChoice` resolves per entry point (grid, form, automation, import); `setDefaultRowTemplate` keeps one default in core and the partial unique index `row_templates_default_idx ... WHERE is_default = 1` enforces it in the database. Selection matrix tested.
 - **Arabic and RTL:** picker localizes and mirrors.
 
 ### DBS-078 Template placeholders, interpolation and duplication carry-over
@@ -94,7 +94,7 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] Duplication copies rules disabled with the notice.
 - **Test plan:** unit.
 - **Sources:** proposal; this entry owns the rules referenced by DBS-240 and DBS-245.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `packages/core/src/databases/interpolation.ts` (`interpolate`, `interpolateValues`, `missingPropertyNotice`; `{property}`, `{today}`, `{now}`, `{me}`, `{parent.<property>}`; unknown names pass through untouched and come back in `missing`). `duplicateDatabase` carries row templates and automations disabled with the notice. Tested.
 - **Arabic and RTL:** `{me}` resolves to the display name; date placeholders format per the applying user's locale.
 
 ### DBS-079 Applying templates to existing databases and rows
@@ -117,7 +117,7 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] One-undo application tested.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `applyDatabaseTemplate` is additive only and reports `added`/`existing`/`conflicts` instead of retyping, and `applyRowTemplateToRow` fills empty values; one-undo application is not built, there is no undo stack in core and the caller owns it. Additive and conflict cases tested.
 - **Arabic and RTL:** notices localize.
 
 ### DBS-080 Duplicating databases
@@ -141,7 +141,7 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] Self-relation and rollup rules tested.
 - **Test plan:** unit; integration.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `duplicateDatabase` returns the carried list (schema, views, row templates, automations disabled, forms, rows when asked) and the reset list (permissions, locks, history, comments, backlinks), with notices for two-way relations that copy one-way and rollups that keep pointing at the original. Tested.
 - **Arabic and RTL:** "(copy)" suffix localizes.
 
 ### DBS-081 Workspace template gallery
@@ -164,7 +164,7 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] Opt-in gating tested for religious starters.
 - **Test plan:** UI tests.
 - **Sources:** proposal; no marketplace (nothing-paid rule, LANES).
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `galleryEntries` and `localizedTemplateName` exist in core and `GET /api/database-templates` lists stored templates; no gallery page and no built-in starter set are wired, so the religious-starter opt-in gate has nothing to gate yet.
 - **Arabic and RTL:** the gallery mirrors; built-ins localize.
 
 ### DBS-082 Template versioning
@@ -185,7 +185,7 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] Old-payload migration tested with a fixture.
 - **Test plan:** unit.
 - **Sources:** proposal; snapshot-over-propagation decision recorded.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] snapshots: `templatePayloadOf` deep-copies, `TEMPLATE_SCHEMA_VERSION` 2 with `migrateTemplatePayload` for older payloads. Snapshot isolation and old-payload migration tested with fixtures.
 - **Arabic and RTL:** compare view localizes (when built).
 
 ### DBS-083 Template permissions and sharing
@@ -207,7 +207,7 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] No-source-data-leak test (preview contains starter rows only).
 - **Test plan:** unit; API integration.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `canEditTemplate` (creator, or owner/admin) gates the template PATCH and DELETE routes; `TEMPLATE_FORBIDDEN_KEYS` keeps permissions, history and other non-payload keys out of a template, and `templatePreview` returns counts and starter rows only. Tested.
 - **Arabic and RTL:** none beyond gallery.
 
 ### DBS-084 Template usage audit
@@ -227,5 +227,5 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] Event fields tested; count accuracy tested.
 - **Test plan:** unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `templateAppliedEvent` builds the audit event (template, database, actor, counts) and its fields are tested; nothing consumes it into a usage counter yet.
 - **Arabic and RTL:** counts per LAN-006.

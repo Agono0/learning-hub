@@ -24,7 +24,7 @@ These entries deepen DBS-230 (row duplication and panel) and DBS-231 (row detail
   - [ ] Sheet switch at narrow width tested (visual).
 - **Test plan:** UI; visual both directions.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] core `packages/core/src/databases/row-page.ts` (`PANEL` bounds 480/360/720/768, `panelPlacement` inline-end versus sheet, `clampPanelWidth`, `rememberedPanelWidth`) and `apps/web/src/components/databases/RowPanel.tsx` (drag resize with a remembered width, sheet under 768, tabs, Escape to close). Resize bounds tested; the sheet switch is not visually verified, there is no running app in this environment.
 - **Arabic and RTL:** the panel docks inline-end (left in RTL); the resize edge mirrors.
 
 ### DBS-345 Property section in the panel and page
@@ -47,7 +47,7 @@ These entries deepen DBS-230 (row duplication and panel) and DBS-231 (row detail
   - [ ] Read-only computed rendering tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `propertySection` and `propertySummary` in core; one component `apps/web/src/components/databases/RowProperties.tsx` renders the section for both the panel and the page, and computed properties render read-only. Tested.
 - **Arabic and RTL:** the section mirrors; labels and values follow per-content direction.
 
 ### DBS-346 Property header customization on the row page
@@ -68,7 +68,7 @@ These entries deepen DBS-230 (row duplication and panel) and DBS-231 (row detail
   - [ ] Pin cap and shared-header rule tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `headerPinnedProperties` (per database, capped at four, and a pinned property stays in the section because the header is a lens not a move) and `pinnedRender` (chips for relation and multi-select, compact otherwise). Tested.
 - **Arabic and RTL:** the header mirrors.
 
 ### DBS-347 Body and properties split on the row page
@@ -90,7 +90,7 @@ These entries deepen DBS-230 (row duplication and panel) and DBS-231 (row detail
   - [ ] Collapse summary accuracy tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] the split is `propertySection` above the body with `propertySummary` for the collapsed line; the body editor is the existing block editor (BLK-001), so same-component reuse is by reference rather than new code. Summary counts tested.
 - **Arabic and RTL:** body per BLK-108; the summary line localizes.
 
 ### DBS-348 Row navigation (previous and next)
@@ -113,7 +113,7 @@ These entries deepen DBS-230 (row duplication and panel) and DBS-231 (row detail
   - [ ] Deleted-row skip tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `rowNavigation` follows the order captured when the panel opened, skips rows that are gone and does not wrap; `navigationShortcut` maps Alt+ArrowUp and Alt+ArrowDown. Tested with a mid-session re-sort and a deleted row.
 - **Arabic and RTL:** previous and next are logical (previous is toward the top); icons mirror.
 
 ### DBS-349 The panel in board, calendar and gallery contexts
@@ -135,7 +135,7 @@ These entries deepen DBS-230 (row duplication and panel) and DBS-231 (row detail
   - [ ] Live card update tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `panelPlacement` is view-agnostic so board, calendar and gallery get the same panel, but no board, calendar or gallery component was changed to open it, and focus-return is untested.
 - **Arabic and RTL:** per DBS-344.
 
 ### DBS-350 Row activity and comments tab
@@ -157,7 +157,7 @@ These entries deepen DBS-230 (row duplication and panel) and DBS-231 (row detail
   - [ ] Filters tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `rowActivity` merges history and comments, filters by all/comments/history, pages at 50 and puts a comment first on a timestamp tie. Tested with a mixed fixture.
 - **Arabic and RTL:** the list localizes, mirrors, and formats times per CAL-004.
 
 ### DBS-351 Row backlinks section
@@ -179,7 +179,7 @@ These entries deepen DBS-230 (row duplication and panel) and DBS-231 (row detail
   - [ ] Unreadable-source presentation tested.
 - **Test plan:** UI; unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `rowBacklinks` keeps relation backlinks and mentions in two groups, counts unreadable sources instead of listing them, and collapses when both groups are empty. Tested.
 - **Arabic and RTL:** the section mirrors; entries follow per-content direction.
 
 ### DBS-352 Row menu actions
@@ -201,7 +201,7 @@ These entries deepen DBS-230 (row duplication and panel) and DBS-231 (row detail
   - [ ] Permission hiding tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `rowMenuActions` is one list for grid, panel and page; items hide rather than disable (edit right, lock, delete right, templates present) and move-to-another-database is not offered because schemas differ. `apps/web/src/components/databases/RowMenu.tsx` renders it. Tested.
 - **Arabic and RTL:** the menu mirrors and localizes.
 
 ### DBS-353 Row deep links and open-as-page
@@ -224,5 +224,5 @@ These entries deepen DBS-230 (row duplication and panel) and DBS-231 (row detail
   - [ ] Deleted-row states tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `rowUrl` and `parseRowUrl` (`?row=`), `rowOpenMode` (page versus panel), `rowUrlState` (live, deleted, missing). Round-trip and deleted-row states tested.
 - **Arabic and RTL:** per DBS-344.

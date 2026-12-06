@@ -266,3 +266,42 @@ it('shared config schema accepts bounded list/table but refuses extra settings',
     }).success,
   ).toBe(false)
 })
+
+it('creates a scoped template row with fresh body blocks, and refuses another workspace', async () => {
+  const templates = await import('@/server/handlers/databases/[id]/row-templates/route')
+  const { readPageBlocks } = await import('@learning-hub/db')
+  const { workspace: w } = await (
+    await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Templates' }))
+  ).json()
+  const { database: d } = await (
+    await H.root.POST(req(`databases?workspaceId=${w.id}`, 'POST', { title: 'Rows' }))
+  ).json()
+  const scope = `workspaceId=${w.id}`
+  const made = await templates.POST(
+    req(`databases/${d.id}/row-templates?${scope}`, 'POST', {
+      name: 'Note',
+      body: [{ id: 'original', type: 'paragraph', text: 'Template body' }],
+    }),
+    ctx(d.id),
+  )
+  expect(made.status).toBe(201)
+  const { template } = await made.json()
+  const response = await H.rows.POST(
+    req(`databases/${d.id}/rows?${scope}`, 'POST', { title: 'Created', templateId: template.id }),
+    ctx(d.id),
+  )
+  expect(response.status).toBe(201)
+  const { row } = await response.json()
+  const blocks = readPageBlocks(row.pageId)
+  expect(blocks).toHaveLength(1)
+  expect(blocks[0].id).not.toBe('original')
+  expect(JSON.stringify(blocks[0].text)).toContain('Template body')
+  expect(
+    (
+      await templates.GET(
+        req(`databases/${d.id}/row-templates?workspaceId=${'0'.repeat(26)}`),
+        ctx(d.id),
+      )
+    ).status,
+  ).toBe(403)
+})
