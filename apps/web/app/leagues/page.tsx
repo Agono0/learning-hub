@@ -1331,6 +1331,8 @@ function DuelsTab({
   const openDuels = useMemo(() => detail?.duels.filter((d) => d.status === 'open') ?? [], [detail])
   const [stats, setStats] = useState<DuelPlayerStats[]>([])
   useEffect(() => {
+    // the duel list is the trigger: its stats are re-read when it changes
+    void detail
     if (!selected) return
     let alive = true
     apiGet<{ ok: boolean; stats: DuelPlayerStats[] }>(
@@ -1723,6 +1725,9 @@ function GuidedDuelPlayer({
 
   // The per-question clock starts when the question becomes visible.
   useEffect(() => {
+    // the question is the trigger: a new index or duel restarts the clock
+    void index
+    void duel
     shownAt.current = performance.now()
     setAnswer('')
   }, [index, duel])

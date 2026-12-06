@@ -88,9 +88,13 @@ export default function ScenePage() {
   })
   const scenes = list.data?.scenes ?? []
   useEffect(() => {
+    // the error stamp is the trigger: each new failure counts once
+    void list.errorUpdatedAt
     if (list.isError) setFailures((n) => n + 1)
   }, [list.isError, list.errorUpdatedAt])
   useEffect(() => {
+    // the data stamp is the trigger: each new load clears the failure count
+    void list.dataUpdatedAt
     if (list.isSuccess) setFailures(0)
   }, [list.isSuccess, list.dataUpdatedAt])
 

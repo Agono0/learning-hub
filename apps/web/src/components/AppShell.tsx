@@ -629,13 +629,19 @@ function PhoneChrome({
   const [standalone, setStandalone] = useState(false)
   const [hasHistory, setHasHistory] = useState(false)
   useEffect(() => {
+    // the path is the trigger: a new route re-reads the display mode and history
+    void pathname
     setStandalone(isStandalone(window))
     setHasHistory(canGoBack(window))
   }, [pathname])
   const back = backTarget({ pathname, standalone, canGoBack: hasHistory })
 
   // Close the sheet whenever navigation happens (back button included).
-  useEffect(() => setMoreOpen(false), [pathname])
+  useEffect(() => {
+    // the path is the trigger: navigation closes the sheet
+    void pathname
+    setMoreOpen(false)
+  }, [pathname])
 
   return (
     <>

@@ -235,6 +235,8 @@ export function CommunityItemsPanel({
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
+    // An identity change must still refresh this view, even though the query uses the guild.
+    void alias
     if (guildId === null) return
     try {
       const res = await apiGet<CommunityItemsView>(`/api/social/community-items?guildId=${guildId}`)

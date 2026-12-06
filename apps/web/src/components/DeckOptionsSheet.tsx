@@ -72,6 +72,8 @@ export function DeckOptionsSheet({
 
   // Reset the draft when the sheet opens or switches deck. Not on every parent render, or typing would be wiped.
   useEffect(() => {
+    // the deck is the trigger: switching decks resets the draft
+    void deckId
     if (!open) return
     setCap(options?.maxReviewsPerDay == null ? '' : String(options.maxReviewsPerDay))
     setIgnoreCap(options?.newCardsIgnoreReviewCap ?? false)

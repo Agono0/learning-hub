@@ -136,6 +136,8 @@ export function DualProcessStudio() {
 
   // Reset session when scenario changes
   useEffect(() => {
+    // the scenario id is the trigger: the session below belongs to the previous one
+    void selectedScenarioId
     setStage('stage_1_system1')
     setSystem1ChoiceId('')
     setSystem1Confidence(0.85)

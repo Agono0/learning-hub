@@ -245,6 +245,8 @@ export default function DebateArenaPage() {
   const resetProtege = protege.reset
   const resetVerdict = submitVerdict.reset
   useEffect(() => {
+    // the opened case is the trigger: opening a different one resets the panel
+    void openedId
     setTurnId(firstTurnId)
     setFlagResult(null)
     setVerdict('')

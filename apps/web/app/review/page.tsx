@@ -573,6 +573,8 @@ function ReviewPageInner() {
 
   // Speed Drill countdown timer: counts down while active card is not yet revealed
   useEffect(() => {
+    // the card index is the trigger: a new card restarts the countdown
+    void idx
     if (!speedDrillActive || !started || finishedAt !== null || revealed || !current) return
 
     setSpeedSecondsLeft(speedLimitSec)

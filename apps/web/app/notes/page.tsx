@@ -151,9 +151,15 @@ export default function NotesPage() {
     })
     // Session identity is stable in dispatch; only new detail data should load.
   }, [detail, activeId])
+  // The title is focused when the note becomes editable, which is when its baseline lands. The
+  // boolean is what the effect reacts to, not the object: a save replaces the baseline without
+  // changing whether there is one, and focusing on every save is not what this is for.
+  const hasBaseline = !!editor.state.baseline
   useEffect(() => {
-    if (editor.state.baseline) titleInput.current?.focus()
-  }, [activeId, !!editor.state.baseline])
+    // the note id is the trigger: a different note focuses its own title
+    void activeId
+    if (hasBaseline) titleInput.current?.focus()
+  }, [activeId, hasBaseline])
 
   const deleteNote = useMutation({
     onError: (err) => reportWriteFailure(err, 'failure.what.note'),

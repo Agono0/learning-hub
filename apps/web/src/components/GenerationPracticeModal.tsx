@@ -167,6 +167,8 @@ export function GenerationPracticeModal({
 
   // Focus input when modal opens or tier changes
   useEffect(() => {
+    // the tier is the trigger: a new one is a new exercise to type into
+    void currentTier
     if (isOpen) {
       setStartTime(Date.now())
       const timer = setTimeout(() => {
@@ -287,6 +289,10 @@ export function GenerationPracticeModal({
 
   // Keyboard shortcut listener
   useEffect(() => {
+    // the attempt and the submitting flag are triggers: the handler submits through a closure that
+    // reads them, so the listener is re-registered when either moves
+    void userAttempt
+    void isSubmitting
     if (!isOpen) return
 
     const handleKeyDown = (e: KeyboardEvent) => {

@@ -170,6 +170,8 @@ function JournalPageInner() {
 
   // A confirm belongs to the day it was asked about: moving the form leaves it behind.
   useEffect(() => {
+    // the form date is the trigger: a new day leaves the confirm behind
+    void formDate
     setDeleteStage('idle')
   }, [formDate])
 

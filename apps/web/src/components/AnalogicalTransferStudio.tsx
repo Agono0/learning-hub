@@ -117,9 +117,12 @@ export function AnalogicalTransferStudio({
   }, [progressRestored, sessionState.currentSuiteId, schemaText, currentTelemetry])
 
   // Generated FSRS Cards
+  const suiteRunCount = Object.keys(sessionState.suiteHistory).length
   const fsrsCards = useMemo(() => {
+    // a new suite run is the trigger: the cards are re-exported from it
+    void suiteRunCount
     return exportAnalogicalToFSRSCards(session)
-  }, [session, Object.keys(sessionState.suiteHistory).length])
+  }, [session, suiteRunCount])
 
   // Handle Suite Change
   const handleSelectSuite = (suiteId: string) => {

@@ -19,6 +19,8 @@ function JoinPageInner() {
   const [token, setToken] = useState<string | null>(null)
 
   useEffect(() => {
+    // the query is the trigger: a new navigation re-reads the hash
+    void params
     const hash = window.location.hash.replace(/^#/, '')
     const fromFragment = new URLSearchParams(hash).get('t')
     setToken((fromFragment ?? '').trim() || null)

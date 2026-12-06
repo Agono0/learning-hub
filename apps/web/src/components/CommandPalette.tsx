@@ -90,24 +90,23 @@ export function CommandPalette() {
     () => 0,
   )
   const parsed = parsePaletteQuery(query)
-  const recentCommandIds = useMemo(
-    () => topCommands(usage, Date.now(), 3, new Set(commandBus.available().map((d) => d.id))),
-    // registryVersion: availability changes as lanes mount.
-    [usage, registryVersion],
-  )
-  const commandGroups = useMemo(
-    () =>
-      buildCommandGroups(
-        commandBus.available(),
-        effectiveKeymap(commandBus.all(), overrides),
-        parsed.query,
-        (def) => t(def.titleKey),
-        detectPlatform(),
-        (id) => frecencyBonus(usage, id, Date.now()),
-      ),
-    // registryVersion changes whenever a handler is (un)registered.
-    [registryVersion, overrides, parsed.query, t, usage],
-  )
+  const recentCommandIds = useMemo(() => {
+    // the registry version is the trigger: availability changes as lanes mount
+    void registryVersion
+    return topCommands(usage, Date.now(), 3, new Set(commandBus.available().map((d) => d.id)))
+  }, [usage, registryVersion])
+  const commandGroups = useMemo(() => {
+    // the registry version is the trigger: handlers and keys change as lanes mount
+    void registryVersion
+    return buildCommandGroups(
+      commandBus.available(),
+      effectiveKeymap(commandBus.all(), overrides),
+      parsed.query,
+      (def) => t(def.titleKey),
+      detectPlatform(),
+      (id) => frecencyBonus(usage, id, Date.now()),
+    )
+  }, [registryVersion, overrides, parsed.query, t, usage])
 
   // global shortcut + imperative button trigger
   useEffect(() => {

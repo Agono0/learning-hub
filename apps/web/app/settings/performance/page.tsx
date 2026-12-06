@@ -62,6 +62,8 @@ export default function PerformanceSettingsPage() {
   // Read after mount, and after the route's own chunks have landed: at first paint the measurement
   // would be a partial number that reads like a good one.
   useEffect(() => {
+    // the path is the trigger: a new route is measured again
+    void pathname
     setLive(NOT_MEASURED)
     const id = window.setTimeout(() => {
       if (typeof performance === 'undefined' || !performance.getEntriesByType) return

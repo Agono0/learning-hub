@@ -140,9 +140,12 @@ export function DesirableDifficultyStudio({
   const currentRung = currentChallenge ? currentChallenge.rungs[sessionState.currentTier] : null
 
   // Generated FSRS cards memo
+  const historyCount = sessionState.history.length
   const fsrsCards = useMemo(() => {
+    // a new history entry is the trigger: the cards are re-exported from it
+    void historyCount
     return exportGenerativeChallengesToFSRSCards(session)
-  }, [session, sessionState.history.length])
+  }, [session, historyCount])
 
   // Handle token chip click for Tier 2 Semantic Anagram
   const handleTokenClick = (token: string) => {

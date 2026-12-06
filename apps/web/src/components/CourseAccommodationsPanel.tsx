@@ -143,6 +143,8 @@ export function CourseAccommodationsPanel({
   const [hidden, setHidden] = useState(false)
 
   const refresh = useCallback(async () => {
+    // the learner is the trigger: a different one is a different record
+    void learnerId
     if (courseId === null) return
     try {
       if (role === 'learner') {

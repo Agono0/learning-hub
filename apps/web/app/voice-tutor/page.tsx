@@ -63,6 +63,8 @@ function VoiceTutorContent() {
   const transcriptEndRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
+    // a new turn is the trigger: it scrolls the transcript to the end
+    void turns
     transcriptEndRef.current?.scrollIntoView({ behavior: motionOK() ? 'smooth' : 'auto' })
   }, [turns])
 

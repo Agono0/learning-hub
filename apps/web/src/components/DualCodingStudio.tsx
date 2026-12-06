@@ -109,6 +109,8 @@ export function DualCodingStudio({
   const diagramRef = useRef<HTMLDivElement | null>(null)
   const [diagramSize, setDiagramSize] = useState({ w: 1000, h: 562 })
   useEffect(() => {
+    // the tab is the trigger: a new one is a new diagram to measure
+    void activeTab
     const el = diagramRef.current
     if (!el) return
     const measure = () => {
@@ -132,6 +134,10 @@ export function DualCodingStudio({
     return new Map(out.map((n) => [n.id, { x: n.x, y: n.y, width: n.width }]))
   }, [currentSchema, diagramSize, nodeHeights])
   useEffect(() => {
+    // the layout, the tab and the schema are triggers: all three move the nodes being measured
+    void placed
+    void activeTab
+    void currentSchema
     const next: Record<string, number> = {}
     for (const [id, el] of nodeEls.current) next[id] = Math.ceil(el.offsetHeight * 1.05)
     setNodeHeights((prev) => {

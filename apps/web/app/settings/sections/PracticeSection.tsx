@@ -51,7 +51,8 @@ export function PracticeSection() {
         value: result[p] === null ? '-' : formatPrayerMinutes(result[p]!),
       })),
     )
-    // t is stable per locale; the other inputs are the real dependencies.
+    // Keep the existing locale refresh trigger. Catalog-triggered refresh is a separate issue.
+    void locale
   }, [enabled, city, method, locale])
 
   const profile: PracticeProfile = {

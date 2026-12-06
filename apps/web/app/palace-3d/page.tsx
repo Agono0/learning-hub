@@ -149,6 +149,8 @@ export default function Palace3dPage() {
   // Reset the walker to the scene's start whenever a different scene loads.
   const start = scene?.cameraStartPos
   useEffect(() => {
+    // the scene id is the trigger: a different scene resets the walker
+    void palaceId
     setCameraPos([start?.x ?? 0, start?.y ?? 1.6, start?.z ?? 5])
     setYaw(start?.yaw ?? 0)
   }, [palaceId, start?.x, start?.y, start?.z, start?.yaw])
@@ -215,11 +217,15 @@ export default function Palace3dPage() {
 
   // ── Move the real camera (no scene rebuild) ───────────────────────────────
   useEffect(() => {
+    // the scene is the trigger: a rebuilt scene gets the camera again
+    void scene
     sceneHandleRef.current?.setCamera(cameraPos, yaw)
   }, [cameraPos, yaw, scene])
 
   // ── Selection highlight (no scene rebuild) ────────────────────────────────
   useEffect(() => {
+    // the scene is the trigger: a rebuilt scene gets the selection again
+    void scene
     sceneHandleRef.current?.setSelected(selectedId)
   }, [selectedId, scene])
 
