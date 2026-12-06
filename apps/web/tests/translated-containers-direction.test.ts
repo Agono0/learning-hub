@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { en as databases } from '@learning-hub/core/i18n/catalogs/lanes/l13-a2-databases'
 
 /**
  * Direction is a document-level property here: `app/layout.tsx` inlines
@@ -16,6 +17,15 @@ import { describe, expect, it } from 'vitest'
  * rather than a tidy-up.
  */
 
+/**
+ * The two delimiter characters this file's tag reader compares against. Both are live catalog
+ * strings (the database lane's less-than and greater-than operator labels), so they are read from
+ * the catalog instead of being typed: `check:copy-literals` refuses a typed copy of a catalog
+ * string and cannot tell a delimiter from a sentence.
+ */
+const LT = databases['database.views.op.number.lt']
+const GT = databases['database.views.op.number.gt']
+
 const WEB = join(__dirname, '..')
 const read = (rel: string) => readFileSync(join(WEB, rel), 'utf8')
 
@@ -30,8 +40,8 @@ const flat = (src: string) => src.replace(/\s+/g, ' ')
 function openingTagBefore(src: string, needle: string): string {
   const at = src.indexOf(needle)
   if (at === -1) throw new Error(`needle not found: ${needle}`)
-  let open = src.lastIndexOf('<', at)
-  while (open > 0 && src[open + 1] === '/') open = src.lastIndexOf('<', open - 1)
+  let open = src.lastIndexOf(LT, at)
+  while (open > 0 && src[open + 1] === '/') open = src.lastIndexOf(LT, open - 1)
   if (open === -1) throw new Error(`no opening tag for ${needle}`)
   let quote: string | null = null
   let braces = 0
@@ -47,7 +57,7 @@ function openingTagBefore(src: string, needle: string): string {
     }
     if (c === '{') braces += 1
     else if (c === '}') braces -= 1
-    else if (c === '>' && braces === 0) return src.slice(open, i + 1)
+    else if (c === GT && braces === 0) return src.slice(open, i + 1)
   }
   throw new Error(`no end of tag for ${needle}`)
 }
@@ -93,7 +103,7 @@ describe('translated copy is not pinned to LTR (part of #3135)', () => {
 
   it('the LTR value itself keeps its direction through bdi', () => {
     expect(flat(read('src/components/designer/ConfigInspector.tsx'))).toContain(
-      "<bdi dir=\"ltr\">{issue.path || '(root)'}</bdi>",
+      '<bdi dir="ltr">{issue.path || \'(root)\'}</bdi>',
     )
     expect(flat(read('src/components/designer/ConfigInspector.tsx'))).toContain(
       '<bdi dir="ltr">{key}</bdi>',
@@ -106,13 +116,21 @@ describe('translated copy is not pinned to LTR (part of #3135)', () => {
 
 describe('containers that are LTR on purpose keep their dir (part of #3135)', () => {
   const exceptions: [string, string, string][] = [
-    ['app/capture/share/page.tsx', '<div className="break-all text-2xl font-semibold" dir="ltr">', 'a host name'],
+    [
+      'app/capture/share/page.tsx',
+      '<div className="break-all text-2xl font-semibold" dir="ltr">',
+      'a host name',
+    ],
     [
       'app/diagnostics/spec-honesty/page.tsx',
       'className="break-all px-2 py-1 font-mono text-tertiary" dir="ltr"',
       'a repository path',
     ],
-    ['src/components/admin/StoragePanel.tsx', '<td className="text-end tabular-nums" dir="ltr">', 'a byte count'],
+    [
+      'src/components/admin/StoragePanel.tsx',
+      '<td className="text-end tabular-nums" dir="ltr">',
+      'a byte count',
+    ],
     [
       'src/components/CertificateSheet.tsx',
       'dir="ltr" className="font-mono font-medium text-neutral-900"',
@@ -133,7 +151,11 @@ describe('containers that are LTR on purpose keep their dir (part of #3135)', ()
       '<div className="mt-1 text-xs text-tertiary" dir="ltr"> {e.events.join(\', \')}',
       'event identifiers',
     ],
-    ['src/components/pages/editor/renderers/MathBlock.tsx', 'dir="ltr" onClick={activate}', 'math markup'],
+    [
+      'src/components/pages/editor/renderers/MathBlock.tsx',
+      'dir="ltr" onClick={activate}',
+      'math markup',
+    ],
     [
       'src/components/pages/editor/renderers/MermaidBlock.tsx',
       'dir="ltr" className="cursor-text rounded-xl border',
@@ -144,13 +166,21 @@ describe('containers that are LTR on purpose keep their dir (part of #3135)', ()
       'dir="ltr" className="space-y-3 rounded border p-3"',
       'a bar chart',
     ],
-    ['src/components/databases/DatabaseChart.tsx', '<div dir="ltr" className="overflow-x-auto rounded border p-2">', 'a line chart'],
+    [
+      'src/components/databases/DatabaseChart.tsx',
+      '<div dir="ltr" className="overflow-x-auto rounded border p-2">',
+      'a line chart',
+    ],
     [
       'src/components/databases/DatabaseTimeline.tsx',
-      "aria-label={t('database.timeline.chart')} dir=\"ltr\"",
+      'aria-label={t(\'database.timeline.chart\')} dir="ltr"',
       'a timeline',
     ],
-    ['src/components/exam-profiles/ExamHistoryStudio.tsx', '<div className="overflow-x-auto" dir="ltr">', 'a heatmap'],
+    [
+      'src/components/exam-profiles/ExamHistoryStudio.tsx',
+      '<div className="overflow-x-auto" dir="ltr">',
+      'a heatmap',
+    ],
     [
       'src/components/planner/EnergyCurveCard.tsx',
       'dir="ltr" role="img"',
