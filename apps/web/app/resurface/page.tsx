@@ -133,6 +133,9 @@ export default function ResurfacePage() {
 
   const day = todayKey()
   const rows = state.rows
+  // One count for the card's two statements: the line that says how many are ticked and the
+  // button that saves them. Reading `selected()` twice is how they came to disagree.
+  const tickedCount = selected(suggestionList).length
   const queue = useMemo(
     () => buildDailyQueue(state.queue, day, rows, new Date(), 10),
     [state.queue, day, rows],
@@ -417,9 +420,14 @@ export default function ResurfacePage() {
                   ))}
                 </ul>
                 <p className="mt-1 text-11 text-tertiary">
-                  {t('resurface.suggest.ticked', { count: selected(suggestionList).length })}
+                  {t('resurface.suggest.ticked', { count: tickedCount })}
                 </p>
-                <Button variant="secondary" className="mt-1" onClick={saveSuggestions}>
+                <Button
+                  variant="secondary"
+                  className="mt-1"
+                  disabled={tickedCount === 0}
+                  onClick={saveSuggestions}
+                >
                   {t('resurface.suggest.save')}
                 </Button>
               </div>
