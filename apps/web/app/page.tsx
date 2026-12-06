@@ -220,8 +220,15 @@ export default function DashboardPage() {
     },
     numerals,
   )
-  const freshDate = (loc: string) =>
-    formatDate(new Date(), loc, { weekday: 'long', month: 'long', day: 'numeric', year: undefined })
+  // The digits follow the reader's `language.numerals`, which `formatDate` takes as its fourth
+  // argument; without it the banner printed Latin digits inside an Arabic sentence (#3189).
+  const freshDate = (loc: string, numerals: string = cp.numerals) =>
+    formatDate(
+      new Date(),
+      loc,
+      { weekday: 'long', month: 'long', day: 'numeric', year: undefined },
+      numerals,
+    )
 
   // Fresh-start nudge (Dai, Milkman & Riis 2014): after a streak breaks, the
   // next temporal landmark is a good reset day — but only while the break is
@@ -346,7 +353,7 @@ export default function DashboardPage() {
             <Sparkles className="h-4 w-4" />
             {c(
               'dash.page.freshStart',
-              `Fresh start — ${freshDate('en-US')}. Today is a perfect day to begin again.`,
+              `Fresh start — ${freshDate('en-US', 'latn')}. Today is a perfect day to begin again.`,
               { date: freshDate(cp.locale) },
             )}
           </div>
