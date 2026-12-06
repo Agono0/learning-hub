@@ -59,7 +59,14 @@ vi.mock('@/lib/settings-store', () => ({ useStoredSetting: () => 'en' }))
 vi.mock('@/lib/transport', () => ({
   apiGet: async (path: string, params?: Record<string, unknown>) => {
     fx.gets.push({ path, params })
-    return path === '/api/decks' ? { decks: [{ id: 1, name: 'Biology' }] } : fx.current.page
+    if (path === '/api/decks') return { decks: [{ id: 1, name: 'Biology' }] }
+    // A server that honours an unclamped ask echoes the size and offset it served; the pager
+    // steps by that echo, so the fixture has to answer the same way.
+    return {
+      ...fx.current.page,
+      pageSize: typeof params?.pageSize === 'number' ? params.pageSize : fx.current.page.pageSize,
+      offset: typeof params?.offset === 'number' ? params.offset : fx.current.page.offset,
+    }
   },
   apiSend: async (path: string, method: string, body: unknown) => {
     fx.sent.push({ path, method, body })
@@ -145,7 +152,7 @@ describe('card browser shell', () => {
     // Let the chosen size reach the read before stepping: the next button's disabled state is computed
     // from the size in force, and a click before that lands on a button that is still disabled.
     await new Promise((resolve) => setTimeout(resolve, 100))
-    fireEvent.click(screen.getByRole('button', { name: '\u203a' }))
+    fireEvent.click(screen.getByRole('button', { name: t('cards.browser.pageNext') }))
     await waitFor(
       () =>
         expect(
@@ -154,7 +161,7 @@ describe('card browser shell', () => {
       { timeout: 3000 },
     )
     // And back: a page of 10 steps back by 10, not by the 50 the constant held.
-    fireEvent.click(screen.getByRole('button', { name: '\u2039' }))
+    fireEvent.click(screen.getByRole('button', { name: t('cards.browser.pagePrev') }))
     await waitFor(
       () =>
         expect(
