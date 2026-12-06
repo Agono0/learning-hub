@@ -441,6 +441,14 @@ export function SocraticDialecticStudio({
                   const isThesis = turn.speaker === 'thesis'
                   return (
                     <div
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          e.currentTarget.click()
+                        }
+                      }}
                       key={turn.turnId}
                       onClick={() => {
                         setSelectedTurnIndex(i)

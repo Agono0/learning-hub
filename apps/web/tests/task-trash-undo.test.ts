@@ -6,7 +6,7 @@
  * agreed with the toast today is the failure this guards.
  */
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { TrashEntry } from '@learning-hub/core'
+import { TrashEntry } from '@learning-hub/core/tasks'
 
 /**
  * The stores are browser code, and this suite runs in the node environment like the rest of the web
