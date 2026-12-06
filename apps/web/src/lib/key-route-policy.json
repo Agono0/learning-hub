@@ -3,11 +3,11 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 834,
+    "refuse": 915,
     "scopes": 292,
     "seat": 119,
     "capability": 361,
-    "unrecognised": 127
+    "unrecognised": 46
   },
   "routes": {
     "/api/academic-calendars/[id]": {
@@ -1063,7 +1063,7 @@
       "POST": "refuse"
     },
     "/api/curriculum/moderation": {
-      "GET": "unrecognised",
+      "GET": "refuse",
       "POST": "refuse"
     },
     "/api/curriculum/my-certificates": {
@@ -1376,39 +1376,39 @@
       "POST": "refuse"
     },
     "/api/exam-attempts/[id]/integrity": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/exam-attempts/[id]/oral": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/exam-attempts/certificates": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/exam-attempts/disputes/[id]": {
-      "POST": "unrecognised"
+      "POST": "refuse"
     },
     "/api/exam-attempts/disputes": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/exam-attempts/drill": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/exam-attempts/question-analysis": {
-      "GET": "unrecognised"
+      "GET": "refuse"
     },
     "/api/exam-attempts": {
-      "GET": "unrecognised",
-      "POST": "unrecognised",
-      "PATCH": "unrecognised",
-      "DELETE": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse",
+      "PATCH": "refuse",
+      "DELETE": "refuse"
     },
     "/api/exam-attempts/statistics": {
-      "GET": "unrecognised"
+      "GET": "refuse"
     },
     "/api/exam-dates/[id]/reminders": {
       "GET": "refuse",
@@ -1428,12 +1428,12 @@
       "POST": "refuse"
     },
     "/api/exam-packs/[id]": {
-      "GET": "unrecognised",
-      "DELETE": "unrecognised"
+      "GET": "refuse",
+      "DELETE": "refuse"
     },
     "/api/exam-packs": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/exam-prep/accept": {
       "POST": "refuse"
@@ -1453,39 +1453,39 @@
       "GET": "refuse"
     },
     "/api/exam-profiles/[id]/attempts": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/exam-profiles/[id]/delete": {
-      "POST": "unrecognised"
+      "POST": "refuse"
     },
     "/api/exam-profiles/[id]/export": {
-      "GET": "unrecognised"
+      "GET": "refuse"
     },
     "/api/exam-profiles/[id]/restore": {
-      "POST": "unrecognised"
+      "POST": "refuse"
     },
     "/api/exam-profiles/[id]": {
-      "GET": "unrecognised",
-      "PATCH": "unrecognised",
-      "DELETE": "unrecognised"
+      "GET": "refuse",
+      "PATCH": "refuse",
+      "DELETE": "refuse"
     },
     "/api/exam-profiles/from-attempt": {
-      "POST": "unrecognised"
+      "POST": "refuse"
     },
     "/api/exam-profiles/import": {
-      "POST": "unrecognised"
+      "POST": "refuse"
     },
     "/api/exam-profiles": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/exam-profiles/templates/[id]/start": {
-      "POST": "unrecognised"
+      "POST": "refuse"
     },
     "/api/exam-profiles/templates": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/exams/board": {
       "GET": "capability"
@@ -3185,56 +3185,56 @@
       "POST": "seat:workspaceOf"
     },
     "/api/social/buddies": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/community-items": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/copyright": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/duels": {
       "GET": "refuse",
       "POST": "refuse"
     },
     "/api/social/enforcement": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/group-messages": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/guild-invites": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/guild-leaving": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/guild-reports": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/guild-requests": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/guild-roles": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/guild-waitlist": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/guilds": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/leaderboard": {
       "GET": "capability:social.leaderboard",
@@ -3245,36 +3245,36 @@
       "POST": "capability:social.leaderboard"
     },
     "/api/social/limits": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/moderation-log": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/presence": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/reports": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/room-codes": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/safeguarding": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/seasons": {
       "GET": "refuse",
       "POST": "refuse"
     },
     "/api/social/shared-decks": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/tutor-attendance": {
       "GET": "refuse",
@@ -3285,16 +3285,16 @@
       "POST": "refuse"
     },
     "/api/social/tutor-requests": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/tutor-sessions": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/social/tutors": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/spatial/attempts": {
       "GET": "refuse",

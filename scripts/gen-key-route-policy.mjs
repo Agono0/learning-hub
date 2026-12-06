@@ -103,6 +103,19 @@ const IDENTITY_CALLS = [
   // nothing more, so the route is `refuse`, not `unrecognised`.
   'courseActor(',
   'readCourseJson(',
+  // The social family's door and its three wrappers: `callerOf` calls `requirePrincipal(req)` and the
+  // others go through it. None reads the key's scopes; `callerAlias` and `bindCaller` compare a
+  // claimed handle to the caller's own, which is a body check and not a key bound.
+  'callerOf(',
+  'bindCaller(',
+  'callerAlias(',
+  'withSessionAlias(',
+  // The exam family's door: `examRequest` calls `requirePrincipal(req)` and then resolves the
+  // workspace from the principal. Identity plus a workspace, no scope read.
+  'examRequest(',
+  // `callerRefusal` resolves the principal and asks whether it holds the course-staff capability.
+  // That is the caller's role, not the key's scopes, so the route stays identity-only.
+  'callerRefusal(',
 ]
 
 function walk(dir, out = []) {
