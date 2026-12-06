@@ -11,6 +11,7 @@ import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { readerZone } from '@/lib/reader-day'
 
 export interface AssignmentView {
   id: number
@@ -106,7 +107,7 @@ export function CourseAssignmentPanel({
   const [title, setTitle] = useState('')
   const [instructions, setInstructions] = useState('')
   const [due, setDue] = useState('')
-  const [zone, setZone] = useState('Africa/Cairo')
+  const [zone, setZone] = useState(() => readerZone())
   const [points, setPoints] = useState('')
   const [kind, setKind] = useState<AssignmentView['submissionKind']>('text')
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
@@ -137,7 +138,7 @@ export function CourseAssignmentPanel({
     setTitle(assignment.title)
     setInstructions(assignment.instructions)
     setDue(assignment.dueAt ? new Date(assignment.dueAt).toISOString().slice(0, 16) : '')
-    setZone(assignment.zone ?? 'Africa/Cairo')
+    setZone(assignment.zone ?? readerZone())
     setPoints(assignment.pointsMax ? String(assignment.pointsMax) : '')
     setKind(assignment.submissionKind)
     setNote(null)

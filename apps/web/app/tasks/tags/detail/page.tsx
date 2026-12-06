@@ -81,6 +81,7 @@ function TagDetailPageInner() {
   const [pageError, setPageError] = useState<string | null>(null)
   /** A name the server already holds (409) is shown on the field it belongs to, not at the foot of the page. */
   const [nameError, setNameError] = useState<string | null>(null)
+  const [statusMsg, setStatusMsg] = useState<string | null>(null)
 
   // The reader's calendar day, not the UTC date (#3143): `calendar.timezone`, else the device zone.
   const { zone } = useCalendarPrefs()
@@ -134,7 +135,11 @@ function TagDetailPageInner() {
       setNameError(null)
       setPageError(null)
     },
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate()
+      setPageError(null)
+      setStatusMsg(t('s4l.tasks-detail.saved'))
+    },
     onError: (e) => {
       if ((e as { status?: number }).status === 409) setNameError(t('s4r.tags.nameTaken'))
       else setPageError(writeFailureText(e, 'failure.what.change'))
@@ -147,7 +152,9 @@ function TagDetailPageInner() {
       invalidate()
       router.push('/tasks/tags')
     },
-    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
+    onError: (e) => {
+      setPageError(writeFailureText(e, 'failure.what.change'))
+    },
   })
 
   // Delete unlinks every task carrying the tag. It used to do that on the first click, with no
@@ -157,7 +164,7 @@ function TagDetailPageInner() {
   async function confirmDelete() {
     const ok = await ask({
       title: t('s4r.tags.08', { name: draft?.name ?? '' }),
-      description: t('s4r.tags.09'),
+      description: t('s4l.tasks-detail.tagDeleteBody', { n: tasksQ.data?.tasks.filter((task) => task.tagIds.includes(tagId)).length ?? 0 }),
       confirmLabel: t('s4r.tags.10'),
       cancelLabel: t('s4r.tags.11'),
       destructive: true,
@@ -266,6 +273,7 @@ function TagDetailPageInner() {
             </Button>
             <Button
               variant="danger"
+              disabled={deleteM.isPending}
               className="min-h-[44px]"
               onClick={() => void confirmDelete()}
 
@@ -306,6 +314,11 @@ function TagDetailPageInner() {
             </ul>
           )}
 
+          {statusMsg !== null && pageError === null && nameError === null && (
+            <p dir="auto" role="status" className="mt-4 text-sm text-body">
+              {statusMsg}
+            </p>
+          )}
           {pageError !== null && (
             <p dir="auto" role="alert" className="mt-4 text-sm text-danger-text">
               {pageError}

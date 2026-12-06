@@ -20,12 +20,15 @@ describe('voice review speaks formulas without their delimiters', () => {
   })
 
   it('speaks the expected answer through plainMathText', () => {
-    expect(flat).toContain('`Answer is: ${plainMathText(expectedText)}`')
+    // The spoken line moved into the catalog (`l7.review.voice.answerIs`), so the assertion follows
+    // the value that reaches it rather than the template literal that used to wrap it: the answer
+    // still goes through plainMathText, and the raw form is still absent.
+    expect(flat).toContain("{ answer: plainMathText(expectedText) }")
   })
 
   it('does not speak the raw prompt or the raw answer', () => {
     expect(flat).not.toContain('await speakText(getCardVoicePrompt(card))')
-    expect(flat).not.toContain('`Answer is: ${expectedText}`')
+    expect(flat).not.toContain('{ answer: expectedText }')
   })
 
   it('grades against the stored answer, not the spoken one', () => {

@@ -1,5 +1,7 @@
 'use client'
 
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React from 'react'
 
 /**
@@ -81,6 +83,8 @@ function cardBack(content: CardContent): string {
 }
 
 export default function MemoryPalacePage() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
   const qc = useQueryClient()
   const [activeId, setActiveId] = useState<number | null>(null)
   const [newName, setNewName] = useState('')
@@ -281,7 +285,7 @@ export default function MemoryPalacePage() {
             <>
               <div className="flex flex-wrap items-center gap-2">
                 <input
-                  aria-label="Palace name"
+                  aria-label={t('palace.name.label')}
                   className="input max-w-xs"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -310,7 +314,7 @@ export default function MemoryPalacePage() {
                         {i + 1}
                       </span>
                       <input
-                        aria-label={`Locus ${i + 1} name`}
+                        aria-label={t('palace.locus.name', { n: i + 1 })}
                         className="input max-w-[200px]"
                         placeholder="locus (e.g. front door)"
                         value={item.name}
@@ -321,7 +325,7 @@ export default function MemoryPalacePage() {
                         }
                       />
                       <select
-                        aria-label={`Card for locus ${i + 1}`}
+                        aria-label={t('palace.locus.card', { n: i + 1 })}
                         className="input max-w-[260px]"
                         value={item.cardId ?? ''}
                         onChange={(e) =>

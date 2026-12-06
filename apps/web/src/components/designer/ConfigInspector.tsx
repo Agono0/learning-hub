@@ -95,7 +95,7 @@ export function ConfigInspector({
           {view.json}
         </pre>
         {view.truncated && (
-          <p className="text-11 text-tertiary">{t('designer.inspector.truncated')}</p>
+          <p className="text-11 text-tertiary">{t('designer.inspector.truncated', { kb: 64 })}</p>
         )}
 
         <label className="text-xs text-secondary" htmlFor="config-paste">

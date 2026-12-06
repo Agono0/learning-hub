@@ -140,7 +140,7 @@ export function ComplexProblemSolvingStudio() {
               {t('s4m.complexproblemsolving.01')}
             </h1>
             <p className="text-xs text-secondary mt-1">
-              {t('studios.cps.groundingOpen')}
+              {t('studios.cps.groundingOpen', { year: '1996' })}
               <i>The Logic of Failure</i>
               {t('studios.cps.groundingRest')}
             </p>

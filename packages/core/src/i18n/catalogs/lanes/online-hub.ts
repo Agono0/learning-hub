@@ -99,7 +99,7 @@ export const en: Record<string, string> = {
     'The clan roster could not be loaded. Founding a clan still works once the service is back.',
   'online.hub.clans.empty.title': 'No clans yet',
   'online.hub.clans.empty.body': 'Found the first study clan and invite your buddies to pool XP.',
-  'online.hub.clans.contribute': 'Contribute 100 XP',
+  'online.hub.clans.contribute': 'Contribute {n} XP',
   'online.hub.clans.join': 'Join Clan',
   'online.hub.clans.level': 'Level {level} Clan',
   'online.hub.clans.xpBonus': '+{pct}% XP',
@@ -136,10 +136,10 @@ export const en: Record<string, string> = {
   'online.hub.library.panel.publish.busy': 'Publishing…',
   'online.hub.library.panel.publish.action': 'Publish',
   'online.hub.library.panel.rating.summary':
-    '{score} out of 5 · {count, plural, one {# rating} other {# ratings}}',
+    '{score} out of {max} · {count, plural, one {# rating} other {# ratings}}',
   'online.hub.library.panel.rating.none': 'Not rated yet',
   'online.hub.library.panel.rating.yours': 'Your rating',
-  'online.hub.library.panel.rating.rate': 'Rate {value} out of 5',
+  'online.hub.library.panel.rating.rate': 'Rate {value} out of {max}',
   'online.hub.library.panel.rating.importFirst': 'Import the item before rating it',
   'online.hub.library.panel.themes.title': 'Themes on this device',
   'online.hub.library.panel.themes.intro':
