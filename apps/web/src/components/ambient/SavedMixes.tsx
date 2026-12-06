@@ -153,7 +153,7 @@ export function SavedMixes({
                       type="button"
                       onClick={() => setConfirming(mix.name)}
                       aria-label={t('l6.mix.deleteLabel', { name: mix.name })}
-                      className="rounded p-0.5 text-faint hover:bg-neutral-200 hover:text-neutral-700 dark:hover:bg-neutral-700 dark:hover:text-neutral-200"
+                      className="rounded p-0.5 text-faint hover:bg-neutral-200 hover:text-neutral-700 dark:hover:bg-neutral-700 dark:hover:text-neutral-200 inline-flex items-center justify-center min-w-6 min-h-6 -my-[4px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:-my-[14px]"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>

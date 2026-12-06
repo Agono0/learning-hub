@@ -15,7 +15,10 @@ import { COARSE_TARGET_PX, WCAG_MIN_TARGET_PX } from '../packages/core/src/touch
 const CONTROL_TAGS = ['button', 'a', 'Link', 'summary', 'IconButton']
 
 export type TouchFindingKind =
-  'below-wcag-minimum' | 'below-coarse-target' | 'native-input-no-target'
+  | 'below-wcag-minimum'
+  | 'below-coarse-target'
+  | 'native-input-no-target'
+  | 'padded-icon-below-target'
 
 export interface TouchFinding {
   /** 1-based line of the opening tag. */
@@ -116,7 +119,7 @@ const COMMENT = /\/\*[\s\S]*?\*\//g
  * the end of the tag - so the scan read the classes of every element after the button and reported
  * an `h-3` icon 150 lines later as the button's own height (#3380).
  */
-function stringLiterals(tag: string): string[] {
+export function stringLiterals(tag: string): string[] {
   const out: string[] = []
   const re = /"([^"]*)"|'([^']*)'|`([^`]*)`/g
   const text = tag.replace(COMMENT, ' ')
@@ -126,7 +129,7 @@ function stringLiterals(tag: string): string[] {
 }
 
 /** End of the opening tag that starts at `start`, honouring braces, quotes and comments. */
-function tagEnd(src: string, start: number): number {
+export function tagEnd(src: string, start: number): number {
   let depth = 0
   let quote = ''
   for (let i = start; i < src.length; i++) {
@@ -223,6 +226,95 @@ export function findSmallNativeInputs(source: string): TouchFinding[] {
   return findings
 }
 
+const classesOf = (tag: string) =>
+  stringLiterals(tag)
+    .flatMap((x) => x.split(/\s+/))
+    .filter(Boolean)
+
+/** Tailwind padding in px for one axis: `p-N`, or `px-N` / `py-N` (the axis wins over `p-`). */
+function paddingPx(classes: string[], axis: 'x' | 'y'): number {
+  const read = (re: RegExp) => {
+    const hit = classes.map((c) => re.exec(c)).find(Boolean)
+    return hit ? sizeTokenPx(hit[1]) : null
+  }
+  return read(new RegExp(`^p${axis}-(.+)$`)) ?? read(/^p-(.+)$/) ?? 0
+}
+
+/**
+ * A `<button>`, `<a href>` or `<Link>` with no fixed box whose only child is one icon element with a
+ * known size (`<X className="h-3 w-3" />`). Its box is the icon plus padding plus a 1px border on
+ * each side when it has `border`, which is all this can know without a browser: a control with text
+ * in it is as wide as its text and is not looked at. A `min-h`/`min-w` lifts the box; a coarse
+ * `min-h-11`/`min-w-11` is what reaches 44px on a coarse pointer.
+ */
+export function findSmallPaddedIconButtons(source: string): TouchFinding[] {
+  const findings: TouchFinding[] = []
+  const open = /<(button|a|Link)(?=[\s>/])/g
+  let m: RegExpExecArray | null
+  while ((m = open.exec(source))) {
+    const end = tagEnd(source, m.index + m[0].length)
+    if (end < 0) continue
+    const tag = source.slice(m.index, end + 1)
+    if (tag.endsWith('/>')) continue
+    if (m[1] === 'a' && !/\bhref\b/.test(tag)) continue
+    const classes = classesOf(tag)
+    if (classes.some((c) => /^(h|w|size)-/.test(c))) continue
+    const close = source.indexOf(`</${m[1]}>`, end)
+    if (close < 0) continue
+    const rawBody = source.slice(end + 1, close)
+    const body = rawBody.trim()
+    const child = /^<([A-Z]\w*)(?=[\s/>])/.exec(body)
+    if (!child) continue
+    const childStart = end + 1 + rawBody.indexOf(body)
+    const childEnd = tagEnd(source, childStart + child[0].length)
+    if (childEnd < 0 || childEnd - childStart + 1 !== body.length || !body.endsWith('/>')) continue
+    const icon = classesOf(body)
+    const dim = (re: RegExp) => {
+      const hit = icon.map((c) => re.exec(c)).find(Boolean)
+      return hit ? sizeTokenPx(hit[1]) : null
+    }
+    const ih = dim(/^(?:h|size)-(.+)$/)
+    const iw = dim(/^(?:w|size)-(.+)$/)
+    if (ih === null || iw === null) continue
+    const border = classes.includes('border') ? 2 : 0
+    let h = ih + 2 * paddingPx(classes, 'y') + border
+    let w = iw + 2 * paddingPx(classes, 'x') + border
+    let coarseH = h
+    let coarseW = w
+    for (const c of classes) {
+      const fine = /^min-(h|w)-(.+)$/.exec(c)
+      if (fine) {
+        const px = sizeTokenPx(fine[2])
+        if (px !== null) fine[1] === 'h' ? (h = Math.max(h, px)) : (w = Math.max(w, px))
+        continue
+      }
+      const coarse = COARSE_PREFIXES.map((p) => (c.startsWith(p) ? c.slice(p.length) : null)).find(
+        Boolean,
+      )
+      const cm = coarse ? /^min-(h|w)-(.+)$/.exec(coarse) : null
+      if (cm) {
+        const px = sizeTokenPx(cm[2])
+        if (px !== null)
+          cm[1] === 'h' ? (coarseH = Math.max(coarseH, px)) : (coarseW = Math.max(coarseW, px))
+      }
+    }
+    coarseH = Math.max(coarseH, h)
+    coarseW = Math.max(coarseW, w)
+    const smallest = Math.min(h, w)
+    const line = source.slice(0, m.index).split('\n').length
+    if (smallest < WCAG_MIN_TARGET_PX || Math.min(coarseH, coarseW) < COARSE_TARGET_PX) {
+      findings.push({
+        line,
+        tag: m[1],
+        kind: 'padded-icon-below-target',
+        px: smallest,
+        token: `${w}x${h} (padding + icon)`,
+      })
+    }
+  }
+  return findings
+}
+
 /** Find controls with a fixed box below the touch target and no coarse-pointer growth. */
 export function findSmallTouchTargets(source: string): TouchFinding[] {
   const findings: TouchFinding[] = []
@@ -261,5 +353,9 @@ export function findSmallTouchTargets(source: string): TouchFinding[] {
       })
     }
   }
-  return [...findings, ...findSmallNativeInputs(source)].sort((a, b) => a.line - b.line)
+  return [
+    ...findings,
+    ...findSmallNativeInputs(source),
+    ...findSmallPaddedIconButtons(source),
+  ].sort((a, b) => a.line - b.line)
 }

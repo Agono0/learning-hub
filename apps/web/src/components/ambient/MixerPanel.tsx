@@ -426,7 +426,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                   type="button"
                   onClick={() => update(removeChannel(mixer, channel.sound))}
                   aria-label={`Remove ${generator ? t(generator.nameKey) : channel.sound}`}
-                  className="rounded p-0.5 text-faint hover:bg-neutral-200 hover:text-neutral-700 dark:hover:bg-neutral-700 dark:hover:text-neutral-200"
+                  className="rounded p-0.5 text-faint hover:bg-neutral-200 hover:text-neutral-700 dark:hover:bg-neutral-700 dark:hover:text-neutral-200 inline-flex items-center justify-center min-w-6 min-h-6 -my-[4px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:-my-[14px]"
                 >
                   <X className="h-3 w-3" />
                 </button>
@@ -471,7 +471,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
             <button
               type="button"
               onClick={() => setPendingAdd(null)}
-              className="rounded px-2 py-0.5 hover:bg-amber-100 dark:hover:bg-amber-900/40"
+              className="rounded px-2 py-0.5 hover:bg-amber-100 dark:hover:bg-amber-900/40 inline-flex items-center justify-center min-h-6 -my-[4px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:-my-[14px]"
             >
               <X className="h-3 w-3" />
             </button>

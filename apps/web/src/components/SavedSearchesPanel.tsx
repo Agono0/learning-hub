@@ -200,7 +200,7 @@ export function SavedSearchesPanel({
               aria-label={t('l6.searchSession.startFor', { name: s.name })}
               title={t('l6.searchSession.startFor', { name: s.name })}
               onClick={() => setSessionFor({ name: s.name, query: s.query })}
-              className="rounded-full p-1 text-tertiary hover:text-rose-500"
+              className="rounded-full p-1 text-tertiary hover:text-rose-500 inline-flex items-center justify-center min-w-6 min-h-6 -my-[2px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:-my-[12px]"
             >
               <Play className="h-3 w-3" aria-hidden />
             </button>
@@ -209,7 +209,7 @@ export function SavedSearchesPanel({
               aria-label={t('l6.savedSearch.remove', { name: s.name })}
               title={t('l6.savedSearch.removeHint')}
               onClick={() => remove(s.id)}
-              className="rounded-full p-1 text-tertiary hover:text-rose-500"
+              className="rounded-full p-1 text-tertiary hover:text-rose-500 inline-flex items-center justify-center min-w-6 min-h-6 -my-[2px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:-my-[12px]"
             >
               <X className="h-3 w-3" aria-hidden />
             </button>
