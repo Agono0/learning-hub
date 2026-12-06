@@ -2,15 +2,18 @@
 import React from 'react'
 import { type DailyTarget } from '@learning-hub/core/planner/daily-target'
 import { dailyTargetView } from '@/lib/daily-target-view'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './planner-lane-catalogs'
 
 /** Today's study target with a lesson and review split (PLN-130). */
 export function DailyTargetCard({ target }: { target: DailyTarget | undefined }) {
+  const { t } = useAppTranslator()
   if (!target) return null
   const v = dailyTargetView(target)
   const lesson = Math.round(v.lessonShare * 100)
   const review = Math.round(v.reviewShare * 100)
   return (
-    <section lang="en" aria-label="Daily target" className="panel mb-4">
+    <section aria-label={t('planner.day.target')} className="panel mb-4">
       <div className="label mb-2">Daily target</div>
       <p dir="auto" className="text-sm">
         {v.title}

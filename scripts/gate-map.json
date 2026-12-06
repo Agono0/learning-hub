@@ -411,7 +411,7 @@
     },
     {
       "path": "scripts/check-aria-labels.mjs",
-      "sha256": "3b9b98c138121c7b37c2c6a5520cc24755b69f81f767b8545c491c310f4ed06a",
+      "sha256": "e5c43416541e5686471ce656d111194bf930af42d1a538c124798b9d025def1c",
       "directScriptReferences": [
         "check:a11y-labels"
       ]

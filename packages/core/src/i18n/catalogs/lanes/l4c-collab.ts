@@ -3,6 +3,7 @@
  * (spec 09-collaboration). Add this lane's keys here, in both locales, and nowhere else.
  */
 export const en: Record<string, string> = {
+  'collab.orphan.where': 'Where to put it back',
   'collab.presence.title': 'People on this page',
   'collab.presence.stack-label': '{count} people on this page',
   'collab.presence.only-you': 'Only you are here.',
