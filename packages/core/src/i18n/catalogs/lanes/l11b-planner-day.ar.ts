@@ -1,4 +1,5 @@
 export const ar: Record<string, string> = {
+  'planner.day.target': 'الهدف اليومي',
   'planner.day.energyTitle': 'ملاءمة الطاقة',
   'planner.day.energyDefault': 'منحنى افتراضي. هو افتراض منّا، وليس قراءة لك.',
   'planner.day.energyFitted': 'مضبوط على آخر {sessions} جلسة قيّمتها.',
