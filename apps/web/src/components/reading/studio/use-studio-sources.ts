@@ -11,7 +11,8 @@
  * reader's own choice (state.ts), so it lives where the reader made it.
  */
 import { sharedRead } from '@/lib/shared-read'
-import { useCallback, useEffect, useState } from 'react'
+import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 
@@ -105,7 +106,29 @@ export interface StudioSourcesState {
   patch: (id: string, change: Partial<StudioSource>) => void
 }
 
+/**
+ * One library read per view (#2378). The studio mounts five panels that all need the shelf, and
+ * each of them calling the hook used to mean five independent reads of up to 100 full documents
+ * and five word counts per render. The provider owns the one read; `useStudioSources()` inside it
+ * reads what it already fetched, and a panel rendered on its own still gets its own copy.
+ */
+const StudioSourcesContext = createContext<StudioSourcesState | null>(null)
+
+export function StudioSourcesProvider({ children }: { children: ReactNode }) {
+  const state = useStudioSourcesState(true)
+  // `createElement` rather than JSX so this stays a `.ts` module.
+  return createElement(StudioSourcesContext.Provider, { value: state }, children)
+}
+
 export function useStudioSources(): StudioSourcesState {
+  const shared = useContext(StudioSourcesContext)
+  // The fallback instance is inert when a provider owns the read, so a panel inside the studio
+  // does not fetch a second copy of the library just to throw it away.
+  const own = useStudioSourcesState(shared === null)
+  return shared ?? own
+}
+
+function useStudioSourcesState(enabled: boolean): StudioSourcesState {
   const [rows, setRows] = useState<SourceRow[]>([])
   const [paused, setPaused] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
@@ -117,6 +140,7 @@ export function useStudioSources(): StudioSourcesState {
   }, [])
 
   useEffect(() => {
+    if (!enabled) return
     let live = true
     setLoading(true)
     setError(false)
@@ -136,11 +160,13 @@ export function useStudioSources(): StudioSourcesState {
     return () => {
       live = false
     }
-  }, [nonce])
+  }, [nonce, enabled])
 
   const reload = useCallback(() => setNonce((n) => n + 1), [])
 
-  const sources = rows.map((row) => toStudioSource(row, paused))
+  // Memoised: `toStudioSource` counts every document's words, and without this every render of
+  // every consumer walked every text again (#2378).
+  const sources = useMemo(() => rows.map((row) => toStudioSource(row, paused)), [rows, paused])
 
   const patch = useCallback((id: string, change: Partial<StudioSource>) => {
     setRows((current) =>
