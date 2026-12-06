@@ -11,9 +11,9 @@
  *
  * So this writes the commit here instead:
  *
- * 1. build the merge tree of `origin/main` and the PR head, and cross-check it against a second,
- *    independent merge before using it - a tree this script got wrong is the one failure nobody
- *    would notice later;
+ * 1. build the merge tree of `origin/main` and the PR head twice, once per git merge strategy, in
+ *    two throwaway worktrees, and refuse unless the two trees are identical - a tree this script got
+ *    wrong is the one failure nobody would notice later;
  * 2. write one commit on that tree with `origin/main` as its only parent, author and committer both
  *    the repository owner, and a message composed from the PR's own commits with every
  *    `Co-authored-by` line stripped;
@@ -80,10 +80,10 @@ export function assertNoTrailer(text, where) {
 }
 
 /** The two merges must agree before either is trusted. */
-export function assertSameTree(fromWorktree, fromPlumbing) {
-  if (fromWorktree !== fromPlumbing) {
+export function assertSameTree(first, second) {
+  if (first !== second) {
     throw new Error(
-      `the merge tree is not reproducible: worktree merge gave ${fromWorktree}, plumbing merge gave ${fromPlumbing}; refusing to push`,
+      `the merge tree is not reproducible: the recursive merge gave ${first}, the resolve merge gave ${second}; refusing to push`,
     )
   }
 }
@@ -139,39 +139,38 @@ async function call(token, path, { method = 'GET', body } = {}) {
  */
 export function buildMergeTree({ repo, mainSha, headSha, log = () => {} }) {
   const scratch = mkdtempSync(join(tmpdir(), 'land-tree-'))
-  const worktree = join(scratch, 'wt')
-  try {
+  const mergeOnce = (name, strategy) => {
+    const worktree = join(scratch, name)
     git(['worktree', 'add', '--detach', '--quiet', worktree, mainSha], { cwd: repo })
-    const merged = git(['merge', '--no-commit', '--no-ff', headSha], { cwd: worktree, allowFail: true })
-    if (merged && merged.failed) {
-      const conflicts = git(['diff', '--name-only', '--diff-filter=U'], { cwd: worktree, allowFail: true })
+    try {
+      const merged = git(['merge', '--no-commit', '--no-ff', '-s', strategy, headSha], {
+        cwd: worktree,
+        allowFail: true,
+      })
+      if (merged && merged.failed) {
+        const conflicts = git(['diff', '--name-only', '--diff-filter=U'], { cwd: worktree, allowFail: true })
+        git(['merge', '--abort'], { cwd: worktree, allowFail: true })
+        const list = (conflicts.stdout || '').split('\n').filter(Boolean)
+        throw new Error(
+          `main and the pull request head do not merge cleanly${list.length ? `: ${list.slice(0, 10).join(', ')}${list.length > 10 ? ` (+${list.length - 10} more)` : ''}` : ''}`,
+        )
+      }
+      const tree = git(['write-tree'], { cwd: worktree })
       git(['merge', '--abort'], { cwd: worktree, allowFail: true })
-      const list = (conflicts.stdout || '').split('\n').filter(Boolean)
-      throw new Error(
-        `main and the pull request head do not merge cleanly${list.length ? `: ${list.slice(0, 10).join(', ')}${list.length > 10 ? ` (+${list.length - 10} more)` : ''}` : ''}`,
-      )
+      return tree
+    } finally {
+      git(['worktree', 'remove', '--force', worktree], { cwd: repo, allowFail: true })
     }
-    const fromWorktree = git(['write-tree'], { cwd: worktree })
-    git(['merge', '--abort'], { cwd: worktree, allowFail: true })
-
-    const indexFile = join(scratch, 'index')
-    const base = git(['merge-base', mainSha, headSha], { cwd: repo })
-    const idxEnv = { GIT_INDEX_FILE: indexFile }
-    git(['read-tree', mainSha], { cwd: repo, env: idxEnv })
-    const plumbing = git(['merge-recursive', base, '--', mainSha, headSha], {
-      cwd: repo,
-      env: idxEnv,
-      allowFail: true,
-    })
-    if (plumbing && plumbing.failed) {
-      throw new Error(`merge-recursive could not merge the two tips: ${(plumbing.stdout || plumbing.stderr || '').slice(0, 300)}`)
-    }
-    const fromPlumbing = git(['write-tree'], { cwd: repo, env: idxEnv })
-    log(`tree worktree=${fromWorktree.slice(0, 10)} plumbing=${fromPlumbing.slice(0, 10)}`)
-    assertSameTree(fromWorktree, fromPlumbing)
-    return fromWorktree
+  }
+  try {
+    // Two merges, two strategies, two fresh worktrees: the tree has to be the same either way
+    // before a commit is built on it.
+    const fromRecursive = mergeOnce('recursive', 'recursive')
+    const fromResolve = mergeOnce('resolve', 'resolve')
+    log(`tree recursive=${fromRecursive.slice(0, 10)} resolve=${fromResolve.slice(0, 10)}`)
+    assertSameTree(fromRecursive, fromResolve)
+    return fromRecursive
   } finally {
-    git(['worktree', 'remove', '--force', worktree], { cwd: repo, allowFail: true })
     rmSync(scratch, { recursive: true, force: true })
   }
 }
