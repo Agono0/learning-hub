@@ -25,8 +25,8 @@ describe('the focus mode tabs', () => {
     for (const key of KEYS) expect(PAGE).toContain(`tShared('${key}')`)
     // The words themselves are gone from the page: a label in the source is a label that cannot
     // change language.
-    expect(PAGE).not.toContain('Standard Focus')
-    expect(PAGE).not.toContain('Max Focus Mode')
+    expect(PAGE).not.toContain(laneEn['focPhone.page.tabStandard'])
+    expect(PAGE).not.toContain(laneEn['focPhone.page.tabMax'])
   })
 
   it('carries an Arabic label for each key, written in Arabic', () => {
