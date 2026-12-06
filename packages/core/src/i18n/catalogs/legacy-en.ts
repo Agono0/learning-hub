@@ -815,6 +815,8 @@ export const LEGACY_EN: Record<string, string> = {
   'palace.locus.card': 'Card for locus {n}',
   'palace.locus.name': 'Locus {n} name',
   'palace.name.label': 'Palace name',
+  'palace.walkthrough.label': 'Memory palace walk-through',
+  'schedule.day.dropHint': '{day} — drop or press Enter on a selected task to schedule it here',
   'studio.dialectic.case': 'Dialectic case',
   'studio.dialectic.conditionalSynthesis': 'Conditional synthesis',
   'studio.dialectic.explanationToAlex': 'Your explanation to Alex',
