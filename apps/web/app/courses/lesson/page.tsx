@@ -258,9 +258,11 @@ function Lesson() {
         >
           {course.emoji} {course.title}
         </Link>
-        <span aria-hidden>/</span>
-        <span dir="auto" className="min-w-0 truncate">
-          {module.title}
+        <span className="inline-flex min-w-0 max-w-full items-center gap-1">
+          <span aria-hidden>/</span>
+          <span dir="auto" className="min-w-0 truncate">
+            {module.title}
+          </span>
         </span>
       </nav>
 
@@ -608,11 +610,7 @@ function Lesson() {
 
       {/* Notes to the author of this unit (spec 20.22 LMS-216): the unit is fixed by the page, so
           the learner writes where the confusion happened instead of naming a unit id elsewhere. */}
-      <UnitFeedbackAction
-        courseId={String(course.id)}
-        unitId={String(lesson.id)}
-        locale={locale}
-      />
+      <UnitFeedbackAction courseId={String(course.id)} unitId={String(lesson.id)} locale={locale} />
     </div>
   )
 }
