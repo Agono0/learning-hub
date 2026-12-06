@@ -11,6 +11,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import {
+  addPageWorkspaceMember,
+  issueMemberSession,
+  createPageWorkspace,
   courses,
   examDates,
   getDb,
@@ -177,4 +180,24 @@ describe('GET /api/share/plan/copy', () => {
     const body = (await res.json()) as { plans: { title: string }[] }
     expect(body.plans.map((p) => p.title)).toEqual(['Biology'])
   })
+})
+
+it('a seated member lists only their own plan copies, while copy POST stays owner-only', async () => {
+  const db = getDb()
+  const workspaceId = createPageWorkspace('Copies').id
+  const memberId = 'member-plan-copy'
+  addPageWorkspaceMember({ workspaceId, principalId: memberId, role: 'viewer' })
+  const token = issueMemberSession({ workspaceId, principalId: memberId }).token
+  const planId = seedPlan()
+  const shared = await share({ planId, mode: 'plan', allowCopy: true })
+  await copy(shared.token)
+  db.update(planCopies).set({ ownerId: memberId }).run()
+  await copy(shared.token)
+  const req = (method = 'GET') => new Request(`${ORIGIN}/api/share/plan/copy`, { method, headers: { cookie: `lh_session=${encodeURIComponent(token)}`, host: 'localhost:3000', 'sec-fetch-site': 'same-origin' } })
+  const res = await copyRoute.GET(req())
+  expect(res.status).toBe(200)
+  const result = await res.json()
+  expect(result.plans).toHaveLength(1)
+  expect(result.plans[0].ownerId).toBe(memberId)
+  expect((await copyRoute.POST(req('POST'))).status).toBe(403)
 })
