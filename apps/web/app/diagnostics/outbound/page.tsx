@@ -43,8 +43,16 @@ export default function OutboundDiagnosticsPage() {
     queryFn: () => apiGet<OutboundPolicy>('/api/diagnostics/outbound'),
   })
 
-  const verdictLabel = (verdict: string) => {
-    const key = VERDICT_KEYS[verdict]
+  // A 200 is not a payload: the page prints `rules`, `addresses` and `urls` off this read, so a body
+  // without them (a proxy, a partial deploy, a handler answering `{}`) is the unavailable state
+  // below, not a throw on `rules.map`.
+  const shapeOk =
+    query.data === undefined ||
+    (Array.isArray(query.data?.rules) &&
+      Array.isArray(query.data?.addresses) &&
+      Array.isArray(query.data?.urls))
+
+  const verdictLabel = (verdict: string) => {    const key = VERDICT_KEYS[verdict]
     return key ? t(key) : verdict
   }
 
@@ -66,7 +74,7 @@ export default function OutboundDiagnosticsPage() {
       <PageHeader title={t('outbound.title')} subtitle={t('outbound.intro')} />
       {query.isPending ? (
         <Skeleton className="h-24 w-full" />
-      ) : query.isError ? (
+      ) : query.isError || !query.data || !shapeOk ? (
         <Callout tone="warning">{t('outbound.unavailable')}</Callout>
       ) : (
         <>
