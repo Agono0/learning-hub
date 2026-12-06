@@ -5,7 +5,8 @@
  * - SSR-safe render: ranges + data are client-only (effect-set), so
  *   `renderToString` produces the pending shell and matches hydration; no
  *   clock/storage reads at render time.
- * - `formatMs` — the calm duration text (minutes under an hour, else `1h 24m`).
+ * - `durationText` — the calm duration text (minutes under an hour, else `1h 24m`), in
+ *   the reader's units through the lane translator since #4241.
  * - Glue over the S3-18 handler shapes: a `GET /api/tasks-worklog` rollup
  *   and a `GET /api/tasks-time` session list render into per-day bars,
  *   per-task totals and the correction rows; the DELETE contract is the
@@ -15,8 +16,9 @@ import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import WorklogPage, { formatMs } from '../app/worklog/page'
+import WorklogPage, { durationText } from '../app/worklog/page'
 import type { SessionLog, WorklogRollup } from '../app/worklog/page'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 
 /** Never-resolving fetch: queries stay pending, render stays deterministic. */
 function stubPendingFetch(): void {
@@ -62,13 +64,25 @@ describe('WorklogPage (SSR-safe)', () => {
   })
 })
 
-describe('formatMs (calm duration text)', () => {
+const en = createTranslator('en')
+const ar = createTranslator('ar')
+
+describe('durationText (calm duration text)', () => {
+
   it('formats minutes, hours, and zero honestly', () => {
-    expect(formatMs(0)).toBe('0m')
-    expect(formatMs(45 * 60_000)).toBe('45m')
-    expect(formatMs(60 * 60_000)).toBe('1h')
-    expect(formatMs(84 * 60_000)).toBe('1h 24m')
-    expect(formatMs(Number.NaN)).toBe('0m')
+    expect(durationText(0, en.t)).toBe('0m')
+    expect(durationText(45 * 60_000, en.t)).toBe('45m')
+    expect(durationText(60 * 60_000, en.t)).toBe('1h')
+    expect(durationText(84 * 60_000, en.t)).toBe('1h 24m')
+    expect(durationText(Number.NaN, en.t)).toBe('0m')
+  })
+
+  it('speaks the reader\'s units, not English ones', () => {
+    // The Arabic catalog wraps the number in bidi isolates, so the assertion is on the
+    // unit and the value rather than on the exact code points.
+    expect(durationText(45 * 60_000, ar.t)).toContain('د')
+    expect(durationText(45 * 60_000, ar.t)).toContain('45')
+    expect(durationText(84 * 60_000, ar.t)).not.toBe('1h 24m')
   })
 })
 
@@ -112,7 +126,7 @@ describe('worklog glue over the S3-18 handler shapes', () => {
     expect(rollup.perDay[0].totalMs).toBeGreaterThan(0)
     expect(logs[0].id).toBeGreaterThan(0)
     expect(['manual', 'focus', 'idle']).toContain(logs[0].source)
-    expect(formatMs(rollup.totalMs)).toBe('1h 24m')
+    expect(durationText(rollup.totalMs, en.t)).toBe('1h 24m')
   })
 
   it('corrections DELETE /api/tasks-time/[id] — the exact path the page sends', () => {

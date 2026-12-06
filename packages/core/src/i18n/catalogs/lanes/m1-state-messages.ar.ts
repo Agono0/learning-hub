@@ -11,6 +11,7 @@ export const ar: Record<string, string> = {
   'm1.review.speech.listening': 'جارٍ الاستماع إلى إجابتك…',
   'm1.review.speech.noAnswer': 'لم تُسمع إجابة. اضغط على درجة أو تحدّث.',
   'm1.review.speech.error': 'حدث خطأ في التعرف على الصوت. يمكنك الإجابة يدويًا.',
+  'm1.review.speech.heard': 'سمعت ⁨{spoken}⁩. جارٍ التقييم…',
   'm1.operator.workspaceListUnreadable': 'تعذّرت قراءة قائمة مساحات العمل.',
   'm1.operator.workspaceUnreadable': 'تعذّر على لوحة التحكم قراءة مساحة العمل هذه.',
   'm1.hud.semanticUnavailable': 'النموذج الدلالي غير متاح على هذا الجهاز. ابنِ الفهرس من الإعدادات.',

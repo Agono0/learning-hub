@@ -15,6 +15,7 @@ import { Badge, Button, Callout, Panel, TextField } from '@/ui'
 import { shareAction } from './api'
 import { DeckPicker } from './DeckPicker'
 import { InviteManager } from './InviteManager'
+import { PublisherReportQueue } from './PublisherReportQueue'
 import type { ChannelManifestView, DeckOptionView, HostedChannelView } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './share-lane-catalogs'
@@ -46,7 +47,7 @@ interface AnalyticsView {
   }
 }
 
-type Mode = 'invites' | 'proposals' | 'analytics' | 'update' | 'close' | null
+type Mode = 'invites' | 'proposals' | 'analytics' | 'reports' | 'update' | 'close' | null
 
 export function HostingPanel() {
   const locale = useStoredSetting<string>('language.locale')
@@ -71,7 +72,7 @@ export function HostingPanel() {
       })
       setHosted(res.channels ?? [])
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     }
   }, [])
 
@@ -164,7 +165,7 @@ export function HostingPanel() {
       setMode(null)
       await load()
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -229,7 +230,7 @@ export function HostingPanel() {
       setNote('')
       await load()
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -282,6 +283,9 @@ export function HostingPanel() {
                   <Button variant="secondary" onClick={() => open(channel.channelId, 'analytics')}>
                     Analytics
                   </Button>
+                  <Button variant="secondary" onClick={() => open(channel.channelId, 'reports')}>
+                    Reports
+                  </Button>
                   {!channel.closedAt && (
                     <Button variant="secondary" onClick={() => open(channel.channelId, 'close')}>
                       {t.t('l11b.close.action')}
@@ -298,6 +302,12 @@ export function HostingPanel() {
               </div>
 
               {openHere && mode === 'invites' && <InviteManager channelId={channel.channelId} />}
+
+              {/* The queue a publisher acts on: one page of open reports, with the channel's total
+                  stated beside it so a paged view never looks like the whole queue. */}
+              {openHere && mode === 'reports' && (
+                <PublisherReportQueue channelId={channel.channelId} />
+              )}
 
               {openHere && mode === 'update' && (
                 <div className="space-y-3">

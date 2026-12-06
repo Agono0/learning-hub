@@ -39,23 +39,31 @@ export function FormSettingsPanel({
   formId,
   settings,
   timeLimitMinutes,
+  oneResponsePer: storedOneResponsePer,
   saved,
-  locale = 'en',
+  locale: requestedLocale,
 }: {
   formId: string
   settings: Record<string, unknown>
+  /**
+   * ORP-001: the limit as the form row stores it. It is a column, not a setting, so it arrives on
+   * its own prop; reading it from `settings` showed `off` after a save while the server enforced the
+   * chosen mode.
+   */
+  oneResponsePer?: string | null
   /** TMF-001: the stated window, null when the form is untimed. */
   timeLimitMinutes: number | null
   saved: () => void
   /** The reader's locale for the timed copy; English until the workspace is. */
   locale?: string
 }) {
-  const tr = useAppTranslator(locale)
+  const tr = useAppTranslator(requestedLocale)
+  const locale = tr.locale
   // ORP-001: the limit the owner chose, held in the panel until saved with the
   // rest of the settings.
   const [oneResponsePer, setOneResponsePer] = useState<'off' | 'account' | 'email'>(
-    settings.oneResponsePer === 'account' || settings.oneResponsePer === 'email'
-      ? settings.oneResponsePer
+    storedOneResponsePer === 'account' || storedOneResponsePer === 'email'
+      ? storedOneResponsePer
       : 'off',
   )
   // PMK-001: the mark's state, decided by the same function the public page
@@ -93,6 +101,10 @@ export function FormSettingsPanel({
         // TMF-001: the window is its own column, not a setting, because the
         // attempt copies it and a settings write must never move a clock.
         timeLimitMinutes: timedOn ? Number(minutes) : null,
+        // ORP-001: the limit is a form column, so it travels with the save like the window
+        // does. Before this it lived in this component's state and was never sent, so the
+        // toggle changed the screen and nothing else.
+        oneResponsePer,
         settings: {
           notify: { mode, digestHour: Number(hour) },
           uploads: filesOn
@@ -109,7 +121,7 @@ export function FormSettingsPanel({
       setMessage('Saved.')
       saved()
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -118,26 +130,26 @@ export function FormSettingsPanel({
   return (
     <form onSubmit={save} aria-labelledby="fs-title" className="space-y-4">
       <h2 id="fs-title" className="text-lg font-semibold">
-        {t('s4.el.forms.settings.notifications')}
+        {tr.t('s4.el.forms.settings.notifications')}
       </h2>
       {error ? <Callout tone="danger">{error}</Callout> : null}
       {message ? <Callout tone="success">{message}</Callout> : null}
 
       <fieldset className="panel space-y-3">
-        <legend className="font-semibold">{t('s4.el.forms.settings.whenResponse')}</legend>
+        <legend className="font-semibold">{tr.t('s4.el.forms.settings.whenResponse')}</legend>
         <SelectField
           label="Tell me"
           value={mode}
           onChange={(e) => setMode(e.target.value as typeof mode)}
-          hint={t('s4.el.forms.settings.digestHint')}
+          hint={tr.t('s4.el.forms.settings.digestHint')}
         >
-          <option value="digest">{t('s4.el.forms.settings.digest')}</option>
-          <option value="immediate">{t('s4.el.forms.settings.asArrives')}</option>
+          <option value="digest">{tr.t('s4.el.forms.settings.digest')}</option>
+          <option value="immediate">{tr.t('s4.el.forms.settings.asArrives')}</option>
           <option value="off">Never</option>
         </SelectField>
         {mode === 'digest' ? (
           <TextField
-            label={t('s4.el.forms.settings.digestHour')}
+            label={tr.t('s4.el.forms.settings.digestHour')}
             type="number"
             min={0}
             max={23}
@@ -145,80 +157,80 @@ export function FormSettingsPanel({
             onChange={(e) => setHour(e.target.value)}
           />
         ) : null}
-        <p className="text-sm">{t('s4.el.forms.settings.deliveryNote')}</p>
+        <p className="text-sm">{tr.t('s4.el.forms.settings.deliveryNote')}</p>
       </fieldset>
 
       {/* ORP-001: the limit, its two strengths named in words, and the stated
           weakness beside it (ORP-002: the owner chooses the trade knowingly,
           never by default). */}
       <fieldset className="panel space-y-3">
-        <legend className="font-semibold">{tr.t('l7.forms.oneResponse.label')}</legend>
+        <legend className="font-semibold">{tr.tr.t('l7.forms.oneResponse.label')}</legend>
         <SelectField
-          label={tr.t('l7.forms.oneResponse.label')}
-          hint={tr.t('l7.forms.oneResponse.help')}
+          label={tr.tr.t('l7.forms.oneResponse.label')}
+          hint={tr.tr.t('l7.forms.oneResponse.help')}
           value={oneResponsePer}
           onChange={(e) => setOneResponsePer(e.target.value as 'off' | 'account' | 'email')}
         >
-          <option value="off">{tr.t('l7.forms.oneResponse.off')}</option>
-          <option value="account">{tr.t('l7.forms.oneResponse.account')}</option>
-          <option value="email">{tr.t('l7.forms.oneResponse.email')}</option>
+          <option value="off">{tr.tr.t('l7.forms.oneResponse.off')}</option>
+          <option value="account">{tr.tr.t('l7.forms.oneResponse.account')}</option>
+          <option value="email">{tr.tr.t('l7.forms.oneResponse.email')}</option>
         </SelectField>
-        <p className="text-xs text-tertiary">{tr.t('l7.forms.oneResponse.turnedOn')}</p>
+        <p className="text-xs text-tertiary">{tr.tr.t('l7.forms.oneResponse.turnedOn')}</p>
       </fieldset>
 
       {/* PMK-001 rule 2: the mark's state, said plainly on every plan. On free
           there is no disabled toggle to tease, only the sentence and the door;
           on a paid plan the same line says the switch exists. */}
       <fieldset className="panel space-y-3">
-        <legend className="font-semibold">{tr.t('l7.forms.mark.title')}</legend>
+        <legend className="font-semibold">{tr.tr.t('l7.forms.mark.title')}</legend>
         <p className="text-sm" dir="auto">
           {mark.canHide
             ? hideMark
-              ? tr.t('l7.forms.mark.paid.off')
-              : tr.t('l7.forms.mark.paid.on')
-            : tr.t('l7.forms.mark.free')}
+              ? tr.tr.t('l7.forms.mark.paid.off')
+              : tr.tr.t('l7.forms.mark.paid.on')
+            : tr.tr.t('l7.forms.mark.free')}
         </p>
       </fieldset>
 
       <fieldset className="panel space-y-3">
-        <legend className="font-semibold">{tr.t('l7.forms.timed.title')}</legend>
+        <legend className="font-semibold">{tr.tr.t('l7.forms.timed.title')}</legend>
         <Toggle
           checked={timedOn}
           onChange={setTimedOn}
-          label={tr.t('l7.forms.timed.toggle')}
-          description={tr.t('l7.forms.timed.toggle.hint')}
+          label={tr.tr.t('l7.forms.timed.toggle')}
+          description={tr.tr.t('l7.forms.timed.toggle.hint')}
         />
         {timedOn ? (
           <>
             <TextField
-              label={tr.t('l7.forms.timed.minutes.label')}
+              label={tr.tr.t('l7.forms.timed.minutes.label')}
               type="number"
               inputMode="numeric"
               min={1}
               max={600}
               value={minutes}
               onChange={(e) => setMinutes(e.target.value)}
-              hint={tr.t('l7.forms.timed.minutes.hint')}
+              hint={tr.tr.t('l7.forms.timed.minutes.hint')}
             />
             {/* Rule 6: the refusal is stated, not left as a missing switch. */}
-            <p className="text-sm">{tr.t('l7.forms.timed.no.resume')}</p>
-            <p className="text-xs text-tertiary">{tr.t('l7.forms.timed.live.note')}</p>
+            <p className="text-sm">{tr.tr.t('l7.forms.timed.no.resume')}</p>
+            <p className="text-xs text-tertiary">{tr.tr.t('l7.forms.timed.live.note')}</p>
           </>
         ) : null}
       </fieldset>
 
       <fieldset className="panel space-y-3">
-        <legend className="font-semibold">{t('s4.el.forms.settings.uploads')}</legend>
+        <legend className="font-semibold">{tr.t('s4.el.forms.settings.uploads')}</legend>
         <Toggle
           checked={filesOn}
           onChange={setFilesOn}
-          label={t('s4.el.forms.settings.acceptFiles')}
+          label={tr.t('s4.el.forms.settings.acceptFiles')}
           description="Submitters can attach files. SVG and HTML files are refused, not cleaned."
         />
         {filesOn ? (
           <>
             <TextField
-              label={t('s4.el.forms.settings.filesPerResponse')}
+              label={tr.t('s4.el.forms.settings.filesPerResponse')}
               type="number"
               min={1}
               max={25}
@@ -226,7 +238,7 @@ export function FormSettingsPanel({
               onChange={(e) => setMaxFiles(e.target.value)}
             />
             <TextField
-              label={t('s4.el.forms.settings.largestFile')}
+              label={tr.t('s4.el.forms.settings.largestFile')}
               type="number"
               min={1}
               max={15}
@@ -234,7 +246,7 @@ export function FormSettingsPanel({
               onChange={(e) => setMaxMb(e.target.value)}
             />
             <TextField
-              label={t('s4.el.forms.settings.dailyCap')}
+              label={tr.t('s4.el.forms.settings.dailyCap')}
               type="number"
               min={1}
               max={Math.round(DAILY_UPLOAD_CAP_BYTES / MB)}
@@ -246,7 +258,7 @@ export function FormSettingsPanel({
         ) : null}
       </fieldset>
       <Button type="submit" loading={busy}>
-        {t('s4.el.forms.settings.save')}
+        {tr.t('s4.el.forms.settings.save')}
       </Button>
     </form>
   )

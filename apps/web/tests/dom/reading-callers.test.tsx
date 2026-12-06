@@ -16,7 +16,7 @@ import { FixedLayoutSpread } from '../../src/components/reading/FixedLayoutSprea
 import { ReaderCockpit } from '../../src/components/reading/ReaderCockpit'
 import { ReaderSettingsSheet } from '../../src/components/reading/ReaderChrome'
 import { EpubImportCheck } from '../../src/components/reading/EpubImportCheck'
-import { DEFAULT_READER_SETTINGS } from '@learning-hub/core'
+import { DEFAULT_READER_SETTINGS } from '@learning-hub/core/reading/reader-settings'
 import { INITIAL_COCKPIT } from '@learning-hub/core/reading/cockpit'
 import type { CockpitState } from '@learning-hub/core/reading/cockpit'
 import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'

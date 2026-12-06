@@ -97,6 +97,11 @@ export function WorkspacePrincipalsStudio() {
   const [roleChange, setRoleChange] = useState<{ row: PrincipalRow; role: string } | null>(null)
   const roleRef = useRef<HTMLDivElement | null>(null)
   useModalOverlay(roleRef, roleChange !== null)
+  // PRM-102 rule 5 asks whether this screen holds an unsaved change. It does exactly while one of
+  // its two confirm dialogs is open: a chosen role, or a chosen recipient for a removal. That value
+  // used to be the constant `false`, so `blockSave` could never be true and the sentence a refused
+  // save shows could never be reached.
+  const editing = roleChange !== null || removing !== null
 
   useEffect(() => {
     let alive = true
@@ -138,7 +143,7 @@ export function WorkspacePrincipalsStudio() {
   }, [workspaceId])
 
   // PRM-102: one reader for the actor's role, re-read on focus and on the server's event.
-  const access = useAccess(workspaceId)
+  const access = useAccess(workspaceId, undefined, { editing })
   const actorRole = (access.state?.role ?? null) as BuiltinRole | null
   // A narrowing (or a removal) turns every control on the panel off: rule 5's read-only switch.
   // Before the first answer arrives `change` says "removed" (no answer at all is not a role), so the
@@ -174,6 +179,18 @@ export function WorkspacePrincipalsStudio() {
    * A write from a panel whose actor has just been narrowed is refused here rather than sent: the
    * server would refuse it too, and the person needs the sentence before the click, not after.
    */
+  // Rule 5, at the point of saving: the open change is dropped and the person is told why it did
+  // not save, rather than the dialog staying open over a write that will be refused.
+  const onSaveBlocked = useCallback(
+    (input: { key: string; role: string | null }) => {
+      setRoleChange(null)
+      setRemoving(null)
+      setReassignTo('')
+      setNotice(t(input.key, { role: input.role ?? '' }))
+    },
+    [t],
+  )
+
   const refuseIfNarrowed = (): boolean => {
     if (!narrowed) return false
     setNotice(t('l11.access.read-only'))
@@ -189,6 +206,11 @@ export function WorkspacePrincipalsStudio() {
    */
   const writeFailureNotice = (error: unknown): string => {
     if (error instanceof HubApiError) {
+      // The two refusals that most often stop a team being administered, in the reader's language
+      // rather than as the server's English sentence (#2901 follow-up).
+      if (error.code === 'last_owner') return t('principals.refused.lastOwner')
+      if (error.code === 'last_admin') return t('principals.refused.lastAdmin')
+      if (error.code === 'owner_removal') return t('principals.refused.ownerRemoval')
       if (error.status === 400) return t('principals.write.rejected')
       if (error.status === 403) {
         return actorRole
@@ -301,7 +323,12 @@ export function WorkspacePrincipalsStudio() {
         </p>
       ) : null}
       {answered ? (
-        <AccessDowngradeNotice before={access.before} after={access.after} editing={false} />
+        <AccessDowngradeNotice
+          before={access.before}
+          after={access.after}
+          editing={editing}
+          onSaveBlocked={onSaveBlocked}
+        />
       ) : null}
       {actorRole ? (
         <p className="text-sm text-secondary">{t('principals.ceiling', { role: actorRole })}</p>

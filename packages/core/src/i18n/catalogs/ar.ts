@@ -396,12 +396,10 @@ export const ar: Record<string, string> = {
   'focus.notesList.break': 'أثناء استراحة',
   'focus.notesList.unattached': 'بلا جلسة',
   'focus.notesList.edited': 'عُدّلت {time}',
-  'focus.history.title': 'السجل',
   'focus.history.statement': 'هذا سجل لما حدث، وليس تقييمًا.',
   'focus.history.week':
     '{count, plural, zero {هذا الأسبوع: {minutes} دقيقة دون جلسات} one {هذا الأسبوع: {minutes} دقيقة في جلسة واحدة} two {هذا الأسبوع: {minutes} دقيقة في جلستين} few {هذا الأسبوع: {minutes} دقيقة في # جلسات} many {هذا الأسبوع: {minutes} دقيقة في # جلسة} other {هذا الأسبوع: {minutes} دقيقة في # جلسة}}',
   'focus.history.weekEmpty': 'لا جلسات هذا الأسبوع.',
-  'focus.history.empty': 'لا توجد جلسات مسجلة.',
   'focus.history.scene': 'المشهد',
   'focus.history.allScenes': 'كل المشاهد',
   'focus.history.minutes':
@@ -660,7 +658,8 @@ export const ar: Record<string, string> = {
   'database.bulk.invalid': 'الصف غير متاح أو قيمته غير متوافقة.',
   'habits.insights.title': 'الإحصاءات',
   'habits.insights.pick': 'العادة',
-  'habits.insights.window': '{days} يومًا',
+  'habits.insights.window':
+    '{days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'habits.insights.percent': '{percent}٪',
   'habits.insights.notEnough': 'لا توجد بيانات كافية بعد',
   'habits.insights.counts': '{done} تمت، {repaired} مُصلحة، {skipped} متجاوزة، {paused} أيام إيقاف',
@@ -951,7 +950,8 @@ export const ar: Record<string, string> = {
   'focus.dnd.on': 'لافتات التطبيق وأصواته متوقفة في هذه الجلسة. وتبقى تذكيرات الاستراحة.',
   'focus.dnd.onAll': 'لافتات التطبيق وأصواته وتذكيرات الاستراحة متوقفة في هذه الجلسة.',
   'focus.dnd.help': 'هذا يُهدّئ التطبيق وحده. وإعدادات جهازك تحدد كل ما سواه.',
-  'focus.notice.sessionEnded': 'انتهت جلستك بعد {minutes} دقيقة.',
+  'focus.notice.sessionEnded':
+    'انتهت جلستك بعد {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.',
   'focus.notice.sessionEndedShared': 'انتهت جلستك.',
   'focus.notice.startAnother': 'ابدأ جلسة أخرى',
   'focus.notice.dismiss': 'إغلاق',

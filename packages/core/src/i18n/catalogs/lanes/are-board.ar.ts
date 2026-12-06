@@ -65,6 +65,8 @@ export const ar: Record<string, string> = {
   'exam.items.key': 'المفتاح',
   'exam.items.dead': 'لم يختره أحد',
   'exam.items.none': 'لا سؤال مصحح في أي جلسة مغلقة بعد.',
+  'exam.common.retry': 'حاول مرة أخرى',
+  'exam.history.profilesFailed': 'لم نستطع تحميل ملفاتك، لذلك لا يظهر مرشح الملفات.',
   'exam.items.sittings':
     '{count, plural, zero {لا جلسات مغلقة.} one {مقروءة من جلسة مغلقة واحدة.} two {مقروءة من جلستين مغلقتين.} few {مقروءة من # جلسات مغلقة.} many {مقروءة من # جلسة مغلقة.} other {مقروءة من # جلسة مغلقة.}}',
 }

@@ -11,6 +11,7 @@ import { inboxEmptyState, type InboxCounts } from '@learning-hub/core/capture/in
 import { InboxEmpty } from '../src/components/capture/InboxEmpty'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { ar as wholeAr } from '@learning-hub/core/i18n/catalogs/ar'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 const counts = (over: Partial<InboxCounts> = {}): InboxCounts => ({
   new: 0,

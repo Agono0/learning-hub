@@ -20,7 +20,7 @@
 
 import { useEffect, useState } from 'react'
 import { SETTINGS_REGISTRY, loadSetting } from '@learning-hub/core/settings/registry'
-import type { SettingValue } from '@learning-hub/core'
+import { type SettingValue } from '@learning-hub/core/settings/registry'
 import { deviceLocale } from '@learning-hub/core/i18n/locales'
 
 /** Custom event name broadcast on every write (same-tab storage events). */
@@ -90,6 +90,21 @@ export function settingStorageFailure(id?: string): SettingStorageFailure | null
  */
 const readSoFar = new Map<string, SettingValue>()
 
+/**
+ * Values that applied for this visit but could not be stored.
+ *
+ * A refused write used to record the failure, return false and dispatch nothing, so the choice was
+ * dropped on the spot while `StorageFailureNotice` told the person it applies "to this visit only
+ * and will not survive a reload". This map is that visit: read before storage, dropped when a later
+ * write of the same setting succeeds, and empty after a reload because it is module state.
+ */
+const visitOnly = new Map<string, SettingValue>()
+
+/** Forget every value kept for this visit. Used by a fresh-start path, and by tests. */
+export function clearVisitOnlySettings(): void {
+  visitOnly.clear()
+}
+
 const LANGUAGE_SETTING_ID = 'language.locale'
 
 /** The shipped locale the device's language list asks for, or `fallback` when there is no list. */
@@ -107,6 +122,11 @@ export function readStoredSetting<T extends SettingValue = SettingValue>(id: str
   const def = SETTINGS_REGISTRY.get(id)
   if (!def) throw new Error(`unknown setting id: ${id}`)
   if (typeof window === 'undefined') return def.default as T
+  if (visitOnly.has(id)) {
+    const kept = visitOnly.get(id) as T
+    readSoFar.set(id, kept)
+    return kept
+  }
   let raw: string | null
   try {
     raw = window.localStorage.getItem(id)
@@ -139,8 +159,10 @@ export function readStoredSetting<T extends SettingValue = SettingValue>(id: str
  * Returns false (and stores nothing) when the value fails validation - the
  * caller should treat that as a bug, since the UI is generated from the
  * same registry definition - and false when this device cannot store it, in
- * which case the failure is recorded so the screen can say the choice lasts
- * for this visit only.
+ * which case the failure is recorded, the value is kept for this visit
+ * (`visitOnly`) and the change is broadcast like a stored one, so the
+ * notice's "applies to this visit only and will not survive a reload" is
+ * what actually happens rather than what the screen says.
  */
 export function writeStoredSetting(id: string, value: SettingValue): boolean {
   const def = SETTINGS_REGISTRY.get(id)
@@ -150,8 +172,14 @@ export function writeStoredSetting(id: string, value: SettingValue): boolean {
     window.localStorage.setItem(id, JSON.stringify(value))
   } catch {
     recordStorageFailure(id, 'write')
+    // The choice is kept for this visit and broadcast like a stored one, so the control that made
+    // it shows it instead of snapping back and the rest of the app reads the same value.
+    visitOnly.set(id, value)
+    readSoFar.set(id, value)
+    window.dispatchEvent(new CustomEvent(SETTINGS_CHANGED_EVENT, { detail: { id } }))
     return false
   }
+  visitOnly.delete(id)
   window.dispatchEvent(new CustomEvent(SETTINGS_CHANGED_EVENT, { detail: { id } }))
   return true
 }

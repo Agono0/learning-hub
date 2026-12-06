@@ -14,8 +14,11 @@ import { createMigrationContext } from '../src/migrations'
 import { sourcesWorkspaceMigration } from '../src/migrations/716-sources-workspace'
 import { getRawDb, initDb, setDb } from '../src/index'
 import { createSource } from '../src/repos/reading'
-import { restoreSource, trashSource } from '../src/repos/source-trash'
+import { listSourceTrash, restoreSource, trashSource } from '../src/repos/source-trash'
 import { mergeBackup } from '../src/sync'
+
+/** The install's own workspace: every row these tests write is 'local' (716's default). */
+const WS = 'local'
 
 /** `sources` as it was before 716 (see sources-shape-before-workspace-id.test.ts). */
 const OLD_SOURCES = `CREATE TABLE \`sources\` (
@@ -74,12 +77,19 @@ describe('sources.workspace_id', () => {
     expect(named.workspaceId).toBe('ws-1')
   })
 
-  it('a trashed source comes back in the workspace it left', async () => {
+  it('a trashed source comes back in the workspace it left, and no other workspace reaches it', async () => {
     const db = await freshDb()
     const src = createSource({ title: 'C', content: 'c', workspaceId: 'ws-2' }, { db })
-    const trash = trashSource(src.id, { db })
+    expect(trashSource(src.id, { workspaceId: WS, db })).toBeNull()
+    const trash = trashSource(src.id, { workspaceId: 'ws-2', db })
     expect(trash).not.toBeNull()
-    expect(restoreSource(trash!.id, { db }).ok).toBe(true)
+    expect(listSourceTrash({ workspaceId: WS, db })).toEqual([])
+    expect(listSourceTrash({ workspaceId: 'ws-2', db })).toHaveLength(1)
+    expect(restoreSource(trash!.id, { workspaceId: WS, db })).toEqual({
+      ok: false,
+      reason: 'not-found',
+    })
+    expect(restoreSource(trash!.id, { workspaceId: 'ws-2', db }).ok).toBe(true)
     expect(getRawDb().prepare('SELECT workspace_id FROM sources WHERE id = ?').get(src.id)).toEqual(
       { workspace_id: 'ws-2' },
     )

@@ -44,6 +44,12 @@ export const partyRaids = table(
   {
     id: text('id').primaryKey(),
     eventId: text('event_id'),
+    /**
+     * The workspace the raid belongs to. Reads by raid id check a seat in this workspace, so knowing an id
+     * is not enough to read another workspace's raid. `local` is the install's own workspace and what every
+     * row written before migration 718 carries.
+     */
+    workspaceId: text('workspace_id').notNull().default('local'),
     /** Validated by partyRaidStateSchema in @learning-hub/core/online before it is written or read. */
     stateJson: text('state_json').notNull(),
     target: integer('target').notNull(),

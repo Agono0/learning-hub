@@ -30,6 +30,7 @@ import {
 } from '../src/lib/calendar-feeds'
 import { CalendarSubscriptions } from '../src/components/CalendarSubscriptions'
 import PlannerPage from '../app/planner/page'
+import { GlobalTimerProvider } from '../src/lib/use-global-timer'
 import { ownerInit } from './helpers/principal'
 import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lanes/l9-courses-social'
 import { en as en_l7_review_flow } from '@learning-hub/core/i18n/catalogs/lanes/l7-review-flow'
@@ -306,8 +307,14 @@ describe('CalendarSubscriptions mounted on /planner (S3-42 sweep)', () => {
   it('the planner page renders the subscriptions section in server context', () => {
     stubPendingFetch()
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    // The page asks the shell's global timer whether a focus block is running, so the provider is
+    // part of what renders it, exactly as the app shell mounts it.
     const html = renderToString(
-      React.createElement(QueryClientProvider, { client: qc }, React.createElement(PlannerPage)),
+      React.createElement(
+        QueryClientProvider,
+        { client: qc },
+        React.createElement(GlobalTimerProvider, null, React.createElement(PlannerPage)),
+      ),
     )
     expect(html).toContain('Study planner')
     // The section is mounted unconditionally (S3-27): its header, the

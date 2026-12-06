@@ -59,7 +59,8 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
     apiGet<{ pages: { id: string; title?: string }[] }>(
       `/api/pages?workspaceId=${encodeURIComponent(workspaceId)}`,
     ).then(
-      (r) => setPages(r.pages.map((page) => ({ id: page.id, title: page.title?.trim() || page.id }))),
+      (r) =>
+        setPages(r.pages.map((page) => ({ id: page.id, title: page.title?.trim() || page.id }))),
       () => setPagesFailed(true),
     )
   }, [workspaceId])
@@ -68,9 +69,12 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
   }, [creating, loadPages])
   // One confirmation surface for the sheet's irreversible actions (#2314): the copy already
   // shipped for each one, so the dialog only has to show it.
-  const [confirm, setConfirm] = useState<
-    { title: string; description: string; label: string; run: () => void } | null
-  >(null)
+  const [confirm, setConfirm] = useState<{
+    title: string
+    description: string
+    label: string
+    run: () => void
+  } | null>(null)
   // A switch from edit to view waits for the owner's confirmation (SIT-002 rule 5).
   const [pendingView, setPendingView] = useState(false)
   const [editorsText, setEditorsText] = useState('')
@@ -661,7 +665,7 @@ function AssetsSection({ t, site, onSaved, onError }: SiteSectionProps) {
   const [refusal, setRefusal] = useState<string | null>(null)
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null)
   const reload = () => sitesApi.detail(site.id).then(onSaved, onError)
-  const fail = (err: unknown) => setRefusal(writeFailureText(err, 'that change'))
+  const fail = (err: unknown) => setRefusal(writeFailureText(err, 'failure.what.change'))
   return (
     <section className="space-y-2">
       <h3 className="text-sm font-medium">{t('l7.sites.assets.label')}</h3>

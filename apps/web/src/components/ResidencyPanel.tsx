@@ -52,6 +52,9 @@ export function ResidencyPanel({ locale }: { locale?: string }) {
   // workspace for an account with more than one (#2664 item 2). `''` means the account has none;
   // a thrown read is `failed`, a different state.
   useEffect(() => {
+    // `lookupKey` is the trigger, not a value this effect reads: a retry bumps the counter and the
+    // read runs again. Naming it in the body is how the dependency says so out loud (check:hooks).
+    void lookupKey
     let alive = true
     loadActiveWorkspaceId()
       .then((id) => {
@@ -70,6 +73,8 @@ export function ResidencyPanel({ locale }: { locale?: string }) {
   }, [lookupKey])
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void reloadKey
     if (!workspaceId) return
     let alive = true
     apiGet<RegionBody>(`/api/workspace/region?workspaceId=${encodeURIComponent(workspaceId)}`)

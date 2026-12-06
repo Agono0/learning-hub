@@ -26,12 +26,7 @@ import {
   ArrowRightLeft,
   Timer,
 } from 'lucide-react'
-import {
-  SELF_REPORT_PROMPTS,
-  TECHNIQUE_PROFILES,
-  type DifficultyAuditReport,
-  type TechniqueUtility,
-} from '@learning-hub/core'
+import { SELF_REPORT_PROMPTS, TECHNIQUE_PROFILES, type DifficultyAuditReport, type TechniqueUtility } from '@learning-hub/core/difficulty-audit'
 import { TechniqueAuditHUD } from '../ui/TechniqueAuditHUD'
 import { cx } from '../ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'

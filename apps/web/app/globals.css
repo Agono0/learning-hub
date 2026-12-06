@@ -142,8 +142,11 @@
   --text-9: 0.5625rem;
   --text-10: 0.625rem;
   --text-11: 0.6875rem;
+  --text-12: 0.75rem;
   --text-13: 0.8125rem;
   --text-15: 0.9375rem;
+  --text-17: 1.0625rem;
+  --text-21: 1.3125rem;
 }
 
 /* Default palette: Calm — sage-tinted warm gray. */
@@ -688,8 +691,8 @@ html.theme-e-ink .panel-solid {
   .btn-secondary[aria-disabled='true'],
   .btn-danger[aria-disabled='true'],
   .btn-ghost[aria-disabled='true'] {
-    opacity: var(--state-disabled-opacity);
-    color: var(--text-secondary);
+    opacity: 1;
+    color: var(--text-disabled);
     background: transparent;
     border-color: var(--hub-border);
     box-shadow: none;
@@ -778,6 +781,12 @@ html.theme-e-ink .panel-solid {
      finds no bare hex value and the exception is visible where it is used. */
   --qr-ink: #000;
   --qr-paper: #fff;
+  /* The label of a disabled flat control. `--text-secondary` alone is not enough: measured from the
+     render harness, the disabled and enabled ghost labels were four levels apart in light and
+     identical in dark, so a disabled button read as a live one. Mixing the same token toward
+     transparent dims it against whatever surface it sits on, in both modes, and keeps the label
+     legible instead of hiding it. */
+  --text-disabled: color-mix(in oklab, var(--text-secondary) 55%, transparent);
   --state-hover-lift: -1px;
   --state-press-scale: 0.98;
   --focus-ring-width: 2px;

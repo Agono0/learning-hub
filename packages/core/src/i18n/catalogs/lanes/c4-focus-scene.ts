@@ -77,8 +77,10 @@ export const en: Record<string, string> = {
   'c4.lock.keepBoth':
     'Another device already has a session running. Both keep running, and their time is never added together.',
   'ambient.lock.exit-question': 'End this session?',
-  'ambient.lock.exit-end': 'End the session',
-  'ambient.lock.exit-keep': 'End it and keep the time so far',
+  // Both answers end the session; the difference is whether the time counts, so each
+  // answer says which it does instead of leaving the first one to imply it.
+  'ambient.lock.exit-end': 'End without keeping the time',
+  'ambient.lock.exit-keep': 'End and keep the time so far',
   'ambient.lock.other-device': 'A session is locked on {device}.',
   'ambient.lock.announce.start': 'Session started',
   'ambient.lock.announce.pause': 'Session paused',

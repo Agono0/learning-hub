@@ -30,6 +30,7 @@ export function WebhooksPanel({
   const { ask, confirmDialog } = useConfirm()
 
   const load = useCallback(() => {
+    setError(false)
     l7.endpoints(workspaceId).then(setList, () => setError(true))
   }, [])
   useEffect(load, [load])
@@ -214,7 +215,7 @@ function EndpointSheet({
       const r = await l7.createEndpoint(workspaceId, url, picked)
       onCreated(r.secret)
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     }
   }
   return (

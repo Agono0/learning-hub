@@ -39,7 +39,7 @@ export function FormFieldsEditor({
   properties,
   changed,
   publicId = null,
-  locale = 'en',
+  locale: requestedLocale,
 }: {
   formId: string
   properties: SnapshotProperty[]
@@ -49,7 +49,8 @@ export function FormFieldsEditor({
   /** The reader's locale for the catalog copy; English until the workspace is. */
   locale?: string
 }) {
-  const tr = useAppTranslator(locale)
+  const tr = useAppTranslator(requestedLocale)
+  const locale = tr.locale
   const [fields, setFields] = useState<EditorField[]>([])
   const [editing, setEditing] = useState<string | null>(null)
   const [removing, setRemoving] = useState<string | null>(null)
@@ -84,7 +85,7 @@ export function FormFieldsEditor({
       setError('')
       setLoadError(false)
     } catch (e) {
-      setError(loadFailureText(e, 'this'))
+      setError(loadFailureText(e, 'failure.what.this'))
       setLoadError(true)
     } finally {
       setLoaded(true)
@@ -108,7 +109,7 @@ export function FormFieldsEditor({
       changed()
       return true
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
       return false
     } finally {
       setBusy(false)
@@ -279,7 +280,7 @@ export function FormFieldsEditor({
                     onChange={(e) => setLabel(e.target.value)}
                   />
                   <TextArea
-                    label={t('s4.el.forms.fields.helpLabel')}
+                    label={tr.t('s4.el.forms.fields.helpLabel')}
                     rows={2}
                     maxLength={2000}
                     value={help}
@@ -314,7 +315,7 @@ export function FormFieldsEditor({
                   ) : null}
                   {f.propertyType === 'title' || f.propertyType === 'text' ? (
                     <TextField
-                      label={t('s4.el.forms.fields.longest')}
+                      label={tr.t('s4.el.forms.fields.longest')}
                       type="number"
                       min={1}
                       value={inputs.maxChars}
@@ -324,13 +325,13 @@ export function FormFieldsEditor({
                   {f.propertyType === 'number' ? (
                     <>
                       <TextField
-                        label={t('s4.el.forms.fields.smallest')}
+                        label={tr.t('s4.el.forms.fields.smallest')}
                         type="number"
                         value={inputs.min}
                         onChange={(e) => setInputs({ ...inputs, min: e.target.value })}
                       />
                       <TextField
-                        label={t('s4.el.forms.fields.largest')}
+                        label={tr.t('s4.el.forms.fields.largest')}
                         type="number"
                         value={inputs.max}
                         onChange={(e) => setInputs({ ...inputs, max: e.target.value })}
@@ -379,7 +380,7 @@ export function FormFieldsEditor({
                   ) : null}
                   {f.propertyType === 'multi_select' ? (
                     <TextField
-                      label={t('s4.el.forms.fields.mostOptions')}
+                      label={tr.t('s4.el.forms.fields.mostOptions')}
                       type="number"
                       min={1}
                       value={inputs.maxOptions}
@@ -387,7 +388,7 @@ export function FormFieldsEditor({
                     />
                   ) : null}
                   <Button type="submit" loading={busy}>
-                    {t('s4.el.forms.fields.save')}
+                    {tr.t('s4.el.forms.fields.save')}
                   </Button>
                 </form>
               ) : null}
@@ -533,10 +534,10 @@ export function FormFieldsEditor({
         }}
       >
         <h3 id="fe-add" className="font-semibold">
-          {t('s4.el.forms.fields.addOne')}
+          {tr.t('s4.el.forms.fields.addOne')}
         </h3>
         {free.length === 0 ? (
-          <p>{t('s4.el.forms.fields.allOnForm')}</p>
+          <p>{tr.t('s4.el.forms.fields.allOnForm')}</p>
         ) : (
           <>
             <SelectField
@@ -559,11 +560,11 @@ export function FormFieldsEditor({
               placeholder={chosen?.name}
               maxLength={200}
               onChange={(e) => setNewLabel(e.target.value)}
-              hint={t('s4.el.forms.fields.nameHint')}
+              hint={tr.t('s4.el.forms.fields.nameHint')}
             />
             <Toggle checked={newRequired} onChange={setNewRequired} label="Required" />
             <Button type="submit" loading={busy}>
-              {t('s4.el.forms.fields.add')}
+              {tr.t('s4.el.forms.fields.add')}
             </Button>
           </>
         )}

@@ -23,7 +23,8 @@ import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Activity, BarChart3 } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
-import { Badge, EmptyState, LoadFailure, PageHeader } from '@/ui'
+import { Badge, EmptyState, PageHeader } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { EvaluationSheet } from '@/components/tasks/EvaluationSheet'
 import { ImpactStars } from '@/components/tasks/ImpactStars'
 import { FocusMetricsSection } from '@/components/metrics/FocusMetricsSection'
@@ -223,7 +224,7 @@ export default function MetricsPage() {
       {sessions.isError || reviews.isError || metricDaysQ.isError ? (
         <LoadFailure
           error={sessions.error ?? reviews.error ?? metricDaysQ.error}
-          what="your metrics"
+          what="failure.what.metrics"
           onRetry={() => {
             void sessions.refetch()
             void reviews.refetch()

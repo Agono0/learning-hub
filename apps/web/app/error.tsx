@@ -7,6 +7,8 @@
 import { useEffect } from 'react'
 import { AlertTriangle, Home, RotateCcw } from 'lucide-react'
 import { appLog } from '@/lib/log'
+import { reportCrash } from '@/lib/telemetry'
+import { CrashReportPrompt } from '@/components/CrashReportPrompt'
 import { MotionSurface } from '@/motion'
 
 export default function ErrorPage({
@@ -21,6 +23,10 @@ export default function ErrorPage({
     console.error(error)
     // Local diagnostics log: the error name only, never the stack or message.
     appLog.crash(error)
+    // The same seam the shell boundary uses: off drops it, automatic posts it, review parks it and
+    // the prompt below asks. A page crash is the common one, and the in-memory log above dies with
+    // the tab, so this is the only way the crash reaches whoever maintains the app.
+    void reportCrash(error, { component: 'app/error' }, { ask: true })
   }, [error])
 
   return (
@@ -45,6 +51,7 @@ export default function ErrorPage({
             <Home className="h-4 w-4" /> Dashboard
           </a>
         </div>
+        <CrashReportPrompt />
       </div>
     </MotionSurface>
   )

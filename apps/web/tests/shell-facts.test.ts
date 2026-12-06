@@ -210,11 +210,15 @@ describe('the parity statement above the differences table (AMB-3606)', () => {
   })
 })
 
-describe('disabled control names its shell (AMB-3605)', () => {
-  it('disables global quick capture on the tab shell with the desktop shell named', () => {
+describe('no control promises a hotkey no shell can honour', () => {
+  it('renders the table and the conflict line with no global-capture switch', () => {
     const html = renderToString(React.createElement(PlatformShortcutsPanel, { locale: 'en' }))
-    expect(html).toContain('global-capture-shell-note')
-    expect(html).toContain('global capture is available on desktop.')
+    expect(html).toContain('Keyboard shortcuts')
+    // The switch that wrote `platform.shortcuts.global-capture` is gone: no shell in this repo
+    // registers a global hotkey, so the control promised a capture nothing performed. The table
+    // still lists the quick-capture row with the rest of the inventory.
+    expect(html).not.toContain('role="switch"')
+    expect(html).not.toContain('global-capture-shell-note')
     expect(html).not.toContain('coming soon')
   })
 })
