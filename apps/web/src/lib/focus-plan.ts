@@ -35,6 +35,7 @@ import {
   whileLocked,
   wrapUpNote,
 } from '@learning-hub/core/focus/plan-handoff/plan-changes'
+import { localDayKey as localDayKeyInZone } from '@learning-hub/core/time-prefs/zone'
 
 /** A stored block, as `/api/planner/blocks` returns it. Times are minutes from local midnight. */
 export interface PlanBlockRow {
@@ -139,10 +140,12 @@ export function planRefreshIntervalMs(): number | false {
 /** The cap, for a screen that has to say why it stopped at three. */
 export { MAX_BLOCKS_SHOWN, remainingText }
 
-/** The learner's own day key, the way the planner stores one: local midnight, not UTC. */
+/**
+ * The learner's own day key, the way the planner stores one: the device's calendar day, not UTC.
+ * The build itself lives in core, so the web keeps no second copy (#2905).
+ */
 export function localDayKey(now: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+  return localDayKeyInZone(now)
 }
 
 /**

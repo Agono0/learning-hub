@@ -182,6 +182,25 @@ export function dayKeyInZone(at: Date, zone: string, dayStartHour = 0): string {
   return w.hour < hours ? addDaysToDayKey(key, -1) : key
 }
 
+/**
+ * The day key of an instant in a zone, stepped by whole calendar days (#2905).
+ *
+ * This is the one local-day builder. The web had four of its own: three read the device's calendar
+ * fields and one stepped by 24-hour slices, which lands on the wrong calendar day in the first hour
+ * of a daylight-change week. Stepping a day is calendar arithmetic, so it runs on the key after the
+ * zone has been read, never on the instant.
+ *
+ * `offsetDays` is 0 for the day `at` falls on, -1 for the day before, and so on.
+ */
+export function localDayKey(
+  at: Date | number = Date.now(),
+  zone: string = detectDeviceZone(),
+  offsetDays = 0,
+): string {
+  const key = dayKeyInZone(at instanceof Date ? at : new Date(at), zone)
+  return offsetDays === 0 ? key : addDaysToDayKey(key, offsetDays)
+}
+
 export interface ZonedDayBounds {
   dayKey: string
   /** Start of the day (the day-start hour, local wall time) as an ISO instant. */
