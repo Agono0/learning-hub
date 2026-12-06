@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 756,
+    "refuse": 745,
     "scopes": 356,
     "seat": 94,
-    "capability": 400,
+    "capability": 411,
     "none": 127
   },
   "routes": {
@@ -1298,33 +1298,33 @@
       "POST": "capability"
     },
     "/api/diagnostics/capacity": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/diagnostics/data-integrity": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:settings.workspace",
+      "POST": "capability:settings.workspace"
     },
     "/api/diagnostics/duplicates": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/diagnostics/note-card-links": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:settings.workspace",
+      "POST": "capability:settings.workspace"
     },
     "/api/diagnostics/outbound": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/diagnostics/platform-edges": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/diagnostics/platform-server": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/diagnostics/spec-honesty": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/diagnostics/verify": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/dialectic/arena/export": {
       "GET": "refuse"
