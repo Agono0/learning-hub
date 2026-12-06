@@ -121,6 +121,8 @@
         "check:unused",
         "check:upsert-scope",
         "check:upsert-scope:test",
+        "check:vendored",
+        "check:vendored:test",
         "check:wiring",
         "check:workflow-routing",
         "check:workflow-shape",
@@ -316,6 +318,8 @@
         "check:unused",
         "check:upsert-scope",
         "check:upsert-scope:test",
+        "check:vendored",
+        "check:vendored:test",
         "check:wiring",
         "check:workflow-routing",
         "check:workflow-shape",
@@ -1963,6 +1967,30 @@
     {
       "name": "check:upsert-scope:test",
       "command": "node --test scripts/check-upsert-scope.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:vendored",
+      "command": "node scripts/gen-vendored-index.mjs --check",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:vendored:test",
+      "command": "node --test scripts/gen-vendored-index.test.mjs",
       "groups": [
         "members"
       ],
