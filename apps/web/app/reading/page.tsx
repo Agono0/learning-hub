@@ -37,6 +37,7 @@ import {
 import { readingGlossList } from '@/lib/reading-gloss'
 import { ReadingSubNav } from '@/components/reading/ReadingSubNav'
 import { ReadingTypographyPanel } from '@/components/reading/ReadingTypographyPanel'
+import { useKeepScreenOn } from '@/components/reading/use-keep-screen-on'
 import { ReadingEmptyState } from '@/components/reading/ReadingEmptyState'
 import { useReadingAppearance } from '@/components/reading/use-reading-appearance'
 import { ReadingDeviceData } from '@/components/reading/ReadingDeviceData'
@@ -703,6 +704,9 @@ export default function ReadingPage() {
 
   const source = detail?.source
   const fragment = detail?.fragment
+  // While a text is open, the screen stays awake if the reader asked for that (settings >
+  // appearance). The hook reads the stored value and does nothing when it is off.
+  useKeepScreenOn(Boolean(source && fragment))
   const surveyHeadings = sq3rQuery.data?.session.surveyHeadings ?? []
 
   // `?direction=a|b|c` renders a redesign direction in place of the shipped body. Absent, nothing

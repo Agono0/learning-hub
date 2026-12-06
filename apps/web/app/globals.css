@@ -2240,3 +2240,9 @@ html[data-lh-contrast='more'] :focus-visible {
 .lh-reading-text p {
   margin-block-end: var(--lh-para-spacing, 1em);
 }
+
+/* Images inside reading text, in a dark theme: the dimming setting is a brightness factor, 1 by
+ * default, so nothing changes until a reader asks for it. */
+.lh-reading-text img {
+  filter: brightness(var(--lh-image-dim, 1));
+}

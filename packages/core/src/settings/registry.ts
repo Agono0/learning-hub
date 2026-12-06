@@ -300,6 +300,41 @@ export const SETTINGS_REGISTRY = defineRegistry(
       scope: 'device',
       apply: 'live',
     },
+    // Wave 2 (settings > appearance). Each one is read by a surface that already exists:
+    // the keypad type by the number rows, the wake lock by the reading surface, the image dimming
+    // by the reading text's images.
+    {
+      id: 'appearance.numeric-keypad-type',
+      section: 'appearance',
+      labelKey: 'settings.appearance.numericKeypad.label',
+      descriptionKey: 'settings.appearance.numericKeypad.description',
+      type: 'enum',
+      options: ['numeric', 'decimal'],
+      default: 'numeric',
+      scope: 'device',
+      apply: 'live',
+    },
+    {
+      id: 'appearance.keep-screen-on-while-reading',
+      section: 'appearance',
+      labelKey: 'settings.appearance.keepScreenOn.label',
+      descriptionKey: 'settings.appearance.keepScreenOn.description',
+      type: 'boolean',
+      default: false,
+      scope: 'device',
+      apply: 'live',
+    },
+    {
+      id: 'appearance.dark-image-dimming',
+      section: 'appearance',
+      labelKey: 'settings.appearance.imageDimming.label',
+      descriptionKey: 'settings.appearance.imageDimming.description',
+      type: 'enum',
+      options: ['off', 'soft', 'strong'],
+      default: 'off',
+      scope: 'device',
+      apply: 'live',
+    },
     {
       id: 'appearance.minimum-text-size-floor',
       section: 'appearance',

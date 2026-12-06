@@ -38,6 +38,9 @@ export function WholeNumberRow({
   // dependency of the effect that writes the field, not a read the effect cannot see.
   const numerals = useStoredSetting<string>('language.numerals')
   const fmt = (n: number) => formatNumber(n, locale, { useGrouping: false }, numerals)
+  // Which keypad a number field asks for (settings > appearance). Whole numbers ask for the
+  // numeric pad unless the person said their numbers carry decimals.
+  const keypad = useStoredSetting<string>('appearance.numeric-keypad-type')
   const [text, setText] = useState(fmt(value))
   const [bad, setBad] = useState(false)
   useEffect(() => {
@@ -56,7 +59,7 @@ export function WholeNumberRow({
     <RowFrame id={id} label={t(def.labelKey)} hint={t(def.descriptionKey)}>
       <input
         id={id}
-        inputMode="numeric"
+        inputMode={keypad === 'decimal' ? 'decimal' : 'numeric'}
         dir="ltr"
         value={text}
         aria-invalid={bad}
