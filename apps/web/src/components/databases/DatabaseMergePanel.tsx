@@ -31,7 +31,15 @@ function text(value: CellValue | undefined): string {
  * DBS-469 compare screen: one survivor per group, a value per property that defaults to the
  * survivor's own, and multi-value properties shown as combined rather than pickable.
  */
-export function DatabaseMergePanel({ state, groups, busy, notApplied, t, onMerge, onClose }: Props) {
+export function DatabaseMergePanel({
+  state,
+  groups,
+  busy,
+  notApplied,
+  t,
+  onMerge,
+  onClose,
+}: Props) {
   const properties = state.properties.filter((p) => p.deletedAt === null)
   const [survivors, setSurvivors] = useState<Record<number, string>>({})
   const [picks, setPicks] = useState<Record<string, string>>({})

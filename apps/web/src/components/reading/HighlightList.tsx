@@ -1,4 +1,5 @@
 'use client'
+import { sharedRead } from '@/lib/shared-read'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   MAX_BULK_CARD_DRAFTS,
@@ -122,9 +123,9 @@ export function HighlightList() {
   const load = useCallback(async () => {
     const mine = ++seq.current
     try {
-      const r = await apiGet<ListResponse>(
-        '/api/highlights',
-        Object.fromEntries(new URLSearchParams(query)),
+      const search = new URLSearchParams(query).toString()
+      const r = await sharedRead<ListResponse>(`/api/highlights?${search}`, () =>
+        apiGet<ListResponse>('/api/highlights', Object.fromEntries(new URLSearchParams(query))),
       )
       if (mine !== seq.current) return
       setData(r)

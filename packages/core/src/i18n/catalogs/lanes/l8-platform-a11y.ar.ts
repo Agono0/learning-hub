@@ -26,7 +26,7 @@ export const ar: Record<string, string> = {
   'exam.profile.presetDisclaimer':
     'هذه نقاط بداية قابلة للتعديل وليست صيغ امتحانات رسمية. تحقق من القواعد المنشورة الحالية لجهة امتحانك قبل الاعتماد على الأرقام.',
   'exam.profiles.questions':
-    '{count, plural, zero {# أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}',
+    '{count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}',
   'exam.profiles.minutes': '{minutes} دقيقة',
   'exam.profiles.sections':
     '{count, plural, zero {لا أقسام} one {قسم واحد} two {قسمان} few {# أقسام} many {# قسمًا} other {# قسم}}',
@@ -443,6 +443,10 @@ export const ar: Record<string, string> = {
   'notes.paths.up': 'مستوى واحد أعلى',
   'notes.paths.virtual': 'لا ملاحظة تحمل هذا المسار بنفسه؛ هو موضع مشتق من الملاحظات تحته.',
   'notes.paths.empty': 'لا شيء هنا بعد',
+  'notes.paths.noNotesYet': 'لا توجد ملاحظات بعد',
+  'notes.paths.noNotesHint': 'أنشئ ملاحظة وستظهر هنا مرتبة حسب مسارها.',
+  'notes.paths.createNote': 'أنشئ ملاحظة',
+  'notes.paths.previewOf': 'معاينة للملاحظة "{page}"',
   'notes.paths.deeper': '{count} ملاحظة أعمق',
   'notes.paths.linkTitle': 'رابط إلى ملاحظة',
   'notes.paths.targetLabel': 'عنوان الملاحظة المرتبطة',
@@ -455,4 +459,7 @@ export const ar: Record<string, string> = {
   'notes.paths.custom.empty': 'لا يكون نص الرابط فارغا.',
   'notes.paths.renameLabel': 'اسم أو مسار جديد',
   'notes.paths.renameOk': 'تصبح هذه الملاحظة {path}',
+  'exam.sim.loading': 'جارٍ تحميل محاكي الاختبار',
+  'exam.sim.remaining': 'الوقت المتبقي',
+  'exam.sim.questions': 'أسئلة الاختبار',
 }

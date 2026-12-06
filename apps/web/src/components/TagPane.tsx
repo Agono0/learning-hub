@@ -22,6 +22,7 @@ import { hubFetch } from '@/lib/transport'
 import { Button } from '@/ui'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
+import { writeFailureText } from '@/lib/write-failure'
 import { cx } from '@/ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
@@ -53,6 +54,8 @@ export function TagPane() {
   const [parentId, setParentId] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Refusal of a rename or merge: shown inside the dialog, which covers the page-level error.
+  const [dialogError, setDialogError] = useState<string | null>(null)
   const [selected, setSelected] = useState<TagRecord | null>(null)
   const [view, setView] = useState<TagView | null>(null)
   const [dialog, setDialog] = useState<
@@ -61,6 +64,10 @@ export function TagPane() {
     | { kind: 'delete'; tag: TagRecord; children?: string[] }
     | null
   >(null)
+
+  useEffect(() => {
+    if (!dialog) setDialogError(null)
+  }, [dialog])
 
   const refresh = useCallback(async () => {
     const body = await api('/api/tags?counts=1')
@@ -138,16 +145,22 @@ export function TagPane() {
   const act = async () => {
     if (!dialog) return
     setError(null)
-    if (dialog.kind === 'rename') {
-      await api(`/api/tags/${dialog.tag.id}`, {
+    setDialogError(null)
+    if (dialog.kind === 'rename' || dialog.kind === 'merge') {
+      // A refused PATCH keeps the dialog and the typed value and says so; closing and
+      // reloading read as "done" when the tag was not renamed or merged.
+      const body = await api(`/api/tags/${dialog.tag.id}`, {
         method: 'PATCH',
-        body: JSON.stringify({ rename_to: dialog.value }),
-      })
-    } else if (dialog.kind === 'merge') {
-      await api(`/api/tags/${dialog.tag.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ merge_into: dialog.value }),
-      })
+        body: JSON.stringify(
+          dialog.kind === 'rename' ? { rename_to: dialog.value } : { merge_into: dialog.value },
+        ),
+      }).catch(() => null)
+      if (body?.ok !== true) {
+        setDialogError(
+          writeFailureText(new Error(body?.error?.code ?? 'error'), 'failure.what.tagChange'),
+        )
+        return
+      }
     } else {
       const force = dialog.children ? '?force=1' : ''
       const body = await api(`/api/tags/${dialog.tag.id}${force}`, { method: 'DELETE' })
@@ -192,7 +205,7 @@ export function TagPane() {
           />
           <span className="text-sm text-strong">{tag.name}</span>
           <span className="text-xs text-tertiary">
-            {t('tags.count', { count: String(tag.count ?? 0) })}
+            {t('tags.count', { count: tag.count ?? 0 })}
           </span>
         </button>
         <Button
@@ -301,7 +314,11 @@ export function TagPane() {
           ))}
         </p>
       ) : null}
-      {error ? <p className="text-sm text-danger-text">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="text-sm text-danger-text">
+          {error}
+        </p>
+      ) : null}
       {notice ? <p className="text-sm text-status-info-text">{notice}</p> : null}
 
       <div className="rounded-lg border border-border">
@@ -315,7 +332,7 @@ export function TagPane() {
       {selected && view ? (
         <section className="rounded-lg border border-border p-3" aria-label={t('tags.view.usages')}>
           <h2 className="mb-2 text-sm font-medium text-strong">
-            {selected.name} — {t('tags.view.total', { total: String(view.total) })}
+            {selected.name} — {t('tags.view.total', { total: view.total })}
           </h2>
           <ul className="flex flex-col gap-1">
             {view.items.map((item) => (
@@ -351,6 +368,7 @@ export function TagPane() {
                   <input
                     className="mb-3 w-full rounded-md border border-border bg-surface px-2 py-1.5 text-sm text-strong"
                     value={dialog.value}
+                    maxLength={200}
                     onChange={(event) => setDialog({ ...dialog, value: event.target.value })}
                     aria-label={t('tags.rename')}
                   />
@@ -389,6 +407,11 @@ export function TagPane() {
                         children: dialog.children.join(', '),
                       })
                     : t('tags.delete.confirm', { name: dialog.tag.name })}
+                </p>
+              ) : null}
+              {dialogError ? (
+                <p role="alert" className="mb-3 text-sm text-danger-text">
+                  {dialogError}
                 </p>
               ) : null}
               <div className="flex justify-end gap-2">

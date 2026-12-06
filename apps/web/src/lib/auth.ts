@@ -17,9 +17,10 @@ import {
   type PrincipalEvidence,
   type PrincipalRefusal,
 } from '@learning-hub/core/auth/index'
-import { memberActorId, principalLookup } from '@learning-hub/db'
+import { memberActorId, ownerHandle, principalLookup } from '@learning-hub/db'
 import { ApiError, jsonError } from './api'
 import { isInProcess } from './in-process-mark'
+import { rememberPrincipal } from './request-principal'
 
 export const SESSION_COOKIE = 'lh_session'
 /** Used instead of `SESSION_COOKIE` on https, so a sibling subdomain cannot plant it. */
@@ -154,7 +155,25 @@ export function requirePrincipal(
   if (opts.workspaceId && p.workspaceId !== null && p.workspaceId !== opts.workspaceId) {
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   }
+  // `readQuery` and `readJson` hold a key to its pin against the workspace the request names.
+  rememberPrincipal(req, p)
   return p
+}
+
+/**
+ * A key may do only what its scopes grant, on routes that decide by the caller's member seat.
+ *
+ * Several routes ask what the caller's SEAT may do (`loadMemberCapabilities` by actor). For a key the
+ * actor is the key's owner, so the seat is the owner's, and the key's own scopes were never read: a
+ * `page:read` key made by an admin could create and revoke access links and run audit retention.
+ * Call this next to the seat check. A session is not touched, because its reach IS the seat. A key
+ * must hold the capability itself (`hasCapability` over its scopes), so a key keeps working wherever
+ * a scope really carries the capability, and is refused where none does.
+ */
+export function requireKeyHolds(principal: Principal, capability: string): void {
+  if (principal.via !== 'api_key') return
+  if (!hasCapability(principal, capability))
+    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
 }
 
 /**
@@ -176,6 +195,29 @@ export function requireWorkspaceMember(principal: Principal, workspaceId: string
   if (!principalLookup().actorOwnsOrBelongs(principal.actorId, workspaceId))
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   return principal
+}
+
+/**
+ * The handle the install owner's account answers to, or null when `principal` is not the owner.
+ *
+ * A public route sometimes has to know whether its reader is the owner: a plan share is addressed
+ * by a handle, and this install has exactly one handle to name. `resolvePrincipal` is the resolver
+ * public routes use, and it also admits a member session and any live key, so "resolved" is not
+ * "the owner" - a route that answers with a handle has to ask for the owner itself (#3478).
+ */
+export function ownerHandleIfOwner(principal: Principal): string | null {
+  return principal.isOwner ? ownerHandle() : null
+}
+
+/**
+ * The same, for a route that acts as the owner's account: refuses a principal that is not the
+ * owner. A route that grows `allowMember` later must not hand the owner's handle to a member, so
+ * the check lives here rather than only in the route's `requirePrincipal` call.
+ */
+export function requireOwnerHandle(principal: Principal): string {
+  const handle = ownerHandleIfOwner(principal)
+  if (handle === null) throw new ApiError(403, 'Not allowed', undefined, 'not_owner')
+  return handle
 }
 
 /**

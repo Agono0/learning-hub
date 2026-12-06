@@ -23,6 +23,15 @@ import { loadFailureText } from '@/lib/load-failure'
 
 type Stage = 'loading' | 'error' | 'closed' | 'ready' | 'joining' | 'joined'
 
+/**
+ * A line the page says about a failed read. A catalog key is stored unresolved and translated at
+ * render, so the sentence follows the language it is read in; a message from the host or from the
+ * transport is stored as the text it arrived as. The `load` callback below must not close over the
+ * translator: it changes whenever a catalog lands, and re-running the load would take the page back
+ * from "joined" to "loading" and offer Join again.
+ */
+type ShareMessage = { key: string } | { text: string }
+
 export function JoinFlow({
   channelId,
   hostBaseUrl,
@@ -36,10 +45,11 @@ export function JoinFlow({
   const t = useAppTranslator(locale)
   const [stage, setStage] = useState<Stage>('loading')
   const [manifest, setManifest] = useState<ChannelManifestView | null>(null)
-  const [message, setMessage] = useState<string | null>(null)
+  const [message, setMessage] = useState<ShareMessage | null>(null)
   const [gate, setGate] = useState<string | null>(null)
   const [importedDeck, setImportedDeck] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
+  const messageText = message === null ? null : 'key' in message ? t.t(message.key) : message.text
 
   const load = useCallback(async () => {
     setStage('loading')
@@ -47,7 +57,7 @@ export function JoinFlow({
     const host = hostBaseUrl ?? appOrigin()
     if (!host) {
       setStage('error')
-      setMessage('This window has no web address to fetch the channel from.')
+      setMessage({ key: 'm1.share.noWebAddress' })
       return
     }
     try {
@@ -66,13 +76,13 @@ export function JoinFlow({
         // content, because the act was to stop publishing, not to leave a
         // storefront up.
         setStage('closed')
-        setMessage(fetched.message ?? null)
+        setMessage(fetched.message ? { text: fetched.message } : null)
         return
       }
       const next = fetched.manifest
       if (!next) {
         setStage('error')
-        setMessage('That channel was not found on its host.')
+        setMessage({ key: 'm1.share.channelNotFound' })
         return
       }
       const access = await shareAction<{ allowed: boolean; reason?: string }>({
@@ -85,7 +95,7 @@ export function JoinFlow({
       setStage('ready')
     } catch (err) {
       setStage('error')
-      setMessage(loadFailureText(err, 'this link'))
+      setMessage({ text: loadFailureText(err, 'failure.what.link') })
     }
   }, [channelId, hostBaseUrl, inviteToken])
 
@@ -107,13 +117,13 @@ export function JoinFlow({
       })
       setStage('joined')
     } catch (err) {
-      const text = writeFailureText(err, 'that change')
+      const text = writeFailureText(err, 'failure.what.change')
       if (text.toLowerCase().includes('already subscribed')) {
         setStage('joined')
         return
       }
       setStage('ready')
-      setMessage(text)
+      setMessage({ text })
     }
   }
 
@@ -129,12 +139,12 @@ export function JoinFlow({
         error?: string
       }>({ action: 'import', channelId: manifest.channelId })
       if (!result.ok) {
-        setMessage(result.error ?? 'The deck could not be created.')
+        setMessage({ text: result.error ?? 'The deck could not be created.' })
         return
       }
       setImportedDeck(result.deckName ?? 'your decks')
     } catch (err) {
-      setMessage(writeFailureText(err, 'that change'))
+      setMessage({ text: writeFailureText(err, 'failure.what.change') })
     } finally {
       setImporting(false)
     }
@@ -160,7 +170,7 @@ export function JoinFlow({
   if (stage === 'error') {
     return (
       <Panel title="This link did not open a channel">
-        <Callout tone="warning">{message ?? 'The host could not be reached.'}</Callout>
+        <Callout tone="warning">{messageText ?? 'The host could not be reached.'}</Callout>
         <div className="flex gap-2">
           <Button variant="secondary" onClick={() => void load()}>
             Try again
@@ -207,7 +217,7 @@ export function JoinFlow({
           progress stay yours, and a creator update never overwrites them.
         </Callout>
         {gate && <Callout tone="warning">{gate}</Callout>}
-        {message && <Callout tone="warning">{message}</Callout>}
+        {messageText && <Callout tone="warning">{messageText}</Callout>}
         {stage !== 'joined' ? (
           <Button disabled={stage === 'joining' || gate !== null} onClick={() => void join()}>
             {stage === 'joining' ? 'Joining…' : 'Join this channel'}

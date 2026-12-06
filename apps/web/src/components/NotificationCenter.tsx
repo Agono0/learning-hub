@@ -27,7 +27,8 @@ import {
   type NotificationChannelId,
   type NotificationPrefs,
 } from '@learning-hub/core/notification-center'
-import { Badge, Button, Callout, PermissionGate, SelectField, TextField, Toggle } from '@/ui'
+import { Badge, Button, Callout, SelectField, TextField, Toggle } from '@/ui'
+import { PermissionGate } from '@/ui/PermissionGate'
 import { apiGet, apiSend } from '@/lib/transport'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { ChannelDetails, SuppressionFeed } from './NotificationExtras'
@@ -253,7 +254,7 @@ export function NotificationCenter() {
       <div className="panel space-y-3">
         <div className="flex items-center gap-2">
           <Moon className="h-4 w-4 text-indigo-400" aria-hidden />
-          <h3 className="text-sm font-semibold">{t('notif.dnd.title')}</h3>
+          <h2 className="text-sm font-semibold">{t('notif.dnd.title')}</h2>
           {dndActive && (
             <Badge tone="warning" dot pulse>
               {t('notif.dnd.active', { left: formatRemaining(dndMsLeft) })}
@@ -326,9 +327,9 @@ export function NotificationCenter() {
         if (channels.length === 0) return null
         return (
           <div key={category} className="panel space-y-4">
-            <h3 className="text-sm font-semibold capitalize">
+            <h2 className="text-sm font-semibold capitalize">
               {copy(`notif.cat.${category}`, category)}
-            </h3>
+            </h2>
             {channels.map((id) => {
               const def = NOTIFICATION_CHANNELS[id]
               const cp = prefs.channels[id] ?? {
@@ -401,7 +402,7 @@ export function NotificationCenter() {
       <div className="panel space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           <Timer className="h-4 w-4 text-indigo-400" aria-hidden />
-          <h3 className="text-sm font-semibold">{t('notif.history.title')}</h3>
+          <h2 className="text-sm font-semibold">{t('notif.history.title')}</h2>
           <span className="text-xs text-tertiary">{t('notif.history.sub')}</span>
           {countsLine && (
             <span className="basis-full text-xs text-tertiary sm:basis-auto">{countsLine}</span>

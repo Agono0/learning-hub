@@ -19,6 +19,7 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_a4_links_mentions } from '@learning-hub/core/i18n/catalogs/lanes/a4-links-mentions'
+import { en as en_c3_page_canvas } from '@learning-hub/core/i18n/catalogs/lanes/c3-page-canvas'
 import { en as en_l1_editor_databases } from '@learning-hub/core/i18n/catalogs/lanes/l1-editor-databases'
 import { en as en_l11_share_reader } from '@learning-hub/core/i18n/catalogs/lanes/l11-share-reader'
 import { en as en_l11b_print } from '@learning-hub/core/i18n/catalogs/lanes/l11b-print'
@@ -42,9 +43,15 @@ import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/
 import { en as en_s6aj_home_links } from '@learning-hub/core/i18n/catalogs/lanes/s6aj-home-links'
 import { en as en_s6am_surgery_prefs } from '@learning-hub/core/i18n/catalogs/lanes/s6am-surgery-prefs'
 import { en as en_s6d_page_shell } from '@learning-hub/core/i18n/catalogs/lanes/s6d-page-shell'
+import { en as en_a3_pages_workspace } from '@learning-hub/core/i18n/catalogs/lanes/a3-pages-workspace'
+import { en as en_l7_forms_export } from '@learning-hub/core/i18n/catalogs/lanes/l7-forms-export'
+import { en as en_m1_state_messages } from '@learning-hub/core/i18n/catalogs/lanes/m1-state-messages'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
+  'm1-state-messages': en_m1_state_messages,
   'a4-links-mentions': en_a4_links_mentions,
+  'c3-page-canvas': en_c3_page_canvas,
   'l1-editor-databases': en_l1_editor_databases,
   'l11-share-reader': en_l11_share_reader,
   'l11b-print': en_l11b_print,
@@ -68,4 +75,7 @@ registerLaneCatalogs({
   's6am-surgery-prefs': en_s6am_surgery_prefs,
   's4-english-leftovers': en_s4_english_leftovers,
   's6d-page-shell': en_s6d_page_shell,
+  'a3-pages-workspace': en_a3_pages_workspace,
+  'l7-forms-export': en_l7_forms_export,
+  'failure-what': en_failure_what,
 })

@@ -34,7 +34,8 @@ import {
   detectSyntheticCompromiseRisk,
   generateFSRSConceptualShiftCards,
 } from '@learning-hub/core/conceptual-change'
-import { Badge, Button, IconButton, OntologicalShiftHUD, Panel } from '@/ui'
+import { Badge, Button, IconButton, Panel } from '@/ui'
+import { OntologicalShiftHUD } from '@/ui/OntologicalShiftHUD'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight } from '../platform/haptics'

@@ -45,6 +45,7 @@ import { ar as ar_a16_support_surface } from './a16-support-surface.ar'
 import { ar as ar_a16_time_limits } from './a16-time-limits.ar'
 import { ar as ar_a16_watched_folders } from './a16-watched-folders.ar'
 import { ar as ar_a16b_cognitive_forms } from './a16b-cognitive-forms.ar'
+import { ar as ar_a17_route_planner } from './a17-route-planner.ar'
 import { ar as ar_a17_shell_mobile } from './a17-shell-mobile.ar'
 import { ar as ar_a18_footnotes } from './a18-footnotes.ar'
 import { ar as ar_a18_fragments } from './a18-fragments.ar'
@@ -52,6 +53,7 @@ import { ar as ar_a18_install_affordance } from './a18-install-affordance.ar'
 import { ar as ar_a18_outline } from './a18-outline.ar'
 import { ar as ar_a18_quotes } from './a18-quotes.ar'
 import { ar as ar_a18_resume } from './a18-resume.ar'
+import { ar as ar_a18_route_motivation } from './a18-route-motivation.ar'
 import { ar as ar_a18b_sw_update } from './a18b-sw-update.ar'
 import { ar as ar_a28_notes_transfer } from './a28-notes-transfer.ar'
 import { ar as ar_a3_pages_workspace } from './a3-pages-workspace.ar'
@@ -96,6 +98,8 @@ import { ar as ar_cap_i18n_core } from './cap-i18n-core.ar'
 import { ar as ar_cap_provenance } from './cap-provenance.ar'
 import { ar as ar_cap_settings } from './cap-settings.ar'
 import { ar as ar_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U.ar'
+import { ar as ar_courses_learner } from './courses-learner.ar'
+import { ar as ar_curriculum_mock } from './curriculum-mock.ar'
 import { ar as ar_editor_mixed_S6_V } from './editor-mixed-S6-V.ar'
 import { ar as ar_editor_prefs_S6_C } from './editor-prefs-S6-C.ar'
 import { ar as ar_ext_render } from './ext-render.ar'
@@ -230,10 +234,12 @@ import { ar as ar_l9b_tutor_attendance } from './l9b-tutor-attendance.ar'
 import { ar as ar_l9c_tutor_counter } from './l9c-tutor-counter.ar'
 import { ar as ar_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle.ar'
 import { ar as ar_lms_discussion } from './lms-discussion.ar'
+import { ar as ar_m1_state_messages } from './m1-state-messages.ar'
 import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
 import { ar as ar_p2_page_building } from './p2-page-building.ar'
+import { ar as ar_pln_page } from './pln-page.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
 import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
@@ -243,6 +249,7 @@ import { ar as ar_release_readiness } from './release-readiness.ar'
 import { ar as ar_reliability_panel } from './reliability-panel.ar'
 import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
+import { ar as ar_s3_worklog } from './s3-worklog.ar'
 import { ar as ar_s39_settings_states } from './s39-settings-states.ar'
 import { ar as ar_s4_ar_leftovers } from './s4-ar-leftovers.ar'
 import { ar as ar_s4_ar_studios } from './s4-ar-studios.ar'
@@ -288,9 +295,11 @@ import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
 import { ar as ar_tch_teaching } from './tch-teaching.ar'
 import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
+import { ar as ar_ui_exercises } from './ui-exercises.ar'
 import { ar as ar_vault_items } from './vault-items.ar'
 import { ar as ar_vlt_epoch } from './vlt-epoch.ar'
 import { ar as ar_w2_diagnostics_space } from './w2-diagnostics-space.ar'
+import { ar as ar_wgt_home_widgets } from './wgt-home-widgets.ar'
 import { ar as ar_wiring_S6_AE } from './wiring-S6-AE.ar'
 
 export const LANE_AR_MAPS: readonly Record<string, string>[] = [
@@ -336,6 +345,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a16_time_limits,
   ar_a16_watched_folders,
   ar_a16b_cognitive_forms,
+  ar_a17_route_planner,
   ar_a17_shell_mobile,
   ar_a18_footnotes,
   ar_a18_fragments,
@@ -343,6 +353,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a18_outline,
   ar_a18_quotes,
   ar_a18_resume,
+  ar_a18_route_motivation,
   ar_a18b_sw_update,
   ar_a28_notes_transfer,
   ar_a3_pages_workspace,
@@ -387,6 +398,8 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_cap_provenance,
   ar_cap_settings,
   ar_cognitive_prefs_S6_U,
+  ar_courses_learner,
+  ar_curriculum_mock,
   ar_editor_mixed_S6_V,
   ar_editor_prefs_S6_C,
   ar_ext_render,
@@ -521,10 +534,12 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l9c_tutor_counter,
   ar_l9d_tutor_lifecycle,
   ar_lms_discussion,
+  ar_m1_state_messages,
   ar_onboarding_tips_S6_G,
   ar_online_hub,
   ar_p1_designer_panels,
   ar_p2_page_building,
+  ar_pln_page,
   ar_pln_workload,
   ar_pro_guest_reader,
   ar_quotes_library,
@@ -534,6 +549,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_reliability_panel,
   ar_remedial_panel,
   ar_rfg_retrieval_page,
+  ar_s3_worklog,
   ar_s39_settings_states,
   ar_s4_ar_leftovers,
   ar_s4_ar_studios,
@@ -579,8 +595,10 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_tch_teaching,
   ar_transport_panel,
   ar_tutor_page,
+  ar_ui_exercises,
   ar_vault_items,
   ar_vlt_epoch,
   ar_w2_diagnostics_space,
+  ar_wgt_home_widgets,
   ar_wiring_S6_AE,
 ]

@@ -55,6 +55,7 @@ import { readAidPrefs, writeAidPrefs } from '@/lib/exam-a11y-prefs'
 import { Button, Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton, Toggle } from '@/ui'
 import { ExamReviewPanel } from './ExamReviewPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { MotionSurface } from '@/motion'
 import { MathText } from '@/ui/MathText'
 import './exam-profiles-lane-catalogs'
@@ -309,8 +310,8 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
     return () => clearInterval(id)
   }, [])
 
-  // The disclosure and the oral answers, read after mount: a failed read leaves the
-  // sitting exactly as it was before this screen grew these two responsibilities.
+  // The disclosure, read after mount: a failed read leaves the sitting exactly as it was before
+  // this screen grew this responsibility.
   useEffect(() => {
     if (attemptId === null) return
     let cancelled = false
@@ -320,16 +321,34 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
         if (!cancelled && data && typeof data.mode === 'string') setIntegrity(data)
       })
       .catch(() => {})
-    apiGet<OralResponse>(`/api/exam-attempts/${attemptId}/oral`)
-      .then((data) => {
-        // `oral.oralSectionIds.includes` below throws on a reply that has no such list.
-        if (!cancelled && isOralReply(data)) setOral(data)
-      })
-      .catch(() => {})
     return () => {
       cancelled = true
     }
   }, [attemptId])
+
+  // The oral answers. Which sections are oral comes only from this read, so when it fails the
+  // sitting cannot tell an oral question from a typed one: it says so (`oralFailed`) and offers a
+  // retry, instead of drawing the typed box where the oral one belongs (#2565).
+  const [oralFailed, setOralFailed] = useState<{ error: unknown } | null>(null)
+  const [oralTry, setOralTry] = useState(0)
+  useEffect(() => {
+    if (attemptId === null) return
+    let cancelled = false
+    setOralFailed(null)
+    apiGet<OralResponse>(`/api/exam-attempts/${attemptId}/oral`)
+      .then((data) => {
+        if (cancelled) return
+        // `oral.oralSectionIds.includes` below throws on a reply that has no such list.
+        if (isOralReply(data)) setOral(data)
+        else setOralFailed({ error: new Error('unusable oral reply') })
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) setOralFailed({ error })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [attemptId, oralTry])
 
   useEffect(() => {
     setSpeechAvailable(isSpeechAvailable())
@@ -1054,6 +1073,14 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
           <IntegrityNotice consent={integrity.consent} summary={integrity.summary} />
         )}
 
+        {oralFailed && !oral && (
+          <LocalizedLoadFailure
+            error={oralFailed.error}
+            what={t('failure.what.oralAnswers')}
+            onRetry={() => setOralTry((n) => n + 1)}
+          />
+        )}
+
         <Panel className="space-y-3 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs font-semibold uppercase tracking-wide text-faint">
@@ -1084,7 +1111,9 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
               </span>
             )}
             {saveState === 'failed' && (
-              <span className="text-danger-text">{t('exam.sitting.saveFailed')}</span>
+              <span role="alert" className="text-danger-text">
+                {t('exam.sitting.saveFailed')}
+              </span>
             )}
             <span>{t('exam.sitting.flagged', { count: flaggedCount })}</span>
           </div>

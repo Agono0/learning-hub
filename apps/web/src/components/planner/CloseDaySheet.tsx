@@ -161,7 +161,7 @@ export function CloseDaySheet({ items: initial }: { items: PlanItem[] }) {
           {/* The copy is about one item's carry count, so it reads the count, not how many items are
               flagged: one item carried three times said "Carried 1 times" before this. */}
           {t(mostCarried === 1 ? 'planner.day.closeFlaggedOne' : 'planner.day.closeFlagged', {
-            count: String(mostCarried),
+            count: mostCarried,
           })}
         </p>
       ) : null}
@@ -172,9 +172,9 @@ export function CloseDaySheet({ items: initial }: { items: PlanItem[] }) {
 
       {plan ? (
         <div className="space-y-1 text-xs text-secondary">
-          <p>{t('planner.day.closeReplanDone', { count: String(plan.order.length) })}</p>
+          <p>{t('planner.day.closeReplanDone', { count: plan.order.length })}</p>
           {plan.deferred.length > 0 ? (
-            <p>{t('planner.day.closeDeferred', { count: String(plan.deferred.length) })}</p>
+            <p>{t('planner.day.closeDeferred', { count: plan.deferred.length })}</p>
           ) : null}
         </div>
       ) : null}

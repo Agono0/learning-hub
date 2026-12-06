@@ -316,7 +316,7 @@ export function LinksPanel({
       setReload((n) => n + 1)
       onOpen(page.id)
     } catch {
-      setLinkError('That page could not be created. A page with that title may already exist.')
+      setLinkError(t('m1.links.pageNotCreated'))
       setReload((n) => n + 1)
     }
   }
@@ -352,7 +352,11 @@ export function LinksPanel({
   const positions = layoutLocalGraph(graph, pageId)
   return (
     <div className="mt-6 space-y-6 border-t pt-4" data-testid="links-panel">
-      {failed && <p className="text-sm text-rose-600">Links could not be loaded.</p>}
+      {failed && (
+        <p role="alert" className="text-sm text-rose-600">
+          Links could not be loaded.
+        </p>
+      )}
       {linkError && (
         <p role="alert" className="text-sm text-rose-600">
           {linkError}
@@ -438,7 +442,7 @@ export function LinksPanel({
         {graph.nodes.length > 1 ? (
           <svg
             role="group"
-            aria-label="Pages linked to this page"
+            aria-label={t('links.localGraphAria')}
             viewBox={`0 0 ${SIZE} ${SIZE}`}
             className="mt-2 w-full max-w-xs"
           >

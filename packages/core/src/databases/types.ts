@@ -205,6 +205,7 @@ export type FilterOperator =
   | 'date.this_week'
   | 'date.this_month'
   | 'date.this_year'
+  | 'date.overlaps'
   | 'date.is_empty'
   | 'date.is_not_empty'
   | 'checkbox.is'
@@ -243,6 +244,11 @@ export interface FilterCondition {
   max?: number
   /** Window size in days for `date.within_past` and `date.within_next` (DBS-114). */
   days?: number
+  /**
+   * Last day of the operand window for `date.overlaps` (DBS-115). Omitted means the window is the
+   * single day in `value`, which is why a one-day overlap clause stays a one-field clause.
+   */
+  value2?: CellValue
   /** Per-clause matching option; off means folded and case-insensitive (DBS-125). */
   caseSensitive?: boolean
   /** Per-clause Arabic folding option (DBS-125). */

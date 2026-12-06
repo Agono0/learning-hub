@@ -60,7 +60,6 @@ import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend, apiUpload } from '@/lib/transport'
 import {
   Button,
-  Callout,
   IconButton,
   LeitnerProgression,
   Menu,
@@ -71,6 +70,7 @@ import {
   EmptyState,
   type LeitnerBoxData,
 } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { queryKeys } from '@/lib/query-keys'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -413,14 +413,11 @@ export default function DecksPage() {
     return (
       <div className="space-y-4">
         <PageHeader title={t('l7.decks.title')} />
-        <Callout tone="danger" title={t('l7.decks.loadError')}>
-          <div className="mt-1 flex items-center gap-3">
-            <span>{(decks.error as Error).message}</span>
-            <Button variant="secondary" onClick={() => void decks.refetch()}>
-              {t('l7.decks.retry')}
-            </Button>
-          </div>
-        </Callout>
+        <LoadFailure
+          error={decks.error}
+          what={t('l7.decks.title')}
+          onRetry={() => void decks.refetch()}
+        />
       </div>
     )
   }
@@ -465,6 +462,13 @@ export default function DecksPage() {
                 href="/cards"
               >
                 {t('cards.browser.title')}
+              </Link>
+              {/* The print sheet (/print) prints the selected deck or cards; it was not reachable from here. */}
+              <Link
+                className="btn-ghost border border-neutral-700 px-3 py-2 text-sm rounded-lg"
+                href="/print"
+              >
+                {t('l11b.print.menu')}
               </Link>
               <Button
                 variant="primary"
@@ -810,10 +814,10 @@ export default function DecksPage() {
             {selectedBox
               ? t('l7.decks.count.box', {
                   shown: displayedCards.length,
-                  total: cards.data?.cards.length ?? 0,
+                  total: cards.data?.cards?.length ?? 0,
                   box: selectedBox,
                 })
-              : t('l7.decks.count.all', { count: cards.data?.cards.length ?? 0 })}
+              : t('l7.decks.count.all', { count: cards.data?.cards?.length ?? 0 })}
           </span>
         </div>
         {(cards.data?.cards.length ?? 0) > 0 && (
@@ -1150,7 +1154,7 @@ function CardEditorModal({
         setOffer({ offer: 'none', draft: null })
         onSaved()
       } else {
-        setErrors(data.issues ?? [data.error ?? 'save failed'])
+        setErrors(data.issues ?? [data.error ?? t('l7.decks.error.save')])
       }
     },
   })
@@ -1232,7 +1236,10 @@ function CardEditorModal({
         </div>
 
         {errors.length > 0 && (
-          <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-danger-text">
+          <div
+            role="alert"
+            className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-danger-text"
+          >
             {errors.map((e, i) => (
               <div key={i}>{e}</div>
             ))}
@@ -1635,10 +1642,10 @@ function OcclusionEditor({
       if (data.ok && data.id) {
         setDraft({ occlusion: { imageId: data.id, rects: [] } })
       } else {
-        setUploadError(data.error ?? 'upload failed')
+        setUploadError(data.error ?? t('l7.decks.error.upload'))
       }
     } catch (e) {
-      setUploadError('upload failed')
+      setUploadError(t('l7.decks.error.upload'))
     } finally {
       setUploading(false)
     }
@@ -1672,7 +1679,7 @@ function OcclusionEditor({
           </span>
         )}
         {uploadError && (
-          <span dir="auto" className="text-xs text-danger-text">
+          <span role="alert" dir="auto" className="text-xs text-danger-text">
             {uploadError}
           </span>
         )}
@@ -1794,9 +1801,9 @@ function BasicImageAttach({
         form,
       )
       if (data.ok && data.id) onChange(data.id)
-      else setError(data.error ?? 'upload failed')
+      else setError(data.error ?? t('l7.decks.error.upload'))
     } catch (e) {
-      setError('upload failed')
+      setError(t('l7.decks.error.upload'))
     } finally {
       setUploading(false)
     }
@@ -1845,7 +1852,7 @@ function BasicImageAttach({
         />
       )}
       {error && (
-        <p dir="auto" className="text-xs text-danger-text">
+        <p role="alert" dir="auto" className="text-xs text-danger-text">
           {error}
         </p>
       )}
@@ -2040,7 +2047,7 @@ function AiGenerateModal({
         setError(null)
         onGenerated()
       } else {
-        setError(data.error ?? 'generation failed')
+        setError(data.error ?? t('l7.decks.error.generate'))
         setNeedsSetup(Boolean(data.needsSetup))
       }
     },
@@ -2050,7 +2057,7 @@ function AiGenerateModal({
         setError(null)
       } else {
         setLimitError(null)
-        setError('network error')
+        setError(t('l7.decks.error.network'))
       }
     },
   })

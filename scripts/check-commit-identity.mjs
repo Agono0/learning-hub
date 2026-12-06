@@ -5,7 +5,9 @@
  *
  * Every lane commits as the repository owner, `Abdelrhman Mohamed <100796146+Agono0@users.noreply.github.com>`,
  * the identity on the owner's own commits. Any other identity, including the sandbox ones such as
- * `agent@instinct.local`, is refused. Two different things
+ * `agent@instinct.local`, is refused. The one exception is a dependabot commit: {@link DEPENDABOT} may
+ * be the author when GitHub is the committer, because a dependency bump is not a claim about who
+ * wrote the code and nobody can rewrite it. Two different things
  * get that wrong, and they need different answers:
  *
  * - a clone that never ran `git config` picks up the box's system identity, so `user.name` and
@@ -22,12 +24,18 @@
  * is unset, unsetting the exported variable when the environment is.
  *
  * `.husky/pre-commit` runs it before a commit, and `.husky/pre-push` runs it with `--range
- * origin/main..HEAD`, because a pre-commit hook is bypassed by `git commit --no-verify`, by a tool
- * that commits without hooks, and by a clone where husky was never installed - and this repo has no
- * CI to catch what the hook misses.
+ * origin/main..HEAD`. **The hooks are advisory and they are not coverage**: a pre-commit hook is
+ * bypassed by `git commit --no-verify`, by a tool that commits without hooks, and by a clone where
+ * husky was never installed, so a rule that runs only in a hook is a convention with a script
+ * attached. `.github/workflows/pr-checks.yml` runs the range check on every non-draft pull request,
+ * and that is the coverage.
  *
- * In range mode it also refuses a merge commit: merges into main are squash-only, and a merge commit
- * is how a branch's identities reach main unsquashed.
+ * In range mode it also refuses a merge commit: a push to main is not squashed, so a merge commit
+ * pushed there carries its branch's identities into main unsquashed. That rule belongs to the
+ * caller that can see a push, which is the pre-push hook. The pull request path passes
+ * `--no-merge-check` instead: main is squash-only, so a branch's merge commit cannot reach main,
+ * and refusing it there failed 85 of the 100 newest open branches for the ordinary act of merging
+ * main in (measured 2026-12-06 04:20 EET at origin/main 2255fdba; 94 of those 100 are drafts).
  *
  * Exit 0 when every identity matches. Exit 1 otherwise, printing what git would write, what is
  * required, which source set it, and the command that fixes that source. There is no off switch:
@@ -42,10 +50,31 @@ export const REQUIRED = {
 }
 
 /**
+ * The addresses GitHub writes for the owner's account. GitHub credits both the bare
+ * `Agono0@users.noreply.github.com` and the numeric-id form in REQUIRED to the same account, so a
+ * commit carrying either is the owner's commit. The name is still checked: an address alone is not
+ * an identity.
+ */
+export const OWNER_EMAILS = [REQUIRED.email, 'Agono0@users.noreply.github.com']
+
+/**
  * What GitHub records as the committer when it squash-merges a pull request. A squashed commit on
  * main has the owner as author and this as committer, so a range that holds one must not fail on it.
  */
 export const GITHUB_COMMITTER = { name: 'GitHub', email: 'noreply@github.com' }
+
+/**
+ * The one bot identity this repo admits, as an author only, and only when GitHub is the committer.
+ *
+ * A dependency bump is not a claim about who wrote the code, and dependabot's commit cannot be
+ * rewritten by anyone, so refusing it leaves the gate red on a commit nobody can fix. It is one
+ * exact name-and-address pair rather than a `[bot]` pattern: a second bot, or this one carrying any
+ * other committer, is refused, so the exception cannot widen by accident.
+ */
+export const DEPENDABOT = {
+  name: 'dependabot[bot]',
+  email: '49699333+dependabot[bot]@users.noreply.github.com',
+}
 
 /**
  * Emails that belong to a sandbox or a placeholder, never to a person. Listed on purpose: the exact
@@ -68,6 +97,20 @@ export function isPlaceholderEmail(email) {
     PLACEHOLDER_EMAILS.includes(value) ||
     value.endsWith('@instinct.invalid') ||
     /^agent@local(\.[a-z0-9.-]+)?$/.test(value)
+  )
+}
+
+/**
+ * True for an address shaped like the classic git placeholder, `x@a.b.c` or `a@b.c`: one character
+ * before the @ and one-character labels after it. Nobody's real address looks like that, and it is
+ * what a tool writes when it has no identity to write, so a commit carrying one is named a
+ * placeholder rather than reported only as "neither the owner nor GitHub".
+ */
+export function looksLikePlaceholderAddress(email) {
+  return /^[a-z0-9]@([a-z0-9]\.)+[a-z0-9]$/i.test(
+    String(email ?? '')
+      .trim()
+      .toLowerCase(),
   )
 }
 
@@ -178,20 +221,33 @@ export function effectiveIdent(kind, cwd = process.cwd()) {
 
 /**
  * What is wrong with one commit already in a range, as a list of reasons (empty when it is fine).
- * The author must be the owner's exact name and email pair. The committer must be that same pair or
- * GitHub's own squash-merge committer. A placeholder email on either side is its own reason,
- * checked on its own so it keeps failing if the accepted set ever grows.
+ * The author must be the owner's exact name and one of the two addresses GitHub writes for the
+ * owner's account, or {@link DEPENDABOT}. The committer must be that same pair or GitHub's own
+ * squash-merge committer; a dependabot author must carry GitHub as the committer and nothing else, so
+ * the bot exception cannot cover a commit somebody else put through. A placeholder email on either
+ * side is its own reason, checked on its own so it keeps failing if the accepted set grows, and a
+ * placeholder is named as one whether it is on the list or only shaped like `x@a.b.c`.
  */
 export function commitProblems(commit) {
   const reasons = []
   const same = (a, b) => a.name === b.name && a.email === b.email
+  const isOwner = (who) => who.name === REQUIRED.name && OWNER_EMAILS.includes(who.email)
   for (const kind of ['author', 'committer']) {
-    if (isPlaceholderEmail(commit[kind].email)) {
-      reasons.push(`${kind} email ${JSON.stringify(commit[kind].email)} is a placeholder`)
+    const email = commit[kind].email
+    if (isPlaceholderEmail(email) || looksLikePlaceholderAddress(email)) {
+      reasons.push(`${kind} email ${JSON.stringify(email)} is a placeholder`)
     }
   }
-  if (!same(commit.author, REQUIRED)) reasons.push('author is not the owner')
-  if (!same(commit.committer, REQUIRED) && !same(commit.committer, GITHUB_COMMITTER)) {
+  if (!isOwner(commit.author) && !same(commit.author, DEPENDABOT)) {
+    reasons.push('author is not the owner')
+  }
+  if (same(commit.author, DEPENDABOT)) {
+    if (!same(commit.committer, GITHUB_COMMITTER)) {
+      reasons.push(
+        `a ${DEPENDABOT.name} commit must be committed by "${GITHUB_COMMITTER.name} <${GITHUB_COMMITTER.email}>"`,
+      )
+    }
+  } else if (!isOwner(commit.committer) && !same(commit.committer, GITHUB_COMMITTER)) {
     reasons.push(
       `committer is neither the owner nor "${GITHUB_COMMITTER.name} <${GITHUB_COMMITTER.email}>"`,
     )
@@ -248,9 +304,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       console.error('commit identity: --range needs a rev-list range, e.g. origin/main..HEAD')
       process.exit(1)
     }
+    const noMergeCheck = process.argv.includes('--no-merge-check')
     const checked = commitsInRange(range)
     const wrong = commitsWithWrongIdentity(range)
-    const merges = mergeCommitsIn(range)
+    const merges = noMergeCheck ? [] : mergeCommitsIn(range)
     if (checked === null || wrong === null || merges === null) {
       console.error(
         `commit identity: cannot read the commits in ${range}. Fetch first (git fetch origin main), then retry.`,
@@ -258,12 +315,21 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       process.exit(1)
     }
     if (checked === 0) {
-      console.log(`commit identity: 0 commits checked in ${range}, so nothing was verified`)
-      process.exit(0)
+      // A range with no commits verified nothing. It passed here until 2026-12-06, which made an
+      // empty range - a broken range, a base equal to the head - a green for a check that measured
+      // nothing. That is the same shape as every silent pass this repo has found this month.
+      console.error(
+        `commit identity: 0 commits checked in ${range}. A range that holds no commits verified ` +
+          'nothing, so this fails rather than passing: an empty range is a broken range, not a clean branch.',
+      )
+      process.exit(1)
     }
     if (wrong.length === 0 && merges.length === 0) {
       console.log(
-        `commit identity: ${checked} commit(s) checked in ${range}: author is ${REQUIRED.name} <${REQUIRED.email}>, committer is that or ${GITHUB_COMMITTER.name} <${GITHUB_COMMITTER.email}>, no placeholder email, no merge commit`,
+        `commit identity: ${checked} commit(s) checked in ${range}: author is ${REQUIRED.name} <${REQUIRED.email}>, committer is that or ${GITHUB_COMMITTER.name} <${GITHUB_COMMITTER.email}>, no placeholder email` +
+          (noMergeCheck
+            ? ', merge commits not checked (--no-merge-check: main is squash-only)'
+            : ', no merge commit'),
       )
       process.exit(0)
     }

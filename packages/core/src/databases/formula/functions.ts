@@ -20,6 +20,12 @@ export interface RuntimeOptions {
   timeZone: string
   weekStart: 'monday' | 'sunday' | 'saturday'
   locale: string
+  /**
+   * The row being evaluated, for `id()`. Required, because a formula that names its own row needs a
+   * row to name: a caller with none passes the id it is evaluating for, rather than a default that
+   * would make `id()` answer with a row nobody asked about.
+   */
+  rowId: string
 }
 
 const DATE_UNITS = ['minutes', 'hours', 'days', 'weeks', 'months', 'years'] as const
@@ -334,6 +340,24 @@ function textFn(name: string, run: (text: string) => string): FunctionImpl {
 }
 
 const REGISTRY: Record<string, { min: number; max: number; call: FunctionImpl }> = {
+  /**
+   * `reduce` is dispatched by the evaluator, which is the only place that can run a lambda body with
+   * its names bound. This entry makes the name known and pins its arity, so `hasFunction('reduce')`
+   * is true and a wrong count is the registry's error rather than a name error. Reached only if
+   * something calls it with already-evaluated arguments, which cannot carry a lambda.
+   */
+  reduce: {
+    min: 2,
+    max: 3,
+    call: () => {
+      throw new FormulaRuntimeError(
+        'value_error',
+        'reduce needs a list, a lambda and an optional start value',
+      )
+    },
+  },
+  /** The id of the row this formula is computed for. */
+  id: { min: 0, max: 0, call: (_args, options) => options.rowId },
   // Text
   concat: {
     min: 0,

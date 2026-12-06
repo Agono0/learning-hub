@@ -184,7 +184,7 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
       {status === 'loading' ? (
         <p className="text-sm text-tertiary">{t.t('l9.outline.loading')}</p>
       ) : status === 'error' || !data ? (
-        <p className="text-sm text-danger" data-testid="outline-error">
+        <p role="alert" className="text-sm text-danger" data-testid="outline-error">
           {t.t('l9.outline.error')}
         </p>
       ) : data.outline.lessonCount === 0 ? (
@@ -235,7 +235,7 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
                   : t.t('l9.outline.progress.summary', {
                       percent: String(data.progress.percent),
                       done: String(data.progress.completed),
-                      total: String(data.progress.lessons),
+                      total: data.progress.lessons,
                     })}
               </span>
             </div>
@@ -381,7 +381,9 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
                 : t.t('l9.outline.preview.run')}
             </Button>
             {previewState === 'error' ? (
-              <p className="text-sm text-danger">{t.t('l9.outline.preview.error')}</p>
+              <p role="alert" className="text-sm text-danger">
+                {t.t('l9.outline.preview.error')}
+              </p>
             ) : null}
             {preview ? (
               <div className="space-y-1" data-testid="outline-preview-result">
@@ -467,7 +469,7 @@ export function OutlineListView({
         <p className="text-xs text-tertiary" data-testid="outline-search-count">
           {t.t('l9.outline.search.matches', {
             shown: String(shown),
-            total: String(outline.lessonCount),
+            total: outline.lessonCount,
           })}
         </p>
       ) : null}

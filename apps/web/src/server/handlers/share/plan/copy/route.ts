@@ -9,8 +9,8 @@
  */
 import { z } from 'zod'
 import { jsonError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { copySharedPlanIntoAccount, listPlanCopies, ownerHandle } from '@learning-hub/db'
+import { requireOwnerHandle, requirePrincipal } from '@/lib/auth'
+import { copySharedPlanIntoAccount, listPlanCopies } from '@learning-hub/db'
 
 const bodySchema = z.object({
   token: z.string().min(1).max(200),
@@ -26,7 +26,7 @@ export const POST = withRoute(async (req: Request) => {
   const result = copySharedPlanIntoAccount({
     token,
     viewerId: principal.actorId,
-    signedInHandle: ownerHandle(),
+    signedInHandle: requireOwnerHandle(principal),
     today: today ?? new Date().toISOString().slice(0, 10),
   })
   if (!result.ok) {

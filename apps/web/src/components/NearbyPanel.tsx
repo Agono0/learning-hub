@@ -223,7 +223,7 @@ export function RecentSyncsList({
           return (
             <li
               key={record.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-(--hub-border) bg-(--hub-panel) p-3 text-sm"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 text-sm"
             >
               <span className="text-(--ac-text)">{record.peerLabel}</span>
               <span className="text-xs text-secondary">
@@ -288,7 +288,7 @@ export function SyncHealthSection({ t }: { t: Translate }) {
             .map((row) => (
               <li
                 key={`${row.day}|${row.device}`}
-                className="rounded-2xl border border-(--hub-border) bg-(--hub-panel) p-3 text-xs text-secondary"
+                className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 text-xs text-secondary"
               >
                 <p>
                   {t('nearby.health.row', {
@@ -458,7 +458,9 @@ export function SyncHistorySection({ t }: { t: Translate }) {
       ) : null}
       {confirming ? (
         <div className="flex flex-col gap-2 rounded-2xl border border-amber-400/30 bg-amber-400/5 p-3">
-          <p className="text-sm font-medium text-(--ac-text)">{t('nearby.historyStorage.clear.title')}</p>
+          <p className="text-sm font-medium text-(--ac-text)">
+            {t('nearby.historyStorage.clear.title')}
+          </p>
           <p className="text-xs text-secondary">
             {t('nearby.historyStorage.clear.body', {
               events: storage.events.count,
@@ -571,7 +573,7 @@ export function ConflictsSection({
         {unsettled.slice(0, 5).map((conflict) => (
           <li
             key={conflict.id}
-            className="rounded-2xl border border-(--hub-border) bg-(--hub-panel) p-3 text-xs text-secondary"
+            className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 text-xs text-secondary"
           >
             <p>
               {t('nearby.conflicts.line', {
@@ -621,7 +623,7 @@ export function ConflictsSection({
           return (
             <li
               key={conflict.id}
-              className="rounded-2xl border border-(--hub-border) bg-(--hub-panel) p-3 text-xs text-secondary"
+              className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 text-xs text-secondary"
             >
               <p>{conflict.recordKey}</p>
               <p className="mt-1">
@@ -706,7 +708,7 @@ export function TrustedDevicesList({
         return (
           <li
             key={peer.pairId}
-            className="rounded-2xl border border-(--hub-border) bg-(--hub-panel) p-4 backdrop-blur"
+            className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-4 backdrop-blur"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
@@ -747,7 +749,7 @@ export function TrustedDevicesList({
                               key={mode}
                               type="button"
                               onClick={() => onSetSyncMode(peer, mode)}
-                              className="rounded-full border border-(--hub-border) px-2 py-0.5 text-xs text-secondary hover:bg-(--ac-soft)"
+                              className="rounded-full border border-neutral-200 dark:border-(--hub-border) px-2 py-0.5 text-xs text-secondary hover:bg-(--ac-soft)"
                             >
                               {t(`nearby.devices.mode.${mode}`)}
                             </button>
@@ -870,7 +872,7 @@ export function SyncSessionCard({
 
   return (
     <div
-      className="rounded-2xl border border-(--hub-border) bg-(--hub-panel) p-4 backdrop-blur"
+      className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-4 backdrop-blur"
       aria-live="polite"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -882,9 +884,9 @@ export function SyncSessionCard({
           <p className="mt-1 text-xs text-secondary">
             {t(`nearby.session.state.${session.state}`)}
             {' · '}
-            {t('nearby.session.received', { bytes: session.bytesIn })}
+            {t('nearby.session.received', { bytes: formatNumber(session.bytesIn) })}
             {' · '}
-            {t('nearby.session.sent', { bytes: session.bytesOut })}
+            {t('nearby.session.sent', { bytes: formatNumber(session.bytesOut) })}
           </p>
         </div>
         <Button variant="ghost" onClick={onCancel} disabled={busy}>
@@ -1348,16 +1350,33 @@ export function NearbyPanel({ locale }: { locale?: string }) {
   }, [t])
 
   const cancelSession = useCallback(async () => {
-    if (session) {
+    // Closing the sheet is how a person cancels, so a cancel that never reached the server must not
+    // be drawn as done: the session stays on screen, the failure is reported, and they can try
+    // again. `confirmCode` below handles the same endpoint the same way.
+    if (!session) {
+      setPairError(null)
+      setSheet('closed')
+      return
+    }
+    try {
       await apiSend('/api/nearby/pairing', 'POST', {
         action: 'cancel',
         sessionId: session.sessionId,
-      }).catch(() => undefined)
+      })
+    } catch (err) {
+      const detail =
+        err instanceof HubApiError && err.detail && typeof err.detail === 'object'
+          ? (err.detail as { session?: PairingSnapshot })
+          : null
+      // The server hands back the session it kept, so the countdown keeps running on the truth.
+      if (detail?.session) setSession(detail.session)
+      setPairError(t('nearby.pair.error'))
+      return
     }
     setSession(null)
     setPairError(null)
     setSheet('closed')
-  }, [session])
+  }, [session, t])
 
   const confirmCode = useCallback(async () => {
     if (!session) return
@@ -1505,7 +1524,9 @@ export function NearbyPanel({ locale }: { locale?: string }) {
 
       {activeSessions.length > 0 ? (
         <section className="flex flex-col gap-3" aria-label={t('nearby.session.active.title')}>
-          <h2 className="text-sm font-medium text-(--ac-text)">{t('nearby.session.active.title')}</h2>
+          <h2 className="text-sm font-medium text-(--ac-text)">
+            {t('nearby.session.active.title')}
+          </h2>
           {activeSessions.map((active) => (
             <SyncSessionCard
               key={active.id}
@@ -1597,7 +1618,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
           <div className="flex flex-col gap-4">
             <p className="text-sm text-secondary">{t('nearby.pair.show.title')}</p>
             <p
-              className="rounded-2xl border border-(--hub-border) bg-(--hub-panel) px-4 py-6 text-center font-mono text-3xl tracking-[0.2em] text-(--ac-text)"
+              className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-4 py-6 text-center font-mono text-3xl tracking-[0.2em] text-(--ac-text)"
               aria-live="polite"
               dir="ltr"
             >

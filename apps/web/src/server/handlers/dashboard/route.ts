@@ -52,9 +52,16 @@ export interface OpenLoop {
   /** direct link target (query params included; static-export safe) */
   href: string
   title: string
+  /** lessons: the course title. exams: empty, the day is in `examDate`. */
   context: string
   /** lessons: when it was started; exams: ISO date of the exam */
   at: string
+  /**
+   * exams only: the exam's calendar day (`YYYY-MM-DD`). A day is not an instant and not a
+   * sentence, so the surface formats it in the reader's language and digits
+   * (`formatCalendarDay`) instead of the handler printing the stored string (#3188).
+   */
+  examDate?: string
 }
 
 /** The exact shape app/page.tsx consumed. */
@@ -203,8 +210,9 @@ export const GET = withRoute(async (req: Request) => {
       kind: 'exam',
       href: e.courseId != null ? `/courses/exam?id=${e.courseId}` : AGENDA_HREFS.exam,
       title: e.title,
-      context: e.date,
+      context: '',
       at: e.date,
+      examDate: e.date,
     })),
   ]
 

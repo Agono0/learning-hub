@@ -466,9 +466,10 @@ export function MixerPanel({ className = '' }: { className?: string }) {
             <button
               type="button"
               onClick={() => setPendingAdd(null)}
+              aria-label={t('focus.block.remove')}
               className="rounded px-2 py-0.5 hover:bg-amber-100 dark:hover:bg-amber-900/40"
             >
-              <X className="h-3 w-3" />
+              <X className="h-3 w-3" aria-hidden />
             </button>
           </div>
         </div>

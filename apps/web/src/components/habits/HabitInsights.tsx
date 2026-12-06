@@ -178,7 +178,7 @@ export function HabitInsights({ habitId, locale }: { habitId: number; locale: st
           onClick={() => act.mutate('repair')}
         >
           {data.repair.available
-            ? t('habits.insights.repair', { count: n(data.repair.days.length) })
+            ? t('habits.insights.repair', { count: data.repair.days.length })
             : t('habits.insights.repairNone')}
         </button>
       </div>

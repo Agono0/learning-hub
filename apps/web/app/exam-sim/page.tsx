@@ -338,7 +338,7 @@ export default function ExamSimulatorPage() {
       <div
         className="container max-w-4xl space-y-6 py-6"
         aria-busy="true"
-        aria-label="Loading exam simulator"
+        aria-label={t('exam.sim.loading')}
       >
         <PageHeader
           title="Mock Exam Simulator"
@@ -525,7 +525,7 @@ export default function ExamSimulatorPage() {
 
               <div
                 role="timer"
-                aria-label="Remaining time"
+                aria-label={t('exam.sim.remaining')}
                 className={`flex items-center gap-1.5 font-mono text-base font-bold tabular-nums px-2.5 py-1 rounded-md ${
                   isUrgent
                     ? 'bg-rose-100 text-danger-text animate-pulse dark:bg-rose-950/60 dark:text-danger-text'
@@ -562,7 +562,11 @@ export default function ExamSimulatorPage() {
             </div>
 
             {/* Question Palette Buttons */}
-            <div role="tablist" aria-label="Exam questions" className="flex flex-wrap gap-1.5 pt-1">
+            <div
+              role="tablist"
+              aria-label={t('exam.sim.questions')}
+              className="flex flex-wrap gap-1.5 pt-1"
+            >
               {examData.questions.map((q, idx) => {
                 const hasAns = !!answers[q.cardId]?.trim()
                 const isFlg = flagged.has(q.cardId)

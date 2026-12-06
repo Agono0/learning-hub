@@ -222,7 +222,7 @@ export function TaskPlannerBoard() {
     <div className="mt-8">
       <SectionHeader
         icon={CalendarDays}
-        title="Task planner — next 7 days"
+        title={t('pln.page.tasksTitle')}
         action={
           capacityMinutes !== null ? (
             <label className="flex items-center gap-1.5 text-xs text-tertiary">
@@ -234,7 +234,7 @@ export function TaskPlannerBoard() {
                 step={30}
                 value={capacityMinutes}
                 onChange={(e) => setCapacity(Number(e.target.value))}
-                aria-label="Daily capacity in minutes"
+                aria-label={t('pln.board.capacity')}
                 className="input w-20 px-2 py-1"
               />
               min
@@ -280,7 +280,7 @@ export function TaskPlannerBoard() {
       {/* Unscheduled tray — drag a chip onto a day column. */}
       <div
         className="mt-3 rounded-xl border border-dashed border-neutral-300 px-3 py-2 dark:border-(--hub-border)"
-        aria-label="Unscheduled tasks — drag onto a day"
+        aria-label={t('pln.board.unscheduled')}
       >
         <p className="text-xs font-semibold uppercase tracking-wide text-tertiary">
           Unscheduled ({tray.length}) — drag onto a day
@@ -327,7 +327,7 @@ export function TaskPlannerBoard() {
         <div
           className="scroll-x mt-3 flex gap-2 pb-2 max-lg:[mask-image:linear-gradient(to_right,black_calc(100%_-_2.5rem),transparent)] max-lg:rtl:[mask-image:linear-gradient(to_left,black_calc(100%_-_2.5rem),transparent)] lg:grid lg:grid-cols-[repeat(7,minmax(0,1fr))]"
           role="region"
-          aria-label="Planner days"
+          aria-label={t('pln.board.days')}
           tabIndex={0}
         >
           {columns.map((col) => {

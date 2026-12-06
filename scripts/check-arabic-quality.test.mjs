@@ -1,9 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import {
+  collectFindings,
   isIdentifierDigit,
+  loadLanes,
   quantityDigits,
   regressions,
+  runCheck,
   scanValue,
 } from './check-arabic-quality.mjs'
 
@@ -38,6 +44,14 @@ test('identifiers, versions and citations are not quantities', () => {
   assert.deepEqual(quantityDigits('نموذج بايفيو (1971) ثنائي القناة'), [])
   assert.deepEqual(quantityDigits('تنفّس 0.1 هرتز'), [])
   assert.deepEqual(quantityDigits('المفاتيح: 1-4 تقييم'), [])
+  // A product or version name is not a quantity: the digit run follows a Latin-script word.
+  assert.deepEqual(quantityDigits('ودجات Windows 11 تحتاج تطبيقًا محزمًا'), [])
+  assert.deepEqual(quantityDigits('HTTP 404 يعني أن الصفحة غير موجودة'), [])
+  // The exemption is the name, not the number: a digit beside an Arabic noun still reads as one.
+  assert.deepEqual(quantityDigits('3 عناصر في القائمة'), ['3'])
+  assert.deepEqual(quantityDigits('11'), ['11'])
+  // The status class the server answers with: the run is "3" and the class is "3xx".
+  assert.deepEqual(quantityDigits('تُعاد استجابة 3xx ويعيد المستدعي التحقق'), [])
   assert.deepEqual(quantityDigits('الساعة {hour}:00 بتوقيتك'), [])
   assert.deepEqual(quantityDigits('الرمز c1::answer'), [])
 })
@@ -87,4 +101,78 @@ test('a numbered line inside sample input syntax is not a quantity', () => {
 test('a `.en` key is a deliberately English twin and is never scanned', () => {
   assert.deepEqual(scanValue('l7.forms.estimate.five.en', 'About 5 minutes', 'About 5 minutes'), [])
   assert.equal(scanValue('l7.forms.estimate.five', 'About 5 minutes', 'حوالي 5 دقائق').length, 1)
+})
+
+// The wiring, not the unit: these four tests are the ones that would have caught the gate reading
+// 582 single-locale files, finding nothing and passing. The unit tests above all passed while the
+// real check was measuring an empty map.
+
+test('loadLanes pairs every lane with its English and its Arabic map', async () => {
+  const lanes = await loadLanes()
+  assert.ok(lanes.length > 100, `read ${lanes.length} lanes`)
+  const oneSided = lanes.filter(
+    (l) => Object.keys(l.en).length === 0 || Object.keys(l.ar).length === 0,
+  )
+  assert.deepEqual(
+    oneSided.map((l) => l.file),
+    [],
+  )
+  // The id is the English file's name, which is what the baseline is keyed on.
+  assert.ok(lanes.every((l) => l.file.endsWith('.ts') && !l.file.endsWith('.ar.ts')))
+  // And the pairing is what makes the scan read values at all.
+  assert.ok(Object.keys(await collectFindings(lanes)).length > 0)
+})
+
+test('a planted untranslated value makes the check exit non-zero', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'arabic-lanes-'))
+  writeFileSync(join(dir, 'demo.ts'), 'export const en = { "demo.save": "Save the deck" }\n')
+  writeFileSync(join(dir, 'demo.ar.ts'), 'export const ar = { "demo.save": "Save the deck" }\n')
+  const lanes = await loadLanes(dir)
+  assert.equal(lanes.length, 1)
+  assert.deepEqual(Object.keys(lanes[0].en), ['demo.save'])
+  assert.deepEqual(Object.keys(lanes[0].ar), ['demo.save'])
+  assert.equal(await runCheck({ lanes, baseline: {}, log: () => {} }), 1)
+})
+
+test('a planted hardcoded quantity makes the check exit non-zero', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'arabic-lanes-'))
+  writeFileSync(join(dir, 'demo.ts'), 'export const en = { "demo.hold": "Held for 30 days" }\n')
+  writeFileSync(
+    join(dir, 'demo.ar.ts'),
+    'export const ar = { "demo.hold": "محفوظ لمدة 30 يومًا" }\n',
+  )
+  const lanes = await loadLanes(dir)
+  assert.equal(await runCheck({ lanes, baseline: {}, log: () => {} }), 1)
+})
+
+test('a baselined finding is not reported again', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'arabic-lanes-'))
+  writeFileSync(join(dir, 'demo.ts'), 'export const en = { "demo.save": "Save the deck" }\n')
+  writeFileSync(join(dir, 'demo.ar.ts'), 'export const ar = { "demo.save": "Save the deck" }\n')
+  const lanes = await loadLanes(dir)
+  const current = await collectFindings(lanes)
+  assert.equal(await runCheck({ lanes, baseline: current, log: () => {} }), 0)
+})
+
+test('a plural branch is text, not a placeholder', () => {
+  // The English branches are single Latin words, which the old brace regex read as {comments}.
+  assert.deepEqual(
+    scanValue(
+      'k',
+      '{count, plural, one {comment} other {comments}}',
+      '{count, plural, one {تعليق} other {تعليقات}}',
+    ),
+    [],
+  )
+  // A placeholder inside every branch is still a placeholder on both sides.
+  assert.deepEqual(
+    scanValue(
+      'k',
+      '{count} items, {size} in total',
+      '{count, plural, one {عنصر، {size} في المجموع} other {عناصر، {size} في المجموع}}',
+    ),
+    [],
+  )
+  // And a real missing placeholder is still found.
+  assert.equal(scanValue('k', 'Held for {days} days', 'محفوظ لمدة أيام')[0].rule, 'literal-digit')
 })

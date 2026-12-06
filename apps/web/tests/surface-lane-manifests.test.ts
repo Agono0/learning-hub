@@ -269,22 +269,8 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
  */
 const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
   app: {
-    'a6f-focus-goal':
-      'focusGoal.* keys are camelCase and invisible to the derivation; the render sweep found them raw on /focus/goals',
-    'bulk-share-S6-U':
-      'bulkShare.* keys are camelCase; the render sweep found them raw on /share/bulk',
-    's6j-product-areas':
-      'planShare.* keys are camelCase; the render sweep found them raw on /share/plan/accept and /shared/welcome',
     'wiring-S6-AE':
       'the render sweep found its keys raw on /srl; several are camelCase and invisible to the derivation',
-  },
-  'app/courses': {
-    's6an-placement':
-      'placementCheck.* keys are camelCase; the render sweep found them raw on /courses/placement',
-  },
-  'app/design': {
-    'p1-designer-panels':
-      'designerPanels.* keys are camelCase; the render sweep found them raw on /design/layouts',
   },
   'app/print': {
     'l11b-print':
@@ -294,55 +280,82 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
     'l6-reading-literals':
       'l6x.* keys are camelCase (l6x.page.addSource and friends) and invisible to the derivation; the reading library calls them through its idle translator',
   },
+  'app/settings': {
+    'a16-capture-scan':
+      'painted by the capture panels under src/components/capture that this route renders',
+    'c4-focus-scene':
+      'painted by the focus panels under src/components/focus that this route renders',
+    's6am-surgery-prefs':
+      'painted by PageSurgeryPanel and BlockEditor under src/components/pages, which this route renders',
+    'a15-settings-a11y':
+      'ui.toggle.on/off are built at runtime as t(toggleStateKey(checked)) in src/ui/Toggle.tsx, documented in the catalogs file',
+  },
   'app/workspace-admin': {
     'l7-forms-export':
       'no key is visibly called under app/workspace-admin; kept pending owner review rather than risk a runtime-built key',
   },
   'src/components': {
-    'a15-route-focus':
-      'shell.skipNav fails the scan key shape (camelCase); the skip link AppShell paints, documented in the catalogs file',
+    's4-ar-leftovers':
+      'no file under src/components calls a key in this lane, so the derivation cannot name it; the lane is named by app/shell-lanes.ts, and this module carries the registration so a component rendered through the shell does not paint its keys raw; kept pending owner review rather than drop a registration a shell-rendered component may rely on',
+  },
+  'src/components/billing': {
+    'l5-security-vault':
+      'no file under src/components/billing calls a privatevault.* key; the lane is named by src/components/shared-lanes.ts and src/components/pages/pages-lanes.ts, and this module carries the registration for a vault panel rendered from outside this directory; kept pending owner review rather than drop it',
   },
   'src/components/capture': {
-    'a16-capture-accessibility':
-      'the keys in use are camelCase (capture.a11y.notify.reasonFailed, capture.a11y.alt.savedPhoto) and invisible to the derivation',
-    'a16-capture-ocr':
-      'the render sweep found capture.ocr.* keys raw on /ingest; most of them are camelCase',
+    'a16-capture-clipper':
+      'the only mentions under this surface are template ids compared for equality in CaptureClipStudio.tsx, not a paint; kept pending owner review rather than risk a runtime-built key',
   },
-  'src/components/designer': {
-    'a15-route-focus':
-      'shell.skipNav fails the scan key shape (camelCase); the skip link FocusManager paints, documented in the catalogs file',
+  'src/components/focus': {
+    'c4c-focus-wiring':
+      'its keys reach the translator through the map in SessionOverlays.tsx ("start-break": "c4c.end.startBreakMinutes"), never a t() call the scan can see',
+    'foc-room':
+      'no file under this surface mentions its key; the call site is app/focus/page.tsx (tShared("focRoom.open")), and that route renders the focus components of this surface',
+    'a15-settings-a11y':
+      'ui.toggle.on/off are built at runtime as t(toggleStateKey(checked)) in src/ui/Toggle.tsx, documented in the catalogs file',
+  },
+  'src/components/planner': {
+    'axs-planner-keyboard':
+      'its keys are painted by src/components/tasks/TaskPlannerBoard.tsx and planner-keyboard.ts, which this surface renders',
   },
   'src/components/reading': {
     'l18-ocr-text-layer':
       'read.ocr.* keys are built at runtime by kindLabelKey/bandLabelKey (DocTextSearch, which also registers the lane itself)',
-    'l6-source-trash':
-      'l6.sourceTrash.* keys are camelCase and invisible to the derivation; SourceTrashPanel and ReadingSourceTools call them',
     's5-rv5x-importer':
       's5-rv5x-importer.contents.sectionCount fails the scan key shape (hyphenated first segment); ReaderBook renders it',
   },
   'src/ui': {
     'a15-settings-a11y':
       'ui.toggle.on/off are built at runtime as t(toggleStateKey(checked)) in Toggle.tsx, documented in the catalogs file',
-    'l18-ocr-text-layer':
-      'no key is visibly called under src/ui; kept pending owner review rather than risk a runtime-built key',
   },
 }
 
-const catalogsFiles = files.filter((file) =>
-  /-lane-catalogs\.ts$/.test(file.split(sep).pop() ?? ''),
+/**
+ * A surface registers its lanes in one of two shapes: a single `*-lane-catalogs.ts` module that
+ * imports every lane the manifest names, or, where a component carries only the words it paints
+ * (#2260), one module per lane under `lane-catalogs/`. Both are this surface's registrations, and a
+ * module belongs to the surface whose manifest is nearest at or above it - the same rule the
+ * derivation uses for the files themselves.
+ */
+const catalogsFiles = files.filter(
+  (file) =>
+    /-lane-catalogs\.ts$/.test(file.split(sep).pop() ?? '') ||
+    /(?:^|[\\/])lane-catalogs[\\/][^\\/]+\.ts$/.test(file),
 )
 const registrations = new Map<string, string[]>()
 for (const file of catalogsFiles) {
+  const surface = owner(file)
+  if (!surface) continue
   const text = readFileSync(file, 'utf8')
-  const registered: string[] = []
+  const registered = registrations.get(surface) ?? []
   for (const block of text.matchAll(/registerLaneCatalogs\(\{([^}]*)\}\)/gs)) {
     for (const match of block[1].matchAll(/['"]([^'"]+)['"]\s*:/g)) registered.push(match[1])
   }
-  registrations.set(dirname(file), registered)
+  registrations.set(surface, registered)
 }
 
 it('every lane catalogs file belongs to a surface with a manifest', () => {
-  const orphans = catalogsFiles.filter((file) => !surfaces.has(dirname(file)))
+  const orphans = catalogsFiles.filter((file) => !owner(file))
   expect(orphans.map((file) => relative(WEB, file))).toEqual([])
 })
 

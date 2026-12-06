@@ -27,6 +27,7 @@ import {
 } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatMinuteOfDay } from '@/lib/planner-day-blocks'
+import { currentAppLocale, formatCalendarDay } from '@/lib/app-locale'
 import { Badge } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './planner-lane-catalogs'
@@ -80,7 +81,7 @@ export function ConflictBanner({
     >
       <p className="flex items-center gap-2 font-medium">
         <CalendarClock aria-hidden className="h-4 w-4" />
-        {t('planner.day.conflictBanner', { count: String(resolved.moved.length) })}
+        {t('planner.day.conflictBanner', { count: resolved.moved.length })}
       </p>
       <ul className="space-y-0.5 text-secondary">
         {resolved.moved.slice(0, 5).map((move) => (
@@ -95,7 +96,7 @@ export function ConflictBanner({
       {resolved.unresolved.length > 0 ? (
         <p className="flex items-center gap-1 text-status-warning-text">
           <TriangleAlert aria-hidden className="h-3.5 w-3.5" />
-          {t('planner.day.conflictUnresolved', { count: String(resolved.unresolved.length) })}
+          {t('planner.day.conflictUnresolved', { count: resolved.unresolved.length })}
         </p>
       ) : null}
     </div>
@@ -134,7 +135,10 @@ export function ExamWindowBanner({
         <CalendarClock aria-hidden className="h-4 w-4" />
         {t('planner.day.windowTitle')}
         <Badge tone="violet">
-          {t('planner.day.windowBadge', { name: active.name, date: active.to })}
+          {t('planner.day.windowBadge', {
+            name: active.name,
+            date: formatCalendarDay(active.to, currentAppLocale()),
+          })}
         </Badge>
         <span className="text-secondary">{`${Math.round(capacitySplit(active) * 100)}%`}</span>
       </p>
@@ -147,7 +151,7 @@ export function ExamWindowBanner({
       {applied.deferred.length > 0 ? (
         <p className="text-secondary">
           {t('planner.day.windowDeferred', {
-            count: String(applied.deferred.length),
+            count: applied.deferred.length,
             date: applied.deferred[0].to,
           })}
         </p>

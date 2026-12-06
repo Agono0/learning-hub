@@ -14,6 +14,7 @@
  * marks; with no reader open, a passage can be pasted here and read the same way.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { formatAppNumber } from '@/lib/format'
 import { Button, Panel, SelectField, TextArea } from '@/ui'
 import {
   SPEECH_CONTROLS,
@@ -255,7 +256,7 @@ export function ReadAloudPanel({ className }: { className?: string }) {
       >
         {SPEED_STEPS.map((step) => (
           <option key={step} value={step}>
-            {step}×
+            {formatAppNumber(step)}×
           </option>
         ))}
       </SelectField>

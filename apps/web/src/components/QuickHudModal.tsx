@@ -254,13 +254,13 @@ export function QuickHudModal() {
     // Settings index builder uses.
     const engine = await getEmbeddingEngine()
     if (!engine.ready) {
-      setSearchHint('Semantic model unavailable on this device — build the index from Settings.')
+      setSearchHint(t('studios.quickhud.hintNoModel'))
       setSearchLoading(false)
       return
     }
     const [queryVector] = await engine.embed([searchQuery])
     if (!queryVector) {
-      setSearchHint('Embedding failed — try again.')
+      setSearchHint(t('studios.quickhud.hintFailed'))
       setSearchLoading(false)
       return
     }
@@ -328,7 +328,7 @@ export function QuickHudModal() {
               <span className="capitalize text-11">{hudStyle}</span>
             </button>
             <IconButton
-              label="Close quick HUD"
+              label={t('studios.quickhud.closeLabel')}
               onClick={() => setIsOpen(false)}
               className="hover:bg-neutral-100 hover:text-strong dark:hover:bg-(--hub-panel-2)"
             >
@@ -379,7 +379,9 @@ export function QuickHudModal() {
           {activeTab === 'review' && (
             <div>
               {reviewLoading ? (
-                <div className="text-center text-sm text-tertiary">Checking due cards…</div>
+                <div className="text-center text-sm text-tertiary">
+                  {t('studios.quickhud.checking')}
+                </div>
               ) : currentCard ? (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between text-11 text-faint">
@@ -434,7 +436,9 @@ export function QuickHudModal() {
                     </div>
                   ) : (
                     <div className="pt-2 flex justify-between items-center">
-                      <span className="text-11 text-tertiary">Press Space to reveal answer</span>
+                      <span className="text-11 text-tertiary">
+                        {t('studios.quickhud.pressSpace')}
+                      </span>
                       <button
                         onClick={() => setRevealed(true)}
                         className="flex items-center gap-1.5 rounded-lg bg-indigo-600/15 px-3 py-1.5 text-xs font-medium text-ac-text transition-colors hover:bg-indigo-600/25"
@@ -447,8 +451,10 @@ export function QuickHudModal() {
               ) : (
                 <div className="text-center space-y-2 py-4">
                   <Sparkles className="mx-auto h-7 w-7 text-ac-text" />
-                  <div className="text-sm font-medium text-strong">All caught up!</div>
-                  <p className="text-xs text-tertiary">No cards due for micro-review right now.</p>
+                  <div className="text-sm font-medium text-strong">
+                    {t('studios.quickhud.allCaughtUp')}
+                  </div>
+                  <p className="text-xs text-tertiary">{t('studios.quickhud.noneDue')}</p>
                 </div>
               )}
             </div>
@@ -467,7 +473,7 @@ export function QuickHudModal() {
                 <textarea
                   ref={captureInputRef}
                   rows={2}
-                  placeholder="Capture quick thought, note, or fact…"
+                  placeholder={t('studios.quickhud.capturePlaceholder')}
                   value={captureText}
                   onChange={(e) => setCaptureText(e.target.value)}
                   className="w-full resize-y rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-body placeholder:text-faint focus:border-(--ac-strong) focus:outline-none dark:border-(--hub-border) dark:bg-(--hub-sunken) dark:text-neutral-100"
@@ -528,7 +534,7 @@ export function QuickHudModal() {
               <div className="flex gap-2">
                 <input
                   type="url"
-                  placeholder="Source URL (optional)"
+                  placeholder={t('studios.quickhud.sourcePlaceholder')}
                   value={captureUrl}
                   onChange={(e) => setCaptureUrl(e.target.value)}
                   className="w-full rounded-lg border border-neutral-300/80 bg-neutral-50 px-3 py-1.5 text-xs text-secondary placeholder:text-faint focus:border-(--ac-strong) focus:outline-none dark:border-(--hub-border) dark:bg-(--hub-panel-2)/50 dark:text-neutral-200 focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
@@ -544,7 +550,8 @@ export function QuickHudModal() {
 
               {captureSuccess && (
                 <div className="flex items-center gap-1 text-xs text-status-success-text animate-fade-in">
-                  <Check className="h-3.5 w-3.5" /> Saved to Learning HUB inbox!
+                  <Check className="h-3.5 w-3.5" />
+                  {t('studios.quickhud.savedToInbox')}
                 </div>
               )}
             </form>
@@ -556,7 +563,7 @@ export function QuickHudModal() {
                 <input
                   ref={searchInputRef}
                   type="text"
-                  placeholder="Search cards by meaning or concept…"
+                  placeholder={t('studios.quickhud.searchPlaceholder')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-body placeholder:text-faint focus:border-(--ac-strong) focus:outline-none dark:border-(--hub-border) dark:bg-(--hub-sunken) dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
@@ -596,7 +603,7 @@ export function QuickHudModal() {
             <Command className="h-3 w-3" />
             <span>Shortcut: Ctrl+Shift+Space</span>
           </div>
-          <span>Esc to close</span>
+          <span>{t('studios.quickhud.escToClose')}</span>
         </div>
       </div>
     </div>

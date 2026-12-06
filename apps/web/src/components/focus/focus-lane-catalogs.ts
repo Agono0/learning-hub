@@ -35,8 +35,11 @@ import { en as en_foc_phone } from '@learning-hub/core/i18n/catalogs/lanes/foc-p
 import { en as en_foc_room } from '@learning-hub/core/i18n/catalogs/lanes/foc-room'
 import { en as en_c4c_focus_wiring } from '@learning-hub/core/i18n/catalogs/lanes/c4c-focus-wiring'
 import { en as en_a15_settings_a11y } from '@learning-hub/core/i18n/catalogs/lanes/a15-settings-a11y'
+import { en as en_a15_route_focus } from '@learning-hub/core/i18n/catalogs/lanes/a15-route-focus'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
+  'a15-route-focus': en_a15_route_focus,
   'a6-ambient-blocklist': en_a6_ambient_blocklist,
   'c4-focus-scene': en_c4_focus_scene,
   'c4b-focus-long': en_c4b_focus_long,
@@ -54,4 +57,5 @@ registerLaneCatalogs({
   'foc-room': en_foc_room,
   'c4c-focus-wiring': en_c4c_focus_wiring,
   'a15-settings-a11y': en_a15_settings_a11y,
+  'failure-what': en_failure_what,
 })

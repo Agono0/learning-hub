@@ -9,7 +9,7 @@
  * catalogue is the same for everyone and nobody's progress reorders it.
  */
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
-import { z } from 'zod'
+import type { ZodType } from 'zod'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 
@@ -21,7 +21,7 @@ import type {
 } from '@learning-hub/core/course-path'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { LoadFailure } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { MotionSurface } from '@/motion'
 import '../courses-lane-catalogs'
 
@@ -51,14 +51,29 @@ interface CatalogueResponse extends CatalogueResult {
  * Only the fields this page reads are modelled. Row shapes inside `rows` are not: the defect is the
  * top-level dereference, and a row contract that drifts is a different failure with a different fix.
  */
-const catalogueResponseSchema = z.object({
-  count: z.number(),
-  rows: z.array(z.unknown()),
-  levels: z.array(z.unknown()),
-  bands: z.array(z.unknown()),
-  languages: z.array(z.unknown()),
-  emptyReason: z.object({ kind: z.string() }).nullable().optional(),
-})
+type CatalogueResponseShape = { [K in keyof CatalogueResponse]: unknown }
+
+/**
+ * The schema is built on first use, not at import.
+ *
+ * `zod` is a heavy package and this is a page: importing it at module scope put it in the route's
+ * eager bundle (`check:perf` flagged it: zod direct, 3 routes). It is needed only when a response
+ * comes back, so it is imported then and kept for the next load.
+ */
+let schemaPromise: Promise<ZodType<CatalogueResponseShape>> | null = null
+function catalogueResponseSchema(): Promise<ZodType<CatalogueResponseShape>> {
+  schemaPromise ??= import('zod').then(({ z }) =>
+    z.object({
+      count: z.number(),
+      rows: z.array(z.unknown()),
+      levels: z.array(z.unknown()),
+      bands: z.array(z.unknown()),
+      languages: z.array(z.unknown()),
+      emptyReason: z.object({ kind: z.string() }).nullable().optional(),
+    }),
+  )
+  return schemaPromise
+}
 
 function Catalogue() {
   const router = useRouter()
@@ -79,6 +94,9 @@ function Catalogue() {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // `attempt` is the retry trigger, not a value this reads: bumping it is how the error line
+    // asks for the catalogue again.
+    void attempt
     let alive = true
     setStatus('loading')
     const query: Record<string, string> = {}
@@ -86,9 +104,11 @@ function Catalogue() {
     if (filters.language) query.language = filters.language
     if (filters.hours) query.hours = filters.hours
     apiGet<CatalogueResponse>('/api/curriculum/courses/catalogue', query)
-      .then((res) => {
+      .then(async (res) => {
         if (!alive) return
-        if (!catalogueResponseSchema.safeParse(res).success) {
+        const schema = await catalogueResponseSchema()
+        if (!alive) return
+        if (!schema.safeParse(res).success) {
           // A body the page cannot read is a failed load, not an empty catalogue.
           setStatus('error')
           return
@@ -209,7 +229,7 @@ function Catalogue() {
         ) : (
           <>
             <p className="text-sm text-secondary" data-testid="catalogue-count">
-              {t.t('l9.catalogue.count', { count: String(data.count) })}
+              {t.t('l9.catalogue.count', { count: data.count })}
             </p>
             <ol className="space-y-2" data-testid="catalogue-rows">
               {data.rows.map((row) => (

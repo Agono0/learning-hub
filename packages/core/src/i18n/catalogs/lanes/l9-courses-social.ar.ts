@@ -20,6 +20,7 @@ export const ar: Record<string, string> = {
   'l9.raid.title': 'الغارة',
   'l9.raid.loading': 'جارٍ تحميل الغارة',
   'l9.raid.missing': 'هذه الغارة غير موجودة. ربما أُغلقت.',
+  'l9.raid.noId': 'لم تُحدَّد غارة. افتح واحدة من قائمة المجتمع.',
   'l9.raid.places': '{joined} من {limit} مكانًا مشغول، والباقي {left}',
   'l9.raid.targetTitle': 'الهدف',
   'l9.raid.target': '{total} من {target} حتى الآن',
@@ -1207,6 +1208,8 @@ export const ar: Record<string, string> = {
   'l9.acc.percent25': 'ربع وقت إضافي',
   'l9.acc.percent50': 'نصف وقت إضافي',
   'l9.acc.minutes': 'دقائق',
+  'l9.acc.minutesCount':
+    '{n, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'l9.acc.grant': 'امنح وقتًا إضافيًا',
   'l9.acc.granted': 'الوقت الإضافي سارٍ لهذا المتعلم.',
   'l9.acc.withdraw': 'اسحب',
@@ -1387,6 +1390,12 @@ export const ar: Record<string, string> = {
   'l9.exam.limit.none': 'يمكنك أداء هذا الاختبار عدد المرات التي تشاء.',
   'l9.exam.limit.some':
     '{n, plural, zero {ليس لديك محاولات لهذا الاختبار.} one {لديك محاولة واحدة لهذا الاختبار.} two {لديك محاولتان لهذا الاختبار.} few {لديك # محاولات لهذا الاختبار.} many {لديك # محاولة لهذا الاختبار.} other {لديك # محاولة لهذا الاختبار.}}',
+  'l9.exam.retake.limit':
+    '{n, plural, zero {لا يسمح هذا الاختبار بأي محاولة.} one {يسمح هذا الاختبار بمحاولة واحدة وقد استنفدتها.} two {يسمح هذا الاختبار بمحاولتين وقد استنفدتهما.} few {يسمح هذا الاختبار بـ # محاولات وقد استنفدتها.} many {يسمح هذا الاختبار بـ # محاولة وقد استنفدتها.} other {يسمح هذا الاختبار بـ # محاولة وقد استنفدتها.}}',
+  'l9.exam.retake.cooldownMinutes':
+    'يمكنك إعادة هذا الاختبار {n, plural, zero {في أي وقت.} one {بعد دقيقة واحدة.} two {بعد دقيقتين.} few {بعد # دقائق.} many {بعد # دقيقة.} other {بعد # دقيقة.}} تطلب الدورة فاصلًا بين المحاولات.',
+  'l9.exam.retake.cooldownHours':
+    'يمكنك إعادة هذا الاختبار {n, plural, zero {في أي وقت.} one {بعد ساعة واحدة.} two {بعد ساعتين.} few {بعد # ساعات.} many {بعد # ساعة.} other {بعد # ساعة.}} تطلب الدورة فاصلًا بين المحاولات.',
   'l9.exam.cooldownLabel': 'دقائق بين المحاولات',
   'l9.exam.limitLabel': 'أكثر عدد من المحاولات',
   'l9.exam.rulesHint': 'اترك الخانة فارغة لعدم وجود فاصل أو حد.',
@@ -1701,6 +1710,11 @@ export const ar: Record<string, string> = {
   'l9.outline.import.diff.recounted':
     '{count, plural, zero {لا إعادات عدّ} one {إعادة عدّ واحدة} two {إعادتا عدّ} few {# إعادات عدّ} many {# إعادة عدّ} other {# إعادة عدّ}}',
   'l9.outline.import.diff.none': 'لا تغيير: يطابق الدورة كما هي.',
+  'l9.outline.import.change.added': 'إضافة',
+  'l9.outline.import.change.removed': 'حذف',
+  'l9.outline.import.change.renamed': 'إعادة تسمية',
+  'l9.outline.import.change.moved': 'نقل',
+  'l9.outline.import.change.recounted': 'إعادة عدّ',
   'l9.outline.import.health-link': 'سلامة المناهج في الكتالوج',
   'l9.outline.progresspage.title': 'تقدمك',
   'l9.outline.progresspage.lead': 'أين أنت في الدورة، وحدة بوحدة.',
@@ -1710,6 +1724,9 @@ export const ar: Record<string, string> = {
   'l9.outline.progresspage.open': 'افتح الدرس',
   'l9.outline.progresspage.module.counts': '{done} من {total} مكتمل، {percent}%',
   'l9.outline.progresspage.module.remaining': 'بقي {minutes} دقيقة هنا',
+  'l9.outline.health.retry': 'حاول مرة أخرى',
+  'l9.certificate.claimNote':
+    'المطالبة تسجّل هذه الدورة في شهادتك مع عنوانها وتاريخ إصدارها ورمز التحقق. هي سجل شخصي لإتمام الدورة وليست شهادة معتمدة.',
   'l9.bank.listTitle': 'بنوك الأسئلة',
   'l9.bank.title': 'بنك أسئلة',
   'l9.bank.intro':
@@ -1788,4 +1805,10 @@ export const ar: Record<string, string> = {
   'l9.deps.track.clear': 'الترتيب يوافق كل متطلب سابق.',
   'l9.deps.track.learnerOrder': 'الترتيب الذي يسلكه المتعلم',
   'l9.deps.error': 'تعذر تحميل هذا العرض. حاول بعد قليل.',
+  'l9.mod.blocker.first_mark': 'العلامة الأولى لم تُرصد بعد.',
+  'l9.mod.blocker.second_mark': 'العلامة الثانية لم تُرصد بعد.',
+  'l9.mod.blocker.adjudication': 'العلامتان تختلفان بأكثر من درجة واحدة، ويقرر المحكّم.',
+  'l9.mod.blocker.unmarked_criterion': 'هناك معيار بلا علامة.',
+  'l9.mod.blocker.held': 'هذا المتعلم موقوف.',
+  'l9.mod.blocker.unknown': 'ما زال هناك شيء معلّق قبل أن يمكن الإطلاق.',
 }

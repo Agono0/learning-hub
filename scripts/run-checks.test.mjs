@@ -7,9 +7,11 @@ import {
   NOT_IN_RUNNER,
   TOOLS,
   classify,
+  findingLines,
   firstLines,
   missingTools,
   renderTable,
+  requiredTools,
 } from './run-checks.mjs'
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
@@ -120,4 +122,50 @@ test('the preflight names every missing tool at once', () => {
     missingTools(TOOLS, (t) => !gone.has(t.name ?? t.bin)),
     ['bun', 'vitest'],
   )
+})
+
+test('the preflight requires bun only when bun is the runner', () => {
+  // On a box without bun, pickRunner falls back to `npm run` and the steps do run. Requiring bun
+  // anyway made a fully green board exit 1 on 2026-12-06, which is a verdict that says failure
+  // when everything passed - worse than the missing tool it reported.
+  const npmRunner = ['npm', ['run', '--silent']]
+  const bunRunner = ['bun', ['run']]
+  const names = (runner) => requiredTools(runner).map((t) => t.name ?? t.bin)
+  assert.ok(!names(npmRunner).includes('bun'), 'a missing bun is not a preflight failure')
+  assert.ok(names(npmRunner).includes('npm'), 'the runner that will actually run is required')
+  assert.ok(names(bunRunner).includes('bun'), 'bun is required when bun runs the steps')
+  assert.ok(!names(bunRunner).includes('npm'), 'npm is not required when bun runs the steps')
+})
+
+test('a failing step prints every finding it has, not the first eight', () => {
+  // check:unused on 2026-12-05: fifteen findings, two named in the log, the rest replaced by
+  // "... 13 more lines ..." and never written anywhere a person could read them.
+  const output = Array.from(
+    { length: 15 },
+    (_, i) => `unused export thing${i}  src/f${i}.ts:1:1`,
+  ).join('\n')
+  const shown = findingLines(output)
+  assert.equal(shown.length, 15)
+  assert.equal(firstLines(output).length, 8, 'the table summary still keeps it short')
+  assert.ok(
+    firstLines(output).some((l) => /more lines/.test(l)),
+    'the short form still says it left lines out',
+  )
+})
+
+test('a finding longer than the cap says how much the artifact holds', () => {
+  const output = Array.from({ length: 300 }, (_, i) => `violation ${i}`).join('\n')
+  const shown = findingLines(output, 200)
+  assert.equal(shown.length, 201)
+  assert.match(shown[200], /100 more lines/)
+  assert.match(shown[200], /artifact/)
+})
+
+test("the runner's own exit line is not a finding", () => {
+  const shown = findingLines('error: script "check:unused" exited with code 1\nunused export x')
+  assert.deepEqual(shown, ['unused export x'])
+})
+
+test('a failing step that printed nothing says so', () => {
+  assert.deepEqual(findingLines(''), ['(the step printed nothing before it exited)'])
 })

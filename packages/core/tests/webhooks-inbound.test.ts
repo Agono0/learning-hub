@@ -165,6 +165,24 @@ describe('inbound rate limits', () => {
     expect(tracker.check('token-a', 61_000)).toBe('allow')
   })
 
+  it('does not hold a key for every distinct token a caller sends', () => {
+    const tracker = createInboundRateTracker({ perTokenPerMinute: 5, overallPerMinute: 1_000_000 })
+    // 3,000 random tokens inside one minute: all inside their window, so all are held.
+    for (let i = 0; i < 3_000; i += 1) tracker.check(`random-${i}`, i)
+    expect(tracker.size()).toBeGreaterThan(1_024)
+    // A minute later the next call sweeps every key whose window has emptied.
+    expect(tracker.check('real-token', 3_000 + 61_000)).toBe('allow')
+    expect(tracker.size()).toBe(1)
+  })
+
+  it('keeps a live key exact while it sweeps the dead ones', () => {
+    const tracker = createInboundRateTracker({ perTokenPerMinute: 2, overallPerMinute: 1_000_000 })
+    expect(tracker.check('real-token', 0)).toBe('allow')
+    expect(tracker.check('real-token', 1)).toBe('allow')
+    for (let i = 0; i < 2_000; i += 1) tracker.check(`random-${i}`, 10)
+    expect(tracker.check('real-token', 20)).toBe('refuse')
+  })
+
   it('a refused call does not extend the window', () => {
     const tracker = createInboundRateTracker({ perTokenPerMinute: 1, overallPerMinute: 10 })
     expect(tracker.check('token-a', 0)).toBe('allow')
