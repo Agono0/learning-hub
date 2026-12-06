@@ -103,7 +103,7 @@ export function InviteAcceptance({ token }: { token: string }) {
               <pre className="max-h-64 overflow-auto whitespace-pre-wrap text-sm" dir="auto">
                 {terms.text}
               </pre>
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input
                   type="checkbox"
                   checked={agreed}

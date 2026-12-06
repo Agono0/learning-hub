@@ -98,7 +98,7 @@ export function InputWidget({
             <ul className="space-y-1">
               {items.map((item) => (
                 <li key={item}>
-                  <label dir="auto" className="flex items-center gap-2 text-sm text-body">
+                  <label dir="auto" className="flex items-center gap-2 text-sm text-body py-0.5 [@media(pointer:coarse)]:min-h-11">
                     <input
                       type="checkbox"
                       disabled={!live}

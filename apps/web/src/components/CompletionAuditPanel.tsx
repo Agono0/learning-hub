@@ -203,7 +203,7 @@ export function CompletionAuditPanel({
               className={field}
             />
           </label>
-          <label className="flex items-center gap-2 text-xs text-faint [@media(pointer:coarse)]:min-h-11">
+          <label className="flex items-center gap-2 text-xs text-faint [@media(pointer:coarse)]:min-h-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={needExam}
@@ -222,7 +222,7 @@ export function CompletionAuditPanel({
               className={field}
             />
           </label>
-          <label className="flex items-center gap-2 text-xs text-faint [@media(pointer:coarse)]:min-h-11">
+          <label className="flex items-center gap-2 text-xs text-faint [@media(pointer:coarse)]:min-h-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={needProjects}

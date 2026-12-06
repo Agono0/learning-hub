@@ -328,7 +328,7 @@ export function ShareChannelsPanel() {
                         <p className="text-sm font-medium">{leaveConfirm.confirm.title}</p>
                         <p className="text-xs text-secondary">{leaveConfirm.confirm.intro}</p>
                         <p className="text-xs text-secondary">{leaveConfirm.confirm.historyNote}</p>
-                        <label className="flex items-start gap-2 text-xs">
+                        <label className="flex items-start gap-2 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
                           <input
                             type="radio"
                             name={`outcome-${row.channelId}`}
@@ -341,7 +341,7 @@ export function ShareChannelsPanel() {
                             <span className="text-secondary">{leaveConfirm.confirm.keepNote}</span>
                           </span>
                         </label>
-                        <label className="flex items-start gap-2 text-xs">
+                        <label className="flex items-start gap-2 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
                           <input
                             type="radio"
                             name={`outcome-${row.channelId}`}

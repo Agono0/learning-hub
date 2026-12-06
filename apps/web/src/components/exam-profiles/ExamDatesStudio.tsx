@@ -226,7 +226,7 @@ export function ExamReminderForm({
         </legend>
         <div className="flex flex-wrap gap-x-4 gap-y-1">
           {REMINDER_MILESTONES.map((days) => (
-            <label key={days} className="flex min-h-11 items-center gap-2 text-sm">
+            <label key={days} className="flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={value.milestones.includes(days)}
@@ -244,7 +244,7 @@ export function ExamReminderForm({
           ))}
         </div>
       </fieldset>
-      <label className="flex min-h-11 items-center gap-2 text-sm">
+      <label className="flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input
           type="checkbox"
           checked={value.morningOf}

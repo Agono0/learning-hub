@@ -298,7 +298,7 @@ export function LearnerFeedbackPanel({ locale }: { locale?: string }) {
           error={live === 'too-long' ? refusalText('too-long') : undefined}
           hint={t('lmsfb.chars', { count, max: FEEDBACK_NOTE_MAX })}
         />
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             checked={form.shareName}

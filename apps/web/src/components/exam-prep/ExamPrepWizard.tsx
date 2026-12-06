@@ -277,7 +277,7 @@ export function ExamPrepWizard({
                 {DAYS.map((day, i) => (
                   <label
                     key={day}
-                    className="flex min-h-11 items-center gap-2 rounded-lg border px-3"
+                    className="flex min-h-11 items-center gap-2 rounded-lg border px-3 py-0.5 [@media(pointer:coarse)]:min-h-11"
                   >
                     <input
                       type="checkbox"

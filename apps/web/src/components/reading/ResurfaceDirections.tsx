@@ -146,7 +146,11 @@ export function ResurfaceDirections(props: ResurfaceDirectionsProps) {
                 <ul className="mt-1 space-y-1">
                   {suggestions.map((sentence) => (
                     <li key={sentence} className="flex items-start gap-2 text-xs text-secondary">
-                      <input type="checkbox" aria-label={sentence} />
+                      <input
+                        type="checkbox"
+                        aria-label={sentence}
+                        className="mt-0.5 h-6 w-6 shrink-0 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+                      />
                       <span>{sentence}</span>
                     </li>
                   ))}
@@ -235,7 +239,11 @@ export function ResurfaceDirections(props: ResurfaceDirectionsProps) {
                 <ul className="mt-2 space-y-1">
                   {suggestions.map((sentence) => (
                     <li key={sentence} className="flex items-start gap-2 text-xs text-secondary">
-                      <input type="checkbox" aria-label={sentence} />
+                      <input
+                        type="checkbox"
+                        aria-label={sentence}
+                        className="mt-0.5 h-6 w-6 shrink-0 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+                      />
                       <span>{sentence}</span>
                     </li>
                   ))}
@@ -293,7 +301,7 @@ export function ResurfaceDirections(props: ResurfaceDirectionsProps) {
           <div className="mt-4 space-y-2 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
             <p className="text-xs font-semibold text-secondary">{c('c.sentences')}</p>
             {suggestions.map((sentence) => (
-              <label key={sentence} className="flex items-start gap-2 text-xs text-secondary">
+              <label key={sentence} className="flex items-start gap-2 text-xs text-secondary py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input type="checkbox" />
                 <span>{sentence}</span>
               </label>

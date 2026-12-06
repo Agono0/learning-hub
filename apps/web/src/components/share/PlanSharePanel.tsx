@@ -20,6 +20,9 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 type Mode = 'countdown' | 'plan'
 type Visibility = 'link' | 'invite'
 
+/** A checkbox row's hit box: 24px on a fine pointer, the coarse floor on a touch screen. */
+const checkboxRowPad = 'py-0.5 [@media(pointer:coarse)]:min-h-11'
+
 interface InviteFact {
   id: string
   handle: string
@@ -202,7 +205,7 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
                 className={
                   mode === 'countdown'
                     ? 'flex items-start gap-2 text-sm opacity-60'
-                    : 'flex items-start gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11 text-sm'
+                    : `flex items-start gap-2 text-sm ${checkboxRowPad}`
                 }
               >
                 <input

@@ -261,7 +261,7 @@ export function ResumePanel() {
 
       <div className="space-y-2 text-sm">
         <h3 className="font-medium">{t('t7.resume.history')}</h3>
-        <label className="flex items-center gap-2">
+        <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             checked={shelf.historyOn}

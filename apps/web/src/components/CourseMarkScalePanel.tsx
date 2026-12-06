@@ -329,7 +329,7 @@ export function CourseMarkScalePanel({
               </select>
               <span className="block text-xs text-faint">{t.t('l9.scale.threshold.hint')}</span>
             </label>
-            <label className="flex items-center gap-2 text-xs text-faint">
+            <label className="flex items-center gap-2 text-xs text-faint py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={halfMarks}

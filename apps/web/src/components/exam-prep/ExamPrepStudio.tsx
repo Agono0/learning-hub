@@ -130,7 +130,7 @@ function AdvancedPrepStudio() {
             {DAYS.map((name, i) => (
               <label
                 key={name}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-black/15 px-3 text-sm dark:border-white/20"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-black/15 px-3 py-0.5 text-sm dark:border-white/20 [@media(pointer:coarse)]:min-h-11"
               >
                 <input
                   type="checkbox"
@@ -147,7 +147,7 @@ function AdvancedPrepStudio() {
         </fieldset>
         <fieldset className="mt-3" data-testid="prep-cram">
           <legend className="text-sm font-medium">Cram mode</legend>
-          <label className="mt-1 inline-flex min-h-11 items-center gap-2 text-sm">
+          <label className="mt-1 inline-flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={cram}

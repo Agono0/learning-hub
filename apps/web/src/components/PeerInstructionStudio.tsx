@@ -500,7 +500,7 @@ export function PeerInstructionStudio() {
               </div>
 
               <div className="space-y-2">
-                <label className="flex items-start gap-2.5 cursor-pointer text-xs text-strong">
+                <label className="flex items-start gap-2.5 cursor-pointer text-xs text-strong py-0.5 [@media(pointer:coarse)]:min-h-11">
                   <input
                     type="checkbox"
                     checked={discussionAcknowledged}

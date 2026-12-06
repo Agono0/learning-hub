@@ -187,7 +187,7 @@ export function ExcerptsPanel() {
           aria-label={t('t7.excerpts.tag')}
           onChange={(e) => setTag(e.target.value)}
         />
-        <label className="flex items-center gap-1 text-xs">
+        <label className="flex items-center gap-1 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             checked={hideFair}
@@ -297,7 +297,7 @@ export function ExcerptsPanel() {
             <option value="markdown">Markdown</option>
             <option value="text">{t('t7.excerpts.plainText')}</option>
           </select>
-          <label className="flex items-center gap-1">
+          <label className="flex items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={withComments}

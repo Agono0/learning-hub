@@ -39,7 +39,7 @@ export function SingleKeySwitch({
   const { t } = useAppTranslator()
   return (
     <div className="rounded-xl border border-neutral-200 p-3 text-sm dark:border-(--hub-border)">
-      <label className="flex items-center justify-between gap-3">
+      <label className="flex items-center justify-between gap-3 py-0.5 [@media(pointer:coarse)]:min-h-11">
         <span>
           {t('settings.shortcuts.singleKey.title')}
           <span className="block text-xs text-tertiary">

@@ -557,7 +557,7 @@ export function MoreSheet({
               onClose()
               openCommandPalette()
             }}
-            className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-sm text-tertiary dark:border-(--hub-border) dark:bg-(--hub-panel-2)"
+            className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-sm text-tertiary dark:border-(--hub-border) dark:bg-(--hub-panel-2) h-6 [@media(pointer:coarse)]:min-h-11"
           >
             <Search className="h-4 w-4" />
             Search notes, cards, lessons…

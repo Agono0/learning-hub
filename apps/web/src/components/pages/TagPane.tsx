@@ -203,7 +203,7 @@ export function TagPane({ workspaceId, classes, version, mayLeave, onOpenPage, o
           <h3 className="text-sm font-medium">
             {t('notes.tags.pages')} <bdi>#{selected}</bdi>
           </h3>
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input type="checkbox" checked={nested} onChange={(e) => setNested(e.target.checked)} />
             {t('notes.tags.nested')}
           </label>

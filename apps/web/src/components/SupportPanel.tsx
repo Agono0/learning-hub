@@ -263,7 +263,7 @@ export function SupportPanel({ locale }: { locale?: string }) {
         <fieldset className="space-y-1">
           <legend className="text-sm text-secondary">{t('support.bundle.sections')}</legend>
           {BUNDLE_SECTIONS.map((section) => (
-            <label key={section} className="flex items-center gap-2 text-sm">
+            <label key={section} className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={included.includes(section)}
@@ -279,7 +279,7 @@ export function SupportPanel({ locale }: { locale?: string }) {
             </label>
           ))}
         </fieldset>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             checked={includeTitles}

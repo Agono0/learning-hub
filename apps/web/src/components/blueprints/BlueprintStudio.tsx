@@ -118,7 +118,7 @@ function ParamForm({
             </SelectField>
           )
         return (
-          <label key={key} className="flex items-center gap-2 text-sm">
+          <label key={key} className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={Boolean(value)}

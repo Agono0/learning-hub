@@ -93,7 +93,7 @@ export function ShareSwitches({
             role="switch"
             checked={value[k]}
             onChange={(e) => onChange({ ...value, [k]: e.target.checked })}
-            className="h-4 w-8 cursor-pointer accent-current"
+            className="h-6 w-8 cursor-pointer accent-current [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
           />
         </label>
       ))}
