@@ -22,7 +22,7 @@ import {
 
 /** POST /api/task-templates/[id]/use — 201 with the task, its subtask ids and the template. */
 export const POST = withRoute(async (req: Request, ctx: TemplateIdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = await templateId(ctx)
   if (id === null) return templateNotFound()
   try {
