@@ -193,6 +193,8 @@ export const ar: Record<string, string> = {
   'search.page.subtitle':
     'بحث نصي كامل في 17 سطحًا معرفيًا إضافة إلى مهامك — الملاحظات والبطاقات والدروس والمفكرة والاقتباسات والقراءة وخرائط الذهن واللوحات وقصور الذاكرة والأهداف والعادات والالتقاطات ومحادثات المعلّم.',
   'search.help.title': 'معاملات البحث',
+  'search.nl.disclosure':
+    'السؤال يُرسل إلى مزوّد الذكاء الاصطناعي المهيّأ في الإعدادات ليحوّله إلى كلمات بحث. النتائج تأتي من مكتبتك؛ النموذج لا يجيب ولا يراها.',
   'search.help.supported': 'المرشحات العاملة الآن: {list}',
   'search.help.syntax':
     'ضع القيمة بين علامتي تنصيص لتبقى كما هي. OR تفصل بين بدائل؛ و - قبل الكلمة تستبعدها؛ و tag: تطابق الوسم وأبناءه، والنص العادي #bio لا يفعل.',
@@ -517,7 +519,8 @@ export const ar: Record<string, string> = {
   'insights.count.reading': 'وقت القراءة',
   'insights.reading.under-1': 'أقل من دقيقة',
   'insights.reading.minutes': '{count} د',
-  'insights.code-note': 'كتل الشيفرة تُحسب في الأحرف ({count}) ولا تُحسب في الكلمات ولا وقت القراءة.',
+  'insights.code-note':
+    'كتل الشيفرة تُحسب في الأحرف ({count}) ولا تُحسب في الكلمات ولا وقت القراءة.',
   'insights.health.run': 'تشغيل فحوص الصحة',
   'insights.health.stale-days': 'قديم بعد (أيام)',
   'insights.health.copy': 'نسخ القائمة',
