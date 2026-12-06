@@ -10,6 +10,7 @@
  * done), and `paused` is device-local because the library has no column for it — a pause is the
  * reader's own choice (state.ts), so it lives where the reader made it.
  */
+import { countWords } from '@learning-hub/core/word-count'
 import { sharedRead } from '@/lib/shared-read'
 import { useCallback, useEffect, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -21,7 +22,9 @@ export interface SourceRow {
   kind: string
   title: string
   url: string | null
-  content: string
+  content?: string
+  /** Present on the lean projection: the server counted the words it does not send. */
+  wordCount?: number
   priority: number
   position: number
   positionWord: number | null
@@ -64,21 +67,11 @@ export function writePaused(ids: readonly string[]): void {
   writeDeviceStorage(PAUSED_KEY, JSON.stringify(ids))
 }
 
-/** Count words without splitting a megabyte of text into an array twice. */
-export function countWords(text: string): number {
-  let words = 0
-  let inWord = false
-  for (let i = 0; i < text.length; i += 1) {
-    const code = text.charCodeAt(i)
-    const space = code === 32 || code === 9 || code === 10 || code === 13
-    if (space) inWord = false
-    else if (!inWord) {
-      inWord = true
-      words += 1
-    }
-  }
-  return words
-}
+/**
+ * The shelf asks for the lean projection (#2378): the route answers with what the panels render plus
+ * a word count, so the client no longer receives every document body to count it itself.
+ */
+export { countWords }
 
 export function toStudioSource(row: SourceRow, paused: readonly string[]): StudioSource {
   return {
@@ -91,7 +84,7 @@ export function toStudioSource(row: SourceRow, paused: readonly string[]): Studi
     status: row.status,
     addedAt: row.addedAt,
     lastReadAt: row.lastReadAt,
-    wordCount: countWords(row.content),
+    wordCount: row.wordCount ?? countWords(row.content ?? ''),
     paused: paused.includes(String(row.id)),
   }
 }
@@ -121,7 +114,7 @@ export function useStudioSources(): StudioSourcesState {
     setLoading(true)
     setError(false)
     sharedRead(`library:${nonce}`, () =>
-      apiGet<{ sources: SourceRow[] }>('/api/reading', { limit: 100 }),
+      apiGet<{ sources: SourceRow[] }>('/api/reading', { limit: 100, fields: 'lean' }),
     )
       .then((result) => {
         if (!live) return
