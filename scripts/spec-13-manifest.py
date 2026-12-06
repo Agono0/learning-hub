@@ -276,6 +276,20 @@ def core_cluster(attr):
     return CORE_CLUSTER.get(attr, 'behavior')
 
 
+def flips_disposition(coverage):
+    """Only an exact key match may change a disposition.
+
+    A token match (0.6 <= score < 1.0) is kept on the entry as evidence, but it
+    does not move the entry: a 0.67 match once turned "Word spacing setting" into
+    a duplicate of "Letter spacing setting", and a manifest that records coverage
+    which does not exist is worse than a stale one, because the next reader
+    believes it. Only `registry` coverage counts, because a setting is covered by
+    a settings-registry entry, not by a catalog string that happens to share its
+    words.
+    """
+    return bool(coverage) and coverage.get('kind') == 'registry' and coverage.get('score') == 1.0
+
+
 def triage(topic, coverage, dup_family, family_rank):
     words = topic.lower().split()
     shape = words[-1] if words else ''
@@ -288,8 +302,8 @@ def triage(topic, coverage, dup_family, family_rank):
         return 'n/a', 'drop', NOT_A_PAGE[topic]
     if shape in ('settings', 'preferences', 'depth') and len(words) > 1:
         return 'n/a', 'aggregate', 'page-level topic that restates the settings inside it'
-    if coverage:
-        return 'n/a', 'merge', 'already covered by %s %s' % (coverage['kind'], coverage['ref'])
+    if flips_disposition(coverage):
+        return 'n/a', 'merge', 'already covered by %s %s (exact key match)' % (coverage['kind'], coverage['ref'])
     if topic in EXISTING_SETTING:
         return 'n/a', 'merge', 'already a setting: %s does this job' % EXISTING_SETTING[topic]
     if shape in DESIGN_SHAPES:
@@ -319,8 +333,8 @@ def classify(topic, coverage, dup_family):
         return 'n/a', 'copy', 'catalog string inside another setting, not a setting'
     if shape in ('settings', 'preferences', 'depth') and len(words) > 1:
         return 'n/a', 'aggregate', 'page-level topic that restates the settings inside it'
-    if coverage:
-        return 'n/a', 'merge', 'already covered by %s %s' % (coverage['kind'], coverage['ref'])
+    if flips_disposition(coverage):
+        return 'n/a', 'merge', 'already covered by %s %s (exact key match)' % (coverage['kind'], coverage['ref'])
     if dup_family:
         return 'n/a', 'merge', 'same subject as %s; one control, one row' % dup_family
     if any(w in DECORATIVE for w in words):
