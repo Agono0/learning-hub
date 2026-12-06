@@ -12,7 +12,6 @@ import { ar as ar_a15_announce } from './a15-announce.ar'
 import { ar as ar_a15_route_focus } from './a15-route-focus.ar'
 import { ar as ar_a15_route_titles } from './a15-route-titles.ar'
 import { ar as ar_a15_settings_a11y } from './a15-settings-a11y.ar'
-import { ar as ar_a16_arabic_input } from './a16-arabic-input.ar'
 import { ar as ar_a16_capture_accessibility } from './a16-capture-accessibility.ar'
 import { ar as ar_a16_capture_clipper } from './a16-capture-clipper.ar'
 import { ar as ar_a16_capture_ocr } from './a16-capture-ocr.ar'
@@ -64,7 +63,6 @@ import { ar as ar_a4_knowledge_links } from './a4-knowledge-links.ar'
 import { ar as ar_a4_link_display } from './a4-link-display.ar'
 import { ar as ar_a4_link_relations } from './a4-link-relations.ar'
 import { ar as ar_a4_links_mentions } from './a4-links-mentions.ar'
-import { ar as ar_a4_local_graph_filters } from './a4-local-graph-filters.ar'
 import { ar as ar_a4_passage_links } from './a4-passage-links.ar'
 import { ar as ar_a6_ambient_blocklist } from './a6-ambient-blocklist.ar'
 import { ar as ar_a6_scene_tasks } from './a6-scene-tasks.ar'
@@ -104,7 +102,6 @@ import { ar as ar_courses_learner } from './courses-learner.ar'
 import { ar as ar_curriculum_mock } from './curriculum-mock.ar'
 import { ar as ar_editor_mixed_S6_V } from './editor-mixed-S6-V.ar'
 import { ar as ar_editor_prefs_S6_C } from './editor-prefs-S6-C.ar'
-import { ar as ar_ext_render } from './ext-render.ar'
 import { ar as ar_failure_what } from './failure-what.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
@@ -234,8 +231,6 @@ import { ar as ar_l7c_chunks_notices } from './l7c-chunks-notices.ar'
 import { ar as ar_l7c_site_nav } from './l7c-site-nav.ar'
 import { ar as ar_l7d_resurface } from './l7d-resurface.ar'
 import { ar as ar_l7f_observed } from './l7f-observed.ar'
-import { ar as ar_l7g_exposure } from './l7g-exposure.ar'
-import { ar as ar_l7h_idle } from './l7h-idle.ar'
 import { ar as ar_l8_platform_a11y } from './l8-platform-a11y.ar'
 import { ar as ar_l8d_platform } from './l8d-platform.ar'
 import { ar as ar_l8e_perf } from './l8e-perf.ar'
@@ -335,7 +330,6 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a15_route_focus,
   ar_a15_route_titles,
   ar_a15_settings_a11y,
-  ar_a16_arabic_input,
   ar_a16_capture_accessibility,
   ar_a16_capture_clipper,
   ar_a16_capture_ocr,
@@ -387,7 +381,6 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a4_link_display,
   ar_a4_link_relations,
   ar_a4_links_mentions,
-  ar_a4_local_graph_filters,
   ar_a4_passage_links,
   ar_a6_ambient_blocklist,
   ar_a6_scene_tasks,
@@ -427,7 +420,6 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_curriculum_mock,
   ar_editor_mixed_S6_V,
   ar_editor_prefs_S6_C,
-  ar_ext_render,
   ar_failure_what,
   ar_foc_block_start,
   ar_foc_end,
@@ -557,8 +549,6 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l7c_site_nav,
   ar_l7d_resurface,
   ar_l7f_observed,
-  ar_l7g_exposure,
-  ar_l7h_idle,
   ar_l8_platform_a11y,
   ar_l8d_platform,
   ar_l8e_perf,
