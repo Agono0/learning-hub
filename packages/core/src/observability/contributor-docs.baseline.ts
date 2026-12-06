@@ -19,7 +19,7 @@ export interface ContributorDocsBaseline {
   readonly counts: ContributorAnalysis['counts']
 }
 
-/** Measured on main 13a7b0d84, after merging it into this branch. */
+/** Measured on main at eae904ac6, after merging main into this branch. */
 export const CONTRIBUTOR_DOCS_BASELINE: ContributorDocsBaseline = {
   measuredAt: '2026-12-06T03:21:19.260Z',
   commit: 'eae904ac67f1389194efb2b08d0337c2fb0f6b2a',

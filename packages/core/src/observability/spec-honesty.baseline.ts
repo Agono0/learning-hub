@@ -26,7 +26,7 @@ export interface SpecHonestyBaseline {
   readonly counts: SpecHonestyCounts
 }
 
-/** Measured 2026-12-02 at 1d2c16a03 over docs/product-spec. */
+/** Measured 2026-12-06 at eae904ac6 over docs/product-spec. */
 export const SPEC_HONESTY_BASELINE: SpecHonestyBaseline = {
   measuredAt: '2026-12-06T03:21:19.260Z',
   commit: 'eae904ac67f1389194efb2b08d0337c2fb0f6b2a',
