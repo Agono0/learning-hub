@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1085,
     "methods": 1735,
-    "refuse": 245,
+    "refuse": 162,
     "scopes": 277,
     "seat": 95,
-    "capability": 991,
+    "capability": 1074,
     "none": 127
   },
   "routes": {
@@ -194,16 +194,16 @@
       "POST": "capability:content.read"
     },
     "/api/ambient/presets/[id]": {
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/ambient/presets": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/analogy-progress": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/analytics/consistency": {
       "GET": "capability:content.read"
@@ -212,8 +212,8 @@
       "GET": "capability:content.read"
     },
     "/api/anchored": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/anki/connect": {
       "GET": "capability:anki.sync",
@@ -232,8 +232,8 @@
       "GET": "scopes:requireSessionPrincipal"
     },
     "/api/apprenticeship": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/arena/card/[id]": {
       "GET": "refuse"
@@ -258,8 +258,8 @@
       "POST": "refuse"
     },
     "/api/argumentation": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/assignments/[id]/submissions": {
       "GET": "scopes:pageScope",
@@ -702,8 +702,8 @@
       "DELETE": "capability:content.delete"
     },
     "/api/categorization": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/causal": {
       "GET": "capability:content.read",
@@ -854,20 +854,20 @@
       "DELETE": "refuse"
     },
     "/api/complex-problem-solving": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/conceptual-change": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/context-variability": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/contrasting": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/course-authoring": {
       "GET": "seat:requestScope",
@@ -893,8 +893,8 @@
       "POST": "capability:content.read"
     },
     "/api/curiosity": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/curriculum/accommodations": {
       "GET": "capability:content.read",
@@ -1283,8 +1283,8 @@
       "POST": "refuse"
     },
     "/api/deliberate": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/designs": {
       "GET": "refuse",
@@ -1327,35 +1327,35 @@
       "GET": "capability:settings.workspace"
     },
     "/api/dialectic/arena/export": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/dialectic/arena": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/distractions": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/dual-coding/cards": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/dual-coding/sketches": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/dual-process": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/elaborative-interrogation/bank": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/elaborative-interrogation": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/embed/client.js": {
       "GET": "none"
@@ -1368,12 +1368,12 @@
       "POST": "refuse"
     },
     "/api/embodied-learning": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/epistemic": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/exam-attempts/[id]/integrity": {
       "GET": "none",
@@ -1653,20 +1653,20 @@
       "POST": "capability:content.edit"
     },
     "/api/friction": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/fsrs/optimize": {
       "GET": "capability:content.read",
       "POST": "capability:content.edit"
     },
     "/api/games/boss": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/games": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/goals/[id]/quotes": {
       "GET": "capability:content.read",
@@ -1831,8 +1831,8 @@
       "POST": "refuse"
     },
     "/api/implementation-intentions": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/import": {
       "POST": "refuse"
@@ -1867,8 +1867,8 @@
       "GET": "capability:content.read"
     },
     "/api/interference": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/invites/[token]": {
       "GET": "none"
@@ -2014,8 +2014,8 @@
       "POST": "capability:content.edit"
     },
     "/api/model-inquiry": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/nav/pins": {
       "GET": "capability:content.read",
@@ -2556,8 +2556,8 @@
       "POST": "capability:content.edit"
     },
     "/api/peer-instruction": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/periodic-notes": {
       "GET": "scopes:pageScope",
@@ -2682,12 +2682,12 @@
       "PUT": "scopes:requireSessionOnly"
     },
     "/api/productive-failure": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/prototype-exemplar": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/public/pages/[token]/report": {
       "POST": "none"
@@ -2717,7 +2717,7 @@
       "PATCH": "refuse"
     },
     "/api/raids/[id]/end": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/raids/[id]/join": {
       "POST": "capability:content.edit"
@@ -2732,7 +2732,7 @@
       "GET": "seat:requireWorkspaceMember"
     },
     "/api/raids": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/reader/documents/[id]/bookmarks": {
       "GET": "capability:content.read",
@@ -2843,8 +2843,8 @@
       "DELETE": "capability:content.delete"
     },
     "/api/reciprocal-teaching": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/recovery/deletions": {
       "GET": "refuse"
@@ -2883,8 +2883,8 @@
       "POST": "capability:content.edit"
     },
     "/api/retrieval-forgetting": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/review/ahead": {
       "GET": "capability:content.read"
@@ -2960,8 +2960,8 @@
       "POST": "refuse"
     },
     "/api/scaffolding": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/scenes/[id]": {
       "PATCH": "capability:content.edit"
@@ -3301,26 +3301,26 @@
       "POST": "none"
     },
     "/api/spatial/attempts": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/spatial/palace-3d": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/srl/sessions": {
       "GET": "capability:content.read",
       "POST": "capability:content.edit"
     },
     "/api/starter": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/streak-pauses": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "PUT": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit",
+      "PUT": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/streaks": {
       "GET": "capability:content.read",
@@ -3367,8 +3367,8 @@
       "PUT": "refuse"
     },
     "/api/system-dynamics": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/tags/[id]": {
       "GET": "refuse",
