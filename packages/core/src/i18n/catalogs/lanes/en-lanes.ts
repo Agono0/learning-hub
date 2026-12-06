@@ -161,6 +161,7 @@ import { en as en_l15_security_settings } from './l15-security-settings'
 import { en as en_l15b_admin_console } from './l15b-admin-console'
 import { en as en_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin'
 import { en as en_l18_ocr_text_layer } from './l18-ocr-text-layer'
+import { en as en_l18_review_mode } from './l18-review-mode'
 import { en as en_l18_terms_glossary } from './l18-terms-glossary'
 import { en as en_l18_terms_glossary_S6_I } from './l18-terms-glossary-S6-I'
 import { en as en_l19_vault_shred } from './l19-vault-shred'
@@ -473,6 +474,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l15b_admin_console,
   en_l15c_c8_workspace_admin,
   en_l18_ocr_text_layer,
+  en_l18_review_mode,
   en_l18_terms_glossary,
   en_l18_terms_glossary_S6_I,
   en_l19_vault_shred,
