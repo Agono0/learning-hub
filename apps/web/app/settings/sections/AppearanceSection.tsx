@@ -25,7 +25,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { MathText } from '@/ui/MathText'
 import { ContrastLevelRow } from '@/components/settings/ContrastLevelRow'
 import { DarkScheduleRows } from '@/components/settings/DarkScheduleRows'
-import { ToggleFrame } from './rows'
+import { ToggleFrame, WholeNumberRow } from './rows'
 import {
   gpuAccelerationOutcome,
   subscribeGpuAccelerationOutcome,
@@ -121,6 +121,14 @@ export function AppearanceSection() {
           {id === 'appearance.font-scale' && <ArabicFontPicker />}
         </React.Fragment>
       ))}
+      {/* The floor under every size on screen: the resolver writes --lh-min-font-size and the
+          reading text and the root font size both stop there. */}
+      <WholeNumberRow
+        id="appearance.minimum-text-size-floor"
+        t={t}
+        locale={locale}
+        onWrite={(n) => writeStoredSetting('appearance.minimum-text-size-floor', n)}
+      />
       {/* The level every theme has to meet (ACC-022), with the marks under the
           palette picker reading the same setting. */}
       <AccentPicker />
