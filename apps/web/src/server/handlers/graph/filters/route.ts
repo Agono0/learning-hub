@@ -20,13 +20,13 @@ const bodySchema = z
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  pageScope(req)
+  pageScope(req, 'content.read')
   return Response.json({ filters: listGraphFilters(principal.actorId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  pageScope(req)
+  pageScope(req, 'content.read')
   const body = await readJson(req, bodySchema)
   try {
     const filter = saveGraphFilter({

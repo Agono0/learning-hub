@@ -26,7 +26,7 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const principal = requirePrincipal(req, { workspaceId })
   return Response.json({
     collections: collectionsRepo.listCollections({ workspaceId, ownerId: principal.actorId }),
@@ -34,7 +34,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const body = await readJson(req, postSchema)
   const result = collectionsRepo.createCollection({ workspaceId, ownerId: principal.actorId }, body)

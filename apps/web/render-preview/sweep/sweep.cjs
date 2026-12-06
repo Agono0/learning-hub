@@ -403,6 +403,29 @@ async function shoot(browser, slug, params) {
               }
               return out
             })(),
+            // Sentences that are still English on a page rendered in Arabic: a run of Latin words
+            // long enough to be prose, not a product name or a code. A raw key never looks like
+            // this, so it is the only probe that catches a hardcoded English sentence on an Arabic
+            // screen.
+            latinRuns: (() => {
+              const out = []
+              const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+              while (walker.nextNode() && out.length < 200) {
+                const node = walker.currentNode
+                const shown = (node.nodeValue || '').trim().replace(/\s+/g, ' ')
+                if (shown.length < 20) continue
+                if (/[\u0600-\u06FF]/.test(shown)) continue
+                if (!/^[A-Za-z][A-Za-z0-9 ,.'"()\-:;/!?%&+=]*$/.test(shown)) continue
+                const words = shown.split(' ').filter((w) => /[A-Za-z]{2,}/.test(w))
+                if (words.length < 3) continue
+                const el = node.parentElement
+                const tag = el ? el.tagName.toLowerCase() : '?'
+                const cls =
+                  el && typeof el.className === 'string' ? el.className.split(/\s+/)[0] : ''
+                out.push(`${tag}${cls ? '.' + cls : ''}: ${shown.slice(0, 60)}`)
+              }
+              return out
+            })(),
             overflow: wide,
             docScrollWidth: document.documentElement.scrollWidth,
             docClientWidth: document.documentElement.clientWidth,

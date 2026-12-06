@@ -31,8 +31,26 @@
  *
  * Harness directories that ship no route are not scanned: see `scripts/surface-lane-exempt.mjs`.
  *
- * Usage: node scripts/check-surface-lanes.mjs [--root=<dir>] [--list] [--write-baseline]
+ * Usage: node scripts/check-surface-lanes.mjs [--root=<dir>] [--list] [--write-baseline] [--map[=<file>]] [--check-map=<file>]
  *   (run through tsx: npm run check:surface-lanes)
+ *
+ * --map writes the per-file lane map: for every file under a manifest, the lanes that file paints
+ * and whether that set was derived or assigned. It exists because a codemod cannot split a
+ * module-level lane registration into per-component ones without knowing, per file, which lanes that
+ * file paints, and some files call `t()` with an argument
+ * that is not a string literal, so their lane set cannot be read from their source at all.
+ *
+ *   derived   every `t('k')` key the file names resolves to a lane in its manifest, and the file has
+ *             no dynamic call, so the set is exactly what it paints.
+ *   dynamic   the file calls `t(` with a template literal or a variable, so it can paint any key in
+ *             its surface's manifest; it is given every lane the manifest names, the same answer the
+ *             hand-written `Toggle.tsx` exception gives for `t(toggleStateKey(checked))`, derived
+ *             instead of remembered.
+ *
+ * --check-map reads a map back and fails when the tree has drifted from it: a file the map does not
+ * name, a file marked `derived` that has since gained a dynamic call, a file whose lanes no longer
+ * cover a literal key it names, or a lane outside the file's own manifest. That is what makes the map
+ * safe to drive a codemod with: the codemod's input cannot silently rot.
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
@@ -41,10 +59,15 @@ import { LEGACY_EN } from '../packages/core/src/i18n/catalogs/en.ts'
 import { EAGER_LANE_TAGS } from '../packages/core/src/i18n/catalogs/registry.ts'
 import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
 import { execFileSync } from 'node:child_process'
+import ts from 'typescript'
+import { SURFACE_KEY as KEY, calledSurfaceKeys } from './lib/surface-lane-keys.mjs'
 import { EXEMPT_ROOTS } from './surface-lane-exempt.mjs'
 
 const args = process.argv.slice(2)
 const rootArg = args.find((a) => a.startsWith('--root='))
+const wantsMap = args.some(
+  (arg) => arg === '--map' || arg.startsWith('--map=') || arg.startsWith('--check-map='),
+)
 const ROOTS = rootArg ? [rootArg.slice('--root='.length)] : ['apps']
 const SKIP = new Set([
   'node_modules',
@@ -74,8 +97,63 @@ const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/
  */
 const TEST_DIRS = new Set(['tests', '__tests__'])
 const MANIFEST = /-lanes\.ts$/
-const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
-const CALLS = [/\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g, /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g]
+/** Parse translation calls for the map without changing the existing gate's scan. */
+function mapCalls(file, text) {
+  const tree = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
+  const aliases = new Set(['t', 'tr'])
+  const visit = (node, fn) => {
+    fn(node)
+    ts.forEachChild(node, (child) => visit(child, fn))
+  }
+  // Follow simple aliases transitively. Unknown/indirect use of a translator remains dynamic.
+  let changed = true
+  while (changed) {
+    changed = false
+    visit(tree, (node) => {
+      if (
+        ts.isVariableDeclaration(node) &&
+        ts.isIdentifier(node.name) &&
+        node.initializer &&
+        ts.isIdentifier(node.initializer) &&
+        aliases.has(node.initializer.text) &&
+        !aliases.has(node.name.text)
+      ) {
+        aliases.add(node.name.text)
+        changed = true
+      }
+    })
+  }
+  const keys = []
+  let dynamic = false
+  visit(tree, (node) => {
+    if (!ts.isIdentifier(node) || !aliases.has(node.text)) return
+    for (let ancestor = node.parent; ancestor; ancestor = ancestor.parent) {
+      if (ts.isTypeNode(ancestor)) return
+    }
+    const parent = node.parent
+    if (ts.isCallExpression(parent) && parent.expression === node) {
+      const arg = parent.arguments[0]
+      if (arg && ts.isStringLiteral(arg)) keys.push(arg.text)
+      else dynamic = true
+    } else if (ts.isVariableDeclaration(parent) && parent.initializer === node) {
+      // Its alias is scanned above.
+    } else if (
+      (ts.isVariableDeclaration(parent) ||
+        ts.isParameter(parent) ||
+        ts.isFunctionDeclaration(parent) ||
+        ts.isImportSpecifier(parent) ||
+        ts.isBindingElement(parent)) &&
+      parent.name === node
+    ) {
+      // Declaration, not a translation use.
+    } else if (ts.isPropertyAccessExpression(parent) && parent.name === node) {
+      dynamic = true
+    } else {
+      dynamic = true
+    }
+  })
+  return { keys, dynamic }
+}
 
 function* walk(dir) {
   let entries
@@ -129,6 +207,8 @@ const isExempt = (path) =>
   })
 const files = dropIgnored(ROOTS.flatMap((r) => [...walk(r)])).filter((path) => !isExempt(path))
 const problems = []
+/** What `--check-map` finds. Kept apart from `problems`, which this gate has never failed a run on. */
+const mapProblems = []
 
 // Manifests: directory -> { file, lanes }.
 const surfaces = new Map()
@@ -169,6 +249,8 @@ function owner(file) {
 }
 
 let checked = 0
+/** Per file: the lanes its literal keys resolve to, and whether it also calls t() dynamically. */
+const perFile = new Map()
 const HERE = dirname(fileURLToPath(import.meta.url))
 const BASELINE_PATH = resolve(HERE, 'surface-lane-baseline.json')
 
@@ -181,25 +263,32 @@ const add = (kind, file, key, lane) => {
 for (const file of files) {
   const dir = owner(file)
   const text = readFileSync(file, 'utf8')
-  if (!text.includes('t(')) continue
-  for (const re of CALLS) {
-    re.lastIndex = 0
-    let m
-    while ((m = re.exec(text)) !== null) {
-      const key = m[1]
-      if (!KEY.test(key) || !allLaneKeys.has(key)) continue
-      checked++
-      if (!dir) {
-        // A directory that paints a lane key and holds no manifest: nothing loads that lane for it.
-        if (!eager.has(key) && !legacy.has(key)) add('orphan', file, key, keyToLanes(key).join(','))
-        continue
-      }
-      const own = new Set(
-        surfaces.get(dir).lanes.flatMap((l) => Object.keys(LANE_FILES[l]?.en ?? {})),
-      )
-      if (own.has(key) || eager.has(key) || legacy.has(key)) continue
-      add('uncovered', file, key, keyToLanes(key).join(','))
+  // The map covers files under a manifest, and not the manifests themselves.
+  const mapped = wantsMap && dir && !MANIFEST.test(basename(file))
+  const literalLanes = new Set()
+  const calls = mapped ? mapCalls(file, text) : { keys: [], dynamic: false }
+  let keys = 0
+  for (const key of calls.keys) {
+    if (!KEY.test(key) || !allLaneKeys.has(key)) continue
+    keys++
+    for (const lane of keyToLanes(key)) if (!EAGER_LANE_TAGS.includes(lane)) literalLanes.add(lane)
+  }
+  for (const key of calledSurfaceKeys(text)) {
+    if (!KEY.test(key) || !allLaneKeys.has(key)) continue
+    checked++
+    if (!dir) {
+      // A directory that paints a lane key and holds no manifest: nothing loads that lane for it.
+      if (!eager.has(key) && !legacy.has(key)) add('orphan', file, key, keyToLanes(key).join(','))
+      continue
     }
+    const own = new Set(
+      surfaces.get(dir).lanes.flatMap((l) => Object.keys(LANE_FILES[l]?.en ?? {})),
+    )
+    if (own.has(key) || eager.has(key) || legacy.has(key)) continue
+    add('uncovered', file, key, keyToLanes(key).join(','))
+  }
+  if (mapped) {
+    perFile.set(file, { dir, keys, dynamic: calls.dynamic, lanes: [...literalLanes].sort() })
   }
 }
 
@@ -250,6 +339,87 @@ const known = new Set(baseline?.entries ?? [])
 const fresh = sorted.filter((entry) => !known.has(entry))
 const stale = [...known].filter((entry) => !violations.has(entry)).sort()
 
+/**
+ * The map a codemod consumes. A `dynamic` file gets every lane its manifest names, because its keys
+ * cannot be read from its source; a `derived` file gets exactly the lanes its literal keys resolve
+ * to, and a file that names no lane key at all gets none, which is the codemod's signal to drop the
+ * registration from that file rather than shrink it.
+ */
+function buildMap() {
+  const byDir = {}
+  for (const [dir, surface] of surfaces) {
+    byDir[relative('.', dir)] = { manifest: relative('.', surface.file), lanes: [...surface.lanes] }
+  }
+  const out = {}
+  for (const [file, info] of perFile) {
+    const manifestLanes = surfaces.get(info.dir).lanes
+    out[relative('.', file)] = {
+      lanes: info.dynamic ? [...manifestLanes] : info.lanes,
+      dynamic: info.dynamic,
+      source: info.dynamic ? 'dynamic' : 'derived',
+      keys: info.keys,
+      surface: relative('.', info.dir),
+    }
+  }
+  return {
+    generatedBy: 'scripts/check-surface-lanes.mjs --map',
+    note: 'Per-file lane map for splitting module-level lane registrations. dynamic means the lane set was assigned from the manifest, not derived: the file calls t() with a non-literal argument and may paint any key the manifest names.',
+    surfaces: byDir,
+    files: out,
+  }
+}
+
+/** Reads a map back and fails when the tree has drifted from it. */
+function checkMap(mapPath) {
+  const map = JSON.parse(readFileSync(mapPath, 'utf8'))
+  const declared = map.files ?? {}
+  for (const [file, info] of perFile) {
+    const key = relative('.', file)
+    const entry = declared[key]
+    if (!entry) {
+      mapProblems.push(`${key}: not in ${mapPath}; regenerate the map`)
+      continue
+    }
+    if (entry.source === 'derived' && info.dynamic) {
+      mapProblems.push(
+        `${key}: the map says derived, but the file now calls t() with a non-literal argument; regenerate the map so it gets its manifest's lanes`,
+      )
+      continue
+    }
+    const declaredLanes = new Set(entry.lanes ?? [])
+    for (const lane of info.dynamic ? surfaces.get(info.dir).lanes : info.lanes) {
+      if (!declaredLanes.has(lane))
+        mapProblems.push(`${key}: paints lane ${lane}, the map does not name it`)
+    }
+    const manifestLanes = new Set(surfaces.get(info.dir).lanes)
+    for (const lane of declaredLanes) {
+      if (!manifestLanes.has(lane))
+        mapProblems.push(`${key}: the map names lane ${lane}, outside its surface's manifest`)
+    }
+  }
+  for (const key of Object.keys(declared)) {
+    if (![...perFile.keys()].some((file) => relative('.', file) === key))
+      mapProblems.push(`${key}: in ${mapPath} but not in the tree; regenerate the map`)
+  }
+}
+
+const mapArg = args.find((a) => a === '--map' || a.startsWith('--map='))
+const checkMapArg = args.find((a) => a.startsWith('--check-map='))
+if (mapArg) {
+  const target = mapArg.startsWith('--map=') ? mapArg.slice('--map='.length) : ''
+  const json = `${JSON.stringify(buildMap(), null, 2)}\n`
+  if (target) writeFileSync(target, json)
+  else process.stdout.write(json)
+  const files = [...perFile.values()]
+  const dynamic = files.filter((f) => f.dynamic).length
+  process.stderr.write(
+    `surface lane map: ${perFile.size} file(s), ${dynamic} dynamic, ${perFile.size - dynamic} derived\n`,
+  )
+  for (const problem of problems) process.stderr.write(`  PROBLEM ${problem}\n`)
+  process.exit(problems.length === 0 && fresh.length === 0 ? 0 : 1)
+}
+if (checkMapArg) checkMap(checkMapArg.slice('--check-map='.length))
+
 console.log(
   `surface lanes: ${surfaces.size} manifest(s), ${checked} lane key use(s) checked, ${sorted.length} violation(s) (${known.size} baselined, ${fresh.length} new)`,
 )
@@ -269,4 +439,5 @@ if (stale.length > 0) {
 // Manifest problems are not ratcheted: a manifest that names a lane with no catalog file, or an
 // eager lane, is wrong whatever the baseline says. They were collected above and never read.
 for (const problem of problems) console.log(`  PROBLEM ${problem}`)
-process.exit(fresh.length === 0 && problems.length === 0 ? 0 : 1)
+for (const p of mapProblems) console.log(`  ${p}`)
+process.exit(fresh.length === 0 && problems.length === 0 && mapProblems.length === 0 ? 0 : 1)

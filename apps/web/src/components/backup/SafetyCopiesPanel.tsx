@@ -6,6 +6,7 @@
  */
 import React, { useState } from 'react'
 import {
+  SAFETY_KEEP,
   ageLabelParts,
   undoConfirmed,
   type SafetySnapshot,
@@ -124,7 +125,7 @@ export function SafetyCopiesPanel(props: SafetyCopiesPanelProps) {
           })}
         </ul>
       )}
-      <p className="text-xs text-secondary">{s.keep}</p>
+      <p className="text-xs text-secondary">{fill(s.keep, SAFETY_KEEP, number)}</p>
     </section>
   )
 }

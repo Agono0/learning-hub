@@ -105,6 +105,9 @@ export function CardReportSheet({
       {message === 'rateLimited' && (
         <p className="text-sm text-status-warning-text">{t('l11b.report.rateLimited')}</p>
       )}
+      {message === 'failed' && (
+        <p className="text-sm text-danger-text">{t('l11b.report.failed')}</p>
+      )}
 
       <div className="flex justify-end gap-2">
         <Button variant="ghost" onClick={onClose} disabled={busy}>

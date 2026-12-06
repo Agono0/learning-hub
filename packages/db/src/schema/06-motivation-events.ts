@@ -1,6 +1,7 @@
 /** Split from schema.ts — // ─── Motivation events ────────────────────────────────────────────────────── */
 
 import { sqliteTable as table, index, integer, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import { sql } from 'drizzle-orm'
 import type { QuestItem, XPSource } from '@learning-hub/core/types'
 
 // ─── Motivation events ──────────────────────────────────────────────────────
@@ -12,11 +13,23 @@ export const xpEvents = table(
     source: text('source').$type<XPSource>().notNull(),
     amount: integer('amount').notNull(),
     meta: text('meta', { mode: 'json' }).$type<Record<string, unknown>>(),
+    /**
+     * The producer's own identity for this award, when the award must happen once and no more
+     * (a lesson completion, for instance). NULL on every award that may legitimately repeat.
+     */
+    dedupeKey: text('dedupe_key'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [index('xp_created_idx').on(t.createdAt)],
+  (t) => [
+    index('xp_created_idx').on(t.createdAt),
+    // Partial on purpose: only awards that carry a key are deduplicated, so the dynamic sources
+    // (boss bounties, per-row quest rewards, review composites) keep appending exactly as before.
+    uniqueIndex('xp_events_dedupe_idx')
+      .on(t.source, t.dedupeKey)
+      .where(sql`${t.dedupeKey} is not null`),
+  ],
 )
 
 /** Daily gamified quest list (one row per day, XP reward on completion). */

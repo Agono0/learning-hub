@@ -114,7 +114,7 @@ describe('BoardsPage (SSR-safe)', () => {
     // copy cannot pass silently). The apostrophe renders as &#x27;, so the
     // assertion stops before it.
     expect(html).toContain('Drag a card into a column')
-    expect(html).toContain('rule chip is applied to the task')
+    expect(html).toContain('rule is applied to the task')
   })
 
   it('renders no data-only regions while queries are pending', () => {

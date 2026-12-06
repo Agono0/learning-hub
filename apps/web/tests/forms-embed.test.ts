@@ -233,6 +233,76 @@ describe('the framed post (EMB-003)', () => {
     expect(res.status).toBe(200)
     expect(res.headers.get('content-security-policy')).toContain("frame-ancestors 'none'")
   })
+
+  it('reads the frame policy after the body, so an origin revoked mid-post cannot frame the result', async () => {
+    await h.embed.PATCH(
+      patch(`/api/forms/${formId}/embed`, {
+        mode: 'restricted',
+        origins: ['https://a.example'],
+      }),
+    )
+    const answers = new URLSearchParams({
+      [`q_${nameField}`]: 'Amal',
+      idempotencyKey: 'embed-key-0004',
+    }).toString()
+    const encoded = new TextEncoder().encode(answers)
+    // The owner revoking an origin is a write that can land between this route's
+    // form read and its decision. The body stream stands in for that write: it
+    // revokes on the first read, which is the moment the handler starts taking the
+    // post, so a route that decided the frame policy from the pre-body copy answers
+    // with the list the owner had just emptied.
+    let revoked = false
+    const body = new ReadableStream<Uint8Array>(
+      {
+        pull(controller) {
+          if (!revoked) {
+            revoked = true
+            store.upsertFormEmbed(formId, { mode: 'restricted', allowedOrigins: [] })
+          }
+          controller.enqueue(encoded)
+          controller.close()
+        },
+      },
+      // A stream with room pulls itself before anyone reads it, which would revoke
+      // the origin before the handler starts. At zero the only thing that pulls is
+      // a reader, so the write lands where the route reads its body and nowhere else.
+      { highWaterMark: 0 },
+    )
+    const real = new Request(url(`/api/f/${publicId}/submit-plain?embed=1`), {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded',
+        'content-length': String(encoded.byteLength),
+      },
+    })
+    // Served from `body` rather than handed to the Request, so the stream is read
+    // exactly when the route reads the post and nowhere earlier.
+    const req = new Proxy(real, {
+      get(target, prop) {
+        if (prop === 'body') return body
+        const value = Reflect.get(target, prop, target)
+        return typeof value === 'function' ? value.bind(target) : value
+      },
+    })
+    try {
+      const res = await h.submitPlain.POST(req)
+      // The post itself is still answered: the revocation narrows the frame, it
+      // does not refuse the submission.
+      expect(res.status).toBe(200)
+      const csp = res.headers.get('content-security-policy') ?? ''
+      expect(csp).toContain("frame-ancestors 'none'")
+      expect(csp).not.toContain('https://a.example')
+      const html = await res.text()
+      expect(html).not.toContain('lh-embed-config')
+    } finally {
+      await h.embed.PATCH(
+        patch(`/api/forms/${formId}/embed`, {
+          mode: 'restricted',
+          origins: ['https://a.example'],
+        }),
+      )
+    }
+  })
 })
 
 describe('a form that collects files', () => {

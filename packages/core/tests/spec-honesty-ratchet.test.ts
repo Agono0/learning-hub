@@ -67,8 +67,8 @@ describe('the spec tree against the honesty checks', () => {
   it('does not let a count grow past the baseline it records', () => {
     const analysis = analyseSpec(readTree())
     expect(growthSinceCounts(analysis, SPEC_HONESTY_BASELINE.counts)).toEqual([])
-    expect(analysis.counts.dangling).toBeLessThanOrEqual(SPEC_HONESTY_BASELINE.counts.dangling)
-    expect(analysis.counts.duplicates).toBeLessThanOrEqual(SPEC_HONESTY_BASELINE.counts.duplicates)
+    expect(analysis.counts.dangling).toBe(SPEC_HONESTY_BASELINE.counts.dangling)
+    expect(analysis.counts.duplicates).toBe(SPEC_HONESTY_BASELINE.counts.duplicates)
   })
 
   it('writes the per-file lists for the panel when asked, and only when asked', () => {

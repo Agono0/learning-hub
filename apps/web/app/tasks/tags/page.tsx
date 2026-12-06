@@ -14,19 +14,18 @@ import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Tags as TagsIcon, Trash2 } from 'lucide-react'
-import {
-  filterTasksByTags,
-  workContextTotals,
-  type TagFilterMode,
-  dayKeyInZone,
-} from '@learning-hub/core'
+import { dayKeyInZone } from '@learning-hub/core'
+import { filterTasksByTags, workContextTotals, type TagFilterMode } from '@learning-hub/core/tasks'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cachedPlaceholder } from '@/lib/query-cache-persist'
 import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { writeFailureText } from '@/lib/write-failure'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { PALETTE, colorDot, type PaletteKey } from '@/lib/palette'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 
@@ -96,6 +95,22 @@ export default function TagsPage() {
     onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
 
+  // One click used to delete the tag and every link from a task to it. The question comes first,
+  // the same gate the tag detail page uses, so the two surfaces read the same.
+  const { ask, confirmDialog } = useConfirm()
+
+  async function confirmDelete(tag: TagRow) {
+    const ok = await ask({
+      title: `Delete the tag "${tag.name}"?`,
+      description:
+        'Tasks keep their work; the tag and the links from tasks to it are removed, and this cannot be undone.',
+      confirmLabel: 'Delete tag',
+      cancelLabel: 'Keep it',
+      destructive: true,
+    })
+    if (ok) deleteM.mutate(tag.id)
+  }
+
   const tags = tagsQ.data?.tags ?? []
   const tasks = tasksQ.data?.tasks ?? []
   const totals = useMemo(() => workContextTotals(tasks, today), [tasks, today])
@@ -109,6 +124,7 @@ export default function TagsPage() {
     [tasks, selectedTagIds, mode],
   )
 
+  const { t } = useAppTranslator()
   const loading = tagsQ.isLoading || tasksQ.isLoading
   // The tag list can paint from the last answer on this device; say so rather than let an
   // old list look current.
@@ -149,6 +165,16 @@ export default function TagsPage() {
           <Button variant="secondary" onClick={() => void tagsQ.refetch()}>
             Try again
           </Button>
+        </div>
+      )}
+
+      {tasksQ.error !== null && (
+        <div className="mb-4">
+          <LocalizedLoadFailure
+            error={tasksQ.error}
+            what={t('s4.failure.what.tasks')}
+            onRetry={() => void tasksQ.refetch()}
+          />
         </div>
       )}
 
@@ -228,7 +254,9 @@ export default function TagsPage() {
                 >
                   {tag.name}
                 </Link>
-                {ms > 0 && <Badge tone="neutral">{Math.round(ms / 60_000)}m today</Badge>}
+                {tasksQ.error === null && ms > 0 && (
+                  <Badge tone="neutral">{Math.round(ms / 60_000)}m today</Badge>
+                )}
                 <Button
                   variant={selectedTagIds.has(tag.id) ? 'secondary' : 'ghost'}
                   onClick={() => toggleTag(tag.id)}
@@ -240,7 +268,7 @@ export default function TagsPage() {
                 <Button
                   variant="ghost"
                   className="min-h-[44px] px-2 py-1 text-xs text-danger-text"
-                  onClick={() => deleteM.mutate(tag.id)}
+                  onClick={() => void confirmDelete(tag)}
                   aria-label={`Delete tag ${tag.name}`}
                 >
                   <Trash2 className="size-3.5" aria-hidden />
@@ -273,7 +301,7 @@ export default function TagsPage() {
               Press “Filter” on one or more tags above — OR shows tasks with any of them, AND only
               tasks carrying every selected tag.
             </p>
-          ) : filtered.length === 0 ? (
+          ) : tasksQ.error !== null ? null : filtered.length === 0 ? (
             <p className="mt-2 text-sm text-tertiary">
               No open tasks match this {mode === 'or' ? 'any-tag' : 'every-tag'} filter.
             </p>
@@ -306,6 +334,8 @@ export default function TagsPage() {
           </p>
         </div>
       )}
+
+      {confirmDialog}
     </div>
   )
 }

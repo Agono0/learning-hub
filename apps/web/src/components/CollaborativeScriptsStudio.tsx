@@ -233,6 +233,14 @@ export function CollaborativeScriptsStudio() {
           const isSelected = scenario.id === activeScenario.id
           return (
             <div
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  e.currentTarget.click()
+                }
+              }}
               key={scenario.id}
               onClick={() => handleSelectScenario(scenario)}
               className={`cursor-pointer rounded-lg border p-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${

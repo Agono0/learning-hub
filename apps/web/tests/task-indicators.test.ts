@@ -4,6 +4,7 @@
  * every task surface.
  */
 import { describe, expect, it } from 'vitest'
+import { en as boardCopy } from '../../../packages/core/src/i18n/catalogs/lanes/l3-designer-settings'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import {
@@ -78,10 +79,10 @@ describe('badge rendering', () => {
     )
   })
 
-  it('priority badge: p1/p2/p3 chips, none renders nothing', () => {
-    expect(render(React.createElement(PriorityBadge, { priority: 'high' }))).toContain('p1')
-    expect(render(React.createElement(PriorityBadge, { priority: 'medium' }))).toContain('p2')
-    expect(render(React.createElement(PriorityBadge, { priority: 'low' }))).toContain('p3')
+  it('priority badge uses words, none renders nothing', () => {
+    expect(render(React.createElement(PriorityBadge, { priority: 'high' }))).toContain(boardCopy['boards.preset.high'])
+    expect(render(React.createElement(PriorityBadge, { priority: 'medium' }))).toContain(boardCopy['boards.preset.medium'])
+    expect(render(React.createElement(PriorityBadge, { priority: 'low' }))).toContain(boardCopy['boards.preset.low'])
     expect(render(React.createElement(PriorityBadge, { priority: 'none' }))).toBe('')
   })
 

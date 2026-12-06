@@ -29,7 +29,8 @@ import {
   type FeedbackClassification,
   type FLMetrics,
 } from '@learning-hub/core/feedback-studio'
-import { Badge, Button, Callout, FeedbackStudioHUD, Panel, StatCard, Tabs, TextArea } from '@/ui'
+import { FeedbackStudioHUD } from '@/ui/FeedbackStudioHUD'
+import { Badge, Button, Callout, Panel, StatCard, Tabs, TextArea } from '@/ui'
 import {
   AlertTriangle,
   BookOpen,
@@ -42,14 +43,27 @@ import {
   XCircle,
 } from 'lucide-react'
 import { MathText } from '@/ui/MathText'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 type StudioTab = 'practice' | 'analyzer' | 'deck'
 
-const LEVEL_LABEL: Record<string, string> = {
-  task: 'Task',
-  process: 'Process',
-  self_regulation: 'Self-regulation',
-  self: 'Self',
+const LEVEL_LABEL_KEY: Record<string, string> = {
+  task: 'fbStudio.level.task',
+  process: 'fbStudio.level.process',
+  self_regulation: 'fbStudio.level.selfRegulation',
+  self: 'fbStudio.level.self',
+}
+
+/** The shute guideline ids the audit returns, and the lane key that names each one. */
+const GUIDELINE_LABEL_KEY: Record<string, string> = {
+  'shute-task-focus': 'fbStudio.guideline.taskFocus',
+  'shute-specific': 'fbStudio.guideline.specific',
+  'shute-nonevaluative': 'fbStudio.guideline.nonevaluative',
+  'shute-manageable': 'fbStudio.guideline.manageable',
+  'shute-scaffold': 'fbStudio.guideline.scaffold',
+  'shute-process-level': 'fbStudio.guideline.processLevel',
+  'shute-self-regulation': 'fbStudio.guideline.selfRegulation',
 }
 
 const LEVEL_BADGE_TONE: Record<string, string> = {
@@ -59,15 +73,16 @@ const LEVEL_BADGE_TONE: Record<string, string> = {
   self: 'bg-rose-500/10 text-rose-700 dark:text-rose-300',
 }
 
-const RISK_LABEL: Record<string, string> = {
-  trait_praise: 'Trait praise',
-  normative_comparison: 'Normative comparison',
-  content_free_praise: 'Content-free praise',
-  ego_threat: 'Ego threat',
+const RISK_LABEL_KEY: Record<string, string> = {
+  trait_praise: 'fbStudio.risk.traitPraise',
+  normative_comparison: 'fbStudio.risk.normativeComparison',
+  content_free_praise: 'fbStudio.risk.contentFreePraise',
+  ego_threat: 'fbStudio.risk.egoThreat',
 }
 
 /** Practice tab: answer a misconception-tagged scenario, get 3-level feedback. */
 function PracticePanel() {
+  const { t } = useAppTranslator()
   const scenarios = useMemo(() => getCanonicalFeedbackScenarios(), [])
   const [scenarioId, setScenarioId] = useState(scenarios[0].id)
   const scenario = scenarios.find((s) => s.id === scenarioId) ?? scenarios[0]
@@ -84,7 +99,7 @@ function PracticePanel() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor="fb-scenario" className="text-sm text-neutral-600 dark:text-neutral-300">
-          Scenario
+          {t('fbStudio.practice.scenario')}
         </label>
         <select
           id="fb-scenario"
@@ -103,12 +118,14 @@ function PracticePanel() {
           ))}
         </select>
         <Badge className="bg-neutral-500/10 text-neutral-600 dark:text-neutral-300">
-          Difficulty {scenario.difficulty}/5
+          {t('fbStudio.practice.difficulty', { level: scenario.difficulty })}
         </Badge>
       </div>
 
       <Panel>
-        <p className="whitespace-pre-line text-sm font-medium">{scenario.stem}</p>
+        <p dir="auto" className="whitespace-pre-line text-sm font-medium">
+          {scenario.stem}
+        </p>
         <div className="mt-3 space-y-2">
           {scenario.options.map((o) => {
             const selected = chosen === o.id
@@ -140,7 +157,9 @@ function PracticePanel() {
                     <span className="inline-block h-4 w-4 rounded-full border border-neutral-400" />
                   )}
                 </span>
-                <span>{o.text}</span>
+                <span>
+                  <bdi dir="auto">{o.text}</bdi>
+                </span>
               </button>
             )
           })}
@@ -148,7 +167,8 @@ function PracticePanel() {
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <label htmlFor="fb-confidence" className="text-sm text-neutral-600 dark:text-neutral-300">
-            Confidence: <strong>{confidence}</strong>/5
+            {t('fbStudio.practice.confidence')} <strong>{confidence}</strong>
+            {t('fbStudio.practice.confidenceOutOf')}
           </label>
           <input
             id="fb-confidence"
@@ -165,7 +185,7 @@ function PracticePanel() {
             onClick={() => setSubmitted(true)}
             className="min-h-11"
           >
-            Commit answer
+            {t('fbStudio.practice.commit')}
           </Button>
           {submitted && (
             <Button
@@ -176,7 +196,7 @@ function PracticePanel() {
               }}
               className="min-h-11"
             >
-              Try again
+              {t('fbStudio.practice.tryAgain')}
             </Button>
           )}
         </div>
@@ -187,35 +207,42 @@ function PracticePanel() {
           <div className="mb-2 flex flex-wrap items-center gap-2">
             {result.isCorrect ? (
               <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
-                Correct
+                {t('fbStudio.practice.correct')}
               </Badge>
             ) : (
               <Badge className="bg-rose-500/10 text-rose-700 dark:text-rose-300">
-                Misconception: {result.misconceptionTag}
+                {t('fbStudio.practice.misconception', { tag: result.misconceptionTag ?? '' })}
               </Badge>
             )}
             {result.hypercorrectionFlag && (
               <Badge className="bg-amber-500/10 text-status-warning-text dark:text-amber-300">
-                High-confidence error — prioritized for review
+                {t('fbStudio.practice.hypercorrection')}
               </Badge>
             )}
           </div>
           <div className="space-y-3 text-sm">
             <div>
-              <p className="font-semibold text-sky-700 dark:text-sky-300">Task level</p>
-              <p>{result.feedback.task}</p>
+              <p className="font-semibold text-sky-700 dark:text-sky-300">
+                {t('fbStudio.practice.taskLevel')}
+              </p>
+              <p dir="auto">{result.feedback.task}</p>
             </div>
             <div>
-              <p className="font-semibold text-violet-700 dark:text-violet-300">Process level</p>
-              <p>{result.feedback.process}</p>
+              <p className="font-semibold text-violet-700 dark:text-violet-300">
+                {t('fbStudio.practice.processLevel')}
+              </p>
+              <p dir="auto">{result.feedback.process}</p>
             </div>
             <div>
               <p className="font-semibold text-emerald-700 dark:text-emerald-300">
-                Self-regulation level
+                {t('fbStudio.practice.selfRegulationLevel')}
               </p>
-              <p>{result.feedback.selfRegulation}</p>
+              <p dir="auto">{result.feedback.selfRegulation}</p>
             </div>
-            <p className="border-t border-neutral-200 pt-2 text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">
+            <p
+              dir="auto"
+              className="border-t border-neutral-200 pt-2 text-neutral-600 dark:border-neutral-700 dark:text-neutral-400"
+            >
               {result.scenario.explanation}
             </p>
           </div>
@@ -227,6 +254,7 @@ function PracticePanel() {
 
 /** Analyzer tab: classify pasted feedback statements and audit them. */
 function AnalyzerPanel() {
+  const { t } = useAppTranslator()
   const [raw, setRaw] = useState('')
   const [classifications, setClassifications] = useState<FeedbackClassification[]>([])
   const [metrics, setMetrics] = useState<FLMetrics | null>(null)
@@ -251,20 +279,18 @@ function AnalyzerPanel() {
     <div className="space-y-4">
       <Panel>
         <p className="mb-2 text-sm text-neutral-600 dark:text-neutral-300">
-          Paste feedback statements (one per line). The transparent cue classifier assigns a Hattie
-          &amp; Timperley level, flags FIT self-focus risks, and audits the set against Shute&apos;s
-          formative guidelines.
+          {t('fbStudio.analyzer.intro')}
         </p>
         <TextArea
-          label="Feedback statements"
+          label={t('fbStudio.analyzer.statements')}
           value={raw}
           onChange={(e) => setRaw(e.target.value)}
           rows={5}
-          placeholder={'e.g. You are so smart, well done!\nCheck your units in step 2.'}
+          placeholder={t('fbStudio.analyzer.placeholder')}
         />
         <div className="mt-3">
           <Button onClick={analyze} disabled={raw.trim().length === 0} className="min-h-11">
-            <Sparkles className="me-1 h-4 w-4" /> Analyze feedback
+            <Sparkles className="me-1 h-4 w-4" /> {t('fbStudio.analyzer.analyze')}
           </Button>
         </div>
       </Panel>
@@ -279,7 +305,7 @@ function AnalyzerPanel() {
             statementCount={metrics.statementCount}
           />
           <Panel>
-            <h3 className="mb-2 text-sm font-semibold">Per-statement classification</h3>
+            <h3 className="mb-2 text-sm font-semibold">{t('fbStudio.analyzer.perStatement')}</h3>
             <ul className="space-y-2 text-sm">
               {classifications.map((c) => (
                 <li
@@ -287,14 +313,18 @@ function AnalyzerPanel() {
                   className="rounded-lg border border-neutral-200 p-2 dark:border-neutral-700"
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge className={LEVEL_BADGE_TONE[c.level]}>{LEVEL_LABEL[c.level]}</Badge>
+                    <Badge className={LEVEL_BADGE_TONE[c.level]}>
+                      {t(LEVEL_LABEL_KEY[c.level] ?? 'fbStudio.level.task')}
+                    </Badge>
                     <span className="text-xs text-neutral-500">
-                      confidence {(c.confidence * 100).toFixed(0)}%
+                      {t('fbStudio.analyzer.confidence', {
+                        percent: (c.confidence * 100).toFixed(0),
+                      })}
                     </span>
                     {c.fitRisks.map((r) => (
                       <Badge key={r} className="bg-rose-500/10 text-rose-700 dark:text-rose-300">
                         <AlertTriangle className="me-1 h-3 w-3" />
-                        {RISK_LABEL[r]}
+                        {t(RISK_LABEL_KEY[r] ?? 'fbStudio.risk.egoThreat')}
                       </Badge>
                     ))}
                   </div>
@@ -303,7 +333,7 @@ function AnalyzerPanel() {
             </ul>
           </Panel>
           <Panel>
-            <h3 className="mb-2 text-sm font-semibold">Shute (2008) guideline audit</h3>
+            <h3 className="mb-2 text-sm font-semibold">{t('fbStudio.analyzer.audit')}</h3>
             <ul className="space-y-1 text-sm">
               {audits.map((a) => (
                 <li key={a.guidelineId} className="flex items-start gap-2">
@@ -317,8 +347,12 @@ function AnalyzerPanel() {
                     )}
                   </span>
                   <span>
-                    <strong>{a.guidelineId.replace('shute-', '').replace(/-/g, ' ')}</strong> —{' '}
-                    {a.rationale}
+                    <strong>
+                      {GUIDELINE_LABEL_KEY[a.guidelineId]
+                        ? t(GUIDELINE_LABEL_KEY[a.guidelineId])
+                        : a.guidelineId.replace('shute-', '').replace(/-/g, ' ')}
+                    </strong>{' '}
+                    — {a.rationale}
                   </span>
                 </li>
               ))}
@@ -327,11 +361,7 @@ function AnalyzerPanel() {
         </>
       )}
       {metrics && metrics.statementCount > 0 && metrics.levelCounts.self > 0 && (
-        <Callout tone="warning">
-          Self-level feedback detected. Hattie &amp; Timperley (2007) and Kluger &amp; DeNisi (1996)
-          both show person-directed evaluation is the least effective — and often harmful — form of
-          feedback. Convert it to process or self-regulation feedback.
-        </Callout>
+        <Callout tone="warning">{t('fbStudio.analyzer.selfWarning')}</Callout>
       )}
     </div>
   )
@@ -339,6 +369,7 @@ function AnalyzerPanel() {
 
 /** Deck tab: preview and export the FSRS-6 bridge cards. */
 function DeckPanel() {
+  const { t } = useAppTranslator()
   const cards = useMemo(() => generateFeedbackFSRSCards(), [])
   const download = () => {
     const payload = cards
@@ -357,19 +388,19 @@ function DeckPanel() {
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-3">
         <StatCard
-          label="Total cards"
+          label={t('fbStudio.deck.total')}
           value={cards.length}
           icon={<Layers className="h-4 w-4" />}
           accent="indigo"
         />
         <StatCard
-          label="Concept cards"
+          label={t('fbStudio.deck.concept')}
           value={cards.filter((c) => c.tags.includes('concept')).length}
           icon={<BookOpen className="h-4 w-4" />}
           accent="emerald"
         />
         <StatCard
-          label="Misconception cards"
+          label={t('fbStudio.deck.misconception')}
           value={cards.filter((c) => c.tags.includes('misconception')).length}
           icon={<MessageSquareText className="h-4 w-4" />}
           accent="amber"
@@ -377,9 +408,9 @@ function DeckPanel() {
       </div>
       <Panel>
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-sm font-semibold">FSRS-6 bridge deck</h3>
+          <h3 className="text-sm font-semibold">{t('fbStudio.deck.title')}</h3>
           <Button variant="secondary" onClick={download} className="min-h-11">
-            <Download className="me-1 h-4 w-4" /> Export
+            <Download className="me-1 h-4 w-4" /> {t('fbStudio.deck.export')}
           </Button>
         </div>
         <ul className="max-h-96 space-y-2 overflow-y-auto text-sm">
@@ -404,17 +435,26 @@ function DeckPanel() {
 
 /** Root studio component: practice, analyzer, and FSRS deck tabs. */
 export function FeedbackStudio() {
+  const { t } = useAppTranslator()
   const [tab, setTab] = useState<StudioTab>('practice')
   return (
     <div className="space-y-4">
       <Tabs<StudioTab>
-        label="Feedback studio sections"
+        label={t('fbStudio.tabs.label')}
         value={tab}
         onChange={setTab}
         items={[
-          { key: 'practice', label: 'Practice', icon: <ListChecks className="h-4 w-4" /> },
-          { key: 'analyzer', label: 'Analyzer', icon: <Sparkles className="h-4 w-4" /> },
-          { key: 'deck', label: 'Deck', icon: <Layers className="h-4 w-4" /> },
+          {
+            key: 'practice',
+            label: t('fbStudio.tabs.practice'),
+            icon: <ListChecks className="h-4 w-4" />,
+          },
+          {
+            key: 'analyzer',
+            label: t('fbStudio.tabs.analyzer'),
+            icon: <Sparkles className="h-4 w-4" />,
+          },
+          { key: 'deck', label: t('fbStudio.tabs.deck'), icon: <Layers className="h-4 w-4" /> },
         ]}
       />
       {tab === 'practice' && <PracticePanel />}

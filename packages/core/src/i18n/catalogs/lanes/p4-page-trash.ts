@@ -1,7 +1,7 @@
 /** Spec 04 PGS-004: the page Trash view. Keys are unique across the catalog. */
 export const en: Record<string, string> = {
   'ptrash.title': 'Trash',
-  'ptrash.subtitle': 'Deleted pages stay here for 30 days, then they are removed for good.',
+  'ptrash.subtitle': 'Deleted pages stay here for {days} days, then they are removed for good.',
   'ptrash.search.label': 'Search the trash',
   'ptrash.search.placeholder': 'Page title',
   'ptrash.empty.title': 'The trash is empty',

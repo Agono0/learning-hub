@@ -15,6 +15,8 @@ import {
   type FormulaDate,
   type FormulaList,
   type FormulaValue,
+  type FormulaRelationResolver,
+  type FormulaRelatedRow,
 } from './types'
 
 export interface RuntimeOptions {
@@ -29,6 +31,7 @@ export interface RuntimeOptions {
    * row to name: a caller with none passes the id it is evaluating for, rather than a default that
    * would make `id()` answer with a row nobody asked about.
    */
+  relations?: FormulaRelationResolver
   rowId: string
 }
 
@@ -361,7 +364,35 @@ const MAX_PATTERN_LENGTH = 500
 const MAX_REPEAT_CHARS = 100_000
 const MAX_REPEAT_TIMES = 1000
 
+export function assertSafePattern(pattern: string): void {
+  if (pattern.length > MAX_PATTERN_LENGTH) {
+    throw new FormulaRuntimeError(
+      'value_error',
+      `A pattern may be at most ${MAX_PATTERN_LENGTH} characters`,
+    )
+  }
+  if (/\\[1-9]/.test(pattern)) {
+    throw new FormulaRuntimeError(
+      'value_error',
+      'regexReplace does not allow backreferences: they need backtracking',
+    )
+  }
+  if (/\(\?<[=!]/.test(pattern)) {
+    throw new FormulaRuntimeError(
+      'value_error',
+      'regexReplace does not allow lookbehind: it needs backtracking',
+    )
+  }
+  if (/\([^()]*[*+][^()]*\)\s*[*+{]/.test(pattern)) {
+    throw new FormulaRuntimeError(
+      'value_error',
+      'regexReplace does not allow a repeated group that already repeats: it needs backtracking',
+    )
+  }
+}
+
 function regexReplace(text: string, pattern: string, replacement: string): string {
+  assertSafePattern(pattern)
   if (pattern.length > MAX_PATTERN_LENGTH) {
     throw new FormulaRuntimeError(
       'value_error',
@@ -421,7 +452,253 @@ function textFn(name: string, run: (text: string) => string): FunctionImpl {
   }
 }
 
+const HIJRI_MIN_YEAR = 1300
+const HIJRI_MAX_YEAR = 1600
+
+/**
+ * Umm al-Qura parts for a date (FN-058), from the ICU calendar table. The spec
+ * pins the table to 1300-1600 AH; outside it the answer would be a different
+ * calendar, so it is an error instead.
+ */
+function hijriOf(value: FormulaValue): FormulaValue {
+  const stamp = Date.parse(toDate(value).start)
+  if (!Number.isFinite(stamp)) {
+    throw new FormulaRuntimeError('value_error', 'hijri needs a date')
+  }
+  const date = new Date(stamp)
+  const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+    timeZone: 'UTC',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(date)
+  const read = (type: string) =>
+    Number.parseInt(parts.find((part) => part.type === type)?.value ?? '', 10)
+  const year = read('year')
+  const month = read('month')
+  const day = read('day')
+  if (![year, month, day].every((part) => Number.isFinite(part))) {
+    throw new FormulaRuntimeError('value_error', 'hijri could not read a Hijri date')
+  }
+  if (year < HIJRI_MIN_YEAR || year > HIJRI_MAX_YEAR) {
+    throw new FormulaRuntimeError(
+      'value_error',
+      `hijri covers ${HIJRI_MIN_YEAR} to ${HIJRI_MAX_YEAR} AH; ${year} is outside the Umm al-Qura table`,
+    )
+  }
+  const monthName = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+    timeZone: 'UTC',
+    month: 'long',
+  }).format(date)
+  // The value model has no record type, so the four fields come back as a list
+  // in the order the entry names them: year, month, day, monthName.
+  return { kind: 'list', items: [year, month, day, monthName] }
+}
+
+function relatedOf(options: RuntimeOptions, relation: FormulaValue): FormulaRelatedRow[] {
+  const name = toText(relation, options).trim()
+  if (!name) throw new FormulaRuntimeError('value_error', 'A relation needs a property name')
+  if (!options.relations) return []
+  return options.relations(name)
+}
+
+function aggregateRelated(
+  aggregation: string,
+  items: FormulaValue[],
+  options: RuntimeOptions,
+): FormulaValue {
+  const numbers = items.filter(
+    (item): item is number => typeof item === 'number' && Number.isFinite(item),
+  )
+  const present = items.filter((item) => item !== null)
+  switch (aggregation) {
+    case 'sum':
+      return numbers.reduce((total, item) => total + item, 0)
+    case 'mean':
+      return numbers.length ? numbers.reduce((total, item) => total + item, 0) / numbers.length : 0
+    case 'count':
+      return present.length
+    case 'min':
+    case 'max': {
+      if (!present.length) return null
+      const [first, ...rest] = present
+      return rest.reduce((best, item) => {
+        const delta = compareValues(item, best as FormulaValue, options)
+        return (aggregation === 'min' ? delta < 0 : delta > 0) ? item : best
+      }, first as FormulaValue)
+    }
+    case 'earliest':
+    case 'latest': {
+      const dates = present.filter(isFormulaDate)
+      if (!dates.length) return null
+      const [first, ...rest] = dates
+      return rest.reduce((best, item) => {
+        const delta = Date.parse(item.start) - Date.parse((best as FormulaDate).start)
+        return (aggregation === 'earliest' ? delta < 0 : delta > 0) ? item : best
+      }, first as FormulaValue)
+    }
+    case 'unique':
+      return new Set(present.map((item) => canonicalKey(item, options))).size
+    case 'percentchecked':
+      return present.length
+        ? (present.filter((item) => item === true).length / present.length) * 100
+        : 0
+    default:
+      throw new FormulaRuntimeError(
+        'value_error',
+        `rollup does not know the aggregation ${aggregation}`,
+      )
+  }
+}
+
+const THEME_COLORS = new Set([
+  'default',
+  'gray',
+  'brown',
+  'orange',
+  'yellow',
+  'green',
+  'blue',
+  'purple',
+  'pink',
+  'red',
+])
+const THEME_WEIGHTS = new Set(['normal', 'medium', 'semibold', 'bold'])
+const BAR_CELLS = 10
+
+/** Registry stub for a function the evaluator runs itself because it takes a lambda. */
+function lambdaOnly(name: string): FunctionImpl {
+  return () => {
+    throw new FormulaRuntimeError('type_error', `${name} needs a lambda such as x => x + 1`)
+  }
+}
+
 const REGISTRY: Record<string, { min: number; max: number; call: FunctionImpl }> = {
+  every: { min: 2, max: 2, call: lambdaOnly('every') },
+
+  some: { min: 2, max: 2, call: lambdaOnly('some') },
+
+  find: { min: 2, max: 2, call: lambdaOnly('find') },
+
+  filter: { min: 2, max: 2, call: lambdaOnly('filter') },
+
+  map: { min: 2, max: 2, call: lambdaOnly('map') },
+
+  bar: {
+    min: 2,
+    max: 2,
+    call: (args) => {
+      const value = toNumber(args[0] ?? null)
+      const max = toNumber(args[1] ?? null)
+      if (!Number.isFinite(value) || !Number.isFinite(max)) {
+        throw new FormulaRuntimeError('value_error', 'bar needs two numbers')
+      }
+      if (max <= 0) return ''
+      const ratio = Math.min(1, Math.max(0, value / max))
+      const filled = Math.round(ratio * BAR_CELLS)
+      return '\u2588'.repeat(filled) + '\u2591'.repeat(BAR_CELLS - filled)
+    },
+  },
+
+  style: {
+    min: 1,
+    max: 3,
+    call: (args, options) => {
+      const text = toText(args[0] ?? null, options)
+      if (args.length > 1 && args[1] !== null) {
+        const color = toText(args[1], options).trim().toLowerCase()
+        if (!THEME_COLORS.has(color)) {
+          throw new FormulaRuntimeError(
+            'value_error',
+            `style does not accept the colour ${JSON.stringify(color)}; use a theme token`,
+          )
+        }
+      }
+      if (args.length > 2 && args[2] !== null) {
+        const weight = toText(args[2], options).trim().toLowerCase()
+        if (!THEME_WEIGHTS.has(weight)) {
+          throw new FormulaRuntimeError(
+            'value_error',
+            `style does not accept the weight ${JSON.stringify(weight)}; use normal, medium, semibold or bold`,
+          )
+        }
+      }
+      return text
+    },
+  },
+
+  url: {
+    min: 1,
+    max: 1,
+    call: (args, options) => {
+      const text = toText(args[0] ?? null, options).trim()
+      let parsed: URL
+      try {
+        parsed = new URL(text)
+      } catch {
+        throw new FormulaRuntimeError('value_error', `${JSON.stringify(text)} is not a URL`)
+      }
+      if (
+        parsed.protocol !== 'http:' &&
+        parsed.protocol !== 'https:' &&
+        parsed.protocol !== 'mailto:'
+      ) {
+        throw new FormulaRuntimeError('value_error', 'A URL starts with http, https or mailto')
+      }
+      return text
+    },
+  },
+
+  link: {
+    min: 1,
+    max: 1,
+    call: (args, options) => {
+      const page = toText(args[0] ?? null, options).trim()
+      if (!page) throw new FormulaRuntimeError('value_error', 'link needs a page')
+      return page
+    },
+  },
+
+  rollup: {
+    min: 3,
+    max: 3,
+    call: (args, options) => {
+      const property = toText(args[1] ?? null, options).trim()
+      if (!property) throw new FormulaRuntimeError('value_error', 'rollup needs a property name')
+      const aggregation = toText(args[2] ?? null, options)
+        .trim()
+        .toLowerCase()
+      const items = relatedOf(options, args[0] ?? null).map((row) => row.value(property))
+      return aggregateRelated(aggregation, items, options)
+    },
+  },
+
+  lookup: {
+    min: 2,
+    max: 2,
+    call: (args, options) => {
+      const property = toText(args[1] ?? null, options).trim()
+      if (!property) throw new FormulaRuntimeError('value_error', 'lookup needs a property name')
+      return {
+        kind: 'list',
+        items: relatedOf(options, args[0] ?? null).map((row) => row.value(property)),
+      }
+    },
+  },
+
+  rel: {
+    min: 1,
+    max: 1,
+    call: (args, options) => ({
+      kind: 'list',
+      items: relatedOf(options, args[0] ?? null).map((row) => row.id),
+    }),
+  },
+
+  hijri: { min: 1, max: 1, call: (args) => hijriOf(args[0] ?? null) },
+
+  // Logic: first value that is not empty (FN-065)
+
   /**
    * `reduce` is dispatched by the evaluator, which is the only place that can run a lambda body with
    * its names bound. This entry makes the name known and pins its arity, so `hasFunction('reduce')`
@@ -873,11 +1150,7 @@ const REGISTRY: Record<string, { min: number; max: number; call: FunctionImpl }>
     min: 3,
     max: 3,
     call: (args) =>
-      regexReplace(
-        toText(args[0] ?? null),
-        toText(args[1] ?? null),
-        toText(args[2] ?? null),
-      ),
+      regexReplace(toText(args[0] ?? null), toText(args[1] ?? null), toText(args[2] ?? null)),
   },
   startswith: {
     min: 2,
@@ -898,11 +1171,7 @@ const REGISTRY: Record<string, { min: number; max: number; call: FunctionImpl }>
     min: 3,
     max: 3,
     call: (args) =>
-      padStartText(
-        toText(args[0] ?? null),
-        toNumber(args[1] ?? null),
-        toText(args[2] ?? null),
-      ),
+      padStartText(toText(args[0] ?? null), toNumber(args[1] ?? null), toText(args[2] ?? null)),
   },
   /** Arabic search folding (FN-020). Ta marbuta folds to ha here because the spec says so. */
   normalizear: {
@@ -926,7 +1195,10 @@ const REGISTRY: Record<string, { min: number; max: number; call: FunctionImpl }>
     max: Number.POSITIVE_INFINITY,
     call: (args) =>
       args.find(
-        (value) => value !== null && !(typeof value === 'string' && value.trim() === ''),
+        (value) =>
+          value !== null &&
+          !(typeof value === 'string' && value.trim() === '') &&
+          !(isFormulaList(value) && value.items.length === 0),
       ) ?? null,
   },
 
@@ -1020,7 +1292,6 @@ export function compareValues(a: FormulaValue, b: FormulaValue, options: Runtime
   if (isFormulaDate(a) && isFormulaDate(b)) return Date.parse(a.start) - Date.parse(b.start)
   if (typeof a === 'boolean' && typeof b === 'boolean') return Number(a) - Number(b)
   return toText(a, options).localeCompare(toText(b, options), options.locale)
-
 }
 
 /** Display name for a registry key, so `dateadd` shows as `dateAdd` in the editor. */

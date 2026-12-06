@@ -18,10 +18,13 @@ import './shared-lane-catalogs'
 export const AT_REST_DISABLE_WORD_AR = 'غير_مشفّر'
 
 /** True when the typed word names the exposure in the active language. English is always accepted. */
-export function canDisableAtRest(typed: string, locale = 'en'): boolean {
+export function canDisableAtRest(typed: string, locale?: string): boolean {
   const word = typed.trim()
   if (word.toLowerCase() === AT_REST_DISABLE_WORD) return true
-  return createAppTranslator(locale, 'latn').locale === 'ar' && word === AT_REST_DISABLE_WORD_AR
+  return (
+    createAppTranslator(locale ?? 'en', 'latn').locale === 'ar' &&
+    word === AT_REST_DISABLE_WORD_AR
+  )
 }
 
 export type AtRestFormError = 'short' | 'mismatch' | 'typed'
@@ -47,7 +50,7 @@ export interface VaultAtRestPanelProps {
 export function VaultAtRestPanel({
   mode,
   job,
-  locale = 'en',
+  locale,
   onEnable,
   onDisable,
   busy = false,

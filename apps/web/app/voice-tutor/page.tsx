@@ -13,7 +13,7 @@ import { listenForSpeech, playChime, speakText, stopSpeaking } from '@/lib/audio
 import { Button, Callout, IconButton, PageHeader, Panel, Skeleton, useToast } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Markdown } from '@/ui/Markdown'
-import { staggerDelay } from '@/lib/motion'
+import { motionOK, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { MotionSurface } from '@/motion'
@@ -63,7 +63,7 @@ function VoiceTutorContent() {
   const transcriptEndRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
-    transcriptEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    transcriptEndRef.current?.scrollIntoView({ behavior: motionOK() ? 'smooth' : 'auto' })
   }, [turns])
 
   // Clean up on unmount

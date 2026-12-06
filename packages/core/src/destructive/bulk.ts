@@ -80,6 +80,6 @@ export function bulkProgress(done: number, total: number, t: Translator): string
   const safeDone = Math.min(Math.max(0, done), safeTotal)
   return t.t('destructive.bulk.progress', {
     done: formatNumber(safeDone, t.locale),
-    total: formatNumber(safeTotal, t.locale),
+    total: safeTotal,
   })
 }

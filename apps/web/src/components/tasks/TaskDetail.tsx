@@ -17,10 +17,12 @@
  */
 import React, { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { Bell, Check, Link2, ListPlus, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, IconButton, SelectField, Sheet, Skeleton, TextArea, TextField } from '@/ui'
 import { writeFailureText } from '@/lib/write-failure'
+import { useTasksText } from './use-tasks-text'
 
 export interface TaskDetailTask {
   id: number
@@ -78,10 +80,10 @@ export interface TaskDetailProps {
 
 /** The picker speaks words; the `value` is still the stored priority. */
 const PRIORITY_OPTIONS: Array<{ value: TaskDetailTask['priority']; label: string }> = [
-  { value: 'none', label: 'No priority' },
-  { value: 'high', label: 'High' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'low', label: 'Low' },
+  { value: 'none', label: 'taskspanels.detail-prio-none' },
+  { value: 'high', label: 'taskspanels.detail-prio-high' },
+  { value: 'medium', label: 'taskspanels.detail-prio-medium' },
+  { value: 'low', label: 'taskspanels.detail-prio-low' },
 ]
 
 /** Editable copy of the task fields; null until loaded. */
@@ -95,7 +97,9 @@ function toDraft(task: TaskDetailTask): Draft {
 }
 
 export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: TaskDetailProps) {
+  const { t } = useTasksText()
   const qc = useQueryClient()
+  const { ask, confirmDialog } = useConfirm()
   const [draft, setDraft] = useState<Draft | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [subtaskTitle, setSubtaskTitle] = useState('')
@@ -246,7 +250,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
     <Sheet
       open={open}
       onClose={onClose}
-      title={draft?.title ?? 'Task'}
+      title={draft?.title ?? t('taskspanels.detail-task')}
       footer={
         <div className="flex gap-2">
           <Button
@@ -255,15 +259,25 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
             onClick={() => duplicateM.mutate()}
             disabled={loading}
           >
-            Duplicate
+            {t('taskspanels.row-duplicate')}
           </Button>
           <Button
             variant="danger"
             className="min-h-[44px] flex-1"
-            onClick={() => deleteM.mutate()}
+            onClick={() => {
+              void ask({
+                title: 'Delete this task?',
+                description: 'It is removed for good: this path keeps no trash snapshot to restore from.',
+                confirmLabel: 'Delete',
+                cancelLabel: 'Cancel',
+                destructive: true,
+              }).then((ok) => {
+                if (ok) deleteM.mutate()
+              })
+            }}
             disabled={loading}
           >
-            Delete
+            {t('taskspanels.row-delete')}
           </Button>
           <Button
             className="min-h-[44px] flex-1"
@@ -271,7 +285,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
             loading={saveM.isPending}
             disabled={loading || draft === null}
           >
-            Save
+            {t('taskspanels.detail-save')}
           </Button>
         </div>
       }
@@ -293,21 +307,21 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
           {/* ── Fields ── */}
           <div className="flex flex-col gap-3">
             <TextField
-              label="Title"
+              label={t('taskspanels.detail-title')}
               value={draft.title}
               onChange={(e) => setDraft({ ...draft, title: e.target.value })}
             />
             <TextArea
-              label="Notes"
+              label={t('taskspanels.detail-notes')}
               value={draft.notes ?? ''}
               onChange={(e) =>
                 setDraft({ ...draft, notes: e.target.value === '' ? null : e.target.value })
               }
-              placeholder="What does done look like?"
+              placeholder={t('taskspanels.detail-notes-ph')}
             />
             <div className="flex gap-3">
               <TextField
-                label="Estimate (minutes)"
+                label={t('taskspanels.detail-estimate')}
                 className="flex-1"
                 inputMode="numeric"
                 value={draft.estimateMinutes}
@@ -315,7 +329,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                 placeholder="30"
               />
               <TextField
-                label="Due"
+                label={t('taskspanels.detail-due')}
                 className="flex-1"
                 type="date"
                 value={draft.due?.slice(0, 10) ?? ''}
@@ -326,7 +340,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
             </div>
             <div className="flex gap-3">
               <TextField
-                label="Deadline"
+                label={t('taskspanels.detail-deadline')}
                 className="flex-1"
                 type="date"
                 value={draft.deadline ?? ''}
@@ -335,7 +349,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                 }
               />
               <TextField
-                label="Due time"
+                label={t('taskspanels.detail-due-time')}
                 className="flex-1"
                 type="time"
                 disabled={!draft.dueWithTime}
@@ -349,7 +363,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
             </div>
             <div className="flex gap-3">
               <SelectField
-                label="Priority"
+                label={t('taskspanels.detail-priority')}
                 className="flex-1"
                 value={draft.priority}
                 onChange={(e) =>
@@ -358,12 +372,12 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
               >
                 {PRIORITY_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
-                    {opt.label}
+                    {t(opt.label)}
                   </option>
                 ))}
               </SelectField>
               <SelectField
-                label="Project"
+                label={t('taskspanels.detail-project')}
                 className="flex-1"
                 value={draft.projectId === null ? '' : String(draft.projectId)}
                 onChange={(e) =>
@@ -373,7 +387,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                   })
                 }
               >
-                <option value="">Inbox</option>
+                <option value="">{t('taskspanels.detail-inbox')}</option>
                 {(projectsQ.data?.projects ?? []).map((p) => (
                   <option key={p.id} value={String(p.id)}>
                     {p.title}
@@ -385,30 +399,28 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
 
           {/* ── Tags ── */}
           <div>
-            <p className="mb-1.5 text-sm font-medium">Tags</p>
+            <p className="mb-1.5 text-sm font-medium">{t('taskspanels.detail-tags')}</p>
             <div className="flex flex-wrap gap-1.5">
-              {(tagsQ.data?.tags ?? []).map((t) => {
-                const on = draft.tagIds.includes(t.id)
+              {(tagsQ.data?.tags ?? []).map((tg) => {
+                const on = draft.tagIds.includes(tg.id)
                 return (
                   <Button
-                    key={t.id}
+                    key={tg.id}
                     variant={on ? 'secondary' : 'ghost'}
                     aria-pressed={on}
                     className="min-h-[44px] rounded-full px-3"
                     onClick={() =>
                       tagM.mutate(
-                        on ? draft.tagIds.filter((id) => id !== t.id) : [...draft.tagIds, t.id],
+                        on ? draft.tagIds.filter((id) => id !== tg.id) : [...draft.tagIds, tg.id],
                       )
                     }
                   >
-                    {t.name}
+                    {tg.name}
                   </Button>
                 )
               })}
               {(tagsQ.data?.tags.length ?? 0) === 0 && (
-                <span className="text-sm text-tertiary">
-                  No tags yet — add some from the list page.
-                </span>
+                <span className="text-sm text-tertiary">{t('taskspanels.detail-no-tags')}</span>
               )}
             </div>
           </div>
@@ -417,13 +429,13 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
           <div>
             <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium">
               <ListPlus className="size-4" aria-hidden />
-              Subtasks
+              {t('taskspanels.detail-subtasks')}
             </p>
             <ul className="mb-2 flex flex-col gap-1">
               {(subtasksQ.data?.tasks ?? []).map((sub) => (
                 <li key={sub.id} className="flex items-center gap-2 text-sm">
                   <IconButton
-                    label={`Mark “${sub.title}” done`}
+                    label={t('taskspanels.row-done', { title: sub.title })}
                     size="sm"
                     onClick={() => subtaskDoneM.mutate(sub.id)}
                     className="text-status-success-text"
@@ -436,7 +448,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                 </li>
               ))}
               {(subtasksQ.data?.tasks.length ?? 0) === 0 && (
-                <li className="text-sm text-tertiary">No subtasks yet.</li>
+                <li className="text-sm text-tertiary">{t('taskspanels.detail-no-subtasks')}</li>
               )}
             </ul>
             <form
@@ -447,11 +459,11 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
               }}
             >
               <TextField
-                label="Add subtask"
+                label={t('taskspanels.detail-add-subtask')}
                 className="flex-1"
                 value={subtaskTitle}
                 onChange={(e) => setSubtaskTitle(e.target.value)}
-                placeholder="First step"
+                placeholder={t('taskspanels.detail-subtask-ph')}
               />
               <Button
                 type="submit"
@@ -460,7 +472,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                 disabled={subtaskTitle.trim().length === 0 || subtaskM.isPending}
                 loading={subtaskM.isPending}
               >
-                Add
+                {t('taskspanels.detail-add')}
               </Button>
             </form>
           </div>
@@ -469,7 +481,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
           <div>
             <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium">
               <Bell className="size-4" aria-hidden />
-              Reminders
+              {t('taskspanels.detail-reminders')}
             </p>
             <ul className="mb-2 flex flex-col gap-1">
               {(remindersQ.data?.reminders ?? []).map((r) => (
@@ -477,14 +489,28 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                   <Badge tone="neutral">
                     {r.type === 'at_time'
                       ? (r.remindAt ?? '').slice(0, 16).replace('T', ' ')
-                      : `${Math.round(Math.abs(r.offsetMs ?? 0) / 60_000)} min ${r.offsetMs !== null && r.offsetMs < 0 ? 'before' : 'after'} due`}
+                      : t(
+                          r.offsetMs !== null && r.offsetMs < 0
+                            ? 'taskspanels.detail-rem-before'
+                            : 'taskspanels.detail-rem-after',
+                          { count: Math.round(Math.abs(r.offsetMs ?? 0) / 60_000) },
+                        )}
                   </Badge>
-                  {r.exactAlarm && <Badge tone="accent">exact alarm</Badge>}
+                  {r.exactAlarm && <Badge tone="accent">{t('taskspanels.detail-exact')}</Badge>}
                   <span className="min-w-0 flex-1" />
                   <IconButton
-                    label="Remove reminder"
+                    label={t('taskspanels.detail-reminder-remove')}
                     size="sm"
-                    onClick={() => reminderDeleteM.mutate(r.id)}
+                    onClick={() => {
+                      void ask({
+                        title: 'Remove this reminder?',
+                        confirmLabel: 'Remove',
+                        cancelLabel: 'Cancel',
+                        destructive: true,
+                      }).then((ok) => {
+                        if (ok) reminderDeleteM.mutate(r.id)
+                      })
+                    }}
                     className="text-danger-text"
                   >
                     <Trash2 className="size-3.5" aria-hidden />
@@ -492,7 +518,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                 </li>
               ))}
               {(remindersQ.data?.reminders.length ?? 0) === 0 && (
-                <li className="text-sm text-tertiary">No reminders yet.</li>
+                <li className="text-sm text-tertiary">{t('taskspanels.detail-no-reminders')}</li>
               )}
             </ul>
             <div className="flex flex-wrap items-end gap-2">
@@ -502,7 +528,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                 aria-pressed={reminderKind === 'at_time'}
                 className="min-h-[44px]"
               >
-                At time
+                {t('taskspanels.detail-at-time')}
               </Button>
               <Button
                 variant={reminderKind === 'relative' ? 'secondary' : 'ghost'}
@@ -510,11 +536,11 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                 aria-pressed={reminderKind === 'relative'}
                 className="min-h-[44px]"
               >
-                Before due
+                {t('taskspanels.detail-before-due')}
               </Button>
               {reminderKind === 'at_time' ? (
                 <TextField
-                  label="Fire at"
+                  label={t('taskspanels.detail-fire-at')}
                   type="datetime-local"
                   className="flex-1"
                   value={reminderAt}
@@ -522,7 +548,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                 />
               ) : (
                 <TextField
-                  label="Minutes before due"
+                  label={t('taskspanels.detail-minutes-before')}
                   className="flex-1"
                   inputMode="numeric"
                   value={reminderOffset}
@@ -552,7 +578,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                   )
                 }
               >
-                Add
+                {t('taskspanels.detail-add')}
               </Button>
             </div>
           </div>
@@ -561,7 +587,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
           <div>
             <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium">
               <Link2 className="size-4" aria-hidden />
-              Attachments
+              {t('taskspanels.detail-attachments')}
             </p>
             <ul className="mb-2 flex flex-col gap-1">
               {(attachmentsQ.data?.attachments ?? []).map((a) => (
@@ -569,9 +595,19 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                   <Badge tone="neutral">{a.type}</Badge>
                   <span className="min-w-0 flex-1 truncate text-body">{a.title ?? a.value}</span>
                   <IconButton
-                    label="Remove attachment"
+                    label={t('taskspanels.detail-attachment-remove')}
                     size="sm"
-                    onClick={() => attachmentDeleteM.mutate(a.id)}
+                    onClick={() => {
+                      void ask({
+                        title: 'Remove this attachment?',
+                        description: 'The stored file is deleted.',
+                        confirmLabel: 'Remove',
+                        cancelLabel: 'Cancel',
+                        destructive: true,
+                      }).then((ok) => {
+                        if (ok) attachmentDeleteM.mutate(a.id)
+                      })
+                    }}
                     className="text-danger-text"
                   >
                     <Trash2 className="size-3.5" aria-hidden />
@@ -579,25 +615,25 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                 </li>
               ))}
               {(attachmentsQ.data?.attachments.length ?? 0) === 0 && (
-                <li className="text-sm text-tertiary">Nothing attached yet.</li>
+                <li className="text-sm text-tertiary">{t('taskspanels.detail-no-attachments')}</li>
               )}
             </ul>
             <div className="flex flex-wrap items-end gap-2">
               <TextField
-                label="Value"
+                label={t('taskspanels.detail-value')}
                 className="flex-1"
                 value={attachmentValue}
                 onChange={(e) => setAttachmentValue(e.target.value)}
-                placeholder="https://… or a file path"
+                placeholder={t('taskspanels.detail-value-ph')}
               />
               <SelectField
-                label="Type"
+                label={t('taskspanels.detail-type')}
                 value={attachmentType}
                 onChange={(e) => setAttachmentType(e.target.value as 'file' | 'url' | 'command')}
               >
-                <option value="url">URL</option>
-                <option value="file">File</option>
-                <option value="command">Command</option>
+                <option value="url">{t('taskspanels.detail-type-url')}</option>
+                <option value="file">{t('taskspanels.detail-type-file')}</option>
+                <option value="command">{t('taskspanels.detail-type-command')}</option>
               </SelectField>
               <Button
                 variant="secondary"
@@ -608,12 +644,13 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                   attachmentM.mutate({ type: attachmentType, value: attachmentValue.trim() })
                 }
               >
-                Attach
+                {t('taskspanels.detail-attach')}
               </Button>
             </div>
           </div>
         </div>
       )}
+      {confirmDialog}
     </Sheet>
   )
 }

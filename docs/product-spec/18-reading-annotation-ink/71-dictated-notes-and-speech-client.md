@@ -1,5 +1,7 @@
 # 18.71 Dictated notes and the speech client
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 1 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/lib/stt-client.ts` exists and the import graph reaches it; `apps/web/tests/stt-client.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover dictation for notes and answers, grounded in `apps/web/src/lib/stt-client.ts` (read in full). Related: 18.69 speech language, 25.108 for the platform view of the same file (that entry says the model download is consent gated; this read found no consent check in the file).
@@ -86,5 +88,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The hint appears for Whisper.
 - **Test plan:** Tests (new): `dictation_not_saved_until_save`, `audio_deleted_after_transcript`, `short_transcript_nothing_heard`, `event_has_no_text`, `whisper_hint_shown`, `cut_at_word_boundary_reports_removed_chars`.
 - **Sources:** `apps/web/src/lib/stt-client.ts` (read in full) and our design.
-- **Baseline:** `[ ]` no dictation in annotations exists; the client is unused (verified).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/QuickHudModal.tsx`, `apps/web/src/components/capture/DictateButton.tsx`, `apps/web/src/lib/dictation.ts`. 5 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no dictation in annotations exists; the client is unused (verified).
 - **Arabic and RTL:** Arabic notes keep right to left text direction and the engine label.

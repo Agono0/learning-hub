@@ -125,7 +125,7 @@ function AuthoringOutlines() {
                       {t.t('l9.outline.health.counts', {
                         lessons: String(row.lessons),
                         cards: String(row.cards),
-                        minutes: String(row.minutes),
+                        minutes: row.minutes,
                       })}
                     </span>
                   </div>

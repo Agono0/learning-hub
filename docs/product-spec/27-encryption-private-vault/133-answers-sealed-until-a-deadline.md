@@ -1,5 +1,7 @@
 # 27.133 Answers sealed until a deadline
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 5 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/server/storage.ts` exists and the import graph reaches it; `apps/web/tests/storage.test.ts` imports it; not driven in a browser.
 
 A learner may hand in an answer that no one can read until a time. These entries say how a seal works and what it proves.
@@ -59,7 +61,7 @@ A learner may hand in an answer that no one can read until a time. These entries
   - [ ] The meaning limit is stated.
 - **Test plan:** a signature test, a hash test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no receipt for a ciphertext.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/sealed-answer.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no receipt for a ciphertext.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1262 Opening at the deadline
@@ -87,7 +89,7 @@ A learner may hand in an answer that no one can read until a time. These entries
   - [ ] The trust limit is stated.
 - **Test plan:** a time test, a late test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no open-at-deadline path for an answer.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/sealed-answer.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no open-at-deadline path for an answer.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1263 Changing an answer before the deadline
@@ -115,7 +117,7 @@ A learner may hand in an answer that no one can read until a time. These entries
   - [ ] The day limit is stated.
 - **Test plan:** a replace test, a destroy test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no replace-before-deadline path.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/sealed-answer.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no replace-before-deadline path.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1264 Several teachers
@@ -143,7 +145,7 @@ A learner may hand in an answer that no one can read until a time. These entries
   - [ ] The copy limit is stated.
 - **Test plan:** a wrap test, a list test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no wrap to more than one person.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/sealed-answer.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no wrap to more than one person.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1265 Large files
@@ -199,7 +201,7 @@ A learner may hand in an answer that no one can read until a time. These entries
   - [ ] The end limit is stated.
 - **Test plan:** a wrap test, a record test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no transition from a sealed answer to a normal item.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/sealed-answer.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no transition from a sealed answer to a normal item.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1267 What this cannot promise

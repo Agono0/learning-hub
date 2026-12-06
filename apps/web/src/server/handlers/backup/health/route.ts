@@ -90,14 +90,14 @@ function facts(schedule: BackupSchedule, pages: number, now: number) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const schedule = getBackupSchedule(workspaceId)
   const pages = listStoredPages(workspaceId).length
   return Response.json(facts(schedule, pages, Date.now()))
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'settings.workspace')
   await readJson(req, body)
   const now = Date.now()
   const schedule = snoozeBackupBanner(workspaceId, snoozeUntil(now), { now })

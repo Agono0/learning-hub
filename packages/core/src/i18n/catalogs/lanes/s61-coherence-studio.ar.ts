@@ -34,7 +34,7 @@ export const ar: Record<string, string> = {
     'محسوب من منظم النفس في الجلسة دي ومن نقراتك. مفيش إشارة لنبض القلب مستخدمة.',
   's61.coherence.stat.cycles': 'دورات النفس',
   's61.coherence.stat.cycles.hint': 'على الإيقاع',
-  's61.coherence.stat.cycles.rate': '{n} في الدقيقة',
+  's61.coherence.stat.cycles.rate': '{n, number, 1} في الدقيقة',
   's61.coherence.stat.time': 'وقت على الإيقاع',
   's61.coherence.stat.time.hint':
     'من {n, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
