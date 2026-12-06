@@ -84,7 +84,7 @@ export function CertificateBody({
       </p>
       {cert.state !== 'revoked' ? (
         <p className="text-xs text-faint" data-testid="cert-expiry">
-          {expiryLine(cert, t, locale)}
+          {expiryLine(cert, t, locale ?? t.locale)}
         </p>
       ) : null}
       {cert.revoked ? (
