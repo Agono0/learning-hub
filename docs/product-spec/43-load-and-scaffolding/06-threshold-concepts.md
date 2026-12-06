@@ -27,3 +27,5 @@
 - **Sources:** `apps/web/src/components/ThresholdStudio.tsx` (read), `packages/core/src/threshold/threshold-engine.ts` (read, lines 304 to 460), `apps/web/app/threshold/page.tsx` (read, head).
 - **Baseline:** [x] engine and studio in the files above.
 - **Arabic and RTL:** Probe and concept content is English; page chips are literals.
+
+**Dec 5 acceptance update:** CLO-109: oscillation index (0.2 for one evaluation, 0.4 for gaps 50 then 10) and the bridge cap are pinned in `packages/core/tests/load-scaffolding-spec43.test.ts`.

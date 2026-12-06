@@ -127,8 +127,12 @@ export interface OutageSignal {
   readonly minutes: number
 }
 
+/** Closed reason set shared with presentation maps; new reasons require copy. */
+export type OutageReason =
+  'no-definition' | 'too-short' | 'too-few-failures' | 'share-below-floor' | 'definition-met'
+
 /** Whether a signal is an outage under the definition for its surface. */
-export function isOutage(signal: OutageSignal): { outage: boolean; reason: string } {
+export function isOutage(signal: OutageSignal): { outage: boolean; reason: OutageReason } {
   const definition = OUTAGE_DEFINITIONS.find((entry) => entry.surface === signal.surface)
   if (!definition) return { outage: false, reason: 'no-definition' }
   if (signal.minutes < definition.forMinutes) return { outage: false, reason: 'too-short' }

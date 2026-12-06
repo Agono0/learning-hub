@@ -56,7 +56,8 @@ export const ar: Record<string, string> = {
   's6aj.humanId.format': 'صيغة المعرّف للصفحات الجديدة',
   's6aj.humanId.prefix': 'بادئة ورقم (ZK-0042)',
   's6aj.humanId.timestamp': 'طابع زمني (12 رقمًا)',
-  's6aj.humanId.prefixLabel': 'البادئة، من حرف إلى 6 أحرف',
+  's6aj.humanId.prefixLabel':
+    'البادئة، من حرف إلى {max, plural, zero {صفر أحرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}',
   's6aj.humanId.save': 'حفظ',
   's6aj.humanId.saved': 'حُفظ',
   's6aj.humanId.next': 'المعرّف التالي: {id}',

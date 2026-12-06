@@ -16,7 +16,7 @@
     "api/f/[publicId]/submit",
     "api/f/[publicId]/submit-plain",
     "api/f/[publicId]/upload",
-    "api/forms/draft/[token]",
+    "api/forms/draft",
     "api/forms/submission/[token]",
     "api/forms/submission/[token]/deletion-request",
     "api/forms/uploads/[hash]",

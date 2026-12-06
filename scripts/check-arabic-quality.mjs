@@ -316,10 +316,17 @@ export function isFileName(text) {
 /** Findings for one key, before the baseline is applied. */
 export function scanValue(key, en, ar) {
   const found = []
-  if (typeof en !== 'string' || typeof ar !== 'string') return found
+  if (typeof en !== 'string') return found
   // Keys ending `.en` hold a deliberately English string kept next to its `.ar` twin (the form
   // time estimates a respondent sees in the form's own language), so they are not Arabic prose.
   if (/\.en$/.test(key)) return found
+  // An English string with no Arabic entry at all. The walk in collectFindings only ever visited
+  // keys that already had an Arabic value, so a lane could ship English-only copy and this check
+  // said nothing: this is the case the "no Arabic" finding exists to catch.
+  if (typeof ar !== 'string') {
+    found.push({ rule: 'untranslated', key, why: 'no Arabic entry for this key' })
+    return found
+  }
 
   // vault-archive-{date}.json - a file name the reader sees on disk, built from a placeholder and
   // an extension. Translating it would break the export, the same class as the path and the query
@@ -391,13 +398,47 @@ export async function loadLanes(dir = LANES) {
   )
 }
 
+/**
+ * Keys an Arabic map holds that its lane's English map does not.
+ *
+ * A value with no English string beside it cannot be judged: the comparison needs both sides, and
+ * `scanValue` returns nothing for a pair it cannot form. That is how this gate reported zero findings
+ * for a day after ca08aed8a split the maps into separate modules, and a green line was the only thing
+ * anyone saw. So the count is now part of the answer: a key without its English twin fails the check
+ * instead of quietly leaving the comparison.
+ */
+export function unpairedKeys(lanes) {
+  const out = []
+  for (const lane of lanes ?? []) {
+    for (const key of Object.keys(lane.ar ?? {})) {
+      if (typeof (lane.en ?? {})[key] !== 'string') out.push(`${lane.file}:${key}`)
+    }
+  }
+  return out.sort()
+}
+
+/** How many Arabic values this run could actually compare against an English string. */
+export function comparedCount(lanes) {
+  let n = 0
+  for (const lane of lanes ?? []) {
+    for (const key of Object.keys(lane.ar ?? {})) {
+      if (typeof (lane.en ?? {})[key] === 'string') n += 1
+    }
+  }
+  return n
+}
+
 /** All findings, keyed `file:key`, value is the reason. */
 export async function collectFindings(lanes) {
   const rows = lanes ?? (await loadLanes())
   const out = {}
   for (const lane of rows) {
-    for (const [key, ar] of Object.entries(lane.ar)) {
-      for (const f of scanValue(key, lane.en[key], ar)) out[`${lane.file}:${key}`] = f.why
+    // The union of both maps: a key present in `en` with no Arabic value is a finding, and
+    // walking `lane.ar` alone could never reach it.
+    for (const key of new Set([...Object.keys(lane.en), ...Object.keys(lane.ar)])) {
+      for (const f of scanValue(key, lane.en[key], lane.ar[key])) {
+        out[`${lane.file}:${key}`] = f.why
+      }
     }
   }
   return out
@@ -425,8 +466,34 @@ export async function runCheck({ lanes, baseline, log = console.error } = {}) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const current = await collectFindings()
+  const lanes = await loadLanes()
+  const current = await collectFindings(lanes)
   const ids = Object.keys(current)
+  const unpaired = unpairedKeys(lanes)
+  // Printed before any verdict, and printed even when the check fails: a run that compared nothing
+  // and a run that compared 12,000 values must not look the same in a log.
+  console.error(
+    `arabic: compared ${comparedCount(lanes)} values across ${lanes.length} lanes, ${unpaired.length} of them without an English twin`,
+  )
+  if (unpaired.length > 0) {
+    for (const id of unpaired.slice(0, 12)) {
+      console.error(`arabic: ${id}`)
+      console.error('  no English string beside this value, so nothing was compared')
+    }
+    if (unpaired.length > 12) console.error(`arabic: ... and ${unpaired.length - 12} more`)
+    console.error(
+      'Pair the value with its English twin in the same lane, or remove it. A value the check cannot compare is not a pass.',
+    )
+    process.exit(1)
+  }
+  // `--update` is the one command that rewrites the record, so it refuses the same blindness the
+  // check refuses: a value it cannot compare must never be written down as if it had been measured.
+  if (unpaired.length > 0 && process.argv.includes('--update')) {
+    console.error(
+      `arabic: refusing --update, ${unpaired.length} Arabic value(s) have no English string to compare against (${unpaired[0]} ...)`,
+    )
+    process.exit(1)
+  }
   if (process.argv.includes('--update')) {
     const sorted = Object.fromEntries(
       Object.entries(current).sort(([a], [b]) => a.localeCompare(b)),
@@ -438,7 +505,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       else byRule['literal-digit'] += 1
     }
     console.log(
-      `arabic baseline written: ${ids.length} findings (${byRule.untranslated} untranslated, ${byRule['literal-digit']} literal-digit)`,
+      `arabic baseline written: ${ids.length} findings (${byRule.untranslated} untranslated, ${byRule['literal-digit']} literal-digit) from ${comparedCount(lanes)} compared values`,
     )
   } else {
     const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
@@ -456,7 +523,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     }
     const stale = Object.keys(baseline).filter((id) => !(id in current)).length
     console.log(
-      `arabic: ok (${Object.keys(baseline).length} baselined findings, none new or changed, ${stale} baseline entries no longer found)`,
+      `arabic: ok (${comparedCount(lanes)} values compared, ${Object.keys(baseline).length} baselined findings, none new or changed, ${stale} baseline entries no longer found)`,
     )
   }
 }

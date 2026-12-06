@@ -50,6 +50,7 @@ export const MEMBERS = [
   'check:dupe-keys',
   'check:dupbind',
   'check:stray-python',
+  'check:backfill-verification',
   'check:handler-reachability',
   'check:route-wiring',
   'check:duplicate-exports',
@@ -74,6 +75,12 @@ export const MEMBERS = [
   // lang="en", and nine translator shapes it must not report as defects.
   'check:a11y-labels:test',
   'check:surface-lanes',
+  // check-surface-lanes checks each surface's manifest; this checks what the surface actually
+  // registers, the half that was unguarded. The script shipped without an npm script, so nothing
+  // ran it: seven findings sat in the tree, six of them one harness entry filling the English
+  // catalog with Arabic lane maps.
+  'check:lane-registrations',
+  'check:lane-registrations:test',
   'check:route-baseline',
   'check:honest-refusal',
   'check:anonymous-refusal',
@@ -162,6 +169,12 @@ export const MEMBERS = [
   // ran: a check with no test in the runner can stop checking, and this one's file was written
   // without a script or a step pointing at it.
   'check:translators:test',
+  // A component whose only appearance in the suite is a stub that cannot render it is a component
+  // nothing exercises, which is how FormFieldsEditor and FormSettingsPanel stayed dead on mount
+  // (#3826). The gate reports the component, not the stub, because isolating a page from a heavy
+  // child is legitimate and the suite does it fifty times; the baseline carries a reason per entry.
+  'check:component-mocks',
+  'check:component-mocks:test',
   'check:unused',
   'check:wiring',
   'check:client-graph:test',

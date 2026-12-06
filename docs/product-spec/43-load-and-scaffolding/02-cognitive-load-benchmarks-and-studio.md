@@ -24,3 +24,5 @@
 - **Sources:** `apps/web/src/server/handlers/cognitive-load/route.ts` (read), `apps/web/app/cognitive-load/page.tsx` (read), `apps/web/src/components/CognitiveLoadStudio.tsx` (read, imports and API-call count), `apps/cli/src/commands/cognitive-load.ts` (read, header), `packages/core/src/cognitive-load/intrinsic-load-engine.ts` (read).
 - **Baseline:** [x] route, page and studio in the files above; no persistence.
 - **Arabic and RTL:** Page copy is English literals; no RTL handling was located in the studio.
+
+**Dec 5 acceptance update:** CLO-104: `stageIndex` 2 returns phaseIndex 2, pinned in `apps/web/tests/load-scaffolding-acceptance.test.ts`.
