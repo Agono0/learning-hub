@@ -286,6 +286,8 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
   'app/review': {
     'u1-duration-units':
       'the interval badge is built by formatIntervalParts (src/lib/interval-label), which picks unit.duration.* at runtime from the unit on the interval, so this surface holds no literal key the derivation can see (#3222)',
+    'm1-state-messages':
+      'registered by review-lane-catalogs.ts; no m1 key is visible to the derivation under this surface, which is why the registration is named here (#4073)',
   },
   'app/practice': {
     'u1-duration-units':
@@ -324,6 +326,8 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
   'src/components': {
     's4-ar-leftovers':
       'no file under src/components calls a key in this lane, so the derivation cannot name it; the lane is named by app/shell-lanes.ts, and this module carries the registration so a component rendered through the shell does not paint its keys raw; kept pending owner review rather than drop a registration a shell-rendered component may rely on',
+    't2-plan-sharing':
+      'registered by shared-lane-catalogs.ts from the #4073 union; no t2-plan-sharing key is visible to the derivation under this surface',
   },
   'src/components/billing': {
     'l5-security-vault':
