@@ -207,9 +207,6 @@ export const LEGACY_EN: Record<string, string> = {
 
   // Ambient + audio settings labels
   'settings.ambient.onlineScenes.label': 'Online scenes',
-  'settings.dashboard.system.label': 'Way of seeing today',
-  'settings.dashboard.system.description':
-    'How the home page presents your day. Each way keeps its own arrangement.',
   'settings.ambient.onlineScenes.description':
     'Allow video backgrounds. The video host receives your IP address while a video plays.',
   'settings.ambient.backgroundAudio.label': 'Keep audio playing in background',
