@@ -6,7 +6,8 @@ import { cx } from './cx'
 import { duration, ease, motion } from '@/motion'
 import { tabDomId, tabPanelDomId } from '@/lib/control-a11y'
 import { compositeKeyIndex, reconcileCompositeIndex } from '@/lib/composite-navigation'
-import { useScrollEdges } from './scroll-edges'
+import { useScrollState } from './scroll-edges'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 /** The tab-pill morph: one axis, `duration.micro` / `ease.move` (blueprint §3). */
 const pillEase: [number, number, number, number] = [...ease.move]
@@ -85,14 +86,48 @@ export function Tabs<K extends string>({ items, value, onChange, label, idPrefix
   }
 
   // A strip wider than its parent scrolls, and nothing said so: on a phone the tabs past the edge
-  // simply vanished. The fade below is that signal, the same one every wide scroller shows
-  // (`useScrollEdges`): a mask on the scroller, not an overlay, so it needs no colour of its own.
-  const fade = useScrollEdges(container)
+  // simply vanished. The fade is the signal every wide scroller in the app shows (`useScrollEdges`),
+  // a mask on the scroller rather than an overlay, so it needs no colour of its own - but on a 32px
+  // pill a fade alone reads as a clipped label, so each hidden edge also gets a button that scrolls
+  // the strip. The band is wider here than the default so the arrow sits on faded-out space rather
+  // than on top of the next tab's first letter. The buttons are overlaid, never laid out: a laid-out
+  // one would shrink the scroller, flip the measurement that shows it, and flicker against its own
+  // ResizeObserver.
+  const edges = useScrollState(container, '2.5rem')
+  const fade = edges.mask
+  const nudge = (direction: -1 | 1) => {
+    const el = container.current
+    if (!el) return
+    el.scrollBy({ left: direction * Math.round(el.clientWidth * 0.8), behavior: 'smooth' })
+  }
 
   // w-fit: the strip is the width of its tabs. Full width, the inset panel reads as an empty field
   // rather than a control at desktop widths, and every page that uses it inherits that.
+  const edgeButton = (side: 'start' | 'end') => (
+    <button
+      type="button"
+      aria-label={side === 'start' ? 'Scroll tabs to the start' : 'Scroll tabs to the end'}
+      onClick={() => nudge(side === 'start' ? -1 : 1)}
+      className={cx(
+        'absolute inset-y-1 z-20 grid w-7 place-items-center rounded-md text-neutral-500',
+        'hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:outline-none',
+        'dark:text-neutral-400 dark:hover:text-neutral-100',
+        '[@media(pointer:coarse)]:w-11',
+        side === 'start' ? 'start-0' : 'end-0',
+      )}
+    >
+      {side === 'start' ? (
+        <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />
+      ) : (
+        <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
+      )}
+    </button>
+  )
+
   return (
-    <div className="panel-inset w-fit max-w-full p-1">
+    <div className="panel-inset relative w-fit max-w-full p-1">
+      {edges.start && edgeButton('start')}
+      {edges.end && edgeButton('end')}
       <div
         ref={container}
         role="tablist"

@@ -116,5 +116,70 @@ export default {
         check(overflow <= 1, `the leeches tab scrolls ${overflow}px sideways at ${look.width}`)
       },
     },
+    {
+      // The strip is wider than a phone. At 360 the third tab used to sit past the edge with nothing
+      // saying so, so a reader saw two tabs and a clipped letter. What is asserted here is the pair
+      // that makes it reachable: the edge is faded, and there is a button that scrolls the strip and
+      // lands the last tab fully inside it. At 1280 the tabs fit, so no affordance may be drawn.
+      name: `weakness, tab strip, ${look.name}`,
+      run: async ({ page, check }) => {
+        await page.setViewportSize({ width: look.width, height: 900 })
+        await page.evaluate((theme) => {
+          document.documentElement.classList.toggle('dark', theme === 'dark')
+          document.documentElement.style.colorScheme = theme
+        }, look.theme)
+        await page.getByRole('tab').first().waitFor({ state: 'visible', timeout: 15000 })
+        // Earlier steps select the far tabs, and selecting a tab scrolls it into view, so the strip
+        // is wherever the last step left it. Start from the leading edge, which is what a reader
+        // arriving on the page sees.
+        await page.evaluate(() => {
+          document.querySelector('[role="tablist"]').scrollLeft = 0
+        })
+        await page.waitForTimeout(600)
+
+        const strip = await page.evaluate(() => {
+          const list = document.querySelector('[role="tablist"]')
+          return {
+            scrollWidth: list.scrollWidth,
+            clientWidth: list.clientWidth,
+            mask: getComputedStyle(list).maskImage,
+            scrollLeft: list.scrollLeft,
+          }
+        })
+        const endButton = page.getByRole('button', { name: 'Scroll tabs to the end' })
+
+        if (strip.scrollWidth > strip.clientWidth + 1) {
+          check(
+            (await endButton.count()) === 1,
+            'the tab strip scrolls but offers no way to reach the tabs past the edge',
+          )
+          check(
+            Boolean(strip.mask) && strip.mask !== 'none',
+            'the tab strip scrolls but its hidden edge is not faded',
+          )
+          await endButton.click()
+          await page.waitForTimeout(900)
+          const after = await page.evaluate(() => {
+            const list = document.querySelector('[role="tablist"]')
+            const last = [...list.querySelectorAll('[role="tab"]')].pop().getBoundingClientRect()
+            return {
+              scrollLeft: Math.round(list.scrollLeft),
+              lastRight: Math.round(last.right),
+              listRight: Math.round(list.getBoundingClientRect().right),
+            }
+          })
+          check(after.scrollLeft > strip.scrollLeft, 'the scroll affordance did not move the strip')
+          check(
+            after.lastRight <= after.listRight + 1,
+            `the last tab is still cut off (${after.lastRight} past ${after.listRight}) after scrolling`,
+          )
+        } else {
+          check(
+            (await endButton.count()) === 0,
+            'the tabs fit their strip, but a scroll affordance is still drawn',
+          )
+        }
+      },
+    },
   ]),
 }

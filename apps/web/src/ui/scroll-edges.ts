@@ -25,11 +25,15 @@ const EDGE = '1.5rem'
  * The mask for these edges, or `undefined` when nothing overflows. Direction comes from the
  * element, so an Arabic screen fades the edge the reader has not reached yet.
  */
-export function scrollEdgeMask({ start, end }: ScrollEdges, rtl: boolean): string | undefined {
+export function scrollEdgeMask(
+  { start, end }: ScrollEdges,
+  rtl: boolean,
+  edge: string = EDGE,
+): string | undefined {
   if (!start && !end) return undefined
   const toward = rtl ? 'to left' : 'to right'
-  const head = `transparent 0, #000 ${EDGE}`
-  const tail = `#000 calc(100% - ${EDGE}), transparent 100%`
+  const head = `transparent 0, #000 ${edge}`
+  const tail = `#000 calc(100% - ${edge}), transparent 100%`
   if (start && end) return `linear-gradient(${toward}, ${head}, ${tail})`
   if (start) return `linear-gradient(${toward}, ${head})`
   return `linear-gradient(${toward}, ${tail})`
@@ -43,6 +47,19 @@ export function scrollEdgeMask({ start, end }: ScrollEdges, rtl: boolean): strin
  * every surface the panel sits on and needs no colour of its own.
  */
 export function useScrollEdges(ref: RefObject<HTMLElement | null>): string | undefined {
+  return useScrollState(ref).mask
+}
+
+/**
+ * The same measurement, for callers that need to know which edges are live and not only what to
+ * fade: a mask can hint that a strip scrolls, but a strip whose next item is cut needs something a
+ * reader can also press. Returns the mask plus the two booleans behind it.
+ */
+export function useScrollState(
+  ref: RefObject<HTMLElement | null>,
+  /** Fade band, for a caller that draws something wider than the default band at that edge. */
+  edge?: string,
+): ScrollEdges & { mask: string | undefined } {
   const [state, setState] = useState<ScrollEdges & { rtl: boolean }>({
     start: false,
     end: false,
@@ -73,7 +90,11 @@ export function useScrollEdges(ref: RefObject<HTMLElement | null>): string | und
       ro?.disconnect()
       mo?.disconnect()
     }
-  }, [ref])
+  }, [ref, edge])
 
-  return scrollEdgeMask(state, state.rtl)
+  return {
+    start: state.start,
+    end: state.end,
+    mask: scrollEdgeMask(state, state.rtl, edge),
+  }
 }
