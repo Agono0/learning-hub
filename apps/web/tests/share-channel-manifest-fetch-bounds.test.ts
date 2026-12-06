@@ -87,6 +87,22 @@ describe('the cap on fetches in flight', () => {
   })
 })
 
+describe('the slot is released whatever the fetch does', () => {
+  it('releases its slot when the fetch throws, so four failures cannot wedge the install', async () => {
+    resetPublicLimits()
+    // No pinned fetch is registered in this process, so every one of these fails closed - which is
+    // exactly the path that must not leak a slot: four leaks would answer 503 to everyone forever.
+    for (let i = 0; i < MAX_CONCURRENT_MANIFEST_FETCHES; i += 1) {
+      const res = await POST(body('https://peer.example.com'))
+      expect(res.status).toBe(502)
+    }
+    expect(manifestFetchSlotsInUse()).toBe(0)
+    // And the next request still gets a slot rather than a 503.
+    const after = await POST(body('https://peer.example.com'))
+    expect(after.status).toBe(502)
+  })
+})
+
 describe('the host policy under the route (the documented boundary)', () => {
   it('allows a public host, which is the door the feature needs', () => {
     expect(checkHostUrl('https://peer.example.com').ok).toBe(true)
