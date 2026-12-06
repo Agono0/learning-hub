@@ -1629,13 +1629,23 @@ export const PRESETS = {
   'arena-3d': {
     legacy: null,
     page: 'arena-3d.html',
-    states: ['en', 'ar'].flatMap((lang) =>
-      ['setup', 'duel', 'summary'].map((state) => ({
-        label: `${state}-${lang}`,
-        query: `state=${state}&lang=${lang}`,
+    states: [
+      ...['en', 'ar'].flatMap((lang) =>
+        ['setup', 'duel', 'summary'].map((state) => ({
+          label: `${state}-${lang}`,
+          query: `state=${state}&lang=${lang}`,
+          vars: { lang },
+        })),
+      ),
+      // #3274: two runs played through the page's own controls, so the settlement store holds two
+      // rows a probe can compare. One width is enough: the claim is about the numbers, not the frame.
+      ...['en', 'ar'].map((lang) => ({
+        label: `settle-twice-${lang}`,
+        query: `state=settle-twice&lang=${lang}`,
         vars: { lang },
+        widths: [{ width: 1280, height: 900 }],
       })),
-    ),
+    ],
     widths: [
       { width: 360, height: 800 },
       { width: 1280, height: 900 },
@@ -1646,9 +1656,159 @@ export const PRESETS = {
     reducedMotion: true,
     waitFor: '#screen',
     name: 'arena-3d/{state}-{width}-{theme}.png',
+    // `summary` and `settle-twice` both play a run to its end, and a run settles with a POST.
+    writes: [
+      { state: 'summary-en', method: 'POST', path: '/api/arena' },
+      { state: 'summary-ar', method: 'POST', path: '/api/arena' },
+      { state: 'settle-twice-en', method: 'POST', path: '/api/arena' },
+      { state: 'settle-twice-ar', method: 'POST', path: '/api/arena' },
+    ],
+    interact: async (page, ctx) => {
+      if (!ctx.state.label.startsWith('settle-twice')) return {}
+      const probe = { settleWait: 'ok' }
+      try {
+        await page.waitForFunction(() => (window.__arena?.settlements() || []).length >= 2, null, {
+          timeout: 60000,
+        })
+      } catch {
+        probe.settleWait = 'the second settlement never arrived'
+      }
+      const read = await page.evaluate(async () => {
+        const store = window.__arena
+        const later = await (await fetch('/api/arena/history')).json()
+        return {
+          settlements: (store?.settlements() || []).map((row) => ({
+            runId: row.runId,
+            rowId: row.rowId,
+            result: row.result,
+            rounds: row.rounds,
+            correct: row.correct,
+            accuracy: row.accuracy,
+            bestCombo: row.bestCombo,
+            score: row.score,
+            coins: row.coins,
+            xp: row.xp,
+          })),
+          historyRuns: (later.runs || []).map((run) => ({
+            id: run.id,
+            rounds: run.rounds,
+            correct: run.correct,
+            score: run.score,
+          })),
+          resultsScore: document.querySelector('[data-testid="results-score"]')?.textContent ?? null,
+        }
+      })
+      return { probe: { ...probe, ...read } }
+    },
     probe: (page) => page.evaluate(SCREEN_PROBE_SOURCE),
-    check: (probe) => SCREEN_CHECK(probe),
+    check: (probe, ctx) => {
+      const problems = [...SCREEN_CHECK(probe)]
+      if (!ctx.state.label.startsWith('settle-twice')) return problems
+      const settled = probe.settlements || []
+      if (probe.settleWait !== 'ok') problems.push(probe.settleWait)
+      if (settled.length < 2) {
+        problems.push(`the store holds ${settled.length} settlement(s), expected 2`)
+        return problems
+      }
+      const [first, second] = settled
+      if (first.runId === second.runId) problems.push('both settlements carry the same runId')
+      if (
+        first.rounds === second.rounds &&
+        first.correct === second.correct &&
+        first.score === second.score
+      )
+        problems.push(
+          'the two settlements are identical, so nothing distinguishes the rounds that were played',
+        )
+      // The write has to show up on a later read, not only in the answer that made it.
+      const runs = probe.historyRuns || []
+      for (const row of settled)
+        if (!runs.some((run) => run.id === row.rowId))
+          problems.push(`the history read does not hold the settled run ${row.runId}`)
+      // The page drew the score the store answered with, not a number the fixture picked. Read only
+      // where the digits are the ones this locale prints.
+      const last = settled[settled.length - 1]
+      if (last && ctx.state.label.endsWith('-en')) {
+        const shown = String(probe.resultsScore ?? '').replace(/[^0-9]/g, '')
+        if (shown !== String(last.score))
+          problems.push(
+            `the results screen shows ${probe.resultsScore}, the store settled ${last.score}`,
+          )
+      }
+      return problems
+    },
   },
+  /**
+   * The Today dashboard's agenda-skip (#3274). The entry's `agenda-skip` route answered `{ ok: true }`
+   * while the rest of that fixture held rows, so a shot could prove the request was sent and not that
+   * anything moved. The row it names now leaves the agenda `/api/dashboard` answers from, and this
+   * state asserts that: the focus row is next up, the card's own "Not today" hides it, and the card
+   * the read then draws is the review row.
+   */
+  dashboard: {
+    legacy: null,
+    page: 'dashboard.html',
+    states: [
+      {
+        label: 'agenda-skip',
+        query: 'agenda=focus-first',
+        widths: [{ width: 390, height: 900 }],
+      },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 2000,
+    waitFor: '#root',
+    name: 'dashboard/{state}-{width}-{theme}.png',
+    writes: [
+      {
+        state: 'agenda-skip',
+        method: 'POST',
+        path: '/api/dashboard/agenda-skip',
+        where: (body) => body?.kind === 'focus',
+      },
+    ],
+    interact: async (page, ctx) => {
+      if (ctx.state.label !== 'agenda-skip') return {}
+      const probe = { skipPressed: false }
+      try {
+        await page
+          .getByRole('button', { name: 'Not today', exact: true })
+          .first()
+          .click({ timeout: 20000 })
+        probe.skipPressed = true
+      } catch {
+        probe.skipPressed = false
+      }
+      await page
+        .waitForFunction(
+          () => !(window.__dashboard?.agenda() || []).some((row) => row.kind === 'focus'),
+          null,
+          { timeout: 15000 },
+        )
+        .catch(() => {})
+      const read = await page.evaluate(() => ({
+        agendaKinds: (window.__dashboard?.agenda() || []).map((row) => row.kind),
+        cardText: document.querySelector('section[aria-label="Next up"]')?.textContent ?? null,
+      }))
+      return { probe: { ...probe, ...read } }
+    },
+    check: (probe, ctx) => {
+      if (ctx.state.label !== 'agenda-skip') return []
+      const problems = []
+      if (probe.skipPressed !== true)
+        problems.push('the "Not today" control was not there to press')
+      const kinds = probe.agendaKinds || []
+      if (kinds.includes('focus'))
+        problems.push(`the agenda the read answers from still holds the focus row: ${kinds.join(', ')}`)
+      if (!/Review 18 due cards/.test(String(probe.cardText)))
+        problems.push(`the card does not name the row that is now next up: ${probe.cardText}`)
+      if (/One focus block/.test(String(probe.cardText)))
+        problems.push('the card still draws the row the skip took out')
+      return problems
+    },
+  },
+
   /**
    * /cards (issue #2231): the list keeps its toolbar and its structure in every state, the bulk bar
    * appears on a selection and acts on it, and a card can be added from the page with the floating
