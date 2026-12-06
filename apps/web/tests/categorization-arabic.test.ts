@@ -6,11 +6,11 @@ import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
+import { CANONICAL_CATEGORIZATION_SETS } from '@learning-hub/core/prototype-exemplar/content'
 import {
-  CANONICAL_CATEGORIZATION_SETS,
   buildCategorizationDiagnostics,
   buildCategorizationMap,
-} from '@learning-hub/core'
+} from '@learning-hub/core/categorization/studio-diagnostics'
 import { en } from '../../../packages/core/src/i18n/catalogs/lanes/s4-ar-studios'
 import { ar as laneAr } from '../../../packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ar'
 import { ar } from '@learning-hub/core/i18n/catalogs/ar'
