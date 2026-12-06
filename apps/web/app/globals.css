@@ -2273,7 +2273,7 @@ html[data-lh-contrast='more'] :focus-visible {
   mask:
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
-  animation: lh-star-travel 4s linear infinite;
+  animation: lh-star-travel var(--duration-story) linear infinite;
 }
 
 @keyframes lh-star-travel {
