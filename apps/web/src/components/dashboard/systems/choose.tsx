@@ -69,7 +69,7 @@ function ChooseView({ data, order, hidden, edit, move, toggleHidden, pinned }: S
           type="button"
           onClick={() => setMore((v) => !v)}
           aria-expanded={more}
-          className="panel-inset mt-2 flex w-full items-center justify-between px-3.5 py-3 text-left"
+          className="panel-inset mt-2 flex w-full items-center justify-between px-3.5 py-3 text-start"
         >
           <span className="text-[13px] text-secondary">
             {c('dash.more.summary', 'Agenda, quote, momentum')}
