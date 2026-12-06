@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "s4-s50": {
+    "physiology.circadian.barLabel": "{hour}:00, {alertness}% alertness, {zone}",
     "s4.failure.retry": "Try again",
   },
 })
