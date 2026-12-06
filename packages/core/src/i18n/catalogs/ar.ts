@@ -1415,8 +1415,8 @@ export const ar: Record<string, string> = {
   'editor.render.toggle.empty': 'لا يوجد شيء داخل هذا القسم بعد.',
   'editor.render.columns.group':
     '{count, plural, zero {لا أعمدة} one {عمود واحد} two {عمودان} few {# أعمدة} many {# عمودًا} other {# عمود}}',
-  'editor.render.columns.column': 'العمود',
-  'editor.render.columns.resize': 'غيّر عرض هذا العمود',
+  'editor.render.columns.column': 'العمود {n}',
+  'editor.render.columns.resize': 'غيّر عرض العمود {n}',
   'editor.render.columns.empty': 'هذا العمود فارغ.',
   'editor.render.bookmark.open': 'افتح {title}',
   'editor.render.bookmark.plain': 'لا توجد معاينة. تفتح هذه البطاقة العنوان مباشرة.',
