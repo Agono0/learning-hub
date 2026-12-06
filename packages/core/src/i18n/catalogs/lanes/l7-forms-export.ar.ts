@@ -389,9 +389,9 @@ export const ar: Record<string, string> = {
   'l7.templates.weekly.body':
     'يرسل لك إشعارًا مرة في الأسبوع، في اليوم والساعة اللذين تختارهما، لمراجعة أسبوعك.',
   'l7.templates.weekly.weekday': 'يوم الأسبوع',
-  'l7.templates.weekly.weekday.hint': '0 هو الأحد، و6 هو السبت.',
+  'l7.templates.weekly.weekday.hint': 'اليوم {first} هو الأحد، واليوم {last} هو السبت.',
   'l7.templates.weekly.hour': 'الساعة',
-  'l7.templates.weekly.hour.hint': 'من 0 إلى 23، بتوقيتك.',
+  'l7.templates.weekly.hour.hint': 'من {min} إلى {max}، بتوقيتك.',
   'l7.templates.weekly.zone': 'المنطقة الزمنية',
   'l7.templates.weekly.zone.hint': 'مثال: Africa/Cairo.',
   'l7.run.backfill': 'تعبئة سابقة',

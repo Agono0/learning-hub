@@ -398,9 +398,9 @@ export const en: Record<string, string> = {
   'l7.templates.weekly.body':
     'Sends you a notification once a week, at the day and hour you pick, to look back at the week.',
   'l7.templates.weekly.weekday': 'Day of the week',
-  'l7.templates.weekly.weekday.hint': '0 is Sunday, 6 is Saturday.',
+  'l7.templates.weekly.weekday.hint': 'Day {first} is Sunday, day {last} is Saturday.',
   'l7.templates.weekly.hour': 'Hour',
-  'l7.templates.weekly.hour.hint': 'From 0 to 23, in your timezone.',
+  'l7.templates.weekly.hour.hint': 'From {min} to {max}, in your timezone.',
   'l7.templates.weekly.zone': 'Timezone',
   'l7.templates.weekly.zone.hint': 'For example Africa/Cairo.',
   'l7.run.backfill': 'Backfill',

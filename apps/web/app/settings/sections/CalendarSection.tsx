@@ -64,7 +64,7 @@ export function CalendarSection() {
   const enumOptions = (id: string) =>
     (def(id).options ?? []).map((o) => (
       <option key={o} value={o}>
-        {t(optionKey(def(id), o))}
+        {t(optionKey(def(id), o), def(id).optionParams?.[o])}
       </option>
     ))
 
@@ -230,7 +230,10 @@ export function CalendarSection() {
 
       <SelectField
         label={t(def('calendar.time-format').labelKey)}
-        hint={t(def('calendar.time-format').descriptionKey)}
+        hint={t(
+          def('calendar.time-format').descriptionKey,
+          def('calendar.time-format').descriptionParams,
+        )}
         value={timeFormat}
         onChange={(e) => writeStoredSetting('calendar.time-format', e.target.value)}
       >

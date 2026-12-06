@@ -113,6 +113,8 @@ export const L3_SETTING_DEFS: readonly SettingDef[] = [
     section: 'language',
     labelKey: 'settings.calendar.timeFormat.label',
     descriptionKey: 'settings.calendar.timeFormat.description',
+    descriptionParams: { short: 12, long: 24 },
+    optionParams: { '12h': { hours: 12 }, '24h': { hours: 24 } },
     type: 'enum',
     options: ['auto', '12h', '24h'],
     default: 'auto',

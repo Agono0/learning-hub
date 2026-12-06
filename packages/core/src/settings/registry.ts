@@ -77,6 +77,8 @@ export interface SettingDef {
   descriptionKey: string
   /** Values the description names (a limit, a count), so the number is not written into the sentence. */
   descriptionParams?: Record<string, string | number>
+  /** Values each option label names, keyed by option value, so a digit is not written into the label. */
+  optionParams?: Record<string, Record<string, string | number>>
   type: 'boolean' | 'number' | 'string' | 'enum' | 'string-list'
   /** Every setting must declare a default (build fails otherwise). */
   default: SettingValue
