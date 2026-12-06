@@ -177,6 +177,7 @@ export function HabitRoutines({ locale }: { locale: string }) {
 
       <div className="space-y-2">
         <input
+          aria-label={t('habits.routine.name')}
           className="input"
           placeholder={t('habits.routine.name')}
           value={name}
@@ -185,6 +186,7 @@ export function HabitRoutines({ locale }: { locale: string }) {
         {steps.map((s, i) => (
           <div key={i} className="grid gap-2 sm:grid-cols-2">
             <input
+              aria-label={t('habits.plan.unit.minutes')}
               className="input"
               type="number"
               min={1}
@@ -197,6 +199,7 @@ export function HabitRoutines({ locale }: { locale: string }) {
               }
             />
             <select
+              aria-label={t('habits.link.scene')}
               className="input"
               value={s.sceneId}
               onChange={(e) =>
