@@ -30,7 +30,9 @@ import { readStoredSetting } from '@/lib/settings-store'
 type Locale = 'en' | 'ar'
 
 /** A `window` whose only setting is the interface language. Enough for `readStoredSetting`. */
-function fakeWindowFor(locale: Locale): { localStorage: { getItem: (id: string) => string | null } } {
+function fakeWindowFor(locale: Locale): {
+  localStorage: { getItem: (id: string) => string | null }
+} {
   return {
     localStorage: {
       getItem: (id: string) => (id === 'language.locale' ? JSON.stringify(locale) : null),

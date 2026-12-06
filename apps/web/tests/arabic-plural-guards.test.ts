@@ -23,7 +23,11 @@ const ar = createTranslator('ar')
 
 // Server rendering escapes the characters a person reads as characters; decode the three this copy uses.
 const plain = (markup: string) =>
-  markup.replace(/<!-- -->/g, '').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&')
+  markup
+    .replace(/<!-- -->/g, '')
+    .replace(/&#x27;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&')
 
 const block = (id: string, startMinute: number, endMinute: number): DayBlock => ({
   id,
