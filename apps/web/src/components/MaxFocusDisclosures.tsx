@@ -21,11 +21,11 @@ import { useEffect, useState } from 'react'
 import { Accessibility, ShieldCheck, ShieldQuestion } from 'lucide-react'
 import { Button, Callout } from '@/ui'
 import {
-import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
   accessibilityWatcherSupported,
   openAccessibilitySettings,
 } from '@/platform/accessibility-watcher'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface MaxFocusDisclosuresProps {
   /** Called after the user acknowledges the accessibility disclosure. */

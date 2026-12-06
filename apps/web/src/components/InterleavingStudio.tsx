@@ -32,8 +32,6 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
-import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
   ArrowRight,
   CheckCircle2,
   Copy,
@@ -46,6 +44,8 @@ import './shared-lane-catalogs'
   XCircle,
   Zap,
 } from 'lucide-react'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface InterleavingStudioProps {
   initialCategories?: ProblemCategory[]
@@ -90,12 +90,12 @@ interface AnswerFeedback {
 }
 
 export function InterleavingStudio({
-  const { t } = useAppTranslator()
   initialCategories = CALIBRATED_INVARIANCE_CATEGORIES,
   onExportCards,
   deckId,
   onCardsSaved,
 }: InterleavingStudioProps) {
+  const { t } = useAppTranslator()
   const [session, setSession] = useState(
     () => new StructuralInvarianceSession(initialCategories, CALIBRATED_INVARIANCE_PROBLEMS),
   )

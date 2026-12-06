@@ -38,6 +38,8 @@ import {
   type AuthoringState,
   type TabId,
 } from './state'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './course-authoring-lane-catalogs'
 
 const TAB_ITEMS: { key: TabId; label: string }[] = [
   { key: 'review', label: 'Review' },
@@ -48,6 +50,7 @@ const TAB_ITEMS: { key: TabId; label: string }[] = [
 ]
 
 export function CourseAuthoringStudio() {
+  const { t } = useAppTranslator()
   const [state, setState] = useState<AuthoringState>(defaultState)
   const [unreadable, setUnreadable] = useState(false)
   const [saveFailed, setSaveFailed] = useState(false)
@@ -204,7 +207,7 @@ export function CourseAuthoringStudio() {
       <div
         ref={tabListRef}
         role="tablist"
-        lang="en" aria-label="Authoring tools"
+        aria-label={t('a14.hand.authoringTools')}
         data-testid="authoring-tabs"
         className="flex flex-wrap gap-1 rounded-xl p-1"
         onKeyDown={(e) => {

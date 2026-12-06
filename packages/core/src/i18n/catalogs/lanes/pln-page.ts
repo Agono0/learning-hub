@@ -4,7 +4,6 @@
  * own lanes; this one is the page's own words. Both locales live here and nowhere else.
  */
 export const en: Record<string, string> = {
-  'pln.page.coveragePace': 'Coverage pace',
   'pln.page.title': 'Study planner',
   'pln.page.subtitle': '{count, plural, one {# block today} other {# blocks today}}',
   'pln.page.subtitleExam':
