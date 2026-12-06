@@ -25,7 +25,7 @@ import {
   registerWholeEnglish,
 } from './catalogs/registry'
 import { formatNumber, resolveNumberingSystem, type NumeralPreference } from './format-options'
-import { formatMessage, hasPlural } from './plural'
+import { formatMessage, hasMessageBlock } from './plural'
 import { localeChain } from './fallback'
 import {
   DEFAULT_LOCALE,
@@ -173,7 +173,7 @@ export function createTranslator(
       // across the surrounding words. A call site whose result is not text on screen (a URL, a
       // path, an attribute code reads back) passes isolate: false.
       const isolateValues = options?.isolate ?? directionFor(resolved) === 'rtl'
-      if (hasPlural(template))
+      if (hasMessageBlock(template))
         return formatMessage(
           template,
           params,

@@ -48,7 +48,7 @@ const examPostSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'exam.read' })
   const [exam] = await db.select().from(examDates).orderBy(desc(examDates.date)).limit(1)
   const plan = exam ? await buildPlan(exam) : null
   return Response.json({ exam: exam ?? null, plan })
@@ -79,7 +79,7 @@ async function buildPlan(exam: { date: string; title: string }) {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'exam.sit' })
   const body = await readJson(req, examPostSchema)
   const action = body.action
 

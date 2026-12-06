@@ -15,6 +15,31 @@ import type { Principal } from '@learning-hub/core/auth/index'
 import { ApiError } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+/**
+ * A session and nothing else, for a route whose row is the caller's own rather than the
+ * workspace's.
+ *
+ * `requirePrincipal` answers "who is asking" and accepts a key, so an own-data route that names no
+ * capability is bounded by nothing at all: any key, whatever scope it was minted for, would read
+ * and write the row as its owner. `requireSessionOnly` closes that - a key answers 403
+ * `session_required` - while `allowMember` still admits a member session, because the row is named
+ * by the verified actor in both cases.
+ */
+export function requireSessionOnly(
+  req: Request,
+  opts: { workspaceId?: string; allowMember?: boolean } = {},
+): Principal {
+  const principal = requirePrincipal(req, opts)
+  if (principal.via === 'api_key')
+    throw new ApiError(
+      403,
+      "This is your own data, not the workspace's. Use a signed-in session.",
+      { code: 'session_required' },
+      'session_required',
+    )
+  return principal
+}
+
 export function requireSessionPrincipal(
   req: Request,
   opts: { workspaceId?: string } = {},

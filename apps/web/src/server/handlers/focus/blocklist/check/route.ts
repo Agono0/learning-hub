@@ -28,7 +28,7 @@ const checkSchema = z.object({
 
 /** POST /api/focus/blocklist/check — allow or block one navigation. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, checkSchema)
   const lock = getActiveFocusLock()
   // Store the host in the same normalized form the block list uses: a hit

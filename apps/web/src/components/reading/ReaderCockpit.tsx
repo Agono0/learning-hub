@@ -30,7 +30,7 @@ import { autoScrollSpeeds, exitControlVisible } from '@learning-hub/core/reading
 import type { PageFlowMode } from '@learning-hub/core/reading/flow'
 
 const chip =
-  'inline-flex min-h-9 items-center gap-1.5 rounded-full border border-black/10 px-3 text-sm dark:border-white/15'
+  'inline-flex min-h-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 items-center gap-1.5 rounded-full border border-black/10 px-3 text-sm dark:border-white/15'
 const chipOn = 'bg-black/5 font-semibold dark:bg-white/10'
 
 const FLOW_ICON = {

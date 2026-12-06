@@ -19,7 +19,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const filter = { taskId: q.taskId, day: q.day, from: q.from, to: q.to }
   return Response.json({ logs: listTimeLogs(filter), totalMs: sumTimeLogs(filter) })

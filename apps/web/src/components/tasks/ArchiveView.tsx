@@ -14,7 +14,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, RotateCcw } from 'lucide-react'
 import type { ArchiveTier } from '@learning-hub/core/tasks/archive'
 import { apiGet, apiSend } from '@/lib/transport'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { Badge, Button, EmptyState } from '@/ui'
 import { writeFailureText } from '@/lib/write-failure'
 import { useTasksText } from './use-tasks-text'
@@ -72,9 +72,11 @@ export function ArchiveView({ onRestored }: ArchiveViewProps) {
     return <p className="text-xs text-tertiary">{t('taskspanels.archive-loading')}</p>
   if (archiveQ.isError) {
     return (
-      <p className="text-xs text-danger-text" role="alert">
-        {t('taskspanels.archive-error')} {loadFailureText(archiveQ.error, 'failure.what.archive')}
-      </p>
+      <LoadFailure
+        error={archiveQ.error}
+        what="failure.what.archive"
+        onRetry={() => void archiveQ.refetch()}
+      />
     )
   }
 

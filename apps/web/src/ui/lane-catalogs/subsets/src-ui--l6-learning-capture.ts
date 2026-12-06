@@ -12,8 +12,8 @@ registerLaneCatalogs({
   "l6-learning-capture": {
     "l6.epub.biggerText": "Bigger text",
     "l6.epub.contents": "Contents",
-    "l6.epub.lineHeight": "Line spacing",
-    "l6.epub.measure": "Line width",
+    "l6.epub.lineHeight": "Line spacing {value, number, 1}",
+    "l6.epub.measure": "Line width {value, number}",
     "l6.epub.nextChapter": "Next chapter",
     "l6.epub.previousChapter": "Previous chapter",
     "l6.epub.smallerText": "Smaller text",

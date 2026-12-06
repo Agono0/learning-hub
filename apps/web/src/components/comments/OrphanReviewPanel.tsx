@@ -12,6 +12,8 @@ import React, { useState } from 'react'
 import Link from 'next/link'
 import type { OrphanView, ReanchorCandidate } from '@learning-hub/core/comments/index'
 import { Button, EmptyState, Panel } from '@/ui'
+import './comments-lane-catalogs'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface OrphanPanelRow {
   threadId: string
@@ -38,6 +40,7 @@ export function OrphanReviewPanel({
   onDelete,
   busyThreadId = null,
 }: OrphanReviewPanelProps) {
+  const { t } = useAppTranslator()
   // A thread whose anchor an edit removed is the only copy of something a
   // person wrote, and `DELETE /api/comments/:id` does not give it back. The
   // button asks first, in the same two steps the forms builder uses for a
@@ -79,7 +82,7 @@ export function OrphanReviewPanel({
               <div
                 className="flex flex-col gap-2"
                 role="radiogroup"
-                aria-label="Where to put it back"
+                aria-label={t('collab.orphan.where')}
               >
                 {orphan.candidates.map((candidate) => {
                   const picked =

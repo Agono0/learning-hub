@@ -5,7 +5,8 @@
  * GET ?format=md&annotations=0&lang=ar
  *   -> text/markdown with `Content-Disposition: attachment`, the source's SHA-256 in `x-source-hash` so a
  *      later export can be compared with this one, and the annotation count in `x-annotation-count`.
- *      404 `document_not_found` when the id is not a source.
+ *      404 `not_found` when the id is not a source the caller may read (the same answer a source
+ *      in a workspace the caller has no seat in gets, so the two cannot be told apart).
  *      413 `export_too_large` with the size named when the file would pass 100 MB.
  *      400 `unsupported_format` for anything but markdown; PDF export needs a page renderer this build does
  *      not have, so it is refused by name instead of returning a file that is not the PDF asked for.
@@ -14,6 +15,10 @@
  * highlights. Annotations keep reading order, and a highlight whose source text no longer contains its quote
  * is marked as detached rather than dropped, because a highlight that quietly disappears is worse than one
  * that says it lost its place.
+ *
+ * A member session is admitted and the row decides: `sourceFor` checks the caller's seat and role in
+ * the source's workspace, and the export reads with `content.read`. The workspace the detail is read
+ * in is the row's, never the request's.
  */
 import { getSourceDetail } from '@learning-hub/db/repos/reading'
 import {
@@ -26,7 +31,7 @@ import {
 } from '@learning-hub/core/reading/export'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { sourcesWorkspace } from '../../../../reading/_workspace'
+import { sourceFor } from '../../../../reading/guard'
 
 const noStore = { 'cache-control': 'no-store' }
 
@@ -47,13 +52,20 @@ async function sha256(text: string): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
+/**
+ * The guard answers the same 404 for a source that is not there and one in a workspace the caller
+ * has no seat in, which is the property that keeps ids from leaking; a 403 (a seat without
+ * `content.read`) passes through.
+ */
 export const GET = withRoute(async (req: Request, ctx: Params) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const sourceId = Number(id)
   if (!Number.isInteger(sourceId) || sourceId < 1) {
     throw new ApiError(400, 'A document id is required', undefined, 'invalid_id')
   }
+  const source = sourceFor(principal, sourceId, 'content.read')
+  const workspaceId = source.workspaceId
   const url = new URL(req.url)
   const format = (url.searchParams.get('format') ?? 'md').toLowerCase()
   if (format !== 'md' && format !== 'markdown') {

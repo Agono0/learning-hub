@@ -28,7 +28,7 @@ const runSchema = z
 export const GET = withRoute(async (req: Request) => {
   // Owner-only, not member: this describes the whole process rather than one workspace,
   // so a member session has no business reading it.
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const status = await digestStatus(process.env)
   return Response.json({ ok: true, ...status, notifications: recentDigestNotifications(5) })
 })
@@ -36,7 +36,7 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   // Owner-only, not member: this describes the whole process rather than one workspace,
   // so a member session has no business reading it.
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   // The same body limit the server enforces, decided by the same rule module rather than a second
   // constant: a body over it is refused before it is read.
   const size = checkBodySize(req.headers.get('content-length'))

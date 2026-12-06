@@ -33,7 +33,7 @@ const replaceSchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, replaceSchema)
   const cards = cardsForReplace({ deckId: body.deckId ?? null, limit: body.limit })
   const plan = planReplace(cards, {

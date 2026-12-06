@@ -6,7 +6,7 @@
  * POST ?workspaceId=  { pageId, replica, ops[] }   append a batch (at most 500). Ops already stored are
  *      ignored, so a retry is safe. Answers with how many were new and the last sequence number.
  *
- * Every method calls requirePrincipal first. Reading needs `collab.read` and appending needs
+ * Every method calls requirePrincipal first. Reading needs `content.read` and appending needs
  * `collab.edit`; the owner's session holds both. Every op is validated with the core schema, and an
  * insert must carry the sender's own replica id, so one replica cannot mint ids as another. The server
  * orders opaque JSON by arrival and never merges: merging is the client's job, which keeps the log

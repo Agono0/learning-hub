@@ -43,7 +43,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, bodySchema)
 
   // The stored row is the source of truth for the query; a caller-supplied query is the
