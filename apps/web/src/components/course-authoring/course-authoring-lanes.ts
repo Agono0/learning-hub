@@ -13,4 +13,4 @@
  * `apps/web/tests/surface-lane-manifests.test.ts` holds the other direction: a lane named here that
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
-export const COMPONENT_COURSE_AUTHORING_LANES = ['a14-hand-marks'] as const
+export const COMPONENT_COURSE_AUTHORING_LANES = ['a14-hand-marks', 's6ad-library-copy'] as const

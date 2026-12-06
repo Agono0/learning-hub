@@ -368,18 +368,22 @@ export default function MindmapPage() {
                 edgesJson: JSON.stringify([]),
               }
               if (selectedId) {
-                void apiSend(`/api/mindmaps/${selectedId}`, 'PUT', payload).then(() => {
-                  void qc.invalidateQueries({ queryKey: ['mindmaps'] })
-                })
+                void apiSend(`/api/mindmaps/${selectedId}`, 'PUT', payload)
+                  .then(() => {
+                    void qc.invalidateQueries({ queryKey: ['mindmaps'] })
+                  })
+                  .catch((err) => reportWriteFailure(err, 'failure.what.change'))
               } else {
                 void apiSend<{ ok: boolean; mindmap: MindmapRow }>(
                   '/api/mindmaps',
                   'POST',
                   payload,
-                ).then((res) => {
-                  void qc.invalidateQueries({ queryKey: ['mindmaps'] })
-                  if (res?.mindmap?.id) setSelectedId(res.mindmap.id)
-                })
+                )
+                  .then((res) => {
+                    void qc.invalidateQueries({ queryKey: ['mindmaps'] })
+                    if (res?.mindmap?.id) setSelectedId(res.mindmap.id)
+                  })
+                  .catch((err) => reportWriteFailure(err, 'failure.what.change'))
               }
             }}
             onExportCards={(_cards) => {

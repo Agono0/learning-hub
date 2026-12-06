@@ -19,7 +19,9 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_a14_hand_marks } from '@learning-hub/core/i18n/catalogs/lanes/a14-hand-marks'
+import { en as en_s6ad_library_copy } from '@learning-hub/core/i18n/catalogs/lanes/s6ad-library-copy'
 
 registerLaneCatalogs({
   'a14-hand-marks': en_a14_hand_marks,
+  's6ad-library-copy': en_s6ad_library_copy,
 })

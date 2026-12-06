@@ -7,7 +7,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { createDefaultScene } from '@learning-hub/core'
+import { createDefaultScene } from '@learning-hub/core/ambient/scene'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-a6-routes-')), 'api.db')
 

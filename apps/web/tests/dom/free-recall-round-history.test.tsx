@@ -75,7 +75,7 @@ async function scoreOneRound(recall: string): Promise<number | null> {
   fireEvent.click(button('Hide it and recall'))
   const recallBox = Array.from(document.querySelectorAll('textarea')).find((t) => {
     const id = t.getAttribute('id')
-    const label = id ? document.querySelector(`label[for="${id}"]`)?.textContent ?? '' : ''
+    const label = id ? (document.querySelector(`label[for="${id}"]`)?.textContent ?? '') : ''
     return /remember/i.test(label)
   }) as HTMLTextAreaElement | undefined
   if (!recallBox) throw new Error('no recall box')
@@ -123,7 +123,9 @@ describe('/free-recall across a reload', () => {
     render(React.createElement(FreeRecallPage))
     const restored = document.querySelector('textarea[id="fr-passage"]') as HTMLTextAreaElement
     act(() => {
-      fireEvent.change(restored, { target: { value: `${PASSAGE} And a second sentence that makes it different.` } })
+      fireEvent.change(restored, {
+        target: { value: `${PASSAGE} And a second sentence that makes it different.` },
+      })
     })
     expect(await scoreOneRound('a different passage entirely')).toBe(1)
   })

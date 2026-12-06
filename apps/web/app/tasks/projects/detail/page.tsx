@@ -15,7 +15,7 @@ import { useRouter } from 'next/navigation'
 import { useIdParam } from '@/lib/use-id-param'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, ArchiveRestore, Copy, Trash2 } from 'lucide-react'
-import { workContextTotals } from '@learning-hub/core'
+import { workContextTotals, dayKeyInZone } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, IconButton, SelectField, Skeleton, TextArea, TextField } from '@/ui'
@@ -31,6 +31,7 @@ import {
   type ProjectBookmark,
 } from '@/lib/project-bookmarks'
 import { writeFailureText } from '@/lib/write-failure'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 
 interface ProjectRow {
   id: number
@@ -102,9 +103,11 @@ function ProjectDetailPageInner() {
   } | null>(null)
   const [pageError, setPageError] = useState<string | null>(null)
 
+  // The reader's calendar day, not the UTC date (#3143): `calendar.timezone`, else the device zone.
+  const { zone } = useCalendarPrefs()
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
-  }, [])
+    setToday(dayKeyInZone(new Date(), zone))
+  }, [zone])
 
   // S3-74: bookmarks are device-local (no project-attachment table yet).
   const [bookmarks, setBookmarks] = useState<ProjectBookmark[]>([])

@@ -9,7 +9,8 @@ export const ar: Record<string, string> = {
   'comments.resolve.already': 'هذه السلسلة محلولة بالفعل.',
   'comments.reopen.forbidden': 'لا تملك صلاحية إعادة فتح السلاسل في هذه الصفحة.',
   'comments.reopen.not-resolved': 'هذه السلسلة ليست محلولة.',
-  'comments.bulk.confirm': 'هل تريد حل {count} سلسلة؟',
+  'comments.bulk.confirm':
+    '{count, plural, zero {لا سلاسل لحلها.} one {هل تريد حل سلسلة واحدة؟} two {هل تريد حل سلسلتين؟} few {هل تريد حل # سلاسل؟} many {هل تريد حل # سلسلة؟} other {هل تريد حل # سلسلة؟}}',
   'comments.mentions.limit': 'التعليق يذكر {limit} شخصا على الأكثر.',
   'comments.mentions.no-access': 'بعض من ذكرتهم لا يستطيعون رؤية هذه الصفحة.',
   'suggestions.stale': 'هذا الاقتراح قديم ويحتاج إلى إعادة تطبيق.',
@@ -31,7 +32,8 @@ export const ar: Record<string, string> = {
   'share.undo.expired': 'فات وقت التراجع عن هذا التغيير.',
   'share.inheritance.forbidden': 'تغيير الوراثة متاح لمن يملك الصلاحية الكاملة فقط.',
   'share.inheritance.already-broken': 'هذه الصفحة لا تتبع صفحتها الأصلية بالفعل.',
-  'share.inheritance.restore.confirm': 'هل تريد استعادة الوراثة وتغيير {count} صفا؟',
+  'share.inheritance.restore.confirm':
+    '{count, plural, zero {هل تريد استعادة الوراثة دون تغيير أي صف؟} one {هل تريد استعادة الوراثة وتغيير صف واحد؟} two {هل تريد استعادة الوراثة وتغيير صفين؟} few {هل تريد استعادة الوراثة وتغيير # صفوف؟} many {هل تريد استعادة الوراثة وتغيير # صفًا؟} other {هل تريد استعادة الوراثة وتغيير # صف؟}}',
   'share.inheritance.broken-line': 'هذه الصفحة لم تعد تتبع صفحتها الأصلية.',
   'share.link.vault-blocks-anyone':
     'تحتوي هذه الصفحة على عنصر من الخزنة الخاصة، فلا يمكن فتحها برابط.',
@@ -44,7 +46,8 @@ export const ar: Record<string, string> = {
   'access.request.cooldown': 'يمكنك الطلب مرة أخرى بعد 24 ساعة من الرفض.',
   'access.request.closed': 'سبق أن بت أحدهم في هذا الطلب.',
   'access.request.expired': 'انتهت صلاحية هذا الطلب بعد 14 يوما.',
-  'guest.badge': 'ضيف، {count} صفحة',
+  'guest.badge':
+    '{count, plural, zero {ضيف، لا صفحات} one {ضيف، صفحة واحدة} two {ضيف، صفحتان} few {ضيف، # صفحات} many {ضيف، # صفحة} other {ضيف، # صفحة}}',
   'guest.level-not-allowed': 'الضيف يعرض أو يعلّق أو يحرّر إذا سمحت الخطة، ولا يزيد على ذلك.',
   'guest.email-required': 'أدخل بريدا إلكترونيا للضيف.',
   'graph.local.title': 'الرسم المحلي',
@@ -199,7 +202,7 @@ export const ar: Record<string, string> = {
   'canvas.minimap.hide':
     '\u0625\u062e\u0641\u0627\u0621 \u0627\u0644\u062e\u0631\u064a\u0637\u0629 \u0627\u0644\u0645\u0635\u063a\u0631\u0629',
   'canvas.minimap.summary':
-    '{count} \u0639\u0646\u0627\u0635\u0631 \u0639\u0646\u062f {zoom}\u066a',
+    '{count, plural, zero {لا عناصر عند {zoom}٪} one {عنصر واحد عند {zoom}٪} two {عنصران عند {zoom}٪} few {# عناصر عند {zoom}٪} many {# عنصرًا عند {zoom}٪} other {# عنصر عند {zoom}٪}}',
   'canvas.zoom.percent': '\u0646\u0633\u0628\u0629 \u0627\u0644\u062a\u0643\u0628\u064a\u0631',
   'canvas.zoom.fit':
     '\u0645\u0644\u0627\u0621\u0645\u0629 \u0627\u0644\u0645\u062d\u062a\u0648\u0649',
@@ -224,7 +227,8 @@ export const ar: Record<string, string> = {
   'tags.create.parent': 'الوسم الأب (اختياري)',
   'tags.create.submit': 'إنشاء الوسم',
   'tags.create.opened-existing': 'هذا الوسم موجود؛ فتحناه.',
-  'tags.count': '{count} استخداما',
+  'tags.count':
+    '{count, plural, zero {لا استخدامات} one {استخدام واحد} two {استخدامان} few {# استخدامات} many {# استخدامًا} other {# استخدام}}',
   'tags.rename': 'إعادة تسمية',
   'tags.merge': 'دمج',
   'tags.delete': 'حذف',
@@ -236,7 +240,8 @@ export const ar: Record<string, string> = {
   'tags.contrast.refused': 'هذا اللون باهت على السمة {theme} (النسبة {ratio} والمطلوب {minimum}).',
   'tags.view.usages': 'الاستخدامات',
   'tags.view.more': 'حمّل المزيد',
-  'tags.view.total': '{total} استخداما',
+  'tags.view.total':
+    '{total, plural, zero {لا استخدامات} one {استخدام واحد} two {استخدامان} few {# استخدامات} many {# استخدامًا} other {# استخدام}}',
   'tags.cancel': 'إلغاء',
   'tags.confirm': 'تأكيد',
   'graph.history.title': 'تاريخ الرسم',
@@ -333,7 +338,8 @@ export const ar: Record<string, string> = {
   'workflow.review.state.changes': 'طُلبت تعديلات',
   'workflow.review.state.canceled': 'أُلغيت المراجعة',
   'workflow.review.due-on': 'الاستحقاق {date}',
-  'workflow.review.overdue': 'كان الاستحقاق {date}، متأخرة {count} يومًا',
+  'workflow.review.overdue':
+    '{count, plural, zero {كان الاستحقاق {date}، ولم تتأخر.} one {كان الاستحقاق {date}، متأخرة بيوم واحد.} two {كان الاستحقاق {date}، متأخرة بيومين.} few {كان الاستحقاق {date}، متأخرة بـ # أيام.} many {كان الاستحقاق {date}، متأخرة بـ # يومًا.} other {كان الاستحقاق {date}، متأخرة بـ # يوم.}}',
   'workflow.review.changed': 'تغيّرت الصفحة بعد الاعتماد. راجعها مرة أخرى.',
   'workflow.vote.pending': 'في الانتظار',
   'workflow.vote.approve': 'اعتمد',
@@ -344,9 +350,11 @@ export const ar: Record<string, string> = {
   'workflow.vote.snooze': 'ذكّرني غدًا',
   'workflow.freshness.interval': 'راجع كل',
   'workflow.freshness.none': 'أبدًا',
-  'workflow.freshness.days': '{count} يومًا',
+  'workflow.freshness.days':
+    '{count, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   'workflow.freshness.renew': 'تجديد',
-  'workflow.freshness.outdated': 'تجاوزت موعد مراجعتها بـ {count} يومًا',
+  'workflow.freshness.outdated':
+    '{count, plural, zero {تجاوزت موعد مراجعتها الآن.} one {تجاوزت موعد مراجعتها بيوم واحد.} two {تجاوزت موعد مراجعتها بيومين.} few {تجاوزت موعد مراجعتها بـ # أيام.} many {تجاوزت موعد مراجعتها بـ # يومًا.} other {تجاوزت موعد مراجعتها بـ # يوم.}}',
   'collections.add-note.button': 'أضف ملاحظة',
   'collections.add-note.full': 'هذه المجموعة ممتلئة ({limit} ملاحظة).',
   'collections.add-note.invalid': 'لا يمكن إضافة هذه الملاحظة: إنها مفقودة أو في المهملات.',
@@ -355,7 +363,8 @@ export const ar: Record<string, string> = {
   'collections.chips.more': '+{count} أخرى',
   'collections.cleanup': 'تنظيف الملاحظات المحذوفة',
   'collections.cleanup.done': 'أُزيلت {removed}؛ وبقيت {kept} ملاحظة في المهملات.',
-  'collections.count': '{count} ملاحظة',
+  'collections.count':
+    '{count, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتان} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}}',
   'collections.count.one': 'ملاحظة واحدة',
   'collections.delete': 'حذف المجموعة',
   'collections.delete.confirm': 'حذف',
@@ -367,7 +376,8 @@ export const ar: Record<string, string> = {
   'collections.empty.items': 'هذه المجموعة فارغة',
   'collections.empty.items.hint': 'أضف ملاحظة لبدء القائمة.',
   'collections.error': 'تعذر تحميل المجموعات.',
-  'collections.hidden': '{count} ملاحظات لا يمكنك قراءتها',
+  'collections.hidden':
+    '{count, plural, zero {لا ملاحظات مخفية} one {ملاحظة واحدة لا يمكنك قراءتها} two {ملاحظتان لا يمكنك قراءتهما} few {# ملاحظات لا يمكنك قراءتها} many {# ملاحظة لا يمكنك قراءتها} other {# ملاحظة لا يمكنك قراءتها}}',
   'collections.loading': 'جار تحميل المجموعات…',
   'collections.name.empty': 'أعط المجموعة اسما.',
   'collections.name.exists': 'لديك مجموعة بهذا الاسم بالفعل.',
@@ -378,7 +388,8 @@ export const ar: Record<string, string> = {
   'collections.new.placeholder': 'اسم مجموعة جديدة…',
   'collections.open': 'فتح',
   'collections.remove': 'إزالة من المجموعة',
-  'collections.removed': '{count} ملاحظات لم تعد موجودة',
+  'collections.removed':
+    '{count, plural, zero {لا ملاحظات محذوفة} one {ملاحظة واحدة لم تعد موجودة} two {ملاحظتان لم تعودا موجودتين} few {# ملاحظات لم تعد موجودة} many {# ملاحظة لم تعد موجودة} other {# ملاحظة لم تعد موجودة}}',
   'collections.rename': 'إعادة تسمية المجموعة',
   'collections.retry': 'إعادة المحاولة',
   'collections.save': 'حفظ',
@@ -474,7 +485,8 @@ export const ar: Record<string, string> = {
   'duplicate.children': 'تضمين الصفحات الفرعية',
   'duplicate.confirm': 'تكرار الصفحة',
   'duplicate.cancel': 'إلغاء',
-  'duplicate.done': 'تم تكرار {count} صفحة.',
+  'duplicate.done':
+    '{count, plural, zero {لم تُكرَّر أي صفحة.} one {تم تكرار صفحة واحدة.} two {تم تكرار صفحتين.} few {تم تكرار # صفحات.} many {تم تكرار # صفحة.} other {تم تكرار # صفحة.}}',
   'duplicate.help.page':
     'التكرار يُبقي الصفحة كما هي. أما القالب فيملأ العناصر النائبة عند استخدامه.',
   'duplicate.help.template': 'تكرار القالب ينتج قالبًا آخر. واستخدامه من المحدد ينتج صفحة عادية.',
@@ -537,4 +549,5 @@ export const ar: Record<string, string> = {
   'search.empty.idle.title': 'ابحث في مكتبتك',
   'search.empty.idle.body':
     'كل ملاحظة وبطاقة ودرس وإبراز وفكرة ومدخل مفكرة واقتباس ومصدر ومشروع وخريطة ذهن ولوحة وقصر ذاكرة وهدف وعادة والتقاطة وجلسة SQ3R ومحادثة معلّم، في صندوق واحد.',
+  'graph.workspace.aria': 'الصفحات والروابط بينها',
 }

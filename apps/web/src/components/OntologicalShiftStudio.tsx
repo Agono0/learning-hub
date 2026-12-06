@@ -34,7 +34,8 @@ import {
   detectSyntheticCompromiseRisk,
   generateFSRSConceptualShiftCards,
 } from '@learning-hub/core/conceptual-change'
-import { Badge, Button, IconButton, OntologicalShiftHUD, Panel } from '@/ui'
+import { Badge, Button, IconButton, Panel } from '@/ui'
+import { OntologicalShiftHUD } from '@/ui/OntologicalShiftHUD'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight } from '../platform/haptics'
@@ -55,6 +56,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { calculateOntologicalDiscrepancyGap, detectSyntheticCompromiseRisk, generateFSRSConceptualShiftCards } from '@learning-hub/core/conceptual-change/ontological-shift-engine.schema'
 
 type StudioTab = 'attribute_crucible' | 'tree_remapping' | 'posner_refutation' | 'fsrs_deck'
 

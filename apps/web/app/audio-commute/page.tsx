@@ -15,7 +15,7 @@ import React from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { CheckCircle2, Headphones, Mic, Pause, Play, RotateCcw, Volume2 } from 'lucide-react'
-import { getBinauralFrequencies, type BinauralMode } from '@learning-hub/core'
+import { getBinauralFrequencies, type BinauralMode } from '@learning-hub/core/circadian'
 import { apiGet, apiSend } from '@/lib/transport'
 import { partialRoundBody } from '@/lib/commute-round'
 import { AudioCommuteStudio } from '@/components/AudioCommuteStudio'
@@ -124,6 +124,8 @@ export default function AudioCommutePage() {
   /** How many grades the last successful POST carried; anything past it is still owed. */
   const sentCountRef = useRef(0)
   const flushingRef = useRef(false)
+  // Bumped by newRound so a flush that settles after its round was cleared knows it is orphaned (#2953).
+  const roundRef = useRef(0)
   /** One POST per round: both engines end in `finishSession`, so a round cannot post twice. */
   const postedRef = useRef(false)
   const [studioPlaying, setStudioPlaying] = useState(false)
@@ -334,14 +336,26 @@ export default function AudioCommutePage() {
     const durationSeconds = sessionStartRef.current
       ? (Date.now() - sessionStartRef.current) / 1000
       : 0
-    const body = partialRoundBody(inputsRef.current, sentCountRef.current, durationSeconds, binauralMode)
+    const body = partialRoundBody(
+      inputsRef.current,
+      sentCountRef.current,
+      durationSeconds,
+      binauralMode,
+    )
     if (!body) return
     flushingRef.current = true
     sentCountRef.current = inputsRef.current.length
+    const round = roundRef.current
     void apiSend('/api/audio/circadian/commute', 'POST', body)
       .catch(() => {
-        // Hand the grades back, so a later flush (or a return to the page) can try again.
-        sentCountRef.current -= body.cardsReviewed
+        if (round === roundRef.current) {
+          // Hand the grades back, so a later flush (or a return to the page) can try again.
+          sentCountRef.current -= body.cardsReviewed
+        } else {
+          // The round was cleared while this was in flight, so there is nothing to hand back to.
+          // Send these grades once more rather than lose them, and never touch the new round's count.
+          void apiSend('/api/audio/circadian/commute', 'POST', body).catch(() => {})
+        }
       })
       .finally(() => {
         flushingRef.current = false
@@ -399,7 +413,15 @@ export default function AudioCommutePage() {
 
   const newRound = () => {
     // Starting another round abandons this one, so record what was graded before clearing it.
-    flushPartial()
+    if (flushingRef.current) {
+      // A flush is in flight and carries the earlier grades. flushPartial would refuse, so send the
+      // grades after it here; they are disjoint from that request, so nothing is graded twice.
+      const tail = partialRoundBody(inputsRef.current, sentCountRef.current, 0, binauralMode)
+      if (tail) void apiSend('/api/audio/circadian/commute', 'POST', tail).catch(() => {})
+    } else {
+      flushPartial()
+    }
+    roundRef.current += 1
     sentCountRef.current = 0
     inputsRef.current = []
     postedRef.current = false
