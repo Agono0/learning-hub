@@ -17,6 +17,7 @@ import { ExcerptsPanel } from '@/components/ExcerptsPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface, MotionItem } from '@/motion'
 import './quotes-lane-catalogs'
+import { localDayKey } from '@learning-hub/core/time-prefs/zone'
 
 interface QuoteRow {
   id: number
@@ -31,13 +32,6 @@ interface QuoteRow {
 }
 
 type LanguageFilter = 'all' | QuoteLanguage
-
-/** The browser's own calendar day, so the quote of the day follows the user's day (QTS-506). */
-function localDayKey(d = new Date()): string {
-  const mm = String(d.getMonth() + 1).padStart(2, '0')
-  const dd = String(d.getDate()).padStart(2, '0')
-  return `${d.getFullYear()}-${mm}-${dd}`
-}
 
 /** Arabic quotes get the Arabic language tag, so screen readers and fonts treat them as Arabic. */
 const langTagOf = (q: { language?: string | null }) =>
@@ -63,7 +57,8 @@ export default function QuotesPage() {
   const [editingId, setEditingId] = useState<number | null>(null)
   const [editForm, setEditForm] = useState(EMPTY_ADD)
   const { ask, confirmDialog } = useConfirm()
-  const today = localDayKey()
+  // The browser's own calendar day, so the quote of the day follows the user's day (QTS-506).
+  const today = localDayKey(new Date())
 
   const daily = useQuery({
     queryKey: ['quotes', 'daily', today],
