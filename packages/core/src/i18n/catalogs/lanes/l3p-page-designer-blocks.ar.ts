@@ -20,7 +20,7 @@ export const ar: Record<string, string> = {
   'designer.kind.steps': 'خطوات',
   'designer.kind.date': 'تاريخ',
   'designer.kind.links': 'قائمة روابط',
-  'designer.kind.column_list': 'أعمدة',
+  'designer.kind.column_list': 'قائمة أعمدة',
   'designer.kind.column': 'عمود',
   'designer.kind.bookmark': 'إشارة مرجعية',
   'designer.kind.video': 'فيديو',
