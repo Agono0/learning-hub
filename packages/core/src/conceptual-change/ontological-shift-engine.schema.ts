@@ -4,6 +4,7 @@
  */
 import { z } from 'zod'
 import type { FSRSConceptualShiftCard } from './ontological-shift-engine'
+import { CANONICAL_ATTRIBUTE_CATALOG } from './content'
 
 export const OntologicalBranchSchema = z.enum([
   'matter_entity', // Physical substance, fluid, material object, localized matter

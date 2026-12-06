@@ -3,6 +3,7 @@
  * logic does not pull zod into every route that reaches it.
  */
 import { z } from 'zod'
+import { CANONICAL_COGNITIVE_BIAS_CATALOG } from './content'
 import type { FSRSDebiasingCard } from './cognitive-forcing-engine'
 
 export const MindSystemSchema = z.enum([

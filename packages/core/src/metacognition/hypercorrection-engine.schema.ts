@@ -3,6 +3,7 @@
  * logic does not pull zod into every route that reaches it.
  */
 import { z } from 'zod'
+import { EPISTEMIC_CRUCIBLE_PROBLEMS } from './content'
 import { METACOGNITION_MIN_TRIALS } from './hypercorrection-engine'
 import type { CalibrationBin, FSRSHypercorrectionCard, HypercorrectionSessionState, MetacognitiveCalibrationProfile, MurphyBrierDecomposition } from './hypercorrection-engine'
 
