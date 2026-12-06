@@ -14,7 +14,7 @@ import { runDueBackups } from '../../../backup-due'
 
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'settings.workspace')
   const results = await runDueBackups({ workspaceId })
   return Response.json({
     ok: true,

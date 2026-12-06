@@ -22,7 +22,7 @@ const schema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) =>
-  pageAction(() => Response.json({ canvases: listWorkspaceCanvases(pageScope(req)) })),
+  pageAction(() => Response.json({ canvases: listWorkspaceCanvases(pageScope(req, 'content.read')) })),
 )
 
 export const POST = withRoute(async (req: Request) => {

@@ -19,7 +19,6 @@ import {
   type BundledAsset,
 } from '@learning-hub/core/assets/bundled'
 import type { NoticeRow } from '@learning-hub/core/assets/licences'
-import { formatNumber } from '@learning-hub/core'
 import { Info } from 'lucide-react'
 import { PageHeader } from '@/ui'
 import './settings-lane-catalogs'
@@ -67,9 +66,8 @@ function LicenceLink({
   )
 }
 
-export function AboutCredits({ data, locale, t }: AboutCreditsProps): React.ReactElement {
+export function AboutCredits({ data, t }: AboutCreditsProps): React.ReactElement {
   const groups = creditGroups(data.assets)
-  const count = (n: number) => formatNumber(n, locale)
 
   return (
     <div className="mx-auto max-w-2xl space-y-8 p-4 sm:p-6" data-testid="about-credits">
@@ -85,7 +83,7 @@ export function AboutCredits({ data, locale, t }: AboutCreditsProps): React.Reac
             {t('about.assets.title')}
           </h2>
           <p className="text-xs text-tertiary">
-            {t('about.assets.count', { count: count(data.assets.length) })}
+            {t('about.assets.count', { count: data.assets.length })}
           </p>
         </div>
         {groups.length === 0 && <p className="text-sm text-tertiary">{t('about.assets.empty')}</p>}
@@ -112,7 +110,7 @@ export function AboutCredits({ data, locale, t }: AboutCreditsProps): React.Reac
                   </p>
                   {item.count > 1 && (
                     <p className="text-xs text-tertiary">
-                      {t('about.assets.folder', { count: count(item.count) })}
+                      {t('about.assets.folder', { count: item.count })}
                     </p>
                   )}
                   {item.row.attribution && (
@@ -148,7 +146,7 @@ export function AboutCredits({ data, locale, t }: AboutCreditsProps): React.Reac
           {t('about.notices.title')}
         </h2>
         <p className="text-sm text-tertiary">
-          {t('about.notices.intro', { count: count(data.noticesEntryCount) })}
+          {t('about.notices.intro', { count: data.noticesEntryCount })}
         </p>
         {data.notices.length === 0 && (
           <p className="text-sm text-tertiary">{t('about.notices.empty')}</p>

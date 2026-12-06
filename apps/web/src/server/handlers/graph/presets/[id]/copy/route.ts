@@ -13,7 +13,7 @@ import { requirePrincipal } from '@/lib/auth'
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const id = await routeId(ctx)
   try {
     const preset = copyGraphPreset(id, principal.actorId, workspaceId)

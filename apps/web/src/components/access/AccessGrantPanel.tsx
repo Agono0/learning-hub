@@ -197,7 +197,6 @@ export function AccessGrantPanel() {
         `/api/access/workspace-grants?workspaceId=${encodeURIComponent(workspaceId!)}`,
       ),
     enabled: Boolean(workspaceId),
-    retry: false,
   })
 
   const revoke = useMutation<unknown, Error, GrantRowView>({
@@ -236,17 +235,15 @@ export function AccessGrantPanel() {
           title={t('grantPanel.noWorkspace')}
           description={t('grantPanel.noWorkspaceBody')}
         />
-      ) : grants.isError || !grants.data ? (
-        <div className="flex flex-wrap items-center gap-2" data-testid="grant-panel-failed">
+      ) : grants.isError ? (
+        <div className="space-y-2" data-testid="grant-panel-load-error">
           <Callout tone="warning">{t('grantPanel.failed')}</Callout>
-          <Button
-            variant="secondary"
-            disabled={grants.isFetching}
-            onClick={() => void grants.refetch()}
-          >
+          <Button variant="secondary" size="sm" onClick={() => void grants.refetch()}>
             {t('grantPanel.retry')}
           </Button>
         </div>
+      ) : !grants.data ? (
+        <Skeleton className="h-32" />
       ) : (
         <Panel
           title={t('grantPanel.workspace', { name: grants.data.workspaceName })}
