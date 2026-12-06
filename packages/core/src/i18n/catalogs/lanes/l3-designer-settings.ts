@@ -2145,4 +2145,19 @@ export const en: Record<string, string> = {
   'settings.reminders.permissionReason': 'delivery of every reminder below',
   'settings.permissions.unavailable':
     'Permission status unavailable on this device. Open the Permission Center for details.',
+
+  // Every permission id has a title, so `usePermissionCopy.title` never falls back to the
+  // English catalog: the readiness line and the Permission Center both list these by id.
+  'permission.notifications.title':
+    'Notifications',
+  'permission.push.title':
+    'Web push (browser, app closed)',
+  'permission.exact_alarms.title':
+    'Exact alarms (Android)',
+  'permission.battery_optimization.title':
+    'Unrestricted battery (Android)',
+  'permission.local_network.title':
+    'Local network (Apple)',
+  'permission.nearby_devices.title':
+    'Nearby devices (Android)',
 }

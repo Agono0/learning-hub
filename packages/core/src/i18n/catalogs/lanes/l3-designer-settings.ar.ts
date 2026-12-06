@@ -2124,4 +2124,19 @@ export const ar: Record<string, string> = {
   'settings.reminders.permissionReason': 'إرسال كل التذكيرات أدناه',
   'settings.permissions.unavailable':
     'حالة الأذونات غير متاحة على هذا الجهاز. افتح مركز الأذونات للتفاصيل.',
+
+  // Every permission id has a title, so `usePermissionCopy.title` never falls back to the
+  // English catalog: the readiness line and the Permission Center both list these by id.
+  'permission.notifications.title':
+    'الإشعارات',
+  'permission.push.title':
+    'إشعارات الويب (المتصفح، والتطبيق مغلق)',
+  'permission.exact_alarms.title':
+    'المنبهات الدقيقة (أندرويد)',
+  'permission.battery_optimization.title':
+    'بطارية بلا قيود (أندرويد)',
+  'permission.local_network.title':
+    'الشبكة المحلية (آبل)',
+  'permission.nearby_devices.title':
+    'الأجهزة القريبة (أندرويد)',
 }
