@@ -23,6 +23,7 @@ import {
   type SnapshotSetting,
 } from '@learning-hub/core/convert/snapshot-retention'
 import { getDb, type LearningHubDB } from '../client'
+import { assertScopeHeld } from './scope-guard'
 import { captureSnapshotPurges, captureSnapshotSettings, captureSourceSnapshots } from '../schema'
 import { withTransaction } from '../transaction'
 
@@ -106,8 +107,15 @@ export function storeCaptureSnapshot(input: {
     }
   }
   const record = snapshotRecord(input.html, now)
-  getDb()
-    .insert(captureSourceSnapshots)
+  const db = getDb()
+  assertScopeHeld(db, {
+    table: captureSourceSnapshots,
+    tableName: 'capture_source_snapshots',
+    key: eq(captureSourceSnapshots.captureId, input.captureId),
+    column: captureSourceSnapshots.workspaceId,
+    expected: input.workspaceId,
+  })
+  db.insert(captureSourceSnapshots)
     .values({
       captureId: input.captureId,
       workspaceId: input.workspaceId,

@@ -668,7 +668,7 @@ export const ar: Record<string, string> = {
   's4n.dyn.pdlL': 'PDL: {n}٪',
   's4n.dyn.overload': 'الحمل الزائد: ~{n}٪',
   's4n.dyn.zpdActive': '⚡ عرض نطاق ZPD النشط (+{n}٪)',
-  's4n.dyn.autonomy': 'درجة الاستقلالية: {n}٪',
+  's4n.dyn.autonomy': 'درجة الاستقلالية: {n, number, 0}٪',
   's4n.dyn.near': 'نقل قريب (تغيير سطحي)',
   's4n.dyn.medium': 'نقل متوسط (تحوّل السياق)',
   's4n.dyn.far': 'نقل بعيد (تماثل بين المجالات)',
@@ -746,7 +746,7 @@ export const ar: Record<string, string> = {
   's4q.lit.exploration_phase': 'مرحلة الاستكشاف',
   's4q.eq.unresolved':
     '{n, plural, zero {لا تناقضات غير محلولة} one {تناقض واحد غير محلول} two {تناقضان غير محلولين} few {# تناقضات غير محلولة} many {# تناقضًا غير محلول} other {# تناقض غير محلول}}',
-  's4q.eq.score': 'الدرجة: {n} (0=مثالي)',
+  's4q.eq.score': 'الدرجة: {n, number, 3} (0=مثالي)',
   's4q.dd.halfLife':
     'نصف العمر: {n, plural, zero {# ساعات} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}',
   's4q.dd.access': 'الإتاحة: {v}',
@@ -772,7 +772,7 @@ export const ar: Record<string, string> = {
   's4q.cf.traps':
     '{n, plural, zero {# فخاخ} one {فخ واحد} two {فخان} few {# فخاخ} many {# فخًّا} other {# فخ}}',
   's4q.cf.lensBadge': 'العدسة: {l}',
-  's4q.cf.pdi': 'مساهمة PDI: +{n}',
+  's4q.cf.pdi': 'مساهمة PDI: +{n, number, 2}',
   's4q.hat.white_hat': 'القبعة البيضاء',
   's4q.hat.red_hat': 'القبعة الحمراء',
   's4q.hat.black_hat': 'القبعة السوداء',

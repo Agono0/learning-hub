@@ -54,7 +54,13 @@ import {
   hapticWarning,
   hapticHypercorrection,
 } from '@/platform/haptics'
-import { applyMistake, initialEnergy, MAX_ENERGY, stepsToShow, workedExampleFade } from '@learning-hub/core/review'
+import {
+  applyMistake,
+  initialEnergy,
+  MAX_ENERGY,
+  stepsToShow,
+  workedExampleFade,
+} from '@learning-hub/core/review'
 import { evaluateMetacognitiveProfile } from '@learning-hub/core/metacognition'
 import { evaluateSpokenAnswer } from '@learning-hub/core/audio'
 import {
@@ -70,18 +76,10 @@ import { reportWriteFailure } from '@/lib/write-failure'
 import { CardNoteDisclosure } from '@/components/cards/CardNote'
 import { ReviewCapNotice } from '@/components/ReviewCapNotice'
 import { ExercisePractice, type PracticeResponse } from '@/ui/exercises'
-import {
-  Button,
-  CognitiveLoadMeter,
-  EmptyState,
-  InkPad,
-  MetacognitionRadar,
-  MetacognitiveCalibrationCard,
-  PageHeader,
-  SelectField,
-  Skeleton,
-  useAnnounce,
-} from '@/ui'
+import { CognitiveLoadMeter } from '@/ui/CognitiveLoadMeter'
+import { MetacognitionRadar } from '@/ui/MetacognitionRadar'
+import { MetacognitiveCalibrationCard } from '@/ui/MetacognitiveCalibrationCard'
+import { Button, EmptyState, InkPad, PageHeader, SelectField, Skeleton, useAnnounce } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
 import { CardExplanation } from '@/components/cards/CardExplanation'

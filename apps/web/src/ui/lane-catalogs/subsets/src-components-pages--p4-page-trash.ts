@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "p4-page-trash": {
+    "ptrash.cancel": "Cancel",
     "ptrash.daysLeft": "{count, plural, one {# day left} other {# days left}}",
     "ptrash.delete": "Delete forever",
     "ptrash.delete.confirm": "Delete \"{title}\" and everything under it for good? This cannot be undone.",

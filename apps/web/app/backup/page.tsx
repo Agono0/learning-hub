@@ -1117,9 +1117,8 @@ export default function BackupPage() {
         <SectionHeader
           icon={Download}
           title={t('s4.el.backup.export.title')}
-          count={decks.data?.decks.length}
           action={
-            decks.isError ? undefined : (
+            decks.isError || decks.isLoading ? undefined : (
               <span className="text-xs text-tertiary">
                 <span ref={deckCountRef}>{decks.data?.decks.length ?? 0}</span>{' '}
                 {t('s4.el.backup.export.count', { count: decks.data?.decks.length ?? 0 })}
@@ -1187,6 +1186,14 @@ export default function BackupPage() {
       {/* whole-db merge / restore */}
       <div className="panel space-y-3">
         <SectionHeader icon={DatabaseBackup} title={t('s4.el.backup.restore.title')} />
+        <p className="flex flex-wrap gap-3 text-sm">
+          <Link className="underline" href="/backup/safety">
+            {t('s4.el.backup.link.safety')}
+          </Link>
+          <Link className="underline" href="/backup/legacy-scan">
+            {t('s4.el.backup.link.legacy')}
+          </Link>
+        </p>
         <p className="text-xs text-tertiary">
           {t('s4.el.backup.restore.body.pre')}
           <code dir="ltr" className="rounded px-1">

@@ -78,7 +78,6 @@ import { FocusBlockCard } from '@/components/focus/FocusBlockCard'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useGlobalTimer } from '@/lib/use-global-timer'
 import { SceneHandoff } from '@/components/focus/SceneHandoff'
-import { ImmersiveFocusScene } from '@/components/focus/ImmersiveFocusScene'
 import { FlowStatePanel } from '@/components/FlowStatePanel'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -126,6 +125,11 @@ const WorldCanvas = dynamic(() => import('@/ui/WorldCanvas').then((m) => m.World
   ssr: false,
   loading: () => <div className="h-full w-full" />,
 })
+// Loaded on its own chunk so the scene layers stay out of the Focus Time route's first-load bytes.
+const ImmersiveFocusScene = dynamic(
+  () => import('@/components/focus/ImmersiveFocusScene').then((m) => m.ImmersiveFocusScene),
+  { ssr: false, loading: () => null },
+)
 
 interface FocusSession {
   id: number
