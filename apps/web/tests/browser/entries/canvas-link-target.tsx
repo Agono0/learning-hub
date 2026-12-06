@@ -17,8 +17,8 @@ const canvasRow = {
   id: 1,
   title: 'Test canvas',
   items: [
-    { id: 'it-1', kind: 'note', text: 'seed note', x: 40, y: 150, w: 240 },
-    { id: 'it-2', kind: 'note', text: 'second note', x: 330, y: 150, w: 240 },
+    { id: 'it-1', kind: 'note', text: 'seed note', x: 16, y: 140, w: 150 },
+    { id: 'it-2', kind: 'note', text: 'second note', x: 16, y: 300, w: 150 },
   ],
   edges: [],
   updatedAt: '2026-01-01T00:00:00.000Z',
