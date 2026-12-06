@@ -207,6 +207,29 @@ export const CAPABILITIES = [
   // does (`*`), and giving a key habits access later is a deliberate scope added next to these.
   { id: 'habits.read', area: 'content', label: 'See habits, their plans, entries and reminders' },
   { id: 'habits.write', area: 'content', label: 'Create, edit, check in and delete habits' },
+  // The ten below are ids a handler asks for that the catalog did not declare (#2736): every
+  // `capability:` argument in a route was scanned, and each of these is a live string at a call
+  // site, not a typo. The rest of that scan's findings are already declared above, so they are
+  // not repeated here. No scope in `SCOPE_CAPABILITIES` translates to any of these, so a key
+  // holds none of them today: the owner's wildcard does.
+  { id: 'capture.sources', area: 'content', label: 'Connect and manage capture sources' },
+  { id: 'collab.read', area: 'content', label: 'Follow a page someone else is editing live' },
+  {
+    id: 'courses.accommodations.manage',
+    area: 'content',
+    label: 'Manage learner accommodations on a course',
+  },
+  { id: 'courses.bank.manage', area: 'content', label: 'Create and edit question banks' },
+  { id: 'courses.extensions.manage', area: 'content', label: 'Manage course extensions' },
+  { id: 'courses.lifecycle.manage', area: 'content', label: 'Create, publish and retire courses' },
+  { id: 'courses.log.read', area: 'content', label: 'Read a course change log' },
+  { id: 'courses.teaching.manage', area: 'content', label: 'Manage who teaches a course' },
+  { id: 'link-index.manage', area: 'content', label: 'Run and read the link-index diagnostics' },
+  {
+    id: 'reading.write',
+    area: 'content',
+    label: 'Write reader documents: bookmarks, outline and progress',
+  },
   // The vault is the user's own secret store, and the sign-in sessions are the user's own
   // sessions: neither is workspace content, and neither belongs to a key. They are ordinary
   // capabilities, held by every built-in role because a member must be able to open their own
