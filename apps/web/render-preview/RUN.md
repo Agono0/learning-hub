@@ -52,8 +52,30 @@ a component that imports a Next runtime or the hub worker fails at bundle time r
 | `tax`            | `tax-bundle.js`            | the tax panel                                                           |
 | `usage`          | `usage-bundle.js`          | the billing usage section                                               |
 | `system`         | `system-bundle.js`         | 40 system/admin/diagnostics pages, API answers 404 (`shoot-system.mjs`) |
+| `sweep`          | `sweep-bundle.js`          | the pale-text sweep: every swept class pair, old beside new (`shoot-sweep.mjs`) |
 | `nav`            | (generator)                | the navigation rail, tab bar and sheet                                  |
 | `diagnostics`    | (generator)                | the four diagnostics panels, two languages                              |
+
+## The pale-text sweep (`sweep`)
+
+`fix/pale-text-tokens` replaces 21 raw 100/200 status steps used as text with the design-system
+tokens. A class swap is the change that looks right in a diff and wrong on a panel, so this entry
+photographs it two ways: `?studio=classes` puts all 21 pairs on one page, old class on the left and
+the token on the right, each on the surface its call site gives it; `?studio=socratic|pretesting|constellation|mindmap|breathing`
+mounts the studio that holds those rows so the fix is seen where it lands.
+
+```bash
+node render-preview/build.mjs sweep
+node render-preview/shoot-sweep.mjs --out /downloads/sweep            # all studios, dark and light
+node render-preview/shoot-sweep.mjs --studios classes --themes light   # one frame
+```
+
+`shoot-sweep.mjs` writes `sweep.json` beside the frames: for every pair, the painted text colour,
+the composited surface and the contrast ratio, plus every element on the page whose text lands under
+3:1. Colours are read back through a 1x1 canvas because this Chromium resolves the tokens to
+`oklch()`, which a regex over `rgb()` silently reads as `null`. Both modes carry
+`data-theme="atelier"` on `<html>`, the way `app/layout.tsx` sets it: a light frame without the
+palette is not the app.
 
 The two generators are Node scripts that render static HTML with `renderToStaticMarkup`; `build.mjs`
 runs them with tsx, once per variant. `diagnostics` was stale until S40: `payloads.ts` lacked

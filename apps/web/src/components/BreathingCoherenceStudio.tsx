@@ -495,7 +495,7 @@ export function BreathingCoherenceStudio({
                   <h3 className="text-sm font-bold text-white">
                     {t('s61.coherence.complete.title')}
                   </h3>
-                  <p className="text-xs text-emerald-200/90 leading-relaxed">
+                  <p className="text-xs text-status-success-text/90 leading-relaxed">
                     {t('s61.coherence.complete.body', {
                       min: Math.round(targetDurationSeconds / 60),
                       rate: BREATHING_PROTOCOLS[protocol].breathsPerMinute.toFixed(1),
