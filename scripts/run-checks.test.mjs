@@ -7,9 +7,11 @@ import {
   NOT_IN_RUNNER,
   TOOLS,
   classify,
+  findingLines,
   firstLines,
   missingTools,
   renderTable,
+  requiredTools,
 } from './run-checks.mjs'
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
@@ -33,13 +35,14 @@ test('a timeout is a failure', () => {
   assert.equal(classify({ timedOut: true, exitCode: null, output: '' }), 'FAIL')
 })
 
-test('the table counts the three states apart', () => {
+test('the table counts the states apart', () => {
   const t = renderTable([
     { name: 'a', state: 'pass', exitCode: 0, ms: 1000 },
     { name: 'b', state: 'FAIL', exitCode: 1, ms: 1000 },
     { name: 'c', state: 'NO-START', exitCode: 1, ms: 1000 },
+    { name: 'd', state: 'COULD-NOT-RUN', exitCode: 2, ms: 1000 },
   ])
-  assert.match(t, /3 steps: 1 pass, 1 FAIL, 1 NO-START/)
+  assert.match(t, /4 steps: 1 pass, 1 FAIL, 1 COULD-NOT-RUN, 1 NO-START/)
 })
 
 test('firstLines drops blank lines and the bun echo line', () => {
@@ -120,4 +123,66 @@ test('the preflight names every missing tool at once', () => {
     missingTools(TOOLS, (t) => !gone.has(t.name ?? t.bin)),
     ['bun', 'vitest'],
   )
+})
+
+test('the preflight requires bun only when bun is the runner', () => {
+  // On a box without bun, pickRunner falls back to `npm run` and the steps do run. Requiring bun
+  // anyway made a fully green board exit 1 on 2026-12-06, which is a verdict that says failure
+  // when everything passed - worse than the missing tool it reported.
+  const npmRunner = ['npm', ['run', '--silent']]
+  const bunRunner = ['bun', ['run']]
+  const names = (runner) => requiredTools(runner).map((t) => t.name ?? t.bin)
+  assert.ok(!names(npmRunner).includes('bun'), 'a missing bun is not a preflight failure')
+  assert.ok(names(npmRunner).includes('npm'), 'the runner that will actually run is required')
+  assert.ok(names(bunRunner).includes('bun'), 'bun is required when bun runs the steps')
+  assert.ok(!names(bunRunner).includes('npm'), 'npm is not required when bun runs the steps')
+})
+
+test('exit 2 is could-not-run, not a failed gate', () => {
+  // check-merge-reverts with no merge base, check-wiring when its own controls fail, spec-map when
+  // a control fails, check-scope-order when tsc is killed: each exits 2 and says it could not run.
+  // On 2026-12-06 the board reported a killed tsc (exit 2) as FAIL, which says a gate failed when
+  // nothing was checked - and a finding at exit 1 must still be a FAIL.
+  assert.equal(
+    classify({ exitCode: 2, output: 'merge-reverts: no merge base between origin/main and HEAD' }),
+    'COULD-NOT-RUN',
+  )
+  assert.equal(classify({ exitCode: 1, output: '3 findings' }), 'FAIL')
+  assert.equal(classify({ exitCode: 127, output: 'sh: 1: bun: not found' }), 'NO-TOOL')
+  const table = renderTable([{ name: 'check:x', state: 'COULD-NOT-RUN', exitCode: 2, ms: 1000 }])
+  assert.match(table, /1 COULD-NOT-RUN/)
+  assert.match(table, /check:x\s+COULD-NOT-RUN\s+2/)
+})
+
+test('a failing step prints every finding it has, not the first eight', () => {
+  // check:unused on 2026-12-05: fifteen findings, two named in the log, the rest replaced by
+  // "... 13 more lines ..." and never written anywhere a person could read them.
+  const output = Array.from(
+    { length: 15 },
+    (_, i) => `unused export thing${i}  src/f${i}.ts:1:1`,
+  ).join('\n')
+  const shown = findingLines(output)
+  assert.equal(shown.length, 15)
+  assert.equal(firstLines(output).length, 8, 'the table summary still keeps it short')
+  assert.ok(
+    firstLines(output).some((l) => /more lines/.test(l)),
+    'the short form still says it left lines out',
+  )
+})
+
+test('a finding longer than the cap says how much the artifact holds', () => {
+  const output = Array.from({ length: 300 }, (_, i) => `violation ${i}`).join('\n')
+  const shown = findingLines(output, 200)
+  assert.equal(shown.length, 201)
+  assert.match(shown[200], /100 more lines/)
+  assert.match(shown[200], /artifact/)
+})
+
+test("the runner's own exit line is not a finding", () => {
+  const shown = findingLines('error: script "check:unused" exited with code 1\nunused export x')
+  assert.deepEqual(shown, ['unused export x'])
+})
+
+test('a failing step that printed nothing says so', () => {
+  assert.deepEqual(findingLines(''), ['(the step printed nothing before it exited)'])
 })

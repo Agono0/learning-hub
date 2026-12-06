@@ -54,7 +54,8 @@ function stripComments(src: string): string {
 }
 
 /** Any text utility on a 100 or 200 status step, with its variant prefixes and any opacity. */
-const PALE_TEXT = /\b((?:[\w-]+:)*)text-(?:amber|rose|emerald|sky|indigo|cyan)-(?:100|200)\b/g
+const PALE_TEXT =
+  /\b((?:[\w-]+:)*)text-(?:amber|rose|emerald|sky|indigo|cyan)-(?:100|200)(?:\/\d+)?\b/g
 
 /** Occurrences that can paint in light mode; `dark:`-scoped ones cannot, so they are not counted. */
 function paleTextOccurrences(src: string): string[] {

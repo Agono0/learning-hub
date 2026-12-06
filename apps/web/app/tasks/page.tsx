@@ -40,12 +40,17 @@ import {
   saveTaskViewSettings,
   type TaskViewSettings,
 } from '@/lib/task-view-settings'
-import type { TrashEntry } from '@learning-hub/core'
+import type { TrashEntry } from '@learning-hub/core/tasks'
+import { dayKeyInZone } from '@learning-hub/core'
 import { putTrashEntry, removeTrashEntry } from '@/lib/task-trash'
 import { peekTaskUndo, popTaskUndo, pushTaskUndo, type TaskUndoEntry } from '@/lib/task-undo'
 import { taskKeyAction } from '@/lib/task-keys'
 import { loadShortcutOverrides } from '@/lib/shortcut-overrides'
 import { writeFailureText } from '@/lib/write-failure'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
+import { readState } from '@/lib/read-state'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 
 /**
  * Windowing threshold (S3-99): below it plain rendering keeps today's
@@ -81,9 +86,11 @@ export default function TasksPage() {
   const [sectionName, setSectionName] = useState('')
   const [pageError, setPageError] = useState<string | null>(null)
 
+  // The reader's calendar day, not the UTC date (#3143): `calendar.timezone`, else the device zone.
+  const { zone } = useCalendarPrefs()
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
-  }, [])
+    setToday(dayKeyInZone(new Date(), zone))
+  }, [zone])
 
   // The list reads through the offline-aware cache (ODN-008): a failed call shows the last good
   // answer with its age above the list, instead of an empty screen or a silent old list.
@@ -385,82 +392,85 @@ export default function TasksPage() {
     // (react-hooks/exhaustive-deps is not a registered rule in this repo.)
   }, [displayTasks, cursorIndex, openTaskId, completeM])
 
+  const { t } = useAppTranslator()
   const loading = tasksQ.isLoading || tagsQ.isLoading || projectsQ.isLoading || sectionsQ.isLoading
-  // The read that builds the list is the only one whose failure makes "your list is empty" a lie, so
-  // it is the only one that may take the list's place. A failed label read is stated above the list
-  // instead: hiding a list that did load would be the same mistake the other way round.
-  const listError = tasksQ.error
-  const labelError = tagsQ.error ?? projectsQ.error ?? sectionsQ.error
-
-  /** Re-runs the four reads the list and its labels come from, after one of them failed. */
-  const retryReads = () => {
-    void tasksQ.refetch()
-    void tagsQ.refetch()
-    void projectsQ.refetch()
-    void sectionsQ.refetch()
-  }
+  const loadError = tasksQ.error ?? tagsQ.error ?? projectsQ.error ?? sectionsQ.error
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
-      <div className="flex items-start justify-between gap-3">
-        <PageHeader title="Tasks" subtitle="Today and Inbox — one calm list" />
-        <div className="flex shrink-0 items-center gap-2">
-          <label className="flex items-center gap-2 text-xs text-tertiary">
-            <span className="sr-only">Group the list</span>
-            <select
-              className="min-h-[44px] rounded-lg border border-neutral-300 bg-transparent px-2 text-sm dark:border-(--hub-border)"
-              value={viewSettings.groupBy}
-              onChange={(e) =>
-                changeViewSettings({
-                  ...viewSettings,
-                  groupBy: e.target.value as TaskViewSettings['groupBy'],
-                })
-              }
+      <PageHeader
+        title={t('s4.page.tasks.title')}
+        subtitle={t('s4.page.tasks.subtitle')}
+        actions={
+          <>
+            <ButtonLink
+              href="/tasks/finish-day"
+              variant="ghost"
+              aria-label="Open the finish-day flow"
             >
-              <option value="none">No grouping</option>
-              <option value="project">By project</option>
-              <option value="tag">By tag</option>
-              <option value="priority">By priority</option>
-              <option value="due">By due day</option>
-            </select>
-          </label>
-          <Button variant="ghost" onClick={() => setViewOpen(true)}>
-            View options
-          </Button>
-          <Button variant="ghost" onClick={() => setTrashOpen(true)}>
-            Recently deleted
-          </Button>
-          <Button variant="ghost" onClick={() => setArchiveOpen(true)}>
-            Archive
-          </Button>
-        </div>
-        <ButtonLink
-          href="/tasks/finish-day"
-          variant="ghost"
-          className="shrink-0"
-          aria-label="Open the finish-day flow"
-        >
-          Finish the day
-        </ButtonLink>
-      </div>
+              Finish the day
+            </ButtonLink>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="flex items-center gap-2 text-xs text-tertiary">
+                <span className="sr-only">Group the list</span>
+                <select
+                  className="min-h-[44px] rounded-lg border border-neutral-300 bg-transparent px-2 text-sm dark:border-(--hub-border)"
+                  value={viewSettings.groupBy}
+                  onChange={(e) =>
+                    changeViewSettings({
+                      ...viewSettings,
+                      groupBy: e.target.value as TaskViewSettings['groupBy'],
+                    })
+                  }
+                >
+                  <option value="none">No grouping</option>
+                  <option value="project">By project</option>
+                  <option value="tag">By tag</option>
+                  <option value="priority">By priority</option>
+                  <option value="due">By due day</option>
+                </select>
+              </label>
+              <Button variant="ghost" onClick={() => setViewOpen(true)}>
+                View options
+              </Button>
+              <Button variant="ghost" onClick={() => setTrashOpen(true)}>
+                Recently deleted
+              </Button>
+              <Button variant="ghost" onClick={() => setArchiveOpen(true)}>
+                Archive
+              </Button>
+            </div>
+          </>
+        }
+      />
 
-      {labelError !== null && listError === null && !loading && (
+      {loadError !== null && (
         <div className="mb-4">
-          <Callout tone="danger" title="Some labels could not be loaded">
-            Tags, projects or sections did not arrive, so rows may be missing their names. The list
-            itself loaded.
-          </Callout>
+          <LocalizedLoadFailure
+            error={loadError}
+            what={t('s4.failure.what.tasks')}
+            onRetry={() =>
+              void Promise.all([
+                tasksQ.refetch(),
+                tagsQ.refetch(),
+                projectsQ.refetch(),
+                sectionsQ.refetch(),
+              ])
+            }
+          />
         </div>
       )}
 
-      <Panel className="mb-4">
-        <AddTaskBar
-          todayIso={today === '' ? null : today}
-          tags={tagsQ.data?.tags ?? []}
-          projects={projectsQ.data?.projects ?? []}
-          onCreated={invalidate}
-        />
-      </Panel>
+      {loadError === null && (
+        <Panel className="mb-4">
+          <AddTaskBar
+            todayIso={today === '' ? null : today}
+            tags={tagsQ.data?.tags ?? []}
+            projects={projectsQ.data?.projects ?? []}
+            onCreated={invalidate}
+          />
+        </Panel>
+      )}
 
       <StaleDataNotice state={tasksRead ?? { status: 'loading' }} />
       {loading ? (
@@ -471,17 +481,8 @@ export default function TasksPage() {
             </li>
           ))}
         </ul>
-      ) : listError !== null ? (
-        <Callout tone="danger" title="Tasks could not be loaded">
-          <p>
-            Your list was not read, so nothing on this screen says whether you have any tasks. Try
-            again, or check your data folder.
-          </p>
-          <Button variant="secondary" onClick={retryReads} className="mt-2">
-            Try again
-          </Button>
-        </Callout>
-      ) : tasks.length === 0 ? (
+      ) : readState({ isLoading: loading, error: loadError, isEmpty: tasks.length === 0 }) ===
+        'empty' ? (
         <EmptyState
           icon={<ListChecks className="size-8" aria-hidden />}
           title="Your list is empty"

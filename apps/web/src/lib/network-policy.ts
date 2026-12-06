@@ -2,10 +2,17 @@
  * The privacy settings side of the network inventory (PRM-057). Blocked categories live in the
  * settings store, and this module installs the guard into `@learning-hub/ai-adapters` so a
  * blocked category stops the call itself, not only the button that offers it.
+ *
+ * `setNetworkGuard` comes from `@learning-hub/ai-adapters/src/network` and not from the package
+ * barrel: the barrel's `index.ts` imports `./providers` at module scope, which pulls every provider
+ * SDK, so importing it from here made any screen with an embed gate carry @ai-sdk/openai, ai,
+ * @ai-sdk/google, @ai-sdk/anthropic and @ai-sdk/gateway eagerly - 1,419 KB in isolation against
+ * 1 KB for the network module. `apps/web/src/hub/worker.ts` already imports `setNetworkFetch` from
+ * the same path.
  */
-import { setNetworkGuard } from '@learning-hub/ai-adapters'
+import { setNetworkGuard } from '@learning-hub/ai-adapters/src/network'
 import { NETWORK_CATEGORIES, isBlocked } from '@learning-hub/core/permissions/network-inventory'
-import type { NetworkCategory } from '@learning-hub/core'
+import { type NetworkCategory } from '@learning-hub/core/permissions/network-inventory'
 
 export const BLOCKED_CATEGORIES_KEY = 'privacy.network.blocked'
 

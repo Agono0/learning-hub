@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   EMPTY_TABS,
+  adoptRemoteTabs,
   MAX_TABS,
   activateTab,
   arrowTarget,
@@ -77,5 +78,39 @@ describe('page tabs model', () => {
       splitId: null,
     })
     expect(parseTabs(null)).toEqual(EMPTY_TABS)
+  })
+})
+
+describe('adoptRemoteTabs (another window wrote the list)', () => {
+  const raw = (tabs: number[], activeId: number | null, splitId: number | null = null) =>
+    serializeTabs({
+      tabs: tabs.map(id),
+      activeId: activeId === null ? null : id(activeId),
+      splitId: splitId === null ? null : id(splitId),
+    })
+  it('takes the other list but keeps the page open here', () => {
+    const local = open(1, 2)
+    const next = adoptRemoteTabs(local, raw([1, 3, 4], 4))
+    expect(next.activeId).toBe(id(2))
+    expect(next.tabs).toEqual([id(1), id(3), id(4), id(2)])
+  })
+  it('keeps the active page when the cap forces an eviction, and never evicts the split', () => {
+    const local = open(1)
+    const many = Array.from({ length: MAX_TABS }, (_, i) => i + 10)
+    const next = adoptRemoteTabs(local, raw(many, 10, 11))
+    expect(next.tabs).toHaveLength(MAX_TABS)
+    expect(next.tabs).toContain(id(1))
+    expect(next.splitId).toBe(id(11))
+    expect(next.tabs).toContain(id(11))
+  })
+  it('drops a split that equals the page open here', () => {
+    const local = open(2)
+    expect(adoptRemoteTabs(local, raw([2, 3], 3, 2)).splitId).toBeNull()
+  })
+  it('ignores a removed key, malformed JSON and an emptied list', () => {
+    const local = open(1, 2)
+    expect(adoptRemoteTabs(local, null)).toBe(local)
+    expect(adoptRemoteTabs(local, '{nope')).toBe(local)
+    expect(adoptRemoteTabs(local, raw([], null))).toBe(local)
   })
 })

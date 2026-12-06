@@ -12,9 +12,10 @@
  */
 import { safeMessage } from '../errors'
 import { z } from 'zod'
-import { readJson, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { outboundFetch } from '@/server/bounded-fetch'
+import { allowManifestFetch, clientAddress, clientKey } from '@/server/public-limits'
 import {
   createChannelProposal,
   decideChannelProposal,
@@ -93,7 +94,7 @@ import {
   shareLoopbackDevGate,
 } from '@learning-hub/core/share-channels'
 import { prepareUpdateNote } from '@learning-hub/core/share-channels/update-note'
-import { subscriberView } from '@learning-hub/core'
+import { subscriberView } from '@learning-hub/core/share/card-reports'
 
 /**
  * The db sync helpers take the DOM fetch shape (`string | URL | Request`);
@@ -108,6 +109,32 @@ const dbSyncFetch: FetchLike = (input, init) =>
  * on in production. Mirrors the headless server's gate; the pinned fetch
  * re-checks it before connecting.
  */
+/**
+ * How many outbound manifest fetches this process will hold at once, and the seams tests use to see
+ * it. A join page names the host, so a caller can point many requests at a slow host; this cap and
+ * the rate limit in `public-limits` are what stop one visitor spending the install's sockets. The
+ * transport still applies its own timeout and body cap to each request it does start.
+ */
+export const MAX_CONCURRENT_MANIFEST_FETCHES = 4
+let manifestFetchesInFlight = 0
+
+/** Take a slot, or null when the cap is reached. The caller must call the returned release. */
+export function tryAcquireManifestFetchSlot(): (() => void) | null {
+  if (manifestFetchesInFlight >= MAX_CONCURRENT_MANIFEST_FETCHES) return null
+  manifestFetchesInFlight += 1
+  let released = false
+  return () => {
+    if (released) return
+    released = true
+    manifestFetchesInFlight -= 1
+  }
+}
+
+/** Test seam: how many slots are held right now. */
+export function manifestFetchSlotsInUse(): number {
+  return manifestFetchesInFlight
+}
+
 function loopbackAllowed(): boolean {
   if (typeof process === 'undefined' || process.env === undefined) return false
   return shareLoopbackDevGate(process.env)
@@ -221,6 +248,9 @@ const postSchema = z.discriminatedUnion('action', [
       .array(z.object({ id: z.string().min(1), content: z.record(z.string(), z.unknown()) }))
       .min(1),
     changelog: z.string().max(500),
+    /** Change who can subscribe with this version. Widening to link needs `linkConfirmed`. */
+    visibility: ChannelVisibilitySchema.optional(),
+    linkConfirmed: z.boolean().optional(),
   }),
   z.object({ action: z.literal('host-unhost'), channelId: z.string().min(1) }),
   z.object({ action: z.literal('host-close'), channelId: z.string().min(1) }),
@@ -319,7 +349,13 @@ const postSchema = z.discriminatedUnion('action', [
     note: z.string().max(280).optional(),
   }),
   z.object({ action: z.literal('report-mine'), channelId: z.string().min(1) }),
-  z.object({ action: z.literal('report-queue'), channelId: z.string().min(1) }),
+  z.object({
+    action: z.literal('report-queue'),
+    channelId: z.string().min(1),
+    // One page of open reports, with the channel's real total beside it.
+    limit: z.number().int().min(1).max(200).optional(),
+    offset: z.number().int().min(0).max(5000).optional(),
+  }),
   z.object({ action: z.literal('report-dismiss'), reportId: z.string().min(1) }),
 ])
 
@@ -378,7 +414,42 @@ export const POST = withRoute(async (req: Request) => {
         currentVersion: body.manifest.currentVersion,
       })
     }
+    /**
+     * The one route where a caller chooses a host the server will fetch. What bounds it, and what is
+     * left open on purpose:
+     *
+     * - The host may be any public http(s) origin. A channel is hosted by another install on someone
+     *   else's domain and the join link exists to reach a host we have never seen, so there is
+     *   deliberately no host allowlist; one that defaults to empty would break cross-install sharing
+     *   out of the box.
+     * - Loopback, private, link-local and internal names, and URLs carrying credentials, are refused
+     *   before a socket opens (`checkHostUrl`), the connection is pinned to the address that was
+     *   checked, and every redirect hop is re-validated with cross-origin hops refused.
+     * - The resource is bounded here and in the transport: a per-caller and install-wide rate limit,
+     *   a cap on fetches in flight, a per-request timeout and a response body cap.
+     * - The design that closes this rather than bounding it is to fetch the first manifest in the
+     *   browser on the peer's own origin, and let the server talk only to hosts already in the
+     *   subscription store. That changes the join flow, the transport and storage, and is
+     *   deliberately not done here.
+     */
     case 'fetch-manifest': {
+      if (!allowManifestFetch(clientKey(clientAddress(req)), Date.now())) {
+        throw new ApiError(
+          429,
+          'Too many channel fetches',
+          undefined,
+          'manifest_fetch_rate_limited',
+        )
+      }
+      const release = tryAcquireManifestFetchSlot()
+      if (!release) {
+        throw new ApiError(
+          503,
+          'Too many channel fetches in flight',
+          undefined,
+          'manifest_fetch_busy',
+        )
+      }
       const transport = new HttpChannelTransport({
         baseUrl: body.hostBaseUrl,
         // Connect-time address pinning, like boundedFetchText; never the bare global fetch.
@@ -413,6 +484,8 @@ export const POST = withRoute(async (req: Request) => {
           { error: err instanceof Error ? err.message : String(err), code: 'network' },
           { status: 502 },
         )
+      } finally {
+        release()
       }
     }
     case 'sync-plan': {
@@ -457,14 +530,29 @@ export const POST = withRoute(async (req: Request) => {
       }
       return Response.json({ ok: true, manifest })
     }
-    case 'host-publish':
+    case 'host-publish': {
+      // Widening a channel to link access is the stronger action (VTB-430 rule 3): the server asks
+      // for the second confirmation itself, so a client that skipped it cannot widen.
+      const current = getHostedChannel(body.channelId)
+      if (
+        body.visibility === 'link' &&
+        current &&
+        current.visibility !== 'link' &&
+        !body.linkConfirmed
+      )
+        return Response.json(
+          { ok: false, error: 'link access needs a second confirmation' },
+          { status: 409 },
+        )
       return Response.json(
         publishHostedChannelVersion({
           channelId: body.channelId,
           items: body.items,
           changelog: body.changelog,
+          ...(body.visibility ? { visibility: body.visibility } : {}),
         }),
       )
+    }
     case 'host-unhost':
       return Response.json(unhostChannel(body.channelId))
     case 'host-close-preview':
@@ -778,8 +866,20 @@ export const POST = withRoute(async (req: Request) => {
         reports: subscriberView(listCardReports(body.channelId), body.channelId, principal.actorId),
       })
     }
-    case 'report-queue':
-      return Response.json({ ok: true, queue: publisherQueueForChannel(body.channelId) })
+    case 'report-queue': {
+      const page = publisherQueueForChannel(body.channelId, {
+        limit: body.limit,
+        offset: body.offset,
+      })
+      return Response.json({
+        ok: true,
+        queue: page.groups,
+        total: page.total,
+        reportTotal: page.reportTotal,
+        limit: page.limit,
+        offset: page.offset,
+      })
+    }
     case 'report-dismiss':
       return Response.json({ ok: true, dismissed: dismissCardReport(body.reportId) })
   }

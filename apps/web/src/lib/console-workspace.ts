@@ -19,6 +19,29 @@ import { ACTIVE_WORKSPACE_KEY } from '@/lib/active-workspace'
 import { apiGet } from '@/lib/transport'
 
 export const WORKSPACES_KEY = ['admin-console', 'workspaces'] as const
+export const VIEWER_POWERS_KEY = ['access', 'viewer-powers'] as const
+
+/**
+ * The capabilities this person's seat holds in a workspace, from the one overview the routes answer
+ * from (`/api/access/overview?workspaceId=` -> `detail.powers.held`, built by `powersFor` off the
+ * same role table `requirePrincipal` checks). The nav and the admin console both read this, so a
+ * destination and the screen behind it are gated on one answer rather than two copies of a rule.
+ *
+ * Null while unknown: an unanswered read is not a yes.
+ */
+export function useViewerPowers(workspaceId: string | null): string[] | null {
+  const { data } = useQuery({
+    queryKey: [...VIEWER_POWERS_KEY, workspaceId],
+    enabled: workspaceId !== null,
+    queryFn: () =>
+      apiGet<{ detail?: { powers?: { held?: string[] } } | null }>('/api/access/overview', {
+        workspaceId: workspaceId ?? undefined,
+      }),
+  })
+  const held = data?.detail?.powers?.held
+  return Array.isArray(held) ? held : null
+}
+
 
 export interface WorkspaceList {
   workspaces: { id: string; name?: string }[]
@@ -69,7 +92,8 @@ export function useConsoleWorkspace() {
   const workspaces = query.data?.workspaces ?? []
   const candidate = selection ?? rememberedWorkspaceId()
   const workspaceId =
-    (candidate !== null && workspaces.some((w) => w.id === candidate) ? candidate : workspaces[0]?.id) ??
-    null
+    (candidate !== null && workspaces.some((w) => w.id === candidate)
+      ? candidate
+      : workspaces[0]?.id) ?? null
   return { query, workspaceId, workspaces, select: choose }
 }

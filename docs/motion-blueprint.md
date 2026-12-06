@@ -459,6 +459,7 @@ oversight. The six first-paint destinations that were proposed for an entrance n
 | `/pages/canvas`                | pages                     | `pages.canvas` (static)                                                                                                                                                                             |
 | `/pages/designer`              | pages                     | `pages.designer` (static)                                                                                                                                                                           |
 | `/pages/print`                 | pages                     | static: form                                                                                                                                                                                        |
+| `/pages/trash`                 | pages                     | static: no registry surface in the page or the components it names                                                                                                                                  |
 | `/pair`                        | pair                      | static: form                                                                                                                                                                                        |
 | `/palace`                      | palace                    | `gsap.reveal` (entrance, GSAP reveal)                                                                                                                                                               |
 | `/palace-3d`                   | palace-3d                 | `gsap.reveal` (entrance, GSAP reveal)                                                                                                                                                               |
@@ -534,6 +535,7 @@ oversight. The six first-paint destinations that were proposed for an entrance n
 | `/settings/updates`            | settings                  | static: form                                                                                                                                                                                        |
 | `/settings/vault-erasure`      | settings                  | `settings.form` (static)                                                                                                                                                                            |
 | `/settings/vault-metadata`     | settings                  | static: operational                                                                                                                                                                                 |
+| `/settings/widgets`            | settings                  | static: no registry surface in the page or the components it names                                                                                                                                  |
 | `/settings/windows`            | settings                  | static: form                                                                                                                                                                                        |
 | `/share/[token]`               | share                     | `pages.share-reader` (static)                                                                                                                                                                       |
 | `/share/bulk`                  | share                     | static: no registry surface in the page or the components it names                                                                                                                                  |
@@ -901,11 +903,11 @@ renders, and what the earlier refusals still forbid.
 
 #### 12.6.1 Sources and licences (verified, not assumed)
 
-| Source | Licence | How it arrives | Verified from |
-|---|---|---|---|
-| React Bits | MIT **+ Commons Clause License Condition v1.0** | copy-in registry: `npx shadcn@latest add @react-bits/<Name>-TS-TW`, or the registry JSON at `reactbits.dev/r/<Name>.json` | `reactbits.dev/get-started/introduction`; the Commons Clause forbids selling the software |
-| Magic UI | MIT | copy-in registry: `npx shadcn@latest add @magicui/<name>` | `magicuidesign/magicui` `LICENSE.md` |
-| Motion Primitives | MIT | CLI: `npx motion-primitives@latest add <name>`; needs the `motion` package | `ibelick/motion-primitives` `LICENSE.md` |
+| Source            | Licence                                         | How it arrives                                                                                                            | Verified from                                                                             |
+| ----------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| React Bits        | MIT **+ Commons Clause License Condition v1.0** | copy-in registry: `npx shadcn@latest add @react-bits/<Name>-TS-TW`, or the registry JSON at `reactbits.dev/r/<Name>.json` | `reactbits.dev/get-started/introduction`; the Commons Clause forbids selling the software |
+| Magic UI          | MIT                                             | copy-in registry: `npx shadcn@latest add @magicui/<name>`                                                                 | `magicuidesign/magicui` `LICENSE.md`                                                      |
+| Motion Primitives | MIT                                             | CLI: `npx motion-primitives@latest add <name>`; needs the `motion` package                                                | `ibelick/motion-primitives` `LICENSE.md`                                                  |
 
 The Commons Clause is the one that matters: React Bits code may ship in this app while the app
 is free, and the app cannot be sold while it is inside. That sentence is also in the commit that
@@ -913,10 +915,10 @@ added it.
 
 #### 12.6.2 What is installed, and where it renders
 
-| Component | Source | File | Renders on |
-|---|---|---|---|
+| Component           | Source     | File                                                        | Renders on                                                                          |
+| ------------------- | ---------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `SplitText` (TS-TW) | React Bits | `apps/web/src/components/reactbits/SplitText/SplitText.tsx` | the lesson title in the A direction render (`render-preview/directions2-entry.tsx`) |
-| `BlurFade` | Magic UI | `apps/web/src/components/magicui/blur-fade.tsx` | the C index shelf tiles in the same harness |
+| `BlurFade`          | Magic UI   | `apps/web/src/components/magicui/blur-fade.tsx`             | the C index shelf tiles in the same harness                                         |
 
 Supporting files added with them: `apps/web/components.json` (shadcn config so further
 components can be added by the same route) and `apps/web/src/lib/utils.ts`, which re-exports the

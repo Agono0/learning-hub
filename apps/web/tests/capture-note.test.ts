@@ -2,13 +2,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import {
-  CAPTURE_LIMIT_IDS,
-  PRINT_MASK_ATTRIBUTE,
-  canPrintVaultValue,
-  captureLimitKeys,
-  printMaskApplies,
-} from '@learning-hub/core'
+import { CAPTURE_LIMIT_IDS, PRINT_MASK_ATTRIBUTE, canPrintVaultValue, captureLimitKeys, printMaskApplies } from '@learning-hub/core/private-vault/capture-note'
 import { en } from '../../../packages/core/src/i18n/catalogs/lanes/l5-security-vault'
 import { ar } from '../../../packages/core/src/i18n/catalogs/lanes/l5-security-vault.ar'
 

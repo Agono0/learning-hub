@@ -6,7 +6,8 @@
  * which is why the store refuses the 41st instead of growing forever.
  */
 import { z } from 'zod'
-import { MIXER_LIMITS, soundIds } from '@learning-hub/core'
+import { MIXER_LIMITS } from '@learning-hub/core/audio/mixer'
+import { soundIds } from '@learning-hub/core/audio/generators'
 import { MIXER_PRESET_NAME_MAX, listMixerPresets, saveMixerPreset } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

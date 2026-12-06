@@ -22,16 +22,11 @@
  */
 
 import React, { useEffect, useState } from 'react'
-import {
-  SETTINGS_REGISTRY,
-  chooseSessionBudgetBytes,
-  checkInstanceName,
-  formatNumber,
-  parseWholeNumber,
-  resolveDiscoverySettings,
-  type BudgetNotice,
-  type SettingDef,
-} from '@learning-hub/core'
+import Link from 'next/link'
+import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core/settings/registry'
+import { chooseSessionBudgetBytes, checkInstanceName, resolveDiscoverySettings, type BudgetNotice } from '@learning-hub/core/local-sync/settings'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { parseWholeNumber } from '@learning-hub/core/settings/study-defaults'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Toggle } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
@@ -323,6 +318,16 @@ export function DiscoverySyncSection() {
       </div>
 
       <p className="text-sm text-tertiary">{t('settings.discoverySync.deviceNote')}</p>
+
+      {/* The paired-devices page (/settings/devices) is the full view: every paired device, the
+          platform facts and discovery in one place. Nothing linked to it, so it could only be
+          reached by typing the URL; the settings section that talks about devices is where a
+          reader looks for it. */}
+      <p className="text-sm">
+        <Link href="/settings/devices" className="underline">
+          {t('devices.title')}
+        </Link>
+      </p>
     </section>
   )
 }

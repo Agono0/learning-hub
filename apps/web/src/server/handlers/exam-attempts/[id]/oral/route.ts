@@ -114,6 +114,8 @@ function loadAttempt(id: number, workspaceId: string) {
       status: examAttempts.status,
       configSnapshot: examAttempts.configSnapshot,
       paper: examAttempts.paper,
+      /** ARE-003 rule 4: the deadline is server-anchored, so the handler has to see it. */
+      endsAt: examAttempts.endsAt,
     })
     .from(examAttempts)
     .where(and(eq(examAttempts.id, id), eq(examAttempts.workspaceId, workspaceId)))
@@ -182,8 +184,29 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const at = new Date().toISOString()
 
   if (body.action === 'answer') {
-    if (attempt.status !== 'running') {
+    // Re-read after the body arrived: the copy above was read before `readJson` yielded, so a
+    // submit that closed the sitting while the body was in flight would not be seen on it.
+    const current = loadAttempt(id, workspaceId) ?? attempt
+    if (current.status !== 'running') {
       throw new ApiError(409, 'This sitting is closed.', undefined, 'sitting_closed')
+    }
+    // Past its deadline a sitting is over, not merely refusing: close it so a retry cannot walk
+    // around the refusal, and answer with its own code so a client can tell "you ran out of time"
+    // from "this sitting is over". Closing an expired sitting is not a submit and grades nothing:
+    // marking a paper on answers the learner never chose to send is a product decision, not this
+    // handler's to take, so nothing here submits or grades.
+    if (Date.parse(at) > Date.parse(current.endsAt)) {
+      db.update(examAttempts)
+        .set({ status: 'expired', updatedAt: at })
+        .where(
+          and(
+            eq(examAttempts.id, id),
+            eq(examAttempts.workspaceId, workspaceId),
+            eq(examAttempts.status, 'running'),
+          ),
+        )
+        .run()
+      throw new ApiError(409, 'This sitting has run out of time.', undefined, 'sitting_expired')
     }
     const asked = attempt.paper.sections.some(
       (section) =>

@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { webhooksRepo } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireEndpointWorkspace } from '../_seat'
 import { l7Guard } from '../../l7-errors'
 
 type Ctx = { params: Promise<{ id: string }> }
@@ -16,18 +17,20 @@ const patchSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { id } = await ctx.params
   const { workspaceId } = readQuery(req, querySchema)
+  requireEndpointWorkspace(principal, workspaceId)
   const endpoint = webhooksRepo.getEndpoint(id, workspaceId)
   if (!endpoint) throw new ApiError(404, 'Endpoint not found')
   return Response.json({ endpoint })
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { id } = await ctx.params
   const { workspaceId, ...patch } = await readJson(req, patchSchema)
+  requireEndpointWorkspace(principal, workspaceId)
   const endpoint = l7Guard(() =>
     webhooksRepo.updateEndpoint(id, workspaceId, {
       ...patch,
@@ -39,9 +42,10 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { id } = await ctx.params
   const { workspaceId } = readQuery(req, querySchema)
+  requireEndpointWorkspace(principal, workspaceId)
   if (!webhooksRepo.deleteEndpoint(id, workspaceId)) throw new ApiError(404, 'Endpoint not found')
   return Response.json({ deleted: true })
 })

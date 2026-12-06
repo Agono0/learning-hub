@@ -10,7 +10,7 @@ import { z } from 'zod'
 import { evaluateFlag } from '@learning-hub/core/flags/evaluate'
 import { flipFlag, readFlagStore } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireSeat } from '@/lib/auth'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
@@ -21,8 +21,9 @@ const patchSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
+  requireSeat(principal, workspaceId)
   const store = readFlagStore()
   const flags = Object.values(store.snapshot).map((flag) => ({
     name: flag.name,

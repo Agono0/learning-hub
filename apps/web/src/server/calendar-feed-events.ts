@@ -14,8 +14,8 @@
  * clock), so it passes 0 and its days are UTC days; that route's header says so.
  */
 import { asc, gte, sql } from 'drizzle-orm'
-import type { IcsEvent } from '@learning-hub/core'
-import { dayKey } from '@learning-hub/core'
+import { type IcsEvent } from '@learning-hub/core/ics'
+import { dayKey } from '@learning-hub/core/streaks'
 import { FEED_SCOPES, type FeedScope } from '@learning-hub/core/calendar-feed'
 import { db } from '@/lib/db'
 import { cards, examDates, getSavedStudyPlan } from '@learning-hub/db'

@@ -12,7 +12,7 @@
  */
 import { z } from 'zod'
 import { buildTrashEntry, deleteTaskItem, getTaskItem, updateTaskItem } from '@learning-hub/db'
-import { updateTaskInputSchema } from '@learning-hub/core'
+import { updateTaskInputSchema } from '@learning-hub/core/tasks'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse, taskNotFound, routeId, type IdContext } from '../_shared'

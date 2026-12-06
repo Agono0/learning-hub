@@ -8,12 +8,9 @@
  * given, so the id and the writer stay in the same file where the wiring ratchet can see them.
  */
 import React, { useEffect, useState } from 'react'
-import {
-  SETTINGS_REGISTRY,
-  formatNumber,
-  parseWholeNumber,
-  type SettingDef,
-} from '@learning-hub/core'
+import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core/settings/registry'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { parseWholeNumber } from '@learning-hub/core/settings/study-defaults'
 import { Toggle } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { SettingRowMeta, useParentValue } from '@/components/settings/SettingRowMeta'

@@ -15,6 +15,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ownerActorId, ownerHeaders } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -75,6 +76,9 @@ const properties = [
 
 /** A published form with one field, timed when `minutes` is given. */
 async function makePublished(minutes: number | null) {
+  // The create and publish check the caller's seat in the workspace, and an id with no row
+  // behind it answers the same 404 a missing form gets, so the id this file names is seated.
+  seatWorkspace('ws-timed')
   const created = await H.forms.POST(
     Req(
       url('/api/forms'),

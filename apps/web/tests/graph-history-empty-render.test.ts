@@ -11,7 +11,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { GraphHistory } from '../src/components/graph/GraphHistory'
-import { stripBidi } from './helpers/bidi'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 const RANGE = { from: Date.UTC(2025, 0, 1), to: Date.UTC(2026, 0, 1) }
 
@@ -41,7 +41,7 @@ const withNodes = (n: number): Snapshot => ({
 })
 
 const html = (locale: string, at: Snapshot) =>
-  stripBidi(
+  stripIsolates(
     renderToStaticMarkup(
       React.createElement(GraphHistory, {
         t: createTranslator(locale).t,

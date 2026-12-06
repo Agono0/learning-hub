@@ -8,7 +8,7 @@
  */
 import { z } from 'zod'
 import { bulkApplyTaskItems } from '@learning-hub/db'
-import { bulkOpSchema } from '@learning-hub/core'
+import { bulkOpSchema } from '@learning-hub/core/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../_shared'

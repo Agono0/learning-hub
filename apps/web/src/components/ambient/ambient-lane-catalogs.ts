@@ -32,8 +32,8 @@ registerLaneCatalogs({
   'a6-scene-tasks': en_a6_scene_tasks,
   'l11c-ambient-presets': en_l11c_ambient_presets,
   'l3-designer-settings': en_l3_designer_settings,
+  'l6-mix-layering-S6-N': en_l6_mix_layering_S6_N,
   'l6v-ambient-prefs': en_l6v_ambient_prefs,
   'l8d-platform': en_l8d_platform,
   't7-ambient-resurface': en_t7_ambient_resurface,
-  'l6-mix-layering-S6-N': en_l6_mix_layering_S6_N,
 })

@@ -16,7 +16,7 @@ import {
   APPLIED_EXTRA_FILTERS,
   type SearchKind,
 } from '@learning-hub/db'
-import { searchTasks, taskToSearchDoc } from '@learning-hub/core'
+import { searchTasks, taskToSearchDoc } from '@learning-hub/core/tasks/search'
 import {
   SCOPE_KINDS,
   SCOPE_PAGE_SIZE,

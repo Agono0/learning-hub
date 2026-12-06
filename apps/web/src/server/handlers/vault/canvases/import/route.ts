@@ -21,5 +21,7 @@ const schema = z
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(req, schema, { maxBytes: MAX_CANVAS_BODY_BYTES })
-  return pageAction(() => Response.json(importStoredCanvas(pageScope(req), body), { status: 201 }))
+  return pageAction(() =>
+    Response.json(importStoredCanvas(pageScope(req, 'content.create'), body), { status: 201 }),
+  )
 })

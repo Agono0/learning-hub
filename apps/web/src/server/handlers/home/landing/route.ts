@@ -13,7 +13,7 @@ import { pageScope } from '../../pages/route'
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const url = new URL(req.url)
   const prefs = getHomePrefs(workspaceId, principal.actorId)
   const pages = listStoredPages(workspaceId)

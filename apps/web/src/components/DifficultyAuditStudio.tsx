@@ -26,12 +26,7 @@ import {
   ArrowRightLeft,
   Timer,
 } from 'lucide-react'
-import {
-  SELF_REPORT_PROMPTS,
-  TECHNIQUE_PROFILES,
-  type DifficultyAuditReport,
-  type TechniqueUtility,
-} from '@learning-hub/core'
+import { SELF_REPORT_PROMPTS, TECHNIQUE_PROFILES, type DifficultyAuditReport, type TechniqueUtility } from '@learning-hub/core/difficulty-audit'
 import { TechniqueAuditHUD } from '../ui/TechniqueAuditHUD'
 import { cx } from '../ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -171,7 +166,7 @@ export function DifficultyAuditStudio({
                 'inline-flex min-w-[44px] items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors',
                 t.disabled && 'cursor-not-allowed opacity-40',
                 activeTab === t.id
-                  ? 'bg-indigo-500/25 text-indigo-200'
+                  ? 'bg-indigo-500/25 text-ac-text'
                   : 'text-faint hover:bg-slate-800 hover:text-slate-200',
               )}
             >

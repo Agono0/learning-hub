@@ -8,7 +8,7 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it } from 'vitest'
-import { BLOCKLIST_LIMITS } from '@learning-hub/core'
+import { BLOCKLIST_LIMITS } from '@learning-hub/core/focus-lock/blocklist'
 import { SiteBlockList } from '@/components/focus/SiteBlockList'
 
 interface Data {
@@ -27,6 +27,35 @@ interface Data {
 function render(data: Data): string {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   client.setQueryData(['focus-blocklist'], data)
+  return renderToStaticMarkup(
+    React.createElement(QueryClientProvider, { client }, React.createElement(SiteBlockList)),
+  )
+}
+
+/**
+ * The same render with the read failed. `setQueryData` can only seed data, so a failure is not
+ * expressible through `render` at all: the query is run against a rejecting function first, which
+ * leaves the cache entry in its error state, and the markup is then rendered from that. This is
+ * the case the harness was missing (#3723) - a list that is empty and a list that could not be
+ * read are different answers, and only one of them is the reader's.
+ */
+async function renderFailed(error: Error): Promise<string> {
+  const client = new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: false,
+        // A failed read leaves the entry in error with no data, and an observer that mounts on such
+        // an entry refetches it unless `retryOnMount` is false - `shouldLoadOnMount` in
+        // @tanstack/query-core. While that refetch is outstanding the observer reports `pending`,
+        // not `error`, and a server render never runs the effect that would settle it, so without
+        // this the failed read draws the empty state and the case below asserts against a render
+        // that could not reach the branch. The retry after hydration is the DOM spec's job.
+        retryOnMount: false,
+      },
+    },
+  })
+  client.setQueryDefaults(['focus-blocklist'], { queryFn: () => Promise.reject(error) })
+  await client.prefetchQuery({ queryKey: ['focus-blocklist'] })
   return renderToStaticMarkup(
     React.createElement(QueryClientProvider, { client }, React.createElement(SiteBlockList)),
   )
@@ -107,5 +136,12 @@ describe('SiteBlockList', () => {
     const html = render({ ok: true, entries: [], hits: [], conflicts: [] })
     expect(html).toMatch(/<button type="submit" disabled=""/)
     expect(html).not.toContain('role="alert"')
+  })
+
+  it('says the list could not be read instead of drawing it empty', async () => {
+    const html = await renderFailed(new Error('Request failed (500)'))
+    // The empty state is the dashed box with its own sentence; neither may answer a failed read.
+    expect(html).not.toContain('border-dashed')
+    expect(html).toMatch(/role="(?:alert|status)"/)
   })
 })

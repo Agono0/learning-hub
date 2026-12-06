@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Motion-adoption guard (advisory by default).
+ * Motion-adoption guard. A finding outside the baseline, or a baseline entry naming a file that does
+ * not exist, exits 1.
  *
  * Flags UI that bypasses the motion system — the four ways it happens in this repo:
  *
@@ -12,22 +13,23 @@
  *   4. a `.tsx` file that is not baselined and never touches `@/motion`: new UI that was not
  *      registered with the motion system.
  *
- * Advisory on purpose: the repo has 60+ PRs in flight and none of them should turn red for a
- * convention that landed today. `--strict` makes it a gate once the migration batches in
- * `docs/motion-blueprint.md` §11 are done, and `--write-baseline` regenerates the snapshot.
+ * `--write-baseline` regenerates the snapshot.
  *
- *   node scripts/check-motion-adoption.mjs            # report, exit 0
- *   node scripts/check-motion-adoption.mjs --strict   # report, exit 1 on findings
+ *   node scripts/check-motion-adoption.mjs            # report, exit 1 on findings
+ *   node scripts/check-motion-adoption.mjs --advisory # report only, exit 0
  *   node scripts/check-motion-adoption.mjs --write-baseline
  */
 import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { gateRoot, missingBaselinePaths } from './lib/baseline-paths.mjs'
 
-const ROOT = resolve(import.meta.dirname, '..')
+const ROOT = gateRoot(resolve(import.meta.dirname, '..'))
 const WEB = join(ROOT, 'apps/web')
 const BASELINE = join(ROOT, 'scripts/motion-baseline.json')
-const strict = process.argv.includes('--strict')
+// A gate that reports findings and exits 0 is not a gate. `--advisory` is the explicit way to read the
+// report without a verdict; `--strict` is accepted and is now the default.
+const advisory = process.argv.includes('--advisory')
 const writeBaseline = process.argv.includes('--write-baseline')
 
 /** Files allowed to import a motion library directly (the pre-system foundation + the kit). */
@@ -134,7 +136,24 @@ for (const [rule, paths] of byRule) {
 }
 if (total === 0) console.log('  nothing to do — every scanned file is registered or baselined')
 
-if (strict && total > 0) {
-  console.error('\nmotion: failing because --strict is on')
+const stale = missingBaselinePaths(ROOT, baseline.files)
+if (stale.length > 0) {
+  console.error(
+    `\nmotion: ${stale.length} baseline entr${stale.length === 1 ? 'y names a file that does' : 'ies name files that do'} not exist; remove ${stale.length === 1 ? 'it' : 'them'} from scripts/motion-baseline.json:`,
+  )
+  for (const path of stale) console.error(`  ${path}`)
+}
+const clean = new Set(findings.map((f) => f.path))
+const gone = baseline.files.filter((path) => !stale.includes(path) && !clean.has(path))
+if (gone.length > 0) {
+  console.log(
+    `\ninfo (not a pass): ${gone.length} baselined file(s) no longer have a finding; the baseline can shrink`,
+  )
+}
+
+if (!advisory && (total > 0 || stale.length > 0)) {
+  console.error(
+    `\nmotion: failing, ${total} new finding(s) and ${stale.length} stale baseline entr${stale.length === 1 ? 'y' : 'ies'}`,
+  )
   process.exit(1)
 }

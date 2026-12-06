@@ -18,7 +18,9 @@ import {
   type ComprehensiveCognitiveLoadEvaluation,
   type ElementScaffoldStage,
 } from '@learning-hub/core/cognitive-load'
-import { Badge, Button, CognitiveLoadFlowHUD, Panel, ProgressBar, Tabs } from '@/ui'
+import { Badge, Button, Panel, ProgressBar, Tabs } from '@/ui'
+import { CognitiveLoadFlowHUD } from '@/ui/CognitiveLoadFlowHUD'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { CognitiveLoadBannerCheck } from './CognitiveLoadBannerCheck'
 import {
   Activity,
@@ -34,6 +36,7 @@ import {
 } from 'lucide-react'
 
 export function CognitiveLoadStudio() {
+  const { t } = useAppTranslator()
   const [activeTab, setActiveTab] = useState<
     'flow_balancer' | 'paas_matrix' | 'pollock_scaffold' | 'fsrs_modulation'
   >('flow_balancer')
@@ -152,7 +155,7 @@ export function CognitiveLoadStudio() {
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-secondary">
-                Curricular Benchmark Domain
+                {t('studios.clt.benchmarkDomain')}
               </span>
               <span className="text-10 px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary font-mono">
                 Sweller Element Interactivity: {scenario.elementInteractivityScore}/10
@@ -188,26 +191,26 @@ export function CognitiveLoadStudio() {
       <Tabs
         value={activeTab}
         onChange={(tabId) => setActiveTab(tabId)}
-        label="Cognitive Load Studio Tabs"
+        label={t('studios.clt.tabsLabel')}
         items={[
           {
             key: 'flow_balancer',
-            label: 'Real-Time Flow Balancer',
+            label: t('studios.clt.tabFlow'),
             icon: <Sliders className="w-4 h-4" />,
           },
           {
             key: 'paas_matrix',
-            label: 'Paas 2D Efficiency & Arousal',
+            label: t('studios.clt.tabPaas'),
             icon: <Activity className="w-4 h-4" />,
           },
           {
             key: 'pollock_scaffold',
-            label: 'Sweller Scaffolding Crucible',
+            label: t('studios.clt.tabScaffold'),
             icon: <Workflow className="w-4 h-4" />,
           },
           {
             key: 'fsrs_modulation',
-            label: 'FSRS Cognitive Modulation',
+            label: t('studios.clt.tabFsrs'),
             icon: <Zap className="w-4 h-4" />,
           },
         ]}
@@ -224,24 +227,24 @@ export function CognitiveLoadStudio() {
                   <div className="flex items-center gap-2">
                     <Sliders className="w-4 h-4 text-ac-text dark:text-indigo-400" />
                     <h3 className="text-sm font-bold text-strong">
-                      Live Retrieval Telemetry & Cognitive Friction Sliders
+                      {t('studios.clt.telemetryTitle')}
                     </h3>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5 max-w-full">
-                    <span className="text-11 text-secondary">Profiles:</span>
+                    <span className="text-11 text-secondary">{t('studios.clt.profiles')}</span>
                     <Button
                       variant="secondary"
                       className="text-xs px-2 py-0.5"
                       onClick={() => applyPreset('flow')}
                     >
-                      Optimal Flow
+                      {t('studios.clt.zoneOptimal')}
                     </Button>
                     <Button
                       variant="secondary"
                       className="text-xs px-2 py-0.5"
                       onClick={() => applyPreset('overload')}
                     >
-                      Severe Overload
+                      {t('studios.clt.zoneOverload')}
                     </Button>
                     <Button
                       variant="secondary"
@@ -257,7 +260,7 @@ export function CognitiveLoadStudio() {
                   {/* Slider 1: Response Latency */}
                   <div className="panel-inset space-y-1.5 p-3">
                     <div className="flex justify-between text-xs">
-                      <span className="text-secondary">Response Latency:</span>
+                      <span className="text-secondary">{t('studios.clt.latency')}</span>
                       <span className="font-mono font-bold text-strong">
                         {(latencyMs / 1000).toFixed(1)}s (baseline {(baselineMs / 1000).toFixed(1)}
                         s)
@@ -273,15 +276,15 @@ export function CognitiveLoadStudio() {
                       className="w-full accent-indigo-600 cursor-pointer"
                     />
                     <div className="flex justify-between text-10 text-secondary">
-                      <span>Instant (0.4s)</span>
-                      <span>Stall (&gt;15s)</span>
+                      <span>{t('studios.clt.latencyInstant')}</span>
+                      <span>{t('studios.clt.latencyStall')}</span>
                     </div>
                   </div>
 
                   {/* Slider 2: Keystroke Hesitation Jitter */}
                   <div className="panel-inset space-y-1.5 p-3">
                     <div className="flex justify-between text-xs">
-                      <span className="text-secondary">Hesitation Jitter (SD):</span>
+                      <span className="text-secondary">{t('studios.clt.jitter')}</span>
                       <span className="font-mono font-bold text-strong">{jitterMs} ms</span>
                     </div>
                     <input
@@ -294,15 +297,15 @@ export function CognitiveLoadStudio() {
                       className="w-full accent-indigo-600 cursor-pointer"
                     />
                     <div className="flex justify-between text-10 text-secondary">
-                      <span>Rhythmic (0ms)</span>
-                      <span>Severe Pause (600ms)</span>
+                      <span>{t('studios.clt.jitterRhythmic')}</span>
+                      <span>{t('studios.clt.jitterPause')}</span>
                     </div>
                   </div>
 
                   {/* Slider 3: Backspaces / Edit Churn */}
                   <div className="panel-inset space-y-1.5 p-3">
                     <div className="flex justify-between text-xs">
-                      <span className="text-secondary">Edit Churn (Backspaces):</span>
+                      <span className="text-secondary">{t('studios.clt.churn')}</span>
                       <span className="font-mono font-bold text-strong">{backspaces} deletes</span>
                     </div>
                     <input
@@ -315,15 +318,15 @@ export function CognitiveLoadStudio() {
                       className="w-full accent-indigo-600 cursor-pointer"
                     />
                     <div className="flex justify-between text-10 text-secondary">
-                      <span>Clean (0)</span>
-                      <span>High Churn (12)</span>
+                      <span>{t('studios.clt.churnClean')}</span>
+                      <span>{t('studios.clt.churnHigh')}</span>
                     </div>
                   </div>
 
                   {/* Slider 4: Recent Error Burst */}
                   <div className="panel-inset space-y-1.5 p-3">
                     <div className="flex justify-between text-xs">
-                      <span className="text-secondary">Recent Error Burst:</span>
+                      <span className="text-secondary">{t('studios.clt.errorBurst')}</span>
                       <span className="font-mono font-bold text-strong">
                         {recentErrors} in last 5 cards
                       </span>
@@ -339,14 +342,14 @@ export function CognitiveLoadStudio() {
                     />
                     <div className="flex justify-between text-10 text-secondary">
                       <span>0 Errors</span>
-                      <span>5 Consecutive Errors</span>
+                      <span>{t('studios.clt.errorBurstHigh')}</span>
                     </div>
                   </div>
 
                   {/* Slider 5: Learner Mastery */}
                   <div className="panel-inset space-y-1.5 p-3">
                     <div className="flex justify-between text-xs">
-                      <span className="text-secondary">Learner Prior Mastery:</span>
+                      <span className="text-secondary">{t('studios.clt.priorMastery')}</span>
                       <span className="font-mono font-bold text-strong">
                         {Math.round(learnerMastery * 100)}%
                       </span>
@@ -361,15 +364,15 @@ export function CognitiveLoadStudio() {
                       className="w-full accent-indigo-600 cursor-pointer"
                     />
                     <div className="flex justify-between text-10 text-secondary">
-                      <span>Novice (10%)</span>
-                      <span>Expert (100%)</span>
+                      <span>{t('studios.clt.masteryNovice')}</span>
+                      <span>{t('studios.clt.masteryExpert')}</span>
                     </div>
                   </div>
 
                   {/* Slider 6: Task Difficulty */}
                   <div className="panel-inset space-y-1.5 p-3">
                     <div className="flex justify-between text-xs">
-                      <span className="text-secondary">Target Task Challenge:</span>
+                      <span className="text-secondary">{t('studios.clt.taskChallenge')}</span>
                       <span className="font-mono font-bold text-strong">
                         {Math.round(taskDifficulty * 100)}%
                       </span>
@@ -384,8 +387,8 @@ export function CognitiveLoadStudio() {
                       className="w-full accent-indigo-600 cursor-pointer"
                     />
                     <div className="flex justify-between text-10 text-secondary">
-                      <span>Trivial (10%)</span>
-                      <span>High Challenge (100%)</span>
+                      <span>{t('studios.clt.challengeTrivial')}</span>
+                      <span>{t('studios.clt.challengeHigh')}</span>
                     </div>
                   </div>
                 </div>
@@ -396,7 +399,7 @@ export function CognitiveLoadStudio() {
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-ac-text dark:text-indigo-400" />
                   <h4 className="text-xs font-bold text-strong uppercase tracking-wider">
-                    Diagnostic Telemetry Synthesis & Recommendations
+                    {t('studios.clt.synthesisTitle')}
                   </h4>
                 </div>
 
@@ -408,10 +411,7 @@ export function CognitiveLoadStudio() {
                       </div>
                     ))
                   ) : (
-                    <p className="text-xs text-secondary">
-                      Telemetry signals indicate balanced working memory allocation within Cowan's
-                      4-chunk capacity.
-                    </p>
+                    <p className="text-xs text-secondary">{t('studios.clt.synthesisBalanced')}</p>
                   )}
                 </div>
               </Panel>
@@ -422,18 +422,17 @@ export function CognitiveLoadStudio() {
               <Panel className="p-5 space-y-4">
                 <div className="flex items-center gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                   <Flame className="w-4 h-4 text-amber-500" />
-                  <h3 className="text-sm font-bold text-strong">Csikszentmihalyi Flow Corridor</h3>
+                  <h3 className="text-sm font-bold text-strong">{t('studios.clt.flowTitle')}</h3>
                 </div>
 
                 <div className="space-y-2 text-xs">
-                  <p className="text-secondary leading-relaxed">
-                    Balance between task challenge and retrieval skill. The channel corridor demands
-                    a ratio near 1.0 (±15%).
-                  </p>
+                  <p className="text-secondary leading-relaxed">{t('studios.clt.flowDesc')}</p>
 
                   <div className="panel-inset p-3 space-y-2">
                     <div className="flex justify-between items-center">
-                      <span className="font-semibold text-strong">Current Zone:</span>
+                      <span className="font-semibold text-strong">
+                        {t('studios.clt.currentZone')}
+                      </span>
                       <Badge
                         tone={
                           evaluation.flowEvaluation.isWithinFlowCorridor ? 'success' : 'warning'
@@ -444,14 +443,14 @@ export function CognitiveLoadStudio() {
                     </div>
 
                     <div className="flex justify-between text-secondary">
-                      <span>Challenge/Skill Ratio:</span>
+                      <span>{t('studios.clt.ratio')}</span>
                       <span className="font-mono font-bold text-strong">
                         {evaluation.flowEvaluation.challengeToSkillRatio.toFixed(2)}
                       </span>
                     </div>
 
                     <div className="flex justify-between text-secondary">
-                      <span>Corridor Coherence:</span>
+                      <span>{t('studios.clt.coherence')}</span>
                       <span className="font-mono font-bold text-strong">
                         {Math.round(evaluation.flowEvaluation.flowChannelCoherence * 100)}%
                       </span>
@@ -460,14 +459,14 @@ export function CognitiveLoadStudio() {
                     <div className="pt-1">
                       <ProgressBar
                         value={evaluation.flowEvaluation.flowChannelCoherence}
-                        label="Corridor Coherence"
+                        label={t('studios.clt.coherenceLabel')}
                       />
                     </div>
                   </div>
 
                   <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-indigo-50/30 dark:bg-indigo-950/20 text-xs space-y-1">
                     <span className="font-bold text-ac-text dark:text-indigo-300">
-                      Pedagogical Guidance:
+                      {t('studios.clt.guidance')}
                     </span>
                     <p className="text-secondary">{evaluation.flowEvaluation.guidance}</p>
                   </div>
@@ -479,7 +478,7 @@ export function CognitiveLoadStudio() {
                 <div className="flex items-center gap-2">
                   <Lightbulb className="w-4 h-4 text-amber-500" />
                   <h4 className="text-xs font-bold text-strong uppercase tracking-wider">
-                    Prescribed Micro-Intervention
+                    {t('studios.clt.intervention')}
                   </h4>
                 </div>
 
@@ -535,9 +534,7 @@ export function CognitiveLoadStudio() {
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="flex items-center gap-2">
                   <Activity className="w-4 h-4 text-ac-text" />
-                  <h3 className="text-sm font-bold text-strong">
-                    Paas 2D Cognitive Efficiency Matrix
-                  </h3>
+                  <h3 className="text-sm font-bold text-strong">{t('studios.clt.paasTitle')}</h3>
                 </div>
                 <Badge
                   tone={
@@ -549,18 +546,12 @@ export function CognitiveLoadStudio() {
                 </Badge>
               </div>
 
-              <p className="text-xs text-secondary leading-relaxed">
-                Calculates instructional efficiency E = (z(Performance) - z(Mental Effort)) / √2
-                comparing standardized performance against subjective mental effort (Paas &amp; Van
-                Merriënboer 1993).
-              </p>
+              <p className="text-xs text-secondary leading-relaxed">{t('studios.clt.paasDesc')}</p>
 
               {/* Subjective Mental Effort Rating Selector (1 to 9 Paas scale) */}
               <div className="panel-inset space-y-2 p-3">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="font-semibold text-strong">
-                    Paas Subjective Mental Effort (1-9):
-                  </span>
+                  <span className="font-semibold text-strong">{t('studios.clt.paasEffort')}</span>
                   <span className="font-mono font-bold text-strong">{mentalEffort} / 9</span>
                 </div>
                 <div className="grid grid-cols-9 gap-1">
@@ -579,9 +570,9 @@ export function CognitiveLoadStudio() {
                   ))}
                 </div>
                 <div className="flex justify-between text-10 text-secondary pt-1">
-                  <span>1: Very Low Effort</span>
+                  <span>{t('studios.clt.paasEffortLow')}</span>
                   <span>5: Moderate</span>
-                  <span>9: Extreme Overload</span>
+                  <span>{t('studios.clt.paasEffortHigh')}</span>
                 </div>
               </div>
 
@@ -595,11 +586,9 @@ export function CognitiveLoadStudio() {
                   }`}
                 >
                   <span className="font-bold text-emerald-700 dark:text-emerald-400 block mb-1">
-                    Quadrant 1: High Efficiency
+                    {t('studios.clt.q1Title')}
                   </span>
-                  <p className="text-11 text-secondary">
-                    High performance with low mental effort. Automated schema processing.
-                  </p>
+                  <p className="text-11 text-secondary">{t('studios.clt.q1Desc')}</p>
                 </div>
 
                 <div
@@ -610,11 +599,9 @@ export function CognitiveLoadStudio() {
                   }`}
                 >
                   <span className="font-bold text-ac-text dark:text-indigo-400 block mb-1">
-                    Quadrant 2: Balanced Effort
+                    {t('studios.clt.q2Title')}
                   </span>
-                  <p className="text-11 text-secondary">
-                    Mental effort proportionally corresponds to achieved recall accuracy.
-                  </p>
+                  <p className="text-11 text-secondary">{t('studios.clt.q2Desc')}</p>
                 </div>
 
                 <div
@@ -625,11 +612,9 @@ export function CognitiveLoadStudio() {
                   }`}
                 >
                   <span className="font-bold text-status-warning-text dark:text-amber-400 block mb-1">
-                    Quadrant 3: Low Efficiency
+                    {t('studios.clt.q3Title')}
                   </span>
-                  <p className="text-11 text-secondary">
-                    Elevated cognitive friction relative to achieved recall precision.
-                  </p>
+                  <p className="text-11 text-secondary">{t('studios.clt.q3Desc')}</p>
                 </div>
 
                 <div
@@ -640,16 +625,16 @@ export function CognitiveLoadStudio() {
                   }`}
                 >
                   <span className="font-bold text-rose-700 dark:text-rose-400 block mb-1">
-                    Quadrant 4: Critical Thrashing
+                    {t('studios.clt.q4Title')}
                   </span>
-                  <p className="text-11 text-secondary">
-                    Severe cognitive overload. Extreme mental expenditure with zero recall gain.
-                  </p>
+                  <p className="text-11 text-secondary">{t('studios.clt.q4Desc')}</p>
                 </div>
               </div>
 
               <div className="panel-inset p-3 text-xs">
-                <span className="font-bold text-strong block mb-1">Clinical Interpretation:</span>
+                <span className="font-bold text-strong block mb-1">
+                  {t('studios.clt.clinical')}
+                </span>
                 <p className="text-secondary">{evaluation.paasEfficiency.interpretation}</p>
               </div>
             </Panel>
@@ -659,9 +644,7 @@ export function CognitiveLoadStudio() {
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="flex items-center gap-2">
                   <Flame className="w-4 h-4 text-amber-500" />
-                  <h3 className="text-sm font-bold text-strong">
-                    Yerkes-Dodson (1908) Inverted-U Arousal Law
-                  </h3>
+                  <h3 className="text-sm font-bold text-strong">{t('studios.clt.yerkesTitle')}</h3>
                 </div>
                 <Badge
                   tone={evaluation.flowEvaluation.isWithinFlowCorridor ? 'success' : 'warning'}
@@ -671,50 +654,48 @@ export function CognitiveLoadStudio() {
               </div>
 
               <p className="text-xs text-secondary leading-relaxed">
-                Performance increases with physiological/cognitive arousal up to an optimal peak,
-                after which further arousal causes catastrophic performance degradation. Complex
-                tasks require lower arousal targets than simple tasks.
+                {t('studios.clt.yerkesDesc')}
               </p>
 
               <div className="panel-inset p-4 space-y-3">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-secondary">Current Cognitive Arousal:</span>
+                  <span className="text-secondary">{t('studios.clt.arousalCurrent')}</span>
                   <span className="font-mono font-bold text-strong">
                     {evaluation.flowEvaluation.yerkesDodsonArousalPct}%
                   </span>
                 </div>
                 <ProgressBar
                   value={evaluation.flowEvaluation.yerkesDodsonArousalPct / 100}
-                  label="Current Cognitive Arousal"
+                  label={t('studios.clt.arousalCurrentLabel')}
                 />
 
                 <div className="flex justify-between items-center text-xs pt-1">
-                  <span className="text-secondary">Optimal Target for Task:</span>
+                  <span className="text-secondary">{t('studios.clt.arousalTarget')}</span>
                   <span className="font-mono font-bold text-ac-text dark:text-indigo-400">
                     {evaluation.flowEvaluation.optimalArousalTargetPct}% Optimal
                   </span>
                 </div>
                 <ProgressBar
                   value={evaluation.flowEvaluation.optimalArousalTargetPct / 100}
-                  label="Optimal Target for Task"
+                  label={t('studios.clt.arousalTargetLabel')}
                 />
               </div>
 
               <div className="space-y-2 text-xs">
                 <div className="panel-inset p-3 space-y-1">
-                  <span className="font-bold text-strong">Inverted-U Regions:</span>
+                  <span className="font-bold text-strong">{t('studios.clt.arousalRegions')}</span>
                   <div className="grid grid-cols-3 gap-2 text-center pt-1 text-11">
                     <div className="p-1.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2)">
                       <span className="font-bold block text-secondary">&lt; 40%</span>
-                      <span className="text-secondary">Under-aroused (Boredom)</span>
+                      <span className="text-secondary">{t('studios.clt.arousalUnder')}</span>
                     </div>
                     <div className="p-1.5 rounded bg-emerald-100/60 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300">
                       <span className="font-bold block">45% - 65%</span>
-                      <span>Optimal Peak (Flow)</span>
+                      <span>{t('studios.clt.arousalPeak')}</span>
                     </div>
                     <div className="p-1.5 rounded bg-rose-100/60 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300">
                       <span className="font-bold block">&gt; 75%</span>
-                      <span>Over-aroused (Panic)</span>
+                      <span>{t('studios.clt.arousalOver')}</span>
                     </div>
                   </div>
                 </div>
@@ -733,13 +714,10 @@ export function CognitiveLoadStudio() {
                 <div className="flex items-center gap-2">
                   <Workflow className="w-4 h-4 text-ac-text dark:text-indigo-400" />
                   <h3 className="text-sm font-bold text-strong">
-                    Pollock, Chandler & Sweller (2002) Isolated-Elements Scaffolding Continuum
+                    {t('studios.clt.scaffoldTitle')}
                   </h3>
                 </div>
-                <p className="text-xs text-secondary mt-0.5">
-                  Reduces intrinsic cognitive load by staging element interactivity into 3 distinct
-                  pedagogical phases.
-                </p>
+                <p className="text-xs text-secondary mt-0.5">{t('studios.clt.scaffoldDesc')}</p>
               </div>
 
               {/* Phase Step Selector */}
@@ -771,11 +749,11 @@ export function CognitiveLoadStudio() {
                   <h4 className="text-base font-bold text-strong mt-1">{currentStage.title}</h4>
                 </div>
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="text-secondary">Element Interactivity:</span>
+                  <span className="text-secondary">{t('studios.clt.interactivity')}</span>
                   <Badge tone="neutral" className="font-mono">
                     {currentStage.elementInteractivityCount} interacting elements
                   </Badge>
-                  <span className="text-secondary">Target WM Chunks:</span>
+                  <span className="text-secondary">{t('studios.clt.wmChunks')}</span>
                   <Badge tone="success" className="font-mono">
                     {currentStage.targetWorkingMemoryChunks} ch
                   </Badge>
@@ -784,7 +762,7 @@ export function CognitiveLoadStudio() {
 
               <div className="panel-inset p-3 space-y-1">
                 <span className="text-xs font-semibold text-secondary uppercase tracking-wider">
-                  Instruction & Subgoal Guidance:
+                  {t('studios.clt.instruction')}
                 </span>
                 <p className="text-xs text-strong leading-relaxed">{currentStage.instruction}</p>
               </div>
@@ -793,7 +771,7 @@ export function CognitiveLoadStudio() {
               <div className="p-4 rounded-lg bg-indigo-50/40 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900/50 space-y-2">
                 <div className="flex items-center gap-2 text-xs font-bold text-ac-text dark:text-indigo-300">
                   <Brain className="w-4 h-4" />
-                  <span>Curricular Problem Prompt:</span>
+                  <span>{t('studios.clt.problemPrompt')}</span>
                 </div>
                 <p className="text-sm font-medium text-strong">{currentStage.samplePrompt}</p>
               </div>
@@ -801,13 +779,13 @@ export function CognitiveLoadStudio() {
               {/* Learner Answer Input Box */}
               <div className="space-y-2">
                 <label className="text-xs font-semibold text-secondary">
-                  Your Conceptual Answer / Derivation:
+                  {t('studios.clt.answerLabel')}
                 </label>
                 <textarea
                   rows={3}
                   value={learnerAnswerInput}
                   onChange={(e) => setLearnerAnswerInput(e.target.value)}
-                  placeholder="Formulate your derivation here to test active retrieval..."
+                  placeholder={t('studios.clt.answerPlaceholder')}
                   className="w-full p-3 rounded-lg text-xs bg-white dark:bg-(--hub-panel) border border-neutral-200 dark:border-(--hub-border) text-strong focus:outline-none focus:ring-1 focus:ring-indigo-500 font-mono"
                 />
               </div>
@@ -834,7 +812,7 @@ export function CognitiveLoadStudio() {
                     }}
                   >
                     <CheckCircle2 className="w-3.5 h-3.5 me-1" />
-                    Verify Retrieval Schema
+                    {t('studios.clt.verify')}
                   </Button>
 
                   {activeStageIndex < 3 && (
@@ -847,7 +825,8 @@ export function CognitiveLoadStudio() {
                         setLearnerAnswerInput('')
                       }}
                     >
-                      Next Phase <ChevronRight className="w-3.5 h-3.5 ms-1 rtl:-scale-x-100" />
+                      {t('studios.clt.nextPhase')}
+                      <ChevronRight className="w-3.5 h-3.5 ms-1 rtl:-scale-x-100" />
                     </Button>
                   )}
                 </div>
@@ -858,7 +837,7 @@ export function CognitiveLoadStudio() {
                 <div className="p-4 rounded-lg bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-300 dark:border-emerald-800 space-y-2 animate-fade-in">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">
                     <CheckCircle2 className="w-4 h-4" />
-                    <span>Verified Solution Key & Automated Schema:</span>
+                    <span>{t('studios.clt.solutionKey')}</span>
                   </div>
                   <p className="text-xs font-mono text-strong leading-relaxed">
                     {currentStage.solutionKey}
@@ -877,9 +856,7 @@ export function CognitiveLoadStudio() {
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div className="flex items-center gap-2">
                 <Zap className="w-4 h-4 text-ac-text dark:text-indigo-400" />
-                <h3 className="text-sm font-bold text-strong">
-                  FSRS-6 Dynamic Spaced Repetition Modulation Bridge
-                </h3>
+                <h3 className="text-sm font-bold text-strong">{t('studios.clt.fsrsTitle')}</h3>
               </div>
               <Badge tone="accent">
                 FSRS Retention Factor:{' '}
@@ -887,17 +864,13 @@ export function CognitiveLoadStudio() {
               </Badge>
             </div>
 
-            <p className="text-xs text-secondary leading-relaxed">
-              Standard spaced repetition models (SM-2, Anki) assume static difficulty. Learning HUB
-              dynamically shifts FSRS stability multipliers and difficulty offsets in real-time
-              based on telemetry-detected cognitive load and instructional efficiency.
-            </p>
+            <p className="text-xs text-secondary leading-relaxed">{t('studios.clt.fsrsDesc')}</p>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Stability Multiplier Card */}
               <div className="panel-inset p-4 space-y-2">
                 <span className="text-xs font-semibold text-secondary">
-                  Stability Multiplier (S)
+                  {t('studios.clt.stability')}
                 </span>
                 <div className="flex items-baseline gap-1">
                   <span className="text-2xl font-bold font-mono text-strong">
@@ -906,7 +879,7 @@ export function CognitiveLoadStudio() {
                 </div>
                 <p className="text-11 text-secondary">
                   {evaluation.fsrsModulation.stabilityMultiplier > 1.0
-                    ? 'Boosted: Optimal flow and high efficiency accelerate memory durability.'
+                    ? t('studios.clt.stabilityBoosted')
                     : evaluation.fsrsModulation.stabilityMultiplier < 1.0
                       ? 'Contracted: High cognitive load flags fragile consolidation; interval safely shortened.'
                       : 'Baseline: Standard FSRS stability progression.'}
@@ -915,40 +888,39 @@ export function CognitiveLoadStudio() {
 
               {/* Difficulty Delta Card */}
               <div className="panel-inset p-4 space-y-2">
-                <span className="text-xs font-semibold text-secondary">Difficulty Delta (ΔD)</span>
+                <span className="text-xs font-semibold text-secondary">
+                  {t('studios.clt.difficultyDelta')}
+                </span>
                 <div className="flex items-baseline gap-1">
                   <span className="text-2xl font-bold font-mono text-strong">
                     {evaluation.fsrsModulation.difficultyDelta > 0 ? '+' : ''}
                     {evaluation.fsrsModulation.difficultyDelta.toFixed(1)}
                   </span>
                 </div>
-                <p className="text-11 text-secondary">
-                  Dynamic difficulty adaptation on the 1-10 FSRS scale. Prevents premature interval
-                  expansion on concepts with high element interactivity.
-                </p>
+                <p className="text-11 text-secondary">{t('studios.clt.difficultyDesc')}</p>
               </div>
 
               {/* Next Interval Preview Card */}
               <div className="panel-inset p-4 space-y-2">
                 <span className="text-xs font-semibold text-secondary">
-                  Recommended Next Interval
+                  {t('studios.clt.nextInterval')}
                 </span>
                 <div className="flex items-baseline gap-1">
                   <span className="text-2xl font-bold font-mono text-success">
                     {Math.round(4.0 * evaluation.fsrsModulation.recommendedIntervalFactor)} days
                   </span>
-                  <span className="text-xs text-secondary">(vs 4.0d baseline)</span>
+                  <span className="text-xs text-secondary">
+                    {t('studios.clt.nextIntervalBaseline')}
+                  </span>
                 </div>
-                <p className="text-11 text-secondary">
-                  Adjusted for Cowan working memory headroom and keystroke hesitation variance.
-                </p>
+                <p className="text-11 text-secondary">{t('studios.clt.intervalNote')}</p>
               </div>
             </div>
 
             {/* Interactive Flashcard Simulator */}
             <div className="panel-inset p-4 space-y-3">
               <span className="text-xs font-bold text-strong uppercase tracking-wider block">
-                Simulated FSRS Flashcard Review with Cognitive Modulation
+                {t('studios.clt.simTitle')}
               </span>
 
               <div className="panel-inset p-4 space-y-3">

@@ -10,19 +10,14 @@
  *        (manual mode / parity with the headless server and MCP).
  */
 import { z } from 'zod'
-import {
-  correctionTrialSchema,
-  epistemicShockOf,
-  evaluateHypercorrection,
-  predictedCorrectionProbability,
-  prioritizeRelearningQueue,
-  relearnPrioritySchema,
-  type RelearnCandidate,
-  type RelearnPriorityItem,
-} from '@learning-hub/core'
+import { epistemicShockOf, evaluateHypercorrection, predictedCorrectionProbability, prioritizeRelearningQueue, type RelearnCandidate, type RelearnPriorityItem } from '@learning-hub/core/metacognition/correction-crucible'
+
 import { getRevlogTrialRows, reconstructCorrectionTrials } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { correctionTrialSchema, relearnPrioritySchema } from '@learning-hub/core/metacognition/correction-crucible.schema'
+
+
 
 const hypercorrectionInputSchema = z.object({
   corrections: z.array(correctionTrialSchema),

@@ -1,5 +1,7 @@
 'use client'
 
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React from 'react'
 
 /**
@@ -9,14 +11,15 @@ import React from 'react'
  *
  * CLIENT component — core imports via SUBPATHS only (never the barrel).
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Box, Eye, EyeOff, Map, MapPin, Play, Plus, Save, Trash2, X } from 'lucide-react'
 import type { CardContent, CardFormat } from '@learning-hub/core/types'
 import { palaceWalkOrder } from '@learning-hub/core/memory'
 import { apiGet, apiSend } from '@/lib/transport'
-import { EmptyState, IconButton, LoadFailure, PageHeader, Skeleton } from '@/ui'
+import { EmptyState, FocusTrap, IconButton, PageHeader, Skeleton, TextField } from '@/ui'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -80,6 +83,8 @@ function cardBack(content: CardContent): string {
 }
 
 export default function MemoryPalacePage() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
   const qc = useQueryClient()
   const [activeId, setActiveId] = useState<number | null>(null)
   const [newName, setNewName] = useState('')
@@ -182,18 +187,32 @@ export default function MemoryPalacePage() {
 
   const active = list.data?.palaces.find((p) => p.palace.id === activeId)
 
+  // One header for both branches, so a failed load keeps the same title and studio link.
+  const header = (
+    <PageHeader
+      icon={<Map className="h-5 w-5" />}
+      title="Memory Palace"
+      actions={
+        <Link
+          href="/palace-3d"
+          className="flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-status-warning-text shadow-sm transition-colors hover:bg-amber-500/20"
+        >
+          <Box className="h-3.5 w-3.5" />
+          <span>3D Palace Studio</span>
+        </Link>
+      }
+    />
+  )
+
   if (list.isError) {
     return (
       <div className="space-y-4">
-        <PageHeader
-          title="Memory palace"
-          subtitle="Attach cards to vivid places, then walk them."
-        />
+        {header}
         {/* The error object, not its message: the transport builds a message from the response
             body, so a non-JSON 5xx used to print a fragment of the server's error page here. */}
         <LoadFailure
           error={list.error}
-          what="your memory palaces"
+          what="failure.what.memoryPalaces"
           onRetry={() => void list.refetch()}
         />
       </div>
@@ -202,26 +221,14 @@ export default function MemoryPalacePage() {
 
   return (
     <div ref={pageRef} className="space-y-4">
-      <PageHeader
-        icon={<Map className="h-5 w-5" />}
-        title="Memory Palace"
-        actions={
-          <Link
-            href="/palace-3d"
-            className="flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-status-warning-text shadow-sm transition-colors hover:bg-amber-500/20"
-          >
-            <Box className="h-3.5 w-3.5" />
-            <span>3D Palace Studio</span>
-          </Link>
-        }
-      />
+      {header}
 
       <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
         {/* palace list */}
         <div className="space-y-3">
           <div className="panel space-y-2">
-            <input
-              className="input"
+            <TextField
+              label="New palace name"
               placeholder="new palace name…"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
@@ -278,6 +285,7 @@ export default function MemoryPalacePage() {
             <>
               <div className="flex flex-wrap items-center gap-2">
                 <input
+                  aria-label={t('palace.name.label')}
                   className="input max-w-xs"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -306,6 +314,7 @@ export default function MemoryPalacePage() {
                         {i + 1}
                       </span>
                       <input
+                        aria-label={t('palace.locus.name', { n: i + 1 })}
                         className="input max-w-[200px]"
                         placeholder="locus (e.g. front door)"
                         value={item.name}
@@ -316,6 +325,7 @@ export default function MemoryPalacePage() {
                         }
                       />
                       <select
+                        aria-label={t('palace.locus.card', { n: i + 1 })}
                         className="input max-w-[260px]"
                         value={item.cardId ?? ''}
                         onChange={(e) =>
@@ -343,8 +353,9 @@ export default function MemoryPalacePage() {
                         <Trash2 className="h-3.5 w-3.5" />
                       </IconButton>
                     </div>
-                    <input
-                      className="input mt-2"
+                    <TextField
+                      label={`Vivid image for locus ${i + 1}`}
+                      className="mt-2"
                       placeholder="vivid image — the more absurd, the stickier (e.g. a singing doormat)"
                       value={item.vividImage}
                       onChange={(e) =>
@@ -433,6 +444,11 @@ function WalkThrough({
   const [pos, setPos] = useState(0)
   const [revealed, setRevealed] = useState(false)
   const item = items[pos]
+  // The overlay is a dialog: the trap moves focus in, keeps Tab inside, closes on Escape and gives
+  // focus back to "Walk through"; the overlay hook marks the covered page inert and locks its scroll.
+  const rootRef = useRef<HTMLElement | null>(null)
+  const nextRef = useRef<HTMLButtonElement | null>(null)
+  useModalOverlay(rootRef, item !== undefined)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -456,7 +472,15 @@ function WalkThrough({
 
   if (!item) return null
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-8 text-center">
+    <FocusTrap
+      role="dialog"
+      aria-modal="true"
+      aria-label="Memory palace walk-through"
+      nodeRef={rootRef}
+      initialFocusRef={nextRef}
+      onEscape={onClose}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-8 text-center"
+    >
       <button className="btn-ghost absolute end-4 top-4" onClick={onClose}>
         <X className="h-4 w-4" /> exit (esc)
       </button>
@@ -503,6 +527,7 @@ function WalkThrough({
           </button>
         )}
         <button
+          ref={nextRef}
           className="btn"
           onClick={() =>
             pos < items.length - 1 ? (setPos((p) => p + 1), setRevealed(false)) : onClose()
@@ -511,6 +536,6 @@ function WalkThrough({
           {pos < items.length - 1 ? 'next locus →' : 'finish walk'}
         </button>
       </div>
-    </div>
+    </FocusTrap>
   )
 }

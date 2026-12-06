@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  REDACTED,
-  SECRET_KEYS,
-  redactHeaders,
-  redactQueryString,
-  redactValue,
-  safeError,
-  stripAbsolutePaths,
-} from '@learning-hub/core'
+import { SECRET_KEYS, redactHeaders, redactQueryString, redactValue, safeError, stripAbsolutePaths } from '@learning-hub/core/permissions/redact'
+import { REDACTED } from '@learning-hub/core'
 
 const FIXTURE = {
   authorization: 'Bearer sk-live-123',

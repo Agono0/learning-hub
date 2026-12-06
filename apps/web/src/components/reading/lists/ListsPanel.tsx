@@ -80,7 +80,7 @@ export function ListsPanel({ className }: { className?: string }) {
   )
 
   return (
-    <Panel className={className} title={t('l6u.lists.title')} data-testid="lists-panel">
+    <Panel className={className} data-testid="lists-panel">
       <p className="text-xs text-tertiary">{t('l6u.lists.intro')}</p>
 
       {late !== null ? (
@@ -130,7 +130,7 @@ export function ListsPanel({ className }: { className?: string }) {
           >
             {lists.state.lists.map((list) => (
               <option key={list.id} value={list.id}>
-                {list.title} ({list.items.length})
+                {list.title} ({formatAppNumber(list.items.length)})
               </option>
             ))}
           </SelectField>

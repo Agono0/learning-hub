@@ -13,6 +13,7 @@
  * page carries the form's own language and direction, so an Arabic form reads
  * right to left with no script involved.
  */
+import '../public-form-lane-catalogs'
 import { getFormByPublicId } from '@learning-hub/db'
 import { createAppTranslator } from '@/lib/app-translator'
 import { escapeHtml, plainFormHtml } from '@learning-hub/core/forms'

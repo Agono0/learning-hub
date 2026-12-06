@@ -8,7 +8,7 @@
  * `sync_configs` and are masked on GET.
  */
 import { z } from 'zod'
-import { networkFetch } from '@learning-hub/ai-adapters'
+import { networkFetch } from '@learning-hub/ai-adapters/network'
 import {
   executeCloudSync,
   getSyncConfig,

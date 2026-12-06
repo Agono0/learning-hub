@@ -8,6 +8,7 @@ export const ar: Record<string, string> = {
     'عند اقتران نسخة أخرى تظهر هنا مع المفتاح الذي أكدته. الاقتران يحتاج فتح الجهازين ورمزاً قصيراً.',
   'devices.error.title': 'تعذر تحميل الأجهزة المقترنة',
   'devices.error.body': 'تحقق من هذا الجهاز وحاول مرة أخرى. لم يتغير شيء.',
+  'devices.error.retry': 'حاول مرة أخرى',
   'devices.row.platform': 'المنصة',
   'devices.row.version': 'إصدار التطبيق',
   'devices.row.pairedAt': 'تاريخ الاقتران',

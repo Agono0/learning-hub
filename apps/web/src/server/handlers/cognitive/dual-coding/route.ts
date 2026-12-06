@@ -5,7 +5,7 @@
  * POST → Evaluate composite retention, channel forgetting reduction, and modality suggestions.
  */
 import { z } from 'zod'
-import { analyzeDualCoding } from '@learning-hub/core'
+import { analyzeDualCoding } from '@learning-hub/core/dualcoding'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

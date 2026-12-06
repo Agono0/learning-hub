@@ -12,19 +12,21 @@
  */
 import React from 'react'
 import { CalendarClock, Clock, Flag } from 'lucide-react'
+import { formatTrackedDuration } from '@learning-hub/core/i18n'
 import { Badge } from '@/ui'
+import { createAppTranslator } from '@/lib/app-translator'
+import { formatDurationMs } from '@/lib/interval-label'
+import { describePriority, type TaskPriority } from '@learning-hub/core/tasks'
+import { useTasksText } from './use-tasks-text'
 
 /** Total tracked ms across a task's per-day map. */
 export function spentTotal(timeSpentOnDay: Record<string, number>): number {
   return Object.values(timeSpentOnDay).reduce((a, b) => a + b, 0)
 }
 
-/** Human duration: `45m`, `1h 30m` (sub-minute rounds to 0m). */
-export function humanMs(ms: number): string {
-  const m = Math.round(ms / 60_000)
-  const h = Math.floor(m / 60)
-  if (h === 0) return `${m}m`
-  return m % 60 === 0 ? `${h}h` : `${h}h ${m % 60}m`
+/** Backward-compatible pure entry point; UI callers pass their reactive translator. */
+export function humanMs(ms: number, t = createAppTranslator('en', 'latn').t): string {
+  return formatDurationMs(ms, t)
 }
 
 /** Share of the estimate already spent (null without an estimate). */
@@ -75,10 +77,12 @@ export function EstimateSpentBadge({
   estimateMs: number | null
   spentMs: number
 }) {
+  const { t, locale, numerals } = useTasksText()
   if (estimateMs === null && spentMs <= 0) return null
+  const time = (ms: number) => formatTrackedDuration(ms, locale, numerals, 'narrow')
   const parts: string[] = []
-  if (spentMs > 0 || estimateMs === null) parts.push(humanMs(spentMs))
-  if (estimateMs !== null) parts.push(`of ${humanMs(estimateMs)}`)
+  if (spentMs > 0 || estimateMs === null) parts.push(time(spentMs))
+  if (estimateMs !== null) parts.push(t('taskspanels.ind-of', { time: time(estimateMs) }))
   return (
     <Badge tone={estimateBudgetTone(estimateMs, spentMs)}>
       <Clock className="size-3" aria-hidden />
@@ -87,17 +91,20 @@ export function EstimateSpentBadge({
   )
 }
 
-const PRIORITY_LABEL: Record<string, string> = { low: 'p3', medium: 'p2', high: 'p1' }
 const PRIORITY_TONE: Record<string, 'danger' | 'warning' | 'neutral'> = {
   low: 'neutral',
   medium: 'warning',
   high: 'danger',
 }
 
-/** Priority indicator — `p1`/`p2`/`p3` chips; `none` renders nothing (calm). */
-export function PriorityBadge({ priority }: { priority: string }) {
-  const label = PRIORITY_LABEL[priority]
-  if (label === undefined) return null
+/**
+ * Priority indicator — "High priority" and friends, from the shared `describePriority`;
+ * `none` renders nothing (calm). The old chips said `p1`/`p2`/`p3`, which is SP's
+ * short code and reads as jargon anywhere a learner is looking at their own task.
+ */
+export function PriorityBadge({ priority }: { priority: TaskPriority }) {
+  const label = describePriority(priority)
+  if (label === '') return null
   return (
     <Badge tone={PRIORITY_TONE[priority] ?? 'neutral'}>
       <Flag className="size-3" aria-hidden />
@@ -108,13 +115,16 @@ export function PriorityBadge({ priority }: { priority: string }) {
 
 /** Deadline badge — counts down, warns inside 3 days, danger once passed. */
 export function DeadlineBadge({ deadline, today }: { deadline: string | null; today: string }) {
+  const { t } = useTasksText()
   const urgency = deadlineUrgency(deadline, today)
   if (urgency === 'none' || deadline === null) return null
   const daysLeft = deadlineDaysLeft(deadline, today)
   return (
     <Badge tone={urgency === 'passed' ? 'danger' : 'warning'}>
       <CalendarClock className="size-3" aria-hidden />
-      {urgency === 'passed' ? `Deadline passed ${deadline}` : `Deadline in ${daysLeft}d`}
+      {urgency === 'passed'
+        ? t('taskspanels.ind-deadline-passed', { date: deadline })
+        : t('taskspanels.ind-deadline-in', { count: daysLeft })}
     </Badge>
   )
 }

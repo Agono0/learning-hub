@@ -29,7 +29,18 @@ interface RuntimePayload {
     applied: AppliedMigration[]
     pending: { id: number; name: string }[]
   }
-  seed: { allowed: boolean; refusal: string | null; message: string }
+  seed: {
+    allowed: boolean
+    refusal: string | null
+    override: { name: string; value: string } | null
+  }
+}
+
+/** The seed guard's own refusal code, worded through the catalog; an unknown one gets the generic line. */
+function seedRefusalKey(refusal: string | null): string {
+  if (refusal === 'production-environment') return 'admin.runtime.seed.refusedEnvironment'
+  if (refusal === 'production-database') return 'admin.runtime.seed.refusedDatabase'
+  return 'admin.runtime.seed.refused'
 }
 
 export function AdminRuntimePanel({ locale }: { locale: string }) {
@@ -59,8 +70,15 @@ export function AdminRuntimePanel({ locale }: { locale: string }) {
           <Callout tone={query.data.seed.allowed ? 'success' : 'warning'}>
             {query.data.seed.allowed
               ? t('admin.runtime.seed.allowed')
-              : t('admin.runtime.seed.refused')}{' '}
-            {query.data.seed.message}
+              : t(seedRefusalKey(query.data.seed.refusal))}
+            {!query.data.seed.allowed && query.data.seed.override ? (
+              <span className="mt-2 block">
+                <span className="block">{t('admin.runtime.seed.override')}</span>
+                <bdi dir="ltr" className="mt-1 block font-mono text-xs">
+                  {query.data.seed.override.name}={query.data.seed.override.value}
+                </bdi>
+              </span>
+            ) : null}
           </Callout>
           <section className="space-y-2">
             <h3 className="text-sm font-medium">{t('admin.runtime.applied')}</h3>

@@ -50,7 +50,7 @@ These entries expand BLK-025 (date mention and reminder, short entry) and BLK-20
   - [ ] Locale week-start fixtures.
 - **Test plan:** UI tests; fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] partial. The editor draws a date block and reuses the designer picker (`designer/DateBlock.tsx`) to write `props.day` back (`renderers/DateBlock.tsx`, `blocks/date-line.ts`). Not a popover opened from a mention, no natural language input. No acceptance box ticked.
 - **Arabic and RTL:** the popover mirrors; the grid is the Arabic fixture home.
 
 ### BLK-380 Date ranges in mentions

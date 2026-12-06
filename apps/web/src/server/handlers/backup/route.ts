@@ -7,7 +7,8 @@
  *        `{ envelope, passphrase }` or stored sync passphrase).
  *        A replace first writes a pre-restore copy (see ./safety-store.ts, GET/POST /api/backup/safety).
  */
-import { decryptSyncPayload, isEncryptedSyncEnvelope } from '@learning-hub/core'
+import { isEncryptedSyncEnvelope } from '@learning-hub/core/sync-crypto'
+import { decryptSyncPayload } from '@learning-hub/core'
 import { getSyncConfig, inspectBackup, mergeBackupLogged } from '@learning-hub/db'
 import { ApiError, markRouteHandler, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { webhooksRepo } from '@learning-hub/db'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireEndpointWorkspace } from '../../_seat'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -10,9 +11,10 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { id } = await ctx.params
   const { workspaceId, limit } = readQuery(req, querySchema)
+  requireEndpointWorkspace(principal, workspaceId)
   if (!webhooksRepo.getEndpoint(id, workspaceId)) throw new ApiError(404, 'Endpoint not found')
   return Response.json({ deliveries: webhooksRepo.listDeliveries(id, limit) })
 })

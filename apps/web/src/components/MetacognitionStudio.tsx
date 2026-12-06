@@ -12,15 +12,9 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { CrucibleOption, type MetacognitiveCalibrationProfile } from '@learning-hub/core/metacognition'
+
 import {
-  CrucibleOption,
-  EPISTEMIC_CRUCIBLE_PROBLEMS,
-  exportHypercorrectionToFSRSCards,
-  HypercorrectionSession,
-  type MetacognitiveCalibrationProfile,
-} from '@learning-hub/core/metacognition'
-import {
-  MetacognitiveCalibrationHUD,
   MetacognitiveCalibrationLivePanel,
   type LiveCalibrationState,
   Badge,
@@ -28,6 +22,7 @@ import {
   Panel,
   ProgressBar,
 } from '@/ui'
+import { MetacognitiveCalibrationHUD } from '@/ui/MetacognitiveCalibrationHUD'
 import { Markdown } from '@/ui/Markdown'
 import { apiGet } from '@/lib/transport'
 import { MetacognitionRealDataPanel } from './MetacognitionRealDataPanel'
@@ -50,6 +45,7 @@ import {
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
+import { EPISTEMIC_CRUCIBLE_PROBLEMS, HypercorrectionSession, exportHypercorrectionToFSRSCards } from '@learning-hub/core/metacognition/hypercorrection-engine.schema'
 
 /** Shape of `GET /api/cognitive/metacognition` (spec 46.02 MTC-205). */
 interface MetacognitionLiveResponse {
@@ -72,9 +68,11 @@ type StudioTab =
 export function MetacognitionStudio({
   initialProblemBank = EPISTEMIC_CRUCIBLE_PROBLEMS,
   onExportCards,
-  locale,
+  locale: requestedLocale,
 }: MetacognitionStudioProps) {
-  const { t } = useAppTranslator(locale)
+  const translator = useAppTranslator(requestedLocale)
+  const { t } = translator
+  const locale = translator.locale
   const [session, setSession] = useState(() => new HypercorrectionSession(initialProblemBank))
   const [activeTab, setActiveTab] = useState<StudioTab>('crucible')
 
@@ -107,7 +105,7 @@ export function MetacognitionStudio({
         drillCount: res.crucibleDrillIds?.length ?? 0,
       })
     } catch (err) {
-      setLive({ kind: 'error', message: writeFailureText(err, 'that change') })
+      setLive({ kind: 'error', message: writeFailureText(err, 'failure.what.change') })
     }
   }, [])
 

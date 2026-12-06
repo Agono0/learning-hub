@@ -10,10 +10,12 @@
  */
 import React, { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useStoredSetting } from '@/lib/settings-store'
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_s6ad_library_copy } from '@learning-hub/core/i18n/catalogs/lanes/s6ad-library-copy'
@@ -153,7 +155,14 @@ export function AccessGrantPanel() {
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useAppTranslator(locale)
   const queryClient = useQueryClient()
+  // Three different answers, kept apart on purpose: still looking (undefined), looked and the
+  // account has no workspace (null, a real state that renders its own empty state), and the lookup
+  // itself failed (`lookupError`). A failed read must never take the null branch: it would tell an
+  // owner they have no workspace, and nothing to revoke, when the list simply did not load.
   const [workspaceId, setWorkspaceId] = useState<string | null | undefined>(undefined)
+  const [lookupError, setLookupError] = useState<unknown>(null)
+  const [lookupFailed, setLookupFailed] = useState(false)
+  const [lookupTry, setLookupTry] = useState(0)
   const [confirming, setConfirming] = useState<string | null>(null)
 
   // The workspace comes from the house resolver (`lib/active-workspace.ts`), the same one the sites
@@ -162,18 +171,24 @@ export function AccessGrantPanel() {
   // nothing in the app writes that key, so an owner with a workspace was told there is none
   // (#2444).
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void lookupTry
     let alive = true
+    setLookupFailed(false)
+    setWorkspaceId(undefined)
     void loadActiveWorkspaceId()
       .then((id) => {
         if (alive) setWorkspaceId(id || null)
       })
-      .catch(() => {
-        if (alive) setWorkspaceId(null)
+      .catch((error: unknown) => {
+        if (!alive) return
+        setLookupError(error)
+        setLookupFailed(true)
       })
     return () => {
       alive = false
     }
-  }, [])
+  }, [lookupTry])
 
   const grants = useQuery<GrantsResponse>({
     queryKey: ['workspace-grants', workspaceId],
@@ -182,7 +197,6 @@ export function AccessGrantPanel() {
         `/api/access/workspace-grants?workspaceId=${encodeURIComponent(workspaceId!)}`,
       ),
     enabled: Boolean(workspaceId),
-    retry: false,
   })
 
   const revoke = useMutation<unknown, Error, GrantRowView>({
@@ -197,6 +211,9 @@ export function AccessGrantPanel() {
       setConfirming(null)
       await queryClient.invalidateQueries({ queryKey: ['workspace-grants', workspaceId] })
     },
+    // A revoke that did not land leaves the grant in place while the row disappears optimistically,
+    // so the panel would show access removed that is still there.
+    onError: (err) => reportWriteFailure(err, 'that access revoke'),
   })
 
   return (
@@ -205,24 +222,28 @@ export function AccessGrantPanel() {
         <h1 className="text-xl font-semibold">{t('grantPanel.title')}</h1>
         <p className="text-sm text-secondary">{t('grantPanel.subtitle')}</p>
       </header>
-      {workspaceId === undefined || grants.isLoading ? (
+      {lookupFailed ? (
+        <LocalizedLoadFailure
+          error={lookupError}
+          what={t('failure.what.workspaces')}
+          onRetry={() => setLookupTry((n) => n + 1)}
+        />
+      ) : workspaceId === undefined || grants.isLoading ? (
         <Skeleton className="h-32" />
       ) : !workspaceId ? (
         <EmptyState
           title={t('grantPanel.noWorkspace')}
           description={t('grantPanel.noWorkspaceBody')}
         />
-      ) : grants.isError || !grants.data ? (
-        <div className="flex flex-wrap items-center gap-2" data-testid="grant-panel-failed">
+      ) : grants.isError ? (
+        <div className="space-y-2" data-testid="grant-panel-load-error">
           <Callout tone="warning">{t('grantPanel.failed')}</Callout>
-          <Button
-            variant="secondary"
-            disabled={grants.isFetching}
-            onClick={() => void grants.refetch()}
-          >
+          <Button variant="secondary" size="sm" onClick={() => void grants.refetch()}>
             {t('grantPanel.retry')}
           </Button>
         </div>
+      ) : !grants.data ? (
+        <Skeleton className="h-32" />
       ) : (
         <Panel
           title={t('grantPanel.workspace', { name: grants.data.workspaceName })}

@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url'
 import { renderToString } from 'react-dom/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createTranslator } from '@learning-hub/core'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 import { describe, expect, it } from 'vitest'
 import DiagnosticsPage from '../app/diagnostics/page'
 import { ALL_NAV_ITEMS, navItemLabel } from '../src/components/nav'
@@ -160,10 +161,12 @@ describe('diagnostics entry point', () => {
       when,
       commit: 'abc1234',
     })
-    expect(three).toContain('3 إحالات معلقة')
-    expect(three).toContain('3 معرّفات مكررة')
+    // Every count in the sentence arrives as an isolated run. The marks are the product's, so the
+    // assertion strips them and compares the words.
+    expect(stripIsolates(three)).toContain('3 إحالات معلقة')
+    expect(stripIsolates(three)).toContain('3 معرّفات مكررة')
     const tables = ar.t('diagnostics.hub.summary.capacity', { tables: 3, growing: 1, when })
-    expect(tables).toContain('3 جداول')
+    expect(stripIsolates(tables)).toContain('3 جداول')
     expect(tables).toContain('واحد في نمو')
   })
 

@@ -1,0 +1,10 @@
+# The newest commit in main's history known to carry an identity this repo refuses.
+#
+# Everything at or before this sha is counted and excused by `--audit`: correcting it means
+# rewriting pushed history, which needs the owner's word and has not been given. Everything after it
+# has to be clean, and `.github/workflows/commit-identity.yml` fails a push to main that is not.
+#
+# Moving this line forward is how debt gets accepted again, and it should be a decision with a
+# reason in the commit that moves it. One sha, not a list: a list grows one exempt commit at a time
+# and nobody can tell which entries were reviewed.
+fcb88676b9b12bbb6930690e7bca34f89d31c3b1

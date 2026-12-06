@@ -71,19 +71,25 @@ export const ar: Record<string, string> = {
   'resurface.add.action': 'أضف',
   'resurface.add.library':
     '{count, plural, zero {لا مقتطفات} one {مقتطف واحد} two {مقتطفان} few {# مقتطفات} many {# مقتطفًا} other {# مقتطف}} في مكتبتك. القائمة ثابتة ليوم {day}.',
-  'resurface.undo.offer': 'تم الاستبعاد. يمكنك التراجع خلال {seconds} ثوانٍ.',
+  'resurface.undo.offer':
+    'تم الاستبعاد. يمكنك التراجع خلال {seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.',
   'resurface.undo.action': 'تراجع',
   'resurface.undo.restored': 'تمت الاستعادة.',
   'resurface.undo.expired': 'انتهت مهلة التراجع، ويبقى المقتطف مستبعدًا.',
   'resurface.empty.body': 'أضف مقتطفًا، أو عُد غدًا: يظهر كل عنصر مرة واحدة في اليوم على الأكثر.',
+  'resurface.queue.line':
+    '{count, plural, zero {قائمة اليوم: لا عناصر} one {قائمة اليوم: عنصر واحد} two {قائمة اليوم: عنصران} few {قائمة اليوم: # عناصر} many {قائمة اليوم: # عنصرًا} other {قائمة اليوم: # عنصر}}',
+  'resurface.empty.source': 'تُبنى القائمة مرة كل يوم من المقتطفات التي احتفظت بها أثناء القراءة.',
   'resurface.item.heading': 'عنصر اليوم: {why}',
   'resurface.item.line':
     'تبقّى {left} اليوم، القوة {strength}، يُحسب كمرئي بعد {seconds} ثوانٍ على الشاشة',
+  'resurface.item.line.unseen': 'تبقّى {left} اليوم، يُحسب كمرئي بعد {seconds} ثوانٍ على الشاشة',
   'resurface.keep': 'احتفظ',
   'resurface.discard': 'استبعد',
   'resurface.suggest.label': '{label}: {count}',
   'resurface.suggest.keep': 'احتفظ: {text}',
   'resurface.suggest.ticked': '{count} محدّد',
+  'resurface.suggest.none': 'حدّد واحدا لحفظه',
   'resurface.suggest.save': 'احفظ المحدّد',
   'resurface.suggest.nothing': 'لم تحدّد شيئًا، فلم يُحفظ شيء.',
   'resurface.suggest.saved':

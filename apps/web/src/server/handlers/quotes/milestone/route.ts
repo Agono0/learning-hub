@@ -8,7 +8,7 @@
  * Owner session required.
  */
 import { z } from 'zod'
-import { milestoneQuote } from '@learning-hub/core'
+import { milestoneQuote } from '@learning-hub/core/quotes'
 import { listQuotes } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

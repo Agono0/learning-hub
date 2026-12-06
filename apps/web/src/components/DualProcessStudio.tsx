@@ -33,10 +33,11 @@ import {
   calculateCognitiveDecouplingScore,
   calculateReflectiveMindIndex,
   evaluateReflectiveMindTier,
-  generateFSRSDebiasingDeck,
 } from '@learning-hub/core/dualprocess'
+
 import { apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, DualProcessHUD, Panel } from '@/ui'
+import { DualProcessHUD } from '@/ui/DualProcessHUD'
+import { Badge, Button, Panel } from '@/ui'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
@@ -51,6 +52,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { generateFSRSDebiasingDeck } from '@learning-hub/core/dualprocess/cognitive-forcing-engine.schema'
 
 type StudioStage = 'stage_1_system1' | 'stage_2_forcing' | 'stage_3_reflective' | 'stage_4_deck'
 

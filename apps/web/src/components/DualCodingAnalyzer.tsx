@@ -9,7 +9,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Eye, ImageIcon, ScanText, Sparkles } from 'lucide-react'
 import { useState } from 'react'
-import type { DualCodingAnalysis } from '@learning-hub/core'
+import { type DualCodingAnalysis } from '@learning-hub/core/dualcoding'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cx } from '@/ui/cx'
 import { reportWriteFailure } from '@/lib/write-failure'

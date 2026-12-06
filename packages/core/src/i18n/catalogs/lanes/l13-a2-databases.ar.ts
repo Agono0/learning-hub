@@ -99,8 +99,7 @@ export const ar: Record<string, string> = {
   'database.merge.combined': 'مجمّع',
   'database.merge.sameValue': 'قيمة متطابقة',
   'database.merge.similarTitle': 'عنوان مشابه',
-  'database.merge.notApplied':
-    'لم يتم الدمج. تغيّرت الصفوف بعد المعاينة، فابحث عن المكرر مرة أخرى.',
+  'database.merge.notApplied': 'لم يتم الدمج. تغيّرت الصفوف بعد المعاينة، فابحث عن المكرر مرة أخرى.',
   'database.button.unavailable': 'إجراء هذا الزر غير متاح بعد',
   'database.button.unsafe': 'لا يحتوي هذا الزر على عنوان ويب صالح',
   'database.filters.either': 'أي منهما',

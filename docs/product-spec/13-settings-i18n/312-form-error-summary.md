@@ -1,31 +1,9 @@
 # 13.312 Form error summary (detailed entries)
 
-Header: repo checked at commit eee9603. Template: `../00-entry-template.md`. Entry ids: RKM-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: RKM-002, RKM-003, RKM-004. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the RKM block: how form mistakes are listed. Every entry follows the entry template.
-
-### RKM-001 Style choices
-
-- **Parent / sub-features:** Settings -> Interface -> Form errors
-- **What it does:** errors show beside each field, in a summary at the top, or both.
-- **Rules and edge cases:**
-  1. Both is the default, tested.
-  2. The choice persists per device, tested.
-  3. A preview shows each, tested.
-  4. Every choice works by keyboard, tested.
-  5. Values are proposals [unverified], tested.
-- **Data:** Per-device choice.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Picker with preview.
-- **Repo placement:** Settings -> Interface; forms.
-- **Dependencies:** the Settings interface options.
-- **Acceptance:**
-  - [ ] Style choices behavior (unit tests).
-  - [ ] Style choices display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Layout follows the reading direction.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### RKM-002 Summary links
 
@@ -41,7 +19,7 @@ This file details the RKM block: how form mistakes are listed. Every entry follo
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; forms.
-- **Dependencies:** RKM-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Summary links behavior (unit tests).
   - [ ] Summary links display (UI test).
@@ -64,7 +42,7 @@ This file details the RKM block: how form mistakes are listed. Every entry follo
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; forms.
-- **Dependencies:** RKM-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Error wording behavior (unit tests).
   - [ ] Error wording display (UI test).
@@ -87,7 +65,7 @@ This file details the RKM block: how form mistakes are listed. Every entry follo
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; forms.
-- **Dependencies:** RKM-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Error focus behavior (unit tests).
   - [ ] Error focus display (UI test).
@@ -95,26 +73,3 @@ This file details the RKM block: how form mistakes are listed. Every entry follo
 - **Sources:** Platform and typography knowledge.
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** Direction independent.
-
-### RKM-005 Reset
-
-- **Parent / sub-features:** Settings -> Interface -> Form errors
-- **What it does:** one action restores defaults.
-- **Rules and edge cases:**
-  1. Reset is a labeled button, tested.
-  2. It needs no confirmation, tested.
-  3. Other options stay unchanged, tested.
-  4. Reset is local, tested.
-  5. The preview updates, tested.
-- **Data:** Defaults.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Button.
-- **Repo placement:** Settings -> Interface; forms.
-- **Dependencies:** RKM-001, the Settings interface options.
-- **Acceptance:**
-  - [ ] Reset behavior (unit tests).
-  - [ ] Reset display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Label localizes.

@@ -1,4 +1,38 @@
 export const ar: Record<string, string> = {
+  'rfg.title': 'حارس نسيان الاسترجاع',
+  'rfg.subtitle': 'ممارسة بطاقة قد تُبعد البطاقات المتشابهة عن متناولك. اعثر عليها قبل أن تخبو.',
+  'rfg.deck.label': 'الطقم',
+  'rfg.deck.all': 'كل الأطقم',
   'rfg.decks.error': 'تعذّر تحميل قائمة الأطقم، لذلك الخيار المتاح الآن هو كل الأطقم.',
   'rfg.decks.retry': 'أعد المحاولة مع قائمة الأطقم',
+  'rfg.window.label': 'المدة',
+  'rfg.window.days':
+    '{count, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
+  'rfg.save': 'احفظ هذا التدقيق',
+  'rfg.saved': 'حُفظ في السجل.',
+  'rfg.actionError': 'تعذّر حفظ الإجراء. حاول مرة أخرى.',
+  'rfg.summary':
+    '{scanned, plural, zero {لم تُفحص أي بطاقة} one {فُحصت بطاقة واحدة} two {فُحصت بطاقتان} few {فُحصت # بطاقات} many {فُحصت # بطاقة} other {فُحصت # بطاقة}}، {clustered, plural, zero {لا مجموعات متنافسة} one {مجموعة متنافسة واحدة} two {مجموعتان متنافستان} few {# مجموعات متنافسة} many {# مجموعة متنافسة} other {# مجموعة متنافسة}}، ومتوسط الخطر {risk}%.',
+  'rfg.truncated':
+    '{count, plural, zero {لم تُفحص أي بطاقة} one {فُحصت أول بطاقة} two {فُحصت أول بطاقتين} few {فُحصت أول # بطاقات} many {فُحصت أول # بطاقة} other {فُحصت أول # بطاقة}}. اختر طقماً لفحص الباقي.',
+  'rfg.rescue.title': 'قائمة الإنقاذ',
+  'rfg.rescue.empty.title': 'لا شيء لإنقاذه',
+  'rfg.rescue.empty.body': 'لا تبدو أي بطاقة مزاحَمة من أخواتها.',
+  'rfg.band.high': 'مرتفع',
+  'rfg.band.watch': 'مراقب',
+  'rfg.band.low': 'منخفض',
+  'rfg.probe.show': 'فحص معاكس',
+  'rfg.probe.hide': 'أخفِ الفحص',
+  'rfg.dismiss': 'تجاهل',
+  'rfg.restore': 'استرجع',
+  'rfg.member.recent':
+    '{count, plural, zero {لا محاولات حديثة} one {محاولة حديثة واحدة} two {محاولتان حديثتان} few {# محاولات حديثة} many {# محاولة حديثة} other {# محاولة حديثة}}',
+  'rfg.clusters.title': 'مجموعات متنافسة',
+  'rfg.clusters.empty': 'لا توجد مجموعات بطاقات تشترك في إشارة وتختلف في الجواب.',
+  'rfg.clusters.sharedCue': 'إشارة مشتركة',
+  'rfg.clusters.balance': 'التوازن {percent}%',
+  'rfg.history.title': 'تدقيقات محفوظة',
+  'rfg.history.row': '{date}: {atRisk} مرتفعة، {watch} مراقبة، المتوسط {mean}%',
+  'rfg.loading': 'جارٍ تشغيل التدقيق…',
+  'rfg.card': 'بطاقة {id}',
 }

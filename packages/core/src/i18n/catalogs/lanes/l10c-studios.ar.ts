@@ -226,10 +226,12 @@ export const ar: Record<string, string> = {
   'studios.chrome.label_25': 'قصة',
   'studios.spatial.historyLoading': 'جارٍ تحميل سجل التدريب...',
   'studios.spatial.historyEmpty': 'لا توجد محاولات محفوظة بعد. أجب عن تجربة دوران للبدء.',
-  'studios.spatial.historyCount': '{count, plural, zero {سجل التدريب: لا محاولات} one {سجل التدريب: محاولة واحدة} two {سجل التدريب: محاولتان} few {سجل التدريب: # محاولات} many {سجل التدريب: # محاولة} other {سجل التدريب: # محاولة}}',
+  'studios.spatial.historyCount':
+    '{count, plural, zero {سجل التدريب: لا محاولات} one {سجل التدريب: محاولة واحدة} two {سجل التدريب: محاولتان} few {سجل التدريب: # محاولات} many {سجل التدريب: # محاولة} other {سجل التدريب: # محاولة}}',
   'studios.dual.empty': 'لا تتوفر مخططات. أضف مخططًا للبدء.',
   'studios.dual.exportPending': 'جارٍ تصدير البطاقات...',
-  'studios.dual.exportSuccess': '{count, plural, zero {لم تُصدَّر أي بطاقة مزدوجة الترميز إلى محرك المراجعة.} one {تم تصدير بطاقة واحدة مزدوجة الترميز إلى محرك المراجعة.} two {تم تصدير بطاقتين مزدوجتي الترميز إلى محرك المراجعة.} few {تم تصدير # بطاقات مزدوجة الترميز إلى محرك المراجعة.} many {تم تصدير # بطاقة مزدوجة الترميز إلى محرك المراجعة.} other {تم تصدير # بطاقة مزدوجة الترميز إلى محرك المراجعة.}}',
+  'studios.dual.exportSuccess':
+    '{count, plural, zero {لم تُصدَّر أي بطاقة مزدوجة الترميز إلى محرك المراجعة.} one {تم تصدير بطاقة واحدة مزدوجة الترميز إلى محرك المراجعة.} two {تم تصدير بطاقتين مزدوجتي الترميز إلى محرك المراجعة.} few {تم تصدير # بطاقات مزدوجة الترميز إلى محرك المراجعة.} many {تم تصدير # بطاقة مزدوجة الترميز إلى محرك المراجعة.} other {تم تصدير # بطاقة مزدوجة الترميز إلى محرك المراجعة.}}',
   'studios.dual.cardsCount': 'بطاقات التكرار المتباعد ({count})',
   'studios.dual.logogenCount': 'الوحدات اللفظية ({count})',
   'studios.dual.tourStep': 'جولة مجزأة (الخطوة {step} من {total})',
@@ -242,10 +244,312 @@ export const ar: Record<string, string> = {
   'studios.repr.exploredCount': 'استكشاف {count}/5 من الأنماط',
   'studios.repr.latencyLabel': 'متوسط زمن التحويل:',
   'studios.repr.solvedLabel': 'تحديات التحويل المكتملة:',
-  'studios.repr.cardsCount': '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
+  'studios.repr.cardsCount':
+    '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'studios.repr.coreInvariant': 'الثابت الأساسي:',
   'studios.repr.sourceElement': 'العنصر المصدر:',
   'studios.repr.concretenessStep': 'مرحلة التجريد:',
-  'studios.spatial.fastRotation': 'دوران ذهني سريع (تقدم {ms} مللي ثانية)',
+  'studios.spatial.fastRotation':
+    'دوران ذهني سريع (تقدم {ms, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}})',
   'studios.spatial.slowRotation': 'زمن إضافي للتدوير على مراحل ({ms} مللي ثانية)',
+
+  // ---- Cognitive load studio ----
+  'studios.clt.tabsLabel': 'علامات تبويب استوديو الحمل المعرفي',
+  'studios.clt.tabFlow': 'موازن التدفق اللحظي',
+  'studios.clt.tabPaas': 'كفاءة Paas ثنائية الأبعاد والاستثارة',
+  'studios.clt.tabScaffold': 'بوتقة السقالات عند سويلر',
+  'studios.clt.tabFsrs': 'تعديل FSRS المعرفي',
+  'studios.clt.benchmarkDomain': 'مجال المعيار المنهجي',
+  'studios.clt.telemetryTitle': 'القياس الحي للاستدعاء ومنزلقات الاحتكاك المعرفي',
+  'studios.clt.profiles': 'الملفات:',
+  'studios.clt.zoneOptimal': 'تدفق أمثل',
+  'studios.clt.zoneOverload': 'حمل زائد شديد',
+  'studios.clt.latency': 'زمن الاستجابة:',
+  'studios.clt.latencyInstant': 'فوري (٠٫٤ ث)',
+  'studios.clt.latencyStall': 'توقف (>١٥ ث)',
+  'studios.clt.jitter': 'تذبذب التردد (الانحراف المعياري):',
+  'studios.clt.jitterRhythmic': 'منتظم (٠ مللي ثانية)',
+  'studios.clt.jitterPause': 'وقفة شديدة (٦٠٠ مللي ثانية)',
+  'studios.clt.churn': 'كثرة التعديل (مفاتيح الحذف):',
+  'studios.clt.churnClean': 'نظيف (٠)',
+  'studios.clt.churnHigh': 'تعديل مرتفع (١٢)',
+  'studios.clt.errorBurst': 'تكرار الأخطاء الأخير:',
+  'studios.clt.errorBurstHigh': '٥ أخطاء متتالية',
+  'studios.clt.priorMastery': 'إتقان المتعلم السابق:',
+  'studios.clt.masteryNovice': 'مبتدئ (١٠٪)',
+  'studios.clt.masteryExpert': 'خبير (١٠٠٪)',
+  'studios.clt.taskChallenge': 'تحدي المهمة المستهدف:',
+  'studios.clt.challengeTrivial': 'بسيط (١٠٪)',
+  'studios.clt.challengeHigh': 'تحدٍ مرتفع (١٠٠٪)',
+  'studios.clt.synthesisTitle': 'تجميع القياس التشخيصي والتوصيات',
+  'studios.clt.synthesisBalanced':
+    'تشير إشارات القياس إلى توزيع متوازن للذاكرة العاملة ضمن سعة كوان ذات المقاطع الأربعة.',
+  'studios.clt.flowTitle': 'ممر التدفق عند تشيكسنتمهالي',
+  'studios.clt.flowDesc':
+    'توازن بين تحدي المهمة ومهارة الاستدعاء. يشترط الممر نسبة قريبة من ١٫٠ (±١٥٪).',
+  'studios.clt.currentZone': 'المنطقة الحالية:',
+  'studios.clt.ratio': 'نسبة التحدي إلى المهارة:',
+  'studios.clt.coherence': 'تماسك الممر:',
+  'studios.clt.coherenceLabel': 'تماسك الممر',
+  'studios.clt.guidance': 'الإرشاد التربوي:',
+  'studios.clt.intervention': 'تدخل صغير مقترح',
+  'studios.clt.paasTitle': 'مصفوفة الكفاءة المعرفية ثنائية الأبعاد عند Paas',
+  'studios.clt.paasDesc':
+    'تحسب الكفاءة التعليمية E = (z(الأداء) − z(الجهد الذهني)) / √2 بمقارنة الأداء المعياري بالجهد الذهني المبلَّغ عنه (Paas وVan Merriënboer ١٩٩٣).',
+  'studios.clt.paasEffort': 'الجهد الذهني المبلَّغ عنه عند Paas (١-٩):',
+  'studios.clt.paasEffortLow': '١: جهد منخفض جدًا',
+  'studios.clt.paasEffortHigh': '٩: حمل زائد أقصى',
+  'studios.clt.q1Title': 'الربع الأول: كفاءة عالية',
+  'studios.clt.q1Desc': 'أداء عالٍ بجهد ذهني منخفض. معالجة آلية للمخططات.',
+  'studios.clt.q2Title': 'الربع الثاني: جهد متوازن',
+  'studios.clt.q2Desc': 'يتناسب الجهد الذهني مع دقة الاستدعاء المحققة.',
+  'studios.clt.q3Title': 'الربع الثالث: كفاءة منخفضة',
+  'studios.clt.q3Desc': 'احتكاك معرفي مرتفع مقابل دقة الاستدعاء المحققة.',
+  'studios.clt.q4Title': 'الربع الرابع: تعثر حرج',
+  'studios.clt.q4Desc': 'حمل معرفي زائد شديد. إنفاق ذهني أقصى بلا أي مكسب في الاستدعاء.',
+  'studios.clt.clinical': 'التفسير السريري:',
+  'studios.clt.yerkesTitle': 'قانون الاستثارة المقلوب عند يركس-دودسون (١٩٠٨)',
+  'studios.clt.yerkesDesc':
+    'يزيد الأداء مع الاستثارة الفسيولوجية والمعرفية حتى ذروة مثلى، ثم يؤدي المزيد منها إلى تدهور حاد. تحتاج المهام المركبة إلى استثارة مستهدفة أقل من المهام البسيطة.',
+  'studios.clt.arousalCurrent': 'الاستثارة المعرفية الحالية:',
+  'studios.clt.arousalCurrentLabel': 'الاستثارة المعرفية الحالية',
+  'studios.clt.arousalTarget': 'المستهدف الأمثل للمهمة:',
+  'studios.clt.arousalTargetLabel': 'المستهدف الأمثل للمهمة',
+  'studios.clt.arousalRegions': 'مناطق المنحنى المقلوب:',
+  'studios.clt.arousalUnder': 'استثارة منخفضة (ملل)',
+  'studios.clt.arousalPeak': 'الذروة المثلى (التدفق)',
+  'studios.clt.arousalOver': 'استثارة مرتفعة (هلع)',
+  'studios.clt.scaffoldTitle':
+    'متصل السقالات للعناصر المنفصلة عند Pollock وChandler وSweller (٢٠٠٢)',
+  'studios.clt.scaffoldDesc':
+    'يقلل الحمل المعرفي الجوهري بتقسيم تفاعل العناصر إلى ثلاث مراحل تعليمية.',
+  'studios.clt.interactivity': 'تفاعل العناصر:',
+  'studios.clt.wmChunks': 'مقاطع الذاكرة العاملة المستهدفة:',
+  'studios.clt.instruction': 'التعليمات وإرشاد الأهداف الفرعية:',
+  'studios.clt.problemPrompt': 'نص المسألة المنهجية:',
+  'studios.clt.answerLabel': 'إجابتك المفاهيمية أو اشتقاقك:',
+  'studios.clt.answerPlaceholder': 'اكتب اشتقاقك هنا لاختبار الاستدعاء النشط...',
+  'studios.clt.verify': 'تحقق من مخطط الاستدعاء',
+  'studios.clt.nextPhase': 'المرحلة التالية',
+  'studios.clt.solutionKey': 'مفتاح الحل الموثق والمخطط الآلي:',
+  'studios.clt.fsrsTitle': 'جسر تعديل التكرار المتباعد الديناميكي FSRS-6',
+  'studios.clt.fsrsDesc':
+    'تفترض نماذج التكرار المتباعد التقليدية (SM-2 وAnki) صعوبة ثابتة. يغيّر Learning HUB مضاعفات ثبات FSRS وإزاحات الصعوبة لحظيًا بحسب الحمل المعرفي المقاس والكفاءة التعليمية.',
+  'studios.clt.stability': 'مضاعف الثبات (S)',
+  'studios.clt.stabilityBoosted': 'معزز: التدفق الأمثل والكفاءة العالية يسرّعان متانة الذاكرة.',
+  'studios.clt.difficultyDelta': 'فرق الصعوبة (ΔD)',
+  'studios.clt.difficultyDesc':
+    'تكييف ديناميكي للصعوبة على مقياس FSRS من ١ إلى ١٠. يمنع توسع الفاصل مبكرًا في المفاهيم عالية تفاعل العناصر.',
+  'studios.clt.nextInterval': 'الفاصل التالي الموصى به',
+  'studios.clt.nextIntervalBaseline': '(مقابل خط أساس ٤٫٠ أيام)',
+  'studios.clt.intervalNote': 'معدّل بحسب هامش الذاكرة العاملة عند كوان وتباين تردد ضغطات المفاتيح.',
+  'studios.clt.simTitle': 'مراجعة بطاقات FSRS محاكاة مع التعديل المعرفي',
+  // ---- استوديو التصنيف بالنموذج الأولي والمثال ----
+  'studios.proto.empty':
+    'لم تُرسل شيئًا بعد — قيّم ثلاثة عناصر على الأقل في المرحلة ٢ وصنّف بعضها في المرحلة ٣، ثم شغّل التقييم.',
+  'studios.proto.evaluateFailed':
+    'فشل التقييم — أخفق أيضًا المحرك المحلي البديل. افحص وحدة التحكم وحاول مجددًا.',
+  'studios.proto.insightLocked':
+    'شغّل التقييم (زر المرحلة ٣ أو إجراء الترويسة) لفتح مقارنة النماذج وعناصر التشخيص والقياسات.',
+  'studios.proto.mapFailed': 'فشل تحجيم الخريطة — حاول مجددًا.',
+  'studios.proto.planFailed':
+    'فشل تخطيط المحاولات — حاول مجددًا، أو صنّف عناصر النقل مباشرة في المرحلة ٣.',
+  'studios.proto.scheduleFailed':
+    'فشل تخطيط الجدول — حاول مجددًا، أو واصل التدرّب على كتلة الحدّ أعلاه.',
+  'studios.proto.cardsIntro':
+    'أربع بطاقات — واحدة لكل ظاهرة أساسية (تدرّج النموذجية، تجريد النموذج الأولي، استثناءات الأمثلة، استراتيجية الانتباه) — مع ثبات يتناسب مع مؤشر ⁨CRI⁩.',
+  'studios.proto.cardsFailed': 'فشل تركيب البطاقات — شغّل التقييم أولًا ثم أعد التوليد.',
+  'studios.proto.diagnosticsIntro':
+    'ثلاث مقارنات يستطيع المحرك إجراؤها من هذه الجولة: النموذجية التي تتوقعها احتمالات الفئة، وأي التمثيلين يناسب اختياراتك أكثر، وهل حمل الجلسة قاعدة لفظية أم تعلّم إجرائي تدريجي.',
+  'studios.proto.diagnosticsEmpty': 'شغّل التقييم لبناء تشخيص هذه الجولة.',
+  'studios.proto.prototypeVsExemplar': 'النموذج الأولي مقابل المثال ⁨(AIC)⁩',
+  'studios.proto.classifyToCompare': 'صنّف عنصرًا واحدًا على الأقل لمقارنة التمثيلين.',
+  'studios.proto.verbalVsProcedural': 'النظام اللفظي مقابل الإجرائي',
+  'studios.proto.classifyToEvaluate': 'صنّف عنصرًا واحدًا على الأقل لتقييم النظامين.',
+  'studios.proto.mapNoTestItems': 'لا تحتوي هذه المجموعة على عناصر اختبار لتوضع.',
+  'studios.proto.historyLoadFailed':
+    'تعذّر تحميل سجل جلساتك — افحص الاتصال وحاول إعادة فتح الاستوديو.',
+  'studios.proto.historyEmpty':
+    'أكمل تقييمًا أعلاه — تُحفظ كل جلسة منتهية هنا مع مقاييسها. الجلسة حدث مكتمل: ابدأ جلسة جديدة بدل استئناف واحدة.',
+  'studios.proto.phasesLabel': 'مراحل استوديو التصنيف',
+  'studios.proto.rateTitle': 'تقييمات النموذجية (مقياس ⁨Rosch 1975⁩)',
+  'studios.proto.classifyTitle': 'محاولات التصنيف (قديمة + نقل)',
+  'studios.proto.mapTitle': 'خريطة الفئة',
+  'studios.proto.planTitle': 'مخطِّط المحاولات التشخيصية',
+  'studios.proto.scheduleTitle': 'جدول الدراسة (الأيام السبعة القادمة)',
+  'studios.proto.deckTitle': 'حزمة مراجعة ⁨FSRS⁩',
+  'studios.proto.diagnosticsTitle': 'تشخيص النموذج',
+  'studios.proto.historyEmptyTitle': 'لا جلسات مسجّلة بعد',
+  'studios.proto.analyzing': 'جارٍ التحليل…',
+  'studios.proto.submitAnalyze': 'أرسل وحلّل',
+  'studios.proto.scaling': 'جارٍ التحجيم…',
+  'studios.proto.buildMap': 'ابنِ الخريطة',
+  'studios.proto.planning': 'جارٍ التخطيط…',
+  'studios.proto.planSix': 'خطّط ٦ محاولات',
+  'studios.proto.planSchedule': 'خطّط الجدول',
+  'studios.proto.saveSaving': 'جارٍ الحفظ…',
+  'studios.proto.saveSaved': 'محفوظة',
+  'studios.proto.saveNotSaved': 'لم تُحفظ',
+
+  // ---- Information-gap studio ----
+  'studios.igap.clueNote': 'كل دليل يُكشف يشحذ فجوة المعلومات ويحفّز إطلاق الدوبامين التوقعي.',
+  'studios.igap.clueHidden': 'الدليل مخفي. اضغط «اكشف الدليل» لكشف دليل تجريبي يضيّق الفجوة.',
+  'studios.igap.selectHypothesis':
+    'اختر الفرضية النظرية التي تحلّ المفارقة دون خرق القوانين الفيزيائية البنيوية.',
+  'studios.igap.resetSession': 'أعد ضبط الجلسة',
+  'studios.igap.flashcardsNote':
+    'بطاقات مراجعة مهيّأة بالفضول، مُهندَسة بمعامل ثبات ⁨S₀⁩ استنادًا إلى ⁨Kang et al. (2009)⁩.',
+  'studios.igap.berlyne':
+    'أثبت ⁨Berlyne (1960)⁩ أن الفضول المعرفي الاستكشافي يُستثار بالخصائص البنيوية المدركة للمثيرات.',
+  'studios.igap.schemaMismatch':
+    'تعارض بين المخططات المفاهيمية السابقة والملاحظة التجريبية (مثل تداخل الاختيار المتأخر مقابل قياس المسار المحدَّد).',
+  'studios.igap.disconfirmation':
+    'تكذيب مباشر لتوقع صريح، يولّد استثارة معرفية مفاجئة والتقاطًا لا إراديًا للانتباه.',
+  'studios.igap.nonlinearDensity':
+    'كثافة عالية من الترابطات غير الخطية تتطلب تفكيكًا منهجيًا للمخطط (مثل تعدد الأثر التضادي).',
+  'studios.igap.competingHypotheses':
+    'فرضيات متنافسة متساوية المعقولية مع أدلة ناقصة (مثل مفارقة ⁨Fermi⁩ وموضع ⁨Great Filter⁩).',
+  'studios.igap.unprecedentedStimuli':
+    'مواجهة مثيرات غير مسبوقة تمامًا لا تندرج في تصنيفات الذاكرة القائمة.',
+  'studios.igap.fmriIntro': 'اكتشافات ⁨fMRI⁩ المنشورة في',
+  'studios.igap.fmriQuote': 'تكشف كيف يعمل الفضول المعرفي كـ«الفتيل في شمعة التعلّم».',
+  'studios.igap.striatum':
+    'عندما يدرك المتعلّم فجوة معلومات، يضيء المخطط الظهري الثنائي (النواة المذنّبة والبطامة)، مطلقًا دوبامينًا توقعيًا حتى قبل تقديم الإجابة.',
+  'studios.igap.fidelity': 'دقة أعلى بنسبة ٨٥٪',
+  'studios.igap.recallSuffix': '، حتى في اختبارات الاستدعاء المؤجل المفاجئة بعد أسبوعين.',
+  'studios.igap.dopamineWash':
+    'واللافت أن دفعة الدوبامين تعزّز الذاكرة لا للإجابة عن المفارقة فحسب، بل للمواد العَرَضية غير المرتبطة التي تُعرض خلال نافذة الاستثارة.',
+
+  // ---- Collaborative scripts studio ----
+  'studios.cscri.intro':
+    'كثيرًا ما ينحدر التعاون غير المنظّم إلى توافق سطحي أو فردية متوازية. يطبّق هذا الاستوديو نصًّا تعاونيًا خارجيًا ⁨(CSCL)⁩ على أربع مراحل: صياغة معرفية فردية، وحوار تبادلي تفاعلي بأسئلة ⁨Alison King⁩، وتركيب جدلي للثوابت، وترسيخ مستقل.',
+  'studios.cscri.formulateHint':
+    'صُغ فرضيتك الأولية قبل الدخول في حوار الأقران. الصياغة الفردية تمنع الامتثال المبكر وتمنح النقد التبادلي مرتكزه المعرفي.',
+  'studios.cscri.synthesizeHint':
+    'ركّب نموذجًا مفاهيميًا شاملًا يفسّر عمل الآليتين المتنافستين دون تناقض. تأمّل الثوابت المستهدفة أدناه لإلهام نظري.',
+  'studios.cscri.internalizationHint':
+    'تحقّق من الاستبطان ⁨(Vygotsky 1978)⁩: برهن على أن التفاعل التعاوني انتقل إلى مخططك المعرفي الداخلي بتطبيق الثابت المركّب على مجال جديد.',
+  'studios.cscri.transferSubmitted': 'أُرسل حل النقل. جاهز لتركيب بطاقات ⁨FSRS⁩.',
+  'studios.cscri.deckNote':
+    'يولّد بطاقات تكرار متباعد بمعاملات ثبات متناسبة مع مؤشر المعرفة التعاونية ⁨(CEI)⁩.',
+  'studios.cscri.initialLabel': 'فرضية الموقف الأولي',
+  'studios.cscri.partnerPlaceholder':
+    'خاطب تفكير الشريك مباشرة (مثل: «لأنك احتججت بـ ⁨X⁩، فكّر في ⁨Y⁩...»)',
+  'studios.cscri.initialPlaceholder': 'اذكر موقفك الميكانيكي الأولي...',
+  'studios.cscri.jointLabel': 'التوفيق المشترك للثوابت',
+  'studios.cscri.jointPlaceholder': 'صُغ القاعدة المتكاملة التي تنسّق بين القوتين المتعارضتين...',
+  'studios.cscri.transferLabel': 'حل تطبيق النقل',
+  'studios.cscri.transferPlaceholder': 'اشرح تطبيق النقل بكلماتك...',
+
+  // ---- Complex-problem-solving and self-regulated-learning studios ----
+  'studios.cps.title': 'استوديو العالم المصغّر لحل المشكلات المعقّدة ⁨(Dörner)⁩',
+  'studios.cps.groundingOpen': 'استنادًا إلى ⁨Dörner⁩ ({year}',
+  'studios.cps.groundingRest':
+    ') و⁨Jens Rasmussen⁩ (إطار ⁨SRK⁩ 1983). أدِر أنظمة ديناميكية معقّدة بآثار جانبية غير خطية مؤجلة، متجنّبًا الفعل القذفي والتشرّد الموضوعي وأفخاخ خدمة الإصلاح.',
+  'studios.cps.remediation': 'مبدأ المعالجة عند ⁨Dörner⁩:',
+  'studios.cps.params':
+    'معاملات قابلة للملاحظة تُراقَب عبر دورات القرار. تجاوز الحدود الحرجة يسبّب انهيارًا نظاميًا فوريًا.',
+  'studios.cps.interventions':
+    'للتدخّلات آثار أولية مباشرة، وهي تطلق آثارًا جانبية من الدرجة الثانية مؤجلة تنتشر عبر الدورات التالية.',
+  'studios.cps.noCascades':
+    'لا توجد سلاسل مؤجلة في الانتظار الآن. ستظهر الآثار الجانبية المستقبلية للسياسات هنا.',
+  'studios.cps.advanceHint': 'تقدّم بدورة قرار لفحص التنفيذ وحلّ السلاسل المؤجلة.',
+  'studios.cps.deckTitle': 'حزمة تدريب ⁨Dörner⁩ ⁨(FSRS-6)⁩',
+  'studios.cps.deckNote':
+    'يحوّل إخفاقات العالم المصغّر والاستبصارات النظامية إلى بطاقات تكرار متباعد ⁨FSRS⁩ معايَرة.',
+  'studios.srl.weiner':
+    '⁨Weiner (1985, 1986)⁩: يُحدّد الإسناد السببي الكفاءة الذاتية اللاحقة، والثبات الوجداني، ومراجعة الاستراتيجية التكيفية.',
+  'studios.srl.copes': 'التقييم الذاتي مقابل معيار ⁨COPES⁩:',
+  'studios.srl.attribution': 'اختر إسنادك السببي لمآزق الجلسة:',
+  'studios.srl.adaptive': 'الاستدلال الاستراتيجي التكيفي لدورة التعلّم التالية ⁨(Zimmerman 2002)⁩:',
+  'studios.srl.prompts': 'مطالبات تنظيمية فوق-معرفية لترسيخ التنظيم الذاتي المغلق كعادات تلقائية.',
+  'studios.srl.resetSession': 'أعد ضبط الجلسة',
+  'studios.srl.proximalPlaceholder': 'صُغ هدفًا قريبًا محدّدًا وقابلًا للقياس لهذه الجلسة الدراسية...',
+  'studios.srl.adaptationPlaceholder':
+    'فصّل التكيّف التكتيكي الدقيق الذي ستطبّقه في مرحلة التمهيد التالية...',
+
+  // ---- Universal ingest and share wizard ----
+  'studios.ingest.formatLabel': 'صيغة المصدر',
+  'studios.ingest.titleLabel': 'عنوان المصدر',
+  'studios.ingest.youtubeLabel': 'رابط فيديو ⁨YouTube⁩ (اختياري)',
+  'studios.ingest.youtubeHint': 'يربط البطاقات مباشرة بالطابع الزمني في الفيديو.',
+  'studios.ingest.fileNameLabel': 'اسم الملف',
+  'studios.ingest.fileNameHint': 'يحدّد لغة تظليل الصياغة ووسوم الإخفاء.',
+  'studios.ingest.tagsLabel': 'وسوم موضوع مخصّصة',
+  'studios.ingest.tagsHint': 'وسوم مفصولة بفواصل للبطاقات المولّدة.',
+  'studios.ingest.tagsPlaceholder': 'أحياء، خلايا، اختبار٢',
+  'studios.ingest.ingestFailed': 'فشل الاستيراد',
+  'studios.ingest.deckLabel': 'الحزمة الهدف',
+  'studios.ingest.deckPlaceholder': 'استيراد، محاضرة١',
+  'studios.ingest.saved': 'حُفظت البطاقات بنجاح',
+  'studios.ingest.saveFailed': 'فشل الحفظ',
+  'studios.ingest.editCard': 'حرّر البطاقة',
+  'studios.ingest.removeCard': 'احذف البطاقة',
+  'studios.ingest.noDecks': 'لا حزم موجودة',
+  'studios.share.intro':
+    'اختر الحزمة التي تريد مشاركتها. يحصل المشتركون على نسخة يدرسونها، وتصلهم تحديثاتك اللاحقة دون المساس بملاحظاتهم أو تقدّمهم أو جدولهم.',
+  'studios.share.whoCanJoin': 'من يستطيع الانضمام',
+  'studios.share.anyone': 'أي شخص يملك الرابط',
+  'studios.share.anyoneNote': 'مناسب لصف دراسي أو حزمة عامة. يمكنك إيقاف استضافتها لاحقًا.',
+  'studios.share.inviteOnly': 'بدعوة فقط',
+  'studios.share.inviteNote':
+    'يتحقّق هذا المركز من كل دعوة ويرفض من لا يملك دعوة سارية. يمكنك إلغاء الرابط في أي وقت.',
+  'studios.share.inviteLinks': 'روابط الدعوة',
+  'studios.share.versionNote':
+    'عند تغيّر الحزمة، انشر الإصدار التالي من الاستضافة. يراه المشتركون في المرة التالية التي يتحقّقون فيها.',
+  'studios.share.another': 'شارك حزمة أخرى',
+  'studios.share.title': 'شارك مواد الدراسة',
+  'studios.share.publishSteps': 'خطوات النشر',
+  'studios.share.handleLabel': 'معرّفك العام',
+  'studios.share.handleHint': 'اسم مستعار يراه المشتركون. ليس اسمك الحقيقي إلا إذا كتبته.',
+  'studios.share.descriptionLabel': 'الوصف (اختياري)',
+  'studios.share.descriptionHint': 'يُستخدم في رابط المشاركة. تغييره لاحقًا يعني رابطًا جديدًا.',
+  'studios.share.changelogLabel': 'سجل تغييرات الإصدار ١ (اختياري)',
+  'studios.share.changelogPlaceholder': 'النشر الأولي',
+
+  // ---- Quick HUD ----
+  'studios.quickhud.checking': 'جارٍ فحص البطاقات المستحقة…',
+  'studios.quickhud.pressSpace': 'اضغط ⁨Space⁩ لكشف الإجابة',
+  'studios.quickhud.allCaughtUp': 'لا شيء متبقٍّ!',
+  'studios.quickhud.noneDue': 'لا بطاقات مستحقة للمراجعة المصغّرة الآن.',
+  'studios.quickhud.savedToInbox': 'حُفظ في صندوق ⁨Learning HUB⁩!',
+  'studios.quickhud.escToClose': '⁨Esc⁩ للإغلاق',
+  'studios.quickhud.closeLabel': 'أغلق الواجهة السريعة',
+  'studios.quickhud.capturePlaceholder': 'التقط فكرة أو ملاحظة أو حقيقة سريعة…',
+  'studios.quickhud.sourcePlaceholder': 'رابط المصدر (اختياري)',
+  'studios.quickhud.searchPlaceholder': 'ابحث في البطاقات بالمعنى أو المفهوم…',
+
+  // ---- Onboarding wizard ----
+  'studios.onboarding.skip': 'تخطَّ الإعداد',
+  'studios.onboarding.intro':
+    'أخبر التطبيق كيف تتعلّم — يضبط المجدول والمهام اليومية وكتل التركيز نفسها حول إجابتك. يبقى كل شيء قابلًا للتعديل في الإعدادات.',
+  'studios.onboarding.courses':
+    'اختر دورات بداية اختيارية لتجرّب الدروس والتمارين وبطاقات ⁨FSRS⁩ فورًا (تعمل دون اتصال بالكامل، وقابلة للإزالة في أي وقت).',
+  'studios.onboarding.quotes': 'أكثر من ٧٠ اقتباسًا دراسيًا مختارًا',
+  'studios.onboarding.memoryTables': 'جداول ذاكرة ⁨Major/PAO⁩',
+  'studios.onboarding.bringContent': 'لديك محتوى بالفعل؟ أحضره.',
+  'studios.onboarding.aiOptional': 'الذكاء الاصطناعي اختياري (الوضع اليدوي والخطط المجانية مدمجان)',
+  'studios.onboarding.searchAll':
+    'ابحث فورًا في كل الملاحظات والبطاقات والدروس والتظليلات والصفحات.',
+  'studios.onboarding.firstReview': 'مراجعتك الأولى في انتظارك',
+  'studios.onboarding.flashcardReview': 'مراجعة البطاقات',
+  'studios.onboarding.welcome': 'مرحبًا بك في ⁨Learning HUB⁩',
+  'studios.onboarding.profileLabel': 'كيف تضبط ملفك',
+
+  'studios.quickhud.hintNoModel':
+    'النموذج الدلالي غير متاح على هذا الجهاز — ابنِ الفهرس من الإعدادات.',
+  'studios.quickhud.hintFailed': 'فشل التضمين — حاول مجددًا.,',
+
+  // ---- Hosting panel ----
+  'studios.hosting.loading': 'جارٍ تحميل القنوات المستضافة…',
+  'studios.hosting.none':
+    'لا شيء مستضاف هنا بعد. انشر حزمة من «مشاركة» فتظهر هنا مع رابطها وروابط الدعوة وأدوات التحديث.',
+  'studios.hosting.publishUpdate': 'انشر تحديثًا',
+  'studios.hosting.stop': 'أوقف الاستضافة',
+  'studios.hosting.noProposals': 'لا مقترحات بعد.',
+  'studios.hosting.noAnalytics': 'لا تحليلات بعد.',
+  'studios.hosting.changedPlaceholder': 'ما الذي تغيّر؟',
+  'studios.hosting.noteLabel': 'ملاحظة للمشتركين (اختياري، سطر واحد)',
+  'studios.hosting.noteHint': 'حتى ١٤٠ حرفًا، بلا روابط. تظهر في سجل تحديثاتهم فوق الأعداد.',
+  'studios.hosting.notePlaceholder': 'أصلحت اثني عشر خطأً مطبعيًا في الحزمة الإسبانية',
 }

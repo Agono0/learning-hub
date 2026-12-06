@@ -10,7 +10,7 @@ import React, { Suspense } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams('id=7'),
@@ -43,7 +43,9 @@ describe('/tasks/tags/detail when the load fails', () => {
   it('reports the failure instead of saying the tag is gone', async () => {
     renderPage(<TagDetailPage />)
     expect(await screen.findByTestId('localized-load-failure')).toBeTruthy()
-    expect(screen.queryByText(new RegExp(en('s4l.tasks-detail.tagMissing').slice(0, 20)))).toBeNull()
+    expect(
+      screen.queryByText(new RegExp(en('s4l.tasks-detail.tagMissing').slice(0, 20))),
+    ).toBeNull()
     expect(document.body.textContent ?? '').not.toContain('boom')
   })
 })

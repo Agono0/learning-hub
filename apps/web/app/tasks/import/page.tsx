@@ -13,11 +13,11 @@ import {
   PlanImportPanel,
   type BatchView,
   type PreviewView,
-} from '@/components/plan-sharing/PlanImportPanel'
+} from '@/components/tasks/PlanImportPanel'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Callout, Skeleton } from '@/ui'
+import { Button, Callout, Skeleton } from '@/ui'
 
 function TaskImportScreen() {
   const search = useSearchParams()
@@ -25,12 +25,16 @@ function TaskImportScreen() {
   const queryLang = search.get('lang')
   // The query parameter wins when it names a language; otherwise the reader's stored locale decides,
   // so this page cannot render in English while the rest of the app is in Arabic.
-  const lang = queryLang === 'ar' || queryLang === 'en' ? queryLang : storedLocale === 'ar' ? 'ar' : 'en'
+  const lang =
+    queryLang === 'ar' || queryLang === 'en' ? queryLang : storedLocale === 'ar' ? 'ar' : 'en'
   const t = useAppTranslator(lang)
   const [preview, setPreview] = useState<PreviewView | null>(null)
   const [batches, setBatches] = useState<BatchView[]>([])
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
+  // A failed read of the batch list is a different thing from a refused import: it gets its own line
+  // and a retry, instead of the refusal sentence with nothing to press.
+  const [loadFailed, setLoadFailed] = useState(false)
   // The file text the last preview was made from; declared here so `commit` never reads a binding
   // that is initialised later in the component body.
   const currentCsv = React.useRef('')
@@ -39,8 +43,9 @@ function TaskImportScreen() {
     try {
       const body = await apiGet<{ batches: BatchView[] }>('/api/tasks/import')
       setBatches(body.batches)
+      setLoadFailed(false)
     } catch {
-      setNotice('planShare.import.refused')
+      setLoadFailed(true)
     }
   }, [])
 
@@ -73,7 +78,15 @@ function TaskImportScreen() {
       setPreview(null)
       await loadBatches()
     } catch (error) {
-      setNotice(`planShare.import.reason.${(error as { code?: string }).code ?? 'refused'}`)
+      const code = (error as { code?: string }).code
+      if (code === 'counts-not-confirmed') {
+        // The file no longer matches what was shown. Drop the stale preview so the person previews
+        // the file again; retrying the same commit would only be refused again.
+        setPreview(null)
+        setNotice('planShare.import.previewAgain')
+      } else {
+        setNotice(`planShare.import.reason.${code ?? 'refused'}`)
+      }
     }
     setBusy(false)
   }
@@ -96,6 +109,16 @@ function TaskImportScreen() {
 
   return (
     <>
+      {loadFailed ? (
+        <div className="px-6 pt-4">
+          <Callout tone="danger">
+            <span>{t.t('planShare.import.loadFailed')}</span>{' '}
+            <Button variant="secondary" onClick={() => void loadBatches()}>
+              {t.t('planShare.import.retry')}
+            </Button>
+          </Callout>
+        </div>
+      ) : null}
       {notice ? (
         <div className="px-6 pt-4">
           <Callout tone={notice === 'planShare.import.committed' ? 'success' : 'danger'}>

@@ -8,18 +8,18 @@
 import { safeMessage } from '../../errors'
 import { z } from 'zod'
 import { cards, getSource, withTransaction } from '@learning-hub/db'
+import { CLOZE_GENERATOR_SYSTEM, clozeGeneratorPrompt } from '@learning-hub/core/ai/prompts'
+import { clozeCardsSchema } from '@learning-hub/core/ai/transport'
 import {
-  CLOZE_GENERATOR_SYSTEM,
-  clozeCardsSchema,
-  clozeGeneratorPrompt,
   parseGeneratedCourse,
   generateCoursePrompt,
   generatedCourseSchema,
-} from '@learning-hub/core'
+} from '@learning-hub/core/curriculum/pedagogy'
 import { podcastScript, studyGuide } from '@learning-hub/core/media'
 import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '../../reading/_workspace'
 import { insertGeneratedCourse } from '@/lib/curriculum-server'
 
 const generateSchema = z.object({
@@ -28,7 +28,8 @@ const generateSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
+  const workspaceId = sourcesWorkspace(principal)
   const body = await readJson(req, generateSchema)
   const kind = body.kind
   const payload = body.payload ?? {}
@@ -96,7 +97,7 @@ export const POST = withRoute(async (req: Request) => {
     const depth = payload.depth ? String(payload.depth) : undefined
     let pdfText: string | undefined
     if (pdfId) {
-      const src = getSource(pdfId)
+      const src = getSource(pdfId, { workspaceId })
       if (!src) return Response.json({ error: 'source not found' }, { status: 404 })
       pdfText = src.content
     }
@@ -114,7 +115,7 @@ export const POST = withRoute(async (req: Request) => {
       return aiErrorResponse(e)
     }
     const parsed = parseGeneratedCourse(raw)
-    const ids = insertGeneratedCourse(parsed)
+    const ids = insertGeneratedCourse(parsed, principal.actorId)
     return Response.json({ ok: true, ...ids, course: parsed })
   }
 

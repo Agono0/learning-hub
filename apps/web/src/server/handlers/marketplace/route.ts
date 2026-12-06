@@ -10,7 +10,7 @@
  * its own cache for the stale banner).
  */
 import { z } from 'zod'
-import { redactValue } from '@learning-hub/core'
+import { redactValue } from '@learning-hub/core/permissions/redact'
 import {
   catalogEtag,
   docFingerprint,

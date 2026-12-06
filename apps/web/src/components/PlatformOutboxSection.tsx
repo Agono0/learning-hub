@@ -73,7 +73,7 @@ export function PlatformOutboxSection() {
       setViewError(null)
     } catch (error) {
       setView(null)
-      setViewError(loadFailureText(error, 'this'))
+      setViewError(loadFailureText(error, 'failure.what.this'))
     }
   }, [entries, online])
 

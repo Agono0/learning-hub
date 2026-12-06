@@ -1,12 +1,7 @@
-import {
-  canSkip,
-  dateRange,
-  dayKey,
-  habitStats,
-  isPaused,
-  planRepair,
-  shiftHabitDate,
-} from '@learning-hub/core'
+import { dateRange, shiftHabitDate } from '@learning-hub/core/habits/schedule'
+import { dayKey } from '@learning-hub/core/streaks'
+import { habitStats } from '@learning-hub/core/habits/stats'
+import { canSkip, isPaused, planRepair } from '@learning-hub/core'
 import { getHabit, getHabitPlan, habitContextFor, listHabitEntries } from '@learning-hub/db'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

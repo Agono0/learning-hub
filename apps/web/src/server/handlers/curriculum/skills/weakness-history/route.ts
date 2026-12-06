@@ -14,7 +14,8 @@
 import { and, eq, gte, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { cards, db, revlog, weaknessSnapshotsRepo } from '@learning-hub/db'
-import { LEECH_LAPSE_THRESHOLD, weaknessTrend } from '@learning-hub/core'
+import { LEECH_LAPSE_THRESHOLD } from '@learning-hub/core/doctor'
+import { weaknessTrend } from '@learning-hub/core/weakness'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

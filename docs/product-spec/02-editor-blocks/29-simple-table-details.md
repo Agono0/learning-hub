@@ -48,7 +48,7 @@ These entries expand BLK-048 (simple in-page table, short entry). Spreadsheet pa
   - [ ] IME fixture in a cell.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] partial. A table in the live preview is editable cell by cell, written back as GFM on blur or Enter (`renderers/TableEditor.tsx`, `blocks/table-edit.ts`). Cells hold plain text only. No acceptance box ticked; not run in a browser.
 - **Arabic and RTL:** cell direction resolves per BLK-108 per cell.
 
 ### BLK-400 Adding, moving and deleting rows and columns
@@ -71,7 +71,7 @@ These entries expand BLK-048 (simple in-page table, short entry). Spreadsheet pa
   - [ ] Last-row-or-column refusal test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] partial. Add row below, add column after, delete row, delete column, with alignment kept on its column and the header row protected; move row and column exist in `editGfmTable` but have no control. No acceptance box ticked.
 - **Arabic and RTL:** handles mirror to the reading side.
 
 ### BLK-401 Header row and header column
@@ -165,7 +165,7 @@ These entries expand BLK-048 (simple in-page table, short entry). Spreadsheet pa
   - [ ] Full-operation keyboard coverage test.
 - **Test plan:** UI tests.
 - **Sources:** proposal implementing BLK-107.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] partial. Tab, Shift+Tab and Enter move between cells using `nextCell`; Tab out of the last cell adds a row. Arrow keys are not captured, so they move the caret inside the field. No acceptance box ticked.
 - **Arabic and RTL:** edge detection mirrors; the bidi fixture is required.
 
 ### BLK-405 Paste into tables

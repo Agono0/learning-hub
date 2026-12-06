@@ -359,18 +359,22 @@ export default function MindmapPage() {
                 edgesJson: JSON.stringify([]),
               }
               if (selectedId) {
-                void apiSend(`/api/mindmaps/${selectedId}`, 'PUT', payload).then(() => {
-                  void qc.invalidateQueries({ queryKey: ['mindmaps'] })
-                })
+                void apiSend(`/api/mindmaps/${selectedId}`, 'PUT', payload)
+                  .then(() => {
+                    void qc.invalidateQueries({ queryKey: ['mindmaps'] })
+                  })
+                  .catch((err) => reportWriteFailure(err, 'failure.what.change'))
               } else {
                 void apiSend<{ ok: boolean; mindmap: MindmapRow }>(
                   '/api/mindmaps',
                   'POST',
                   payload,
-                ).then((res) => {
-                  void qc.invalidateQueries({ queryKey: ['mindmaps'] })
-                  if (res?.mindmap?.id) setSelectedId(res.mindmap.id)
-                })
+                )
+                  .then((res) => {
+                    void qc.invalidateQueries({ queryKey: ['mindmaps'] })
+                    if (res?.mindmap?.id) setSelectedId(res.mindmap.id)
+                  })
+                  .catch((err) => reportWriteFailure(err, 'failure.what.change'))
               }
             }}
             onExportCards={(_cards) => {
@@ -396,6 +400,14 @@ export default function MindmapPage() {
                 const isSelected = m.id === selectedId
                 return (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={m.id}
                     onClick={() => handleSelectMindmap(m)}
                     className={`group flex items-center justify-between rounded-lg px-3 py-2 text-xs cursor-pointer transition-colors ${

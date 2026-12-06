@@ -7,12 +7,34 @@
  * a merge:
  *   npx tsx scripts/check-migration-order.ts
  */
-import { MIGRATIONS, assertMigrationOrder } from '../packages/db/src/migrations'
+import { resolve } from 'node:path'
+import { migrationFileIds } from './lib/migration-file-ids.mjs'
 
-try {
-  assertMigrationOrder(MIGRATIONS)
-} catch (error) {
-  console.error(`migration registry is out of order: ${(error as Error).message}`)
-  process.exit(1)
+async function main() {
+  const { checked, findings } = migrationFileIds(
+    resolve(__dirname, '../packages/db/src/migrations'),
+  )
+  if (findings.length || checked === 0) {
+    for (const finding of findings)
+      console.error(
+        `migration filename/id mismatch: ${finding.file} expects ${finding.expected}, found ${JSON.stringify(finding.ids)}`,
+      )
+    if (checked === 0) console.error('migration filename/id check found no migration files')
+    process.exit(1)
+  }
+  console.log(`migration filename/id registrations match (${checked} files)`)
+  // Load after the source check, so malformed registrations are reported before evaluation.
+  const { MIGRATIONS, assertMigrationOrder } = await import('../packages/db/src/migrations')
+
+  try {
+    assertMigrationOrder(MIGRATIONS)
+  } catch (error) {
+    console.error(`migration registry is out of order: ${(error as Error).message}`)
+    process.exit(1)
+  }
+  console.log(`migration registry is strictly increasing (${MIGRATIONS.length} entries)`)
 }
-console.log(`migration registry is strictly increasing (${MIGRATIONS.length} entries)`)
+main().catch((error) => {
+  console.error(error)
+  process.exit(1)
+})

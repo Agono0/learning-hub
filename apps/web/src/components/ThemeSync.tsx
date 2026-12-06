@@ -1,6 +1,6 @@
 'use client'
 
-import { ACCENT_PROPERTY, accentPropertyValue } from '@learning-hub/core'
+import { ACCENT_PROPERTY, accentPropertyValue } from '@learning-hub/core/settings/accent-choice'
 import { useEffect, useSyncExternalStore } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {

@@ -18,7 +18,7 @@
  */
 import { z } from 'zod'
 import { vaultAtRestRepo } from '@learning-hub/db'
-import { AtRestError } from '@learning-hub/core'
+import { AtRestError } from '@learning-hub/core/private-vault/at-rest'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -1,3 +1,4 @@
+import './subscription-lane-catalogs'
 /**
  * The workspace subscription (SUB-1): the period end, the renewal date, and the three changes that
  * move them.

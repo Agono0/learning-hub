@@ -24,6 +24,7 @@ import {
 } from '@learning-hub/core/automations'
 import { randomUUID } from 'node:crypto'
 import { getDb, type LearningHubDB } from '../client'
+import { claimDueRetryRow } from './retry-claim'
 import {
   automationRunDrops,
   automationDateFires,
@@ -437,6 +438,30 @@ export function finishRun(
 }
 
 /** Runs due for a retry attempt. */
+/**
+ * How long a claimed run stays out of the due set. A sweep that claims a run and then dies
+ * mid-execution leaves it due again when the lease ends, so the retry is not lost; the cost is
+ * that an execution longer than the lease can be claimed by a second sweep, which is why the
+ * lease is minutes rather than seconds.
+ */
+export const RUN_CLAIM_LEASE_MS = 5 * 60_000
+
+/**
+ * Claim a due run before executing it (L7). True only for the caller that moved the row, so an
+ * overlapping sweep or a second process runs nothing. The transition here is a lease on
+ * `next_attempt_at`; `finishRun` replaces it with the real next attempt (or null) when the
+ * execution ends.
+ */
+export function claimDueRun(runId: string, now: number, db: LearningHubDB = getDb()): boolean {
+  return claimDueRetryRow(
+    db,
+    automationRuns,
+    runId,
+    { status: 'retrying', nextAttemptAt: now + RUN_CLAIM_LEASE_MS },
+    now,
+  )
+}
+
 export function dueRetries(now: number, db: LearningHubDB = getDb()): AutomationRunRow[] {
   return db
     .select()

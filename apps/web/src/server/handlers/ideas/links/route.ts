@@ -10,7 +10,7 @@
  * link, a link to itself answers 400 and a link to an idea that is not there answers 404.
  */
 import { z } from 'zod'
-import { IDEA_LIMITS } from '@learning-hub/core'
+import { IDEA_LIMITS } from '@learning-hub/core/ideas'
 import {
   createIdeaLink,
   deleteIdeaLink,

@@ -50,7 +50,9 @@ const bodySchema = z
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  // LH-AUTH: inviting a guest grants access to the page (up to edit), so it takes the capability that
+  // governs sharing, the same one the list above asks. A read seat is not enough.
+  const workspaceId = pageScope(req, 'sharing.invite')
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
     scopedPage(pageId, workspaceId)

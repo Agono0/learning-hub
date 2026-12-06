@@ -1,3 +1,4 @@
+import './from-attempt-lane-catalogs'
 /**
  * POST /api/exam-profiles/from-attempt { attemptId } - a new profile built from
  * how a past sitting was assembled (spec 24/01 ARE-018 rule 2). The config is

@@ -75,4 +75,5 @@ export const ar: Record<string, string> = {
   'editor.block.cards.count': '{count} بطاقات للمراجعة',
   'editor.block.cards.archived': 'مؤرشفة',
   'editor.block.cards.shuffle': 'اخلط ترتيب المراجعة',
+  'editor.block.paragraph.aria': 'كتلة فقرة',
 }

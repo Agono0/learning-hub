@@ -7,13 +7,8 @@
  * invents one. A hard deadline is never proposed for moving, a missed one is never rolled forward.
  */
 import { z } from 'zod'
-import {
-  bindingDeadline,
-  deadlineStanding,
-  isValidZone,
-  newDeadline,
-  proposeDeadlineMove,
-} from '@learning-hub/core'
+import { bindingDeadline, deadlineStanding, newDeadline, proposeDeadlineMove } from '@learning-hub/core/planner/deadlines'
+import { isValidZone } from '@learning-hub/core'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 

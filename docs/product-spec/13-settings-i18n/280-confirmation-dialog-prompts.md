@@ -1,8 +1,9 @@
 # 13.280 Confirmation dialog prompts (detailed entries)
 
-Header: repo checked at commit 534a352. Template: `../00-entry-template.md`. Entry ids: JVW-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: JVW-001, JVW-002, JVW-003, JVW-004, JVW-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the JVW block: which actions ask for confirmation first. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### JVW-001 Confirmation levels
 

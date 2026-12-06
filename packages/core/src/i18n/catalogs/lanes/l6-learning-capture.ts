@@ -137,7 +137,7 @@ export const en: Record<string, string> = {
     'Reviews that would land on these days move to a nearby normal day when possible.',
   'l6.deckOptions.errCap': 'Enter a whole number from {min} to {max}, or leave it empty.',
   'l6.deckOptions.errInterval': 'Enter at least {days} days, or leave it empty.',
-  'l6.deckOptions.errHold': 'Enter a whole number from 0 to {max}.',
+  'l6.deckOptions.errHold': 'Enter a whole number from {min} to {max}.',
   'l6.deckOptions.errEasy': 'Keep at least one weekday normal.',
   'l6.deckOptions.saveFailed': 'Could not save the options. Try again.',
   'l6.explain.ratingAgain': 'You graded it Again on {reviewedAt}.',
@@ -257,6 +257,7 @@ export const en: Record<string, string> = {
   'l6.ink.colourEarlier': 'Move this colour earlier',
   'l6.ink.colourLater': 'Move this colour later',
   'l6.ink.colorMoved': 'Colour moved',
+  'l6.ink.selectionDeleted': 'Selection deleted',
   'l6.ink.pattern': 'Line pattern',
   'l6.ink.pattern.solid': 'Solid',
   'l6.ink.pattern.dashed': 'Dashed',
@@ -464,6 +465,9 @@ export const en: Record<string, string> = {
     'Ending it records the session with no tracked work minutes, because the timer was lost.',
   'l6.studyTimer.stillOpen.end': 'End it now',
   'l6.studyTimer.stillOpen.fresh': 'Start fresh from here',
+  // Today's list: a row that has not ended has no tracked minutes, so it says what is true of it
+  // instead of printing the zero the server holds for an open session.
+  'l6.studyTimer.stillOpen.row': 'still open',
   'l6.studyTimer.openFor.minutes': '{n} min',
   'l6.studyTimer.openFor.hours': '{n} hours',
   'l6.studyTimer.openFor.days': '{n} days',
@@ -554,6 +558,9 @@ export const en: Record<string, string> = {
   'l6.practice.empty.title': 'No cards to practise',
   'l6.practice.empty.body': 'This link has no cards. Start from a saved search.',
   'l6.practice.empty.search': 'Search your cards',
+  'l6.practice.badLink.title': 'This practice link is broken',
+  'l6.practice.badLink.body':
+    'The card list in this link is not valid. Open practice again from a saved search.',
   'l6.practice.status.suspended': 'Suspended. Practising does not change that.',
   'l6.practice.status.buried': 'Buried. Practising does not change that.',
   'l6.practice.status.retired': 'Retired. Practising does not change that.',
@@ -829,6 +836,7 @@ export const en: Record<string, string> = {
 
   // Reading shelf, reader tools and highlight panels (slice S15): the copy those surfaces used to type in English.
   'l6.rpage.title': 'Library',
+  'l6.rpage.untitledNote': 'Untitled note',
   'l6.rpage.subtitle':
     'PDF, EPUB, Web Articles, YouTube transcripts & Markdown — incremental reading or guided SQ3R.',
   'l6.rpage.dismiss': 'Dismiss',
@@ -839,7 +847,7 @@ export const en: Record<string, string> = {
   'l6.rpage.deleteQuestion': 'Delete question',
   'l6.rpage.answerPlaceholder': 'Capture the concise answer in your own words…',
   'l6.rpage.mintPlaceholder': 'Write or refine the answer before minting card…',
-  'l6.rpage.questionPlaceholder': 'e.g. Why does spacing outperform massed practice after 7 days?',
+  'l6.rpage.questionPlaceholder': 'e.g. Why does spacing outperform massed practice after {days} days?',
   'l6.rpage.recitePlaceholder':
     'Summarize the core mechanisms, examples, and connections from memory…',
   'l6.rpage.urlPlaceholder': 'https://example.com/essay',
@@ -906,8 +914,7 @@ export const en: Record<string, string> = {
   'l6.rpage.surveyHeading': 'Survey heading.',
   'l6.rpage.guidingQuestion': 'How or why does “{heading}” work, and what is its key takeaway?',
   'l6.rpage.addQuestion': 'Add question',
-  'l6.rpage.noQuestions':
-    'No guiding questions yet — add one above or use “{add}” on a {heading}',
+  'l6.rpage.noQuestions': 'No guiding questions yet — add one above or use “{add}” on a {heading}',
   'l6.rpage.cancel': 'Cancel',
   'l6.rpage.answerQuestions': 'Answer your guiding questions as you read:',
   'l6.rpage.reciteHint':
@@ -1055,4 +1062,5 @@ export const en: Record<string, string> = {
   'l6.rcopy.err.rateLimited': 'Too many requests. Wait a moment and try again.',
   'l6.rcopy.err.server': 'The server had a problem. Try again in a moment.',
   'l6.rcopy.err.unknown': 'Something went wrong. Try again.',
+  'l6.ink.penSize': 'Pen size',
 }

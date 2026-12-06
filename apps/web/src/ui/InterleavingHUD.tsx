@@ -24,7 +24,7 @@ import { AlertTriangle, CheckCircle2, Grid3X3, Shuffle, Target, TrendingUp } fro
 import { MetricText } from '@/ui/MetricText'
 import { isolateFigure } from '@/lib/studio-a11y'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui--s57-hud-keys'
 
 export interface InterleavingHUDProps {
   telemetry: DiscriminationTelemetry

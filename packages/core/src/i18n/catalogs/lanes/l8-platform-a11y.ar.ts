@@ -26,7 +26,7 @@ export const ar: Record<string, string> = {
   'exam.profile.presetDisclaimer':
     'هذه نقاط بداية قابلة للتعديل وليست صيغ امتحانات رسمية. تحقق من القواعد المنشورة الحالية لجهة امتحانك قبل الاعتماد على الأرقام.',
   'exam.profiles.questions':
-    '{count, plural, zero {# أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}',
+    '{count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}',
   'exam.profiles.minutes': '{minutes} دقيقة',
   'exam.profiles.sections':
     '{count, plural, zero {لا أقسام} one {قسم واحد} two {قسمان} few {# أقسام} many {# قسمًا} other {# قسم}}',
@@ -256,7 +256,8 @@ export const ar: Record<string, string> = {
   'exam.retake.cooldown': 'انتظار بين الجلسات',
   'exam.retake.maxPerDay': 'جلسات في اليوم',
   'exam.retake.hours': 'ساعات الانتظار',
-  'exam.retake.perDay': 'جلسات خلال {hours} ساعة',
+  'exam.retake.perDay':
+    'جلسات خلال {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'exam.retake.wait.minutes': '{minutes} د',
   'exam.retake.wait.hours': '{hours} س {minutes} د',
   'exam.retake.blocked': 'يمكنك أداء هذه الورقة مرة أخرى بعد {wait}.',
@@ -379,7 +380,8 @@ export const ar: Record<string, string> = {
   'settings.motion.colFull': 'الكامل',
   'settings.motion.colReduced': 'عند التقليل',
   'settings.motion.colNow': 'الآن',
-  'settings.motion.ms': '{ms} مِللي ثانية',
+  'settings.motion.ms':
+    '{ms, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}}',
   'settings.motion.name.screen': 'تغيير الشاشة',
   'settings.motion.name.sheet': 'اللوحة المنبثقة',
   'settings.motion.name.page': 'تقليب الصفحة',
@@ -391,7 +393,8 @@ export const ar: Record<string, string> = {
   'settings.motion.turn.fade': 'تلاشٍ',
   'settings.motion.turn.slide': 'انزلاق',
   'settings.motion.turn.none': 'بلا',
-  'settings.motion.pageTurnNow': 'تقليب الصفحة الآن {style} ويستغرق {ms} مِللي ثانية.',
+  'settings.motion.pageTurnNow':
+    'تقليب الصفحة الآن {style} ويستغرق {ms, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}}.',
   'settings.motion.sheet': 'اللوحة المنبثقة',
   'settings.motion.sheetNow':
     'لوحة مطلوب منها قطع {asked} بكسل تتحرك {capped} بكسل (الحد {cap})، وتصل بـ{motion}، ولها حاجب: {scrim}.',
@@ -403,7 +406,8 @@ export const ar: Record<string, string> = {
   'settings.motion.dismiss.button': 'زر',
   'settings.motion.dismiss.escape': 'مفتاح الهروب',
   'settings.motion.dismiss.gesture': 'سحب',
-  'settings.motion.budgetOk': 'لا يتجاوز أي انتقال {max} مِللي ثانية، ولكل انتقال نسخة مخففة.',
+  'settings.motion.budgetOk':
+    'لا يتجاوز أي انتقال {max, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}}، ولكل انتقال نسخة مخففة.',
   'settings.motion.budgetBad': 'تجاوز الحد أو تنقصه نسخة مخففة: {ids}',
   'settings.motion.noParallax': 'لا يستخدم التطبيق تأثير المنظور المتوازي أبدا.',
   'note-graph.alt.title': 'مسارات بديلة',
@@ -447,6 +451,10 @@ export const ar: Record<string, string> = {
   'notes.paths.up': 'مستوى واحد أعلى',
   'notes.paths.virtual': 'لا ملاحظة تحمل هذا المسار بنفسه؛ هو موضع مشتق من الملاحظات تحته.',
   'notes.paths.empty': 'لا شيء هنا بعد',
+  'notes.paths.noNotesYet': 'لا توجد ملاحظات بعد',
+  'notes.paths.noNotesHint': 'أنشئ ملاحظة وستظهر هنا مرتبة حسب مسارها.',
+  'notes.paths.createNote': 'أنشئ ملاحظة',
+  'notes.paths.previewOf': 'معاينة للملاحظة "{page}"',
   'notes.paths.deeper': '{count} ملاحظة أعمق',
   'notes.paths.linkTitle': 'رابط إلى ملاحظة',
   'notes.paths.targetLabel': 'عنوان الملاحظة المرتبطة',
@@ -459,4 +467,89 @@ export const ar: Record<string, string> = {
   'notes.paths.custom.empty': 'لا يكون نص الرابط فارغا.',
   'notes.paths.renameLabel': 'اسم أو مسار جديد',
   'notes.paths.renameOk': 'تصبح هذه الملاحظة {path}',
+  'exam.sim.loading': 'جارٍ تحميل محاكي الاختبار',
+  'exam.sim.remaining': 'الوقت المتبقي',
+  'exam.sim.questions': 'أسئلة الاختبار',
+  'examsim.title': 'محاكي الاختبار التجريبي',
+  'examsim.subtitle': 'اختبارات تجريبية بوقت محدد وتصحيح مؤجل دون كشف الإجابات.',
+  'examsim.loading': 'جارٍ تحميل محاكي الاختبار',
+  'examsim.error.title': 'تعذّر تحميل محاكي الاختبار',
+  'examsim.error.body': 'فشل الطلب. تحقق من اتصالك وحاول مرة أخرى.',
+  'examsim.error.retry': 'حاول مرة أخرى',
+  'examsim.setup.title': 'محاكي الاختبار التكيّفي (CAT 3PL)',
+  'examsim.setup.subtitle':
+    'حاكِ ضغط الاختبار الحقيقي بمسار تكيّفي قائم على نظرية استجابة الفقرة ومعالجة بالتعلّم المتتابع.',
+  'examsim.setup.toClassic': 'الإعداد الزمني الكلاسيكي',
+  'examsim.setup.toStudio': 'استوديو CAT التكيّفي',
+  'examsim.setup.effectTitle': 'أثر الاختبار بالتغذية الراجعة المؤجلة (Butler و Roediger 2008)',
+  'examsim.setup.effectBody':
+    'التغذية الراجعة الفورية أثناء الاختبار تُضعف المعايرة الذاتية. يصحّح هذا المحاكي اختبارك كاملًا بعد التسليم فقط، كما في ظروف الاختبار الحقيقية، لأعلى احتفاظ.',
+  'examsim.setup.deck': 'اختر المادة / المجموعة',
+  'examsim.setup.allDecks': 'كل المجموعات المتاحة',
+  'examsim.setup.count': 'عدد الأسئلة',
+  'examsim.setup.time': 'الحد الزمني',
+  'examsim.setup.begin': 'ابدأ الاختبار الموقوت',
+  'examsim.setup.count.quick':
+    '{count, plural, zero {لا أسئلة (فحص سريع)} one {سؤال واحد (فحص سريع)} two {سؤالان (فحص سريع)} few {# أسئلة (فحص سريع)} many {# سؤالًا (فحص سريع)} other {# سؤال (فحص سريع)}}',
+  'examsim.setup.count.standard':
+    '{count, plural, zero {لا أسئلة (قياسي)} one {سؤال واحد (قياسي)} two {سؤالان (قياسي)} few {# أسئلة (قياسي)} many {# سؤالًا (قياسي)} other {# سؤال (قياسي)}}',
+  'examsim.setup.count.deep':
+    '{count, plural, zero {لا أسئلة (معمّق)} one {سؤال واحد (معمّق)} two {سؤالان (معمّق)} few {# أسئلة (معمّق)} many {# سؤالًا (معمّق)} other {# سؤال (معمّق)}}',
+  'examsim.setup.count.full':
+    '{count, plural, zero {لا أسئلة (ورقة كاملة)} one {سؤال واحد (ورقة كاملة)} two {سؤالان (ورقة كاملة)} few {# أسئلة (ورقة كاملة)} many {# سؤالًا (ورقة كاملة)} other {# سؤال (ورقة كاملة)}}',
+  'examsim.pace.base':
+    '{seconds, plural, zero {لا ثوانٍ لكل سؤال.} one {نحو ثانية واحدة لكل سؤال.} two {نحو ثانيتين لكل سؤال.} few {نحو # ثوانٍ لكل سؤال.} many {نحو # ثانية لكل سؤال.} other {نحو # ثانية لكل سؤال.}}',
+  'examsim.pace.tight': 'هذا ضيق للإجابات الكتابية.',
+  'examsim.pace.loose': 'الوقت وفير؛ حد أقصر يقرّبك من الاختبار الحقيقي.',
+  'examsim.sitting.mode': 'وضع الاختبار',
+  'examsim.timer.warning':
+    '{minutes, plural, zero {لا دقائق متبقية} one {المتبقي دقيقة واحدة أو أقل} two {المتبقي دقيقتان أو أقل} few {المتبقي # دقائق أو أقل} many {المتبقي # دقيقة أو أقل} other {المتبقي # دقيقة أو أقل}}',
+  'examsim.confirm.title': 'تسليم الورقة مع أسئلة بلا إجابة؟',
+  'examsim.confirm.body':
+    '{count, plural, zero {لا أسئلة بلا إجابة.} one {بقي سؤال واحد بلا إجابة. تُحتسب الأسئلة التي بلا إجابة خاطئة.} two {بقي سؤالان بلا إجابة. تُحتسب الأسئلة التي بلا إجابة خاطئة.} few {بقيت # أسئلة بلا إجابة. تُحتسب الأسئلة التي بلا إجابة خاطئة.} many {بقي # سؤالًا بلا إجابة. تُحتسب الأسئلة التي بلا إجابة خاطئة.} other {بقي # سؤال بلا إجابة. تُحتسب الأسئلة التي بلا إجابة خاطئة.}}',
+  'examsim.palette.label': 'أسئلة الاختبار',
+  'examsim.palette.item': '{position}، {state}',
+  'examsim.palette.itemFlagged': '{position}، {state}، {flagged}',
+  'examsim.bloom.badge': 'مستوى بلوم: {level}',
+  'examsim.bloom.remember': 'التذكّر',
+  'examsim.bloom.understand': 'الفهم',
+  'examsim.bloom.apply': 'التطبيق',
+  'examsim.answer.placeholder': 'اكتب إجابتك هنا...',
+  'examsim.answeredOf': '{answered} من {outOf} تمت الإجابة عنها',
+  'examsim.score.title': 'درجة الاختبار والمعالجة',
+  'examsim.score.subtitle': 'تقرير التقييم المؤجل وإنشاء البطاقات تلقائيًا.',
+  'examsim.score.notGraded': 'لم يُقيَّم',
+  'examsim.score.notGradedBody': 'لم تكن في هذه الجلسة أسئلة، فلا درجة لعرضها.',
+  'examsim.misses.title': 'حوّل الأخطاء إلى بطاقات تكرار متباعد',
+  'examsim.misses.found':
+    '{count, plural, zero {لا أسئلة مفقودة.} one {حُدّد سؤال واحد أخطأت فيه. ثبّته في مراجعتك اليومية.} two {حُدّد سؤالان أخطأت فيهما. ثبّتهما في مراجعتك اليومية.} few {حُدّدت # أسئلة أخطأت فيها. ثبّتها في مراجعتك اليومية.} many {حُدّد # سؤالًا أخطأت فيها. ثبّتها في مراجعتك اليومية.} other {حُدّد # سؤال أخطأت فيها. ثبّتها في مراجعتك اليومية.}}',
+  'examsim.misses.voiceDrill': 'تدريب صوتي سقراطي',
+  'examsim.misses.added': 'أُضيفت إلى المجموعات',
+  'examsim.misses.add':
+    '{count, plural, zero {لا أخطاء لإضافتها} one {أضف خطأ واحدًا إلى المراجعة} two {أضف خطأين إلى المراجعة} few {أضف # أخطاء إلى المراجعة} many {أضف # خطأً إلى المراجعة} other {أضف # خطأ إلى المراجعة}}',
+  'examsim.deck.title': 'إلى أين تذهب البطاقات الجديدة؟',
+  'examsim.deck.body':
+    'هذه الأخطاء من أكثر من مجموعة. اختر المجموعة التي تُضاف إليها البطاقات الجديدة. تبقى البطاقات الأصلية في مكانها.',
+  'examsim.deck.cancel': 'إلغاء',
+  'examsim.deck.count':
+    '{count, plural, zero {لا أسئلة مفقودة} one {سؤال واحد مفقود} two {سؤالان مفقودان} few {# أسئلة مفقودة} many {# سؤالًا مفقودًا} other {# سؤال مفقود}}',
+  'examsim.review.title': 'مراجعة الأسئلة (تغذية راجعة مؤجلة)',
+  'examsim.review.q': 'السؤال {index}',
+  'examsim.review.seeReference': 'راجع المرجع',
+  'examsim.review.drill': 'تدرّب مع المعلّم الصوتي السقراطي',
+  'examsim.toast.noCards': 'لا توجد بطاقات متاحة',
+  'examsim.toast.noCardsBody': 'لا توجد بطاقات نشطة في المجموعة المحددة للاختبار.',
+  'examsim.toast.short':
+    'ورقة قصيرة: {have} من {asked, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}',
+  'examsim.toast.shortBody': 'هذا كل ما في المجموعة المحددة من بطاقات نشطة.',
+  'examsim.toast.assembleFailed': 'تعذّر إعداد الاختبار',
+  'examsim.toast.submittedBody': 'درجتك: {score}%. التغذية الراجعة المؤجلة جاهزة للمراجعة.',
+  'examsim.toast.gradingFailed': 'تعذّر التصحيح',
+  'examsim.toast.cardsAdded': 'أُضيفت البطاقات إلى المراجعة',
+  'examsim.toast.cardsAddedBody':
+    '{count, plural, zero {لم تُنشأ أي بطاقة من أخطائك في {deck}.} one {أُنشئت بطاقة واحدة من أخطائك في {deck}.} two {أُنشئت بطاقتان من أخطائك في {deck}.} few {أُنشئت # بطاقات من أخطائك في {deck}.} many {أُنشئت # بطاقة من أخطائك في {deck}.} other {أُنشئت # بطاقة من أخطائك في {deck}.}}',
+  'examsim.toast.chooseDeck': 'اختر مجموعة أولًا',
+  'examsim.toast.remedial': 'أُدرجت بطاقات المعالجة',
+  'examsim.toast.remedialBody':
+    '{count, plural, zero {لم تُضف أي بطاقة تعلّم متتابع إلى مجموعة التكرار المتباعد.} one {أُضيفت بطاقة تعلّم متتابع واحدة إلى مجموعة التكرار المتباعد.} two {أُضيفت بطاقتا تعلّم متتابع إلى مجموعة التكرار المتباعد.} few {أُضيفت # بطاقات تعلّم متتابع إلى مجموعة التكرار المتباعد.} many {أُضيفت # بطاقة تعلّم متتابع إلى مجموعة التكرار المتباعد.} other {أُضيفت # بطاقة تعلّم متتابع إلى مجموعة التكرار المتباعد.}}',
 }

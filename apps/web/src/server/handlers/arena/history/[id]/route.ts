@@ -11,15 +11,7 @@
  */
 import { inArray } from 'drizzle-orm'
 import { cards, db, getArenaRun, getArenaSession } from '@learning-hub/db'
-import {
-  ARENA_DEFAULTS,
-  applyArenaModifier,
-  applyGrade,
-  createArenaSession as createArenaState,
-  guardianConfig,
-  type ArenaModifier,
-  type GuardianArchetype,
-} from '@learning-hub/core'
+import { ARENA_DEFAULTS, applyArenaModifier, applyGrade, createArenaSession as createArenaState, guardianConfig, type ArenaModifier, type GuardianArchetype } from '@learning-hub/core/arena'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -27,7 +27,7 @@ import {
   Target,
   TrendingUp,
 } from 'lucide-react'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui--s57-hud-keys'
 
 export interface ProductiveFailureHUDProps {
   metrics: PFMetrics

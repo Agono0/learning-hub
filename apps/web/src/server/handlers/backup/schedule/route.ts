@@ -7,7 +7,11 @@
  *   the app data folder is refused with the reason rather than saved and failing later.
  */
 import { z } from 'zod'
-import { nextBackupRunAt, validateDestinationPath, validateKeep } from '@learning-hub/core/pages/index'
+import {
+  nextBackupRunAt,
+  validateDestinationPath,
+  validateKeep,
+} from '@learning-hub/core/pages/index'
 import { getBackupSchedule, setBackupSchedule } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
@@ -23,12 +27,14 @@ const body = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  // The schedule carries the destination, a path on the server, so reading it is a settings read.
+  const workspaceId = pageScope(req, 'settings.workspace')
   return Response.json({ schedule: getBackupSchedule(workspaceId) })
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  // Changing when, where and how many backups are kept is a workspace setting.
+  const workspaceId = pageScope(req, 'settings.workspace')
   const input = await readJson(req, body)
   if (input.keep !== undefined) {
     const keep = validateKeep(input.keep)

@@ -2,14 +2,14 @@
 
 import { lit } from '../lib/lane-literal'
 import { useState } from 'react'
-import type { GenerationEvaluationResult, GenerationLadder } from '@learning-hub/core'
+import { type GenerationEvaluationResult, type GenerationLadder } from '@learning-hub/core/generation'
 import { ArrowRight, Brain, CheckCircle2, HelpCircle, RotateCcw, Sparkles, Zap } from 'lucide-react'
 import { Badge } from './Feedback'
 import { StatCard } from './StatCard'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s4-ar-studios'
+import './lane-catalogs/subsets/src-ui--s4-ar-studios'
 
 export interface GenerationMatrixHUDProps {
   ladder: GenerationLadder

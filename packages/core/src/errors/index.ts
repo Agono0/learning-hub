@@ -18,44 +18,9 @@
  *    and is the single decision point for any backoff loop.
  */
 
-import { z } from 'zod'
+import type { AppError, AppErrorCode } from './codes'
 
-export const APP_ERROR_CODES = [
-  'offline',
-  'server',
-  'not_found',
-  'validation',
-  'unauthorized',
-  'timeout',
-  'storage',
-  'rate_limited',
-  'conflict',
-  'too_large',
-  'unknown',
-] as const
-
-export type AppErrorCode = (typeof APP_ERROR_CODES)[number]
-
-/** Shape the UI renders (Callout/Toast/Boundary fallback). */
-export interface AppError {
-  code: AppErrorCode
-  /** Short title — one calm sentence, second person. */
-  title: string
-  /** What the user can do about it, concretely. */
-  recovery: string
-  /** Whether "Try again" can plausibly fix it. */
-  canRetry: boolean
-  /** Server-provided detail (for logs / the copy-details affordance). */
-  detail?: unknown
-}
-
-export const appErrorSchema = z.object({
-  code: z.enum(APP_ERROR_CODES),
-  title: z.string().min(1),
-  recovery: z.string().min(1),
-  canRetry: z.boolean(),
-  detail: z.unknown().optional(),
-})
+export * from './codes'
 
 /** Minimal structural probe so the taxonomy can live in core (no DOM). */
 export interface ClassifiableError {
@@ -68,7 +33,7 @@ export interface ClassifiableError {
 }
 
 /** Copy per code — the single source of user-facing error language. */
-const COPY: Record<AppErrorCode, { title: string; recovery: string; canRetry: boolean }> = {
+export const COPY: Record<AppErrorCode, { title: string; recovery: string; canRetry: boolean }> = {
   offline: {
     title: "You're offline",
     recovery: 'Showing what was already loaded. Reconnect and retry — nothing was lost.',
@@ -76,8 +41,7 @@ const COPY: Record<AppErrorCode, { title: string; recovery: string; canRetry: bo
   },
   server: {
     title: 'The server hit a problem',
-    recovery:
-      'Wait a moment and try again. If it keeps failing, try again in a few minutes.',
+    recovery: 'Wait a moment and try again. If it keeps failing, try again in a few minutes.',
     canRetry: true,
   },
   not_found: {
@@ -211,9 +175,4 @@ export function nextRetryMs(attempt: number): number {
   return Math.min(RETRY_CAP_MS, ms)
 }
 
-/** Parse + harden a UiError from untrusted storage (e.g. persisted logs). */
-export function parseAppError(raw: unknown): AppError | null {
-  const parsed = appErrorSchema.safeParse(raw)
-  return parsed.success ? parsed.data : null
-}
 export * from './kinds'

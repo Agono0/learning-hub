@@ -67,13 +67,15 @@ describe('settings history (DSG-607)', () => {
   })
 
   it('labels the entry with the widget and the field count', () => {
+    // The count is a number, not "2": both keys are plural blocks in Arabic, and a plural block
+    // selects its form from a number (a string throws in packages/core/src/i18n/plural.ts).
     expect(entryLabel(entry())).toEqual({
       key: 'designer.history.config',
-      params: { widget: 'Due cards', count: '2' },
+      params: { widget: 'Due cards', count: 2 },
     })
     expect(undoAnnouncement(entry())).toEqual({
       key: 'designer.history.undid',
-      params: { widget: 'Due cards', count: '2' },
+      params: { widget: 'Due cards', count: 2 },
     })
   })
 

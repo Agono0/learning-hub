@@ -7,7 +7,7 @@
 import { z } from 'zod'
 import { loadMemberCapabilities, verifyWorkspaceAuditChain } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireSeat } from '@/lib/auth'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -15,8 +15,9 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
+  requireSeat(principal, body.workspaceId)
   const who = loadMemberCapabilities(body.workspaceId, body.viewerMemberId)
   if (!who.capabilities.includes('audit.read')) {
     throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')

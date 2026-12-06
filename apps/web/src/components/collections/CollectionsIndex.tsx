@@ -57,6 +57,8 @@ export function CollectionsIndex() {
   const dragId = useRef<string | null>(null)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void reload
     let alive = true
     setError(null)
     activeWorkspaceId()
@@ -70,7 +72,7 @@ export function CollectionsIndex() {
       })
       .catch((err) => {
         if (!alive) return
-        setError(writeFailureText(err, 'that change'))
+        setError(writeFailureText(err, 'failure.what.change'))
       })
     return () => {
       alive = false

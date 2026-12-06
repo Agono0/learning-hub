@@ -19,7 +19,7 @@ const patchSchema = z.object({ hidden: z.boolean() })
 
 /** PATCH /api/scenes/:id — hide the scene from the list, or bring it back. */
 export const PATCH = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await params
   const body = await readJson(req, patchSchema)
   const found = setSceneHidden(id, body.hidden)

@@ -46,10 +46,55 @@ export interface RoomSnapshot {
   admissions: RoomAdmission[]
 }
 
+/**
+ * What a role is allowed to do (spec SOC-1301), which is a different vocabulary from `HostAction`
+ * below: 'timer', 'topic' and 'end' are permissions no host-tool frame carries, and a participant
+ * can hold the role 'co_host' without any action named after it. This one answers `mayDo`; that one
+ * is what a socket sends.
+ */
 export type RoomAction =
   'timer' | 'lock' | 'mute' | 'remove' | 'topic' | 'capacity' | 'co_host' | 'end'
 
 const HOST_ONLY: RoomAction[] = ['capacity', 'co_host', 'end']
+
+/**
+ * A host action from a socket (spec SOC-1301 to SOC-1304): the frame a room's host tools send and
+ * the room object applies. Declared here, once, so the sender and the parser are checked against
+ * the same union: renaming a member fails to compile on both ends instead of silently on one, which
+ * is what two copies of the same literals allowed. The actor is never part of the frame; it is the
+ * participant the socket joined as.
+ */
+export type HostAction =
+  | { action: 'capacity'; value: number }
+  | { action: 'lock'; locked: boolean }
+  | { action: 'mute'; target: string }
+  | { action: 'unmute'; target: string }
+  | { action: 'remove'; target: string }
+  | { action: 'co_host'; target: string }
+  | { action: 'unco_host'; target: string }
+  | { action: 'admit'; target: string }
+
+/**
+ * The frame a host tool puts on the socket: the action plus the type the room object dispatches on.
+ * Kept next to `HostAction` so the senders, the parser and the tests that assert what was sent all
+ * name one wire shape rather than spelling `{ type: 'host_action', ... }` out by hand.
+ */
+export type HostActionFrame = { type: 'host_action' } & HostAction
+
+/*
+ * Two places still spell a host frame out by hand, on purpose:
+ *
+ * `apps/worker/tests/study-room-host-tools.test.ts` writes `{ type: 'host_action', action: ... }`
+ * literals. Typing them with `HostActionFrame` was tried and reverted: `scripts/typecheck-closure.mjs`
+ * compiles every changed file against `apps/web/tsconfig.json`, and that test imports the room
+ * object, whose chain needs Cloudflare's `D1Database`. The gate went red on
+ * `apps/worker/src/signed-request.ts(20,8) TS2552: Cannot find name 'D1Database'`, which is the
+ * gate's own red, not the test's. The worker's own `tsc-native --noEmit` does check that file, so
+ * the vocabulary there is still checked on the worker side; it is the frame shape that is not.
+ *
+ * `RoomAction` above is a different vocabulary and cannot be this one: it answers `mayDo` for a
+ * role, and carries 'timer', 'topic' and 'end', which no host-tool frame sends.
+ */
 
 /** Host and co-host share most controls. Only the host changes capacity, co-hosts or ends the room. */
 export function mayDo(role: RoomRole, action: RoomAction): boolean {

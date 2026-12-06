@@ -11,7 +11,7 @@
  * Initialized lazily (once per process) via {@link ensureEnginesLoaded}, the
  * same pattern as ensurePluginsLoaded.
  */
-import { eventBus } from '@learning-hub/core'
+import { eventBus } from '@learning-hub/core/events'
 import { contributeGuildXp, getMyGuildMembership, getOnlineIdentity } from '@learning-hub/db'
 
 let started = false

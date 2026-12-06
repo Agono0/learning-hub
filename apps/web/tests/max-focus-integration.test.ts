@@ -10,7 +10,8 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { eq } from 'drizzle-orm'
-import { createPinVault, type PinVault } from '@learning-hub/core'
+import { type PinVault } from '@learning-hub/core/focus-lock/pin'
+import { createPinVault } from '@learning-hub/core'
 import { ownerInit } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-max-focus-')), 'max-focus.db')

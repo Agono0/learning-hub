@@ -3,7 +3,10 @@ export const ar: Record<string, string> = {
   'l7.sites.page.subtitle': 'انشر شجرة صفحات كموقع صغير عام، وحدد من يمكنه قراءته.',
   'l7.sites.empty.title': 'لا مواقع بعد',
   'l7.sites.empty.body': 'الموقع ينشر صفحة واحدة والصفحات الفرعية التي تحددها.',
+  'l7.sites.empty.add': 'أضف أول موقع',
   'l7.sites.new': 'موقع جديد',
+  'l7.sites.load.failed': 'لم يتم تحميل مساحة العمل.',
+  'l7.sites.no.workspace': 'الموقع ينتمي إلى مساحة عمل، ولا توجد مساحة عمل في هذا الحساب بعد.',
   'l7.sites.title.label': 'عنوان الموقع',
   'l7.sites.root.label': 'الصفحة الجذر',
   'l7.sites.root.hint': 'الصفحة التي ينشر منها الموقع، وتُنشر دائمًا.',
@@ -102,10 +105,33 @@ export const ar: Record<string, string> = {
   'l7.tab.webhooks': 'خطافات الويب',
   'l7.tab.keys': 'مفاتيح الواجهة',
   'l7.common.loading': 'جارٍ التحميل',
+  'l7.forms.versions.title': 'سجل الإصدارات',
+  'l7.forms.versions.empty': 'لا إصدارات بعد. يُحفظ إصدار في كل مرة تنشر.',
+  'l7.forms.versions.restored': 'استُعيد كإصدار جديد. الردود الأقدم تبقى صحيحة.',
+  'l7.forms.versions.restored.broken':
+    'استُعيد. {count, plural, zero {لا حقول} one {حقل واحد} two {حقلان} few {# حقول} many {# حقلًا} other {# حقل}} تشير إلى خاصية تغيّرت أو حُذفت ({fields}). يبقى النموذج {state} حتى تصلحها.',
+  'l7.forms.versions.latest': 'الأحدث',
+  'l7.forms.versions.number': 'الإصدار {n}',
+  'l7.forms.versions.fields.one':
+    '{count, plural, zero {لا حقول} one {حقل واحد} two {حقلان} few {# حقول} many {# حقلًا} other {# حقل}}',
+  'l7.forms.versions.fields.other':
+    '{count, plural, zero {لا حقول} one {حقل واحد} two {حقلان} few {# حقول} many {# حقلًا} other {# حقل}}',
+  'l7.forms.versions.hide': 'إخفاء التغييرات',
+  'l7.forms.versions.compare': 'قارن بالحالي',
+  'l7.forms.versions.confirm': 'تأكيد الاستعادة',
+  'l7.forms.versions.cancel': 'إلغاء',
+  'l7.forms.versions.restore': 'استعد هذا الإصدار',
+  'l7.forms.versions.restore.note':
+    'يحفظ هذا حقول هذا الإصدار كإصدار جديد. تبقى الإصدارات الوسيطة ولا يتغير أي رد.',
+  'l7.forms.versions.same': 'هذا الإصدار مطابق للنموذج الحالي.',
+  'l7.forms.versions.changes': 'التغييرات منذ هذا الإصدار',
   'l7.forms.responses.title': 'الردود',
-  'l7.forms.responses.count.one': '{count, plural, zero {لا ردود مكتملة} one {رد مكتمل واحد} two {ردان مكتملان} few {# ردود مكتملة} many {# ردًّا مكتملًا} other {# رد مكتمل}}',
-  'l7.forms.responses.count.other': '{count, plural, zero {لا ردود مكتملة} one {رد مكتمل واحد} two {ردان مكتملان} few {# ردود مكتملة} many {# ردًّا مكتملًا} other {# رد مكتمل}}',
-  'l7.forms.responses.partial': '{count, plural, zero {لا إجابات لسؤال واحد} one {إجابة واحدة لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال} two {إجابتان لسؤال واحد، تُحسبان منفصلتين وتُستبعدان من نسبة الإكمال} few {# إجابات لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال} many {# إجابة لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال} other {# إجابة لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال}}',
+  'l7.forms.responses.count.one':
+    '{count, plural, zero {لا ردود مكتملة} one {رد مكتمل واحد} two {ردان مكتملان} few {# ردود مكتملة} many {# ردًّا مكتملًا} other {# رد مكتمل}}',
+  'l7.forms.responses.count.other':
+    '{count, plural, zero {لا ردود مكتملة} one {رد مكتمل واحد} two {ردان مكتملان} few {# ردود مكتملة} many {# ردًّا مكتملًا} other {# رد مكتمل}}',
+  'l7.forms.responses.partial':
+    '{count, plural, zero {لا إجابات لسؤال واحد} one {إجابة واحدة لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال} two {إجابتان لسؤال واحد، تُحسبان منفصلتين وتُستبعدان من نسبة الإكمال} few {# إجابات لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال} many {# إجابة لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال} other {# إجابة لسؤال واحد، تُحسب منفصلة وتُستبعد من نسبة الإكمال}}',
   'l7.forms.responses.show': 'اعرض',
   'l7.forms.responses.filter.all': 'كل الردود',
   'l7.forms.responses.filter.new': 'جديد',
@@ -180,7 +206,8 @@ export const ar: Record<string, string> = {
   'l7.hooks.secret.title': 'سر التوقيع الخاص بك',
   'l7.hooks.secret.body': 'انسخه الآن. يظهر مرة واحدة ولا يمكن عرضه مجددًا.',
   'l7.hooks.rotate': 'تدوير السر',
-  'l7.hooks.rotating': 'السر القديم يعمل لمدة 24 ساعة',
+  'l7.hooks.rotating':
+    'السر القديم يعمل لمدة {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'l7.hooks.disable': 'إيقاف',
   'l7.hooks.enable': 'تشغيل',
   'l7.hooks.disabled': 'أُوقفت بعد إخفاقات متكررة. شغّلها للاستئناف. لا تُعاد الأحداث الفائتة.',
@@ -206,8 +233,11 @@ export const ar: Record<string, string> = {
   'l7.keys.rotate': 'استبدال المفتاح',
   'l7.keys.revoke.title': 'إلغاء هذا المفتاح؟',
   'l7.keys.revoke.body': 'سيتوقف كل ما يستخدمه عند طلبه التالي.',
+  'l7.keys.rotate.title': 'استبدال هذا المفتاح؟',
+  'l7.keys.rotate.body': 'يتوقف المفتاح الحالي فورًا. حدّث كل ما يستخدمه.',
   'l7.export.page.title': 'التصدير',
-  'l7.export.page.subtitle': 'أخرج قائمة الأعضاء أو سجل التدقيق كملف. لا يعمل شيء هنا بجدول زمني.',
+  'l7.export.page.subtitle':
+    'أخرج قائمة الأعضاء أو سجل التدقيق كملف، أو شغّل تصديرًا كاملًا الآن أو وفق جدول أسبوعي أو شهري.',
   'l7.export.ctx.workspace': 'مساحة العمل',
   'l7.export.ctx.actor': 'التصدير باسم',
   'l7.export.ctx.empty.title': 'لا توجد مساحة عمل بعد',
@@ -286,7 +316,7 @@ export const ar: Record<string, string> = {
   'l7.ov.paused.owner-left': 'موقوفة: غادر مالكها',
   'l7.export.bundle.title': 'تصدير كامل',
   'l7.export.bundle.body':
-    'ملف مضغوط واحد فيه قائمة الأعضاء وسجل التدقيق وبيان المحتوى. الرسوم غير مشمولة. تُحفظ الملفات 7 أيام.',
+    'ملف مضغوط واحد فيه قائمة الأعضاء وسجل التدقيق وبيان المحتوى. الرسوم غير مشمولة. تُحفظ الملفات {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'l7.export.bundle.run': 'شغّل تصديرًا الآن',
   'l7.export.bundle.running': 'جارٍ إعداد التصدير',
   'l7.export.bundle.empty': 'لا توجد تصديرات بعد. شغّل واحدًا أو فعّل جدولًا بالأسفل.',
@@ -313,7 +343,8 @@ export const ar: Record<string, string> = {
   'l7.export.sched.day': 'يوم الشهر (من 1 إلى 28)',
   'l7.export.sched.hour': 'الساعة (من 0 إلى 23)',
   'l7.export.sched.zone': 'المنطقة الزمنية: {zone}. الساعة وقت بدء تقريبي وليست وعدًا.',
-  'l7.export.sched.storage': 'يُحفظ كل تصدير 7 أيام، وتُعرض أحدث 20 نسخة.',
+  'l7.export.sched.storage':
+    'يُحفظ كل تصدير {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}، وتُعرض أحدث {count, plural, zero {صفر نسخ} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخة} other {# نسخة}}.',
   'l7.export.sched.save': 'فعّل الجدول',
   'l7.export.sched.update': 'احفظ الجدول',
   'l7.export.sched.clear': 'إيقاف',
@@ -383,9 +414,9 @@ export const ar: Record<string, string> = {
   'l7.templates.weekly.body':
     'يرسل لك إشعارًا مرة في الأسبوع، في اليوم والساعة اللذين تختارهما، لمراجعة أسبوعك.',
   'l7.templates.weekly.weekday': 'يوم الأسبوع',
-  'l7.templates.weekly.weekday.hint': '0 هو الأحد، و6 هو السبت.',
+  'l7.templates.weekly.weekday.hint': '{first} هو الأحد، و{last} هو السبت.',
   'l7.templates.weekly.hour': 'الساعة',
-  'l7.templates.weekly.hour.hint': 'من 0 إلى 23، بتوقيتك.',
+  'l7.templates.weekly.hour.hint': 'من {min} إلى {max}، بتوقيتك.',
   'l7.templates.weekly.zone': 'المنطقة الزمنية',
   'l7.templates.weekly.zone.hint': 'مثال: Africa/Cairo.',
   'l7.run.backfill': 'تعبئة سابقة',
@@ -594,8 +625,7 @@ export const ar: Record<string, string> = {
   'l7.wmg.create.events': 'الأحداث (مفصولة بفواصل)',
   'l7.wmg.create.submit': 'إنشاء الاشتراك',
   'l7.wmg.create.busy': 'جارٍ الإنشاء…',
-  'l7.wmg.secret.once':
-    'يظهر هذا السر مرة واحدة. انسخه الآن؛ يحتاجه المستقبِل للتحقق من التوقيعات.',
+  'l7.wmg.secret.once': 'يظهر هذا السر مرة واحدة. انسخه الآن؛ يحتاجه المستقبِل للتحقق من التوقيعات.',
   'l7.wmg.health.healthy': 'سليم',
   'l7.wmg.health.failing': 'يتعثّر',
   'l7.wmg.health.dead': 'في قائمة الرسائل الميتة',
@@ -604,7 +634,7 @@ export const ar: Record<string, string> = {
   'l7.wmg.never': 'لم يُسلَّم قط',
   'l7.wmg.rotate': 'تدوير السر',
   'l7.wmg.rotate.confirm':
-    'التدوير الآن؟ يستمر السر الحالي في التحقق لمدة {hours} ساعة لتتمكن من تحديث المستقبِل دون انقطاع.',
+    'التدوير الآن؟ يستمر السر الحالي في التحقق لمدة {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}} لتتمكن من تحديث المستقبِل دون انقطاع.',
   'l7.wmg.rotate.yes': 'نعم، دوّر',
   'l7.wmg.disable': 'تعطيل',
   'l7.wmg.disable.warn':
@@ -623,7 +653,7 @@ export const ar: Record<string, string> = {
   'l7.wmg.delivery.replay': 'إعادة الإرسال',
   'l7.wmg.delivery.replayed': 'أُدرج في الطابور من جديد كـ',
   'l7.wmg.delivery.trimmed':
-    'حُذف نص الحمولة المخزّن بعد {days} أيام؛ تُحفظ البيانات الوصفية فقط، لذا لا يمكن إعادة الإرسال.',
+    'حُذف نص الحمولة المخزّن بعد {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}؛ تُحفظ البيانات الوصفية فقط، لذا لا يمكن إعادة الإرسال.',
   'l7.wmg.delivery.test': 'اختباري',
   'l7.wmg.error': 'حدث خطأ ما. حاول مجددًا.',
   'l7.forms.publish.action': 'نشر النموذج',
@@ -682,9 +712,11 @@ export const ar: Record<string, string> = {
   'l7.admin.common.workspace': 'مساحة العمل',
   'l7.admin.common.loading': 'جارٍ التحميل...',
   'l7.admin.common.error': 'لم يتم التحميل. جرّب مرة أخرى.',
+  'l7.admin.common.retry': 'أعد المحاولة',
   'l7.admin.common.cancel': 'إلغاء',
   'l7.admin.common.actingAs': 'تعمل باسم {name}',
   'l7.admin.common.noSeat': 'حسابك ليس له مقعد في مساحة العمل هذه، لذلك لا يمكن تغيير أي شيء هنا.',
+  'l7.admin.common.membersRefused': 'دورك لا يسمح بقراءة قائمة أعضاء مساحة العمل هذه.',
   'l7.admin.common.noWorkspace.title': 'لا توجد مساحة عمل بعد',
   'l7.admin.common.noWorkspace.body': 'أنشئ مساحة عمل أولًا، ثم يظهر أعضاؤها وحدودها هنا.',
   'l7.admin.members.title': 'الأعضاء',
@@ -716,7 +748,7 @@ export const ar: Record<string, string> = {
   'l7.admin.members.remove.confirm': 'إزالة العضو',
   'l7.admin.members.remove.saved': 'تمت إزالة {name}.',
   'l7.admin.members.remove.restore':
-    'لا يمكن التراجع هنا. يمكن للدعم استعادة العضو المُزال خلال {days} يومًا.',
+    'لا يمكن التراجع هنا. يمكن للدعم استعادة العضو المُزال خلال {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   // The Arabic for the three nav entries is unsigned: written here so the screen is not English
   // in an Arabic shell, and to be read and corrected by the owner before it is relied on.
   'shell.nav.workspace-members': 'الأعضاء',
@@ -786,7 +818,8 @@ export const ar: Record<string, string> = {
   'l7.admin.plan.over.none': 'لا شيء يتجاوز حده الآن.',
   'l7.admin.plan.over.used': 'يستخدم {used} من {limit}',
   'l7.admin.plan.over.waysOut': 'الحلول المتاحة: {ways}',
-  'l7.admin.plan.over.clearWindow': 'يظهر الإصلاح خلال {seconds} ثانية.',
+  'l7.admin.plan.over.clearWindow':
+    'يظهر الإصلاح خلال {seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.',
   'l7.admin.plan.limits.title': 'جدول الحدود',
   'l7.admin.plan.limits.key': 'الحد',
   'l7.admin.plan.limits.unit': 'الوحدة',
@@ -823,7 +856,8 @@ export const ar: Record<string, string> = {
     'حذف مساحة العمل خطوتان مع مهلة {days} يومًا: تصبح للقراءة فقط الآن، ولا تُحذف إلا بعد تأكيد جديد في نهاية المهلة.',
   'l7.admin.danger.delete.typed': 'اكتب اسم مساحة العمل',
   'l7.admin.danger.delete.typedHint': 'اكتب {name} بالضبط.',
-  'l7.admin.danger.delete.schedule': 'جدولة الحذف بعد {days} يومًا',
+  'l7.admin.danger.delete.schedule':
+    'جدولة الحذف بعد {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'l7.admin.danger.delete.scheduled':
     'تمت جدولة الحذف. مساحة العمل للقراءة فقط حتى ذلك الحين، ويمكنك الإلغاء.',
   'l7.admin.danger.delete.pending': 'الحذف مجدول في {date}، بعد {days} يومًا من الآن.',
@@ -900,4 +934,76 @@ export const ar: Record<string, string> = {
   'l7.upload.plan.unavailable': 'لا يستقبل هذا النموذج ملفات في الوقت الحالي.',
   'l7.forms.list.state.hint':
     'يظهر وضع كل نموذج بجانبه، فلا يبدو النموذج المغلق أو المؤرشف مفتوحًا.',
+  'l7.admin.danger.reason.owner': 'المالك وحده يستطيع حذف مساحة العمل.',
+  'l7.admin.danger.reason.scheduled': 'يوجد حذف مجدول بالفعل. ألغه أولًا أو انتظر وقت التأكيد.',
+  'l7.admin.danger.reason.typeName': 'اكتب اسم مساحة العمل كما هو تمامًا للمتابعة.',
+  'l7.admin.danger.reason.hasContent':
+    'لمساحة العمل هذه محتوى أو سجل. استخدم الحذف المجدول بمهلته بدلًا من ذلك.',
+  'l7.admin.danger.reason.generic': 'هذا الحذف غير متاح الآن.',
+  'l7.forms.embed.title': 'ضمّن هذا النموذج',
+  'l7.forms.embed.fileUpload':
+    'هذا النموذج يجمع ملفات، لذا الضم مغلق: طلب إذن الرفع غير موثوق داخل إطار على موقع آخر.',
+  'l7.forms.embed.who.title': 'من يجوز له الضم',
+  'l7.forms.embed.mode.label': 'الضم',
+  'l7.forms.embed.mode.hint':
+    'التطبيق نفسه لا يسمح بالتأطير أبدًا؛ صفحة الضم للنموذج المنشور وحدها تسمح، وللأصول التي تسميها فقط.',
+  'l7.forms.embed.mode.restricted': 'الأصول التي أذكرها فقط',
+  'l7.forms.embed.mode.anyone': 'أي أحد عبر HTTPS',
+  'l7.forms.embed.origins.label': 'الأصول المسموحة، واحد في كل سطر',
+  'l7.forms.embed.origins.hint':
+    'الأصل هو المخطط والمضيف فقط: بلا مسار وبلا بدل عام. القائمة الفارغة تعني ألا يضم أحد، ولا يُعرض مقتطف.',
+  'l7.forms.embed.save': 'احفظ إعدادات الضم',
+  'l7.forms.embed.saving': 'جارٍ الحفظ…',
+  'l7.forms.embed.saved': 'حُفظ. يسري التغيير عند التحميل التالي للصفحة المضمنة.',
+  'l7.forms.embed.snippet.title': 'المقتطف',
+  'l7.forms.embed.snippet.body':
+    'الصق هذا في صفحة على أصل مسموح. على أي موقع آخر يرفض الإطار التحميل. لا يحمل المقتطف مفتاحًا ولا رمزًا؛ النموذج عام أو غير قابل للضم.',
+  'l7.forms.embed.snippet.emptyList': 'اذكر أصلًا واحدًا على الأقل للحصول على مقتطف الضم.',
+  'l7.forms.embed.copy': 'انسخ المقتطف',
+  'l7.forms.embed.copyQuestion': 'انسخ هذا السؤال',
+  'l7.forms.embed.copied': 'نُسخ',
+  'l7.forms.embed.single.title': 'سؤال واحد بمفرده',
+  'l7.forms.embed.single.body':
+    'يمكن ضم كل سؤال أدناه بمفرده. تصل إجابته إلى هذا النموذج نفسه وتُعلَّم كإجابة سؤال واحد، فتُحسب منفصلة عن الردود الكاملة.',
+  'l7.forms.embed.single.fullLink': 'اعرض النموذج الكامل بعد الإجابة',
+  'l7.forms.embed.single.fullLink.hint': 'من أجاب على سؤال واحد يحصل على رابط لبقية النموذج.',
+  'l7.forms.embed.refusal.conditional':
+    'يظهر هذا السؤال فقط حين تستدعيه إجابة سابقة، فقد لا يجد الضم ما يسأله أحيانًا. اضمم النموذج الكامل بدلًا من ذلك.',
+  'l7.forms.embed.refusal.file':
+    'هذا السؤال يطلب ملفًا، والرفع لا يعمل بموثوقية داخل إطار على موقع آخر.',
+  'l7.forms.embed.refusal.other': 'لا يمكن ضم هذا السؤال بمفرده.',
+  'l7.forms.abuse.title': 'الإساءة والتخزين',
+  'l7.forms.abuse.refused.title': 'الإرسالات المرفوضة',
+  'l7.forms.abuse.refused.none': 'لم يُرفض شيء حتى الآن.',
+  'l7.forms.abuse.storage.title': 'تخزين الملفات اليوم',
+  'l7.forms.abuse.storage.aria': 'تخزين الملفات المستخدم اليوم',
+  'l7.forms.abuse.storage.cap':
+    'بلغت الحد. تُرفض الملفات الجديدة حتى الغد (UTC). لا يُقال للمرسلين إلا أن الملفات غير متاحة.',
+  'l7.forms.abuse.storage.off': 'هذا النموذج لا يقبل ملفات.',
+  'l7.forms.abuse.storage.line': '{used} من {cap} مستخدمة اليوم ({pct}%)',
+  'l7.forms.abuse.kind.honeypot': 'ملء حقل مخفي',
+  'l7.forms.abuse.kind.rate': 'طلبات كثيرة جدًا',
+  'l7.forms.abuse.kind.rate_limited': 'طلبات كثيرة جدًا',
+  'l7.forms.abuse.kind.duplicate': 'تكرار مطابق',
+  'l7.forms.abuse.kind.validation': 'فشل التحقق',
+  'l7.forms.abuse.kind.storage_cap': 'بلغ حد رفع الملفات اليومي',
+  'l7.forms.abuse.kind.plan_limit': 'بلغ حد التخزين في الخطة',
+  'l7.forms.abuse.kind.other': 'رفض آخر',
+  'l7.forms.abuse.action.embed.settings.changed': 'تغيّرت إعدادات التضمين',
+  'l7.forms.abuse.action.form.burst.purged': 'أُرشفت دفعة متطابقة',
+  'l7.forms.abuse.action.form.deletion.resolved': 'تمت معالجة طلب الحذف',
+  'l7.forms.abuse.action.other': 'إجراء المالك',
+  'l7.forms.abuse.bursts.title': 'دفعات متطابقة',
+  'l7.forms.abuse.bursts.none': 'لا دفعات من الردود المتطابقة.',
+  'l7.forms.abuse.bursts.count':
+    '{count, plural, zero {لا ردود متطابقة} one {رد واحد متطابق} two {ردان متطابقان} few {# ردود متطابقة} many {# ردًّا متطابقًا} other {# رد متطابق}}',
+  'l7.forms.abuse.bursts.preview': 'عاين آخر 24 ساعة',
+  'l7.forms.abuse.bursts.would':
+    '{count, plural, zero {لا ردود ستُؤرشف} one {سيُؤرشف رد واحد} two {سيُؤرشف ردان} few {ستُؤرشف # ردود} many {ستُؤرشف # ردًّا} other {سيُؤرشف # رد}}. تبقى في الأرشيف ويمكن استعادتها.',
+  'l7.forms.abuse.bursts.archive': 'أرشف {count}',
+  'l7.forms.abuse.archived':
+    'أُرشف {count, plural, zero {لا ردود} one {رد واحد} two {ردان} few {# ردود} many {# ردًّا} other {# رد}}. لم يُحذف شيء.',
+  'l7.forms.abuse.cancel': 'إلغاء',
+  'l7.forms.abuse.log.title': 'أحدث إجراءات المالك',
+  'l7.forms.abuse.log.none': 'لا إجراءات بعد.',
 }

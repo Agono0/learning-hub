@@ -11,23 +11,30 @@
  * capture never blocks on setup. Parsed fields render as preview chips +
  * warnings — the user always sees what the input meant before it lands.
  */
+import './tasks-lane-catalogs'
 import React, { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, Plus } from 'lucide-react'
 import {
   describePasteResult,
+  isMarkdownPaste,
+  parseMarkdownPaste,
+} from '@learning-hub/core/tasks/markdown'
+import {
   findNaturalPhrases,
   stripPhrase,
   type NaturalMatch,
-  isMarkdownPaste,
-  parseMarkdownPaste,
+} from '@learning-hub/core/tasks/natural-dates'
+import {
   parseShortSyntax,
   suggestAt,
   type ShortSyntaxSuggestion,
   type ShortSyntaxTokenKind,
-} from '@learning-hub/core'
+} from '@learning-hub/core/tasks/short-syntax'
+import { formatTrackedDuration } from '@learning-hub/core'
 import { apiSend } from '@/lib/transport'
 import { Badge, Button, TextField } from '@/ui'
-
+import { TaskTemplatePicker } from './TaskTemplatePicker'
+import { useTasksText } from './use-tasks-text'
 export interface TagRow {
   id: number
   name: string
@@ -100,6 +107,7 @@ function optionsFor(
 }
 
 export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarProps) {
+  const { t, locale, numerals } = useTasksText()
   const [input, setInput] = useState('')
   const [caret, setCaret] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -161,7 +169,7 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
   }
 
   async function ensureTag(name: string): Promise<number> {
-    const existing = tags.find((t) => t.name === name)
+    const existing = tags.find((tg) => tg.name === name)
     if (existing) return existing.id
     const { tag } = await apiSend<{ tag: TagRow }>('/api/tasks-tags', 'POST', { name })
     return tag.id
@@ -223,7 +231,7 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
       setAccepted(null)
       onCreated()
     } catch (e) {
-      setError('Could not add the task — try again.')
+      setError(t('taskspanels.addbar-error'))
     } finally {
       setBusy(false)
     }
@@ -266,28 +274,29 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
       onCreated()
     } catch (e) {
       // The whole paste rolled back, so nothing was made and the text is still in the box.
-      setError(
-        e instanceof Error
-          ? `Paste failed and nothing was created: ${e.message}`
-          : 'Paste failed and nothing was created, try again.',
-      )
+      setError(t('taskspanels.addbar-paste-failed'))
     } finally {
       setBusy(false)
     }
   }
 
   const kindLabel: Record<ShortSyntaxTokenKind, string> = {
-    text: 'Text',
-    due: 'Due',
-    tag: 'Tag',
-    project: 'Project',
-    estimate: 'Estimate',
-    priority: 'Priority',
-    deadline: 'Deadline',
-    repeat: 'Repeat',
-    quoted: 'Text',
-    unknown: 'Token',
+    text: t('taskspanels.kind-text'),
+    due: t('taskspanels.kind-due'),
+    tag: t('taskspanels.kind-tag'),
+    project: t('taskspanels.kind-project'),
+    estimate: t('taskspanels.kind-estimate'),
+    priority: t('taskspanels.kind-priority'),
+    deadline: t('taskspanels.kind-deadline'),
+    repeat: t('taskspanels.kind-repeat'),
+    quoted: t('taskspanels.kind-text'),
+    unknown: t('taskspanels.kind-token'),
   }
+  const priorityLabel = {
+    low: t('taskspanels.priority-low'),
+    medium: t('taskspanels.priority-medium'),
+    high: t('taskspanels.priority-high'),
+  } as const
 
   return (
     <div className="flex flex-col gap-2">
@@ -299,7 +308,7 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
         }}
       >
         <TextField
-          label="Add a task"
+          label={t('taskspanels.addbar-label')}
           className="flex-1"
           value={input}
           onChange={(e) => {
@@ -313,8 +322,8 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
             void pasteTasks(text)
           }}
           onKeyUp={(e) => setCaret(e.currentTarget.selectionStart ?? input.length)}
-          placeholder="Draft spec #work 1h @tom p1"
-          hint="Short syntax: #tag +project 10m @today @every 3d p1 !2026-12-01 — pasting a markdown list creates one task per line"
+          placeholder={t('taskspanels.addbar-placeholder')}
+          hint={t('taskspanels.addbar-hint')}
           disabled={busy}
         />
         <Button
@@ -323,15 +332,19 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
           disabled={busy || !parsed || parsed.title.trim().length === 0}
         >
           <Plus className="size-4" aria-hidden />
-          Add
+          {t('taskspanels.addbar-add')}
         </Button>
       </form>
+
+      <div className="flex flex-wrap gap-2">
+        <TaskTemplatePicker onCreated={onCreated} />
+      </div>
 
       {suggestion && suggestionOptions.length > 0 && (
         <div
           className="scroll-x -mx-1 flex gap-1.5 px-1"
           role="listbox"
-          aria-label={`${kindLabel[suggestion.kind]} suggestions`}
+          aria-label={t('taskspanels.addbar-suggestions', { kind: kindLabel[suggestion.kind] })}
         >
           {suggestionOptions.map((option) => (
             <Button
@@ -353,18 +366,20 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge tone="neutral">{parsed.title.trim() || '…'}</Badge>
             {parsed.project && <Badge tone="neutral">+{parsed.project}</Badge>}
-            {parsed.tags.map((t) => (
-              <Badge key={t} tone="neutral">
-                <bdi dir="auto">#{t}</bdi>
+            {parsed.tags.map((tg) => (
+              <Badge key={tg} tone="neutral">
+                <bdi dir="auto">#{tg}</bdi>
               </Badge>
             ))}
             {parsed.due && <Badge tone="neutral">@{parsed.due.day}</Badge>}
             {parsed.deadline && <Badge tone="neutral">!{parsed.deadline.day}</Badge>}
             {parsed.estimateMs !== null && (
-              <Badge tone="neutral">{Math.round(parsed.estimateMs / 60_000)}m</Badge>
+              <Badge tone="neutral">
+                {formatTrackedDuration(parsed.estimateMs, locale, numerals, 'narrow')}
+              </Badge>
             )}
             {parsed.priority && parsed.priority !== 'none' && (
-              <Badge tone="neutral">{parsed.priority}</Badge>
+              <Badge tone="neutral">{priorityLabel[parsed.priority]}</Badge>
             )}
             {parsed.repeat && (
               <Badge tone="neutral">
@@ -384,15 +399,21 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
 
       {accepted && (
         <p className="flex items-center gap-2 text-sm">
-          <Badge tone="neutral">{accepted.kind === 'repeat' ? 'Repeat' : 'Due'}</Badge>
+          <Badge tone="neutral">
+            {accepted.kind === 'repeat' ? t('taskspanels.kind-repeat') : t('taskspanels.kind-due')}
+          </Badge>
           <bdi>{accepted.raw}</bdi> ({accepted.day})
           <button type="button" className="min-h-11 underline" onClick={() => setAccepted(null)}>
-            Remove
+            {t('taskspanels.addbar-remove')}
           </button>
         </p>
       )}
       {phrases.length > 0 && (
-        <div role="group" aria-label="Date suggestions" className="flex flex-wrap gap-2 text-sm">
+        <div
+          role="group"
+          aria-label={t('taskspanels.addbar-dates-group')}
+          className="flex flex-wrap gap-2 text-sm"
+        >
           {phrases.map((m) => (
             <button
               key={`${m.start}-${m.end}`}
@@ -400,7 +421,15 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
               className="min-h-11 rounded border px-2"
               onClick={() => acceptPhrase(m)}
             >
-              Use <bdi>{m.raw}</bdi> as {m.kind === 'repeat' ? 'repeat' : 'due'} ({m.day})
+              {t(
+                m.kind === 'repeat'
+                  ? 'taskspanels.addbar-use-repeat'
+                  : 'taskspanels.addbar-use-due',
+                {
+                  raw: m.raw,
+                  day: m.day,
+                },
+              )}
             </button>
           ))}
         </div>
@@ -408,7 +437,7 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
 
       <label className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300">
         <input type="checkbox" checked={keepDone} onChange={(e) => setKeepDone(e.target.checked)} />
-        Keep checked items as done when pasting a list
+        {t('taskspanels.addbar-keep-done')}
       </label>
 
       {notice && (

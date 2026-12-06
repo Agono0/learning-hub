@@ -48,7 +48,8 @@ import { ConnectionChip } from '@/components/online/ConnectionChip'
 import { createOpenJoiner } from '@/lib/room-join'
 import { roomErrorKey } from '@/lib/room-error'
 import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
-import { RoomHostPanel, type RoomHostAction } from '@/components/rooms/RoomHostPanel'
+import type { HostAction, HostActionFrame } from '@learning-hub/core/groups/room-host'
+import { RoomHostPanel } from '@/components/rooms/RoomHostPanel'
 import { hostRefusalKey, mayUseHostTools } from '@/lib/rooms-host-view'
 import {
   BundleImportPanel,
@@ -362,9 +363,10 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
   }
 
   /** Host tools ask the room object, which applies the rule and broadcasts: nothing is local. */
-  const sendHostAction = (action: RoomHostAction) => {
+  const sendHostAction = (action: HostAction) => {
     setHostNotice(null)
-    socketRef.current?.send({ type: 'host_action', ...action })
+    const frame: HostActionFrame = { type: 'host_action', ...action }
+    socketRef.current?.send(frame)
   }
 
   const roomTimer = activeRoom ? timerFromRoom(activeRoom) : null
@@ -1049,12 +1051,14 @@ function CommunityLibrarySection() {
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
                     <Badge tone={item.type === 'deck' ? 'accent' : 'success'}>
-                      {item.type === 'deck' ? 'Deck' : 'Course'}
+                      {item.type === 'deck'
+                        ? t('online.hub.library.panel.type.deck')
+                        : t('online.hub.library.panel.type.course')}
                     </Badge>
-                    <Badge tone="neutral">{licenceLabel(item.license)}</Badge>
+                    <Badge tone="neutral">{licenceLabel(item.license, t)}</Badge>
                   </span>
                   <span className="flex items-center gap-1 text-xs text-tertiary">
-                    By{' '}
+                    {t('online.hub.library.panel.by')}{' '}
                     <OnlineIdentityLabel
                       alias={item.author}
                       verified={item.authorVerified}
@@ -1321,7 +1325,6 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       apiSend('/api/social/guilds', 'POST', {
         action: 'join',
         guildId,
-        alias: identity?.alias || 'Learner',
       }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['guilds-list'] })
@@ -1335,7 +1338,6 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       apiSend('/api/social/guilds', 'POST', {
         action: 'contribute',
         guildId,
-        alias: identity?.alias || 'Learner',
         xp: 100,
       }),
     onSuccess: () => {
@@ -1420,6 +1422,14 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
           <div className="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-3">
             {guilds.map((g) => (
               <div
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    e.currentTarget.click()
+                  }
+                }}
                 key={g.id}
                 onClick={() => setSelectedGuildId(g.id)}
                 className={`cursor-pointer rounded-xl border p-4 transition-colors ${
@@ -1471,7 +1481,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
         )}
       />
 
-      <StudyBuddiesPanel alias={identity?.alias || 'Learner'} locale={locale} />
+      <StudyBuddiesPanel locale={locale} />
 
       <GuildRolesPanel guildId={selectedGuildId} alias={identity?.alias || 'Learner'} />
 
@@ -1508,17 +1518,17 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       <TutorStatementsNote />
       <TutorLifecyclePanel alias={identity?.alias || 'Learner'} />
 
-      <TutorsPanel alias={identity?.alias || 'Learner'} />
+      <TutorsPanel locale={locale} />
 
-      <TutorSessionsPanel alias={identity?.alias || 'Learner'} />
+      <TutorSessionsPanel locale={locale} />
 
       <TutorAttendancePanel alias={identity?.alias || 'Learner'} />
 
       <TutorCounterPanel alias={identity?.alias || 'Learner'} />
 
-      <SafeguardingPanel alias={identity?.alias || 'Learner'} />
+      <SafeguardingPanel />
 
-      <TutorRequestsPanel alias={identity?.alias || 'Learner'} />
+      <TutorRequestsPanel alias={identity?.alias || 'Learner'} locale={locale} />
 
       <ModerationLogPanel guildId={selectedGuildId} alias={identity?.alias || 'Learner'} />
 
@@ -1542,7 +1552,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
         )}
       />
 
-      <CourseEnrolmentPanel courseId={null} />
+      <CourseEnrolmentPanel courseId={null} locale={locale} />
       <CourseAssignmentPanel courseId={null} />
       <CourseSubmissionPanel assignmentId={null} />
       <CourseTeacherSubmissionsPanel assignmentId={null} courseId={null} />
@@ -1551,7 +1561,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       <CourseModerationPanel submissionId={null} assignmentId={null} />
       <CourseResultPanel submissionId={null} />
       <CourseGradebookPanel courseId={null} />
-      <CourseAccommodationsPanel courseId={null} />
+      <CourseAccommodationsPanel courseId={null} locale={locale} />
       <CourseLifecyclePanel courseId={null} />
       <GuildLeavePanel
         guildId={selectedGuildId}
@@ -1643,7 +1653,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                 disabled={contributeMutation.isPending}
               >
                 <Zap className="h-3.5 w-3.5 text-status-warning-text" />{' '}
-                {t('online.hub.clans.contribute')}
+                {t('online.hub.clans.contribute', { n: 100 })}
               </Button>
               <Button
                 onClick={() => joinMutation.mutate(selectedGuildId)}

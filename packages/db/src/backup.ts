@@ -169,6 +169,58 @@ export const KNOWN_TABLES: ReadonlySet<string> = new Set(
     .map((value) => getTableName(value as Table)),
 )
 
+/**
+ * Tables the database creates at runtime, outside the drizzle schema, that are deliberately
+ * outside every backup.
+ *
+ * `client.ts` recreates `schema_ensure_stamp` on demand (SCHEMA_STAMP_TABLE), so backing it up
+ * gains nothing, and restoring a stamp from an old file could assert a schema version the
+ * database has moved past.
+ *
+ * This list is a classification, not a note about what happens to be missing. Any table that
+ * is present in the database and absent from a backup has to be named here, or `backupAll`
+ * refuses to run: a runtime table that nobody classified could be user data, and it would
+ * otherwise sit silently outside every backup. Naming a table the drizzle schema defines is
+ * rejected for the opposite reason.
+ */
+export const BACKUP_EXCLUDED_TABLES: readonly string[] = [
+  'schema_ensure_stamp',
+  // The migration runner's own record: one row per migration that ran a bounded backfill check,
+  // with the compared and mismatched counts, the verdict and the instant. It is bookkeeping about
+  // this install's migrations, not user data, and it is created by raw SQL in
+  // `packages/core/src/integrity/backfill-run.ts` rather than by the drizzle schema.
+  'migration_verifications',
+]
+
+const BACKUP_EXCLUDED: ReadonlySet<string> = new Set(BACKUP_EXCLUDED_TABLES)
+
+/** Every physical table in the database (excludes SQLite internals, FTS shadows and views). */
+function physicalTables(database: RawSqliteHandle): string[] {
+  return (
+    database
+      .prepare(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'fts_%'",
+      )
+      .all() as { name: string }[]
+  ).map((r) => r.name)
+}
+
+/**
+ * Refuse a backup that would silently leave a table out. The only tables allowed to be absent
+ * from the envelope are the ones BACKUP_EXCLUDED_TABLES names.
+ */
+function assertNothingUnclassified(database: RawSqliteHandle): void {
+  const backedUp = new Set(presentTables(database))
+  const unclassified = physicalTables(database).filter(
+    (name) => !backedUp.has(name) && !BACKUP_EXCLUDED.has(name),
+  )
+  if (unclassified.length > 0) {
+    throw new ValidationError(
+      `backup refused: table(s) in the database that no backup covers and nothing classifies: ${unclassified.join(', ')}. Add each to BACKUP_EXCLUDED_TABLES if it is bookkeeping, or to the drizzle schema if it holds user data`,
+    )
+  }
+}
+
 /** All schema tables physically present in the database (excludes sqlite_% and views). */
 export function presentTables(database: RawSqliteHandle): string[] {
   return (
@@ -233,6 +285,7 @@ export function backupAll(
     exportedAt: new Date().toISOString(),
     tables: {},
   }
+  assertNothingUnclassified(database)
   for (const name of topologicalOrder(database, presentTables(database))) {
     if (DEVICE_LOCAL_TABLES.has(name)) {
       // Device-local credentials and keys NEVER leave the device in backups or cloud sync

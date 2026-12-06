@@ -1,0 +1,58 @@
+name: Commit identity
+
+# The identity on every commit that reaches main, checked where it can be checked at all.
+#
+# `scripts/check-commit-identity.mjs` runs in two hooks, and neither is coverage: `.husky/pre-commit`
+# is bypassed by `--no-verify`, by a tool that commits without hooks, and by a clone where husky was
+# never installed; `.husky/pre-push` does not fire when the push comes from the GitHub web UI, from a
+# merge queue, or from a token pushing over HTTPS with hooks disabled. The rule the owner set on
+# 2026-12-01 - that a placeholder identity never appears on his commits again - therefore had nothing
+# running it on the only branch that matters.
+#
+# This workflow is that runner. On every push to main it audits the history up to the watermark in
+# `scripts/commit-identity.audit-watermark.txt` (reported as debt, excused) and fails on anything
+# after it: a wrong author, a wrong committer, a placeholder address, a co-author who is neither the
+# owner nor listed in `scripts/commit-identity.allowed-co-authors.txt`, or a merge commit.
+#
+# It cannot rewrite anything, and does not try: correcting a commit already on main means rewriting
+# pushed history, which is the owner's decision and has never been given. It reports and fails.
+#
+# The first real run of this file is the first push to main after CI is re-enabled. Every workflow in
+# this repo is `disabled_manually` by the owner's instruction of 2026-12-06 04:16 EET, so today the
+# check runs by hand (`node scripts/check-commit-identity.mjs --audit`) and in its own tests.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A push to main is a record of a commit, and one main run must not cancel another: the same rule
+# ci.yml carries, for the same reason (a group holds one running and one waiting run, so a busy
+# night discards merges that were never tested). The audit is a few seconds of `git log`, so queuing
+# costs almost nothing, and a run that overwrites itself is not a record.
+concurrency:
+  group: commit-identity-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Audit main's commit identities
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The audit reads history, so it needs the whole of it: a shallow clone would make the
+      # watermark unreachable and every count a count of the last few commits.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      # The script is plain Node with no dependencies, so there is nothing to install first.
+      - name: Audit the commit identities on main
+        run: node scripts/check-commit-identity.mjs --audit --rev HEAD

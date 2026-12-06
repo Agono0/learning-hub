@@ -8,7 +8,7 @@
  *        inter-keystroke jitter, not a placeholder.
  */
 import { z } from 'zod'
-import { computeKeystrokeJitter, evaluateCognitiveLoad } from '@learning-hub/core'
+import { computeKeystrokeJitter, evaluateCognitiveLoad } from '@learning-hub/core/cognitive-load'
 import {
   cardExists,
   getRecentCognitiveTelemetry,

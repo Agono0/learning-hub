@@ -9,6 +9,7 @@
 import { and, eq, gte, isNull, lte, sql } from 'drizzle-orm'
 import { publishTokenHash, type PublishedPageRecord } from '@learning-hub/core/pages/publish'
 import { getDb, type LearningHubDB } from '../client'
+import { assertScopeHeld } from './scope-guard'
 import { installSecrets, pageReports, publishedPages, publishedPageTokens } from '../schema'
 
 type Row = typeof publishedPages.$inferSelect
@@ -147,6 +148,13 @@ export function savePublishedPage(
       .run()
     return record
   }
+  assertScopeHeld(db, {
+    table: publishedPages,
+    tableName: 'published_pages',
+    key: eq(publishedPages.pageId, record.pageId),
+    column: publishedPages.workspaceId,
+    expected: record.workspaceId,
+  })
   db.insert(publishedPages)
     .values({
       pageId: record.pageId,

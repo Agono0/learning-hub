@@ -13,7 +13,7 @@
  * so it declares a caller even though the older routes around it declare none. The capability
  * argument is a later job; the identity check is not.
  */
-import { trashEntrySchema } from '@learning-hub/core'
+import { trashEntrySchema } from '@learning-hub/core/tasks/trash'
 import { restoreTrashedTask } from '@learning-hub/db'
 import { z } from 'zod'
 import { ApiError, readJson, withRoute } from '@/lib/api'

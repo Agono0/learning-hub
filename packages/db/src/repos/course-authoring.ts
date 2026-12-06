@@ -32,6 +32,7 @@ import {
   type ReportState,
 } from '@learning-hub/core/courses/item-report'
 import { getDb, type LearningHubDB } from '../client'
+import { assertScopeHeld, scopeHeld } from './scope-guard'
 import {
   courseChangelogEntries,
   courseFeedbackIssues,
@@ -150,8 +151,9 @@ export function getCourseReleaseNote(
 }
 
 function writeReleaseNote(workspaceId: string, id: string, note: ReleaseNote, db: LearningHubDB) {
-  const values = {
-    id,
+  // `id` is the note's public handle. It is set on the first write and left out of the conflict
+  // update, so an edit keeps the id a client already holds.
+  const edit = {
     workspaceId,
     courseId: note.courseId,
     edition: note.edition,
@@ -162,14 +164,16 @@ function writeReleaseNote(workspaceId: string, id: string, note: ReleaseNote, db
     updatedAt: new Date().toISOString(),
   }
   db.insert(courseReleaseNotes)
-    .values(values)
+    .values({ id, ...edit })
     .onConflictDoUpdate({
       target: [
         courseReleaseNotes.workspaceId,
         courseReleaseNotes.courseId,
         courseReleaseNotes.edition,
       ],
-      set: values,
+      // The id is left out of the update: it is the note's public id and stays what the first write
+      // gave it (#3839). An edit used to overwrite it with a recomputed one.
+      set: { ...edit, id: undefined },
     })
     .run()
 }
@@ -248,6 +252,25 @@ export function getCourseFeedbackNote(
   return row ? toNote(row) : null
 }
 
+/**
+ * The course a stored note belongs to. A withdraw or a read names a course in its request, but the
+ * note already has one: writing the request's value back would move a note to another course's
+ * inbox on one wrong id, so the stored course wins.
+ */
+function storedCourseId(
+  workspaceId: string,
+  id: string,
+  fallback: string,
+  db: LearningHubDB,
+): string {
+  const [row] = db
+    .select({ courseId: courseFeedbackNotes.courseId })
+    .from(courseFeedbackNotes)
+    .where(and(eq(courseFeedbackNotes.workspaceId, workspaceId), eq(courseFeedbackNotes.id, id)))
+    .all()
+  return row?.courseId ?? fallback
+}
+
 function writeNote(workspaceId: string, courseId: string, note: Note, db: LearningHubDB): void {
   const values = {
     id: note.id,
@@ -263,11 +286,24 @@ function writeNote(workspaceId: string, courseId: string, note: Note, db: Learni
     shareName: note.shareName ?? false,
     readAt: note.readAt ?? null,
   }
+  // The key pins the workspace, but the set still carries the course: a note id from another
+  // course would be re-pointed at this one.
+  assertScopeHeld(db, {
+    table: courseFeedbackNotes,
+    tableName: 'course_feedback_notes',
+    key: and(
+      eq(courseFeedbackNotes.workspaceId, values.workspaceId),
+      eq(courseFeedbackNotes.id, values.id),
+    ),
+    column: courseFeedbackNotes.courseId,
+    expected: values.courseId,
+  })
   db.insert(courseFeedbackNotes)
     .values(values)
     .onConflictDoUpdate({
       target: [courseFeedbackNotes.workspaceId, courseFeedbackNotes.id],
       set: values,
+      setWhere: scopeHeld(courseFeedbackNotes.courseId, values.courseId),
     })
     .run()
 }
@@ -311,7 +347,12 @@ export function withdrawCourseFeedbackNote(
   if (!note) return { ok: false, refused: 'missing' }
   const result = coreWithdrawNote(note)
   if (!result.ok) return result
-  writeNote(input.workspaceId, input.courseId, result.note, db)
+  writeNote(
+    input.workspaceId,
+    storedCourseId(input.workspaceId, input.id, input.courseId, db),
+    result.note,
+    db,
+  )
   return result
 }
 
@@ -323,7 +364,12 @@ export function markCourseFeedbackRead(
   const note = getCourseFeedbackNote(input.workspaceId, input.id, db)
   if (!note) return null
   const next = coreMarkRead(note, input.at)
-  writeNote(input.workspaceId, input.courseId, next, db)
+  writeNote(
+    input.workspaceId,
+    storedCourseId(input.workspaceId, input.id, input.courseId, db),
+    next,
+    db,
+  )
   return next
 }
 
@@ -436,11 +482,22 @@ function writeIssue(
     reason: issue.reason ?? null,
     at,
   }
+  assertScopeHeld(db, {
+    table: courseFeedbackIssues,
+    tableName: 'course_feedback_issues',
+    key: and(
+      eq(courseFeedbackIssues.workspaceId, values.workspaceId),
+      eq(courseFeedbackIssues.id, values.id),
+    ),
+    column: courseFeedbackIssues.courseId,
+    expected: values.courseId,
+  })
   db.insert(courseFeedbackIssues)
     .values(values)
     .onConflictDoUpdate({
       target: [courseFeedbackIssues.workspaceId, courseFeedbackIssues.id],
       set: values,
+      setWhere: scopeHeld(courseFeedbackIssues.courseId, values.courseId),
     })
     .run()
   return issue

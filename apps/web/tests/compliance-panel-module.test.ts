@@ -15,7 +15,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import {
   CHECKLIST_ITEMS,
   CHECKLIST_NO_SCORE_NOTE,
@@ -182,8 +182,15 @@ describe('a stored policy is not an enforced one', () => {
               .split(/\s+as\s+/)[0]
               .trim(),
           )
+          const rel = relative(root, full)
+          // A component paints a policy; it does not guard a request, so only a request-path file
+          // counts as enforcement (the same rule `scripts/enforcement-wiring.mjs` applies).
+          const ui = /^apps\/web\/src\/(components|ui|hooks)\//.test(rel)
+          const appOnly =
+            rel.startsWith('apps/web/src/app/') && !rel.startsWith('apps/web/src/app/api/')
+          if (ui || appOnly) continue
           for (const name of imported) {
-            if (found[name]) found[name].push(relative(root, full))
+            if (found[name]) found[name].push(rel)
           }
         }
       }

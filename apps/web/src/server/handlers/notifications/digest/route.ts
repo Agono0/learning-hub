@@ -32,7 +32,7 @@ const runSchema = z
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
-  pageScope(req)
+  pageScope(req, 'content.read')
   readQuery(req, querySchema)
   const run = latestDigestRun(principal.actorId)
   return Response.json({ ok: true, run })
@@ -40,7 +40,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const input = await readJson(req, runSchema)
   const now = Date.now()
   if (

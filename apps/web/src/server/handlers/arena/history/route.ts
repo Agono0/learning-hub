@@ -19,7 +19,7 @@ import {
   listArenaRunsForExport,
   type ArenaRunRow,
 } from '@learning-hub/db'
-import { paceStats } from '@learning-hub/core'
+import { paceStats } from '@learning-hub/core/arena/progression'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

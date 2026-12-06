@@ -57,7 +57,7 @@ const data = {
 }
 
 function mountView(actions?: { onMakePaper: (id: number) => void; makingId: number | null }) {
-  render(<ExamHistoryView data={data as never} t={t as never} actions={actions} />)
+  render(<ExamHistoryView data={data as never} t={t as never} locale="ar" actions={actions} />)
 }
 
 beforeEach(() => {

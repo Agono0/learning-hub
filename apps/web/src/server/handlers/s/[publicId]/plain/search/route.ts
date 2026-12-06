@@ -12,6 +12,7 @@
  * no results offers the navigation rather than an empty page, and a query under the minimum
  * length is refused with a message rather than scanning everything.
  */
+import '../../public-site-lane-catalogs'
 import { sitesRepo } from '@learning-hub/db'
 import { createAppTranslator } from '@/lib/app-translator'
 import {
@@ -97,7 +98,7 @@ export const GET = withRoute(async (req: Request) => {
     hits: tooShort ? [] : searchSitePages(pages, query),
     tooShort,
     partialNote: partial
-      ? t('l7.noscript.site.search.partial').replace('{n}', String(SEARCH_MAX_PAGES))
+      ? t('l7.noscript.site.search.partial', { n: SEARCH_MAX_PAGES })
       : undefined,
     nav: plainNav(home.nav),
     basePath: `/api/s/${publicId}/plain`,

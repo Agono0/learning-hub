@@ -73,7 +73,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from './cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/l6-learning-capture'
+import './lane-catalogs/subsets/src-ui--l6-learning-capture'
 
 /** The longest preset name; the input limit and the error message both read this one value. */
 const PRESET_NAME_MAX_CHARS = 40
@@ -606,7 +606,7 @@ export function VectorInkPad({
       if (state.selection.length > 0) {
         e.preventDefault()
         dispatch({ type: 'delete-selection' })
-        setAnnounce('Selection deleted')
+        setAnnounce(t('l6.ink.selectionDeleted'))
       }
     } else if (k === 'escape') {
       dispatch({ type: 'clear-selection' })
@@ -819,7 +819,7 @@ export function VectorInkPad({
           <div
             className="flex items-center gap-1 rounded-xl bg-black/5 p-1 dark:bg-white/5"
             role="group"
-            aria-label="Pen size"
+            aria-label={t('l6.ink.penSize')}
           >
             {WIDTHS.map((w) => (
               <button
@@ -842,7 +842,7 @@ export function VectorInkPad({
           <div className="ms-auto flex items-center gap-1">
             <button
               type="button"
-              aria-label="Undo"
+              aria-label={t('l6.ink.undo')}
               title="Undo (Ctrl+Z)"
               disabled={!canUndo(state)}
               onClick={() => dispatch({ type: 'undo' })}
@@ -852,7 +852,7 @@ export function VectorInkPad({
             </button>
             <button
               type="button"
-              aria-label="Redo"
+              aria-label={t('l6.ink.redo')}
               title="Redo (Ctrl+Shift+Z)"
               disabled={!canRedo(state)}
               onClick={() => dispatch({ type: 'redo' })}

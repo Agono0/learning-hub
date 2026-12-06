@@ -8,7 +8,7 @@
 import { z } from 'zod'
 import { listFileScans, recordScanResult, scanQueueHealth } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireSeat } from '@/lib/auth'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
@@ -19,8 +19,9 @@ const bodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
+  requireSeat(principal, workspaceId)
   return Response.json({
     scans: listFileScans(workspaceId),
     health: scanQueueHealth(workspaceId),

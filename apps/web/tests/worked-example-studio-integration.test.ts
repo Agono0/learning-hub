@@ -91,7 +91,12 @@ describe('Cognitive Load & Worked-Example Scaffolding Web Surfaces', () => {
         }),
       )
 
-      expect(html).toContain('dark flex flex-col gap-6 rounded-2xl bg-(--hub-bg)')
+      // The wrapper carries an opaque dark backdrop in BOTH themes (`WorkedExampleStudio.tsx:707-716`):
+      // the `dark` class scopes the token ramp and `bg-neutral-900 dark:bg-(--hub-bg)` paints it,
+      // because the panels inside assume an opaque dark surface and measured 1.03-2.54:1 without one.
+      expect(html).toContain(
+        'dark flex flex-col gap-6 rounded-2xl bg-neutral-900 dark:bg-(--hub-bg)',
+      )
     })
   })
 })

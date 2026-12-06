@@ -12,6 +12,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { createAppTranslator } from '@/lib/app-translator'
 import { FocusPlanStrip, planFloorNote } from '@/components/focus/FocusPlanStrip'
 import { focusPlan, toBlockView, type PlanBlockRow } from '@/lib/focus-plan'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 const row = (startMinute: number, minutes: number, label: string): PlanBlockRow => ({
   id: startMinute,
@@ -70,14 +71,17 @@ describe('the plan strip', () => {
     // Latin by default (what the app writes when nobody chose), Arabic-Indic when the reader chose
     // it, and in both cases the times and the durations agree with each other. Bidi isolation marks
     // come off first: the translator wraps an RTL value in them, and they are not part of the digit.
-    const plain = (markup: string) => markup.replace(/[\u2066-\u2069]/g, '')
 
-    const latin = plain(html('ar', { numerals: 'latn', t: createAppTranslator('ar', 'latn').t }))
+    const latin = stripIsolates(
+      html('ar', { numerals: 'latn', t: createAppTranslator('ar', 'latn').t }),
+    )
     expect(latin).toMatch(/[0-9]{2}:[0-9]{2}/)
     expect(latin).toMatch(/[0-9]+ دقيقة/)
     expect(latin).not.toMatch(/[\u0660-\u0669]/)
 
-    const arabic = plain(html('ar', { numerals: 'arab', t: createAppTranslator('ar', 'arab').t }))
+    const arabic = stripIsolates(
+      html('ar', { numerals: 'arab', t: createAppTranslator('ar', 'arab').t }),
+    )
     expect(arabic).toMatch(/[\u0660-\u0669]{2}:[\u0660-\u0669]{2}/)
     expect(arabic).toMatch(/[\u0660-\u0669]+ دقيقة/)
     expect(arabic).not.toMatch(/[0-9]{2}:[0-9]{2}/)

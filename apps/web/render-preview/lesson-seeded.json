@@ -1,0 +1,43 @@
+{
+  "lesson": {
+    "id": 9003,
+    "unitId": 9001,
+    "title": "Interleaving",
+    "type": "concept",
+    "objective": "Mix problem types instead of practising them in blocks.",
+    "bloomVerb": "mix",
+    "content": {
+      "body": "",
+      "summary": "Mixing forces you to choose a method, which is the skill the exam asks for.",
+      "reflection": [
+        "What do you practise in blocks today?"
+      ]
+    },
+    "skillId": null,
+    "order": 3,
+    "completedAt": null,
+    "slug": "interleaving",
+    "estMinutes": 11,
+    "createdAt": "2026-12-05T21:40:19.138Z"
+  },
+  "course": {
+    "id": 9001,
+    "title": "Learning Science Essentials",
+    "emoji": "📘",
+    "language": "en"
+  },
+  "module": {
+    "id": 9001,
+    "title": "Retrieval and testing"
+  },
+  "position": {
+    "index": 3,
+    "total": 5
+  },
+  "status": "not_started",
+  "locked": false,
+  "exercises": [],
+  "progress": null,
+  "prevLessonId": 9002,
+  "nextLessonId": 9004
+}

@@ -6,7 +6,7 @@
  * device storage under one key; `core/discover/profiles` owns the shape and the refusals.
  */
 import React, { useEffect, useState } from 'react'
-import { SETTINGS_REGISTRY, type SettingValue } from '@learning-hub/core'
+import { SETTINGS_REGISTRY, type SettingValue } from '@learning-hub/core/settings/registry'
 import {
   applyProfile,
   createProfile,
@@ -94,10 +94,8 @@ export function ProfilesPanel() {
     let changed = 0
     for (const [id, value] of Object.entries(next)) {
       if (!SETTINGS_REGISTRY.has(id) || sameValue(current[id] as SettingValue, value)) continue
-      // Quietly, for the same reason the group reset on this page writes quietly: the line below
-      // says what the Apply did, once, with the count. The shell announces a write at a time, so a
-      // profile of twenty settings would otherwise be twenty sentences around this one.
-      if (writeStoredSetting(id, value, { quiet: true })) changed += 1
+      // The status line below names the profile and the count, so the shell stays quiet here.
+      if (writeStoredSetting(id, value, { announce: false })) changed += 1
     }
     setError('')
     setStatus(t('s6a.profiles.applied', { name: profile.name, count: changed }))

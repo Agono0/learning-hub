@@ -7,8 +7,12 @@
  */
 import { eq } from 'drizzle-orm'
 import {
+  AUTOMATION_RUNS_LIMIT_KEY,
   createInvite,
   getDb,
+  NoSeatError,
+  RateLimitedError,
+  ValidationError,
   listCustomRoles,
   listMembers,
   listWorkspaceInvites,
@@ -19,6 +23,7 @@ import {
 import { BUILTIN_ROLES } from '@learning-hub/core/workspace'
 import { METERS, windowFor } from '@learning-hub/core/usage'
 import type { HealthRowKey } from '@learning-hub/core/reporting/health'
+import { automationRunsUsed } from '@/server/automation-usage'
 
 /** One row's reading, in the shape `healthSummary` takes. */
 export interface HealthReading {
@@ -86,11 +91,17 @@ export function adminReadings(input: { workspaceId: string; tz: string; now: str
         limitKey: spec.limitKey,
         windowStart: window.start,
       })
+      // The automation run cap is counted by the engine from the run rows, not from the meter table
+      // (#2890). A quota that cannot be read is null here, which is skipped like any unmeasured meter.
+      const value =
+        spec.limitKey === AUTOMATION_RUNS_LIMIT_KEY
+          ? automationRunsUsed(input.workspaceId, input.now)
+          : (stored?.value ?? null)
       // An unmeasured meter is skipped, not read as zero (USE-001 rule 5).
-      if (!stored) continue
+      if (value === null) continue
       const limit = limits[spec.limitKey]
-      if (typeof limit === 'number' && Number.isFinite(limit) && stored.value >= limit)
-        over.push({ limitKey: spec.limitKey, value: stored.value, limit })
+      if (typeof limit === 'number' && Number.isFinite(limit) && value >= limit)
+        over.push({ limitKey: spec.limitKey, value, limit })
     }
     details.meters = over
     readings.push({
@@ -229,7 +240,16 @@ export function sendImportInvite(input: {
         ok: false,
         invitationId: null,
         link: null,
-        reason: error instanceof Error ? error.message : 'refused',
+        // A code, never the error's own text: that is English, and for a seat refusal it begins
+        // with a machine code. The screen words each code in the reader's language.
+        reason:
+          error instanceof NoSeatError
+            ? 'no_seat'
+            : error instanceof RateLimitedError
+              ? 'rate_limited'
+              : error instanceof ValidationError
+                ? 'invalid'
+                : 'refused',
       }
     }
   }

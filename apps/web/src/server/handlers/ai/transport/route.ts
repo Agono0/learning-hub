@@ -28,16 +28,18 @@ import {
   type AIEnvelope,
   type AIFeatureDef,
 } from '@learning-hub/core/ai'
-import { dayKey } from '@learning-hub/core'
+import { dayKey } from '@learning-hub/core/streaks'
 import { getAISettingsFromDb } from '@/lib/ai'
 import { jsonError, readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '../../reading/_workspace'
 
 /** Prompt builders per feature. Query/body params only — DB lookups happen here. */
 async function buildPrompt(
   feature: AIFeatureDef,
   params: URLSearchParams,
   tzOffset: number,
+  workspaceId: string,
 ): Promise<string> {
   const text = (key: string): string => (params.get(key) ?? '').trim()
 
@@ -81,7 +83,7 @@ async function buildPrompt(
       const pdfId = Number(params.get('pdfId') ?? 0)
       let pdfText: string | undefined
       if (pdfId) {
-        const src = getSource(pdfId)
+        const src = getSource(pdfId, { workspaceId })
         if (!src) throw new Error(`source ${pdfId} not found`)
         pdfText = src.content
       }
@@ -95,7 +97,7 @@ async function buildPrompt(
       const pdfId = Number(params.get('pdfId') ?? 0)
       let source = text('text')
       if (!source && pdfId) {
-        const src = getSource(pdfId)
+        const src = getSource(pdfId, { workspaceId })
         if (!src) throw new Error(`source ${pdfId} not found`)
         source = src.content
       }
@@ -160,7 +162,7 @@ async function buildPrompt(
  * With `feature`: the envelope + manual mode for that feature.
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const workspaceId = sourcesWorkspace(requirePrincipal(req))
   const url = new URL(req.url)
   const featureName = url.searchParams.get('feature')
   const settings = await getAISettingsFromDb()
@@ -188,7 +190,7 @@ export const GET = withRoute(async (req: Request) => {
 
   let prompt: string
   try {
-    prompt = await buildPrompt(feature, url.searchParams, tzOffsetFromQuery(req))
+    prompt = await buildPrompt(feature, url.searchParams, tzOffsetFromQuery(req), workspaceId)
   } catch (e) {
     return jsonError(400, e instanceof Error ? e.message : String(e))
   }
@@ -221,7 +223,7 @@ const postSchema = z.object({
 
 /** POST — with `result`: validate a pasted reply; with `params` only: build the envelope (large payloads). */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const workspaceId = sourcesWorkspace(requirePrincipal(req))
   const body = await readJson(req, postSchema)
   const feature = getAIFeature(body.feature)
   if (!feature) {
@@ -236,7 +238,7 @@ export const POST = withRoute(async (req: Request) => {
     const params = new URLSearchParams(body.params ?? {})
     let prompt: string
     try {
-      prompt = await buildPrompt(feature, params, tzOffsetFromQuery(req))
+      prompt = await buildPrompt(feature, params, tzOffsetFromQuery(req), workspaceId)
     } catch (e) {
       return jsonError(400, e instanceof Error ? e.message : String(e))
     }

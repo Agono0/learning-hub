@@ -35,7 +35,8 @@ export const ar: Record<string, string> = {
   's6ak.secrets.coverageOk': 'لا شيء - لكل نوع صف مكتمل',
   's6ak.secrets.rotation': 'إجراء التدوير',
   's6ak.secrets.rehearsal': 'البروفة',
-  's6ak.secrets.rehearsalDue': 'مستحقة - تُجرى بروفة كل {months} شهراً',
+  's6ak.secrets.rehearsalDue':
+    'مستحقة - تُجرى بروفة كل {months, plural, zero {صفر أشهر} one {شهر واحد} two {شهرين} few {# أشهر} many {# شهرًا} other {# شهر}}',
   's6ak.secrets.rehearsalNotDue': 'غير مستحقة',
   's6ak.support.title': 'حدود جلسة الدعم',
   's6ak.support.keyTables': 'جداول المفاتيح التي يمكن للدعم قراءتها',

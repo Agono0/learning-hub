@@ -22,7 +22,7 @@
 import { MIXER_LIMITS, headroomScale, volumeToGain } from '@learning-hub/core/audio/mixer'
 import { applySafetyCapsToMixer, enforceTonalMasterRule } from '@learning-hub/core/audio/safety'
 import { renderSound } from '@learning-hub/core/audio/generators'
-import type { MixerState } from '@learning-hub/core'
+import { type MixerState } from '@learning-hub/core/audio/mixer'
 import {
   getSharedAudioContext,
   getMasterGain,

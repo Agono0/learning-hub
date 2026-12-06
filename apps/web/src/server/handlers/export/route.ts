@@ -8,7 +8,7 @@
 import { asc, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db, cards, decks } from '@learning-hub/db'
-import { exportDeckToJSON, formatAnkiTxt } from '@learning-hub/core'
+import { exportDeckToJSON, formatAnkiTxt } from '@learning-hub/core/anki-export'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

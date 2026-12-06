@@ -12,7 +12,7 @@
  * can move a boundary-hour review onto the neighbouring day. That limit is
  * accepted and documented here rather than modelled.
  */
-import { computeLearningInsights } from '@learning-hub/core'
+import { computeLearningInsights } from '@learning-hub/core/insights'
 import { MIN_MATURE_REVIEWS_PER_DAY, loadInsightInput } from '@learning-hub/db'
 import { requirePrincipal } from '@/lib/auth'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'

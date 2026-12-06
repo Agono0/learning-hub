@@ -141,7 +141,7 @@ export function PlatformCapabilitiesPanel() {
       setData(result)
       setDue(String(result.input.dueCount))
     } catch (err) {
-      setError(loadFailureText(err, 'this'))
+      setError(loadFailureText(err, 'failure.what.this'))
       setData(null)
     } finally {
       setBusy(false)

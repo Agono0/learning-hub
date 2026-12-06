@@ -15,13 +15,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Sparkles } from 'lucide-react'
-import {
-  MIN_RATED_SESSIONS_FOR_FIT,
-  defaultEnergyCurve,
-  fitEnergyCurve,
-  type EnergyCurve,
-  type FocusRating,
-} from '@learning-hub/core'
+import { MIN_RATED_SESSIONS_FOR_FIT, defaultEnergyCurve, fitEnergyCurve, type EnergyCurve, type FocusRating } from '@learning-hub/core/planner/energy'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout } from '@/ui'
@@ -150,7 +144,7 @@ export function EnergyCurveCard() {
       {ratings.length < MIN_RATED_SESSIONS_FOR_FIT ? (
         <p className="text-xs text-secondary">
           {t('planner.day.energyNeeds', {
-            count: String(MIN_RATED_SESSIONS_FOR_FIT - ratings.length),
+            count: MIN_RATED_SESSIONS_FOR_FIT - ratings.length,
           })}
         </p>
       ) : null}

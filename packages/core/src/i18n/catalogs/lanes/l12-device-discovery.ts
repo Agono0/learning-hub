@@ -12,6 +12,7 @@ export const en: Record<string, string> = {
     'When you pair another install, it shows here with the key you confirmed. Pairing needs both devices open and a short code.',
   'devices.error.title': 'Could not load paired devices',
   'devices.error.body': 'Check this device and try again. Nothing was changed.',
+  'devices.error.retry': 'Try again',
   'devices.row.platform': 'Platform',
   'devices.row.version': 'App version',
   'devices.row.pairedAt': 'Paired',

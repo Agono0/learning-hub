@@ -1,0 +1,274 @@
+'use client'
+
+/**
+ * The history panel of one vault item (spec 27.39 ENC-380 to ENC-389, spec 27.110 ENC-1076 to
+ * ENC-1083). The caller owns the item, its key and its versions; this panel draws the list, asks
+ * before a restore, and draws a comparison it is handed. Every word comes from the catalog, the
+ * numbers go through the caller's formatter, and nothing here decrypts, saves or fetches.
+ *
+ * 1. The header states how many versions the item has and how many are kept (ENC-384 rule 7,
+ *    ENC-1079 rule 7), so history is known before the panel is opened.
+ * 2. A row shows the version number, the author, the save time and a size band. It never shows a
+ *    value, a preview or an exact length (ENC-384 rule 1).
+ * 3. Restore asks first and shows the difference count; a read-only person sees the action
+ *    disabled with the sentence that names the missing permission (ENC-383 rules 1 to 5).
+ * 4. The limits of keeping history sit at the foot of the list, one sentence each (ENC-389).
+ * 5. A comparison over a megabyte asks before drawing; a side that will not open shows as
+ *    unavailable and nothing is compared (ENC-385 rules 4 and 6).
+ * 6. A changed secret field shows that it changed; its values appear only after a tap and hide
+ *    again on their own (ENC-1077 rules 1 to 4).
+ * 7. Copying a comparison needs a confirm that names the fields holding secrets (ENC-1082).
+ */
+import React, { useEffect, useState } from 'react'
+import {
+  REVEAL_SECONDS,
+  authorLabel,
+  comparisonCopyConfirm,
+  comparisonLimits,
+  comparisonWarning,
+  diffAvailability,
+  diffGuard,
+  historyLimits,
+  restoreVersion,
+  revealWindow,
+  versionCountHeader,
+  versionListPage,
+  type Comparison,
+  type VersionRecord,
+} from '@learning-hub/core/private-vault/versions'
+import { Badge, Button, Callout } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
+
+export interface VaultHistoryPanelProps {
+  itemId: string
+  versions: readonly VersionRecord[]
+  /** The count in force for this workspace (ENC-1079 rule 7). */
+  limit: number
+  canWrite: boolean
+  locale?: string
+  page?: number
+  /** Formats a save time in the reader's locale; the caller owns the calendar rules. */
+  formatSavedAt: (savedAt: number) => string
+  /** Formats a byte total for the size guard; the caller owns the number rules. */
+  formatSize: (bytes: number) => string
+  onRestore?: (version: number) => void
+  onPin?: (version: number) => void
+  comparison?: Comparison | null
+  comparisonBytes?: { previousBytes: number; nextBytes: number }
+  previousOpens?: boolean
+  nextOpens?: boolean
+  onCopyComparison?: (secretFields: readonly string[]) => void
+}
+
+const BAND_KEY = {
+  tiny: 'vaultitems.history.band.tiny',
+  small: 'vaultitems.history.band.small',
+  medium: 'vaultitems.history.band.medium',
+  large: 'vaultitems.history.band.large',
+} as const
+
+export function VaultHistoryPanel({
+  itemId,
+  versions,
+  limit,
+  canWrite,
+  locale = 'en',
+  page = 1,
+  formatSavedAt,
+  formatSize,
+  onRestore,
+  onPin,
+  comparison = null,
+  comparisonBytes,
+  previousOpens = true,
+  nextOpens = true,
+  onCopyComparison,
+}: VaultHistoryPanelProps) {
+  const { t, dir } = useAppTranslator(locale)
+  const [confirmRestore, setConfirmRestore] = useState<number | null>(null)
+  const [showLargeDiff, setShowLargeDiff] = useState(false)
+  const [revealed, setRevealed] = useState<{ field: string; at: number } | null>(null)
+  const [copyConfirmed, setCopyConfirmed] = useState(false)
+  const [now, setNow] = useState(() => Date.now())
+
+  useEffect(() => {
+    if (!revealed) return
+    const timer = setTimeout(() => setNow(Date.now()), REVEAL_SECONDS * 1000)
+    return () => clearTimeout(timer)
+  }, [revealed])
+
+  const header = versionCountHeader(versions)
+  const list = versionListPage({ versions, page })
+  const restoreTarget =
+    confirmRestore === null ? null : versions.find((v) => v.version === confirmRestore)
+  const restorePlan = restoreTarget
+    ? restoreVersion({ versions, version: restoreTarget.version, canWrite })
+    : null
+  const availability = diffAvailability({ previousOpens, nextOpens })
+  const guard = comparisonBytes ? diffGuard(comparisonBytes) : null
+  const drawComparison =
+    comparison !== null && availability.compares && (!guard?.needsConfirm || showLargeDiff)
+  const secretFields = comparison
+    ? comparison.fields.filter((f) => f.secret).map((f) => f.field)
+    : []
+  const copyDecision = comparisonCopyConfirm({ secretFields, confirmed: copyConfirmed })
+  const revealState = revealed ? revealWindow({ revealedAt: revealed.at, now }) : null
+
+  return (
+    <section dir={dir} className="flex flex-col gap-3" aria-labelledby={`vault-history-${itemId}`}>
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id={`vault-history-${itemId}`} className="text-sm font-semibold">
+          {t('vaultitems.history.title')}
+        </h2>
+        <div className="flex items-center gap-2">
+          <Badge>{t(header.key, { n: header.count })}</Badge>
+          <Badge>{t('vaultitems.history.limit', { n: limit })}</Badge>
+        </div>
+      </header>
+
+      <ol className="flex flex-col divide-y divide-border">
+        {list.entries.map((entry) => {
+          const author = authorLabel(entry.author)
+          const record = versions.find((v) => v.version === entry.version)
+          return (
+            <li
+              key={entry.version}
+              className="flex flex-wrap items-center justify-between gap-2 py-2"
+            >
+              <span className="flex items-center gap-2">
+                <span className="font-mono text-xs">v{entry.version}</span>
+                <span className="text-xs">{author.key ? t(author.key) : author.name}</span>
+                <span className="text-xs text-tertiary">
+                  {formatSavedAt(entry.savedAt)}
+                </span>
+                <Badge>{t(BAND_KEY[entry.sizeBand])}</Badge>
+                {record?.pinned ? <Badge>{t('vaultitems.history.pinned')}</Badge> : null}
+              </span>
+              <span className="flex items-center gap-1">
+                {onPin && record && !record.pinned ? (
+                  <Button size="sm" variant="ghost" onClick={() => onPin(entry.version)}>
+                    {t('vaultitems.history.pinned')}
+                  </Button>
+                ) : null}
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={!canWrite}
+                  onClick={() => setConfirmRestore(entry.version)}
+                >
+                  {t('vaultitems.history.restoreAction')}
+                </Button>
+              </span>
+            </li>
+          )
+        })}
+      </ol>
+
+      {confirmRestore !== null && restorePlan ? (
+        <Callout>
+          <p>
+            {restorePlan.allowed
+              ? t('vaultitems.history.restored', { n: restorePlan.writesVersion ?? confirmRestore })
+              : t(restorePlan.key)}
+          </p>
+          {restorePlan.allowed ? (
+            <p className="text-xs text-tertiary">
+              {t('vaultitems.history.count', { n: restorePlan.differenceCount })}
+            </p>
+          ) : null}
+          <div className="mt-2 flex gap-2">
+            <Button
+              size="sm"
+              disabled={!restorePlan.allowed}
+              onClick={() => {
+                if (restorePlan.allowed && onRestore) onRestore(confirmRestore)
+                setConfirmRestore(null)
+              }}
+            >
+              {t('vaultitems.history.restoreAction')}
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setConfirmRestore(null)}>
+              {t('vaultitems.history.cancel')}
+            </Button>
+          </div>
+        </Callout>
+      ) : null}
+
+      {comparison ? (
+        <section className="flex flex-col gap-2" aria-label={t('vaultitems.compare.title')}>
+          <p className="text-xs text-tertiary">{t(comparisonWarning().key)}</p>
+          {!availability.compares ? (
+            <Callout>{t('vaultitems.compare.unavailable')}</Callout>
+          ) : guard?.needsConfirm && !showLargeDiff ? (
+            <Callout>
+              <p>
+                {t('vaultitems.compare.confirmLarge', { size: formatSize(guard.summaryCount) })}
+              </p>
+              <Button size="sm" onClick={() => setShowLargeDiff(true)}>
+                {t('vaultitems.compare.showDiff')}
+              </Button>
+            </Callout>
+          ) : null}
+          {drawComparison ? (
+            <>
+              <ul className="flex flex-col gap-1">
+                {comparison.fields.map((field) => {
+                  const shown = revealed?.field === field.field && revealState?.visible
+                  return (
+                    <li key={field.field} className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-mono">{field.field}</span>
+                      <span>{field.changed ? t('vaultitems.compare.changed') : ''}</span>
+                      {field.secret ? (
+                        <span className="font-mono">{shown ? (field.next ?? '') : '••••••'}</span>
+                      ) : (
+                        <span className="font-mono">{field.next ?? ''}</span>
+                      )}
+                      {field.secret && field.changed && !shown ? (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setRevealed({ field: field.field, at: Date.now() })}
+                        >
+                          {t('vaultitems.compare.reveal')}
+                        </Button>
+                      ) : null}
+                    </li>
+                  )
+                })}
+              </ul>
+              <div className="flex flex-wrap items-center gap-2">
+                {copyConfirmed ? (
+                  <Button
+                    size="sm"
+                    disabled={!copyDecision.allowed}
+                    onClick={() => {
+                      if (copyDecision.allowed && onCopyComparison) onCopyComparison(secretFields)
+                    }}
+                  >
+                    {t('vaultitems.compare.copy')}
+                  </Button>
+                ) : (
+                  <Button size="sm" variant="ghost" onClick={() => setCopyConfirmed(true)}>
+                    {t('vaultitems.compare.copyConfirm', { fields: secretFields.join(', ') })}
+                  </Button>
+                )}
+              </div>
+            </>
+          ) : null}
+          <ul className="text-xs text-tertiary">
+            {comparisonLimits().map((key) => (
+              <li key={key}>{t(key)}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <ul className="text-xs text-tertiary">
+        {historyLimits().map((key) => (
+          <li key={key}>{t(key)}</li>
+        ))}
+      </ul>
+    </section>
+  )
+}

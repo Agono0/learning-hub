@@ -19,7 +19,14 @@ import { Badge } from '../Feedback'
 import { Button } from '../Button'
 import { Markdown } from '../Markdown'
 import { cx } from '../cx'
-import { ExerciseInput, defaultAnswer, isAnswerReady, type AnswerValue } from './inputs'
+import {
+  ExerciseInput,
+  defaultAnswer,
+  isAnswerReady,
+  toExamAnswer,
+  type AnswerValue,
+} from './inputs'
+import { useExerciseT } from './use-exercise-t'
 
 export interface PracticeResponse {
   result: GradeResult
@@ -27,27 +34,30 @@ export interface PracticeResponse {
   review: { due: string; xpEarned: number; streak: number | null } | null
 }
 
-const TYPE_LABEL: Record<Exercise['type'], string> = {
-  mcq: 'Multiple choice',
-  multi: 'Select all',
-  truefalse: 'True / false',
-  numeric: 'Numeric',
-  typein: 'Recall',
-  cloze: 'Fill the blanks',
-  ordering: 'Put in order',
-  parsons: 'Arrange the code',
-  matching: 'Match',
-  categorize: 'Sort',
-  freetext: 'Explain',
-  code: 'Code',
-}
+/** The scale an exercise's difficulty is read on: one dot per point, five in all. */
+const DIFFICULTY_SCALE = 5
+
+const TYPE_LABEL_KEY = {
+  mcq: 'ux.type.mcq',
+  multi: 'ux.type.multi',
+  truefalse: 'ux.type.truefalse',
+  numeric: 'ux.type.numeric',
+  typein: 'ux.type.typein',
+  cloze: 'ux.type.cloze',
+  ordering: 'ux.type.ordering',
+  parsons: 'ux.type.parsons',
+  matching: 'ux.type.matching',
+  categorize: 'ux.type.categorize',
+  freetext: 'ux.type.freetext',
+  code: 'ux.type.code',
+} as const satisfies Record<Exercise['type'], string>
 
 /** Days until a due date, phrased calmly ("tomorrow", "in 4 days"). */
-function dueLabel(iso: string): string {
+function dueLabel(iso: string, t: ReturnType<typeof useExerciseT>['t']): string {
   const days = Math.round((new Date(iso).getTime() - Date.now()) / 86_400_000)
-  if (days <= 0) return 'later today'
-  if (days === 1) return 'tomorrow'
-  return `in ${days} days`
+  if (days <= 0) return t('ux.due.today')
+  if (days === 1) return t('ux.due.tomorrow')
+  return t('ux.due.days', { count: days })
 }
 
 export function ExercisePractice({
@@ -66,6 +76,7 @@ export function ExercisePractice({
   onAnswered?: (response: PracticeResponse) => void
   isPretest?: boolean
 }) {
+  const t = useExerciseT()
   const [value, setValue] = useState<AnswerValue | undefined>(() => defaultAnswer(exercise))
   const [confidence, setConfidence] = useState<0 | 1>(1)
   const [showHint, setShowHint] = useState(false)
@@ -80,7 +91,7 @@ export function ExercisePractice({
     try {
       const r = await apiSend<PracticeResponse>('/api/curriculum/practice', 'POST', {
         cardId,
-        answer: value ?? defaultAnswer(exercise),
+        answer: toExamAnswer(exercise, value),
         confidence,
         timeMs: Date.now() - startedAt,
         pretest: isPretest,
@@ -98,19 +109,19 @@ export function ExercisePractice({
   const tone = !result ? null : result.correct ? 'success' : result.score > 0 ? 'warning' : 'danger'
 
   return (
-    <article className="panel space-y-4" aria-label={`Exercise ${index ?? ''}`}>
+    <article className="panel space-y-4" aria-label={t.t('ux.exercise', { n: index ?? '' })}>
       <header className="flex flex-wrap items-center gap-2 text-xs text-tertiary">
-        <Badge tone="accent">{TYPE_LABEL[exercise.type]}</Badge>
-        {isPretest && <Badge tone="neutral">Priming Pretest</Badge>}
+        <Badge tone="accent">{t.t(TYPE_LABEL_KEY[exercise.type])}</Badge>
+        {isPretest && <Badge tone="neutral">{t.t('ux.pretest')}</Badge>}
         {index !== undefined && total !== undefined && (
-          <span>
-            {index} of {total}
-          </span>
+          <span>{t.t('ux.ofTotal', { index, total })}</span>
         )}
         {exercise.difficulty && (
-          <span aria-label={`difficulty ${exercise.difficulty} of 5`}>
+          <span
+            aria-label={t.t('ux.difficulty', { n: exercise.difficulty, max: DIFFICULTY_SCALE })}
+          >
             {'●'.repeat(exercise.difficulty)}
-            {'○'.repeat(5 - exercise.difficulty)}
+            {'○'.repeat(DIFFICULTY_SCALE - exercise.difficulty)}
           </span>
         )}
       </header>
@@ -144,10 +155,10 @@ export function ExercisePractice({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="radiogroup"
-            aria-label="How sure are you?"
+            aria-label={t.t('ux.howSureLong')}
             className="flex items-center gap-1 text-xs"
           >
-            <span className="me-1 text-tertiary">How sure?</span>
+            <span className="me-1 text-tertiary">{t.t('ux.howSure')}</span>
             {([1, 0] as const).map((c) => (
               <button
                 key={c}
@@ -156,18 +167,18 @@ export function ExercisePractice({
                 aria-checked={confidence === c}
                 onClick={() => setConfidence(c)}
                 className={cx(
-                  'rounded-full px-3 py-1',
+                  'rounded-full px-3 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-4',
                   confidence === c
                     ? 'bg-indigo-600 text-white'
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2)',
                 )}
               >
-                {c ? 'Sure' : 'Guessing'}
+                {c ? t.t('ux.sure') : t.t('ux.guessing')}
               </button>
             ))}
           </div>
           <Button onClick={check} loading={busy} disabled={!isAnswerReady(exercise, value)}>
-            Check
+            {t.t('ux.check')}
           </Button>
         </div>
       ) : (
@@ -189,19 +200,19 @@ export function ExercisePractice({
               <XCircle className="h-5 w-5 text-danger-text" />
             )}
             {result?.pending
-              ? 'Saved'
+              ? t.t('ux.saved')
               : result?.correct
-                ? 'Correct'
+                ? t.t('ux.correct')
                 : result && result.score > 0
-                  ? `Partly right (${Math.round(result.score * 100)}%)`
-                  : 'Not yet'}
+                  ? t.t('ux.partly', { pct: Math.round(result.score * 100) })
+                  : t.t('ux.notYet')}
             {response.review ? (
               <span className="ms-auto text-xs font-normal text-tertiary">
-                Next review {dueLabel(response.review.due)}
+                {t.t('ux.nextReview', { when: dueLabel(response.review.due, t.t) })}
               </span>
             ) : isPretest ? (
               <span className="ms-auto text-xs font-medium text-indigo-400">
-                Mind primed for study (Excluded from Elo/BKT)
+                {t.t('ux.primed')}
               </span>
             ) : null}
           </div>
@@ -216,11 +227,7 @@ export function ExercisePractice({
               {response.explanation}
             </Markdown>
           )}
-          {!result?.pending && (
-            <p className="text-xs text-tertiary">
-              Before moving on: why is this the answer? Say it in one sentence.
-            </p>
-          )}
+          {!result?.pending && <p className="text-xs text-tertiary">{t.t('ux.whyPrompt')}</p>}
         </div>
       )}
       {error && (

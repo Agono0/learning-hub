@@ -25,7 +25,8 @@ export const ar: Record<string, string> = {
   'capture.a11y.sheet.cameraReason':
     'تُستخدم الكاميرا للصورة التي تلتقطها الآن فقط. لا يُسجَّل شيء في الخلفية.',
   'capture.a11y.sheet.voice.started': 'بدأ التسجيل.',
-  'capture.a11y.sheet.voice.stopped': 'توقف التسجيل، {seconds} ثانية.',
+  'capture.a11y.sheet.voice.stopped':
+    'توقف التسجيل، {seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.',
   'capture.a11y.sheet.arriving': 'عناصر بانتظار الإرسال: {count}.',
   'capture.a11y.sheet.arrivingNone': 'لا عناصر بانتظار الإرسال.',
   'capture.a11y.sheet.control.saveScan': 'احفظ الرمز الممسوح في صندوقك',

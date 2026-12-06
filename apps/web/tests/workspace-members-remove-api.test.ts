@@ -40,7 +40,14 @@ beforeAll(async () => {
     .getDb()
     .insert(dbm.workspaceMembers)
     .values({
-      id: owner.actorId,
+      // A member row id, not the account id: `createWorkspace` mints one for the owner row, and
+      // migration 431 backfills `actor_id` on owner rows only. Seeding `id` with the account id
+      // made this the one shape in which a route that handed the claim check an ACCOUNT id found a
+      // row, so the fixture hid the defect instead of covering it.
+      id: 'm-owner-home',
+      // The actor link is what `assertMemberClaim` reads: it resolves the caller's row by id and
+      // then requires the row's `actor_id` to be the session's actor.
+      actorId: owner.actorId,
       workspaceId: home.id,
       email: 'actor@studio.com',
       displayName: 'Actor',
@@ -119,7 +126,11 @@ it('refuses a workspace the caller cannot manage', async () => {
       reassignTo: member.id,
     }),
   )
-  expect(res.status).toBe(400)
+  // 403, not 400: the member id belongs to another workspace, so `assertMemberClaim` finds no row
+  // carrying it there and refuses the claim itself (actor_mismatch) before the removal is read. An
+  // id the caller cannot act as is a refusal, not a bad request; the assertion below proves the
+  // refusal happened before any write.
+  expect(res.status).toBe(403)
   const stillThere = dbm
     .getDb()
     .select()

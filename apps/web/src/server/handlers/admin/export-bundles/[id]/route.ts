@@ -2,7 +2,7 @@
 import { z } from 'zod'
 import { exportBundlesRepo } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { assertClaim, requirePrincipal } from '@/lib/auth'
+import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../../l7-errors'
 
 type Ctx = { params: Promise<{ id: string }> }
@@ -14,10 +14,11 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
   const { id } = await ctx.params
   const b = await readJson(req, patchSchema)
   // Identity comes from the verified session, never the payload: the client-sent actorId is only a
-  // claim and must match the principal; the principal must also belong to this workspace.
+  // claim, and it names a workspace MEMBER row (the id the repo checks), so the session must be the
+  // actor that row is linked to; the principal must also belong to this workspace.
   const principal = requirePrincipal(req)
   requirePrincipal(req, { workspaceId: b.workspaceId })
-  assertClaim(principal, b.actorId)
+  assertMemberClaim(principal, b.workspaceId, b.actorId)
   const bundle = l7Guard(() => exportBundlesRepo.setPinned(b.workspaceId, b.actorId, id, b.pinned))
   return Response.json({ bundle })
 })

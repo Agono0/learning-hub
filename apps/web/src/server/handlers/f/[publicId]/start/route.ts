@@ -12,6 +12,7 @@
  * stored, so a leaked table cannot be replayed, and a spent attempt is refused
  * on the next submit rather than quietly reused.
  */
+import '../public-form-lane-catalogs'
 import {
   countAbuseEvent,
   countSubmissions,

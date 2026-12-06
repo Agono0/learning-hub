@@ -13,7 +13,8 @@
  */
 
 import React from 'react'
-import { SETTINGS_REGISTRY, type createTranslator } from '@learning-hub/core'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
+import { type createTranslator } from '@learning-hub/core/i18n'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './settings-lane-catalogs'

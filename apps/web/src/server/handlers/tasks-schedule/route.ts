@@ -153,6 +153,7 @@ export const GET = withRoute(async (req: Request) => {
     sessions: planCalendar.days.flatMap((d) => d.sessions),
     capacity,
     today: calendar.today,
+    nowMinute: calendar.nowMinute,
     zone,
     dayStartHour,
   })

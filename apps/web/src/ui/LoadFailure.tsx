@@ -3,6 +3,7 @@
 import { Button } from './Button'
 import { Callout } from './Feedback'
 import { loadFailureNotice } from '@/lib/load-failure'
+import './lane-catalogs/subsets/src-ui--s4-english-leftovers'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
@@ -19,11 +20,12 @@ export function LoadFailure({
   what: string
   onRetry?: () => void
 }) {
+  const { t } = useAppTranslator()
   const notice = loadFailureNotice(error, {
     what,
     online: typeof navigator === 'undefined' ? true : navigator.onLine,
+    t,
   })
-  const { t } = useAppTranslator()
   return (
     <Callout tone={notice.tone} title={notice.title}>
       <div className="flex flex-wrap items-center gap-2">

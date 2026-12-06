@@ -9,7 +9,7 @@
  */
 import { z } from 'zod'
 import { createPastedTasks } from '@learning-hub/db'
-import { markdownTaskDraftSchema, MAX_PASTE_TASKS } from '@learning-hub/core'
+import { markdownTaskDraftSchema, MAX_PASTE_TASKS } from '@learning-hub/core/tasks/markdown'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../_shared'

@@ -10,8 +10,7 @@ import { withNumberingSystem } from '@learning-hub/core/i18n/format-options'
 import { LEGACY_SCAN_STRINGS, fillScan, type LegacyScanLocale } from './legacy-scan-strings'
 
 /**
- * The stored sync instant in the panel's own language: the date, then the clock, the pair
- * `formatMoment` produces with no shape asked for.
+ * The stored sync instant in the panel's own language: the date, then the clock.
  *
  * Written here over `Intl` rather than through `@/lib/app-locale`, whose `formatDate`/`formatTime`
  * come from `@learning-hub/core/i18n/index` and with it the whole catalog registry: that import put

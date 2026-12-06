@@ -7,7 +7,7 @@ import {
   emptiedBy,
   pct,
 } from '../src/components/study-session/types'
-import { STUDY_SESSION_LIMITS } from '@learning-hub/core'
+import { STUDY_SESSION_LIMITS } from '@learning-hub/core/study-session/model'
 
 const q = (over: Partial<typeof EMPTY_FORM>) => buildSessionQuery({ ...EMPTY_FORM, ...over })
 

@@ -18,7 +18,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { SETTINGS_REGISTRY, type SettingDef, type SettingValue } from '@learning-hub/core'
+import { SETTINGS_REGISTRY, type SettingDef, type SettingValue } from '@learning-hub/core/settings/registry'
 import { A11Y_HOME_PATH } from '@learning-hub/core/discover/home'
 import { sameValue } from '@learning-hub/core/discover/explain'
 import {
@@ -86,6 +86,7 @@ export function SettingsStateShell() {
   const tRef = useRef(t)
   tRef.current = t
   const snapshot = useRef<Record<string, SettingValue>>({})
+  const quiet = useRef(false)
   const ledger = useRef<Map<string, SettingWrite>>(new Map())
   const baseline = useRef<Record<string, SettingValue>>({})
   const [message, setMessage] = useState('')
@@ -99,7 +100,12 @@ export function SettingsStateShell() {
 
   /** Writes without announcing it as a reader's own change; the caller says what happened. */
   const writeQuietly = useCallback((id: string, value: SettingValue) => {
-    writeStoredSetting(id, value, { quiet: true })
+    quiet.current = true
+    try {
+      writeStoredSetting(id, value)
+    } finally {
+      quiet.current = false
+    }
     snapshot.current[id] = readStoredSetting(id)
   }, [])
 
@@ -117,16 +123,14 @@ export function SettingsStateShell() {
   // A change made on this screen.
   useEffect(() => {
     const onChange = (event: Event) => {
-      const detail = (event as CustomEvent<{ id: string; quiet?: boolean }>).detail
+      const detail = (event as CustomEvent<{ id: string; announce?: boolean }>).detail
       const id = detail?.id
       const def = id ? SETTINGS_REGISTRY.get(id) : undefined
       if (!id || !def) return
       const previous = snapshot.current[id] ?? def.default
       const next = readStoredSetting(id)
       snapshot.current[id] = next
-      // A quiet write belongs to a batch the caller announces itself. Speaking for each one would
-      // bury that single sentence under one announcement per row.
-      if (detail?.quiet || sameValue(previous, next)) return
+      if (quiet.current || sameValue(previous, next)) return
       const text = tRef.current
       const at = Date.now()
       const announcement = changeAnnouncement({
@@ -134,7 +138,12 @@ export function SettingsStateShell() {
         previous: stateWord(def, previous, text),
         next: stateWord(def, next, text),
       })
-      if (announcement) setMessage(text(announcement.key, announcement.params))
+      // A caller that writes several settings and then says how many changed (a group reset, a
+      // profile apply) marks its writes `announce: false`: the shell keeps the snapshot, the undo
+      // and the risky-row handling, and leaves the one sentence to the control that did the burst.
+      if (announcement && detail?.announce !== false) {
+        setMessage(text(announcement.key, announcement.params))
+      }
       // Keep the values from before the first change of a burst, so one undo covers the burst.
       setSummary((open) => {
         const live = open !== null && canUndo(open, at)

@@ -11,25 +11,9 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { dirname, join, resolve as pathResolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import {
-  ARABIC_FACES,
-  ARABIC_FACE_FAMILY,
-  ARABIC_FACE_LEADING,
-  ARABIC_PREVIEW_SAMPLE,
-  ARABIC_PREVIEW_SCALE,
-  BUNDLED_FONTS,
-  DEFAULT_ARABIC_FACE,
-  FONT_LICENSES,
-  ROOT_ATTRIBUTES,
-  ROOT_PROPERTIES,
-  SETTINGS_REGISTRY,
-  fontAttribution,
-  fontStorageLine,
-  normalizeArabicFace,
-  resolveRootState,
-  syncableSettingIds,
-  NO_OS_PREFERENCES,
-} from '@learning-hub/core'
+import { ARABIC_FACES, ARABIC_FACE_FAMILY, ARABIC_FACE_LEADING, ARABIC_PREVIEW_SAMPLE, ARABIC_PREVIEW_SCALE, DEFAULT_ARABIC_FACE, ROOT_ATTRIBUTES, ROOT_PROPERTIES, normalizeArabicFace, resolveRootState, NO_OS_PREFERENCES } from '@learning-hub/core/settings/appearance'
+import { BUNDLED_FONTS, FONT_LICENSES, fontAttribution, fontStorageLine } from '@learning-hub/core/settings/font-assets'
+import { SETTINGS_REGISTRY, syncableSettingIds } from '@learning-hub/core/settings/registry'
 import { en } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings.ar'
 

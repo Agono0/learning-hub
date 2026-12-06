@@ -13,7 +13,7 @@ import {
   shareEnvelopeSchema,
   type ShareEnvelope,
 } from '@learning-hub/core/share'
-import { isCardFormat, validateCardContent } from '@learning-hub/core'
+import { isCardFormat, validateCardContent } from '@learning-hub/core/cards'
 import { parseCurriculum } from '@learning-hub/core/curriculum'
 import type { CardContent, CardFormat } from '@learning-hub/core/types'
 import {

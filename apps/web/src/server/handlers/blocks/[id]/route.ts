@@ -32,7 +32,7 @@ function blockError(error: BlockOpError): ApiError {
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req)
   const blockId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
     scopedPage(input.pageId, workspaceId)

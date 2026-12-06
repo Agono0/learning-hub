@@ -41,16 +41,17 @@ export const en: Record<string, string> = {
     'What a leaving member still holds, named before they leave so nothing quietly dies with their account.',
   'c8.ho.pick': 'Member who is leaving',
   'c8.ho.none': 'Choose the member who is leaving to see the checklist.',
-  'c8.ho.empty': 'This member holds nothing that needs handing over.',
+  'c8.ho.empty':
+    'No pending invites for this member. Nothing else was checked, so this does not say they hold nothing.',
   'c8.ho.blocking': 'Blocks the handover',
   'c8.ho.advisory': 'Advisory',
   'c8.ho.resolve': 'Mark resolved',
   'c8.ho.resolved': 'Resolved by {name} on {date}',
-  'c8.ho.canTransfer': 'Nothing blocks the handover.',
+  'c8.ho.canTransfer': 'Nothing this screen checked blocks the handover.',
   'c8.ho.offerInvite':
     'There is no other member to hand this to yet. Invite someone, then resolve it.',
   'c8.ho.sources':
-    'Read here: pending invites and API keys. Automations, webhooks and the billing contact are not read by this screen yet, and are not shown as empty.',
+    'Read here: pending invites only. Automations, API keys, webhooks and the billing contact are not read by this screen yet, and are not shown as empty.',
 
   'c8.rp.title': 'Restore points',
   'c8.rp.body':

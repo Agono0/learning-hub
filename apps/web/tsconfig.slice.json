@@ -1,0 +1,43 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "jsx": "preserve",
+    "allowJs": true,
+    "incremental": true,
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@learning-hub/core": [
+        "../../packages/core/src/index.ts"
+      ],
+      "@learning-hub/core/*": [
+        "../../packages/core/src/*"
+      ],
+      "@learning-hub/db": [
+        "../../packages/db/src/index.ts"
+      ]
+    },
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "src/ui/index.ts",
+    "src/components/settings/ProfilesPanel.tsx",
+    "app/settings/accessibility/page.tsx",
+    "src/server/handlers/me/route.ts",
+    "src/lib/settings-store.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    ".next"
+  ]
+}

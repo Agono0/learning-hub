@@ -23,6 +23,8 @@ export const ar: Record<string, string> = {
   'tutorChat.empty': 'اسأل عن أي شيء تتعلمه. أجب أولًا، فالمعلّم يوجّهك ولا يحل عنك.',
   'tutorChat.input.placeholder': 'محاولتك أو سؤالك أو ما التبس عليك…',
   'tutorChat.send': 'إرسال الرسالة',
+  'tutorChat.error.retry': 'أعد إرسال تلك الرسالة',
+  'tutorChat.error.dismiss': 'تجاهل هذه الرسالة',
   'tutorChat.summary.heading': 'ملخص الجلسة وبطاقات الثغرات',
   'tutorChat.summary.running': 'جارٍ التلخيص…',
   'tutorChat.summary.run': 'لخّص الجلسة',
@@ -46,4 +48,8 @@ export const ar: Record<string, string> = {
   'tutorChat.hints.heading': 'سلّم التلميحات، درجة واحدة في كل مرة',
   'tutorChat.hints.locked': '(قم بمحاولة لفتح عرض الحل)',
   'tutorChat.hints.lockedTitle': 'قم بمحاولة واحدة على الأقل أولًا، فالاسترجاع قبل الكشف.',
+  'tutorChat.error.reply': 'تعذّر تحميل الرد. حاول إرسال الرسالة مرة أخرى.',
+  'tutorChat.error.session': 'تعذّر فتح تلك الجلسة. حاول مرة أخرى.',
+  'tutorChat.error.summary': 'تعذّر إنشاء الملخص. حاول مرة أخرى.',
+  'tutorChat.error.cards': 'تعذّر حفظ البطاقات. حاول مرة أخرى.',
 }

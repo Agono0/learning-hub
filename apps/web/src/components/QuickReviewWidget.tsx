@@ -17,6 +17,7 @@ import { MathText } from '@/ui/MathText'
 import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useDashCopy } from '@/lib/dashboard-copy'
+import Link from 'next/link'
 
 export interface QuickReviewWidgetProps {
   className?: string
@@ -130,21 +131,27 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
       {q.isLoading ? (
         <div className="h-20 animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-800" />
       ) : q.isError ? (
-        <p className="text-xs text-danger-text dark:text-danger-text">
+        <p role="alert" className="text-xs text-danger-text dark:text-danger-text">
           {c('dash.quick.error', 'Could not load due cards.')}
         </p>
       ) : cards.length === 0 || !card ? (
-        <p className="text-xs text-tertiary dark:text-faint">
-          {done > 0
-            ? c(
-                'dash.quick.allDone',
-                'All done for this minute. Check back after your next session.',
-              )
-            : c(
-                'dash.quick.clear',
-                'Nothing due — the queue is clear. Check back after your next session.',
-              )}
-        </p>
+        <div className="space-y-2">
+          <p className="text-xs text-tertiary dark:text-faint">
+            {done > 0
+              ? c(
+                  'dash.quick.allDone',
+                  'All done for this minute. Check back after your next session.',
+                )
+              : c(
+                  'dash.quick.clear',
+                  'Nothing due — the queue is clear. Check back after your next session.',
+                )}
+          </p>
+          {/* The empty strip gives a next step, not only a status line. */}
+          <Link href="/decks" className="text-xs font-semibold underline underline-offset-2">
+            {c('dash.quick.addDeck', 'Add a deck or import cards to start reviewing.')}
+          </Link>
+        </div>
       ) : (
         <div className="space-y-3">
           <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">

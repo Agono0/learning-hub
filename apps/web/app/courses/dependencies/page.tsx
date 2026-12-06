@@ -1,5 +1,6 @@
 import React from 'react'
 import { DependencyPanels } from './dependency-params'
+import { DependencyHeader } from './DependencyHeader'
 
 export const metadata = { title: 'Course dependencies' }
 
@@ -14,7 +15,7 @@ export const metadata = { title: 'Course dependencies' }
 export default function CourseDependenciesPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-6">
-      <h1 className="text-xl font-semibold">Course dependencies</h1>
+      <DependencyHeader />
       <DependencyPanels />
     </div>
   )

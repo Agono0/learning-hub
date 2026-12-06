@@ -199,6 +199,33 @@ describe('design-token contrast (globals.css, both modes, every palette)', () =>
           `dark ${palette} --danger-text on --danger-soft/panel`,
         )
       })
+
+      // The accent badge (`bg-hub-accent/10 text-ac-text`, FirstRunChecklist "Next") paints text on
+      // the accent's own 10% tint over the surface, which is a darker/lighter ground than the bare
+      // surface the token is locked against above. --ac-text is mode-aware (dark maps it to the soft
+      // accent), so each mode is computed, not assumed.
+      it('accent text clears AA on its own 10% tint over every surface it can sit on', () => {
+        const pairs: [string, Rgb, Rgb, Rgb][] = [
+          ...(['white', '--n-50'] as const).map((n): [string, Rgb, Rgb, Rgb] => [
+            `light ${n}`,
+            resolve('--ac-text', light),
+            resolve('--ac-strong', light),
+            n === 'white' ? WHITE : resolve(n, light),
+          ]),
+          ...(['--hub-bg', '--hub-panel', '--hub-panel-2'] as const).map(
+            (n): [string, Rgb, Rgb, Rgb] => [
+              `dark ${n}`,
+              resolve('--ac-text', dark),
+              resolve('--ac-strong', dark),
+              resolve(n, dark),
+            ],
+          ),
+        ]
+        for (const [name, fg, accent, surface] of pairs) {
+          const tint = over({ ...accent, a: 0.1 }, surface)
+          expectAA(fg, tint, `${palette} --ac-text on accent/10 over ${name}`)
+        }
+      })
     })
   }
 })

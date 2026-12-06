@@ -60,12 +60,14 @@ describe('with an owner session', () => {
       url: 'https://example.com/two-columns',
     })
     sourceId = source.id
-    dbm.createManualHighlight({
-      sourceId,
-      text: 'The first column.',
-      note: 'Kept in the text',
-    })
-    dbm.createManualHighlight({ sourceId, text: 'A quote that moved', note: null })
+    dbm.createManualHighlight(
+      { sourceId, text: 'The first column.', note: 'Kept in the text' },
+      { workspaceId: 'local' },
+    )
+    dbm.createManualHighlight(
+      { sourceId, text: 'A quote that moved', note: null },
+      { workspaceId: 'local' },
+    )
   })
 
   it('exports markdown with a citation, the annotations and a source hash', async () => {

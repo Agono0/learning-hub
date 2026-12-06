@@ -9,7 +9,7 @@
  * Validation and overlap resolution live in core and the db repo; this route only parses and maps errors.
  */
 import { z } from 'zod'
-import { redactValue } from '@learning-hub/core'
+import { redactValue } from '@learning-hub/core/permissions/redact'
 import { layoutFor, readingOrder, type Breakpoint } from '@learning-hub/core/layout-engine'
 import {
   LayoutConflictError,

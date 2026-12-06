@@ -1,4 +1,5 @@
 'use client'
+import { formatDate } from '@learning-hub/core/i18n/format-dates'
 import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import {
@@ -26,18 +27,16 @@ import {
 } from '@/lib/database-view-drafts'
 import { DatabaseViewSettings } from './DatabaseViewSettings'
 import { databaseRequest, queryDatabaseDraft, databaseViewPayload } from '@/lib/databases-api'
-import {
-  mergeDuplicateGroup,
-  mergeSummaryLines,
-  undoMerge,
-  type MergeResponse,
-} from './merge-flow'
+import { mergeDuplicateGroup, mergeSummaryLines, undoMerge, type MergeResponse } from './merge-flow'
 import { DatabaseTimeline } from './DatabaseTimeline'
 import { DatabaseChart } from './DatabaseChart'
 import { DatabaseFeed } from './DatabaseFeed'
 import { DatabaseForm } from './DatabaseForm'
 import { DatabaseGallery } from './DatabaseGallery'
 import { DatabaseCalendar } from './DatabaseCalendar'
+import { RowPanel } from './RowPanel'
+import { RowTemplatePicker } from './RowTemplatePicker'
+import { newRowTemplateChoice, type RowTemplate } from '@learning-hub/core/databases/templates'
 import { DatabaseTable } from './DatabaseTable'
 import { DatabaseTransfer } from './DatabaseTransfer'
 import { DatabaseImportNew } from './DatabaseImportNew'
@@ -54,9 +53,13 @@ import {
 } from '@/lib/database-selection'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './databases-lane-catalogs'
-import { writeFailureText } from '@/lib/write-failure'
+import { loadFailureText, writeFailureText } from '@/lib/write-failure'
+import { previousOffset } from '@/components/cards/pager'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
+
+/** Rows asked for per page. The step back uses the rows the server served, this is only its floor. */
+const ROWS_PER_PAGE = 100
 type Summary = { id: string; title: string; pageId: string }
 export function DatabaseWorkspace() {
   const { ask, confirmDialog } = useConfirm()
@@ -88,7 +91,44 @@ export function DatabaseWorkspace() {
     [revision, setRevision] = useState(0)
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
+  // Stored range values are instants at UTC midnight; a reader sees a date, not the stored text.
+  const stampText = (value: string) => {
+    const date = new Date(value)
+    return Number.isNaN(date.getTime())
+      ? value
+      : formatDate(date, locale, { dateStyle: 'medium', timeZone: 'UTC' })
+  }
   const [selection, setSelection] = useState<RowSelection>({ ids: [], anchor: null })
+  const [openRowId, setOpenRowId] = useState<string | null>(null)
+  useEffect(() => setOpenRowId(null), [scope, id])
+  const [rowTemplates, setRowTemplates] = useState<RowTemplate[]>([])
+  const [pendingRow, setPendingRow] = useState<{
+    title: string
+    values: Record<string, CellValue>
+  } | null>(null)
+  const [viewportWidth, setViewportWidth] = useState(360)
+  useEffect(() => {
+    const update = () => setViewportWidth(window.innerWidth)
+    update()
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
+  }, [])
+  useEffect(() => {
+    setPendingRow(null)
+    setRowTemplates([])
+    if (!id || !scope) return
+    let live = true
+    databaseRequest<{ templates: RowTemplate[] }>(`databases/${id}/row-templates`, scope)
+      .then(({ templates }) => {
+        if (live) setRowTemplates(templates)
+      })
+      .catch((e) => {
+        if (live) setError(loadFailureText(e, 'failure.what.databaseRows'))
+      })
+    return () => {
+      live = false
+    }
+  }, [id, scope, revision])
   const sequence = useRef(0)
   useEffect(() => {
     setSelection({ ids: [], anchor: null })
@@ -115,7 +155,7 @@ export function DatabaseWorkspace() {
         }
       })
       .catch((e) => {
-        if (alive) setError(writeFailureText(e, 'that change'))
+        if (alive) setError(loadFailureText(e, 'failure.what.workspaces'))
       })
     return () => {
       alive = false
@@ -140,13 +180,15 @@ export function DatabaseWorkspace() {
         }
       })
       .catch((e) => {
-        if (alive) setError(writeFailureText(e, 'that change'))
+        if (alive) setError(loadFailureText(e, 'failure.what.databases'))
       })
     return () => {
       alive = false
     }
   }, [scope])
   useEffect(() => {
+    // the local revision counter is the trigger: a bump re-runs this read
+    void revision
     if (!scope || !id) {
       setDatabase(null)
       return
@@ -174,7 +216,7 @@ export function DatabaseWorkspace() {
           scope,
           selected,
           local?.config ?? savedView.config,
-          { offset, limit: 100, search, locale: locale.startsWith('ar') ? 'ar' : 'en' },
+          { offset, limit: ROWS_PER_PAGE, search, locale: locale.startsWith('ar') ? 'ar' : 'en' },
         )
         if (!rows || !Array.isArray(rows.rows)) throw new Error('The rows did not load.')
         if (alive && n === sequence.current) {
@@ -187,7 +229,7 @@ export function DatabaseWorkspace() {
       .catch((e: unknown) => {
         // A refused row query is a state of this surface, not a blank grid: name it, in the
         // reader's language, even when the rejection carries no message of its own.
-        const message = writeFailureText(e, 'that change')
+        const message = loadFailureText(e, 'failure.what.databaseRows')
         if (alive && n === sequence.current) setError(message)
       })
       .finally(() => {
@@ -204,7 +246,7 @@ export function DatabaseWorkspace() {
       await fn()
       setRevision((r) => r + 1)
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -250,7 +292,7 @@ export function DatabaseWorkspace() {
       setMergeUndo(outcome.result.undoToken)
       setRevision((n) => n + 1)
     } catch (failure) {
-      setError(writeFailureText(failure, 'that change'))
+      setError(writeFailureText(failure, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -267,22 +309,41 @@ export function DatabaseWorkspace() {
       setMergeUndo(null)
       setRevision((n) => n + 1)
     } catch (failure) {
-      setError(writeFailureText(failure, 'that change'))
+      setError(writeFailureText(failure, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
   }
+  async function createRowWithTemplate(
+    input: { title: string; values: Record<string, CellValue> },
+    templateId?: string,
+  ) {
+    await action(async () => {
+      const response = await databaseRequest<{ row: { id: string } }>(
+        `databases/${id}/rows`,
+        scope,
+        'POST',
+        {
+          ...input,
+          surface: 'draft',
+          ...(templateId ? { templateId } : {}),
+        },
+      )
+      setPendingRow(null)
+      setOpenRowId(response.row.id)
+      setOffset(0)
+    })
+  }
   async function addRow(group: { propertyId: string; value: CellValue } | null) {
     const title = window.prompt(t('database.workspace.rowTitle'))
     if (title === null) return
-    await action(async () => {
-      await databaseRequest(`databases/${id}/rows`, scope, 'POST', {
-        title,
-        surface: 'draft',
-        ...(group ? { values: { [group.propertyId]: group.value } } : {}),
-      })
-      setOffset(0)
-    })
+    const input = { title, values: group ? { [group.propertyId]: group.value } : {} }
+    const choice = newRowTemplateChoice(rowTemplates, 'grid')
+    if (choice.picker) {
+      setPendingRow(input)
+      return
+    }
+    await createRowWithTemplate(input, choice.templateId ?? undefined)
   }
   async function refreshList() {
     const r = await databaseRequest<{ databases: Summary[] }>('databases', scope)
@@ -335,7 +396,7 @@ export function DatabaseWorkspace() {
       setOffset(0)
       setRevision((r) => r + 1)
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     }
   }
 
@@ -347,12 +408,56 @@ export function DatabaseWorkspace() {
       writeDeviceStorage('pages-active-workspace', scope)
   }
 
+  const openRow = database?.rows.find((row) => row.id === openRowId)
   return (
     <div
       className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-neutral-900 sm:px-6 dark:text-neutral-100"
       onClickCapture={carryPageScope}
       onAuxClickCapture={carryPageScope}
     >
+      {pendingRow && (
+        <RowTemplatePicker
+          templates={rowTemplates}
+          locale={locale}
+          onPick={(templateId) => void createRowWithTemplate(pendingRow, templateId)}
+          onBlank={() => void createRowWithTemplate(pendingRow)}
+        />
+      )}
+      {database && openRow && (
+        <div className="fixed inset-y-0 end-0 z-40 max-w-full overflow-auto shadow-xl">
+          <RowPanel
+            database={database}
+            row={openRow}
+            locale={locale}
+            direction={locale === 'ar' ? 'rtl' : 'ltr'}
+            viewportWidth={viewportWidth}
+            order={result.rows.map((row) => row.id)}
+            onNavigate={setOpenRowId}
+            onClose={() => setOpenRowId(null)}
+            onSaveTemplate={() =>
+              action(async () => {
+                await databaseRequest(`databases/${id}/row-templates`, scope, 'POST', {
+                  name: openRow.title || t('database.row.untitled'),
+                  values: openRow.values,
+                })
+              })
+            }
+            onOpenAsPage={() => {
+              writeDeviceStorage('pages-active-workspace', scope)
+              window.location.assign(`/p?pageId=${encodeURIComponent(openRow.pageId)}`)
+            }}
+            onEditCell={(propertyId, value) =>
+              action(async () => {
+                await databaseRequest(`databases/${id}/rows/${openRow.id}`, scope, 'PATCH', {
+                  action: 'cell',
+                  propertyId,
+                  value,
+                })
+              })
+            }
+          />
+        </div>
+      )}
       <header className="mb-6">
         <p className="text-xs uppercase tracking-widest opacity-60">
           {t('database.workspace.local')}
@@ -746,7 +851,7 @@ export function DatabaseWorkspace() {
                 if (
                   !(await ask({
                     title: t('database.timeline.confirmWrite'),
-                    description: `${value.start}${value.end ? ` / ${value.end}` : ''}`,
+                    description: `${stampText(value.start)}${value.end ? ` / ${stampText(value.end)}` : ''}`,
                   }))
                 )
                   return null
@@ -813,7 +918,7 @@ export function DatabaseWorkspace() {
                 if (
                   !(await ask({
                     title: t('database.calendar.confirmWrite'),
-                    description: `${value.start}${value.end ? ` / ${value.end}` : ''}`,
+                    description: `${stampText(value.start)}${value.end ? ` / ${stampText(value.end)}` : ''}`,
                   }))
                 )
                   return null
@@ -945,6 +1050,7 @@ export function DatabaseWorkspace() {
                 changed={() => setRevision((r) => r + 1)}
               />
               <DatabaseTable
+                openRow={setOpenRowId}
                 changed={() => setRevision((r) => r + 1)}
                 selected={selection.ids}
                 selectionLabel={t('database.bulk.selection')}
@@ -1009,7 +1115,10 @@ export function DatabaseWorkspace() {
             <button
               className={control}
               disabled={busy || offset === 0}
-              onClick={() => setOffset(Math.max(0, offset - 100))}
+              // Step by the page this one started at, not by a constant: the server can serve a
+              // shorter window than asked for, and a fixed step then skips the rows in between
+              // (#2563). Same helper the card browser pages with.
+              onClick={() => setOffset(previousOffset(offset, result.rows.length || ROWS_PER_PAGE))}
             >
               {t('database.workspace.previousRows')}
             </button>

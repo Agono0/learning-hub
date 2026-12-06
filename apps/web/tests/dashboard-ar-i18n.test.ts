@@ -1,14 +1,18 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { buildAgenda } from '@learning-hub/core'
+import { buildAgenda } from '@learning-hub/core/agenda'
 import { CATALOGS } from '@learning-hub/core/i18n/index'
 import { makeDashCopy } from '../src/lib/dashboard-copy'
 import { nextAction } from '../src/components/dashboard/TodayHero'
 import { dataAgeLabel } from '../src/components/dashboard/layout'
 import { focusBadgeLabel } from '../src/components/dashboard/momentum-model'
 import type { DashboardData } from '../src/server/handlers/dashboard/route'
+import { SYSTEM_COPY_KEYS } from '../src/components/dashboard/systems/copy'
+import { DASHBOARD_SYSTEMS } from '../src/components/dashboard/systems/registry'
 import { stripIsolates } from '@learning-hub/core/i18n/isolate'
+import { widgetTitle } from '../src/components/dashboard/systems/blocks'
+import { BUILT_IN_WIDGETS } from '../src/components/dashboard/widgets'
 
 /**
  * The Today dashboard under Arabic. Two guards:
@@ -50,6 +54,14 @@ function hardcodedEnglish(src: string): string[] {
     const words = text.match(/[A-Za-z]{3,}/g) ?? []
     if (words.some((w) => !ALLOWED.has(w))) found.push(text)
   }
+  // A JSX expression that renders a descriptor's own copy field. The text-node rule above cannot
+  // see `{system.edit.rule}`: it is braces, not text, and an Arabic reader then reads English
+  // chrome. These three field names are the ones only a descriptor uses; `label`, `title` and
+  // `description` are excluded because data objects carry them too (a stat, an agenda row, a
+  // course), so the guard for those is the registry test below, not this scan.
+  for (const m of code.matchAll(/\{[^{}]*\.(?:controlLabel|rule|blurb)\}/g)) {
+    found.push(m[0])
+  }
   // Visible-text attributes written as plain strings.
   for (const m of code.matchAll(
     /\b(?:label|title|aria-label|placeholder|alt)="([^"{}]*[A-Za-z]{3,}[^"{}]*)"/g,
@@ -65,6 +77,60 @@ describe('dashboard has no hardcoded English', () => {
       expect(hardcodedEnglish(readFileSync(file, 'utf8'))).toEqual([])
     })
   }
+})
+
+/**
+ * The class the source scan cannot see: a JSX expression that renders a descriptor's own string
+ * field. It is not a text node, so `hardcodedEnglish` waves it through, and an Arabic reader then
+ * reads English chrome. The guard is the registry: every system must carry keys in both languages,
+ * and its English catalog value must be the descriptor's own words, character for character.
+ */
+describe('every dashboard system is keyed in both languages', () => {
+  for (const system of DASHBOARD_SYSTEMS) {
+    it(`${system.id}: the English catalog is exactly the descriptor's words`, () => {
+      const keys = SYSTEM_COPY_KEYS[system.id]
+      expect(keys, `no SYSTEM_COPY_KEYS entry for ${system.id}`).toBeTruthy()
+      expect(CATALOGS.en[keys!.label]).toBe(system.label)
+      expect(CATALOGS.en[keys!.blurb]).toBe(system.blurb)
+      expect(CATALOGS.en[keys!.control]).toBe(system.edit.controlLabel)
+      expect(CATALOGS.en[keys!.rule]).toBe(system.edit.rule)
+    })
+
+    it(`${system.id}: every one of those keys has Arabic`, () => {
+      const keys = SYSTEM_COPY_KEYS[system.id]!
+      for (const key of [keys.label, keys.blurb, keys.control, keys.rule]) {
+        expect(CATALOGS.ar[key], key).toBeTruthy()
+        expect(CATALOGS.ar[key], key).not.toBe(CATALOGS.en[key])
+      }
+    })
+  }
+})
+
+/**
+ * The same class one level down: a widget descriptor's `title` is a plain string, and
+ * `WidgetBlock` printed it into the error boundary's label, so an Arabic screen announced English.
+ * `title` is not in the source scan's field list because data objects carry that name too (a course,
+ * a record, an agenda row); the guard is here, on the registry itself.
+ */
+describe('every built-in widget title is keyed in both languages', () => {
+  for (const widget of BUILT_IN_WIDGETS) {
+    it(`${widget.id}: the English catalog is the descriptor's own title`, () => {
+      expect(CATALOGS.en[`dash.widget.${widget.id}`]).toBe(widget.title)
+      expect(CATALOGS.ar[`dash.widget.${widget.id}`], widget.id).toBeTruthy()
+      expect(CATALOGS.ar[`dash.widget.${widget.id}`], widget.id).not.toBe(
+        CATALOGS.en[`dash.widget.${widget.id}`],
+      )
+    })
+  }
+
+  it('widgetTitle reads the catalog, not the descriptor', () => {
+    expect(widgetTitle('stats', makeDashCopy('ar', 'latn').c)).toBe(
+      CATALOGS.ar['dash.widget.stats'],
+    )
+    expect(widgetTitle('stats', makeDashCopy('en', 'latn').c)).toBe(
+      CATALOGS.en['dash.widget.stats'],
+    )
+  })
 })
 
 describe('dash.* catalog keys', () => {

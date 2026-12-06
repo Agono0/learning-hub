@@ -12,9 +12,10 @@
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
 import { join, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { gateRoot, missingBaselinePaths } from './lib/baseline-paths.mjs'
 import { findSmallTouchTargets } from './touch-targets-rules.ts'
 
-const root = dirname(dirname(fileURLToPath(import.meta.url)))
+const root = gateRoot(dirname(dirname(fileURLToPath(import.meta.url))))
 const BASELINE = join(root, 'scripts', 'touch-targets-baseline.json')
 const SKIP = new Set(['node_modules', '.next', 'out', 'tests', 'dist'])
 
@@ -56,6 +57,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
   const bad = regressions(counts, baseline)
+  const stale = missingBaselinePaths(root, Object.keys(baseline))
+  if (stale.length) {
+    console.error(
+      `${stale.length} baseline entr${stale.length === 1 ? 'y names a file that does' : 'ies name files that do'} not exist; a stale entry absorbs a future finding in that path. Remove from scripts/touch-targets-baseline.json:`,
+    )
+    for (const f of stale) console.error(`  ${f}`)
+  }
   if (bad.length) {
     for (const r of bad) {
       console.error(`${r.file}: ${r.now} small controls (baseline ${r.was})`)
@@ -65,8 +73,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.error(
       'Add [@media(pointer:coarse)]:min-h-11 (and min-w-11 for icon-only controls) or use IconButton/Button.',
     )
-    process.exit(1)
   }
+  if (bad.length || stale.length) process.exit(1)
   const total = Object.values(counts).reduce((a, b) => a + b, 0)
   console.log(
     `touch targets ok: ${total} legacy small controls in ${Object.keys(counts).length} files, none new`,

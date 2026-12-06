@@ -33,6 +33,10 @@ export const GET = withRoute(async (req: Request) => {
     ok: true,
     dueCount: view.dueCount,
     windowDays: plan.windowDays,
+    // The window is counted and paged separately: `windowTotal` is every card in it, `shown` is what
+    // this response carries. The screen states the difference rather than dropping it silently.
+    windowTotal: view.windowTotal,
+    shown: view.shown,
     days: plan.days,
     price: aheadPriceValues(plan),
     cards: plan.cards.map((c) => ({

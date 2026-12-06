@@ -8,6 +8,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 
@@ -123,6 +124,8 @@ export function CourseGradebookPanel({
     try {
       const res = await apiSend<GradebookView>('/api/curriculum/gradebook', 'POST', payload)
       setView(res)
+      // The server answers with the stored weights, which can differ from what was typed (it
+      // clamps and normalises). The form shows what was stored, not what was sent.
       seedRows(res)
       setNote(t.t(done))
     } catch (err) {
@@ -151,7 +154,7 @@ export function CourseGradebookPanel({
         </p>
       ) : view ? (
         <>
-          <WeightsLine view={view} locale={locale} />
+          <WeightsLine view={view} locale={t.locale} />
           <form
             onSubmit={(e) => {
               e.preventDefault()

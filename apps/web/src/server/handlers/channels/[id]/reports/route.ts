@@ -7,16 +7,13 @@
  * subscribers flagging one wrong answer is one problem. The rules are `@learning-hub/core`'s; this
  * route stores what they approve and never decides anything itself.
  */
-import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import {
   MAX_REPORT_NOTE_LENGTH,
   REPORT_KINDS,
   fileReport,
-  publisherQueue,
-  type CardReport,
 } from '@learning-hub/core/share/card-reports'
-import { cardReports, db } from '@learning-hub/db'
+import { cardReports, db, publisherQueueForChannel, REPORT_QUEUE_PAGE_SIZE } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -24,18 +21,6 @@ const fileSchema = z.object({
   sourceKey: z.string().min(1).max(200),
   kind: z.enum(REPORT_KINDS),
   note: z.string().max(MAX_REPORT_NOTE_LENGTH).optional(),
-})
-
-const asReport = (row: typeof cardReports.$inferSelect): CardReport => ({
-  id: row.id,
-  channelId: row.channelId,
-  sourceKey: row.sourceKey,
-  reporterUserId: row.reporterUserId,
-  kind: row.kind as CardReport['kind'],
-  note: row.note,
-  state: row.state as CardReport['state'],
-  createdAt: row.createdAt,
-  resolvedAt: row.resolvedAt,
 })
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
@@ -59,11 +44,35 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
   return Response.json({ ok: true, report: filed.report })
 })
 
-/** The publisher's queue: open reports grouped by card, busiest first (RCE-001.2). */
+/** A whole number inside bounds, or the fallback when the parameter is absent or not a number. */
+function bounded(raw: string | null, fallback: number, min: number, max: number): number {
+  if (raw === null || raw === '') return fallback
+  const value = Number(raw)
+  if (!Number.isSafeInteger(value)) return fallback
+  return Math.min(max, Math.max(min, value))
+}
+
+/**
+ * The publisher's queue: open reports grouped by card, busiest first (RCE-001.2). One page at a
+ * time, with the channel's real open total beside it, so a channel that has been reported for years
+ * still costs one page and the screen can say how much it is not showing.
+ */
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   // The queue is the publisher's view, so it reads a principal too.
   requirePrincipal(req)
   const { id } = await ctx.params
-  const rows = db.select().from(cardReports).where(eq(cardReports.channelId, id)).all()
-  return Response.json({ groups: publisherQueue(rows.map(asReport)) })
+  const url = new URL(req.url)
+  const page = publisherQueueForChannel(id, {
+    database: db,
+    limit: bounded(url.searchParams.get('limit'), REPORT_QUEUE_PAGE_SIZE, 1, 200),
+    offset: bounded(url.searchParams.get('offset'), 0, 0, 5000),
+  })
+  return Response.json({
+    groups: page.groups,
+    // `total` counts cards, `reportTotal` counts open reports: the page is a page of cards.
+    total: page.total,
+    reportTotal: page.reportTotal,
+    limit: page.limit,
+    offset: page.offset,
+  })
 })

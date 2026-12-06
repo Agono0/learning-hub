@@ -18,16 +18,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Wind, Footprints, Play, Square } from 'lucide-react'
-import {
-  BREATHING_LENGTHS_MIN,
-  BREATHING_PATTERNS,
-  BreathingExercise,
-  buildCustomPattern,
-  groundingStepKey,
-  shortenToRemaining,
-  type BreathingPattern,
-  type BreathingSnapshot,
-} from '@learning-hub/core'
+import { BREATHING_LENGTHS_MIN, BREATHING_PATTERNS, BreathingExercise, buildCustomPattern, groundingStepKey, shortenToRemaining, type BreathingPattern, type BreathingSnapshot } from '@learning-hub/core/ambient/breathing'
 import { playChime } from '@/lib/audio-engine'
 import { isSpeechAvailable, speak, stopSpeaking } from '@/lib/speech'
 import { writeDeviceStorage } from '@/lib/device-storage'

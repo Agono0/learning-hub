@@ -26,11 +26,14 @@ name: PR checks
 #                    changed and their verdicts.
 #
 # It does not run check:members: 56 steps is half an hour, and a PR should learn what it broke in a
-# couple of minutes. The full list stays main-only.
+# couple of minutes. That list still runs for a code-changing pull request, from ci.yml's static job,
+# where scripts/static-check-verdict.mjs fails only a red the change added. "This file does not run
+# it" and "it does not run on pull requests" are different statements, and this comment made the
+# second one until 2026-12-06.
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -45,7 +48,7 @@ jobs:
     name: What this PR added
     # Same-repo PRs only. These checks read this repository's own tree, a fork's is not this tree,
     # and no secret is used here: the guard keeps the job to the case the owner approved.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -123,6 +126,21 @@ jobs:
             const fs = require("fs")
             const base = JSON.parse(fs.readFileSync("/tmp/base-route-bytes.json", "utf8"))
             const routes = Object.fromEntries(base.rows.map((r) => [r.route, r.bytes]))
+            // keep the stated debt of the head: its accepted map stays, the routes come from the base
+            const accepted = JSON.parse(fs.readFileSync("scripts/route-bytes-baseline.json", "utf8")).accepted ?? {}
+            // An accepted route whose merge-base measurement is already over its accepted bytes is
+            // debt this branch inherited, not debt it added. Left in this run-only baseline it is
+            // compared against the accepted number instead of the base, so it fails on every pull
+            // request whatever the branch did: at dce6669d2 /courses/course/progress and
+            // /settings/updates are both over, with the merge base measured twice and nothing
+            // changed in between.
+            const pct = Number(process.env.ROUTE_BYTES_TOLERANCE_PCT ?? 2)
+            const inherited = Object.keys(accepted).filter(
+              (route) => (routes[route] ?? 0) > accepted[route].bytes * (1 + pct / 100),
+            )
+            const live = Object.fromEntries(
+              Object.entries(accepted).filter(([route]) => !inherited.includes(route)),
+            )
             fs.writeFileSync(
               "scripts/route-bytes-baseline.json",
               JSON.stringify(
@@ -131,12 +149,18 @@ jobs:
                   note: "the merge base measurement, written by pr-checks.yml for this run only",
                   esbuild: base.esbuild,
                   routes,
+                  accepted: live,
                 },
                 null,
                 2,
               ) + "\n",
             )
             console.log(`baseline for this run: ${Object.keys(routes).length} routes from the merge base`)
+            for (const route of inherited) {
+              console.log(
+                `already over its accepted bytes at the merge base, so it is measured against the base: ${route}`,
+              )
+            }
           '
           set +e
           node scripts/check-route-bytes.mjs --strict --json > /tmp/head-route-bytes.json
@@ -166,7 +190,9 @@ jobs:
                     ? `grew ${Math.round(f.growth / 1024)} KB (${Math.round(f.was / 1024)} KB -> ${Math.round(f.bytes / 1024)} KB)`
                     : f.kind === "new-route-over-budget"
                       ? `new route at ${Math.round(f.bytes / 1024)} KB (over ${Math.round(f.limit / 1024)} KB)`
-                      : `${f.kind}`
+                      : f.kind === "accepted-route-grew"
+                        ? `over its accepted bytes: ${Math.round(f.bytes / 1024)} KB now, ${Math.round(f.was / 1024)} KB accepted (+${Math.round(f.growth / 1024)} KB)`
+                        : `${f.kind}`
                 lines.push(`| \`${f.route}\` | ${detail} |`)
               }
             }
@@ -208,12 +234,35 @@ jobs:
           cat /tmp/render.out
           { echo "### Render manifest"; echo ""; sed 's/^/    /' /tmp/render.out; } >> "$GITHUB_STEP_SUMMARY"
 
+      # The identity that reaches main is the squash author GitHub writes, so until this step nothing
+      # read what the branch itself carried (#3082). The hooks are advisory: they do not fire in CI,
+      # from a worktree, or where husky was never installed, and a rule that runs only where a person
+      # happens to have husky is not coverage.
+      #
+      # The range starts at the merge base, so it is this branch's own commits and nothing that was
+      # already on main. It is not origin/main..HEAD: on a pull_request event HEAD is GitHub's merge
+      # commit, which would be refused on every pull request. And --no-merge-check is deliberate:
+      # main is squash-only, so a branch's merge commit cannot reach main, while refusing it here
+      # failed 85 of the 100 newest open branches for merging main in (measured 2026-12-06 04:20 EET
+      # at origin/main 2255fdba; 94 of those 100 are drafts).
+      - name: Commit identity in this pull request's range
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          set +e
+          node scripts/check-commit-identity.mjs --range "$BASE..$PR_HEAD" --no-merge-check > /tmp/identity.out 2>&1
+          echo $? > /tmp/identity.exit
+          set -e
+          cat /tmp/identity.out
+          { echo "### Commit identity"; echo ""; sed 's/^/    /' /tmp/identity.out; } >> "$GITHUB_STEP_SUMMARY"
+
       # Every check runs even when an earlier one fails, so one push shows everything it broke.
       - name: Verdict
         run: |
           set -euo pipefail
           fail=0
-          for name in route-bytes plural render; do
+          for name in route-bytes plural render identity; do
             code=$(cat "/tmp/$name.exit")
             echo "== $name: exit $code"
             if [ "$code" != "0" ]; then fail=1; fi

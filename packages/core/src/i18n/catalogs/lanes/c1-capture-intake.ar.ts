@@ -2,11 +2,9 @@ export const ar: Record<string, string> = {
   'ingest.page.title': 'الاستيراد الشامل',
   'ingest.page.subtitle':
     'حوّل نصوص المحاضرات والأوراق الأكاديمية والشيفرة المصدرية وملاحظات ماركداون إلى بطاقات مراجعة عالية الاحتفاظ. راجعها وحرّرها واحفظها في قائمة مراجعتك مباشرة.',
-  'capture.detect.fileTooLarge':
-    'هذا الملف {limitMb} ميجابايت أو أكبر، لذلك لم يُرفق. لم يُرسل شيء.',
+  'capture.detect.fileTooLarge': 'هذا الملف {limitMb} ميجابايت أو أكبر، لذلك لم يُرفق. لم يُرسل شيء.',
   'capture.quick.heading': 'التقاط سريع',
-  'capture.quick.hint':
-    'اكتب أو الصق رابطًا أو أرفق ملفًا. يصل إلى صندوق الوارد أعلاه جاهزًا للفرز.',
+  'capture.quick.hint': 'اكتب أو الصق رابطًا أو أرفق ملفًا. يصل إلى صندوق الوارد أعلاه جاهزًا للفرز.',
   'capture.quick.placeholder': 'ما الذي تريد الاحتفاظ به؟',
   'capture.quick.detected': 'النوع المكتشف: {kind}',
   'capture.quick.kindLabel': 'احفظ كـ',
@@ -68,8 +66,7 @@ export const ar: Record<string, string> = {
   'capture.camera.save': 'احفظ هذه الصفحات',
   'capture.camera.saved': 'حُفظت في صندوق الوارد.',
   'capture.camera.quality': 'جودة التعرف: {cer}% نسبة خطأ حرفي مقابل تصحيحك.',
-  'capture.camera.qualityNote':
-    'هذا الرقم مقيس من تصحيحك أنت. يُعرض ولا يُشترط: لا يُرفض شيء بسببه.',
+  'capture.camera.qualityNote': 'هذا الرقم مقيس من تصحيحك أنت. يُعرض ولا يُشترط: لا يُرفض شيء بسببه.',
   'capture.handwriting.heading': 'الكتابة اليدوية',
   'capture.handwriting.hint':
     'تبقى الصورة هي الالتقاط. النص اقتراح يمكنك اعتماده، والنص المعتمد وحده يكون قابلًا للبحث.',

@@ -116,6 +116,8 @@ export default function DataIntegrityPage() {
   })
 
   const repair = useMutation({
+    // A new run starts with no receipt, so the last result is not shown as if it were this one.
+    onMutate: () => setDone(null),
     onError: (err) => reportWriteFailure(err, 'failure.what.integrityCheck'),
     mutationFn: (check: CheckId | 'all') =>
       apiSend<RepairResponse>('/api/diagnostics/data-integrity', 'POST', { confirm: true, check }),
@@ -281,6 +283,11 @@ export default function DataIntegrityPage() {
               <h2 className="text-sm font-semibold text-strong">
                 {t('diagnostics.integrity.fixed')}
               </h2>
+              <Badge tone="neutral">
+                {t('diagnostics.integrity.checkedAt', {
+                  when: measuredAtText(locale, done.checkedAt),
+                })}
+              </Badge>
               <p className="text-xs text-secondary">
                 {t('diagnostics.integrity.fixed.body', {
                   rows: done.cleared,

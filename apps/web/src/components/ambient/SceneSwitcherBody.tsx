@@ -15,7 +15,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { hiddenScenesInOrder, visibleScenes } from '@learning-hub/core/ambient/scene-hidden'
-import type { Scene } from '@learning-hub/core'
+import { type Scene } from '@learning-hub/core/ambient/scene'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { SceneBackgroundView } from './SceneBackground'

@@ -11,7 +11,7 @@
  */
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { capacitySummary, normalizeCapacity } from '@learning-hub/core'
+import { capacitySummary, normalizeCapacity } from '@learning-hub/core/planner/capacity'
 import { db, userSettings } from '@learning-hub/db'
 import { requirePrincipal } from '@/lib/auth'
 import { readJson, withRoute } from '@/lib/api'

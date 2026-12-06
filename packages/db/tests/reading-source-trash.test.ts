@@ -26,6 +26,9 @@ import {
 import { listTombstones } from '../src/repos/sync-meta'
 import { SKIP_TABLES } from '../src/sync'
 
+/** The install's own workspace: every row these tests write is 'local' (716's default). */
+const WS = 'local'
+
 let db: LearningHubDB
 beforeEach(async () => {
   db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'st-')), 'db.sqlite') })
@@ -34,8 +37,8 @@ beforeEach(async () => {
 const NOW = new Date('2026-11-01T10:00:00.000Z')
 const make = () => {
   const s = createSource({ kind: 'article', title: 'Trash me', content: 'body text' }, { db })!
-  createManualHighlight({ sourceId: s.id, text: 'a highlight' }, { db })
-  getOrCreateSq3rSession(s.id, { db })
+  createManualHighlight({ sourceId: s.id, text: 'a highlight' }, { workspaceId: WS, db })
+  getOrCreateSq3rSession(s.id, { workspaceId: WS, db })
   db.$client
     .prepare(
       `INSERT INTO reading_book_chapters (source_id, ordinal, spine_id, title, markdown) VALUES (?,0,'c1','Ch','md')`,
@@ -55,15 +58,15 @@ describe('migration 683', () => {
 describe('source trash', () => {
   it('delete moves everything to the trash with a tombstone, restore puts it back and drops the tombstone', () => {
     const s = make()
-    expect(deleteSource(s.id, { now: NOW, db })).toBe(true)
-    expect(getSource(s.id, { db })).toBeNull()
+    expect(deleteSource(s.id, { workspaceId: WS, now: NOW, db })).toBe(true)
+    expect(getSource(s.id, { workspaceId: WS, db })).toBeNull()
     expect(listHighlights({ sourceId: s.id, db })).toHaveLength(0)
     expect(listTombstones().some((t) => t.tableName === 'sources')).toBe(true)
-    const [row] = listSourceTrash({ now: NOW, db })
+    const [row] = listSourceTrash({ workspaceId: WS, now: NOW, db })
     expect(row?.highlightCount).toBe(1)
-    const r = restoreSource(row!.id, { now: NOW, db })
+    const r = restoreSource(row!.id, { workspaceId: WS, now: NOW, db })
     expect(r).toMatchObject({ ok: true, sourceId: s.id, restoredHighlights: 1 })
-    expect(getSource(s.id, { db })?.title).toBe('Trash me')
+    expect(getSource(s.id, { workspaceId: WS, db })?.title).toBe('Trash me')
     expect(listHighlights({ sourceId: s.id, db })).toHaveLength(1)
     expect(
       db.$client
@@ -71,41 +74,47 @@ describe('source trash', () => {
         .get(s.id),
     ).toEqual({ n: 1 })
     expect(listTombstones().some((t) => t.tableName === 'sources')).toBe(false)
-    expect(listSourceTrash({ now: NOW, db })).toHaveLength(0)
+    expect(listSourceTrash({ workspaceId: WS, now: NOW, db })).toHaveLength(0)
   })
 
   it('refuses an expired restore and the purge job removes only expired rows', () => {
     const s = make()
-    deleteSource(s.id, { now: NOW, db })
-    const [row] = listSourceTrash({ now: NOW, db })
+    deleteSource(s.id, { workspaceId: WS, now: NOW, db })
+    const [row] = listSourceTrash({ workspaceId: WS, now: NOW, db })
     const later = new Date(NOW.getTime() + 31 * 86_400_000)
-    expect(restoreSource(row!.id, { now: later, db })).toEqual({ ok: false, reason: 'expired' })
+    expect(restoreSource(row!.id, { workspaceId: WS, now: later, db })).toEqual({
+      ok: false,
+      reason: 'expired',
+    })
     expect(purgeSourceTrash({ now: NOW, db })).toBe(0)
     expect(purgeSourceTrash({ now: later, db })).toBe(1)
-    expect(restoreSource(row!.id, { now: NOW, db })).toEqual({ ok: false, reason: 'not-found' })
+    expect(restoreSource(row!.id, { workspaceId: WS, now: NOW, db })).toEqual({
+      ok: false,
+      reason: 'not-found',
+    })
   })
 
   it('a highlight restore is refused once its source is purged', () => {
     const s = createSource({ kind: 'article', title: 'P', content: 'b' }, { db })!
-    const h = createManualHighlight({ sourceId: s.id, text: 'gone soon' }, { db })!
+    const h = createManualHighlight({ sourceId: s.id, text: 'gone soon' }, { workspaceId: WS, db })!
     const ht = deleteHighlight(h.id, { now: NOW, db })!
-    deleteSource(s.id, { now: NOW, db })
-    const [row] = listSourceTrash({ now: NOW, db })
+    deleteSource(s.id, { workspaceId: WS, now: NOW, db })
+    const [row] = listSourceTrash({ workspaceId: WS, now: NOW, db })
     expect(isSourceInTrash(s.id, { now: NOW, db })).toBe(true)
-    expect(purgeSource(row!.id, { db })).toBe(true)
+    expect(purgeSource(row!.id, { workspaceId: WS, db })).toBe(true)
     expect(isSourceInTrash(s.id, { now: NOW, db })).toBe(false)
     expect(restoreHighlight(ht.id, { now: NOW, db })).toEqual({ ok: false, reason: 'source-gone' })
   })
 
   it('unknown source is not trashed', () => {
-    expect(deleteSource(9999, { db })).toBe(false)
+    expect(deleteSource(9999, { workspaceId: WS, db })).toBe(false)
   })
 })
 
 describe('source trash keeps the reading position and the annotation log', () => {
   it('puts both back under the old source id, and a snapshot without them still restores', () => {
     const s = make()
-    const h = createManualHighlight({ sourceId: s.id, text: 'logged' }, { db })!
+    const h = createManualHighlight({ sourceId: s.id, text: 'logged' }, { workspaceId: WS, db })!
     const raw = db.$client
     raw
       .prepare(
@@ -121,15 +130,15 @@ describe('source trash keeps the reading position and the annotation log', () =>
       .prepare(`SELECT COUNT(*) n FROM annotation_log WHERE source_id=?`)
       .get(s.id) as { n: number }
     expect(logBefore.n).toBeGreaterThan(0)
-    deleteSource(s.id, { now: NOW, db })
+    deleteSource(s.id, { workspaceId: WS, now: NOW, db })
     expect(
       raw.prepare(`SELECT COUNT(*) n FROM reading_positions WHERE source_id=?`).get(s.id),
     ).toEqual({ n: 0 })
     expect(
       raw.prepare(`SELECT COUNT(*) n FROM annotation_log WHERE source_id=?`).get(s.id),
     ).toEqual({ n: 0 })
-    const [row] = listSourceTrash({ now: NOW, db })
-    expect(restoreSource(row!.id, { now: NOW, db }).ok).toBe(true)
+    const [row] = listSourceTrash({ workspaceId: WS, now: NOW, db })
+    expect(restoreSource(row!.id, { workspaceId: WS, now: NOW, db }).ok).toBe(true)
     expect(
       raw
         .prepare(`SELECT ordinal, char_offset, percent FROM reading_positions WHERE source_id=?`)
@@ -146,8 +155,8 @@ describe('source trash keeps the reading position and the annotation log', () =>
 
   it('restores a snapshot written before the two tables were kept', () => {
     const s = make()
-    deleteSource(s.id, { now: NOW, db })
-    const [row] = listSourceTrash({ now: NOW, db })
+    deleteSource(s.id, { workspaceId: WS, now: NOW, db })
+    const [row] = listSourceTrash({ workspaceId: WS, now: NOW, db })
     const full = db.$client
       .prepare(`SELECT snapshot_json j FROM source_trash WHERE id=?`)
       .get(row!.id) as { j: string }
@@ -157,7 +166,10 @@ describe('source trash keeps the reading position and the annotation log', () =>
     db.$client
       .prepare(`UPDATE source_trash SET snapshot_json=? WHERE id=?`)
       .run(JSON.stringify(snap), row!.id)
-    expect(restoreSource(row!.id, { now: NOW, db })).toMatchObject({ ok: true, sourceId: s.id })
+    expect(restoreSource(row!.id, { workspaceId: WS, now: NOW, db })).toMatchObject({
+      ok: true,
+      sourceId: s.id,
+    })
   })
 })
 
@@ -208,7 +220,7 @@ describe('source trash keeps the document-keyed reading tables', () => {
           n: number
         }
       ).n
-    deleteSource(s.id, { now: NOW, db })
+    deleteSource(s.id, { workspaceId: WS, now: NOW, db })
     for (const [t, c] of [
       ['reading_doc_positions', 'document_id'],
       ['reading_bookmarks', 'document_id'],
@@ -223,8 +235,8 @@ describe('source trash keeps the document-keyed reading tables', () => {
         .prepare(`SELECT COUNT(*) n FROM reading_doc_positions WHERE document_id=?`)
         .get(s.id + 1000),
     ).toEqual({ n: 1 })
-    const [row] = listSourceTrash({ now: NOW, db })
-    expect(restoreSource(row!.id, { now: NOW, db }).ok).toBe(true)
+    const [row] = listSourceTrash({ workspaceId: WS, now: NOW, db })
+    expect(restoreSource(row!.id, { workspaceId: WS, now: NOW, db }).ok).toBe(true)
     expect(readingStateRepo.getPosition(s.id, 'u1')).toMatchObject({
       page: 7,
       fraction: 0.35,
@@ -245,8 +257,8 @@ describe('source trash keeps the document-keyed reading tables', () => {
 
   it('a document trashed with no positions restores cleanly, and an old snapshot without the doc keys restores too', () => {
     const s = make()
-    deleteSource(s.id, { now: NOW, db })
-    const [row] = listSourceTrash({ now: NOW, db })
+    deleteSource(s.id, { workspaceId: WS, now: NOW, db })
+    const [row] = listSourceTrash({ workspaceId: WS, now: NOW, db })
     const full = db.$client
       .prepare(`SELECT snapshot_json j FROM source_trash WHERE id=?`)
       .get(row!.id) as { j: string }
@@ -256,7 +268,10 @@ describe('source trash keeps the document-keyed reading tables', () => {
     db.$client
       .prepare(`UPDATE source_trash SET snapshot_json=? WHERE id=?`)
       .run(JSON.stringify(snap), row!.id)
-    expect(restoreSource(row!.id, { now: NOW, db })).toMatchObject({ ok: true, sourceId: s.id })
+    expect(restoreSource(row!.id, { workspaceId: WS, now: NOW, db })).toMatchObject({
+      ok: true,
+      sourceId: s.id,
+    })
     expect(readingStateRepo.getPosition(s.id, 'u1')).toBeNull()
     expect(listHighlights({ sourceId: s.id, db })).toHaveLength(1)
   })

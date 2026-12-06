@@ -9,7 +9,7 @@
  */
 import { eq } from 'drizzle-orm'
 import { cards, db, listSettledGradeLogs } from '@learning-hub/db'
-import { ARENA_GRADE_LOG_WINDOW, buildCardTimeline } from '@learning-hub/core'
+import { ARENA_GRADE_LOG_WINDOW, buildCardTimeline } from '@learning-hub/core/arena/card-timeline'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

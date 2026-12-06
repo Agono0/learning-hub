@@ -20,6 +20,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatAppNumber } from '@/lib/format'
 import { isolate } from '@learning-hub/core/i18n/isolate'
+import { formatDate } from '@learning-hub/core/i18n/format-dates'
 import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { ExamResumeBanner } from './ExamResumeBanner'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -54,10 +55,13 @@ export function ExamHistoryView({
   data,
   t,
   actions,
+  locale,
 }: {
   data: HistoryResponse
   t: T
   actions?: HistoryActions
+  /** Required: a default here would render English to a reader whose locale nobody passed. */
+  locale: string
 }) {
   const [kind, setKind] = useState<ExamEventKind | 'all'>('all')
   const [showTable, setShowTable] = useState(false)
@@ -71,6 +75,12 @@ export function ExamHistoryView({
   const { heatmap } = data
   const weeks = heatmapWeeks(heatmap.cells, 0)
   const marked = new Set(heatmap.examDays)
+  const dayText = (day: string) => {
+    const date = new Date(`${day}T00:00:00Z`)
+    return Number.isNaN(date.getTime())
+      ? day
+      : formatDate(date, locale, { dateStyle: 'medium', timeZone: 'UTC' })
+  }
   const label = (day: string, count: number) =>
     `${day}: ${t('exam.history.sittings', { count })}${marked.has(day) ? ` · ${t('exam.history.examDay')}` : ''}`
 
@@ -99,7 +109,7 @@ export function ExamHistoryView({
             <tbody>
               {heatmap.table.map((row) => (
                 <tr key={row.day}>
-                  <td className="tabular-nums">{row.day}</td>
+                  <td className="tabular-nums">{dayText(row.day)}</td>
                   <td className="tabular-nums">{row.count}</td>
                 </tr>
               ))}
@@ -119,6 +129,7 @@ export function ExamHistoryView({
                         role="listitem"
                         title={label(cell.day, cell.count)}
                         aria-label={label(cell.day, cell.count)}
+                        tabIndex={0}
                         className={`size-3 rounded-sm ${SHADE[cell.level]} ${
                           marked.has(cell.day) ? 'ring-2 ring-amber-500' : ''
                         }`}
@@ -182,7 +193,7 @@ export function ExamHistoryView({
                   </Link>
                   <span className="flex items-center gap-3">
                     <span className="tabular-nums text-tertiary">
-                      {e.day}
+                      {dayText(e.day)}
                       {e.fraction !== null && Number.isFinite(e.fraction)
                         ? ` · ${isolate(
                             formatAppNumber(e.fraction, {
@@ -313,6 +324,14 @@ export function ExamHistoryStudio() {
           </select>
         </label>
       )}
+      {profilesQ.isError && (
+        <Callout tone="warning">
+          <p>{t('exam.history.profilesFailed')}</p>
+          <Button variant="ghost" onClick={() => void profilesQ.refetch()}>
+            {t('exam.common.retry')}
+          </Button>
+        </Callout>
+      )}
       {madeNote && (
         <Callout tone={madeNote.ok ? 'accent' : 'warning'}>
           <p>{madeNote.text}</p>
@@ -326,6 +345,7 @@ export function ExamHistoryStudio() {
       <ExamHistoryView
         data={q.data}
         t={t}
+        locale={locale}
         actions={{
           onMakePaper: (id) => makePaper.mutate(id),
           makingId: makePaper.isPending ? (makePaper.variables ?? null) : null,

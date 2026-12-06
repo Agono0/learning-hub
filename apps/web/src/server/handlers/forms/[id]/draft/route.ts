@@ -1,8 +1,9 @@
 /**
  * POST /api/forms/:id/draft — save a draft for save-and-resume (FFM-004):
  * the answers live server-side for the stated period, the browser keeps
- * only the token (rule 4). GET /api/forms/draft/:token resumes it (in the
- * sibling route file under the literal `draft` segment).
+ * only the token (rule 4). POST /api/forms/draft resumes it, with the token in
+ * the body: a token in a path segment would reach access logs and referrer
+ * headers, so the read never takes one from the URL.
  */
 import { z } from 'zod'
 import { getForm, saveFormDraft } from '@learning-hub/db'
@@ -35,7 +36,12 @@ export const POST = withRoute(async (req: Request) => {
     throw e
   }
   const body = await readJson(req, bodySchema)
-  saveFormDraft(id, body.token, body.answers, FORM_LIMITS.draftRetentionDays)
+  // A token already bound to another form is refused, not rewritten (#3518).
+  if (!saveFormDraft(id, body.token, body.answers, FORM_LIMITS.draftRetentionDays))
+    return errorJson(
+      { error: 'That draft token is already in use', code: 'draft_token_taken' },
+      409,
+    )
   return Response.json(
     { saved: true, retentionDays: FORM_LIMITS.draftRetentionDays },
     { status: 201 },

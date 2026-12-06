@@ -19,7 +19,8 @@ import {
   SelfExplanationDerivationProblem,
   SelfExplanationSession,
 } from '@learning-hub/core/explanation/self-explanation-engine'
-import { Badge, Button, Panel, SelfExplanationHUD } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { SelfExplanationHUD } from '@/ui/SelfExplanationHUD'
 import { Markdown } from '@/ui/Markdown'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
@@ -520,6 +521,14 @@ export function SelfExplanationStudio({
                     const isSelected = selectedInversionId === opt.id
                     return (
                       <div
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            e.currentTarget.click()
+                          }
+                        }}
                         key={opt.id}
                         onClick={() => {
                           hapticLight()
@@ -618,6 +627,14 @@ export function SelfExplanationStudio({
                 const isSelected = idx === sessionState.currentStepIndex
                 return (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={st.stepId}
                     onClick={() => {
                       hapticLight()

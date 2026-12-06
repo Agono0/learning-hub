@@ -29,4 +29,5 @@ export const en: Record<string, string> = {
   'links.localGraph': 'Local graph',
   'links.depth': 'Depth',
   'links.localGraph.empty': 'No linked pages to draw.',
+  'links.localGraphAria': 'Pages linked to this page',
 }

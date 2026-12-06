@@ -12,7 +12,9 @@
  */
 
 import React from 'react'
-import { SETTINGS_REGISTRY, optionKey, type SettingDef } from '@learning-hub/core'
+import Link from 'next/link'
+import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core/settings/registry'
+import { optionKey } from '@learning-hub/core/settings/l3-definitions'
 import { SelectField } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { SectionResetButton } from '@/components/settings/SectionResetButton'
@@ -127,6 +129,14 @@ export function AppearanceSection() {
       <GpuAccelerationRow />
       {/* Dark mode on a schedule (THM-002): two wall-clock times and the next change. */}
       <DarkScheduleRows />
+      {/* The accessibility screen has no navigation row of its own; this is its entry point
+          from the section that owns the contrast, motion and text-size settings. */}
+      <Link
+        href="/settings/accessibility"
+        className="block rounded-xl border border-line p-3 text-sm hover:bg-neutral-50 dark:hover:bg-hub-panel-2"
+      >
+        <span className="font-medium">{t('route.title.settings.accessibility')}</span>
+      </Link>
       {/* The sample reads the live scale, so the effect of a change is visible in place. */}
       <p className="rounded-lg border border-line p-3" data-testid="appearance-preview">
         <span className="label me-2">{t('settings.language.preview')}</span>

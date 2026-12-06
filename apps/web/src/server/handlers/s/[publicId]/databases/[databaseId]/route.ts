@@ -3,6 +3,7 @@
  * (SIT-003). Public: the address is the capability. Search is an interaction, so a view-mode
  * site ignores the parameter (SIT-002); pagination is reading and always works.
  */
+import '../../public-site-lane-catalogs'
 import { z } from 'zod'
 import { sitesRepo } from '@learning-hub/db'
 import { SITE_DATABASE_LIMITS, visitorMay } from '@learning-hub/core/sites'

@@ -12,13 +12,10 @@
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db, cards, decks, withTransaction, recordDeckChange } from '@learning-hub/db'
-import {
-  parseAnkiTxt,
-  parseHubDeckJson,
-  validateCardContent,
-  type CardContent,
-  type CardFormat,
-} from '@learning-hub/core'
+import { parseAnkiTxt } from '@learning-hub/core/anki'
+import { parseHubDeckJson } from '@learning-hub/core/anki-export'
+import { validateCardContent } from '@learning-hub/core/cards'
+import { type CardContent, type CardFormat } from '@learning-hub/core/types'
 import { collectRejections, type RejectedCardInput } from '@learning-hub/core/import/rejections'
 import { findDuplicates } from '@learning-hub/core/import/duplicates'
 import { previewSamples } from '@learning-hub/core/import/preview'

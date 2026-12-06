@@ -38,6 +38,9 @@ for (const look of LOOKS) {
       await page.route('**/api/**', (route) => route.fulfill({ json: {} }))
       await prepare(page, look)
       await page.addInitScript(() => window.localStorage.setItem('lh-onboarding-dismissed', '1'))
+      await page.route('**/api/ink/*/*/regions**', (route) =>
+        route.fulfill({ json: { regions: [] } }),
+      )
       await page.route('**/api/ink/presets', (route) =>
         route.fulfill({ json: { presets: PRESETS, stored: false } }),
       )

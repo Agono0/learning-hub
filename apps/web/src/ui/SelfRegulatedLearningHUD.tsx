@@ -15,7 +15,7 @@ import { Badge, Panel, ProgressBar } from '@/ui'
 import { CheckCircle2, Compass, Flame, Gauge, Shield, Target } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui--s57-hud-keys'
 
 export interface SelfRegulatedLearningHUDProps {
   readonly activePhase: SRLCyclicalPhase

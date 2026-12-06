@@ -29,7 +29,8 @@ import {
   determineParticipationLevel,
   type FSRSTacitHeuristicCard,
 } from '@learning-hub/core/apprenticeship'
-import { Badge, Button, CognitiveApprenticeshipHUD, Panel } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { CognitiveApprenticeshipHUD } from '@/ui/CognitiveApprenticeshipHUD'
 import { apiGet, apiSend } from '@/lib/transport'
 import { playStudioTone } from '@/lib/studio-tone'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'

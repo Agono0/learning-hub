@@ -1,13 +1,8 @@
 import { z } from 'zod'
-import {
-  canSkip,
-  dayKey,
-  effectiveCheckDate,
-  isDayOpen,
-  isEntryLocked,
-  planRepair,
-  targetReached,
-} from '@learning-hub/core'
+import { dayKey } from '@learning-hub/core/streaks'
+import { effectiveCheckDate, isDayOpen, isEntryLocked } from '@learning-hub/core/habits/streak'
+import { targetReached } from '@learning-hub/core/habits/schedule'
+import { canSkip, planRepair } from '@learning-hub/core'
 import {
   deleteHabitEntry,
   getHabit,

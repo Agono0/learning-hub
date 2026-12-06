@@ -85,6 +85,32 @@ test('a clean message passes, including one that mentions the words in prose', (
   )
 })
 
+test('a pull-request body is not a commit message, and prose about the trailer passes', () => {
+  // The rule reads commit messages. A PR body that reports who authored what, or that describes the
+  // ban in words, is not a trailer and must never fail it: #4106 was flagged on a body that does not
+  // contain the words at all, so the object being read was wrong, not the pattern.
+  const body = [
+    '31 failures: 20 authored by `Agono-TOKENMAXXING`, 3 by `Instinct Agent <agent@instinct.local>`,',
+    '8 owner-authored with committer `x <a@b.c>`.',
+    'We never add a Co-authored-by line.',
+  ].join('\n')
+  assert.equal(noCoAuthorBy({ raw: body }), true)
+  // The same words inside a commit message body are still prose, not a trailer.
+  assert.equal(noCoAuthorBy({ raw: `docs: explain the ban\n\n${body}` }), true)
+})
+
+test('a real trailer fails wherever prose about it sits', () => {
+  const prose = 'We never add a Co-authored-by line.'
+  assert.equal(
+    noCoAuthorBy({ raw: `docs: explain the ban\n\n${prose}\n\nCo-authored-by: A <a@b.c>` }),
+    false,
+  )
+  assert.equal(
+    lintCoAuthor(`docs: explain the ban\n\n${prose}\n\nco-authored-by: A <a@b.c>`)[0],
+    false,
+  )
+})
+
 test('the rule reads the raw message, not a parsed field', () => {
   // A parsed object without `raw` must not crash the hook: an empty read passes
   // rather than throwing, and the commit-msg path always supplies raw.

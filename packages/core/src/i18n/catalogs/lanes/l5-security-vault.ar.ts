@@ -16,9 +16,11 @@ export const ar: Record<string, string> = {
   'privatevault.recovery.noSlot': 'هذه الخزنة ليس لها مفتاح استعادة.',
   'privatevault.field.passphrase': 'عبارة المرور',
   'privatevault.field.confirm': 'اكتبها مرة أخرى',
-  'privatevault.field.passphraseHint': '{n} أحرف على الأقل. عدة كلمات متتالية خيار جيد.',
+  'privatevault.field.passphraseHint':
+    '{n, plural, zero {لا حد أدنى للأحرف.} one {حرف واحد على الأقل.} two {حرفان على الأقل.} few {# أحرف على الأقل.} many {# حرفًا على الأقل.} other {# حرف على الأقل.}} عدة كلمات متتالية خيار جيد.',
   'privatevault.create.action': 'إنشاء الخزنة',
-  'privatevault.error.short': 'استخدم {n} أحرف على الأقل.',
+  'privatevault.error.short':
+    '{n, plural, zero {لا حد أدنى للأحرف.} one {استخدم حرفًا واحدًا على الأقل.} two {استخدم حرفين على الأقل.} few {استخدم # أحرف على الأقل.} many {استخدم # حرفًا على الأقل.} other {استخدم # حرف على الأقل.}}',
   'privatevault.error.mismatch': 'عبارتا المرور غير متطابقتين.',
   'privatevault.error.exists': 'توجد خزنة بالفعل على هذا الجهاز.',
   'privatevault.unlock.heading': 'الخزنة مقفلة',
@@ -30,7 +32,8 @@ export const ar: Record<string, string> = {
   'privatevault.unlock.wiped': 'مُسحت الخزنة من هذا الجهاز بعد محاولات خاطئة كثيرة، كما اخترت.',
   'privatevault.unlock.unreadable':
     'تعذّرت قراءة الخزنة المخزّنة. لم يتغيّر شيء. صدّر نسخة احتياطية قبل أي خطوة أخرى.',
-  'privatevault.unlock.notice': '{count} محاولات خاطئة منذ آخر فتح، وآخرها في {time}.',
+  'privatevault.unlock.notice':
+    '{count, plural, zero {لا محاولات خاطئة منذ آخر فتح.} one {محاولة خاطئة واحدة منذ آخر فتح، وآخرها في {time}.} two {محاولتان خاطئتان منذ آخر فتح، وآخرهما في {time}.} few {# محاولات خاطئة منذ آخر فتح، وآخرها في {time}.} many {# محاولة خاطئة منذ آخر فتح، وآخرها في {time}.} other {# محاولة خاطئة منذ آخر فتح، وآخرها في {time}.}}',
   'privatevault.lock.idle': 'أُقفلت بعد فترة بلا نشاط.',
   'privatevault.lock.background': 'أُقفلت عند مغادرتك التطبيق.',
   'privatevault.lock.manual': 'أُقفلت.',
@@ -64,11 +67,14 @@ export const ar: Record<string, string> = {
   'privatevault.settings.heading': 'إعدادات الخزنة',
   'privatevault.settings.idle': 'القفل بعد عدم النشاط لمدة',
   'privatevault.settings.background': 'القفل بعد مغادرة التطبيق لمدة',
-  'privatevault.settings.wipe': 'مسح نسخة هذا الجهاز بعد 15 محاولة خاطئة',
+  'privatevault.settings.wipe':
+    'مسح نسخة هذا الجهاز بعد {n, plural, zero {صفر محاولات خاطئة} one {محاولة واحدة خاطئة} two {محاولتين خاطئتين} few {# محاولات خاطئة} many {# محاولة خاطئة} other {# محاولة خاطئة}}',
   'privatevault.settings.wipeHint':
-    'متوقف افتراضيًا. من يكتب عبارة خاطئة 15 مرة سيمسحها، ولو كان طفلًا.',
-  'privatevault.settings.seconds': '{n} ثانية',
-  'privatevault.settings.minutes': '{n} دقيقة',
+    'متوقف افتراضيًا. من يكتب عبارة خاطئة {n, plural, zero {صفر مرات} one {مرة واحدة} two {مرتين} few {# مرات} many {# مرة} other {# مرة}} سيمسحها، ولو كان طفلًا.',
+  'privatevault.settings.seconds':
+    '{n, plural, zero {لا ثوانٍ} one {ثانية واحدة} two {ثانيتان} few {# ثوانٍ} many {# ثانية} other {# ثانية}}',
+  'privatevault.settings.minutes':
+    '{n, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'privatevault.settings.immediately': 'فورًا',
   'privatevault.settings.change': 'تغيير عبارة المرور',
   'privatevault.settings.current': 'عبارة المرور الحالية',
@@ -109,7 +115,8 @@ export const ar: Record<string, string> = {
   'audit.error.title': 'لم يُحمَّل السجل',
   'audit.error.body': 'لم يتغيّر شيء. جرّب مرة أخرى.',
   'audit.error.retry': 'أعد المحاولة',
-  'audit.count': '{n} حدثًا',
+  'audit.count':
+    '{n, plural, zero {لا أحداث} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}}',
   'audit.countMore': '{n}+ حدثًا',
   'audit.clamped': 'انتهت صلاحية الأحداث الأقدم، لذلك يبدأ النطاق من مدة الاحتفاظ.',
   'audit.truncated': 'هذا النطاق أكبر من صفحة واحدة. صدّره لتقرأه كاملًا.',
@@ -173,7 +180,8 @@ export const ar: Record<string, string> = {
   'roles.capabilities.hint':
     'لا تُعرض إلا القدرات التي يسمح بها الدور المنسوخ. أزل ما تريد، ولا يمكن للدور أن يملك أكثر من نسخته.',
   'roles.role.caps': '{granted} من {base} قدرة',
-  'roles.role.capCount': '{n} قدرة',
+  'roles.role.capCount':
+    '{n, plural, zero {لا قدرات} one {قدرة واحدة} two {قدرتان} few {# قدرات} many {# قدرة} other {# قدرة}}',
   'roles.role.removes': 'يستبعد: {list}',
   'roles.role.none': 'مطابق لنسخته تمامًا.',
   'roles.error.name': 'أعطِ الدور اسمًا.',
@@ -202,7 +210,8 @@ export const ar: Record<string, string> = {
   'sessions.field.persistent': 'البقاء مسجّلًا',
   'sessions.field.persistentYes': 'مفعّل',
   'sessions.field.staySignedIn': 'ابقَ مسجّلًا على هذا الجهاز',
-  'sessions.warn.minutes': 'تنتهي هذه الجلسة بعد {n} دقيقة إن لم تُستخدم.',
+  'sessions.warn.minutes':
+    '{n, plural, zero {تنتهي هذه الجلسة الآن إن لم تُستخدم.} one {تنتهي هذه الجلسة بعد دقيقة واحدة إن لم تُستخدم.} two {تنتهي هذه الجلسة بعد دقيقتين إن لم تُستخدم.} few {تنتهي هذه الجلسة بعد # دقائق إن لم تُستخدم.} many {تنتهي هذه الجلسة بعد # دقيقة إن لم تُستخدم.} other {تنتهي هذه الجلسة بعد # دقيقة إن لم تُستخدم.}}',
   'sessions.end.action': 'إنهاء الجلسة',
   'sessions.end.confirmTitle': 'أنهِ هذه الجلسة؟',
   'sessions.end.confirm':
@@ -213,11 +222,13 @@ export const ar: Record<string, string> = {
   'sessions.endAll.action': 'إنهاء الجلسات الأخرى ({n})',
   'sessions.endAll.confirmTitle': 'إنهاء الجلسات الأخرى؟',
   'sessions.endAll.confirm':
-    'ستُنهى {n} جلسة ويُسجَّل خروجها عند طلبها التالي. ويبقى هذا الجهاز مسجّلًا.',
+    '{n, plural, zero {لن تُنهى أي جلسة. ويبقى هذا الجهاز مسجّلًا.} one {ستُنهى جلسة واحدة ويُسجَّل خروجها عند طلبها التالي. ويبقى هذا الجهاز مسجّلًا.} two {ستُنهى جلستان ويُسجَّل خروجهما عند طلبهما التالي. ويبقى هذا الجهاز مسجّلًا.} few {ستُنهى # جلسات ويُسجَّل خروجها عند طلبها التالي. ويبقى هذا الجهاز مسجّلًا.} many {ستُنهى # جلسة ويُسجَّل خروجها عند طلبها التالي. ويبقى هذا الجهاز مسجّلًا.} other {ستُنهى # جلسة ويُسجَّل خروجها عند طلبها التالي. ويبقى هذا الجهاز مسجّلًا.}}',
   'sessions.endAll.confirmAction': 'أنهِها',
   'sessions.endAll.cancel': 'أبقِها',
-  'sessions.endAll.done': 'أُنهيت {n} جلسة.',
-  'sessions.capped': 'تُعرض أحدث {n} جلسة، ولا تُعرض الأقدم.',
+  'sessions.endAll.done':
+    '{n, plural, zero {لم تُنهَ أي جلسة.} one {أُنهيت جلسة واحدة.} two {أُنهيت جلستان.} few {أُنهيت # جلسات.} many {أُنهيت # جلسة.} other {أُنهيت # جلسة.}}',
+  'sessions.capped':
+    '{n, plural, zero {لا تُعرض أي جلسة.} one {تُعرض أحدث جلسة، ولا تُعرض الأقدم.} two {تُعرض أحدث جلستين، ولا تُعرض الأقدم.} few {تُعرض أحدث # جلسات، ولا تُعرض الأقدم.} many {تُعرض أحدث # جلسة، ولا تُعرض الأقدم.} other {تُعرض أحدث # جلسة، ولا تُعرض الأقدم.}}',
   'sessions.empty.title': 'لا جلسات بعد',
   'sessions.empty.body':
     'لا شيء مسجّل الدخول إلى هذا الحساب. تظهر الجلسات هنا حين يوجد تسجيل دخول ويستخدمه جهاز.',
@@ -248,12 +259,17 @@ export const ar: Record<string, string> = {
   'quarantine.denied.blocked': 'لا يُفتح: وجد الفحص شيئًا، ويبقى هذا الملف مغلقًا.',
   'quarantine.denied.unscannable': 'لا يُفتح: لم يستطع الفحص قراءة هذا الملف.',
   'quarantine.row.queued': 'حُجز {time}',
-  'quarantine.row.transitions': '{n} خطوة مسجّلة',
+  'quarantine.row.transitions':
+    '{n, plural, zero {لا خطوات مسجّلة} one {خطوة واحدة مسجّلة} two {خطوتان مسجّلتان} few {# خطوات مسجّلة} many {# خطوة مسجّلة} other {# خطوة مسجّلة}}',
   'quarantine.action.clean': 'تعليمه سليمًا',
+  'quarantine.verdict.confirmTitle': 'أتسجّل حكمًا على {id}؟',
+  'quarantine.verdict.confirmBody': 'يسجّل هذا "{state}" للملف ويغيّر إمكانية فتحه. لا يمكن التراجع.',
+  'quarantine.verdict.confirmAction': 'سجّل الحكم',
   'quarantine.action.blocked': 'تعليمه محجوبًا',
   'quarantine.action.unscannable': 'تعليمه غير قابل للفحص',
   'quarantine.stuck.title': 'فحص لم يُبلَّغ عنه',
-  'quarantine.stuck': '{n} ملفات تنتظر أطول مما يسمح به الطابور. لم تُشغَّل فحوصها.',
+  'quarantine.stuck':
+    '{n, plural, zero {لا ملفات تنتظر أطول مما يسمح به الطابور.} one {ملف واحد ينتظر أطول مما يسمح به الطابور. لم يُشغَّل فحصه.} two {ملفان ينتظران أطول مما يسمح به الطابور. لم يُشغَّل فحصهما.} few {# ملفات تنتظر أطول مما يسمح به الطابور. لم تُشغَّل فحوصها.} many {# ملفًا ينتظر أطول مما يسمح به الطابور. لم يُشغَّل فحصه.} other {# ملف ينتظر أطول مما يسمح به الطابور. لم يُشغَّل فحصه.}}',
   'quarantine.empty.title': 'لا شيء محتجز',
   'quarantine.empty.body':
     'كل ملفات مساحة العمل هذه أنهت فحصها. تظهر الملفات الجديدة هنا حتى تنتهي.',
@@ -286,12 +302,14 @@ export const ar: Record<string, string> = {
   'stepup.action.data.export': 'تصدير كل البيانات',
   'stepup.action.ownership.transfer': 'نقل الملكية',
   'stepup.action.token.write': 'إنشاء رمز يستطيع الكتابة',
-  'stepup.state.allowed': 'مُثبت، بقي {n} دقائق',
+  'stepup.state.allowed':
+    '{n, plural, zero {مُثبت، لم تبقَ دقائق} one {مُثبت، بقيت دقيقة واحدة} two {مُثبت، بقيت دقيقتان} few {مُثبت، بقيت # دقائق} many {مُثبت، بقيت # دقيقة} other {مُثبت، بقيت # دقيقة}}',
   'stepup.state.needs': 'يحتاج إثباتًا',
   'stepup.state.stale': 'انتهى الإثبات السابق',
   'stepup.state.locked': 'مقفل حتى {time}',
   'stepup.state.none': 'غير مطلوب',
-  'stepup.attempts': 'بقيت {n} محاولات قبل أن يُقفل هذا الإجراء.',
+  'stepup.attempts':
+    '{n, plural, zero {لم تبقَ محاولات قبل أن يُقفل هذا الإجراء.} one {بقيت محاولة واحدة قبل أن يُقفل هذا الإجراء.} two {بقيت محاولتان قبل أن يُقفل هذا الإجراء.} few {بقيت # محاولات قبل أن يُقفل هذا الإجراء.} many {بقيت # محاولة قبل أن يُقفل هذا الإجراء.} other {بقيت # محاولة قبل أن يُقفل هذا الإجراء.}}',
   'stepup.method.passkey': 'مفتاح مرور',
   'stepup.method.password': 'كلمة المرور',
   'stepup.method.second-factor': 'رمز تطبيق المصادقة',
@@ -307,8 +325,6 @@ export const ar: Record<string, string> = {
   'stepup.error.code': 'لم يتطابق. جرّب مرة أخرى.',
   'stepup.error.session': 'ألصق معرّف الجلسة أولًا.',
   'stepup.error.server': 'لم يُسجَّل الإثبات. جرّب مرة أخرى.',
-  'stepup.unavailable':
-    'إثبات الهوية غير متاح في هذا الإصدار بعد، فلم يُسجَّل شيء ولم تُحسب أي محاولة.',
   'stepup.error.load': 'لم تُحمَّل حالة الإثبات.',
   'stepup.error.title': 'لم يُحمَّل شيء',
   'stepup.error.body': 'تعذّرت قراءة قائمة الإجراءات. لم يتغيّر شيء.',
@@ -320,12 +336,13 @@ export const ar: Record<string, string> = {
     'كما بُني: النافذة والقفل وقاعدة كل إجراء تعمل، ويُسجَّل الإثبات هنا. مسارات الفوترة التي تسوّي أو تعكس أو تُبطل أو تصحّح أو تغيّر الاشتراك تتحقق منه قبل أن تنفّذ، وأي مسار آخر يحتاجه يجب أن يستدعيه.',
   'stepup.nav': 'إثبات الهوية',
   'privatevault.copy.action': 'نسخ الملاحظة',
-  'privatevault.copy.done': 'تم النسخ. تُمسح الحافظة بعد 30 ثانية إذا بقيت تحمل هذه الملاحظة.',
+  'privatevault.copy.done':
+    'تم النسخ. تُمسح الحافظة بعد {n, plural, zero {صفر ثوان} one {ثانية واحدة} two {ثانيتين} few {# ثوان} many {# ثانية} other {# ثانية}} إذا بقيت تحمل هذه الملاحظة.',
   'privatevault.copy.note': 'قد يحتفظ سجل الحافظة بنسخة من هذه الملاحظة.',
   'privatevault.copy.failed': 'تعذر نسخ الملاحظة.',
   'privatevault.activity.heading': 'النشاط الأخير',
   'privatevault.activity.retention':
-    'يُحفظ على هذا الجهاز 90 يومًا. لا يُزامن ولا يُصدَّر، ولا يحتوي على أي محتوى من الملاحظات.',
+    'يُحفظ على هذا الجهاز {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}. لا يُزامن ولا يُصدَّر، ولا يحتوي على أي محتوى من الملاحظات.',
   'privatevault.activity.empty': 'لا شيء على هذا الجهاز بعد.',
   'privatevault.activity.unlock': 'فُتح الخزان',
   'privatevault.activity.unlockFailed': 'عبارة مرور خاطئة',
@@ -398,9 +415,12 @@ export const ar: Record<string, string> = {
     '{n, plural, zero {لم تُقارن أي قيمة.} one {قُورنت قيمة واحدة، ولا واحدة منها مكرّرة أو ضعيفة أو قديمة.} two {قُورنت قيمتان، ولا واحدة منهما مكرّرة أو ضعيفة أو قديمة.} few {قُورنت # قيم، ولا واحدة منها مكرّرة أو ضعيفة أو قديمة.} many {قُورنت # قيمة، ولا واحدة منها مكرّرة أو ضعيفة أو قديمة.} other {قُورنت # قيمة، ولا واحدة منها مكرّرة أو ضعيفة أو قديمة.}}',
   'health.summary':
     '{n, plural, zero {لا أمور للنظر فيها} one {أمر واحد للنظر فيه} two {أمران للنظر فيهما} few {# أمور للنظر فيها} many {# أمرًا للنظر فيه} other {# أمر للنظر فيه}}',
-  'health.count.reused': '{n} مكرّر',
-  'health.count.weak': '{n} ضعيف',
-  'health.count.old': '{n} قديم',
+  'health.count.reused':
+    '{n, plural, zero {لا مكرّر} one {مكرّر واحد} two {مكرّران} few {# مكرّرة} many {# مكرّرًا} other {# مكرّر}}',
+  'health.count.weak':
+    '{n, plural, zero {لا ضعيف} one {ضعيف واحد} two {ضعيفان} few {# ضعيفة} many {# ضعيفًا} other {# ضعيف}}',
+  'health.count.old':
+    '{n, plural, zero {لا قديم} one {قديم واحد} two {قديمان} few {# قديمة} many {# قديمًا} other {# قديم}}',
   'health.skipped':
     '{n, plural, zero {لا عناصر بلا قيمة للمقارنة.} one {عنصر واحد بلا قيمة للمقارنة.} two {عنصران بلا قيمة للمقارنة.} few {# عناصر بلا قيمة للمقارنة.} many {# عنصرًا بلا قيمة للمقارنة.} other {# عنصر بلا قيمة للمقارنة.}}',
   'health.groups.title': 'عناصر تشترك في سر واحد',
@@ -430,7 +450,7 @@ export const ar: Record<string, string> = {
   'privatevault.capture.limit.5': 'إضافة متصفح تلتقط الصفحة.',
   'privatevault.capture.limit.6': 'أي شيء يرى الشاشة والخزان مفتوح.',
   'privatevault.capture.clipboard':
-    'نسخ الملاحظة تحكمه قاعدة الحافظة: تُمسح بعد 30 ثانية إذا بقيت تحمل الملاحظة.',
+    'نسخ الملاحظة تحكمه قاعدة الحافظة: تُمسح بعد {n, plural, zero {صفر ثوان} one {ثانية واحدة} two {ثانيتين} few {# ثوان} many {# ثانية} other {# ثانية}} إذا بقيت تحمل الملاحظة.',
   'privatevault.capture.print':
     'طباعة صفحة الخزان تُظهر نقاطًا مكان الملاحظة. النسخة التي تحتفظ بها تأتي من الإظهار ثم زر النسخ.',
   'privatevault.mark.heading': 'علامة مائية على الملاحظة المعروضة',
@@ -493,7 +513,8 @@ export const ar: Record<string, string> = {
   'tokens.field.scopeHint': 'لا يُعرض إلا ما يملكه هذا الحساب، وأربع قدرات لا تُمنح لرمز أبدًا.',
   'tokens.field.scopeNone': 'لا يملك هذا الحساب قدرات يمكن أن يمنحها لرمز.',
   'tokens.field.expiry': 'ينتهي بعد',
-  'tokens.field.expiryOption': '{n} يومًا',
+  'tokens.field.expiryOption':
+    '{n, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   'tokens.field.expiryMax': 'سنة على الأكثر.',
   'tokens.area.content': 'المحتوى',
   'tokens.area.sharing': 'المشاركة',
@@ -506,12 +527,16 @@ export const ar: Record<string, string> = {
   'tokens.state.revoked': 'منتهٍ',
   'tokens.state.expired': 'منتهي الصلاحية',
   'tokens.state.unused': 'لم يُستخدم',
-  'tokens.expiry.days': 'بقي {n} يومًا',
+  'tokens.expiry.days':
+    '{n, plural, zero {انتهت المدة} one {بقي يوم واحد} two {بقي يومان} few {بقيت # أيام} many {بقي # يومًا} other {بقي # يوم}}',
   'tokens.expiry.today': 'ينتهي اليوم',
   'tokens.used.never': 'لم يُستخدم قط',
-  'tokens.used.minutes': 'استُخدم قبل {n} دقيقة',
-  'tokens.used.hours': 'استُخدم قبل {n} ساعة',
-  'tokens.used.days': 'استُخدم قبل {n} يومًا',
+  'tokens.used.minutes':
+    '{n, plural, zero {استُخدم الآن} one {استُخدم قبل دقيقة واحدة} two {استُخدم قبل دقيقتين} few {استُخدم قبل # دقائق} many {استُخدم قبل # دقيقة} other {استُخدم قبل # دقيقة}}',
+  'tokens.used.hours':
+    '{n, plural, zero {استُخدم الآن} one {استُخدم قبل ساعة واحدة} two {استُخدم قبل ساعتين} few {استُخدم قبل # ساعات} many {استُخدم قبل # ساعة} other {استُخدم قبل # ساعة}}',
+  'tokens.used.days':
+    '{n, plural, zero {استُخدم الآن} one {استُخدم قبل يوم واحد} two {استُخدم قبل يومين} few {استُخدم قبل # أيام} many {استُخدم قبل # يومًا} other {استُخدم قبل # يوم}}',
   'tokens.capabilities': 'قدرات',
   'tokens.rotate.action': 'استبدل',
   'tokens.revoke.action': 'أنهِ',
@@ -569,7 +594,8 @@ export const ar: Record<string, string> = {
   'logs.redacted.message': 'رسالة الخطأ قد تعيد جسماً، فيُسجَّل خطأ الخدمة كرمزه.',
   'logs.debug.title': 'سجل التصحيح',
   'logs.debug.fields': 'لا يضيف إلا التوقيت واسم الحالة',
-  'logs.debug.ttl': 'يخص جهازاً واحداً ويُطفئ نفسه بعد {minutes} دقيقة.',
+  'logs.debug.ttl':
+    'يخص جهازاً واحداً ويُطفئ نفسه بعد {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.',
   'logs.debug.durationMs': 'كم استغرقت الخطوة.',
   'logs.debug.state': 'الحالة التي كانت فيها الخطوة، بالاسم.',
   'logs.review.title': 'ما يصلح له سجل بلا قيم',
@@ -599,7 +625,7 @@ export const ar: Record<string, string> = {
     'يُحشى النص المشفّر إلى فئات من {first} بايت حتى {last}، والعنصر الأكبر من ذلك يُقسَّم إلى أجزاء بهذا الحجم.',
   'metadata.timing.title': 'توقيت الكتابة',
   'metadata.timing.line':
-    'تُجمع الكتابات كل {batch} ثوانٍ على الأكثر، وتُرسل عند توقف الشخص {idle} ثانيتين، مع حتى {jitter} ثانيتين من التأخير العشوائي.',
+    'تُجمع الكتابات كل {batch, plural, zero {صفر ثانية} one {ثانية} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}} على الأكثر، وتُرسل عند توقف الشخص {idle, plural, zero {صفر ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}، مع حتى {jitter, plural, zero {صفر ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}} من التأخير العشوائي.',
   'metadata.timing.remainingTitle': 'ما لا يزال يظهر من التوقيت',
   'metadata.timing.remaining':
     'لا يزال الخادم يرى عدد الدفعات ووقتها، وهذا مفيد على المدى الطويل. ومن كان غير متصل يرسل كل شيء دفعة واحدة عند العودة، وتلك الدفعة مرئية.',
@@ -618,9 +644,11 @@ export const ar: Record<string, string> = {
   'telemetry.path.log': 'حقول سجل التشخيص الخمسة، ولا قيمة أبداً.',
   'telemetry.redaction.title': 'يُحجب من تقرير العطل',
   'telemetry.redaction.badge': 'محجوب',
+  'telemetry.redact.email': 'عنوان البريد الإلكتروني يدلّ على شخص، فيُستبدل.',
   'telemetry.redact.itemId': 'معرّف العنصر قريب من المحتوى، فيُستبدل.',
   'telemetry.redact.title': 'العنوان محتوى، فيُستبدل.',
   'telemetry.redact.longBase64': 'أي سلسلة base64 أطول من أربعين حرفاً قد تكون محتوى، فتُستبدل.',
+  'telemetry.redact.queryUrl': 'الرابط الذي يحمل استعلاماً يمرّ فيه رمز أو قيمة، فيُستبدل.',
   'telemetry.sample.title': 'الفحص الفصلي',
   'telemetry.sample.body':
     'كل ثلاثة أشهر يُؤخذ {traces} مقطع و{crashes} تقرير عطل و{events} حدثاً تحليلياً وتُفحص على هذه القوائم. وأي إخفاق يعني إصلاحاً وإعادة أخذ عيّنة بالحجم نفسه.',
@@ -677,4 +705,7 @@ export const ar: Record<string, string> = {
   'compliance.readAt': 'قُرئ في {at}.',
   'compliance.error.title': 'تعذّرت قراءة الضوابط',
   'compliance.error.body': 'أعد المحاولة بعد قليل. لم يتغير شيء في المساحة.',
+  'compliance.error.retry': 'حاول مرة أخرى',
+  'compliance.workspace.missing': 'افتح صفحة أولًا. تقرأ القائمة ضوابط مساحة العمل.',
+  'compliance.action.label': 'الخطوة التالية:',
 }

@@ -19,7 +19,9 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_t1_study_sync } from '@learning-hub/core/i18n/catalogs/lanes/t1-study-sync'
+import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
 
 registerLaneCatalogs({
+  'l6-learning-capture': en_l6_learning_capture,
   't1-study-sync': en_t1_study_sync,
 })

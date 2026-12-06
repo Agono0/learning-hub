@@ -25,7 +25,7 @@ Read in the tree before writing:
   - 9. A test invites, accepts once, and asserts a second acceptance grants nothing and says why.
   - 10. A test opens a valid token while signed in as a different address and asserts a refusal with the masked address.
   - 11. A test asserts an owner invite is refused and that an already-member invite is refused with the specific reason.
-- **Data:** `workspace_invites(id, workspace_id, email, role, token_hash, invited_by, expires_at, accepted_at, accepted_by, revoked_at)` (`new`), migration number placeholder.
+- **Data:** `workspace_invites(id, workspace_id, email, role, token_hash, invited_by, expires_at, accepted_at, accepted_by, accepted_by_actor_id, accepted_member_id, accepted_by_source, revoked_at)` (`new`), migration number placeholder.
 - **API and events:** `POST /api/workspaces/:id/invites` (`new`). Events `invite.created`, `invite.accepted`, `invite.revoked`.
 - **UI:** the invite dialog with role and expiry, and the pending invite rows in the member list (ADX-001).
 - **Repo placement:** core `packages/core/src/workspace/invite.ts` (`new`), tests (`new`).
@@ -58,7 +58,7 @@ Read in the tree before writing:
   - 9. A test accepts as an existing account and asserts no new account row.
   - 10. A test accepts as a new account and asserts the seat counts from acceptance.
   - 11. A test asserts a deleted workspace between invite and accept creates nothing and says why.
-- **Data:** the account and membership tables (`new`); the invite's `accepted_at` and `accepted_by`.
+- **Data:** the account and membership tables (`new`); the invite's `accepted_at` and accepted identity. `accepted_by` is the address the invite was issued to, written by the server, never a client string; `accepted_by_actor_id`, `accepted_member_id` and `accepted_by_source` (`verified`, `backfilled` or `unresolved`) record who accepted and how that was established. Rows from before the identity columns that cannot be proved to one member stay `unresolved`.
 - **API and events:** `POST /api/invites/:token/accept` (`new`). Events `member.joined`.
 - **UI:** the accept screen and the post-join landing.
 - **Repo placement:** core `packages/core/src/workspace/accept.ts` (`new`), web routes (`new`), tests (`new`).

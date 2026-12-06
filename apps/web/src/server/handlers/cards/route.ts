@@ -4,7 +4,17 @@
  */
 import { and, eq, desc, inArray, sql, type SQL } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, cards, decks, withTransaction, MAX_ROW_LIMIT, rowLimit } from '@learning-hub/db'
+import {
+  db,
+  cards,
+  decks,
+  withTransaction,
+  clearNoteBulletCardLinksForCards,
+  computeRecordNaturalKey,
+  recordDeletionTombstone,
+  MAX_ROW_LIMIT,
+  rowLimit,
+} from '@learning-hub/db'
 import { eventBus } from '@learning-hub/core'
 import { lintCard, validateCardContent, type LintResult } from '@learning-hub/core'
 import { cardPreviewText, sortCardsByText } from '@learning-hub/core'
@@ -51,6 +61,33 @@ const bulkSchema = z.object({
   items: z.array(bulkCardItemSchema).min(1, 'items required'),
 })
 
+/**
+ * Most card ids one request may name, on the read and the destructive path alike. The read already
+ * clamps its page to 500 rows, so a longer list could never be answered in full. The delete refuses
+ * it instead of deleting a prefix, because a silent cut on a delete leaves cards standing that the
+ * caller was told were gone.
+ */
+export const MAX_CARD_ID_LIST = 500
+
+/** The `?ids=` list both paths take: positive integers, junk dropped, duplicates collapsed. */
+function parseIdList(raw: string | null): number[] {
+  const ids = (raw ?? '')
+    .split(',')
+    .map((v) => Number(v.trim()))
+    .filter((v) => Number.isInteger(v) && v > 0)
+  return [...new Set(ids)]
+}
+
+/** Over the ceiling is a refusal that names the ceiling, never a quiet cut of the list. */
+function tooManyIds(): ApiError {
+  return new ApiError(
+    400,
+    `ids takes at most ${MAX_CARD_ID_LIST} cards`,
+    { limit: MAX_CARD_ID_LIST },
+    'too_many_ids',
+  )
+}
+
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const url = new URL(req.url)
@@ -58,10 +95,8 @@ export const GET = withRoute(async (req: Request) => {
   // ?ids=1,2,3 - the same list form the bulk delete below takes. A screen that holds card ids but
   // not the page of cards they came from (the palace builder's attached cards) can ask for exactly
   // those cards instead of showing an id in place of the card's own text.
-  const ids = (url.searchParams.get('ids') ?? '')
-    .split(',')
-    .map((v) => Number(v.trim()))
-    .filter((v) => Number.isInteger(v) && v > 0)
+  const ids = parseIdList(url.searchParams.get('ids'))
+  if (ids.length > MAX_CARD_ID_LIST) throw tooManyIds()
   const tags = url.searchParams.get('tags') // comma-separated; card must contain all
   const state = url.searchParams.get('state') // 0 new | 1 learning | 2 review | 3 relearning
   // Text order (spec 10.40 LCL-001): `sort=text` orders by the card's own text under the
@@ -76,6 +111,14 @@ export const GET = withRoute(async (req: Request) => {
     Number.isFinite(rawLimit) && rawLimit >= 0 ? Math.min(Math.floor(rawLimit), 500) : 200
   const rawOffset = Number(url.searchParams.get('offset') ?? 0)
   const offset = Number.isFinite(rawOffset) && rawOffset > 0 ? Math.floor(rawOffset) : 0
+  // A caller that names ids is asking for exactly those cards, so the list is the page. The read
+  // used to pull `limit + offset` rows (200 by default) and then slice, so a named-id read of more
+  // than 200 ids answered with the newest 200 of them and said nothing about the rest: the screen
+  // that holds ids but not their page (the palace builder's attached cards) labelled the missing
+  // ones with a stand-in. `limit` and `offset` page the ordinary filtered list, never a named one.
+  const named = ids.length > 0
+  const pageLimit = named ? ids.length : limit
+  const pageOffset = named ? 0 : offset
 
   const filters: SQL[] = []
   if (deckId) filters.push(eq(cards.deckId, Number(deckId)))
@@ -98,7 +141,8 @@ export const GET = withRoute(async (req: Request) => {
 
   // A text order has to see the whole filtered set before it can page it, so it reads up to
   // the row guard's ceiling and says when it hit it; the created order keeps the small read.
-  const readLimit = sortKey === 'text' ? rowLimit(MAX_ROW_LIMIT, MAX_ROW_LIMIT) : limit + offset
+  const readLimit =
+    sortKey === 'text' ? rowLimit(MAX_ROW_LIMIT, MAX_ROW_LIMIT) : pageLimit + pageOffset
   let rows = await db
     .select()
     .from(cards)
@@ -114,9 +158,9 @@ export const GET = withRoute(async (req: Request) => {
       rows.map((row) => ({ row, id: row.id, text: cardPreviewText(row.type, row.content) ?? '' })),
       { locale, direction, primary: locale.toLowerCase().startsWith('ar') ? 'arabic' : 'latin' },
     )
-    rows = ordered.slice(offset, offset + limit).map((entry) => entry.row)
+    rows = ordered.slice(pageOffset, pageOffset + pageLimit).map((entry) => entry.row)
   } else {
-    rows = rows.slice(offset, offset + limit)
+    rows = rows.slice(pageOffset, pageOffset + pageLimit)
   }
 
   return Response.json({ cards: rows, sort: { key: sortKey, dir: direction }, total, truncated })
@@ -129,6 +173,15 @@ export const POST = withRoute(async (req: Request) => {
   if (!validated.ok) {
     return Response.json({ error: 'invalid content', issues: validated.errors }, { status: 400 })
   }
+
+  // The deck must exist before the insert. `cards.deck_id` does carry a foreign key
+  // (schema.ts:258-260 references decks.id with onDelete cascade, and schema-ddl emits inline
+  // references), so an unknown id is refused rather than written -- but it is the insert that
+  // refuses it, and `withRoute` turns that into `{"error":"Internal error"}` with a 500
+  // (lib/api.ts:263). Check here so the caller gets the same coded 404 as the bulk path below
+  // instead of a server error.
+  const deck = db.select({ id: decks.id }).from(decks).where(eq(decks.id, body.deckId)).get()
+  if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
 
   const [card] = await db
     .insert(cards)
@@ -179,7 +232,7 @@ export function deckRefusal(err: unknown): ApiError | null {
     : null
 }
 
-/** Bulk create (paste import) — POST /api/cards?bulk=1 with { deckId, items: [...] }. */
+/** Bulk create (paste import) — PUT /api/cards?bulk=1 with { deckId, items: [...] }. */
 export const PUT = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const url = new URL(req.url)
@@ -246,15 +299,51 @@ export const PUT = withRoute(async (req: Request) => {
   )
 })
 
-/** DELETE /api/cards?ids=1,2,3 — bulk delete used by the browser view. */
+/**
+ * DELETE /api/cards?ids=1,2,3 — bulk delete used by the browser view.
+ *
+ * It does what the single-card delete does (CDK-105), per id: the note bullets that name these
+ * cards stop naming them, and every row that goes leaves a deletion tombstone. Without the
+ * tombstone a bulk-deleted card comes back through sync as a remote row (CDK-104 rule 3); without
+ * the link clearing a bullet keeps printing a card that no longer exists.
+ *
+ * The answer counts the rows the delete produced, never the ids it was asked for. A selection held
+ * on screen can name cards that are already gone, and answering with `ids.length` told that caller
+ * it had removed rows it never touched, so the screen reported success over cards still there.
+ * `deleted` stays a number for the readers that already take it; `requested`, `deletedIds` and
+ * `missing` say which ids went and which named nothing.
+ */
 export const DELETE = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  const url = new URL(req.url)
-  const ids = (url.searchParams.get('ids') ?? '')
-    .split(',')
-    .map((v) => Number(v.trim()))
-    .filter((v) => Number.isInteger(v) && v > 0)
+  const ids = parseIdList(new URL(req.url).searchParams.get('ids'))
   if (ids.length === 0) throw new ApiError(400, 'ids required')
-  await db.delete(cards).where(inArray(cards.id, ids))
-  return Response.json({ ok: true, deleted: ids.length })
+  if (ids.length > MAX_CARD_ID_LIST) throw tooManyIds()
+  // RETURNING is what makes the count honest and what the tombstone needs: the key is computed from
+  // what the row was, and after the delete there is nothing left to read it from. The clear and the
+  // delete share one transaction, so a failure leaves neither half done.
+  const removed = withTransaction((tx) => {
+    const rows = tx.delete(cards).where(inArray(cards.id, ids)).returning().all()
+    if (rows.length > 0) clearNoteBulletCardLinksForCards(tx, rows.map((row) => row.id))
+    return rows
+  })
+  const deletedIds = removed.map((row) => row.id)
+  // The same key and the same helper the single-card delete uses. An id that matched no row leaves
+  // no tombstone, because there is nothing to stop sync from resurrecting.
+  for (const card of removed) {
+    const nk = computeRecordNaturalKey('cards', {
+      deck_id: card.deckId,
+      source_key: card.sourceKey,
+      type: card.type,
+      content: JSON.stringify(card.content),
+    })
+    if (nk) recordDeletionTombstone('cards', nk)
+  }
+  const gone = new Set(deletedIds)
+  return Response.json({
+    ok: true,
+    deleted: deletedIds.length,
+    requested: ids.length,
+    deletedIds,
+    missing: ids.filter((id) => !gone.has(id)),
+  })
 })

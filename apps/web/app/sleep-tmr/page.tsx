@@ -16,25 +16,13 @@ import React from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Moon, ShieldCheck, Sparkles, Volume2 } from 'lucide-react'
-import {
-  earconGainForAcousticLevel,
-  earconPartials,
-  nextTmrCueDelayMs,
-  type TmrEarcon,
-} from '@learning-hub/core'
+import { earconGainForAcousticLevel, earconPartials, nextTmrCueDelayMs, type TmrEarcon } from '@learning-hub/core/circadian'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { SleepConsolidationStudio } from '@/components/SleepConsolidationStudio'
 import { TonightConsolidationPanel } from '@/components/TonightConsolidationPanel'
-import {
-  Button,
-  Callout,
-  EmptyState,
-  PageHeader,
-  Panel,
-  Skeleton,
-  SleepConsolidationHUD,
-} from '@/ui'
+import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
+import { SleepConsolidationHUD } from '@/ui/SleepConsolidationHUD'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
@@ -373,7 +361,9 @@ export default function SleepTmrPage() {
             </p>
           ) : null}
           {mintRecent.isError ? (
-            <p className="text-xs text-danger-text">Could not queue reviews — try again.</p>
+            <p role="alert" className="text-xs text-danger-text">
+              Could not queue reviews — try again.
+            </p>
           ) : null}
 
           {isLoading ? (

@@ -7,6 +7,10 @@
  *
  *   pass      the npm script ran and exited 0
  *   FAIL      the npm script ran and exited nonzero (a finding, or a timeout)
+ *   COULD-NOT-RUN  the step ran and exited 2: its own contract says it could not run, so nothing
+ *             was checked. Neither a pass nor a finding - the run still fails, and the table says
+ *             which. Exit 2 is this repo's convention for it: no merge base, a missing entry file,
+ *             no token in CI, a gate whose own controls failed.
  *   NO-START  the npm script is missing, or it died before its own code ran (module not
  *             found, exit 126). The code is broken in a way no finding explains. A failure, never
  *             a skip.
@@ -24,9 +28,15 @@
  *   node scripts/run-checks.mjs --group build    the heavy group (the static export build)
  *   node scripts/run-checks.mjs --only a,b       just those steps, by script name
  *   node scripts/run-checks.mjs --list           print the steps and exit
+ *   node scripts/run-checks.mjs --root <dir>     run the steps in another checkout of this repo
+ *   node scripts/run-checks.mjs --json <path>    also write every step's verdict as JSON
  *
  * Env: CHECK_STEP_TIMEOUT_MS (default 1200000), CHECK_LOG_DIR (full output of every step, default
- * <tmp>/check-runs). GITHUB_STEP_SUMMARY gets the table when set.
+ * <tmp>/check-runs), CHECK_JSON (same as --json). GITHUB_STEP_SUMMARY gets the table when set.
+ *
+ * --root exists so CI can get the base commit's verdict with the same step list it is judging: the
+ * runner, and therefore the list, comes from the pull request's tree, while the scripts run in the
+ * base's. --json is what scripts/static-check-verdict.mjs compares, by check name.
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -36,9 +46,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 /** Steps of `check:members`, in the order the old chain ran them, then the newly wired ones. */
 export const MEMBERS = [
+  'check:gate-map',
+  'check:gate-map:test',
   'check:parses',
   'check:dupe-keys',
+  'check:dupbind',
   'check:stray-python',
+  'check:backfill-verification',
   'check:handler-reachability',
   'check:route-wiring',
   'check:duplicate-exports',
@@ -54,24 +68,65 @@ export const MEMBERS = [
   'check:i18n-parity',
   'check:i18n-coverage',
   'check:i18n-keys-used',
+  // Every accessible name is translated or the gate fails: a label is read aloud in the reader's
+  // language, so English in an aria-label on an Arabic screen is the same defect as an English
+  // sentence on the page. The gate also refuses lang="en" on a label, because marking prose with a
+  // language is a workaround for a label that cannot be translated.
+  'check:a11y-labels',
+  // The gate's own test, which pins the verdict for a literal, a template, a forwarded kit prop,
+  // lang="en", and nine translator shapes it must not report as defects.
+  'check:a11y-labels:test',
   'check:surface-lanes',
+  // check-surface-lanes checks each surface's manifest; this checks what the surface actually
+  // registers, the half that was unguarded. The script shipped without an npm script, so nothing
+  // ran it: seven findings sat in the tree, six of them one harness entry filling the English
+  // catalog with Arabic lane maps.
+  'check:lane-registrations',
+  'check:lane-registrations:test',
   'check:route-baseline',
   'check:honest-refusal',
   'check:anonymous-refusal',
   'check:scope-order',
   'check:numbers',
+  'check:plural-args',
+  'check:plural-args:test',
   'check:arabic',
+  // The gate's own test, which existed since the check did and was run by nothing - which is how a
+  // check that read 582 single-locale files and found nothing kept passing. It runs under tsx
+  // because it loads the lane modules themselves, not a fixture.
+  'check:arabic:test',
   'check:client-graph',
   'check:shim-exports',
   'check:touch-targets',
   'check:route-bytes',
+  // The gate's own unit cases. They sat in NOT_IN_RUNNER under "covered by check:tooling
+  // (route-bytes-domains) and check:route-bytes", and neither covered them: check:tooling runs
+  // route-bytes-domains.test.mjs, which tests a different module, and check:route-bytes runs the
+  // gate rather than its cases. One case was red on main behind that sentence.
+  'test:route-bytes',
   'check:workflow-routing',
   'check:callers',
   'check:spec',
+  // The spec-13 manifest is a snapshot of the settings registry, so it goes stale the moment a
+  // registry key lands and nothing noticed when it did: #4316 landed a manifest generated before
+  // #4301 added two dashboard keys, and the file was wrong at the commit that landed it.
+  'check:spec-13-manifest',
   'check:tests',
+  // The committed render-sweep baseline (reading and scene routes): every page in it shot at both
+  // widths and both themes, every scene state complete, no page crashed or empty. Its own file could
+  // not load for two refactors and nothing ran it, so it guarded nothing; it is a member now.
+  'check:sweep-baseline',
   'check:supply-chain',
   'check:direction',
+  'check:upsert-scope',
+  'check:upsert-scope:test',
   'check:migration-order',
+  // Migrations are numbered by hand on separate branches, so two open PRs can claim the same number
+  // and no single PR's CI can see it (#3796). The script reads every open PR from the API, so it
+  // needs GITHUB_TOKEN: on CI it refuses without one rather than passing quietly, and locally it
+  // prints that it skipped. It fails on a collision that could land; a draft-only collision is
+  // printed and passes, because a draft cannot merge and `ready_for_review` re-runs CI.
+  'check:migration-collisions',
   'check:platform-mobile',
   'check:merge-reverts',
   'check:jsx-scope',
@@ -81,7 +136,10 @@ export const MEMBERS = [
   'check:assets',
   'check:conflict-markers',
   'test:conflict-markers',
+  'test:shot-manifest',
   'check:copy-literals',
+  'check:source-literals',
+  'check:ui-strings',
   'check:deps',
   'check:hub-registry',
   'check:motion',
@@ -89,16 +147,41 @@ export const MEMBERS = [
   'check:perf',
   'check:plural',
   'check:plural:test',
+  // check:plural-calls and its test existed, passed, and were in no list: not a runner step, and
+  // not in NOT_IN_RUNNER with a reason, so the guard in run-checks.test.mjs was red on main and
+  // named them one at a time. The check is a gate - it fails when a formatted string reaches a
+  // plural argument - so both belong here rather than in the stated-exception list.
+  'check:plural-calls',
+  'check:plural-calls:test',
   'check:hooks',
   'check:hooks:test',
   'check:route-handlers',
   'check:spec-map',
   'check:tooling',
+  // The small-box typecheck. The whole-program typecheck cannot run on a 2 GB lane box - the native
+  // compiler is killed at ~1.86 GB - and this is the path that can: the closure of what changed,
+  // one program per file. It is a member so that it runs and is seen, and it exits 2 when the
+  // compiler is killed: that is this repo's "could not run", which the runner reports as
+  // COULD-NOT-RUN once it learns exit 2, and as FAIL before that. Either way a kill is never a pass.
+  'typecheck:changed',
+  // Guards the list above: a test file under scripts/ that no script or workflow step runs
+  // is not coverage. Ten of the thirteen #3224 found are members now, two carry a reason there.
+  'check:unrun-tests',
+  // The CI planner and the changed-file helper each shipped a test that nothing ran. Both pass in
+  // under two seconds together, so they are members rather than a stated exception.
+  'ci:changes:test',
+  'verify:changed:test',
   'check:translators',
   // The gate's own test (scripts/check-translator-construction.test.mjs), which existed but nothing
   // ran: a check with no test in the runner can stop checking, and this one's file was written
   // without a script or a step pointing at it.
   'check:translators:test',
+  // A component whose only appearance in the suite is a stub that cannot render it is a component
+  // nothing exercises, which is how FormFieldsEditor and FormSettingsPanel stayed dead on mount
+  // (#3826). The gate reports the component, not the stub, because isolating a page from a heavy
+  // child is legitimate and the suite does it fifty times; the baseline carries a reason per entry.
+  'check:component-mocks',
+  'check:component-mocks:test',
   'check:unused',
   'check:wiring',
   'check:client-graph:test',
@@ -116,7 +199,9 @@ export const GROUPS = { members: MEMBERS, build: BUILD }
  */
 export const NOT_IN_RUNNER = {
   'check:identity':
-    'checks the author of the commit about to be made; run by the husky pre-commit and pre-push hooks, and meaningless on a CI runner whose author is a bot',
+    "checks the identity a clone would commit as, which is meaningless on a CI runner whose identity is a bot; the hooks run it locally as a fast path and pr-checks.yml runs it in range mode over a pull request's own commits, which is the coverage",
+  'write:ui-strings':
+    "writes the hardcoded-copy baseline and refuses to run on anything but main; a writer, never a check",
   check:
     'local alias: typecheck, lint, check:members, test:dom, test. Every check in it is a runner step or a separate CI job',
   'check:ci': 'alias: check:members then test:dom',
@@ -127,10 +212,8 @@ export const NOT_IN_RUNNER = {
   'test:dom': 'its own CI job (ci.yml dom)',
   'test:e2e': 'its own CI job (release-ci.yml e2e)',
   'test:ui': 'its own CI job (release-ci.yml ui)',
-  'test:ux-shots': 'screenshot tooling test, run with the shots workflows',
   'test:vendor-sqlite-wasm': 'native build tooling test, not a repo guard',
   'test:update-manifest': 'native build tooling test, not a repo guard',
-  'test:route-bytes': 'covered by check:tooling (route-bytes-domains) and check:route-bytes',
 }
 
 const NO_TOOL_OUTPUT = /command not found|: not found|spawn \S+ ENOENT/
@@ -145,6 +228,12 @@ export function classify({ spawnError, exitCode, timedOut, output }) {
   if (exitCode === 127 || NO_TOOL_OUTPUT.test(output)) return 'NO-TOOL'
   if (exitCode === 126) return 'NO-START'
   if (NO_START_OUTPUT.test(output)) return 'NO-START'
+  // Exit 2 is the repo's own convention for "this check could not run": check-merge-reverts with
+  // no merge base, check-client-graph with a missing entry, check-migration-collisions without a
+  // token, check-wiring and spec-map when their own controls fail. Reporting that as FAIL says a
+  // gate failed when nothing was checked - the same defect as a preflight that fails on a tool the
+  // runner does not need. It is not a pass either: the run still exits 1 and the table says which.
+  if (exitCode === 2) return 'COULD-NOT-RUN'
   return 'FAIL'
 }
 
@@ -168,26 +257,75 @@ export function missingTools(tools, has) {
   return tools.filter((t) => !has(t)).map((t) => t.name ?? t.bin)
 }
 
-export function firstLines(output, n = 8) {
+/**
+ * The tools the preflight requires, given the runner that will actually run the steps.
+ *
+ * `pickRunner` already asks the box which package manager it has and falls back to `npm run`, so a
+ * missing bun is not a fact about the run - it is a fact about the steps that call bun themselves,
+ * and each of those reports NO-TOOL on its own line. Requiring bun anyway made a fully green board
+ * exit 1, which is worse than a missing tool: a verdict that says failure when everything passed
+ * teaches everyone to ignore the verdict. So the preflight asks the same question the runner asked
+ * - which package manager will run these steps - instead of asking a different one. Pure.
+ */
+export function requiredTools(runner, tools = TOOLS) {
+  const bunRuns = runner[0] === 'bun'
+  const required = tools.filter((t) => (t.name === 'bun' ? bunRuns : true))
+  if (!bunRuns && !required.some((t) => t.name === 'npm'))
+    required.push({
+      name: 'npm',
+      args: ['--version'],
+      why: 'the runner: bun is absent, so every step runs through `npm run`',
+    })
+  return required
+}
+
+/**
+ * A failing step's output, ordered so the finding comes first: the lines that say what went wrong,
+ * then the report lines around them. Pure.
+ */
+export function informative(output) {
   const lines = output.split('\n').filter((l) => l.trim() !== '' && !/^\$ /.test(l))
   // The runner's own `error: script "check:x" exited with code 1` is not a finding: the table above
   // already says the step failed. Counting it as the reason hid nine real findings behind one
   // useless line - check:members reported eleven FAILs on 2026-12-05 and named a finding for two.
   const runnerNoise = /^error: script "?[\w:.-]+"? exited with code \d+$/
-  const informative = lines.filter((l) => !runnerNoise.test(l.trim()))
+  const kept = lines.filter((l) => !runnerNoise.test(l.trim()))
   // Prefer the lines that say what went wrong over a run of report lines before them.
-  const bad = informative.filter((l) => /\bFAIL\b|\bERROR\b|Error|not ok|error:|not found/.test(l))
+  const bad = kept.filter((l) => /\bFAIL\b|\bERROR\b|Error|not ok|error:|not found/.test(l))
   // A verdict line ("FAIL 1 finding(s) are not in the baseline") is not the finding: the finding is
   // the line the check printed about it. Keep the verdict first, then the lines around it, so a
   // reader gets both the count and the thing counted.
-  const pick = bad.length ? [...bad, ...informative.filter((l) => !bad.includes(l))] : informative
+  const pick = bad.length ? [...bad, ...kept.filter((l) => !bad.includes(l))] : kept
   // A step that printed nothing must say so: an empty list under a FAIL reads as no reason at all.
-  if (pick.length === 0) return ['(the step printed nothing before it exited)']
+  return pick.length === 0 ? ['(the step printed nothing before it exited)'] : pick
+}
+
+export function firstLines(output, n = 8) {
+  const pick = informative(output)
   // A finding is printed at the top (a list of offending files) or at the end (a count). Show both
   // ends rather than the first n lines of one of them.
   if (pick.length <= n) return pick
   const omitted = pick.length - (n - 1)
   return [...pick.slice(0, n - 3), `... ${omitted} more lines ...`, ...pick.slice(-2)]
+}
+
+/**
+ * The whole finding of a failing step, up to `limit` lines.
+ *
+ * The log is the only record a red check is read from: the runner keeps the full text under
+ * `check-runs` in a temp directory that dies with the job. `firstLines` kept eight, which on
+ * 2026-12-05 named two of check:unused's fifteen findings and replaced the other thirteen with
+ * "... 13 more lines ..." - they were not written anywhere a person could read them, and the
+ * check could not be fixed without re-running it. The cap stays so one pathological check cannot
+ * fill the log; past it the artifact carries the rest, and the line says so.
+ */
+export function findingLines(output, limit = 200) {
+  const pick = informative(output)
+  if (pick.length <= limit) return pick
+  return [
+    ...pick.slice(0, limit),
+    `... ${pick.length - limit} more lines - the whole step output is in the repo-checks-logs artifact`,
+  ]
 }
 
 function hasTool(root, t) {
@@ -227,34 +365,38 @@ function runStep(runner, name, root, timeoutMs, logDir) {
       const ms = Date.now() - started
       const state = classify({ spawnError, exitCode: code, timedOut, output })
       writeFileSync(join(logDir, `${name.replace(/[^\w.-]/g, '_')}.log`), output)
-      done({ name, state, exitCode: code, ms, head: firstLines(output) })
+      done({ name, state, exitCode: code, ms, head: firstLines(output), output })
     })
   })
 }
 
 export function renderTable(results) {
   const w = Math.max(4, ...results.map((r) => r.name.length))
+  const sw = Math.max(8, ...results.map((r) => r.state.length))
   const rows = results.map(
     (r) =>
-      `${r.name.padEnd(w)}  ${r.state.padEnd(8)}  ${String(r.exitCode ?? '-').padStart(4)}  ${(r.ms / 1000).toFixed(1).padStart(7)}s`,
+      `${r.name.padEnd(w)}  ${r.state.padEnd(sw)}  ${String(r.exitCode ?? '-').padStart(4)}  ${(r.ms / 1000).toFixed(1).padStart(7)}s`,
   )
   const count = (s) => results.filter((r) => r.state === s).length
   const total = results.reduce((a, r) => a + r.ms, 0) / 1000
   return [
-    `${'step'.padEnd(w)}  ${'state'.padEnd(8)}  ${'exit'.padStart(4)}  ${'time'.padStart(8)}`,
+    `${'step'.padEnd(w)}  ${'state'.padEnd(sw)}  ${'exit'.padStart(4)}  ${'time'.padStart(8)}`,
     ...rows,
     '',
-    `${results.length} steps: ${count('pass')} pass, ${count('FAIL')} FAIL, ${count('NO-START')} NO-START, ${count('NO-TOOL')} NO-TOOL, ${total.toFixed(0)}s total`,
+    `${results.length} steps: ${count('pass')} pass, ${count('FAIL')} FAIL, ${count('COULD-NOT-RUN')} COULD-NOT-RUN, ${count('NO-START')} NO-START, ${count('NO-TOOL')} NO-TOOL, ${total.toFixed(0)}s total`,
   ].join('\n')
 }
 
 async function main() {
-  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
   const args = process.argv.slice(2)
   const opt = (flag) => {
     const i = args.indexOf(flag)
     return i >= 0 ? args[i + 1] : undefined
   }
+  const root = opt('--root')
+    ? resolve(opt('--root'))
+    : resolve(dirname(fileURLToPath(import.meta.url)), '..')
+  const jsonPath = opt('--json') ?? process.env.CHECK_JSON
   const group = opt('--group') ?? 'members'
   if (!GROUPS[group]) {
     console.error(`unknown group ${group}; groups: ${Object.keys(GROUPS).join(', ')}`)
@@ -271,16 +413,31 @@ async function main() {
   mkdirSync(logDir, { recursive: true })
   const timeoutMs = Number(process.env.CHECK_STEP_TIMEOUT_MS ?? 1_200_000)
   const runner = pickRunner()
-  const missing = missingTools(TOOLS, (tool) => hasTool(root, tool))
+  const required = requiredTools(runner)
+  const missing = missingTools(required, (tool) => hasTool(root, tool))
   if (missing.length) {
-    const why = TOOLS.filter((x) => missing.includes(x.name ?? x.bin)).map(
-      (x) => `${x.name ?? x.bin} (${x.why})`,
-    )
+    const why = required
+      .filter((x) => missing.includes(x.name ?? x.bin))
+      .map((x) => `${x.name ?? x.bin} (${x.why})`)
     console.log(`PREFLIGHT: tools missing: ${missing.join(', ')}\n  ${why.join('\n  ')}`)
   } else
     console.log(
-      `PREFLIGHT: all ${TOOLS.length} tools present (${TOOLS.map((x) => x.name ?? x.bin).join(', ')})`,
+      `PREFLIGHT: all ${required.length} tools present (${required.map((x) => x.name ?? x.bin).join(', ')})`,
     )
+  // A tool the runner does not need is not a preflight failure, but its absence is not nothing:
+  // the steps that call it themselves report NO-TOOL, so name them rather than let the table
+  // explain it on its own.
+  const optional = missingTools(
+    TOOLS.filter((t) => !required.includes(t)),
+    (tool) => hasTool(root, tool),
+  )
+  if (optional.length) {
+    const callers = steps.filter((n) => /\bbun\b/.test(scripts[n] ?? ''))
+    console.log(
+      `PREFLIGHT: not needed by the ${runner[0]} runner: ${optional.join(', ')}` +
+        (callers.length ? ` - steps that call it themselves: ${callers.join(', ')}` : ''),
+    )
+  }
   const results = []
   for (const name of steps) {
     if (!scripts[name]) {
@@ -306,12 +463,30 @@ async function main() {
   console.log(`\n${renderTable(results)}`)
   for (const r of bad) {
     console.log(`\n--- ${r.state}: ${r.name} (exit ${r.exitCode ?? '-'}), full output in ${logDir}`)
-    for (const l of r.head) console.log(`    ${l.slice(0, 200)}`)
+    for (const l of findingLines(r.output ?? r.head.join('\n')))
+      console.log(`    ${l.slice(0, 400)}`)
   }
   if (process.env.GITHUB_STEP_SUMMARY) {
     appendFileSync(
       process.env.GITHUB_STEP_SUMMARY,
       `### Repo checks (${group})\n\n${missing.length ? `**Preflight: tools missing: ${missing.join(', ')}**\n\n` : ''}\`\`\`\n${renderTable(results)}\n\`\`\`\n`,
+    )
+  }
+  // The per-check verdicts, for the gate that compares this run with the base commit. Written even
+  // when steps are red: the reds are what the comparison is for.
+  if (jsonPath) {
+    writeFileSync(
+      resolve(jsonPath),
+      `${JSON.stringify(
+        {
+          group,
+          root,
+          missing,
+          results: results.map(({ name, state, exitCode, ms }) => ({ name, state, exitCode, ms })),
+        },
+        null,
+        2,
+      )}\n`,
     )
   }
   process.exit(bad.length || missing.length ? 1 : 0)

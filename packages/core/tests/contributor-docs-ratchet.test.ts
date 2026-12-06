@@ -59,13 +59,13 @@ describe('the contributor docs against the owner gate', () => {
   })
 
   it('teaches no more forbidden commands than the baseline records', () => {
-    expect(analysis().counts.forbiddenTaught).toBeLessThanOrEqual(
+    expect(analysis().counts.forbiddenTaught).toBe(
       CONTRIBUTOR_DOCS_BASELINE.counts.forbiddenTaught,
     )
   })
 
   it('names every command the local gate allows', () => {
-    expect(analysis().counts.allowedMissing).toBeLessThanOrEqual(
+    expect(analysis().counts.allowedMissing).toBe(
       CONTRIBUTOR_DOCS_BASELINE.counts.allowedMissing,
     )
   })

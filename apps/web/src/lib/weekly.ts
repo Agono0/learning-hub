@@ -6,15 +6,10 @@
  */
 import { and, gte, lt, sql } from 'drizzle-orm'
 import { db, cards, focusSessions, revlog, streaks, xpEvents } from '@learning-hub/db'
-import {
-  clozeSegments,
-  computeWeeklyReportMetrics,
-  dayKey,
-  type CardContent,
-  type WeeklyCardRow,
-  type WeeklyReportRaw,
-  type WeeklyReportMetrics,
-} from '@learning-hub/core'
+import { clozeSegments } from '@learning-hub/core/cards'
+import { computeWeeklyReportMetrics, type WeeklyCardRow, type WeeklyReportRaw, type WeeklyReportMetrics } from '@learning-hub/core/weekly'
+import { dayKey } from '@learning-hub/core/streaks'
+import { type CardContent } from '@learning-hub/core/types'
 
 const DAY_MS = 86_400_000
 

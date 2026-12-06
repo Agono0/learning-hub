@@ -89,7 +89,8 @@ export const ar: Record<string, string> = {
   'l6.savedSearch.errLimit': 'وصلت إلى الحد الأقصى للبحوث المحفوظة. أزل واحداً أولاً.',
   'l6.savedSearch.errStorage': 'تعذّر على هذا الجهاز حفظ التغيير. حاول مرة أخرى.',
   'l6.pace.zone': 'تُحسب الأيام وفق {zone}.',
-  'l6.pace.dayLength': 'طول اليوم {h} ساعة.',
+  'l6.pace.dayLength':
+    'طول اليوم {h, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}.',
   'l6.pace.title': 'الوتيرة حتى امتحانك',
   'l6.pace.capacity': 'الدقائق التي يمكنك الدراسة بها يومياً',
   'l6.pace.capacityError': 'أدخل دقائق صحيحة من {min} إلى {max}.',
@@ -137,7 +138,7 @@ export const ar: Record<string, string> = {
   'l6.deckOptions.errCap': 'أدخل عددًا صحيحًا من {min} إلى {max}، أو اتركه فارغًا.',
   'l6.deckOptions.errInterval':
     'أدخل {days, plural, zero {صفر يوم} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} على الأقل، أو اتركه فارغًا.',
-  'l6.deckOptions.errHold': 'أدخل عدداً صحيحاً من 0 إلى {max}.',
+  'l6.deckOptions.errHold': 'أدخل عدداً صحيحاً من {min} إلى {max}.',
   'l6.deckOptions.errEasy': 'أبقِ يوماً واحداً على الأقل في الأسبوع عادياً.',
   'l6.deckOptions.saveFailed': 'تعذّر حفظ الخيارات. حاول مرة أخرى.',
   'l6.explain.ratingAgain': 'قيّمت البطاقة بـ«أعد» في {reviewedAt}.',
@@ -260,6 +261,7 @@ export const ar: Record<string, string> = {
   'l6.ink.colourEarlier': 'تقديم هذا اللون',
   'l6.ink.colourLater': 'تأخير هذا اللون',
   'l6.ink.colorMoved': 'تم نقل اللون',
+  'l6.ink.selectionDeleted': 'تم حذف التحديد',
   'l6.ink.pattern': 'نمط الخط',
   'l6.ink.pattern.solid': 'متصل',
   'l6.ink.pattern.dashed': 'متقطع',
@@ -463,13 +465,16 @@ export const ar: Record<string, string> = {
   'l6.studyTimer.stillOpen.title': 'هناك جلسة ما زالت مفتوحة',
   'l6.studyTimer.stillOpen.body':
     'فُتحت في {when} وما زالت مفتوحة منذ {duration}. لا مؤقت يعمل، لذا لا يُحتسب أي من هذا الوقت.',
-  'l6.studyTimer.stillOpen.endNote':
-    'إنهاؤها يسجّل الجلسة بدون دقائق عمل، لأن المؤقت ضاع.',
+  'l6.studyTimer.stillOpen.endNote': 'إنهاؤها يسجّل الجلسة بدون دقائق عمل، لأن المؤقت ضاع.',
   'l6.studyTimer.stillOpen.end': 'أنهِها الآن',
   'l6.studyTimer.stillOpen.fresh': 'ابدأ من جديد من هنا',
-  'l6.studyTimer.openFor.minutes': '{n, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
-  'l6.studyTimer.openFor.hours': '{n, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}',
-  'l6.studyTimer.openFor.days': '{n, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
+  'l6.studyTimer.stillOpen.row': 'ما زالت مفتوحة',
+  'l6.studyTimer.openFor.minutes':
+    '{n, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'l6.studyTimer.openFor.hours':
+    '{n, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}',
+  'l6.studyTimer.openFor.days':
+    '{n, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   // أتمتة صندوق الوارد: الوسوم التلقائية والحدود والمراجعة الأسبوعية (المواصفة 17.25)
   'l6.automation.title': 'أتمتة صندوق الوارد',
   'l6.automation.subtitle': 'الوسوم التلقائية وحدود اللقطات ومراجعتك الأسبوعية.',
@@ -559,6 +564,9 @@ export const ar: Record<string, string> = {
   'l6.practice.empty.title': 'لا بطاقات للتدريب',
   'l6.practice.empty.body': 'لا بطاقات في هذا الرابط. ابدأ من بحث محفوظ.',
   'l6.practice.empty.search': 'ابحث في بطاقاتك',
+  'l6.practice.badLink.title': 'رابط التدريب هذا معطّل',
+  'l6.practice.badLink.body':
+    'قائمة البطاقات في هذا الرابط غير صحيحة. ابدأ التدريب من جديد من بحث محفوظ.',
   'l6.practice.status.suspended': 'موقوفة. التدريب لا يغيّر ذلك.',
   'l6.practice.status.buried': 'مدفونة. التدريب لا يغيّر ذلك.',
   'l6.practice.status.retired': 'متقاعدة. التدريب لا يغيّر ذلك.',
@@ -688,7 +696,8 @@ export const ar: Record<string, string> = {
   'l6.goal.unit.pages': 'صفحة',
   'l6.goal.unit.minutes': 'دقيقة',
   'l6.stats.title': 'قراءة هذا الأسبوع',
-  'l6.stats.weeks': 'آخر {weeks} أسبوعًا',
+  'l6.stats.weeks':
+    'آخر {weeks, plural, zero {صفر أسابيع} one {أسبوع واحد} two {أسبوعين} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}}',
   'l6.motivation.seasonXp': '{xp} نقطة موسم',
   'l6.stats.minutes': 'دقائق القراءة',
   'l6.stats.pages': 'الصفحات المقروءة',
@@ -838,7 +847,8 @@ export const ar: Record<string, string> = {
   'l6.rpage.deleteQuestion': 'حذف السؤال',
   'l6.rpage.answerPlaceholder': 'اكتب الجواب المختصر بكلماتك…',
   'l6.rpage.mintPlaceholder': 'اكتب الجواب أو حسّنه قبل إنشاء البطاقة…',
-  'l6.rpage.questionPlaceholder': 'مثال: لماذا يتفوّق التعلّم المتباعد على الحفظ المكثّف بعد 7 أيام؟',
+  'l6.rpage.questionPlaceholder':
+    'مثال: لماذا يتفوّق التعلّم المتباعد على الحفظ المكثّف بعد {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}؟',
   'l6.rpage.recitePlaceholder': 'لخّص من الذاكرة الآليات الأساسية والأمثلة والروابط…',
   'l6.rpage.urlPlaceholder': 'https://example.com/essay',
   'l6.rpage.youtubeUrlPlaceholder': 'https://www.youtube.com/watch?v=...',
@@ -902,6 +912,7 @@ export const ar: Record<string, string> = {
   'l6.rpage.surveyHeading': 'عنوان المسح',
   'l6.rpage.guidingQuestion': 'كيف أو لماذا يعمل «{heading}»، وما خلاصته الأساسية؟',
   'l6.rpage.addQuestion': 'أضف سؤالًا',
+  'l6.rpage.untitledNote': 'ملاحظة بلا عنوان',
   'l6.rpage.noQuestions': 'لا أسئلة موجِّهة بعد — أضف سؤالًا أعلاه أو استخدم «{add}» على {heading}',
   'l6.rpage.cancel': 'إلغاء',
   'l6.rpage.answerQuestions': 'أجب عن أسئلتك الموجِّهة أثناء القراءة:',
@@ -1047,4 +1058,5 @@ export const ar: Record<string, string> = {
   'l6.rcopy.err.rateLimited': 'طلبات كثيرة جدًا. انتظر قليلًا وحاول مرة أخرى.',
   'l6.rcopy.err.server': 'حدثت مشكلة في الخادم. حاول بعد قليل.',
   'l6.rcopy.err.unknown': 'حدث خطأ ما. حاول مرة أخرى.',
+  'l6.ink.penSize': 'حجم القلم',
 }

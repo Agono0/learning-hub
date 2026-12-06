@@ -13,5 +13,7 @@ import { safeHref } from '@learning-hub/core/blocks/links'
  * the point where the value becomes clickable rather than only where it is written.
  */
 export function sourceHref(url: string | null | undefined): string | null {
-  return safeHref(url ?? undefined)
+  // A saved source's url may carry stray padding from a paste. safeHref refuses a padded value as
+  // words, so trim first: the trimmed value goes through every check safeHref makes.
+  return safeHref(url?.trim())
 }

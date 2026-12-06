@@ -59,6 +59,13 @@
 # The rule that follows, and it applies to every cell here: a run killed at its peak is reported as
 # did-not-fit with that peak, never as red, because a box limit is not a code failure.
 #
+# Four outcomes, never three. `completed` (exit 0, the program was checked), `diagnostic-failure`
+# (a semantic diagnostic, TS2xxx and up), `syntax-aborted` (only parse diagnostics, TS1xxx: the
+# program stopped before it checked anything, so its files are unread and it is still a real
+# failure) and `killed` (134/135/137: the box, not the code). They are counted separately on the
+# union line because an aborted program peaks lower than a checked one, so a run that stops at a
+# parse error reads as the cheapest run in the table when it is the emptiest.
+#
 # The dotfile rule, in one line: a changed-file gate must leave out dotfiles, because the project's
 # own resolved list already does and tsc's include globs never see them. `packages/core/tests/
 # .translator-shape.ts` is on main and fails on purpose (it is the proof that two translator idioms
@@ -132,6 +139,14 @@ else
   compiler_label="native($("$tsc_bin" --version 2>/dev/null | tail -1 | tr -d '\n'))"
   heap_label="inert"
 fi
+# PARTITION_TSC_BIN overrides the compiler. It exists so the killed outcome can be tested without
+# exhausting the box: a stand-in that exits 137 exercises the same classification a kernel kill takes,
+# and a test that has to starve a machine to prove a status line is a test nobody will run.
+if [ -n "${PARTITION_TSC_BIN:-}" ] && [ -x "${PARTITION_TSC_BIN}" ]; then
+  tsc_bin=$(readlink -f "$PARTITION_TSC_BIN")
+  compiler_label="override($PARTITION_TSC_BIN)"
+  heap_label="inert"
+fi
 if [ ! -x "$tsc_bin" ]; then
   echo "no tsc binary at $native or $repo_root/node_modules/.bin/tsc" >&2
   exit 2
@@ -155,7 +170,18 @@ covered=$(mktemp); : > "$covered"
 # then 3, so a 1 is always a real compiler complaint and a 3 or 4 never is.
 type_err=0; killed=0; shortfall=0
 maxpeak=0
-
+partitions=0
+did_not_fit=0
+files_checked=0
+# Outcome per partition, one of four, because three of them used to look alike:
+#   completed          exit 0, the program was checked
+#   diagnostic-failure exit non-zero with a semantic diagnostic (TS2xxx and up)
+#   syntax-aborted     exit non-zero with only parse diagnostics (TS1xxx): the program stopped
+#                      before it checked anything, so its files are unread, not clean
+#   killed             134/135/137: the box, not the code
+completed=0
+diagnostic_failure=0
+syntax_aborted=0
 # One partition: $1 is the name it reports under, $2 the file list it compiles. Called from the
 # pattern loop below and, when --rest is given, once more for every project file no pattern matched.
 run_partition() {
@@ -236,16 +262,44 @@ PY
   find "$dir" -maxdepth 2 -name '*.tsbuildinfo' -delete 2>/dev/null
   if [ "$probe" -eq 1 ]; then rm -f "$dir/src/__gate_probe__.ts"; fi
   if [ -n "${peak:-}" ] && [ "$peak" -gt "$maxpeak" ]; then maxpeak="$peak"; fi
+  partitions=$((partitions + 1))
+  [ "$code" = "0" ] && files_checked=$((files_checked + count))
   note=""
   [ "$code" = "134" ] && note=" (V8 heap OOM: split or check the program, not the heap)"
   [ "$code" = "137" ] && note=" (kernel kill: report did-not-fit with this peak)"
-  echo "partition=$name files=$count program=$program $stats$note"
-  if [ "$code" != "0" ]; then
-    case "$code" in 134|135|137) killed=1 ;; *) type_err=1 ;; esac
+  # Parse diagnostics are TS1xxx; a semantic one is TS2xxx and up. A program that stops on a parse
+  # error never checks the types in it, so its partition is neither clean nor a type failure and has
+  # to say which it is. Two lanes lost a day to a run whose only diagnostic was TS1005 being read as
+  # a cheap pass, because the peak of an aborted program is lower than the peak of a checked one.
+  syntax=$(grep -cE 'error TS1[0-9][0-9][0-9]' "$out" || true)
+  semantic=$(grep -cE 'error TS[2-9][0-9][0-9]' "$out" || true)
+  case "$code" in
+    0) outcome=completed ;;
+    134|135|137) outcome=killed ;;
+    *) if [ "$semantic" -eq 0 ] && [ "$syntax" -gt 0 ]; then outcome=syntax-aborted; else outcome=diagnostic-failure; fi ;;
+  esac
+  echo "partition=$name files=$count program=$program $stats outcome=$outcome$note"
+  case "$outcome" in
+    completed) completed=$((completed + 1)) ;;
+    killed) killed=1; did_not_fit=$((did_not_fit + 1)) ;;
+    syntax-aborted) type_err=1; syntax_aborted=$((syntax_aborted + 1)) ;;
+    *) type_err=1; diagnostic_failure=$((diagnostic_failure + 1)) ;;
+  esac
+  if [ "$outcome" != "completed" ]; then
     # --listFiles prints the program after the diagnostics, so a plain tail of $out shows file
     # names and hides the errors. Print the errors themselves, then the last few lines.
     echo "--- $name diagnostics ---"
-    echo "error_lines=$(grep -c 'error TS' "$out" || true)"
+    # A partition the kernel killed has not been checked at all, so it must not print the same
+    # "error_lines=0" a clean partition prints: that is how six killed partitions read as six
+    # clean ones. did-not-fit says what actually happened.
+    case "$outcome" in
+      killed)
+        echo "did-not-fit: killed before it checked anything ($count files unread, peak ${peak}MB)" ;;
+      syntax-aborted)
+        echo "syntax-aborted: $syntax parse error(s) stopped this program before it checked anything ($count file(s) unread; a parse error is a real failure, not a box limit)" ;;
+      *)
+        echo "error_lines=$(grep -c 'error TS' "$out" || true)" ;;
+    esac
     grep -E 'error TS' "$out"
     tail -5 "$out"
   fi
@@ -279,7 +333,13 @@ uniquecovered=$(sort -u "$covered" | grep -c . || true)
 missing=$(comm -23 <(printf '%s\n' "$project_files" | sort -u) <(sort -u "$covered"))
 misscount=$(printf '%s\n' "$missing" | grep -c . || true)
 boxram=$(awk '/MemTotal/ {printf "%dMB", $2/1024}' /proc/meminfo)
-echo "union: partitions_sum=$(grep -c . "$covered") distinct=$uniquecovered project=$total missing=$misscount duplicate_files=$dupcount max_peak=${maxpeak}MB compiler=$compiler_label heap=$heap_label box_ram=$boxram"
+echo "union: partitions=$partitions completed=$completed diagnostic_failure=$diagnostic_failure syntax_aborted=$syntax_aborted did_not_fit=$did_not_fit of $partitions files_checked=$files_checked of $total partitions_sum=$(grep -c . "$covered") distinct=$uniquecovered project=$total missing=$misscount duplicate_files=$dupcount max_peak=${maxpeak}MB compiler=$compiler_label heap=$heap_label box_ram=$boxram"
+if [ "$did_not_fit" -gt 0 ]; then
+  echo "union: $did_not_fit of $partitions partition(s) were killed before they checked anything, so $((total - files_checked)) file(s) were never typechecked. This run proves nothing about those files."
+fi
+if [ "$syntax_aborted" -gt 0 ]; then
+  echo "union: $syntax_aborted partition(s) stopped at a parse error, so the files in them were never typechecked either. That is a real failure in the tree, and its peak is the peak of an aborted program: do not read it as a cheap run."
+fi
 [ "$dupcount" -gt 0 ] && { echo "files in two partitions (the union is inflated by these):"; printf '%s\n' "$dupes"; }
 if [ "$misscount" -gt 0 ]; then
   echo "project files no partition covered:"; printf '%s\n' "$missing"; shortfall=1

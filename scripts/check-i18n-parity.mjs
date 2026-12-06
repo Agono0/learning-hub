@@ -6,7 +6,9 @@
  *  2. a value is empty;
  *  3. a template has unbalanced braces or an invalid plural block
  *     (`other` required; Arabic needs all six categories);
- *  4. the `{name}` placeholders of a key differ between en and ar.
+ *  4. the `{name}` placeholders of a key differ between en and ar;
+ *  5. an English value is written in Arabic script, outside the few keys where
+ *     the Arabic is the subject (see ARABIC_IN_ENGLISH_ALLOWED).
  * Warns (non-fatal) for keys that no source file mentions.
  *
  * Needs a TypeScript-aware runner because the catalogs are .ts files: the
@@ -46,6 +48,23 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const errors = []
 const warnings = []
 
+// Arabic script in the English catalog is a defect with one shape: the value was
+// written for Arabic and pasted into the English lane, so a reader who asked for
+// English gets Arabic. It is not a defect where the Arabic is the subject of the
+// sentence - the Arabic-Indic digit examples, the Arabic type specimen, and the
+// `.ar` variants of the form-estimate lines, which the code picks when the
+// reader is on Arabic - so those keys are named here rather than special-cased.
+const ARABIC_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/
+const ARABIC_IN_ENGLISH_ALLOWED = new Set([
+  'settings.language.numerals.arab',
+  'editor.prefs.digits.arabic',
+  'l6.arabicFonts.preview',
+  'l7.forms.estimate.couple.ar',
+  'l7.forms.estimate.five.ar',
+  'l7.forms.estimate.ten.ar',
+  'l7.forms.estimate.over15.ar',
+])
+
 const en = CATALOGS.en
 const ar = CATALOGS.ar
 
@@ -58,6 +77,8 @@ for (const [locale, catalog] of [
 ]) {
   for (const [key, value] of Object.entries(catalog)) {
     if (value.trim() === '') errors.push(`${locale}:${key} is empty`)
+    if (locale === 'en' && ARABIC_SCRIPT.test(value) && !ARABIC_IN_ENGLISH_ALLOWED.has(key))
+      errors.push(`en:${key} is written in Arabic script`)
     for (const problem of validateMessage(locale, value)) errors.push(`${locale}:${key} ${problem}`)
   }
 }

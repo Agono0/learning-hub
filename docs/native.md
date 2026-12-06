@@ -92,6 +92,14 @@ Cargo plugin in `src-tauri/Cargo.toml`, plugin registration in `lib.rs`, the
 in `tauri.conf.json`, a UI update check, and release signing as the
 prerequisite.
 
+## Home-screen widgets
+
+Android has a real home-screen widget (native `AppWidgetProvider` + `RemoteViews`) with a settings
+page in the app that chooses its rows, accent, theme, density and refresh cadence. iOS source for the
+WidgetKit extension is prepared but unbuilt, and Windows 11's widget board is out of reach for an
+NSIS-packaged app. The per-platform evidence, the data flow and the steps to check it on a device:
+[widgets.md](native/widgets.md).
+
 ## GPU acceleration (Settings → Appearance)
 
 The setting `appearance.gpu-acceleration` (registry:

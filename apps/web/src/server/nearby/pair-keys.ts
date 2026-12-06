@@ -3,12 +3,8 @@
  * `@learning-hub/core` (so the desktop webview reaches them too); this file supplies the
  * database-backed reads and keeps the names the routes and tests already import.
  */
-import {
-  createMemoryPairKeyStore,
-  pairProofFor as coreProofFor,
-  type PairProofLookup,
-  type SessionProof,
-} from '@learning-hub/core'
+import { createMemoryPairKeyStore, pairProofFor as coreProofFor, type PairProofLookup } from '@learning-hub/core/local-sync/pair-keys'
+import { type SessionProof } from '@learning-hub/core/local-sync/session-proof'
 import { peerIdentityRepo, trustedPeersRepo } from '@learning-hub/db'
 
 const store = createMemoryPairKeyStore()

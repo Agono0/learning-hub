@@ -28,6 +28,7 @@
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { BROWSER_BUNDLE } from './bundle-contract.mjs'
 import { build as esbuild } from 'esbuild'
 
 const here = import.meta.dirname
@@ -38,14 +39,9 @@ const root = path.resolve(web, '../..')
 const BUNDLE_OPTIONS = {
   bundle: true,
   tsconfig: path.join(here, 'tsconfig.json'),
-  jsx: 'automatic',
-  format: 'iife',
-  // The bundles run in a browser with no bundler runtime: `process` is a two-property stub, which is
-  // what the `--define`/`--banner` pair in RUN.md did.
-  define: { 'process.env.NODE_ENV': '"development"' },
-  banner: {
-    js: 'var process={env:{NODE_ENV:"development"},platform:"browser",version:"",cwd:function(){return "/"}};var global=globalThis;',
-  },
+  // The contract both render harnesses share (bundle-contract.mjs): jsx, iife, the `process` stub
+  // that used to live here as a `--define`/`--banner` pair, and the `.svg` loader.
+  ...BROWSER_BUNDLE,
   alias: {
     'next/link': path.join(here, 'stub-link.tsx'),
     'next/navigation': path.join(here, 'stub-navigation.ts'),
@@ -54,7 +50,6 @@ const BUNDLE_OPTIONS = {
   // Server-only imports stay external: nothing in a browser bundle may reach for them, and leaving
   // them external keeps the failure at import time instead of in a 2 MB inlined sqlite shim.
   external: ['node:*', 'fs', 'path', 'url', 'better-sqlite3'],
-  loader: { '.svg': 'dataurl' },
   logLevel: 'warning',
 }
 

@@ -14,7 +14,8 @@ export const ar: Record<string, string> = {
   'marketplace.filter.source': 'المصدر',
   'marketplace.filter.license': 'الترخيص',
   'marketplace.filter.recency': 'آخر تحديث',
-  'marketplace.filter.recent': 'آخر {days} يومًا',
+  'marketplace.filter.recent':
+    'آخر {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'marketplace.filter.any': 'أي',
   'marketplace.source.builtin': 'مدمج',
   'marketplace.source.own': 'نشرتَه أنت',

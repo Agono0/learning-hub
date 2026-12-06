@@ -31,7 +31,8 @@ import {
   sessionStateLabel,
   type SessionState,
 } from '@learning-hub/core/study-calendar/index'
-import { Badge, EmptyState, LoadFailure, PageHeader, Skeleton } from '@/ui'
+import { Badge, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { NextSessionCard } from '@/components/schedule/NextSessionCard'
 import { cx } from '@/ui/cx'
 import { reportWriteFailure } from '@/lib/write-failure'
@@ -285,6 +286,14 @@ export default function SchedulePage() {
                 draggable
                 onDragStart={() => setDraggingTaskId(t.id)}
                 onClick={() => setDraggingTaskId((prev) => (prev === t.id ? null : t.id))}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter' && e.key !== ' ') return
+                  // Space would scroll the page under the chip.
+                  e.preventDefault()
+                  setDraggingTaskId((prev) => (prev === t.id ? null : t.id))
+                }}
                 aria-pressed={draggingTaskId === t.id}
                 className={cx(
                   'cursor-grab rounded-full bg-neutral-100 px-3 py-1.5 text-sm text-body dark:bg-(--hub-panel-2)',
@@ -367,7 +376,7 @@ export default function SchedulePage() {
         // tell someone their schedule is clear.
         <LoadFailure
           error={scheduleQ.error ?? tasksQ.error}
-          what="your schedule"
+          what="failure.what.schedule"
           onRetry={() => {
             void scheduleQ.refetch()
             void tasksQ.refetch()
@@ -392,7 +401,15 @@ export default function SchedulePage() {
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={() => dropOn(d.day)}
                   onClick={() => dropOn(d.day)}
-                  aria-label={`Day ${d.day} — drop or tap a selected task here to schedule`}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Enter' && e.key !== ' ') return
+                    // Space would scroll the page under the focused day.
+                    e.preventDefault()
+                    dropOn(d.day)
+                  }}
+                  aria-label={`${dayLabel(d.day)} — drop or press Enter on a selected task to schedule it here`}
                   className={cx(
                     'panel rounded-xl px-3 py-2',
                     draggingTaskId !== null && 'ring-1 ring-(--ac-strong)',

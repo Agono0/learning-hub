@@ -11,7 +11,8 @@ import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { filterTasksByTags, workContextTotals, type TagFilterMode } from '@learning-hub/core'
+import { filterTasksByTags, type TagFilterMode } from '@learning-hub/core/tasks/tags'
+import { workContextTotals } from '@learning-hub/core/tasks/work-context'
 import TagsPage from '../app/tasks/tags/page'
 
 function stubPendingFetch(): void {

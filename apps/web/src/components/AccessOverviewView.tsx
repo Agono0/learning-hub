@@ -208,7 +208,7 @@ export function AccessOverviewView({
                       {row.suspended
                         ? t('access.overview.row.items.hidden')
                         : t('access.overview.row.items', {
-                            count: String(row.reachableCount ?? 0),
+                            count: row.reachableCount ?? 0,
                           })}
                     </p>
                   </div>
@@ -309,8 +309,8 @@ export function AccessOverviewView({
             {detail.list.truncated && (
               <p className="mt-3 text-sm text-faint">
                 {t('access.overview.items.truncated', {
-                  shown: String(detail.list.cap),
-                  total: String(detail.list.matched),
+                  shown: detail.list.cap,
+                  total: detail.list.matched,
                 })}
               </p>
             )}

@@ -14,11 +14,8 @@ import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db, cards, lessons, tutorPracticeSessionsRepo } from '@learning-hub/db'
 import { SOCRATIC_SYSTEM } from '@learning-hub/core/ai'
-import {
-  evaluateSocraticTurn,
-  type SocraticCardContext,
-  type TutorSessionTurn,
-} from '@learning-hub/core'
+import { evaluateSocraticTurn, type SocraticCardContext } from '@learning-hub/core/socratic-ladder'
+import { type TutorSessionTurn } from '@learning-hub/core/tutor-practice/session-record'
 import { requireAI } from '@/lib/ai'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

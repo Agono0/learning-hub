@@ -23,6 +23,7 @@ import { Button, TextArea } from '@/ui'
 import { useStudyDays } from './use-study-days'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './planner-lane-catalogs'
+import { currentAppLocale, formatCalendarDay } from '@/lib/app-locale'
 
 export function CloseOutCard() {
   const locale = useStoredSetting<string>('language.locale')
@@ -72,8 +73,8 @@ export function CloseOutCard() {
       </h2>
       <p className="mb-3 text-xs text-tertiary">
         {dayParts[0]}
-        {/* The ISO date keeps its own LTR order inside Arabic text. */}
-        <bdi dir="ltr">{pending.dayKey}</bdi>
+        {/* A calendar day, through the one rule that carries the Arabic order marks. */}
+        {formatCalendarDay(pending.dayKey, currentAppLocale())}
         {dayParts[1]}
       </p>
       <div className="mb-3 grid grid-cols-3 gap-2">

@@ -14,7 +14,7 @@
  * rules the server decides with. The line under the heading says so, because a diagnostics screen
  * that looks like it can issue requests will eventually be believed to have issued one.
  */
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { apiGet } from '@/lib/transport'
 import { Callout } from '@/ui/Feedback'
@@ -120,6 +120,23 @@ function Row({ label, value }: { label: string; value: ReactNode }) {
   )
 }
 
+/**
+ * A value that follows the input only after it has stopped changing for `delayMs`.
+ *
+ * The probe is a query, so every keystroke that reached the query key was a request to the full
+ * report endpoint. Holding the value back until typing pauses sends one request per pause.
+ */
+function useSettled(value: string, delayMs: number): string {
+  const [settled, setSettled] = useState(value)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettled(value), delayMs)
+    return () => window.clearTimeout(timer)
+  }, [value, delayMs])
+  return settled
+}
+
+const PROBE_SETTLE_MS = 400
+
 function Field({
   label,
   value,
@@ -151,14 +168,27 @@ export function PlatformProbePanel() {
   const [status, setStatus] = useState('503')
   const [origin, setOrigin] = useState('')
 
+  const askedPath = useSettled(path, PROBE_SETTLE_MS)
+  const askedMethod = useSettled(method, PROBE_SETTLE_MS)
+  const askedStatus = useSettled(status, PROBE_SETTLE_MS)
+  const askedOrigin = useSettled(origin, PROBE_SETTLE_MS)
+
   const report = useQuery({
-    queryKey: ['diagnostics', 'platform-server', 'probe', path, method, status, origin],
+    queryKey: [
+      'diagnostics',
+      'platform-server',
+      'probe',
+      askedPath,
+      askedMethod,
+      askedStatus,
+      askedOrigin,
+    ],
     queryFn: () =>
       apiGet<ReportWithProbes>('/api/diagnostics/platform-server', {
-        path,
-        method,
-        status,
-        origin,
+        path: askedPath,
+        method: askedMethod,
+        status: askedStatus,
+        origin: askedOrigin,
       }),
   })
 
@@ -378,7 +408,7 @@ export function PlatformProbePanel() {
               <Row
                 key={row.status}
                 label={t('s4.el.probe.push.answers', { status: row.status })}
-                value={`${row.action} — ${row.reason}`}
+                value={`${row.action} — ${t(row.action === 'prune' ? 's4.el.probe.push.reason.prune' : 's4.el.probe.push.reason.keep')}`}
               />
             ))}
             <div className="border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)">

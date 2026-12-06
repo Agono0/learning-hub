@@ -453,10 +453,20 @@ export function portTable() {
   const rows = Object.entries(PRESETS).map(([name, preset]) => ({
     preset: name,
     legacy: preset.legacy || '(new)',
+    // Generated, so the presets that never declared anything need no edit: which ones can prove a write.
+    proof:
+      Array.isArray(preset.writes) && preset.writes.length > 0
+        ? `WRITES(${preset.writes.length})`
+        : preset.readOnly === true
+          ? 'readOnly'
+          : 'no write proof',
     command: `node render-preview/shoot.mjs --preset ${name}`,
   }))
   const width = Math.max(...rows.map((row) => row.legacy.length), 6)
-  return rows.map((row) => `  ${row.legacy.padEnd(width)}  ${row.command}`).join('\n')
+  const proofWidth = Math.max(...rows.map((row) => row.proof.length))
+  return rows
+    .map((row) => `  ${row.proof.padEnd(proofWidth)}  ${row.legacy.padEnd(width)}  ${row.command}`)
+    .join('\n')
 }
 
 export async function main(argv) {

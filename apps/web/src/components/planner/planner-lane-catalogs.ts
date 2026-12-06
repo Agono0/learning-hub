@@ -27,11 +27,11 @@ import { en as en_foc_block_start } from '@learning-hub/core/i18n/catalogs/lanes
 import { en as en_axs_planner_keyboard } from '@learning-hub/core/i18n/catalogs/lanes/axs-planner-keyboard'
 
 registerLaneCatalogs({
-  'pln-workload': en_pln_workload,
-  'l11b-planner-day': en_l11b_planner_day,
-  'l6-learning-capture': en_l6_learning_capture,
+  'axs-planner-keyboard': en_axs_planner_keyboard,
+  'foc-block-start': en_foc_block_start,
   'foc-week': en_foc_week,
   'foc-writeback': en_foc_writeback,
-  'foc-block-start': en_foc_block_start,
-  'axs-planner-keyboard': en_axs_planner_keyboard,
+  'l11b-planner-day': en_l11b_planner_day,
+  'l6-learning-capture': en_l6_learning_capture,
+  'pln-workload': en_pln_workload,
 })

@@ -1,13 +1,5 @@
 import { z } from 'zod'
-import {
-  QUOTE_CONTEXT_MAX,
-  QUOTE_LANGUAGES,
-  QUOTE_ROTATIONS,
-  QUOTE_SOURCE_MAX,
-  QUOTE_TAGS_MAX,
-  isQuoteLanguage,
-  normaliseQuoteTags,
-} from '@learning-hub/core'
+import { QUOTE_CONTEXT_MAX, QUOTE_LANGUAGES, QUOTE_ROTATIONS, QUOTE_SOURCE_MAX, QUOTE_TAGS_MAX, isQuoteLanguage, normaliseQuoteTags } from '@learning-hub/core/quotes'
 import {
   createQuote,
   findDuplicateQuote,

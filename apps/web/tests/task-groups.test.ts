@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import type { TaskItem } from '@learning-hub/core'
+import { type TaskItem } from '@learning-hub/core/tasks/shared'
 import { groupTasks, groupHeading, groupedCount } from '../src/lib/task-groups'
 import { GroupedTaskList } from '../src/components/tasks/GroupedTaskList'
 

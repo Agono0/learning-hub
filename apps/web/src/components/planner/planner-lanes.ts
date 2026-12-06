@@ -14,7 +14,6 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const COMPONENT_PLANNER_LANES = [
-  'axs-planner-keyboard',
   'foc-block-start',
   'foc-week',
   'foc-writeback',

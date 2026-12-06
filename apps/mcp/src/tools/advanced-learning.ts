@@ -14,10 +14,6 @@
 import { z } from 'zod'
 import { json, tool, type RegisteredTool } from '../tool-kit'
 import {
-  calculateEbbinghausSavings,
-  predictRetentionAtDays,
-  calibrateFSRSStability,
-  calibrateFSRSDifficulty,
   calculateSRLMaturityIndex,
   evaluateSRLMaturityTier,
   calculateGoalAttainmentScale,
@@ -31,19 +27,6 @@ import {
   getStandardThresholdConcepts,
   evaluateLiminalTrajectory,
   bridgeThresholdToCurriculum,
-  getCanonicalInquiryLabs,
-  getInquiryLabById,
-  runInquiryTrial,
-  findInquirySettingViolations,
-  describeInquirySettingViolation,
-  calculateInquiryMetrics,
-  generateInquiryFSRSCards,
-  CANONICAL_COLLABORATIVE_SCENARIOS,
-  evaluateCollaborativeDiscourse,
-  generateCollaborativePeerTurn,
-  generateCollaborativeFSRSDeck,
-  type DiscourseSubmission,
-  DiscourseSubmissionSchema,
   getCanonicalKnowledgeSpaces,
   initializeMarkovianSession,
   updateBeliefPosterior,
@@ -53,6 +36,29 @@ import {
   auditCurriculumStructure,
   AdaptiveAssessmentSessionSchema,
 } from '@learning-hub/core'
+import {
+  CANONICAL_COLLABORATIVE_SCENARIOS,
+  evaluateCollaborativeDiscourse,
+  generateCollaborativePeerTurn,
+  generateCollaborativeFSRSDeck,
+  type DiscourseSubmission,
+  DiscourseSubmissionSchema,
+} from '@learning-hub/core/collaborative'
+import {
+  getCanonicalInquiryLabs,
+  getInquiryLabById,
+  runInquiryTrial,
+  findInquirySettingViolations,
+  describeInquirySettingViolation,
+  calculateInquiryMetrics,
+  generateInquiryFSRSCards,
+} from '@learning-hub/core/inquiry'
+import {
+  calculateEbbinghausSavings,
+  predictRetentionAtDays,
+  calibrateFSRSStability,
+  calibrateFSRSDifficulty,
+} from '@learning-hub/core/practice'
 import {
   CANONICAL_SCIENTIFIC_DEBATES,
   evaluateCERArgument,

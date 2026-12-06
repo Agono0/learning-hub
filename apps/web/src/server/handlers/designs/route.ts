@@ -9,7 +9,7 @@
  * The route never renders CSS. It returns documents, derived token maps and
  * contrast reports; the app writes the tokens into `<style id="lh-design">`.
  */
-import { redactValue } from '@learning-hub/core'
+import { redactValue } from '@learning-hub/core/permissions/redact'
 import { safeMessage } from '../errors'
 import { z } from 'zod'
 import { readJson, withRoute } from '@/lib/api'

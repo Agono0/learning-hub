@@ -6,7 +6,8 @@
  * a recording fake, so nothing here touches a network.
  */
 import { describe, expect, it, vi } from 'vitest'
-import { buildResponse, serviceRecords } from '@learning-hub/core'
+import { buildResponse } from '@learning-hub/core/discovery/wire'
+import { serviceRecords } from '@learning-hub/core/discovery/announce'
 
 const h = vi.hoisted(() => ({
   sent: [] as Uint8Array[],

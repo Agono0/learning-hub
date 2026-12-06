@@ -59,6 +59,10 @@ export const en: Record<string, string> = {
   'publish.reader.children': 'Pages inside this one',
   'publish.reader.gone': 'This page is not available',
   'publish.reader.goneHint': 'The address may have been taken down, or it may never have existed.',
+  'publish.reader.unavailable': 'This page did not load',
+  'publish.reader.unavailableHint':
+    'The page may be fine. The connection or the server did not answer, so try again.',
+  'publish.reader.retry': 'Try again',
   'publish.reader.themeLight': 'Light',
   'publish.reader.themeDark': 'Dark',
   'publish.reader.print': 'Print',
@@ -71,6 +75,13 @@ export const en: Record<string, string> = {
   'publish.reader.reportCancel': 'Cancel',
   'publish.reader.reportThanks': 'Thank you. The owners of this page will see your report.',
   'publish.reader.reportLimited': 'You have sent several reports already. Try again in an hour.',
+  'publish.reader.reportFailed':
+    'Your report did not go through. Check your connection and send it again.',
+  'publish.reader.leakAction': 'This page cannot be shown here',
+  'publish.reader.leakReason':
+    'The page sent something that must not reach a visitor, so it was held back.',
+  'publish.reader.leakNextStep':
+    'Try again later. If it keeps happening, tell the owner of this page.',
   'publish.reader.reason.spam': 'Spam',
   'publish.reader.reason.abuse': 'Abuse or harassment',
   'publish.reader.reason.private': 'It shows something private',

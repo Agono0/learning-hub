@@ -90,14 +90,16 @@ function facts(schedule: BackupSchedule, pages: number, now: number) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const schedule = getBackupSchedule(workspaceId)
   const pages = listStoredPages(workspaceId).length
   return Response.json(facts(schedule, pages, Date.now()))
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  // Snoozing the reminder writes the workspace's backup row, so it is a workspace setting, not a
+  // read: a seat that may only read must not silence the banner for everyone.
+  const workspaceId = pageScope(req, 'settings.workspace')
   await readJson(req, body)
   const now = Date.now()
   const schedule = snoozeBackupBanner(workspaceId, snoozeUntil(now), { now })

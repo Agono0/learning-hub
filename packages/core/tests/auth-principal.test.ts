@@ -177,13 +177,13 @@ describe('resolvePrincipal', () => {
   })
 
   describe('bearer keys', () => {
-    it('are narrowed to their scopes and pinned to their workspace', () => {
+    it('are narrowed to their scopes, listed in the emitted sorted order, and pinned to their workspace', () => {
       const l = lookup({
         key: { ok: true, actorId: OWNER, workspaceId: 'ws1', scopes: ['page:read'], keyId: 'k1' },
       })
       const r = resolvePrincipal({ bearerToken: 'lhk_a_b' }, l, NOW)
       // A scope is translated to the capabilities a route asks for (SCOPE_CAPABILITIES).
-      expect(r.ok && r.principal.capabilities).toEqual(['content.read'])
+      expect(r.ok && r.principal.capabilities).toEqual(['capture.read', 'content.read'])
       expect(r.ok && r.principal.workspaceId).toBe('ws1')
       expect(r.ok && hasCapability(r.principal, 'content.edit')).toBe(false)
     })

@@ -27,7 +27,7 @@ export const ar: Record<string, string> = {
   'l9.cap.saved': 'حُفظ الحد.',
   'l9.cap.none': 'لا يوجد حد.',
   'l9.cap.current': 'الحد: {cap} في الأسبوع. المقاعد المتبقية هذا الأسبوع: {left}.',
-  'l9.cap.err.bad': 'استخدم عدداً صحيحاً من 1 إلى 50، أو اتركه فارغاً.',
+  'l9.cap.err.bad': 'استخدم عدداً صحيحاً من {min} إلى {max}، أو اتركه فارغاً.',
   'l9.cap.err.generic': 'لم يُحفظ الحد. حاول بعد قليل.',
   // أدوات المضيف في الغرفة (المواصفة SOC-1301 إلى SOC-1304 وSOC-1306).
   'rooms.together.title': 'ادرسوا معاً',
@@ -86,7 +86,8 @@ export const ar: Record<string, string> = {
   'rooms.queue.position': 'الترتيب {position} من {waiting}',
   'rooms.queue.offered': 'عُرض مقعد',
   'rooms.queue.you': 'أنت بانتظار مقعد: الترتيب {position} من {waiting}.',
-  'rooms.queue.offer': 'مقعد متاح لك ومحجوز لمدة {seconds} ثانية.',
+  'rooms.queue.offer':
+    'مقعد متاح لك ومحجوز لمدة {seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.',
   'rooms.queue.accept': 'خذ المقعد',
   'rooms.queue.leave': 'اترك قائمة الانتظار',
   'rooms.queue.empty': 'لا أحد ينتظر.',

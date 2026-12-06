@@ -58,3 +58,41 @@ test('scene copy that claims an effect on the person is a finding, and the shipp
   assert.equal(found.length, 1)
   assert.match(found[0], /ambient\.preset\.test\.body/)
 })
+
+test('a catalog string inside a block comment is not an assertion', () => {
+  const catalog = new Map([['{n}', 's39.dfp.v.cores']])
+  const src = [
+    '/**',
+    ' * The Arabic sentence is an ICU plural on `{n}`: it counts the failures.',
+    ' */',
+    'const x = 1',
+  ].join('\n')
+  assert.deepEqual(newFindings('tests/a.test.ts', src, catalog, {}), [])
+})
+
+test('a bare status word is not copy, even when it equals a catalog value', () => {
+  const catalog = new Map([['failed', 'reliability.nightlyFailed']])
+  const src = "const run = { lastRunStatus: 'failed' }\n"
+  assert.deepEqual(newFindings('tests/a.test.ts', src, catalog, {}), [])
+})
+
+test('a placeholder standing alone is not copy', () => {
+  const catalog = new Map([['{n}', 's39.dfp.v.cores']])
+  const src = "expect(fmt('{n}')).toBe('{n}')\n"
+  assert.deepEqual(newFindings('tests/a.test.ts', src, catalog, {}), [])
+})
+
+test('a placeholder with words around it is copy and still trips', () => {
+  const catalog = new Map([['{n} due', 'x.y']])
+  const src = "expect(screen.getByText('{n} due')).toBeTruthy()\n"
+  const found = newFindings('tests/a.test.ts', src, catalog, {})
+  assert.equal(found.length, 1)
+  assert.equal(found[0].text, '{n} due')
+})
+
+test('a real sentence still trips after the shape exemptions', () => {
+  const sentence = 'You can take this exam as many times as you like.'
+  const catalog = new Map([[sentence, 'l9.exam.limit.none']])
+  const src = `expect(t).toContain('${sentence}')\n`
+  assert.equal(newFindings('tests/a.test.ts', src, catalog, {}).length, 1)
+})

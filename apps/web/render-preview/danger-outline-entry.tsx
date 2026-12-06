@@ -19,8 +19,12 @@ function App() {
         <h2 className="text-sm font-semibold">Course</h2>
         <p className="text-xs text-secondary">Course file (JSON, YAML or Markdown)</p>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="primary" data-testid="primary">Load example course</Button>
-          <Button variant="danger" data-testid="danger">Clear</Button>
+          <Button variant="primary" data-testid="primary">
+            Load example course
+          </Button>
+          <Button variant="danger" data-testid="danger">
+            Clear
+          </Button>
         </div>
       </section>
 

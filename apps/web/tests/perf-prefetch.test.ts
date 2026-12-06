@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest'
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
 const ROW_LISTS: Array<[string, number]> = [
-  ['../app/courses/page.tsx', 1], // the catalog card, one per course
+  ['../app/courses/course-index-parts.tsx', 1], // the catalog card, one per course (moved out of page.tsx)
   ['../app/courses/course/page.tsx', 1], // one lesson row per lesson
   ['../app/search/page.tsx', 1], // one result per hit
   ['../app/tasks/tags/page.tsx', 1], // one tag row per tag

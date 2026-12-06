@@ -24,6 +24,7 @@ export function pluralCategory(locale: string, n: number): PluralCategory {
 type Piece =
   | { kind: 'text'; text: string }
   | { kind: 'arg'; name: string; raw: string }
+  | { kind: 'number'; name: string; decimals?: number }
   | { kind: 'plural'; block: BlockKind; name: string; cases: Map<string, string> }
 
 class MessageSyntaxError extends Error {}
@@ -84,8 +85,15 @@ function parse(template: string): Piece[] {
     const inner = template.slice(i + 1, end)
     if (text) pieces.push({ kind: 'text', text })
     text = ''
+    const number = /^\s*(\w+)\s*,\s*number(?:\s*,\s*(\d))?\s*$/.exec(inner)
     const head = /^\s*(\w+)\s*,\s*(plural|selectordinal|select)\s*,([\s\S]*)$/.exec(inner)
-    if (head) {
+    if (number) {
+      pieces.push({
+        kind: 'number',
+        name: number[1]!,
+        decimals: number[2] === undefined ? undefined : Number(number[2]),
+      })
+    } else if (head) {
       pieces.push({
         kind: 'plural',
         block: head[2] as BlockKind,
@@ -147,24 +155,63 @@ function render(
   key?: string,
   write?: (value: string | number) => string,
   isolateValues = false,
+  numberOptions?: Intl.NumberFormatOptions,
 ): string {
   const iso = (text: string): string => (isolateValues ? isolate(text) : text)
   let out = ''
-  for (const piece of pieces) {
+  for (let index = 0; index < pieces.length; index += 1) {
+    const piece = pieces[index]!
     if (piece.kind === 'text') {
       out +=
         counted === undefined
           ? piece.text
-          : piece.text.replace(
-              /#/g,
-              iso(write ? write(counted) : formatNumber(counted, locale, undefined, numerals)),
-            )
+          : piece.text.replace(/#/g, (hash, offset: number) => {
+              // `#` is the counted number inside a plural case, but `#{tag}` is a literal hash in
+              // front of a placeholder - the catalogs write tag labels that way. The parser hands
+              // the `#` and the `{tag}` over as two pieces, so the hash to leave alone is either
+              // followed by `{` in this piece or is its last character with an argument next
+              // (#2987).
+              const next = piece.text[offset + 1]
+              const literal =
+                next === '{' || (next === undefined && pieces[index + 1]?.kind === 'arg')
+              return literal
+                ? hash
+                : iso(write ? write(counted) : formatNumber(counted, locale, undefined, numerals))
+            })
     } else if (piece.kind === 'arg') {
       const value = params[piece.name]
       if (value === undefined) out += piece.raw
       else if (inBlock && typeof value === 'number')
         out += iso(write ? write(value) : formatNumber(value, locale, undefined, numerals))
       else out += iso(String(value))
+    } else if (piece.kind === 'number') {
+      // A fixed-decimal quantity (a rate, a score, a progress figure). The number is written by the
+      // formatter, so the digits and the decimal mark follow the locale and the reader's numerals
+      // preference instead of the call site's own toFixed.
+      const value = params[piece.name]
+      if (typeof value !== 'number' || !Number.isFinite(value)) {
+        throw new MessageSyntaxError(
+          `number {${piece.name}} needs a finite number, got ${describe(value)}` +
+            (key === undefined ? '' : `, in key ${key}`),
+        )
+      }
+      const decimals = piece.decimals
+      out += iso(
+        decimals === undefined
+          ? write
+            ? write(value)
+            : formatNumber(value, locale, numberOptions, numerals)
+          : formatNumber(
+              value,
+              locale,
+              {
+                ...numberOptions,
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals,
+              },
+              numerals,
+            ),
+      )
     } else if (piece.block === 'select') {
       const chosen = piece.cases.get(String(params[piece.name])) ?? piece.cases.get('other')
       out +=
@@ -180,6 +227,7 @@ function render(
               key,
               write,
               isolateValues,
+              numberOptions,
             )
     } else {
       const value = params[piece.name]
@@ -205,7 +253,18 @@ function render(
       out +=
         chosen === undefined
           ? ''
-          : render(parse(chosen), params, locale, n, numerals, true, key, write, isolateValues)
+          : render(
+              parse(chosen),
+              params,
+              locale,
+              n,
+              numerals,
+              true,
+              key,
+              write,
+              isolateValues,
+              numberOptions,
+            )
     }
   }
   return out
@@ -220,6 +279,7 @@ export function formatMessage(
   key?: string,
   write?: (value: string | number) => string,
   isolateValues = false,
+  numberOptions?: Intl.NumberFormatOptions,
 ): string {
   let pieces: Piece[]
   try {
@@ -227,10 +287,24 @@ export function formatMessage(
   } catch {
     return template
   }
-  return render(pieces, params, locale, undefined, numerals, false, key, write, isolateValues)
+  return render(
+    pieces,
+    params,
+    locale,
+    undefined,
+    numerals,
+    false,
+    key,
+    write,
+    isolateValues,
+    numberOptions,
+  )
 }
 
-/** True when the template contains an ICU-style plural block. */
+/**
+ * True when the template carries a structured block the plain path cannot render: a plural,
+ * selectordinal, select or number block.
+ */
 export function hasPlural(template: string): boolean {
-  return /\{\s*\w+\s*,\s*(plural|selectordinal|select)\s*,/.test(template)
+  return /\{\s*\w+\s*,\s*(plural|selectordinal|select|number)\s*,/.test(template)
 }

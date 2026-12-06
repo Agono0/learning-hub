@@ -245,7 +245,7 @@ describe('Cognitive Load Theory & Worked-Example Fading Engine', () => {
       expect(session.getState().currentStepIndex).toBe(3)
 
       // Hint usage
-      const hint = session.useHint()
+      const hint = session.takeHint()
       expect(hint).toContain('Hint for Step 3')
       expect(session.getState().hintsUsed).toBe(1)
 
@@ -283,9 +283,9 @@ describe('Cognitive Load Theory & Worked-Example Fading Engine', () => {
       expect(run(2, true).sess.getState().learnerExpertise).toBe(0)
 
       const s = new WorkedExampleSession('raft_leader_election', 2, 0.0)
-      s.useHint()
-      s.useHint()
-      s.useHint()
+      s.takeHint()
+      s.takeHint()
+      s.takeHint()
       const ok = s.evaluateCurrentStepAnswer('Quorum(Commit) \\cap Quorum(Voters) \\neq \\emptyset')
       expect(ok.hintsRemaining).toBe(0)
       expect(s.evaluateCurrentStepAnswer('0abc').isCorrect).toBe(false)

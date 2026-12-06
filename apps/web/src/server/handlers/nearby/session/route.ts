@@ -39,12 +39,10 @@
  *                                        still on screen (idempotent on a terminal session).
  */
 import { z } from 'zod'
-import {
-  LanSessionServer,
-  SessionAdmission,
-  negotiateProtocol,
-  peerLabel,
-} from '@learning-hub/core'
+import { LanSessionServer } from '@learning-hub/core/local-sync/lan-server'
+import { SessionAdmission } from '@learning-hub/core/local-sync/session-admission'
+import { negotiateProtocol } from '@learning-hub/core/local-sync/protocol-version'
+import { peerLabel } from '@learning-hub/core/local-sync/trust'
 import { createStaleSweeper, type StaleSweeper } from '@learning-hub/core/local-sync/stale-sweep'
 import { SyncHealthMetrics } from '@learning-hub/core/local-sync/metrics'
 import {
@@ -52,7 +50,7 @@ import {
   outcomeForSuccess,
   type SyncOutcome,
 } from '@learning-hub/core/local-sync/outcome'
-import type { SessionSummary, SyncSessionRecord } from '@learning-hub/core'
+import { type SessionSummary, type SyncSessionRecord } from '@learning-hub/core/local-sync/session'
 import {
   backupAll,
   createMergeBackupExecutor,

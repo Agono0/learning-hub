@@ -21,6 +21,11 @@ import { z, ZodError } from 'zod'
 // worker loads the same chunk on demand instead (see hub/worker.ts).
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
 import {
+  TZ_OFFSET_DEFAULT,
+  tzOffsetQueryValueSchema,
+  tzOffsetValueSchema,
+} from '@learning-hub/core/platform-api-envelope'
+import {
   CardNotFoundError,
   EmailTakenError,
   HandleTakenError,
@@ -30,6 +35,7 @@ import {
   ValidationError,
 } from '@learning-hub/db'
 import { recordRouteTiming } from '@/server/route-timing'
+import { principalOf } from './request-principal'
 import {
   INVALID_BODY_CODE,
   INVALID_BODY_MESSAGE,
@@ -45,13 +51,7 @@ import {
  * (negative east of UTC, e.g. -120 for UTC+2). Optional in bodies with 0 =
  * the UTC default; day-bucketing routes pass it straight to `dayKey`.
  */
-export const tzOffsetSchema = z
-  .number()
-  .int()
-  .min(-720) // UTC-12
-  .max(840) // UTC+14
-  .optional()
-  .default(0)
+export const tzOffsetSchema = tzOffsetValueSchema.optional().default(TZ_OFFSET_DEFAULT)
 
 /**
  * Read `tzOffset` from the query string of a GET request (same semantics as
@@ -61,7 +61,7 @@ export const tzOffsetSchema = z
 export function tzOffsetFromQuery(req: Request, param = 'tzOffset'): number {
   const raw = new URL(req.url).searchParams.get(param)
   if (raw === null || raw === '') return 0
-  const parsed = z.coerce.number().int().min(-720).max(840).safeParse(raw)
+  const parsed = tzOffsetQueryValueSchema.safeParse(raw)
   return parsed.success ? parsed.data : 0
 }
 
@@ -160,6 +160,25 @@ export async function readBoundedBodyText(req: Request, maxBytes: number): Promi
 }
 
 /**
+ * A key is pinned to one workspace, and the pin is the whole of its reach. When the caller of this
+ * request resolved to a key and the query or body names a different `workspaceId`, refuse
+ * with the same 403 `wrong_workspace` `requireWorkspaceMember` answers. This is the one place the
+ * check lives for every handler that reads its workspace through `readQuery` or `readJson`, so a
+ * handler that ties the caller to the workspace by actor id alone (`assertMemberClaim`,
+ * `memberIdForActor`) cannot be reached across the pin by an owner's key. It does nothing for a
+ * session, which is not pinned, and nothing before `requirePrincipal` has run on the request.
+ */
+function holdKeyToItsWorkspace(req: Request, input: unknown): void {
+  const principal = principalOf(req)
+  if (principal === null || principal.via !== 'api_key') return
+  // The raw input, not the parsed value: a schema default (`workspaceId` falls back to 'default' on
+  // the library governance route) is not a workspace the caller named, and must not be refused.
+  const named = (input as { workspaceId?: unknown } | null)?.workspaceId
+  if (typeof named === 'string' && named !== principal.workspaceId)
+    throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
+}
+
+/**
  * Parse a request body as JSON and validate it with the given zod schema.
  * Throws ApiError(400) with flattened issues as `detail` on a malformed or invalid body, and
  * ApiError(413) when the body is over `maxBytes` (default {@link DEFAULT_JSON_BODY_BYTES}).
@@ -190,6 +209,7 @@ export async function readJson<T>(
       INVALID_BODY_CODE,
     )
   }
+  holdKeyToItsWorkspace(req, raw)
   return parsed.data
 }
 
@@ -216,6 +236,7 @@ export function readQuery<T>(req: Request, schema: z.ZodType<T>): T {
       INVALID_QUERY_CODE,
     )
   }
+  holdKeyToItsWorkspace(req, params)
   return parsed.data
 }
 
@@ -348,7 +369,10 @@ export function withRoute<C = unknown>(
       if (err instanceof ApiError)
         return finish(jsonError(err.status, err.message, err.detail, err.code))
       if (err instanceof CardNotFoundError) return finish(jsonError(404, err.message))
-      if (err instanceof ValidationError) return finish(jsonError(400, err.message))
+      // The code is additive (#2901 follow-up): a ValidationError without one answers exactly as it
+      // always did, and the two refusals a members screen has to explain now carry one.
+      if (err instanceof ValidationError)
+        return finish(jsonError(400, err.message, undefined, err.code))
       // A handler that parses a query with `schema.parse` throws this. It is the caller's input,
       // not a fault, so it answers 400 like `readJson` does (the message names fields, not values).
       if (err instanceof ZodError) return finish(jsonError(400, 'Invalid request'))

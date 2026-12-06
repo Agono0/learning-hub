@@ -243,8 +243,8 @@ export const GET = withRoute(async (req: Request) => {
       })),
       canWrite: role === 'owner',
       stepUp: {
-        // The caller's own session id, so the dialog can ask for a proof on it. It stays a claim on
-        // the write side: `requireSessionOwner` checks it before a proof is recorded.
+        // The caller's own session id. It stays a claim: POST /api/auth/step-up refuses to record a
+        // proof until a credential can be verified, so this id arms no money write today.
         sessionId: principal.sessionId ?? null,
         void: moneyProofState(principal, MONEY_STEP_UP.void),
         correct: moneyProofState(principal, MONEY_STEP_UP.correct),

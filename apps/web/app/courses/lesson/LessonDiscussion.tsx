@@ -17,7 +17,7 @@
  * than dragging the punctuation of the sentence with it.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { z } from 'zod'
+import type { ZodType } from 'zod'
 import {
   ANONYMOUS_LINE,
   QUESTION_MAX,
@@ -100,16 +100,23 @@ interface DiscussionPayload {
  * are not: the defect this closes is the top-level dereference, and a row contract that drifts is a
  * different failure with a different fix.
  */
-const discussionPayloadSchema = z.object({
-  ok: z.literal(true),
-  viewer: z.object({ actorId: z.string(), teacher: z.boolean(), enrolled: z.boolean() }),
-  questions: z.array(z.unknown()),
-  count: z.number(),
-  showsSearch: z.boolean(),
-  unanswered: z.array(z.unknown()).nullable(),
-  reports: z.array(z.unknown()).nullable(),
-  appeals: z.array(z.unknown()).nullable(),
-})
+let payloadSchemaPromise: Promise<ZodType<Record<string, unknown>>> | null = null
+/** Built on first use: `zod` is heavy and this panel renders before a payload comes back. */
+function discussionPayloadSchema(): Promise<ZodType<Record<string, unknown>>> {
+  payloadSchemaPromise ??= import('zod').then(({ z }) =>
+    z.object({
+      ok: z.literal(true),
+      viewer: z.object({ actorId: z.string(), teacher: z.boolean(), enrolled: z.boolean() }),
+      questions: z.array(z.unknown()),
+      count: z.number(),
+      showsSearch: z.boolean(),
+      unanswered: z.array(z.unknown()).nullable(),
+      reports: z.array(z.unknown()).nullable(),
+      appeals: z.array(z.unknown()).nullable(),
+    }),
+  )
+  return payloadSchemaPromise
+}
 
 interface SearchHit {
   questionId: string
@@ -201,7 +208,7 @@ function when(at: number, locale: string): string {
 export function LessonDiscussion({
   courseId,
   lessonId,
-  locale = 'en',
+  locale,
 }: {
   courseId: number
   lessonId: number
@@ -219,7 +226,8 @@ export function LessonDiscussion({
       const res = await apiGet<DiscussionPayload>(
         `/api/curriculum/discussion?courseId=${courseId}&lessonId=${lessonId}`,
       )
-      const parsed = discussionPayloadSchema.safeParse(res)
+      const schema = await discussionPayloadSchema()
+      const parsed = schema.safeParse(res)
       if (!parsed.success) {
         // A payload the panel cannot read is a failed load, not an empty discussion: the error line
         // says something failed, and the lesson around this panel keeps rendering.
@@ -325,7 +333,7 @@ export function LessonDiscussion({
               key={q.id}
               q={q}
               t={t}
-              locale={locale}
+              locale={t.locale}
               viewer={viewer}
               busy={busy}
               onAnswer={(body) =>
@@ -352,7 +360,7 @@ export function LessonDiscussion({
       {viewer.teacher && data.unanswered ? (
         <ModeratorQueue
           t={t}
-          locale={locale}
+          locale={t.locale}
           rows={data.unanswered}
           reports={data.reports ?? []}
           onResolveReport={(reportId) =>

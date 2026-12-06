@@ -46,6 +46,10 @@ import { PageHeader } from '@/ui/PageHeader'
 import { Panel } from '@/ui/Panel'
 import { formatAppNumber } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
+// Registers this surface's lane catalogs in the route's own module graph: without it the keys
+// below are words in the served HTML but render as keys again once the client hydrates, until
+// `ensureAllLanes` resolves (#3797).
+import '../capture-lane-catalogs'
 
 const CAPTURE_PATH = '/api/hud/capture'
 const DRAIN_MS = 30_000

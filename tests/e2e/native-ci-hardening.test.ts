@@ -142,7 +142,17 @@ describe.skipIf(workflowsParked)('release workflow hardening', () => {
       (m) => m[1]!,
     )
     expect(uses.length).toBeGreaterThan(0)
-    for (const u of uses) expect(u).toMatch(/@[0-9a-f]{40}$/)
+    for (const u of uses) {
+      // A local action (`./.github/actions/setup`) has no SHA to pin: it resolves inside this
+      // checkout, so it is pinned by the commit that contains it and cannot drift the way a
+      // floating tag can. What it can do is point at a path that does not exist, which is the
+      // failure a SHA check catches for a remote action, so that is what is checked here.
+      if (u.startsWith('./')) {
+        expect(existsSync(path.join(root, u)), `local action ${u} is on disk`).toBe(true)
+        continue
+      }
+      expect(u).toMatch(/@[0-9a-f]{40}$/)
+    }
   })
 
   it.skipIf(parked).each(files)('%s is read-only at workflow level', (f) => {

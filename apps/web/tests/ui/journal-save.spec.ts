@@ -24,7 +24,7 @@ async function setup(page: Page) {
   await page.route('**/api/journal?**', (route) => route.fulfill({ json: { entries: [] } }))
 }
 
-test('a rejected save shows the server message and clears after a few seconds', async ({
+test('a rejected save says the entry did not save, in the shared words, and clears after a few seconds', async ({
   page,
 }) => {
   await setup(page)
@@ -36,7 +36,9 @@ test('a rejected save shows the server message and clears after a few seconds', 
   await page.goto('/journal?tab=daily')
   await page.getByPlaceholder(winsPlaceholder).fill('A small win')
   await page.getByRole('button', { name: 'Save entry' }).click()
-  const alert = page.getByRole('alert').filter({ hasText: 'Fixture rejected' })
+  const alert = page
+    .getByRole('alert')
+    .filter({ hasText: "Couldn't save that change. Check the highlighted fields and try again." })
   await expect(alert).toBeVisible()
   await page.screenshot({ path: 'test-results/journal-save-error.png' })
   await expect(alert).toHaveCount(0, { timeout: 10000 })

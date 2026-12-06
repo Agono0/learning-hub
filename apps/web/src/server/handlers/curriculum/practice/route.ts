@@ -15,6 +15,7 @@ import { gradeExercise } from '@learning-hub/core/practice'
 import { cards, executeReview, lessonIdForCard, recordLessonAttempt } from '@learning-hub/db'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
+import { restoreAnswer } from '@/server/exam-public'
 import { notFound } from '../_shared'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -33,7 +34,7 @@ export const POST = withRoute(async (req: Request) => {
   const exercise = card?.content.exercise
   if (!card || !exercise) return notFound('exercise card')
 
-  const result = gradeExercise(exercise, body.answer)
+  const result = gradeExercise(exercise, restoreAnswer(exercise, body.answer))
 
   // Lesson Pretesting effect (Richland, Kornell & Kao 2009):
   // Pretesting primes cognitive curiosity without altering BKT mastery or Elo (Rule 7)

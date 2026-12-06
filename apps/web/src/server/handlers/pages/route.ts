@@ -1,3 +1,4 @@
+import './pages-handler-lane-catalogs'
 import { z } from 'zod'
 import {
   assignPageHumanId,
@@ -64,8 +65,12 @@ export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
  * (401, before the parameter is judged), then the ULID shape (400), then a real seat in that
  * workspace (403 `wrong_workspace`). A key pinned elsewhere is refused by `requirePrincipal`.
  *
- * `need` is the capability this route requires of the caller on that page (`content.read` unless
- * the route says otherwise), so a viewer cannot reach a route that writes.
+ * `need` is the capability this route requires of the caller on that page, and it has no default:
+ * a default of `content.read` is how a viewer ended up able to approve access requests and invite
+ * guests, because a route that forgot the argument silently asked for the weakest seat. Name the
+ * capability the ACTION needs (a grant is `sharing.invite`, a publish is `sharing.publish`), not the
+ * one that happens to make the tests pass. `tests/page-scope-needs-a-capability.test.ts` fails on a
+ * bare call, and the type fails the build.
  *
  * The last step is the page itself. A seat in the workspace is not access to a page in it: the
  * effective role comes from `pageAccessFor`, which is the resolver in
@@ -73,7 +78,7 @@ export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
  * row decide what a person can open. A refusal is the same 404 the missing page already answers
  * with (PRM-085: a refusal never confirms that the target exists).
  */
-export function pageScope(req: Request, need: PageNeed = 'content.read'): string {
+export function pageScope(req: Request, need: PageNeed): string {
   // A member may reach this far: the seat check below and the page check after it are what decide,
   // which is the whole point of the grant table.
   const principal = requirePrincipal(req, { allowMember: true })
@@ -82,9 +87,36 @@ export function pageScope(req: Request, need: PageNeed = 'content.read'): string
   if (!id || !/^[0-9A-HJKMNP-TV-Z]{26}$/.test(id))
     throw new ApiError(400, 'A valid workspaceId is required')
   requireWorkspaceMember(principal, id)
-  requirePageAccess(principal, id, pageIdFromPath(url.pathname), need)
+  requirePageAccess(principal, id, pageIdFromPath(url.pathname), need, pageOperation(req.method))
   return id
 }
+
+/**
+ * What a request DOES, as distinct from what the page it names needs.
+ *
+ * `need` is the page's requirement, and a write route that leaves the argument out sends it as
+ * `content.read`: the guard scan counted 105 such call sites across 83 routes. For a session the
+ * seat on the page is what decides, so the page's need is the whole question. For a key it is not:
+ * the key's scopes are the only bound there is, and a bound read off the page lets a `page:read`
+ * key write. The operation is therefore taken from the method, which the call site cannot forget.
+ */
+export type PageOperation = 'read' | 'write'
+
+/** The methods that only read. Anything else mutates, so it is a write. */
+const SAFE_METHODS: ReadonlySet<string> = new Set(['GET', 'HEAD', 'OPTIONS'])
+
+export function pageOperation(method: string): PageOperation {
+  return SAFE_METHODS.has(method.toUpperCase()) ? 'read' : 'write'
+}
+
+/**
+ * The capability a key must hold to change anything in a workspace.
+ *
+ * Every scope that writes content (`page:write`, `row:write`, `deck:write`, `form:write`) carries
+ * `content.edit` through `SCOPE_CAPABILITIES`, so this answers "may this key mutate at all"
+ * without inventing a capability no scope grants.
+ */
+const KEY_WRITE_CAPABILITY: PageNeed = 'content.edit'
 
 /**
  * The page a request path names, or null for a collection route.
@@ -118,6 +150,7 @@ export const PAGES_LITERAL_SEGMENTS: ReadonlySet<string> = new Set([
   'reviews',
   'slugs',
   'statuses',
+  'trash',
 ])
 
 /**
@@ -127,14 +160,19 @@ export const PAGES_LITERAL_SEGMENTS: ReadonlySet<string> = new Set([
  * resolver returns is only a seat; whether that seat may do this is `roleCan`'s answer. For a key,
  * the seat is its owner's and the reach is the key's own scopes, which
  * {@link requireKeyCapability} settles before the page is looked up.
+ *
+ * `operation` is what the request DOES. `pageScope` takes it from the method, so a call site cannot
+ * forget it the way it can forget `need`; a caller that names neither is treated as a read, and a
+ * write route that calls this directly must say `'write'`.
  */
 export function requirePageAccess(
   principal: Principal,
   workspaceId: string,
   pageId: string | null,
   need: PageNeed = 'content.read',
+  operation: PageOperation = 'read',
 ): void {
-  requireKeyCapability(principal, need)
+  requireKeyCapability(principal, need, operation)
   const actorId = principal.actorId
   // A collection route (`/api/pages`) names no page, so there is no page role to read: the
   // workspace role is the seat that decides, and a viewer still may not create.
@@ -153,6 +191,25 @@ export function requirePageAccess(
 }
 
 /**
+ * TEMPORARY, and it exists on purpose: it keeps API-key behavior exactly as it was before `need` became
+ * a required argument.
+ *
+ * Routes that used to leave `need` out were checked for a key as `content.read` plus the write floor.
+ * They now name `sharing.invite`, `sharing.publish` or `settings.workspace`, which no key scope carries
+ * (a `page:write` key holds `content.create` and `content.edit`), so a literal check would lock keys out
+ * of routes they reach today. This set says "for a KEY, judge these needs as they were judged before".
+ * Sessions are not affected: the page seat check below still uses the real need.
+ *
+ * This is a hole, not a design: a key scoped to create and edit content can change who opens a page,
+ * publish it, or restore a backup. Removing this set is its own PR (tracking issue #3975), and it deletes this constant and one line in `requireKeyCapability`.
+ */
+const LEGACY_KEY_NEED_FLOOR: ReadonlySet<PageNeed> = new Set<PageNeed>([
+  'sharing.invite',
+  'sharing.publish',
+  'settings.workspace',
+])
+
+/**
  * A key is bounded by the scopes it was minted with, not by its owner's role.
  *
  * `pageAccessFor` answers the role its OWNER holds in the workspace, and the install owner holds
@@ -164,20 +221,38 @@ export function requirePageAccess(
  * The refusal names the capability and the scopes that grant it, so a refusal is actionable rather
  * than a bare "not allowed".
  *
- * This is the second line today, not the first: a key pinned to a page workspace is already refused
- * by `authenticateKey`'s seat lookup (PRM-004: only a session authenticates against
- * `page_workspace_members`), so a `page:read` key cannot reach a page route at all yet. The bound is
- * here so that the day a key may act in a page workspace, its scopes decide what it may do rather
- * than its owner's role, which is what the routes asked before.
+ * This is not the first line: a key pinned to a page workspace is refused by `authenticateKey`'s
+ * seat lookup unless the page seat admits it (PRM-004). Where it is admitted, this is the bound:
+ * the key's scopes, not its owner's role.
+ *
+ * `operation` is the floor the declared need cannot lower. `pageScope` reads it from the method, so
+ * every route gets it whether or not the route states a need: a `page:read` key is refused on a
+ * POST, a PATCH, a PUT and a DELETE even where the page asked for `content.read`.
  */
-function requireKeyCapability(principal: Principal, need: PageNeed): void {
+function requireKeyCapability(
+  principal: Principal,
+  need: PageNeed,
+  operation: PageOperation,
+): void {
   if (principal.via !== 'api_key') return
-  if (hasCapability(principal, need)) return
-  const scopes = scopesGranting(need)
+  // The declared need first, then the operation's own floor, which the declared need cannot lower:
+  // a mutating request needs a key that may write, whatever the page asked for. Before this the
+  // bound was the page's need alone, so a `page:read` key wrote through every route that left the
+  // argument out - and the key's scopes are the only thing bounding it, its owner's role being the
+  // owner's.
+  const missing = [
+    LEGACY_KEY_NEED_FLOOR.has(need) ? 'content.read' : need,
+    ...(operation === 'write' ? [KEY_WRITE_CAPABILITY] : []),
+  ].filter((capability) => !hasCapability(principal, capability))
+  if (missing.length === 0) return
+  const capability = missing[0]!
+  const scopes = scopesGranting(capability)
   throw new ApiError(
     403,
-    `This key cannot ${need}; it needs one of: ${scopes.join(', ')}`,
-    { capability: need, scopes },
+    scopes.length === 0
+      ? `This key cannot ${capability}; no scope grants it, so a key cannot do this`
+      : `This key cannot ${capability}; it needs one of: ${scopes.join(', ')}`,
+    { capability, scopes },
     'capability_missing',
   )
 }
@@ -193,7 +268,7 @@ function requireKeyCapability(principal: Principal, need: PageNeed): void {
  * instead of stopping the writer.
  */
 export function requireWorkspaceWriteSeat(principal: Principal, workspaceId: string): void {
-  requireKeyCapability(principal, 'content.edit')
+  requireKeyCapability(principal, 'content.edit', 'write')
   const role = pageWorkspaceRole({ workspaceId, principalId: principal.actorId })
   if (role === null) throw new ApiError(403, 'Not allowed', undefined, 'not_a_member')
   if (!roleCan({ baseRole: role }, 'content.edit'))
@@ -283,7 +358,7 @@ const schema = z
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { allowMember: true })
   return pageAction(() => {
-    const workspaceId = pageScope(req)
+    const workspaceId = pageScope(req, 'content.read')
     const found = new URL(req.url).searchParams.has('q')
       ? searchStoredPages(workspaceId, new URL(req.url).searchParams.get('q') ?? '')
       : listStoredPages(workspaceId, new URL(req.url).searchParams.get('trash') === '1')

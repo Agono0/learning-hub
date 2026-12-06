@@ -46,7 +46,10 @@ describe('the removed surface', () => {
       'packages/db/src/repos/access-grants.ts', // the repo itself, unused by the web app
       'packages/db/src/repos/index.ts', // its export
       'packages/db/src/repos/workspace-admin.ts', // PRM-104 rule 2: delete on member removal
-      'packages/db/src/schema.ts', // the table definition
+      'packages/db/src/schema.ts', // the table definition, before the schema was split
+      // The table definition, in the split schema: one file, named, because the allowance is a
+      // list of files and a directory is not a file.
+      'packages/db/src/schema/26-workspace-tenancy-and-admin-bundle-9-slice-9.ts',
       'packages/db/src/migrations/492-access-grants.ts', // the migration that created it
       'packages/db/src/migrations/index.ts', // the migration list
     ])

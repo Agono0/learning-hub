@@ -8,14 +8,8 @@
  */
 
 import { z } from 'zod'
-import {
-  CANONICAL_COLLABORATIVE_SCENARIOS,
-  evaluateCollaborativeDiscourse,
-  generateCollaborativePeerTurn,
-  generateCollaborativeFSRSDeck,
-  DiscourseSubmissionSchema,
-  type DiscourseSubmission,
-} from '@learning-hub/core'
+import { CANONICAL_COLLABORATIVE_SCENARIOS } from '@learning-hub/core/collaborative/content'
+import { evaluateCollaborativeDiscourse, generateCollaborativePeerTurn, generateCollaborativeFSRSDeck, DiscourseSubmissionSchema, type DiscourseSubmission } from '@learning-hub/core/collaborative/collaborative-engine'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 

@@ -15,7 +15,7 @@ import { Panel } from './Panel'
 import { ProgressBar } from './Progress'
 import { Activity, Award, Compass, Layers, Sparkles, TrendingUp, Zap } from 'lucide-react'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s4-ar-studios'
+import './lane-catalogs/subsets/src-ui--s4-ar-studios'
 
 export interface DynamicAssessmentHUDProps {
   metrics: ZpdMetrics

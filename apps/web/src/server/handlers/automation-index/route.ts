@@ -7,7 +7,7 @@
 import { z } from 'zod'
 import { automationHealthRepo } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireSeat } from '@/lib/auth'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -15,8 +15,9 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { workspaceId, viewerId } = readQuery(req, querySchema)
+  requireSeat(principal, workspaceId)
   const rows = automationHealthRepo.listIndex(workspaceId, viewerId ? { viewerId } : {})
   return Response.json({ rules: rows })
 })

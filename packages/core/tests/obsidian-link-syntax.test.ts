@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { OBJECT_CHAR, type Run } from '../src/blocks/text'
-import { runsSchema } from '../src/blocks/text-schema'
+
 import { markdownToRuns, runsToMarkdown, wikilinkTarget } from '../src/blocks/markdown-inline'
+import { runsSchema } from '../src/blocks/text-schema.schema'
+
 
 // OLG-001 acceptance and rules 1, 2, 4, 5, 6 and 7 (the round trip test lives in obsidian-links.test.ts).
 const BLOCK = '01ARZ3NDEKTSV4RRFFQ69G5FAV'

@@ -21,7 +21,7 @@ describe('retrieval forgetting save', () => {
   })
 
   it('reloads after every write, save included', () => {
-    expect(src).not.toContain("else await load()")
+    expect(src).not.toContain('else await load()')
     expect(src).toMatch(/else setSaved\(false\)\s*\n\s*await load\(\)/)
   })
 })

@@ -204,3 +204,15 @@ describe('a run is recorded, and a value never is', () => {
     expect(body.run.refusal).toBe('No job lock is set on this workspace.')
   })
 })
+
+describe('the audit log names a workspace, or it is not answered', () => {
+  it('answers 400 when the request names no workspace, before the seat check', async () => {
+    const res = await audit.GET(ownerGet('/api/operator/audit'))
+    expect(res.status).toBe(400)
+    const body = await res.text()
+    // The refusal is the query schema naming the missing parameter, not the seat check answering
+    // for a workspace it was never given. That ordering is the point: a seat check that only runs
+    // when the caller happens to pass an id is a guard with a hole in front of it.
+    expect(body).toContain('workspaceId')
+  })
+})

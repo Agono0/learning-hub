@@ -11,12 +11,8 @@
  */
 import { z } from 'zod'
 import { listSessionRecords } from '@learning-hub/db'
-import {
-  computeDayStreak,
-  dayKey,
-  weeklyGoalProgress,
-  STREAK_MINIMUM_MINUTES_DEFAULT,
-} from '@learning-hub/core'
+import { computeDayStreak, weeklyGoalProgress, STREAK_MINIMUM_MINUTES_DEFAULT } from '@learning-hub/core/focus/day-streak'
+import { dayKey } from '@learning-hub/core/streaks'
 import { readQuery, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -1,9 +1,10 @@
 /**
  * The authoring studio's own tab strip at 390.
  *
- * It is a local strip, not the kit's `Tabs`: five buttons in a `flex-wrap` row, so at 390 the set
- * wrapped onto two lines - two rows of height, and no sign that anything sat past the first row. It
- * is one scrolling row now, and the selected tab is scrolled into view.
+ * It is a local strip, not the kit's `Tabs`. It kept five buttons on one row and scrolled them, and
+ * that was reversed on purpose in #3644: the strip hides its own scrollbar, so the tabs past the
+ * fold were invisible and nothing on screen said they existed. It wraps now - two rows of height is
+ * cheaper than destinations nobody discovers - and the selected tab is still scrolled into view.
  */
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -19,12 +20,12 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = scrollIntoView
 })
 
-it('keeps the five tabs on one scrolling row instead of wrapping them', async () => {
+it('wraps the five tabs instead of hiding them in a scroller', async () => {
   render(<CourseAuthoringStudio />)
 
   const strip = await screen.findByTestId('authoring-tabs')
-  expect(strip.className).not.toContain('flex-wrap')
-  expect(strip.className).toContain('overflow-x-auto')
+  expect(strip.className).toContain('flex-wrap')
+  expect(strip.className).not.toContain('overflow-x-auto')
   // A tab that can shrink is a tab whose label wraps inside itself instead.
   for (const tab of screen.getAllByRole('tab')) {
     expect(tab.className).toContain('shrink-0')

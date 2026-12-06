@@ -22,7 +22,8 @@ import {
   calculateRepresentationalFluencyIndex,
   generateFSRSTranslationDeck,
 } from '@learning-hub/core/representation'
-import { Badge, Button, Panel, RepresentationalFluencyHUD } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { RepresentationalFluencyHUD } from '@/ui/RepresentationalFluencyHUD'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { apiSend } from '@/lib/transport'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'

@@ -20,7 +20,7 @@ import { CalendarClock, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { Badge, Button, EmptyState, TextField, Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { apiSend } from '@/lib/transport'
-import { describeImportReport, type FeedImportReport } from '@learning-hub/core'
+import { describeImportReport, type FeedImportReport } from '@learning-hub/core/time-prefs/feeds'
 import {
   addSubscription,
   loadFeedCache,

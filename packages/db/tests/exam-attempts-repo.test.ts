@@ -6,6 +6,14 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import type * as Repo from '../src/repos/exam-attempts'
 import type * as Schema from '../src/schema'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { en as wholeEn } from '@learning-hub/core/i18n/catalogs/en'
+import { registerWholeEnglish } from '@learning-hub/core/i18n/catalogs/registry'
+
+// The repo returns its notice as English prose, so the test compares it with the catalog sentence.
+// A bare translator knows only the eager core keys and would answer with the key itself (what this
+// test used to compare against); apps/web/tests/setup/i18n-catalogs.ts registers the whole English
+// catalog the same way for the web suite, and this package has no such setup file.
+registerWholeEnglish(wholeEn)
 const en = createTranslator('en').t
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-exam-')), 'r.db')
@@ -65,7 +73,10 @@ describe('exam attempts', () => {
     expect(v.attempts).toHaveLength(3)
     expect(v.attempts.map((a) => a.label)).toEqual(['latest', 'best', null])
     expect(v.passMark).toBe(0.8)
-    expect(v.limitNotice).toContain(en('l9.exam.limit.none'))
+    // The limit is stated by the panel from these numbers and the l9.exam.limit.* catalog keys, so
+    // the view carries no English sentence of its own (LMS-224, issue 3831).
+    expect(v.policy).toEqual({ cooldownMinutes: null, maxAttempts: null })
+    expect(v).not.toHaveProperty('limitNotice')
     expect(v.retake.allowed).toBe(true)
   })
 
@@ -85,7 +96,8 @@ describe('exam attempts', () => {
     repo.setRetakeRules(courseId, { cooldownMinutes: null, maxAttempts: 3 }, 'o', T0, db)
     const limited = repo.getExamAttempts(courseId, T0 + 3 * DAY, db)!
     expect(limited.retake).toMatchObject({ allowed: false, reason: 'limit' })
-    expect(limited.limitNotice).toBe('You have 3 attempts for this exam.')
+    expect(limited.policy.maxAttempts).toBe(3)
+    expect(limited).not.toHaveProperty('limitNotice')
   })
 
   it('refuses a bad rule and an unknown course', () => {
@@ -123,5 +135,63 @@ describe('exam attempts', () => {
   it('never rewrites a stored pass state when settings change', () => {
     const rows = db.select().from(schema.courseExamAttempts).all()
     expect(rows.map((r) => r.passed)).toEqual([false, true, false])
+  })
+})
+
+/**
+ * A bank-graded attempt reviews by the item's own stable key (LMS-226 rule 4). The keys are the ones
+ * the exam screen hands out as `itemKeys`, so a review line and a wrong-answer report name the same
+ * item instead of an invented `q<n>`.
+ */
+describe('a review of an attempt graded from a question bank', () => {
+  const mcq = (answer: number) => ({ type: 'mcq', prompt: 'Pick one', options: ['a', 'b'], answer })
+
+  it('names each line by the bank item key, in the order the exam drew them', async () => {
+    const R = await import('../src/repos')
+    const bank = R.createBank({ ownerId: 'author-review', title: 'Review bank' })
+    const first = R.addBankItem(bank.id, mcq(1), 'author-review', 1_000)
+    const second = R.addBankItem(bank.id, mcq(0), 'author-review', 2_000)
+    // A placement item is tagged with a unit and never graded (LMS-081 rule 7), so it must not
+    // occupy a position in the review either, or every later line shifts by one.
+    const placement = R.addBankItem(
+      bank.id,
+      { ...mcq(1), placementUnit: 'unit-1' },
+      'author-review',
+      3_000,
+    )
+    expect(first.ok && second.ok && placement.ok).toBe(true)
+    if (!first.ok || !second.ok) throw new Error('bank items were refused')
+
+    const track = db.insert(schema.tracks).values({ title: 'Review track' }).returning().all()[0]!
+    const bankedCourse = db
+      .insert(schema.courses)
+      .values({ trackId: track.id, title: 'Banked course' })
+      .returning()
+      .all()[0]!.id
+    expect(
+      R.pinCourseBank({ courseId: bankedCourse, bankId: bank.id, by: 'author-review' }).ok,
+    ).toBe(true)
+
+    const pinned = R.examItemsForCourse(bankedCourse)!
+    expect(pinned.items.map((i) => i.key)).toEqual([first.key, second.key, placement.key])
+
+    R.recordExamAttempt(bankedCourse, [1, 0], 0.5, {
+      questionCount: 2,
+      bank: { bankId: pinned.bankId, bankVersion: pinned.bankVersion },
+    })
+    const attemptId = db
+      .select()
+      .from(schema.courseExamAttempts)
+      .all()
+      .filter((r) => r.courseId === bankedCourse)[0]!.id
+
+    const review = repo.reviewExamAttempt(bankedCourse, attemptId, T0, db)
+    if (!review.ok) throw new Error('expected a review')
+    expect(review.lines.map((l) => [l.status, l.questionId])).toEqual([
+      ['correct', first.key],
+      ['missed', second.key],
+    ])
+    // The unit link an item carries is its placement unit, and a graded item has none by rule 7.
+    expect(review.lines[1]!.unitId).toBeNull()
   })
 })

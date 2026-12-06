@@ -6,6 +6,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-health-api-')), 'h.db')
 
@@ -21,6 +22,7 @@ let H: Handler
 let owner: TestOwner
 
 beforeAll(async () => {
+  seatWorkspace('w1')
   H = await import('@/server/handlers/vault/health/marks/route')
   owner = await makeTestOwner()
 })

@@ -16,6 +16,7 @@
  * the response is marked partial by the server from the URL, never from a
  * body field a respondent could set on their own.
  */
+import '../public-form-lane-catalogs'
 import { getFormByPublicId, listFormFields, readFormEmbed } from '@learning-hub/db'
 import { createAppTranslator } from '@/lib/app-translator'
 import {
@@ -25,8 +26,8 @@ import {
   plainResultHtml,
 } from '@learning-hub/core/forms'
 import { readBoundedBodyText, withRoute } from '@/lib/api'
-import { publicIdParam } from '../../../forms/guard'
-import { POST as submitJson } from '../submit/route'
+import { publicIdParam, rateSecret } from '../../../forms/guard'
+import { POST as submitJson, signPartialProof } from '../submit/route'
 import { withEmbedClient } from '../embed/route'
 import { formHasFileUpload } from '../plain/questions'
 
@@ -85,6 +86,17 @@ export const POST = withRoute(async (req: Request) => {
   // EMB-004 rule 1: the single-question embed names its question in the path of
   // the page that posted, and the id travels in the action's query.
   const questionId = params.get('question')
+
+  // The field ids the page posted are the answers map's keys, so nothing is
+  // guessed from a label the owner could change. A single-question post reads
+  // only its own question, so a stray field in the body cannot widen it.
+  // A plain post is urlencoded text from our own page: read it under a cap, so a stranger cannot
+  // make the route buffer an unbounded body before any rate limit runs.
+  const posted = new URLSearchParams(await readBoundedBodyText(req, PLAIN_POST_MAX_BYTES))
+  // The frame policy is read after the body, never before it. Read first, an owner
+  // who revoked an origin while this post was in flight would still have this one
+  // result page framed by the list they had just removed. The row is a cheap read,
+  // so it happens at the moment the response is decided (EMB-003).
   const embedRow = params.get('embed') === '1' ? readFormEmbed(form.id) : null
   const embedInput = {
     mode: embedRow?.mode ?? 'restricted',
@@ -95,13 +107,6 @@ export const POST = withRoute(async (req: Request) => {
     embedRow && embedDecision(embedInput).embeddable
       ? { mode: embedInput.mode, origins: embedInput.origins }
       : null
-
-  // The field ids the page posted are the answers map's keys, so nothing is
-  // guessed from a label the owner could change. A single-question post reads
-  // only its own question, so a stray field in the body cannot widen it.
-  // A plain post is urlencoded text from our own page: read it under a cap, so a stranger cannot
-  // make the route buffer an unbounded body before any rate limit runs.
-  const posted = new URLSearchParams(await readBoundedBodyText(req, PLAIN_POST_MAX_BYTES))
   const answers: Record<string, unknown> = {}
   const fields = listFormFields(form.id)
   if (questionId !== null && !fields.some((field) => field.id === questionId))
@@ -128,6 +133,11 @@ export const POST = withRoute(async (req: Request) => {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
+      // EMB-004 rule 2: the marker is this route's decision, and the signature is how the
+      // JSON route can tell that from a stranger setting the same field in a body.
+      ...(questionId === null
+        ? {}
+        : { 'x-lh-partial-proof': signPartialProof(rateSecret, form.id, questionId, Date.now()) }),
       // The same client facts the scripted post carries, so the rate limit
       // counts this submission like any other.
       ...(req.headers.get('user-agent')

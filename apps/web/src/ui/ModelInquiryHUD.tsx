@@ -6,7 +6,7 @@ import { Panel } from './Panel'
 import { ProgressBar } from './Progress'
 import { GitBranch, Maximize2, PlayCircle, Telescope, TrendingUp } from 'lucide-react'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui--s57-hud-keys'
 
 export interface ModelInquiryHUDProps {
   evaluation: InquiryEvaluation

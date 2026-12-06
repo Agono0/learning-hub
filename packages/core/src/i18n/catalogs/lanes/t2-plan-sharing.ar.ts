@@ -72,6 +72,9 @@ export const ar: Record<string, string> = {
   'planShare.import.undone': 'تم التراجع',
   'planShare.import.committed': 'تم الاستيراد. يمكنك التراجع عنه من القائمة أدناه.',
   'planShare.import.refused': 'لم تكتمل العملية. حاول مرة أخرى.',
+  'planShare.import.loadFailed': 'تعذّر تحميل الاستيرادات السابقة.',
+  'planShare.import.retry': 'حاول مرة أخرى',
+  'planShare.import.previewAgain': 'الملف لم يعد مطابقًا للمعاينة. عاينه مرة أخرى قبل الاستيراد.',
   'planShare.view.countdownTitle': 'عدّاد',
   'planShare.view.noCoverage': 'لم تُنشر أرقام تغطية مع هذه الخطة.',
   'planShare.view.coverageNote': 'التغطية هي ما دُرس، وليست توقعًا.',
@@ -85,4 +88,6 @@ export const ar: Record<string, string> = {
   'planShare.view.gone': 'هذا الرابط لا يفتح شيئًا. ربما سُحب.',
   'planShare.nav.shares': 'شارك الخطة',
   'planShare.nav.import': 'استورد مهام',
+  'shell.nav.tasks-import': 'استورد مهام',
+  'shell.navShort.tasks-import': 'استورد',
 }

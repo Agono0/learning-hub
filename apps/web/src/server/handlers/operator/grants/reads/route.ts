@@ -11,7 +11,7 @@ import { z } from 'zod'
 import { readThroughGrant, type Grant } from '@learning-hub/core/operator/grants'
 import { listOperatorActions, recordOperatorAction } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireSeat } from '@/lib/auth'
 
 const noStore = { 'cache-control': 'no-store' }
 
@@ -46,6 +46,7 @@ function findGrant(workspaceId: string, grantId: string): Grant | null {
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, readSchema)
+  requireSeat(principal, body.workspaceId)
   const nowMs = Date.now()
   const grant = findGrant(body.workspaceId, body.grantId)
   if (!grant) throw new ApiError(404, 'No open grant with that id.', undefined, 'grant_not_found')

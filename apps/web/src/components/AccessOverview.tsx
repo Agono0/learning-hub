@@ -23,37 +23,31 @@ export function AccessOverview() {
 
   const [data, setData] = useState<OverviewPayload | null>(null)
   const [failed, setFailed] = useState(false)
-  const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState<string | null>(initialWorkspace)
   const [manageOnly, setManageOnly] = useState(false)
 
-  // Every load takes a ticket. A response is written only when its ticket is still the latest one,
-  // so two quick switches cannot leave the older workspace's detail under the newer row.
-  const latestRequest = useRef(0)
+  // Each request takes a number; only the newest one may write, so a slower earlier response
+  // cannot replace the detail of the workspace the user has already moved to.
+  const requestSeq = useRef(0)
 
   const load = useCallback(
     (workspaceId: string | null) => {
-      const request = latestRequest.current + 1
-      latestRequest.current = request
       const query = new URLSearchParams()
       if (workspaceId) query.set('workspaceId', workspaceId)
       if (forMember) query.set('forMember', forMember)
       if (manageOnly) query.set('manageOnly', '1')
       const suffix = query.toString()
-      setLoading(true)
+      const seq = ++requestSeq.current
       // The path literal ends at the '?', which is what the transport scan resolves against the
       // registered routes; the query is built separately and may be empty.
       apiGet<OverviewPayload>(`/api/access/overview?${suffix}`)
         .then((body) => {
-          if (request !== latestRequest.current) return
+          if (seq !== requestSeq.current) return
           setData(body)
           setFailed(false)
-          setLoading(false)
         })
         .catch(() => {
-          if (request !== latestRequest.current) return
-          setFailed(true)
-          setLoading(false)
+          if (seq === requestSeq.current) setFailed(true)
         })
     },
     [forMember, manageOnly],
@@ -68,11 +62,9 @@ export function AccessOverview() {
       locale={locale}
       data={data}
       failed={failed}
-      loading={loading}
       forMember={forMember}
       selected={selected}
       manageOnly={manageOnly}
-      onRetry={() => load(selected)}
       onSelect={setSelected}
       onToggleManage={() => setManageOnly((v) => !v)}
     />

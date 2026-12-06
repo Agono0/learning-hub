@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { dayKey, validateStackAfter } from '@learning-hub/core'
+import { dayKey } from '@learning-hub/core/streaks'
+import { validateStackAfter } from '@learning-hub/core/habits/stack'
 import {
   getHabit,
   getHabitPlan,

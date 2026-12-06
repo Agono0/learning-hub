@@ -4,7 +4,7 @@
  */
 import { z } from 'zod'
 import { createChatSession, getIdea } from '@learning-hub/db'
-import { COUNCIL_PERSONAS } from '@learning-hub/core'
+import { COUNCIL_PERSONAS } from '@learning-hub/core/ai/prompts'
 import { requireAI } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

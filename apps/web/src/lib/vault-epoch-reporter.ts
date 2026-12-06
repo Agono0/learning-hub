@@ -9,7 +9,7 @@
  * The device id is random once and then kept. It is not a fingerprint: it exists so the owner's screen
  * can say which device has not come back, and it names no hardware.
  */
-import type { WrappedVaultKey } from '@learning-hub/core'
+import { type WrappedVaultKey } from '@learning-hub/core/private-vault/vault-key'
 import { apiSend } from '@/lib/transport'
 
 export const VAULT_DEVICE_KEY = 'lh.vault-epoch.device.v1'

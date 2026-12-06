@@ -42,7 +42,8 @@ export const ar: Record<string, string> = {
   'planShare.panel.inviteRevoke': 'ألغِ',
   'planShare.panel.inviteAccepted': 'مقبولة',
   'planShare.panel.error': 'لم ينجح ذلك. حاول مرة أخرى.',
-  'planShare.action.failed': 'لم ينجح ذلك. لم يتغيّر شيء - تحقّق من قائمة المشاركات قبل المحاولة مرة أخرى.',
+  'planShare.action.failed':
+    'لم ينجح ذلك. لم يتغيّر شيء - تحقّق من قائمة المشاركات قبل المحاولة مرة أخرى.',
   'planShare.panel.loadFailed': 'تعذّرت قراءة مشاركاتك.',
   'planShare.panel.open': 'افتح الصفحة المشتركة',
 
@@ -61,7 +62,8 @@ export const ar: Record<string, string> = {
   'planShare.view.coverageUnknown': 'التغطية غير معروفة لهذه الخطة بعد.',
   'planShare.view.coverageNotPrediction': 'التغطية هي ما أُنجز، وليست توقعًا.',
   'planShare.view.exam': 'تاريخ الاختبار',
-  'planShare.view.daysRemaining': 'بقي {days} يومًا',
+  'planShare.view.daysRemaining':
+    'بقي {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'planShare.view.minimal': 'هذه الخطة كتلة واحدة بلا هدف يومي.',
   'planShare.view.anyoneWithLink': 'أي شخص لديه هذا الرابط يستطيع فتح هذه الصفحة.',
   'planShare.view.excluded': 'مستبعَد',
@@ -99,7 +101,8 @@ export const ar: Record<string, string> = {
   'planShare.accept.wrongAccount': 'هذه الدعوة لحساب آخر. سجّل الدخول بالحساب الذي خُصصت له الدعوة.',
   'planShare.accept.expired': 'انتهت صلاحية هذه الدعوة. اطلب من المالك دعوة جديدة.',
   'planShare.accept.notFound': 'هذه الدعوة غير متاحة.',
-  'planShare.accept.notPending': 'هذه الدعوة لم تعد مفتوحة: قد تكون انتهت صلاحيتها أو سُحبت أو قُبلت بالفعل.',
+  'planShare.accept.notPending':
+    'هذه الدعوة لم تعد مفتوحة: قد تكون انتهت صلاحيتها أو سُحبت أو قُبلت بالفعل.',
   'planShare.accept.failed': 'لم نتمكن من قبول هذه الدعوة. حاول مرة أخرى.',
 
   // ── الترحيب بمساحة عمل مشتركة (LIB-2) ──────────────────────────────────────────────────────
@@ -124,6 +127,40 @@ export const ar: Record<string, string> = {
   'workspaceWelcome.pages': 'صفحات يمكنك قراءتها',
   'workspaceWelcome.skipToContent': 'تجاوز إلى المحتوى',
   'workspaceWelcome.loadFailed': 'تعذّرت قراءة مساحة العمل هذه.',
+  'workspaceWelcome.tokenMissing': 'رابط الدعوة هذا ناقص. اطلب رابطًا جديدًا.',
+  'workspaceWelcome.dismissFailed': 'تعذّر إخفاء القائمة. حاول مرة أخرى.',
+  'workspaceWelcome.memberRole.owner': 'المالك',
+  'workspaceWelcome.memberRole.admin': 'المشرف',
+  'workspaceWelcome.memberRole.editor': 'المحرر',
+  'workspaceWelcome.memberRole.member': 'عضو',
+  'workspaceWelcome.memberRole.commenter': 'المعلّق',
+  'workspaceWelcome.memberRole.viewer': 'القارئ',
+  'workspaceWelcome.memberRole.guest': 'ضيف',
+  'workspaceWelcome.memberRole.teacher': 'المعلم',
+  'workspaceWelcome.memberRole.assistant': 'المساعد',
+  'sharedChannels.title': 'المواد المشتركة',
+  'sharedChannels.subtitle':
+    'شارك بطاقات دراسية برابط. عند نشر تحديث، يدمج كل من يتابعه التغيير دون أن يفقد ملاحظاته أو تقدمه أو جدولته.',
+  'sharedChannels.planLink': 'شارك خطة دراسة برابط واحد',
+  'sharedDetail.loadingTitle': 'جارٍ تحميل القناة',
+  'sharedDetail.loading': 'جارٍ التحميل…',
+  'sharedDetail.notFoundTitle': 'القناة غير موجودة',
+  'sharedDetail.noId': 'لم يُحدَّد معرّف للقناة.',
+  'sharedDetail.notFound': 'هذه القناة ليست مستضافة هنا ولا ضمن اشتراكاتك.',
+  'sharedDetail.readFailed.what': 'هذه القناة',
+  'sharedDetail.readFailedTitle': 'تعذّرت قراءة هذه القناة',
+  'sharedDetail.hostedHere': 'مستضافة هنا',
+  'sharedDetail.by': 'بواسطة {handle}',
+  'sharedDetail.currentItems': 'العناصر الحالية ({count})',
+  'sharedDetail.showingFirst': 'تُعرض أول {shown} من {total} عنصرًا.',
+  'sharedDetail.versionHistory': 'سجل الإصدارات ({count})',
+  'sharedDetail.currentTag': '(الحالي)',
+  'sharedDetail.noChangelog': 'لا يوجد سجل تغييرات',
+  'sharedDetail.itemsCount':
+    '{count, plural, zero {لا عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}',
+  'sharedDetail.moreItems':
+    '…و{count, plural, zero {لا شيء آخر} one {واحد آخر} two {اثنان آخران} few {# أخرى} many {# أخرى} other {# أخرى}}',
+  'sharedDetail.backToShared': 'العودة إلى المواد المشتركة',
 
   // ── تلميحات البدء (ONB-1) ──────────────────────────────────────────────────────────────────
   'onboardingTips.title': 'تلميحات',

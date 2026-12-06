@@ -7,7 +7,8 @@ import {
   setJournalAiConsent,
   setJournalAiInsight,
 } from '@learning-hub/db'
-import { dayKey, journalAiMayLeaveDevice, journalAiPayload } from '@learning-hub/core'
+import { dayKey } from '@learning-hub/core/streaks'
+import { journalAiMayLeaveDevice, journalAiPayload } from '@learning-hub/core/journal/ai-consent'
 import { getAISettingsFromDb, getActiveAIClientFromDb, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

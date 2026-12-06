@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { createHabit, listHabits } from '@learning-hub/db'
-import { validateHabit } from '@learning-hub/core'
+import { validateHabit } from '@learning-hub/core/habits'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

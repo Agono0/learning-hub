@@ -14,12 +14,14 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { Search, X } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { formatAppNumber } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
+import { Badge, Button, Callout, EmptyState, PageHeader, Panel, SelectField, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 import { BillingTaxPanel } from '@/components/BillingTaxPanel'
 import { BillingRecordsPanel } from '@/components/billing/BillingRecordsPanel'
 import { BillingSettlePanel } from '@/components/BillingSettlePanel'
@@ -30,6 +32,8 @@ const WORKSPACE_KEY = 'pages-active-workspace'
 interface SummaryPayload {
   workspaceId: string
   year: number
+  /** The year of the oldest stored invoice, so the year list reaches it. Null when none is stored. */
+  earliestYear: number | null
   role: 'owner' | 'admin' | 'member'
   canRead: boolean
   plan: string
@@ -119,15 +123,30 @@ function renderCorrection(
   return keyed ? text : <bdi dir="auto">{text}</bdi>
 }
 
+/** The current year as the billing timezone sees it, falling back to the device clock. */
+function billingYear(timeZone?: string): number {
+  if (!timeZone) return new Date().getFullYear()
+  try {
+    return Number(new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric' }).format(new Date()))
+  } catch {
+    return new Date().getFullYear()
+  }
+}
+
 export function BillingScreen() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
+  const router = useRouter()
 
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
   const [summary, setSummary] = useState<SummaryPayload | null>(null)
   const [list, setList] = useState<InvoiceListPayload | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  // The records panel reads on its own. When that read fails, this screen must not keep telling the
+  // reader that nothing has been recorded: the empty prose below is a statement of fact and a failed
+  // read is not one (#2688).
+  const [recordsFailed, setRecordsFailed] = useState(false)
   const [year, setYear] = useState(new Date().getFullYear())
   const [status, setStatus] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
@@ -139,10 +158,39 @@ export function BillingScreen() {
     return () => clearTimeout(timer)
   }, [searchTerm])
   const [page, setPage] = useState(1)
+  // The owner-only state named nobody and offered no way to ask (#2564). The names come from the
+  // member list when this person may read it; the link goes to the page where access is granted.
+  const [owners, setOwners] = useState<string[]>([])
 
   useEffect(() => {
     setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY))
   }, [])
+
+  useEffect(() => {
+    if (!workspaceId || !summary || summary.canRead) {
+      setOwners([])
+      return
+    }
+    let live = true
+    apiGet<{
+      members: { id: string; role: string; displayName?: string | null; email?: string | null }[]
+    }>('/api/admin/members', { workspaceId })
+      .then((payload) => {
+        if (!live) return
+        setOwners(
+          payload.members
+            .filter((member) => member.role === 'owner')
+            .map((member) => member.displayName || member.email || member.id),
+        )
+      })
+      // Someone without the member list still gets the state and the link; the names are the extra.
+      .catch(() => {
+        if (live) setOwners([])
+      })
+    return () => {
+      live = false
+    }
+  }, [workspaceId, summary])
 
   const filtered = Boolean(status || searchTerm)
 
@@ -199,10 +247,19 @@ export function BillingScreen() {
     [summary?.currency],
   )
 
+  // From this year down to the oldest invoice the workspace has, so a long-standing workspace can
+  // still open its first invoices, and the current year stays first.
   const years = useMemo(() => {
-    const now = new Date().getFullYear()
-    return [now, now - 1, now - 2, now - 3]
-  }, [])
+    // The year an invoice is filed under is decided in the billing timezone the
+    // server reports, not by the device clock: for the hours between the two
+    // new years, the device clock offers a year no invoice will be filed under.
+    const now = billingYear(summary?.timeZone)
+    const earliest = summary?.earliestYear ?? null
+    const floor = earliest === null ? now - 3 : Math.min(now - 3, earliest)
+    const list: number[] = []
+    for (let y = now; y >= floor; y -= 1) list.push(y)
+    return list
+  }, [summary?.timeZone, summary?.earliestYear])
 
   if (loading) {
     return (
@@ -232,7 +289,19 @@ export function BillingScreen() {
     return (
       <div className="space-y-4">
         <PageHeader title={t('billing.title')} subtitle={t('billing.subtitle')} />
-        <EmptyState title={t('billing.owner-only')} />
+        <EmptyState
+          title={t('billing.owner-only')}
+          description={
+            owners.length > 0
+              ? t('billing.owner-only.names', { owners: owners.join(', ') })
+              : t('billing.owner-only.hint')
+          }
+          action={
+            <Button variant="secondary" onClick={() => router.push('/workspace-members')}>
+              {t('billing.owner-only.members')}
+            </Button>
+          }
+        />
       </div>
     )
   }
@@ -305,43 +374,37 @@ export function BillingScreen() {
 
       <Panel className="space-y-2">
         <div className="flex flex-wrap items-end gap-2">
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="text-secondary">{t('billing.year')}</span>
-            <select
-              aria-label={t('billing.year')}
-              className="input w-auto px-2 py-1"
-              value={year}
-              onChange={(event) => {
-                setPage(1)
-                setYear(Number(event.target.value))
-              }}
-            >
-              {years.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="text-secondary">{t('billing.filter.status')}</span>
-            <select
-              aria-label={t('billing.filter.status')}
-              className="input w-auto px-2 py-1"
-              value={status}
-              onChange={(event) => {
-                setPage(1)
-                setStatus(event.target.value)
-              }}
-            >
-              <option value="">{t('billing.filter.all-statuses')}</option>
-              {STATUSES.map((s) => (
-                <option key={s} value={s}>
-                  {t(`billing.status.${s}`)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <SelectField
+            label={t('billing.year')}
+            className="w-auto"
+            value={year}
+            onChange={(event) => {
+              setPage(1)
+              setYear(Number(event.target.value))
+            }}
+          >
+            {years.map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
+            label={t('billing.filter.status')}
+            className="w-auto"
+            value={status}
+            onChange={(event) => {
+              setPage(1)
+              setStatus(event.target.value)
+            }}
+          >
+            <option value="">{t('billing.filter.all-statuses')}</option>
+            {STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {t(`billing.status.${s}`)}
+              </option>
+            ))}
+          </SelectField>
           <label className="flex min-w-48 flex-1 items-center gap-2">
             <Search aria-hidden className="size-4 text-neutral-400" />
             <input
@@ -407,124 +470,128 @@ export function BillingScreen() {
         </Panel>
       ) : null}
 
-      {rows.length === 0 ? (
-        <EmptyState
-          title={filtered ? t('billing.filtered-empty') : t('billing.empty')}
-          description={filtered ? t('billing.filtered-empty.hint') : t('billing.empty.hint')}
-          action={
-            filtered ? (
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setStatus('')
-                  setSearchTerm('')
-                  setSearch('')
-                  setPage(1)
-                }}
-              >
-                {t('billing.clear-filters')}
-              </Button>
-            ) : null
-          }
-        />
-      ) : (
-        <Panel className="overflow-x-auto">
-          {/* The minimum width lives on this wrapper, not on the table: globals.css sets
-              `.panel table { min-width: 100% }` outside Tailwind's layers, so a min-w utility on the
-              table loses to it and the columns get crushed at 360px instead of scrolling. */}
-          {/* Wide screens keep the table and its sideways scroll. At phone width each invoice is a
-              card of labelled cells (the header row stays for assistive tech), so the status and the
-              amount are on screen without scrolling. Roles are explicit because display: block
-              would otherwise drop the table semantics. */}
-          <div className="sm:min-w-[34rem]">
-            <table role="table" className="w-full text-sm max-sm:block">
-              <thead role="rowgroup" className="max-sm:sr-only">
-                <tr role="row" className="text-start text-secondary">
-                  <th role="columnheader" scope="col" className="py-1 text-start">
-                    {t('billing.col.number')}
-                  </th>
-                  <th role="columnheader" scope="col" className="py-1 text-start">
-                    {t('billing.col.issued')}
-                  </th>
-                  <th role="columnheader" scope="col" className="py-1 text-start">
-                    {t('billing.col.status')}
-                  </th>
-                  <th role="columnheader" scope="col" className="py-1 text-start">
-                    {t('billing.col.due')}
-                  </th>
-                  <th role="columnheader" scope="col" className="py-1 text-end">
-                    {t('billing.col.amount')}
-                  </th>
-                </tr>
-              </thead>
-              <tbody role="rowgroup" className="max-sm:block">
-                {rows.map((row) => (
-                  <tr
-                    key={row.number}
-                    role="row"
-                    className="border-t border-neutral-100 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-3 max-sm:gap-y-1 max-sm:py-2 dark:border-neutral-800"
-                  >
-                    <td
-                      role="cell"
-                      data-label={t('billing.col.number')}
-                      className={`${CELL} font-medium max-sm:col-span-2`}
-                    >
-                      {row.number}
-                    </td>
-                    <td role="cell" data-label={t('billing.col.issued')} className={CELL}>
-                      {row.issuedOn}
-                    </td>
-                    <td role="cell" data-label={t('billing.col.status')} className={CELL}>
-                      {row.paymentState
-                        ? row.paymentState.state === 'overdue'
-                          ? t('billing.payment.overdueDays', { days: row.paymentState.daysOverdue })
-                          : row.paymentState.state === 'paid'
-                            ? row.handSettledOn
-                              ? t('billing.settle.badge', { date: row.handSettledOn })
-                              : t('billing.payment.paid')
-                            : t('billing.payment.due')
-                        : t(`billing.status.${row.status}`)}
-                    </td>
-                    <td role="cell" data-label={t('billing.col.due')} className={CELL}>
-                      {row.dueOn ?? '—'}
-                    </td>
-                    <td
-                      role="cell"
-                      data-label={t('billing.col.amount')}
-                      className={`${CELL} sm:text-end`}
-                    >
-                      {money(row.amountMinor, row.currency)}
-                    </td>
+      <MotionSurface id="billing.invoices" as="section">
+        {rows.length === 0 && !recordsFailed ? (
+          <EmptyState
+            title={filtered ? t('billing.filtered-empty') : t('billing.empty')}
+            description={filtered ? t('billing.filtered-empty.hint') : t('billing.empty.hint')}
+            action={
+              filtered ? (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setStatus('')
+                    setSearchTerm('')
+                    setSearch('')
+                    setPage(1)
+                  }}
+                >
+                  {t('billing.clear-filters')}
+                </Button>
+              ) : null
+            }
+          />
+        ) : (
+          <Panel className="overflow-x-auto">
+            {/* The minimum width lives on this wrapper, not on the table: globals.css sets
+                `.panel table { min-width: 100% }` outside Tailwind's layers, so a min-w utility on the
+                table loses to it and the columns get crushed at 360px instead of scrolling. */}
+            {/* Wide screens keep the table and its sideways scroll. At phone width each invoice is a
+                card of labelled cells (the header row stays for assistive tech), so the status and the
+                amount are on screen without scrolling. Roles are explicit because display: block
+                would otherwise drop the table semantics. */}
+            <div className="sm:min-w-[34rem]">
+              <table role="table" className="w-full text-sm max-sm:block">
+                <thead role="rowgroup" className="max-sm:sr-only">
+                  <tr role="row" className="text-start text-secondary">
+                    <th role="columnheader" scope="col" className="py-1 text-start">
+                      {t('billing.col.number')}
+                    </th>
+                    <th role="columnheader" scope="col" className="py-1 text-start">
+                      {t('billing.col.issued')}
+                    </th>
+                    <th role="columnheader" scope="col" className="py-1 text-start">
+                      {t('billing.col.status')}
+                    </th>
+                    <th role="columnheader" scope="col" className="py-1 text-start">
+                      {t('billing.col.due')}
+                    </th>
+                    <th role="columnheader" scope="col" className="py-1 text-end">
+                      {t('billing.col.amount')}
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {list && list.pageCount > 1 ? (
-            <div className="flex items-center justify-between pt-2 text-sm">
-              <Button
-                variant="ghost"
-                disabled={list.page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-              >
-                ‹
-              </Button>
-              <span>
-                <bdi dir="ltr">
-                  {list.page} / {list.pageCount}
-                </bdi>
-              </span>
-              <Button
-                variant="ghost"
-                disabled={list.page >= list.pageCount}
-                onClick={() => setPage((p) => p + 1)}
-              >
-                ›
-              </Button>
+                </thead>
+                <tbody role="rowgroup" className="max-sm:block">
+                  {rows.map((row) => (
+                    <tr
+                      key={row.number}
+                      role="row"
+                      className="border-t border-neutral-100 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-3 max-sm:gap-y-1 max-sm:py-2 dark:border-neutral-800"
+                    >
+                      <td
+                        role="cell"
+                        data-label={t('billing.col.number')}
+                        className={`${CELL} font-medium max-sm:col-span-2`}
+                      >
+                        {row.number}
+                      </td>
+                      <td role="cell" data-label={t('billing.col.issued')} className={CELL}>
+                        {row.issuedOn}
+                      </td>
+                      <td role="cell" data-label={t('billing.col.status')} className={CELL}>
+                        {row.paymentState
+                          ? row.paymentState.state === 'overdue'
+                            ? t('billing.payment.overdueDays', {
+                                days: row.paymentState.daysOverdue,
+                              })
+                            : row.paymentState.state === 'paid'
+                              ? row.handSettledOn
+                                ? t('billing.settle.badge', { date: row.handSettledOn })
+                                : t('billing.payment.paid')
+                              : t('billing.payment.due')
+                          : t(`billing.status.${row.status}`)}
+                      </td>
+                      <td role="cell" data-label={t('billing.col.due')} className={CELL}>
+                        {row.dueOn ?? '—'}
+                      </td>
+                      <td
+                        role="cell"
+                        data-label={t('billing.col.amount')}
+                        className={`${CELL} sm:text-end`}
+                      >
+                        {money(row.amountMinor, row.currency)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          ) : null}
-        </Panel>
-      )}
+            {list && list.pageCount > 1 ? (
+              <div className="flex items-center justify-between pt-2 text-sm">
+                <Button
+                  variant="ghost"
+                  disabled={list.page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                >
+                  ‹
+                </Button>
+                <span>
+                  <bdi dir="ltr">
+                    {list.page} / {list.pageCount}
+                  </bdi>
+                </span>
+                <Button
+                  variant="ghost"
+                  disabled={list.page >= list.pageCount}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  ›
+                </Button>
+              </div>
+            ) : null}
+          </Panel>
+        )}
+      </MotionSurface>
 
       {workspaceId && summary?.role === 'owner' && rows.length > 0 ? (
         <BillingSettlePanel
@@ -538,7 +605,9 @@ export function BillingScreen() {
 
       <BillingTaxPanel />
 
-      {workspaceId ? <BillingRecordsPanel workspaceId={workspaceId} /> : null}
+      {workspaceId ? (
+        <BillingRecordsPanel workspaceId={workspaceId} onReadState={setRecordsFailed} />
+      ) : null}
     </div>
   )
 }

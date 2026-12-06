@@ -28,12 +28,12 @@ import {
 import {
   simulateCircadianAlertness,
   simulateCaffeineDecay,
-  getBinauralFrequencies,
   type Chronotype,
-  type BinauralMode,
   type CaffeineDose,
-} from '@learning-hub/core'
+} from '@learning-hub/core/circadian/alertness'
+import { getBinauralFrequencies, type BinauralMode } from '@learning-hub/core/circadian'
 import { Badge, Button, Callout, Panel } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 
 export interface CircadianAlertnessStudioProps {
@@ -52,6 +52,7 @@ export function CircadianAlertnessStudio({
   initialBedtime = 23,
   onSyncWithPlanner,
 }: CircadianAlertnessStudioProps) {
+  const { t } = useAppTranslator()
   const [chronotype, setChronotype] = useState<Chronotype>('intermediate')
   const [wakeHour, setWakeHour] = useState(7)
   const [bedtimeHour, setBedtimeHour] = useState(initialBedtime)
@@ -413,7 +414,7 @@ export function CircadianAlertnessStudio({
                       className="flex flex-col items-center justify-end h-full group relative"
                     >
                       {/* Tooltip */}
-                      <div className="absolute -top-12 z-20 hidden group-hover:flex flex-col items-center bg-neutral-900 border border-white/20 text-10 text-white px-2 py-1 rounded shadow-xl pointer-events-none whitespace-nowrap">
+                      <div className="absolute -top-12 z-20 hidden group-hover:flex group-focus-within:flex flex-col items-center bg-neutral-900 border border-white/20 text-10 text-white px-2 py-1 rounded shadow-xl pointer-events-none whitespace-nowrap">
                         <span className="font-bold">
                           {point.hour}:00 · {point.alertness}%
                         </span>
@@ -427,6 +428,13 @@ export function CircadianAlertnessStudio({
                       )}
 
                       <div
+                        role="img"
+                        tabIndex={0}
+                        aria-label={t('physiology.circadian.barLabel', {
+                          hour: point.hour,
+                          alertness: point.alertness,
+                          zone: point.zone,
+                        })}
                         style={{ height: `${heightPct}%` }}
                         className={`w-full rounded-t transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${barColor} ${
                           isCurrent
@@ -626,7 +634,9 @@ export function CircadianAlertnessStudio({
 
             {/* Right Col: Add Dose */}
             <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-black/20 p-3.5 space-y-3">
-              <span className="text-xs font-semibold text-neutral-200">
+              {/* neutral-200 is an on-dark step: on this card's light background it measured
+                  1.07:1, which is text that is there and cannot be seen. */}
+              <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
                 Log Quick Caffeine Dose:
               </span>
 

@@ -1,5 +1,7 @@
 # 27.66 Exporting a vault when the person asks for their data
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 6 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/vault/export.ts` exists and the import graph reaches it; `packages/db/tests/l7-export-bundles.test.ts` imports it; not driven in a browser.
 
 A person can ask for a copy of their data. These entries say how that works when the content is encrypted and the service cannot read it.
@@ -61,7 +63,7 @@ A person can ask for a copy of their data. These entries say how that works when
   - [ ] The destroyed key case is stated.
 - **Test plan:** a contents test, a key absence test, a manifest test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists at account level: no export manifest and no statement of what it contains. The item-level builder is `buildVaultArchive` (`packages/core/src/vault/export.ts:130`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-export.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists at account level: no export manifest and no statement of what it contains. The item-level builder is `buildVaultArchive` (`packages/core/src/vault/export.ts:130`).
 - **Arabic and RTL:** The summary is Arabic.
 
 ### ENC-652 An export when a device is unavailable
@@ -91,7 +93,7 @@ A person can ask for a copy of their data. These entries say how that works when
   - [ ] The impossibility limit is stated.
 - **Test plan:** a no device test, a closure test, a recovery test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no waiting state for a device that holds no keys.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-export.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no waiting state for a device that holds no keys.
 - **Arabic and RTL:** The waiting state is Arabic.
 
 ### ENC-653 An export that is interrupted
@@ -121,7 +123,7 @@ A person can ask for a copy of their data. These entries say how that works when
   - [ ] The multi session limit is stated.
 - **Test plan:** an interruption test, a manifest test, a cancel test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no batch resume for an export.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-export.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no batch resume for an export.
 - **Arabic and RTL:** The remaining count line is Arabic.
 
 ### ENC-654 A partial export the person accepts
@@ -151,7 +153,7 @@ A person can ask for a copy of their data. These entries say how that works when
   - [ ] The deliberate choice point is stated.
 - **Test plan:** a partial export test, a marker test, a refusal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no manifest that lists what an export omitted.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-export.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no manifest that lists what an export omitted.
 - **Arabic and RTL:** The option text is Arabic with the count in Arabic digits.
 
 ### ENC-655 An export that includes a workspace the person left
@@ -181,7 +183,7 @@ A person can ask for a copy of their data. These entries say how that works when
   - [ ] The ownership limit is stated.
 - **Test plan:** an exclusion test, a keep access test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no scope rule for content in workspaces a person left. Membership removal is a label rather than a revocation (`packages/db/src/repos/workspace-admin.ts:417`), so what a departed person can still read is not settled by code.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-export.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no scope rule for content in workspaces a person left. Membership removal is a label rather than a revocation (`packages/db/src/repos/workspace-admin.ts:417`), so what a departed person can still read is not settled by code.
 - **Arabic and RTL:** The exclusion line is one Arabic sentence.
 
 ### ENC-656 How the export is delivered
@@ -271,7 +273,7 @@ A person can ask for a copy of their data. These entries say how that works when
   - [ ] The copy limit is stated.
 - **Test plan:** a field scan test, a retention test, a cancellation test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no export audit class exists: `packages/core/src/permissions/audit-events.ts` is absent and no `AuditEvent` type exists in apps/web/src, packages/core/src or packages/db/src; audit rows are literal actions passed to `writeAudit`. The nearest record surface is `listAuditExports` (`packages/db/src/repos/admin-export.ts:144`), which lists export records for a workspace.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-export.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no export audit class exists: `packages/core/src/permissions/audit-events.ts` is absent and no `AuditEvent` type exists in apps/web/src, packages/core/src or packages/db/src; audit rows are literal actions passed to `writeAudit`. The nearest record surface is `listAuditExports` (`packages/db/src/repos/admin-export.ts:144`), which lists export records for a workspace.
 - **Arabic and RTL:** The history is Arabic.
 
 ### ENC-659 What a vault export cannot promise

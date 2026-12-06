@@ -5,9 +5,7 @@
  * catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'focPhone.page.title': 'Focus Studio',
-  'focPhone.page.subtitle':
-    'Protected deep work, honest leak tracking, and precommitment Ulysses contracts.',
+  'focPhone.page.title': 'Focus',
   'focPhone.draft.immersive': 'Immersive scene',
   'focPhone.draft.pacer': 'Breathing pacer',
   'focPhone.draft.taskPlaceholder': 'One task only (task-player mode): what will you finish?',
@@ -27,4 +25,27 @@ export const en: Record<string, string> = {
   'focPhone.running.forest3d': '3D Forest',
   'focPhone.running.calm2d': '2D Calm',
   'focPhone.running.sanctuary': '3D Sanctuary →',
+  // Direction 1, "One block" (docs/renders/focus-directions.md).
+  'focPhone.block.title': 'Focus',
+  'focPhone.block.subtitle':
+    'One block at a time: write what you are working on, pick a length, and this page becomes the clock.',
+  'focPhone.block.task': 'What you are working on (optional)',
+  'focPhone.block.taskPlaceholder': 'e.g. Chapter 4 problem set',
+  'focPhone.block.lengths': 'How long',
+  'focPhone.block.minutes': '{n} min',
+  'focPhone.block.start': 'Start {minutes} minutes',
+  'focPhone.block.afterStart':
+    'Then this page becomes the clock and tab switches are counted. Leaving early asks you why before it lets you go.',
+  'focPhone.block.more': 'Everything else on this page',
+  'focPhone.page.tabStandard': 'Standard Focus',
+  'focPhone.page.tabMax': 'Max Focus Mode',
+  'focPhone.page.hintStandard':
+    'Standard: one timed block. Once it starts, this page becomes the clock.',
+  'focPhone.page.hintMax':
+    'Max: a fixed time where only the sites and apps you allow stay open. Leaving early takes a 60-second wait, a written reason and your PIN.',
+  'focPhone.history.title': 'Session history',
+  'focPhone.history.errorTitle': "Couldn't load session history",
+  'focPhone.history.emptyTitle': 'No sessions yet',
+  'focPhone.history.emptyBody':
+    'Your finished blocks will show up here, with how many times you switched tabs.',
 }

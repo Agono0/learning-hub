@@ -11,7 +11,8 @@
 
 import { describe, expect, it } from 'vitest'
 import { GET, POST } from '../src/server/handlers/collaborative/route'
-import { CANONICAL_COLLABORATIVE_SCENARIOS, type DiscourseSubmission } from '@learning-hub/core'
+import { CANONICAL_COLLABORATIVE_SCENARIOS } from '@learning-hub/core/collaborative/content'
+import { type DiscourseSubmission } from '@learning-hub/core/collaborative/collaborative-engine'
 import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Collaborative Scripts Studio Integration API', () => {

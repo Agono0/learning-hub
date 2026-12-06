@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import type { CategorizationEvaluation } from '@learning-hub/core'
+import { type CategorizationEvaluation } from '@learning-hub/core/prototype-exemplar/prototype-exemplar-engine'
 import { Badge, Panel, ProgressBar, StatCard } from '@/ui'
 import { Brain, CheckCircle2, CircleHelp, Scale, Shapes, Target, TrendingUp } from 'lucide-react'
 

@@ -7,14 +7,16 @@ export const ar: Record<string, string> = {
   'capture.reliability.defaultedField':
     'حقل لا يرسله هذا الإصدار أخذ قيمته الافتراضية، والعنصر يسجّل ذلك.',
   'capture.reliability.heldUntilUpdate': 'بانتظار تحديث الإضافة.',
-  'capture.reliability.mergeUndo': 'دُمج مع لقطة أخرى. يمكنك التراجع عن ذلك خلال {hours} ساعة.',
+  'capture.reliability.mergeUndo':
+    'دُمج مع لقطة أخرى. يمكنك التراجع عن ذلك خلال {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}.',
   'capture.reliability.mergedFromOtherDevice': 'دُمج مع لقطة من جهاز آخر.',
   'capture.reliability.storageFreed': 'أُفرغت ملفات مؤقتة لإفساح مساحة، ثم حُفظت لقطتك.',
   'capture.reliability.storageRefused': 'لا توجد مساحة كافية: تحتاج {needed} والمتاح {available}.',
   'capture.reliability.retryManual': 'نُقل إلى مقدمة الصف.',
   'capture.reliability.lostAccess': 'لم يعد لديك وصول إلى الوجهة.',
   'capture.reliability.destinationGone': 'حُذفت الوجهة، فذهب هذا إلى صندوقك.',
-  'capture.reliability.staleQueue': 'هذه اللقطة أقدم من {days} يومًا. أترسلها الآن؟',
+  'capture.reliability.staleQueue':
+    'هذه اللقطة أقدم من {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}. أترسلها الآن؟',
   'capture.reliability.reconnectSummary':
     'عدت للاتصال: أُرسل {sent}، ودُمج {merged}، وبانتظار {parked}، ونُقل {skipped}.',
   'capture.reliability.failure.network': 'أنت غير متصل، فهذه اللقطة تنتظر.',

@@ -16,10 +16,16 @@ describe('Coherence, Audio Commute & Sleep TMR Integration Surfaces', () => {
       )
 
       expect(html).toContain('Autonomic Resonance &amp; Cardiac Coherence Studio')
-      expect(html).toContain('0.1 Hz Baroreflex Resonance')
-      expect(html).toContain('Vagal RMSSD')
-      expect(html).toContain('Cognitive Readiness')
-      expect(html).toContain('Begin Resonance')
+      // The protocol names come from the catalog now (`s61-coherence-studio.ts:27-30`), in the
+      // sentence case the lane writes copy in, not the title case the literals here had.
+      expect(html).toContain('0.1 Hz baroreflex resonance')
+      // The tiles the studio paints now, from the catalog: the old 'Vagal RMSSD' and
+      // 'Cognitive Readiness' tiles are gone, and the lane header says why the names changed
+      // (`s61-coherence-studio.ts:1-17`: two of them claimed a measurement this studio does not
+      // take). The tiles count the pacer's cycles, the time it ran and the taps entered.
+      expect(html).toContain('Breath cycles')
+      expect(html).toContain('Taps captured')
+      expect(html).toContain('Begin resonance')
     })
 
     it('renders all 4 scientific breathing protocols in the selector dock', () => {
@@ -29,10 +35,10 @@ describe('Coherence, Audio Commute & Sleep TMR Integration Surfaces', () => {
         }),
       )
 
-      expect(html).toContain('Parasympathetic Vagal Flush')
-      expect(html).toContain('Tactical Box Focus')
-      expect(html).toContain('Alerting Gamma Cadence')
-      expect(html).toContain('Tap Pulse')
+      expect(html).toContain('Parasympathetic vagal flush')
+      expect(html).toContain('Tactical box focus')
+      expect(html).toContain('Alerting gamma cadence')
+      expect(html).toContain('Tap pulse')
     })
   })
 

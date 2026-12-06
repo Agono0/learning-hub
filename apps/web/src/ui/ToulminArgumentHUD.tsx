@@ -23,7 +23,7 @@ import {
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui--s57-hud-keys'
 
 export interface ToulminArgumentHUDProps {
   graph: ToulminArgumentGraph
@@ -120,7 +120,7 @@ export function ToulminArgumentHUD({
             {evaluation.isBloomLevel6Synthesized && (
               <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-11 font-extrabold text-status-success-text animate-pulse">
                 <Award className="h-3 w-3 text-status-success-text" />
-                {t('s57.toulminhud.14')}
+                {t('s57.toulminhud.14', { n: 6 })}
               </span>
             )}
           </div>
@@ -231,6 +231,14 @@ export function ToulminArgumentHUD({
             const isSelected = selectedNodeId === node.id
             return (
               <div
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    e.currentTarget.click()
+                  }
+                }}
                 key={node.id}
                 onClick={() => setSelectedNodeId(isSelected ? null : node.id)}
                 className={cx(

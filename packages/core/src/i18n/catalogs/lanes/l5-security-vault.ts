@@ -71,9 +71,9 @@ export const en: Record<string, string> = {
   'privatevault.settings.heading': 'Vault settings',
   'privatevault.settings.idle': 'Lock after no input for',
   'privatevault.settings.background': 'Lock after leaving the app for',
-  'privatevault.settings.wipe': 'Erase this device copy after 15 wrong tries',
+  'privatevault.settings.wipe': 'Erase this device copy after {n} wrong tries',
   'privatevault.settings.wipeHint':
-    'Off by default. Anyone who types the wrong passphrase 15 times would erase it, a child included.',
+    'Off by default. Anyone who types the wrong passphrase {n} times would erase it, a child included.',
   'privatevault.settings.seconds': '{n} seconds',
   'privatevault.settings.minutes': '{n} minutes',
   'privatevault.settings.immediately': 'Right away',
@@ -227,8 +227,7 @@ export const en: Record<string, string> = {
     '{device} is signed out on its next request. Nothing here can undo it; signing in again is how it comes back.',
   'sessions.end.confirmAction': 'End it',
   'sessions.end.cancel': 'Keep it',
-  'sessions.authority.note':
-    'Who may end a session is decided by the server, not by this screen.',
+  'sessions.authority.note': 'Who may end a session is decided by the server, not by this screen.',
   'sessions.endAll.action': 'End other sessions ({n})',
   'sessions.endAll.confirmTitle': 'End the other sessions?',
   'sessions.endAll.confirm':
@@ -271,6 +270,10 @@ export const en: Record<string, string> = {
   'quarantine.row.queued': 'queued {time}',
   'quarantine.row.transitions': '{n} recorded steps',
   'quarantine.action.clean': 'Mark clean',
+  'quarantine.verdict.confirmTitle': 'Apply a verdict to {id}?',
+  'quarantine.verdict.confirmBody':
+    'This records "{state}" for the file and changes whether it can be opened. There is no undo.',
+  'quarantine.verdict.confirmAction': 'Record the verdict',
   'quarantine.action.blocked': 'Mark blocked',
   'quarantine.action.unscannable': 'Mark unscannable',
   'quarantine.stuck.title': 'A check never reported',
@@ -327,8 +330,6 @@ export const en: Record<string, string> = {
   'stepup.error.code': 'That did not match. Try again.',
   'stepup.error.session': 'Paste the session id first.',
   'stepup.error.server': 'The proof was not recorded. Try again.',
-  'stepup.unavailable':
-    'Proving it is you is not available in this build yet, so nothing was recorded and no attempt was counted.',
   'stepup.error.load': 'The proof state did not load.',
   'stepup.error.title': 'Nothing loaded',
   'stepup.error.body': 'The list of actions could not be read. Nothing changed.',
@@ -341,12 +342,12 @@ export const en: Record<string, string> = {
   'stepup.nav': 'Proof of identity',
   'privatevault.copy.action': 'Copy note',
   'privatevault.copy.done':
-    'Copied. The clipboard is cleared in 30 seconds if it still holds this note.',
+    'Copied. The clipboard is cleared in {n} seconds if it still holds this note.',
   'privatevault.copy.note': 'Your clipboard history may keep a copy of this note.',
   'privatevault.copy.failed': 'The note could not be copied.',
   'privatevault.activity.heading': 'Recent activity',
   'privatevault.activity.retention':
-    'Kept on this device for 90 days. It is never synced or exported, and it holds no note contents.',
+    'Kept on this device for {days} days. It is never synced or exported, and it holds no note contents.',
   'privatevault.activity.empty': 'Nothing yet on this device.',
   'privatevault.activity.unlock': 'Vault unlocked',
   'privatevault.activity.unlockFailed': 'Wrong passphrase',
@@ -452,7 +453,7 @@ export const en: Record<string, string> = {
   'privatevault.capture.limit.5': 'A browser extension that captures the page.',
   'privatevault.capture.limit.6': 'Anything that can see the screen while the vault is open.',
   'privatevault.capture.clipboard':
-    'Copying a note is covered by the clipboard rule: it clears after 30 seconds when it still holds the note.',
+    'Copying a note is covered by the clipboard rule: it clears after {n} seconds when it still holds the note.',
   'privatevault.capture.print':
     'Printing a vault page shows dots where a note was. A copy you can keep comes from the reveal and the copy button.',
   'privatevault.mark.heading': 'Watermark a shown note',
@@ -628,7 +629,7 @@ export const en: Record<string, string> = {
     'Stored ciphertext is padded to buckets from {first} bytes up to {last}, and an item larger than that is split into parts of that size.',
   'metadata.timing.title': 'Timing of writes',
   'metadata.timing.line':
-    'Writes are batched at most every {batch} seconds, sent when the person pauses for {idle} seconds, with up to {jitter} seconds of random jitter.',
+    'Writes are batched at most every {batch, plural, one {# second} other {# seconds}}, sent when the person pauses for {idle, plural, one {# second} other {# seconds}}, with up to {jitter, plural, one {# second} other {# seconds}} of random jitter.',
   'metadata.timing.remainingTitle': 'What timing still shows',
   'metadata.timing.remaining':
     'The server still sees a batch count and a time, which is informative over a long period. A person who was offline sends everything at once on reconnect, and that burst is visible.',
@@ -649,10 +650,13 @@ export const en: Record<string, string> = {
   'telemetry.path.log': 'The five fields of the diagnostic log, and never a value.',
   'telemetry.redaction.title': 'Redacted from a crash report',
   'telemetry.redaction.badge': 'Redacted',
+  'telemetry.redact.email': 'An email address names a person, so it is replaced.',
   'telemetry.redact.itemId': 'An item id is content-adjacent, so it is replaced.',
   'telemetry.redact.title': 'A title is content, so it is replaced.',
   'telemetry.redact.longBase64':
     'Any base64 run longer than forty characters could be content, so it is replaced.',
+  'telemetry.redact.queryUrl':
+    'A URL that carries a query is where a token or a value travels, so it is replaced.',
   'telemetry.sample.title': 'The quarterly check',
   'telemetry.sample.body':
     'Every quarter {traces} trace, {crashes} crash report and {events} analytics events are sampled against these lists. A failure means a fix and a re-sample of the same size.',
@@ -711,4 +715,7 @@ export const en: Record<string, string> = {
   'compliance.readAt': 'Read at {at}.',
   'compliance.error.title': 'The controls could not be read',
   'compliance.error.body': 'Try again in a moment. Nothing in the workspace changed.',
+  'compliance.error.retry': 'Try again',
+  'compliance.workspace.missing': 'Open a page first. The checklist reads the controls of a workspace.',
+  'compliance.action.label': 'Next step:',
 }

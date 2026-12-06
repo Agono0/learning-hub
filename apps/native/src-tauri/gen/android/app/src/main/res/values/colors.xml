@@ -7,4 +7,8 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- The window background, so the launch shows the app's own ground instead of the platform
+         default until the webview paints (#2278). Light value: the hub-bg custom property in
+         apps/web/app/globals.css (:root). The night value lives in values-night/colors.xml. -->
+    <color name="hub_window_background">#FFFFFFFF</color>
 </resources>

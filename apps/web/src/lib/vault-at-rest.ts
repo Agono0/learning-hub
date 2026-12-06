@@ -3,13 +3,8 @@
  * wrong-passphrase check stay here in the client; the route owns the setting, the job cursor and
  * the conversion walk. The derived key is zeroed before either flow returns.
  */
-import {
-  deriveAtRestKey,
-  openAtRestKey,
-  type AtRestJob,
-  type AtRestMode,
-  type AtRestParams,
-} from '@learning-hub/core'
+import { type AtRestJob, type AtRestMode, type AtRestParams } from '@learning-hub/core/private-vault/at-rest'
+import { deriveAtRestKey, openAtRestKey } from '@learning-hub/core'
 import { apiGet, apiSend } from './transport'
 
 export interface AtRestState {

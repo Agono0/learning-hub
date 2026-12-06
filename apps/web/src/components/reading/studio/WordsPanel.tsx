@@ -11,6 +11,7 @@
  * about rather than to every appearance of the same word.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { formatAppNumber } from '@/lib/format'
 import { Button, Panel, SelectField, TextArea, TextField, Toggle } from '@/ui'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import {
@@ -401,7 +402,7 @@ export function WordsPanel({
 
       <section aria-label={t('l6d.words.vocab')} className="space-y-1">
         <h3 className="text-sm font-medium">
-          {t('l6d.words.vocab')} ({vocabForReview(vocab, 200).length})
+          {t('l6d.words.vocab')} ({formatAppNumber(vocabForReview(vocab, 200).length)})
         </h3>
         <TextField
           label={t('l6d.words.search')}
@@ -530,8 +531,12 @@ export function WordsPanel({
             .sort((a, b) => a.start - b.start)
             .map((note, index) => {
               const mark = noteMark(index)
+              // The note that covers its own start is the one a reader lands on when they follow the
+              // position, so it is the list's current item (#2845). This was a lookup that rendered
+              // nothing in either branch.
+              const current = notesAt(notes, note.start)?.id === note.id
               return (
-                <li key={note.id} dir="auto">
+                <li key={note.id} dir="auto" aria-current={current ? 'true' : undefined}>
                   <span className="font-medium">
                     {mark.symbol}
                     {mark.label}
@@ -541,7 +546,6 @@ export function WordsPanel({
                     {' '}
                     {t('l6d.words.at', { position: note.start })}
                   </span>
-                  {notesAt(notes, note.start)?.id === note.id ? null : null}
                 </li>
               )
             })}
@@ -616,7 +620,7 @@ export function WordsPanel({
 
       <section aria-label={t('l6d.words.glossary')} className="space-y-1">
         <h3 className="text-sm font-medium">
-          {t('l6d.words.glossary')} ({glossary.length})
+          {t('l6d.words.glossary')} ({formatAppNumber(glossary.length)})
         </h3>
         <ul className="space-y-1 text-sm">
           {sortedTerms(glossary).map((term) => (

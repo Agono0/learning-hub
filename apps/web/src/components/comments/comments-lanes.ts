@@ -13,4 +13,9 @@
  * `apps/web/tests/surface-lane-manifests.test.ts` holds the other direction: a lane named here that
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
-export const COMPONENT_COMMENTS_LANES = ['l4c-collab', 's4-s50'] as const
+export const COMPONENT_COMMENTS_LANES = [
+  'failure-what',
+  'l4c-collab',
+  'm1-state-messages',
+  's4-s50',
+] as const

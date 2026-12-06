@@ -10,9 +10,7 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { createTranslator, registerCatalog } from '@learning-hub/core/i18n/index'
 import { ar as arL9Courses } from '@learning-hub/core/i18n/catalogs/lanes/l9-courses-social.ar'
-import {
-  SharedCourseScreen,
-} from '../src/components/community/SharedCourseScreen'
+import { SharedCourseScreen } from '../src/components/community/SharedCourseScreen'
 import type { SharedCourseState } from '../src/components/community/shared-course-screen'
 import type { SharedCoursePreview } from '../src/components/community/SharedCoursePanel'
 import '../app/courses/courses-lane-catalogs'
@@ -47,7 +45,10 @@ const preview: SharedCoursePreview = {
   units: [
     { title: lang === 'ar' ? 'الاسترجاع والاختبار' : 'Retrieval and testing', lessonCount: 3 },
     { title: lang === 'ar' ? 'التباعد والتداخل' : 'Spacing and interleaving', lessonCount: 4 },
-    { title: lang === 'ar' ? 'لماذا يخدعنا الإحساس بالطلاقة' : 'Why fluency misleads', lessonCount: 2 },
+    {
+      title: lang === 'ar' ? 'لماذا يخدعنا الإحساس بالطلاقة' : 'Why fluency misleads',
+      lessonCount: 2,
+    },
   ],
 }
 

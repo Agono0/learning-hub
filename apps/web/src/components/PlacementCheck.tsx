@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Button, Callout, Panel, Skeleton } from '@/ui'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import { readerDayKey } from '@/lib/reader-day'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -62,7 +63,7 @@ export function answerFor(
 }
 
 function dateWords(ms: number): string {
-  return new Date(ms).toISOString().slice(0, 10)
+  return readerDayKey(ms)
 }
 
 function ResultView({

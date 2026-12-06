@@ -22,7 +22,8 @@ import {
   ReflectiveEquilibriumSuite,
   TriadResolutionStrategy,
 } from '@learning-hub/core/equilibrium/reflective-equilibrium-engine'
-import { Badge, Button, Panel, ReflectiveEquilibriumHUD } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { ReflectiveEquilibriumHUD } from '@/ui/ReflectiveEquilibriumHUD'
 import { Markdown } from '@/ui/Markdown'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'

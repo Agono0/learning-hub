@@ -8,12 +8,8 @@
  */
 import { z } from 'zod'
 import { listArenaRunsForExport } from '@learning-hub/db'
-import {
-  buildArenaActivityHeatmap,
-  paceStats,
-  personalBests,
-  practiceRank,
-} from '@learning-hub/core'
+import { buildArenaActivityHeatmap, paceStats, practiceRank } from '@learning-hub/core/arena/progression'
+import { personalBests } from '@learning-hub/core/arena/share'
 import { readQuery, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

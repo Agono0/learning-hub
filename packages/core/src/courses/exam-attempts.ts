@@ -113,6 +113,21 @@ export function canRetake(
   }
 }
 
+/**
+ * The catalog key and params for a blocked retake, so the screen says it in the reader's language.
+ * `message` on the decision stays as the English text for callers with no catalog.
+ */
+export function retakeNoticeKey(
+  d: RetakeDecision,
+): { key: string; params: Record<string, number> } | null {
+  if (d.allowed) return null
+  if (d.reason === 'limit') return { key: 'l9.exam.retake.limit', params: { n: d.limit } }
+  const min = Math.ceil(d.waitMs / 60_000)
+  return min < 60
+    ? { key: 'l9.exam.retake.cooldownMinutes', params: { n: min } }
+    : { key: 'l9.exam.retake.cooldownHours', params: { n: Math.ceil(min / 60) } }
+}
+
 /** The line shown before starting, so a limit is known up front. */
 export function attemptLimitNotice(policy: RetakePolicy): string {
   return policy.maxAttempts === null

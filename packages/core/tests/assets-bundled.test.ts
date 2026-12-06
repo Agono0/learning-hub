@@ -185,7 +185,41 @@ describe('collapseByFolder', () => {
       at('res/mipmap-mdpi/b.png'),
       at('res/mipmap-xhdpi/a.png'),
     ]
-    expect(collapseByFolder(rows)).toEqual([{ folder: 'res', count: 5, row: rows[0] }])
+    expect(collapseByFolder(rows)).toEqual([
+      { folder: 'res', count: 5, row: rows[0], sources: [{ source: 'commit 8373bef47' }] },
+    ])
+  })
+
+  it('folds a folder whose files were generated differently, and keeps both provenances', () => {
+    const rows = [
+      at('res/mipmap/a.png'),
+      at('res/mipmap/b.png'),
+      at('res/mipmap/c.png'),
+      at('res/mipmap/monochrome.png', { source: 'Generated from icon.svg' }),
+    ]
+    const out = collapseByFolder(rows)
+    // One row for the folder, not four paths: a differing source is a second provenance line,
+    // not a reason to list the folder file by file. The fold happens at the leaf that holds the
+    // files (`res/mipmap`), not at `res`: a folder with subfolders only folds when every member
+    // shares one provenance, which is what keeps a whole tree from becoming one row.
+    expect(out.map((o) => [o.folder, o.count])).toEqual([['res/mipmap', 4]])
+    expect(out[0]!.sources).toEqual([
+      { source: 'commit 8373bef47' },
+      { source: 'Generated from icon.svg' },
+    ])
+  })
+
+  it('keeps a distinct origin commit apart from a plain source line', () => {
+    const rows = [
+      at('res/a.png', { originCommit: 'e6ce2d65e' }),
+      at('res/b.png'),
+      at('res/c.png'),
+      at('res/d.png'),
+    ]
+    expect(collapseByFolder(rows)[0]!.sources).toEqual([
+      { source: 'commit 8373bef47', originCommit: 'e6ce2d65e' },
+      { source: 'commit 8373bef47' },
+    ])
   })
 
   it('collapses a uniform branch and keeps a differing neighbour line by line', () => {

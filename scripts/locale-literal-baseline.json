@@ -1,0 +1,86 @@
+{
+  "app/courses/lesson/LessonDiscussion.tsx": {
+    "default": 1
+  },
+  "src/components/AdminConsolePanel.tsx": {
+    "default": 5
+  },
+  "src/components/AuthoringLogPanel.tsx": {
+    "literal": 1
+  },
+  "src/components/CertificatePanel.tsx": {
+    "default": 3
+  },
+  "src/components/CertificateSheet.tsx": {
+    "default": 1
+  },
+  "src/components/CertificateVerify.tsx": {
+    "default": 2
+  },
+  "src/components/CompletionAuditPanel.tsx": {
+    "default": 2
+  },
+  "src/components/CourseAccommodationsPanel.tsx": {
+    "default": 2
+  },
+  "src/components/CourseDependencyPanels.tsx": {
+    "literal": 1
+  },
+  "src/components/CourseEnrolmentPanel.tsx": {
+    "default": 1
+  },
+  "src/components/CourseGradebookPanel.tsx": {
+    "literal": 1
+  },
+  "src/components/CourseResultPanel.tsx": {
+    "literal": 1
+  },
+  "src/components/ExamAttemptsPanel.tsx": {
+    "default": 3
+  },
+  "src/components/LearnerRecordPanel.tsx": {
+    "default": 2
+  },
+  "src/components/OnboardingWizard.tsx": {
+    "literal": 1
+  },
+  "src/components/PassMarkPanel.tsx": {
+    "default": 3
+  },
+  "src/components/TutorRequestsPanel.tsx": {
+    "default": 1
+  },
+  "src/components/TutorSessionsPanel.tsx": {
+    "default": 1
+  },
+  "src/components/TutorsPanel.tsx": {
+    "default": 1
+  },
+  "src/components/VaultAtRestPanel.tsx": {
+    "default": 2
+  },
+  "src/components/forms/FormFieldsEditor.tsx": {
+    "default": 1
+  },
+  "src/components/forms/FormListSearch.tsx": {
+    "default": 1
+  },
+  "src/components/forms/FormSettingsPanel.tsx": {
+    "default": 1
+  },
+  "src/components/forms/FormWelcomePanel.tsx": {
+    "default": 1
+  },
+  "src/components/pages/PageIdentityPanel.tsx": {
+    "default": 1
+  },
+  "src/components/pages/PrintBlocks.tsx": {
+    "default": 1
+  },
+  "src/components/public/Reader.tsx": {
+    "default": 1
+  },
+  "src/platform/cache.ts": {
+    "default": 1
+  }
+}

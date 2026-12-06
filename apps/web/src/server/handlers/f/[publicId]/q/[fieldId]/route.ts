@@ -16,6 +16,7 @@
  * page says which, and offers the full form, so a respondent is never left
  * staring at a blank frame.
  */
+import '../../public-form-lane-catalogs'
 import { getFormByPublicId, readFormEmbed } from '@learning-hub/db'
 import { createAppTranslator } from '@/lib/app-translator'
 import {

@@ -56,12 +56,12 @@ describe('shared course panel', () => {
   })
 
   it('offers enrol when the visitor can enrol', () => {
-    expect(render()).toContain('Start this course')
+    expect(render()).toContain(t.t('l9.shared.enrol'))
   })
 
   it('asks for an account instead of offering an enrol that would be refused', () => {
     const html = render({ access: access({ canEnrol: false, needsAccount: true }) })
-    expect(html).not.toContain('Start this course')
+    expect(html).not.toContain(t.t('l9.shared.enrol'))
     expect(html).toContain('Sign in to start this course')
   })
 
@@ -75,12 +75,40 @@ describe('shared course panel', () => {
   it('says the enrolment landed once it has', () => {
     const html = render({ enrolled: true })
     expect(html).toContain('You are enrolled')
-    expect(html).not.toContain('Start this course')
+    expect(html).not.toContain(t.t('l9.shared.enrol'))
   })
 
   it('leaves out the parts a course does not state', () => {
     const html = render({ preview: { ...preview, level: null, estHours: null, subtitle: null } })
     expect(html).not.toContain('hours')
     expect(html).toContain('EN')
+  })
+})
+
+/**
+ * Arabic reads `l9.shared.hours` and `l9.shared.lessons` as plural messages, and the plural
+ * formatter throws on a count that is not a finite number: `plural {n} needs a finite number, got
+ * the string "4"`. Both lines used to pass `String(...)`, so this preview rendered nothing at all
+ * in Arabic - the whole panel, not the one line. English interpolates `{n}` and accepts anything,
+ * which is why every English test above stayed green.
+ */
+describe('the shared course preview in Arabic', () => {
+  const ar = createTranslator('ar')
+  const renderAr = () =>
+    renderToStaticMarkup(
+      React.createElement(SharedCoursePanel, {
+        preview,
+        access: access(),
+        busy: false,
+        enrolled: false,
+        onEnrol: noop,
+        t: ar,
+      }),
+    )
+
+  it('renders the hours and the lesson count from the row, not a string count', () => {
+    const html = renderAr()
+    expect(html).toContain(ar.t('l9.shared.hours', { n: preview.estHours ?? 0 }))
+    expect(html).toContain(ar.t('l9.shared.lessons', { n: preview.units[0]?.lessonCount ?? 0 }))
   })
 })

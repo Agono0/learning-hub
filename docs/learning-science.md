@@ -11,6 +11,14 @@ Status legend:
 - 🚧 **partial** — the mechanism exists in one form; a planned extension is noted
 - 📋 **planned** — on the roadmap (the cognitive expansion milestones; see [docs/plan-M19-M21.md](plan-M19-M21.md))
 
+Reading the ✅ label: until an entry names how the app acts on the method, ✅ means
+the code exists and is reachable, not that a session changes. The honest status each
+entry should carry is one of: **engine** (the scheduler does it), **deck setting**
+(stored per deck and honoured), **studio** (a page that demonstrates it and changes
+nothing in a session), **unwired** (code exists, nothing calls it), or **not
+implemented**. Re-labelling each entry to one of these is open work; no entry has
+been re-checked against the code yet.
+
 ---
 
 ## 1. Antiquity (300 BC – 100 AD)
@@ -20,8 +28,9 @@ Status legend:
 First systematized in the _Rhetorica ad Herennium_ (c. 86–82 BC); Cicero and
 Quintilian teach it as the orator's standard equipment.
 
-- **Evidence:** g≈0.65 for paired associates; loci training moves free recall
-  26 → 62 words with durable neural change after only 6 weeks (Dresler 2017, _Neuron_).
+- **Evidence:** loci training moves free recall 26 → 62 words with durable neural
+  change after only 6 weeks (Dresler 2017, _Neuron_). No effect size is quoted here:
+  no source in this catalog states a g for paired associates.
 - **In Learning HUB:** memory-palace builder with walk ordering and loci
   rehearsal — `packages/core/src/memory.ts`, pages `apps/web/app/palace/`,
   API `apps/web/app/api/palace/`.
@@ -100,7 +109,9 @@ outperforms purely concrete or purely abstract teaching.
 
 The first illustrated textbook; Paivio (1971) later formalized why it works.
 
-- **Evidence:** drawing effect g=0.63 (Maddox 2024 meta-analysis).
+- **Evidence:** drawing effect, Wammes, Meade & Fernandes (2016), seven free-recall
+  experiments. No effect size is quoted: the g=0.63 figure attributed to Maddox 2024
+  could not be traced to a source, so it is not repeated here.
 - **In Learning HUB:** image occlusion cards today — `occlusion` content in
   `packages/core/src/types.ts`, rect editor on `apps/web/app/decks/`,
   renderer in `apps/web/app/review/page.tsx`.
@@ -312,7 +323,7 @@ Retrieving some items under a shared cue suppresses related, unpractised items.
 
 Mixing problem types beats blocking them, even though it feels worse.
 
-- **Evidence:** d=0.83; Rohrer 2020 RCT: 61 % vs 38 % on delayed test.
+- **Evidence:** d = 0.83 (Rohrer, Dedrick, Hartwig & Cheung 2020, a pre-registered cluster randomized trial in 54 seventh-grade classes: 61 % vs 38 % on an unannounced test one month later).
 - **In Learning HUB:** deck round-robin in every session
   (`roundRobinByDeck`, `packages/core/src/review.ts`), `interleaveQueue`
   (`packages/core/src/cards.ts`), problem-set interleaving
@@ -323,8 +334,11 @@ Mixing problem types beats blocking them, even though it feels worse.
 
 ### Optimal gap — Cepeda et al., 2006 / 2008
 
-The best first review gap is 10–20 % of the retention interval; cramming
-collapses at long delays.
+The best first review gap is a moving fraction of the retention interval: about
+20–40 % of a one-week interval, falling to about 5–10 % of a one-year one
+(Cepeda et al. 2008). Cramming collapses at long delays.
+
+- **Evidence:** Cepeda et al. (2008, _Psychol. Sci._) taught more than 1,350 people a set of facts, gave the review after a gap of up to 3.5 months, and tested up to a year later: the optimal gap gave a 64 % increase in final recall (d = 1.1) over a zero-day gap, and the optimal gap as a share of the test delay fell from about 20–40 % at a one-week delay to about 5–10 % at a one-year delay.
 
 - **In Learning HUB:** honest cram mode exists (`buildSession` mode `cram`);
   the optimal-gap exam scheduler is a planned M3 item (there is already
@@ -423,7 +437,8 @@ Digits→consonants→images; person-action-object triples chunk numbers.
 Paper method → open SRS → modern scheduling.
 
 - **Evidence:** FSRS-6 beats SM-2 for 99.5 % of users with 20–30 % fewer
-  reviews; default desired retention 0.9 (awesome-fsrs, Expertium benchmarks).
+  reviews — vendor-reported benchmark figures (awesome-fsrs, Expertium's public
+  benchmarks), not a peer-reviewed study. Default desired retention 0.9.
 - **In Learning HUB:** FSRS-6 via ts-fsrs (`packages/core/src/fsrs.ts`), Anki
   text/JSON export (`packages/core/src/anki-export.ts`), desired retention in
   settings.
@@ -490,7 +505,8 @@ The biggest daily motivator is visible progress on meaningful work.
 
 Streaks make the habit's value salient; freezes prevent rage-quits.
 
-- **Evidence:** 7-day streak ≈ 3.6× retention (Duolingo).
+- **Evidence:** a 7-day streak ≈ 3.6× retention — a company-reported Duolingo
+  figure, not a published study. Read it as a product claim, not a measurement.
 - **In Learning HUB:** streaks with freezes and an "amulet" —
   `packages/core/src/streaks.ts`, dashboard panel.
 - **Status:** ✅
@@ -500,6 +516,8 @@ Streaks make the habit's value salient; freezes prevent rage-quits.
 A short delay + breathing before a distraction cuts app openings 57 % —
 the strongest single mechanic in the repo's research base.
 
+- **Evidence:** Grüning, Riedel & Lorenz-Spreen (2023, _PNAS_): in a six-week field study (N = 280), 36 % of attempts to open a target app were dismissed once the intervention appeared, and attempts fell 37 % from the first week, for 57 % fewer actual openings by week six.
+
 - **In Learning HUB:** friction-gate focus flow, phone-protocol checklist,
   Pomodoro presets — `packages/core/src/focus.ts` (`createFrictionGate`,
   `POMODORO_PRESETS`), page `apps/web/app/focus/`.
@@ -507,8 +525,10 @@ the strongest single mechanic in the repo's research base.
 
 ### Habit loops & solidification — Duhigg/canonical loop; Singh 2024
 
-Habits form in ~59–66 days median (not 21); self-monitoring is among the
-most replicated behavior-change effects.
+Habits form in a median of 66 days (range 18–254), not the 21 days of
+folklore; self-monitoring is among the most replicated behavior-change effects.
+
+- **Evidence:** Lally et al. (2009): a median of 66 days to reach 95 % automaticity (range 18–254), with single missed days not derailing the curve.
 
 - **In Learning HUB:** habit validation, stacking order, solidifying
   thresholds (21/60 days), dopamine menu — `packages/core/src/habits.ts`,
@@ -532,14 +552,18 @@ makes relearning faster ("sleep makes perfect").
 
 Exercise ~4 h after learning boosts 2-day recall.
 
+- **Evidence:** van Dongen et al. (2016, _Curr. Biol._): 72 people learned 90 picture-location pairs; the group that did 35 minutes of interval exercise four hours later retained more at 48 hours than the groups that exercised immediately or not at all.
+
 - **In Learning HUB:** `exerciseNudge` (+`EXERCISE_OPTIMAL_HOURS_AFTER = 4`) —
   `packages/core/src/physio.ts`.
 - **Status:** ✅
 
 ### Caffeine cutoff — Drake et al. 2013
 
-Caffeine within ~8 h of bed measurably cuts sleep quality, which cuts
+Caffeine as little as 6 h before bed measurably cuts sleep quality, which cuts
 consolidation.
+
+- **Evidence:** Drake et al. (2013, _J. Clin. Sleep Med._): 400 mg of caffeine taken 0, 3 or 6 hours before habitual bedtime disturbed sleep at all three intervals, the 6-hour dose included.
 
 - **In Learning HUB:** `caffeineCutoffAdvice` — `packages/core/src/physio.ts`.
 - **Status:** ✅
@@ -597,6 +621,8 @@ Ten minutes of writing about test anxiety protects working memory.
 
 The SAME AI tutor taught 2× in less time with "learning guardrails" and
 _hurt_ exam scores without them.
+
+- **Evidence:** Kestin et al. (2025, _Sci. Rep._): a randomized crossover trial (N = 316) where the AI tutor's median learning gains were more than double those of in-class active learning, in less time.
 
 - **In Learning HUB:** iron rule — no answer before a retrieval attempt.
   `SOCRATIC_SYSTEM` escalation ladder (`packages/core/src/ai/prompts.ts`);

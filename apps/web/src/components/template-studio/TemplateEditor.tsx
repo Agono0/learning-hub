@@ -103,6 +103,8 @@ export interface TemplateEditorProps {
   onBack: () => void
   releases?: StoredRelease[]
   onRelease?: (r: StoredRelease) => void
+  /** Called with a published release that gained its rights confirmation (VTB-430 rule 5). */
+  onReleaseUpdate?: (r: StoredRelease) => void
   onInstall?: (r: StoredRelease) => void
   locale?: string
   t: (key: string, params?: Record<string, string | number>) => string
@@ -303,6 +305,7 @@ export function TemplateEditor({
   t,
   releases = [],
   onRelease,
+  onReleaseUpdate,
   onInstall,
   locale,
   now = Date.now,
@@ -903,6 +906,7 @@ export function TemplateEditor({
           data-preview={previewMode ? 'on' : 'off'}
           dir={previewDir === 'auto' ? undefined : previewDir}
           onClick={() => setSelected(null)}
+          data-a11y-pointer-shortcut="click the canvas background to clear the selection; the outline tree below is the keyboard path for selecting a node"
           style={{ width, maxWidth: '100%', zoom: `${zoom}%` }}
           className="panel-solid mx-auto min-h-48 rounded-2xl border border-neutral-200 p-4 transition-[width] duration-300 motion-reduce:transition-none dark:border-(--hub-border)"
         >
@@ -1327,6 +1331,7 @@ export function TemplateEditor({
           t={t}
           onClose={() => setReleasing(false)}
           onRelease={onRelease}
+          onReleaseUpdate={onReleaseUpdate}
           onInstall={onInstall}
           blockedReason={
             issues.errors.length > 0

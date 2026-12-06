@@ -28,7 +28,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui--s57-hud-keys'
 
 export interface SelfExplanationHUDProps {
   telemetry: ExplanationEvaluationTelemetry | null

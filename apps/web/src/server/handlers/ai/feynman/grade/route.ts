@@ -17,7 +17,8 @@ import {
   gradeChatSession,
   xpEvents,
 } from '@learning-hub/db'
-import { FEYNMAN_GRADER, feynmanGradeSchema } from '@learning-hub/core'
+import { FEYNMAN_GRADER } from '@learning-hub/core/ai/prompts'
+import { feynmanGradeSchema } from '@learning-hub/core/ai/transport'
 import { requireAI, AIUnavailableError } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
