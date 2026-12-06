@@ -68,7 +68,7 @@ tree; databases that already ran it keep its row in `schema_migrations`, which i
 
 ## Still references (left on purpose)
 
-- `packages/core/src/permissions/tokens.ts` and its tests: pure rules with no consumer now. Delete in a follow-up if wanted.
+- `packages/core/src/permissions/tokens.ts` and its tests: pure rules with no consumer. Deleted in #2148 with `packages/core/tests/permissions-tokens.test.ts`.
 - Lane catalog keys `tokens.*` in `l5-security-vault(.ar).ts`: orphan strings. Removing them touches lane catalogs another slice owns.
-- Product spec pages under docs/product-spec/11-permissions-security and 09-collab-sync-ai still describe tokens.
+- Product spec pages under docs/product-spec/11-permissions-security described tokens. `09-tokens-and-webhooks.md` now carries a removal note and `01-roles-sharing-privacy.md` records the deletion at PRM-009; the 09-collab-sync-ai entries already read as unbuilt (`[~]` / `[ ]`) and needed no change.
 - `shell.nav.settings-developer` was re-worded in `l3-designer-settings(.ar).ts` ("API tokens" to "Developer" / Arabic equivalent), because the nav reads that key, not the label in nav.ts.
