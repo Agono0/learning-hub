@@ -1,5 +1,7 @@
 # 18.4 EPUB and web reading
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 1 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/app/reading/page.tsx` exists and the import graph reaches it; `packages/core/tests/ingest.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `packages/core/src/ingest.ts` already extracts EPUB bytes (`extractEpubBytes`) and article HTML (`extractArticleFromHtml`) with the bounded scanner limits `MAX_CHAPTER_HTML_CHARS` 4 MB and `MAX_ARTICLE_HTML_CHARS` 8 MB (verified). These entries build the reader on top of those functions. Research: `../research/obsidian-inventory-14-web-clipper.md` sections 5 and 6 (reader view and templates, docs only).
@@ -52,7 +54,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `pa
   - [ ] The book reads offline.
 - **Test plan:** e2e with a 30 chapter fixture, manual offline read, visual check.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no reader exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/app/reading/[id]/page.tsx`, `apps/web/src/server/handlers/reader/documents/[id]/position/route.ts`, `apps/web/src/ui/ReadingSourceView.tsx`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no reader exists.
 - **Arabic and RTL:** the contents drawer opens from the reading start side, and the progress line fills from that side too.
 
 ### RDG-003 Typography controls for reading

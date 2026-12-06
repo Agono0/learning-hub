@@ -11,6 +11,7 @@
  * capture never blocks on setup. Parsed fields render as preview chips +
  * warnings — the user always sees what the input meant before it lands.
  */
+import './tasks-lane-catalogs'
 import React, { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, Plus } from 'lucide-react'
 import {
@@ -32,8 +33,8 @@ import {
 import { formatTrackedDuration } from '@learning-hub/core'
 import { apiSend } from '@/lib/transport'
 import { Badge, Button, TextField } from '@/ui'
+import { TaskTemplatePicker } from './TaskTemplatePicker'
 import { useTasksText } from './use-tasks-text'
-
 export interface TagRow {
   id: number
   name: string
@@ -334,6 +335,10 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
           {t('taskspanels.addbar-add')}
         </Button>
       </form>
+
+      <div className="flex flex-wrap gap-2">
+        <TaskTemplatePicker onCreated={onCreated} />
+      </div>
 
       {suggestion && suggestionOptions.length > 0 && (
         <div

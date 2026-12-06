@@ -81,3 +81,7 @@ Existing coverage: `19-study-planning/28-habit-plan-templates.md` (template cont
 - **Sources:** `packages/core/src/implementation-intentions/ii-engine.ts` (read, lines 322 to 381), `apps/web/src/server/handlers/implementation-intentions/route.ts` (read), `apps/web/src/lib/api.ts` (read, `withRoute` catch branch).
 - **Baseline:** [~] both functions work on the happy path; error mapping and deck scope diverge.
 - **Arabic and RTL:** Template frames and card text are English content.
+
+### IMI-104 CLOSED: Arabic plans are scored on Arabic markers (Dec 5)
+
+IMI-101 rule 6 no longer holds. `evaluatePlanQuality` folds the plan text with `normalizeArabic` and checks whole-word Arabic time markers, event markers, vague words and concrete verbs beside the English lists, so an Arabic plan can reach the same 93 as its English twin and an Arabic trigger is no longer capped at 60. English scoring is unchanged and still pinned at 93. IMI-102 and the IMI-103 404 and plan-id acceptance were already on main. Pinned by `packages/core/tests/implementation-intentions-arabic.test.ts`.

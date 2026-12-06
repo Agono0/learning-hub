@@ -18,11 +18,11 @@ import { workContextTotals } from '@learning-hub/core/tasks'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, Skeleton, TextField } from '@/ui'
-import { useConfirm } from '@/components/ui/use-confirm'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { cx } from '@/ui/cx'
 import { writeFailureText } from '@/lib/write-failure'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
+import { useConfirm } from '@/components/ui/use-confirm'
 
 interface TagResponse {
   tag: { id: number; name: string; color: string | null }
@@ -75,7 +75,6 @@ function TagDetailPageInner() {
   const { t } = useAppTranslator()
   const router = useRouter()
   const qc = useQueryClient()
-  const { ask, confirmDialog } = useConfirm()
   const tagId = useIdParam() ?? 0
   const [today, setToday] = useState('')
   const [draft, setDraft] = useState<{ name: string; color: PaletteKey } | null>(null)
@@ -158,6 +157,21 @@ function TagDetailPageInner() {
     },
   })
 
+  // Delete unlinks every task carrying the tag. It used to do that on the first click, with no
+  // confirm and no undo; the question now comes first, the same gate the tags list uses.
+  const { ask, confirmDialog } = useConfirm()
+
+  async function confirmDelete() {
+    const ok = await ask({
+      title: t('s4r.tags.08', { name: draft?.name ?? '' }),
+      description: t('s4l.tasks-detail.tagDeleteBody', { n: tasksQ.data?.tasks.filter((task) => task.tagIds.includes(tagId)).length ?? 0 }),
+      confirmLabel: t('s4r.tags.10'),
+      cancelLabel: t('s4r.tags.11'),
+      destructive: true,
+    })
+    if (ok) deleteM.mutate()
+  }
+
   const tasks = useMemo(
     () => (tasksQ.data?.tasks ?? []).filter((task) => task.tagIds.includes(tagId)),
     [tasksQ.data, tagId],
@@ -199,7 +213,6 @@ function TagDetailPageInner() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
-      {confirmDialog}
       {loading || draft === null ? (
         <div className="flex flex-col gap-3" aria-busy="true">
           <Skeleton className="h-10 w-full rounded-lg" />
@@ -262,17 +275,8 @@ function TagDetailPageInner() {
               variant="danger"
               disabled={deleteM.isPending}
               className="min-h-[44px]"
-              onClick={() => {
-                void ask({
-                  title: t('s4l.tasks-detail.tagDeleteTitle'),
-                  description: t('s4l.tasks-detail.tagDeleteBody', { n: tasks.length }),
-                  confirmLabel: t('s4r.tags.05'),
-                  cancelLabel: t('s4l.tasks-detail.cancel'),
-                  destructive: true,
-                }).then((ok) => {
-                  if (ok) deleteM.mutate()
-                })
-              }}
+              onClick={() => void confirmDelete()}
+
               aria-label={t('s4r.tags.02')}
             >
               <Trash2 className="size-4" aria-hidden />
@@ -322,6 +326,8 @@ function TagDetailPageInner() {
           )}
         </>
       )}
+
+      {confirmDialog}
     </div>
   )
 }

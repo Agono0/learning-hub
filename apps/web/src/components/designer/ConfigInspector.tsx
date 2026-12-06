@@ -117,8 +117,8 @@ export function ConfigInspector({
         {issues && (
           <ul role="alert" className="rounded-xl bg-danger-soft p-2 text-xs text-danger-text">
             {issues.map((issue) => (
-              <li key={`${issue.path}-${issue.expected}`} dir="ltr" className="font-mono">
-                {issue.path || '(root)'} —{' '}
+              <li key={`${issue.path}-${issue.expected}`} className="font-mono">
+                <bdi dir="ltr">{issue.path || '(root)'}</bdi> —{' '}
                 {t('designer.inspector.expected', { type: issue.expected })}
               </li>
             ))}
@@ -128,11 +128,15 @@ export function ConfigInspector({
         {ready && (
           <div className="rounded-xl bg-neutral-900/5 p-2 text-xs text-secondary dark:bg-white/10">
             <p className="mb-1 font-medium text-body">{t('designer.inspector.changed')}</p>
-            <ul dir="ltr" className="font-mono">
+            <ul className="font-mono">
               {ready.changed.length === 0 ? (
                 <li>{t('designer.inspector.noChange')}</li>
               ) : (
-                ready.changed.map((key) => <li key={key}>{key}</li>)
+                ready.changed.map((key) => (
+                  <li key={key}>
+                    <bdi dir="ltr">{key}</bdi>
+                  </li>
+                ))
               )}
             </ul>
           </div>

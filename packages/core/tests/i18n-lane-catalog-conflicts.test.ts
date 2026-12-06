@@ -83,4 +83,12 @@ describe('registerLaneCatalogs', () => {
     expect(CATALOGS.en!['conflict.report.new']).toBeUndefined()
     expect(CATALOGS.en!['conflict.report.core']).toBe('Core words')
   })
+
+  it('does not let a whole catalog registered after a lane revert the lane words', () => {
+    registerLaneCatalogs({ 'conflict-whole': { 'conflict.whole': 'Lane words' } })
+    registerWholeEnglish({ 'conflict.whole': 'Stale words', 'conflict.whole.new': 'New words' })
+    // The lane keeps its sentence; the key the lane does not own is written as before (#3799).
+    expect(CATALOGS.en!['conflict.whole']).toBe('Lane words')
+    expect(CATALOGS.en!['conflict.whole.new']).toBe('New words')
+  })
 })

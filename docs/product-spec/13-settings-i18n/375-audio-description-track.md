@@ -1,31 +1,9 @@
 # 13.375 Audio description track (detailed entries)
 
-Header: repo checked at commit f242682. Template: `../00-entry-template.md`. Entry ids: NQY-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: NQY-002, NQY-003, NQY-004. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the NQY block: whether an extra spoken description plays with video. Every entry follows the entry template.
-
-### NQY-001 Style choices
-
-- **Parent / sub-features:** Settings -> Media -> Audio description
-- **What it does:** descriptions are off, on when available or on with a notice.
-- **Rules and edge cases:**
-  1. On when available is the default, tested.
-  2. The choice persists per device, tested.
-  3. A preview shows each, tested.
-  4. Every choice works by keyboard, tested.
-  5. Values are proposals [unverified], tested.
-- **Data:** Per-device choice.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Picker with preview.
-- **Repo placement:** Settings -> Media; accessibility.
-- **Dependencies:** the Settings interface options.
-- **Acceptance:**
-  - [ ] Style choices behavior (unit tests).
-  - [ ] Style choices display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Layout follows the reading direction.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### NQY-002 Availability
 
@@ -41,7 +19,7 @@ This file details the NQY block: whether an extra spoken description plays with 
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Media; accessibility.
-- **Dependencies:** NQY-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Availability behavior (unit tests).
   - [ ] Availability display (UI test).
@@ -64,7 +42,7 @@ This file details the NQY block: whether an extra spoken description plays with 
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Media; accessibility.
-- **Dependencies:** NQY-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Mixing behavior (unit tests).
   - [ ] Mixing display (UI test).
@@ -87,7 +65,7 @@ This file details the NQY block: whether an extra spoken description plays with 
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Media; accessibility.
-- **Dependencies:** NQY-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Language behavior (unit tests).
   - [ ] Language display (UI test).
@@ -95,26 +73,3 @@ This file details the NQY block: whether an extra spoken description plays with 
 - **Sources:** Platform and typography knowledge.
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** Text localizes.
-
-### NQY-005 Reset
-
-- **Parent / sub-features:** Settings -> Media -> Audio description
-- **What it does:** one action restores defaults.
-- **Rules and edge cases:**
-  1. Reset is a labeled button, tested.
-  2. It needs no confirmation, tested.
-  3. Other options stay unchanged, tested.
-  4. Reset is local, tested.
-  5. The preview updates, tested.
-- **Data:** Defaults.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Button.
-- **Repo placement:** Settings -> Media; accessibility.
-- **Dependencies:** NQY-001, the Settings interface options.
-- **Acceptance:**
-  - [ ] Reset behavior (unit tests).
-  - [ ] Reset display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Label localizes.

@@ -1,31 +1,9 @@
 # 13.481 Keyboard accessory bar (detailed entries)
 
-Header: repo checked at commit 85ed296. Template: `../00-entry-template.md`. Entry ids: CDP-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: CDP-002, CDP-003. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the CDP block: whether a helper bar shows above the keyboard. Every entry follows the entry template.
-
-### CDP-001 Style choices
-
-- **Parent / sub-features:** Settings -> Accessibility -> Keyboard accessory bar
-- **What it does:** the bar is hidden, minimal or full.
-- **Rules and edge cases:**
-  1. Minimal is the default, tested.
-  2. The choice persists per device, tested.
-  3. A preview shows each, tested.
-  4. Every choice works by keyboard, tested.
-  5. Values are proposals [unverified], tested.
-- **Data:** Per-device choice.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Picker with preview.
-- **Repo placement:** Settings -> Accessibility; input.
-- **Dependencies:** the Settings interface options.
-- **Acceptance:**
-  - [ ] Style choices behavior (unit tests).
-  - [ ] Style choices display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Layout follows the reading direction.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### CDP-002 Contents
 
@@ -41,7 +19,7 @@ This file details the CDP block: whether a helper bar shows above the keyboard. 
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Accessibility; input.
-- **Dependencies:** CDP-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Contents behavior (unit tests).
   - [ ] Contents display (UI test).
@@ -64,7 +42,7 @@ This file details the CDP block: whether a helper bar shows above the keyboard. 
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Accessibility; input.
-- **Dependencies:** CDP-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Space behavior (unit tests).
   - [ ] Space display (UI test).
@@ -72,49 +50,3 @@ This file details the CDP block: whether a helper bar shows above the keyboard. 
 - **Sources:** Platform and typography knowledge.
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** Items follow the reading direction.
-
-### CDP-004 Scope
-
-- **Parent / sub-features:** Settings -> Accessibility -> Keyboard accessory bar
-- **What it does:** the setting covers app fields only.
-- **Rules and edge cases:**
-  1. System fields are untouched, tested.
-  2. The scope is stated in text, tested.
-  3. Tests cover each, tested.
-  4. Preview shows each, tested.
-  5. Help text explains, tested.
-- **Data:** None.
-- **API and events:** Local persistence; no network calls.
-- **UI:** None.
-- **Repo placement:** Settings -> Accessibility; input.
-- **Dependencies:** CDP-001, the Settings interface options.
-- **Acceptance:**
-  - [ ] Scope behavior (unit tests).
-  - [ ] Scope display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Items follow the reading direction.
-
-### CDP-005 Reset
-
-- **Parent / sub-features:** Settings -> Accessibility -> Keyboard accessory bar
-- **What it does:** one action restores defaults.
-- **Rules and edge cases:**
-  1. Reset is a labeled button, tested.
-  2. It needs no confirmation, tested.
-  3. Other options stay unchanged, tested.
-  4. Reset is local, tested.
-  5. The preview updates, tested.
-- **Data:** Defaults.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Button.
-- **Repo placement:** Settings -> Accessibility; input.
-- **Dependencies:** CDP-001, the Settings interface options.
-- **Acceptance:**
-  - [ ] Reset behavior (unit tests).
-  - [ ] Reset display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Label localizes.

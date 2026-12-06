@@ -1,8 +1,9 @@
 # 13.251 Selection toolbar actions (detailed entries)
 
-Header: repo checked at commit 4b77123. Template: `../00-entry-template.md`. Entry ids: YCP-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: YCP-001, YCP-002, YCP-003, YCP-004, YCP-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the YCP block: the small bar of actions that shows over selected text. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### YCP-001 Toolbar on or off
 

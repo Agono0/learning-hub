@@ -1,5 +1,7 @@
 # 27.18 Keys the service holds
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 3 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/server/handlers/backup/health/route.ts` exists and the import graph reaches it; `packages/core/tests/auth-member-sessions.test.ts` imports it; not driven in a browser.
 
 The service holds keys of its own. These entries keep them separate from user keys and make their custody reviewable.
@@ -197,7 +199,7 @@ The service holds keys of its own. These entries keep them separate from user ke
   - [ ] The handler test exists.
 - **Test plan:** the handler test in CI, manual script (call the secrets module from a route in a branch).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no access list. Nearest are the environment reads (`apps/web/src/server/handlers/push/route.ts:18`) and `GuardRole` (`packages/core/src/permissions/guard.ts:9`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/secrets/index.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no access list. Nearest are the environment reads (`apps/web/src/server/handlers/push/route.ts:18`) and `GuardRole` (`packages/core/src/permissions/guard.ts:9`).
 - **Arabic and RTL:** No interface text.
 
 ### ENC-177 Push service credentials
@@ -253,7 +255,7 @@ The service holds keys of its own. These entries keep them separate from user ke
   - [ ] The order test exists.
 - **Test plan:** the order test in CI, manual script (rotate a key and read the record).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no operator record. Nearest is `ACCESS_LOG_ACTIONS` (`packages/core/src/private-vault/access-log.ts:11`), which records vault actions, not operator ones.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/server/handlers/operator/audit/route.ts`, `packages/core/src/operator/console.ts`, `packages/core/src/secrets/audit.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no operator record. Nearest is `ACCESS_LOG_ACTIONS` (`packages/core/src/private-vault/access-log.ts:11`), which records vault actions, not operator ones.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-179 A service key leak is an incident
@@ -281,5 +283,5 @@ The service holds keys of its own. These entries keep them separate from user ke
   - [ ] The table is reviewed per release.
 - **Test plan:** tabletop exercise with a fixture key, review of the classification table.
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no classification. Nearest are `redactCrashText` (`packages/core/src/logging/scrub.ts:42`) and `docs/LIMITATIONS.md`.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/privacy/incidents.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no classification. Nearest are `redactCrashText` (`packages/core/src/logging/scrub.ts:42`) and `docs/LIMITATIONS.md`.
 - **Arabic and RTL:** The notice sentence about vault contents is one Arabic line with no jargon.

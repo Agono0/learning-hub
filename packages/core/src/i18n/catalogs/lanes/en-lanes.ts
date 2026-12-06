@@ -169,6 +169,7 @@ import { en as en_l1c_editor_ui } from './l1c-editor-ui'
 import { en as en_l2_pages_collab } from './l2-pages-collab'
 import { en as en_l2_pages_graph } from './l2-pages-graph'
 import { en as en_l20_billing } from './l20-billing'
+import { en as en_l22_account_deletion } from './l22-account-deletion'
 import { en as en_l23_original_ideas } from './l23-original-ideas'
 import { en as en_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I'
 import { en as en_l26_timezone } from './l26-timezone'
@@ -178,6 +179,7 @@ import { en as en_l3_page_designer_layout } from './l3-page-designer-layout'
 import { en as en_l34_card_browser_bulk } from './l34-card-browser-bulk'
 import { en as en_l3p_page_designer_blocks } from './l3p-page-designer-blocks'
 import { en as en_l4_sync_collab } from './l4-sync-collab'
+import { en as en_l48_practice_studios } from './l48-practice-studios'
 import { en as en_l4c_collab } from './l4c-collab'
 import { en as en_l4c_collab_editing } from './l4c-collab-editing'
 import { en as en_l4c_collab_status } from './l4c-collab-status'
@@ -203,6 +205,7 @@ import { en as en_l5v_vault_erase } from './l5v-vault-erase'
 import { en as en_l6_capture_triage_S6 } from './l6-capture-triage-S6'
 import { en as en_l6_ink_S6_H } from './l6-ink-S6-H'
 import { en as en_l6_ink_pen_S6_W } from './l6-ink-pen-S6-W'
+import { en as en_l18_reading_inbox } from './l18-reading-inbox'
 import { en as en_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q'
 import { en as en_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T'
 import { en as en_l6_learning_capture } from './l6-learning-capture'
@@ -246,6 +249,7 @@ import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
+import { en as en_pln_task_templates } from './pln-task-templates'
 import { en as en_p4_page_trash } from './p4-page-trash'
 import { en as en_pln_page } from './pln-page'
 import { en as en_pln_workload } from './pln-workload'
@@ -482,6 +486,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l2_pages_collab,
   en_l2_pages_graph,
   en_l20_billing,
+  en_l22_account_deletion,
   en_l23_original_ideas,
   en_l24_exam_profiles_S6_I,
   en_l26_timezone,
@@ -491,6 +496,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l34_card_browser_bulk,
   en_l3p_page_designer_blocks,
   en_l4_sync_collab,
+  en_l48_practice_studios,
   en_l4c_collab,
   en_l4c_collab_editing,
   en_l4c_collab_status,
@@ -516,6 +522,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l6_capture_triage_S6,
   en_l6_ink_S6_H,
   en_l6_ink_pen_S6_W,
+  en_l18_reading_inbox,
   en_l6_ink_zones_S6_Q,
   en_l6_ink_zones_S6_T,
   en_l6_learning_capture,
@@ -559,6 +566,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_online_hub,
   en_p1_designer_panels,
   en_p2_page_building,
+  en_pln_task_templates,
   en_p4_page_trash,
   en_pln_page,
   en_pln_workload,

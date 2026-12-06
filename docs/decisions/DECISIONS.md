@@ -272,6 +272,12 @@ The single place decisions live. Both sides of the push read and append here.
 - **Status:** Active.
 - **Not decided here:** whether a starter may also create child pages or seed cards. It does neither; a starter writes one page body.
 
+## 2026-12-05 - Lexicon checks match whole words, in every script
+
+- **Decision:** A cue, risk phrase or audit marker in the Feedback Studio and the Implementation Intentions rubric counts only when it stands as a whole word or phrase, judged with Unicode letter and digit lookarounds. ASCII `\b` is not used for this: it sees no boundary around an Arabic word. Text is folded with `normalizeArabic` before matching, and an Arabic cue may wear the article "ال".
+- **Why:** Substring matching read "deadline" as a specific reference, "wince" as a reason and "checkout" as a verification prompt, and non-English feedback matched nothing at all, so Arabic feedback scored as English task feedback with zero confidence. Scores for English text change only where a marker used to match inside a longer word.
+- **Scope:** `packages/core/src/feedback-studio`, `packages/core/src/implementation-intentions`. Not the other engines.
+- **Status:** Active.
 ## 2026-12-05 - A vault version is a whole body under its own wrapped key, and the cap is a count
 
 - **Decision:** A saved version of a private vault item is the whole body sealed under a fresh content key, and that content key is wrapped by the item key with the vault, the item and the version number as associated data. Identical content is recognised by a keyed fingerprint of the plaintext before anything is sealed, so a save that changes nothing writes no version. The number of versions an item keeps is a count of 200 by default, adjustable between 10 and 200, and a pinned version is never dropped by it.
@@ -279,3 +285,4 @@ The single place decisions live. Both sides of the push read and append here.
 - **Scope:** `packages/core/src/private-vault/versions.ts`, `packages/core/tests/vault-versions.test.ts`, the `vault_item_versions` table (migration 717), `packages/db/src/repos/vault-versions.ts`, `apps/web/src/components/VaultHistoryPanel.tsx`, and the `vault-items` i18n lane in both locales. No existing table changes shape and no dependency is added.
 - **Status:** Active.
 - **Not decided here:** ENC-382's 365-day retention default, which the same ruling supersedes and which this change does not build. If a time-based deletion policy is ever wanted it needs its own entry and its own enforcement, because a duration hidden inside the count rule is exactly the silent loss ENC-1079 argues against.
+

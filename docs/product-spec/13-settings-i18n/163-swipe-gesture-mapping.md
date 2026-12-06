@@ -1,8 +1,9 @@
 # 13.163 Swipe gesture mapping (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: SWM-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: SWM-001, SWM-002, SWM-003, SWM-004, SWM-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the SWM block: swipe actions on list rows and cards (archive, pin, flag, delete), their mapping and thresholds on touch platforms. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### SWM-001 Swipe action mapping
 

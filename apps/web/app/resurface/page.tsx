@@ -221,6 +221,11 @@ export default function ResurfacePage() {
     setMessage(t('resurface.undo.restored'))
   }
 
+  // One value for the count line and for the button, so the two cannot disagree: at zero ticked the
+  // line says what to do and the button cannot be pressed. Before this the card offered "Save ticked"
+  // beside "0 ticked", an action that could not succeed and did not say why (issue #2971).
+  const tickedCount = selected(suggestionList).length
+
   const saveSuggestions = () => {
     const keep = toSave(suggestionList)
     if (keep.length === 0) {
@@ -436,9 +441,16 @@ export default function ResurfacePage() {
                   ))}
                 </ul>
                 <p className="mt-1 text-11 text-tertiary">
-                  {t('resurface.suggest.ticked', { count: selected(suggestionList).length })}
+                  {tickedCount === 0
+                    ? t('resurface.suggest.none')
+                    : t('resurface.suggest.ticked', { count: tickedCount })}
                 </p>
-                <Button variant="secondary" className="mt-1" onClick={saveSuggestions}>
+                <Button
+                  variant="secondary"
+                  className="mt-1"
+                  onClick={saveSuggestions}
+                  disabled={tickedCount === 0}
+                >
                   {t('resurface.suggest.save')}
                 </Button>
               </div>

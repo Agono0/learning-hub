@@ -46,6 +46,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 /** Steps of `check:members`, in the order the old chain ran them, then the newly wired ones. */
 export const MEMBERS = [
+  'check:gate-map',
+  'check:gate-map:test',
   'check:parses',
   'check:dupe-keys',
   'check:dupbind',

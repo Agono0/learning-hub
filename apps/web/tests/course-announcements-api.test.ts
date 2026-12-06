@@ -1,3 +1,4 @@
+import { en as copyCatalog1 } from '../../../packages/core/src/i18n/catalogs/lanes/l9-courses-social'
 /** /api/curriculum/announcements through the handler, with the real owner session (LMS-192). */
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
@@ -83,8 +84,57 @@ describe('announcements API', () => {
 
   it('withdraws one, and a second withdraw is 404', async () => {
     expect((await R.POST(post({ action: 'withdraw', id: announcementId }))).status).toBe(200)
-    const out = (await (await R.GET(get(courseId))).json()) as { announcements: unknown[] }
-    expect(out.announcements).toEqual([])
+    // LMS-196 rule 2: the line stays with its time, and the body is gone.
+    const out = (await (await R.GET(get(courseId))).json()) as {
+      announcements: { title: string; body: string; withdrawnAt: number | null }[]
+    }
+    expect(out.announcements).toHaveLength(1)
+    expect(out.announcements[0]).toMatchObject({
+      title: copyCatalog1['l9.messages.title'],
+      body: '',
+    })
+    expect(out.announcements[0]!.withdrawnAt).not.toBeNull()
     expect((await R.POST(post({ action: 'withdraw', id: announcementId }))).status).toBe(404)
+  })
+
+  it('lets a signed-in caller set their own level and returns it, and refuses a bad one', async () => {
+    const res = await R.POST(post({ action: 'level', courseId, level: 'none' }))
+    expect(res.status).toBe(200)
+    const out = (await (await R.GET(get(courseId))).json()) as { level: string }
+    expect(out.level).toBe('none')
+    expect((await R.POST(post({ action: 'level', courseId, level: 'loud' }))).status).toBe(400)
+  })
+
+  it('gives staff delivery counts that say nothing about readers', async () => {
+    const posted = (await (
+      await R.POST(
+        post({
+          action: 'post',
+          courseId,
+          title: copyCatalog1['l9.community.kind.quiz'],
+          body: copyCatalog1['l9.tutor.day.5'],
+          tzOffsetMinutes: -120,
+        }),
+      )
+    ).json()) as { announcement: { id: number } }
+    const out = (await (await R.GET(get(courseId))).json()) as {
+      delivery: Record<string, Record<string, number>>
+    }
+    const counts = out.delivery[String(posted.announcement.id)]!
+    expect(Object.keys(counts).sort()).toEqual(
+      ['held', 'inAppOnly', 'recipients', 'sent', 'suppressed'].sort(),
+    )
+    expect(counts.recipients).toBe(3)
+  })
+
+  it('re-sends as its own action with its own count', async () => {
+    const list = (await (await R.GET(get(courseId))).json()) as {
+      announcements: { id: number; title: string }[]
+    }
+    const id = list.announcements.find(
+      (a) => a.title === copyCatalog1['l9.community.kind.quiz'],
+    )!.id
+    const res = await R.POST(post({ action: 'resend', id }))
+    expect(((await res.json()) as { sendNo: number }).sendNo).toBe(2)
   })
 })

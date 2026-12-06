@@ -5,7 +5,7 @@ import { queryLimit } from '@/lib/query-params'
 import { z } from 'zod'
 import { calculateElo } from '@learning-hub/core/guilds'
 import { listRecentDuels, recordDuelResult } from '@learning-hub/db'
-import { readJson, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 const recordDuelSchema = z.object({
@@ -33,6 +33,16 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(req, recordDuelSchema)
+  // A duel has two different players, and a named winner must be one of them. Before this check a
+  // winner that matched neither alias was stored as a draw without any error.
+  if (body.player1Alias === body.player2Alias)
+    throw new ApiError(400, 'A duel needs two different players')
+  if (
+    body.winnerAlias &&
+    body.winnerAlias !== body.player1Alias &&
+    body.winnerAlias !== body.player2Alias
+  )
+    throw new ApiError(400, 'The winner must be one of the two players')
 
   const duel = recordDuelResult({
     player1Alias: body.player1Alias,

@@ -133,6 +133,8 @@ import { linkCardTargetsMigration } from './712-link-card-targets'
 import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
+import { accountDeletionMigration } from './723-account-deletion'
+import { courseOwnerMigration } from './726-course-owner'
 import { vaultItemVersionsMigration } from './732-vault-item-versions'
 import { examAttemptLearnerMigration } from './741-exam-attempt-learner'
 import { examAttemptPassedNullableMigration } from './742-exam-attempt-passed-nullable'
@@ -453,6 +455,9 @@ import { workspaceHomeNotesMigration } from './693-workspace-home-notes'
 import { workspaceHumanIdsMigration } from './694-workspace-human-ids'
 import { settingsSyncWritesMigration } from './696-settings-sync-writes'
 import { databasePropertyConversionsMigration } from './671-database-property-conversions'
+import { announcementDeliveryMigration } from './735-announcement-delivery'
+import { readingInboxMigration } from './720-reading-inbox'
+import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
@@ -1027,11 +1032,18 @@ export const MIGRATIONS: readonly Migration[] = [
   formKeyUniqueMigration,
   // The workspace a party raid belongs to. Number 718 (provisional): one defaulted column on `party_raids`.
   partyRaidsWorkspaceMigration,
+  // The reading inbox (spec 18/06 RWF-009). Number 720: one new table, `reading_queue`, and its two indexes.
+  readingInboxMigration,
   // Template updates, the change log and the merge (spec 49.05). Number 722, from the ledger.
   templateUpdatesMigration,
+  // Account deletion: requests, runs, pauses and the audit row (spec 22.17). Number 723,
+  // provisional: the lanes in flight took 717 to 722.
+  accountDeletionMigration,
   // Who accepted a workspace invite, from what the server knew (issue #3934). Number 725, provisional:
   // three nullable columns and a backfill that marks what it cannot resolve instead of guessing.
   inviteAcceptedIdentityMigration,
+  // Course owner for the deletion pause. Number 726, provisional, after 723.
+  courseOwnerMigration,
   // The key that makes an XP award land once (a lesson completion a client can clear and set
   // again). Number 727: 717 went to the form keys above and every number from 719 to 726 is
   // claimed by another branch, so this takes the next free one. One nullable column and one
@@ -1043,6 +1055,10 @@ export const MIGRATIONS: readonly Migration[] = [
   sourceTrashWorkspaceMigration,
   // indexes, nothing existing touched.
   vaultItemVersionsMigration,
+  // (spec 20.19, LMS-194, LMS-196, LMS-198, LMS-199). Number 735, provisional.
+  announcementDeliveryMigration,
+  // Task templates (spec 19.6, PLN-151). Number 736: one new table and its last-used index.
+  taskTemplatesMigration,
   // The two indexes the hot reads were missing (#3159 rows 11 and 12). Number 737: renumbered
   // off 717, which main holds for `form-key-unique`.
   queueIndexesMigration,
