@@ -9,7 +9,7 @@
  * key. The own layer in the view is empty because every word this page paints lives in the lane.
  */
 import { useEffect } from 'react'
-import { type Translator } from '@learning-hub/core'
+import { type Translator } from '@learning-hub/core/i18n'
 import { ensureLanes, layerCatalogs } from '@learning-hub/core/i18n'
 import { useStoredSetting } from '@/lib/settings-store'
 import { announceLanesLoaded, useAppTranslator } from '@/lib/use-app-translator'

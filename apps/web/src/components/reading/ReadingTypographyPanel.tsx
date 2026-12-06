@@ -11,7 +11,8 @@
  */
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
-import { SETTINGS_REGISTRY, optionKey, type SettingDef } from '@learning-hub/core'
+import { optionKey } from '@learning-hub/core/settings/l3-definitions'
+import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core/settings/registry'
 import { SelectField } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -61,7 +62,10 @@ export function ReadingTypographyPanel() {
         onClick={() => setOpen((v) => !v)}
       >
         <span>{t('settings.study.readingTypography.open')}</span>
-        <ChevronDown aria-hidden className={open ? 'rotate-180 transition-transform' : 'transition-transform'} />
+        <ChevronDown
+          aria-hidden
+          className={open ? 'rotate-180 transition-transform' : 'transition-transform'}
+        />
       </button>
       {open ? (
         <div id="reading-typography" className="mt-3 space-y-3">

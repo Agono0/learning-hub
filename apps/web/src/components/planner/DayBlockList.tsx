@@ -16,7 +16,7 @@
 import React, { useMemo } from 'react'
 import { CalendarClock, Trash2, TriangleAlert } from 'lucide-react'
 import { busyForDay, resolveConflicts } from '@learning-hub/core/planner/conflicts'
-import { type CalendarEvent, type PlannerBlock } from '@learning-hub/core'
+import { type CalendarEvent, type PlannerBlock } from '@learning-hub/core/planner/conflicts'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   blockMinutes,
@@ -157,9 +157,7 @@ export function DayBlockList({
                       type="button"
                       className="-my-1 shrink-0 rounded p-1 text-tertiary hover:text-status-danger-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
                       aria-label={t('planner.day.blocksDeleteLabel', {
-                        label: block.label?.trim()
-                          ? block.label
-                          : t('planner.day.blocksUntitled'),
+                        label: block.label?.trim() ? block.label : t('planner.day.blocksUntitled'),
                       })}
                       disabled={deletingId === block.id}
                       onClick={() => onDelete(block)}

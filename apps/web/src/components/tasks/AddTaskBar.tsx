@@ -30,7 +30,7 @@ import {
   type ShortSyntaxSuggestion,
   type ShortSyntaxTokenKind,
 } from '@learning-hub/core/tasks/short-syntax'
-import { formatTrackedDuration } from '@learning-hub/core'
+import { formatTrackedDuration } from '@learning-hub/core/i18n/format-dates'
 import { apiSend } from '@/lib/transport'
 import { Badge, Button, TextField } from '@/ui'
 import { TaskTemplatePicker } from './TaskTemplatePicker'

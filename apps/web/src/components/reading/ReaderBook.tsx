@@ -43,11 +43,15 @@ import { applyType, pageStyle } from '@learning-hub/core/reading/reader-typograp
 import { imageOnlyNotice } from '@learning-hub/core/reading/epub-fixed'
 import { renderChapter } from '@learning-hub/core/reading/reader-line'
 import { swipeTurn, type TurnAction, type TurnKey } from '@learning-hub/core/reading/reader-paging'
-import { DEFAULT_READER_SETTINGS, type ReaderSettings } from '@learning-hub/core/reading/reader-settings'
+import {
+  DEFAULT_READER_SETTINGS,
+  type ReaderSettings,
+} from '@learning-hub/core/reading/reader-settings'
 import { type Book } from '@learning-hub/core/reading/reader-book'
 import { type DirectionPreference } from '@learning-hub/core/reading/reader-direction'
 import { type FixedPage } from '@learning-hub/core/reading/reader-fixed'
-import { scriptFor, turnForKey } from '@learning-hub/core'
+import { turnForKey } from '@learning-hub/core/reading/reader-paging'
+import { scriptFor } from '@learning-hub/core/reading/reader-typography'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, PageHeader } from '@/ui'
 import { ARABIC_FONTS, PREVIEW_KEY, fontsFor } from '@learning-hub/core/reading/arabic-fonts'

@@ -11,9 +11,18 @@
  */
 import React, { useMemo } from 'react'
 import { CalendarClock, CalendarX2, TriangleAlert } from 'lucide-react'
-import { applyWindow, capacitySplit, mergeWindows, splitMinutes, windowWarning, type PlanWindow, type WindowItem } from '@learning-hub/core/planner/windows'
+import {
+  applyWindow,
+  capacitySplit,
+  mergeWindows,
+  splitMinutes,
+  windowWarning,
+  type PlanWindow,
+  type WindowItem,
+} from '@learning-hub/core/planner/windows'
 import { busyForDay, resolveConflicts } from '@learning-hub/core/planner/conflicts'
-import { windowFor, type CalendarEvent, type PlannerBlock } from '@learning-hub/core'
+import { type CalendarEvent, type PlannerBlock } from '@learning-hub/core/planner/conflicts'
+import { windowFor } from '@learning-hub/core/planner/windows'
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatMinuteOfDay } from '@/lib/planner-day-blocks'
 import { currentAppLocale, formatCalendarDay } from '@/lib/app-locale'

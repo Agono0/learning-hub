@@ -25,7 +25,7 @@ import {
   type RoutineRun,
 } from '@learning-hub/core/habits/scene-link'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
-import { skipStep } from '@learning-hub/core'
+import { skipStep } from '@learning-hub/core/habits/scene-link'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../shared-lane-catalogs'
 import { currentNumerals } from '@/lib/format'
@@ -168,7 +168,11 @@ export function HabitRoutines({ locale }: { locale: string }) {
         {routines.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center gap-2 text-sm">
             <span>
-              {r.name} ({r.steps.map((s) => formatNumber(s.minutes, locale, undefined, currentNumerals())).join(' + ')})
+              {r.name} (
+              {r.steps
+                .map((s) => formatNumber(s.minutes, locale, undefined, currentNumerals()))
+                .join(' + ')}
+              )
             </span>
             {!active && (
               <button

@@ -13,7 +13,7 @@ import { useRouter } from 'next/navigation'
 import { useIdParam } from '@/lib/use-id-param'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Trash2 } from 'lucide-react'
-import { dayKeyInZone } from '@learning-hub/core'
+import { dayKeyInZone } from '@learning-hub/core/time-prefs/zone'
 import { workContextTotals } from '@learning-hub/core/tasks'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -164,7 +164,9 @@ function TagDetailPageInner() {
   async function confirmDelete() {
     const ok = await ask({
       title: t('s4r.tags.08', { name: draft?.name ?? '' }),
-      description: t('s4l.tasks-detail.tagDeleteBody', { n: tasksQ.data?.tasks.filter((task) => task.tagIds.includes(tagId)).length ?? 0 }),
+      description: t('s4l.tasks-detail.tagDeleteBody', {
+        n: tasksQ.data?.tasks.filter((task) => task.tagIds.includes(tagId)).length ?? 0,
+      }),
       confirmLabel: t('s4r.tags.10'),
       cancelLabel: t('s4r.tags.11'),
       destructive: true,

@@ -9,7 +9,7 @@
 import { useEffect, useState } from 'react'
 import { CHORD_TIMEOUT_MS, ChordMatcher, effectiveKeymap } from '@learning-hub/core/commands/keymap'
 import { formatHotkey } from '@learning-hub/core/commands/hotkeys'
-import { type KeyEventLike } from '@learning-hub/core'
+import { type KeyEventLike } from '@learning-hub/core/commands/hotkeys'
 import { commandBus } from '@/lib/command-bus'
 import { isTypingTarget, useOverrides } from '@/lib/use-hotkeys'
 import { detectPlatform } from '@/lib/platform'
