@@ -24,7 +24,7 @@ import { apiDownload, apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, PageHeader, Panel, Skeleton, Tabs } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppFormatters } from '@/lib/format'
-import { addDaysToDayKey, dayKeyInZone } from '@learning-hub/core/time-prefs/zone'
+import { detectDeviceZone, localDayKey } from '@learning-hub/core/time-prefs/zone'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
 import { useWorklogTranslator } from './worklog-locale'
@@ -52,21 +52,6 @@ export interface SessionLog {
 
 /** Range keys the tabs switch between. */
 type RangeKey = 'day' | 'week'
-
-/**
- * Local `YYYY-MM-DD` (client-only; SSR renders the pending shell), stepped in calendar days.
- *
- * A day is a day: the step runs on the day key itself, in the reader's zone, so an hour lost to a
- * spring-forward cannot push the result onto the day before. Stepping by 24-hour slices did exactly
- * that - six of them reach an hour earlier in local time once the clock has moved, which lands before
- * midnight and makes the week tab start seven calendar days back instead of six.
- */
-export function localDayKey(
-  offsetDays = 0,
-  zone: string = Intl.DateTimeFormat().resolvedOptions().timeZone,
-): string {
-  return addDaysToDayKey(dayKeyInZone(new Date(), zone), offsetDays)
-}
 
 type Translate = (key: string, params?: Record<string, string | number>) => string
 
@@ -109,8 +94,16 @@ export default function WorklogPage() {
   // Hydration-safe: ranges are computed after mount so server markup (the
   // pending shell) matches the first client render.
   useEffect(() => {
-    setTo(localDayKey(0))
-    setFrom(localDayKey(range === 'day' ? 0 : -6))
+    // A day is a day: the step runs on the day key in the reader's zone, so an hour lost to a
+    // spring-forward cannot push the week tab onto the day before. Stepping by 24-hour slices did
+    // exactly that - six of them reach an hour earlier in local time once the clock has moved,
+    // which lands before midnight and starts the week seven calendar days back instead of six.
+    const now = new Date()
+    const zone = detectDeviceZone()
+    const toKey = localDayKey(now, zone)
+    const fromKey = localDayKey(now, zone, range === 'day' ? 0 : -6)
+    setTo(toKey)
+    setFrom(fromKey)
   }, [range])
 
   const rollup = useQuery<WorklogRollup>({

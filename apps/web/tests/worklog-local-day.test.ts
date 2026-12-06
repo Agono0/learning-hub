@@ -9,7 +9,7 @@
  * reach 23:30 on 3 March, one day early, which is the eight-day week the tab used to show. The first
  * test states both numbers with the zone named, so the claim is checkable without trusting the
  * machine's own zone. The second is a source check, because the page itself needs a browser: it
- * pins the page to the calendar-day helpers rather than to the slice arithmetic.
+ * pins the page to the shared core builder rather than to its own arithmetic.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -30,12 +30,15 @@ describe('the worklog week range', () => {
     expect(dayKeyInZone(new Date(AT.getTime() - 6 * 86_400_000), ZONE)).toBe('2026-03-03')
   })
 
-  it('takes the page off the slice arithmetic and onto the calendar-day helpers', () => {
+  it('takes the page onto the shared builder, off its own day arithmetic', () => {
     const page = readFileSync(PAGE, 'utf8')
-    const start = page.indexOf('export function localDayKey')
-    expect(start, 'localDayKey is not exported from the worklog page').toBeGreaterThan(-1)
-    const body = page.slice(start, page.indexOf('\n}', start) + 2)
-    expect(body).toMatch(/addDaysToDayKey\(dayKeyInZone\(/)
-    expect(body).not.toMatch(/86_400_000|\*\s*24\s*\*\s*60\s*\*\s*60/)
+    expect(page, 'the page builds its own day key again').not.toContain('function localDayKey')
+    expect(page, 'the page steps by 24-hour slices again').not.toContain('86_400_000')
+    expect(page).toMatch(
+      /import \{[^}]*\blocalDayKey\b[^}]*\} from '@learning-hub\/core\/time-prefs\/zone'/,
+    )
+    expect(page, 'the week tab no longer steps the day key').toMatch(
+      /localDayKey\(now, zone, range === 'day' \? 0 : -6\)/,
+    )
   })
 })
