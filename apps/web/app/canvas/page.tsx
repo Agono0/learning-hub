@@ -488,59 +488,85 @@ export default function CanvasPage() {
               className="absolute inset-0 origin-top-left"
               style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}
             >
-              {items.map((item) => (
-                <div
-                  key={item.id}
-                  role="group"
-                  tabIndex={0}
-                  aria-label={t('canvas.node.label', {
-                    text:
-                      item.text.trim().replace(/\s+/g, ' ').slice(0, 40) ||
-                      t('canvas.node.untitled'),
-                  })}
-                  aria-describedby="canvas-node-hint"
-                  onKeyDown={(e) => onNodeKeyDown(e, item)}
-                  className={`absolute cursor-grab touch-none rounded-lg border p-2 shadow-sm select-none focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none active:cursor-grabbing ${
-                    item.kind === 'card'
-                      ? 'border-indigo-500/60 bg-indigo-600/5'
-                      : item.kind === 'excerpt'
-                        ? 'border-amber-500/50 bg-amber-500/5'
-                        : 'border-neutral-300 bg-white/90 dark:border-(--hub-border-strong) dark:bg-(--hub-panel)/95'
-                  } ${linkFrom === item.id ? 'ring-2 ring-indigo-500' : ''}`}
-                  style={{ left: item.x, top: item.y, width: item.w }}
-                  onPointerDown={(e) => onPointerDown(e, item)}
-                  onClick={() => clickItem(item.id)}
-                >
-                  <textarea
-                    className="w-full resize-none bg-transparent text-xs outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
-                    value={item.text}
-                    rows={3}
-                    placeholder="Write…"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onChange={(e) =>
-                      setItems((xs) =>
-                        xs.map((it) => (it.id === item.id ? { ...it, text: e.target.value } : it)),
-                      )
-                    }
-                  />
-                  <div className="flex justify-between text-xs text-faint">
-                    <span>{item.kind}</span>
-                    <IconButton
-                      label={`Delete node ${item.text.slice(0, 24)}`}
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        setItems((xs) => xs.filter((x) => x.id !== item.id))
-                        setEdges((es) =>
-                          es.filter((e2) => e2.from !== item.id && e2.to !== item.id),
+              {items.map((item) => {
+                // While a connection is being drawn, every other note offers a real link control. The
+                // node itself stays a focusable group rather than a button: it holds a textarea, and a
+                // button role around an editable control is an invalid subtree. The group keeps the
+                // name that identifies the note in both states; the contextual "connect to" name lives
+                // on the control, where the action is.
+                const linkTarget = linkFrom !== null && linkFrom !== item.id
+                const named = item.text.trim().replace(/\s+/g, ' ')
+                return (
+                  <div
+                    key={item.id}
+                    role="group"
+                    tabIndex={0}
+                    aria-label={t('canvas.node.label', {
+                      text: named.slice(0, 40) || t('canvas.node.untitled'),
+                    })}
+                    aria-describedby="canvas-node-hint"
+                    onKeyDown={(e) => onNodeKeyDown(e, item)}
+                    className={`absolute cursor-grab touch-none rounded-lg border p-2 shadow-sm select-none focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none active:cursor-grabbing ${
+                      item.kind === 'card'
+                        ? 'border-indigo-500/60 bg-indigo-600/5'
+                        : item.kind === 'excerpt'
+                          ? 'border-amber-500/50 bg-amber-500/5'
+                          : 'border-neutral-300 bg-white/90 dark:border-(--hub-border-strong) dark:bg-(--hub-panel)/95'
+                    } ${linkFrom === item.id ? 'ring-2 ring-indigo-500' : ''}`}
+                    style={{ left: item.x, top: item.y, width: item.w }}
+                    onPointerDown={(e) => onPointerDown(e, item)}
+                    onClick={() => clickItem(item.id)}
+                  >
+                    <textarea
+                      className="w-full resize-none bg-transparent text-xs outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
+                      value={item.text}
+                      rows={3}
+                      placeholder="Write…"
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onChange={(e) =>
+                        setItems((xs) =>
+                          xs.map((it) =>
+                            it.id === item.id ? { ...it, text: e.target.value } : it,
+                          ),
                         )
-                      }}
-                      className="hover:text-danger-text"
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </IconButton>
+                      }
+                    />
+                    {linkTarget && (
+                      // A real control, not a role borrowed for the duration of the gesture: it is a
+                      // button, it is reachable with Tab, and Enter and Space activate it the way they
+                      // activate any button. It sits beside the textarea rather than around it, so the
+                      // editing subtree keeps its own semantics.
+                      <button
+                        type="button"
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          clickItem(item.id)
+                        }}
+                        className="mt-1 w-full rounded-md bg-indigo-600/90 px-2 py-1 text-xs font-medium text-white hover:bg-indigo-600 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none"
+                      >
+                        {`Connect to note ${named.slice(0, 24) || t('canvas.node.untitled')}`}
+                      </button>
+                    )}
+                    <div className="flex justify-between text-xs text-faint">
+                      <span>{item.kind}</span>
+                      <IconButton
+                        label={`Delete node ${item.text.slice(0, 24)}`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setItems((xs) => xs.filter((x) => x.id !== item.id))
+                          setEdges((es) =>
+                            es.filter((e2) => e2.from !== item.id && e2.to !== item.id),
+                          )
+                        }}
+                        className="hover:text-danger-text"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </IconButton>
+                    </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
             <Minimap
               t={t}

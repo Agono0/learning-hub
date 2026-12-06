@@ -19,7 +19,10 @@ const { canvasRow } = vi.hoisted(() => ({
   canvasRow: {
     id: 1,
     title: 'Test canvas',
-    items: [{ id: 'it-1', kind: 'note' as const, text: 'seed note', x: 100, y: 100, w: 200 }],
+    items: [
+      { id: 'it-1', kind: 'note' as const, text: 'seed note', x: 100, y: 100, w: 200 },
+      { id: 'it-2', kind: 'note' as const, text: 'second note', x: 400, y: 100, w: 200 },
+    ],
     edges: [],
     updatedAt: '2026-01-01T00:00:00.000Z',
   },
@@ -105,5 +108,39 @@ describe('/canvas keyboard move', () => {
     fireEvent.keyDown(node, { key: 'Escape' })
     expect(screen.getByRole('group', { name: /Canvas item: seed note/ })).toBe(node)
     expect(screen.queryByRole('status')).toBeNull()
+  })
+})
+
+describe('/canvas link target', () => {
+  it('keeps the note a group with its own name, and offers no link control until a connection starts', async () => {
+    const node = await openCanvas()
+    expect(node.tagName).not.toBe('BUTTON')
+    expect(within(node).queryByRole('button', { name: /^Connect to note/ })).toBeNull()
+    expect(within(node).getByRole('textbox')).toBeTruthy()
+  })
+
+  it('offers a real button on the other notes while a connection is being drawn, and activating it draws the edge', async () => {
+    await openCanvas()
+    fireEvent.click(screen.getByRole('button', { name: 'Connect two items' }))
+
+    // The note the connection starts from is picked, not connected to itself.
+    const seed = screen.getByRole('group', { name: /Canvas item: seed note/ })
+    fireEvent.click(within(seed).getByRole('button', { name: 'Connect to note seed note' }))
+    expect(screen.getByText('Edges (0)')).toBeTruthy()
+
+    const other = screen.getByRole('group', { name: /Canvas item: second note/ })
+    const target = within(other).getByRole('button', { name: 'Connect to note second note' })
+
+    // A real control, not a role borrowed for the duration of the gesture: a button element in the
+    // tab order, so Enter and Space reach it the way they reach any button.
+    expect(target.tagName).toBe('BUTTON')
+    expect(target.getAttribute('type')).toBe('button')
+    expect(target.tabIndex).toBeGreaterThanOrEqual(0)
+    target.focus()
+    expect(document.activeElement).toBe(target)
+
+    fireEvent.click(target)
+    expect(screen.getByText('Edges (1)')).toBeTruthy()
+    expect(screen.getByText('seed note \u2192 second note')).toBeTruthy()
   })
 })

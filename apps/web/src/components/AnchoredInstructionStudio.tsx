@@ -277,6 +277,14 @@ export function AnchoredInstructionStudio() {
                     const isExtracted = extractedValues[d.id] !== undefined
                     return (
                       <div
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            e.currentTarget.click()
+                          }
+                        }}
                         key={d.id}
                         onClick={() => {
                           setExtractedValues((prev) => {
