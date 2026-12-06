@@ -9,7 +9,8 @@
 import { eq } from 'drizzle-orm'
 import type { GraphNodeFacts } from '@learning-hub/core/knowledge-graph/index'
 import { getDb, type LearningHubDB } from '../client'
-import { noteTagIndex, workspacePageLinks, workspacePages } from '../schema'
+import { noteTagIndex, workspacePages } from '../schema'
+import { workspaceLinkRows } from './page-links'
 
 function iso(ms: number | null): string | null {
   return ms === null ? null : new Date(ms).toISOString()
@@ -38,13 +39,9 @@ export function storedGraphNodeFacts(
     list.push(t.label)
     tagsByPage.set(t.pageId, list)
   }
-  // Degree comes from the same collapsed graph the view draws.
+  // Degree comes from the same collapsed graph the view draws, and only from this workspace's rows.
   const degree = new Map<string, number>()
-  const links = db
-    .select()
-    .from(workspacePageLinks)
-    .all()
-    .filter((r) => r.targetPageId !== null)
+  const links = workspaceLinkRows(workspaceId, db).filter((r) => r.targetPageId !== null)
   const live = new Set(pages.map((p) => p.id))
   const seen = new Set<string>()
   for (const l of links) {

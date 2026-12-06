@@ -9,7 +9,7 @@
  * the session dials it and reports honestly when nothing answers. Nothing here authorizes anything
  * (DISC-073 rule 3).
  */
-import { TXT_KEY_DEVICE_ID } from '@learning-hub/core'
+import { TXT_KEY_DEVICE_ID } from '@learning-hub/core/discovery/constants'
 import { discoveredPeersRepo } from '@learning-hub/db'
 
 export interface PeerAddress {

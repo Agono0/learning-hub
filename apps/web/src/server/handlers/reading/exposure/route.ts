@@ -12,7 +12,7 @@
  */
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { eventBus } from '@learning-hub/core'
+import { eventBus } from '@learning-hub/core/events'
 import {
   computeLexicalCoverage,
   exposureBatchSchema,

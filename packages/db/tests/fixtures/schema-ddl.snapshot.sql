@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 607 CREATE TABLE, 615 CREATE INDEX
+-- schema-ddl snapshot: 607 CREATE TABLE, 616 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -4121,6 +4121,7 @@ CREATE TABLE IF NOT EXISTS `palaces` (
 CREATE TABLE IF NOT EXISTS `party_raids` (
   `id` text PRIMARY KEY NOT NULL,
   `event_id` text,
+  `workspace_id` text NOT NULL DEFAULT 'local',
   `state_json` text NOT NULL,
   `target` integer NOT NULL,
   `ends_at` text,
@@ -5176,7 +5177,8 @@ CREATE TABLE IF NOT EXISTS `source_trash` (
   `snapshot_json` text NOT NULL,
   `highlight_count` integer NOT NULL DEFAULT 0,
   `deleted_at` text NOT NULL,
-  `expires_at` text NOT NULL
+  `expires_at` text NOT NULL,
+  `workspace_id` text NOT NULL DEFAULT 'local'
 );
 CREATE TABLE IF NOT EXISTS `sources` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -6215,6 +6217,9 @@ CREATE TABLE IF NOT EXISTS `workspace_invites` (
   `expires_at` text NOT NULL,
   `accepted_at` text,
   `accepted_by` text,
+  `accepted_by_actor_id` text,
+  `accepted_member_id` text,
+  `accepted_by_source` text,
   `revoked_at` text,
   `resend_count` integer NOT NULL DEFAULT 0,
   `last_sent_at` text,
@@ -6944,6 +6949,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `skills_name_idx` ON `skills` (`name`);
 CREATE INDEX IF NOT EXISTS `social_limit_lifts_target_idx` ON `social_limit_lifts` (`target`, `until`);
 CREATE INDEX IF NOT EXISTS `source_trash_expires_idx` ON `source_trash` (`expires_at`);
 CREATE INDEX IF NOT EXISTS `source_trash_source_idx` ON `source_trash` (`source_id`);
+CREATE INDEX IF NOT EXISTS `source_trash_workspace_idx` ON `source_trash` (`workspace_id`);
 CREATE INDEX IF NOT EXISTS `sources_priority_idx` ON `sources` (`priority`);
 CREATE INDEX IF NOT EXISTS `spatial_attempts_created_idx` ON `spatial_attempts` (`created_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `sq3r_sessions_source_idx` ON `sq3r_sessions` (`source_id`);

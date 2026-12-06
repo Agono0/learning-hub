@@ -3,7 +3,7 @@
  * envelope goes through here so a detail object or a message cannot carry a token, a session id
  * or a passphrase to the client.
  */
-import { redactText, redactValue } from '@learning-hub/core'
+import { redactText, redactValue } from '@learning-hub/core/permissions/redact'
 
 export interface ErrorEnvelope {
   error: string

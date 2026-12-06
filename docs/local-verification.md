@@ -214,3 +214,25 @@ The pattern stays narrow on purpose. A blanket `**/*.d.ts` ignore would silence 
 every declaration file, including one that really is orphaned, which buys a green with a blind
 spot. `apps/web/app/globals.css.d.ts`, `apps/web/app/exam-sim/result/print.css.d.ts` and
 `apps/web/app/s/[publicId]/print.css.d.ts` are the three that prompted it (#3050).
+
+The rest of `knip.json` carries the same kind of reason, written here because JSON has no comments:
+
+- **`packages/core` entry is `src/**/*.ts`, with no `includeEntryExports`.** core's `package.json`
+  `exports` maps `"."` to `src/index.ts` and `"./*"` to `src/*.ts`, and apps import it both ways
+  (`@learning-hub/core` and deep paths such as `@learning-hub/core/i18n/index`). Every file under
+  `src` is a published subpath, so every file is an entry, and an entry's exports are its public
+  API, not dead code. The old `src/index.ts` entry with `includeEntryExports: true` reported every
+  export reached only through a deep path as unused (11,156 of 14,503 unused exports). The cost of
+  the honest setting is that knip no longer reports an unused export inside core. That needs a
+  separate decision about which core modules are really public.
+- **`apps/web` ignores `**/*-lanes.ts`.** A surface manifest is found by file name and read as data
+  by `scripts/check-surface-lanes.mjs` (its `MANIFEST` pattern is `-lanes.ts$`) and by the manifest
+  tests, so no import reaches it. It is a class of file no specifier reaches, like the `.d.mts` above.
+- **Root `ignoreDependencies`** (`@playwright/test`, `playwright`, `postcss`, `@tailwindcss/postcss`,
+  `tailwindcss`, `fflate`): the `scripts/` render, shots and manifest tools import
+  them but the root package does not list them; they resolve from the workspaces' installs.
+  `better-sqlite3` is deliberately not in the list: knip matches ignored dependencies by name across
+  workspaces, so listing it hid a real gap in `packages/core/src/anki.ts:1123`, which imports it
+  without declaring it.
+- **Root `ignoreBinaries`** (`google-chrome`, `pdfinfo`, `pdftotext`, `pdftoppm`): the print-render
+  scripts shell out to them. They are system tools, not packages.

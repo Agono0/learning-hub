@@ -28,7 +28,7 @@ import {
   eisenhowerBoardView,
   kanbanBoardView,
 } from '@learning-hub/core/boards'
-import { taskItemSchema, type TaskItem } from '@learning-hub/core'
+import { taskItemSchema, type TaskItem } from '@learning-hub/core/tasks/shared'
 import BoardsPage from '../app/boards/page'
 import { loadBoardViews, putBoardView, removeBoardView } from '../src/lib/board-views'
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'

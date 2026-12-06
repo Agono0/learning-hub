@@ -11,12 +11,7 @@
  * The view is presentational so the rendered sentences can be tested without a store.
  */
 import React from 'react'
-import {
-  SETTINGS_REGISTRY,
-  settingDescription,
-  type SettingDef,
-  type SettingValue,
-} from '@learning-hub/core'
+import { SETTINGS_REGISTRY, settingDescription, type SettingDef, type SettingValue } from '@learning-hub/core/settings/registry'
 import { explainSetting, type PreviewKind } from '@learning-hub/core/discover/explain'
 import {
   resolveFollowChoice,

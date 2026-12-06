@@ -21,7 +21,7 @@ import {
   type InstallDecision,
 } from '../lib/install-affordance'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/a18-install-affordance'
+import './lane-catalogs/subsets/src-ui--a18-install-affordance'
 
 /** The event Chromium fires when the app can be installed; not in the DOM lib. */
 interface BeforeInstallPromptEvent extends Event {

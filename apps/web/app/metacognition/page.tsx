@@ -14,12 +14,14 @@
 import React from 'react'
 import { Brain, Flame, Sparkles } from 'lucide-react'
 import { Badge, PageHeader } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { MetacognitionStudio } from '@/components/MetacognitionStudio'
 import { MetacognitionCalibrationPanel } from '@/components/MetacognitionCalibrationPanel'
 import { MotionSurface } from '@/motion'
 
 export default function MetacognitionPage() {
+  const { t } = useAppTranslator()
   // GSAP moment: the evidence section rises in on scroll (framer owns the
   // page container; reduced-motion skips GSAP entirely).
   const revealRef = useGsapReveal()
@@ -32,8 +34,8 @@ export default function MetacognitionPage() {
     >
       {/* Page Header with Cognitive Context */}
       <PageHeader
-        title="Metacognitive Calibration & Hypercorrection Studio"
-        subtitle="Calibrate subjective confidence against empirical recall, pierce fluency illusions, and exploit the Butterfield hypercorrection effect on high-confidence errors."
+        title={t('s4.page.metacognition.title')}
+        subtitle={t('s4.page.metacognition.subtitle')}
         actions={
           <div className="flex items-center gap-2">
             <Badge tone="accent" icon={<Brain className="h-3.5 w-3.5" />}>
