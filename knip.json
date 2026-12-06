@@ -23,6 +23,7 @@
     "apps/web": {
       "entry": [
         "app/**/{page,layout,route,error,global-error,loading,not-found,template,default}.{ts,tsx}!",
+        "src/components/FlowStatePanel.tsx!",
         "src/hub/worker.ts!",
         "src/instrumentation.ts!",
         "proxy.ts!",
