@@ -173,6 +173,10 @@ export const MEMBERS = [
   'check:motion',
   'check:motion-map',
   'check:perf',
+  // check:perf runs in the runner, but the unit cases for its budget parser did not: test:perf-budget
+  // existed, passed, and sat in neither list, so the guard in run-checks.test.mjs was red on main.
+  // The cases are the gate's own, like test:route-bytes, and they run in about nine seconds.
+  'test:perf-budget',
   'check:plural',
   'check:plural:test',
   // check:plural-calls and its test existed, passed, and were in no list: not a runner step, and
