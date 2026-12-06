@@ -6,7 +6,7 @@
  * (S3-77) and inline worklog corrections (S3-28).
  */
 import { calendarDay } from '@/lib/query-params'
-import { listTimeLogs, sumTimeLogs } from '@learning-hub/db'
+import { listTimeLogs, sumTimeLogs } from '@learning-hub/db/repos/tasks'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { z } from 'zod'

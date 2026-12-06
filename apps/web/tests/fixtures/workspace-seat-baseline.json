@@ -1,6 +1,42 @@
 [
   {
+    "file": "admin/audit-export/route.ts",
+    "method": "GET"
+  },
+  {
+    "file": "admin/audit-export/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "admin/audit/export/route.ts",
+    "method": "GET"
+  },
+  {
+    "file": "admin/audit/route.ts",
+    "method": "GET"
+  },
+  {
     "file": "admin/invite-mail/events/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "admin/members-export/route.ts",
+    "method": "GET"
+  },
+  {
+    "file": "admin/members/remove/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "admin/members/role/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "admin/members/route.ts",
+    "method": "PATCH"
+  },
+  {
+    "file": "admin/ownership/transfer/route.ts",
     "method": "POST"
   },
   {
@@ -24,11 +60,63 @@
     "method": "POST"
   },
   {
+    "file": "me/audit/route.ts",
+    "method": "GET"
+  },
+  {
+    "file": "me/reads/route.ts",
+    "method": "GET"
+  },
+  {
     "file": "public/pages/[token]/route.ts",
     "method": "GET"
   },
   {
     "file": "share/[token]/route.ts",
     "method": "GET"
+  },
+  {
+    "file": "workspace/principals/merge/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "workspace/principals/route.ts",
+    "method": "GET"
+  },
+  {
+    "file": "workspaces/delete-empty/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "workspaces/domains/join-switch/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "workspaces/domains/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "workspaces/invites/extend/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "workspaces/invites/resend/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "workspaces/invites/revoke/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "workspaces/invites/route.ts",
+    "method": "GET"
+  },
+  {
+    "file": "workspaces/invites/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "workspaces/slug/route.ts",
+    "method": "POST"
   }
 ]

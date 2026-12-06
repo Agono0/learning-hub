@@ -6,7 +6,7 @@
  * 404 via the repo's integrity error mapping; unknown task → 404.
  */
 import { z } from 'zod'
-import { getTaskItem, setTaskItemSection } from '@learning-hub/db'
+import { getTaskItem, setTaskItemSection } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, taskNotFound, type IdContext } from '../../../tasks/_shared'

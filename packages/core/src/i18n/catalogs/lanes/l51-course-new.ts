@@ -37,8 +37,8 @@ export const en: Record<string, string> = {
     'The topic needs at least {limit, plural, one {# character} other {# characters}}.',
   'l51.courseNew.problem.tooLong':
     '{field} can be at most {limit, plural, one {# character} other {# characters}}.',
-  'l51.courseNew.problem.hours': 'Hours per week must be between 0.5 and 80.',
-  'l51.courseNew.problem.weeks': 'Weeks must be a whole number between 1 and 104.',
+  'l51.courseNew.problem.hours': 'Hours per week must be between {min} and {max}.',
+  'l51.courseNew.problem.weeks': 'Weeks must be a whole number between {min} and {max}.',
   'l51.courseNew.problem.serverTitle': 'The prompt could not be built',
 
   'l51.courseNew.step2.title': 'Copy this into any AI chat',

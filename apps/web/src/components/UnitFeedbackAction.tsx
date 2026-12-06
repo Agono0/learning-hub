@@ -31,6 +31,7 @@ import {
 } from '@learning-hub/core/courses/feedback-queue'
 import { Button, Callout, Panel, SelectField, TextArea, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { EDITION_EXAMPLE } from '@/lib/feedback-edition'
 import { sendQueuedNote } from '@/lib/feedback-send'
 import './shared-lane-catalogs'
 
@@ -88,7 +89,7 @@ export function UnitFeedbackAction({
     setError(null)
     const editionValue = (edition || rememberedEdition()).trim()
     if (editionValue === '') {
-      setError(t('lmsfb.unit.needEdition'))
+      setError(t('lmsfb.unit.needEdition', { example: EDITION_EXAMPLE }))
       return
     }
     const stored = restoreQueue(window.localStorage.getItem(QUEUE_KEY))
@@ -169,7 +170,7 @@ export function UnitFeedbackAction({
         hint={t('lmsfb.chars', { count: body.length, max: FEEDBACK_NOTE_MAX })}
       />
       <TextField
-        label={t('lmsfb.edition')}
+        label={t('lmsfb.edition', { example: EDITION_EXAMPLE })}
         value={edition}
         onChange={(e) => setEdition(e.target.value)}
       />

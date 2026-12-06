@@ -13,32 +13,25 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { makeTestOwner } from './helpers/principal'
-import { restrictedBearerHeaders, restrictedPrincipalLookup } from './helpers/restricted-principal'
+import { mintRestrictedKey, type RestrictedKey } from './helpers/restricted-principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-capture-gate-')), 'api.db')
 
-/** The scopes the stub key carries, read at request time so one file can show both answers. */
-const keyScopes = vi.hoisted(() => ({ current: ['page:write'] as string[] }))
-
-vi.mock('@learning-hub/db', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@learning-hub/db')>()
-  return {
-    ...real,
-    principalLookup: () =>
-      restrictedPrincipalLookup(real.principalLookup(), { scopes: keyScopes.current }),
-  }
-})
-
 const ORIGIN = 'http://localhost:3000'
-const headers = restrictedBearerHeaders(ORIGIN)
+
+/** The two real keys this file sends: `page:write` carries the content abilities, `deck:read` none. */
+let writeKey: RestrictedKey
+let narrowKey: RestrictedKey
+/** The key the requests below carry. A describe block switches it to the narrow one. */
+let key: RestrictedKey
 
 /** A bearer request. No cookie, so the session branch cannot answer for the key. */
 const keyed = (path: string, method = 'GET', body?: unknown) =>
   new Request(new URL(path, ORIGIN), {
     method,
-    headers: { ...headers, 'content-type': 'application/json' },
+    headers: { ...key.headers, 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 
@@ -53,7 +46,10 @@ beforeAll(async () => {
   // The install needs an owner before a key can speak for one: `resolvePrincipal` reads the owner
   // id and treats any other actor as a member, whose seat check would fire before the capability
   // check and the test would be about the wrong refusal.
-  await makeTestOwner({ origin: ORIGIN })
+  const owner = await makeTestOwner({ origin: ORIGIN })
+  writeKey = mintRestrictedKey(owner, { origin: ORIGIN })
+  narrowKey = mintRestrictedKey(owner, { scopes: ['deck:read'], origin: ORIGIN })
+  key = writeKey
   organizeBulk = await import('@/server/handlers/capture/organize/bulk/route')
   organizeTags = await import('@/server/handlers/capture/organize/tags/route')
   rulesUndo = await import('@/server/handlers/capture/rules/undo/route')
@@ -102,10 +98,10 @@ describe('a key holding the write scope', () => {
 describe('a key holding a scope with no capture ability', () => {
   const narrow = keyed
   beforeAll(() => {
-    keyScopes.current = ['deck:read']
+    key = narrowKey
   })
   afterAll(() => {
-    keyScopes.current = ['page:write']
+    key = writeKey
   })
 
   it('cannot run a bulk organize', async () => {

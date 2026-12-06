@@ -3,7 +3,8 @@
 // A gate that prints a finding and exits 0 is a report, not a gate. Each case runs the real script
 // against a scratch tree (LH_GATE_ROOT) and reads the exit code: a clean tree passes (the control, so
 // a pass here means something), a planted finding fails, and a baseline entry naming a file that does
-// not exist fails.
+// not exist fails. The motion gate also has to fail on the other half of the same slack: a baseline
+// entry whose file still exists but no longer has a finding.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -122,3 +123,15 @@ for (const gate of GATES) {
     assert.match(out, /does-not-exist/)
   })
 }
+
+test('check-motion-adoption: a baseline entry whose file has no finding exits non-zero', () => {
+  const gate = GATES.find((g) => g.name === 'check-motion-adoption')
+  assert.ok(gate, 'the motion gate is in GATES')
+  const [baselinePath, encode] = gate.baseline
+  // Ok.tsx is clean, so baselining it is an entry with nothing left to excuse.
+  const root = scratch({ ...gate.clean, [baselinePath]: encode(['apps/web/src/Ok.tsx']) })
+  const { status, out } = run(gate.script, root)
+  rmSync(root, { recursive: true })
+  assert.notEqual(status, 0, `a baseline entry with no finding passed:\n${out}`)
+  assert.match(out, /Ok\.tsx/)
+})

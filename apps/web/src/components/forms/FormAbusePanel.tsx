@@ -23,6 +23,9 @@ interface AbuseData {
   storage: { enabled: boolean; usedBytes: number; capBytes: number }
 }
 
+/** The window a burst is measured over: the copy that names it reads the same number. */
+const BURST_WINDOW_HOURS = 24
+
 export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: string }) {
   const { t, dir } = useAppTranslator()
   const [data, setData] = useState<AbuseData | null>(null)
@@ -51,9 +54,9 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
     void load()
   }, [load])
 
-  /** The window is the last 24 hours: a burst is a recent flood. */
+  /** The window is the last BURST_WINDOW_HOURS: a burst is a recent flood. */
   const windowNow = () => ({
-    since: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+    since: new Date(Date.now() - BURST_WINDOW_HOURS * 60 * 60 * 1000).toISOString(),
     until: new Date().toISOString(),
   })
 
@@ -167,7 +170,7 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
                   disabled={busy}
                   onClick={() => previewBurst(b.sampleId)}
                 >
-                  {t('l7.forms.abuse.bursts.preview')}
+                  {t('l7.forms.abuse.bursts.preview', { hours: BURST_WINDOW_HOURS })}
                 </Button>
               </li>
             ))}

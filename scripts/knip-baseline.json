@@ -1,0 +1,22 @@
+{
+  "note": "The accepted ceiling for `knip --production`, checked by scripts/check-unused-ratchet.mjs (check:unused). The counts are knip's own summary lines, so they are the numbers a reader of the report sees. A category above its ceiling fails check:members; a category under it is welcome and needs no change (run `node scripts/check-unused-ratchet.mjs --update` to tighten it, which prints every category it raises). This is a ratchet, not an exemption list: it exists so a standing backlog cannot grow while it is being burned down with features.",
+  "measured": "2026-12-06, origin/main 83700b12",
+  "ceiling": {
+    "Duplicate exports": 51,
+    "Referenced optional peerDependencies": 1,
+    "Unlisted dependencies": 1,
+    "Unused dependencies": 9,
+    "Unused exported types": 442,
+    "Unused exports": 1514,
+    "Unused files": 553
+  },
+  "what": {
+    "Unused files": "Mostly the wiring backlog: modules written for a feature whose reader has not landed yet (docs/wiring-backlog.md, #1946). Burn it down with the features that reach them; do not delete a module to move this number.",
+    "Unused exports": "Exports of live modules that nothing imports yet, the same backlog one level down.",
+    "Unused exported types": "Type exports nothing references; the same backlog, and the cheapest part of it to remove with the code that stops needing them.",
+    "Duplicate exports": "Two names for one thing in one module. Each pair is either an alias to delete (keep the name with callers) or a real rename; #4735 removed five of these.",
+    "Unused dependencies": "Dependencies no source file imports. Removing one is a lockfile change; do it with the code that stopped using it.",
+    "Unlisted dependencies": "A package imported but not declared. Fix it where it is imported.",
+    "Referenced optional peerDependencies": "A peer dependency referenced without being declared optional; a manifest question, not a code one."
+  }
+}

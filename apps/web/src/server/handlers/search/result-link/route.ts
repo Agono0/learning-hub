@@ -19,7 +19,9 @@
  * - `workspaceAllowsRequest` is false until invite links (COL-034) are wired, so the permission
  *   message carries no request action yet rather than a button that goes nowhere.
  */
-import { getStoredPage, listPageWorkspaces, readPageBlocks } from '@learning-hub/db'
+import { readPageBlocks } from '@learning-hub/db/repos/blocks'
+import { getStoredPage } from '@learning-hub/db/repos/pages'
+import { listPageWorkspaces } from '@learning-hub/db/repos/workspaces'
 import { parseResultLink, resolveResultLink } from '@learning-hub/core/search/result-link'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

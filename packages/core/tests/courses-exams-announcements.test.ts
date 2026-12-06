@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { createTranslator } from '../src/i18n/index'
+import { ensureCatalog, ensureLanes } from '../src/i18n/catalogs/registry'
 import {
   ANNOUNCEMENT_BODY_MAX,
   ANNOUNCEMENT_TITLE_MAX,
@@ -12,6 +14,7 @@ import {
 } from '../src/courses/announcements'
 import {
   attemptLimitNotice,
+  attemptLimitNoticeKey,
   bestAndLatest,
   canRetake,
   decidePassed,
@@ -79,6 +82,20 @@ describe('retakes', () => {
       attemptsLeft: null,
     })
     expect(attemptLimitNotice({ cooldownMs: null, maxAttempts: null })).toContain('as many times')
+  })
+  it('states the limit in the reader language when given their translator', async () => {
+    await ensureCatalog('ar')
+    await ensureLanes(['l9-courses-social'])
+    const ar = createTranslator('ar').t
+    const none = attemptLimitNotice({ cooldownMs: null, maxAttempts: null }, ar)
+    expect(none).toBe(ar('l9.exam.limit.none'))
+    expect(none).toMatch(/[\u0600-\u06FF]/)
+    expect(none).not.toBe(attemptLimitNotice({ cooldownMs: null, maxAttempts: null }))
+    expect(attemptLimitNotice({ cooldownMs: null, maxAttempts: 2 }, ar)).toContain('محاولتان')
+    expect(attemptLimitNoticeKey({ cooldownMs: null, maxAttempts: 4 })).toEqual({
+      key: 'l9.exam.limit.some',
+      params: { n: 4 },
+    })
   })
   it('refuses at the author limit and states the limit', () => {
     const d = canRetake(three, { cooldownMs: null, maxAttempts: 3 }, 0)

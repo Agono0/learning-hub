@@ -5,7 +5,7 @@
  * note the user edited after the import (IPT-004 rule 7). The response lists
  * what was kept so the UI can say so instead of claiming a clean undo.
  */
-import { rollbackImportJob } from '@learning-hub/db'
+import { rollbackImportJob } from '@learning-hub/db/repos/notes-import'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

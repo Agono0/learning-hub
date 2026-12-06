@@ -10,7 +10,7 @@
 import { z } from 'zod'
 import { jsonError, readJson, withRoute } from '@/lib/api'
 import { requireOwnerHandle, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
-import { copySharedPlanIntoAccount, listPlanCopies } from '@learning-hub/db'
+import { copySharedPlanIntoAccount, listPlanCopies } from '@learning-hub/db/repos/plan-copies'
 
 const bodySchema = z.object({
   token: z.string().min(1).max(200),

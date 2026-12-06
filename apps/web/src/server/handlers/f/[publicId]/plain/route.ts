@@ -14,7 +14,7 @@
  * right to left with no script involved.
  */
 import '../public-form-lane-catalogs'
-import { getFormByPublicId } from '@learning-hub/db'
+import { getFormByPublicId } from '@learning-hub/db/repos/forms'
 import { createAppTranslator } from '@/lib/app-translator'
 import { escapeHtml, plainFormHtml } from '@learning-hub/core/forms'
 import { withRoute } from '@/lib/api'

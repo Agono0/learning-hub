@@ -10,12 +10,9 @@
  *   (rule 8).
  */
 import { z } from 'zod'
-import {
-  createPageWorkspace,
-  createWorkspace,
-  listPageWorkspaces,
-  projectLegacyNotes,
-} from '@learning-hub/db'
+import { projectLegacyNotes } from '@learning-hub/db/repos/page-note-bridge'
+import { createWorkspace } from '@learning-hub/db/repos/workspace-admin'
+import { createPageWorkspace, listPageWorkspaces } from '@learning-hub/db/repos/workspaces'
 import { pinRegion } from '@learning-hub/core/regions/index'
 import { readJson, withRoute } from '@/lib/api'
 import { assertClaim, requirePrincipal } from '@/lib/auth'

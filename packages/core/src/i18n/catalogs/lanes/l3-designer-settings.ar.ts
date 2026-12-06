@@ -983,8 +983,8 @@ export const ar: Record<string, string> = {
   'designer.checklist.empty': 'لا شيء في هذه القائمة بعد.',
   'designer.checklist.addItem': 'إضافة عنصر',
   'designer.checklist.itemPlaceholder': 'عنصر',
-  'designer.checklist.itemLabel': 'العنصر {n}',
-  'designer.checklist.toggleLabel': 'تأشير العنصر {n}',
+  'designer.checklist.itemLabel': '{n, plural, zero {لا عنصر} one {العنصر} two {العنصران} few {العناصر #} many {العنصر #} other {العنصر #}}',
+  'designer.checklist.toggleLabel': '{n, plural, zero {لا عنصر لتأشيره} one {تأشير العنصر} two {تأشير العنصرين} few {تأشير # عناصر} many {تأشير # عنصرًا} other {تأشير # عنصر}}',
   'designer.checklist.full':
     'تحتوي قائمة التحقق على {max, plural, zero {صفر عنصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}} كحد أقصى.',
   'designer.checklist.readOnly': 'هذه الصفحة للقراءة فقط، لذا لا تستجيب المربعات.',
@@ -2072,7 +2072,7 @@ export const ar: Record<string, string> = {
   'dash.week.title': 'أسبوعك',
   'dash.week.streak': 'سلسلة',
   'dash.week.reviews': 'مراجعات',
-  'dash.week.xp': 'XP النهارده',
+  'dash.week.xp': 'نقاط الخبرة النهارده',
   'dash.week.level': 'مستوى {n}',
   'dash.week.met': 'الهدف اتحقق',
   'dash.week.left':

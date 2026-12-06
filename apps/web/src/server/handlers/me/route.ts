@@ -9,13 +9,15 @@
 import { z } from 'zod'
 import {
   changePrincipalEmail,
-  listAuditableWorkspaces,
   listPrincipals,
+  setMemberHandle,
+} from '@learning-hub/db/repos/principals'
+import {
   memberIdForActor,
   memberWorkspaces,
-  setMemberHandle,
   workspaceForAdmin,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/workspace-admin'
+import { listAuditableWorkspaces } from '@learning-hub/db/repos/workspace-audit-read'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { initDb, type LearningHubDB } from '../src/index'
 import { decks } from '../src/schema'
-import { withTransaction, writeTransaction } from '../src/transaction'
+import { withTransaction } from '../src/transaction'
 
 /** A fresh in-memory database built by the production initDb pipeline. */
 async function createTestDb(): Promise<LearningHubDB> {
@@ -55,18 +55,6 @@ describe('transaction helpers', () => {
     ).toThrow()
 
     expect(names(db)).toEqual([])
-  })
-
-  it('writeTransaction behaves as an identical alias for withTransaction', async () => {
-    const db = await createTestDb()
-
-    const res = writeTransaction((tx) => {
-      tx.insert(decks).values({ name: 'delta' }).run()
-      return 'ok'
-    }, db)
-
-    expect(res).toBe('ok')
-    expect(names(db)).toEqual(['delta'])
   })
 
   it('supports multiple sequential transactions cleanly', async () => {

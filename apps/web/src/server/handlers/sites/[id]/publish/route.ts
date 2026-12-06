@@ -7,13 +7,11 @@
  * review rule that its current version has not satisfied, the publish is refused with the pages
  * that are waiting, and editing stays open. A page with no rule never blocks anything.
  */
-import {
-  getStoredPage,
-  listLivePublishedPages,
-  reviewApprovalStatus,
-  siteNavRepo,
-  sitesRepo,
-} from '@learning-hub/db'
+import { getStoredPage } from '@learning-hub/db/repos/pages'
+import { listLivePublishedPages } from '@learning-hub/db/repos/published-pages'
+import { reviewApprovalStatus } from '@learning-hub/db/repos/review-approvals'
+import * as siteNavRepo from '@learning-hub/db/repos/site-nav'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { hashText } from '@learning-hub/core/history/snapshots'
 import { indexRebuiltPayload, newPublicId } from '@learning-hub/core/sites'
 import { ApiError, withRoute } from '@/lib/api'

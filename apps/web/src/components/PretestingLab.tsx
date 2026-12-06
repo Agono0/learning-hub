@@ -8,6 +8,7 @@
  * protocol's engine — the studio never hides them, and confident wrong
  * guesses are surfaced as hypercorrection retest targets.
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import {
   Brain,
@@ -20,7 +21,12 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react'
-import { PretestingSession, evaluatePretestingSession, type PretestCardState, type PretestingSessionReport } from '@learning-hub/core/pretesting'
+import {
+  PretestingSession,
+  evaluatePretestingSession,
+  type PretestCardState,
+  type PretestingSessionReport,
+} from '@learning-hub/core/pretesting'
 import { cx } from '../ui/cx'
 import { hapticHeavy, hapticLight, hapticWarning } from '../platform/haptics'
 import { retestMatches } from '../lib/pretest-retest'
@@ -192,7 +198,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
                         : 'border-slate-700 bg-slate-800/60 text-slate-300',
                     )}
                   >
-                    {Math.round(c * 100)}%
+                    {formatAppPercent(c)}
                   </button>
                 ))}
               </div>
@@ -263,11 +269,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
-                  onClick={() =>
-                    submitRetest(
-                      retestMatches(retestInput, candidate.target),
-                    )
-                  }
+                  onClick={() => submitRetest(retestMatches(retestInput, candidate.target))}
                   className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-emerald-600/90 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-500"
                 >
                   <CheckCircle2 className="h-4 w-4" /> Correct recall
@@ -294,7 +296,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
           <p className="mx-auto mt-1 max-w-md text-sm text-faint">
             {candidates.length === 0
               ? 'Pretesting works on young, fragile cards. Review some material first — new cards will appear here ranked by fragility.'
-              : `${report.cards.length} cards ran the protocol with ${Math.round(report.protocolCompliance * 100)}% full compliance.`}
+              : `${report.cards.length} cards ran the protocol with ${formatAppPercent(report.protocolCompliance)} full compliance.`}
           </p>
           {candidates.length > 0 && (
             <button
@@ -310,32 +312,32 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
 
       {/* Session telemetry: only once a card has run, so a fresh session is not shown as 0% */}
       {report.cards.length > 0 && (
-      <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-center">
-          <span className="block text-10 uppercase text-faint">Compliance</span>
-          <span className="font-mono text-lg font-black text-status-success-text">
-            {Math.round(report.protocolCompliance * 100)}%
-          </span>
+        <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-center">
+            <span className="block text-10 uppercase text-faint">Compliance</span>
+            <span className="font-mono text-lg font-black text-status-success-text">
+              {formatAppPercent(report.protocolCompliance)}
+            </span>
+          </div>
+          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-center">
+            <span className="block text-10 uppercase text-faint">Mean multiplier</span>
+            <span className="font-mono text-lg font-black text-indigo-300">
+              ×{report.meanPredictedMultiplier}
+            </span>
+          </div>
+          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-center">
+            <span className="block text-10 uppercase text-faint">HC targets</span>
+            <span className="font-mono text-lg font-black text-status-warning-text">
+              {report.hypercorrectionTargets.length}
+            </span>
+          </div>
+          <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-center">
+            <span className="block text-10 uppercase text-faint">Relearn queue</span>
+            <span className="font-mono text-lg font-black text-status-info-text">
+              {report.relearningQueue.length}
+            </span>
+          </div>
         </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-center">
-          <span className="block text-10 uppercase text-faint">Mean multiplier</span>
-          <span className="font-mono text-lg font-black text-indigo-300">
-            ×{report.meanPredictedMultiplier}
-          </span>
-        </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-center">
-          <span className="block text-10 uppercase text-faint">HC targets</span>
-          <span className="font-mono text-lg font-black text-status-warning-text">
-            {report.hypercorrectionTargets.length}
-          </span>
-        </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-center">
-          <span className="block text-10 uppercase text-faint">Relearn queue</span>
-          <span className="font-mono text-lg font-black text-status-info-text">
-            {report.relearningQueue.length}
-          </span>
-        </div>
-      </div>
       )}
       <p className="text-xs leading-relaxed text-faint">{report.guidance}</p>
 
@@ -348,7 +350,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
           <ul className="mt-2 space-y-1.5 text-xs text-secondary">
             {report.hypercorrectionTargets.map((t, i) => (
               <li key={i} className="font-mono">
-                card #{t.cardId} · {Math.round(t.confidence * 100)}% confident · "
+                card #{t.cardId} · {formatAppPercent(t.confidence)} confident · "
                 {t.guess.slice(0, 60)}"
               </li>
             ))}

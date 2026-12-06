@@ -6,7 +6,7 @@
  */
 import { ANNOTATION_EXPORT_TYPES, exportAnnotations } from '@learning-hub/core/annotations/export'
 import { filterAnnotations } from '@learning-hub/core/annotations/filter'
-import { listAnnotations } from '@learning-hub/db'
+import { listAnnotations } from '@learning-hub/db/repos/annotations'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { filterFromUrl } from '../query'

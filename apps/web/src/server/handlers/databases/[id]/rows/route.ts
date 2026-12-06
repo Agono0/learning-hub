@@ -1,9 +1,6 @@
 import { z } from 'zod'
-import {
-  createStoredDatabaseRow,
-  createStoredRowFromTemplate,
-  queryStoredDatabase,
-} from '@learning-hub/db'
+import { createStoredDatabaseRow, queryStoredDatabase } from '@learning-hub/db/repos/database-rows'
+import { createStoredRowFromTemplate } from '@learning-hub/db/repos/database-templates'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { databaseAction, databaseScope, entityId, cell, type DatabaseContext } from '../../route'
 export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {

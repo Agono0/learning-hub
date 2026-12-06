@@ -4,7 +4,7 @@
  */
 import { z } from 'zod'
 import { manageHealth, orderForManage } from '@learning-hub/core/webhooks'
-import { webhooksRepo } from '@learning-hub/db'
+import * as webhooksRepo from '@learning-hub/db/repos/webhooks'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 import { l7Guard } from '../l7-errors'

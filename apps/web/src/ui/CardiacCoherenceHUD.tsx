@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useMemo } from 'react'
 import { Activity, Heart, ShieldAlert, Sparkles, Wind } from 'lucide-react'
 import {
@@ -239,7 +240,7 @@ export function CardiacCoherenceHUD({
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <span className="text-base font-bold text-neutral-900 dark:text-white tracking-tight">
-                {Math.round(coherenceRatio * 100)}%
+                {formatAppPercent(coherenceRatio)}
               </span>
               <span className="text-9 uppercase font-semibold text-faint tracking-normal">
                 {t('s54.cardiac.coherence')}

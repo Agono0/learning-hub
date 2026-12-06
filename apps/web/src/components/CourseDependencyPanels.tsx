@@ -15,7 +15,6 @@ import { Panel } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { useStoredSetting } from '@/lib/settings-store'
 import './shared-lane-catalogs'
 
 export interface DeckReachCourseView {

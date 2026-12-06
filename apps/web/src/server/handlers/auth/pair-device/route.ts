@@ -4,7 +4,7 @@
  * the SAME owner actor; it can never create or change an owner. An API key cannot issue one, and
  * a cross-site request is refused.
  */
-import { issueDevicePairing } from '@learning-hub/db'
+import { issueDevicePairing } from '@learning-hub/db/repos/owner-auth'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

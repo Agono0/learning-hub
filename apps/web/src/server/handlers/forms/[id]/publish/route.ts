@@ -4,7 +4,12 @@
  * must be healthy against the stored property snapshot. Writes the version
  * (FFM-008 rule 2) and returns the public link.
  */
-import { getForm, listFormFields, publishFormVersion, updateForm } from '@learning-hub/db'
+import {
+  getForm,
+  listFormFields,
+  publishFormVersion,
+  updateForm,
+} from '@learning-hub/db/repos/forms'
 import { fieldHealth, isPubliclyVisible } from '@learning-hub/core/forms'
 import type { FormField } from '@learning-hub/core/forms'
 import { z } from 'zod'

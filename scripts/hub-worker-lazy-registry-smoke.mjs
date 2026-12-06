@@ -4,6 +4,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL, fileURLToPath } from 'node:url'
+import { stop } from 'esbuild'
 import { bundleHubWorker } from './lib/hub-worker-bundle.mjs'
 import { writeHubWorker } from './lib/hub-worker-stamp.mjs'
 
@@ -26,6 +27,14 @@ async function publish(dir, out, name, lazyRegistry, marker = '') {
     `export { registeredRoutes, matchRoute } from ${JSON.stringify(registry)}\nexport const marker = ${JSON.stringify(marker)}\n`,
   )
   const bundle = await bundleHubWorker(root, { entry, lazyRegistry, entryName: 'entry' })
+  /**
+   * This file builds three times in one process, and esbuild's service holds what each build
+   * allocated until it is told to stop: the eager bundle alone leaves about a gigabyte resident, so
+   * the third build on a 2 GB box dies with "The service was stopped" rather than an assertion -
+   * a harness failure wearing the subject's clothes. Stopping the service after each build returns
+   * that memory and the next build starts a fresh one.
+   */
+  await stop()
   const stamp = writeHubWorker(out, bundle, 'entry')
   await writeFile(join(out, 'package.json'), '{"type":"module"}')
   return { bundle, stamp }

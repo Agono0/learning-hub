@@ -11,6 +11,7 @@
  *
  * Fast, calm, accessible, keyboard-operable, and mobile-friendly.
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
@@ -586,7 +587,7 @@ export function GenerationPracticeModal({
 
                     <div className="text-end shrink-0">
                       <div className="text-xs font-mono font-bold">
-                        {Math.round(evaluation.similarityScore * 100)}% match
+                        {formatAppPercent(evaluation.similarityScore)} match
                       </div>
                       <div className="text-11 font-mono text-status-success-text dark:text-status-success-text">
                         +{evaluation.retentionMultiplier.toFixed(2)}x boost

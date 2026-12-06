@@ -1,5 +1,7 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React from 'react'
 import { AlertTriangle, Brain, CheckCircle2, Layers, Sparkles, Zap } from 'lucide-react'
 import {
@@ -37,6 +39,7 @@ export function FadedScaffoldingHUD({
   onStrategyChange,
   className,
 }: FadedScaffoldingHUDProps) {
+  const { t } = useAppTranslator()
   const {
     intrinsicLoad,
     extraneousLoad,
@@ -94,8 +97,7 @@ export function FadedScaffoldingHUD({
           {isOverloaded ? (
             <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-11 font-extrabold text-status-warning-text animate-pulse">
               <AlertTriangle className="h-3.5 w-3.5 text-status-warning-text" />
-              Cognitive Overload Risk{' '}
-              <bdi dir="ltr">({Math.round(overloadProbability * 100)}%)</bdi>
+              Cognitive Overload Risk <bdi dir="ltr">({formatAppPercent(overloadProbability)})</bdi>
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-11 font-extrabold text-status-success-text">
@@ -237,7 +239,7 @@ export function FadedScaffoldingHUD({
                     : 'text-faint hover:text-neutral-900 dark:hover:text-white',
                 )}
               >
-                Backward (Atkinson)
+                {t('studios.clt.fadingStrategyBackward')}
               </button>
               <button
                 onClick={() => onStrategyChange?.('forward')}
@@ -248,7 +250,7 @@ export function FadedScaffoldingHUD({
                     : 'text-faint hover:text-neutral-900 dark:hover:text-white',
                 )}
               >
-                Forward / Lemma
+                {t('studios.clt.fadingStrategyForward')}
               </button>
             </div>
           </div>

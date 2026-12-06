@@ -21,15 +21,25 @@ import {
   renameTab,
   tabIds,
 } from '@learning-hub/core/blocks/tabs'
+import { splitSegments } from '@learning-hub/core/blocks/live-preview'
+import { Markdown } from '@/ui/Markdown'
+import { SegmentView } from '../SegmentView'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useConfirm } from '@/components/ui/use-confirm'
-import { Markdown } from '@/ui/Markdown'
 import { Scroller } from '@/ui/Scroller'
 import type { BlockRenderProps } from '../contract'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../pages-lane-catalogs'
 
-export function TabsBlock({ dir, meta, source, readOnly, setSource }: BlockRenderProps) {
+export function TabsBlock({
+  dir,
+  meta,
+  source,
+  readOnly,
+  setSource,
+  activate,
+  renderers,
+}: BlockRenderProps) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   const { ask, confirmDialog } = useConfirm()
@@ -185,7 +195,28 @@ export function TabsBlock({ dir, meta, source, readOnly, setSource }: BlockRende
             {tab.body.trim() === '' ? (
               <p className="text-secondary">{t('editor.render.tabs.empty')}</p>
             ) : (
-              <Markdown>{tab.body}</Markdown>
+              <div className="space-y-1">
+                {/* No renderer map (a print or export caller that never had one) draws the body
+                    as Markdown, which is what every caller did before this. A nested block that
+                    vanished because the map was missing would be worse than a plain preview. */}
+                {renderers === null ? (
+                  <Markdown>{tab.body}</Markdown>
+                ) : (
+                  splitSegments(tab.body).map((segment) => (
+                  <SegmentView
+                    key={segment.index}
+                    segment={segment}
+                    dir={dir}
+                    renderers={renderers}
+                    readOnly
+                    placeholder=""
+                    taskLabel={t('editor.core.task.toggle')}
+                    activate={activate}
+                    setText={() => {}}
+                  />
+                  ))
+                )}
+              </div>
             )}
           </div>
         )

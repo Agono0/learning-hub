@@ -2,7 +2,8 @@
  * Pieces the two backup handlers share. They live here, not in a route module, so no route file
  * imports another route file and each route module exports only its HTTP methods.
  */
-import { LATEST_MIGRATION_ID, resolveDbPath } from '@learning-hub/db'
+import { resolveDbPath } from '@learning-hub/db/client'
+import { LATEST_MIGRATION_ID } from '@learning-hub/db'
 import { validateDestinationPath } from '@learning-hub/core/pages/backup-plan'
 import { ApiError } from '@/lib/api'
 

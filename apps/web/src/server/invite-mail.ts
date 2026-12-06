@@ -4,7 +4,7 @@
  * actions, and states what the mail system reported. Nothing here invents a state: an invitation
  * with no event has just been sent, so it reads as sending.
  */
-import { inviteMailRepo } from '@learning-hub/db'
+import * as inviteMailRepo from '@learning-hub/db/repos/invite-mail'
 import {
   addressMark,
   canResend,

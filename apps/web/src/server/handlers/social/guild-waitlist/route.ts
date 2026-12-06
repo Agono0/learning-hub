@@ -10,7 +10,7 @@ import {
   leaveWaitlistFor,
   listWaitlist,
   setGuildMemberLimit,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/guild-waitlist'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 import { limitRefusal, suspensionRefusal } from '@/server/social/write-guard'

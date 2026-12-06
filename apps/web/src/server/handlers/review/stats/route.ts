@@ -7,7 +7,11 @@
  * the ApiError envelope (TD-08) — was the last bare-JSON route, so every
  * /api route now fails with the same error shape.
  */
-import { getDueForecast, getTodayReviewTallies, getTrueRetention } from '@learning-hub/db'
+import {
+  getDueForecast,
+  getTodayReviewTallies,
+  getTrueRetention,
+} from '@learning-hub/db/repos/stats'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

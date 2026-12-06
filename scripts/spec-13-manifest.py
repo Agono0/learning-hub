@@ -250,6 +250,19 @@ EXISTING_SETTING = {
     'Reading column layout display': 'appearance.editor-width',
 }
 
+# Topics that read like a settings page but are not one. Verified by hand against the app, not by
+# matching the last word of the title: there is no page, no settings key and no registry id behind
+# them, and their entries are behaviour specs that belong to the code that owns them. The title
+# heuristic reads "...settings depth" as a page restating settings, which this one never was.
+NOT_A_PAGE = {
+    'Search settings depth': (
+        'not a page spec: no search settings page (apps/web/app/settings/sections has none), no '
+        'settings.search* key left in the catalogs, no settings registry id starting with search. '
+        'Its entries are search behaviour specs (scope selection, Arabic normalization) that live in '
+        'the search code, so there is no page for it to restate.'
+    ),
+}
+
 ESCALATE = set()
 for _t in ("""Icon and text label pairing|Toolbar layout style choice|Table rendering preferences|Form autosave notice style|Page transition style choice|Tab bar behavior|Chart palette colorblind option|Skeleton screen option|Onboarding tip frequency choice|Hover rich previews|Cursor hide while typing|Scrollbar width choice|Toast position|Banner display duration|Confirmation prompt frequency|Emoji skin tone default|Text baseline alignment choice|Line break rule choice|Arabic sort emphasis style""").split('|'):
     ESCALATE.add(_t.strip())
@@ -271,6 +284,8 @@ def triage(topic, coverage, dup_family, family_rank):
         return 'n/a', 'engine', 'i18n behavior: code, not a preference'
     if shape in COPY or any(w in COPY for w in words[-2:]):
         return 'n/a', 'copy', 'catalog string inside another setting, not a setting'
+    if topic in NOT_A_PAGE:
+        return 'n/a', 'drop', NOT_A_PAGE[topic]
     if shape in ('settings', 'preferences', 'depth') and len(words) > 1:
         return 'n/a', 'aggregate', 'page-level topic that restates the settings inside it'
     if coverage:

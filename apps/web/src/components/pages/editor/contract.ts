@@ -43,6 +43,17 @@ export interface BlockRenderProps {
   readOnly: boolean
   /** Replace this block's raw Markdown (the toggle writes its shared open state here). */
   setSource?: (next: string) => void
+  /**
+   * How to draw a block nested inside this one (a column's or a tab's body). The editor passes its
+   * own map down, so a nested body renders through the same renderers as the top level without a
+   * renderer importing the map that contains it.
+   *
+   * Required, and nullable on purpose. A caller with no map - print, export, a test that draws one
+   * block - passes `null`, which says "there is no map here" at the call site. An optional prop
+   * would let a caller forget instead, and the only symptom would be a nested block quietly drawn
+   * as a Markdown preview, which still looks like content.
+   */
+  renderers: BlockRenderers | null
 }
 
 export type BlockMeta =

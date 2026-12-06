@@ -442,8 +442,6 @@ export const en: Record<string, string> = {
   'template.update.history.title': 'Update history',
   'template.changelog.generated':
     '{count, plural, one {# change in total} other {# changes in total}}: {pages} pages, {widgets} widgets, {strings} strings',
-  'template.changelog.noteRequired':
-    'Write a short note, at least 10 characters, for the people who installed this.',
   'template.updates.title': 'Template updates',
   'template.updates.loading': 'Loading your installed templates',
   'template.updates.back': 'Back to templates',

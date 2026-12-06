@@ -1,18 +1,20 @@
 import './pages-handler-lane-catalogs'
 import { z } from 'zod'
+import { assignPageHumanId } from '@learning-hub/db/repos/human-ids'
+import { getNewPageSettings } from '@learning-hub/db/repos/new-page-settings'
 import {
-  assignPageHumanId,
-  createStoredPage,
-  createStoredPageFromLink,
-  getNewPageSettings,
-  getStoredPage,
-  listStoredPages,
   pageAccessFor,
   readablePageIds,
   pageWorkspaceRole,
   resolvePageId,
+} from '@learning-hub/db/repos/page-access'
+import {
+  createStoredPage,
+  createStoredPageFromLink,
+  getStoredPage,
+  listStoredPages,
   searchStoredPages,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/pages'
 import { PageError as CorePageError } from '@learning-hub/core/pages/index'
 import {
   DEFAULT_NEW_PAGE_SETTINGS,

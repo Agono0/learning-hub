@@ -15,32 +15,22 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { eq } from 'drizzle-orm'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
-import { restrictedBearerHeaders, restrictedPrincipalLookup } from './helpers/restricted-principal'
+import { mintRestrictedKey, type RestrictedKey } from './helpers/restricted-principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-ws-delete-gate-')), 'api.db')
 
-/** Read at request time: the workspace the key is scoped to is created in `beforeAll`. */
-let keyWorkspaceId = 'ws-test'
-
-vi.mock('@learning-hub/db', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@learning-hub/db')>()
-  return {
-    ...real,
-    principalLookup: () =>
-      restrictedPrincipalLookup(real.principalLookup(), { workspaceId: keyWorkspaceId }),
-  }
-})
-
 const ORIGIN = 'http://localhost:3000'
-const HEADERS = restrictedBearerHeaders(ORIGIN)
+
+/** The real key the routes must refuse: `page:write`, pinned to the workspace they act on. */
+let key: RestrictedKey
 
 /** A POST authenticated by the restricted key. No cookie, so the session branch cannot answer. */
 const keyed = (path: string, body: unknown) =>
   new Request(new URL(path, ORIGIN), {
     method: 'POST',
-    headers: { ...HEADERS, 'content-type': 'application/json' },
+    headers: { ...key.headers, 'content-type': 'application/json' },
     body: JSON.stringify(body),
   })
 
@@ -83,7 +73,7 @@ beforeAll(async () => {
     .set({ actorId: owner.actorId })
     .where(eq(db.workspaceMembers.id, memberId))
     .run()
-  keyWorkspaceId = workspaceId
+  key = mintRestrictedKey(owner, { workspaceId, origin: ORIGIN })
 })
 
 const refused = async (res: Response) => {

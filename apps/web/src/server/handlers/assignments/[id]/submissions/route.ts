@@ -14,15 +14,15 @@
  * against. The server sets the time; a client-sent time is never read.
  */
 import { z } from 'zod'
+import { getPageTree } from '@learning-hub/db/repos/blocks'
+import { listPageGrants } from '@learning-hub/db/repos/page-permissions'
 import {
   createTurnIn,
-  getPageTree,
-  listPageGrants,
   listTurnIns,
   markTurnInOpened,
   reopenTurnIn,
   setTurnInCredit,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/page-turn-ins'
 import {
   CLOSED_CODE,
   canReadSubmission,

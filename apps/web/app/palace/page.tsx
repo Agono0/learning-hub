@@ -19,6 +19,7 @@ import type { CardContent, CardFormat } from '@learning-hub/core/types'
 import { palaceWalkOrder } from '@learning-hub/core/memory'
 import { apiGet, apiSend } from '@/lib/transport'
 import { EmptyState, FocusTrap, IconButton, PageHeader, Skeleton, TextField } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import {
   AlertDialog,
@@ -441,6 +442,7 @@ function WalkThrough({
   items: { name: string; vividImage: string; card: CardRow | null }[]
   onClose: () => void
 }) {
+  const { t } = useAppTranslator()
   const [pos, setPos] = useState(0)
   const [revealed, setRevealed] = useState(false)
   const item = items[pos]
@@ -475,7 +477,7 @@ function WalkThrough({
     <FocusTrap
       role="dialog"
       aria-modal="true"
-      aria-label="Memory palace walk-through"
+      aria-label={t('palace.walkthrough.label')}
       nodeRef={rootRef}
       initialFocusRef={nextRef}
       onEscape={onClose}

@@ -3,7 +3,7 @@
  * Only a named editor of this site may verify. The row records who and when, and editing the page
  * later resets the marker to needs_review.
  */
-import { sitesRepo } from '@learning-hub/db'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { reviewStateOf, setReviewInterval } from '@learning-hub/core/sites'
 import { z } from 'zod'
 import { readJson, withRoute } from '@/lib/api'

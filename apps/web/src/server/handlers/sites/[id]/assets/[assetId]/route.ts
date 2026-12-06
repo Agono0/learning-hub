@@ -2,7 +2,7 @@
  * DELETE /api/sites/:id/assets/:assetId — take one asset off the site. While the site is live
  * the refusal names the site (SIT-004 rule 10): a published page never loses a file it serves.
  */
-import { sitesRepo } from '@learning-hub/db'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../../guard'

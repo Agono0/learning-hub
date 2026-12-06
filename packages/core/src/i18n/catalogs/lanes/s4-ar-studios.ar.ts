@@ -1073,8 +1073,6 @@ export const ar: Record<string, string> = {
   's4m.categorization.authors': 'روش (1975) · روش وميرفيس (1975) · نوسوفسكي (1986)',
   's4m.categorization.intro':
     'للفئات بنية داخلية: العصفور الدوري مثال أفضل للطائر من البطريق، ويمكن استخلاص مركز لم تره من أنماط مشوّهة، وقد تتفوق الاستثناءات المخزّنة في التنبؤ على متوسط الفئة (روش 1975؛ بوسنر وكيلي 1970؛ ميدن وشافر 1978). ادرس الأمثلة، وقيّم النمطية، وصنّف العناصر القديمة وغير المرئية سابقًا، ثم يطابق المحرّك التمثيلين الصوريين مع إجاباتك أنت.',
-  's4m.categorization.nothingSubmitted':
-    'لم يُرسَل شيء بعد. قيّم ثلاثة عناصر على الأقل في المرحلة 2 وصنّف بعضها في المرحلة 3، ثم شغّل التقييم.',
   's4m.categorization.phase.study': '{phase} · الدراسة',
   's4m.categorization.phase.rate': '{phase} · تقييم النمطية',
   's4m.categorization.phase.classify': '{phase} · التصنيف',
@@ -1122,12 +1120,9 @@ export const ar: Record<string, string> = {
   's4m.categorization.stress.fair': 'مقبول',
   's4m.categorization.stress.poor': 'ضعيف',
   's4m.categorization.planner.title': 'مخطِّط التجارب التشخيصية',
-  's4m.categorization.planner.plan': 'خطّط 6 تجارب',
   's4m.categorization.planner.planning': 'جارٍ التخطيط…',
   's4m.categorization.planner.help':
     'التجارب التي يختلف فيها نموذج النموذج الأولي ونموذج الأمثلة هي وحدها القادرة على التمييز بين التمثيلين اللذين تستخدمهما (صمّم ميدن وشافر 1978 بنية 5-4 لهذا الغرض تحديدًا). صنّف هذه أولًا.',
-  's4m.categorization.planner.failed':
-    'تعذّر تخطيط التجارب. أعد المحاولة أو صنّف عناصر الانتقال مباشرةً في المرحلة 3.',
   's4m.categorization.schedule.title':
     'جدول الدراسة ({count, plural, zero {لا أيام} one {اليوم القادم} two {اليومان القادمان} few {الأيام # القادمة} many {الأيام # القادمة} other {الأيام # القادمة}})',
   's4m.categorization.schedule.help':

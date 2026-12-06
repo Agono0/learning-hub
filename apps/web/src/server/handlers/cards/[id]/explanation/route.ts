@@ -3,7 +3,8 @@
  * The chain is built in core; this handler only reads what it needs and never recomputes an interval.
  */
 import { desc, eq } from 'drizzle-orm'
-import { cards, db, decks, revlog } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { cards, decks, revlog } from '@learning-hub/db/schema/01-content'
 import { explainCard } from '@learning-hub/core/cards/explain'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

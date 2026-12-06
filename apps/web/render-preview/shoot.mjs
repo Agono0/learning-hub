@@ -44,9 +44,25 @@ const here = import.meta.dirname
  * built it: a bundle that had never been built answered `ERR_FILE_NOT_FOUND`, and a page with no
  * app on it photographs as a blank frame rather than failing. `forms-fixture`'s two Arabic states
  * were shot that way - 7 KB of nothing, no fetches, no selects - and read as "the Arabic page is
- * empty". A preset that loads bundles names them in `bundles`, and this builds the missing ones
+ * empty". A preset used to name them in `bundles`, and only one preset ever did: every other shell
+ * that loads `<name>-bundle.js` 404'd its own script and photographed as an empty frame with no
+ * failure at all (the billing-screen and settings shells did, on a cold tree). A list a preset can
+ * forget is a list that will be forgotten, so it is read from the page's own `<script src>`.
  * before the first shot so a fresh tree shoots the same frames as a warm one.
  */
+/** The bundles a shell loads, read from the shell itself rather than declared beside it. */
+function bundlesForShell(page) {
+  const file = path.join(here, page)
+  if (!fs.existsSync(file)) return []
+  const html = fs.readFileSync(file, 'utf8')
+  const names = new Set()
+  for (const match of html.matchAll(/<script[^>]+src=["']([^"']+)["']/g)) {
+    const base = path.basename(match[1])
+    if (base.endsWith('-bundle.js')) names.add(base.slice(0, -'-bundle.js'.length))
+  }
+  return [...names]
+}
+
 function ensureBundles(names) {
   const missing = names.filter((name) => !fs.existsSync(path.join(here, `${name}-bundle.js`)))
   if (missing.length === 0) return
@@ -446,7 +462,9 @@ function presetJob(name, overrides = {}) {
   // is refused before it shoots anything, rather than passing on what the page drew.
   const unasserted = lintPreset(name, preset)
   if (unasserted.length) throw new Error(`write-proof rule: ${unasserted.join('; ')}`)
-  if (Array.isArray(preset.bundles)) ensureBundles(preset.bundles)
+  const shellBundles = preset.page ? bundlesForShell(preset.page) : []
+  const declaredBundles = Array.isArray(preset.bundles) ? preset.bundles : []
+  ensureBundles([...new Set([...shellBundles, ...declaredBundles])])
   const job = { ...DEFAULTS, ...preset, ...overrides, name0: name }
   job.states = (preset.states || DEFAULTS.states).map((state) =>
     typeof state === 'string' ? { label: state } : state,

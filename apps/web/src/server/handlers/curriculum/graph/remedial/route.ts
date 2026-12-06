@@ -6,7 +6,9 @@
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { evaluateRemedialPause, type ConceptNode } from '@learning-hub/core/knowledge-graph'
-import { db, listConceptDependencies, mastery, skills } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { listConceptDependencies } from '@learning-hub/db/repos/knowledge-graph'
+import { mastery, skills } from '@learning-hub/db/schema/04-curriculum'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

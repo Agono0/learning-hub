@@ -59,6 +59,11 @@ export default function PairPage() {
       <p className="text-sm opacity-80">{t('l5auth.subtitle')}</p>
       <p className="text-sm">{t('l5auth.reassure')}</p>
       <form onSubmit={submit} className="space-y-4">
+        {/* Where a code comes from belongs to the field that takes it: as a hint the kit wires it
+            through aria-describedby, so it is read with the input instead of sitting below the form.
+            A refusal is about the code too, and the kit's field error is this page's one error
+            rendering - role="alert", aria-invalid and the danger token - where the page used to draw
+            a raw palette step of its own (#2936). */}
         <TextField
           label={t('l5auth.field.label')}
           value={secret}
@@ -67,6 +72,8 @@ export default function PairPage() {
           spellCheck={false}
           dir="ltr"
           required
+          hint={t('l5auth.help.first')}
+          error={message ?? undefined}
         />
         <TextField
           label={t('l5auth.field.device')}
@@ -75,17 +82,11 @@ export default function PairPage() {
           placeholder={t('l5auth.field.devicePlaceholder')}
           maxLength={120}
         />
-        {message ? (
-          <p role="alert" className="text-sm text-rose-600">
-            {message}
-          </p>
-        ) : null}
         {done ? <p role="status">{t('l5auth.done')}</p> : null}
         <Button type="submit" disabled={busy || secret.trim().length < 10}>
           {busy ? t('l5auth.submitting') : t('l5auth.submit')}
         </Button>
       </form>
-      <p className="text-xs opacity-70">{t('l5auth.help.first')}</p>
       <p className="text-xs opacity-70">{t('l5auth.help.more')}</p>
     </div>
   )

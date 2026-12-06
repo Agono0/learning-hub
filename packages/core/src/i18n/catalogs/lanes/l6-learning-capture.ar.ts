@@ -413,7 +413,7 @@ export const ar: Record<string, string> = {
     'اعمل على فترات تتخللها استراحات قصيرة. لا تُحسب الاستراحة من وقت الدراسة.',
   'l6.studyTimer.workField': 'دقائق العمل',
   'l6.studyTimer.breakField': 'دقائق الاستراحة',
-  'l6.studyTimer.breakHelp': 'يحدّد طول كل استراحة في هذه الجلسة. لا يُحفظ مع الجلسة.',
+  'l6.studyTimer.breakHelp': 'يحدّد طول كل استراحة في هذه الجلسة. يُحفظ مع الجلسة.',
   'l6.studyTimer.start': 'ابدأ الجلسة',
   'l6.studyTimer.end': 'أنهِ الجلسة',
   'l6.studyTimer.skipBreak': 'تخطَّ الاستراحة',

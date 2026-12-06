@@ -44,7 +44,8 @@ import {
 } from 'lucide-react'
 import { MathText } from '@/ui/MathText'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import { formatAppNumber } from '@/lib/format'
+import '@/ui/lane-catalogs/subsets/src-components--l48-practice-studios'
 
 type StudioTab = 'practice' | 'analyzer' | 'deck'
 
@@ -318,7 +319,7 @@ function AnalyzerPanel() {
                     </Badge>
                     <span className="text-xs text-neutral-500">
                       {t('fbStudio.analyzer.confidence', {
-                        percent: (c.confidence * 100).toFixed(0),
+                        percent: formatAppNumber(c.confidence * 100, { maximumFractionDigits: 0 }),
                       })}
                     </span>
                     {c.fitRisks.map((r) => (

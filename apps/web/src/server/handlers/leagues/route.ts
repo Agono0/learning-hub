@@ -38,7 +38,7 @@ import {
   redactLeagueDuelRow,
   submitDuelAnswers,
   syncLeaguePoints,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/leagues'
 import { DIVISION_ORDER } from '@learning-hub/core/leagues/engine'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'

@@ -25,7 +25,7 @@ import {
   type LocalizedText,
 } from '@learning-hub/core/online/localize'
 import { digestHex } from '@learning-hub/core/identity-crypto'
-import { getDefaultOnlineServer, getOnlineIdentity } from '@learning-hub/db'
+import { getDefaultOnlineServer, getOnlineIdentity } from '@learning-hub/db/repos/online'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'

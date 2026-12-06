@@ -6,7 +6,7 @@
  * The app is local-first and single user, so the actor is the local user id. A refusal carries the
  * core message catalog id, so a server refusal and a client check read the same text.
  */
-import { getStoredPage } from '@learning-hub/db'
+import { getStoredPage } from '@learning-hub/db/repos/pages'
 import { ApiError } from '@/lib/api'
 import { pageAction, pageScope, requirePageAccess } from './route'
 

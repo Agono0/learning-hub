@@ -19,7 +19,7 @@ import {
   getHumanIdConfig,
   humanIdsInUse,
   setHumanIdFormat,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/human-ids'
 import {
   formatHumanId,
   isValidPrefix,
