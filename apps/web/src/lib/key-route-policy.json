@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 692,
-    "scopes": 383,
+    "refuse": 672,
+    "scopes": 386,
     "seat": 94,
-    "capability": 437,
+    "capability": 454,
     "none": 127
   },
   "routes": {
@@ -499,8 +499,8 @@
       "POST": "refuse"
     },
     "/api/capture/attachments": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:capture.read",
+      "POST": "capability:capture.organize"
     },
     "/api/capture/auto-tags": {
       "GET": "capability:capture.read",
@@ -509,35 +509,35 @@
       "DELETE": "capability:capture.rules"
     },
     "/api/capture/items/[id]/accept": {
-      "POST": "refuse"
+      "POST": "capability:capture.organize"
     },
     "/api/capture/items/[id]/defer": {
-      "POST": "refuse"
+      "POST": "capability:capture.organize"
     },
     "/api/capture/items/[id]/discard": {
-      "POST": "refuse"
+      "POST": "capability:capture.organize"
     },
     "/api/capture/items/[id]/restore": {
-      "POST": "refuse"
+      "POST": "capability:capture.organize"
     },
     "/api/capture/items/bulk": {
-      "POST": "refuse"
+      "POST": "capability:capture.organize"
     },
     "/api/capture/items/export": {
-      "GET": "refuse"
+      "GET": "capability:capture.read"
     },
     "/api/capture/items": {
-      "GET": "refuse"
+      "GET": "capability:capture.read"
     },
     "/api/capture/link": {
-      "POST": "refuse"
+      "POST": "capability:capture.organize"
     },
     "/api/capture/mail/inbound": {
       "POST": "none"
     },
     "/api/capture/mail/settings": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:capture.read",
+      "POST": "capability:capture.rules"
     },
     "/api/capture/merge-log/undo": {
       "POST": "capability:capture.organize"
@@ -594,20 +594,20 @@
       "POST": "capability:capture.organize"
     },
     "/api/capture/queue/retry": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/capture/queue": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/capture/remove-tag": {
-      "POST": "refuse"
+      "POST": "capability:capture.organize"
     },
     "/api/capture/review": {
       "GET": "capability:capture.read"
     },
     "/api/capture/rules/preview": {
-      "GET": "refuse"
+      "GET": "capability:capture.rules"
     },
     "/api/capture/rules": {
       "GET": "capability:capture.rules",
@@ -619,10 +619,10 @@
       "POST": "capability:capture.rules"
     },
     "/api/capture/settings/export": {
-      "GET": "refuse"
+      "GET": "capability:capture.read"
     },
     "/api/capture/settings/import": {
-      "POST": "refuse"
+      "POST": "capability:capture.rules"
     },
     "/api/capture/sources/[id]/attach": {
       "POST": "capability:capture.sources"
@@ -639,7 +639,7 @@
       "POST": "capability:capture.sources"
     },
     "/api/capture/usage": {
-      "GET": "refuse"
+      "GET": "capability:capture.read"
     },
     "/api/cards/[id]/explanation": {
       "GET": "capability:content.read"
