@@ -493,6 +493,17 @@ const DRIVEN: Row[] = [
     },
     untouched: () => savedFilterCount(),
   },
+  {
+    id: 'admin/audit/export',
+    method: 'GET',
+    // The export writes `audit.exported` into the log before it returns the file, so the refusal
+    // has to leave the log as it was, not only answer 403.
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit/export/route')
+      return m.GET(req(c, `/api/admin/audit/export?workspaceId=${c.workspaceId}&format=json`))
+    },
+    untouched: () => auditRows(),
+  },
 ]
 
 /**
@@ -501,7 +512,6 @@ const DRIVEN: Row[] = [
  * purpose, with its reason, before it can land.
  */
 const NOT_COVERED: Readonly<Record<string, string>> = {
-  'admin/audit/export': 'gate in review: #4941 / PR #4943 — add the row when it lands',
   'admin/invite-mail': 'covered by admin-member-invite-capability.test.ts',
   'admin/invite-mail/events':
     'not principal-authenticated: shared-secret header, 503 when unset and 401 when wrong (driven, held in #4829)',
