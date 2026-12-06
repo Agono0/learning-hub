@@ -13,18 +13,14 @@ import { makeTestOwner, type TestOwner } from './helpers/principal'
 const scope = vi.hoisted(() => ({ workspaceId: '' }))
 
 // The db side effects are wrapped so a test can assert they never ran. The real functions still run.
-vi.mock('@learning-hub/db/repos/link-index', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@learning-hub/db/repos/link-index')>()
+vi.mock('@learning-hub/db', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@learning-hub/db')>()
   return {
     ...real,
     pruneLinkIndexRows: vi.fn(real.pruneLinkIndexRows),
     rebuildLinkIndex: vi.fn(real.rebuildLinkIndex),
+    quarantineIndexRows: vi.fn(real.quarantineIndexRows),
   }
-})
-
-vi.mock('@learning-hub/db/repos/link-index-quarantine', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@learning-hub/db/repos/link-index-quarantine')>()
-  return { ...real, quarantineIndexRows: vi.fn(real.quarantineIndexRows) }
 })
 
 // The viewer key is pinned to an auth workspace, whose id never passes the page-workspace id check,
@@ -43,8 +39,6 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'linkgate-')), 'db
 const ACTIONS = ['prune-orphans', 'rebuild-workspace', 'repair-corruption'] as const
 
 let db: typeof import('@learning-hub/db')
-let linkIndex: typeof import('@learning-hub/db/repos/link-index')
-let quarantine: typeof import('@learning-hub/db/repos/link-index-quarantine')
 let route: typeof import('@/server/handlers/link-index/diagnostics/route')
 let owner: TestOwner
 let workspaceId: string
@@ -55,8 +49,6 @@ beforeAll(async () => {
   route = await import('@/server/handlers/link-index/diagnostics/route')
   owner = await makeTestOwner()
   db = await import('@learning-hub/db')
-  linkIndex = await import('@learning-hub/db/repos/link-index')
-  quarantine = await import('@learning-hub/db/repos/link-index-quarantine')
   const workspaces = await import('@/server/handlers/workspaces/route')
   const created = await workspaces.POST(
     owner.request('http://localhost:3000/api/workspaces', {
@@ -118,14 +110,14 @@ describe('read', () => {
 
 describe.each(ACTIONS)('%s', (action) => {
   beforeEach(() => {
-    vi.mocked(linkIndex.pruneLinkIndexRows).mockClear()
-    vi.mocked(linkIndex.rebuildLinkIndex).mockClear()
-    vi.mocked(quarantine.quarantineIndexRows).mockClear()
+    vi.mocked(db.pruneLinkIndexRows).mockClear()
+    vi.mocked(db.rebuildLinkIndex).mockClear()
+    vi.mocked(db.quarantineIndexRows).mockClear()
   })
   const noSideEffect = () => {
-    expect(linkIndex.pruneLinkIndexRows).not.toHaveBeenCalled()
-    expect(linkIndex.rebuildLinkIndex).not.toHaveBeenCalled()
-    expect(quarantine.quarantineIndexRows).not.toHaveBeenCalled()
+    expect(db.pruneLinkIndexRows).not.toHaveBeenCalled()
+    expect(db.rebuildLinkIndex).not.toHaveBeenCalled()
+    expect(db.quarantineIndexRows).not.toHaveBeenCalled()
   }
   it('is refused to a read-scoped key with 403 capability_missing', async () => {
     const res = await route.POST(asKey(viewerKey, 'POST', { action }))
@@ -152,7 +144,7 @@ describe.each(ACTIONS)('%s', (action) => {
     expect((await route.POST(asOwner('POST', { action }))).status).toBe(200)
     // Positive control: the spies do see the real call. Repair only touches rows when the check
     // finds damage, and this workspace has none, so it is the one verb with nothing to observe.
-    if (action === 'prune-orphans') expect(linkIndex.pruneLinkIndexRows).toHaveBeenCalled()
-    if (action === 'rebuild-workspace') expect(linkIndex.rebuildLinkIndex).toHaveBeenCalled()
+    if (action === 'prune-orphans') expect(db.pruneLinkIndexRows).toHaveBeenCalled()
+    if (action === 'rebuild-workspace') expect(db.rebuildLinkIndex).toHaveBeenCalled()
   })
 })
