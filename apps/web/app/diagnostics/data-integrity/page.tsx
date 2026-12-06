@@ -128,7 +128,7 @@ export default function DataIntegrityPage() {
   })
 
   const summary = report.data?.summary
-  const checks = report.data?.report.checks ?? []
+  const checks = report.data?.report?.checks ?? []
   const repairable = checks.filter((check) => check.mode === 'repair' && check.count > 0)
 
   // The route takes `confirm: true` so a client cannot rewrite stored rows by accident. Sending it
