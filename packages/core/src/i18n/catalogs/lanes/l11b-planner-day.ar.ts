@@ -85,4 +85,5 @@ export const ar: Record<string, string> = {
   'planner.day.windowError.from': 'اختر أول يوم.',
   'planner.day.windowError.to': 'اختر يوم الامتحان.',
   'planner.day.windowError.order': 'يوم الامتحان لا يأتي قبل أول يوم.',
+  'planner.day.blocksDeleteLabel': 'احذف {label}',
 }
