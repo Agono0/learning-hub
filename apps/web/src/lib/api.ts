@@ -49,8 +49,8 @@ import {
 export const tzOffsetSchema = z
   .number()
   .int()
-  .min(-720) // UTC-12
-  .max(840) // UTC+14
+  .min(-840) // UTC+14
+  .max(720) // UTC-12
   .optional()
   .default(0)
 
