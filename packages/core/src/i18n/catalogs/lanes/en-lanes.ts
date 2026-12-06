@@ -190,6 +190,7 @@ import { en as en_l4d_p10_collab } from './l4d-p10-collab'
 import { en as en_l5_access_overview } from './l5-access-overview'
 import { en as en_l5_owner_auth } from './l5-owner-auth'
 import { en as en_l5_security_vault } from './l5-security-vault'
+import { en as en_l51_course_new } from './l51-course-new'
 import { en as en_l5c_permissions_audit } from './l5c-permissions-audit'
 import { en as en_l5d_invites } from './l5d-invites'
 import { en as en_l5e_principals } from './l5e-principals'
@@ -495,6 +496,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l5_access_overview,
   en_l5_owner_auth,
   en_l5_security_vault,
+  en_l51_course_new,
   en_l5c_permissions_audit,
   en_l5d_invites,
   en_l5e_principals,

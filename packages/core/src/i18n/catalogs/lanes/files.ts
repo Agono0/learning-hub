@@ -191,6 +191,7 @@ import { en as en_l4d_p10_collab } from './l4d-p10-collab'
 import { en as en_l5_access_overview } from './l5-access-overview'
 import { en as en_l5_owner_auth } from './l5-owner-auth'
 import { en as en_l5_security_vault } from './l5-security-vault'
+import { en as en_l51_course_new } from './l51-course-new'
 import { en as en_l5c_permissions_audit } from './l5c-permissions-audit'
 import { en as en_l5d_invites } from './l5d-invites'
 import { en as en_l5e_principals } from './l5e-principals'
@@ -494,6 +495,7 @@ import { ar as ar_l4d_p10_collab } from './l4d-p10-collab.ar'
 import { ar as ar_l5_access_overview } from './l5-access-overview.ar'
 import { ar as ar_l5_owner_auth } from './l5-owner-auth.ar'
 import { ar as ar_l5_security_vault } from './l5-security-vault.ar'
+import { ar as ar_l51_course_new } from './l51-course-new.ar'
 import { ar as ar_l5c_permissions_audit } from './l5c-permissions-audit.ar'
 import { ar as ar_l5d_invites } from './l5d-invites.ar'
 import { ar as ar_l5e_principals } from './l5e-principals.ar'
@@ -808,6 +810,7 @@ export const LANE_FILES: Record<
   'l5-access-overview': { en: en_l5_access_overview, ar: ar_l5_access_overview },
   'l5-owner-auth': { en: en_l5_owner_auth, ar: ar_l5_owner_auth },
   'l5-security-vault': { en: en_l5_security_vault, ar: ar_l5_security_vault },
+  'l51-course-new': { en: en_l51_course_new, ar: ar_l51_course_new },
   'l5c-permissions-audit': { en: en_l5c_permissions_audit, ar: ar_l5c_permissions_audit },
   'l5d-invites': { en: en_l5d_invites, ar: ar_l5d_invites },
   'l5e-principals': { en: en_l5e_principals, ar: ar_l5e_principals },
