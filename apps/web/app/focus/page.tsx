@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CheckCircle2,
@@ -54,7 +54,7 @@ import { requestFocusPresentation, releaseFocusPresentation } from '@/platform/p
 import { Button, IconButton, PageHeader, SelectField, Toggle, useToast } from '@/ui'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
-import { Callout, EmptyState, Skeleton } from '@/ui'
+import { EmptyState, Skeleton } from '@/ui'
 import { motion, useAmbientPause, MotionSurface } from '@/motion'
 import { motionOK } from '@/lib/motion'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
@@ -1617,9 +1617,11 @@ export default function FocusPage() {
               <Skeleton className="h-12" />
             </div>
           ) : history.isError ? (
-            <Callout tone="danger" title={tShared('focus.history.failed')}>
-              {loadFailureText(history.error, 'failure.what.history')}
-            </Callout>
+            <LoadFailure
+              error={history.error}
+              what="failure.what.history"
+              onRetry={() => void history.refetch()}
+            />
           ) : sessions.length === 0 ? (
             <EmptyState
               icon={<Timer className="h-6 w-6" aria-hidden />}
