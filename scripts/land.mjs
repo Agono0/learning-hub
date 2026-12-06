@@ -42,6 +42,24 @@
  * result against main - exactly the tree this script builds and prints. Read that file list, and
  * compare it to what the pull request says it does before the merge goes in.
  *
+ * ## A conflict that is semantic, not textual
+ *
+ * When the head no longer merges into main, do not hand it to `-X ours` or `-X theirs` and do not
+ * reach for the API: both throw away one side of a change nobody looked at. Merge main into the
+ * branch in the lane's worktree, resolve the conflicted file by hand keeping main's newer block and
+ * adding what the branch actually adds - on 2026-12-06 that was main's four parallel reads in
+ * `curriculum/route.ts` kept as they were, with the branch's `capability: 'content.read'` argument
+ * added to the line above them - commit that merge, and push it to the branch. Then this script
+ * merges the branch itself, as it always does, and the resolution is a commit anyone can read.
+ *
+ * ## What the body says when the box cannot prove the types
+ *
+ * A typecheck that dies of memory is not a typecheck. Say so in the pull request plainly: which
+ * files came back with zero diagnostics, which were killed before they finished, and that the whole
+ * program is unverified - for example, "six clean, three SIGKILLed, whole program unverified". A
+ * body that says "types verified" on a run that was killed is the one claim nobody can catch from
+ * the diff.
+ *
  * The token is read from `GITHUB_TOKEN`, `GH_TOKEN`, or `--token-file`, and is also used as the git
  * credential for the fetch and the push, so one flag is enough in a clone with no credential
  * helper. It does not merge main into the branch, run gates, or check commit identity: those need
