@@ -1,5 +1,7 @@
 # 18.65 Fragments library
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/fragments/diagram.ts` exists and the import graph reaches it; `packages/core/tests/sync.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover a personal library of excerpts, formulas and diagrams reused across notes. Core reading is 18.4.
@@ -23,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Source kept.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/fragments/save.ts`, `packages/core/src/fragments/types.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FRG-002 Fragment library view
@@ -45,7 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Filters work.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/fragments/library.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FRG-003 Insert a fragment into notes
@@ -67,7 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Source link inserted.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/fragments/insert.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FRG-004 Formula fragments
@@ -89,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Description stored.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/fragments/formula.ts`, `packages/core/src/fragments/types.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FRG-005 Diagram fragments
@@ -111,7 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Alt text present.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/fragments/diagram.ts`, `packages/core/src/fragments/types.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FRG-006 Fragment sync and export
@@ -133,7 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Round trip.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/fragments/sync.ts`, `packages/core/src/fragments/types.ts`, `packages/core/src/fragments/usage.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FRG-007 Fragment usage tracking
@@ -155,7 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Warning on delete.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/fragments/types.ts`, `packages/core/src/fragments/usage.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### FRG-008 Fragment tests
@@ -183,5 +185,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Inserted text survives fragment deletion.
 - **Test plan:** Vitest `packages/core/tests/fragments.test.ts`: `save_offsets_10_15`, `empty_selection_rejected`, `limit_5000_ok_5001_rejected`, `insert_at_caret_4`, `delete_used_in_3_confirms`, `delete_unused_undo_10s`, `delete_keeps_inserted_text`, `delete_wins_over_edit_on_sync`, `arabic_text_roundtrip`.
 - **Sources:** our design
-- **Baseline:** `[ ]` fragment functions do not exist; the tombstone behavior they rely on is in `packages/db/src/sync.ts` (read).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/fragments/insert.ts`, `packages/core/src/fragments/save.ts`, `packages/core/src/fragments/sync.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: fragment functions do not exist; the tombstone behavior they rely on is in `packages/db/src/sync.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.

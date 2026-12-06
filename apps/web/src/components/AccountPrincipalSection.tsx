@@ -19,6 +19,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, Callout, SelectField, TextField } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { localizedFailureText } from '@/lib/localized-failure'
 import { useStoredSetting } from '@/lib/settings-store'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -132,8 +133,9 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
         )
           .then((body) =>
             setHandleState(
-              // The route answers `reason: 'invalid'` for a handle that breaks the rules, which is
-              // not the same answer as "someone else has it".
+              // The route answers `reason: 'invalid'` for a handle that breaks the rules
+              // (`me/handle-available/route.ts:24`). That is not the same answer as "someone
+              // else has it": one asks for a different name, the other says the name is gone.
               body.reason === 'invalid'
                 ? 'invalid'
                 : body.available === false
@@ -173,7 +175,13 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
       await apiSend('/api/me', 'PATCH', { workspaceId: scope, handle })
       setSaved('handle')
     } catch (err) {
-      setError(isHandleTaken(err) ? t('principal.handle.taken') : t('principal.save.failed'))
+      // Only the server's own refusal means the handle is taken. Anything else is the save not
+      // landing, and saying "taken" for it would be a false claim about the person's own account.
+      setError(
+        isHandleTaken(err)
+          ? t('principal.handle.taken')
+          : localizedFailureText('write', err, t('s4.el.failure.what.change'), t),
+      )
     } finally {
       setBusy(null)
     }
@@ -185,8 +193,8 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
     try {
       await apiSend('/api/me', 'PATCH', { workspaceId: scope, email })
       setSaved('email')
-    } catch {
-      setError(t('principal.save.failed'))
+    } catch (e) {
+      setError(localizedFailureText('write', e, t('s4.el.failure.what.change'), t))
     } finally {
       setBusy(null)
     }
@@ -197,9 +205,11 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
       ? t('principal.handle.checking')
       : handleState === 'taken'
         ? t('principal.handle.taken')
-        : handleState === 'available'
-          ? t('principal.handle.available')
-          : t('principal.handle.help')
+        : handleState === 'invalid'
+          ? t('principal.handle.invalid')
+          : handleState === 'available'
+            ? t('principal.handle.available')
+            : t('principal.handle.help')
 
   return (
     <MotionSurface id="account.principal" as="section" className="grid gap-6">

@@ -1,8 +1,9 @@
 # 13.252 Tooltip delay (detailed entries)
 
-Header: repo checked at commit 4b77123. Template: `../00-entry-template.md`. Entry ids: ZDK-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: ZDK-001, ZDK-002, ZDK-003, ZDK-004, ZDK-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the ZDK block: how fast hover and focus hints appear. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### ZDK-001 Delay choices
 

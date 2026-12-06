@@ -16,6 +16,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { ArrowRight, Check, FileText, Inbox, MessageSquare, Plus, RotateCcw } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { FeedbackInsightPanel, type InsightResponse } from '@/components/FeedbackInsightPanel'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   Badge,
@@ -186,6 +187,7 @@ interface AuthorResponse {
   }[]
   replies: { noteId: string; reply: { body: string } }[]
   noteCounts: Record<string, number>
+  insight?: InsightResponse
 }
 
 export function ChangelogFeedbackStudio() {
@@ -550,6 +552,9 @@ export function ChangelogFeedbackStudio() {
 
           {tab === 'inbox' && (
             <div className="space-y-3">
+              {data?.insight && (
+                <FeedbackInsightPanel insight={data.insight} authorId="author" locale={locale} />
+              )}
               {data && data.inbox.length === 0 && (
                 <EmptyState icon={<Inbox size={20} />} title={copy.inboxEmpty} />
               )}

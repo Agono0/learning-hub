@@ -1,5 +1,7 @@
 # 27.32 Clocks, expiry and ordering
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 5 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/lib/format.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
 
 Every device has its own clock and some of them are wrong. These entries set which times the vault trusts, which it only records, and how ordering survives a clock that jumps.
@@ -29,7 +31,7 @@ Every device has its own clock and some of them are wrong. These entries set whi
   - [ ] The year-ahead test exists.
 - **Test plan:** unit tests with injected clocks, handler test for the response field.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no time policy exists in the vault: `packages/core/src/vault/time.ts` is absent, no response carries `server_time`, no `clock_skew_too_large` code exists and no skew column exists on any table. The repo does measure skew in two other areas (`packages/core/src/exam-sim/timing.ts:26`, `packages/core/src/leagues/signed.ts:142` with `MAX_CLOCK_SKEW_MS` (declared at `:28`)), so the concept exists and the vault policy does not.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/clock-trust.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no time policy exists in the vault: `packages/core/src/vault/time.ts` is absent, no response carries `server_time`, no `clock_skew_too_large` code exists and no skew column exists on any table. The repo does measure skew in two other areas (`packages/core/src/exam-sim/timing.ts:26`, `packages/core/src/leagues/signed.ts:142` with `MAX_CLOCK_SKEW_MS` (declared at `:28`)), so the concept exists and the vault policy does not.
 - **Arabic and RTL:** The warning states the difference in minutes with Western digits.
 
 ### ENC-311 Times inside an envelope
@@ -85,7 +87,7 @@ Every device has its own clock and some of them are wrong. These entries set whi
   - [ ] The 30 and 90 second tests exist.
 - **Test plan:** unit tests at both boundaries, handler test for the refusal codes.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no skew allowance exists: no `CLOCK_SKEW_SECONDS`, and no `expired` or `not_yet_valid` refusal code anywhere in `packages/core/src/vault`. `MAX_CLOCK_SKEW_MS` in `packages/core/src/leagues/signed.ts:28` is a league envelope's freshness window, not an expiry allowance.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/clock-trust.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no skew allowance exists: no `CLOCK_SKEW_SECONDS`, and no `expired` or `not_yet_valid` refusal code anywhere in `packages/core/src/vault`. `MAX_CLOCK_SKEW_MS` in `packages/core/src/leagues/signed.ts:28` is a league envelope's freshness window, not an expiry allowance.
 - **Arabic and RTL:** The expired state is one Arabic phrase, and the reason is a second short line.
 
 ### ENC-313 Ordering without a trusted clock
@@ -141,7 +143,7 @@ Every device has its own clock and some of them are wrong. These entries set whi
   - [ ] The marker test exists.
 - **Test plan:** unit tests with injected clock values, UI test for the marker.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no `clock_markers` table, no `time_suspect` column, and no jump detection in `packages/core/src/vault` or `apps/web/src`.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/clock-trust.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no `clock_markers` table, no `time_suspect` column, and no jump detection in `packages/core/src/vault` or `apps/web/src`.
 - **Arabic and RTL:** The marker line is Arabic and shows both times in the interface calendar.
 
 ### ENC-315 Conflicts when both clocks are wrong
@@ -169,7 +171,7 @@ Every device has its own clock and some of them are wrong. These entries set whi
   - [ ] The later-looking test exists.
 - **Test plan:** unit tests over fixture conflicts, a code check that the resolver signature has no time parameter.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: `packages/core/src/vault/conflicts.ts` is absent and no resolver takes two versions.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/clock-trust.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: `packages/core/src/vault/conflicts.ts` is absent and no resolver takes two versions.
 - **Arabic and RTL:** Both labels use the interface calendar and are shown side by side.
 
 ### ENC-316 Time in the audit record
@@ -225,7 +227,7 @@ Every device has its own clock and some of them are wrong. These entries set whi
   - [ ] The unchanged-time test exists.
 - **Test plan:** unit tests with a fake clock, handler test for the device list fields.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: `sync_devices` (`packages/db/src/schema.ts:2234`) has `lastPushAt`, `lastPullAt`, `lastRevision` and `createdAt`, with no skew column and no `clock_unreliable`, and no write path compares a device time with a service time.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/clock-trust.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: `sync_devices` (`packages/db/src/schema.ts:2234`) has `lastPushAt`, `lastPullAt`, `lastRevision` and `createdAt`, with no skew column and no `clock_unreliable`, and no write path compares a device time with a service time.
 - **Arabic and RTL:** The mark is a short Arabic label next to the device name.
 
 ### ENC-318 Showing time to a person

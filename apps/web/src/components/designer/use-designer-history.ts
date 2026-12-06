@@ -17,10 +17,11 @@ import {
   type ConfigEntry,
   type HistoryStack,
 } from '@learning-hub/core/designer/history-config'
+import type { MessageParams } from '@learning-hub/core/i18n/index'
 
 export interface Announcement {
   key: string
-  params: Record<string, string>
+  params: MessageParams
 }
 
 export function useDesignerHistory() {

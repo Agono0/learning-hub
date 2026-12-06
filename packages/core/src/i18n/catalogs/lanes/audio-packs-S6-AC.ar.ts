@@ -76,10 +76,11 @@ export const ar: Record<string, string> = {
     'تنتجها أداة الاختبار المحلية، ولا تستطيع هذه الشاشة إنتاجها. الصق JSON الخاص بها، ويجب أن يحمل peakDb و maxTransientDb.',
   'audioPacks.form.errRequired': 'هذا مطلوب.',
   'audioPacks.form.errKebab': 'كلمات صغيرة تفصلها شرطات.',
-  'audioPacks.form.errVersion': 'عدد صحيح 1 أو أكثر.',
+  'audioPacks.form.errVersion': 'عدد صحيح {n} أو أكثر.',
   'audioPacks.form.errPath': 'مسار داخل الحزمة، دون نقطتين.',
   'audioPacks.form.errBytes': 'عدد بايتات موجب.',
-  'audioPacks.form.errSha': '64 حرفًا ست عشريًا صغيرًا.',
+  'audioPacks.form.errSha':
+    '{n, plural, zero {صفر أحرف ست عشرية} one {حرف واحد ست عشري} two {حرفان ست عشريان} few {# أحرف ست عشرية} many {# حرفًا ست عشريًا} other {# حرف ست عشري}} صغيرًا.',
   'audioPacks.form.errJson': 'هذا ليس JSON صالحًا.',
   'audioPacks.form.errMeasurements': 'تحتاج القياسات إلى peakDb و maxTransientDb رقميين.',
   'audioPacks.submit.action': 'افحص وانشر',

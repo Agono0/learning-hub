@@ -1,5 +1,7 @@
 # 27.5 App lock
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 3 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 The app lock is the secret that unlocks the private vault and, when the person turns it on, the app itself. The PIN record already exists in `packages/core/src/focus-lock/pin.ts` with `PIN_PBKDF2_ITERATIONS = 600_000`, a `pinSchema` of 4 to 12 digits, a per-record salt and iteration count, and an optional security question with its own salt and hash.
 
 **Citation check, 2026-12-02, main d1fefbaea:** 2 ticked entries in this file cite a path that does not resolve. Each is flagged in place under its Baseline line with what was checked and what the code actually does; no claim is corrected or deleted and every acceptance box is untouched.
@@ -54,7 +56,7 @@ The app lock is the secret that unlocks the private vault and, when the person t
   - [ ] Locking clears the key and the index.
 - **Test plan:** unit (timer with a fake clock, clock jump), UI (choices), manual script (unlock, wait, watch the lock).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no auto lock.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/session.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no auto lock.
 - **Arabic and RTL:** The minute choices use Arabic dual and plural forms; the remaining-time text follows the same plural rules.
 
 ### ENC-042 Lock when the app is hidden
@@ -80,7 +82,7 @@ The app lock is the secret that unlocks the private vault and, when the person t
   - [ ] A modal is dismissed at lock.
 - **Test plan:** unit (visibility transitions), UI (lock screen), manual script (background the app and open the task switcher).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no app lock and no secure flag.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/session.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no app lock and no secure flag.
 - **Arabic and RTL:** The lock screen is centered in both directions and shows the app name in the product's Arabic name.
 
 ### ENC-043 Security question recovery
@@ -211,7 +213,7 @@ The app lock is the secret that unlocks the private vault and, when the person t
   - [ ] The text says a lock is not encryption.
 - **Test plan:** unit (scope resolution), UI (two options), manual script (toggle and open a page).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no app lock.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/session.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no app lock.
 - **Arabic and RTL:** Each option's explanation is authored in Arabic and the two options stack vertically in narrow RTL layouts.
 
 ### ENC-048 Changing or removing the PIN

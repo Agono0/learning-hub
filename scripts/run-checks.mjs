@@ -46,6 +46,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 /** Steps of `check:members`, in the order the old chain ran them, then the newly wired ones. */
 export const MEMBERS = [
+  'check:gate-map',
+  'check:gate-map:test',
   'check:parses',
   'check:dupe-keys',
   'check:dupbind',
@@ -75,6 +77,12 @@ export const MEMBERS = [
   // lang="en", and nine translator shapes it must not report as defects.
   'check:a11y-labels:test',
   'check:surface-lanes',
+  // check-surface-lanes checks each surface's manifest; this checks what the surface actually
+  // registers, the half that was unguarded. The script shipped without an npm script, so nothing
+  // ran it: seven findings sat in the tree, six of them one harness entry filling the English
+  // catalog with Arabic lane maps.
+  'check:lane-registrations',
+  'check:lane-registrations:test',
   'check:route-baseline',
   'check:honest-refusal',
   'check:anonymous-refusal',
@@ -127,6 +135,7 @@ export const MEMBERS = [
   'test:shot-manifest',
   'check:copy-literals',
   'check:source-literals',
+  'check:ui-strings',
   'check:deps',
   'check:hub-registry',
   'check:motion',
@@ -163,6 +172,12 @@ export const MEMBERS = [
   // ran: a check with no test in the runner can stop checking, and this one's file was written
   // without a script or a step pointing at it.
   'check:translators:test',
+  // A component whose only appearance in the suite is a stub that cannot render it is a component
+  // nothing exercises, which is how FormFieldsEditor and FormSettingsPanel stayed dead on mount
+  // (#3826). The gate reports the component, not the stub, because isolating a page from a heavy
+  // child is legitimate and the suite does it fifty times; the baseline carries a reason per entry.
+  'check:component-mocks',
+  'check:component-mocks:test',
   'check:unused',
   'check:wiring',
   'check:client-graph:test',
@@ -181,6 +196,8 @@ export const GROUPS = { members: MEMBERS, build: BUILD }
 export const NOT_IN_RUNNER = {
   'check:identity':
     "checks the identity a clone would commit as, which is meaningless on a CI runner whose identity is a bot; the hooks run it locally as a fast path and pr-checks.yml runs it in range mode over a pull request's own commits, which is the coverage",
+  'write:ui-strings':
+    "writes the hardcoded-copy baseline and refuses to run on anything but main; a writer, never a check",
   check:
     'local alias: typecheck, lint, check:members, test:dom, test. Every check in it is a runner step or a separate CI job',
   'check:ci': 'alias: check:members then test:dom',

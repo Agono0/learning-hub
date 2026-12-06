@@ -412,7 +412,7 @@ export function CircadianAlertnessStudio({
                       className="flex flex-col items-center justify-end h-full group relative"
                     >
                       {/* Tooltip */}
-                      <div className="absolute -top-12 z-20 hidden group-hover:flex flex-col items-center bg-neutral-900 border border-white/20 text-10 text-white px-2 py-1 rounded shadow-xl pointer-events-none whitespace-nowrap">
+                      <div className="absolute -top-12 z-20 hidden group-hover:flex group-focus-within:flex flex-col items-center bg-neutral-900 border border-white/20 text-10 text-white px-2 py-1 rounded shadow-xl pointer-events-none whitespace-nowrap">
                         <span className="font-bold">
                           {point.hour}:00 · {point.alertness}%
                         </span>
@@ -426,6 +426,9 @@ export function CircadianAlertnessStudio({
                       )}
 
                       <div
+                        role="img"
+                        tabIndex={0}
+                        aria-label={`${point.hour}:00, ${point.alertness}% alertness, ${point.zone}`}
                         style={{ height: `${heightPct}%` }}
                         className={`w-full rounded-t transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${barColor} ${
                           isCurrent

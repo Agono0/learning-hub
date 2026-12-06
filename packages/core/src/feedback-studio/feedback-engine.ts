@@ -38,6 +38,7 @@
  */
 
 import { z } from 'zod'
+import { normalizeArabic } from '../i18n/arabic-text'
 import {
   CANONICAL_FEEDBACK_SCENARIOS,
   FEEDBACK_CUE_LEXICON,
@@ -249,7 +250,9 @@ export const FIT_RISK_DEDUCTIONS: Readonly<Record<FITRisk, number>> = {
 
 /** Normalize text for cue matching: lowercase, collapse whitespace. */
 function normalizeText(text: string): string {
-  return text.toLowerCase().replace(/\s+/g, ' ').trim()
+  // normalizeArabic lowercases Latin letters and folds Arabic marks, tatweel, alef and ya
+  // forms and Arabic-Indic digits, so a cue written once matches how a teacher typed it.
+  return normalizeArabic(text).replace(/\s+/g, ' ').trim()
 }
 
 function escapeRegExp(value: string): string {
@@ -262,10 +265,19 @@ function escapeRegExp(value: string): string {
  * a cue is a word or phrase, so it only counts when it appears as one.
  */
 function phraseMatcher(pattern: string): RegExp {
-  const trimmed = pattern.trim()
-  const start = /^\w/.test(trimmed) ? '\\b' : ''
-  const end = /\w$/.test(trimmed) ? '\\b' : ''
-  return new RegExp(`${start}${escapeRegExp(trimmed)}${end}`, 'i')
+  const trimmed = normalizeText(pattern)
+  // \b is ASCII-only, so it saw no boundary around an Arabic word and let a cue match inside
+  // a longer one. Letter and digit lookarounds work for every script.
+  const start = /^[\p{L}\p{N}_]/u.test(trimmed) ? '(?<![\\p{L}\\p{N}_])' : ''
+  const end = /[\p{L}\p{N}_]$/u.test(trimmed) ? '(?![\\p{L}\\p{N}_])' : ''
+  // An Arabic word often wears the definite article ("السطر" for "سطر"); the cue is the same.
+  const article = /^[\u0621-\u064A]/.test(trimmed) && !trimmed.startsWith('ال') ? '(?:ال)?' : ''
+  return new RegExp(`${start}${article}${escapeRegExp(trimmed)}${end}`, 'iu')
+}
+
+/** True when any of the words or phrases stands in the text as a whole word. */
+function hasAnyWord(text: string, words: readonly string[]): boolean {
+  return words.some((w) => cueMatches(text, w))
 }
 
 const CUE_MATCHERS = new Map<string, RegExp>()
@@ -330,6 +342,81 @@ export function classifyFeedbackStatement(statement: FeedbackStatement): Feedbac
 }
 
 /**
+ * Words that make praise informative, and the words the audit reads as a specific
+ * reference, a verification prompt or a bare answer. They match whole words, so "since"
+ * inside "wince" and "step" inside "stepping stone" no longer count, and each list has the
+ * Arabic words a teacher would write for the same idea.
+ */
+const INFORMATIONAL_WORDS = [
+  'because',
+  'since',
+  'step',
+  'strategy',
+  'method',
+  'check',
+  'verify',
+  'error',
+  'mistake',
+  'concept',
+  'reason',
+  'لان',
+  'لأن',
+  'بسبب',
+  'خطوة',
+  'استراتيجية',
+  'طريقة',
+  'راجع',
+  'تحقق',
+  'خطا',
+  'خطأ',
+  'مفهوم',
+  'سبب',
+] as const
+const VERIFICATION_WORDS = [
+  'check',
+  'verify',
+  'test your',
+  'confirm',
+  'compare your',
+  'تحقق',
+  'راجع',
+  'اختبر نفسك',
+  'تاكد',
+  'قارن',
+] as const
+const DIRECT_ANSWER_PHRASES = [
+  'the answer is',
+  'correct answer is',
+  'الاجابة هي',
+  'الجواب هو',
+  'الاجابة الصحيحة هي',
+] as const
+const SPECIFIC_REFERENCE_WORDS = [
+  'step',
+  'line',
+  'because',
+  'term',
+  'definition',
+  'formula',
+  'example',
+  'خطوة',
+  'سطر',
+  'لان',
+  'مصطلح',
+  'تعريف',
+  'قانون',
+  'مثال',
+] as const
+
+/** Arabic phrases for the four FIT risks, written in folded form (no marks, bare alef). */
+const FIT_RISK_PHRASES_AR = {
+  traitPatterns: ['انت ذكي', 'انت موهوب', 'انت عبقري', 'لست جيدا في'],
+  normativePatterns: ['افضل من معظم', 'اعلى من زملائك', 'مقارنة بزملائك', 'ترتيبك', 'المرتبة'],
+  contentFreePatterns: ['احسنت', 'عمل رائع', 'شغل ممتاز', 'ممتاز', 'برافو', 'استمر'],
+  egoThreatPatterns: ['مهمل', 'كسول', 'لم تحاول', 'دائما تخطئ', 'مخيب للامل'],
+} as const
+
+/**
  * Detect FIT self-attention risks in normalized statement text.
  * Each pattern is grounded in Kluger & DeNisi's (1996) account of how
  * feedback moves attention to meta-task (self) processes.
@@ -338,6 +425,7 @@ function detectFITRisks(text: string): FITRisk[] {
   const risks = new Set<FITRisk>()
 
   const traitPatterns = [
+    ...FIT_RISK_PHRASES_AR.traitPatterns,
     'you are smart',
     "you're smart",
     'you are clever',
@@ -353,6 +441,7 @@ function detectFITRisks(text: string): FITRisk[] {
   if (traitPatterns.some((p) => riskMatches(text, p))) risks.add('trait_praise')
 
   const normativePatterns = [
+    ...FIT_RISK_PHRASES_AR.normativePatterns,
     'better than most',
     'top of the class',
     'compared to your classmates',
@@ -365,6 +454,7 @@ function detectFITRisks(text: string): FITRisk[] {
   if (normativePatterns.some((p) => riskMatches(text, p))) risks.add('normative_comparison')
 
   const contentFreePatterns = [
+    ...FIT_RISK_PHRASES_AR.contentFreePatterns,
     'well done',
     'good job',
     'great work',
@@ -374,13 +464,13 @@ function detectFITRisks(text: string): FITRisk[] {
     'nice one',
     'bravo',
   ]
-  const hasInformationalContent =
-    /because|since|step|strategy|method|check|verify|error|mistake|concept|reason/.test(text)
+  const hasInformationalContent = hasAnyWord(text, INFORMATIONAL_WORDS)
   if (contentFreePatterns.some((p) => riskMatches(text, p)) && !hasInformationalContent) {
     risks.add('content_free_praise')
   }
 
   const egoThreatPatterns = [
+    ...FIT_RISK_PHRASES_AR.egoThreatPatterns,
     'careless',
     'sloppy',
     'lazy',
@@ -421,9 +511,9 @@ export function auditFeedbackAgainstShute(statements: FeedbackStatement[]): {
   const hasProcess = classifications.some((c) => c.level === 'process')
   const hasSelfReg = classifications.some((c) => c.level === 'self_regulation')
   const avgLength = texts.reduce((n, t) => n + t.split(' ').length, 0) / Math.max(1, texts.length)
-  const mentionsVerification = /check|verify|test your|confirm|compare your/.test(joined)
-  const givesAnswerDirectly = /the answer is|correct answer is/.test(joined)
-  const hasSpecificReference = /step|line|because|term|definition|formula|example/.test(joined)
+  const mentionsVerification = hasAnyWord(joined, VERIFICATION_WORDS)
+  const givesAnswerDirectly = hasAnyWord(joined, DIRECT_ANSWER_PHRASES)
+  const hasSpecificReference = hasAnyWord(joined, SPECIFIC_REFERENCE_WORDS)
 
   for (const g of SHUTE_GUIDELINES) {
     let status: ShuteGuidelineAudit['status'] = 'pass'
@@ -654,6 +744,22 @@ export function suggestFeedbackTiming(context: {
  *    feedback-literacy skill this studio trains.
  */
 export function generateFeedbackFSRSCards(scenarioIds?: string[]): FeedbackCard[] {
+  return buildFeedbackDeck(scenarioIds).cards
+}
+
+/**
+ * The deck for a request, with the scenario ids it could not find. Dropping an unknown id
+ * without a word returned `{ cards: [], count: 0 }` for a typo, which reads as an empty bank
+ * (FBS-103); a host shows `unknownIds` so the person can see which ids did nothing.
+ */
+export function buildFeedbackDeck(scenarioIds?: string[]): {
+  cards: FeedbackCard[]
+  count: number
+  unknownIds: string[]
+} {
+  const unknownIds = scenarioIds
+    ? [...new Set(scenarioIds.filter((id) => getFeedbackScenarioById(id) === undefined))]
+    : []
   const scenarios = scenarioIds
     ? scenarioIds
         .map((id) => getFeedbackScenarioById(id))
@@ -680,7 +786,7 @@ export function generateFeedbackFSRSCards(scenarioIds?: string[]): FeedbackCard[
       })
     }
   }
-  return cards
+  return { cards, count: cards.length, unknownIds }
 }
 
 /**

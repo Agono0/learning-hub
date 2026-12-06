@@ -10,7 +10,8 @@ export const ar: Record<string, string> = {
   'sl52.detail.by': 'بواسطة {author}',
   'sl52.detail.currentItems':
     '{count, plural, zero {العناصر الحالية (0)} one {العناصر الحالية (1)} two {العناصر الحالية (2)} few {العناصر الحالية (#)} many {العناصر الحالية (#)} other {العناصر الحالية (#)}}',
-  'sl52.detail.firstOf': 'عرض أول {shown} من {count} عنصر.',
+  'sl52.detail.firstOf':
+    '{count, plural, zero {عرض أول {shown} من العناصر} one {عرض أول {shown} من عنصر واحد} two {عرض أول {shown} من عنصرين} few {عرض أول {shown} من # عناصر} many {عرض أول {shown} من # عنصراً} other {عرض أول {shown} من # عنصر}}',
   'sl52.detail.history':
     '{count, plural, zero {سجل الإصدارات (0)} one {سجل الإصدارات (1)} two {سجل الإصدارات (2)} few {سجل الإصدارات (#)} many {سجل الإصدارات (#)} other {سجل الإصدارات (#)}}',
   'sl52.detail.current': '(الحالي)',

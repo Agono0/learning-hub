@@ -44,6 +44,10 @@ import { type createTranslator } from '@learning-hub/core/i18n'
 import { useStoredSetting } from '@/lib/settings-store'
 import { JournalSearchNotice } from '@/components/JournalSearchNotice'
 import { useAppTranslator } from '@/lib/use-app-translator'
+// Registers this surface's lane catalogs in the route's own module graph: without it the keys
+// below are words in the served HTML but render as keys again once the client hydrates, until
+// `ensureAllLanes` resolves (#3797).
+import './search-lane-catalogs'
 import { localizedRecovery } from '@/lib/localized-failure'
 import { MotionSurface, MotionItem } from '@/motion'
 
@@ -245,7 +249,7 @@ function SearchPageInner() {
           final state server-side and animates client-side only when motionOK()
           allows (reduced-motion / e-ink never see it). */}
       <MotionSurface id="search.page">
-        <PageHeader title={t('search.page.title')} subtitle={t('search.page.subtitle')} />
+        <PageHeader title={t('search.page.title')} subtitle={t('search.page.subtitle', { n: 17 })} />
       </MotionSurface>
 
       <JournalSearchNotice locale={locale} />
@@ -385,6 +389,11 @@ function SearchPageInner() {
               {nlLoading ? t('search.ask.planning') : t('search.ask.submit')}
             </button>
           </div>
+          {/* The question leaves the device to be turned into keywords. A reader has to be told
+              before they type, not after a result arrives. */}
+          <p className="mt-1.5 text-xs text-tertiary" data-testid="nl-disclosure">
+            {t('search.nl.disclosure')}
+          </p>
 
           {nlLimit !== null && (
             <div className="mt-2">

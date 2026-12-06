@@ -71,9 +71,9 @@ export const en: Record<string, string> = {
   'privatevault.settings.heading': 'Vault settings',
   'privatevault.settings.idle': 'Lock after no input for',
   'privatevault.settings.background': 'Lock after leaving the app for',
-  'privatevault.settings.wipe': 'Erase this device copy after 15 wrong tries',
+  'privatevault.settings.wipe': 'Erase this device copy after {n} wrong tries',
   'privatevault.settings.wipeHint':
-    'Off by default. Anyone who types the wrong passphrase 15 times would erase it, a child included.',
+    'Off by default. Anyone who types the wrong passphrase {n} times would erase it, a child included.',
   'privatevault.settings.seconds': '{n} seconds',
   'privatevault.settings.minutes': '{n} minutes',
   'privatevault.settings.immediately': 'Right away',
@@ -342,12 +342,12 @@ export const en: Record<string, string> = {
   'stepup.nav': 'Proof of identity',
   'privatevault.copy.action': 'Copy note',
   'privatevault.copy.done':
-    'Copied. The clipboard is cleared in 30 seconds if it still holds this note.',
+    'Copied. The clipboard is cleared in {n} seconds if it still holds this note.',
   'privatevault.copy.note': 'Your clipboard history may keep a copy of this note.',
   'privatevault.copy.failed': 'The note could not be copied.',
   'privatevault.activity.heading': 'Recent activity',
   'privatevault.activity.retention':
-    'Kept on this device for 90 days. It is never synced or exported, and it holds no note contents.',
+    'Kept on this device for {days} days. It is never synced or exported, and it holds no note contents.',
   'privatevault.activity.empty': 'Nothing yet on this device.',
   'privatevault.activity.unlock': 'Vault unlocked',
   'privatevault.activity.unlockFailed': 'Wrong passphrase',
@@ -453,7 +453,7 @@ export const en: Record<string, string> = {
   'privatevault.capture.limit.5': 'A browser extension that captures the page.',
   'privatevault.capture.limit.6': 'Anything that can see the screen while the vault is open.',
   'privatevault.capture.clipboard':
-    'Copying a note is covered by the clipboard rule: it clears after 30 seconds when it still holds the note.',
+    'Copying a note is covered by the clipboard rule: it clears after {n} seconds when it still holds the note.',
   'privatevault.capture.print':
     'Printing a vault page shows dots where a note was. A copy you can keep comes from the reveal and the copy button.',
   'privatevault.mark.heading': 'Watermark a shown note',

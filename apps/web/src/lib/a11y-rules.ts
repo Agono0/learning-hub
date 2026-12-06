@@ -32,6 +32,57 @@ function tagBlocks(source: string, tag: string): Array<{ text: string; index: nu
   return out
 }
 
+/** A reduced-motion check, in any of the forms this app asks for it. */
+const MOTION_GUARD =
+  /motionOK\(|prefersReducedMotion|useReducedMotion|prefersStillness|useStillness|matchMedia\(\s*['"]\(prefers-reduced-motion/
+
+/** The braces enclosing `index`, innermost first, up to `levels` of nesting. */
+function enclosingBlocks(source: string, index: number, levels = 3): Array<[number, number]> {
+  const out: Array<[number, number]> = []
+  let from = index
+  for (let level = 0; level < levels; level++) {
+    let depth = 0
+    let start = -1
+    for (let k = from - 1; k >= 0; k--) {
+      const c = source[k]
+      if (c === '}') depth++
+      else if (c === '{') {
+        if (depth === 0) {
+          start = k
+          break
+        }
+        depth--
+      }
+    }
+    if (start < 0) break
+    let d = 0
+    let end = source.length
+    for (let k = start; k < source.length; k++) {
+      const c = source[k]
+      if (c === '{') d++
+      else if (c === '}') {
+        d--
+        if (d === 0) {
+          end = k
+          break
+        }
+      }
+    }
+    out.push([start, end])
+    from = start
+  }
+  return out
+}
+
+/**
+ * Whether the code around `index` asks about reduced motion before it scrolls. Call-site level on
+ * purpose: a file that guards one scroll and not the next is the defect this rule exists for, and a
+ * whole-file check read as coverage while missing exactly that.
+ */
+function motionGuarded(source: string, index: number): boolean {
+  return enclosingBlocks(source, index).some(([a, b]) => MOTION_GUARD.test(source.slice(a, b)))
+}
+
 export const A11Y_RULES: readonly A11yRule[] = [
   {
     id: 'img-alt',
@@ -123,13 +174,12 @@ export const A11Y_RULES: readonly A11yRule[] = [
   {
     id: 'smooth-scroll-needs-guard',
     summary:
-      'A script-driven smooth scroll checks reduced motion first: the CSS reduced-motion rule does not override behavior: "smooth" passed from script. Use motionOK() from @/lib/motion.',
+      'A script-driven smooth scroll checks reduced motion at the call, not somewhere in the file: the CSS reduced-motion rule does not override a smooth behavior passed from script. Write behavior: motionOK() ? "smooth" : "auto", or return early when !motionOK().',
     check: (s) => {
-      if (/motionOK|prefersReducedMotion|useReducedMotion/.test(s)) return []
       const out: number[] = []
       const re = /behavior\s*:\s*['"]smooth['"]/g
       let m: RegExpExecArray | null
-      while ((m = re.exec(s))) out.push(lineOf(s, m.index))
+      while ((m = re.exec(s))) if (!motionGuarded(s, m.index)) out.push(lineOf(s, m.index))
       return out
     },
   },
@@ -169,6 +219,6 @@ export const KNOWN_EXCEPTIONS: readonly KnownException[] = []
 export const BASELINE: Readonly<Record<string, Readonly<Record<string, number>>>> = {
   'src/components/designer/EntityPicker.tsx': { 'click-needs-keyboard': 1 },
   'src/components/designer/SettingsSearch.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/pages/designer/ChecklistBlock.tsx': { 'smooth-scroll-needs-guard': 1 },
-  'src/ui/DeliberatePracticeHUD.tsx': { 'error-text-needs-alert': 1 },
+  'src/components/pages/designer/SelectableBlock.tsx': { 'click-needs-keyboard': 1 },
+  'src/components/template-studio/TemplateEditor.tsx': { 'click-needs-keyboard': 1 },
 }

@@ -25,7 +25,7 @@ export const en: Record<string, string> = {
   'l9.lifecycle.unblock': 'Lift',
   'l9.lifecycle.blockEmpty': 'Nobody is blocked.',
   'l9.ask.err.paused':
-    "New requests are paused until {until}. That is after {count} missed sessions in the last 90 days; cancelling in good time doesn't count against you.",
+    "New requests are paused until {until}. That is after {count} missed sessions in the last {window} days; cancelling in good time doesn't count against you.",
   'l9.ask.err.askLimit':
     'You have used all {limit} asks for the next seven days. You can ask again after {resets}.',
   'l9.tutor.err.overlapNamed': 'That overlaps your {day} time, {from} to {to}.',

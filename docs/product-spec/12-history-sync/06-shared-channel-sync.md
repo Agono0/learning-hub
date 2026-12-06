@@ -241,5 +241,5 @@ The engine's merge rules already exist and are correct as far as they go: learne
   - [ ] Unsubscribe works with the host unreachable.
 - **Test plan:** unit tests over the engine; integration test for remove and restore.
 - **Sources:** none external.
-- **Baseline:** [ ] No unsubscribe path that preserves content is stated or tested. No detached flag.
+- **Baseline:** [~] Partly built. Unsubscribe has two outcomes, keep and remove, with an undo window, no network call once ended, and a re-subscribe that does not duplicate kept cards (`packages/core/tests/share-channels-unsubscribe.test.ts`, `packages/db/tests/share-channel-unsubscribe.test.ts`). The model differs from this entry: it uses an end record rather than a detached flag, and it is not tied to `tasks/trash.ts`. Checked at commit 02520e00.
 - **Arabic and RTL:** The confirmation text names the channel with `dir="auto"`; the destructive action sits at the logical end and is not the default focus.

@@ -26,7 +26,7 @@ Header: repo checked at commit 6324989 of `main`. Template: `../00-entry-templat
 - **Test plan:** component test with mocked transport for find-miss, save-409 and badge paths.
 - **Sources:** repo verified at 6324989: `apps/web/app/tasks/tags/detail/page.tsx`, `apps/web/src/server/handlers/tasks-tags/[id]/route.ts` (PATCH re-normalize and 409).
 - **Baseline:** [x] implemented: the page ships.
-- **Arabic and RTL:** the tag name and task titles keep their own script; labels are English literals.
+- **Arabic and RTL:** labels, the delete dialog and the saved line are catalog strings in both locales (`s4r.tags.*`, `s4l.tasks-detail.*`); the tag name and task titles keep their own script. Tests: `apps/web/tests/dom/task-project-tag-detail.test.tsx`.
 
 ### TDT-104 Tag delete: unlink-every-task cascade
 
@@ -34,7 +34,7 @@ Header: repo checked at commit 6324989 of `main`. Template: `../00-entry-templat
 - **What it does:** Deleting a tag removes the tag from every task that carries it and then removes the tag row; the tasks themselves are never deleted.
 - **Rules and edge cases:**
   1. `DELETE /api/tasks-tags/{id}` unlinks every task first, then removes the row; the cascade lives in the repo layer, so no client loop is needed or wanted.
-  2. The Delete button's aria-label states the consequence ("tasks are unlinked, not deleted"); like the project page there is no confirm dialog in the page itself.
+  2. The Delete button's aria-label states the consequence ("tasks are unlinked, not deleted"); like the project page the button opens a confirm dialog that states the task count and that the tasks are kept; only its Delete button sends the request.
   3. On success the page invalidates `tasks-tags` and `tasks` and navigates to `/tasks/tags`; a failure surfaces in the page error line with the fallback "Could not delete the tag".
   4. After deletion, any open detail view of that tag id hits the TDT-103 not-found path on its next load, since the list-and-find no longer resolves.
 - **Data:** none of its own.

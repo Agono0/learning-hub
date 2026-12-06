@@ -22,6 +22,7 @@
  * 194 the catalog holds.
  */
 export const READING_LANES = [
+  'l18-review-mode',
   'l6-learning-capture',
   'l6-reading-literals',
   'l6-reading-sq3r',
@@ -36,4 +37,5 @@ export const READING_LANES = [
   's5-reading-welcome',
   's5-rv5a-textsearch',
   's5-rv5y-reading',
+  'l18-reading-inbox',
 ] as const

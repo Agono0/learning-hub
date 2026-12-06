@@ -18,11 +18,11 @@ import { workContextTotals } from '@learning-hub/core/tasks'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, Skeleton, TextField } from '@/ui'
-import { useConfirm } from '@/components/ui/use-confirm'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { cx } from '@/ui/cx'
 import { writeFailureText } from '@/lib/write-failure'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
+import { useConfirm } from '@/components/ui/use-confirm'
 
 interface TagResponse {
   tag: { id: number; name: string; color: string | null }
@@ -75,13 +75,13 @@ function TagDetailPageInner() {
   const { t } = useAppTranslator()
   const router = useRouter()
   const qc = useQueryClient()
-  const { ask, confirmDialog } = useConfirm()
   const tagId = useIdParam() ?? 0
   const [today, setToday] = useState('')
   const [draft, setDraft] = useState<{ name: string; color: PaletteKey } | null>(null)
   const [pageError, setPageError] = useState<string | null>(null)
   /** A name the server already holds (409) is shown on the field it belongs to, not at the foot of the page. */
   const [nameError, setNameError] = useState<string | null>(null)
+  const [statusMsg, setStatusMsg] = useState<string | null>(null)
 
   // The reader's calendar day, not the UTC date (#3143): `calendar.timezone`, else the device zone.
   const { zone } = useCalendarPrefs()
@@ -135,7 +135,11 @@ function TagDetailPageInner() {
       setNameError(null)
       setPageError(null)
     },
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate()
+      setPageError(null)
+      setStatusMsg(t('s4l.tasks-detail.saved'))
+    },
     onError: (e) => {
       if ((e as { status?: number }).status === 409) setNameError(t('s4r.tags.nameTaken'))
       else setPageError(writeFailureText(e, 'failure.what.change'))
@@ -148,8 +152,25 @@ function TagDetailPageInner() {
       invalidate()
       router.push('/tasks/tags')
     },
-    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
+    onError: (e) => {
+      setPageError(writeFailureText(e, 'failure.what.change'))
+    },
   })
+
+  // Delete unlinks every task carrying the tag. It used to do that on the first click, with no
+  // confirm and no undo; the question now comes first, the same gate the tags list uses.
+  const { ask, confirmDialog } = useConfirm()
+
+  async function confirmDelete() {
+    const ok = await ask({
+      title: t('s4r.tags.08', { name: draft?.name ?? '' }),
+      description: t('s4l.tasks-detail.tagDeleteBody', { n: tasksQ.data?.tasks.filter((task) => task.tagIds.includes(tagId)).length ?? 0 }),
+      confirmLabel: t('s4r.tags.10'),
+      cancelLabel: t('s4r.tags.11'),
+      destructive: true,
+    })
+    if (ok) deleteM.mutate()
+  }
 
   const tasks = useMemo(
     () => (tasksQ.data?.tasks ?? []).filter((task) => task.tagIds.includes(tagId)),
@@ -192,7 +213,6 @@ function TagDetailPageInner() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
-      {confirmDialog}
       {loading || draft === null ? (
         <div className="flex flex-col gap-3" aria-busy="true">
           <Skeleton className="h-10 w-full rounded-lg" />
@@ -253,17 +273,10 @@ function TagDetailPageInner() {
             </Button>
             <Button
               variant="danger"
+              disabled={deleteM.isPending}
               className="min-h-[44px]"
-              onClick={() => {
-                void ask({
-                  title: t('s4r.tags.02'),
-                  confirmLabel: t('s4r.tags.05'),
-                  cancelLabel: t('destructive.confirm.cancel'),
-                  destructive: true,
-                }).then((ok) => {
-                  if (ok) deleteM.mutate()
-                })
-              }}
+              onClick={() => void confirmDelete()}
+
               aria-label={t('s4r.tags.02')}
             >
               <Trash2 className="size-4" aria-hidden />
@@ -301,6 +314,11 @@ function TagDetailPageInner() {
             </ul>
           )}
 
+          {statusMsg !== null && pageError === null && nameError === null && (
+            <p dir="auto" role="status" className="mt-4 text-sm text-body">
+              {statusMsg}
+            </p>
+          )}
           {pageError !== null && (
             <p dir="auto" role="alert" className="mt-4 text-sm text-danger-text">
               {pageError}
@@ -308,6 +326,8 @@ function TagDetailPageInner() {
           )}
         </>
       )}
+
+      {confirmDialog}
     </div>
   )
 }
