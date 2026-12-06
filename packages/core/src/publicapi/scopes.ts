@@ -78,7 +78,7 @@ export const SCOPE_CAPABILITIES: Readonly<Record<string, readonly string[]>> = {
   // the same items - reversible arrangement that destroys nothing, commits no money and grants
   // nothing - so it rides the write scope the way `page:write` does.
   'page:read': ['content.read', 'capture.read'],
-  'page:write': ['content.create', 'content.edit', 'capture.rules', 'capture.organize'],
+  'page:write': ['content.create', 'content.edit', 'capture.organize'],
   'row:read': ['content.read'],
   'row:write': ['content.create', 'content.edit'],
   'deck:read': ['content.read'],

@@ -62,6 +62,9 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   // the content area rather than an area of their own, because a new area is a change to the
   // roles screen and its grouping, and that belongs in its own change (rule 3).
   { id: 'capture.read', area: 'content', label: 'Read the capture inbox, review list and tags' },
+  // No scope grants this ability: configuring the rules that will govern future captures is a
+  // configuration write, not a content write, and the mapping is deliberately absent until there
+  // is a scope for configuration writes. A key that presents it is refused.
   { id: 'capture.rules', area: 'content', label: 'Run and undo capture rules' },
   // Arranging captured items is reversible: it destroys nothing and grants nothing. Merging two
   // tags loses the distinction between them and removing a tag deletes it, and neither can be
