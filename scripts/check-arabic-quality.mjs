@@ -32,6 +32,23 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const BASELINE = join(root, 'scripts', 'arabic-quality-baseline.json')
 const LANES = join(root, 'packages', 'core', 'src', 'i18n', 'catalogs', 'lanes')
 
+/**
+ * Files in the lanes directory that are not lanes: the merged catalogs and the plumbing. They are
+ * skipped before they are imported, not after. The merged catalogs import their lane modules with
+ * bundler-style extensionless specifiers (`./a11-calibration-panel.ar`), which node's loader cannot
+ * resolve, so importing them here killed the whole gate with ERR_MODULE_NOT_FOUND before the
+ * one-locale filter below ever ran.
+ */
+const NOT_A_LANE = new Set([
+  'index.ts',
+  'ar.ts',
+  'en.ts',
+  'ar-lanes.ts',
+  'en-lanes.ts',
+  'files.ts',
+  'lane-loaders.ts',
+])
+
 const ARABIC = /[\u0600-\u06FF]/
 /**
  * A word of three or more characters starting with a letter of any script (the caller has already
@@ -377,7 +394,7 @@ export async function loadLanes(dir = LANES) {
   // and nothing else: it read 582 files, found 0 findings and could not fail.
   const byLane = new Map()
   for (const f of readdirSync(dir)) {
-    if (!f.endsWith('.ts') || f === 'index.ts') continue
+    if (!f.endsWith('.ts') || f.endsWith('.d.ts') || NOT_A_LANE.has(f)) continue
     const mod = await import(pathToFileURL(join(dir, f)).href)
     const base = f.replace(/\.ar\.ts$/, '.ts')
     const row = byLane.get(base) ?? {

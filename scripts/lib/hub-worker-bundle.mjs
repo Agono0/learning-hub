@@ -56,6 +56,10 @@ export async function bundleHubWorker(
     format: 'esm',
     define: { 'process.env.NODE_ENV': '"production"' },
     loader: { '.ts': 'ts', '.tsx': 'tsx', '.mjs': 'js' },
+    // esbuild's default list has no '.mjs', and the lane loader table is generated as
+    // lanes/lane-loaders.mjs with a lane-loaders.d.ts beside it, imported as './lanes/lane-loaders'.
+    // Without this the worker build fails to resolve a module that is right there.
+    resolveExtensions: ['.tsx', '.ts', '.jsx', '.js', '.mjs', '.css', '.json'],
     tsconfig: resolve(root, 'apps/web/tsconfig.json'),
     logLevel: 'silent',
   }
@@ -89,6 +93,10 @@ export async function bundleHubWorker(
     plugins: [hubWorkerAliasPlugin(root), ...(lazyRegistry ? [lazy] : [])],
     define: { 'process.env.NODE_ENV': '"production"' },
     loader: { '.ts': 'ts', '.tsx': 'tsx', '.mjs': 'js' },
+    // esbuild's default list has no '.mjs', and the lane loader table is generated as
+    // lanes/lane-loaders.mjs with a lane-loaders.d.ts beside it, imported as './lanes/lane-loaders'.
+    // Without this the worker build fails to resolve a module that is right there.
+    resolveExtensions: ['.tsx', '.ts', '.jsx', '.js', '.mjs', '.css', '.json'],
     tsconfig: resolve(root, 'apps/web/tsconfig.json'),
     legalComments: 'none',
     metafile: true,
