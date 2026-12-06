@@ -5,6 +5,7 @@ import {
   optimalGapDays,
   examCountdownPlan,
   buildMockExam,
+  publicMockExam,
   expressiveWritingPrompt,
   backwardDesign,
   type MockCard,
@@ -149,6 +150,38 @@ describe('Curriculum Pedagogy Domain Logic', () => {
       expect(course.stage2.formative.length).toBeGreaterThan(0)
       expect(course.stage2.summative.length).toBeGreaterThan(0)
       expect(course.stage3.length).toBeGreaterThan(0)
+    })
+  })
+
+  describe('the public mock exam', () => {
+    it('strips the grading keys by construction and leaves the stored paper untouched', () => {
+      const question = {
+        index: 0,
+        cardId: 7,
+        format: 'mcq' as const,
+        prompt: 'Which one?',
+        options: ['a', 'b'],
+        answers: ['b'],
+        correctIndex: 1,
+        skillId: null,
+        points: 2,
+      }
+      const exam = {
+        title: 'Paper',
+        minutes: 10,
+        formatMatch: true,
+        totalPoints: 2,
+        questions: [question],
+      }
+
+      const publicExam = publicMockExam(exam)
+      const first = publicExam.questions[0]!
+      expect(first).not.toHaveProperty('answers')
+      expect(first).not.toHaveProperty('correctIndex')
+      expect(first.prompt).toBe('Which one?')
+      // The copy is what loses the keys; the stored paper keeps them, so grading still works.
+      expect(exam.questions[0]!.answers).toEqual(['b'])
+      expect(exam.questions[0]!.correctIndex).toBe(1)
     })
   })
 })

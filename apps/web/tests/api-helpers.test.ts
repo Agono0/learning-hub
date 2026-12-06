@@ -67,6 +67,16 @@ describe('tzOffsetSchema / tzOffsetFromQuery', () => {
     expect(tzOffsetSchema.safeParse('120').success).toBe(false)
   })
 
+  it('tzOffsetFromQuery accepts the zones the old inverted window rejected', () => {
+    // UTC+13, UTC+14 and UTC-12 are real; UTC-14 is not, and 840 is UTC-14.
+    const q = (value: number) =>
+      tzOffsetFromQuery(new Request(`http://localhost/api/quests?tzOffset=${value}`))
+    expect(q(-780)).toBe(-780)
+    expect(q(-840)).toBe(-840)
+    expect(q(720)).toBe(720)
+    expect(q(840)).toBe(0)
+  })
+
   it('tzOffsetFromQuery: missing → 0, valid → number, invalid → 0 (never throws a GET)', () => {
     expect(tzOffsetFromQuery(new Request('http://localhost/api/quests'))).toBe(0)
     expect(tzOffsetFromQuery(new Request('http://localhost/api/quests?tzOffset=-120'))).toBe(-120)

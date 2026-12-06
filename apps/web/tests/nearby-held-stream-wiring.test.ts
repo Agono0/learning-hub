@@ -37,7 +37,9 @@ beforeAll(async () => {
       changed: [],
       peerId: 'peer-b',
       hlc: index,
-      at: 2_000 + index,
+      // A realistic timestamp: `2_000 + index` is 1970, and the history sweep that rides the
+      // same poll deleted every event before the second read, so the file was testing the sweep.
+      at: Date.now() - 60_000 + index,
     })),
   )
 })

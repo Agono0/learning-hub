@@ -50,7 +50,7 @@ const data = {
 describe('ExamHistoryView', () => {
   it.each(['en', 'ar'])('renders months, linked events and a labelled heatmap in %s', (locale) => {
     const { t } = createTranslator(locale)
-    const out = html(React.createElement(ExamHistoryView, { data, t }))
+    const out = html(React.createElement(ExamHistoryView, { data, t, locale }))
     expect(out).toContain('2026-12')
     expect(out).toContain('2026-11')
     expect(out).toContain('/exam-sim/sitting?attempt=7')
@@ -65,7 +65,7 @@ describe('ExamHistoryView', () => {
 
   it('keeps the heatmap grid left to right so weeks read in date order, even in Arabic', () => {
     const { t } = createTranslator('ar')
-    expect(html(React.createElement(ExamHistoryView, { data, t }))).toContain('dir="ltr"')
+    expect(html(React.createElement(ExamHistoryView, { data, t, locale: 'ar' }))).toContain('dir="ltr"')
   })
 
   it('has no missing translation keys in either language', () => {

@@ -13,7 +13,7 @@
  */
 import React, { useState } from 'react'
 import { Check, Plus } from 'lucide-react'
-import { type Translator } from '@learning-hub/core'
+import { type Translator } from '@learning-hub/core/i18n'
 import { checklistLabel, checklistProgress } from '@learning-hub/core/databases/checklist-value'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'

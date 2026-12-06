@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import type { DailyTarget } from '@learning-hub/core'
+import { type DailyTarget } from '@learning-hub/core/planner/daily-target'
 import { dailyTargetView } from '@/lib/daily-target-view'
 
 /** Today's study target with a lesson and review split (PLN-130). */

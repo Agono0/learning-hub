@@ -47,7 +47,9 @@ const grant = {
 }
 
 const grantUrls = () =>
-  stub.get.mock.calls.map((call) => String(call[0])).filter((url) => url.includes('workspace-grants'))
+  stub.get.mock.calls
+    .map((call) => String(call[0]))
+    .filter((url) => url.includes('workspace-grants'))
 
 beforeEach(() => {
   window.localStorage.clear()

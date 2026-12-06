@@ -60,7 +60,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { CardMinerSheet } from '@/components/CardMinerSheet'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
-import { useDashCopy, type DashCopy } from '@/lib/dashboard-copy'
+import { loopDetail, useDashCopy, type DashCopy } from '@/lib/dashboard-copy'
 import { DailyLoopWidget } from './DailyLoopWidget'
 import { AnalyticsGlimpseWidget } from './AnalyticsGlimpseWidget'
 import { RecentPinnedWidget } from './RecentPinnedWidget'
@@ -274,7 +274,8 @@ function StatsWidget({ data: d }: WidgetProps) {
 }
 
 function OpenLoopsWidget({ data: d }: WidgetProps) {
-  const { c } = useDashCopy()
+  const cp = useDashCopy()
+  const { c } = cp
   return (
     <section className="panel">
       <SectionHeader
@@ -318,7 +319,7 @@ function OpenLoopsWidget({ data: d }: WidgetProps) {
                       <bdi>{loop.title}</bdi>
                       <span className="text-tertiary">
                         {' '}
-                        · <bdi>{loop.context}</bdi>
+                        · <bdi>{loopDetail(loop, cp)}</bdi>
                       </span>
                     </span>
                     <span className="shrink-0 text-xs text-indigo-400">
@@ -410,9 +411,10 @@ function AgendaWidget({ data: d }: WidgetProps) {
                         {item.titleKey ? tUser(item.titleKey, item.titleParams) : item.title}
                       </bdi>
                       {(item.detailKey || item.detail) && (
-                        <span className="text-tertiary">
-                          {' '}
-                          ·{' '}
+                        // Two sentences, separated by space and colour rather than by a neutral
+                        // character: under RTL the bidi algorithm moves a lone dot and drags the
+                        // full stop of the first sentence with it (#3433).
+                        <span className="text-tertiary ms-1.5">
                           <bdi>
                             {item.detailKey
                               ? tUser(item.detailKey, item.detailParams)

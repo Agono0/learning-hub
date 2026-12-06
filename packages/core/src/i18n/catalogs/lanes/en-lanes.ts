@@ -46,6 +46,7 @@ import { en as en_a16_support_surface } from './a16-support-surface'
 import { en as en_a16_time_limits } from './a16-time-limits'
 import { en as en_a16_watched_folders } from './a16-watched-folders'
 import { en as en_a16b_cognitive_forms } from './a16b-cognitive-forms'
+import { en as en_a17_route_planner } from './a17-route-planner'
 import { en as en_a17_shell_mobile } from './a17-shell-mobile'
 import { en as en_a18_footnotes } from './a18-footnotes'
 import { en as en_a18_fragments } from './a18-fragments'
@@ -53,6 +54,7 @@ import { en as en_a18_install_affordance } from './a18-install-affordance'
 import { en as en_a18_outline } from './a18-outline'
 import { en as en_a18_quotes } from './a18-quotes'
 import { en as en_a18_resume } from './a18-resume'
+import { en as en_a18_route_motivation } from './a18-route-motivation'
 import { en as en_a18b_sw_update } from './a18b-sw-update'
 import { en as en_a28_notes_transfer } from './a28-notes-transfer'
 import { en as en_a3_pages_workspace } from './a3-pages-workspace'
@@ -97,6 +99,9 @@ import { en as en_cap_i18n_core } from './cap-i18n-core'
 import { en as en_cap_provenance } from './cap-provenance'
 import { en as en_cap_settings } from './cap-settings'
 import { en as en_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U'
+import { en as en_courses_index } from './courses-index'
+import { en as en_courses_learner } from './courses-learner'
+import { en as en_curriculum_mock } from './curriculum-mock'
 import { en as en_editor_mixed_S6_V } from './editor-mixed-S6-V'
 import { en as en_editor_prefs_S6_C } from './editor-prefs-S6-C'
 import { en as en_ext_render } from './ext-render'
@@ -231,10 +236,13 @@ import { en as en_l9b_tutor_attendance } from './l9b-tutor-attendance'
 import { en as en_l9c_tutor_counter } from './l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle'
 import { en as en_lms_discussion } from './lms-discussion'
+import { en as en_m1_state_messages } from './m1-state-messages'
 import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
+import { en as en_p4_page_trash } from './p4-page-trash'
+import { en as en_pln_page } from './pln-page'
 import { en as en_pln_workload } from './pln-workload'
 import { en as en_pro_guest_reader } from './pro-guest-reader'
 import { en as en_quotes_library } from './quotes-library'
@@ -244,6 +252,7 @@ import { en as en_release_readiness } from './release-readiness'
 import { en as en_reliability_panel } from './reliability-panel'
 import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
+import { en as en_s3_worklog } from './s3-worklog'
 import { en as en_s39_settings_states } from './s39-settings-states'
 import { en as en_s4_ar_leftovers } from './s4-ar-leftovers'
 import { en as en_s4_ar_studios } from './s4-ar-studios'
@@ -289,9 +298,12 @@ import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
 import { en as en_tch_teaching } from './tch-teaching'
 import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
+import { en as en_u1_duration_units } from './u1-duration-units'
+import { en as en_ui_exercises } from './ui-exercises'
 import { en as en_vault_items } from './vault-items'
 import { en as en_vlt_epoch } from './vlt-epoch'
 import { en as en_w2_diagnostics_space } from './w2-diagnostics-space'
+import { en as en_wgt_home_widgets } from './wgt-home-widgets'
 import { en as en_wiring_S6_AE } from './wiring-S6-AE'
 
 export const LANE_EN_MAPS: readonly Record<string, string>[] = [
@@ -337,6 +349,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a16_time_limits,
   en_a16_watched_folders,
   en_a16b_cognitive_forms,
+  en_a17_route_planner,
   en_a17_shell_mobile,
   en_a18_footnotes,
   en_a18_fragments,
@@ -344,6 +357,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a18_outline,
   en_a18_quotes,
   en_a18_resume,
+  en_a18_route_motivation,
   en_a18b_sw_update,
   en_a28_notes_transfer,
   en_a3_pages_workspace,
@@ -388,6 +402,9 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_cap_provenance,
   en_cap_settings,
   en_cognitive_prefs_S6_U,
+  en_courses_index,
+  en_courses_learner,
+  en_curriculum_mock,
   en_editor_mixed_S6_V,
   en_editor_prefs_S6_C,
   en_ext_render,
@@ -522,10 +539,13 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l9c_tutor_counter,
   en_l9d_tutor_lifecycle,
   en_lms_discussion,
+  en_m1_state_messages,
   en_onboarding_tips_S6_G,
   en_online_hub,
   en_p1_designer_panels,
   en_p2_page_building,
+  en_p4_page_trash,
+  en_pln_page,
   en_pln_workload,
   en_pro_guest_reader,
   en_quotes_library,
@@ -535,6 +555,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_reliability_panel,
   en_remedial_panel,
   en_rfg_retrieval_page,
+  en_s3_worklog,
   en_s39_settings_states,
   en_s4_ar_leftovers,
   en_s4_ar_studios,
@@ -580,8 +601,11 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_tch_teaching,
   en_transport_panel,
   en_tutor_page,
+  en_u1_duration_units,
+  en_ui_exercises,
   en_vault_items,
   en_vlt_epoch,
   en_w2_diagnostics_space,
+  en_wgt_home_widgets,
   en_wiring_S6_AE,
 ]

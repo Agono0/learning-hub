@@ -74,7 +74,8 @@ export const ar: Record<string, string> = {
   'ambient.screen.session.remaining': 'الوقت المتبقي في هذه الجلسة',
   'ambient.screen.session.extend': 'مدّ الجلسة',
   'ambient.screen.session.extendBy': 'أضف {minutes} دقيقة',
-  'ambient.screen.session.extended': 'مُدّت الجلسة {minutes} دقيقة',
+  'ambient.screen.session.extended':
+    'مُدّت الجلسة {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'ambient.screen.session.extendRefused': 'لم تُمدّ: {reason}',
   'ambient.screen.session.end': 'أنهِ الجلسة',
   'ambient.screen.session.endConfirm': 'أنهِها الآن؟',

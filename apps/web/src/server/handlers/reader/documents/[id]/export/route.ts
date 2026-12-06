@@ -26,6 +26,7 @@ import {
 } from '@learning-hub/core/reading/export'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '../../../../reading/_workspace'
 
 const noStore = { 'cache-control': 'no-store' }
 
@@ -47,7 +48,7 @@ async function sha256(text: string): Promise<string> {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Params) => {
-  requirePrincipal(req)
+  const workspaceId = sourcesWorkspace(requirePrincipal(req))
   const { id } = await ctx.params
   const sourceId = Number(id)
   if (!Number.isInteger(sourceId) || sourceId < 1) {
@@ -63,7 +64,7 @@ export const GET = withRoute(async (req: Request, ctx: Params) => {
       'unsupported_format',
     )
   }
-  const detail = getSourceDetail(sourceId)
+  const detail = getSourceDetail(sourceId, { workspaceId })
   if (!detail) {
     throw new ApiError(404, 'That document was not found', undefined, 'document_not_found')
   }
