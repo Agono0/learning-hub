@@ -563,6 +563,8 @@ export const ar: Record<string, string> = {
   'l6.practice.empty.title': 'لا بطاقات للتدريب',
   'l6.practice.empty.body': 'لا بطاقات في هذا الرابط. ابدأ من بحث محفوظ.',
   'l6.practice.empty.search': 'ابحث في بطاقاتك',
+  'l6.practice.badLink.title': 'رابط التدريب هذا معطّل',
+  'l6.practice.badLink.body': 'قائمة البطاقات في هذا الرابط غير صحيحة. ابدأ التدريب من جديد من بحث محفوظ.',
   'l6.practice.status.suspended': 'موقوفة. التدريب لا يغيّر ذلك.',
   'l6.practice.status.buried': 'مدفونة. التدريب لا يغيّر ذلك.',
   'l6.practice.status.retired': 'متقاعدة. التدريب لا يغيّر ذلك.',
