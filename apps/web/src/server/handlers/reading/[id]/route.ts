@@ -37,8 +37,8 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const sourceId = parseId(id)
-  sourceFor(principal, sourceId, 'content.read')
-  const detail = getSourceDetail(sourceId)
+  const source = sourceFor(principal, sourceId, 'content.read')
+  const detail = getSourceDetail(sourceId, { workspaceId: source.workspaceId })
   if (!detail) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   return Response.json(detail)
 })
@@ -47,10 +47,10 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const sourceId = parseId(id)
-  sourceFor(principal, sourceId, 'content.edit')
+  const source = sourceFor(principal, sourceId, 'content.edit')
   const body = await readJson(req, patchSourceSchema)
 
-  const updated = updateSource(sourceId, body)
+  const updated = updateSource(sourceId, body, { workspaceId: source.workspaceId })
   if (!updated) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   return Response.json({ ok: true, source: updated })
 })
@@ -59,7 +59,7 @@ export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id
   const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const sourceId = parseId(id)
-  sourceFor(principal, sourceId, 'content.delete')
-  deleteSource(sourceId)
+  const source = sourceFor(principal, sourceId, 'content.delete')
+  deleteSource(sourceId, { workspaceId: source.workspaceId })
   return Response.json({ ok: true })
 })
