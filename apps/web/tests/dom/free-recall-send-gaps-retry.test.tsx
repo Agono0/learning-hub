@@ -4,8 +4,9 @@
  * The bank's `add` is idempotent (addEiFactIfNew drops a statement already in the active bank), so
  * a retry after a partial failure does not duplicate facts. What the page got wrong around that:
  * the failure never said so, and a retry that worked left the failure banner on screen because
- * sendGaps never cleared it. Both fail on the previous page (code reading of the diff; never
- * executed locally).
+ * sendGaps never cleared it. The page now clears the failure when a retry starts, and the failure
+ * carries a note saying the retry will not add anything twice - a catalog key, so a copy change
+ * reaches it and the Arabic surface has it too.
  */
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -25,8 +26,16 @@ import { HubApiError } from '@/lib/transport'
 import FreeRecallPage from '../../app/free-recall/page'
 
 const FACTS = [
-  { statement: 'Mitochondria make most of the cell energy.', keyTerms: ['atp'], priorKnowledge: 0.5 },
-  { statement: 'Ribosomes build proteins from amino acids.', keyTerms: ['rna'], priorKnowledge: 0.5 },
+  {
+    statement: 'Mitochondria make most of the cell energy.',
+    keyTerms: ['atp'],
+    priorKnowledge: 0.5,
+  },
+  {
+    statement: 'Ribosomes build proteins from amino acids.',
+    keyTerms: ['rna'],
+    priorKnowledge: 0.5,
+  },
 ]
 
 const scoreResponse = {
@@ -68,16 +77,16 @@ afterEach(cleanup)
 
 async function reachResult() {
   render(<FreeRecallPage />)
-  fireEvent.change(screen.getByLabelText(/Passage to learn/), {
+  fireEvent.change(screen.getByLabelText(/s4.el.freeRecall.passageLabel/), {
     target: { value: 'Cells contain organelles. '.repeat(4) },
   })
-  fireEvent.click(screen.getByText('Start studying'))
-  fireEvent.click(screen.getByText('Hide it and recall'))
-  fireEvent.change(screen.getByLabelText('Write everything you remember'), {
+  fireEvent.click(screen.getByText('s4.el.freeRecall.start'))
+  fireEvent.click(screen.getByText('s4.el.freeRecall.hide'))
+  fireEvent.change(screen.getByLabelText('s4.el.freeRecall.recallLabel'), {
     target: { value: 'cells have organelles' },
   })
-  fireEvent.click(screen.getByText('Check my recall'))
-  return screen.findByText(/Explain the 2 gap/)
+  fireEvent.click(screen.getByText('s4.el.freeRecall.check'))
+  return screen.findByText('s4.el.freeRecall.handoff.add')
 }
 
 describe('sending the gaps, then retrying after a partial failure', () => {
@@ -85,7 +94,9 @@ describe('sending the gaps, then retrying after a partial failure', () => {
     const send = await reachResult()
     fireEvent.click(send)
     const note = await screen.findByTestId('free-recall-retry-note')
-    expect(note.textContent).toContain('will not add them twice')
+    // The note is copy from the catalog, not a sentence typed here; the mocked translator answers
+    // with the key, so this asserts the page asks for the key rather than printing its own words.
+    expect(note.textContent).toBe('freeRecall.retryNote')
     // The first fact went through before the second failed.
     expect(bankCalls).toEqual([FACTS[0]!.statement, FACTS[1]!.statement])
 
@@ -98,6 +109,6 @@ describe('sending the gaps, then retrying after a partial failure', () => {
       FACTS[0]!.statement,
       FACTS[1]!.statement,
     ])
-    expect(screen.getByText('Added to Elaborative Interrogation')).toBeTruthy()
+    expect(screen.getByText('s4.el.freeRecall.handoff.sent')).toBeTruthy()
   })
 })

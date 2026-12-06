@@ -31,6 +31,8 @@ interface ScoreResponse {
 type Phase = 'edit' | 'study' | 'recall' | 'result'
 
 export default function FreeRecallPage() {
+  // The retry note is copy, not a sentence typed here: it lives in the lane catalog so a copy
+  // change reaches it, and the Arabic surface gets it too.
   const { t } = useAppTranslator()
   const [phase, setPhase] = useState<Phase>('edit')
   const [passage, setPassage] = useState('')
@@ -100,7 +102,7 @@ export default function FreeRecallPage() {
         error: e,
         what: 'failure.what.freeRecallHandoff',
         onRetry: () => void sendGaps(),
-        note: 'Some of these gaps may already be in the bank. Trying again will not add them twice.',
+        note: t('freeRecall.retryNote'),
       })
     } finally {
       setBusy(false)
@@ -120,7 +122,11 @@ export default function FreeRecallPage() {
         <div className="space-y-1">
           <LoadFailure error={failure.error} what={failure.what} onRetry={failure.onRetry} />
           {failure.note ? (
-            <p role="note" className="text-sm text-neutral-600" data-testid="free-recall-retry-note">
+            <p
+              role="note"
+              className="text-sm text-neutral-600"
+              data-testid="free-recall-retry-note"
+            >
               {failure.note}
             </p>
           ) : null}

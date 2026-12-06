@@ -1,4 +1,7 @@
 {
+  "apps/web/tests/dom/free-recall-send-gaps-retry.test.tsx:22|ltr": "capture.i18n.templates.dirLtr",
+  "apps/web/tests/dom/free-recall-send-gaps-retry.test.tsx:36|low": "s57.techniqueaudithud.15",
+  "apps/web/tests/dom/free-recall-send-gaps-retry.test.tsx:63|unavailable": "diagnostics.space.unavailable",
   "packages/core/src/i18n/catalogs/legacy-en.ts:focus.cue.visual.start|apps/web/tests/a11y-compliance.test.ts": "focus.cue.visual.start",
   "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts:shell.skip|apps/web/tests/a11y-compliance.test.ts": "shell.skip",
   "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:a11y.panel.clean|apps/web/tests/a11y-panel.test.ts": "a11y.panel.clean",
