@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 430,
+    "refuse": 421,
     "scopes": 394,
     "seat": 101,
-    "capability": 681,
+    "capability": 690,
     "none": 127
   },
   "routes": {
@@ -168,30 +168,30 @@
       "GET": "capability:audit.read"
     },
     "/api/ai/ask": {
-      "POST": "scopes:pageScope"
+      "POST": "capability:content.edit"
     },
     "/api/ai/chat": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/ai/chat/sessions": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/ai/chat/summary": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/ai/feynman/grade": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/ai/generate": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/ai/rubric": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/ai/transport": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.read"
     },
     "/api/ambient/presets/[id]": {
       "PATCH": "refuse",
