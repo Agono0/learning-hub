@@ -145,6 +145,18 @@ if (layoutName) {
   }
 }
 
+// The saved documents, so a probe can assert that a system's own arrangement was written and
+// survived a switch, rather than inferring it from what the page happens to draw.
+;(window as unknown as { __dashboard: unknown }).__dashboard = {
+  layouts: () =>
+    [...LAYOUTS.entries()].map(([id, v]) => ({
+      id,
+      items: (v.doc as { items?: unknown[] } | undefined)?.items?.length ?? 0,
+      doc: v.doc,
+      updatedAt: v.updatedAt,
+    })),
+}
+
 function layoutsApi(url: string, init?: RequestInit): unknown {
   const method = (init?.method ?? 'GET').toUpperCase()
   if (method === 'POST') {

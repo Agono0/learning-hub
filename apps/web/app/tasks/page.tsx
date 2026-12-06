@@ -40,7 +40,7 @@ import {
   saveTaskViewSettings,
   type TaskViewSettings,
 } from '@/lib/task-view-settings'
-import type { TrashEntry } from '@learning-hub/core'
+import type { TrashEntry } from '@learning-hub/core/tasks'
 import { dayKeyInZone } from '@learning-hub/core'
 import { putTrashEntry, removeTrashEntry } from '@/lib/task-trash'
 import { peekTaskUndo, popTaskUndo, pushTaskUndo, type TaskUndoEntry } from '@/lib/task-undo'
@@ -49,6 +49,8 @@ import { loadShortcutOverrides } from '@/lib/shortcut-overrides'
 import { writeFailureText } from '@/lib/write-failure'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import { readState } from '@/lib/read-state'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 
 /**
  * Windowing threshold (S3-99): below it plain rendering keeps today's
@@ -390,14 +392,15 @@ export default function TasksPage() {
     // (react-hooks/exhaustive-deps is not a registered rule in this repo.)
   }, [displayTasks, cursorIndex, openTaskId, completeM])
 
+  const { t } = useAppTranslator()
   const loading = tasksQ.isLoading || tagsQ.isLoading || projectsQ.isLoading || sectionsQ.isLoading
   const loadError = tasksQ.error ?? tagsQ.error ?? projectsQ.error ?? sectionsQ.error
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
       <PageHeader
-        title="Tasks"
-        subtitle="Today and Inbox — one calm list"
+        title={t('s4.page.tasks.title')}
+        subtitle={t('s4.page.tasks.subtitle')}
         actions={
           <>
             <ButtonLink
@@ -443,9 +446,18 @@ export default function TasksPage() {
 
       {loadError !== null && (
         <div className="mb-4">
-          <Callout tone="danger" title="Tasks could not be loaded">
-            Pull to refresh, or check your data folder.
-          </Callout>
+          <LocalizedLoadFailure
+            error={loadError}
+            what={t('s4.failure.what.tasks')}
+            onRetry={() =>
+              void Promise.all([
+                tasksQ.refetch(),
+                tagsQ.refetch(),
+                projectsQ.refetch(),
+                sectionsQ.refetch(),
+              ])
+            }
+          />
         </div>
       )}
 
