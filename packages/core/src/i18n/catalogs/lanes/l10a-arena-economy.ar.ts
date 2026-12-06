@@ -291,4 +291,12 @@ export const ar: Record<string, string> = {
   'arena.copy.summary': 'انسخ ملخص الجولة',
   'arena.copy.copied': 'تم النسخ',
   'arena.copy.failed': 'فشل النسخ',
+  'arena.share.victory': 'جولة تدريب في ساحة المراجعة: فوز على {foe}',
+  'arena.share.defeat': 'جولة تدريب في ساحة المراجعة: هزيمة أمام {foe}',
+  'arena.share.boss': '{name} (زعيم)',
+  'arena.share.stats':
+    '{correct}/{rounds} صحيحة ({percent}%) · أفضل تتابع {combo} · {crits, plural, zero {لا ضربات حرجة} one {ضربة حرجة واحدة} two {ضربتان حرجتان} few {# ضربات حرجة} many {# ضربة حرجة} other {# ضربة حرجة}} · النتيجة {score}',
+  'arena.share.twist': 'التغيير: {name}',
+  'arena.share.rank': 'رتبة التدريب: {name}',
+  'arena.share.selfReported': 'سجل تدريب مُبلَّغ عنه ذاتيًا.',
 }
