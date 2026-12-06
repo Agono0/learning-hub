@@ -3,8 +3,8 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 805,
-    "scopes": 292,
+    "refuse": 804,
+    "scopes": 293,
     "seat": 114,
     "capability": 361,
     "none": 161
@@ -3052,7 +3052,7 @@
     },
     "/api/settings/at-rest": {
       "GET": "refuse",
-      "POST": "refuse"
+      "POST": "scopes:requireSessionPrincipal"
     },
     "/api/settings/capacity": {
       "GET": "refuse",
