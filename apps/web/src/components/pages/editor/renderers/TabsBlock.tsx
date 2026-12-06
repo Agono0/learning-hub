@@ -22,6 +22,7 @@ import {
   tabIds,
 } from '@learning-hub/core/blocks/tabs'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { Markdown } from '@/ui/Markdown'
 import type { BlockRenderProps } from '../contract'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -30,6 +31,7 @@ import '../../pages-lane-catalogs'
 export function TabsBlock({ dir, meta, source, readOnly, setSource }: BlockRenderProps) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
+  const { ask, confirmDialog } = useConfirm()
   const [requested, setRequested] = useState<number | null>(null)
   const [editing, setEditing] = useState<number | null>(null)
   const [refused, setRefused] = useState(false)
@@ -51,6 +53,20 @@ export function TabsBlock({ dir, meta, source, readOnly, setSource }: BlockRende
     setRefused(false)
     setEditing(null)
     setSource?.(renameTab(source, i, value))
+  }
+  // Removing a tab moves its content into the neighbour, and the document has no undo, so the
+  // question comes first - through the app's one confirmation surface, not window.confirm.
+  const confirmRemove = async () => {
+    const label = tabs[active]?.label ?? ''
+    const ok = await ask({
+      title: t('editor.render.tabs.removeConfirm', { label }),
+      confirmLabel: t('editor.render.tabs.remove', { label }),
+      cancelLabel: t('designer.blocks.cancel'),
+      destructive: true,
+    })
+    if (!ok) return
+    setSource?.(removeTab(source, active))
+    setRequested(Math.max(0, active - 1))
   }
   return (
     <div dir={dir} onMouseDown={(e) => e.stopPropagation()}>
@@ -142,12 +158,7 @@ export function TabsBlock({ dir, meta, source, readOnly, setSource }: BlockRende
               disabled={tabs.length <= TABS_MIN}
               aria-label={t('editor.render.tabs.remove', { label: tabs[active]?.label ?? '' })}
               className="shrink-0 px-2 text-sm disabled:opacity-40"
-              onClick={() => {
-                const label = tabs[active]?.label ?? ''
-                if (!window.confirm(t('editor.render.tabs.removeConfirm', { label }))) return
-                setSource?.(removeTab(source, active))
-                setRequested(Math.max(0, active - 1))
-              }}
+              onClick={() => void confirmRemove()}
             >
               −
             </button>
@@ -178,6 +189,7 @@ export function TabsBlock({ dir, meta, source, readOnly, setSource }: BlockRende
           </div>
         )
       })}
+      {confirmDialog}
     </div>
   )
 }
