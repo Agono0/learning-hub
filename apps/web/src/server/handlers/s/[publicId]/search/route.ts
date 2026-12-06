@@ -3,13 +3,15 @@
  * NAV-002). Public: the address is the capability, exactly as it is for the page itself.
  *
  * The answer states its scope, because a reader should know the search covers this site and
- * nothing else. Three refusals keep it honest:
+ * nothing else. Four refusals keep it honest:
  * - an address that never existed, or a site that was unpublished, answers the one not-found
  *   body, so a probe learns nothing from the difference;
  * - a site too small to offer search answers the same not-found, because there is no surface; the
  *   size is the page count, so a small site with many handouts still has no search box;
  * - a query shorter than the stated minimum is a 400 with the minimum in the message, never a
- *   200 with an empty list, because an empty list is what a broken index also looks like.
+ *   200 with an empty list, because an empty list is what a broken index also looks like;
+ * - a visitor searching faster than the limit is a 429 with a wait, because each search walks the
+ *   whole index (#2391).
  *
  * The index carries the text of the files attached to published pages. Every document, page or
  * file, is filtered through the rule it was indexed with, and a visitor satisfies none of them, so
@@ -22,6 +24,8 @@ import { pageDocCount, searchEnabled, searchSite } from '@learning-hub/core/site
 import { withRoute } from '@/lib/api'
 import { siteDocKinds } from '@/lib/site-search-params'
 import { guardSiteError, notFound, publicSiteIdParam } from '@/server/handlers/sites/guard'
+import { clientHashOf } from '@/server/handlers/forms/guard'
+import { allowSearch } from '@/server/public-limits'
 
 function publicHeaders(indexable: boolean): Record<string, string> {
   return {
@@ -31,7 +35,26 @@ function publicHeaders(indexable: boolean): Record<string, string> {
   }
 }
 
+/**
+ * The same neutral shape, for a caller that is searching too fast.
+ *
+ * The plain sibling answers this in its own words ("Too many searches. Try again in a minute.") with
+ * the same status and the same wait. One limit, two representations: a no-script reader cannot read
+ * JSON, and a JSON caller should not have to parse a sentence. What is shared is what a reader feels
+ * - 429, `Retry-After: 60`, no cache and no index - not the bytes.
+ */
+function throttled(): Response {
+  return Response.json(
+    { error: 'too_many_requests' },
+    { status: 429, headers: { ...publicHeaders(false), 'retry-after': '60' } },
+  )
+}
+
 export const GET = withRoute(async (req: Request) => {
+  // Each search walks every published page, so it is counted per visitor before any read - the same
+  // limiter and the same key as the plain search beside this route, so a reader who alternates the
+  // two has one search budget rather than two (#2391).
+  if (!allowSearch(clientHashOf(req) ?? 'direct', Date.now())) return throttled()
   const publicId = publicSiteIdParam(req)
   // Unpublishing clears the public id, so an unpublished site is indistinguishable from an
   // address that never existed.
