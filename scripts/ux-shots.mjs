@@ -345,6 +345,9 @@ export const STATES = {
     { state: 'mid-timer', query: 'attempt=1', fetch: SITTING_STUB },
     { state: 'mid-timer-reduced-motion', query: 'attempt=1', fetch: SITTING_STUB, media: 'reduce' },
   ],
+  // /ingest carries the capture panels, and no Arabic shot of it existed: the scan-to-cards panel
+  // spoke English on the Arabic page and nothing rendered the page in Arabic to show it.
+  ingest: [{ state: 'ar', locale: 'ar' }],
   // RV-5. /print as a sheet of paper: the screen shot plus a PDF under print media.
   print: [{ state: 'sheet', query: 'deckId=1', fetch: PRINT_STUB, pdf: true }],
   // RV-4. The book reader on a numeric id; the plain sweep route uses 'sample' and shows only the
