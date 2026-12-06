@@ -9,6 +9,6 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
   const { id } = await ctx.params
   const body = await readJson(req, schema)
   return pageAction(() =>
-    Response.json({ page: archiveStoredPage(id, pageScope(req), body.archived) }),
+    Response.json({ page: archiveStoredPage(id, pageScope(req, 'content.edit'), body.archived) }),
   )
 })

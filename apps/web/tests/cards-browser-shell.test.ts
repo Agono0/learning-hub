@@ -50,13 +50,24 @@ const fx = vi.hoisted(() => {
     /** The fixture the read answers with; a test flips it to photograph the empty state. */
     current: { page } as { page: typeof emptyPage },
     sent: [] as { path: string; method: string; body: unknown }[],
+    /** Every browser read, with the params it asked for: the pager's step is only visible there. */
+    gets: [] as { path: string; params?: Record<string, unknown> }[],
   }
 })
 
 vi.mock('@/lib/settings-store', () => ({ useStoredSetting: () => 'en' }))
 vi.mock('@/lib/transport', () => ({
-  apiGet: async (path: string) =>
-    path === '/api/decks' ? { decks: [{ id: 1, name: 'Biology' }] } : fx.current.page,
+  apiGet: async (path: string, params?: Record<string, unknown>) => {
+    fx.gets.push({ path, params })
+    if (path === '/api/decks') return { decks: [{ id: 1, name: 'Biology' }] }
+    // A server that honours an unclamped ask echoes the size and offset it served; the pager
+    // steps by that echo, so the fixture has to answer the same way.
+    return {
+      ...fx.current.page,
+      pageSize: typeof params?.pageSize === 'number' ? params.pageSize : fx.current.page.pageSize,
+      offset: typeof params?.offset === 'number' ? params.offset : fx.current.page.offset,
+    }
+  },
   apiSend: async (path: string, method: string, body: unknown) => {
     fx.sent.push({ path, method, body })
     if (path === '/api/cards' && method === 'POST')
@@ -127,6 +138,37 @@ describe('card browser shell', () => {
     expect(
       screen.getAllByRole('button', { name: t('cards.browser.addCard') }).length,
     ).toBeGreaterThan(0)
+  })
+
+  it('pages by the page size that was chosen, not by the default (#2341)', async () => {
+    // A total larger than one page of 10, or the next button is correctly disabled and the step is
+    // never observable.
+    fx.current.page = { ...fx.page, total: 40 }
+    mount()
+    await search()
+    fireEvent.change(screen.getByLabelText(t('cards.browser.pageSize')), {
+      target: { value: '10' },
+    })
+    // Let the chosen size reach the read before stepping: the next button's disabled state is computed
+    // from the size in force, and a click before that lands on a button that is still disabled.
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    fireEvent.click(screen.getByRole('button', { name: t('cards.browser.pageNext') }))
+    await waitFor(
+      () =>
+        expect(
+          fx.gets.some((call) => call.params?.pageSize === 10 && call.params?.offset === 10),
+        ).toBe(true),
+      { timeout: 3000 },
+    )
+    // And back: a page of 10 steps back by 10, not by the 50 the constant held.
+    fireEvent.click(screen.getByRole('button', { name: t('cards.browser.pagePrev') }))
+    await waitFor(
+      () =>
+        expect(
+          fx.gets.some((call) => call.params?.pageSize === 10 && call.params?.offset === 0),
+        ).toBe(true),
+      { timeout: 3000 },
+    )
   })
 
   it('puts a bulk bar on screen for the selection, and the action runs on the selected ids', async () => {
