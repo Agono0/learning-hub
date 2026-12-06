@@ -42,8 +42,12 @@ export function refuse(key: string): never {
 }
 
 /** A request the current state refuses, such as a second open access request. */
-export function conflict(key: string, status = 409): never {
-  throw new ApiError(status, 'Conflict', { messageId: key })
+export function conflict(
+  key: string,
+  status = 409,
+  params?: Record<string, number | string>,
+): never {
+  throw new ApiError(status, 'Conflict', { messageId: key, ...(params ? { params } : {}) })
 }
 
 export function notFound(what: string): never {

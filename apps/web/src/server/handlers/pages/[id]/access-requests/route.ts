@@ -65,7 +65,12 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
       at: Date.now(),
       existing: listAccessRequests({ pageId }),
     })
-    if (!result.ok) conflict(result.key, result.key === 'access.request.note-too-long' ? 400 : 409)
+    if (!result.ok) {
+      // The note limit is the one refusal here that names a number, so the number rides along in
+      // the body (`params`) and the surface renders it instead of hardcoding 300 in its copy.
+      if (result.key === 'access.request.note-too-long') conflict(result.key, 400, result.params)
+      conflict(result.key, 409)
+    }
     const saved = createAccessRequest({
       id: result.request.id,
       pageId,

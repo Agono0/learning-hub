@@ -42,7 +42,7 @@ export const ar: Record<string, string> = {
     'أي شخص يملك هذا الرابط يستطيع فتح الصفحة، ويمكن تمرير الرابط لغيره.',
   'share.link.state-unavailable': 'حالة الرابط هذه غير متاحة لهذه الصفحة.',
   'share.link.role-not-allowed': 'الرابط يمنح العرض أو التعليق، ولا يمنح التحرير أبدا.',
-  'access.request.note-too-long': 'اجعل الملاحظة في حدود 300 حرف.',
+  'access.request.note-too-long': 'اجعل الملاحظة في حدود {max} حرف.',
   'access.request.already-open': 'لديك طلب قيد الانتظار على هذه الصفحة.',
   'access.request.cooldown': 'يمكنك الطلب مرة أخرى بعد 24 ساعة من الرفض.',
   'access.request.closed': 'سبق أن بت أحدهم في هذا الطلب.',
