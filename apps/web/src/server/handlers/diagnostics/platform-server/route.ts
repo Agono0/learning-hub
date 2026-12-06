@@ -172,7 +172,7 @@ function sampleRequests(host: string): Array<{ label: string; request: GuardRequ
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const env = process.env
 
   // The probe inputs. Each default answers a real question without the reader typing anything:
