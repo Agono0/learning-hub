@@ -179,6 +179,10 @@ export function quantityDigits(ar) {
     if (isIdentifierDigit(ar, i, len)) continue
     const before = ar.slice(0, i)
     const after = ar.slice(i + len)
+    // "Windows 11", "HTTP 404", "Safari 17": a digit run that immediately follows a Latin-script
+    // word is a product or version name, not a quantity. A digit run beside an Arabic noun, or one
+    // that agrees with a count, is still a finding - this exempts the name, not the number.
+    if (/[A-Za-z][A-Za-z0-9.+\-]*\s*$/.test(before)) continue
     // (1971), (d = 0.47): a citation or an aside, not a quantity.
     if (before.lastIndexOf('(') > before.lastIndexOf(')') && after.includes(')')) continue
     // "1. " opening a numbered list.
