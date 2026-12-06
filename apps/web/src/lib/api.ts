@@ -20,7 +20,11 @@ import { z, ZodError } from 'zod'
 // `src/server/register-catalogs.ts`, which the Node server loads from `instrumentation.ts`; the
 // worker loads the same chunk on demand instead (see hub/worker.ts).
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
-import { TZ_OFFSET_MAX, TZ_OFFSET_MIN } from '@learning-hub/core/platform-api-envelope'
+import {
+  TZ_OFFSET_DEFAULT,
+  tzOffsetQueryValueSchema,
+  tzOffsetValueSchema,
+} from '@learning-hub/core/platform-api-envelope'
 import {
   CardNotFoundError,
   EmailTakenError,
@@ -47,13 +51,7 @@ import {
  * (negative east of UTC, e.g. -120 for UTC+2). Optional in bodies with 0 =
  * the UTC default; day-bucketing routes pass it straight to `dayKey`.
  */
-export const tzOffsetSchema = z
-  .number()
-  .int()
-  .min(TZ_OFFSET_MIN) // UTC+14, the widest real zone
-  .max(TZ_OFFSET_MAX) // UTC-12, the narrowest
-  .optional()
-  .default(0)
+export const tzOffsetSchema = tzOffsetValueSchema.optional().default(TZ_OFFSET_DEFAULT)
 
 /**
  * Read `tzOffset` from the query string of a GET request (same semantics as
@@ -63,7 +61,7 @@ export const tzOffsetSchema = z
 export function tzOffsetFromQuery(req: Request, param = 'tzOffset'): number {
   const raw = new URL(req.url).searchParams.get(param)
   if (raw === null || raw === '') return 0
-  const parsed = z.coerce.number().int().min(TZ_OFFSET_MIN).max(TZ_OFFSET_MAX).safeParse(raw)
+  const parsed = tzOffsetQueryValueSchema.safeParse(raw)
   return parsed.success ? parsed.data : 0
 }
 

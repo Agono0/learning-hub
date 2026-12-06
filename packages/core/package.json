@@ -70,9 +70,9 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
-    "./blocks": {
-      "types": "./src/blocks/index.ts",
-      "default": "./src/blocks/index.ts"
+    "./*": {
+      "types": "./src/*.ts",
+      "default": "./src/*.ts"
     },
     "./embeds/hosts": {
       "types": "./src/embeds/hosts.ts",
@@ -97,6 +97,10 @@
     "./auth": {
       "types": "./src/auth/index.ts",
       "default": "./src/auth/index.ts"
+    },
+    "./blocks": {
+      "types": "./src/blocks/index.ts",
+      "default": "./src/blocks/index.ts"
     },
     "./capture/access": {
       "types": "./src/capture/access/index.ts",
@@ -154,9 +158,14 @@
       "types": "./src/nav/index.ts",
       "default": "./src/nav/index.ts"
     },
+    "./package.json": "./package.json",
     "./planner": {
       "types": "./src/planner/index.ts",
       "default": "./src/planner/index.ts"
+    },
+    "./platform-api-envelope": {
+      "types": "./src/platform-api-envelope/index.ts",
+      "default": "./src/platform-api-envelope/index.ts"
     },
     "./platform-capabilities": {
       "types": "./src/platform-capabilities/index.ts",
@@ -230,6 +239,10 @@
       "types": "./src/share-channels/index.ts",
       "default": "./src/share-channels/index.ts"
     },
+    "./src/*": {
+      "types": "./src/*.ts",
+      "default": "./src/*.ts"
+    },
     "./study-plan-rules": {
       "types": "./src/study-plan-rules/index.ts",
       "default": "./src/study-plan-rules/index.ts"
@@ -265,15 +278,6 @@
     "./zones": {
       "types": "./src/zones/index.ts",
       "default": "./src/zones/index.ts"
-    },
-    "./*": {
-      "types": "./src/*.ts",
-      "default": "./src/*.ts"
-    },
-    "./src/*": {
-      "types": "./src/*.ts",
-      "default": "./src/*.ts"
-    },
-    "./package.json": "./package.json"
+    }
   }
 }
