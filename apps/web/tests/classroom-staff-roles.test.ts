@@ -15,9 +15,9 @@
  *
  * Refusals are asserted through the route, so the code a client reads is the one tested, and the
  * requests carry real credentials: the owner's session cookie, or an API key minted through
- * `createApiKey`. No scope in `packages/core/src/publicapi/scopes.ts` maps to `courses.staff`
- * (the scopes test asserts it), so a key can only ever be the learner here; the capability itself
- * reaches a principal through the owner's wildcard.
+ * `createApiKey`. No scope in `packages/core/src/publicapi/scopes.ts` maps to `courses.staff` -
+ * that file has no course entry at all - so a key can only ever be the learner here; the capability
+ * itself reaches a principal through the owner's wildcard.
  */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -146,12 +146,24 @@ describe('a rostered assistant', () => {
 })
 
 describe('a caller with no roster row', () => {
-  it('is refused by a key that does not hold courses.staff', async () => {
+  /**
+   * The capability gate answers before the roster is read, and on this route it is the only answer
+   * a key can get. `not_staff` (`@/server/classroom`, the roster-less branch) is reachable by no
+   * credential the app issues at `db4948bae`: `SCOPE_CAPABILITIES` in
+   * `packages/core/src/publicapi/scopes.ts` has no course entry at all, so no scope a key can be
+   * minted with yields `courses.staff` (`packages/core/src/workspace/capabilities.ts:162` maps
+   * `coursesStaff` to it) and `requireKeyHolds` refuses every key at that line with
+   * `capability_missing`. A member session never gets that far, because `courseActor` calls
+   * `requirePrincipal` without `allowMember` and is refused earlier with `actor_not_owner`, and the
+   * owner session holds `*`, which makes a roster-less owner answer `owner` rather than `not_staff`.
+   * So this case pins the order, because the order is what a client sees.
+   */
+  it('is refused by the capability gate before the roster is read', async () => {
     const res = await gradebook.GET(
       asKey(`/api/curriculum/classroom/gradebook-csv?courseId=${unrostered}`),
     )
     expect(res.status).toBe(403)
-    expect(await res.json()).toMatchObject({ code: 'not_staff' })
+    expect(await res.json()).toMatchObject({ code: 'capability_missing' })
   })
 
   it('is the owner of the course when the caller holds the staff capability', async () => {
