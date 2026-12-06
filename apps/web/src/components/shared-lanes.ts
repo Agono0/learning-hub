@@ -68,6 +68,7 @@ export const SHARED_COMPONENT_LANES = [
   'l9d-tutor-lifecycle',
   'm1-state-messages',
   'onboarding-tips-S6-G',
+  'pln-page',
   'release-readiness',
   'reliability-panel',
   'remedial-panel',
@@ -93,5 +94,6 @@ export const SHARED_COMPONENT_LANES = [
   'tch-teaching',
   'transport-panel',
   'vault-items',
+  'wgt-home-widgets',
   'wiring-S6-AE',
 ] as const

@@ -9,5 +9,6 @@ export const ar: Record<string, string> = {
   'l7d.resurface.discarded': 'تم الاستبعاد، يمكنك التراجع',
   'l7d.resurface.suggestLabel': 'مقترح بقواعد بسيطة، لا بالذكاء الاصطناعي',
   'l7d.resurface.suggestCount': '{n} مقترحًا',
+  'l7d.resurface.itemLineUnmeasured': 'تبقّى {left} اليوم، يُحسب كمرئي بعد {seconds} ثوانٍ على الشاشة',
   'l7d.resurface.clozeCount': '{n} بطاقة جاهزة، و{m} مستبعدة لأن الإجابة لم تكن في النص',
 }

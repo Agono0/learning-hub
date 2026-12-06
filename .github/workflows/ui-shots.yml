@@ -147,7 +147,9 @@ jobs:
             tests/ui/billing-shots.spec.ts \
             tests/ui/exam-surfaces-shots.spec.ts \
             tests/ui/focus-session-states.spec.ts \
+            tests/ui/home-widgets-visual.spec.ts \
             tests/ui/review-heatmap-shots.spec.ts
+            tests/ui/planner-page-shots.spec.ts
 
       - name: Upload the shots
         if: always()

@@ -12,7 +12,8 @@ import {
   AlertTriangle,
   Lightbulb,
 } from 'lucide-react'
-import { Button, Panel, Badge, EpistemicNetworkHUD } from '@/ui'
+import { Button, Panel, Badge } from '@/ui'
+import { EpistemicNetworkHUD } from '@/ui/EpistemicNetworkHUD'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { EpistemicDiscourseModel, DiscourseUtterance } from '@learning-hub/core'
 import { useAppTranslator } from '@/lib/use-app-translator'

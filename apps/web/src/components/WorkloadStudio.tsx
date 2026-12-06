@@ -24,7 +24,8 @@ import {
   Zap,
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, Callout, EmptyState, LoadFailure, Panel } from '@/ui'
+import { Badge, Button, Callout, EmptyState, Panel } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'

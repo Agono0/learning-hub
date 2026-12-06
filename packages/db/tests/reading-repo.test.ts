@@ -95,6 +95,36 @@ describe('Reading repository (Batch B3)', () => {
     expect(updatedDone?.status).toBe('done')
   })
 
+  it('a source that arrives at the end is finished, and has never been opened', () => {
+    // #3175: an import can land at position 100. The library has to call that finished, and the
+    // honest lastReadAt is null because nobody has opened it. Before the fix the row was queued with
+    // a full bar, so the shelf offered to continue reading a book nobody had started.
+    const arrived = createSource(
+      {
+        title: 'Imported at the end',
+        content: 'A file that came with its position already at the end.',
+        kind: 'paste',
+        position: 100,
+      },
+      { db: testDb },
+    )
+    expect(arrived.status).toBe('done')
+    expect(arrived.position).toBe(100)
+    expect(arrived.lastReadAt ?? null).toBeNull()
+
+    // An import that says what it means still wins over the inference.
+    const told = createSource(
+      {
+        title: 'Reread this one',
+        content: 'The same position, with the status stated.',
+        position: 100,
+        status: 'queued',
+      },
+      { db: testDb },
+    )
+    expect(told.status).toBe('queued')
+  })
+
   it('cascades deletion across highlights and SQ3R sessions atomically', () => {
     const source = createSource(
       {

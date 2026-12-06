@@ -79,7 +79,7 @@ export function ListsPanel({ className }: { className?: string }) {
   )
 
   return (
-    <Panel className={className} title={t('l6u.lists.title')} data-testid="lists-panel">
+    <Panel className={className} data-testid="lists-panel">
       <p className="text-xs text-tertiary">{t('l6u.lists.intro')}</p>
 
       {late !== null ? (

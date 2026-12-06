@@ -24,6 +24,7 @@ export const en: Record<string, string> = {
   'l9.raid.title': 'The raid',
   'l9.raid.loading': 'Loading the raid',
   'l9.raid.missing': 'That raid is not here. It may have been closed.',
+  'l9.raid.noId': 'No raid is selected. Open one from the community list.',
   'l9.raid.places': '{joined} of {limit} places taken, {left} left',
   'l9.raid.targetTitle': 'The target',
   'l9.raid.target': '{total} of {target} so far',
@@ -1402,6 +1403,12 @@ export const en: Record<string, string> = {
   'l9.exam.status.removed': 'removed from the exam since',
   'l9.exam.limit.none': 'You can take this exam as many times as you like.',
   'l9.exam.limit.some': 'You have {n} attempts for this exam.',
+  'l9.exam.retake.limit':
+    '{n, plural, one {This exam allows # attempt and you have used it.} other {This exam allows # attempts and you have used them.}}',
+  'l9.exam.retake.cooldownMinutes':
+    'You can retake this exam in {n, plural, one {# minute} other {# minutes}}. The course asks for a gap between attempts.',
+  'l9.exam.retake.cooldownHours':
+    'You can retake this exam in {n, plural, one {# hour} other {# hours}}. The course asks for a gap between attempts.',
   'l9.exam.cooldownLabel': 'Minutes between attempts',
   'l9.exam.limitLabel': 'Most attempts',
   'l9.exam.rulesHint': 'Leave a box empty for no gap or no limit.',
@@ -1715,6 +1722,13 @@ export const en: Record<string, string> = {
   'l9.outline.import.diff.moved': '{count} moved',
   'l9.outline.import.diff.recounted': '{count} recounted',
   'l9.outline.import.diff.none': 'No change: it matches the course as it stands.',
+  // The kind on its own, for a row that lists one change: the diff.* keys above carry a count and
+  // are plural blocks in Arabic, so they cannot be called without one.
+  'l9.outline.import.change.added': 'Added',
+  'l9.outline.import.change.removed': 'Removed',
+  'l9.outline.import.change.renamed': 'Renamed',
+  'l9.outline.import.change.moved': 'Moved',
+  'l9.outline.import.change.recounted': 'Recounted',
   'l9.outline.import.health-link': 'Syllabus health across the catalog',
   'l9.outline.progresspage.title': 'Your progress',
   'l9.outline.progresspage.lead': 'Where you stand across the course, module by module.',
@@ -1724,6 +1738,9 @@ export const en: Record<string, string> = {
   'l9.outline.progresspage.open': 'Open the lesson',
   'l9.outline.progresspage.module.counts': '{done} of {total} done, {percent}%',
   'l9.outline.progresspage.module.remaining': '{minutes} minutes left here',
+  'l9.outline.health.retry': 'Try again',
+  'l9.certificate.claimNote':
+    'Claiming records this course on your certificate with its title, the issue date and a verification code. It is a personal record of completion, not an accredited credential.',
   'l9.bank.listTitle': 'Question banks',
   'l9.bank.title': 'Question bank',
   'l9.bank.intro':

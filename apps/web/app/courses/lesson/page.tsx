@@ -28,6 +28,7 @@ import {
 import { curriculumApi, curriculumKeys, type LessonView } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { Markdown } from '@/ui/Markdown'
 import { ExercisePractice } from '@/ui/exercises'
 import { ContentBlock, ContentText } from '@/components/ContentText'
@@ -37,6 +38,7 @@ import { reportWriteFailure } from '@/lib/write-failure'
 import { useStoredSetting } from '@/lib/settings-store'
 import { LessonDiscussion } from './LessonDiscussion'
 import { MotionSurface } from '@/motion'
+import { useCoursesT } from '../use-courses-t'
 
 type Content = NonNullable<LessonView['lesson']['content']>
 
@@ -58,6 +60,7 @@ function WorkedExample({
   example: NonNullable<Content['workedExamples']>[number]
   index: number
 }) {
+  const t = useCoursesT()
   const [shown, setShown] = useState(0)
   const allShown = shown >= example.steps.length
   // ClayIn gives the panel a one-shot rise on mount; the step-reveal state below
@@ -66,7 +69,7 @@ function WorkedExample({
   // motionOK() allows.
   return (
     <MotionSurface id="courses.lesson.page" delayS={staggerDelay(1 + index)}>
-      <Panel title={example.title ?? `Worked example ${index + 1}`}>
+      <Panel title={example.title ?? t.t('cls.lesson.workedExample', { n: index + 1 })}>
         <Markdown>{example.problem}</Markdown>
         <ol className="space-y-2">
           {example.steps.slice(0, shown).map((step, i) => (
@@ -81,20 +84,18 @@ function WorkedExample({
         </ol>
         {!allShown ? (
           <div className="space-y-1">
-            <p className="text-xs text-tertiary">
-              Predict step {shown + 1} in your head first, then check.
-            </p>
+            <p className="text-xs text-tertiary">{t.t('cls.lesson.predict', { n: shown + 1 })}</p>
             <Button
               variant="ghost"
               icon={<Eye className="h-4 w-4" />}
               onClick={() => setShown((s) => s + 1)}
             >
-              Show step {shown + 1} of {example.steps.length}
+              {t.t('cls.lesson.showStep', { n: shown + 1, total: example.steps.length })}
             </Button>
           </div>
         ) : (
           example.answer && (
-            <Callout tone="success" title="Answer">
+            <Callout tone="success" title={t.t('cls.lesson.answer')}>
               <Markdown>{example.answer}</Markdown>
             </Callout>
           )
@@ -105,6 +106,7 @@ function WorkedExample({
 }
 
 function KeyTerms({ terms }: { terms: NonNullable<Content['keyTerms']> }) {
+  const tr = useCoursesT()
   const [open, setOpen] = useState<Set<number>>(new Set())
   // One-shot panel rise on mount (ClayIn); term toggles below never re-trigger
   // it. SSR-safe: final state server-side, imperative hide client-side only
@@ -114,7 +116,7 @@ function KeyTerms({ terms }: { terms: NonNullable<Content['keyTerms']> }) {
       <Panel
         title={
           <span className="flex items-center gap-2">
-            <BookMarked className="h-4 w-4" /> Key terms — recall, then tap to check
+            <BookMarked className="h-4 w-4" /> {tr.t('cls.lesson.keyTerms')}
           </span>
         }
       >
@@ -133,7 +135,7 @@ function KeyTerms({ terms }: { terms: NonNullable<Content['keyTerms']> }) {
               <dd
                 className={open.has(i) ? 'mt-1 text-sm text-secondary' : 'mt-1 text-xs text-faint'}
               >
-                {open.has(i) ? t.definition : 'What does it mean?'}
+                {open.has(i) ? t.definition : tr.t('cls.lesson.whatMeans')}
               </dd>
             </button>
           ))}
@@ -158,15 +160,13 @@ function PracticeSection({
   onAnswered: () => void
 }) {
   const revealRef = useGsapReveal<HTMLElement>()
+  const t = useCoursesT()
   return (
-    <section ref={revealRef} className="space-y-3" aria-label="Practice">
+    <section ref={revealRef} className="space-y-3" aria-label={t.t('cls.lesson.practice')}>
       <div className="flex items-baseline justify-between">
-        <h2 className="text-lg font-semibold">Practice</h2>
+        <h2 className="text-lg font-semibold">{t.t('cls.lesson.practice')}</h2>
         <span className="text-xs text-tertiary">
-          <bdi dir="ltr">
-            {answered}/{exercises.length}
-          </bdi>{' '}
-          answered · each one returns in your reviews
+          {t.t('cls.lesson.answered', { done: answered, total: exercises.length })}
         </span>
       </div>
       {exercises.map((e, i) => (
@@ -187,6 +187,7 @@ function Lesson() {
   const id = useIdParam()
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
+  const t = useCoursesT()
   useLessonStart(id)
   const [reflections, setReflections] = useState<string[]>([])
   const [answered, setAnswered] = useState(0)
@@ -194,7 +195,7 @@ function Lesson() {
   const [pretestDone, setPretestDone] = useState(false)
   // Whether the reflection answers are on the server, said next to the fields they belong to.
   const [reflectState, setReflectState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: curriculumKeys.lesson(id ?? 0),
     queryFn: () => curriculumApi.lesson(id!),
     enabled: id !== null,
@@ -219,23 +220,24 @@ function Lesson() {
   if (id === null)
     return (
       <EmptyState
-        title="No lesson selected"
+        title={t.t('cls.lesson.none')}
         action={
           <Link className="btn" href="/courses">
-            All courses
+            {t.t('cls.exam.allCourses')}
           </Link>
         }
       />
     )
   if (isLoading)
     return (
-      <div className="space-y-4" aria-busy="true" aria-label="Loading lesson">
+      <div className="space-y-4" aria-busy="true" aria-label={t.t('cls.lesson.loading')}>
         <Skeleton className="h-9 w-72" />
         <Skeleton className="h-24 w-full" />
         <Skeleton className="h-40 w-full" />
       </div>
     )
-  if (error || !data) return <Callout tone="danger">{error?.message ?? 'Lesson not found'}</Callout>
+  if (error) return <LoadFailure error={error} what="this lesson" onRetry={() => void refetch()} />
+  if (!data) return <Callout tone="danger">Lesson not found</Callout>
 
   const { lesson, course, module, exercises } = data
   const content = lesson.content ?? { body: '' }
@@ -246,9 +248,12 @@ function Lesson() {
     <div className="mx-auto max-w-3xl space-y-5">
       <nav
         className="flex flex-wrap items-center gap-1 text-sm text-tertiary"
-        aria-label="Breadcrumb"
+        aria-label={t.t('cls.lesson.breadcrumb')}
       >
-        <Link href={`/courses/course?id=${course.id}`} className="hover:underline">
+        <Link
+          href={`/courses/course?id=${course.id}`}
+          className="inline-flex items-center [@media(pointer:coarse)]:min-h-11 hover:underline"
+        >
           {course.emoji} {course.title}
         </Link>
         <span aria-hidden>/</span>
@@ -265,24 +270,28 @@ function Lesson() {
         <header className="space-y-2">
           {data.position.total > 0 && (
             <p className="text-xs text-tertiary">
-              Lesson {data.position.index} of {data.position.total}
+              {t.t('cls.lesson.position', { n: data.position.index, total: data.position.total })}
             </p>
           )}
           <h1 dir="auto" className="text-2xl font-bold tracking-tight">
             {lesson.title}
           </h1>
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge tone="accent">{lesson.type}</Badge>
-            {lesson.estMinutes && <Badge>{lesson.estMinutes} min</Badge>}
+            <Badge tone="accent">
+              {LESSON_TYPE_KEY[lesson.type] ? t.t(LESSON_TYPE_KEY[lesson.type]) : lesson.type}
+            </Badge>
+            {lesson.estMinutes && (
+              <Badge>{t.t('cls.lesson.minutes', { n: lesson.estMinutes })}</Badge>
+            )}
             {done && (
               <Badge tone="success">
-                <CheckCircle2 className="h-3 w-3" /> Completed
+                <CheckCircle2 className="h-3 w-3" /> {t.t('cls.lesson.completed')}
               </Badge>
             )}
           </div>
           {lesson.objective && (
             <p className="text-sm">
-              <span className="font-medium">Goal:</span> {lesson.objective}
+              <span className="font-medium">{t.t('cls.lesson.goal')}</span> {lesson.objective}
             </p>
           )}
         </header>
@@ -293,17 +302,17 @@ function Lesson() {
           tone="warning"
           title={
             <span className="flex items-center gap-1">
-              <Lock className="h-4 w-4" /> Builds on skills you haven’t mastered yet
+              <Lock className="h-4 w-4" /> {t.t('cls.lesson.lockedTitle')}
             </span>
           }
         >
-          You can study it now — or do the earlier lessons first for an easier ride.
+          {t.t('cls.lesson.lockedBody')}
         </Callout>
       )}
 
       {content.summary && (
         <MotionSurface id="courses.lesson.page" delayS={staggerDelay(1)}>
-          <Callout tone="accent" title="In a nutshell">
+          <Callout tone="accent" title={t.t('cls.lesson.nutshell')}>
             <Markdown>{content.summary}</Markdown>
           </Callout>
         </MotionSurface>
@@ -315,13 +324,9 @@ function Lesson() {
             <div>
               <h2 className="text-sm font-bold text-ac-text flex items-center gap-1.5 dark:text-indigo-300">
                 <Sparkles className="h-4 w-4 text-status-warning-text" />
-                Priming Pretest (Pretesting Effect)
+                {t.t('cls.lesson.pretestTitle')}
               </h2>
-              <p className="mt-0.5 text-xs text-faint">
-                Attempting to answer before study boosts retention (d ≈ 0.30; Richland &amp; Kornell
-                2009) by opening curiosity gaps. Pretest guesses NEVER affect your Elo rating or
-                mastery scores!
-              </p>
+              <p className="mt-0.5 text-xs text-faint">{t.t('cls.lesson.pretestBody')}</p>
             </div>
             {pretestOpen ? (
               <button
@@ -329,7 +334,7 @@ function Lesson() {
                 onClick={() => setPretestOpen(false)}
                 className="text-xs text-faint hover:text-strong"
               >
-                Skip pretest &darr;
+                {t.t('cls.lesson.pretestSkip')}
               </button>
             ) : (
               <button
@@ -337,7 +342,7 @@ function Lesson() {
                 onClick={() => setPretestOpen(true)}
                 className="btn-ghost text-xs border border-indigo-500/40 text-ac-text dark:text-indigo-300"
               >
-                Take Priming Pretest
+                {t.t('cls.lesson.pretestTake')}
               </button>
             )}
           </div>
@@ -357,7 +362,7 @@ function Lesson() {
                     onClick={() => setPretestOpen(false)}
                     className="btn text-xs"
                   >
-                    Continue to Lesson Theory &rarr;
+                    {t.t('cls.lesson.pretestContinue')}
                   </button>
                 </div>
               )}
@@ -408,11 +413,8 @@ function Lesson() {
 
       {prompts.length > 0 && (
         <MotionSurface id="courses.lesson.page" delayS={staggerDelay(1)}>
-          <Panel title="Reflect">
-            <p className="text-xs text-tertiary">
-              Explaining in your own words is one of the strongest ways to understand
-              (self-explanation).
-            </p>
+          <Panel title={t.t('cls.lesson.reflect')}>
+            <p className="text-xs text-tertiary">{t.t('cls.lesson.reflectHint')}</p>
             {prompts.map((q, i) => (
               <label key={i} className="block space-y-1">
                 <span className="text-sm font-medium">{q}</span>
@@ -437,12 +439,12 @@ function Lesson() {
             ))}
             <p role="status" className="text-xs text-tertiary">
               {reflectState === 'saving'
-                ? 'Saving your answer…'
+                ? t.t('cls.lesson.saving')
                 : reflectState === 'saved'
-                  ? 'Saved. Your answer is kept with this lesson.'
+                  ? t.t('cls.lesson.saved')
                   : reflectState === 'error'
-                    ? 'Not saved. This answer is only in this tab, so copy it before you leave.'
-                    : 'Your answer is saved when you leave the field.'}
+                    ? t.t('cls.lesson.saveError')
+                    : t.t('cls.lesson.saveHint')}
             </p>
           </Panel>
         </MotionSurface>
@@ -450,7 +452,7 @@ function Lesson() {
 
       {content.resources && content.resources.length > 0 && (
         <MotionSurface id="courses.lesson.page" delayS={staggerDelay(2)}>
-          <Panel title="Go deeper">
+          <Panel title={t.t('cls.lesson.goDeeper')}>
             <ul className="space-y-1 text-sm">
               {content.resources.map((r, i) => (
                 <li key={i}>
@@ -474,8 +476,9 @@ function Lesson() {
         {complete.isSuccess ? (
           <div className="flex items-center gap-2 text-sm">
             <PartyPopper className="h-5 w-5 text-status-warning-text" />
-            Lesson complete{complete.data.xpEarned ? ` · +${complete.data.xpEarned} XP` : ''}. Its
-            exercises will come back in your reviews right before you’d forget them.
+            {complete.data.xpEarned
+              ? t.t('cls.lesson.completeXp', { xp: complete.data.xpEarned })
+              : t.t('cls.lesson.complete')}
           </div>
         ) : !done ? (
           <Button
@@ -483,24 +486,24 @@ function Lesson() {
             loading={complete.isPending}
             onClick={() => complete.mutate()}
           >
-            Mark lesson complete
+            {t.t('cls.lesson.markComplete')}
           </Button>
         ) : null}
         <div className="flex items-center justify-between gap-2">
           {data.prevLessonId ? (
             <Link href={`/courses/lesson?id=${data.prevLessonId}`} className="btn-ghost">
-              <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" /> Previous
+              <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" /> {t.t('cls.lesson.previous')}
             </Link>
           ) : (
             <span />
           )}
           {data.nextLessonId ? (
             <Link href={`/courses/lesson?id=${data.nextLessonId}`} className="btn-ghost">
-              Next lesson <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
+              {t.t('cls.lesson.next')} <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
             </Link>
           ) : (
             <Link href={`/courses/course?id=${course.id}`} className="btn-ghost">
-              Back to course <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
+              {t.t('cls.exam.backShort')} <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
             </Link>
           )}
         </div>
@@ -511,6 +514,15 @@ function Lesson() {
       <LessonDiscussion courseId={course.id} lessonId={lesson.id} locale={locale} />
     </div>
   )
+}
+
+const LESSON_TYPE_KEY: Record<string, string> = {
+  concept: 'cls.ltype.concept',
+  practice: 'cls.ltype.practice',
+  reading: 'cls.ltype.reading',
+  video: 'cls.ltype.video',
+  project: 'cls.ltype.project',
+  review: 'cls.ltype.review',
 }
 
 export default function LessonPage() {

@@ -27,7 +27,8 @@ import {
   type NotificationChannelId,
   type NotificationPrefs,
 } from '@learning-hub/core/notification-center'
-import { Badge, Button, Callout, PermissionGate, SelectField, TextField, Toggle } from '@/ui'
+import { Badge, Button, Callout, SelectField, TextField, Toggle } from '@/ui'
+import { PermissionGate } from '@/ui/PermissionGate'
 import { apiGet, apiSend } from '@/lib/transport'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { ChannelDetails, SuppressionFeed } from './NotificationExtras'

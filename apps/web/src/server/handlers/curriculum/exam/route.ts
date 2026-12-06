@@ -145,11 +145,20 @@ export const POST = withRoute(async (req: Request) => {
       const rows = await db.select().from(cards).where(inArray(cards.id, wantedIds))
       for (const card of rows) cardsById.set(card.id, card)
     }
+    // A card an author suspended while the learner was sitting the paper is withdrawn: it does not
+    // move mastery and it is named in `skipped`, so the page leaves it out of the average (#3420).
+    const skipped: { cardId: number; reason: 'suspended' }[] = []
     const graded = withTransaction((tx) => {
       const out: { cardId: number; skillId: number | null; pKnownAfter: number }[] = []
       for (const r of results) {
         const card = cardsById.get(r.cardId)
         if (!card) continue
+        if (card.suspended) {
+          if (!skipped.some((x) => x.cardId === card.id)) {
+            skipped.push({ cardId: card.id, reason: 'suspended' })
+          }
+          continue
+        }
         // A submitted answer is scored here, from the stored card. The client's own `outcome` is
         // not consulted when it sent an answer: the browser does not decide a score.
         const outcome =
@@ -168,7 +177,7 @@ export const POST = withRoute(async (req: Request) => {
       }
       return out
     })
-    return Response.json({ ok: true, graded })
+    return Response.json({ ok: true, graded, skipped })
   }
 
   // unreachable with the zod enum above — kept as a defensive fallback

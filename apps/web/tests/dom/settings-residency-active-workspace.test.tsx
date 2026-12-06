@@ -47,6 +47,10 @@ const regionReads = () =>
     .map(([url]) => String(url))
     .filter((url) => url.startsWith('/api/workspace/region'))
 
+const workspaceReads = () =>
+  apiGet.mock.calls.map(([url]) => String(url)).filter((url) => url.startsWith('/api/workspaces'))
+    .length
+
 const state = { workspacesFail: false }
 
 beforeEach(() => {
@@ -87,12 +91,15 @@ describe('/settings/residency', () => {
     state.workspacesFail = true
     render(<ResidencyPanel locale="en" />)
     expect(await screen.findByText(RETRY)).toBeTruthy()
+    expect(workspaceReads()).toBe(1)
 
     state.workspacesFail = false
     fireEvent.click(screen.getByText(RETRY))
 
     expect(await screen.findByText('(eu)')).toBeTruthy()
     expect(screen.queryByText(RETRY)).toBeNull()
+    // The retry counter is the effect's trigger, and it still is: the workspace read runs again.
+    expect(workspaceReads()).toBe(2)
   })
 
   it('a workspace created from the error screen replaces the error with its region', async () => {

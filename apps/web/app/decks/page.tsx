@@ -60,7 +60,6 @@ import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend, apiUpload } from '@/lib/transport'
 import {
   Button,
-  Callout,
   IconButton,
   LeitnerProgression,
   Menu,
@@ -71,6 +70,7 @@ import {
   EmptyState,
   type LeitnerBoxData,
 } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { queryKeys } from '@/lib/query-keys'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -90,7 +90,6 @@ import { MotionSurface, MotionItem } from '@/motion'
 import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 import './decks-lane-catalogs'
-import { loadFailureText } from '@/lib/load-failure'
 
 interface DeckInfo {
   id: number
@@ -414,14 +413,11 @@ export default function DecksPage() {
     return (
       <div className="space-y-4">
         <PageHeader title={t('l7.decks.title')} />
-        <Callout tone="danger" title={t('l7.decks.loadError')}>
-          <div className="mt-1 flex items-center gap-3">
-            <span>{loadFailureText(decks.error, 'failure.what.decks')}</span>
-            <Button variant="secondary" onClick={() => void decks.refetch()}>
-              {t('l7.decks.retry')}
-            </Button>
-          </div>
-        </Callout>
+        <LoadFailure
+          error={decks.error}
+          what={t('l7.decks.title')}
+          onRetry={() => void decks.refetch()}
+        />
       </div>
     )
   }
@@ -466,6 +462,13 @@ export default function DecksPage() {
                 href="/cards"
               >
                 {t('cards.browser.title')}
+              </Link>
+              {/* The print sheet (/print) prints the selected deck or cards; it was not reachable from here. */}
+              <Link
+                className="btn-ghost border border-neutral-700 px-3 py-2 text-sm rounded-lg"
+                href="/print"
+              >
+                {t('l11b.print.menu')}
               </Link>
               <Button
                 variant="primary"

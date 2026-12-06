@@ -7,6 +7,7 @@ import { ToastProvider } from '@/ui/Toast'
 import { GlobalTimerProvider } from '@/lib/use-global-timer'
 import { MaxFocusNotifier } from '@/lib/use-max-focus-notifier'
 import { FormNotifier } from '@/lib/use-form-notifier'
+import { WidgetSnapshotPublisher } from './WidgetSnapshotPublisher'
 import { ThemeSync } from './ThemeSync'
 import { PwaRegister } from './PwaRegister'
 import { QUERY_DEFAULTS } from '@/lib/query-policy'
@@ -58,6 +59,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <PwaRegister />
       <MaxFocusNotifier />
       <FormNotifier />
+      {/* Android home-screen widget data: publishes the dashboard snapshot the widget paints. */}
+      <WidgetSnapshotPublisher />
       <GlobalTimerProvider>
         {/* Every framer-motion animation honours the OS reduced-motion setting AND the
             e-ink theme (`always` turns off transform/layout animation outright), not only
