@@ -65,6 +65,9 @@ beforeAll(async () => {
   const pub = await h.publish.POST(
     owner(`/api/forms/${form.id}/publish`, { actorId: ownerActorId() }),
   )
+  // A refusal here used to be silent: the suite read `.publicId` off the refusal body and failed
+  // twenty lines later on a 404 built from an empty id. The status is asserted where the call is.
+  expect(pub.status).toBe(200)
   publicId = ((await pub.json()) as { publicId: string }).publicId
 })
 
