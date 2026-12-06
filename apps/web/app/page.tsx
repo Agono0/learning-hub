@@ -161,7 +161,8 @@ export default function DashboardPage() {
       <Callout tone="danger" title={c('dash.page.loadError', "Couldn't load today's dashboard")}>
         <div className="mt-1 space-y-2">
           <p>
-            <span className="font-medium">{err.title}.</span> {err.recovery}
+            <span className="font-medium">{c(`s4.el.failure.title.${err.code}`, err.title)}.</span>{' '}
+            {c(`s4.el.failure.recovery.${err.code}`, err.recovery)}
           </p>
           {err.canRetry && (
             <Button variant="secondary" onClick={() => void refetch()}>
