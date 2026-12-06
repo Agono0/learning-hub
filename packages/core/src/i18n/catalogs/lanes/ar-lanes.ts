@@ -178,6 +178,7 @@ import { ar as ar_l3_page_designer_layout } from './l3-page-designer-layout.ar'
 import { ar as ar_l34_card_browser_bulk } from './l34-card-browser-bulk.ar'
 import { ar as ar_l3p_page_designer_blocks } from './l3p-page-designer-blocks.ar'
 import { ar as ar_l4_sync_collab } from './l4-sync-collab.ar'
+import { ar as ar_l47_debate_page } from './l47-debate-page.ar'
 import { ar as ar_l48_practice_studios } from './l48-practice-studios.ar'
 import { ar as ar_l4c_collab } from './l4c-collab.ar'
 import { ar as ar_l4c_collab_editing } from './l4c-collab-editing.ar'
@@ -495,6 +496,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l34_card_browser_bulk,
   ar_l3p_page_designer_blocks,
   ar_l4_sync_collab,
+  ar_l47_debate_page,
   ar_l48_practice_studios,
   ar_l4c_collab,
   ar_l4c_collab_editing,
