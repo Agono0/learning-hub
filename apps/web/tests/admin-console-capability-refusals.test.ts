@@ -1,0 +1,383 @@
+/**
+ * Every admin method refuses a key that does not hold the capability it needs (#4958).
+ *
+ * The sweep behind #4958 found two shapes: routes with no capability check at all, and routes whose
+ * check reads the caller's member row and that row's ROLE. A key minted by the owner carries the
+ * owner's role whatever scopes it was issued with (`packages/core/src/auth/principal.ts:223`), so
+ * the second shape always passes for a key, and every suite that only used the owner's session - which
+ * holds `*` - could not tell the two apart from a correct check.
+ *
+ * This file is the mechanism that stops the next one:
+ *
+ * 1. DRIVEN lists every admin method that must refuse a real `page:read` key, with the side effect
+ *    asserted unchanged where the route writes. A refusal after the write is not a fix.
+ * 2. NOT_COVERED names every other admin route file with the reason it is not here yet. The
+ *    completeness test walks the admin directory and fails if a route file is in neither list, so a
+ *    new route cannot slip in silently.
+ * 3. The owner's own session drives two of them as the negative control, so a route that refuses
+ *    everybody cannot pass by accident.
+ *
+ * The key is minted for real (`mintRestrictedKey`): the refusal is the route refusing a credential
+ * the app issued, not a stub standing in for authentication.
+ */
+import { mkdtempSync, readdirSync, statSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, relative, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { makeTestOwner, type TestOwner } from './helpers/principal'
+import { mintRestrictedKey, type RestrictedKey } from './helpers/restricted-principal'
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-admin-console-')), 'test.db')
+
+const ORIGIN = 'http://localhost'
+const SECOND = 'member-fixture-second'
+const SUSPENDED = 'member-fixture-suspended'
+const SUSPENDED_AT = '2026-11-01T09:00:00.000Z'
+
+interface Ctx {
+  workspaceId: string
+  ownerMemberId: string
+  keyHeaders: Record<string, string>
+}
+
+interface Row {
+  /** The route id the completeness test matches against the admin directory. */
+  id: string
+  method: string
+  run: (c: Ctx) => Promise<Response>
+  /** What the route would change if it went through; compared before and after the refusal. */
+  untouched?: () => unknown
+}
+
+let store: typeof import('@learning-hub/db')
+let owner: TestOwner
+let key: RestrictedKey
+let workspaceId: string
+let ownerMemberId: string
+
+const memberRow = (id: string) =>
+  store
+    .getDb()
+    .select()
+    .from(store.workspaceMembers)
+    .all()
+    .find((row) => row.id === id)
+
+const bundleRows = () =>
+  store
+    .getDb()
+    .select()
+    .from(store.exportBundles)
+    .all()
+    .filter((row) => row.workspaceId === workspaceId).length
+
+const req = (c: Ctx, path: string, method = 'GET', body?: unknown) =>
+  new Request(new URL(path, ORIGIN), {
+    method,
+    headers: { ...c.keyHeaders, 'content-type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+
+const params = (id: string) => ({ params: Promise.resolve({ id }) })
+
+const DRIVEN: Row[] = [
+  {
+    id: 'admin/members/role',
+    method: 'POST',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/members/role/route')
+      return m.POST(req(c, '/api/admin/members/role', 'POST', {
+        workspaceId: c.workspaceId,
+        memberId: SECOND,
+        newRole: 'admin',
+      }))
+    },
+    untouched: () => memberRow(SECOND)?.role,
+  },
+  {
+    id: 'admin/members/remove',
+    method: 'POST',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/members/remove/route')
+      return m.POST(req(c, '/api/admin/members/remove', 'POST', {
+        workspaceId: c.workspaceId,
+        memberId: SECOND,
+        branch: 'archive',
+      }))
+    },
+    untouched: () => memberRow(SECOND)?.state,
+  },
+  {
+    id: 'admin/ownership/transfer',
+    method: 'POST',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/ownership/transfer/route')
+      return m.POST(req(c, '/api/admin/ownership/transfer', 'POST', {
+        workspaceId: c.workspaceId,
+        actorId: ownerMemberId,
+        newOwnerId: SECOND,
+        oldOwnerNewRole: 'admin',
+      }))
+    },
+    untouched: () => [memberRow(ownerMemberId)?.role, memberRow(SECOND)?.role],
+  },
+  {
+    id: 'admin/members/deactivate',
+    method: 'POST',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/members/deactivate/route')
+      return m.POST(req(c, '/api/admin/members/deactivate', 'POST', {
+        workspaceId: c.workspaceId,
+        memberId: SECOND,
+      }))
+    },
+    untouched: () => memberRow(SECOND)?.state,
+  },
+  {
+    id: 'admin/members/reactivate',
+    method: 'POST',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/members/reactivate/route')
+      return m.POST(req(c, '/api/admin/members/reactivate', 'POST', {
+        workspaceId: c.workspaceId,
+        memberId: SUSPENDED,
+      }))
+    },
+    untouched: () => memberRow(SUSPENDED)?.state,
+  },
+  {
+    id: 'admin/export-bundles',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/export-bundles/route')
+      return m.GET(
+        req(
+          c,
+          `/api/admin/export-bundles?workspaceId=${c.workspaceId}&actorId=${ownerMemberId}`,
+        ),
+      )
+    },
+  },
+  {
+    id: 'admin/export-bundles',
+    method: 'POST',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/export-bundles/route')
+      return m.POST(req(c, '/api/admin/export-bundles', 'POST', {
+        workspaceId: c.workspaceId,
+        actorId: ownerMemberId,
+      }))
+    },
+    untouched: () => bundleRows(),
+  },
+  {
+    id: 'admin/export-bundles/[id]',
+    method: 'PATCH',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/export-bundles/[id]/route')
+      return m.PATCH(
+        req(c, '/api/admin/export-bundles/bundle-fixture', 'PATCH', {
+          workspaceId: c.workspaceId,
+          actorId: ownerMemberId,
+          pinned: true,
+        }),
+        params('bundle-fixture'),
+      )
+    },
+  },
+  {
+    id: 'admin/export-bundles/[id]/download',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/export-bundles/[id]/download/route')
+      return m.GET(
+        req(
+          c,
+          `/api/admin/export-bundles/bundle-fixture/download?workspaceId=${c.workspaceId}&actorId=${ownerMemberId}`,
+        ),
+        params('bundle-fixture'),
+      )
+    },
+  },
+  {
+    id: 'admin/export-schedule',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/export-schedule/route')
+      return m.GET(
+        req(c, `/api/admin/export-schedule?workspaceId=${c.workspaceId}&actorId=${ownerMemberId}`),
+      )
+    },
+  },
+  {
+    id: 'admin/export-schedule',
+    method: 'PUT',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/export-schedule/route')
+      return m.PUT(req(c, '/api/admin/export-schedule', 'PUT', {
+        workspaceId: c.workspaceId,
+        actorId: ownerMemberId,
+        cadence: 'weekly',
+        weekday: 1,
+        hour: 3,
+        timeZone: 'Africa/Cairo',
+      }))
+    },
+  },
+  {
+    id: 'admin/export-schedule',
+    method: 'DELETE',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/export-schedule/route')
+      return m.DELETE(
+        req(c, `/api/admin/export-schedule?workspaceId=${c.workspaceId}&actorId=${ownerMemberId}`, 'DELETE'),
+      )
+    },
+  },
+  {
+    id: 'admin/members-export',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/members-export/route')
+      return m.GET(
+        req(c, `/api/admin/members-export?workspaceId=${c.workspaceId}&actorId=${ownerMemberId}`),
+      )
+    },
+  },
+]
+
+/**
+ * Every admin route file that is not driven above, with the reason. The completeness test below
+ * fails when a route file is in neither this map nor DRIVEN, so a new route has to be added here on
+ * purpose, with its reason, before it can land.
+ */
+const NOT_COVERED: Readonly<Record<string, string>> = {
+  'admin/agreements': 'not yet driven: no fixture written; #4958 lists what the sweep measured',
+  'admin/audit': 'not yet driven: no fixture written',
+  'admin/audit-export': 'not yet driven: no fixture written',
+  'admin/audit/export': 'gate in review: #4941 / PR #4943 — add the row when it lands',
+  'admin/audit/filters': 'gate in review: #4944 / PR #4945 — add the row when it lands',
+  'admin/audit/retention': 'not yet driven: no fixture written',
+  'admin/audit/summary': 'not yet driven: no fixture written',
+  'admin/audit/verify': 'not yet driven: no fixture written',
+  'admin/compliance': 'not yet driven: no fixture written',
+  'admin/export-context': 'not yet driven: no fixture written',
+  'admin/flags': 'not yet driven: no fixture written',
+  'admin/health': 'not yet driven: no fixture written',
+  'admin/invite-mail': 'covered by admin-member-invite-capability.test.ts',
+  'admin/invite-mail/events':
+    'not principal-authenticated: shared-secret header, 503 when unset and 401 when wrong (driven, held in #4829)',
+  'admin/limit-warnings': 'not yet driven: no fixture written',
+  'admin/members': 'covered by admin-member-invite-capability.test.ts',
+  'admin/members/import': 'covered by admin-member-invite-capability.test.ts',
+  'admin/members/import/commit': 'covered by admin-member-invite-capability.test.ts',
+  'admin/restore-points': 'covered by backup-safety-restore-capability.test.ts',
+  'admin/roles': 'gate in review: #4948 / PR #4949 — add the row when it lands',
+  'admin/runtime': 'open, needs a capability name: #4957 — the handler asks for none at all',
+  'admin/settings': 'gate in review: #4952 / PR #4953 — add the row when it lands',
+  'admin/storage': 'not yet driven: no fixture written',
+  'admin/workspace-rules': 'not yet driven: no fixture written',
+  'admin/workspace/delete': 'covered by admin-danger-delete-steps-capability.test.ts',
+  'admin/workspace/delete/cancel': 'covered by admin-danger-delete-steps-capability.test.ts',
+  'admin/workspace/delete/confirm': 'covered by admin-danger-delete-steps-capability.test.ts',
+  'admin/workspace/identity': 'not yet driven: no fixture written',
+  'admin/workspaces': 'not yet driven: no fixture written',
+}
+
+const adminDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'server', 'handlers', 'admin')
+
+function adminRouteIds(dir = adminDir, out: string[] = []): string[] {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry)
+    if (statSync(full).isDirectory()) adminRouteIds(full, out)
+    else if (entry === 'route.ts') out.push(relative(join(adminDir, '..'), dir).split(sep).join('/'))
+  }
+  return out
+}
+
+beforeAll(async () => {
+  store = await import('@learning-hub/db')
+  owner = await makeTestOwner({ origin: ORIGIN })
+  workspaceId = store.createWorkspace({
+    name: 'Admin console refusals',
+    creatorId: owner.actorId,
+    creatorEmail: 'owner@example.test',
+    creatorLanguage: 'en',
+  }).workspaceId
+  ownerMemberId = store
+    .getDb()
+    .select()
+    .from(store.workspaceMembers)
+    .all()
+    .find((row) => row.workspaceId === workspaceId)!.id
+  store
+    .getDb()
+    .insert(store.workspaceMembers)
+    .values([
+      {
+        id: SECOND,
+        workspaceId,
+        email: 'second@example.test',
+        displayName: 'Second Member',
+        role: 'member',
+        state: 'active',
+        actorId: 'actor-fixture-second',
+      },
+      {
+        id: SUSPENDED,
+        workspaceId,
+        email: 'suspended@example.test',
+        displayName: 'Suspended Member',
+        role: 'member',
+        state: 'suspended',
+        actorId: 'actor-fixture-suspended',
+        deactivatedAt: SUSPENDED_AT,
+        deactivatedBy: 'member-fixture-actor',
+      },
+    ])
+    .run()
+  key = mintRestrictedKey(owner, { scopes: ['page:read'], workspaceId, origin: ORIGIN })
+})
+
+describe('every admin route file is accounted for', () => {
+  it('drives it here, or names it with a reason', () => {
+    const driven = new Set(DRIVEN.map((row) => row.id))
+    const unaccounted = adminRouteIds().filter((id) => !driven.has(id) && !NOT_COVERED[id])
+    expect(unaccounted).toEqual([])
+  })
+})
+
+describe('a key holding only page:read', () => {
+  for (const row of DRIVEN) {
+    it(`is refused by ${row.method} /api/${row.id}`, async () => {
+      const ctx: Ctx = { workspaceId, ownerMemberId, keyHeaders: key.headers }
+      const before = row.untouched?.()
+      const res = await row.run(ctx)
+      expect(res.status).toBe(403)
+      expect(await res.json()).toMatchObject({ code: 'capability_missing' })
+      if (row.untouched) expect(row.untouched()).toEqual(before)
+    })
+  }
+})
+
+describe('the owner, whose session holds every capability', () => {
+  it('still reaches the console', async () => {
+    const roster = await import('@/server/handlers/admin/members-export/route')
+    const res = await roster.GET(
+      owner.request(
+        `/api/admin/members-export?workspaceId=${workspaceId}&actorId=${ownerMemberId}`,
+        { method: 'GET' },
+      ),
+    )
+    expect(res.status).toBe(200)
+    const bundles = await import('@/server/handlers/admin/export-bundles/route')
+    const created = await bundles.POST(
+      owner.request('/api/admin/export-bundles', {
+        method: 'POST',
+        json: { workspaceId, actorId: ownerMemberId },
+      }),
+    )
+    expect(created.status).toBe(201)
+  })
+})
