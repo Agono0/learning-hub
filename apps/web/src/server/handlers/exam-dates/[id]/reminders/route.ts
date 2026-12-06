@@ -18,7 +18,7 @@ import { upsertReminderSettingsSchema } from '../../schema'
 
 /** GET /api/exam-dates/[id]/reminders. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const date = examDatesRepo.getExamDate(id)
@@ -34,7 +34,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 
 /** PUT /api/exam-dates/[id]/reminders { settings }. */
 export const PUT = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const date = examDatesRepo.getExamDate(id)
