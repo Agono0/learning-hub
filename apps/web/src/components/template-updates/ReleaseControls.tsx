@@ -18,11 +18,17 @@ import {
   visibleToNewInstalls,
   withdraw,
   yank,
+  REASON_MAX,
   type ChannelState,
   type InsightInput,
   type ReleaseState,
 } from '@learning-hub/core/template-package/release-controls'
-import { readPausedChannels, readReleaseStates, savePausedChannel, saveReleaseState } from '@/lib/template-update-store'
+import {
+  readPausedChannels,
+  readReleaseStates,
+  savePausedChannel,
+  saveReleaseState,
+} from '@/lib/template-update-store'
 import './template-updates-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
@@ -50,7 +56,9 @@ export function ReleaseControls({
   t: T
   now?: () => number
 }) {
-  const [states, setStates] = useState<Record<string, ReleaseState>>(() => readReleaseStates(templateId))
+  const [states, setStates] = useState<Record<string, ReleaseState>>(() =>
+    readReleaseStates(templateId),
+  )
   const [paused, setPaused] = useState<boolean>(() =>
     channelId ? readPausedChannels()[channelId] === true : false,
   )
@@ -68,7 +76,7 @@ export function ReleaseControls({
   const doYank = (version: string) => {
     const out = yank(stateOf(version), reason, now())
     if (!out.ok) {
-      setError(t(`template.creator.yank.${out.code}`))
+      setError(t(`template.creator.yank.${out.code}`, { max: REASON_MAX }))
       return
     }
     save(out.state)
@@ -87,7 +95,9 @@ export function ReleaseControls({
           <Button
             variant="secondary"
             onClick={() => {
-              const next: ChannelState = paused ? resumeChannel({ paused: true }) : pauseChannel({ paused: false }, now())
+              const next: ChannelState = paused
+                ? resumeChannel({ paused: true })
+                : pauseChannel({ paused: false }, now())
               savePausedChannel(channelId, next.paused)
               setPaused(next.paused)
             }}
@@ -112,7 +122,13 @@ export function ReleaseControls({
                 <div className="flex flex-wrap items-center gap-2">
                   <Ver v={version} />
                   <Badge
-                    tone={state.status === 'yanked' ? 'danger' : state.status === 'withdrawn' ? 'warning' : 'success'}
+                    tone={
+                      state.status === 'yanked'
+                        ? 'danger'
+                        : state.status === 'withdrawn'
+                          ? 'warning'
+                          : 'success'
+                    }
                   >
                     {t(`template.creator.status.${state.status}`)}
                   </Badge>
@@ -160,7 +176,10 @@ export function ReleaseControls({
                   </div>
                 )}
                 <p className="text-xs text-tertiary">
-                  {t('template.creator.applies', { yes: mayApply(state) ? 1 : 0, installs: visibleToNewInstalls(state) ? 1 : 0 })}
+                  {t('template.creator.applies', {
+                    yes: mayApply(state) ? 1 : 0,
+                    installs: visibleToNewInstalls(state) ? 1 : 0,
+                  })}
                 </p>
               </li>
             )
@@ -169,8 +188,7 @@ export function ReleaseControls({
       )}
       <div className="text-xs text-tertiary" data-testid="creator-insights">
         <p>
-          {t('template.creator.insights')}{' '}
-          <bdi dir="ltr">{counts.totals.manifestFetches}</bdi>
+          {t('template.creator.insights')} <bdi dir="ltr">{counts.totals.manifestFetches}</bdi>
           {' / '}
           <bdi dir="ltr">{counts.totals.downloads}</bdi>
         </p>

@@ -11,6 +11,7 @@ import { Badge, Button, Callout, Panel } from '@/ui'
 import type { TemplateDocument } from '@learning-hub/core/template-doc'
 import type { InstalledTemplate, MergeConflict } from '@learning-hub/core/template-package/merge'
 import type { UpdateResultSummary } from '@learning-hub/core/template-package/conflicts'
+import { SNAPSHOT_RETENTION_DAYS } from '@learning-hub/core/template-package/snapshot'
 import './template-updates-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
@@ -81,7 +82,9 @@ export function UpdateResultSheet({
         <Callout tone="success">{t('template.updates.result.none')}</Callout>
       ) : (
         <div className="space-y-2">
-          <p className="text-sm">{t('template.updates.result.conflicts', { count: conflicts.length })}</p>
+          <p className="text-sm">
+            {t('template.updates.result.conflicts', { count: conflicts.length })}
+          </p>
           <ul className="space-y-2" data-testid="conflict-list">
             {conflicts.map((c) => {
               const k = key(c)
@@ -139,7 +142,9 @@ export function UpdateResultSheet({
                     </Button>
                   </div>
                   {openKey === k && (
-                    <p className="text-xs text-tertiary">{t('template.updates.conflict.undoHint')}</p>
+                    <p className="text-xs text-tertiary">
+                      {t('template.updates.conflict.undoHint', { days: SNAPSHOT_RETENTION_DAYS })}
+                    </p>
                   )}
                 </li>
               )

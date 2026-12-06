@@ -439,7 +439,8 @@ export const ar: Record<string, string> = {
   'template.update.waitingOpen': 'أغلق هذا القالب ليطبَّق التحديث.',
   'template.update.checking': 'جارٍ البحث عن تحديثات',
   'template.update.lastChecked': 'آخر تحقق {when}',
-  'template.update.stale': 'لم يردّ المنشئ منذ 30 يومًا. هذه آخر نسخة لدينا.',
+  'template.update.stale':
+    'لم يردّ المنشئ منذ {days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}. هذه آخر نسخة لدينا.',
   'template.update.paused': 'أوقف المنشئ التحديثات مؤقتًا.',
   'template.update.none': 'لديك أحدث نسخة.',
   'template.update.applied':
@@ -490,7 +491,8 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا تحديثات متخطاة} one {تحديث واحد تم تخطيه الآن} two {تحديثان تم تخطيهما الآن} few {# تحديثات تم تخطيها الآن} many {# تحديثًا تم تخطيه الآن} other {# تحديث تم تخطيه الآن}}',
   'template.updates.lastChecked': 'آخر فحص {when}',
   'template.updates.checkNow': 'افحص الآن',
-  'template.updates.check.stale': 'لم يستجب هذا المضيف منذ 30 يومًا. قد تكون التحديثات توقفت.',
+  'template.updates.check.stale':
+    'لم يستجب هذا المضيف منذ {days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}. قد تكون التحديثات توقفت.',
   'template.updates.installedAt': 'النسخة المثبَّتة {version}',
   'template.updates.review': 'راجع التحديث',
   'template.updates.skipped': 'تم تخطي التحديث الآن',
@@ -529,7 +531,8 @@ export const ar: Record<string, string> = {
   'template.updates.conflict.takeNew': 'خذ الجديد',
   'template.updates.conflict.undo': 'تراجع',
   'template.updates.conflict.details': 'التفاصيل',
-  'template.updates.conflict.undoHint': 'يمكنك التراجع خلال 30 يومًا من النسخة الاحتياطية.',
+  'template.updates.conflict.undoHint':
+    'يمكنك التراجع خلال {days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} من النسخة الاحتياطية.',
   'template.creator.title': 'تحكم النشر',
   'template.creator.hint': 'صحّح نسخة منشورة دون الوصول إلى جهاز أحد.',
   'template.creator.none': 'لا نسخ منشورة بعد.',
@@ -541,7 +544,8 @@ export const ar: Record<string, string> = {
   'template.creator.yankConfirm': 'أوقف هذه النسخة',
   'template.creator.cancel': 'إلغاء',
   'template.creator.yank.reason-required': 'الإيقاف للسلامة يحتاج سببًا يقرأه المتعلم.',
-  'template.creator.yank.reason-too-long': 'اجعل السبب أقل من 300 حرف.',
+  'template.creator.yank.reason-too-long':
+    'اجعل السبب أقل من {max, plural, zero {صفر حرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}.',
   'template.creator.status.live': 'منشورة',
   'template.creator.status.withdrawn': 'مسحوبة',
   'template.creator.status.yanked': 'موقوفة',
