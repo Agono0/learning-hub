@@ -24,8 +24,12 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'publish-unread-')
 /** The page whose stored version this file makes unreadable. Read at request time. */
 const unreadable = vi.hoisted(() => ({ pageId: '' }))
 
-vi.mock('@learning-hub/db', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@learning-hub/db')>()
+// Mocked where the publish route imports it. #4814 (5e81df2a2) moved that import off the
+// `@learning-hub/db` index and onto this deep module, so a mock on the index stopped intercepting:
+// the real read succeeded, the page looked readable, and the route reported it as `unread: false`
+// with its rule unsatisfied - the row the assertion below rejects.
+vi.mock('@learning-hub/db/repos/pages', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@learning-hub/db/repos/pages')>()
   return {
     ...real,
     getStoredPage: (pageId: string, workspaceId: string) => {
