@@ -286,3 +286,11 @@ The single place decisions live. Both sides of the push read and append here.
 - **Status:** Active.
 - **Not decided here:** ENC-382's 365-day retention default, which the same ruling supersedes and which this change does not build. If a time-based deletion policy is ever wanted it needs its own entry and its own enforcement, because a duration hidden inside the count rule is exactly the silent loss ENC-1079 argues against.
 
+
+## 2026-12-06 - Account browse of a Drive is not requested; an embed is a URL a person hands us
+
+- **Decision:** The app does not ask for a Drive-wide read scope and does not browse a connected account's files. A Drive file reaches a page the way any other embed does: the person pastes its link, the host is recognised, and the sandboxed frame renders it. BLK-053.3's "account browse" half is decided against, not deferred.
+- **Why:** Browsing an account needs an OAuth grant that reads every file the account can see, held by a product with no evidence that anyone wants to browse rather than paste. The narrow permission story is the harder thing to get back: once the grant exists it is in every consent screen and every security review, and it buys a feature that a pasted link already covers. The spec's own rule asked for a decision record before any browse work; this is that record.
+- **Scope:** `packages/core/src/blocks/embeds.ts` and `apps/web/src/components/pages/editor/renderers/EmbedBlock.tsx` keep their paste-a-link path unchanged. No OAuth scope, no Drive client, no new dependency, no migration.
+- **Status:** Active.
+- **Not decided here:** what happens if a real user asks to browse their Drive. That reopens on evidence of the request, and the grant is reviewed on its own terms then.
