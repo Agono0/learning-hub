@@ -15,12 +15,13 @@ import { ar } from '../src/i18n/catalogs/ar'
  * params, and holds that fold. Three shapes are kept apart, because they fail for
  * different reasons and only one of them is a leak:
  *
- *  - a sign written after a slot (`{percent}%`): must land inside the isolate. The
- *    values that still do not are listed in KNOWN_FOLD_GAPS with the reason, so a new
- *    leak fails here and a fix has to shrink that list.
+ *  - a sign written after a slot (`{percent}%`): must land inside the isolate. Every
+ *    value holds today, including a number-format slot and a slot inside a plural
+ *    branch, which the fold used to miss (#5057). A new leak fails here.
  *  - a sign written after literal digits (`80%` in the sentence itself): nothing is
- *    interpolated, so there is no slot to fold into. Those keys are listed in
- *    LITERAL_DIGIT_PERCENT_KEYS; a new one fails, and a stale entry fails.
+ *    interpolated, so there is no slot to fold into and nothing can flip - the sign is
+ *    already in the number's run. Those keys are listed in LITERAL_DIGIT_PERCENT_KEYS
+ *    as exempt, not as outstanding: a new one fails, and a stale entry fails.
  *  - a sign with neither (a lone `%`): also held by the literal list, since the only
  *    way it can be isolated is to be part of a value the translator never sees.
  */
@@ -45,19 +46,9 @@ function paramsFor(value: string): Record<string, number> {
   return Object.fromEntries([...new Set(names)].map((name) => [name, 42]))
 }
 
-/**
- * Values where the sign follows a slot and still lands outside the isolate. Each one is
- * a real leak in the fold, not a literal digit: the slot is a number-format block or sits
- * inside a plural branch, and the fold reaches neither.
- */
-const KNOWN_FOLD_GAPS: Record<string, string> = {
-  'cls.mock.radar.skill':
-    'the slot is a number-format block ({pct, number, 0}) and the fold only reaches a plain slot',
-  'l9.outline.progress.summary':
-    'the slot sits inside a plural block and the fold does not reach into a branch',
-}
-
-/** Percent lines written with literal digits: no slot to fold, so they are held as they are. */
+/** Percent lines written with literal digits: exempt, not outstanding. Nothing interpolates, so
+ * there is no slot to fold into and no isolate for the sign to leave. Held as a fixed list so a
+ * new one is a decision someone makes on purpose, not a slip. */
 const LITERAL_DIGIT_PERCENT_KEYS = [
   'a11.weakness.forecast.calloutBody',
   'audio.mixer.loweredForTonal',
@@ -110,7 +101,7 @@ describe('percent sign isolation in the Arabic catalog', () => {
       .filter(([key, value]) => leakingSigns(key, value) > 0)
       .map(([key]) => key)
       .sort()
-    expect(leaks).toEqual(Object.keys(KNOWN_FOLD_GAPS).sort())
+    expect(leaks).toEqual([])
   })
 
   it('holds the percent lines written with literal digits', () => {
