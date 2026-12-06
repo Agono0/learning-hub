@@ -19,6 +19,7 @@ import { workContextTotals, dayKeyInZone } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, IconButton, SelectField, Skeleton, TextArea, TextField } from '@/ui'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { Markdown } from '@/ui/Markdown'
 import { cx } from '@/ui/cx'
@@ -93,6 +94,7 @@ function ProjectDetailPageInner() {
   const { t } = useAppTranslator()
   const router = useRouter()
   const qc = useQueryClient()
+  const { ask, confirmDialog } = useConfirm()
   const projectId = useIdParam() ?? 0
   const [today, setToday] = useState('')
   const [draft, setDraft] = useState<{
@@ -438,7 +440,16 @@ function ProjectDetailPageInner() {
             <Button
               variant="danger"
               className="min-h-[44px]"
-              onClick={() => deleteM.mutate()}
+              onClick={() => {
+                void ask({
+                  title: t('s4r.projects.08'),
+                  confirmLabel: t('s4r.projects.22'),
+                  cancelLabel: t('destructive.confirm.cancel'),
+                  destructive: true,
+                }).then((ok) => {
+                  if (ok) deleteM.mutate()
+                })
+              }}
               aria-label={t('s4r.projects.08')}
             >
               <Trash2 className="size-4" aria-hidden />
@@ -491,6 +502,7 @@ function ProjectDetailPageInner() {
           )}
         </>
       )}
-    </div>
+      {confirmDialog}
+      </div>
   )
 }

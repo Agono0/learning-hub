@@ -17,6 +17,7 @@
  */
 import React, { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { Bell, Check, Link2, ListPlus, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, IconButton, SelectField, Sheet, Skeleton, TextArea, TextField } from '@/ui'
@@ -96,6 +97,7 @@ function toDraft(task: TaskDetailTask): Draft {
 
 export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: TaskDetailProps) {
   const qc = useQueryClient()
+  const { ask, confirmDialog } = useConfirm()
   const [draft, setDraft] = useState<Draft | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [subtaskTitle, setSubtaskTitle] = useState('')
@@ -260,7 +262,17 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
           <Button
             variant="danger"
             className="min-h-[44px] flex-1"
-            onClick={() => deleteM.mutate()}
+            onClick={() => {
+              void ask({
+                title: 'Delete this task?',
+                description: 'It is removed for good: this path keeps no trash snapshot to restore from.',
+                confirmLabel: 'Delete',
+                cancelLabel: 'Cancel',
+                destructive: true,
+              }).then((ok) => {
+                if (ok) deleteM.mutate()
+              })
+            }}
             disabled={loading}
           >
             Delete
@@ -484,7 +496,16 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                   <IconButton
                     label="Remove reminder"
                     size="sm"
-                    onClick={() => reminderDeleteM.mutate(r.id)}
+                    onClick={() => {
+                      void ask({
+                        title: 'Remove this reminder?',
+                        confirmLabel: 'Remove',
+                        cancelLabel: 'Cancel',
+                        destructive: true,
+                      }).then((ok) => {
+                        if (ok) reminderDeleteM.mutate(r.id)
+                      })
+                    }}
                     className="text-danger-text"
                   >
                     <Trash2 className="size-3.5" aria-hidden />
@@ -571,7 +592,17 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                   <IconButton
                     label="Remove attachment"
                     size="sm"
-                    onClick={() => attachmentDeleteM.mutate(a.id)}
+                    onClick={() => {
+                      void ask({
+                        title: 'Remove this attachment?',
+                        description: 'The stored file is deleted.',
+                        confirmLabel: 'Remove',
+                        cancelLabel: 'Cancel',
+                        destructive: true,
+                      }).then((ok) => {
+                        if (ok) attachmentDeleteM.mutate(a.id)
+                      })
+                    }}
                     className="text-danger-text"
                   >
                     <Trash2 className="size-3.5" aria-hidden />
@@ -614,6 +645,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
           </div>
         </div>
       )}
+      {confirmDialog}
     </Sheet>
   )
 }
