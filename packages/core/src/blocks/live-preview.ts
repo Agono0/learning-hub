@@ -12,6 +12,13 @@
  */
 import { parseKnownCalloutLine } from './callouts'
 
+import { isBookmarkLine } from './bookmark'
+import { isColumnListLine } from './columns'
+import { isEmbedLine } from './embeds'
+import { isTabsLine } from './tabs'
+import { isDateLine } from './date-line'
+import { mediaLineCount } from './media'
+
 export type SegmentKind =
   | 'blank'
   | 'heading'
@@ -24,6 +31,13 @@ export type SegmentKind =
   | 'mermaid'
   | 'math'
   | 'footnote'
+  | 'toggle'
+  | 'columns'
+  | 'bookmark'
+  | 'embed'
+  | 'tabs'
+  | 'date'
+  | 'media'
   | 'table'
   | 'paragraph'
 
@@ -42,6 +56,8 @@ const FENCE_RE = /^(\s{0,3})(`{3,}|~{3,})\s*([^`\s]*)/
 const HEADING_RE = /^(#{1,6})\s+\S/
 const HR_RE = /^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/
 const LIST_RE = /^(\s*)([-*+]|\d{1,9}[.)])\s+(\[[ xX]\]\s+)?(.*)$/
+/** A toggle's carrier line (blocks/markdown.ts): `<!--lh:block {"type":"toggle",...}-->Title`. */
+const TOGGLE_RE = /^<!--lh:block (\{.*?\})-->(.*)$/
 const FOOTNOTE_RE = /^\[\^([^\]\s]+)\]:\s?(.*)$/
 /** The row under a table header: dashes with optional colons, split by pipes. */
 const TABLE_DELIM_RE = /^\s{0,3}\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/
@@ -60,6 +76,21 @@ function isTableStart(lines: readonly string[], j: number): boolean {
   return TABLE_DELIM_RE.test(delim)
 }
 
+function isToggleLine(line: string): boolean {
+  const m = TOGGLE_RE.exec(line)
+  if (!m) return false
+  try {
+    return (JSON.parse(m[1]!) as { type?: unknown }).type === 'toggle'
+  } catch {
+    return false
+  }
+}
+
+/** An image carrier line: it starts a media block only when an image line follows, so alone it is special. */
+function isMediaCarrier(line: string): boolean {
+  return /^<!--lh:block \{"type":"image"/.test(line)
+}
+
 function isSpecialStart(line: string): boolean {
   return (
     line.trim() === '' ||
@@ -69,7 +100,15 @@ function isSpecialStart(line: string): boolean {
     HEADING_RE.test(line) ||
     HR_RE.test(line) ||
     LIST_RE.test(line) ||
-    FOOTNOTE_RE.test(line)
+    FOOTNOTE_RE.test(line) ||
+    isToggleLine(line) ||
+    isColumnListLine(line) ||
+    isBookmarkLine(line) ||
+    isEmbedLine(line) ||
+    isTabsLine(line) ||
+    isDateLine(line) ||
+    mediaLineCount([line], 0) > 0 ||
+    isMediaCarrier(line)
   )
 }
 
@@ -125,6 +164,70 @@ export function splitSegments(md: string): Segment[] {
       let j = i + 1
       while (j < lines.length && lines[j]!.startsWith('>')) j++
       push(j - i, parseKnownCalloutLine(line) ? 'callout' : 'quote')
+      continue
+    }
+    const mediaLines = mediaLineCount(lines, i)
+    if (mediaLines > 0) {
+      push(mediaLines, 'media')
+      continue
+    }
+    if (isDateLine(line)) {
+      push(1, 'date')
+      continue
+    }
+    if (isBookmarkLine(line)) {
+      push(1, 'bookmark')
+      continue
+    }
+    if (isEmbedLine(line)) {
+      push(1, 'embed')
+      continue
+    }
+    if (isTabsLine(line)) {
+      // The carrier plus every following line indented by two spaces or more, like columns.
+      let j = i + 1
+      let last = j
+      while (j < lines.length) {
+        const l = lines[j]!
+        if (/^(?: {2,}|\t)\S/.test(l)) {
+          j++
+          last = j
+        } else if (l.trim() === '') j++
+        else break
+      }
+      push(last - i, 'tabs')
+      continue
+    }
+    if (isColumnListLine(line)) {
+      // The carrier plus every following line indented by two spaces or more; blank lines stay
+      // inside only when more indented text follows them.
+      let j = i + 1
+      let last = j
+      while (j < lines.length) {
+        const l = lines[j]!
+        if (/^(?: {2,}|\t)\S/.test(l)) {
+          j++
+          last = j
+        } else if (l.trim() === '') j++
+        else break
+      }
+      push(last - i, 'columns')
+      continue
+    }
+    if (isToggleLine(line)) {
+      // The carrier line plus every following line indented by two spaces or more, blank
+      // lines inside the body included when more indented text follows them.
+      let j = i + 1
+      let last = j
+      while (j < lines.length) {
+        const l = lines[j]!
+        if (/^(?: {2,}|\t)\S/.test(l)) {
+          j++
+          last = j
+        } else if (l.trim() === '') j++
+        else break
+      }
+      push(last - i, 'toggle')
       continue
     }
     if (FOOTNOTE_RE.test(line)) {
@@ -236,6 +339,63 @@ export function parseFootnote(source: string): { label: string; body: string } |
 }
 
 /** Code of a fenced block, without the fence lines. */
+export interface ToggleParts {
+  /** The shared open state stored on the block (`props.open`). */
+  open: boolean
+  /** The toggle's own line of text. */
+  title: string
+  /** Child Markdown, dedented by one nesting level (two spaces or a tab). */
+  body: string
+}
+
+/** Parse a `toggle` segment. Null when the first line is not a toggle carrier. */
+export function parseToggle(source: string): ToggleParts | null {
+  const lines = normalize(source).split('\n')
+  const m = TOGGLE_RE.exec(lines[0] ?? '')
+  if (!m) return null
+  let props: { type?: unknown; props?: { open?: unknown } }
+  try {
+    props = JSON.parse(m[1]!)
+  } catch {
+    return null
+  }
+  if (props.type !== 'toggle') return null
+  const body = lines
+    .slice(1)
+    .map((l) => l.replace(/^( {2}|\t)/, ''))
+    .join('\n')
+    .replace(/\s+$/, '')
+  return { open: props.props?.open === true, title: m[2]!.trim(), body }
+}
+
+/** Source text of the toggle with `props.open` set; every other prop and line is kept. */
+export function setToggleOpen(source: string, open: boolean): string {
+  const lines = normalize(source).split('\n')
+  const m = TOGGLE_RE.exec(lines[0] ?? '')
+  if (!m) return source
+  try {
+    const obj = JSON.parse(m[1]!) as { props?: Record<string, unknown> }
+    obj.props = { ...(obj.props ?? {}), open }
+    lines[0] = `<!--lh:block ${JSON.stringify(obj)}-->${m[2]}`
+    return lines.join('\n')
+  } catch {
+    return source
+  }
+}
+
+/**
+ * Per-user view state key (BLK-044.3): the title plus how many toggles with the same
+ * title came earlier, so two "Notes" toggles on one page keep separate overrides.
+ */
+export function toggleViewKey(title: string, earlierSameTitle: number): string {
+  return `${earlierSameTitle}:${title.trim().toLowerCase()}`
+}
+
+/** The override wins when present, so reading a shared page never rewrites the shared state. */
+export function resolveToggleOpen(shared: boolean, override: boolean | undefined): boolean {
+  return override ?? shared
+}
+
 export function parseFence(source: string): { info: string; code: string } {
   const lines = normalize(source).split('\n')
   const open = FENCE_RE.exec(lines[0] ?? '')
