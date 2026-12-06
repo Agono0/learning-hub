@@ -95,6 +95,7 @@ import {
   TextField,
   Toggle,
   useToast,
+  LoadFailure,
 } from '@/ui'
 import { PermissionGate } from '@/ui/PermissionGate'
 import { motionOK } from '@/lib/motion'
@@ -126,6 +127,7 @@ import { AmbientSection } from './sections/AmbientSection'
 import { LanguageSection } from './sections/LanguageSection'
 import { HotkeysSection } from '@/components/settings/HotkeysSection'
 import { DiagnosticsSection } from '@/components/settings/DiagnosticsSection'
+import { SyncQueue } from '@/components/settings/SyncQueue'
 import { PracticeSection } from './sections/PracticeSection'
 import { OfflineQueueSection } from './sections/OfflineQueueSection'
 import { PerformanceSection } from './sections/PerformanceSection'
@@ -1048,6 +1050,14 @@ export default function SettingsPage() {
       {/* Command hotkeys: remap, chords, conflicts, import/export (PR E). */}
       <MotionSurface id="settings.page" when="view">
         <HotkeysSection />
+      </MotionSurface>
+
+      {/* What is waiting to sync: the offline queue as rows, with why a row is stuck and the one
+          action that clears it (spec 12.22 HIS-280 to HIS-282). */}
+      <MotionSurface id="settings.page" when="view">
+        <section id="settings-sync-queue" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+          <SyncQueue />
+        </section>
       </MotionSurface>
 
       {/* Diagnostics: local log and the support bundle (spec 22/01). */}
@@ -2065,9 +2075,17 @@ function AnkiConnectSection() {
                 <RefreshCw className={`h-3.5 w-3.5 ${isTesting ? 'animate-spin' : ''}`} />
                 {isTesting ? t('settings.anki.test.pending') : t('settings.anki.test.idle')}
               </button>
-              <span className="text-xs text-faint">
-                {t('settings.anki.mapped', { count: ankiQuery.data?.count ?? 0 })}
-              </span>
+              {ankiQuery.isError ? (
+                <LoadFailure
+                  error={ankiQuery.error}
+                  what="the Anki mapping"
+                  onRetry={() => void ankiQuery.refetch()}
+                />
+              ) : (
+                <span className="text-xs text-faint">
+                  {t('settings.anki.mapped', { count: ankiQuery.data?.count ?? 0 })}
+                </span>
+              )}
               {testStatus && <span className="text-xs text-secondary">{testStatus}</span>}
             </div>
           </div>

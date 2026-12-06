@@ -13,7 +13,7 @@ import { refusal, type IdContext } from '../../_workflow'
 const schema = z.object({ intervalDays: z.number().int().nullable() })
 
 export const PUT = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   requirePrincipal(req, { workspaceId })
   const { id } = await ctx.params
   const body = await readJson(req, schema)

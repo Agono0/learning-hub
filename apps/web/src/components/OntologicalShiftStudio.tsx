@@ -56,7 +56,6 @@ import {
   Zap,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
-import { calculateOntologicalDiscrepancyGap, detectSyntheticCompromiseRisk, generateFSRSConceptualShiftCards } from '@learning-hub/core/conceptual-change/ontological-shift-engine.schema'
 
 type StudioTab = 'attribute_crucible' | 'tree_remapping' | 'posner_refutation' | 'fsrs_deck'
 
@@ -684,6 +683,14 @@ export function OntologicalShiftStudio() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* Branch 1: Matter / Entity */}
             <div
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  e.currentTarget.click()
+                }
+              }}
               onClick={() => handleShiftBranch('matter_entity')}
               className={`p-4 rounded-xl border cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                 selectedBranch === 'matter_entity'
@@ -711,6 +718,14 @@ export function OntologicalShiftStudio() {
 
             {/* Branch 2: Direct Process */}
             <div
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  e.currentTarget.click()
+                }
+              }}
               onClick={() => handleShiftBranch('direct_process')}
               className={`p-4 rounded-xl border cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                 selectedBranch === 'direct_process'
@@ -738,6 +753,14 @@ export function OntologicalShiftStudio() {
 
             {/* Branch 3: Emergent Process (Target) */}
             <div
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  e.currentTarget.click()
+                }
+              }}
               onClick={() => handleShiftBranch('emergent_process')}
               className={`p-4 rounded-xl border cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                 selectedBranch === 'emergent_process'
@@ -909,6 +932,14 @@ export function OntologicalShiftStudio() {
 
                 return (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={idx}
                     onClick={() => handleInspectAnomaly(idx)}
                     className={`p-4 rounded-xl border cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
