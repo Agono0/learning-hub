@@ -21,15 +21,17 @@ export {
 } from './content'
 
 import type { ExpandedFallacy, LakatosTactic, ToulminArgumentGraph } from './toulmin-engine.schema'
-export type { ExpandedFallacy, LakatosTactic, ToulminArgumentGraph, ToulminEdge, ToulminNode, ToulminNodeType, ToulminRelation } from './toulmin-engine.schema'
+export type {
+  ExpandedFallacy,
+  LakatosTactic,
+  ToulminArgumentGraph,
+  ToulminEdge,
+  ToulminNode,
+  ToulminNodeType,
+  ToulminRelation,
+} from './toulmin-engine.schema'
 
 // ─── 1. Toulmin Argumentation Model Schemas ─────────────────────────────────
-
-
-
-
-
-
 
 export interface FallacyDefinition {
   key: ExpandedFallacy
@@ -202,7 +204,6 @@ export function detectArgumentFallacies(text: string): DetectedFallacyMatch[] {
 }
 
 // ─── 5. Imre Lakatos Proofs & Refutations Heuristic Engine ─────────────────
-
 
 export interface LakatosStep {
   stepIndex: number

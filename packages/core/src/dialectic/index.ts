@@ -9,9 +9,6 @@
 import type { DebateTopic, DebateTurn, LogicalFallacy } from './dialectic.schema'
 export type { DebateTopic, DebateTurn, LogicalFallacy } from './dialectic.schema'
 
-
-
-
 export interface FallacyEvaluationResult {
   correct: boolean
   fallacy: LogicalFallacy
