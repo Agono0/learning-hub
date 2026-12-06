@@ -288,7 +288,7 @@ describe('drafts (FFM-004)', () => {
     expect(getFormDraft('draft-token', now, db)?.answers).toEqual({ p1: 'half' })
     const future = new Date(Date.now() + 31 * 24 * 3600 * 1000).toISOString()
     expect(getFormDraft('draft-token', future, db)).toBeNull()
-    deleteFormDraft('draft-token', db)
+    deleteFormDraft('draft-token', form.id, db)
     expect(getFormDraft('draft-token', now, db)).toBeNull()
   })
 })
@@ -303,6 +303,19 @@ describe('draft token binding (#3518)', () => {
     expect(row?.formId).toBe(a.id)
     expect(row?.answers).toEqual({ p1: 'a' })
     expect(saveFormDraft(a.id, 'shared-draft-token', { p1: 'a2' }, 30, db)).toBe(true)
+  })
+  it('deletes only the draft of the form the token was minted for', () => {
+    const a = makeForm()
+    const b = makeForm()
+    expect(saveFormDraft(a.id, 'form-a-draft-token', { p1: 'a' }, 30, db)).toBe(true)
+    const now = new Date().toISOString()
+    // A submit on form B that carries a token minted for form A leaves A's draft alone. Nothing
+    // happens to it: there is no refusal to report, and A's draft is still resumable afterwards.
+    deleteFormDraft('form-a-draft-token', b.id, db)
+    expect(getFormDraft('form-a-draft-token', now, db)?.answers).toEqual({ p1: 'a' })
+    // The form the token was minted for still deletes it.
+    deleteFormDraft('form-a-draft-token', a.id, db)
+    expect(getFormDraft('form-a-draft-token', now, db)).toBeNull()
   })
 })
 

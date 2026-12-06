@@ -761,10 +761,16 @@ export function getFormDraft(token: string, now: string, db: LearningHubDB = get
 }
 
 /** Delete the draft on submit (rule 6): the same draft id cannot produce
- * two rows, because the submit path deletes the draft after the row write. */
-export function deleteFormDraft(token: string, db: LearningHubDB = getDb()): void {
+ * two rows, because the submit path deletes the draft after the row write.
+ * The delete is scoped to the form the submit is for: a token that belongs to
+ * another form is inert here, and leaves that form's draft where it was. */
+export function deleteFormDraft(
+  token: string,
+  formId: string,
+  db: LearningHubDB = getDb(),
+): void {
   db.delete(formDrafts)
-    .where(eq(formDrafts.tokenHash, hashSecret(token)))
+    .where(and(eq(formDrafts.tokenHash, hashSecret(token)), eq(formDrafts.formId, formId)))
     .run()
 }
 
