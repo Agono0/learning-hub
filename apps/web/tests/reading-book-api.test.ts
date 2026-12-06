@@ -186,6 +186,8 @@ describe('EPUB import stores the book', () => {
     })
     expect(built.chapters).toHaveLength(1)
     expect(built.chapters[0]!.title).toBe('الأول')
+    // The chapter body reaches the reader as Markdown, not as the title line rewritten.
+    expect(built.chapters[0]!.markdown).toBe('## الأول\n\nنص')
     expect(built.title).toBe('الأول')
     expect(built.skipped).toBe(1)
     const source = db.createSource({ kind: 'epub', title: 'كتاب', content: ARABIC, priority: 50 })

@@ -611,6 +611,28 @@ describe('the pages barrel the canvas imports', () => {
     expect(pageRules.messageFor).toBe(messageFor)
     expect(pageRules.publicRender).toBe(publicRender)
   })
+
+  it('answers for a page with no blocks the way the canvas shows it', () => {
+    // An empty page: no outline lines, no panel, nothing to say about it. Called through the
+    // barrel, because that is the object the canvas imports.
+    expect(pageRules.outlinePanelView({ blocks: [] })).toMatchObject({
+      lines: [],
+      shown: false,
+      notice: null,
+    })
+    expect(pageRules.printSheetBlocks([])).toEqual([])
+  })
+
+  it('lands the caret where a cursor token sits, through the barrel', () => {
+    const out = pageRules.expandTemplate('Hello {{title}}{{cursor}}', {
+      now: Date.UTC(2026, 11, 3, 9, 5),
+      timeZone: 'UTC',
+      locale: 'en',
+      title: 'Weekly plan',
+    })
+    expect(out.text).toBe('Hello Weekly plan')
+    expect(out.cursor).toBe('Hello Weekly plan'.length)
+  })
 })
 
 describe('the block kinds a page reaches on paper and on the public link', () => {
