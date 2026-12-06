@@ -21,6 +21,7 @@ import * as vaultAtRestRepo from '@learning-hub/db/repos/vault-at-rest'
 import { AtRestError } from '@learning-hub/core/private-vault/at-rest'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireSessionPrincipal } from '@/server/handlers/api-keys/_session'
 
 const noStore = { 'cache-control': 'no-store' }
 
@@ -72,7 +73,11 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // Admin-class, session-only. A conversion re-encrypts every table in the workspace, and a key is a
+  // credential that can be stolen and replayed; a session at least requires a person at the keyboard.
+  // So no key may start, drive, fail or resume this job - the same class as the resources the scope
+  // catalog refuses to hand a key at all, and the same refusal the key-management routes already give.
+  requireSessionPrincipal(req)
   const body = await readJson(req, postSchema)
   try {
     if (body.action === 'enable') {
