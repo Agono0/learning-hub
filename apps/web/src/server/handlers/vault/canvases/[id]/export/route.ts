@@ -8,7 +8,7 @@ import { pageAction, pageScope } from '../../../../pages/route'
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const { id } = await ctx.params
   return pageAction(() => {
-    const out = exportStoredCanvas(id, pageScope(req))
+    const out = exportStoredCanvas(id, pageScope(req, 'content.read'))
     return new Response(out.text, {
       headers: {
         'content-type': 'application/json; charset=utf-8',

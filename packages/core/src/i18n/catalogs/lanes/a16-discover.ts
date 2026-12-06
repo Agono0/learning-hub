@@ -25,7 +25,8 @@ export const en: Record<string, string> = {
   'a11y.follow.off': 'Set here, not following the system',
   'a11y.follow.systemChanged': 'The system setting changed, and this setting follows it.',
   'a11y.summary.one': 'One setting changed. Undo for a few seconds.',
-  'a11y.summary.many': '{count} settings changed. Undo for a few seconds.',
+  'a11y.summary.many':
+    '{count, plural, one {# setting changed} other {# settings changed}}. Undo for a few seconds.',
   'a11y.summary.undo': 'Undo',
   'a11y.summary.expired': 'The undo window has passed.',
 }

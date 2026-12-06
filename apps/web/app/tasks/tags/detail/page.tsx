@@ -18,7 +18,7 @@ import { workContextTotals } from '@learning-hub/core/tasks'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, Skeleton, TextField } from '@/ui'
-import { ConfirmDialog } from '@/ui/ConfirmDialog'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { cx } from '@/ui/cx'
 import { writeFailureText } from '@/lib/write-failure'
@@ -75,6 +75,7 @@ function TagDetailPageInner() {
   const { t } = useAppTranslator()
   const router = useRouter()
   const qc = useQueryClient()
+  const { ask, confirmDialog } = useConfirm()
   const tagId = useIdParam() ?? 0
   const [today, setToday] = useState('')
   const [draft, setDraft] = useState<{ name: string; color: PaletteKey } | null>(null)
@@ -82,7 +83,6 @@ function TagDetailPageInner() {
   /** A name the server already holds (409) is shown on the field it belongs to, not at the foot of the page. */
   const [nameError, setNameError] = useState<string | null>(null)
   const [statusMsg, setStatusMsg] = useState<string | null>(null)
-  const [confirmDelete, setConfirmDelete] = useState(false)
 
   // The reader's calendar day, not the UTC date (#3143): `calendar.timezone`, else the device zone.
   const { zone } = useCalendarPrefs()
@@ -151,11 +151,9 @@ function TagDetailPageInner() {
     mutationFn: () => apiSend(`/api/tasks-tags/${tagId}`, 'DELETE'),
     onSuccess: () => {
       invalidate()
-      setConfirmDelete(false)
       router.push('/tasks/tags')
     },
     onError: (e) => {
-      setConfirmDelete(false)
       setPageError(writeFailureText(e, 'failure.what.change'))
     },
   })
@@ -201,6 +199,7 @@ function TagDetailPageInner() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
+      {confirmDialog}
       {loading || draft === null ? (
         <div className="flex flex-col gap-3" aria-busy="true">
           <Skeleton className="h-10 w-full rounded-lg" />
@@ -261,8 +260,19 @@ function TagDetailPageInner() {
             </Button>
             <Button
               variant="danger"
+              disabled={deleteM.isPending}
               className="min-h-[44px]"
-              onClick={() => setConfirmDelete(true)}
+              onClick={() => {
+                void ask({
+                  title: t('s4l.tasks-detail.tagDeleteTitle'),
+                  description: t('s4l.tasks-detail.tagDeleteBody', { n: tasks.length }),
+                  confirmLabel: t('s4r.tags.05'),
+                  cancelLabel: t('s4l.tasks-detail.cancel'),
+                  destructive: true,
+                }).then((ok) => {
+                  if (ok) deleteM.mutate()
+                })
+              }}
               aria-label={t('s4r.tags.02')}
             >
               <Trash2 className="size-4" aria-hidden />
@@ -310,17 +320,6 @@ function TagDetailPageInner() {
               {pageError}
             </p>
           )}
-          <ConfirmDialog
-            open={confirmDelete}
-            title={t('s4l.tasks-detail.tagDeleteTitle')}
-            description={t('s4l.tasks-detail.tagDeleteBody', { n: tasks.length })}
-            confirmLabel={t('s4r.tags.05')}
-            cancelLabel={t('s4l.tasks-detail.cancel')}
-            destructive
-            pending={deleteM.isPending}
-            onConfirm={() => deleteM.mutate()}
-            onCancel={() => setConfirmDelete(false)}
-          />
         </>
       )}
     </div>

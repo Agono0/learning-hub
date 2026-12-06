@@ -20,7 +20,7 @@ import { workContextTotals } from '@learning-hub/core/tasks'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, IconButton, SelectField, Skeleton, TextArea, TextField } from '@/ui'
-import { ConfirmDialog } from '@/ui/ConfirmDialog'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { Markdown } from '@/ui/Markdown'
 import { cx } from '@/ui/cx'
@@ -101,6 +101,7 @@ function ProjectDetailPageInner() {
   const { t } = useAppTranslator()
   const router = useRouter()
   const qc = useQueryClient()
+  const { ask, confirmDialog } = useConfirm()
   const projectId = useIdParam() ?? 0
   const [today, setToday] = useState('')
   const [draft, setDraft] = useState<{
@@ -111,7 +112,6 @@ function ProjectDetailPageInner() {
   } | null>(null)
   const [pageError, setPageError] = useState<string | null>(null)
   const [statusMsg, setStatusMsg] = useState<string | null>(null)
-  const [confirmDelete, setConfirmDelete] = useState(false)
 
   // The reader's calendar day, not the UTC date (#3143): `calendar.timezone`, else the device zone.
   const { zone } = useCalendarPrefs()
@@ -203,11 +203,9 @@ function ProjectDetailPageInner() {
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}`, 'DELETE'),
     onSuccess: () => {
       invalidate()
-      setConfirmDelete(false)
       router.push('/tasks/projects')
     },
     onError: (e) => {
-      setConfirmDelete(false)
       setPageError(writeFailureText(e, 'failure.what.change'))
     },
   })
@@ -467,8 +465,19 @@ function ProjectDetailPageInner() {
             )}
             <Button
               variant="danger"
+              disabled={deleteM.isPending}
               className="min-h-[44px]"
-              onClick={() => setConfirmDelete(true)}
+              onClick={() => {
+                void ask({
+                  title: t('s4l.tasks-detail.projectDeleteTitle'),
+                  description: t('s4l.tasks-detail.projectDeleteBody', { n: tasks.length }),
+                  confirmLabel: t('s4r.projects.22'),
+                  cancelLabel: t('s4l.tasks-detail.cancel'),
+                  destructive: true,
+                }).then((ok) => {
+                  if (ok) deleteM.mutate()
+                })
+              }}
               aria-label={t('s4r.projects.08')}
             >
               <Trash2 className="size-4" aria-hidden />
@@ -524,19 +533,9 @@ function ProjectDetailPageInner() {
               {pageError}
             </p>
           )}
-          <ConfirmDialog
-            open={confirmDelete}
-            title={t('s4l.tasks-detail.projectDeleteTitle')}
-            description={t('s4l.tasks-detail.projectDeleteBody', { n: tasks.length })}
-            confirmLabel={t('s4r.projects.22')}
-            cancelLabel={t('s4l.tasks-detail.cancel')}
-            destructive
-            pending={deleteM.isPending}
-            onConfirm={() => deleteM.mutate()}
-            onCancel={() => setConfirmDelete(false)}
-          />
         </>
       )}
+      {confirmDialog}
     </div>
   )
 }

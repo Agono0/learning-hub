@@ -1415,7 +1415,10 @@ export function PageWorkspace() {
                       disabled={busy || readOnly || !dirty}
                       onClick={() =>
                         void action(async () => {
-                          const seq = queueEdit(detail.page.id, markdown)
+                          const seq = queueEdit(detail.page.id, markdown, Date.now(), {
+                            kind: 'edit',
+                            label: title,
+                          })
                           // The page body is the one save that survives a dead connection: it is a
                           // whole-value PATCH, so a later retry writes the same body rather than
                           // replaying an effect. Creates and every other write still fail loudly.

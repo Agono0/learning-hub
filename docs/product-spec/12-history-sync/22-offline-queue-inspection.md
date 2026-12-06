@@ -1,6 +1,6 @@
 # 12.22 Seeing what is waiting to sync
 
-**Status:** reachable - `apps/web/src/components/SyncDiagnosticsPanel.tsx` exists and the import graph reaches it; `apps/web/tests/sync-state-store.test.ts` imports it; not driven in a browser.
+**Status:** reachable - the list this file asks for exists: `apps/web/src/components/settings/SyncQueue.tsx`, mounted under Settings > Waiting to sync (`apps/web/app/settings/page.tsx`), rendered from `buildQueueView` in `packages/core/src/sync/queue-view.ts` with the reasons in `packages/core/src/sync/queue-reasons.ts`. Tests: `apps/web/tests/sync-queue-view.test.ts`, `apps/web/tests/sync-queue-actions.test.ts`, `packages/core/tests/queue-view.test.ts`, `packages/core/tests/queue-reasons.test.ts`, `packages/core/tests/offline-queue-v2.test.ts`. Read at commit 3873ff8b; not driven in a browser.
 
 Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBackup`, blob identity by `sha:`), the queue itself (`packages/core/src/pages/offline-queue.ts`, spec PGS-351: `QueuedChange` as seq, pageId, body and bytes, `RejectedChange` as that plus a free-text `reason`, `OfflineQueue` as nextSeq, changes and rejected, with `enqueue`, `pendingCount`, `queueWarning` at a 90 percent near-limit and a keep-on-over-limit rule, `nextSendBatch` taking one change per page up to four pages, `acknowledge`, `reject`, `clearDataWarning` and `attachmentReady`), and its persistence (`apps/web/src/lib/sync-state.ts` stores the whole queue as one JSON blob under one localStorage key and starts empty when the stored value will not parse), HIS-034 (offline queue and replay), HIS-037 (sync error states and recovery), HIS-033 (sync status surface), HIS-172 (recovering an unsent edit), HIS-060 (bounded list queries). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
@@ -25,13 +25,13 @@ An offline queue exists, and a learner can see a count. What is in the queue, wh
 - **Repo placement:** `packages/core/src/sync/queue-view.ts` (new); component `apps/web/src/components/settings/SyncQueue.tsx` (new).
 - **Dependencies:** HIS-034, HIS-033, HIS-060.
 - **Acceptance:**
-  - [ ] Each row shows object, kind, time and state.
-  - [ ] The count is exact when the list is capped.
-  - [ ] The list works offline.
-  - [ ] Opening it sends nothing.
+  - [x] Each row shows object, kind, time and state.
+  - [x] The count is exact when the list is capped.
+  - [x] The list works offline.
+  - [x] Opening it sends nothing.
 - **Test plan:** unit tests over the view; an offline test; a test asserting no network call on open.
 - **Sources:** none external.
-- **Baseline:** [~] A queue exists with a count and nothing to look at: `pendingCount` is the change count and `queueWarning` says none, near-limit or over-limit at 90 percent, both surfaced through `apps/web/src/lib/sync-state.ts`. A row carries seq, pageId, body and bytes, so there is no kind, no queued time and no state per row, and no list view exists to read them from.
+- **Baseline:** [x] Built. A queued row now carries `kind`, `queuedAt`, `state` and `label` (`packages/core/src/pages/offline-queue.ts`, format version 2), and `buildQueueView` turns the queue into rows: oldest first, one row per change plus one per refused change, states from the closed set, a cap of 100 with `total` counted before the cap and `hidden` for the rest. `SyncQueue.tsx` draws it with a filter per state and a count on each chip. Opening the list reads the local queue only; `sync-queue-view.test.ts` asserts a render makes no fetch, and `queue-view.test.ts` asserts the exact count with a capped list. Two honest limits: a row written before format version 2 has no queued time, so it shows "queued time was not recorded" rather than a time, and a caller that queues a change without a label gets "this change did not record the item name", which is a different sentence from an object the learner can no longer read.
 - **Arabic and RTL:** Change-kind words are Arabic-ready; object names keep their own direction and times use the learner's calendar setting.
 
 ### HIS-281 Why one item is stuck
@@ -53,13 +53,13 @@ An offline queue exists, and a learner can see a count. What is in the queue, wh
 - **Repo placement:** `packages/core/src/sync/queue-reasons.ts` (new); component `apps/web/src/components/settings/SyncQueue.tsx`.
 - **Dependencies:** HIS-280, HIS-037, HIS-172, COL-241.
 - **Acceptance:**
-  - [ ] Every reason maps to one action.
-  - [ ] Retry applies to one row only.
-  - [ ] A large-payload reason states both numbers.
-  - [ ] An unknown reason shows the error code.
+  - [x] Every reason maps to one action.
+  - [x] Retry applies to one row only.
+  - [x] A large-payload reason states both numbers.
+  - [x] An unknown reason shows the error code.
 - **Test plan:** unit tests per reason; a retry-scope test; a notice test with a fixed clock.
 - **Sources:** none external; the 24-hour notice is our proposal.
-- **Baseline:** [~] A reason exists per rejected item and nothing maps it to an action: `reject(q, seq, reason)` moves the change out of `changes` into `rejected` with a free-text `reason`, so a rejected change is already out of the pending count and its reason is an arbitrary string rather than the closed set, with no action attached and no surface that shows it.
+- **Baseline:** [x] Built. `packages/core/src/sync/queue-reasons.ts` holds the closed set (offline, session expired, permission lost, object deleted, payload too large, server refused, unknown) and a total `Record` from code to exactly one action, so a code without an action does not compile. `classifyQueueFailure` reads the status before the sentence, treats an offline device as offline whatever the error said, keeps the error code for a report, carries the workspace for a lost permission (never a member), and carries both byte numbers for a payload the server refused. `retryOne` moves exactly one row back to queued and `retryQueuedRow` calls nothing else. The 24-hour notice is the `stuckNotice` line above the list. The row's action is a button only for retry and discard; wait, sign in, ask the owner and make it smaller are stated as the action, because a button that pretends to sign in is a lie. Gaps: nothing records the workspace on a refusal yet (`rejectEdit` passes no workspace), and a discard has no confirmation (HIS-283).
 - **Arabic and RTL:** Reason sentences are one translatable string each; error codes stay Latin and left-to-right inside an Arabic sentence.
 
 ### HIS-282 What happens to the queue when the app closes
@@ -86,7 +86,7 @@ An offline queue exists, and a learner can see a count. What is in the queue, wh
   - [ ] An unreadable queue is kept and reported.
 - **Test plan:** restart tests with a seeded queue; an order test; a format-migration test.
 - **Sources:** none external.
-- **Baseline:** [~] The queue persists as one JSON blob and three things are missing or wrong. The stored shape has no format version (`OfflineQueue` is nextSeq, changes and rejected). Ordering per page exists in the send plan (`nextSendBatch` walks by seq and takes one change per page, four pages at once) but no test asserts it across a restart. An unreadable stored queue is replaced with an empty one rather than kept and reported, which is the opposite of rule 6: `sync-state.ts` starts empty when the stored value will not parse.
+- **Baseline:** [~] Half built. The stored shape carries a format version (2, after 1) and `readStoredQueue` reads both: a version 1 payload keeps its items with the fields it never had left absent, a payload from a newer build is still refused with its raw text, and `offline-queue-v2.test.ts` asserts the migration keeps the items and that an unreadable payload is never replaced by an empty queue. `sync-state.ts` keeps an unreadable payload aside under its own key and reports it (`sync-quarantine.test.ts`). Missing: rule 3 (a missing base version becomes a conflict row), rule 4 (a queue item for an object deleted locally is dropped and says so), and rule 7's order-per-object-across-a-restart test. `nextSendBatch` still takes one change per page in seq order, and no test runs it across a restart.
 - **Arabic and RTL:** The survival line is one Arabic-ready sentence.
 
 ### HIS-283 Discarding a queued change
@@ -113,7 +113,7 @@ An offline queue exists, and a learner can see a count. What is in the queue, wh
   - [ ] A create with references is kept.
 - **Test plan:** unit tests per change kind; a reference test; a confirmation copy test.
 - **Sources:** none external.
-- **Baseline:** [~] The row-level mechanics exist without a discard action: `acknowledge(q, seq)` removes exactly one change and `reject(q, seq, reason)` moves exactly one to the rejected list, and later changes to the same page stay queued either way. What is missing is the person-facing action: no confirmation, no statement of what is lost, and no deletion-log entry.
+- **Baseline:** [~] The row-level mechanics exist and now have a face: `discardOne(q, seq)` removes exactly one row from the pending or the refused list, later rows for the same object stay queued, and `discardQueuedRow` is wired to the row's discard button. What is still missing is everything this entry is really about: no confirmation that names the object and the kind, no statement of whether the change can be recovered, no deletion-log entry with kind `discarded-change`, and no bulk-discard refusal beyond the fact that only one row's button exists.
 - **Arabic and RTL:** The consequence sentence is Arabic-ready; the object name keeps its own direction.
 
 ### HIS-284 The queue after a sign-out

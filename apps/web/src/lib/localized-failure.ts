@@ -14,11 +14,14 @@ export function localizedFailureText(
   err: unknown,
   what: string,
   t: Translator['t'],
+  remedy?: string,
 ): string {
   const title = t(kind === 'load' ? 's4.el.failure.loadTitle' : 's4.el.failure.writeTitle', {
     what,
   })
-  return `${title} ${localizedRecovery(err, t)}`
+  // A page that knows what it was loading passes its own sentence about what happens next. Only a
+  // page that cannot tell falls back to the classified recovery line, which names no cause.
+  return `${title} ${remedy ?? localizedRecovery(err, t)}`
 }
 
 /**
