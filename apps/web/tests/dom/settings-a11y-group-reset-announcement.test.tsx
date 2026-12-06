@@ -6,8 +6,9 @@
  *
  * The reset now writes quietly and says the count itself, in the group it changed, once. These tests
  * hold the three parts of that: the line is visible and where the press happened, the shell stays
- * silent for the burst, and a second reset of the same group is a new element so it is announced
- * again. The last block checks the sentence in Arabic, because it is the only voice this press has.
+ * silent for the burst, and a second reset of the same group is a new sentence inside a region that
+ * was already mounted, so it is announced again. The last block checks the sentence in Arabic,
+ * because it is the only voice this press has.
  */
 import React from 'react'
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
@@ -41,6 +42,17 @@ beforeEach(() => window.localStorage.clear())
 afterEach(cleanup)
 
 describe('a group reset says what it did', () => {
+  it('mounts its region before anything is reset, so the sentence is a change and not initial content', () => {
+    render(<AccessibilitySettingsPage />)
+    // Nothing has been reset, so no region carries a sentence yet...
+    expect(statusLine()).toBeNull()
+    // ...but every group already has its region in the document. A region inserted together with
+    // its text is dropped by readers that treat the text as initial content, which is the failure
+    // this shape exists to avoid.
+    expect(document.querySelectorAll('section[id^="a11y-"] > p[role="status"]').length).toBe(
+      document.querySelectorAll('section[id^="a11y-"]').length,
+    )
+  })
   it('shows the count inside the group it reset, not in a screen-reader-only line', () => {
     render(<AccessibilitySettingsPage />)
     set('shortcuts.enabled', false)
@@ -70,18 +82,24 @@ describe('a group reset says what it did', () => {
     expect(announcer.textContent?.trim()).toBe('')
   })
 
-  it('is a new element on a second reset, so it is announced again', () => {
+  it('puts a new sentence inside the mounted region on a second reset, so it is announced again', () => {
     render(<AccessibilitySettingsPage />)
     set('shortcuts.enabled', false)
     resetInput()
     const first = statusLine()
     expect(first!.textContent).toBe('1 setting in Input reset')
+    const firstSentence = first!.querySelector('span')
+    expect(firstSentence).not.toBeNull()
 
     set('shortcuts.enabled', false)
     resetInput()
     const second = statusLine()
     expect(second!.textContent).toBe('1 setting in Input reset')
-    expect(second).not.toBe(first)
+    // The region is the same node: it has to be in the document before the sentence or VoiceOver
+    // drops the message as initial content. The sentence inside it is a new node, so the DOM did
+    // change and the reader hears the second reset.
+    expect(second).toBe(first)
+    expect(second!.querySelector('span')).not.toBe(firstSentence)
   })
 })
 

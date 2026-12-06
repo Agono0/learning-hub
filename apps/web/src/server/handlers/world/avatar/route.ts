@@ -16,7 +16,7 @@ const avatarUpdateSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const avatar = getUserAvatar('default')
   return Response.json({
     ok: true,
@@ -25,7 +25,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, avatarUpdateSchema)
   const current = getUserAvatar('default')
 

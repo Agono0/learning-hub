@@ -4,7 +4,7 @@
  "rubric": "A setting is accepted only when a person would change it twice a year; everything else is a fixed default or a design decision.",
  "entries_before": 9683,
  "folder_lines_before": 235813,
- "folder_lines_after": 100505,
+ "folder_lines_after": 100506,
  "counts": {"aggregate": 111, "engine": 14, "accept": 211, "copy": 343, "drop": 961, "merge": 294},
  "topics": [
   {"coverage": null, "default": null, "disposition": "aggregate", "duplicate_of": null, "entries_before": 5, "file": "100-font-rendering-depth.md", "group": null, "id": "appearance.font-rendering-depth", "reason": "page-level topic that restates the settings inside it", "scope": "unstated", "section": "appearance", "section_basis": "placement", "topic": "Font rendering depth", "type": "n/a"},

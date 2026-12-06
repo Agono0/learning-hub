@@ -118,7 +118,7 @@ export function isHardcodedCopy(raw) {
   const words = text.match(/[A-Za-z][A-Za-z'’-]*/g) ?? []
   if (words.length < 2) return false
   if (!/[A-Z]/.test(text) && !/[.,!?;:]/.test(text)) return false
-  if (/^[a-z0-9:\-.[\]/%(]+(?:\s+[a-z0-9:\-.[\]/%(]+)+$/.test(text)) return false
+  if (/^[a-z0-9:\-.[\]/%(,)]+(?:\s+[a-z0-9:\-.[\]/%(,)]+)+$/.test(text)) return false
   return true
 }
 
@@ -163,9 +163,25 @@ export function closesImportBlock(line) {
   return !IMPORT_MEMBER.test(text)
 }
 
+/** A type expression: what may follow a member's `:` and nothing else. */
+const TYPE_EXPR = /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*(?:<[^<>]*>)?(?:\[\])?$/
+
+/**
+ * `padding?: number` is a member of an interface, not a sentence. The `?` is what marks it, and the
+ * right-hand side is a type expression: no type has a space inside it, so a line whose right-hand
+ * side is words (`note?: Click the cross icon`) is still read as prose.
+ */
+export function isTypeMember(line) {
+  const text = line.trim()
+  if (!text.includes('?')) return false
+  const match = /^[A-Za-z_$][\w$]*\??\s*:\s*(.+?)[,;]?$/.exec(text)
+  if (!match) return false
+  return match[1].split(/\s*[|&]\s*/).every((part) => TYPE_EXPR.test(part.trim()))
+}
+
 /** The shape of a property line: `key: value`. Whether it *is* one depends on where it sits. */
 export function isPropertyShape(line) {
-  return /^[A-Za-z_$][\w$]*\s*:\s*\S/.test(line.trim())
+  return /^[A-Za-z_$][\w$]*\s*:\s*\S/.test(line.trim()) || isTypeMember(line)
 }
 
 /**
@@ -333,7 +349,13 @@ export function literalsOnLine(line, options = {}) {
     const text = unescape(match[1]).replace(/\s+/g, ' ').trim()
     if (isHardcodedCopy(text)) found.push({ text })
   }
-  if (found.length === 0 && !options.inConstruct && isProseLine(line)) found.push({ text: line.trim() })
+  if (found.length === 0 && !options.inConstruct) {
+    // A line that is one quoted string, with or without a trailing comma, is read as the string it
+    // holds: `'grid w-full ...',` is a class list, and the quotes are what kept the class-shape rule
+    // in isHardcodedCopy from seeing it.
+    const bare = line.trim().replace(/^(['"])(.*)\1,?$/, '$2').trim()
+    if (isProseLine(bare)) found.push({ text: bare })
+  }
   return found
 }
 

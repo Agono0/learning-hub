@@ -46,7 +46,7 @@ function formatSize(
 ): string {
   return bytes < 1024
     ? t('settings.diagnostics.sizeBytes', { size: bytes })
-    : t('settings.diagnostics.sizeKb', { size: (bytes / 1024).toFixed(1) })
+    : t('settings.diagnostics.sizeKb', { size: bytes / 1024 })
 }
 
 export function DiagnosticsSection({ counts = {}, log = appLog }: DiagnosticsSectionProps) {

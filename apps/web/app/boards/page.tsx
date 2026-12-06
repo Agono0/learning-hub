@@ -574,7 +574,7 @@ export default function BoardsPage() {
       ) : null}
 
       {tab === 'custom' ? (
-        <section className="panel space-y-3" aria-label="Build a custom board view">
+        <section className="panel space-y-3" lang="en" aria-label="Build a custom board view">
           <h2 className="text-sm font-semibold text-strong">Build a custom view</h2>
           <p className="text-xs text-tertiary">
             Tap chips to add them as columns (in order) — dropping a task onto a column applies its

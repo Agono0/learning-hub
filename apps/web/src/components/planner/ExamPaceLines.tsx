@@ -39,7 +39,7 @@ export function ExamPaceLines({
   const locale = useStoredSetting<string>('language.locale')
   if (paces.length === 0) return null
   return (
-    <section aria-label="Coverage pace" className="panel mb-4">
+    <section lang="en" aria-label="Coverage pace" className="panel mb-4">
       <div className="label mb-2">Coverage pace</div>
       <ul className="space-y-2">
         {paces.map((p) => {

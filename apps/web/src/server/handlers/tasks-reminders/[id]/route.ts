@@ -18,7 +18,7 @@ const patchSchema = z.object({
 
 /** PATCH /api/tasks-reminders/[id]. */
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   try {
@@ -33,7 +33,7 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 
 /** DELETE /api/tasks-reminders/[id]. */
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const deleted = deleteTaskReminderRow(id)

@@ -39,7 +39,7 @@ export default {
 }
 ```
 
-`check(condition, message)` records a failure and keeps going, so one run reports every broken assertion rather than the first. Each step gets a screenshot, pass or fail, and a console error on the page counts as a failure too. The process exits 1 if anything failed.
+`check(condition, message)` records a failure and keeps going, so one run reports every broken assertion rather than the first. Each step gets a screenshot, pass or fail, and a console error on the page counts as a failure too. The process exits 1 if anything failed. A step that waits for the page to reach a state uses `waitFor(page, { read, ok, expected })` rather than `page.waitForFunction`: the bare wait throws `Timeout 15000ms exceeded`, which names nothing, while `waitFor` throws with the value the page did reach, so the red says which behaviour was lost.
 
 Two examples ship with it: `apps/web/tests/browser/table-block-direction.mjs` (an Arabic cell's arrow keys in a right-to-left table) and `apps/web/tests/browser/windowed-list-keyboard.mjs` (the task list scrolling from the keyboard).
 

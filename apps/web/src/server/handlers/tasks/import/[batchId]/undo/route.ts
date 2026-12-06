@@ -20,7 +20,7 @@ const EXISTING_LIMIT = 5000
 
 /** POST /api/tasks/import/:batchId/undo */
 export const POST = withRoute(async (req: Request, ctx: BatchContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { batchId } = await ctx.params
   const batch = getImportBatch(batchId)
   if (!batch) return errorJson({ error: 'not-found', code: 'not-found' }, 404)

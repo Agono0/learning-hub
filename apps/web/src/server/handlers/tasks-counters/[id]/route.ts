@@ -20,7 +20,7 @@ import { routeId, taskErrorResponse, type IdContext } from '../../tasks/_shared'
 
 /** GET /api/tasks-counters/[id] — counter + daily logs. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const counter = listCounters({ includeArchived: true }).find((c) => c.id === id)
@@ -46,7 +46,7 @@ const patchSchema = z.object({
 
 /** PATCH /api/tasks-counters/[id]. */
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   try {
@@ -61,7 +61,7 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 
 /** DELETE /api/tasks-counters/[id]. */
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const deleted = deleteCounterRow(id)

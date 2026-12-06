@@ -97,7 +97,7 @@ export function MaxFocusDisclosures({
   if (!supported) return null
 
   return (
-    <div className="space-y-3" role="group" aria-label="Max Focus permission disclosures">
+    <div className="space-y-3" role="group" lang="en" aria-label="Max Focus permission disclosures">
       <Callout tone="accent" title="Before you continue — accessibility permission">
         <AccessibilityDisclosureContent />
       </Callout>

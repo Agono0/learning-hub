@@ -32,7 +32,7 @@ const refuse = (status: number, error: string, extra: Record<string, unknown> = 
   Response.json({ ok: false, error, ...extra }, { status })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'capture.organize' })
   const body = await readJson(req, attachSchema, { maxBytes: MAX_ATTACHMENT_BODY_BYTES })
   if (!typeAccepted('image', body.mimeType))
     return refuse(415, 'That image type is not accepted.', { mimeType: body.mimeType })
@@ -64,7 +64,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'capture.read' })
   const q = readQuery(req, querySchema)
   if (q.id !== undefined) {
     const row = captureAttachmentsRepo.getAttachment(q.id)

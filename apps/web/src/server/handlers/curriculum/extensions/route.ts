@@ -14,7 +14,7 @@ import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = {
   visibility: 'workspace' as const,
-  capability: 'courses.extensions.manage',
+  capability: 'courses.staff',
 }
 
 const bodySchema = z.discriminatedUnion('action', [
@@ -44,7 +44,9 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  await courseActor(req)
+  // Every learner's due time and every extension on the assignment, which is staff work: a learner's
+  // own extension is read on their own line, not here.
+  await courseActor(req, 'courses.staff')
   const raw = new URL(req.url).searchParams.get('assignmentId')
   const assignmentId = Number(raw)
   if (raw === null || !Number.isInteger(assignmentId) || assignmentId <= 0) {
@@ -56,7 +58,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema)
+  const body = await readCourseJson(req, bodySchema, 'courses.staff')
   const fail = (error: { code: string; detail?: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },

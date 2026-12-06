@@ -59,7 +59,7 @@ beforeAll(async () => {
 describe('the lifecycle route', () => {
   it('declares its access', () => {
     expect(R.access.visibility).toBe('workspace')
-    expect(R.access.capability).toBe('courses.lifecycle.manage')
+    expect(R.access.capability).toBe('courses.staff')
   })
 
   it('reads the course state a direct link needs', async () => {

@@ -8,12 +8,14 @@
  * POST { language } -> { status, ... }: run recognition over the pages that have no text. With no
  *      recognizer configured on this build it answers `unavailable` and writes nothing.
  *
- * Owner-only (requirePrincipal first), `reading.write`.
+ * A member session is admitted and the row decides: `sourceFor` checks the caller's seat and role
+ * in the source's workspace, and both writes need `content.edit`.
  */
 import { z } from 'zod'
 import * as readingStateRepo from '@learning-hub/db/repos/reading-state'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourceFor } from '../../../../reading/guard'
 import {
   configuredRecognizer,
   runRecognition,
@@ -68,8 +70,9 @@ function documentIdOf(raw: string): number {
 }
 
 export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'reading.write' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const documentId = documentIdOf((await ctx.params).id)
+  sourceFor(principal, documentId, 'content.edit')
   const body = await readJson(req, putSchema, { maxBytes: MAX_PAGES_BODY_BYTES })
   const known = new Set(readingStateRepo.listPages(documentId).map((p) => p.page))
   const missing = body.pages.find((p) => !known.has(p.page))
@@ -80,8 +83,9 @@ export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'reading.write' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const documentId = documentIdOf((await ctx.params).id)
+  sourceFor(principal, documentId, 'content.edit')
   const body = await readJson(req, postSchema)
   const outcome = await runRecognition({
     documentId,

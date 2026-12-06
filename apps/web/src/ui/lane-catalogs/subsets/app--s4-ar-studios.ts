@@ -31,6 +31,7 @@ registerLaneCatalogs({
     "s4l.audio-commute.cardOf": "Card {index} of {total}",
     "s4l.audio-commute.gradeFailed": "{count} could not be graded (card removed?)",
     "s4l.audio-commute.graded": "You graded {count} cards hands-free.",
+    "s4l.audio-commute.pauseCountdown": "{seconds, number, 1}s",
     "s4l.audio-commute.resume": "Resume",
     "s4l.audio-commute.scheduled": "{count} scheduled with FSRS",
     "s4l.audio-commute.start": "Start audio commute",

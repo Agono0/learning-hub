@@ -9,6 +9,8 @@ import {
   assertCommitIsOwner,
   assertMainUnmoved,
   assertNoTrailer,
+  assertNotDraft,
+  assertHeadIsFetched,
   assertSameTree,
   composeSquashMessage,
   OWNER_EMAIL,
@@ -138,4 +140,32 @@ test('an author or committer address that is not the owner stops the landing', (
   assert.throws(() => assertCommitIsOwner(authorRaw), /author address/)
   const committerRaw = [OWNER_NAME, OWNER_EMAIL, 'agono-instinct', 'tkbpm1@mail.instinct.com', 'subject'].join('\n')
   assert.throws(() => assertCommitIsOwner(committerRaw), /committer address/)
+})
+
+test('a draft is refused, because a draft is the author saying not yet', () => {
+  assert.throws(
+    () => assertNotDraft({ number: 4773, draft: true }),
+    /pull request #4773 is a draft/,
+  )
+})
+
+test('a ready pull request is not refused', () => {
+  assert.doesNotThrow(() => assertNotDraft({ number: 4773, draft: false }))
+  assert.doesNotThrow(() => assertNotDraft({ number: 4773 }))
+})
+
+test('a draft lands only when --allow-draft says so', () => {
+  assert.doesNotThrow(() => assertNotDraft({ number: 4773, draft: true }, { allowDraft: true }))
+})
+
+test('a fetched head that is not the pull request head is refused', () => {
+  assert.throws(
+    () => assertHeadIsFetched('a'.repeat(40), 'b'.repeat(40)),
+    /the pull request head moved while landing/,
+  )
+})
+
+test('the same head passes, and so does a pull request with no head reported', () => {
+  assert.doesNotThrow(() => assertHeadIsFetched('a'.repeat(40), 'a'.repeat(40)))
+  assert.doesNotThrow(() => assertHeadIsFetched('a'.repeat(40), undefined))
 })

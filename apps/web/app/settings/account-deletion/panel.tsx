@@ -15,6 +15,9 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { Trash2 } from 'lucide-react'
+// Imported by path, not through the @/ui barrel: the barrel re-exports every HUD and every
+// motion-using component, and this screen renders none of them. Through the barrel this route's
+// eager graph carried motion-dom, framer-motion, tailwind-merge and clsx it never mounts.
 import { Badge, Callout, EmptyState, Skeleton } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
 import { PageHeader } from '@/ui/PageHeader'

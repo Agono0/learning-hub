@@ -28,6 +28,7 @@ import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { motion, useAnimationControls, MotionSurface, MotionItem } from '@/motion'
 import { Activity } from 'lucide-react'
+import { formatAppNumber } from '@/lib/format'
 import { apiGet } from '@/lib/transport'
 import { claySpring, motionOK, staggerDelay } from '@/lib/motion'
 import { Callout, Skeleton } from '@/ui'
@@ -217,7 +218,7 @@ export function AnalyticsGlimpseWidget(_props: WidgetProps) {
                       key={f.date}
                       role="img"
                       aria-label={`${f.date === 'overdue' ? c('dash.glimpse.overdue', 'Overdue') : f.date}: ${cardsDue(f.count)}`}
-                      title={`${f.date}: ${f.count}`}
+                      title={`${f.date}: ${formatAppNumber(f.count)}`}
                       className="group relative flex-1"
                     >
                       <ForecastBar
