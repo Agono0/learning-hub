@@ -8,12 +8,16 @@
  */
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-delsweep-')), 'sweep.db')
 
-const repoFile = (relative: string) => readFileSync(join(process.cwd(), relative), 'utf8')
+// Paths are relative to apps/web and resolved from this file, not from process.cwd(), so the test
+// reads the same files whether vitest starts in the repo root or in the package.
+const WEB = join(dirname(fileURLToPath(import.meta.url)), '..')
+const repoFile = (relative: string) => readFileSync(join(WEB, relative), 'utf8')
 
 afterEach(async () => {
   const { stopDeletionSweep } = await import('../src/server/deletion-sweep')
