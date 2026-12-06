@@ -198,6 +198,7 @@ registerLaneCatalogs({
     "l9.cert.check.title": "Check a code",
     "l9.cert.code": "Code",
     "l9.cert.err.generic": "That did not work. Try again.",
+    "l9.cert.err.rate_limited": "Too many checks. Wait a minute.",
     "l9.cert.expiredOn": "Expired on {date}.",
     "l9.cert.expires": "Expires on {date}.",
     "l9.cert.history": "Earlier issues",
