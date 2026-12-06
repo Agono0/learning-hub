@@ -120,15 +120,6 @@ interface SocialResponse {
   }>
 }
 
-/** POST /api/social/duels response (Elo exchange for both players). */
-interface DuelResult {
-  ok: boolean
-  eloUpdates?: {
-    player1: { previous: number; next: number }
-    player2: { previous: number; next: number }
-  }
-}
-
 export default function GamesPage() {
   const [activeTab, setActiveTab] = useState<GameTab>('matching')
 
@@ -896,7 +887,6 @@ function DuelsArenaSection() {
   const [botScore, setBotScore] = useState(0)
   const [matchDone, setMatchDone] = useState(false)
   const [winner, setWinner] = useState<string | null>(null)
-  const [eloDelta, setEloDelta] = useState<number | null>(null)
 
   // Current round question
   const SAMPLE_DUEL_PROMPTS = [
@@ -934,23 +924,6 @@ function DuelsArenaSection() {
     queryFn: () => apiGet<{ ok: boolean; duels: DuelRecord[] }>('/api/social/duels'),
   })
 
-  const submitDuelMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.gameResult'),
-    mutationFn: (data: {
-      player1Alias: string
-      player2Alias: string
-      winnerAlias?: string
-      player1Score: number
-      player2Score: number
-    }) => apiSend<DuelResult>('/api/social/duels', 'POST', data),
-    onSuccess: (data) => {
-      if (data.ok && data.eloUpdates) {
-        setEloDelta(data.eloUpdates.player1.next - data.eloUpdates.player1.previous)
-      }
-      void qc.invalidateQueries({ queryKey: ['duels-recent'] })
-    },
-  })
-
   const startNewDuel = () => {
     setInMatch(true)
     setRound(1)
@@ -958,7 +931,6 @@ function DuelsArenaSection() {
     setBotScore(0)
     setMatchDone(false)
     setWinner(null)
-    setEloDelta(null)
   }
 
   const handlePickOption = (option: string) => {
@@ -985,13 +957,6 @@ function DuelsArenaSection() {
             : 'Tie'
       setWinner(matchWinner)
 
-      submitDuelMutation.mutate({
-        player1Alias: 'You',
-        player2Alias: 'Ada Lovelace (Bot)',
-        winnerAlias: matchWinner === 'Tie' ? undefined : matchWinner,
-        player1Score: newPlayerScore,
-        player2Score: newBotScore,
-      })
     } else {
       setRound((r) => r + 1)
     }
@@ -1060,11 +1025,9 @@ function DuelsArenaSection() {
               Final score: <strong className="text-status-success-text">{playerScore}</strong> vs{' '}
               <strong className="text-danger-text">{botScore}</strong>
             </p>
-            {eloDelta !== null && (
-              <Badge tone={eloDelta >= 0 ? 'success' : 'neutral'}>
-                {eloDelta >= 0 ? `+${eloDelta}` : eloDelta} Elo Rating
-              </Badge>
-            )}
+            <p className="text-xs text-secondary">
+              This duel stays on this device: nothing is recorded and no rating changes.
+            </p>
             <div className="pt-2">
               <Button onClick={startNewDuel}>Rematch</Button>
             </div>
