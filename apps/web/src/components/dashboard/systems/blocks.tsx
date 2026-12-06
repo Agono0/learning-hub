@@ -31,6 +31,7 @@ import { ErrorBoundary } from '@/ui'
 import { useDashCopy, type DashCopy } from '@/lib/dashboard-copy'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { BUILT_IN_WIDGETS } from '../widgets'
+import { systemControlLabel, systemRule } from './copy'
 import type { BlockId, DashboardSystem } from './types'
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
@@ -168,18 +169,14 @@ export function ActionSurface({
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="text-15 font-semibold leading-snug text-strong">
-              {facts.title}
-            </span>
+            <span className="text-15 font-semibold leading-snug text-strong">{facts.title}</span>
             {(suggested || picked) && (
               <span className="rounded-full bg-[color-mix(in_oklab,var(--ac-mid)_20%,transparent)] px-2 py-0.5 text-10 font-medium text-ac-text">
                 {picked ? c('dash.mark.chosen', 'Chosen') : c('dash.mark.suggested', 'Suggested')}
               </span>
             )}
           </span>
-          <span className="mt-1 block text-13 leading-relaxed text-secondary">
-            {facts.detail}
-          </span>
+          <span className="mt-1 block text-13 leading-relaxed text-secondary">{facts.detail}</span>
           <span className="mt-1 block text-11 text-tertiary">{facts.meta}</span>
         </span>
         {!lit && shape !== 'card' && (
@@ -238,7 +235,8 @@ export function ActionSurface({
       {body}
       {shape === 'stop' && open && (
         <span className="mt-2 block ps-11 text-11 text-tertiary">
-          <ChevronDown className="inline h-3 w-3" aria-hidden /> Open now
+          <ChevronDown className="inline h-3 w-3" aria-hidden />{' '}
+          {c('dash.systems.openNow', 'Open now')}
         </span>
       )}
     </div>
@@ -308,11 +306,12 @@ export function WeekStrip({ data }: { data: DashboardData }) {
 
 /** A registered widget, rendered by the same registry the grid system uses. */
 export function WidgetBlock({ id, data }: { id: BlockId; data: DashboardData }) {
+  const { c } = useDashCopy()
   const def = BUILT_IN_WIDGETS.find((w) => w.id === id)
   if (!def) return null
   const Widget = def.component
   return (
-    <ErrorBoundary label={def.title} resetKey={0}>
+    <ErrorBoundary label={widgetTitle(id, c)} resetKey={0}>
       <Widget data={data} />
     </ErrorBoundary>
   )
@@ -335,6 +334,7 @@ export function EditButton({
   onClick: () => void
   disabled?: boolean
 }) {
+  const { c } = useDashCopy()
   return (
     <button
       type="button"
@@ -343,7 +343,7 @@ export function EditButton({
       className="btn-ghost inline-flex h-10 items-center justify-center gap-2 px-3 text-12 [@media(pointer:coarse)]:min-h-11"
     >
       <Pencil className="h-3.5 w-3.5" aria-hidden />
-      {system.edit.controlLabel}
+      {systemControlLabel(c, system)}
     </button>
   )
 }
@@ -358,7 +358,7 @@ export function EditBanner({ system, onDone }: { system: DashboardSystem; onDone
     >
       <Pencil className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ac-text" aria-hidden />
       <p className="min-w-0 flex-1 text-12 leading-relaxed text-secondary">
-        {system.edit.rule}
+        {systemRule(c, system)}
       </p>
       <button
         type="button"
@@ -457,6 +457,7 @@ export function Editable({
   onHide: () => void
   children: React.ReactNode
 }) {
+  const { c } = useDashCopy()
   if (!edit) return <>{children}</>
   return (
     <div
@@ -478,7 +479,9 @@ export function Editable({
         onHide={onHide}
       />
       {hidden ? (
-        <p className="px-1 pb-1 text-11 text-tertiary">Hidden on this page.</p>
+        <p className="px-1 pb-1 text-11 text-tertiary">
+          {c('dash.systems.hiddenOnThisPage', 'Hidden on this page.')}
+        </p>
       ) : (
         children
       )}
