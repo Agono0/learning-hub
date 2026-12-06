@@ -1,6 +1,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
+import { fileURLToPath } from 'node:url'
+
+const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 /**
  * Route inventory, not a pass/fail gate per route. Visits EVERY static `app/**\/page.tsx` route
@@ -9,8 +12,8 @@ import { expect, test } from '@playwright/test'
  * uploaded with the screenshots so "not covered" can be split into "ran clean", "ran with
  * problems" and "never ran". The only hard assertion is that the survey itself completed.
  */
-const OUT = path.resolve(process.cwd(), process.env.VISUAL_OUT ?? 'visual-out')
-const APP = path.resolve(process.cwd(), 'app')
+const OUT = path.resolve(WEB, process.env.VISUAL_OUT ?? 'visual-out')
+const APP = path.resolve(WEB, 'app')
 
 function pageRoutes(dir: string, base = ''): string[] {
   const out: string[] = []
