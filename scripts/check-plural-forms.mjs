@@ -101,7 +101,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       reportSlack({
         gate: 'plural',
         entries: fixed,
-        command: 'node scripts/check-plural-forms.mjs --update',
+        command: 'npx tsx scripts/check-plural-forms.mjs --update',
       })
     ) {
       process.exit(1)
