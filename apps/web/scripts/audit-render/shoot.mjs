@@ -20,7 +20,9 @@ for (const spec of specs) {
     deviceScaleFactor: 2,
   })
   const page = await ctx.newPage()
-  await page.goto(`file://${path.resolve(dir, 'index.html')}?lang=${lang}&theme=${theme}&ws=${ws ?? 'ok'}`)
+  await page.goto(
+    `file://${path.resolve(dir, 'index.html')}?lang=${lang}&theme=${theme}&ws=${ws ?? 'ok'}`,
+  )
   await page.waitForTimeout(900)
   // `sheet` opens the first row's detail sheet. The sheet's panels fetch on mount, so a fixture
   // shape missing a field throws in there and the photograph shows a stack trace behind the sheet.
@@ -41,7 +43,9 @@ for (const spec of specs) {
     }
   }
   const report = await page.evaluate(() => {
-    const buttons = [...document.querySelectorAll('button')].map((b) => (b.getAttribute('aria-label') || b.textContent || '').trim())
+    const buttons = [...document.querySelectorAll('button')].map((b) =>
+      (b.getAttribute('aria-label') || b.textContent || '').trim(),
+    )
     const field = document.querySelector('.shape-field')
     const shapes = document.querySelectorAll('.shape-field__item').length
     const fieldDisplay = field ? getComputedStyle(field).display : 'absent'
@@ -56,7 +60,10 @@ for (const spec of specs) {
     }
   })
   console.log(`${lang}-${theme}-${w}-${suffix}:`, JSON.stringify(report))
-  await page.screenshot({ path: path.join(dir, `${lang}-${theme}-${w}-${suffix}.png`), fullPage: false })
+  await page.screenshot({
+    path: path.join(dir, `${lang}-${theme}-${w}-${suffix}.png`),
+    fullPage: false,
+  })
   await ctx.close()
 }
 await browser.close()

@@ -14,6 +14,7 @@ import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { WorkspaceRegionDialog } from '@/components/WorkspaceRegionDialog'
 import { RESIDENCY_COVERED_IDS, RESIDENCY_EXCEPTIONS } from '@learning-hub/core/admin/residency'
 import { apiGet } from '@/lib/transport'
+import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 
@@ -44,27 +45,63 @@ export function ResidencyPanel({ locale }: { locale?: string }) {
   const [creating, setCreating] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
 
+  const [lookupKey, setLookupKey] = useState(0)
+
+  // The workspace the person is in: the remembered one when the account can still see it, else the
+  // first visible one (`lib/active-workspace.ts`). Taking `workspaces[0]` described the wrong
+  // workspace for an account with more than one (#2664 item 2). `''` means the account has none;
+  // a thrown read is `failed`, a different state.
   useEffect(() => {
-    apiGet<{ workspaces?: { id: string }[] }>('/api/workspaces')
-      .then((res) => {
-        setWorkspaceId(res.workspaces?.[0]?.id ?? null)
+    // `lookupKey` is the trigger, not a value this effect reads: a retry bumps the counter and the
+    // read runs again. Naming it in the body is how the dependency says so out loud (check:hooks).
+    void lookupKey
+    let alive = true
+    loadActiveWorkspaceId()
+      .then((id) => {
+        if (!alive) return
+        setWorkspaceId(id || null)
         setWorkspacesRead(true)
       })
       .catch(() => {
+        if (!alive) return
         setFailed(true)
         setWorkspacesRead(true)
       })
-  }, [])
+    return () => {
+      alive = false
+    }
+  }, [lookupKey])
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void reloadKey
     if (!workspaceId) return
+    let alive = true
     apiGet<RegionBody>(`/api/workspace/region?workspaceId=${encodeURIComponent(workspaceId)}`)
-      .then(setBody)
-      .catch(() => setFailed(true))
+      .then((next) => {
+        if (alive) setBody(next)
+      })
+      .catch(() => {
+        if (alive) setFailed(true)
+      })
+    return () => {
+      alive = false
+    }
   }, [workspaceId, reloadKey])
+
+  // A new attempt starts from a clean slate: the old error and the old body must not outlive it.
+  const retry = useCallback(() => {
+    setFailed(false)
+    setBody(null)
+    setWorkspacesRead(false)
+    setLookupKey((k) => k + 1)
+    setReloadKey((k) => k + 1)
+  }, [])
 
   const onCreated = useCallback((workspace: { id: string }) => {
     setCreating(false)
+    setFailed(false)
+    setBody(null)
     setWorkspaceId(workspace.id)
     setReloadKey((k) => k + 1)
   }, [])
@@ -87,7 +124,12 @@ export function ResidencyPanel({ locale }: { locale?: string }) {
       ) : null}
 
       {failed ? (
-        <EmptyState title={t('residency.error.title')}>{t('residency.error.body')}</EmptyState>
+        <EmptyState title={t('residency.error.title')}>
+          <p>{t('residency.error.body')}</p>
+          <Button variant="secondary" onClick={retry}>
+            {t('s4.failure.retry')}
+          </Button>
+        </EmptyState>
       ) : workspacesRead && !workspaceId ? (
         // The region request never runs without a workspace, so this page used to sit on the
         // skeleton for as long as it was open. An empty answer is an answer.

@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  WATERMARK_DEFAULT_ENABLED,
-  WATERMARK_OPACITY,
-  normalizeWatermarkHandle,
-  revealMinute,
-  shouldDrawWatermark,
-  watermarkInCopy,
-  watermarkText,
-} from '@learning-hub/core'
+import { WATERMARK_DEFAULT_ENABLED, WATERMARK_OPACITY, normalizeWatermarkHandle, revealMinute, shouldDrawWatermark, watermarkInCopy, watermarkText } from '@learning-hub/core/private-vault/watermark'
 import { PrivateVaultController, type StorageLike } from '../src/lib/private-vault-controller'
 
 class MemStorage implements StorageLike {

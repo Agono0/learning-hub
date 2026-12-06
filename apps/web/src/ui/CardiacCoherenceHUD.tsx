@@ -6,11 +6,12 @@ import {
   calculateHrvMetrics,
   type HrvMetrics,
   type MeasuredHrvMetrics,
+  type RecommendationCode,
 } from '@learning-hub/core/coherence'
 import { cx } from './cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
-import './lane-catalogs/s54-hud-keys'
+import './lane-catalogs/subsets/src-ui--s54-hud-keys'
 
 export interface CardiacCoherenceHUDProps {
   /** Inter-beat intervals stream (IBI in ms) */
@@ -27,6 +28,24 @@ export interface CardiacCoherenceHUDProps {
   className?: string
 }
 
+/**
+ * The numbers each recommendation sentence carries, so they reach the translator's number writer
+ * instead of being typed inside the sentence: a reader on Arabic-Indic digits gets Arabic-Indic
+ * digits in the same sentence the catalog supplies.
+ */
+const RECOMMENDATION_PARAMS: Record<RecommendationCode, Record<string, number> | undefined> = {
+  no_signal: undefined,
+  sympathetic_stress: { minutes: 2, hz: 0.1 },
+  deep_parasympathetic: undefined,
+  fatigued: { minutes: 10 },
+  balanced_readiness: undefined,
+}
+
+/** The catalog key for a code. The catalog is the sentence; the code is what selects it. */
+function recommendationKey(code: RecommendationCode): string {
+  return `s54.cardiac.recommend.${code.replace(/_/g, '-')}`
+}
+
 export function CardiacCoherenceHUD({
   interBeatIntervals = [],
   metricsOverride,
@@ -35,7 +54,7 @@ export function CardiacCoherenceHUD({
   onOpenStudio,
   className,
 }: CardiacCoherenceHUDProps) {
-  const { t } = useAppTranslator()
+  const { t, has } = useAppTranslator()
   const metrics = useMemo<HrvMetrics>(() => {
     const measured = calculateHrvMetrics(interBeatIntervals)
     if (!metricsOverride) return measured
@@ -58,9 +77,26 @@ export function CardiacCoherenceHUD({
             autonomicState: 'balanced_readiness',
             cognitiveReadinessScore: 0,
             recommendation: measured.recommendation,
+            recommendationCode: measured.recommendationCode,
           }
     return { ...base, ...metricsOverride }
   }, [interBeatIntervals, metricsOverride])
+
+  /**
+   * The sentence the reader gets. The code picks the catalog entry, so an Arabic page shows Arabic;
+   * a caller that hands over its own wording with no code keeps that wording, and a code no catalog
+   * has yet falls back to the English sentence core carries rather than printing a key.
+   */
+  const recommendation = useMemo(() => {
+    const own = metricsOverride?.recommendation
+    const code =
+      own !== undefined && metricsOverride?.recommendationCode === undefined
+        ? undefined
+        : metrics.recommendationCode
+    if (!code) return own ?? metrics.recommendation
+    const key = recommendationKey(code)
+    return has(key) ? t(key, RECOMMENDATION_PARAMS[code]) : (own ?? metrics.recommendation)
+  }, [metrics, metricsOverride, t, has])
 
   if (metrics.signal === 'none') {
     // No pulse data: show the gap and the way to fill it. Printing a heart rate here would be the
@@ -78,7 +114,7 @@ export function CardiacCoherenceHUD({
           <div className="flex items-start gap-3">
             <Heart className="mt-0.5 h-4 w-4 shrink-0 text-faint" />
             <p role="status" className="text-sm leading-relaxed text-faint">
-              {metrics.recommendation}
+              {recommendation}
             </p>
           </div>
           {onOpenStudio && (
@@ -88,7 +124,9 @@ export function CardiacCoherenceHUD({
               className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600/20 border border-indigo-500/40 px-4 py-2.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-neutral-900 dark:hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-sm"
             >
               <Wind className="h-4 w-4" />
-              <span>{t('s54.cardiac.prime-focus')}</span>
+              <span>
+                {isBreathingActive ? t('s54.cardiac.adjust-pacer') : t('s54.cardiac.prime-focus')}
+              </span>
             </button>
           )}
         </div>
@@ -273,10 +311,10 @@ export function CardiacCoherenceHUD({
       </div>
 
       {/* Recommendation footer */}
-      {metrics.recommendation && (
+      {recommendation && (
         <div className="mt-4 border-t border-neutral-200/70 dark:border-white/5 pt-3 text-xs leading-relaxed text-faint">
           <span className="font-semibold text-secondary">{t('s54.cardiac.insight')}</span>{' '}
-          {metrics.recommendation}
+          {recommendation}
         </div>
       )}
     </MotionSurface>

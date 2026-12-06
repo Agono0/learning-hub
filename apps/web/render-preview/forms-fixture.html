@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>forms harness (fixture)</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // RV-forms, populated: the 503 shell (`forms-503.html`) proves the page's failure state and
+      // nothing else, because no form exists to open and the Embed and Abuse tabs need one. This
+      // shell answers the four reads those panels make, so the shots show the panels with data.
+      //
+      // One form, one database, one workspace: the minimum that selects a form without inventing a
+      // list. The embed payload carries both a question that can be embedded alone and one that
+      // cannot, because the refusal reason is half of what that panel says.
+      window.__fetchLog = []
+      window.__errors = []
+      window.addEventListener('error', (e) => {
+        window.__errors.push(String((e.error && e.error.stack) || e.message).slice(0, 600))
+      })
+      const FORM = {
+        id: 'f1',
+        title: 'Field intake form',
+        state: 'published',
+        ownerId: 'u-owner',
+        publicId: 'pub123',
+        opensAt: null,
+        opensAtTz: null,
+        settings: {},
+        timeLimitMinutes: null,
+      }
+      const EMBED = {
+        mode: 'restricted',
+        origins: ['https://example.org', 'https://notes.example.org'],
+        hasFileUpload: false,
+        embeddable: true,
+        refusal: null,
+        frameAncestors: "frame-ancestors 'self' https://example.org https://notes.example.org",
+        snippet:
+          '<iframe src="https://hub.example.org/f/pub123" width="100%" height="900" style="border:0" title="Field intake form"></iframe>',
+        singleQuestionFullLink: true,
+        questions: [
+          {
+            id: 'q1',
+            label: 'Which site did you survey?',
+            embeddable: true,
+            refusal: null,
+            snippet:
+              '<iframe src="https://hub.example.org/f/pub123?q=q1" width="100%" height="420" style="border:0" title="Which site did you survey?"></iframe>',
+          },
+          {
+            id: 'q2',
+            label: 'Attach your field notes',
+            embeddable: false,
+            refusal: 'file_upload',
+            snippet: null,
+          },
+          {
+            id: 'q3',
+            label: 'Anything else about the site?',
+            embeddable: false,
+            refusal: 'conditional',
+            snippet: null,
+          },
+        ],
+      }
+      const ABUSE = {
+        counts: [
+          { kind: 'rate_limited', day: '2026-12-04', count: 9 },
+          { kind: 'rate_limited', day: '2026-12-05', count: 4 },
+          { kind: 'honeypot', day: '2026-12-05', count: 2 },
+        ],
+        log: [
+          { id: 'a1', actor: 'owner', action: 'archive_burst', createdAt: '2026-12-05T09:14:00Z' },
+          { id: 'a2', actor: 'owner', action: 'archive_burst', createdAt: '2026-12-04T16:02:00Z' },
+        ],
+        storage: { enabled: true, usedBytes: 12582912, capBytes: 52428800 },
+      }
+      const BY_URL = [
+        [/^\/api\/workspaces(\?|$)/, { workspaces: [{ id: 'ws-1', name: 'Research studio' }] }],
+        [/^\/api\/databases(\?|$)/, { databases: [{ id: 'db-1', title: 'Field intake' }] }],
+        [/^\/api\/forms\?/, { forms: [FORM], total: 1 }],
+        // The fields tab mounts first and reads the form's detail before the deep link moves the
+        // page to the tab under review; without it that read lands as `{}` and `.map` throws.
+        [
+          /^\/api\/forms\/f1$/,
+          {
+            form: FORM,
+            fields: [
+              {
+                id: 'fl1',
+                propertyId: 'p1',
+                propertyType: 'text',
+                label: 'Which site did you survey?',
+                help: '',
+                required: true,
+                readOnly: false,
+                rules: {},
+              },
+              {
+                id: 'fl2',
+                propertyId: 'p2',
+                propertyType: 'file',
+                label: 'Attach your field notes',
+                help: 'One PDF or image per submission.',
+                required: false,
+                readOnly: false,
+                rules: {},
+              },
+            ],
+          },
+        ],
+        [/^\/api\/forms\/f1\/embed$/, { embed: EMBED }],
+        [/^\/api\/forms\/f1\/abuse$/, ABUSE],
+        [/^\/api\/forms\/f1\/purge-burst$/, { suggestions: [{ sampleId: 's-9f2', count: 12 }] }],
+      ]
+      window.fetch = async function (url, init) {
+        const path = String(url).replace(/^https?:\/\/[^/]+/, '')
+        window.__fetchLog.push(`${(init && init.method) || 'GET'} ${path}`)
+        const hit = BY_URL.find(([pattern]) => pattern.test(path))
+        const body = hit ? hit[1] : {}
+        // A real Response, not a look-alike: `src/lib/databases-api.ts` imports the app's own
+        // transport (`./transport`, which the alias cannot reach), and that one maps the response
+        // through `tunnelFromFetch`, which iterates the headers. A stub with only `get` throws
+        // there, which is how this shell first rendered "Couldn't load Database".
+        return new Response(JSON.stringify(body), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        })
+      }
+    </script>
+    <script>
+      // The panels take their words from `useAppTranslator()`, which reads the stored
+      // `language.locale` setting (JSON, see docs/render-verification.md) - not from
+      // `document.documentElement.lang`, which the entry hardcodes to English. So the Arabic state
+      // sets the stored setting before the bundle boots; without this an `-ar` shot is an English
+      // screenshot with an Arabic filename.
+      if (window.location.search.indexOf('lang=ar') !== -1) {
+        localStorage.setItem('language.locale', JSON.stringify('ar'))
+      }
+    </script>
+    <script>
+      // Two entries, one shell: the English one registers only the English lanes (as the surface
+      // does), so the Arabic shot loads the entry that registers the `ar` lanes before it paints.
+      document.write(
+        '<script src="' +
+          (window.location.search.indexOf('lang=ar') !== -1
+            ? 'forms-ar-bundle.js'
+            : 'forms-bundle.js') +
+          '"><\/script>',
+      )
+    </script>
+    <script>
+      // The page's deep link (`?tab=`) covers five tabs and not `embed` - `TABS` in FormsWorkspace
+      // leaves it out, because the Embed chip is drawn beside the tab strip rather than in it. So the
+      // shell opens that chip itself, the way a reader would, and the shot is of the panel a reader
+      // reaches. The `tab=embed` in the preset's query is what this script keys on.
+      if (window.location.search.indexOf('tab=embed') !== -1) {
+        let tries = 0
+        const timer = setInterval(() => {
+          tries += 1
+          const chip = [...document.querySelectorAll('button,[role="tab"],[role="radio"]')].find(
+            (el) => /embed|تضمين/i.test((el.textContent || '').trim()),
+          )
+          if (window.location.search.indexOf('lang=ar') !== -1) {
+            document.documentElement.lang = 'ar'
+            document.documentElement.dir = 'rtl'
+          }
+          if (chip) {
+            chip.click()
+            window.__clicked = 'embed'
+            clearInterval(timer)
+          } else if (tries > 60) {
+            clearInterval(timer)
+            window.__clicked = 'embed-chip-not-found'
+          }
+        }, 50)
+      }
+    </script>
+  </body>
+</html>

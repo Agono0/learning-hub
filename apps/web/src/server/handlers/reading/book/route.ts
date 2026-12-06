@@ -9,13 +9,8 @@
  * detected value, so a later import can detect again.
  */
 import { z } from 'zod'
-import {
-  buildBook,
-  detectBookDirection,
-  resolveBookDirection,
-  storedToPreference,
-  type Book,
-} from '@learning-hub/core'
+import { buildBook, type Book } from '@learning-hub/core/reading/reader-book'
+import { detectBookDirection, resolveBookDirection, storedToPreference } from '@learning-hub/core/reading/reader-direction'
 import {
   getBook,
   getReaderSettings,
@@ -28,6 +23,7 @@ import {
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '../_workspace'
 
 const patchSchema = z.object({
   direction: z.enum(['auto', 'rtl', 'ltr']),
@@ -68,13 +64,13 @@ export interface ReaderBookResponse {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  const workspaceId = sourcesWorkspace(requirePrincipal(req))
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const stored = getBook(sourceId)
   if (!stored) return Response.json({ error: 'not a book', code: 'not_a_book' }, { status: 404 })
 
-  const source = getSourceDetail(sourceId)?.source
+  const source = getSourceDetail(sourceId, { workspaceId })?.source
   if (!source) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
 
   const book = buildBook({

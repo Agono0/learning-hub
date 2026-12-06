@@ -6,18 +6,9 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import {
-  CALIBRATED_MISCONCEPTION_SCENARIOS,
-  CANONICAL_ATTRIBUTE_CATALOG,
-  CANONICAL_PPRIM_CATALOG,
-  type ProcessAttribute,
-  calculateConceptualChangeReadiness,
-  calculateOntologicalDiscrepancyGap,
-  detectSyntheticCompromiseRisk,
-  evaluateOntologicalMaturityTier,
-  evaluatePosnerAccommodationIndex,
-  generateFSRSConceptualShiftCards,
-} from '../src/conceptual-change'
+import { CALIBRATED_MISCONCEPTION_SCENARIOS, CANONICAL_ATTRIBUTE_CATALOG, CANONICAL_PPRIM_CATALOG, type ProcessAttribute, calculateConceptualChangeReadiness, evaluateOntologicalMaturityTier } from '../src/conceptual-change'
+import { calculateOntologicalDiscrepancyGap, detectSyntheticCompromiseRisk, evaluatePosnerAccommodationIndex, generateFSRSConceptualShiftCards } from '../src/conceptual-change/ontological-shift-engine.schema'
+
 
 describe('Conceptual Change & Ontological Category Shift Engine', () => {
   it('calculates ontological discrepancy gap accurately', () => {

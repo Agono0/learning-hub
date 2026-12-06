@@ -16,6 +16,9 @@
 export const APP_DIAGNOSTICS_LANES = [
   'a16-destructive',
   'a16-shared-device',
+  'failure-what',
   'l3-designer-settings',
+  's4-english-leftovers',
+  't5-platform-edges',
   'w2-diagnostics-space',
 ] as const

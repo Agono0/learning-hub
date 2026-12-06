@@ -33,7 +33,7 @@ import {
   updateCheckAllowed,
   type UpdateChannel,
 } from '@learning-hub/core/platform-policy'
-import { Badge, Callout, Panel, SelectField, Skeleton, Toggle } from '@/ui'
+import { Badge, Button, Callout, Panel, SelectField, Skeleton, Toggle } from '@/ui'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import './admin-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
@@ -97,7 +97,7 @@ export function ManagedPolicyPanel({
       setSaved(true)
     } catch (error) {
       setSaved(false)
-      setRefusal(writeFailureText(error, 'that change'))
+      setRefusal(writeFailureText(error, 'failure.what.change'))
     }
   }
 
@@ -107,7 +107,16 @@ export function ManagedPolicyPanel({
   }
 
   if (!loaded) return <Skeleton className="h-32 w-full" />
-  if (failed) return <Callout tone="warning">{t('security.adminOnly')}</Callout>
+  if (failed)
+    return (
+      <div className="space-y-2">
+        {/* A failed read is not a refusal: this says what did not load, not who may see it. */}
+        <Callout tone="warning">{t('security.readFailed')}</Callout>
+        <Button variant="secondary" onClick={() => void load()}>
+          {t('security.readFailed.retry')}
+        </Button>
+      </div>
+    )
 
   const updatePolicy = readManagedUpdatePolicy(values)
   const sync = decideSyncPolicy(values, network)

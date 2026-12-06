@@ -7,13 +7,14 @@ import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it } from 'vitest'
-import { CANONICAL_CATEGORIZATION_SETS, buildCategorizationMap } from '@learning-hub/core'
+import { CANONICAL_CATEGORIZATION_SETS } from '@learning-hub/core/prototype-exemplar/content'
+import { buildCategorizationMap } from '@learning-hub/core/categorization/studio-diagnostics'
 import {
   CategorizationDiagnosticsPanel,
   CategoryMapChart,
   PrototypeExemplarStudio,
 } from '../src/components/PrototypeExemplarStudio'
-import { buildCategorizationDiagnostics } from '@learning-hub/core'
+import { buildCategorizationDiagnostics } from '@learning-hub/core/categorization/studio-diagnostics'
 import { POST } from '../src/server/handlers/prototype-exemplar/route'
 import { OwnerRequest as Request } from './helpers/principal'
 
