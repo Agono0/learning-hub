@@ -202,6 +202,7 @@ export const ar: Record<string, string> = {
   'shell.nav.diagnostics-reliability': 'الموثوقية',
   'shell.nav.nearby': 'الأجهزة القريبة',
   'shell.nav.settings-account': 'الحساب',
+  'shell.nav.settings-account-deletion': 'حذف الحساب',
   'shell.nav.settings-browser': 'دعم المتصفح',
   'shell.nav.settings-compliance': 'قائمة الامتثال',
   'shell.nav.settings-devices': 'الأجهزة المقترنة',
