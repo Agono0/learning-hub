@@ -31,7 +31,7 @@ describe('the accessibility home', () => {
     }
   })
 
-  it('resets one group and leaves the others alone', () => {
+  it('resets one group, leaves the others alone, and leaves the announcing to the shell', () => {
     render(<AccessibilitySettingsPage />)
     set('appearance.reduced-motion', 'reduce')
     set('appearance.editor-width', 'wide')
@@ -39,9 +39,11 @@ describe('the accessibility home', () => {
     fireEvent.click(within(motion).getByRole('button', { name: 'Reset Motion' }))
     expect(readStoredSetting('appearance.reduced-motion')).toBe('system')
     expect(readStoredSetting('appearance.editor-width')).toBe('wide')
-    expect(document.querySelector('[data-a11y-home-status]')?.textContent).toBe(
-      '1 setting in Motion reset',
-    )
+    // One live region for settings state, and it is the shell's. The page used to print its own
+    // `role="status"` line for the same reset, so a reader heard the change twice, in two wordings.
+    expect(document.querySelector('[data-a11y-home-status]')).toBeNull()
+    expect(document.querySelectorAll('[data-settings-announcer]').length).toBe(1)
+    expect(document.querySelector('[data-settings-announcer]')?.textContent).toBeTruthy()
   })
 })
 
