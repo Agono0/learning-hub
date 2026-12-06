@@ -62,6 +62,7 @@ import { useAiStatus } from '@/components/TransportPanel'
 import { CardMinerSheet } from '@/components/CardMinerSheet'
 import { IdleClassifyDialog } from '@/components/tasks/IdleClassifyDialog'
 import { useReaderActivity } from '@/lib/reading-activity'
+import { useLibrarySources } from '@/lib/reading-library-query'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend, apiUpload } from '@/lib/transport'
 import { loadCachedRead, type CachedReadState } from '@/lib/offline-reads'
@@ -269,6 +270,9 @@ export default function ReadingPage() {
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.nextOffset : undefined),
   })
   const librarySources = mergeLibraryPages(library.data?.pages ?? [])
+  // The progress and privacy panels want the whole library, not the filtered page the shelf shows,
+  // so they share this one read instead of each asking for the same list (#2373).
+  const libraryAll = useLibrarySources()
   const refreshLibrary = () => {
     void qc.resetQueries({ queryKey: libraryKey, exact: true })
   }
@@ -788,6 +792,12 @@ export default function ReadingPage() {
       )}
 
       <MotionSurface id="reading.page" when="view">
+        {/* The session bar is the page's own notice, not a cell of the two-column grid. As a grid
+            child it took the wide column and pushed the reading pane into the 260px one at lg, so
+            the pane the page is for was the narrowest thing on it (#2369). */}
+        <div className="mb-4">
+          <GuestSessionBar />
+        </div>
         <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
           {/* GSAP moment for this page: the reading-queue cards rise in with a
               capped stagger when they scroll into view — the aside sits inside
@@ -847,8 +857,6 @@ export default function ReadingPage() {
               )}
             </div>
           </aside>
-
-          <GuestSessionBar />
 
           <section className="min-w-0 space-y-3">
             {source && fragment ? (
@@ -1567,9 +1575,17 @@ export default function ReadingPage() {
 
       {/* 18/30 PRG-001 + PRG-008: how far each source got, and the progress export built from the
           same rows. 18/09 RDX-002 + RDX-005: the statistics and retention policies behind them. */}
-      <LibraryProgressPanel className="panel p-4" variant="export" />
+      <LibraryProgressPanel
+        className="panel p-4"
+        variant="export"
+        sources={libraryAll.isPending ? null : (libraryAll.data ?? [])}
+        sourcesFailed={libraryAll.isError}
+      />
       <SourceTrashPanel className="panel p-4" onRestored={invalidate} />
-      <ReadingPrivacyPanel className="panel p-4" />
+      <ReadingPrivacyPanel
+        className="panel p-4"
+        sources={libraryAll.isPending ? null : (libraryAll.data ?? [])}
+      />
 
       {/* Multi-Format Ingestion Sheet */}
       <Sheet
