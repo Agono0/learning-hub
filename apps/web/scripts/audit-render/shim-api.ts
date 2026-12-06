@@ -20,6 +20,8 @@ const FIXTURES: Record<string, unknown> = {
   ],
   bundles: [],
   exportSchedule: { schedule: null, runs: [] },
+  // No failing rules means no notices; the panel's own "all clear" state is what that photographs.
+  notices: [],
 }
 
 const fallback = async () => ({})
@@ -255,9 +257,30 @@ export const sitesApi: any = new Proxy(
 const moduleStub = (): any => new Proxy({}, { get: () => async () => ({}) })
 export const curriculumApi: any = moduleStub()
 export const pagesRequest: any = moduleStub()
-export const inboundWebhooksApi: any = moduleStub()
+// `list` is mapped over by the panel, so it answers an array; the mutations answer an object.
+// An empty list here is deliberate: the panel's empty state is the one that says what an inbound
+// endpoint is for, and inventing endpoints would photograph a state nobody has.
+export const inboundWebhooksApi: any = new Proxy(
+  { list: async () => [] },
+  { get: (target: any, key) => (key in target ? target[key] : async () => ({})) },
+)
+// The usage payload the Overview panel reads: a plan with a cap, three runs used, no drops. The
+// banner only shows when runs were held back, so a drops-free payload is the ordinary month - the
+// panel's own numbers are what should be photographed.
 export async function fetchAutomationUsage(): Promise<unknown> {
-  return {}
+  return {
+    limit: 50,
+    unreadable: false,
+    used: 3,
+    periodStart: '2026-12-01T00:00:00Z',
+    resetAt: '2027-01-01T00:00:00Z',
+    drops: [],
+    perRule: [
+      { ruleId: 'rule-digest', runs: 2 },
+      { ruleId: 'rule-resurface', runs: 1 },
+    ],
+    enabled: { count: 2, cap: 20, unreadable: false },
+  }
 }
 export async function loadAnalogyProgress(): Promise<unknown> {
   return {}
