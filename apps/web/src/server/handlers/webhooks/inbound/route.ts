@@ -6,7 +6,7 @@
 import { z } from 'zod'
 import * as inboundWebhooksRepo from '@learning-hub/db/repos/inbound-webhooks'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200).optional() })
@@ -18,6 +18,7 @@ const postSchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'settings.workspace')
   const { workspaceId } = readQuery(req, querySchema)
   const workspace = principal.workspaceId ?? workspaceId
   if (!workspace) throw new ApiError(400, 'A workspace is required')
@@ -26,6 +27,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'settings.workspace')
   const body = await readJson(req, postSchema)
   const workspace = principal.workspaceId ?? body.workspaceId
   if (!workspace) throw new ApiError(400, 'A workspace is required')

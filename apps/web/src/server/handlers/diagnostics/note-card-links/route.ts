@@ -24,7 +24,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const findings = findDanglingNoteCardLinks(db)
   return Response.json({
     ok: true,
@@ -39,7 +39,7 @@ export const GET = withRoute(async (req: Request) => {
 const repairSchema = z.object({ confirm: z.literal(true) })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   await readJson(req, repairSchema)
   const result = repairDanglingNoteCardLinks(db)
   return Response.json({

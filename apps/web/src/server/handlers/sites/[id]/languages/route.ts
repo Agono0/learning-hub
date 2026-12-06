@@ -13,7 +13,7 @@ import { z } from 'zod'
 import { SiteError } from '@learning-hub/core/sites'
 import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
 
 /** A language code is a short tag, never a sentence: two to ten letters. */
@@ -40,6 +40,7 @@ const bodySchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const id = siteIdParam(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
@@ -49,6 +50,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const PATCH = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const id = siteIdParam(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()

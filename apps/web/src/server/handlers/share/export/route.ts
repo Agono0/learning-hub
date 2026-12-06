@@ -18,7 +18,7 @@ const exportSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const body = await readJson(req, exportSchema)
 
   if (body.type === 'deck') {

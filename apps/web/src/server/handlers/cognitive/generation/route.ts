@@ -29,7 +29,7 @@ function invalidBody(error: z.ZodError): ApiError {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const ladder = createGenerationLadder(
     'Active Recall',
     'Retrieving memories strengthens synaptic connections and reduces forgetting curve decay',
@@ -39,7 +39,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   // Read the body once through readJson (400 on malformed JSON), then pick the schema.
   const json = await readJson(req, z.record(z.string(), z.unknown()))
   const isTrial = 'userAttempt' in json && 'expectedAnswer' in json

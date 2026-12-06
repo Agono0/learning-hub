@@ -101,7 +101,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema)
+  const body = await readCourseJson(req, bodySchema, 'courses.staff')
   const moderationRefusal = callerRefusal(req, 'Moderation')
   if (moderationRefusal) return moderationRefusal
   const fail = (error: { code: string; detail?: string; blockers?: string[] }) =>

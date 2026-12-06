@@ -22,7 +22,7 @@ function countdownZone(dateZone: string | null, callerZone: string | null): stri
 
 /** GET /api/exam-dates?archived=1&zone=Africa/Cairo. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const includeArchived = url.searchParams.get('archived') === '1'
   const callerZone = url.searchParams.get('zone')
@@ -38,7 +38,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/exam-dates { draft }. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { draft } = await readJson(req, upsertExamDateSchema)
   const violations = validateExamDate(draft)
   if (violations.length > 0) {

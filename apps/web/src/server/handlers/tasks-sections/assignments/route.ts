@@ -10,6 +10,6 @@ import { listTaskSectionAssignments } from '@learning-hub/db/repos/tasks'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ assignments: listTaskSectionAssignments() })
 })

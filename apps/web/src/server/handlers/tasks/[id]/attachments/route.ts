@@ -16,7 +16,7 @@ import { routeId, taskErrorResponse, taskNotFound, type IdContext } from '../../
 
 /** GET /api/tasks/[id]/attachments. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!getTaskItem(id)) return taskNotFound()
@@ -31,7 +31,7 @@ const createSchema = z.object({
 
 /** POST /api/tasks/[id]/attachments — 201 with the row. */
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!getTaskItem(id)) return taskNotFound()

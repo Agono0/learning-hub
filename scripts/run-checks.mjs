@@ -173,6 +173,10 @@ export const MEMBERS = [
   'check:motion',
   'check:motion-map',
   'check:perf',
+  // The eager-reach budget's own unit case. #4968 added the gate as a runner step and its case
+  // with no membership in either list, so a build never ran the case and the guard in
+  // run-checks.test.mjs was red on main for it. It passes: one case, exit 0.
+  'test:perf-budget',
   'check:plural',
   'check:plural:test',
   // check:plural-calls and its test existed, passed, and were in no list: not a runner step, and

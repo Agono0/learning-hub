@@ -33,7 +33,7 @@ const querySchema = z.object({
 
 /** GET /api/planner/workload */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const blocks = listPlannedBlocks({ from: q.day, to: q.day })
   const logs = listTimeLogs({ day: q.day })

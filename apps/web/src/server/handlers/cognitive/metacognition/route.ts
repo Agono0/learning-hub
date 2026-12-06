@@ -41,7 +41,7 @@ const METACOGNITION_CAPABILITY = 'cognitive.metacognition'
 
 /** GET /api/cognitive/metacognition — real calibration profile from revlog. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   requirePrincipal(req, { capability: METACOGNITION_CAPABILITY })
   // Shared repo query: undone reviews excluded, so every host derives the
   // same trials from the same effective history (packages/db repos/cognitive-trials).
@@ -83,7 +83,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/cognitive/metacognition — evaluate explicit JOL trials. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const { trials } = await readJson(req, metacognitionInputSchema)
   const report = evaluateMetacognitiveProfile(trials)
   return Response.json({ ok: true, report })

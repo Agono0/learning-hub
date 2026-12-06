@@ -61,7 +61,7 @@ export async function readArtifact(
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const artifact = await readFirstArtifact()
   if (artifact) {
     return Response.json({

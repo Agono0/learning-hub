@@ -6,8 +6,13 @@
  * that already finished is refused, so a late result cannot flip a blocked file.
  */
 import { z } from 'zod'
-import { listFileScans, recordScanResult, scanQueueHealth } from '@learning-hub/db/repos/file-scans'
-import { readJson, readQuery, withRoute } from '@/lib/api'
+import {
+  getFileScanWorkspace,
+  listFileScans,
+  recordScanResult,
+  scanQueueHealth,
+} from '@learning-hub/db/repos/file-scans'
+import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
@@ -29,7 +34,21 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
+  // The row is addressed by file id, so the workspace comes from the row: a scan result is a write
+  // on one workspace's state, and a key minted in another workspace must not be able to move it -
+  // `clean` least of all, because that is what un-holds a file. The read beside this one is scoped
+  // the same way, through the seat, and so is the write now.
+  const scan = getFileScanWorkspace(body.fileId)
+  if (scan) {
+    // A row queued without a workspace has no seat to check, so it is refused rather than written
+    // blind. A file with no row at all falls through to `recordScanResult`, which says so.
+    if (scan.workspaceId === null) {
+      throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
+    }
+    requirePrincipal(req, { workspaceId: scan.workspaceId })
+    requireSeat(principal, scan.workspaceId)
+  }
   return Response.json(recordScanResult(body))
 })

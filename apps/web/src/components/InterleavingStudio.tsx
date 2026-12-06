@@ -359,7 +359,7 @@ export function InterleavingStudio({
                 <div
                   className="grid grid-cols-1 gap-2 sm:grid-cols-2"
                   role="group"
-                  aria-label="Choose the structural category"
+                  lang="en" aria-label="Choose the structural category"
                 >
                   {categories.map((cat) => {
                     const isChosen = feedback?.chosenCategoryId === cat.id
@@ -578,7 +578,7 @@ export function InterleavingStudio({
                   <select
                     value={effectiveDeckId}
                     onChange={(e) => setSelectedDeckId(Number(e.target.value))}
-                    aria-label="Target deck for saved cards"
+                    lang="en" aria-label="Target deck for saved cards"
                     className="panel-inset px-2 py-1.5 text-xs font-medium text-strong"
                   >
                     {decks.map((d) => (

@@ -130,6 +130,7 @@
         "next",
         "test:conflict-markers",
         "test:dom",
+        "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
         "typecheck",
@@ -323,6 +324,7 @@
         "test",
         "test:conflict-markers",
         "test:dom",
+        "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
         "typecheck",
@@ -743,7 +745,7 @@
     },
     {
       "path": "scripts/check-source-literals.mjs",
-      "sha256": "41ee46ccb254f4dd81564e10d1c6fe8a11a33bc0409d85475dd4cbc1033e73b3",
+      "sha256": "23d306a638897a36ec4261712f0fb1ce65c1842249d19206279fe1acd0428e6f",
       "directScriptReferences": [
         "check:source-literals"
       ]
@@ -802,7 +804,7 @@
     },
     {
       "path": "scripts/check-translator-construction.mjs",
-      "sha256": "0c6bd6c3de200906d73bbb219baab81149b81d8f83db6b5deb892325cfa40640",
+      "sha256": "27e8655eedc62fefacf87a1ca34a8b5b799c17997422b59ff681f13c7ec3e61a",
       "directScriptReferences": [
         "check:translators"
       ]
@@ -823,7 +825,7 @@
     },
     {
       "path": "scripts/check-unused-ratchet.mjs",
-      "sha256": "f7ec3483da17935b5b1e60126d9e701772de9384faff28fcb17b9da5b29cf8cf",
+      "sha256": "53f574b65fc778c928c916773303b1307fc075b0daeae2b5d91554bb40d6f60d",
       "directScriptReferences": [
         "check:unused"
       ]
@@ -2005,6 +2007,18 @@
     {
       "name": "test:conflict-markers",
       "command": "node --test scripts/check-conflict-markers.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "test:perf-budget",
+      "command": "node --test scripts/check-perf-budget.test.mjs",
       "groups": [
         "members"
       ],

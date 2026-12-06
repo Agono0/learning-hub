@@ -61,7 +61,7 @@ export function DeckPicker({
         onChange={(e) => setFilter(e.target.value)}
         placeholder="Search by name"
       />
-      <ul className="space-y-2" role="listbox" aria-label="Your decks">
+      <ul className="space-y-2" role="listbox" lang="en" aria-label="Your decks">
         {visible.map((deck) => {
           const active = deck.id === selectedId
           return (
