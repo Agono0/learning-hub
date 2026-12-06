@@ -31,6 +31,14 @@ bounding. The generated result is `apps/web/src/lib/key-route-policy.json`, and
 `apps/web/tests/key-route-policy.test.ts` regenerates it and compares, so the table cannot drift from
 the code.
 
+A helper is classified by the check inside it, not by its name. `requireKeyHolds(principal, capability)`
+returns for a session and calls `hasCapability` for a key, so a route that gates through it is a
+`capability:<name>` line naming the argument its call site passes, and a wrapper that reaches one a
+level down is a capability line for the same reason. A helper that bounds a key without naming a
+single capability stays `scopes`: `pageScope` asks for the page need plus a `content.edit` floor that
+the method decides, and `requireSessionPrincipal` refuses every key rather than asking one for a
+capability it could hold. A capability handed in as a constant reads `capability` with no name.
+
 At main `a576c0cbf`:
 
 | policy              | method handlers | what it means                                                           |
