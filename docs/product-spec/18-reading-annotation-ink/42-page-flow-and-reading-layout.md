@@ -1,5 +1,7 @@
 # 18.42 Page flow and reading layout
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/reading/auto-scroll.ts` exists and the import graph reaches it; `packages/core/tests/auto-scroll.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover scroll and page modes, tap zones, scrubber, auto scroll, margins, markers, full screen and keep awake. Core reading is 18.4.
@@ -27,7 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Keyboard.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/cockpit.ts`, `packages/core/src/reading/flow.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** page turn direction follows document direction.
 
 ### PTN-002 Tap zones and swipe
@@ -53,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Off for ink.
 - **Test plan:** manual.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/ReaderBook.tsx`, `packages/core/src/reading/tap-zones.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** zones swap for RTL documents.
 
 ### PTN-003 Page jump and scrubber
@@ -79,7 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] No save until release.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/ReaderBook.tsx`, `apps/web/src/components/reading/ReaderNavigator.tsx`, `packages/core/src/reading/scrubber.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PTN-004 Auto scroll
@@ -105,7 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Exam off.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/auto-scroll.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PTN-005 Margins, columns and line width
@@ -131,7 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Hyphenation.
 - **Test plan:** visual.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/ReaderBook.tsx`, `packages/core/src/reading/margins.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** Arabic justification uses kashida only if the platform supports it (unverified).
 
 ### PTN-006 Reading position markers
@@ -157,7 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Text twin.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/ReaderBook.tsx`, `apps/web/src/components/reading/ReaderResumeMarker.tsx`, `packages/core/src/reading/marker.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PTN-007 Full screen and immersive mode
@@ -183,7 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Screen reader.
 - **Test plan:** manual.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/fullscreen.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PTN-008 Keep screen on while reading
@@ -209,5 +211,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Idle limit.
 - **Test plan:** manual.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/keep-awake.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.

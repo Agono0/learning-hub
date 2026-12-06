@@ -1,8 +1,9 @@
 # 13.248 Caret style (detailed entries)
 
-Header: repo checked at commit 9d29467. Template: `../00-entry-template.md`. Entry ids: VBF-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: VBF-001, VBF-002, VBF-003, VBF-004, VBF-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the VBF block: how the text cursor looks. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### VBF-001 Caret shape
 

@@ -1,5 +1,7 @@
 # 27.43 Using the vault without sight or with limited movement
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 6 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/playwright.a11y-dev.config.ts` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
 
 A lock screen is the hardest screen to make accessible, and it is the one a person must pass to reach anything. These entries set the rules for the vault's own surfaces.
@@ -61,7 +63,7 @@ A lock screen is the hardest screen to make accessible, and it is the one a pers
   - [ ] All text is in the language files.
 - **Test plan:** an announcement spy test per state change, a translation coverage test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no announcement module (`apps/web/src/lib/vault/announce.ts` is absent); the screen relies on native form semantics and announces nothing about vault state changes.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-accessibility.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no announcement module (`apps/web/src/lib/vault/announce.ts` is absent); the screen relies on native form semantics and announces nothing about vault state changes.
 - **Arabic and RTL:** Announcement strings are per language with the label name inserted as a proper noun.
 
 ### ENC-422 Motion and the vault
@@ -91,7 +93,7 @@ A lock screen is the hardest screen to make accessible, and it is the one a pers
   - [ ] The setting is read on each start.
 - **Test plan:** a reduced motion test per component, a media autoplay test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no reduced-motion rule for the vault, and `apps/web/src/components/vault/motion.ts` is absent.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-accessibility.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no reduced-motion rule for the vault, and `apps/web/src/components/vault/motion.ts` is absent.
 - **Arabic and RTL:** Static labels are per language and the layout does not depend on animation direction.
 
 ### ENC-423 Touch targets and reach
@@ -121,7 +123,7 @@ A lock screen is the hardest screen to make accessible, and it is the one a pers
   - [ ] An automated constants test exists.
 - **Test plan:** a layout constants test, a largest text size render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no touch target or reach rule for the vault.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-accessibility.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no touch target or reach rule for the vault.
 - **Arabic and RTL:** The layout mirrors for right to left and the digit keys keep their order.
 
 ### ENC-424 Keyboard only use
@@ -181,7 +183,7 @@ A lock screen is the hardest screen to make accessible, and it is the one a pers
   - [ ] Copy lives in the language files.
 - **Test plan:** a copy table test over every code, an announcement match test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault error copy table exists: `packages/core/src/vault/error-copy.ts` is absent. The vault copy that does exist lives in `packages/core/src/i18n/catalogs/lanes/l5-security-vault.ts`, keyed for the screens, not as an actionable error table.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-accessibility.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no vault error copy table exists: `packages/core/src/vault/error-copy.ts` is absent. The vault copy that does exist lives in `packages/core/src/i18n/catalogs/lanes/l5-security-vault.ts`, keyed for the screens, not as an actionable error table.
 - **Arabic and RTL:** Each part is a separate sentence so the order survives translation.
 
 ### ENC-426 Large text and zoom
@@ -211,7 +213,7 @@ A lock screen is the hardest screen to make accessible, and it is the one a pers
   - [ ] Meaningful icons have labels.
 - **Test plan:** a render test at both sizes, a scroll behaviour test for tables.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no large text or zoom rule for the vault.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-accessibility.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no large text or zoom rule for the vault.
 - **Arabic and RTL:** The reflow rules apply the same way in right to left, with scrollbars mirrored.
 
 ### ENC-427 Screen protection and assistive technology
@@ -241,7 +243,7 @@ A lock screen is the hardest screen to make accessible, and it is the one a pers
   - [ ] Protection is on by default with a first run warning.
 - **Test plan:** a settings text review, a first run warning test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no settings page for vault protection; `apps/web/app/settings/` holds deletions, developer, devices, log-redaction and platform-intake.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-accessibility.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no settings page for vault protection; `apps/web/app/settings/` holds deletions, developer, devices, log-redaction and platform-intake.
 - **Arabic and RTL:** The settings lines are per language and the platform names stay in Latin script.
 
 ### ENC-428 Testing with people who use the tools

@@ -1,8 +1,9 @@
 # 13.157 Accent palette customization (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: PLT-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: PLT-001, PLT-002, PLT-003, PLT-004, PLT-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the PLT block: learner-chosen accent palettes on top of themes, with contrast validation through design-tokens.ts (contrastRatio, assertAA). Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### PLT-001 Accent choice model
 

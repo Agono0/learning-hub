@@ -37,4 +37,5 @@ export const READING_LANES = [
   's5-reading-welcome',
   's5-rv5a-textsearch',
   's5-rv5y-reading',
+  'l18-reading-inbox',
 ] as const

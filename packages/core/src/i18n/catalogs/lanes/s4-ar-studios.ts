@@ -602,6 +602,11 @@ export const en: Record<string, string> = {
   's4r.tags.05': 'Delete',
   's4r.tags.06': 'No tasks carry this tag yet — add',
   's4r.tags.07': 'in the Tasks add-bar.',
+  's4r.tags.08': 'Delete the tag "{name}"?',
+  's4r.tags.09':
+    'Tasks keep their work; the tag and the links from tasks to it are removed, and this cannot be undone.',
+  's4r.tags.10': 'Delete tag',
+  's4r.tags.11': 'Keep it',
   's4r.projects.01': 'Title',
   's4r.projects.02': 'Notes',
   's4r.projects.03': 'What is this project for?',

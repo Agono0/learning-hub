@@ -202,6 +202,7 @@ import { ar as ar_l5v_vault_erase } from './l5v-vault-erase.ar'
 import { ar as ar_l6_capture_triage_S6 } from './l6-capture-triage-S6.ar'
 import { ar as ar_l6_ink_S6_H } from './l6-ink-S6-H.ar'
 import { ar as ar_l6_ink_pen_S6_W } from './l6-ink-pen-S6-W.ar'
+import { ar as ar_l18_reading_inbox } from './l18-reading-inbox.ar'
 import { ar as ar_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q.ar'
 import { ar as ar_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T.ar'
 import { ar as ar_l6_learning_capture } from './l6-learning-capture.ar'
@@ -245,6 +246,7 @@ import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
 import { ar as ar_p2_page_building } from './p2-page-building.ar'
+import { ar as ar_pln_task_templates } from './pln-task-templates.ar'
 import { ar as ar_p4_page_trash } from './p4-page-trash.ar'
 import { ar as ar_pln_page } from './pln-page.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
@@ -515,6 +517,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l6_capture_triage_S6,
   ar_l6_ink_S6_H,
   ar_l6_ink_pen_S6_W,
+  ar_l18_reading_inbox,
   ar_l6_ink_zones_S6_Q,
   ar_l6_ink_zones_S6_T,
   ar_l6_learning_capture,
@@ -558,6 +561,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_online_hub,
   ar_p1_designer_panels,
   ar_p2_page_building,
+  ar_pln_task_templates,
   ar_p4_page_trash,
   ar_pln_page,
   ar_pln_workload,

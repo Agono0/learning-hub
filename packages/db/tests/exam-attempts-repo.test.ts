@@ -137,3 +137,61 @@ describe('exam attempts', () => {
     expect(rows.map((r) => r.passed)).toEqual([false, true, false])
   })
 })
+
+/**
+ * A bank-graded attempt reviews by the item's own stable key (LMS-226 rule 4). The keys are the ones
+ * the exam screen hands out as `itemKeys`, so a review line and a wrong-answer report name the same
+ * item instead of an invented `q<n>`.
+ */
+describe('a review of an attempt graded from a question bank', () => {
+  const mcq = (answer: number) => ({ type: 'mcq', prompt: 'Pick one', options: ['a', 'b'], answer })
+
+  it('names each line by the bank item key, in the order the exam drew them', async () => {
+    const R = await import('../src/repos')
+    const bank = R.createBank({ ownerId: 'author-review', title: 'Review bank' })
+    const first = R.addBankItem(bank.id, mcq(1), 'author-review', 1_000)
+    const second = R.addBankItem(bank.id, mcq(0), 'author-review', 2_000)
+    // A placement item is tagged with a unit and never graded (LMS-081 rule 7), so it must not
+    // occupy a position in the review either, or every later line shifts by one.
+    const placement = R.addBankItem(
+      bank.id,
+      { ...mcq(1), placementUnit: 'unit-1' },
+      'author-review',
+      3_000,
+    )
+    expect(first.ok && second.ok && placement.ok).toBe(true)
+    if (!first.ok || !second.ok) throw new Error('bank items were refused')
+
+    const track = db.insert(schema.tracks).values({ title: 'Review track' }).returning().all()[0]!
+    const bankedCourse = db
+      .insert(schema.courses)
+      .values({ trackId: track.id, title: 'Banked course' })
+      .returning()
+      .all()[0]!.id
+    expect(
+      R.pinCourseBank({ courseId: bankedCourse, bankId: bank.id, by: 'author-review' }).ok,
+    ).toBe(true)
+
+    const pinned = R.examItemsForCourse(bankedCourse)!
+    expect(pinned.items.map((i) => i.key)).toEqual([first.key, second.key, placement.key])
+
+    R.recordExamAttempt(bankedCourse, [1, 0], 0.5, db, {
+      bankId: pinned.bankId,
+      bankVersion: pinned.bankVersion,
+    })
+    const attemptId = db
+      .select()
+      .from(schema.courseExamAttempts)
+      .all()
+      .filter((r) => r.courseId === bankedCourse)[0]!.id
+
+    const review = repo.reviewExamAttempt(bankedCourse, attemptId, T0, db)
+    if (!review.ok) throw new Error('expected a review')
+    expect(review.lines.map((l) => [l.status, l.questionId])).toEqual([
+      ['correct', first.key],
+      ['missed', second.key],
+    ])
+    // The unit link an item carries is its placement unit, and a graded item has none by rule 7.
+    expect(review.lines[1]!.unitId).toBeNull()
+  })
+})

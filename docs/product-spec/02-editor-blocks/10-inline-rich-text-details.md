@@ -54,7 +54,7 @@ These entries deepen BLK-020 to BLK-029 with combination rules, editor flows, st
   - [ ] Hover card keyboard path tested.
 - **Test plan:** unit; UI tests.
 - **Sources:** link and mention structures per `notion-inventory-02-blocks.md` section 7 (verified); safety rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. `packages/core/src/blocks/links.ts` validates addresses, refuses unsafe schemes and keeps the pasted address (`packages/core/tests/blocks-links.test.ts`). Not built: a link editor component, hover card and deleted-target path. Checked at commit 02520e00.
 - **Arabic and RTL:** the hover card mirrors; URLs render LTR inside RTL text (BLK-117 rule).
 
 ### BLK-202 Page mention picker
@@ -200,7 +200,7 @@ These entries deepen BLK-020 to BLK-029 with combination rules, editor flows, st
   - [ ] Cross-page move tested.
 - **Test plan:** unit; UI tests.
 - **Sources:** footnote syntax per `obsidian-inventory-11-editing-syntax.md` section 4 (verified); flow proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. `packages/core/src/blocks/footnotes.ts` parses definitions, finds references, numbers by first reference and reports undefined labels (`packages/core/tests/blocks-footnotes.test.ts`, `footnotes.test.ts`). Insert, delete-with-confirm and cross-page move are not shown in this module. Checked at commit 02520e00.
 - **Arabic and RTL:** superscript numbers follow LAN-006 in display; the `[^id]` markers are ASCII.
 
 ### BLK-208 Comment anchor mechanics

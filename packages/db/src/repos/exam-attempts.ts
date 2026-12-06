@@ -6,6 +6,9 @@
 import { and, asc, eq, inArray, isNull, or } from 'drizzle-orm'
 import {
   REVIEW_DAYS,
+  examEligible,
+  placementUnitOf,
+  type BankItem,
   bestAndLatest,
   canRetake,
   reviewAttempt,
@@ -17,6 +20,7 @@ import {
 import type { LhcfCourse } from '@learning-hub/core/curriculum'
 import { getDb, type LearningHubDB } from '../client'
 import { effectivePassMark } from './pass-marks'
+import { examItemsAtVersion, examItemsForCourse } from './question-banks'
 import { certificates, courseExamAttempts, courseExamSettings, courses } from '../schema'
 
 const MIN = 60_000
@@ -196,6 +200,50 @@ export function getExamAttempts(
 }
 
 /**
+ * The question ids, unit lookup and bank membership a review line is built from.
+ *
+ * An attempt graded from a question bank stores the bank and the version it drew from, so the review
+ * names the items by their own stable keys, in the order the exam drew them (placement items are not
+ * graded, LMS-081 rule 7, so the graded order is the snapshot with those items filtered out). Those
+ * keys are what a wrong-answer report names too, so the two screens can speak about the same item.
+ * An attempt with no bank keeps the positional `q<n>` ids it has always had: there is no stable key
+ * to name, and a position is honest about that.
+ */
+function reviewLookup(
+  row: { bankId: number | null; bankVersion: number | null; results: number[] },
+  courseId: number,
+  db: LearningHubDB,
+): { ids: (string | null)[]; unitOf: (key: string) => string | null; inBank: (key: string) => boolean } {
+  const graded = (items: BankItem[] | null): BankItem[] => (items ? examEligible(items) : [])
+  const snapshot =
+    row.bankId !== null && row.bankVersion !== null
+      ? graded(examItemsAtVersion(row.bankId, row.bankVersion, db))
+      : []
+  if (snapshot.length === 0) {
+    const current = (db.select().from(courses).where(eq(courses.id, courseId)).all()[0]?.spec as
+      | LhcfCourse
+      | null)?.finalExam?.exercises.length ?? 0
+    const ids = row.results.map((_, i) => (i < current ? `q${i + 1}` : null))
+    return { ids, unitOf: () => null, inBank: (key) => ids.includes(key) }
+  }
+  // The unit link an item carries is its placement unit; a graded item is never a placement item,
+  // so this answers null for every exam question today and starts answering the day one carries it.
+  const unitOf = (key: string): string | null => {
+    const item = snapshot.find((i) => i.key === key)
+    return item ? placementUnitOf(item.exercise) : null
+  }
+  // "Removed" means the current exam no longer holds the item, so membership is read from the
+  // course's pin now; an attempt whose course has no pin left is measured against its own snapshot.
+  const current = graded(examItemsForCourse(courseId, db)?.items ?? null)
+  const inBank = new Set((current.length > 0 ? current : snapshot).map((i) => i.key))
+  return {
+    ids: row.results.map((_, i) => snapshot[i]?.key ?? null),
+    unitOf,
+    inBank: (key) => inBank.has(key),
+  }
+}
+
+/**
  * One attempt reviewed question by question. A question that is no longer in the exam is shown as
  * removed rather than hidden. The learner's own answers are shown where the attempt kept them (migration 724); earlier rows show none.
  */
@@ -216,15 +264,8 @@ export function reviewExamAttempt(
   if (!row) return { ok: false, error: 'not_found' }
   if (now - Date.parse(row.takenAt) > REVIEW_DAYS * DAY)
     return { ok: false, error: 'review_expired' }
-  const course = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
-  const current = (course?.spec as LhcfCourse | null)?.finalExam?.exercises.length ?? 0
-  const ids = row.results.map((_, i) => (i < current ? `q${i + 1}` : null))
-  const lines = reviewAttempt(
-    row.results,
-    ids,
-    () => null,
-    (q) => ids.includes(q),
-  )
+  const { ids, unitOf, inBank } = reviewLookup(row, courseId, db)
+  const lines = reviewAttempt(row.results, ids, unitOf, inBank)
   // The learner's own answers, by line. Null where none were kept: a row written before migration 724.
   const answers = row.answers
   return {

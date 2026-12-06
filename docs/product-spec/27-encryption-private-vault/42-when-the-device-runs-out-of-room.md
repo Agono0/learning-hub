@@ -1,5 +1,7 @@
 # 27.42 When the device runs out of room
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 2 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 Storage fills on the worst day. These entries say what the vault does before, during, and after a full disk.
 
 ### ENC-410 The free space floor
@@ -118,7 +120,7 @@ Storage fills on the worst day. These entries say what the vault does before, du
   - [ ] The horizon rule applies to a long stop.
 - **Test plan:** a catch up test with a small store, a resume test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no sync behaviour when the local store is full, and `packages/core/src/vault/catch-up.ts` is absent.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/space.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no sync behaviour when the local store is full, and `packages/core/src/vault/catch-up.ts` is absent.
 - **Arabic and RTL:** The behind count uses Arabic digits and the plural form for its band.
 
 ### ENC-414 What the encrypted store does when it cannot grow
@@ -178,7 +180,7 @@ Storage fills on the worst day. These entries say what the vault does before, du
   - [ ] Both sizes are shown.
 - **Test plan:** a resync test with a limited store, a crash during swap test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no resync path, so a full device during one is unhandled.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/space.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no resync path, so a full device during one is unhandled.
 - **Arabic and RTL:** The two sizes use Arabic digits with the unit spelled out.
 
 ### ENC-416 Explaining the space to the person

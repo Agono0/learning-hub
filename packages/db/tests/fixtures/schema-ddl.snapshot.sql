@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 611 CREATE TABLE, 623 CREATE INDEX
+-- schema-ddl snapshot: 613 CREATE TABLE, 626 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -4596,6 +4596,18 @@ CREATE TABLE IF NOT EXISTS `reading_prefs` (
   `settings` text NOT NULL DEFAULT '{}',
   `updated_at` text NOT NULL
 );
+CREATE TABLE IF NOT EXISTS `reading_queue` (
+  `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `title` text NOT NULL,
+  `url` text,
+  `url_key` text,
+  `source_id` integer,
+  `reason` text,
+  `folder` text,
+  `added_at` text NOT NULL,
+  `read_at` text,
+  `workspace_id` text NOT NULL DEFAULT 'local'
+);
 CREATE TABLE IF NOT EXISTS `recertification_runs` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `course_id` integer,
@@ -5608,6 +5620,17 @@ CREATE TABLE IF NOT EXISTS `task_tags` (
   `name` text UNIQUE NOT NULL,
   `color` text,
   `created_at` text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS `task_templates` (
+  `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `title_pattern` text NOT NULL,
+  `estimate_ms` integer,
+  `checklist` text NOT NULL DEFAULT '[]',
+  `project_title` text,
+  `tags` text NOT NULL DEFAULT '[]',
+  `last_used_at` text,
+  `created_at` text NOT NULL,
+  `updated_at` text NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `task_time_logs` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -6963,6 +6986,8 @@ CREATE INDEX IF NOT EXISTS `reading_books_updated_idx` ON `reading_books` (`upda
 CREATE UNIQUE INDEX IF NOT EXISTS `reading_doc_positions_doc_actor_uq` ON `reading_doc_positions` (`document_id`, `actor_id`);
 CREATE INDEX IF NOT EXISTS `reading_doc_positions_actor_updated_idx` ON `reading_doc_positions` (`actor_id`, `updated_at`);
 CREATE INDEX IF NOT EXISTS `reading_positions_source_updated_idx` ON `reading_positions` (`updated_at`);
+CREATE INDEX IF NOT EXISTS `reading_queue_reason_idx` ON `reading_queue` (`reason`);
+CREATE UNIQUE INDEX IF NOT EXISTS `reading_queue_url_key_idx` ON `reading_queue` (`url_key`);
 CREATE INDEX IF NOT EXISTS `recertification_runs_state_idx` ON `recertification_runs` (`state`, `started_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `regrade_requests_submission_idx` ON `regrade_requests` (`submission_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `reminder_catchup_acks_key_idx` ON `reminder_catchup_acks` (`reminder_key`, `due_at`);
@@ -7051,6 +7076,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `tag_links_natural_uq` ON `tag_links` (`tag_id
 CREATE INDEX IF NOT EXISTS `tag_links_target_idx` ON `tag_links` (`target_kind`, `target_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `tags_name_normalized_uq` ON `tags` (`name_normalized`);
 CREATE INDEX IF NOT EXISTS `tags_parent_idx` ON `tags` (`parent_id`);
+CREATE INDEX IF NOT EXISTS `task_templates_last_used_idx` ON `task_templates` (`last_used_at`);
 CREATE INDEX IF NOT EXISTS `tax_exemption_claims_workspace_idx` ON `tax_exemption_claims` (`workspace_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `template_drafts_updated_idx` ON `template_drafts` (`deleted_at`, `updated_at`);
 CREATE INDEX IF NOT EXISTS `template_install_snapshots_install_idx` ON `template_install_snapshots` (`install_id`, `created_at`);
