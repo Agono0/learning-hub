@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 487,
+    "refuse": 473,
     "scopes": 386,
     "seat": 90,
-    "capability": 643,
+    "capability": 657,
     "none": 127
   },
   "routes": {
@@ -3863,38 +3863,38 @@
       "GET": "scopes:requireKeyHolds"
     },
     "/api/world/avatar": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/world/daily-goal": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/world/ledger": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/world/market/refund": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/world/market": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/world/plots": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/world/settings": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/world/state": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/world/verify/focus": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/world/verify/review": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/zpd": {
       "GET": "refuse",
