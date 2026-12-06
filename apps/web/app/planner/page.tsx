@@ -57,6 +57,8 @@ import { CalendarSubscriptions } from '@/components/CalendarSubscriptions'
 import { CalendarFeedPanel } from '@/components/calendar-feed/CalendarFeedPanel'
 import { TaskPlannerBoard } from '@/components/tasks/TaskPlannerBoard'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useGlobalTimer } from '@/lib/use-global-timer'
+import { focusBlockRunning } from '@/lib/focus-session-running'
 import { MotionSurface } from '@/motion'
 import './planner-lane-catalogs'
 
@@ -73,6 +75,10 @@ interface PlannerData {
 export default function PlannerPage() {
   const qc = useQueryClient()
   const { t } = useAppTranslator()
+  // The night guard's rule 1 is "a running session is not interrupted", and the session runs on the
+  // one global timer, not on this page. Reading it here is what makes that rule reachable: the
+  // sheet used to be handed `false`, so the guard could pop up mid-session.
+  const { state: timerState } = useGlobalTimer()
   // The day the planner surfaces act on, and the minutes since midnight for the night guard. Both are
   // read on the client so they follow the learner's own clock rather than the server's zone.
   const todayKey = useMemo(() => {
@@ -512,7 +518,11 @@ export default function PlannerPage() {
             today={todayKey}
           />
 
-          <NightGuardSheet today={todayKey} nowMinute={nowMinute} sessionRunning={false} />
+          <NightGuardSheet
+            today={todayKey}
+            nowMinute={nowMinute}
+            sessionRunning={focusBlockRunning(timerState)}
+          />
 
           <ExamPaceLines paces={data?.paces ?? []} />
 
