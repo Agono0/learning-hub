@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CATALOGS, createTranslator } from '@learning-hub/core/i18n/index'
 import { intervalParts } from '@learning-hub/core'
+import { ar as courseArabic } from '@learning-hub/core/i18n/catalogs/lanes/l9-courses-social.ar'
 import { formatDurationMs, formatIntervalParts, mergeGradedCard } from '../src/lib/interval-label'
 
 const NOW = new Date('2026-12-06T00:00:00.000Z')
@@ -30,7 +31,7 @@ describe('formatIntervalParts', () => {
 
   it('spells the unit in Arabic rather than printing a Latin letter', () => {
     const three = label('ar', 3 * MIN)
-    expect(three).toContain('دقائق')
+    expect(three).toContain(courseArabic['l9.acc.minutes'])
     expect(three).not.toContain('m')
   })
 
@@ -38,8 +39,8 @@ describe('formatIntervalParts', () => {
     expect(label('ar', MIN)).toContain('دقيقة واحدة')
     expect(label('ar', 2 * MIN)).toContain('دقيقتان')
     // 3 is `few` and 11 is `many`: two different forms of the same noun.
-    expect(label('ar', 3 * MIN)).toContain('دقائق')
-    expect(label('ar', 11 * MIN)).not.toContain('دقائق')
+    expect(label('ar', 3 * MIN)).toContain(courseArabic['l9.acc.minutes'])
+    expect(label('ar', 11 * MIN)).not.toContain(courseArabic['l9.acc.minutes'])
     expect(label('ar', 11 * MIN)).toContain('دقيقة')
   })
 
@@ -136,10 +137,10 @@ describe('tracked and estimated durations', () => {
   it('uses Arabic units and the chosen numerals for task durations', () => {
     const arab = createTranslator('ar', CATALOGS, { numerals: 'arab' }).t
     const latn = createTranslator('ar', CATALOGS, { numerals: 'latn' }).t
-    expect(formatDurationMs(90 * MIN, arab)).toContain('ساعة')
+    expect(formatDurationMs(90 * MIN, arab)).toContain(courseArabic['l9.invites.hours.one'])
     expect(formatDurationMs(90 * MIN, arab)).toContain('٣٠')
     expect(formatDurationMs(90 * MIN, latn)).toContain('30')
     expect(formatDurationMs(90 * MIN, arab)).not.toMatch(/[mh]/)
-    expect(formatDurationMs(3 * MIN, arab)).toContain('دقائق')
+    expect(formatDurationMs(3 * MIN, arab)).toContain(courseArabic['l9.acc.minutes'])
   })
 })
