@@ -327,9 +327,12 @@ const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/audit-export': 'not yet driven: no fixture written',
   'admin/audit/export': 'gate in review: #4941 / PR #4943 — add the row when it lands',
   'admin/audit/filters': 'gate in review: #4944 / PR #4945 — add the row when it lands',
-  'admin/audit/summary': 'not yet driven: no fixture written',
-  'admin/audit/verify': 'not yet driven: no fixture written',
-  'admin/flags': 'not yet driven: no fixture written',
+  'admin/audit/summary':
+    'driven and open: a page:read key reads the denial summary (#4975) — add the row when that is fixed',
+  'admin/audit/verify':
+    'driven and open: a page:read key runs the verification (#4976) — add the row when that is fixed',
+  'admin/flags':
+    'driven and open: a page:read key reads the flag list (#4977) — add the row when that is fixed',
   'admin/health': 'not yet driven: no fixture written',
   'admin/invite-mail': 'covered by admin-member-invite-capability.test.ts',
   'admin/invite-mail/events':
@@ -341,7 +344,8 @@ const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/roles': 'gate in review: #4948 / PR #4949 — add the row when it lands',
   'admin/runtime': 'open, needs a capability name: #4957 — the handler asks for none at all',
   'admin/settings': 'gate in review: #4952 / PR #4953 — add the row when it lands',
-  'admin/storage': 'not yet driven: no fixture written',
+  'admin/storage':
+    'broken, not refused: answers 500 for the owner too (#4978) — add the row when it answers',
   'admin/workspace/delete': 'covered by admin-danger-delete-steps-capability.test.ts',
   'admin/workspace/delete/cancel': 'covered by admin-danger-delete-steps-capability.test.ts',
   'admin/workspace/delete/confirm': 'covered by admin-danger-delete-steps-capability.test.ts',
