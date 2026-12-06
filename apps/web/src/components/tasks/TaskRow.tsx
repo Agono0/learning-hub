@@ -27,6 +27,7 @@ import {
 } from 'lucide-react'
 import { Badge, IconButton, Menu } from '@/ui'
 import { cx } from '@/ui/cx'
+import { formatCalendarDay } from '@/lib/app-locale'
 import { DeadlineBadge, EstimateSpentBadge, PriorityBadge } from './TaskIndicators'
 import { useTasksText } from './use-tasks-text'
 
@@ -56,6 +57,10 @@ export interface TaskRowProps {
   selected: boolean
   /** Today's `YYYY-MM-DD` for tracked/overdue math (client clock). */
   today: string
+  /** The reader's language, for the due and deadline days (audit #3198). */
+  locale: string
+  /** The reader's numeral preference, or null when unset. */
+  numerals: string | null
   onToggleSelect: (id: number) => void
   onComplete: (id: number) => void
   onOpen: (id: number) => void
@@ -88,6 +93,8 @@ export function TaskRow({
   tagNames,
   selected,
   today,
+  locale,
+  numerals,
   onToggleSelect,
   onComplete,
   onOpen,
@@ -212,11 +219,20 @@ export function TaskRow({
             <Badge tone={overdue ? 'danger' : 'neutral'}>
               <CalendarClock className="size-3" aria-hidden />
               {overdue
-                ? t('taskspanels.row-overdue', { date: task.due.slice(0, 10) })
-                : task.due.slice(0, 10)}
+                ? t('taskspanels.row-overdue', {
+                    date: formatCalendarDay(task.due, locale, numerals),
+                  })
+                : formatCalendarDay(task.due, locale, numerals)}
             </Badge>
           )}
-          {task.deadline !== null && <DeadlineBadge deadline={task.deadline} today={today} />}
+          {task.deadline !== null && (
+            <DeadlineBadge
+              deadline={task.deadline}
+              today={today}
+              locale={locale}
+              numerals={numerals}
+            />
+          )}
           <PriorityBadge priority={task.priority} />
           {hasTime && <EstimateSpentBadge estimateMs={task.estimateMs} spentMs={tracked} />}
         </span>
