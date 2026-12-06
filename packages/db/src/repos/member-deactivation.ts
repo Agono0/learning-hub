@@ -6,7 +6,7 @@
  * reactivation restores the member exactly (DAC-003 rule 1) with no rebuild. The actor is the verified
  * session's member, passed in by the route; there is no client-supplied actor.
  */
-import { and, eq } from 'drizzle-orm'
+import { and, eq, or } from 'drizzle-orm'
 import { sessionsEndedByRemoval } from '@learning-hub/core/auth/index'
 import { decideDeactivation, decideReactivation } from '@learning-hub/core/workspace'
 import { getDb, type LearningHubDB } from '../client'
@@ -26,6 +26,30 @@ function load(tx: LearningHubDB, workspaceId: string, memberId: string): MemberR
     .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.id, memberId)))
     .get()
   if (!row) throw new ValidationError(`no member ${memberId} in workspace ${workspaceId}`)
+  return row
+}
+
+/**
+ * The acting member's row (#4862).
+ *
+ * The route hands over the session's ACCOUNT actor id, which is what the other workspace-admin repos
+ * take (`requireCapability` resolves it the same way); `workspace_members.id` is a different column,
+ * so resolving by id alone found no row and every deactivation answered 400. Matching either column
+ * keeps a caller that already passes a member row id working, the same way `principalLookup`
+ * resolves its principal (`owner-auth.ts`).
+ */
+function loadActor(tx: LearningHubDB, workspaceId: string, actorId: string): MemberRowDb {
+  const row = tx
+    .select()
+    .from(workspaceMembers)
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        or(eq(workspaceMembers.actorId, actorId), eq(workspaceMembers.id, actorId)),
+      ),
+    )
+    .get()
+  if (!row) throw new ValidationError(`no member ${actorId} in workspace ${workspaceId}`)
   return row
 }
 
@@ -52,7 +76,7 @@ export function deactivateMember(
   const now = opts.now ?? new Date().toISOString()
   return db.transaction((tx) => {
     const t = tx as unknown as LearningHubDB
-    const actor = load(t, input.workspaceId, input.actorId)
+    const actor = loadActor(t, input.workspaceId, input.actorId)
     const target = load(t, input.workspaceId, input.memberId)
     const decision = decideDeactivation({ actor, target, reason: input.reason })
     if (!decision.ok) throw new ValidationError(decision.reason)
@@ -104,7 +128,7 @@ export function reactivateMember(
   const now = opts.now ?? new Date().toISOString()
   return db.transaction((tx) => {
     const t = tx as unknown as LearningHubDB
-    const actor = load(t, input.workspaceId, input.actorId)
+    const actor = loadActor(t, input.workspaceId, input.actorId)
     const target = load(t, input.workspaceId, input.memberId)
     const decision = decideReactivation({ actor, target })
     if (!decision.ok) throw new ValidationError(decision.reason)
