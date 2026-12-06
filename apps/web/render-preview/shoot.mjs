@@ -28,6 +28,7 @@
  * resolved to, and any console or page error. A sideways scroll is a failure and exits non-zero, as
  * does any check a preset adds.
  */
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright'
@@ -35,6 +36,28 @@ import { PRESETS } from './presets.mjs'
 import { lintPreset, readRecordedCalls, unbackedWrites } from './write-proofs.mjs'
 
 const here = import.meta.dirname
+
+/**
+ * Build the bundles a preset's shell loads, if they are not on disk.
+ *
+ * A shell (`<page>.html`) loads `<name>-bundle.js` with a `<script src>`, and nothing in the runner
+ * built it: a bundle that had never been built answered `ERR_FILE_NOT_FOUND`, and a page with no
+ * app on it photographs as a blank frame rather than failing. `forms-fixture`'s two Arabic states
+ * were shot that way - 7 KB of nothing, no fetches, no selects - and read as "the Arabic page is
+ * empty". A preset that loads bundles names them in `bundles`, and this builds the missing ones
+ * before the first shot so a fresh tree shoots the same frames as a warm one.
+ */
+function ensureBundles(names) {
+  const missing = names.filter((name) => !fs.existsSync(path.join(here, `${name}-bundle.js`)))
+  if (missing.length === 0) return
+  console.error(`[shoot] building ${missing.join(', ')} (a shell loads <name>-bundle.js)`)
+  execFileSync(process.execPath, [path.join(here, 'build.mjs'), ...missing], {
+    cwd: here,
+    stdio: 'inherit',
+  })
+  const still = names.filter((name) => !fs.existsSync(path.join(here, `${name}-bundle.js`)))
+  if (still.length) throw new Error(`missing bundle(s) after build: ${still.join(', ')}`)
+}
 
 const DEFAULTS = {
   out: '/downloads',
@@ -423,6 +446,7 @@ function presetJob(name, overrides = {}) {
   // is refused before it shoots anything, rather than passing on what the page drew.
   const unasserted = lintPreset(name, preset)
   if (unasserted.length) throw new Error(`write-proof rule: ${unasserted.join('; ')}`)
+  if (Array.isArray(preset.bundles)) ensureBundles(preset.bundles)
   const job = { ...DEFAULTS, ...preset, ...overrides, name0: name }
   job.states = (preset.states || DEFAULTS.states).map((state) =>
     typeof state === 'string' ? { label: state } : state,
