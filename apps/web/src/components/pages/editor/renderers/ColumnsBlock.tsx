@@ -1,0 +1,94 @@
+'use client'
+
+/**
+ * Inactive-rendering of a column list in the live preview (BLK-060.1, BLK-060.3, BLK-060.4).
+ *
+ * Columns sit side by side from 600 px up and stack in reading order below it. The DOM order is
+ * the logical order, so RTL mirrors the visual order through the flex direction and never
+ * reorders the content. Between neighbours a keyboard and pointer operable separator resizes
+ * the pair (arrow keys move 5 percent, nothing goes under 15 percent); it writes the new
+ * ratios back through `setSource` and is absent on read-only pages.
+ */
+import React, { useRef } from 'react'
+import { COLUMN_MIN_RATIO, resizeColumns, setColumnRatios } from '@learning-hub/core/blocks/columns'
+import { useStoredSetting } from '@/lib/settings-store'
+import { Markdown } from '@/ui/Markdown'
+import type { BlockRenderProps } from '../contract'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../pages-lane-catalogs'
+
+const STEP = 0.05
+
+export function ColumnsBlock({ dir, meta, source, readOnly, setSource }: BlockRenderProps) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
+  const box = useRef<HTMLDivElement>(null)
+  if (meta.kind !== 'columns') return null
+  const ratios = meta.columns.map((c) => c.ratio)
+  const commit = (next: number[]) => setSource?.(setColumnRatios(source, next))
+  const drag = (index: number, e: React.PointerEvent<HTMLDivElement>) => {
+    const width = box.current?.getBoundingClientRect().width ?? 0
+    if (width <= 0) return
+    e.preventDefault()
+    const startX = e.clientX
+    const sign = dir === 'rtl' ? -1 : 1
+    const move = (ev: PointerEvent) =>
+      commit(resizeColumns(ratios, index, (sign * (ev.clientX - startX)) / width))
+    const stop = () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', stop)
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', stop)
+  }
+  return (
+    <div
+      ref={box}
+      dir={dir}
+      role="group"
+      aria-label={t('editor.render.columns.group', { count: meta.columns.length })}
+      className="my-1 flex flex-col gap-3 min-[600px]:flex-row min-[600px]:gap-0"
+    >
+      {meta.columns.map((c, i) => (
+        <React.Fragment key={i}>
+          <div
+            role="region"
+            aria-label={t('editor.render.columns.column', { n: String(i + 1) })}
+            data-ratio={c.ratio}
+            style={{ '--col-grow': c.ratio * 1000 } as React.CSSProperties}
+            className="min-w-0 text-sm min-[600px]:flex-[var(--col-grow)_1_0%] min-[600px]:px-2"
+          >
+            {c.body.trim() === '' ? (
+              <p className="text-secondary">{t('editor.render.columns.empty')}</p>
+            ) : (
+              <Markdown>{c.body}</Markdown>
+            )}
+          </div>
+          {!readOnly && i < meta.columns.length - 1 && (
+            <div
+              role="separator"
+              tabIndex={0}
+              aria-orientation="vertical"
+              aria-label={t('editor.render.columns.resize', { n: String(i + 1) })}
+              aria-valuemin={Math.round(COLUMN_MIN_RATIO * 100)}
+              aria-valuemax={Math.round((ratios[i]! + ratios[i + 1]! - COLUMN_MIN_RATIO) * 100)}
+              aria-valuenow={Math.round(ratios[i]! * 100)}
+              className="hidden w-1 shrink-0 cursor-col-resize rounded bg-neutral-200 hover:bg-indigo-400 focus-visible:bg-indigo-500 min-[600px]:block dark:bg-neutral-700"
+              onMouseDown={(e) => e.stopPropagation()}
+              onPointerDown={(e) => drag(i, e)}
+              onKeyDown={(e) => {
+                const grow = dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
+                const shrink = dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft'
+                if (e.key !== grow && e.key !== shrink) return
+                e.preventDefault()
+                commit(resizeColumns(ratios, i, e.key === grow ? STEP : -STEP))
+              }}
+            />
+          )}
+        </React.Fragment>
+      ))}
+    </div>
+  )
+}
+
+export default ColumnsBlock
