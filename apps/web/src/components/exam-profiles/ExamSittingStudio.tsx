@@ -62,6 +62,8 @@ import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { MotionSurface } from '@/motion'
 import { MathText } from '@/ui/MathText'
 import './exam-profiles-lane-catalogs'
+import { recorderOptions } from '@learning-hub/core/audio/recording-quality'
+import { readStoredSetting } from '@/lib/settings-store'
 
 interface PublicQuestion {
   cardId: number
@@ -432,7 +434,12 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      const recorder = new MediaRecorder(stream)
+      // An oral take is listened back to and may be re-encoded, so it records at the quality the
+      // person chose rather than at whatever the browser defaults to.
+      const recorder = new MediaRecorder(
+        stream,
+        recorderOptions(readStoredSetting<string>('audio.recording-quality')),
+      )
       const chunks: Blob[] = []
       recorder.ondataavailable = (event) => {
         if (event.data.size > 0) chunks.push(event.data)
