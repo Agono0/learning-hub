@@ -32,6 +32,7 @@ import {
   type DestinationMemory,
 } from '@learning-hub/core/capture/destinations'
 import { apiGet, apiSend } from '@/lib/transport'
+import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, Panel, SelectField, TextArea } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -71,15 +72,37 @@ export function ClipPlanPanel({ onCaptured }: { onCaptured?: () => void }) {
   const [pages, setPages] = useState<Destination[]>([])
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle')
   const [notice, setNotice] = useState<string | null>(null)
+  const [workspaceId, setWorkspaceId] = useState('')
+
+  // `/api/pages` and `/api/databases` refuse any request without a workspace id (`pageScope`,
+  // pages/route.ts:81; `databaseScope`, databases/route.ts:100), so the picker only ever offered
+  // the inbox (#3004). The id comes from the house resolver the sites and glossary screens use:
+  // the remembered workspace when it is one the account can see, else the first visible one.
+  useEffect(() => {
+    let alive = true
+    void loadActiveWorkspaceId()
+      .then((id) => {
+        if (alive) setWorkspaceId(id)
+      })
+      .catch(() => {
+        if (alive) setWorkspaceId('')
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
 
   // The destinations the account can clip into. The inbox always exists; pages and databases come
   // from the workspace, and a failed read leaves the inbox rather than an empty picker.
   useEffect(() => {
+    if (!workspaceId) return
     let cancelled = false
     void (async () => {
       const found: Destination[] = []
       try {
-        const res = await apiGet<{ pages: { id: string; title?: string }[] }>('/api/pages')
+        const res = await apiGet<{ pages: { id: string; title?: string }[] }>(
+          `/api/pages?workspaceId=${encodeURIComponent(workspaceId)}`,
+        )
         for (const page of res.pages ?? [])
           found.push({
             id: `page:${page.id}`,
@@ -93,7 +116,9 @@ export function ClipPlanPanel({ onCaptured }: { onCaptured?: () => void }) {
         // A workspace with no readable pages is not an error worth a red box here.
       }
       try {
-        const res = await apiGet<{ databases: { id: string; title?: string }[] }>('/api/databases')
+        const res = await apiGet<{ databases: { id: string; title?: string }[] }>(
+          `/api/databases?workspaceId=${encodeURIComponent(workspaceId)}`,
+        )
         for (const database of res.databases ?? [])
           found.push({
             id: `database:${database.id}`,
@@ -111,7 +136,7 @@ export function ClipPlanPanel({ onCaptured }: { onCaptured?: () => void }) {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [workspaceId])
 
   const site = typeof window === 'undefined' ? '' : window.location.hostname
   const destinations = pages

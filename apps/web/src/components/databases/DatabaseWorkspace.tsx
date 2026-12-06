@@ -50,8 +50,12 @@ import {
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './databases-lane-catalogs'
 import { loadFailureText, writeFailureText } from '@/lib/write-failure'
+import { previousOffset } from '@/components/cards/pager'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
+
+/** Rows asked for per page. The step back uses the rows the server served, this is only its floor. */
+const ROWS_PER_PAGE = 100
 type Summary = { id: string; title: string; pageId: string }
 export function DatabaseWorkspace() {
   const { ask, confirmDialog } = useConfirm()
@@ -169,7 +173,7 @@ export function DatabaseWorkspace() {
           scope,
           selected,
           local?.config ?? savedView.config,
-          { offset, limit: 100, search, locale: locale.startsWith('ar') ? 'ar' : 'en' },
+          { offset, limit: ROWS_PER_PAGE, search, locale: locale.startsWith('ar') ? 'ar' : 'en' },
         )
         if (!rows || !Array.isArray(rows.rows)) throw new Error('The rows did not load.')
         if (alive && n === sequence.current) {
@@ -1004,7 +1008,10 @@ export function DatabaseWorkspace() {
             <button
               className={control}
               disabled={busy || offset === 0}
-              onClick={() => setOffset(Math.max(0, offset - 100))}
+              // Step by the page this one started at, not by a constant: the server can serve a
+              // shorter window than asked for, and a fixed step then skips the rows in between
+              // (#2563). Same helper the card browser pages with.
+              onClick={() => setOffset(previousOffset(offset, result.rows.length || ROWS_PER_PAGE))}
             >
               {t('database.workspace.previousRows')}
             </button>

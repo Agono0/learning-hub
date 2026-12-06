@@ -8,6 +8,8 @@ import {
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
+import type { SourceKind } from '@learning-hub/core/types'
+import type { HighlightTriage } from '@learning-hub/core/types'
 
 // ─── Reading pipeline ───────────────────────────────────────────────────────
 

@@ -21,7 +21,7 @@ import type {
 } from '@learning-hub/core/course-path'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { LoadFailure } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { MotionSurface } from '@/motion'
 import '../courses-lane-catalogs'
 

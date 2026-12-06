@@ -62,7 +62,6 @@ import {
   Button,
   IconButton,
   LeitnerProgression,
-  LoadFailure,
   Menu,
   PageHeader,
   SelectField,
@@ -71,6 +70,7 @@ import {
   EmptyState,
   type LeitnerBoxData,
 } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { queryKeys } from '@/lib/query-keys'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
