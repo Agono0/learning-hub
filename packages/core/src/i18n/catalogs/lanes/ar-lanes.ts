@@ -251,10 +251,10 @@ import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
 import { ar as ar_p2_page_building } from './p2-page-building.ar'
 import { ar as ar_p4_page_trash } from './p4-page-trash.ar'
-import { ar as ar_pln_page } from './pln-page.ar'
-import { ar as ar_pln_task_templates } from './pln-task-templates.ar'
 import { ar as ar_pln_export } from './pln-export.ar'
 import { ar as ar_pln_import } from './pln-import.ar'
+import { ar as ar_pln_page } from './pln-page.ar'
+import { ar as ar_pln_task_templates } from './pln-task-templates.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
 import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
@@ -573,10 +573,10 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_p1_designer_panels,
   ar_p2_page_building,
   ar_p4_page_trash,
-  ar_pln_page,
-  ar_pln_task_templates,
   ar_pln_export,
   ar_pln_import,
+  ar_pln_page,
+  ar_pln_task_templates,
   ar_pln_workload,
   ar_pro_guest_reader,
   ar_quotes_library,
