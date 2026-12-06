@@ -22,7 +22,7 @@
     "lint": "eslint .",
     "typecheck": "bash ../../scripts/typecheck-web.sh",
     "test": "vitest run",
-    "test:dom": "vitest run --config vitest.dom.config.ts",
+    "test:dom": "node ../../scripts/check-test-collection.mjs --config vitest.dom.config.ts",
     "test:ui": "playwright test"
   },
   "dependencies": {
