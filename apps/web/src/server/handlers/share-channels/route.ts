@@ -380,10 +380,24 @@ function noteErrorLine(error: 'too-long' | 'has-link'): string {
     : 'the note is longer than 140 characters'
 }
 
+/**
+ * The two actions a person runs before they are a member of anything: ask whether a link opens a
+ * channel, and read its manifest. Those two are the whole join flow, and they are why a member's
+ * session exists at all. Every other action here is the host's, or a subscriber's work inside their
+ * own workspace, and stays owner-only (#2832).
+ */
+const MEMBER_ACTIONS: ReadonlySet<string> = new Set(['check-access', 'fetch-manifest'])
+
 /** POST /api/share-channels { action, ... } — run one channel engine step. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // Identity first, so an anonymous request is refused before its body is parsed. The member seat is
+  // then granted only to the join-side actions, and refused in the same words the guard used, so a
+  // member reaching a host action still reads `not_owner` and not a new kind of failure.
+  const principal = requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, postSchema)
+  if (!principal.isOwner && !MEMBER_ACTIONS.has(body.action)) {
+    throw new ApiError(403, 'Not allowed', undefined, 'not_owner')
+  }
   switch (body.action) {
     case 'create':
       return Response.json({ manifest: createChannel(body) })
