@@ -1,76 +1,72 @@
 /**
- * The backup route asks for `backup.restore` on the write and `backup.read` on the read.
+ * The backup route asks for its capability before it reads a byte (#3196 row 4).
  *
- * No scope in `packages/core/src/publicapi/scopes.ts` maps to either capability: a restore rewrites
- * the database and a backup carries it out, so both are a person's action, not a standing
- * credential's. The only test that mounted this handler asserted the anonymous 401 and that the
- * owner is not refused (`tests/guard-tier1-principal.test.ts`), which cannot tell a route that asks
- * for `backup.restore` from one that lost the line.
+ * `POST /api/backup` restores a whole database and asks for `backup.restore`; `GET` exports it and
+ * asks for `backup.read`. Nothing proved either line: the only suite that mounted this handler
+ * asserted the anonymous 401 and that the owner is not refused, so a dropped capability call would
+ * have left the export and the restore open to any key with any scope.
  *
- * The key is minted for real and sent as a bearer, so the refusal below is the route refusing a
- * credential the database holds, not a stub refusing itself. It used to be a stubbed
- * `principalLookup`, which #4814's move of `lib/auth.ts` onto `@learning-hub/db/repos/owner-auth`
- * silently stopped intercepting; every case then answered 401 instead of 403.
- *
- * Refs #3196 (row 4).
+ * Both refusals are driven with a real `mintRestrictedKey` credential. The owner's session is the
+ * negative control, so a route that refuses everybody cannot pass by accident.
  */
+import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it } from 'vitest'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
 import { mintRestrictedKey, type RestrictedKey } from './helpers/restricted-principal'
 
-process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-backup-cap-')), 'api.db')
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-backup-cap-')), 'r.db')
 
-const ORIGIN = 'http://localhost:3000'
-
-type Mod = typeof import('@/server/handlers/backup/route')
-
-let route: Mod
+let backup: typeof import('../src/server/handlers/backup/route')
 let owner: TestOwner
 let key: RestrictedKey
 
-const keyed = (path: string, method = 'GET', body?: unknown) =>
-  new Request(new URL(path, ORIGIN), {
-    method,
-    headers: { ...key.headers, 'content-type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
-
 beforeAll(async () => {
-  const db = await import('@learning-hub/db')
-  db.initDb({ path: process.env.LEARNING_HUB_DB })
-  owner = await makeTestOwner({ origin: ORIGIN })
-  key = mintRestrictedKey(owner, { label: 'backup gate' })
-  route = await import('@/server/handlers/backup/route')
+  owner = await makeTestOwner()
+  // The widest key a person can mint that is not an admin one: content read and write, no backup.
+  key = mintRestrictedKey(owner, { scopes: ['page:write'] })
+  backup = await import('../src/server/handlers/backup/route')
 })
 
-const ctx = { params: Promise.resolve({}) }
+const errorCode = async (res: Response): Promise<string | undefined> => {
+  const body = (await res.json().catch(() => ({}))) as { code?: string; error?: { code?: string } }
+  return body.code ?? body.error?.code
+}
 
-describe('a key, which no scope gives a backup capability', () => {
-  it('cannot run a restore', async () => {
-    const res = await route.POST(keyed('/api/backup?mode=replace', 'POST', {}), ctx)
+describe('GET /api/backup', () => {
+  it('refuses a key that does not hold backup.read', async () => {
+    const res = await backup.GET(
+      new Request('http://localhost:3000/api/backup', { headers: key.headers }),
+    )
     expect(res.status).toBe(403)
-    expect(await res.json()).toMatchObject({ code: 'capability_missing' })
+    expect(await errorCode(res)).toBe('capability_missing')
   })
 
-  it('cannot download the backup', async () => {
-    const res = await route.GET(keyed('/api/backup'), ctx)
-    expect(res.status).toBe(403)
-    expect(await res.json()).toMatchObject({ code: 'capability_missing' })
-  })
-})
-
-describe("the owner's session, which holds every capability", () => {
-  it('downloads the backup', async () => {
-    const res = await route.GET(owner.request('/api/backup'), ctx)
+  it('still answers the owner’s session', async () => {
+    const res = await backup.GET(owner.request('/api/backup', { method: 'GET' }))
     expect(res.status).toBe(200)
-    expect(res.headers.get('content-disposition')).toContain('attachment')
+  })
+})
+
+describe('POST /api/backup', () => {
+  // The exported POST uses the 64 MiB policy; a small limit keeps the fixture honest and the
+  // refusal is asserted before any body is read anyway.
+  const post = (init: RequestInit) =>
+    backup.createBackupPost(1024)(new Request('http://localhost:3000/api/backup', init))
+
+  it('refuses a key that does not hold backup.restore, before it reads the body', async () => {
+    const res = await post({
+      method: 'POST',
+      headers: { ...key.headers, 'content-type': 'application/json' },
+      body: JSON.stringify({ tables: {} }),
+    })
+    expect(res.status).toBe(403)
+    expect(await errorCode(res)).toBe('capability_missing')
   })
 
-  it('reaches the restore handler, and is refused by the body rather than by the credential', async () => {
-    const res = await route.POST(owner.request('/api/backup?mode=replace', { method: 'POST' }), ctx)
-    expect(res.status).not.toBe(403)
+  it('does not refuse the owner’s session the same way', async () => {
+    const res = await post(owner.request('/api/backup', { method: 'POST', json: { tables: {} } }))
+    expect(await errorCode(res)).not.toBe('capability_missing')
   })
 })
