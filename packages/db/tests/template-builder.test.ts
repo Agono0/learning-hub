@@ -164,9 +164,9 @@ describe('template builder repo', () => {
     ).toBe(false)
   })
 
-  it('migration 731 adds the column to a table made without it, twice over', async () => {
+  it('migration 733 adds the column to a table made without it, twice over', async () => {
     const { templateRightsConfirmedMigration } =
-      await import('../src/migrations/731-template-rights-confirmed')
+      await import('../src/migrations/733-template-rights-confirmed')
     const raw = new Database(':memory:')
     const ctx = createMigrationContext(raw as unknown as RawSqliteHandle)
     templateBuilderMigration.up(ctx)
