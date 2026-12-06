@@ -6,6 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  assertCommitIsOwner,
   assertMainUnmoved,
   assertNoTrailer,
   assertSameTree,
@@ -120,4 +121,21 @@ test('a single-parent commit is not treated as a merge', () => {
   })
   assert.equal(message.merges, 0)
   assert.equal(message.body, 'only one')
+})
+
+test('a commit the owner wrote, with no trailer, passes the check', () => {
+  const raw = [OWNER_NAME, OWNER_EMAIL, OWNER_NAME, OWNER_EMAIL, 'feat(x): a subject', '', 'A body with nothing to hide.'].join('\n')
+  assert.equal(assertCommitIsOwner(raw), true)
+})
+
+test('a trailer that survived the composer stops the landing', () => {
+  const raw = [OWNER_NAME, OWNER_EMAIL, OWNER_NAME, OWNER_EMAIL, 'feat(x): a subject', '', 'Co-authored-by: Ag Lok <agonoo0@users.noreply.github.com>'].join('\n')
+  assert.throws(() => assertCommitIsOwner(raw), /co-author trailer/)
+})
+
+test('an author or committer address that is not the owner stops the landing', () => {
+  const authorRaw = ['Somebody', 'agent@instinct.local', OWNER_NAME, OWNER_EMAIL, 'subject'].join('\n')
+  assert.throws(() => assertCommitIsOwner(authorRaw), /author address/)
+  const committerRaw = [OWNER_NAME, OWNER_EMAIL, 'agono-instinct', 'tkbpm1@mail.instinct.com', 'subject'].join('\n')
+  assert.throws(() => assertCommitIsOwner(committerRaw), /committer address/)
 })
