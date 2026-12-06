@@ -97,7 +97,7 @@ export function ManagedPolicyPanel({
       setSaved(true)
     } catch (error) {
       setSaved(false)
-      setRefusal(writeFailureText(error, 'that change'))
+      setRefusal(writeFailureText(error, 'failure.what.change'))
     }
   }
 

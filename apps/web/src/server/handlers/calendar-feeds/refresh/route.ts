@@ -5,7 +5,8 @@
  * of features that were not imported, never the address or any event text.
  */
 import { z } from 'zod'
-import { buildFeedImportReport, parseCalendarFeed } from '@learning-hub/core'
+import { buildFeedImportReport } from '@learning-hub/core/time-prefs/feeds'
+import { parseCalendarFeed } from '@learning-hub/core/ics'
 import { getFeedSecretUrl, listFeeds, recordFeedAttempt } from '@learning-hub/db'
 import { jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

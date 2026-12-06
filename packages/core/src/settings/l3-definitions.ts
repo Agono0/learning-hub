@@ -113,6 +113,10 @@ export const L3_SETTING_DEFS: readonly SettingDef[] = [
     section: 'language',
     labelKey: 'settings.calendar.timeFormat.label',
     descriptionKey: 'settings.calendar.timeFormat.description',
+    // The two clock conventions, declared once here: the description and the two option labels
+    // name them, and no catalog value carries the digits (LAN-003).
+    descriptionParams: { first: 12, second: 24 },
+    optionParams: { '12h': { hours: 12 }, '24h': { hours: 24 } },
     type: 'enum',
     options: ['auto', '12h', '24h'],
     default: 'auto',

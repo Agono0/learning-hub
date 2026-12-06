@@ -14,13 +14,8 @@
  * which is the one legitimate place to read it).
  */
 import { useEffect } from 'react'
-import {
-  DEFAULT_TAB_TITLE,
-  trackedTitle,
-  workContextTotals,
-  type WorkContextTask,
-} from '@learning-hub/core'
-import { trackedOnDay } from '@learning-hub/core'
+import { DEFAULT_TAB_TITLE, trackedTitle, workContextTotals, type WorkContextTask } from '@learning-hub/core/tasks/work-context'
+import { trackedOnDay } from '@learning-hub/core/tasks/time-tracking'
 
 export interface TrackedTitleTask extends WorkContextTask {
   /** Shown in the title while this task is being tracked. */

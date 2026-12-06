@@ -6,7 +6,8 @@
  * shifts a page the learner is already reading.
  */
 import { z } from 'zod'
-import { historyFromRows, planHistoryPage } from '@learning-hub/core'
+import { historyFromRows } from '@learning-hub/core/planner/rebalance-blocks'
+import { planHistoryPage } from '@learning-hub/core/planner/history'
 import { listPlanHistory } from '@learning-hub/db'
 import { requirePrincipal } from '@/lib/auth'
 import { readQuery, withRoute } from '@/lib/api'

@@ -9,13 +9,8 @@
  */
 import { z } from 'zod'
 import { listSessionRecords } from '@learning-hub/db'
-import {
-  bestHours,
-  compareWithPrevious,
-  perDaySeries,
-  periodTotals,
-  dayKey,
-} from '@learning-hub/core'
+import { bestHours, compareWithPrevious, perDaySeries, periodTotals } from '@learning-hub/core/focus/stats'
+import { dayKey } from '@learning-hub/core/streaks'
 import { readQuery, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

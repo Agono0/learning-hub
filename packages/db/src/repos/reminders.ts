@@ -6,14 +6,8 @@
  */
 import { rowLimit } from '../limits'
 import { and, desc, eq, gte, lte, sql } from 'drizzle-orm'
-import {
-  planReminders,
-  reminderSettingsSchema,
-  type ReminderCandidate,
-  type ReminderKind,
-  type ReminderSettings,
-  type UserFacts,
-} from '@learning-hub/core/reminders'
+import { planReminders, type ReminderCandidate, type ReminderKind, type ReminderSettings, type UserFacts } from '@learning-hub/core/reminders'
+
 
 export { planReminders }
 import { getDb, type LearningHubDB } from '../client'
@@ -33,6 +27,9 @@ import {
 } from '../schema'
 import { liveStreak } from '@learning-hub/core/streaks'
 import { getOpenFocusSession } from './focus-lock'
+import { reminderSettingsSchema } from '@learning-hub/core/reminders/reminders.schema'
+
+
 
 export function getOrCreateUserSettings(conn: LearningHubDB): typeof userSettings.$inferSelect {
   const existing = conn.select().from(userSettings).where(eq(userSettings.id, 'default')).get()

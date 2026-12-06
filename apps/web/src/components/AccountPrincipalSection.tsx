@@ -39,6 +39,12 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
   // The page is a server component with no session read, so the section asks for the caller's own
   // seats. It used to ask the admin list, which is owner-only, so a member's screen resolved nothing.
   const [memberships, setMemberships] = useState<Membership[] | null>(null)
+  // A read that failed is not an answer. `memberships` stays null when the read rejects, so the
+  // branches below draw nothing, and these two say what actually happened (#2974).
+  const [membershipsError, setMembershipsError] = useState<unknown>(null)
+  const [seedError, setSeedError] = useState<unknown>(null)
+  // One counter for both reads: the retry re-runs whichever of them failed.
+  const [attempt, setAttempt] = useState(0)
   const [scope, setScope] = useState(workspaceId ?? '')
   const [seeded, setSeeded] = useState(false)
   const [handle, setHandle] = useState('')
@@ -51,8 +57,11 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     if (workspaceId) return
     let alive = true
+    setMembershipsError(null)
     apiGet<{ memberships?: Membership[] }>('/api/me').then(
       (body) => {
         if (!alive) return
@@ -60,20 +69,25 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
         setMemberships(list)
         setScope((current) => current || list[0]?.workspaceId || '')
       },
-      () => {
-        if (alive) setMemberships([])
+      (err) => {
+        // This used to write `[]`, the same value a real empty list has, so the screen said "you
+        // are not in a workspace yet" as a fact about the person (#2974). Keep the two apart.
+        if (alive) setMembershipsError(err)
       },
     )
     return () => {
       alive = false
     }
-  }, [workspaceId])
+  }, [workspaceId, attempt])
 
   // What the fields start with: the values already saved for the workspace in scope.
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     if (!scope) return
     let alive = true
     setSeeded(false)
+    setSeedError(null)
     apiGet<{ principal?: { handle?: string | null; email?: string } | null }>(
       `/api/me?workspaceId=${encodeURIComponent(scope)}`,
     ).then(
@@ -83,14 +97,16 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
         setEmail(body.principal?.email ?? '')
         setSeeded(true)
       },
-      () => {
-        if (alive) setSeeded(true)
+      (err) => {
+        // `seeded` is what `ready` reads, so setting it here made the form look filled and ready
+        // with two blank fields and a save that wrote them (#2974). The seed stays unfinished.
+        if (alive) setSeedError(err)
       },
     )
     return () => {
       alive = false
     }
-  }, [scope])
+  }, [scope, attempt])
 
   const check = useCallback(
     (value: string) => {
@@ -164,7 +180,13 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
 
   return (
     <MotionSurface id="account.principal" as="section" className="grid gap-6">
-      {memberships && memberships.length > 1 ? (
+      {membershipsError ? (
+        <LocalizedLoadFailure
+          error={membershipsError}
+          what={t('account.workspace.label')}
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
+      ) : memberships && memberships.length > 1 ? (
         <SelectField
           label={t('account.workspace.label')}
           value={scope}
@@ -188,6 +210,13 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
         </div>
       ) : memberships && memberships.length === 0 ? (
         <Callout tone="warning">{t('account.noWorkspace')}</Callout>
+      ) : null}
+      {seedError ? (
+        <LocalizedLoadFailure
+          error={seedError}
+          what={t('account.title')}
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
       ) : null}
       <div className="grid gap-2">
         <TextField

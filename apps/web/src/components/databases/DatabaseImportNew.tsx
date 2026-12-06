@@ -43,7 +43,7 @@ export function DatabaseImportNew({
         parts.push(t('database.importNew.warnings', { count: r.warnings.length }))
       setMessage({ text: parts.join(' ') })
     } catch (e) {
-      setMessage({ text: writeFailureText(e, 'that change'), error: true })
+      setMessage({ text: writeFailureText(e, 'failure.what.change'), error: true })
     } finally {
       setBusy(false)
       if (file.current) file.current.value = ''

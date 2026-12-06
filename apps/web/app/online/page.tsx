@@ -1471,7 +1471,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
         )}
       />
 
-      <StudyBuddiesPanel alias={identity?.alias || 'Learner'} locale={locale} />
+      <StudyBuddiesPanel locale={locale} />
 
       <GuildRolesPanel guildId={selectedGuildId} alias={identity?.alias || 'Learner'} />
 
@@ -1508,15 +1508,15 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
       <TutorStatementsNote />
       <TutorLifecyclePanel alias={identity?.alias || 'Learner'} />
 
-      <TutorsPanel alias={identity?.alias || 'Learner'} locale={locale} />
+      <TutorsPanel locale={locale} />
 
-      <TutorSessionsPanel alias={identity?.alias || 'Learner'} locale={locale} />
+      <TutorSessionsPanel locale={locale} />
 
       <TutorAttendancePanel alias={identity?.alias || 'Learner'} />
 
       <TutorCounterPanel alias={identity?.alias || 'Learner'} />
 
-      <SafeguardingPanel alias={identity?.alias || 'Learner'} />
+      <SafeguardingPanel />
 
       <TutorRequestsPanel alias={identity?.alias || 'Learner'} locale={locale} />
 

@@ -28,7 +28,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useAppFormatters } from '@/lib/format'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { cx, LoadFailure, Skeleton, Tabs } from '@/ui'
+import { cx, Skeleton, Tabs } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import {
   buildReviewHeatmap,
   reviewHeatmapRangeSchema,
@@ -151,18 +152,21 @@ export function ReviewHeatmap() {
   const dayOfMonth = (day: string) => day.slice(8)
 
   /**
-   * A day key as a person reads it: the ISO shape, with the digits from the numerals preference.
-   * A date on screen is read, not matched, so it follows the same preference the counts do; the
-   * catalog takes it as a string because the message is a sentence, not a number.
+   * A day key as a person reads it: the reader's date pattern, in the reader's calendar and digits.
+   * The key is ISO because that is how the server and the grid name a day, and that is the only
+   * place it should appear: a raw `2026-07-18` in the middle of an Arabic sentence is a database
+   * field read out loud, not a date.
+   *
+   * Built from the parts rather than from the string: `new Date('2026-07-18')` is UTC midnight and
+   * prints the day before for anyone west of Greenwich.
    */
   const shapeDay = (day: string) => {
-    const [year, month, date] = day.split('-')
-    const two = { minimumIntegerDigits: 2, useGrouping: false } as const
-    return [
-      fmt.number(Number(year), { useGrouping: false }),
-      fmt.number(Number(month), two),
-      fmt.number(Number(date), two),
-    ].join('-')
+    const [year, month, date] = day.split('-').map(Number)
+    return fmt.date(new Date(year, month - 1, date), {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    })
   }
 
   // Which edges of the year strip still hide columns. The fade and the hint read this, so a phone
@@ -179,11 +183,7 @@ export function ReviewHeatmap() {
     const el = scroller.current
     if (!el) return
     const rtl = getComputedStyle(el).direction === 'rtl'
-    const edges = stripEdges(
-      stripMode.current,
-      el.scrollLeft,
-      el.scrollWidth - el.clientWidth,
-    )
+    const edges = stripEdges(stripMode.current, el.scrollLeft, el.scrollWidth - el.clientWidth)
     const sides = stripFadeSides(rtl, edges)
     const hint = edges.hiddenOlder || edges.hiddenNewer
     // A scroll event fires every frame; keep the same object when nothing changed so the panel
@@ -194,6 +194,15 @@ export function ReviewHeatmap() {
         : { left: sides.left, right: sides.right, hint },
     )
   }, [])
+
+  /**
+   * What a screen reader hears for one day in the month and week grids: the date and the count.
+   * A future day has no count yet, so it is read as its date alone.
+   */
+  const cellLabel = (cell: ReviewHeatmapCell) =>
+    cell.future
+      ? shapeDay(cell.day)
+      : t('s4.el.rh.cell', { date: shapeDay(cell.day), count: cell.value })
 
   // Open the year grid at its newest end, whichever side that is in this direction. Scrolled all
   // the way, not just until the newest cell is visible: the last month's label is centred on that
@@ -281,7 +290,18 @@ export function ReviewHeatmap() {
         <Skeleton className="h-24 w-full" />
       ) : (
         <>
-          <div role="img" aria-label={t(ariaKey, { from: q.data.from, to: q.data.to })}>
+          {/* The year grid is one picture. Month and week hold a real list of days, so they are a
+              group whose cells stay reachable to assistive technology. */}
+          <div
+            role={range === 'year' ? 'img' : 'group'}
+            aria-label={t(ariaKey, {
+              from: shapeDay(q.data.from),
+              to: shapeDay(q.data.to),
+              // The year grid's column count is the number of weeks the picture covers. It goes in as
+              // a number so the plural block picks the form and writes the reader's digits.
+              ...(grid.range === 'year' ? { count: grid.columns } : {}),
+            })}
+          >
             {grid.range === 'year' ? (
               <div className="flex items-start gap-1.5">
                 <div className="flex w-8 shrink-0 flex-col" style={{ paddingTop: MONTH_AXIS }}>
@@ -394,10 +414,13 @@ export function ReviewHeatmap() {
                       )}
                       style={shadeStyle(cell.level)}
                     >
-                      {fmt.number(Number(dayOfMonth(cell.day)), {
-                        minimumIntegerDigits: 2,
-                        useGrouping: false,
-                      })}
+                      <span aria-hidden>
+                        {fmt.number(Number(dayOfMonth(cell.day)), {
+                          minimumIntegerDigits: 2,
+                          useGrouping: false,
+                        })}
+                      </span>
+                      <span className="sr-only">{cellLabel(cell)}</span>
                     </div>
                   ))}
                 </div>
@@ -425,18 +448,21 @@ export function ReviewHeatmap() {
                     )}
                     style={shadeStyle(cell.level)}
                   >
-                    <span className="text-xs leading-none text-tertiary">
-                      {weekdayName(cell.row)}
+                    <span aria-hidden className="flex flex-col items-center gap-0.5">
+                      <span className="text-xs leading-none text-tertiary">
+                        {weekdayName(cell.row)}
+                      </span>
+                      <span className="text-xs leading-none text-tertiary tabular-nums">
+                        {fmt.number(Number(dayOfMonth(cell.day)), {
+                          minimumIntegerDigits: 2,
+                          useGrouping: false,
+                        })}
+                      </span>
+                      <span className="text-sm font-semibold leading-tight text-strong tabular-nums">
+                        {cell.future ? '·' : t('s4.el.rh.count', { count: cell.value })}
+                      </span>
                     </span>
-                    <span className="text-xs leading-none text-tertiary tabular-nums">
-                      {fmt.number(Number(dayOfMonth(cell.day)), {
-                        minimumIntegerDigits: 2,
-                        useGrouping: false,
-                      })}
-                    </span>
-                    <span className="text-sm font-semibold leading-tight text-strong tabular-nums">
-                      {cell.future ? '·' : t('s4.el.rh.count', { count: cell.value })}
-                    </span>
+                    <span className="sr-only">{cellLabel(cell)}</span>
                   </div>
                 ))}
               </div>

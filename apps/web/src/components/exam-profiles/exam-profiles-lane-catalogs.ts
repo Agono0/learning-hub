@@ -36,6 +36,7 @@ registerLaneCatalogs({
   'are-content': en_are_content,
   'are-disputes': en_are_disputes,
   'are-sitting': en_are_sitting,
-  'l8-platform-a11y': en_l8_platform_a11y,
+  'failure-what': en_failure_what,
   'l24-exam-profiles-S6-I': en_l24_exam_profiles_S6_I,
+  'l8-platform-a11y': en_l8_platform_a11y,
 })

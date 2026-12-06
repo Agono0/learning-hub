@@ -16,7 +16,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 
 const apiGet = vi.fn(async (_path: string) => ({}) as Record<string, unknown>)
 const apiSend = vi.fn(async (_path: string, _method: string, _body?: unknown) => ({ ok: true }))

@@ -78,6 +78,8 @@ export function VaultHealthStudio() {
   const reloadMarks = useCallback(() => setMarksAttempt((n) => n + 1), [])
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void marksAttempt
     if (!workspaceId) return
     let alive = true
     apiGet<{ marks?: Mark[] }>('/api/vault/health/marks', { workspaceId })
@@ -161,7 +163,7 @@ export function VaultHealthStudio() {
         setError('health.error.mark')
       }
     },
-    [workspaceId],
+    [workspaceId, marksUnknown],
   )
 
   const counts = summary(report)
@@ -226,7 +228,11 @@ export function VaultHealthStudio() {
             </Button>
           ) : null}
         </div>
-        {error ? <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{t(error)}</p> : null}
+        {error ? (
+          <p role="alert" className="mt-2 text-xs text-rose-600 dark:text-rose-400">
+            {t(error)}
+          </p>
+        ) : null}
         {marksUnknown ? (
           <Callout tone="warning" title={t('health.marks.unknown.title')}>
             {t('health.marks.unknown.body')}

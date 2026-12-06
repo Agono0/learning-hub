@@ -15,6 +15,7 @@
  */
 export const COMPONENT_SHARE_LANES = [
   'bulk-share-S6-U',
+  'failure-what',
   'l10c-studios',
   'l11b-card-reports',
   'l11b-channel-close',

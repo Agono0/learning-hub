@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The window background at night: the hub-bg custom property of the default (calm) palette in
+         apps/web/app/theme-palettes.css, which is the dark ground the app draws behind every page
+         (#2278). -->
+    <color name="hub_window_background">#FF0C0D1B</color>
+</resources>

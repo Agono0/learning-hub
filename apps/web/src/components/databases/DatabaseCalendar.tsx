@@ -83,6 +83,8 @@ export function DatabaseCalendar({
     from = settings.mode === 'month' ? days[0] : focus,
     until = settings.mode === 'month' ? addCalendarDays(days[41], 1) : addCalendarDays(focus, 30)
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void revision
     setResult(null)
     if (!property) return
     let alive = true
@@ -100,7 +102,7 @@ export function DatabaseCalendar({
         }
       })
       .catch((e: unknown) => {
-        if (alive) setLoadError(writeFailureText(e, 'that change'))
+        if (alive) setLoadError(writeFailureText(e, 'failure.what.change'))
       })
     return () => {
       alive = false
@@ -136,7 +138,7 @@ export function DatabaseCalendar({
         setFocus(next)
       }
     } catch (e) {
-      setActionError(writeFailureText(e, 'that change'))
+      setActionError(writeFailureText(e, 'failure.what.change'))
     }
   }
   async function run(fn: () => Promise<void>) {
@@ -145,7 +147,7 @@ export function DatabaseCalendar({
     try {
       await fn()
     } catch (e) {
-      setActionError(writeFailureText(e, 'that change'))
+      setActionError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -243,7 +245,7 @@ export function DatabaseCalendar({
                 try {
                   setFocus(calendarToday(zone, Date.now()))
                 } catch (e) {
-                  setActionError(writeFailureText(e, 'that change'))
+                  setActionError(writeFailureText(e, 'failure.what.change'))
                 }
               }}
             >
@@ -264,7 +266,7 @@ export function DatabaseCalendar({
                     addCalendarDays(e.target.value, 62)
                     setFocus(e.target.value)
                   } catch (err) {
-                    setActionError(writeFailureText(err, 'that change'))
+                    setActionError(writeFailureText(err, 'failure.what.change'))
                   }
                 }
               }}

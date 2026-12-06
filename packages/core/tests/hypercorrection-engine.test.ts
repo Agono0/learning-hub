@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import {
-  calculateGoodmanKruskalGamma,
-  calculateMurphyBrierDecomposition,
-  evaluateMetacognitiveCalibrationProfile,
-  exportHypercorrectionToFSRSCards,
-  hasCalibrationEvidence,
-  MIN_CALIBRATION_TRIALS,
-  HypercorrectionSession,
-  TrialMetacognitiveRecord,
-} from '../src/metacognition'
+import { hasCalibrationEvidence, MIN_CALIBRATION_TRIALS, TrialMetacognitiveRecord } from '../src/metacognition'
+import { HypercorrectionSession, calculateGoodmanKruskalGamma, calculateMurphyBrierDecomposition, evaluateMetacognitiveCalibrationProfile, exportHypercorrectionToFSRSCards } from '../src/metacognition/hypercorrection-engine.schema'
+
 
 describe('Dynamic Metacognitive Calibration & Hypercorrection Engine', () => {
   describe('Goodman-Kruskal Gamma (γ) Metacognitive Resolution', () => {

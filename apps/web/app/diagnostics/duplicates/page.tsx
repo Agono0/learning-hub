@@ -64,6 +64,15 @@ const SET_COPY: Record<string, { title: string; body: string }> = {
   },
 }
 
+/**
+ * Why a set could not be checked, by the key the server names it with. The server sends its reason
+ * as an English sentence, so without this a page whose frame is Arabic prints English inside it;
+ * a key this map does not know still shows the server's own words rather than nothing.
+ */
+const UNCHECKED_COPY: Record<string, string> = {
+  'accepted-answer-per-question': 'diagnostics.duplicates.unchecked.reason.acceptedAnswer',
+}
+
 export default function DuplicatesPage() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
@@ -129,7 +138,7 @@ export default function DuplicatesPage() {
                 return (
                   <li
                     key={`${finding.key}:${finding.groupValue}`}
-                    className="rounded-2xl border border-neutral-200 p-4 dark:border-(--hub-border)"
+                    className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) p-4"
                     data-testid={`duplicate-${finding.key}`}
                   >
                     <div className="flex flex-wrap items-center gap-2">
@@ -139,7 +148,7 @@ export default function DuplicatesPage() {
                           : t('diagnostics.duplicates.severity.ticket')}
                       </Badge>
                       <span className="text-sm font-semibold text-strong">
-                        {copy ? t(copy.title) : finding.key}
+                        {copy ? t(copy.title) : finding.key.replace(/[-_]+/g, ' ')}
                       </span>
                       <Badge tone={finding.constraintPresent ? 'success' : 'warning'}>
                         {finding.constraintPresent

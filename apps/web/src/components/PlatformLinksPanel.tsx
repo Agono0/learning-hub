@@ -68,7 +68,7 @@ export function PlatformLinksPanel() {
         if (live) setActions(result.actions)
       } catch (err) {
         if (live) {
-          setActionsError(loadFailureText(err, 'this'))
+          setActionsError(loadFailureText(err, 'failure.what.this'))
         }
       }
     })()
@@ -88,7 +88,7 @@ export function PlatformLinksPanel() {
       setInspection(result.link)
     } catch (err) {
       setInspection(null)
-      setLinkError(writeFailureText(err, 'that change'))
+      setLinkError(writeFailureText(err, 'failure.what.change'))
     }
   }, [link])
 
@@ -110,7 +110,7 @@ export function PlatformLinksPanel() {
       setShare(result.share)
     } catch (err) {
       setShare(null)
-      setShareError(writeFailureText(err, 'that change'))
+      setShareError(writeFailureText(err, 'failure.what.change'))
     }
   }, [kind, mime, size, sample])
 

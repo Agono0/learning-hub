@@ -10,21 +10,12 @@
  */
 import React, { useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { RotateCcw, X } from 'lucide-react'
-import {
-  checkBinding,
-  effectiveKeymap,
-  findKeymapConflicts,
-  HOTKEY_PRESETS,
-  cheatSheetMarkdown,
-  formatHotkey,
-  getPreset,
-  matchingPreset,
-  fuzzyMatch,
-  parseKeymapFile,
-  pruneOverrides,
-  serializeKeymapFile,
-  type KeyEventLike,
-} from '@learning-hub/core'
+import { checkBinding, effectiveKeymap, findKeymapConflicts, parseKeymapFile, pruneOverrides, serializeKeymapFile } from '@learning-hub/core/commands/keymap'
+import { HOTKEY_PRESETS, getPreset, matchingPreset } from '@learning-hub/core/commands/presets'
+import { cheatSheetMarkdown } from '@learning-hub/core/commands/cheatsheet'
+import { formatHotkey } from '@learning-hub/core/commands/hotkeys'
+import { fuzzyMatch } from '@learning-hub/core/commands/fuzzy'
+import { type KeyEventLike } from '@learning-hub/core'
 import { commandBus } from '@/lib/command-bus'
 import {
   EMPTY_RECORDER,
@@ -59,7 +50,12 @@ export function HotkeysSection() {
   const fileRef = useRef<HTMLInputElement | null>(null)
   const platform = detectPlatform()
 
-  const defs = useMemo(() => commandBus.all(), [version])
+  const defs = useMemo(() => {
+    // `version` is the store's snapshot count: it re-runs this when a definition is added, it is not
+    // an input to the list.
+    void version
+    return commandBus.all()
+  }, [version])
   const keymap = useMemo(() => effectiveKeymap(defs, overrides), [defs, overrides])
   const conflicts = useMemo(() => findKeymapConflicts(defs, keymap), [defs, keymap])
   const conflictIds = useMemo(() => {

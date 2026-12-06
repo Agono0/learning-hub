@@ -237,15 +237,17 @@ export function SegmentView(p: SegmentViewProps) {
           style={{ paddingInlineStart: `${indent * 0.5}rem` }}
         >
           {s.kind === 'task' ? (
-            <input
-              type="checkbox"
-              className="mt-1"
-              checked={checked}
-              disabled={p.readOnly}
-              aria-label={p.taskLabel}
-              onClick={(e) => e.stopPropagation()}
-              onChange={() => p.setText(s.text.replace(/\[[ xX]\]/, checked ? '[ ]' : '[x]'))}
-            />
+            <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={checked}
+                disabled={p.readOnly}
+                aria-label={p.taskLabel}
+                onClick={(e) => e.stopPropagation()}
+                onChange={() => p.setText(s.text.replace(/\[[ xX]\]/, checked ? '[ ]' : '[x]'))}
+              />
+            </label>
           ) : (
             <span aria-hidden="true">{/^\d/.test(m[2]!) ? m[2] : '\u2022'}</span>
           )}
