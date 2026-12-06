@@ -20,7 +20,6 @@
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 import { en as en_s3_worklog } from '@learning-hub/core/i18n/catalogs/lanes/s3-worklog'
-import { en as en_s3_worklog } from '@learning-hub/core/i18n/catalogs/lanes/s3-worklog'
 
 registerLaneCatalogs({
   'failure-what': en_failure_what,
