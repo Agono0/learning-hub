@@ -101,6 +101,14 @@ export const GET = withRoute(async (req: Request) => {
     Number.isFinite(rawLimit) && rawLimit >= 0 ? Math.min(Math.floor(rawLimit), 500) : 200
   const rawOffset = Number(url.searchParams.get('offset') ?? 0)
   const offset = Number.isFinite(rawOffset) && rawOffset > 0 ? Math.floor(rawOffset) : 0
+  // A caller that names ids is asking for exactly those cards, so the list is the page. The read
+  // used to pull `limit + offset` rows (200 by default) and then slice, so a named-id read of more
+  // than 200 ids answered with the newest 200 of them and said nothing about the rest: the screen
+  // that holds ids but not their page (the palace builder's attached cards) labelled the missing
+  // ones with a stand-in. `limit` and `offset` page the ordinary filtered list, never a named one.
+  const named = ids.length > 0
+  const pageLimit = named ? ids.length : limit
+  const pageOffset = named ? 0 : offset
 
   const filters: SQL[] = []
   if (deckId) filters.push(eq(cards.deckId, Number(deckId)))
@@ -123,7 +131,8 @@ export const GET = withRoute(async (req: Request) => {
 
   // A text order has to see the whole filtered set before it can page it, so it reads up to
   // the row guard's ceiling and says when it hit it; the created order keeps the small read.
-  const readLimit = sortKey === 'text' ? rowLimit(MAX_ROW_LIMIT, MAX_ROW_LIMIT) : limit + offset
+  const readLimit =
+    sortKey === 'text' ? rowLimit(MAX_ROW_LIMIT, MAX_ROW_LIMIT) : pageLimit + pageOffset
   let rows = await db
     .select()
     .from(cards)
@@ -139,9 +148,9 @@ export const GET = withRoute(async (req: Request) => {
       rows.map((row) => ({ row, id: row.id, text: cardPreviewText(row.type, row.content) ?? '' })),
       { locale, direction, primary: locale.toLowerCase().startsWith('ar') ? 'arabic' : 'latin' },
     )
-    rows = ordered.slice(offset, offset + limit).map((entry) => entry.row)
+    rows = ordered.slice(pageOffset, pageOffset + pageLimit).map((entry) => entry.row)
   } else {
-    rows = rows.slice(offset, offset + limit)
+    rows = rows.slice(pageOffset, pageOffset + pageLimit)
   }
 
   return Response.json({ cards: rows, sort: { key: sortKey, dir: direction }, total, truncated })
