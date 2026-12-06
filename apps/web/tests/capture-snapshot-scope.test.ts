@@ -94,3 +94,41 @@ describe('reading a kept source', () => {
     expect(kept?.html).toBe(SOURCE)
   })
 })
+
+describe('deleting a kept source', () => {
+  it('answers not-found to a key pinned to another workspace and leaves the row', async () => {
+    const res = await route.POST(
+      new Request('http://localhost:3000/api/snapshots', {
+        method: 'POST',
+        headers: { ...owner.bearer(keyA), 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'delete', captureId: CAPTURE_ID }),
+      }),
+    )
+    expect(res.status).toBe(404)
+    const now = new Date().toISOString()
+    expect(db.readCaptureSnapshot({ captureId: CAPTURE_ID, workspaceId: wsB, now })?.html).toBe(SOURCE)
+  })
+
+  it('is not-found at the repo for the wrong workspace, and deletes the row for the right one', () => {
+    const now = new Date().toISOString()
+    const wrong = db.deleteCaptureSnapshot({
+      captureId: CAPTURE_ID,
+      workspaceId: wsA,
+      actor: owner.actorId,
+      reason: 'person',
+      now,
+    })
+    expect(wrong.deleted).toBe(false)
+    expect(db.readCaptureSnapshot({ captureId: CAPTURE_ID, workspaceId: wsB, now })?.html).toBe(SOURCE)
+
+    const right = db.deleteCaptureSnapshot({
+      captureId: CAPTURE_ID,
+      workspaceId: wsB,
+      actor: owner.actorId,
+      reason: 'person',
+      now,
+    })
+    expect(right.deleted).toBe(true)
+    expect(db.readCaptureSnapshot({ captureId: CAPTURE_ID, workspaceId: wsB, now })).toBeNull()
+  })
+})
