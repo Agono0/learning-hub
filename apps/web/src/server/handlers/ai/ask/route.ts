@@ -52,7 +52,7 @@ function localeFor(req: Request, asked?: string): string {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.edit' })
   const workspaceId = pageScope(req, 'content.edit')
   const body = await readJson(req, schema)
   const t = createAppTranslator(localeFor(req, body.locale), 'latn').t

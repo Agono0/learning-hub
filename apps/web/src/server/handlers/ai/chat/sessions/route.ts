@@ -13,7 +13,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const id = url.searchParams.get('id')
 
@@ -38,7 +38,7 @@ const renameSchema = z.object({
 
 /** POST /api/ai/chat/sessions — rename a session (the title is auto-set from the first message). */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, renameSchema)
   updateChatSessionTitle(body.id, body.title)
   return Response.json({ ok: true })
