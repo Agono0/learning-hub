@@ -235,6 +235,7 @@ import { planChangeRequestsMigration } from './319-plan-change-requests'
 import { studySessionsMigration } from './325-study-sessions'
 import { studySessionEditsMigration } from './326-study-session-edits'
 import { studySessionBreakMinutesMigration } from './746-study-session-break-minutes'
+import { focusSessionProtocolMigration } from './748-focus-session-protocol'
 import { captureAutoTagPatternsMigration } from './327-capture-auto-tag-patterns'
 import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
 import { oneTimeSecretsMigration } from './329-one-time-secrets'
@@ -1096,6 +1097,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // while two rows share an alias, names them, and leaves the choice of survivor to a human;
   // then it makes the alias unique. Exact alias, matching every repo's comparison.
   guildMembersUniqueAliasMigration,
+  // The pre-session phone protocol a focus session began with (#2311). Number 748: one nullable
+  // JSON column on `focus_sessions`, so the five toggles on /focus record instead of storing
+  // nothing. Nothing gates on it and no earlier row is backfilled.
+  focusSessionProtocolMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
