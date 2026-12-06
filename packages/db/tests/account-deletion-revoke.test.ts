@@ -11,7 +11,7 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import {
   bookmarks,
@@ -26,7 +26,7 @@ import {
 
 let db: LearningHubDB
 
-beforeAll(async () => {
+beforeEach(async () => {
   db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'lh-delrevoke-')), 'v.db') })
   setDb(db)
 })

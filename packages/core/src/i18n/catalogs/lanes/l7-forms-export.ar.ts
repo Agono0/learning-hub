@@ -934,4 +934,70 @@ export const ar: Record<string, string> = {
   'l7.admin.danger.reason.hasContent':
     'لمساحة العمل هذه محتوى أو سجل. استخدم الحذف المجدول بمهلته بدلًا من ذلك.',
   'l7.admin.danger.reason.generic': 'هذا الحذف غير متاح الآن.',
+  'l7.forms.embed.title': 'ضمّن هذا النموذج',
+  'l7.forms.embed.fileUpload':
+    'هذا النموذج يجمع ملفات، لذا الضم مغلق: طلب إذن الرفع غير موثوق داخل إطار على موقع آخر.',
+  'l7.forms.embed.who.title': 'من يجوز له الضم',
+  'l7.forms.embed.mode.label': 'الضم',
+  'l7.forms.embed.mode.hint':
+    'التطبيق نفسه لا يسمح بالتأطير أبدًا؛ صفحة الضم للنموذج المنشور وحدها تسمح، وللأصول التي تسميها فقط.',
+  'l7.forms.embed.mode.restricted': 'الأصول التي أذكرها فقط',
+  'l7.forms.embed.mode.anyone': 'أي أحد عبر HTTPS',
+  'l7.forms.embed.origins.label': 'الأصول المسموحة، واحد في كل سطر',
+  'l7.forms.embed.origins.hint':
+    'الأصل هو المخطط والمضيف فقط: بلا مسار وبلا بدل عام. القائمة الفارغة تعني ألا يضم أحد، ولا يُعرض مقتطف.',
+  'l7.forms.embed.save': 'احفظ إعدادات الضم',
+  'l7.forms.embed.saving': 'جارٍ الحفظ…',
+  'l7.forms.embed.saved': 'حُفظ. يسري التغيير عند التحميل التالي للصفحة المضمنة.',
+  'l7.forms.embed.snippet.title': 'المقتطف',
+  'l7.forms.embed.snippet.body':
+    'الصق هذا في صفحة على أصل مسموح. على أي موقع آخر يرفض الإطار التحميل. لا يحمل المقتطف مفتاحًا ولا رمزًا؛ النموذج عام أو غير قابل للضم.',
+  'l7.forms.embed.snippet.emptyList': 'اذكر أصلًا واحدًا على الأقل للحصول على مقتطف الضم.',
+  'l7.forms.embed.copy': 'انسخ المقتطف',
+  'l7.forms.embed.copyQuestion': 'انسخ هذا السؤال',
+  'l7.forms.embed.copied': 'نُسخ',
+  'l7.forms.embed.single.title': 'سؤال واحد بمفرده',
+  'l7.forms.embed.single.body':
+    'يمكن ضم كل سؤال أدناه بمفرده. تصل إجابته إلى هذا النموذج نفسه وتُعلَّم كإجابة سؤال واحد، فتُحسب منفصلة عن الردود الكاملة.',
+  'l7.forms.embed.single.fullLink': 'اعرض النموذج الكامل بعد الإجابة',
+  'l7.forms.embed.single.fullLink.hint': 'من أجاب على سؤال واحد يحصل على رابط لبقية النموذج.',
+  'l7.forms.embed.refusal.conditional':
+    'يظهر هذا السؤال فقط حين تستدعيه إجابة سابقة، فقد لا يجد الضم ما يسأله أحيانًا. اضمم النموذج الكامل بدلًا من ذلك.',
+  'l7.forms.embed.refusal.file':
+    'هذا السؤال يطلب ملفًا، والرفع لا يعمل بموثوقية داخل إطار على موقع آخر.',
+  'l7.forms.embed.refusal.other': 'لا يمكن ضم هذا السؤال بمفرده.',
+  'l7.forms.abuse.title': 'الإساءة والتخزين',
+  'l7.forms.abuse.refused.title': 'الإرسالات المرفوضة',
+  'l7.forms.abuse.refused.none': 'لم يُرفض شيء حتى الآن.',
+  'l7.forms.abuse.storage.title': 'تخزين الملفات اليوم',
+  'l7.forms.abuse.storage.aria': 'تخزين الملفات المستخدم اليوم',
+  'l7.forms.abuse.storage.cap':
+    'بلغت الحد. تُرفض الملفات الجديدة حتى الغد (UTC). لا يُقال للمرسلين إلا أن الملفات غير متاحة.',
+  'l7.forms.abuse.storage.off': 'هذا النموذج لا يقبل ملفات.',
+  'l7.forms.abuse.storage.line': '{used} من {cap} مستخدمة اليوم ({pct}%)',
+  'l7.forms.abuse.kind.honeypot': 'ملء حقل مخفي',
+  'l7.forms.abuse.kind.rate': 'طلبات كثيرة جدًا',
+  'l7.forms.abuse.kind.rate_limited': 'طلبات كثيرة جدًا',
+  'l7.forms.abuse.kind.duplicate': 'تكرار مطابق',
+  'l7.forms.abuse.kind.validation': 'فشل التحقق',
+  'l7.forms.abuse.kind.storage_cap': 'بلغ حد رفع الملفات اليومي',
+  'l7.forms.abuse.kind.plan_limit': 'بلغ حد التخزين في الخطة',
+  'l7.forms.abuse.kind.other': 'رفض آخر',
+  'l7.forms.abuse.action.embed.settings.changed': 'تغيّرت إعدادات التضمين',
+  'l7.forms.abuse.action.form.burst.purged': 'أُرشفت دفعة متطابقة',
+  'l7.forms.abuse.action.form.deletion.resolved': 'تمت معالجة طلب الحذف',
+  'l7.forms.abuse.action.other': 'إجراء المالك',
+  'l7.forms.abuse.bursts.title': 'دفعات متطابقة',
+  'l7.forms.abuse.bursts.none': 'لا دفعات من الردود المتطابقة.',
+  'l7.forms.abuse.bursts.count':
+    '{count, plural, zero {لا ردود متطابقة} one {رد واحد متطابق} two {ردان متطابقان} few {# ردود متطابقة} many {# ردًّا متطابقًا} other {# رد متطابق}}',
+  'l7.forms.abuse.bursts.preview': 'عاين آخر 24 ساعة',
+  'l7.forms.abuse.bursts.would':
+    '{count, plural, zero {لا ردود ستُؤرشف} one {سيُؤرشف رد واحد} two {سيُؤرشف ردان} few {ستُؤرشف # ردود} many {ستُؤرشف # ردًّا} other {سيُؤرشف # رد}}. تبقى في الأرشيف ويمكن استعادتها.',
+  'l7.forms.abuse.bursts.archive': 'أرشف {count}',
+  'l7.forms.abuse.archived':
+    'أُرشف {count, plural, zero {لا ردود} one {رد واحد} two {ردان} few {# ردود} many {# ردًّا} other {# رد}}. لم يُحذف شيء.',
+  'l7.forms.abuse.cancel': 'إلغاء',
+  'l7.forms.abuse.log.title': 'أحدث إجراءات المالك',
+  'l7.forms.abuse.log.none': 'لا إجراءات بعد.',
 }
