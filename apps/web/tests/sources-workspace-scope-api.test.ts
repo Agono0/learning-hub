@@ -161,15 +161,16 @@ describe('a source written', () => {
   })
 
   it('deletes only its own workspace source', async () => {
-    // No API-key scope grants `content.delete`, so deletion is the owner's own path: an unpinned
-    // owner session acts in the install's own workspace, and this source is not in it.
+    // The caller has to be one that genuinely cannot act in the row's workspace. The owner's own
+    // session is not such a caller: HOME is created with the owner's id as its creator, so the
+    // owner is a member of it and deleting a source there is their right, not a cross-workspace
+    // write. A key pinned to OTHER has no seat in HOME, and the answer is the same 404 a missing
+    // row gets, so the refusal cannot be used to learn that the row exists.
     const foreign = await SOURCE.DELETE(
-      owner.request(`/api/reading/${homeSourceId}`, { method: 'DELETE' }),
+      keyRequest(otherKey, `/api/reading/${homeSourceId}`, { method: 'DELETE' }),
       ctx(homeSourceId),
     )
-    // Delete stays idempotent: the answer is the same whether the row was never there or belongs to
-    // another workspace, and nothing is written either way.
-    expect(foreign.status).toBe(200)
+    expect(foreign.status).toBe(404)
     expect(dbm.getSource(homeSourceId, { workspaceId: HOME })).not.toBeNull()
 
     const local = dbm.createSource({ title: 'Local note', content: 'the install own row' })

@@ -18,6 +18,7 @@ export const ar: Record<string, string> = {
   'ptrash.restore.topLevel': 'تم الاسترجاع في المستوى الأعلى لأن الصفحة الأم لم تعد موجودة.',
   'ptrash.restore.failed': 'تعذّر استرجاع هذه الصفحة.',
   'ptrash.delete': 'حذف نهائي',
+  'ptrash.cancel': 'إلغاء',
   'ptrash.delete.confirm': 'هل تريد حذف "{title}" وكل ما تحتها نهائيًا؟ لا يمكن التراجع عن ذلك.',
   'ptrash.delete.failed': 'تعذّر حذف هذه الصفحة.',
   'ptrash.emptyAll': 'إفراغ السلة',
