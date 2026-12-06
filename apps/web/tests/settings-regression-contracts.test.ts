@@ -6,8 +6,10 @@ import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'settings-regressions-')), 'test.db')
 const provider = vi.hoisted(() => ({ generateText: vi.fn() }))
-vi.mock('@learning-hub/core', async (original) => ({
-  ...(await original<typeof import('@learning-hub/core')>()),
+// The route imports the registry module directly (#4814), so that is the seam: a mock of the
+// package index no longer reaches it and the route built a real client with no key.
+vi.mock('@learning-hub/core/ai/registry', async (original) => ({
+  ...(await original<typeof import('@learning-hub/core/ai/registry')>()),
   getAIClient: (options: { provider: string }) => (options.provider === 'none' ? null : provider),
 }))
 let settings: typeof import('@/server/handlers/settings/route')
