@@ -27,7 +27,16 @@ import {
   type NotificationChannelId,
   type NotificationPrefs,
 } from '@learning-hub/core/notification-center'
-import { Badge, Button, Callout, Panel, SelectField, TextField, Toggle } from '@/ui'
+import {
+  Badge,
+  Button,
+  Callout,
+  Panel,
+  SelectField,
+  TextField,
+  Toggle,
+  useAnnounce,
+} from '@/ui'
 import { PermissionGate } from '@/ui/PermissionGate'
 import { apiGet, apiSend } from '@/lib/transport'
 import { deliverLocalNotification } from '@/platform/permissions'
@@ -138,7 +147,12 @@ export function NotificationCenter() {
   }
 
   const [draft, setDraft] = useState<NotificationPrefs | null>(null)
-  const [announce, setAnnounce] = useState('')
+  // The app's own live region, not a local one. A local `role="status"` string cannot re-announce
+  // an outcome the reader has already heard: setting the same text twice leaves the DOM unchanged,
+  // so a second save or a second test send to the same channel reached nobody. The app announcer
+  // clears its region before each message and dedupes a repeat inside 1500 ms, which is the rule
+  // this screen wants - a repeat a minute later is news, a repeat inside the same gesture is not.
+  const announce = useAnnounce()
   const [now, setNow] = useState(() => new Date())
 
   // Sync draft when server state arrives; tick a 1-minute clock for the DND countdown.
@@ -153,11 +167,11 @@ export function NotificationCenter() {
   const save = useMutation({
     mutationFn: (prefs: NotificationPrefs) => apiSend('/api/notifications/prefs', 'PUT', prefs),
     onSuccess: () => {
-      setAnnounce(t('notif.announce.saved'))
+      announce(t('notif.announce.saved'))
       void queryClient.invalidateQueries({ queryKey: ['notifications', 'prefs'] })
       void queryClient.invalidateQueries({ queryKey: ['notifications', 'log'] })
     },
-    onError: () => setAnnounce(t('notif.announce.saveFailed')),
+    onError: () => announce(t('notif.announce.saveFailed')),
   })
 
   const prefs = draft ?? prefsQ.data?.prefs ?? null
@@ -209,7 +223,7 @@ export function NotificationCenter() {
       name,
       t('notif.test.body', { description: channelDescription(id) }),
     )
-    setAnnounce(t(ok ? 'notif.announce.testSent' : 'notif.announce.testFailed', { name }))
+    announce(t(ok ? 'notif.announce.testSent' : 'notif.announce.testFailed', { name }))
   }
 
   if (prefsQ.isError) {
@@ -232,10 +246,6 @@ export function NotificationCenter() {
 
   return (
     <div className="space-y-4">
-      <p aria-live="polite" role="status" className="sr-only">
-        {announce}
-      </p>
-
       <PermissionGate permission="notifications" reason={t('notif.gate.reason')} />
 
       {/* Master switch + daily status */}
