@@ -5,8 +5,8 @@
     "methods": 1733,
     "refuse": 927,
     "scopes": 289,
-    "seat": 115,
-    "capability": 230,
+    "seat": 114,
+    "capability": 231,
     "none": 172
   },
   "routes": {
@@ -60,7 +60,7 @@
       "GET": "capability:audit.read"
     },
     "/api/admin/audit/verify": {
-      "POST": "seat:requireSeat"
+      "POST": "capability:audit.read"
     },
     "/api/admin/compliance": {
       "GET": "capability:settings.workspace"

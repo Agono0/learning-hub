@@ -364,6 +364,19 @@ const DRIVEN: Row[] = [
     },
   },
   {
+    id: 'admin/audit/verify',
+    method: 'POST',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit/verify/route')
+      return m.POST(
+        req(c, '/api/admin/audit/verify', 'POST', {
+          workspaceId: c.workspaceId,
+          viewerMemberId: ownerMemberId,
+        }),
+      )
+    },
+  },
+  {
     id: 'admin/audit-export',
     method: 'GET',
     run: async (c) => {
@@ -410,8 +423,6 @@ const DRIVEN: Row[] = [
 const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/audit/export': 'gate in review: #4941 / PR #4943 — add the row when it lands',
   'admin/audit/filters': 'gate in review: #4944 / PR #4945 — add the row when it lands',
-  'admin/audit/verify':
-    'driven and open: a page:read key runs the verification (#4976) — add the row when that is fixed',
   'admin/flags':
     'driven and open: a page:read key reads the flag list (#4977) — add the row when that is fixed',
   'admin/invite-mail': 'covered by admin-member-invite-capability.test.ts',
