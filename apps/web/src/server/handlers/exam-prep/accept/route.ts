@@ -40,7 +40,7 @@ function fail(status: number, body: Record<string, unknown>) {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
 
   const run = await runExamPrep({

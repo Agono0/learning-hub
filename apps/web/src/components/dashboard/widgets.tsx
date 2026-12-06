@@ -706,7 +706,7 @@ const UNTESTED_MAX_ROWS = 5
 function UntestedMaterialWidget(_props: WidgetProps) {
   const { c, locale } = useDashCopy()
   const [mineText, setMineText] = React.useState<string | null>(null)
-  const { data, isLoading } = useQuery<{ items: UntestedItem[] }>({
+  const { data, isLoading } = useQuery<{ items: UntestedItem[]; notesExcluded?: boolean }>({
     queryKey: ['insights-untested'],
     queryFn: () => apiGet('/api/insights/untested'),
     staleTime: 60_000,
@@ -787,6 +787,14 @@ function UntestedMaterialWidget(_props: WidgetProps) {
             </p>
           )}
         </>
+      )}
+      {data?.notesExcluded && (
+        <p className="mt-2 text-xs text-tertiary">
+          {c(
+            'dash.untested.notesExcluded',
+            'Sources only: notes are not part of a workspace view yet.',
+          )}
+        </p>
       )}
       <CardMinerSheet
         open={mineText !== null}

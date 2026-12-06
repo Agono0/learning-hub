@@ -1,4 +1,5 @@
 export const ar: Record<string, string> = {
+  'collab.orphan.where': 'أين نعيدها',
   'collab.presence.title': 'الموجودون في هذه الصفحة',
   'collab.presence.stack-label':
     '{count, plural, zero {# أشخاص} one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}} في هذه الصفحة',

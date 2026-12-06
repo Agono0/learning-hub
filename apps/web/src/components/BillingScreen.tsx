@@ -25,7 +25,9 @@ import { MotionSurface } from '@/motion'
 import { BillingTaxPanel } from '@/components/BillingTaxPanel'
 import { BillingRecordsPanel } from '@/components/billing/BillingRecordsPanel'
 import { BillingSettlePanel } from '@/components/BillingSettlePanel'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l20-billing'
+import '@/ui/lane-catalogs/subsets/src-components--l5s-billing-settle'
+import '@/ui/lane-catalogs/subsets/src-components--s40-billing-copy'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
 

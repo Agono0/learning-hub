@@ -15,14 +15,17 @@ import { cramLine, cramWindowHint } from '@/lib/cram-line'
 import { PrepDay } from './PrepDay'
 import { ExamPrepWizard } from './ExamPrepWizard'
 import { headline, pct, type ExamPrepResponse } from './types'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './exam-prep-lane-catalogs'
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 export function ExamPrepStudio() {
+  const { t } = useAppTranslator()
   const [mode, setMode] = useState<'guided' | 'advanced'>('guided')
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2" role="group" lang="en" aria-label="Planning mode">
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t('exam.profiles.planningMode')}>
         <Button
           variant={mode === 'guided' ? 'primary' : 'secondary'}
           aria-pressed={mode === 'guided'}

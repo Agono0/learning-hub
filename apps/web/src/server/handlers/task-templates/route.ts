@@ -16,13 +16,13 @@ import { templateErrorResponse } from './_shared'
 /** GET /api/task-templates. */
 export const GET = withRoute(async (req: Request) => {
   // Templates are one person's own skeletons; the caller is established before a row is read.
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ templates: listTaskTemplates() })
 })
 
 /** POST /api/task-templates — 201 with the stored template. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   try {
     // `unknown` on purpose: the core reader is the one place that can name an unknown field, and a
     // strict schema here would answer the generic `invalid_body` instead of the field (rule 7).

@@ -20,7 +20,7 @@ import { ScrollToFirstMatch } from '@/components/ScrollToFirstMatch'
 import { LOCALE_INIT_SCRIPT } from '@/lib/locale-init'
 import { PALETTE_MODES } from '@/lib/theme-mode'
 import { LANDING_INIT_SCRIPT } from '@/lib/landing-init'
-import { AmbientAura } from '@/components/ui/card-aura'
+import { GlassField } from '@/components/ambient/glass-field'
 
 /**
  * Type pairing for the bento identity: Sora for headings (geometric, tight, confident at large
@@ -138,8 +138,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <LocaleBootstrap />
         <LastPathTracker />
         <RouteTitle />
-        {/* Decorative palette wash the glass cards sample (globals.css .ambient-aura). */}
-        <AmbientAura />
+        {/* The floor the panes refract: a slow palette field plus a pointer pool
+            (globals.css .glass-field). Replaces the static .ambient-aura wash. */}
+        <GlassField />
         <GlobalErrorBoundary>
           <Providers>
             <FirstRunGate />
