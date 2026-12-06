@@ -94,6 +94,10 @@ export function FormSettingsPanel({
         // TMF-001: the window is its own column, not a setting, because the
         // attempt copies it and a settings write must never move a clock.
         timeLimitMinutes: timedOn ? Number(minutes) : null,
+        // ORP-001: the limit is a form column, so it travels with the save like the window
+        // does. Before this it lived in this component's state and was never sent, so the
+        // toggle changed the screen and nothing else.
+        oneResponsePer,
         settings: {
           notify: { mode, digestHour: Number(hour) },
           uploads: filesOn
