@@ -117,6 +117,12 @@ export const MEMBERS = [
   // gate rather than its cases. One case was red on main behind that sentence.
   'test:route-bytes',
   'check:workflow-routing',
+  // The workflow files' shape check shipped with its unit cases in check:tooling and no runner
+  // entry, so a build never ran it; the guard below named it instead. It passes on main today.
+  'check:workflow-shape',
+  // The plan files' shape check. Declared in package.json with no runner entry, so a build never
+  // ran it; its nine unit cases pass on main. The guard below named it one name at a time.
+  'check:plan-shape',
   'check:callers',
   'check:spec',
   // The spec-13 manifest is a snapshot of the settings registry, so it goes stale the moment a
@@ -133,6 +139,9 @@ export const MEMBERS = [
   'check:upsert-scope',
   'check:upsert-scope:test',
   'check:migration-order',
+  // The migration registry ids: 446 files, no id problem. Declared in package.json with no runner
+  // entry, so a build never ran it either.
+  'check:migration-ids',
   // Migrations are numbered by hand on separate branches, so two open PRs can claim the same number
   // and no single PR's CI can see it (#3796). The script reads every open PR from the API, so it
   // needs GITHUB_TOKEN: on CI it refuses without one rather than passing quietly, and locally it
