@@ -12,11 +12,18 @@
  * `hasCapability` and `requirePrincipal` running for real. A test using it gets a genuine 403
  * `capability_missing` from the handler.
  *
- * It takes the real lookup rather than importing one, because the test that uses it mocks
- * `@learning-hub/db`; a helper that imported the module itself would receive the mock and recurse.
+ * It takes the real lookup rather than importing one, because the test that uses it mocks the
+ * module `apps/web/src/lib/auth.ts` reads `principalLookup` from; a helper that imported that module
+ * itself would receive the mock and recurse.
  *
- *   vi.mock('@learning-hub/db', async (importOriginal) => {
- *     const real = await importOriginal<typeof import('@learning-hub/db')>()
+ * That module is `@learning-hub/db/repos/owner-auth`, not the `@learning-hub/db` index. #4814
+ * (5e81df2a2) moved the import off the index, so a mock on the index no longer reaches the resolver:
+ * the real `authenticateKey` runs, refuses the test bearer as `key_refused`, and every request in
+ * the suite answers 401 before any route code runs. Mocking the wrong module does not fail loudly
+ * at import time - it just makes the suite test the real gate instead of the stubbed one.
+ *
+ *   vi.mock('@learning-hub/db/repos/owner-auth', async (importOriginal) => {
+ *     const real = await importOriginal<typeof import('@learning-hub/db/repos/owner-auth')>()
  *     return { ...real, principalLookup: () => restrictedPrincipalLookup(real.principalLookup()) }
  *   })
  */
