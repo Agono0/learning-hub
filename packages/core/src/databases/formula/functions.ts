@@ -21,11 +21,11 @@ export interface RuntimeOptions {
   weekStart: 'monday' | 'sunday' | 'saturday'
   locale: string
   /**
-   * The row being evaluated, for `id()`. Optional because a caller that evaluates a formula with no
-   * row behind it (a preview, a function test) has no id to name, and `id()` says so rather than
-   * returning one that belongs to nobody.
+   * The row being evaluated, for `id()`. Required, because a formula that names its own row needs a
+   * row to name: a caller with none passes the id it is evaluating for, rather than a default that
+   * would make `id()` answer with a row nobody asked about.
    */
-  rowId?: string
+  rowId: string
 }
 
 const DATE_UNITS = ['minutes', 'hours', 'days', 'weeks', 'months', 'years'] as const
@@ -357,15 +357,7 @@ const REGISTRY: Record<string, { min: number; max: number; call: FunctionImpl }>
     },
   },
   /** The id of the row this formula is computed for. */
-  id: {
-    min: 0,
-    max: 0,
-    call: (_args, options) => {
-      if (options.rowId === undefined)
-        throw new FormulaRuntimeError('value_error', 'id() needs a row')
-      return options.rowId
-    },
-  },
+  id: { min: 0, max: 0, call: (_args, options) => options.rowId },
   // Text
   concat: {
     min: 0,
