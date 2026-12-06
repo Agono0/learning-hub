@@ -48,10 +48,13 @@ export function noAccessScreen(input: { hasLink: boolean }): NoAccessScreen {
 
 export type CreateRequestResult =
   | { ok: true; request: AccessRequest }
+  // The limit travels with the key, so the surface can say how long the note may be instead of
+  // repeating the number in its copy. `params` is required here, not optional: a refusal that
+  // names a limit it does not carry is the defect this shape exists to prevent.
+  | { ok: false; key: 'access.request.note-too-long'; params: { max: number } }
   | {
       ok: false
-      key:
-        'access.request.note-too-long' | 'access.request.already-open' | 'access.request.cooldown'
+      key: 'access.request.already-open' | 'access.request.cooldown'
     }
 
 /** One open request per page, and a denial blocks a new one for 24 hours. */
@@ -65,7 +68,7 @@ export function createRequest(input: {
   existing: readonly AccessRequest[]
 }): CreateRequestResult {
   if ([...input.note].length > REQUEST_NOTE_MAX) {
-    return { ok: false, key: 'access.request.note-too-long' }
+    return { ok: false, key: 'access.request.note-too-long', params: { max: REQUEST_NOTE_MAX } }
   }
   const mine = input.existing.filter(
     (request) => request.pageId === input.pageId && request.userId === input.userId,
