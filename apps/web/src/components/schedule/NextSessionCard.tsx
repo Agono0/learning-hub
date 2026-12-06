@@ -20,6 +20,10 @@ import { apiGet } from '@/lib/transport'
 import { Callout, Skeleton } from '@/ui'
 import { writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+// Registers this card's lane in the route's own module graph. The lines below arrive from core
+// with a sentence attached, and `lineText` prints that sentence when the translator does not have
+// the key, which is what the served HTML did while nothing imported this subset (#5084).
+import '../../ui/lane-catalogs/subsets/src-components--t1-schedule-sitting'
 
 /** One sentence core chose: its words, its key, and the numbers it names. */
 interface SchedLine {
