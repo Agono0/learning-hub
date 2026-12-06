@@ -423,7 +423,14 @@ export default function AudioCommutePage() {
       // A flush is in flight and carries the earlier grades. flushPartial would refuse, so send the
       // grades after it here; they are disjoint from that request, so nothing is graded twice.
       const tail = partialRoundBody(inputsRef.current, sentCountRef.current, 0, binauralMode)
-      if (tail) void apiSend('/api/audio/circadian/commute', 'POST', tail).catch(() => {})
+      if (tail) {
+        // The round is cleared below, so this POST is the tail's only carrier: give it one more
+        // attempt before the grades go with the round that was abandoned (#2953).
+        const sendTail = () => apiSend('/api/audio/circadian/commute', 'POST', tail)
+        void sendTail().catch(() => {
+          void sendTail().catch(() => {})
+        })
+      }
     } else {
       flushPartial()
     }
