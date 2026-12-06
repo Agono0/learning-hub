@@ -256,10 +256,32 @@ export async function land({ number, token, tokenFile, repo, dryRun = false, rem
   assertNoTrailer(message.body, 'the body')
 
   const creds = credentialArgs(tokenFile)
-  git([...creds, 'fetch', '--quiet', remote, `+refs/pull/${number}/head:refs/land/pr-${number}`, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
-  const mainSha = git(['rev-parse', 'refs/remotes/origin/main'], { cwd: repo })
-  const headSha = git(['rev-parse', `refs/land/pr-${number}`], { cwd: repo })
-  const tree = buildMergeTree({ repo, mainSha, headSha, log })
+  const fetchRefs = () =>
+    git([...creds, 'fetch', '--quiet', remote, `+refs/pull/${number}/head:refs/land/pr-${number}`, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
+  const readShas = () => ({
+    mainSha: git(['rev-parse', 'refs/remotes/origin/main'], { cwd: repo }),
+    headSha: git(['rev-parse', `refs/land/pr-${number}`], { cwd: repo }),
+  })
+
+  fetchRefs()
+  let { mainSha, headSha } = readShas()
+  let tree
+  try {
+    tree = buildMergeTree({ repo, mainSha, headSha, log })
+  } catch (err) {
+    // A stale view of main is indistinguishable from a real conflict until it is fetched again,
+    // and main moves under every lane while it works. One retry after a fetch, then the error
+    // stands and says it retried.
+    log(`merge did not apply: ${err.message.slice(0, 160)}`)
+    log('fetching main once and retrying')
+    fetchRefs()
+    ;({ mainSha, headSha } = readShas())
+    try {
+      tree = buildMergeTree({ repo, mainSha, headSha, log })
+    } catch (retryErr) {
+      throw new Error(`${retryErr.message} (retried once after re-fetching main)`)
+    }
+  }
 
   const messageFile = join(mkdtempSync(join(tmpdir(), 'land-msg-')), 'message')
   writeFileSync(messageFile, `${message.title}\n\n${message.body}\n`)
