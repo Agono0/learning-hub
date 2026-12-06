@@ -266,10 +266,6 @@ export const ar: Record<string, string> = {
   'arena.export.busy': 'جارٍ التصدير…',
   'arena.export.button': 'تصدير {format}',
   'arena.export.note': 'سجل تدريب شخصي لتقييمات تسجلها بنفسك، وليس سجلًا موثقًا.',
-  'arena.estimate.personal': 'نحو {minutes} دقيقة بوتيرتك عبر {runs} جولات.',
-  'arena.estimate.typical': 'نحو {minutes} دقيقة بوتيرة معتادة.',
-  'arena.estimate.boss': 'ينضم حارس زعيم عند هذا الطول.',
-  'arena.estimate.caveat': 'قد تُوزَّع بطاقات أقل عندما يكون المستحق أقل.',
   'arena.estimate.personal':
     'نحو {minutes, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} على وتيرتك خلال {runs, plural, zero {لا جولات} one {جولة واحدة} two {جولتين} few {# جولات} many {# جولة} other {# جولة}}.',
   'arena.estimate.typical': 'نحو {minutes} دقيقة بوتيرة معتادة.',
@@ -282,15 +278,6 @@ export const ar: Record<string, string> = {
   'arena.timeline.grade.good': 'جيد',
   'arena.timeline.grade.easy': 'سهل',
   'arena.timeline.unknown': 'غير معروف',
-  'arena.timeline.confidentMiss': 'خطأ بثقة',
-  'arena.timeline.attempt': 'الجولة {run}، المحاولة {attempt}: {grade} خلال {seconds} ثانية',
-  'arena.timeline.attemptMiss':
-    'الجولة {run}، المحاولة {attempt}: {grade} خلال {seconds} ثانية (خطأ بثقة)',
-  'arena.timeline.faster': 'يتسارع',
-  'arena.timeline.slower': 'يتباطأ',
-  'arena.timeline.steady': 'وتيرة ثابتة',
-  'arena.timeline.unknownTrend': 'لا محاولات كافية لاتجاه الوتيرة',
-  'arena.timeline.facts': 'المحاولات: {attempts} عبر {runs} · أفضل تتابع {streak}',
   'arena.timeline.confidentMiss': 'ثقة زائفة',
   'arena.timeline.attempt': 'الجولة {run}، المحاولة {attempt}: {grade} خلال {seconds} ثانية',
   'arena.timeline.attemptMiss':
