@@ -13,12 +13,9 @@ import { useQuery } from '@tanstack/react-query'
 import { apiGet } from '@/lib/transport'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Callout, Scroller } from '@/ui'
+import { Callout, Panel, Scroller } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
-
-const GLASS =
-  'rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 backdrop-blur-md'
 
 interface DeliveryRecord {
   id: string
@@ -73,12 +70,7 @@ export function PlatformDeliveryPanel({ locale }: { locale?: string } = {}) {
   const data = deliveries.data
 
   return (
-    <section className={`${GLASS} p-4`} aria-labelledby="platform-delivery-title">
-      <h2 id="platform-delivery-title" className="text-sm font-semibold">
-        {t('c6.delivery.title')}
-      </h2>
-      <p className="text-xs opacity-70">{t('c6.delivery.subtitle')}</p>
-
+    <Panel title={t('c6.delivery.title')} description={t('c6.delivery.subtitle')}>
       {deliveries.isError ? (
         <Callout tone="danger">{t('diagnostics.hub.unmeasured')}</Callout>
       ) : null}
@@ -192,6 +184,6 @@ export function PlatformDeliveryPanel({ locale }: { locale?: string } = {}) {
           </div>
         </div>
       ) : null}
-    </section>
+    </Panel>
   )
 }

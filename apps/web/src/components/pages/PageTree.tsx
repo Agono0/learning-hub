@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   dropZoneAt,
+  MAX_PAGE_DEPTH,
   planTreeDrop,
   type DropRefusal,
   type DropZone,
@@ -407,7 +408,7 @@ export function PageTree({
         </div>
       </div>
       <p role="status" aria-live="polite" className="px-3 text-xs text-rose-700 dark:text-rose-400">
-        {drop?.refusal ? t(`pagesWs.tree.refuse.${drop.refusal}`) : ''}
+        {drop?.refusal ? t(`pagesWs.tree.refuse.${drop.refusal}`, { max: MAX_PAGE_DEPTH }) : ''}
       </p>
       {rows.length === 0 && (
         <p className="px-3 py-5 text-sm opacity-70">

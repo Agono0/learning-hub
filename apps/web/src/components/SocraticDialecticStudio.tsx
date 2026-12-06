@@ -1,6 +1,8 @@
 'use client'
 
 import React, { useCallback, useMemo, useState } from 'react'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import {
   AlertCircle,
   AlertTriangle,
@@ -56,6 +58,8 @@ export function SocraticDialecticStudio({
   onExportToDeck,
   className,
 }: SocraticDialecticStudioProps) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
   // Case selection
   const [selectedCaseSlug, setSelectedCaseSlug] = useState<string>(initialCaseSlug)
   const activeCase: DeepDialecticCase = useMemo(() => {
@@ -330,7 +334,7 @@ export function SocraticDialecticStudio({
         <div className="flex flex-wrap items-center gap-2 max-w-full">
           {/* Case Selector */}
           <select
-            aria-label="Dialectic case"
+            aria-label={t('studio.dialectic.case')}
             value={selectedCaseSlug}
             onChange={(e) => handleCaseChange(e.target.value)}
             className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
@@ -513,7 +517,7 @@ export function SocraticDialecticStudio({
               </p>
 
               <select
-                aria-label="Suspected fallacy"
+                aria-label={t('studio.dialectic.fallacy')}
                 value={flaggedFallacyKey}
                 onChange={(e) => setFlaggedFallacyKey(e.target.value as ExpandedFallacy)}
                 className="w-full rounded-xl border border-white/10 bg-slate-950 p-2.5 text-xs font-semibold text-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
@@ -603,7 +607,7 @@ export function SocraticDialecticStudio({
 
               <div className="flex flex-wrap items-center gap-3">
                 <select
-                  aria-label="Toulmin element type"
+                  aria-label={t('studio.dialectic.toulminType')}
                   value={newNodeType}
                   onChange={(e) => setNewNodeType(e.target.value as ToulminNodeType)}
                   className="rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-xs font-semibold text-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
@@ -617,7 +621,7 @@ export function SocraticDialecticStudio({
 
                 <input
                   type="text"
-                  aria-label="Toulmin element text"
+                  aria-label={t('studio.dialectic.toulminText')}
                   placeholder="Articulate the element text..."
                   value={newNodeText}
                   onChange={(e) => setNewNodeText(e.target.value)}
@@ -734,7 +738,7 @@ export function SocraticDialecticStudio({
                     Step 4: Formulate Your Refined Conjecture
                   </span>
                   <textarea
-                    aria-label="Refined conjecture"
+                    aria-label={t('studio.dialectic.refinedConjecture')}
                     rows={3}
                     placeholder="Provided that... / Except when... / By strict definition of..."
                     value={lakatosRefinement}
@@ -806,7 +810,7 @@ export function SocraticDialecticStudio({
                   Your Explanation to Alex:
                 </span>
                 <textarea
-                  aria-label="Your explanation to Alex"
+                  aria-label={t('studio.dialectic.explanationToAlex')}
                   rows={4}
                   placeholder="Explain clearly in plain English, touching on key concepts..."
                   value={protegeText}
@@ -863,7 +867,7 @@ export function SocraticDialecticStudio({
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <textarea
-              aria-label="Conditional synthesis"
+              aria-label={t('studio.dialectic.conditionalSynthesis')}
               rows={2}
               placeholder="State the conditional synthesis under which each side is right (e.g. 'Thesis holds when..., whereas Antithesis holds unless...')"
               value={learnerVerdict}

@@ -134,6 +134,10 @@ import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
 import { vaultItemVersionsMigration } from './732-vault-item-versions'
+import { examAttemptLearnerMigration } from './741-exam-attempt-learner'
+import { examAttemptPassedNullableMigration } from './742-exam-attempt-passed-nullable'
+import { examAttemptDeletedAtMigration } from './743-exam-attempt-deleted-at'
+import { examAttemptAnswersMigration } from './744-exam-attempt-answers'
 import { xpDedupeMigration } from './727-xp-dedupe'
 import { queueIndexesMigration } from './737-queue-indexes'
 import { partyRaidsWorkspaceMigration } from './718-party-raids-workspace'
@@ -1045,6 +1049,18 @@ export const MIGRATIONS: readonly Migration[] = [
   // The two indexes the hot reads were missing (#3159 rows 11 and 12). Number 737: renumbered
   // off 717, which main holds for `form-key-unique`.
   queueIndexesMigration,
+  // Who sat an exam attempt. Number 741: one nullable column on `course_exam_attempts`, so a second
+  // learner on the same database stops inheriting the first one's score, count and retake limit.
+  examAttemptLearnerMigration,
+  // An attempt that is a score only. Number 742: `course_exam_attempts.passed` becomes nullable, so a
+  // course that states no pass mark stores "no result" instead of a fail against a default of 0.8.
+  examAttemptPassedNullableMigration,
+  // A learner can delete an attempt. Number 743: one nullable `deleted_at` on `course_exam_attempts`,
+  // so a delete is a mark the learner can take back for ten seconds instead of a row that is gone.
+  examAttemptDeletedAtMigration,
+  // The learner's own answers per attempt. Number 744: one nullable JSON column on
+  // `course_exam_attempts`, null on every earlier row, so a review can show what was written.
+  examAttemptAnswersMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

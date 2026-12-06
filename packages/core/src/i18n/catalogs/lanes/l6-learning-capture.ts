@@ -846,7 +846,7 @@ export const en: Record<string, string> = {
   'l6.rpage.deleteQuestion': 'Delete question',
   'l6.rpage.answerPlaceholder': 'Capture the concise answer in your own words…',
   'l6.rpage.mintPlaceholder': 'Write or refine the answer before minting card…',
-  'l6.rpage.questionPlaceholder': 'e.g. Why does spacing outperform massed practice after 7 days?',
+  'l6.rpage.questionPlaceholder': 'e.g. Why does spacing outperform massed practice after {days} days?',
   'l6.rpage.recitePlaceholder':
     'Summarize the core mechanisms, examples, and connections from memory…',
   'l6.rpage.urlPlaceholder': 'https://example.com/essay',
