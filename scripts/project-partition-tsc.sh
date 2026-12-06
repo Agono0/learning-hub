@@ -155,7 +155,9 @@ covered=$(mktemp); : > "$covered"
 # then 3, so a 1 is always a real compiler complaint and a 3 or 4 never is.
 type_err=0; killed=0; shortfall=0
 maxpeak=0
-
+partitions=0
+did_not_fit=0
+files_checked=0
 # One partition: $1 is the name it reports under, $2 the file list it compiles. Called from the
 # pattern loop below and, when --rest is given, once more for every project file no pattern matched.
 run_partition() {
@@ -236,6 +238,8 @@ PY
   find "$dir" -maxdepth 2 -name '*.tsbuildinfo' -delete 2>/dev/null
   if [ "$probe" -eq 1 ]; then rm -f "$dir/src/__gate_probe__.ts"; fi
   if [ -n "${peak:-}" ] && [ "$peak" -gt "$maxpeak" ]; then maxpeak="$peak"; fi
+  partitions=$((partitions + 1))
+  [ "$code" = "0" ] && files_checked=$((files_checked + count))
   note=""
   [ "$code" = "134" ] && note=" (V8 heap OOM: split or check the program, not the heap)"
   [ "$code" = "137" ] && note=" (kernel kill: report did-not-fit with this peak)"
@@ -245,7 +249,16 @@ PY
     # --listFiles prints the program after the diagnostics, so a plain tail of $out shows file
     # names and hides the errors. Print the errors themselves, then the last few lines.
     echo "--- $name diagnostics ---"
-    echo "error_lines=$(grep -c 'error TS' "$out" || true)"
+    # A partition the kernel killed has not been checked at all, so it must not print the same
+    # "error_lines=0" a clean partition prints: that is how six killed partitions read as six
+    # clean ones. did-not-fit says what actually happened.
+    case "$code" in
+      134|135|137)
+        echo "did-not-fit: killed before it checked anything ($count files unread, peak ${peak}MB)"
+        did_not_fit=$((did_not_fit + 1)) ;;
+      *)
+        echo "error_lines=$(grep -c 'error TS' "$out" || true)" ;;
+    esac
     grep -E 'error TS' "$out"
     tail -5 "$out"
   fi
@@ -279,7 +292,10 @@ uniquecovered=$(sort -u "$covered" | grep -c . || true)
 missing=$(comm -23 <(printf '%s\n' "$project_files" | sort -u) <(sort -u "$covered"))
 misscount=$(printf '%s\n' "$missing" | grep -c . || true)
 boxram=$(awk '/MemTotal/ {printf "%dMB", $2/1024}' /proc/meminfo)
-echo "union: partitions_sum=$(grep -c . "$covered") distinct=$uniquecovered project=$total missing=$misscount duplicate_files=$dupcount max_peak=${maxpeak}MB compiler=$compiler_label heap=$heap_label box_ram=$boxram"
+echo "union: partitions=$partitions did_not_fit=$did_not_fit of $partitions files_checked=$files_checked of $total partitions_sum=$(grep -c . "$covered") distinct=$uniquecovered project=$total missing=$misscount duplicate_files=$dupcount max_peak=${maxpeak}MB compiler=$compiler_label heap=$heap_label box_ram=$boxram"
+if [ "$did_not_fit" -gt 0 ]; then
+  echo "union: $did_not_fit of $partitions partition(s) were killed before they checked anything, so $((total - files_checked)) file(s) were never typechecked. This run proves nothing about those files."
+fi
 [ "$dupcount" -gt 0 ] && { echo "files in two partitions (the union is inflated by these):"; printf '%s\n' "$dupes"; }
 if [ "$misscount" -gt 0 ]; then
   echo "project files no partition covered:"; printf '%s\n' "$missing"; shortfall=1
