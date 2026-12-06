@@ -10,6 +10,7 @@
  * The kinds this read does not meter are named with the reason, because a zero would read as
  * "nothing there" when the honest answer is "not counted here".
  */
+import { formatAppSize } from '@/lib/format'
 import { useCallback, useEffect, useState } from 'react'
 import {
   STORAGE_MEMBER_DATA_NOTE,
@@ -39,9 +40,7 @@ interface StorageResponse {
 /** Bytes, in the unit a person reads: nothing below a kilobyte is worth a decimal. */
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`
+  return formatAppSize(bytes)
 }
 
 export function StoragePanel({

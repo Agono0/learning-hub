@@ -6,6 +6,7 @@
  * gesture-speech mismatch, validate concreteness-fading ladders and score
  * enactment sessions. All logic lives in @learning-hub/core/embodied-learning.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Hand, Activity, Layers, Footprints } from 'lucide-react'
@@ -373,7 +374,7 @@ export function EmbodiedLearningStudio() {
                   />
                   <StatCard
                     label="Mismatch rate"
-                    value={`${Math.round(mismatchReport.mismatchRate * 100)}%`}
+                    value={`${formatAppPercent(mismatchReport.mismatchRate)}`}
                     icon={<Layers className="h-4 w-4" />}
                   />
                 </div>
@@ -462,12 +463,12 @@ export function EmbodiedLearningStudio() {
                 <div className="grid grid-cols-3 gap-3">
                   <StatCard
                     label="Enacted recall"
-                    value={`${Math.round(enactmentReport.enactedRecall * 100)}%`}
+                    value={`${formatAppPercent(enactmentReport.enactedRecall)}`}
                     icon={<Footprints className="h-4 w-4" />}
                   />
                   <StatCard
                     label="Verbal recall"
-                    value={`${Math.round(enactmentReport.verbalRecall * 100)}%`}
+                    value={`${formatAppPercent(enactmentReport.verbalRecall)}`}
                     icon={<Hand className="h-4 w-4" />}
                   />
                   <StatCard

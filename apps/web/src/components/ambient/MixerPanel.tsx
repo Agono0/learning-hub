@@ -15,6 +15,7 @@
  * Locale comes from the app-level language.locale setting (slice 5d).
  */
 
+import { formatAppPercent } from '@/lib/format'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Plus, RotateCcw, Save, Volume2, VolumeX, Waves, X } from 'lucide-react'
@@ -298,7 +299,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute top-[-4px] h-2.5 w-px bg-neutral-400 dark:bg-neutral-500"
-                  style={{ insetInlineStart: `${Math.round(marker.position * 100)}%` }}
+                  style={{ insetInlineStart: `${formatAppPercent(marker.position)}` }}
                 >
                   <span className="absolute -top-3 -translate-x-1/2 whitespace-nowrap text-9 text-tertiary opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
                     {t('audio.volume.loud')}
