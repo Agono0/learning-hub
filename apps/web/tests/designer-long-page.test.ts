@@ -121,7 +121,8 @@ describe('the words around a long page (DSG-9804)', () => {
     }
     expect(en['designer.long.help']).toMatch(/scrolls as one/i)
     expect(en['designer.long.help']).toMatch(/\{max\}/)
-    expect(ar['designer.long.help']).toMatch(/\{max\}/)
+    // The Arabic selects on the number, so the placeholder carries a plural block.
+    expect(ar['designer.long.help']).toMatch(/\{max[,\}]/)
   })
 
   it('keeps no outline, section or pager copy', () => {

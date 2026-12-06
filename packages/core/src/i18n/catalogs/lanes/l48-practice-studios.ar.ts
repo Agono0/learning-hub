@@ -87,9 +87,11 @@ export const ar: Record<string, string> = {
   'iiStudio.projection.project': 'إسقاط الآلية',
   'iiStudio.projection.current': 'الآلية الحالية',
   'iiStudio.projection.daysTo': 'أيام للوصول إلى نحو 95%',
-  'iiStudio.projection.referenceMedian': 'الوسيط المرجعي: {days} يوما (لالي 2009)',
+  'iiStudio.projection.referenceMedian':
+    'الوسيط المرجعي: {days, plural, zero {صفر يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}} (لالي 2009)',
   'iiStudio.projection.adherence': 'الالتزام',
-  'iiStudio.projection.streak': 'السلسلة الحالية: {days} يوما',
+  'iiStudio.projection.streak':
+    'السلسلة الحالية: {days, plural, zero {صفر يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   'iiStudio.deck.planAnatomy': 'بطاقات بنية الخطة',
   'iiStudio.deck.obstacleDrills': 'تدريبات العقبات (MCII)',
   'iiStudio.deck.title': 'مجموعة جسر FSRS-6',

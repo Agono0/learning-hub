@@ -183,7 +183,8 @@ export const ar: Record<string, string> = {
   'l9.ann.delivery': 'التسليم',
   'l9.ann.delivery.counts':
     'التسليم: {sent} أُرسل، {held} مؤجل، {inApp} داخل التطبيق فقط، {suppressed} لم يُرسل. هذه أعداد تسليم وليست أعداد قرّاء.',
-  'l9.ann.recipientsAtPost': 'وصل إلى {count} متعلمًا عند النشر. العدد مأخوذ قبل أي سحب.',
+  'l9.ann.recipientsAtPost':
+    'وصل إلى {count, plural, zero {صفر متعلم} one {متعلم واحد} two {متعلمين} few {# متعلمين} many {# متعلمًا} other {# متعلم}} عند النشر. العدد مأخوذ قبل أي سحب.',
   'l9.invites.title': 'الدعوات',
   'l9.invites.join.title': 'انضم برمز',
   'l9.invites.join.label': 'رمز الدعوة',
