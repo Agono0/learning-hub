@@ -68,7 +68,7 @@ export const ar: Record<string, string> = {
   'iiStudio.builder.thenPlaceholder': 'أفتح قائمة المراجعة وأُكمل بطاقاتي المستحقة',
   'iiStudio.builder.obstacle': 'العقبة المعتادة (MCII)',
   'iiStudio.builder.obstaclePlaceholder': 'إشعارات الهاتف تشدني بعيدا',
-  'iiStudio.builder.response': 'رد التعامل مع العقبة',
+  'iiStudio.builder.response': 'الاستجابة للعقبة',
   'iiStudio.builder.responsePlaceholder': 'إذا ظهر إشعار، فأدوّنه وأعود',
   'iiStudio.builder.evaluate': 'قيّم الخطة',
   'iiStudio.builder.qualityIndex': 'مؤشر جودة الخطة',

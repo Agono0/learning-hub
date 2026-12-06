@@ -122,7 +122,9 @@ function PracticePanel() {
       </div>
 
       <Panel>
-        <p className="whitespace-pre-line text-sm font-medium">{scenario.stem}</p>
+        <p dir="auto" className="whitespace-pre-line text-sm font-medium">
+          {scenario.stem}
+        </p>
         <div className="mt-3 space-y-2">
           {scenario.options.map((o) => {
             const selected = chosen === o.id
@@ -154,7 +156,9 @@ function PracticePanel() {
                     <span className="inline-block h-4 w-4 rounded-full border border-neutral-400" />
                   )}
                 </span>
-                <span>{o.text}</span>
+                <span>
+                  <bdi dir="auto">{o.text}</bdi>
+                </span>
               </button>
             )
           })}
@@ -220,21 +224,24 @@ function PracticePanel() {
               <p className="font-semibold text-sky-700 dark:text-sky-300">
                 {t('fbStudio.practice.taskLevel')}
               </p>
-              <p>{result.feedback.task}</p>
+              <p dir="auto">{result.feedback.task}</p>
             </div>
             <div>
               <p className="font-semibold text-violet-700 dark:text-violet-300">
                 {t('fbStudio.practice.processLevel')}
               </p>
-              <p>{result.feedback.process}</p>
+              <p dir="auto">{result.feedback.process}</p>
             </div>
             <div>
               <p className="font-semibold text-emerald-700 dark:text-emerald-300">
                 {t('fbStudio.practice.selfRegulationLevel')}
               </p>
-              <p>{result.feedback.selfRegulation}</p>
+              <p dir="auto">{result.feedback.selfRegulation}</p>
             </div>
-            <p className="border-t border-neutral-200 pt-2 text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">
+            <p
+              dir="auto"
+              className="border-t border-neutral-200 pt-2 text-neutral-600 dark:border-neutral-700 dark:text-neutral-400"
+            >
               {result.scenario.explanation}
             </p>
           </div>

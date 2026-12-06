@@ -115,3 +115,9 @@ describe('English render is unchanged', () => {
     expect(html).not.toContain('iiStudio.')
   })
 })
+
+it('isolates authored scenario questions and answers from the surrounding direction', () => {
+  const html = renderToString(React.createElement(FeedbackStudio))
+  expect(html).toMatch(/<p dir="auto"[^>]*>What is 1\/2 \+ 1\/3\?<\/p>/)
+  expect(html).toContain('<bdi dir="auto">')
+})
