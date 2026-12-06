@@ -187,18 +187,33 @@ export function requireMember(tx: LearningHubDB, workspaceId: string, memberId: 
   return member
 }
 
-/** Capability gate: the actor must hold the capability through their role. */
+/**
+ * Capability gate: the actor must hold the capability through their role.
+ *
+ * The actor is resolved by `actor_id`, which is the column the product writes the person into: a
+ * workspace the product creates gives the creator's row `id: newId()` and keeps the creator in
+ * `actor_id` (`createWorkspace` below). `getMember` matches the row id, so resolving through it
+ * found no row for the creator of a product-created workspace and every gate refused with
+ * `no member <actorId>`. `memberRowForActor` is the same read `principalActive` makes, and it skips
+ * a removed row so a dead row cannot shadow a live one. The row id still answers, for the callers
+ * that hold a member id rather than an actor id, such as a key pinned to a member.
+ */
 export function requireCapability(
   tx: LearningHubDB,
   workspaceId: string,
   actorId: string,
   capability: Parameters<typeof roleCan>[1],
 ) {
-  const actor = requireMember(tx as unknown as LearningHubDB, workspaceId, actorId)
+  const actor =
+    memberRowForActor(workspaceId, actorId, { db: tx as unknown as LearningHubDB }) ??
+    getMember(tx as unknown as LearningHubDB, workspaceId, actorId)
+  if (!actor) throw new ValidationError(`no member ${actorId} in workspace ${workspaceId}`)
   if (actor.state !== 'active')
     throw new ValidationError('a suspended or removed member cannot act')
+  // The capability read takes a member row id, so it is given the row just resolved: passing the
+  // actor id here would ask about a member id that does not exist and answer with no capabilities.
   // Built-in and custom roles resolve the same way (ADX-002): a custom role id is not a base role.
-  const held = loadMemberCapabilities(workspaceId, actorId, { db: tx }).capabilities
+  const held = loadMemberCapabilities(workspaceId, actor.id, { db: tx }).capabilities
   if (!held.includes(capability)) {
     throw new ValidationError(`your role does not include "${capability}"`)
   }
