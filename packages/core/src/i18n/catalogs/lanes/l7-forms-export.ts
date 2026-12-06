@@ -221,7 +221,7 @@ export const en: Record<string, string> = {
   'l7.keys.revoke.body': 'Anything using it stops working on its next request.',
   'l7.export.page.title': 'Exports',
   'l7.export.page.subtitle':
-    'Take the member list or the audit log out as a file. Nothing here runs on a schedule.',
+    'Take the member list or the audit log out as a file, or run a full export now or on a weekly or monthly schedule.',
   'l7.export.ctx.workspace': 'Workspace',
   'l7.export.ctx.actor': 'Exporting as',
   'l7.export.ctx.empty.title': 'No workspace yet',
