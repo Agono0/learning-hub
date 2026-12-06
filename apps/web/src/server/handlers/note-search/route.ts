@@ -1,4 +1,6 @@
-import { pageAccessFor, pageNoCopyRepo, searchStoredNotes } from '@learning-hub/db'
+import { searchStoredNotes } from '@learning-hub/db/repos/note-system'
+import { pageAccessFor } from '@learning-hub/db/repos/page-access'
+import * as pageNoCopyRepo from '@learning-hub/db/repos/page-no-copy'
 import type { NoteHit } from '@learning-hub/core/note-system/index'
 import { MAX_QUERY_LENGTH } from '@learning-hub/core/note-system/index'
 import { roleRank } from '@learning-hub/core/access'

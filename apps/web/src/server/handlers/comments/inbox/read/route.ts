@@ -6,12 +6,9 @@
  */
 import { z } from 'zod'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
-import {
-  commentThreads,
-  getDb,
-  markCommentInboxRead,
-  markCommentThreadsRead,
-} from '@learning-hub/db'
+import { getDb } from '@learning-hub/db/client'
+import { markCommentInboxRead, markCommentThreadsRead } from '@learning-hub/db/repos/comment-inbox'
+import { commentThreads } from '@learning-hub/db/schema/29-vault-attachments-canvases-and-import-runs-p'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { notFound, pageScope } from '../../../pages/_collab'

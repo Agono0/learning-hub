@@ -4,7 +4,7 @@
  * guess gets, so a sender learns nothing by probing.
  */
 import { z } from 'zod'
-import { inboundWebhooksRepo } from '@learning-hub/db'
+import * as inboundWebhooksRepo from '@learning-hub/db/repos/inbound-webhooks'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../../l7-errors'

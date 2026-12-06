@@ -12,7 +12,8 @@
  */
 import { z } from 'zod'
 import { previewTaskImport } from '@learning-hub/core/import/tasks'
-import { listImportBatches, listTaskItems } from '@learning-hub/db'
+import { listImportBatches } from '@learning-hub/db/repos/import-batches'
+import { listTaskItems } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { errorJson } from '@/server/handlers/errors'

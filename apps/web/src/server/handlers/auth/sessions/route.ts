@@ -12,7 +12,7 @@
  */
 import { z } from 'zod'
 import { listSessions } from '@learning-hub/core/auth/index'
-import { listUserSessions, startSession } from '@learning-hub/db'
+import { listUserSessions, startSession } from '@learning-hub/db/repos/auth-sessions'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertClaim, requirePrincipal } from '@/lib/auth'
 

@@ -9,7 +9,7 @@
  * `{ skipped: true }` (a tick that quantizes to nothing is a no-op).
  */
 import { z } from 'zod'
-import { getTaskItem, insertTimeLog } from '@learning-hub/db'
+import { getTaskItem, insertTimeLog } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../../tasks/_shared'

@@ -8,7 +8,7 @@
  * The queue is scoped to the signed-in actor; no identity is read from the payload.
  */
 import { z } from 'zod'
-import { captureQueueRepo } from '@learning-hub/db'
+import * as captureQueueRepo from '@learning-hub/db/repos/capture-queue'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -2,7 +2,7 @@
  * /api/reminders/plan — Computes actionable push/desktop reminders obeying quiet
  * hours, daily caps, and anti-nag deduplication.
  */
-import { collectUserFacts, getReminderSettings } from '@learning-hub/db'
+import { collectUserFacts, getReminderSettings } from '@learning-hub/db/repos/reminders'
 import { planReminders } from '@learning-hub/core/reminders'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

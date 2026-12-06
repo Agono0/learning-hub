@@ -9,7 +9,8 @@
  * a path that was renamed answers its stored redirect instead.
  */
 import './public-site-lane-catalogs'
-import { siteNavRepo, sitesRepo } from '@learning-hub/db'
+import * as siteNavRepo from '@learning-hub/db/repos/site-nav'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { buildNavMenu, searchEnabled, siteCsp, siteMeta } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { allowRead, clientAddress, clientKey } from '@/server/public-limits'

@@ -180,6 +180,7 @@ export function PublishDialog({
           {phase === 'review' && (
             <p
               className={`text-sm ${evaluation.errors.length > 0 ? 'text-danger-text' : 'text-secondary'}`}
+              role="status"
               data-testid="publish-verdict"
             >
               {evaluation.errors.length > 0

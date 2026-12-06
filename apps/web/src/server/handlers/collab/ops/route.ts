@@ -13,7 +13,8 @@
  * usable when the payloads are encrypted later. A page outside the principal's workspace answers 404.
  */
 import { z } from 'zod'
-import { appendPageAudit, collabOpsRepo } from '@learning-hub/db'
+import { appendPageAudit } from '@learning-hub/db/repos/page-audit'
+import * as collabOpsRepo from '@learning-hub/db/repos/collab-ops'
 import { opCreatedBy, opStorageKey, opsBatchSchema, type Op } from '@learning-hub/core/collab-merge'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

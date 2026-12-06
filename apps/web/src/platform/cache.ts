@@ -27,6 +27,7 @@ import type { ConnectivityState } from '@learning-hub/core/platform-network/netw
 import { readStoredSetting } from '@/lib/settings-store'
 import { createAppTranslator } from '@/lib/app-translator'
 import './platform-lane-catalogs'
+import { currentNumerals } from '@/lib/format'
 
 /** Where a value came from. The read path sets this; nothing else may guess it. */
 export type ReadSource = 'live' | 'cache'
@@ -125,7 +126,7 @@ export function markedCount<T>(
   read: CachedRead<T>,
   t: Translator = createAppTranslator('en', 'latn'),
 ): MarkedCount {
-  const value = formatNumber(count, t.locale)
+  const value = formatNumber(count, t.locale, undefined, currentNumerals())
   if (read.source === 'live') return { value: count, stale: false, text: value }
   return { value: count, stale: true, text: t.t('offline.stale.count', { count: value }) }
 }

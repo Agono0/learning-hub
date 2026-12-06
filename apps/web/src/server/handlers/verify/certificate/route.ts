@@ -8,7 +8,7 @@
  * `no-store`, `noindex` and `no-referrer`. There is no write and no actor on this route.
  */
 import { VERIFY_HEADERS, createVerifyLimiter, publicVerifyBody } from '@learning-hub/core/courses'
-import { checkCode } from '@learning-hub/db'
+import { checkCode } from '@learning-hub/db/repos/certificate-lifecycle'
 import { withRoute } from '@/lib/api'
 import { clientHashOf } from '../../forms/guard'
 

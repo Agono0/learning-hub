@@ -34,12 +34,15 @@ export function WholeNumberRow({
 }) {
   const def = SETTINGS_REGISTRY.get(id) as SettingDef
   const value = useStoredSetting<number>(id)
-  const fmt = (n: number) => formatNumber(n, locale, { useGrouping: false })
+  // Read as a value rather than through currentNumerals(), so a change to the preference is a real
+  // dependency of the effect that writes the field, not a read the effect cannot see.
+  const numerals = useStoredSetting<string>('language.numerals')
+  const fmt = (n: number) => formatNumber(n, locale, { useGrouping: false }, numerals)
   const [text, setText] = useState(fmt(value))
   const [bad, setBad] = useState(false)
   useEffect(() => {
-    setText(formatNumber(value, locale, { useGrouping: false }))
-  }, [value, locale])
+    setText(formatNumber(value, locale, { useGrouping: false }, numerals))
+  }, [value, locale, numerals])
   const commit = () => {
     const n = parseWholeNumber(text)
     if (n === null || n < (def.min ?? 0) || n > (def.max ?? Infinity) || !onWrite(n)) {

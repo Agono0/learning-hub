@@ -19,7 +19,7 @@ import {
   purgeExpiredStoredPageTrash,
   purgeStoredPageOperations,
   storedTrashedPageNotice,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/pages'
 import { checkEmptyPageTrash } from '@learning-hub/core/pages/trash'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

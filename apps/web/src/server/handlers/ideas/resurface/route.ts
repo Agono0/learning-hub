@@ -8,7 +8,7 @@
  */
 import { z } from 'zod'
 import { incubatorScore } from '@learning-hub/core/ideas'
-import { listIdeasToResurface } from '@learning-hub/db'
+import { listIdeasToResurface } from '@learning-hub/db/repos/ideas'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

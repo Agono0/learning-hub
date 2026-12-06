@@ -25,7 +25,7 @@ These entries expand the DBS-170 to DBS-177 import-export core with per-source a
   - [ ] 1,000-row switch tested.
 - **Test plan:** UI; integration.
 - **Sources:** paste-import concepts per `appflowy-inventory-10-import-export.md` (verified where cited); flow proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] TSV paste into the grid: `tsvField` and `gridCopyTsv` in `packages/core/src/databases/grid-copy.ts` with `packages/core/src/databases/grid-paste.ts`; covered by `packages/core/tests/database-grid-copy.test.ts` and `apps/web/tests/database-grid-copy.test.ts`.
 - **Arabic and RTL:** Arabic TSV content imports with correct direction and folding (DBS-100).
 
 ### DBS-306 Markdown files import as row pages
@@ -49,7 +49,7 @@ These entries expand the DBS-170 to DBS-177 import-export core with per-source a
   - [ ] Image upload and rewrite tested.
 - **Test plan:** fixtures; integration.
 - **Sources:** Markdown import per `appflowy-inventory-10-import-export.md` and `capacities-inventory-06-import-export.md` (verified as concepts); two-pass design proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `import-markdown.ts` turns Markdown files into rows with pages; covered by `packages/core/tests/database-markdown-import.test.ts` and `database-markdown-import-limits.test.ts`.
 - **Arabic and RTL:** Arabic file names and content import unchanged; fixtures included.
 
 ### DBS-307 Notion export import
@@ -72,7 +72,7 @@ These entries expand the DBS-170 to DBS-177 import-export core with per-source a
   - [ ] Type table completeness test.
 - **Test plan:** fixtures.
 - **Sources:** Notion export structure per `notion-inventory-01-databases.md` and team knowledge captured in `appflowy-inventory-10-import-export.md` (verified where cited); mapping design proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `import-notion.ts` reads a Notion export; covered by `packages/core/tests/database-import-notion.test.ts`, `database-import-notion-guards.test.ts` and `database-import-notion-links.test.ts`.
 - **Arabic and RTL:** Notion exports with Arabic content import unchanged.
 
 ### DBS-308 Trello JSON import
@@ -95,7 +95,7 @@ These entries expand the DBS-170 to DBS-177 import-export core with per-source a
   - [ ] Member fallback to text tested.
 - **Test plan:** fixtures.
 - **Sources:** Trello import per `appflowy-inventory-10-import-export.md` (verified as a concept); mapping details proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `parseTrelloBoard` in `packages/core/src/databases/json-transfer.ts` turns a Trello board JSON into a transfer document.
 - **Arabic and RTL:** Arabic card content imports unchanged.
 
 ### DBS-309 Excel xlsx import
@@ -118,7 +118,7 @@ These entries expand the DBS-170 to DBS-177 import-export core with per-source a
   - [ ] Sheet selection and typed values tested.
 - **Test plan:** fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `import-xlsx.ts` with `apps/web/src/components/databases/DatabaseXlsxPicker.tsx`; covered by `packages/core/tests/database-import-xlsx.test.ts`, `database-import-xlsx-cells.test.ts`, `database-import-xlsx-style.test.ts` and `database-import-xlsx-limits.test.ts`.
 - **Arabic and RTL:** Arabic sheets import unchanged; Hijri-formatted cells arrive as text with a warning (the type table notes it, proposal).
 
 ### DBS-310 Locale-aware date and number parsing on import
@@ -140,7 +140,7 @@ These entries expand the DBS-170 to DBS-177 import-export core with per-source a
   - [ ] No-guess rule tested.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `ImportLocale` with `parseImportNumber`, `parseImportDate` and `inferImportType` in `packages/core/src/databases/csv-import.ts:130-171`; covered by `packages/core/tests/database-csv-import.test.ts`.
 - **Arabic and RTL:** Arabic-Indic digit input (١٢٣) parses to numbers; the fixture matrix covers it.
 
 ### DBS-311 Option and relation creation during import
@@ -162,7 +162,7 @@ These entries expand the DBS-170 to DBS-177 import-export core with per-source a
   - [ ] Ambiguous-match report tested.
 - **Test plan:** unit; fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] import creates select options from the values it sees (`csv-import.ts` and `database-import-select-config.test.ts` cover the select case); creating relations during import was not found.
 - **Arabic and RTL:** title matching folds Arabic per DBS-100.
 
 ### DBS-312 Import mapping memory
@@ -182,7 +182,7 @@ These entries expand the DBS-170 to DBS-177 import-export core with per-source a
   - [ ] Stale-mapping fallback with highlighted differences tested.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `packages/core/src/databases/import-mapping-memory.ts` (`MAPPING_MEMORY_LIMIT`, `RememberedColumn`, `MappingDifferenceReason`) with `apps/web/src/components/databases/DatabaseMappingMemory.tsx`; covered by `packages/core/tests/database-import-mapping-memory.test.ts`.
 - **Arabic and RTL:** indicator text localizes.
 
 ### DBS-313 Print and PDF export of views
@@ -205,7 +205,7 @@ These entries expand the DBS-170 to DBS-177 import-export core with per-source a
   - [ ] Visual check both directions and both paper sizes.
 - **Test plan:** visual print tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no print or PDF export of a view: nothing under `apps/web/src/server/handlers/databases` produces a printable document, and the export routes produce CSV, JSON and Markdown only.
 - **Arabic and RTL:** RTL page direction tested in the visual matrix.
 
 ### DBS-314 Import rollback
@@ -229,5 +229,5 @@ These entries expand the DBS-170 to DBS-177 import-export core with per-source a
   - [ ] Expiry tested with a fake clock.
 - **Test plan:** integration.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `packages/core/src/databases/import-rollback.ts` with route `[id]/import/rollback`; covered by `packages/core/tests/database-import-rollback.test.ts` and `apps/web/tests/database-import-rollback-api.test.ts`.
 - **Arabic and RTL:** dialogs localize and mirror.

@@ -22,7 +22,7 @@ import {
   reviewHeatmapWindow,
 } from '@learning-hub/core/metrics'
 import { dayKey } from '@learning-hub/core/streaks'
-import { dailyReviewsBetween, reviewHistoryDepth } from '@learning-hub/db'
+import { dailyReviewsBetween, reviewHistoryDepth } from '@learning-hub/db/repos/stats'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

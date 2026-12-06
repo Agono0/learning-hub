@@ -19,14 +19,14 @@ import {
   commitTaskImport,
   previewTaskImport,
 } from '@learning-hub/core/import/tasks'
+import { createImportBatch } from '@learning-hub/db/repos/import-batches'
 import {
-  createImportBatch,
   createTaskItem,
   setTaskImportBatch,
   listTaskItems,
   updateTaskItem,
-  withTransaction,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/tasks'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { errorJson } from '@/server/handlers/errors'

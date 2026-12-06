@@ -1,6 +1,7 @@
 'use client'
 import React, { useCallback, useEffect, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { writeFailureNotice } from '@/lib/write-failure'
 import type { Translate } from './SuggestionPanel'
 
 const FALLBACK: Record<string, string> = {
@@ -122,6 +123,7 @@ export function ExternalLinksPanel({
   const [links, setLinks] = useState<ExternalLinkView[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [checking, setChecking] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
   const load = useCallback(() => {
     apiGet<{ links: ExternalLinkView[] }>(`/api/pages/${pageId}/external-links`, { workspaceId })
       .then((res) => setLinks(res.links))
@@ -134,8 +136,13 @@ export function ExternalLinksPanel({
   }, [load])
   const check = useCallback(() => {
     setChecking(true)
+    setNotice(null)
     apiSend(`/api/pages/${pageId}/external-links?workspaceId=${workspaceId}`, 'POST', {})
-      .catch(() => undefined)
+      // The add used to fail in silence: the list reloaded unchanged and nothing said the link was
+      // not saved (#2854). The words come from the failure taxonomy, not from a new sentence.
+      .catch((err: unknown) =>
+        setNotice(writeFailureNotice(err, { what: 'failure.what.thatLink' }).title),
+      )
       .finally(() => {
         setChecking(false)
         load()
@@ -148,5 +155,18 @@ export function ExternalLinksPanel({
       </p>
     )
   if (!links) return null
-  return <ExternalLinksView links={links} checking={checking} onCheck={check} t={t} />
+  return (
+    <>
+      {notice ? (
+        <p
+          role="alert"
+          data-testid="external-links-notice"
+          className="mt-4 text-xs text-danger-text"
+        >
+          {notice}
+        </p>
+      ) : null}
+      <ExternalLinksView links={links} checking={checking} onCheck={check} t={t} />
+    </>
+  )
 }

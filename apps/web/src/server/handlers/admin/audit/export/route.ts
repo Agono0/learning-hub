@@ -6,7 +6,8 @@
  */
 import { z } from 'zod'
 import { AUDIT_RETENTION_DEFAULT_DAYS, type AuditFilter } from '@learning-hub/core/access/index'
-import { exportWorkspaceAudit, memberIdForActor } from '@learning-hub/db'
+import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
+import { exportWorkspaceAudit } from '@learning-hub/db/repos/workspace-audit-read'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

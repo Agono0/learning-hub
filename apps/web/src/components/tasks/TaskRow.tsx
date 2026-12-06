@@ -159,49 +159,98 @@ export function TaskRow({
       onDragOver={onDragStart ? (e) => e.preventDefault() : undefined}
       onDrop={onDropOnto ? () => onDropOnto(task.id) : undefined}
       className={cx(
-        'panel flex items-center gap-1 rounded-xl px-2 py-1.5',
+        'panel rounded-xl px-2 py-1.5',
         dragging && 'opacity-50',
         selected && 'ring-2 ring-(--ac-strong)',
         cursor && !selected && 'bg-neutral-100/70 dark:bg-(--hub-panel-2)',
       )}
     >
-      <button
-        type="button"
-        onClick={() => onToggleSelect(task.id)}
-        aria-pressed={selected}
-        aria-label={
-          selected
-            ? t('taskspanels.row-deselect', { title: task.title })
-            : t('taskspanels.row-select', { title: task.title })
-        }
-        className={cx(
-          'flex size-11 shrink-0 items-center justify-center rounded-lg border transition-colors',
-          selected
-            ? 'border-(--ac-strong) bg-(--ac-strong) text-white'
-            : 'border-neutral-300 dark:border-(--hub-border)',
-        )}
-      >
-        {selected && <Check className="size-4" aria-hidden />}
-      </button>
+      {/*
+        Three lines at phone width (#3198). On one line the title shared 328px with four 44px
+        controls and measured 102px - twelve characters. A two-line version that kept the controls
+        beside the title only reached 138px, because the controls and their gaps are most of the
+        row. So the controls take the first line, the title gets a full-width line of its own, and
+        the metadata sits under it. The title wraps to two lines and clamps there: at 286px a line
+        carries about 24 characters, so one line still clipped an ordinary long title, and no line
+        width can carry a pathological one. The whole title is one press away in the detail sheet.
+        Measured widths are in the PR body.
+      */}
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => onToggleSelect(task.id)}
+          aria-pressed={selected}
+          aria-label={
+            selected
+              ? t('taskspanels.row-deselect', { title: task.title })
+              : t('taskspanels.row-select', { title: task.title })
+          }
+          className={cx(
+            'flex size-11 shrink-0 items-center justify-center rounded-lg border transition-colors',
+            selected
+              ? 'border-(--ac-strong) bg-(--ac-strong) text-white'
+              : 'border-neutral-300 dark:border-(--hub-border)',
+          )}
+        >
+          {selected && <Check className="size-4" aria-hidden />}
+        </button>
 
-      <IconButton
-        label={t('taskspanels.row-done', { title: task.title })}
-        size="sm"
-        onClick={() => onComplete(task.id)}
-        className="shrink-0 text-status-success-text"
-      >
-        <Check className="size-4" aria-hidden />
-      </IconButton>
+        <IconButton
+          label={t('taskspanels.row-done', { title: task.title })}
+          size="sm"
+          onClick={() => onComplete(task.id)}
+          className="shrink-0 text-status-success-text"
+        >
+          <Check className="size-4" aria-hidden />
+        </IconButton>
+
+        <span className="ms-auto flex shrink-0 items-center gap-1">
+          {onUnsection !== undefined && (
+            <IconButton
+              label={t('taskspanels.row-unsection', { title: task.title })}
+              size="sm"
+              onClick={() => onUnsection(task.id)}
+              className="text-tertiary"
+            >
+              <ListMinus className="size-3.5" aria-hidden />
+            </IconButton>
+          )}
+          <IconButton
+            label={t('taskspanels.row-up', { title: task.title })}
+            size="sm"
+            onClick={() => onMove(task.id, -1)}
+          >
+            <ArrowUp className="size-3.5" aria-hidden />
+          </IconButton>
+          <IconButton
+            label={t('taskspanels.row-down', { title: task.title })}
+            size="sm"
+            onClick={() => onMove(task.id, 1)}
+          >
+            <ArrowDown className="size-3.5" aria-hidden />
+          </IconButton>
+          <Menu
+            label={t('taskspanels.row-actions', { title: task.title })}
+            items={menuItems}
+            className="shrink-0"
+          >
+            <MoreVertical className="size-3.5" aria-hidden />
+          </Menu>
+        </span>
+      </div>
 
       <button
         type="button"
         onClick={() => onOpen(task.id)}
-        className="min-w-0 flex-1 rounded-lg px-1 py-2 text-start"
+        className="mt-0.5 block w-full rounded-lg px-1 py-1 text-start"
       >
-        <span dir="auto" className="block truncate text-sm font-medium text-strong">
+        <span dir="auto" className="line-clamp-2 text-sm font-medium text-strong">
           {task.title}
         </span>
-        <span className="mt-0.5 flex flex-wrap items-center gap-1">
+      </button>
+
+      <div className="mt-0.5 flex flex-wrap items-center gap-1 px-1">
+        <span className="flex flex-wrap items-center gap-1">
           {task.tagIds.map((id) => (
             <Badge key={id} tone="neutral">
               {tagNames.get(id) ?? `#${id}`}
@@ -236,42 +285,7 @@ export function TaskRow({
           <PriorityBadge priority={task.priority} />
           {hasTime && <EstimateSpentBadge estimateMs={task.estimateMs} spentMs={tracked} />}
         </span>
-      </button>
-
-      <div className="flex shrink-0 flex-col">
-        <IconButton
-          label={t('taskspanels.row-up', { title: task.title })}
-          size="sm"
-          onClick={() => onMove(task.id, -1)}
-        >
-          <ArrowUp className="size-3.5" aria-hidden />
-        </IconButton>
-        <IconButton
-          label={t('taskspanels.row-down', { title: task.title })}
-          size="sm"
-          onClick={() => onMove(task.id, 1)}
-        >
-          <ArrowDown className="size-3.5" aria-hidden />
-        </IconButton>
       </div>
-
-      {onUnsection !== undefined && (
-        <IconButton
-          label={t('taskspanels.row-unsection', { title: task.title })}
-          size="sm"
-          onClick={() => onUnsection(task.id)}
-          className="text-tertiary"
-        >
-          <ListMinus className="size-3.5" aria-hidden />
-        </IconButton>
-      )}
-      <Menu
-        label={t('taskspanels.row-actions', { title: task.title })}
-        items={menuItems}
-        className="shrink-0"
-      >
-        <MoreVertical className="size-3.5" aria-hidden />
-      </Menu>
     </li>
   )
 }

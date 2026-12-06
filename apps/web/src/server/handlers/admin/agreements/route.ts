@@ -13,7 +13,7 @@ import {
   listMembers,
   memberIdForActor,
   setWorkspaceSetting,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/workspace-admin'
 import {
   AGREEMENT_LATEST_VERSION,
   AGREEMENT_VERSIONS,

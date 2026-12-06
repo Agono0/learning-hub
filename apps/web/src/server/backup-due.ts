@@ -10,7 +10,11 @@
  * Called from two places, both of which land here: the timer the web server starts at boot
  * (`src/instrumentation.ts`) and `POST /api/backup/due` for an install whose cron drives it.
  */
-import { claimBackupSlot, getBackupSchedule, listBackupSchedules } from '@learning-hub/db'
+import {
+  claimBackupSlot,
+  getBackupSchedule,
+  listBackupSchedules,
+} from '@learning-hub/db/repos/backup-schedule'
 import { nextBackupRunAt } from '@learning-hub/core/pages/backup-plan'
 import { runBackup } from './backup-run'
 

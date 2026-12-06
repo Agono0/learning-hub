@@ -17,7 +17,8 @@
  */
 import { and, isNull } from 'drizzle-orm'
 import { z } from 'zod'
-import { MAX_PLAN_EVENTS, buildPlanIcs, planDayAdd, type PlanIcsItem } from '@learning-hub/core'
+import { MAX_PLAN_EVENTS, buildPlanIcs, type PlanIcsItem } from '@learning-hub/core/planner/ics'
+import { planDayAdd } from '@learning-hub/core/planner/plan-days'
 import {
   dayKeyInZone,
   instantFromWall,
@@ -25,7 +26,8 @@ import {
   wallClockInZone,
 } from '@learning-hub/core/time-prefs/zone'
 import { db } from '@/lib/db'
-import { examDates, listPlannedBlocks } from '@learning-hub/db'
+import { listPlannedBlocks } from '@learning-hub/db/repos/planned-blocks'
+import { examDates } from '@learning-hub/db/schema/04-curriculum'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

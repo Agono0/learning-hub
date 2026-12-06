@@ -1,8 +1,13 @@
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
-import { PHYSIO_FIELDS, PHYSIO_LIMITS, PHYSIO_NOTES_MAX_LENGTH, physioDateError } from '@learning-hub/core/physio'
+import {
+  PHYSIO_FIELDS,
+  PHYSIO_LIMITS,
+  PHYSIO_NOTES_MAX_LENGTH,
+  physioDateError,
+} from '@learning-hub/core/physio'
 import { dayKey } from '@learning-hub/core/streaks'
-import { deletePhysioLog, getPhysioInsights, upsertPhysioLog } from '@learning-hub/db'
+import { deletePhysioLog, getPhysioInsights, upsertPhysioLog } from '@learning-hub/db/repos/physio'
 import { jsonError, readJson, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

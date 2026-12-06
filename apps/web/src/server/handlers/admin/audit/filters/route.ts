@@ -7,13 +7,13 @@
  * DELETE /api/admin/audit/filters?workspaceId=&viewerMemberId=&id=
  */
 import { z } from 'zod'
+import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
 import {
   deleteAuditFilter,
   listSavedAuditFilters,
   loadMemberCapabilities,
-  memberIdForActor,
   saveAuditFilter,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/workspace-audit-trail'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

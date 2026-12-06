@@ -12,8 +12,9 @@ Sub-features:
 - [ ] DBS-070.1 Linked view records bound to a host page.
 - [ ] DBS-070.2 Source deleted banner and restore.
 - [ ] DBS-070.3 "Create linked view" from the slash menu and from the database menu.
+- **Baseline:** [ ] no linked views: `db_views` rows in `packages/db/src/migrations/047-databases.ts` belong to one database and nothing binds a view to a host page, so no view can appear on a page outside its database.
 
-### DBS-071 [ ] Database locking and permissions
+### DBS-071 [x] Database locking and permissions
 
 Source: Notion (lock database), AppFlowy (page locking exists; scope for databases unknown)
 Priority: P2 Effort: S Depends on: DBS-001
@@ -24,8 +25,9 @@ Sub-features:
 
 - [ ] DBS-071.1 Structure lock.
 - [ ] DBS-071.2 Full lock.
+- **Baseline:** [x] `packages/core/src/databases/structure-lock.ts` (`DatabaseLockLevel`, `checkStructureChange`, `checkRowEdit`, `assertRowEdit`) with the control at `apps/web/src/components/databases/DatabaseLockControl.tsx` and route `apps/web/src/server/handlers/databases/[id]/lock/route.ts`. Tests `packages/core/tests/database-structure-lock.test.ts` and `apps/web/tests/database-lock-api.test.ts`.
 
-### DBS-072 [ ] Database history and undo
+### DBS-072 [~] Database history and undo
 
 Source: Notion (page history). The research states document version history is not database history.
 Priority: P2 Effort: L Depends on: DBS-001
@@ -37,6 +39,7 @@ Sub-features:
 - [ ] DBS-072.1 Row change log table.
 - [ ] DBS-072.2 Bulk operation undo records.
 - [ ] DBS-072.3 History panel UI.
+- **Baseline:** [~] bulk undo exists: `undoToken` and `undo_conflict` in `packages/db/src/repos/database-bulk.ts` and `packages/core/src/databases/bulk-rows.ts`, but the file records that undo is process/session only ("Restart drops undo"), and there is no row change log and no history panel.
 
 ### DBS-073 [ ] Automations (rules)
 
@@ -50,6 +53,7 @@ Sub-features:
 - [ ] DBS-073.1 Triggers.
 - [ ] DBS-073.2 Actions registry.
 - [ ] DBS-073.3 Run log and disable-on-error.
+- **Baseline:** [ ] no rule engine over database rows: `packages/db/src/automation-engine.ts` and `automation-executors.ts` do not read `db_rows`, and `packages/core/src/databases/button.ts` only names `run_automation` as an action id.
 
 ### DBS-074 [ ] Sub-items and dependencies
 
@@ -63,6 +67,7 @@ Sub-features:
 - [ ] DBS-074.1 Parent and sub-item properties.
 - [ ] DBS-074.2 Nested display in table.
 - [ ] DBS-074.3 Blocked-by relation and warnings.
+- **Baseline:** [ ] no parent/sub-item pair and no blocked-by relation: `packages/core/src/databases/relation.ts` is a single generic relation, and nothing in `packages/core/src/databases` names a sub-item, parent or dependency property.
 
 ### DBS-090 [ ] Convert in-page table to database
 
@@ -75,6 +80,7 @@ Sub-features:
 
 - [ ] DBS-090.1 Conversion with type guessing.
 - [ ] DBS-090.2 Reverse: database view to simple table snapshot.
+- **Baseline:** [ ] `packages/core/src/databases/convert.ts` converts a property to another type (`planConversion`, `convertProperty`, `undoConversion`), which is DBS-16x, not a table-to-database conversion; no path turns an in-page table into a database.
 
 ### DBS-095 [ ] Tasks, cards and decks as built-in databases
 
@@ -92,3 +98,4 @@ Acceptance:
 - [ ] DBS-095.2 Tasks adapter and saved view migration.
 - [ ] DBS-095.3 Decks and cards adapter (read-mostly, edits through the cards service).
 - [ ] DBS-095.4 Worklog adapter.
+- **Baseline:** [ ] no adapter: there is no `DatabaseSource` interface anywhere in the tree, and tasks, cards and decks are served by their own pages and repositories rather than as databases.

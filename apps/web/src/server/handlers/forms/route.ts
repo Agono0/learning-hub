@@ -15,7 +15,7 @@
  * until that slice lands.
  */
 import { z } from 'zod'
-import { createForm, listFormsForList } from '@learning-hub/db'
+import { createForm, listFormsForList } from '@learning-hub/db/repos/forms'
 import {
   defaultFormSettings,
   matchesFormSearch,

@@ -13,12 +13,9 @@
  * screen renders the states, not a number.
  */
 import { z } from 'zod'
-import {
-  auditRetentionDays,
-  getWorkspaceSettings,
-  listWorkspaceAudit,
-  readWorkspaceRegion,
-} from '@learning-hub/db'
+import { getWorkspaceSettings, listWorkspaceAudit } from '@learning-hub/db/repos/workspace-admin'
+import { auditRetentionDays } from '@learning-hub/db/repos/workspace-audit-trail'
+import { readWorkspaceRegion } from '@learning-hub/db/repos/workspace-region'
 import { AGREEMENT_LATEST_VERSION } from '@learning-hub/core/admin/agreements'
 import {
   ITEM_COPY,

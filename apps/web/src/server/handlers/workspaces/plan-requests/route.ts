@@ -10,7 +10,7 @@
  * pinned to another workspace is refused, and a caller who is not an active member gets 400.
  */
 import { z } from 'zod'
-import { planRequestsRepo } from '@learning-hub/db'
+import * as planRequestsRepo from '@learning-hub/db/repos/plan-requests'
 import { memberAskNotice } from '@learning-hub/core/billing/plan-requests'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

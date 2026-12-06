@@ -4,20 +4,17 @@
  */
 import { and, eq, desc, inArray, sql, type SQL } from 'drizzle-orm'
 import { z } from 'zod'
-import {
-  db,
-  cards,
-  decks,
-  withTransaction,
-  clearNoteBulletCardLinksForCards,
-  computeRecordNaturalKey,
-  recordDeletionTombstone,
-  MAX_ROW_LIMIT,
-  rowLimit,
-} from '@learning-hub/db'
-import { eventBus } from '@learning-hub/core'
-import { lintCard, validateCardContent, type LintResult } from '@learning-hub/core'
-import { cardPreviewText, sortCardsByText } from '@learning-hub/core'
+import { db } from '@learning-hub/db/client'
+import { MAX_ROW_LIMIT, rowLimit } from '@learning-hub/db/limits'
+import { clearNoteBulletCardLinksForCards } from '@learning-hub/db/repos/note-card-links'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
+import { computeRecordNaturalKey, recordDeletionTombstone } from '@learning-hub/db/sync'
+import { withTransaction } from '@learning-hub/db/transaction'
+import { eventBus } from '@learning-hub/core/events'
+import { validateCardContent } from '@learning-hub/core/cards'
+import { lintCard, type LintResult } from '@learning-hub/core/linter'
+import { cardPreviewText } from '@learning-hub/core/cards'
+import { sortCardsByText } from '@learning-hub/core/cards/collation'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -323,7 +320,11 @@ export const DELETE = withRoute(async (req: Request) => {
   // delete share one transaction, so a failure leaves neither half done.
   const removed = withTransaction((tx) => {
     const rows = tx.delete(cards).where(inArray(cards.id, ids)).returning().all()
-    if (rows.length > 0) clearNoteBulletCardLinksForCards(tx, rows.map((row) => row.id))
+    if (rows.length > 0)
+      clearNoteBulletCardLinksForCards(
+        tx,
+        rows.map((row) => row.id),
+      )
     return rows
   })
   const deletedIds = removed.map((row) => row.id)

@@ -9,7 +9,7 @@
  * `ownerId` in the body is a claim and is refused. Authoring a bank needs course staff.
  */
 import { z } from 'zod'
-import { createBank, listBanks } from '@learning-hub/db'
+import { createBank, listBanks } from '@learning-hub/db/repos/question-banks'
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 

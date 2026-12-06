@@ -9,6 +9,7 @@ import {
 } from '@learning-hub/core/pages/related'
 import { MotionSurface } from '@/motion'
 import { pagesRequest, searchPages } from '@/lib/pages-api'
+import { writeFailureNotice } from '@/lib/write-failure'
 import { HubApiError } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
@@ -108,7 +109,11 @@ export function RelatedPanel({
               .map((p) => ({ id: p.id, title: p.title })),
           )
       })
-      .catch(() => undefined)
+      // A failed search used to leave the picker empty, which reads as "this workspace has no other
+      // page" - a statement about the workspace made from a read that never landed (#2854).
+      .catch((err: unknown) => {
+        if (alive) setMessage(writeFailureNotice(err, { what: 'failure.what.page' }).title)
+      })
     return () => {
       alive = false
     }

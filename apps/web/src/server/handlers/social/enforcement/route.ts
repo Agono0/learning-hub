@@ -12,7 +12,7 @@ import {
   openAppeal,
   openAppeals,
   statusFor,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/enforcement'
 import { ENFORCEMENT_KINDS } from '@learning-hub/core/moderation'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'

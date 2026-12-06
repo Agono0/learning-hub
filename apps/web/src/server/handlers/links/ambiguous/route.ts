@@ -2,7 +2,7 @@
  * GET /api/links/ambiguous?workspaceId=&pageId=  title links that two live pages answer to, with
  * both candidates (spec 05 KNW-247). `pageId` narrows the list to links written in one page.
  */
-import { storedAmbiguousLinks } from '@learning-hub/db'
+import { storedAmbiguousLinks } from '@learning-hub/db/repos/link-ambiguity'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../pages/_collab'

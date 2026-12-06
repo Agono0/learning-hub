@@ -10,7 +10,7 @@
  * Owner-only (requirePrincipal first). Presets belong to the verified actor, never to a caller-supplied id.
  */
 import { z } from 'zod'
-import { inkRepo } from '@learning-hub/db'
+import * as inkRepo from '@learning-hub/db/repos/ink'
 import { resolvePresets, validatePreset } from '@learning-hub/core/ink/presets'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

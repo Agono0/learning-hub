@@ -12,12 +12,12 @@
  */
 import { getLimit, serializeLimitValue } from '@learning-hub/core/plans'
 import { METERS, meterReading, windowFor } from '@learning-hub/core/usage'
+import { AUTOMATION_RUNS_LIMIT_KEY } from '@learning-hub/db/repos/automation-quota'
 import {
-  AUTOMATION_RUNS_LIMIT_KEY,
   LOCAL_WORKSPACE_ID,
   readMeter,
   resolveWorkspaceEntitlements,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/plans-usage'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { automationRunsUsed } from '@/server/automation-usage'

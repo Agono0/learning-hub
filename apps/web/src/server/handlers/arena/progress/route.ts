@@ -7,8 +7,12 @@
  * read-only (no coins, no SRS, no settlement involvement).
  */
 import { z } from 'zod'
-import { listArenaRunsForExport } from '@learning-hub/db'
-import { buildArenaActivityHeatmap, paceStats, practiceRank } from '@learning-hub/core/arena/progression'
+import { listArenaRunsForExport } from '@learning-hub/db/repos/arena'
+import {
+  buildArenaActivityHeatmap,
+  paceStats,
+  practiceRank,
+} from '@learning-hub/core/arena/progression'
 import { personalBests } from '@learning-hub/core/arena/share'
 import { readQuery, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

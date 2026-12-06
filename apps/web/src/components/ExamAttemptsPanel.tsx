@@ -7,9 +7,10 @@
  * for 90 days, with a removed question shown as removed. Course staff set the retake rules.
  *
  * The list is the reader's own attempts, with one exception worth knowing before changing it: a row
- * recorded before attempts carried a learner (migration 741) belongs to nobody and is shown to
- * everyone, so one can still appear here as the reader's best. That is the stated limit of the
- * no-backfill migration, not a mistake in this panel, and it ends when no unattributed rows are left.
+ * recorded before attempts carried a learner (migration 741) belongs to nobody, and the server returns
+ * it only to the database's own account, marked `preLearner` (#3837). Another learner never sees it.
+ * The label for those rows is not built yet: it needs a catalog sentence, so they render like any
+ * other attempt until that copy exists.
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { formatNumber, type Translator } from '@learning-hub/core/i18n/index'
@@ -18,6 +19,7 @@ import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { currentNumerals } from '@/lib/format'
 
 export interface AttemptRow {
   id: number
@@ -72,7 +74,7 @@ function retakeText(r: ExamAttemptsData['retake'], t: Translator): string {
 }
 
 const percent = (n: number, locale: string) =>
-  formatNumber(n, locale, { style: 'percent', maximumFractionDigits: 0 })
+  formatNumber(n, locale, { style: 'percent', maximumFractionDigits: 0 }, currentNumerals())
 
 export function AttemptList({
   attempts,
@@ -314,7 +316,7 @@ export function ExamAttemptsPanel({
       {undo ? (
         <div className="flex flex-wrap items-center gap-2 text-xs" data-testid="exam-delete-undo">
           <span className="text-faint">{t.t('l9.exam.deleteUndoHint')}</span>
-          <span className="font-semibold">{formatNumber(undo.left, locale)}</span>
+          <span className="font-semibold">{formatNumber(undo.left, locale, undefined, currentNumerals())}</span>
           <button
             type="button"
             className="[@media(pointer:coarse)]:min-h-11 underline"

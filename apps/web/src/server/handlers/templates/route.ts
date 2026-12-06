@@ -23,12 +23,10 @@ import { z } from 'zod'
 import {
   deletePageTemplate,
   getPageTemplate,
-  getStoredPage,
   listPageTemplates,
-  listStoredPages,
-  createStoredPage,
   savePageTemplate,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/page-templates'
+import { getStoredPage, listStoredPages, createStoredPage } from '@learning-hub/db/repos/pages'
 import {
   renderTemplate,
   templateFormVariables,

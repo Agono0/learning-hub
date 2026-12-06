@@ -8,7 +8,11 @@
  * session could otherwise read or write another workspace's marks.
  */
 import { z } from 'zod'
-import { acceptHealthGroup, forgetHealthGroup, listHealthMarks } from '@learning-hub/db'
+import {
+  acceptHealthGroup,
+  forgetHealthGroup,
+  listHealthMarks,
+} from '@learning-hub/db/repos/vault-health'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 

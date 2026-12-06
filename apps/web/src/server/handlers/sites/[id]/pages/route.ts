@@ -4,7 +4,8 @@
  * an included page links to it.
  */
 import { z } from 'zod'
-import { siteNavRepo, sitesRepo } from '@learning-hub/db'
+import * as siteNavRepo from '@learning-hub/db/repos/site-nav'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { indexRebuiltPayload } from '@learning-hub/core/sites'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

@@ -3,7 +3,7 @@
  * Oldest first, opaque cursor, 7 day retention. A bad cursor is a 422, never a odd page.
  */
 import { z } from 'zod'
-import { webhooksRepo } from '@learning-hub/db'
+import * as webhooksRepo from '@learning-hub/db/repos/webhooks'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 

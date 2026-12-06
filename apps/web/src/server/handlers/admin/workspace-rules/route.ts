@@ -9,7 +9,8 @@
  * or to billing and is refused here.
  */
 import { z } from 'zod'
-import { memberIdForActor, workspaceRulesRepo } from '@learning-hub/db'
+import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
+import * as workspaceRulesRepo from '@learning-hub/db/repos/workspace-rules'
 import { readJson, readQuery, withRoute, ApiError } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { loadWorkspaceRules } from '@/server/workspace-rules'
