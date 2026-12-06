@@ -33,7 +33,7 @@ import { Button, Callout, Panel, SelectField, TextArea, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { EDITION_EXAMPLE } from '@/lib/feedback-edition'
 import { sendQueuedNote } from '@/lib/feedback-send'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--lms-feedback'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
 const QUEUE_KEY = 'course-feedback-queue'

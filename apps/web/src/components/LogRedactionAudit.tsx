@@ -11,7 +11,7 @@ import { EyeOff, FileText, ScrollText } from 'lucide-react'
 import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
 
 interface PolicyRow {
   field: string

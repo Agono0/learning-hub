@@ -11,7 +11,7 @@
 import React from 'react'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { SHEET_PRINT_CSS, sheetStateKey, type SheetFacts } from '@learning-hub/core/courses'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export function CertificateSheet({
   facts,

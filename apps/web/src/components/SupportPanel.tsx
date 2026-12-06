@@ -38,7 +38,7 @@ import { APP_VERSION } from '@/lib/updates'
 import { Button, Callout, SelectField, TextField } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--a16-support-surface'
 
 type CrashMode = 'review' | 'automatic' | 'off'
 

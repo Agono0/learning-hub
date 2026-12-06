@@ -24,7 +24,7 @@ import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet } from '@/lib/transport'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--c6-platform-server'
 
 const PlatformOutboxSection = dynamic(
   () => import('@/components/PlatformOutboxSection').then((m) => m.PlatformOutboxSection),

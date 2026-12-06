@@ -40,7 +40,9 @@ import { Badge, Button, Callout, SelectField, Skeleton, TextField, Toggle } from
 import { apiGet, apiSend } from '@/lib/transport'
 import { useConsoleWorkspace } from '@/lib/console-workspace'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l15-security-settings'
+import '@/ui/lane-catalogs/subsets/src-components--l15c-c8-workspace-admin'
+import '@/ui/lane-catalogs/subsets/src-components--s39-settings-states'
 import { writeFailureText } from '@/lib/write-failure'
 import { readerTodayKey } from '@/lib/reader-day'
 

@@ -36,8 +36,9 @@ import {
   type AuditRowView,
 } from '@/lib/workspace-audit-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
 import { GlassPanel } from '@/components/ui/glass-panel'
+import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
+import '@/ui/lane-catalogs/subsets/src-components--l5c-permissions-audit'
 
 interface WorkspaceRow {
   id: string

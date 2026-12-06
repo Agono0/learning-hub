@@ -26,7 +26,10 @@ import { RESUME_REMINDER_DAYS } from '@learning-hub/core/billing/pause'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout, Panel, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import '../shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components-billing--l20-billing'
+import '@/ui/lane-catalogs/subsets/src-components-billing--l3-designer-settings'
+import '@/ui/lane-catalogs/subsets/src-components-billing--s6al-pause-notes'
+import '@/ui/lane-catalogs/subsets/src-components-billing--s6l-billing-snapshot'
 
 const STEP_UP_CODE = 'billing.subscription.step_up_required'
 

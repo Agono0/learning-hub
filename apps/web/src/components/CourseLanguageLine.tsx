@@ -8,7 +8,7 @@
 import React from 'react'
 import { languageState } from '@learning-hub/core/courses'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export function CourseLanguageLine({
   language,
