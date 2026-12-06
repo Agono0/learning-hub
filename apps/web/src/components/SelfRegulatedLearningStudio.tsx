@@ -32,7 +32,8 @@ import {
   calculateSRLMaturityIndex,
   evaluateSRLMaturityTier,
 } from '@learning-hub/core/srl'
-import { Badge, Button, Panel, SelfRegulatedLearningHUD } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { SelfRegulatedLearningHUD } from '@/ui/SelfRegulatedLearningHUD'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { buildSrlRegulatoryCards, copySrlDeck } from '@/lib/srl-regulatory-cards'
 import {
@@ -346,7 +347,7 @@ export function SelfRegulatedLearningStudio() {
             </span>
           </Button>
 
-          <Button variant="ghost" onClick={handleReset} title="Reset session">
+          <Button variant="ghost" onClick={handleReset} title={t('studios.srl.resetSession')}>
             <RotateCcw className="h-4 w-4" />
           </Button>
         </div>
@@ -505,7 +506,7 @@ export function SelfRegulatedLearningStudio() {
                 rows={2}
                 value={goalStatement}
                 onChange={(e) => setGoalStatement(e.target.value)}
-                placeholder="Formulate a specific, measurable proximal target for this study session..."
+                placeholder={t('studios.srl.proximalPlaceholder')}
                 className="w-full rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 text-xs text-strong focus:outline-none focus:ring-1 focus:ring-indigo-500 leading-relaxed"
               />
             </div>
@@ -707,10 +708,7 @@ export function SelfRegulatedLearningStudio() {
               <h3 className="text-base font-bold text-strong">
                 Bernard Weiner Causal Attribution &amp; Standard Evaluation
               </h3>
-              <p className="text-xs text-secondary mt-0.5">
-                Weiner (1985, 1986): Causal attribution determines subsequent self-efficacy,
-                affective persistence, and adaptive strategy revision.
-              </p>
+              <p className="text-xs text-secondary mt-0.5">{t('studios.srl.weiner')}</p>
             </div>
 
             {/* Self-Evaluation against Standards */}
@@ -718,7 +716,7 @@ export function SelfRegulatedLearningStudio() {
               <div className="flex items-center justify-between">
                 <span className="font-bold text-strong flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-status-success-text" />
-                  Self-Evaluation against COPES Standard:
+                  {t('studios.srl.copes')}
                 </span>
                 <span className="font-mono text-strong font-bold">
                   {selfEvalScore === null ? 'Not rated' : `${Math.round(selfEvalScore * 100)}%`}
@@ -744,9 +742,7 @@ export function SelfRegulatedLearningStudio() {
 
             {/* Weiner Causal Attribution Selector */}
             <div className="space-y-3 text-xs pt-1">
-              <span className="font-bold text-strong block">
-                Select Your Causal Attribution for Session Impasses:
-              </span>
+              <span className="font-bold text-strong block">{t('studios.srl.attribution')}</span>
 
               <div className="grid grid-cols-1 gap-3">
                 {challenge.attributionOptions.map((attr) => {
@@ -796,7 +792,7 @@ export function SelfRegulatedLearningStudio() {
             {/* Adaptive Plan for Next Cycle */}
             <div className="space-y-2 text-xs pt-2">
               <label htmlFor="adaptive-plan-input" className="font-bold text-strong block">
-                Adaptive Strategic Inference for Next Learning Cycle (Zimmerman 2002):
+                {t('studios.srl.adaptive')}
               </label>
               <textarea
                 id="adaptive-plan-input"
@@ -804,7 +800,7 @@ export function SelfRegulatedLearningStudio() {
                 value={adaptivePlan}
                 onChange={(e) => setAdaptivePlan(e.target.value)}
                 className="w-full rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 text-xs text-strong focus:outline-none focus:ring-1 focus:ring-indigo-500 leading-relaxed"
-                placeholder="Detail the exact tactical adaptation you will apply in the next Forethought phase..."
+                placeholder={t('studios.srl.adaptationPlaceholder')}
               />
             </div>
 
@@ -831,10 +827,7 @@ export function SelfRegulatedLearningStudio() {
                 <Layers className="h-4 w-4 text-ac-text dark:text-indigo-400" />
                 FSRS-6 Regulatory Flashcards ({exportedCards.length} Cards)
               </h3>
-              <p className="text-xs text-secondary">
-                Metacognitive regulatory prompts to consolidate closed-loop self-regulation into
-                automatic habits.
-              </p>
+              <p className="text-xs text-secondary">{t('studios.srl.prompts')}</p>
             </div>
 
             <Button

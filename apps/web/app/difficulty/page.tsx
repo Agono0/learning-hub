@@ -19,7 +19,7 @@ import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cachedPlaceholder } from '@/lib/query-cache-persist'
-import type { DifficultyAuditReport } from '@learning-hub/core'
+import { type DifficultyAuditReport } from '@learning-hub/core/difficulty-audit'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 

@@ -12,14 +12,8 @@
 import { queryLimit } from '@/lib/query-params'
 import { inArray } from 'drizzle-orm'
 import { cards, db, listSettledGradeLogs } from '@learning-hub/db'
-import {
-  ARENA_GRADE_LOG_WINDOW,
-  analyzeCardPerformance,
-  rankNemeses,
-  redeemedCards,
-  tierBreakdown,
-  type CardArenaStats,
-} from '@learning-hub/core'
+import { ARENA_GRADE_LOG_WINDOW } from '@learning-hub/core/arena/card-timeline'
+import { analyzeCardPerformance, rankNemeses, redeemedCards, tierBreakdown, type CardArenaStats } from '@learning-hub/core/arena/nemesis'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

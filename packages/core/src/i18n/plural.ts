@@ -150,15 +150,25 @@ function render(
 ): string {
   const iso = (text: string): string => (isolateValues ? isolate(text) : text)
   let out = ''
-  for (const piece of pieces) {
+  for (let index = 0; index < pieces.length; index += 1) {
+    const piece = pieces[index]!
     if (piece.kind === 'text') {
       out +=
         counted === undefined
           ? piece.text
-          : piece.text.replace(
-              /#/g,
-              iso(write ? write(counted) : formatNumber(counted, locale, undefined, numerals)),
-            )
+          : piece.text.replace(/#/g, (hash, offset: number) => {
+              // `#` is the counted number inside a plural case, but `#{tag}` is a literal hash in
+              // front of a placeholder - the catalogs write tag labels that way. The parser hands
+              // the `#` and the `{tag}` over as two pieces, so the hash to leave alone is either
+              // followed by `{` in this piece or is its last character with an argument next
+              // (#2987).
+              const next = piece.text[offset + 1]
+              const literal =
+                next === '{' || (next === undefined && pieces[index + 1]?.kind === 'arg')
+              return literal
+                ? hash
+                : iso(write ? write(counted) : formatNumber(counted, locale, undefined, numerals))
+            })
     } else if (piece.kind === 'arg') {
       const value = params[piece.name]
       if (value === undefined) out += piece.raw

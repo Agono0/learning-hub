@@ -1,0 +1,139 @@
+/**
+ * The gate has to fire on the thing it exists to catch. A gate that only ever reads code that
+ * passes is a report, not a gate, so the cases below plant the input rather than describing it:
+ * a clean tree passes (the control, so a pass here means something), a planted hardcoded sentence
+ * fails, and a failed `git` read says so on stdout and still reads the tree instead of passing
+ * silently.
+ *
+ * The one control line: the `return 1` inside `if (findings.length > 0)` at the end of `main` in
+ * scripts/check-source-literals.mjs. Delete that line and the gate prints its findings and exits 0,
+ * which is exactly the failure this test exists to catch. Every other line can change without
+ * turning the planted case green.
+ *
+ * Run: node --test scripts/check-source-literals.test.mjs
+ */
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { delimiter, dirname, join } from 'node:path'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+import {
+  changedSourceLines,
+  findingsFor,
+  isHardcodedCopy,
+  literalsOnLine,
+} from './check-source-literals.mjs'
+
+const HERE = dirname(fileURLToPath(import.meta.url))
+const SCRIPT = join(HERE, 'check-source-literals.mjs')
+
+function scratch(files) {
+  const root = mkdtempSync(join(tmpdir(), 'lh-source-literals-'))
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true })
+    writeFileSync(join(root, path), text)
+  }
+  return root
+}
+
+function run(root, extraEnv = {}) {
+  const result = spawnSync(process.execPath, [SCRIPT], {
+    env: { ...process.env, LH_GATE_ROOT: root, ...extraEnv },
+    encoding: 'utf8',
+    cwd: HERE,
+  })
+  return { status: result.status, out: `${result.stdout}${result.stderr}` }
+}
+
+/** A source file that keys its copy, which is the shape the gate must accept. */
+const CLEAN = {
+  'apps/web/src/Ok.tsx':
+    "import { useAppTranslator } from '@/lib/use-app-translator'\nexport function Ok() {\n  const { t } = useAppTranslator()\n  return <p title={t('ok.title')}>{t('ok.body')}</p>\n}\n",
+}
+
+/** A source file with one sentence of English in it, which is the shape the gate must refuse. */
+const PLANTED = {
+  'apps/web/src/Bad.tsx': 'export function Bad() {\n  return <p>Save your changes before you leave.</p>\n}\n',
+}
+
+function brokenGitEnv() {
+  const dir = mkdtempSync(join(tmpdir(), 'lh-source-literals-nogit-'))
+  writeFileSync(join(dir, 'git'), '#!/bin/sh\necho "fatal: simulated" >&2\nexit 128\n')
+  chmodSync(join(dir, 'git'), 0o755)
+  return { dir, env: { PATH: `${dir}${delimiter}${process.env.PATH}` } }
+}
+
+test('a clean tree passes (the control)', () => {
+  const root = scratch(CLEAN)
+  const { status, out } = run(root)
+  rmSync(root, { recursive: true })
+  assert.equal(status, 0, out)
+})
+
+test('a planted hardcoded sentence exits non-zero and names the file', () => {
+  const root = scratch({ ...CLEAN, ...PLANTED })
+  const { status, out } = run(root)
+  rmSync(root, { recursive: true })
+  assert.notEqual(status, 0, `the gate printed a finding and exited 0:\n${out}`)
+  assert.match(out, /Bad\.tsx:2/)
+})
+
+test('a failed git read says so and still reads the tree', () => {
+  const { dir, env } = brokenGitEnv()
+  const root = scratch({ ...CLEAN, ...PLANTED })
+  const { status, out } = run(root, env)
+  rmSync(root, { recursive: true })
+  rmSync(dir, { recursive: true })
+  assert.match(out, /git did not answer/)
+  assert.notEqual(status, 0, `a broken git read as nothing to report:\n${out}`)
+})
+
+test('a sentence is copy and a class list is not', () => {
+  assert.equal(isHardcodedCopy('Save your changes before you leave.'), true)
+  assert.equal(isHardcodedCopy('Card 1 of 9'), true)
+  assert.equal(isHardcodedCopy('text-sm font-medium text-secondary'), false)
+  assert.equal(isHardcodedCopy('Save'), false)
+  assert.equal(isHardcodedCopy('{n} due'), false)
+  assert.equal(isHardcodedCopy("t('ok.title')"), false)
+  assert.equal(isHardcodedCopy('https://example.com/a b'), false)
+})
+
+test('the five copy attributes are read and a lookalike is not', () => {
+  const found = literalsOnLine(
+    '<p title="Card 1 of 9" placeholder="Search your notes" subtitle="Not copy here" />',
+  )
+  assert.deepEqual(
+    found.map((f) => f.text),
+    ['Card 1 of 9', 'Search your notes'],
+  )
+})
+
+test('a bare line of JSX text is read, a line of code is not', () => {
+  assert.deepEqual(
+    literalsOnLine('  Save your changes before you leave.').map((f) => f.text),
+    ['Save your changes before you leave.'],
+  )
+  assert.deepEqual(literalsOnLine('  const value = compute(input)'), [])
+})
+
+test('only the given lines are read, which is what the diff scope does', () => {
+  const src = 'export const a = 1\n\n  Save your changes before you leave.\n'
+  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, new Set([1])), [])
+  assert.equal(findingsFor('apps/web/src/X.tsx', src, new Set([3])).length, 1)
+  assert.equal(findingsFor('apps/web/src/X.tsx', src, null).length, 1)
+})
+
+test('a diff that git cannot answer is null, not an empty diff', () => {
+  const root = mkdtempSync(join(tmpdir(), 'lh-source-literals-norepo-'))
+  const { env } = brokenGitEnv()
+  const saved = process.env.PATH
+  process.env.PATH = env.PATH
+  try {
+    assert.equal(changedSourceLines('origin/main', root), null)
+  } finally {
+    process.env.PATH = saved
+    rmSync(root, { recursive: true })
+  }
+})

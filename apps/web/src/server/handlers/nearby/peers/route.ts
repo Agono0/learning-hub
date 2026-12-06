@@ -7,7 +7,8 @@
  *        device are refused, and synced content is left untouched (DISC-035 rules 1 and 3).
  */
 import { z } from 'zod'
-import { SYNC_MODES, peerLabel, sortPeersForDisplay } from '@learning-hub/core'
+import { SYNC_MODES } from '@learning-hub/core/local-sync/settings'
+import { peerLabel, sortPeersForDisplay } from '@learning-hub/core/local-sync/trust'
 import { syncSessionsRepo, trustedPeersRepo } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '../access'

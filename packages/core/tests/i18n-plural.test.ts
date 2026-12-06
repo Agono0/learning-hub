@@ -26,6 +26,14 @@ describe('plural messages (FMT-004, FMT-007)', () => {
     )
   })
 
+  it('leaves a literal hash in front of a placeholder alone (#2987)', () => {
+    // `#{tag}` is how the catalogs write a tag label: the `#` is a hash and `{tag}` is the label.
+    // The hash used to be replaced by the count, which printed "1verbs" into the label.
+    const tpl = '{n, plural, one {# card tagged #{tag}} other {# cards tagged #{tag}}}'
+    expect(formatMessage(tpl, { n: 1, tag: 'verbs' }, 'en')).toBe('1 card tagged #verbs')
+    expect(formatMessage(tpl, { n: 4, tag: 'verbs' }, 'en')).toBe('4 cards tagged #verbs')
+  })
+
   it('leaves missing params visible and bad templates unchanged', () => {
     expect(formatMessage('Hi {name}', {}, 'en')).toBe('Hi {name}')
     expect(formatMessage('{n, plural, one {x}', { n: 1 }, 'en')).toBe('{n, plural, one {x}')

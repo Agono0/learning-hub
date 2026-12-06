@@ -6,7 +6,7 @@
  * every write goes through `writeStoredSetting`, which validates through the registry.
  */
 import React from 'react'
-import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core'
+import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core/settings/registry'
 import { RowFrame, ToggleFrame } from '../../../app/settings/sections/rows'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'

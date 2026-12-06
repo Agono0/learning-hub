@@ -39,12 +39,17 @@ export function isOfflineBody(value: unknown): value is OfflineBody {
  */
 export function isOfflineError(input: unknown): boolean {
   if (input instanceof Error) {
-    return input.name === 'TypeError' || input.message.includes('Failed to fetch')
+    if (input.name === 'TypeError' || input.message.includes('Failed to fetch')) return true
+    // The worker's answer does not reach the page as a body object: the shared error path builds
+    // the thrown error from the body's `error` string, so the marker travels as the message of a
+    // 503. Without this branch a write that never reached the server read as `saved`.
+    const status = (input as { status?: unknown }).status
+    return status === OFFLINE_STATUS && input.message === OFFLINE_ERROR
   }
   if (typeof input !== 'object' || input === null) return false
-  const response = input as { status?: unknown; body?: unknown }
+  const response = input as { status?: unknown; body?: unknown; error?: unknown }
   if (typeof response.status === 'number' && response.status !== OFFLINE_STATUS) return false
-  return isOfflineBody(response.body)
+  return isOfflineBody(response.body) || response.error === OFFLINE_ERROR
 }
 
 export interface OfflineNotice {

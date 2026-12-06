@@ -12,6 +12,8 @@ import { expect, it } from 'vitest'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'dashnotif-')), 'db.sqlite')
 
+import { OwnerRequest } from './helpers/principal'
+
 const dayOffset = (days: number) => {
   const d = new Date()
   d.setDate(d.getDate() + days)
@@ -34,7 +36,9 @@ it('gives two same-title exams distinct ids from their rows', async () => {
     .returning()
     .get()
 
-  const res = await dashboard.GET(new Request('http://localhost/api/dashboard'))
+  // The dashboard route resolves a principal before it reads anything, so the request carries the
+  // owner's session. A bare Request is refused with 401 and never reaches the exam rows.
+  const res = await dashboard.GET(new OwnerRequest('http://localhost/api/dashboard'))
   expect(res.status).toBe(200)
   const body = (await res.json()) as {
     notifications: Array<{ id: string; href?: string }>

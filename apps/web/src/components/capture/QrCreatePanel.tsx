@@ -73,7 +73,7 @@ export function QrCreatePanel({ itemLink }: { itemLink?: string }) {
               className="h-64 w-64 max-w-full rounded bg-white"
               shapeRendering="crispEdges"
             >
-              <rect width="100%" height="100%" fill="#fff" />
+              <rect width="100%" height="100%" fill="var(--qr-paper)" />
               {qr.modules.flatMap((row, r) =>
                 row.map((dark, c) =>
                   dark ? (
@@ -83,7 +83,7 @@ export function QrCreatePanel({ itemLink }: { itemLink?: string }) {
                       y={r + QUIET}
                       width="1"
                       height="1"
-                      fill="#000"
+                      fill="var(--qr-ink)"
                     />
                   ) : null,
                 ),
