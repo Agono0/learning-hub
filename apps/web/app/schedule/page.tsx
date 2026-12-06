@@ -346,7 +346,7 @@ export default function SchedulePage() {
                 onDragStart={() => setDraggingTaskId(t.id)}
                 className="flex max-w-full cursor-grab items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm text-danger-text dark:bg-(--hub-panel-2)"
               >
-                <span dir="auto" className="min-w-0 truncate">
+                <span dir="auto" className="min-w-0 truncate max-sm:line-clamp-2 max-sm:whitespace-normal">
                   {t.title}
                 </span>
                 <span className="shrink-0 text-xs text-tertiary">{t.daysLate}d late</span>

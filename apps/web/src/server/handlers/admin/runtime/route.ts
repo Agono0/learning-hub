@@ -11,12 +11,17 @@ import {
   SEED_PRODUCTION_OVERRIDE_VALUE,
   seedGuard,
 } from '@learning-hub/db/seed-guard'
-import { withRoute } from '@/lib/api'
+import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
   // An anonymous caller is refused for its identity before anything about this install is read.
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
+  // What is behind this answer is the install itself: the schema version, the migrations the file
+  // has recorded, and the seed guard's verdict with the name and value of the variable that would
+  // override it. No workspace is named, so there is no seat and no workspace capability to bind it
+  // to, and a key borrows its owner's reach - so the gate is the install owner, asked here.
+  if (!principal.isOwner) throw new ApiError(403, 'Not allowed', undefined, 'not_owner')
   const schema = readSchemaStatus()
   // The same guard the seed itself calls, asked the same question: this process's target.
   const seed = seedGuard({
