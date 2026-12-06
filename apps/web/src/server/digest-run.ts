@@ -12,16 +12,15 @@ import {
 } from '@learning-hub/core/notification-center/digest'
 import { dndRemainingMs } from '@learning-hub/core/notification-center'
 import { isQuietHours } from '@learning-hub/core/reminders'
+import { deliveredDigestKeys, markDigestDelivered } from '@learning-hub/db/repos/digest-deliveries'
+import { listDigestEvents } from '@learning-hub/db/repos/digest-feed'
 import {
-  deliveredDigestKeys,
   digestPeriodStart,
-  getNotificationPrefs,
   latestDigestRun,
-  listDigestEvents,
-  listStoredPages,
-  markDigestDelivered,
   recordDigestRun,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/digest-runs'
+import { getNotificationPrefs } from '@learning-hub/db/repos/notification-center'
+import { listStoredPages } from '@learning-hub/db/repos/pages'
 
 /** A digest never reaches back further than this, so a long absence is not a wall of items. */
 const LOOKBACK_MS = 7 * 24 * 60 * 60 * 1000

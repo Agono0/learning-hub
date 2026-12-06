@@ -194,6 +194,13 @@ export const MEMBERS = [
   'typecheck:changed',
   // Guards the list above: a test file under scripts/ that no script or workflow step runs
   // is not coverage. Ten of the thirteen #3224 found are members now, two carry a reason there.
+  // An extensionless import of a file whose extension no resolver tries by default is how one
+  // rename (#4531, lane-loaders .ts -> .mjs) took out four instruments in a day, each reporting
+  // "Could not resolve" from inside a build it could not explain.
+  'check:extensionless-imports',
+  // Its own test, so the gate's failing case is a regression test and not a one-off run: a
+  // planted .mjs-only target has to fail with the finding, and this tree has to pass.
+  'check:extensionless-imports:test',
   'check:unrun-tests',
   // The CI planner and the changed-file helper each shipped a test that nothing ran. Both pass in
   // under two seconds together, so they are members rather than a stated exception.

@@ -8,7 +8,7 @@
  */
 import { z } from 'zod'
 import { evaluateFlag } from '@learning-hub/core/flags/evaluate'
-import { flipFlag, readFlagStore } from '@learning-hub/db'
+import { flipFlag, readFlagStore } from '@learning-hub/db/repos/feature-flags'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 

@@ -1,9 +1,10 @@
 import { z } from 'zod'
 import { eventBus } from '@learning-hub/core/events'
-import { checkinHabit } from '@learning-hub/db'
+import { checkinHabit } from '@learning-hub/db/repos/habits'
 import { dayKey } from '@learning-hub/core/streaks'
 import { readJson, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
 const checkinSchema = z.object({
   habitId: z.coerce.number().int().positive('habitId is required'),
@@ -21,7 +22,7 @@ const checkinSchema = z.object({
  * parameter) — the tzOffset only shifts the habit-log `date` key.
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsWrite })
   const body = await readJson(req, checkinSchema)
   const today = dayKey(new Date(), body.tzOffset)
 

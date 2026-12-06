@@ -16,7 +16,7 @@
  */
 import { FEED_ROBOTS, isValidFeedToken } from '@learning-hub/core/calendar-feed'
 import { toICS } from '@learning-hub/core/ics'
-import { findLiveFeedByToken, touchFeedLastUsed } from '@learning-hub/db'
+import { findLiveFeedByToken, touchFeedLastUsed } from '@learning-hub/db/repos/calendar-feed-tokens'
 import { withRoute } from '@/lib/api'
 import { FEED_CALENDAR_NAME, buildCalendarEvents } from '@/server/calendar-feed-events'
 

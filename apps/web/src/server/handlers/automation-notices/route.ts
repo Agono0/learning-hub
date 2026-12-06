@@ -4,7 +4,7 @@
  * type, never a response body or an action payload.
  */
 import { z } from 'zod'
-import { automationHealthRepo } from '@learning-hub/db'
+import * as automationHealthRepo from '@learning-hub/db/repos/automation-health'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertClaim, requirePrincipal } from '@/lib/auth'
 

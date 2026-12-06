@@ -3,7 +3,7 @@
  * now, which clears every marker they had. The position is the member's own: nothing here writes
  * anyone else's state.
  */
-import { markPageSeen } from '@learning-hub/db'
+import { markPageSeen } from '@learning-hub/db/repos/page-unread'
 import { z } from 'zod'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

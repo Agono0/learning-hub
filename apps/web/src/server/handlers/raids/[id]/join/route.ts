@@ -6,7 +6,7 @@
  * 409 with the limit and the number joined, so the page can say why rather than just refusing.
  */
 import { z } from 'zod'
-import { joinPartyRaid } from '@learning-hub/db'
+import { joinPartyRaid } from '@learning-hub/db/repos/party-raids'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

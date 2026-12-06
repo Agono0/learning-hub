@@ -195,3 +195,54 @@ describe('a review of an attempt graded from a question bank', () => {
     expect(review.lines[1]!.unitId).toBeNull()
   })
 })
+
+describe('a row written before attempts named a learner (#3837)', () => {
+  const owner = 'u-owner-3837'
+  const second = 'u-second-3837'
+
+  it('stays in the owner view marked pre-learner, and leaves every other learner view', () => {
+    db.insert(schema.ownerIdentity)
+      .values({
+        id: 'o-3837',
+        singleton: 1,
+        actorId: owner,
+        ownerMode: 'fresh',
+        pairingId: 'p-3837',
+        createdAt: '2026-01-01T00:00:00.000Z',
+      })
+      .run()
+    const secondAttempt = db
+      .insert(schema.courseExamAttempts)
+      .values({
+        courseId,
+        score: 0.3,
+        passed: false,
+        results: [0, 0, 0],
+        takenAt: new Date(T0 + 4 * DAY).toISOString(),
+        learnerId: second,
+      })
+      .returning()
+      .all()[0]!.id
+
+    // The owner keeps the three pre-column attempts as their own history, marked so a label can name
+    // them, and does not see the second learner's attempt.
+    const ownerView = repo.getExamAttempts(courseId, T0 + 5 * DAY, db, owner)!
+    expect(ownerView.attempts).toHaveLength(3)
+    expect(ownerView.attempts.every((a) => a.preLearner)).toBe(true)
+
+    // The second learner sees their own attempt only: no old score of anyone else's, and no review of
+    // one either.
+    const secondView = repo.getExamAttempts(courseId, T0 + 5 * DAY, db, second)!
+    expect(secondView.attempts.map((a) => [a.id, a.preLearner])).toEqual([[secondAttempt, false]])
+    const legacy = ownerView.attempts[0]!.id
+    expect(repo.reviewExamAttempt(courseId, legacy, T0 + 5 * DAY, db, second)).toEqual({
+      ok: false,
+      error: 'not_found',
+    })
+
+    // The staff read names no learner, so the course's record still has them all, the old ones marked.
+    const staff = repo.getExamAttempts(courseId, T0 + 5 * DAY, db)!
+    expect(staff.attempts).toHaveLength(4)
+    expect(staff.attempts.filter((a) => a.preLearner)).toHaveLength(3)
+  })
+})

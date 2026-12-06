@@ -2,15 +2,15 @@ import { z } from 'zod'
 import { dayKey } from '@learning-hub/core/streaks'
 import { validateStackAfter } from '@learning-hub/core/habits/stack'
 import {
-  getHabit,
   getHabitPlan,
-  listHabits,
   saveHabitPlan,
   validateHabitPlanPatch,
   type HabitPlanPatch,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/habit-plans'
+import { getHabit, listHabits } from '@learning-hub/db/repos/habits'
 import { readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -50,7 +50,7 @@ function parseId(id: string): number | null {
 
 /** GET /api/habits/[id]/plan: the saved plan, or null when the defaults apply. */
 export const GET = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsRead })
   const habitId = parseId((await params).id)
   if (habitId === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!getHabit(habitId)) return Response.json({ error: 'Habit not found' }, { status: 404 })
@@ -65,7 +65,7 @@ export const GET = withRoute(async (req: Request, { params }: Params) => {
  * create a cycle is refused with a message naming both habits.
  */
 export const PUT = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsWrite })
   const habitId = parseId((await params).id)
   if (habitId === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!getHabit(habitId)) return Response.json({ error: 'Habit not found' }, { status: 404 })

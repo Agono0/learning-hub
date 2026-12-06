@@ -3,7 +3,7 @@
  * submitters who asked for deletion (FRS-006 rule 10).
  */
 import { z } from 'zod'
-import { getForm, listDeletionRequests } from '@learning-hub/db'
+import { getForm, listDeletionRequests } from '@learning-hub/db/repos/forms'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../guard'

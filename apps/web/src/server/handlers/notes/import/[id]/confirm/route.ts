@@ -8,7 +8,7 @@
  * (IPT-004): skip (default), update in place, or create a copy.
  */
 import { z } from 'zod'
-import { confirmImportJob, getImportJob } from '@learning-hub/db'
+import { confirmImportJob, getImportJob } from '@learning-hub/db/repos/notes-import'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

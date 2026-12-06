@@ -5,7 +5,7 @@
  * through the two-step delete instead (rule 3).
  */
 import { z } from 'zod'
-import { deleteEmptyWorkspace } from '@learning-hub/db'
+import { deleteEmptyWorkspace } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 

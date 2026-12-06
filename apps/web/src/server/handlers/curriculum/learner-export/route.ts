@@ -7,7 +7,7 @@
  */
 import { z } from 'zod'
 import { EXPORT_COPY_NOTE, EXPORT_EXCLUSIONS, EXPORT_FORMAT_NOTE } from '@learning-hub/core/courses'
-import { exportLearnerRecord } from '@learning-hub/db'
+import { exportLearnerRecord } from '@learning-hub/db/repos/learner-export'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 

@@ -145,6 +145,30 @@ export function validateMessage(locale: string, template: string): string[] {
 /** Writes one number into a message. Left out, a number is written with String(), as it always was. */
 export type WriteNumber = (n: number) => string
 
+/**
+ * The percent sign right after a slot: `{pct}%`. The sign belongs to the number, and left outside
+ * the isolate it is a neutral mark beside one, which an Arabic line may draw on the far side of
+ * the digits. A template without a plural block already folds it (`isolateNumberRuns`).
+ */
+const UNIT_AFTER = /^([%\u066a])/
+
+/** The slot with its percent sign, when this one starts that run, and the text left after the sign. */
+function unitRun(
+  pieces: Piece[],
+  index: number,
+  params: Record<string, string | number>,
+  writeSlot: (value: string | number) => string,
+): { body: string; tail: string } | undefined {
+  const first = pieces[index]
+  const between = pieces[index + 1]
+  if (first?.kind !== 'arg' || between?.kind !== 'text') return undefined
+  const value = params[first.name]
+  if (typeof value !== 'number') return undefined
+  const unit = UNIT_AFTER.exec(between.text)
+  if (!unit) return undefined
+  return { body: `${writeSlot(value)}${unit[1]}`, tail: between.text.slice(unit[1]!.length) }
+}
+
 function render(
   pieces: Piece[],
   params: Record<string, string | number>,
@@ -179,6 +203,17 @@ function render(
                 : iso(write ? write(counted) : formatNumber(counted, locale, undefined, numerals))
             })
     } else if (piece.kind === 'arg') {
+      // A percent sign is part of the number it follows. Isolating the number alone leaves the sign
+      // outside the isolate, where it is a neutral mark beside one and an Arabic line can draw it on
+      // the far side of the digits. Only at the message level: inside a plural case the text piece
+      // belongs to the counted-number substitution, which owns its own `#`.
+      const unit =
+        counted === undefined ? unitRun(pieces, index, params, write ?? String) : undefined
+      if (unit) {
+        out += iso(unit.body) + unit.tail
+        index += 1
+        continue
+      }
       const value = params[piece.name]
       if (value === undefined) out += piece.raw
       else if (inBlock && typeof value === 'number')

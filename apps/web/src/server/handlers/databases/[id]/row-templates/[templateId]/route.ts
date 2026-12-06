@@ -1,9 +1,9 @@
 import { z } from 'zod'
 import {
   deleteStoredRowTemplate,
-  getStoredDatabase,
   updateStoredRowTemplate,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/database-templates'
+import { getStoredDatabase } from '@learning-hub/db/repos/databases'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { databaseAction, databaseScope, entityId, cell } from '../../../route'
 

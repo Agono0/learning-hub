@@ -6,7 +6,7 @@
  * reasoning, applied to the cancel). A request that is already cancelled or completed is refused
  * rather than silently accepted.
  */
-import { cancelDeletionRequest } from '@learning-hub/db'
+import { cancelDeletionRequest } from '@learning-hub/db/repos/account-deletion'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

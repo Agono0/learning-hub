@@ -1,4 +1,4 @@
-import { changeStoredPageTree } from '@learning-hub/db'
+import { changeStoredPageTree } from '@learning-hub/db/repos/pages'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'

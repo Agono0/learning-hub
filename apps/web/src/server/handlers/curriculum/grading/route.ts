@@ -24,7 +24,7 @@ import {
   releaseFeedback,
   requestRegrade,
   saveFeedback,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/grading'
 import { withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 

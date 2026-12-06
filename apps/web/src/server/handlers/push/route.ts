@@ -7,7 +7,7 @@
  * DELETE (?endpoint=) → remove a subscription.
  */
 import { z } from 'zod'
-import { deletePushSubscription, savePushSubscription } from '@learning-hub/db'
+import { deletePushSubscription, savePushSubscription } from '@learning-hub/db/repos/reminders'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

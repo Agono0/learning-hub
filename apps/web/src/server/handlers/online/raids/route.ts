@@ -5,7 +5,7 @@
  * label its local simulation honestly.
  */
 import { z } from 'zod'
-import { getDefaultOnlineServer, getOnlineIdentity } from '@learning-hub/db'
+import { getDefaultOnlineServer, getOnlineIdentity } from '@learning-hub/db/repos/online'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'

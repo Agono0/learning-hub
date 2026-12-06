@@ -5,7 +5,7 @@
  * (rule 5): a repeat is 400 { code: 'group_exists' }. Emits bookmark.changed.
  */
 import { z } from 'zod'
-import { bookmarksRepo } from '@learning-hub/db'
+import * as bookmarksRepo from '@learning-hub/db/repos/bookmarks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/route'

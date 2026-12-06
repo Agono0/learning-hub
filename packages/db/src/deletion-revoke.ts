@@ -7,8 +7,11 @@
  * object that belongs to somebody else, so the delete loop never sees them: the account is gone and
  * the door it was let in by still opens. This is the step `DeletionStore.revokeAccount` runs first,
  * inside the account's transaction, for the workspace tables, presence rows and buddy pairings that
- * `deletion-orphans.ts` marks `needs-revocation`. The plan-share half (a plan share the account owns,
- * and a plan-share invite it accepted on someone else's plan) is #3763's step, not this file's.
+ * `deletion-orphans.ts` marks `needs-revocation`. The plan-share half is here too: an invite the
+ * account accepted on someone else's share, and an invite it issued on a share it owns (#3793,
+ * PLN-236). "Access granted by a row that belongs to someone else" is a named class in the deletion
+ * notes, so a new surface that grants access this way supplies its revocation in this function and
+ * has its row marked `needs-revocation` in `deletion-orphans.ts`.
  *
  * The link from an account to its handles and addresses is `workspace_members.actor_id`. No member
  * row for the account means no handle or address to match, and nothing on someone else's object is
@@ -19,10 +22,13 @@
  * The person's address, handle and name are replaced, so the row no longer names them.
  */
 import type { LearningHubDB } from './client'
+import { revokePlanAccessForDeletedAccount } from './repos/plan-shares'
 
 export interface AccountRevocation {
   readonly sharesWithdrawn: number
   readonly invitesVoided: number
+  /** Plan-share invites voided: ones it accepted on another person's share, and ones it issued. */
+  readonly planInvitesRevoked: number
   readonly membershipsRemoved: number
   readonly buddyPairingsEnded: number
   readonly presenceRowsRemoved: number
@@ -62,8 +68,6 @@ export function revokeAccountAccess(
   }
   let invitesVoided = 0
 
-  // Plan shares and plan-share invites are not revoked here: #3763 (PLN-236) owns that step, with its
-  // own tests and its own hook on the run. This function covers the workspace tables and the rest.
   // 1. Workspace invites: ones the account accepted or was sent, and ones it issued and nobody used.
   // \`accepted_by\` is whatever string the accepting client sent (1 to 320 characters), so it can be an
   // address, a name or an id. It is matched against all the identifiers this account is known by;
@@ -154,9 +158,48 @@ export function revokeAccountAccess(
     }
   }
 
+  // 5. Plan shares and plan-share invites (#3793, PLN-236). A share the account owns is a registry
+  //    row with `owner_id`, but an invite it accepted lives on someone else's share and names the
+  //    person by handle, so no line and no scoped delete reaches it. `revokePlanAccessForDeletedAccount`
+  //    is the tested step for both halves; until this call it had no caller, which is why the handle
+  //    a deleted account accepted with kept opening a friend's plan.
+  const identifiers = new Set([...known, ...handles])
+  const namesAccount = (value: string | null) =>
+    value !== null && identifiers.has(normalizeHandle(value))
+  let sharesWithdrawn = 0
+  let planInvitesRevoked = 0
+  for (const handle of handles.size > 0 ? [...handles] : [null]) {
+    const revoked = revokePlanAccessForDeletedAccount(
+      { actorId: accountId, handle, now: now.ms },
+      { db },
+    )
+    sharesWithdrawn += revoked.sharesWithdrawn
+    planInvitesRevoked += revoked.invitesVoided
+  }
+  // Revoked, not removed: the friend keeps the record that an invite existed. What the person was
+  // named by is replaced, as everywhere else in this file, so the row stops naming them.
+  const scrubPlanInvite = c.prepare(
+    `UPDATE plan_share_invites
+     SET accepted_by = CASE WHEN ? THEN 'deleted' ELSE accepted_by END,
+         recipient_handle = CASE WHEN ? THEN 'deleted' ELSE recipient_handle END
+     WHERE id = ?`,
+  )
+  const revokedPlanInvites = c
+    .prepare(
+      `SELECT id, recipient_handle, accepted_by FROM plan_share_invites WHERE state = 'revoked'`,
+    )
+    .all() as { id: string; recipient_handle: string; accepted_by: string | null }[]
+  for (const row of revokedPlanInvites) {
+    const byHandle = namesAccount(row.recipient_handle)
+    const byAcceptance = namesAccount(row.accepted_by)
+    if (!byHandle && !byAcceptance) continue
+    scrubPlanInvite.run(byAcceptance ? 1 : 0, byHandle ? 1 : 0, row.id)
+  }
+
   return {
-    sharesWithdrawn: 0,
+    sharesWithdrawn,
     invitesVoided,
+    planInvitesRevoked,
     membershipsRemoved,
     buddyPairingsEnded,
     presenceRowsRemoved,

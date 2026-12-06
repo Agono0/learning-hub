@@ -17,7 +17,8 @@ import {
   type AuditFilter,
 } from '@learning-hub/core/access/index'
 import { hasCapability } from '@learning-hub/core/auth/index'
-import { memberIdForActor, queryWorkspaceAudit } from '@learning-hub/db'
+import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
+import { queryWorkspaceAudit } from '@learning-hub/db/repos/workspace-audit-read'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

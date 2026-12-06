@@ -30,7 +30,7 @@ These entries refine DBS-007 (import and export of databases). They define the w
   - [ ] Partial-import refusal (bad rows skipped, good rows kept, counts reported) tested.
 - **Test plan:** unit fixtures; handler test; manual with a real export from a spreadsheet app.
 - **Sources:** AppFlowy CSV import in `appflowy-inventory-10-import-export.md` (verified to exist; our mapping and encoding rules are proposals).
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `csv-import.ts` (`parseDatabaseDelimited`, `inferImportType`, `parseImportCell`) with the mapping UI at `apps/web/src/components/databases/DatabaseImportMapping.tsx`; covered by `packages/core/tests/database-csv-import.test.ts` and `apps/web/tests/database-import-mappings-api.test.ts`.
 - **Arabic and RTL:** UTF-8 fixtures include Arabic text; the mapping screen renders in RTL; delimiter sniffing is direction-neutral.
 
 ### DBS-171 CSV export
@@ -55,7 +55,7 @@ These entries refine DBS-007 (import and export of databases). They define the w
   - [ ] Round-trip: export then import yields an equivalent database (test).
 - **Test plan:** unit fixtures; round-trip test; manual open in a spreadsheet app.
 - **Sources:** RFC 4180 (standard); AppFlowy CSV export verified to exist in `appflowy-inventory-10-import-export.md`.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `csv-export.ts` (`csvField`, grouped export) with route `apps/web/src/server/handlers/databases/[id]/export/route.ts`; covered by `packages/core/tests/database-csv-export-grouped.test.ts`.
 - **Arabic and RTL:** the BOM rule exists for Arabic; exported Arabic text is never transliterated or reordered.
 
 ### DBS-172 JSON export and import (full fidelity)
@@ -80,7 +80,7 @@ These entries refine DBS-007 (import and export of databases). They define the w
   - [ ] Version refusal test.
 - **Test plan:** unit round-trip and remapping tests.
 - **Sources:** proposal; JSON export exists in similar tools per `capacities-inventory-06-import-export.md` (comparison only).
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `json-transfer.ts` (`TRANSFER_FORMAT`, `transferDatabase`, `parseTransfer`) with routes `[id]/export` and `import/route.ts`; covered by `packages/core/tests/database-json-transfer.test.ts` and `apps/web/tests/database-json-transfer-api.test.ts`.
 - **Arabic and RTL:** JSON strings keep Arabic text unescaped (UTF-8, no \u escaping) for diffability (proposal).
 
 ### DBS-173 Markdown table export
@@ -104,7 +104,7 @@ These entries refine DBS-007 (import and export of databases). They define the w
   - [ ] Wide-table warning tested.
 - **Test plan:** unit fixtures.
 - **Sources:** Markdown table syntax, general knowledge; GitHub-flavored convention stated as proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `markdown-export.ts` with route `[id]/export`; covered by `packages/core/tests/database-markdown-export-empty.test.ts` and `database-markdown-frontmatter.test.ts`.
 - **Arabic and RTL:** cell text keeps logical order; the table renders correctly in RTL-aware viewers because direction is derived from content (BLK-108).
 
 ### DBS-174 Import error reporting and skipped-rows file
@@ -128,7 +128,7 @@ These entries refine DBS-007 (import and export of databases). They define the w
   - [ ] Re-importability of the report file tested (fixed report imports clean).
 - **Test plan:** unit fixtures; end-to-end import test.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `import-report.ts` (`DatabaseImportIssue`, `importReportCsv`) plus `import-staging.ts`, which keeps a `skipped` row index list; covered by `packages/core/tests/database-import-staging.test.ts`.
 - **Arabic and RTL:** reason messages localize; the report CSV gets the same BOM treatment as DBS-171 rule 4.
 
 ### DBS-175 Duplicate detection on import
@@ -152,7 +152,7 @@ These entries refine DBS-007 (import and export of databases). They define the w
   - [ ] No-key path tested.
 - **Test plan:** unit; handler test.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `import-duplicates.ts` and `duplicates.ts`; covered by `packages/core/tests/database-import-duplicates.test.ts` and `database-duplicates.test.ts`.
 - **Arabic and RTL:** key equality for Arabic text uses DBS-100 folding (strict), not DBS-125 loose matching, so a duplicate check never merges distinct words by mistake.
 
 ### DBS-176 Import size limits and background import
@@ -176,7 +176,7 @@ These entries refine DBS-007 (import and export of databases). They define the w
   - [ ] Progress events emitted per chunk (test).
 - **Test plan:** unit runner tests; manual with a 50,000-row fixture.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] size caps are enforced (`DATABASE_LIMITS` in `types.ts`, `MAX_ROWS` in `import-xlsx.ts:37`, staging in `import-staging.ts`), but the import runs inside the request: there is no background job and no cancel.
 - **Arabic and RTL:** progress and limit messages localize; numerals per LAN-006.
 
 ### DBS-177 Export permissions and audit
@@ -199,5 +199,5 @@ These entries refine DBS-007 (import and export of databases). They define the w
   - [ ] Locked-but-exportable test.
 - **Test plan:** unit and handler tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] export is audited: route `apps/web/src/server/handlers/databases/[id]/export-audit/route.ts` records the export; covered by `apps/web/tests/database-transfer-api.test.ts`.
 - **Arabic and RTL:** notices localize; no direction-specific behavior.

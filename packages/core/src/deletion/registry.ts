@@ -15,6 +15,15 @@
  * and nine more), so every one of its lines was unenforceable. `registryGaps` is the check that
  * keeps that from coming back, and `packages/db/tests/deletion-inventory.test.ts` runs it against
  * the real schema on every test run.
+ *
+ * One class of row can never be a line here: a row that grants a person access while naming neither
+ * a person nor a column the person owns. A plan-share invite names a share and a handle; a workspace
+ * invite names a workspace and an address. There is no key column to match, so no delete, anonymise
+ * or keep line describes them, and the delete loop cannot see them. That class is "access granted by
+ * a row that belongs to someone else" (REL-1904, #3793). `packages/db/src/deletion-orphans.ts` lists
+ * every table with one, each marked `needs-revocation`, and the account's transaction revokes them by
+ * name in `revokeAccount` before the delete loop runs. A new surface that grants access this way
+ * belongs in both places.
  */
 
 export const DELETION_ACTIONS = ['delete', 'anonymise', 'keep_total', 'keep_for_retention'] as const

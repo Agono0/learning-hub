@@ -3,7 +3,7 @@
  * become note_links and markdown bullets become note_bullets rows.
  */
 import { z } from 'zod'
-import { createNote, listNotes } from '@learning-hub/db'
+import { createNote, listNotes } from '@learning-hub/db/repos/notes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

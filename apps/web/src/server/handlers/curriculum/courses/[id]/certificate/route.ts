@@ -4,7 +4,7 @@
  * POST → issue it when the course rules are met (idempotent: re-posting returns
  *        the same certificate). Not yet eligible → 409 with what is missing.
  */
-import { getCourseOverview, issueCertificate } from '@learning-hub/db'
+import { getCourseOverview, issueCertificate } from '@learning-hub/db/repos/learning'
 import { withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../_shared'
 import { requirePrincipal } from '@/lib/auth'

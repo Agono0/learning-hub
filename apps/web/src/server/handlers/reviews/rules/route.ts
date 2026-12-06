@@ -5,11 +5,11 @@
  */
 import { z } from 'zod'
 import { hashText } from '@learning-hub/core/history/snapshots'
-import { getReviewRule, saveReviewRule } from '@learning-hub/db'
+import { getReviewRule, saveReviewRule } from '@learning-hub/db/repos/review-approvals'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { newId, pageAction, pageScope, requirePageAccess, scopedPage } from '../../pages/_collab'
-import { reviewApprovalStatus } from '@learning-hub/db'
+import { reviewApprovalStatus } from '@learning-hub/db/repos/review-approvals'
 
 const querySchema = z
   .object({ workspaceId: z.string().optional(), pageId: z.string().min(1) })

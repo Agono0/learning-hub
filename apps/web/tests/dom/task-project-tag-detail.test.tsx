@@ -53,6 +53,26 @@ const task = (id: number, extra: Record<string, unknown> = {}) => ({
   ...extra,
 })
 
+/**
+ * A catalog value as the page will render it.
+ *
+ * These tests used to spell the copy out, which made every copy change a test failure and taught
+ * nothing: the tag dialog's title became the name-interpolated 'حذف الوسم "{name}"؟' and the confirm
+ * label 'Delete tag', and the assertions still expected the older sentences. Reading the value from
+ * the same catalog the page reads means the test fails when the page renders the wrong key, not when
+ * a translator improves a sentence.
+ */
+function catalog(lane: Record<string, string>, key: string, values: Record<string, string> = {}) {
+  const value = lane[key]
+  if (value === undefined) throw new Error(`${key} is not in the lane catalog`)
+  return Object.entries(values).reduce((text, [name, replacement]) => text.split(`{${name}}`).join(replacement), value)
+}
+
+/** Text with the bidi isolates React inserts around a Latin name inside Arabic prose removed. */
+function plain(text: string | null) {
+  return (text ?? '').replace(/[\u2066-\u2069]/g, '')
+}
+
 function mount(ui: React.ReactElement) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(<QueryClientProvider client={qc}>{ui}</QueryClientProvider>)
@@ -146,7 +166,10 @@ describe('tag detail', () => {
     const dialog = await screen.findByRole('alertdialog')
     expect(dialog.textContent).toContain('removed from its 3 tasks')
     expect(dialog.textContent).toContain('not deleted')
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    // The confirm label and the title come from the catalog, not from this test's memory of them:
+    // 'Delete tag' today, 'Delete' before the tag dialog named what it deletes.
+    expect(plain(dialog.textContent)).toContain(catalog(studiosEn, 's4r.tags.08', { name: 'deep' }))
+    fireEvent.click(screen.getByRole('button', { name: catalog(studiosEn, 's4r.tags.10') }))
     await waitFor(() => expect(deleteCalls()).toHaveLength(1))
     expect(deleteCalls()[0]![0]).toBe('/api/tasks-tags/7')
     await waitFor(() => expect(h.push).toHaveBeenCalledWith('/tasks/tags'))
@@ -176,7 +199,9 @@ describe('tag detail', () => {
     route([task(1)])
     mount(<TagDetailPage />)
     fireEvent.click(await screen.findByRole('button', { name: /حذف الوسم/ }))
-    expect((await screen.findByRole('alertdialog')).textContent).toContain('حذف هذا الوسم؟')
+    expect(plain((await screen.findByRole('alertdialog')).textContent)).toContain(
+      catalog(studiosAr, 's4r.tags.08', { name: 'deep' }),
+    )
   })
 })
 

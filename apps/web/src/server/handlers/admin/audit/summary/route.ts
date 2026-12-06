@@ -9,7 +9,7 @@ import {
   lastAuditVerify,
   loadMemberCapabilities,
   repeatedDenialsSummary,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/workspace-audit-trail'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 

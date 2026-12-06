@@ -5,7 +5,7 @@
  * submission's form version (rule 3) on the client side.
  */
 import { z } from 'zod'
-import { countSubmissions, getForm, listSubmissions } from '@learning-hub/db'
+import { countSubmissions, getForm, listSubmissions } from '@learning-hub/db/repos/forms'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../guard'

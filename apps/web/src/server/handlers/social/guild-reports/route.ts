@@ -10,7 +10,7 @@ import {
   moderationQueueFor,
   myReportFor,
   resolveGuildReport,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/guild-reports'
 import { REPORT_REASONS } from '@learning-hub/core/groups'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'

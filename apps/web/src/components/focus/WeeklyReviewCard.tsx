@@ -119,10 +119,18 @@ export function WeeklyReviewCard() {
     enabled: week !== null,
   })
 
+  // A 200 is not a payload: the week's rows come from `sessions.sessions`, and a body without that
+  // list (a proxy, a partial deploy, a handler answering `{}`) is a failed read, not a week with
+  // nothing in it. Reading `.sessions` off `{}` threw before the failure branch below could run.
+  const sessionsShapeFailed =
+    sessions.data !== undefined && !Array.isArray((sessions.data as { sessions?: unknown }).sessions)
+
   const weekSessions = useMemo(
     () =>
-      week === null || !sessions.data ? [] : sessionsFromRecords(sessions.data.sessions, week),
-    [week, sessions.data],
+      week === null || sessionsShapeFailed || !sessions.data
+        ? []
+        : sessionsFromRecords(sessions.data.sessions, week),
+    [week, sessions.data, sessionsShapeFailed],
   )
   const review = useMemo(
     () => (week === null || !sessions.data ? null : buildWeeklyReview(week.week, weekSessions)),
@@ -171,7 +179,7 @@ export function WeeklyReviewCard() {
     )
   }
 
-  if (sessions.isError) {
+  if (sessions.isError || sessionsShapeFailed) {
     return (
       <LoadFailure
         error={sessions.error}

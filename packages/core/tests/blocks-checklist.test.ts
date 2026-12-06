@@ -148,7 +148,7 @@ describe('checklist items (DSG-9700)', () => {
 
   it('holds a tick and words on an item and nothing else (DSG-9704)', () => {
     const spec = defaultRegistry.get('to_do')!
-    expect(Object.keys(spec.propsSchema.shape).sort()).toEqual(['checked'])
+    expect(Object.keys(spec.coerce).sort()).toEqual(['checked'])
     const checklist = defaultRegistry.get(CHECKLIST_TYPE)!
     expect(checklist.allowedChildren).toEqual(['to_do'])
     // A checklist takes items, not arbitrary blocks: a paragraph is refused by the registry.

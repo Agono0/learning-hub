@@ -1,9 +1,9 @@
 import { z } from 'zod'
 import {
   createStoredRowTemplate,
-  getStoredDatabase,
   listStoredRowTemplates,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/database-templates'
+import { getStoredDatabase } from '@learning-hub/db/repos/databases'
 import { readJson, withRoute } from '@/lib/api'
 import { databaseAction, databaseScope, entityId, cell, type DatabaseContext } from '../../route'
 

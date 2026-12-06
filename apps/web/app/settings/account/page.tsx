@@ -1,8 +1,8 @@
-import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/route-titles'
 import { AccountPrincipalSection } from '@/components/AccountPrincipalSection'
 import { AccountSettingsHeader } from '@/components/AccountSettingsHeader'
 
-export const metadata: Metadata = { title: 'Account' }
+export const metadata = pageMetadata()
 
 /**
  * Account settings (spec 11 PRM-101). The handle and the address live here:
