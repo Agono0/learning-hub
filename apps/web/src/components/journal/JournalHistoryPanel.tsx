@@ -100,14 +100,16 @@ export function JournalHistoryPanel() {
         </div>
       ) : (
         <>
-          <p role="status">
-            {all.length} recorded {all.length === 1 ? 'entry' : 'entries'} in {month}.{' '}
-            {query ? `${matches.length} matching.` : ''}
-          </p>
+          {all.length > 0 ? (
+            <p role="status">
+              {all.length} recorded {all.length === 1 ? 'entry' : 'entries'} in {month}.{' '}
+              {query && matches.length > 0 ? `${matches.length} matching.` : ''}
+            </p>
+          ) : null}
           {all.length === 0 ? (
-            <p>No saved entries in this month.</p>
+            <p role="status">No saved entries in this month.</p>
           ) : matches.length === 0 ? (
-            <p>No matching reflections in the loaded month.</p>
+            <p role="status">No matching reflections in the loaded month.</p>
           ) : (
             <div className="grid gap-4 md:grid-cols-[230px_1fr]">
               <div className="space-y-2" lang="en" aria-label="Recorded days">
