@@ -72,6 +72,14 @@ export function makeMap({ scripts, groups, excluded, workflows, gateSources = {}
   }
 }
 
+/**
+ * The bytes written to `scripts/gate-map.json`.
+ *
+ * This serializer and prettier disagree about short arrays - prettier collapses them onto one line,
+ * `JSON.stringify` keeps one item per line - and the file is ignored by `.prettierignore` for that
+ * reason: a hand format is undone by the next `--write`. Changing this function means changing that
+ * entry too, or the ignore hides a file that no longer needs it.
+ */
 export function serialize(map) {
   return `${JSON.stringify(map, null, 2)}\n`
 }

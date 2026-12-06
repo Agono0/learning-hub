@@ -173,6 +173,11 @@ export const MEMBERS = [
   'check:motion',
   'check:motion-map',
   'check:perf',
+  // The perf gate's own cases. They were named only by test:perf-budget, which nothing calls, so
+  // check:unrun-tests was red on main and the one thing proving the reach gate can see a chain
+  // leaving apps/web - rather than passing by indexing nothing - ran nowhere. A member, not a
+  // stated exception: the test is what makes check:perf's green mean something.
+  'test:perf-budget',
   'check:plural',
   'check:plural:test',
   // check:plural-calls and its test existed, passed, and were in no list: not a runner step, and
@@ -221,6 +226,13 @@ export const MEMBERS = [
   'check:wiring',
   'check:client-graph:test',
   'check:merge-reverts:test',
+  // The generated key-route table (scripts/gen-key-route-policy.mjs) already says which route methods
+  // answer an API key on identity alone, and its test keeps the table current - but nothing failed
+  // when the number in that bucket grew, because a description is not a bound. This step counts the
+  // mutating methods in the bucket and fails when the count rises above the baseline; its own test
+  // plants an identity-only POST and proves the gate names it rather than passing.
+  'check:key-routes',
+  'check:key-routes:test',
 ]
 
 /** Not run on every push: needs a real `next build` and more memory than a small box has. */
@@ -236,7 +248,7 @@ export const NOT_IN_RUNNER = {
   'check:identity':
     "checks the identity a clone would commit as, which is meaningless on a CI runner whose identity is a bot; the hooks run it locally as a fast path and pr-checks.yml runs it in range mode over a pull request's own commits, which is the coverage",
   'write:ui-strings':
-    "writes the hardcoded-copy baseline and refuses to run on anything but main; a writer, never a check",
+    'writes the hardcoded-copy baseline and refuses to run on anything but main; a writer, never a check',
   check:
     'local alias: typecheck, lint, check:members, test:dom, test. Every check in it is a runner step or a separate CI job',
   'check:ci': 'alias: check:members then test:dom',
