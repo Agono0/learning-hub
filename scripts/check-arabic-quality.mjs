@@ -177,18 +177,72 @@ export function isIdentifierDigit(text, index, length) {
  */
 
 /**
- * True when offset `i` sits inside an ICU message argument's style element, as in
- * `{seconds, number, 1}` or `{n, number, 0}`. Those digits are how the value is formatted, not a
- * number in the sentence, and rewriting them would change the formatting.
+ * The ICU argument that contains offset `i`, as {type, part, parts}: which brace argument it is
+ * inside, which comma-separated element of that argument, and how many elements there are.
+ *
+ * The containing argument is found by walking the braces up to `i` and keeping the ones still open,
+ * so an argument that already closed cannot be mistaken for the one the offset is in - a digit in
+ * prose sitting between two arguments is in neither of them.
+ */
+export function icuContextAt(text, i) {
+  const stack = []
+  for (let k = 0; k < i; k++) {
+    if (text[k] === '{') stack.push(k)
+    else if (text[k] === '}') stack.pop()
+  }
+  if (stack.length === 0) return null
+  const open = stack[stack.length - 1]
+  let depth = 0
+  let close = -1
+  for (let k = open; k < text.length; k++) {
+    if (text[k] === '{') depth++
+    else if (text[k] === '}') {
+      depth--
+      if (depth === 0) {
+        close = k
+        break
+      }
+    }
+  }
+  if (close === -1) return null
+  // Top-level elements only: a nested {plural branch} is one element, not several.
+  const parts = []
+  let current = ''
+  let nested = 0
+  for (const ch of text.slice(open + 1, close)) {
+    if (ch === '{') nested++
+    else if (ch === '}') nested--
+    if (ch === ',' && nested === 0) {
+      parts.push(current)
+      current = ''
+    } else current += ch
+  }
+  parts.push(current)
+  let acc = 0
+  for (let p = 0; p < parts.length; p++) {
+    const start = acc
+    const end = acc + parts[p].length
+    if (i - (open + 1) >= start && i - (open + 1) <= end) {
+      return { type: (parts[1] ?? '').trim(), part: p, parts: parts.length }
+    }
+    acc = end + 1
+  }
+  return null
+}
+
+/**
+ * True when offset `i` is in the style element of an ICU number, date, time, duration or percent
+ * argument, as in `{seconds, number, 1}`. That element says how the value is formatted, so a digit
+ * there is not a number written into the sentence and rewriting it would change the formatting.
+ *
+ * Only those types take a style element. `plural` and `select` take branches, whose prose is where a
+ * hardcoded number is exactly the defect the rule exists for, so their digits are never skipped.
  */
 export function insideIcuStyle(text, i) {
-  const open = text.lastIndexOf('{', i)
-  if (open === -1) return false
-  const close = text.indexOf('}', i)
-  if (close === -1) return false
-  const inside = text.slice(open + 1, close)
-  // A style element follows two commas: {name, type, style}.
-  return (inside.match(/,/g) ?? []).length >= 2
+  const context = icuContextAt(text, i)
+  if (!context) return false
+  if (!/^(number|date|time|duration|percent|currency)$/.test(context.type)) return false
+  return context.part >= 2
 }
 
 export function quantityDigits(ar) {
