@@ -92,7 +92,10 @@ const radar = {
   ],
   leeches: [{ cardId: 5, lapses: 4, preview: 'Which interval is too short?' }],
   overconfidentCards: 2,
-  summary: 'Spacing is solid; interleaving is the weak link.',
+  // A catalog message, not a finished sentence: main moved the radar into
+  // app/curriculum/weakness-radar-panel.tsx, which writes `summary` through
+  // renderMessage(radar.summary, t.t). A plain string there reaches t() with an undefined key.
+  summary: { key: 'cls.mock.radar.skill', params: { skill: 'Interleaving', pct: 34 } },
 }
 
 const recommendations = [

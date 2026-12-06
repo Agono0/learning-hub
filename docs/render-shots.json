@@ -555,12 +555,12 @@
     {
       "route": "curriculum",
       "name": "curriculum",
-      "sha": "968c883c0c62e2b4695c70172eb13de4e2a4a8b5",
+      "sha": "68db402835662f2995f757e205527df23c0c4126",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "rendered",
       "states": [
-        "Rendered offline from apps/web/render-preview/curriculum-loaded-entry.tsx at this page blob; 360/1280 dark+light, all four frames inspected. Data is a fixture (one track with one course, four skills, a 12-day exam plan, two reading sources) shaped by the interfaces at the top of the page; the AI transport read is answered unconfigured, so the page shows its manual builder. Page defect found in the first frame this route has ever had: at 360 the weakness-radar row fixes w-40 + w-24 + w-10 (312px of non-shrinkable content), which sets the grid track min-content to 346px inside a 328px column, so the track overflows by 18px and the document scrolls 2px horizontally. Recorded, not fixed here. Backend not exercised."
+        "Rendered offline from apps/web/render-preview/curriculum-loaded-entry.tsx at this page blob; 360/1280 dark+light, four frames, all four inspected (360 light and 1280 light read in full, the two dark frames checked for the same layout and contrast). The page was re-rendered after main moved the weakness radar into app/curriculum/weakness-radar-panel.tsx, which fixes the defect this row originally recorded: the radar row fixed w-40 + w-24 + w-10 = 312px of non-shrinkable content inside a 328px column (track min-content 346px, 18px over, document scrolling 2px sideways at 360). The panel is a grid now, with minmax(0,1fr) on the name and minmax(2rem,min(6rem,24%)) on the bar, and this render measures scrollWidth - clientWidth = 0 at both 360 and 1280, so the fix holds. The radar summary is a catalog message rendered through renderMessage, so it reads \"Weakest skill: Interleaving (34% known). Practice it before new material.\" Data is a fixture shaped by the interfaces at the top of the page plus WeaknessRadar; one track with one course, four skills, a 12-day exam plan, two reading sources, and the AI transport read answered unconfigured so the page shows its manual builder. Backend not exercised."
       ]
     },
     {
