@@ -187,7 +187,7 @@ export function ContrastingCasesStudio() {
       <div className="flex border-b border-neutral-200 dark:border-(--hub-border) gap-2 text-xs overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
         <button
           onClick={() => setActiveTab('variants')}
-          className={`pb-2 px-3 font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
+          className={`pb-2 px-3 py-1.5 [@media(pointer:coarse)]:min-h-11 font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
             activeTab === 'variants'
               ? 'border-indigo-600 text-ac-text dark:text-indigo-400 dark:border-indigo-400'
               : 'border-transparent text-secondary hover:text-strong'
@@ -199,7 +199,7 @@ export function ContrastingCasesStudio() {
 
         <button
           onClick={() => setActiveTab('invention')}
-          className={`pb-2 px-3 font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
+          className={`pb-2 px-3 py-1.5 [@media(pointer:coarse)]:min-h-11 font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
             activeTab === 'invention'
               ? 'border-indigo-600 text-ac-text dark:text-indigo-400 dark:border-indigo-400'
               : 'border-transparent text-secondary hover:text-strong'
@@ -211,7 +211,7 @@ export function ContrastingCasesStudio() {
 
         <button
           onClick={() => setActiveTab('telling')}
-          className={`pb-2 px-3 font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
+          className={`pb-2 px-3 py-1.5 [@media(pointer:coarse)]:min-h-11 font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
             activeTab === 'telling'
               ? 'border-indigo-600 text-ac-text dark:text-indigo-400 dark:border-indigo-400'
               : 'border-transparent text-secondary hover:text-strong'
@@ -223,7 +223,7 @@ export function ContrastingCasesStudio() {
 
         <button
           onClick={() => setActiveTab('transfer')}
-          className={`pb-2 px-3 font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
+          className={`pb-2 px-3 py-1.5 [@media(pointer:coarse)]:min-h-11 font-medium flex items-center gap-1.5 border-b-2 transition-colors ${
             activeTab === 'transfer'
               ? 'border-indigo-600 text-ac-text dark:text-indigo-400 dark:border-indigo-400'
               : 'border-transparent text-secondary hover:text-strong'
@@ -365,7 +365,7 @@ export function ContrastingCasesStudio() {
                     id="impasse-check"
                     checked={impasseEncountered}
                     onChange={(e) => setImpasseEncountered(e.target.checked)}
-                    className="rounded border-neutral-300 dark:border-(--hub-border)"
+                    className="rounded h-6 w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 border-neutral-300 dark:border-(--hub-border)"
                   />
                   <label htmlFor="impasse-check" className="text-xs text-secondary cursor-pointer">
                     {t('s4m.contrastingcases.17')}
