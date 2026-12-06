@@ -276,6 +276,8 @@ export const en: Record<string, string> = {
   'studios.clt.tabPaas': 'Paas 2D Efficiency & Arousal',
   'studios.clt.tabScaffold': 'Sweller Scaffolding Crucible',
   'studios.clt.tabFsrs': 'FSRS Cognitive Modulation',
+  'studios.clt.fadingStrategyBackward': 'Backward (Atkinson)',
+  'studios.clt.fadingStrategyForward': 'Forward / Lemma',
   'studios.clt.benchmarkDomain': 'Curricular Benchmark Domain',
   'studios.clt.telemetryTitle': 'Live Retrieval Telemetry & Cognitive Friction Sliders',
   'studios.clt.profiles': 'Profiles:',
