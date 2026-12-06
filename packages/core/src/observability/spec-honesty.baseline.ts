@@ -26,10 +26,10 @@ export interface SpecHonestyBaseline {
   readonly counts: SpecHonestyCounts
 }
 
-/** Measured 2026-12-06 at eae904ac6 over docs/product-spec. */
+/** Measured on main over docs/product-spec; `commit` below names the exact commit. */
 export const SPEC_HONESTY_BASELINE: SpecHonestyBaseline = {
-  measuredAt: '2026-12-06T03:45:06.963Z',
-  commit: '8f859f7771a50ea358fe8c6e2148be03f2cfb3f4',
+  measuredAt: '2026-12-06T06:21:54.175Z',
+  commit: 'fc073e4dbe368197f5330d1b3efe9fa8f3bdd267',
   counts: {
     files: 7213,
     pinned: 3957,

@@ -82,20 +82,25 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
   const chapters = useMemo(() => chaptersFromMarkdown(content), [content])
   const contents = useMemo(() => contentsOf(chapters), [chapters])
   const [at, setAt] = useState<EbookPosition>({ chapter: 0, fraction: 0 })
-  const [typo, setTypo] = useState<Typography>(() =>
-    clampTypography({
-      fontScale: Number(
-        readTypographyKey(TYPOGRAPHY_KEYS.fontScale) ?? DEFAULT_TYPOGRAPHY.fontScale,
-      ),
-      lineHeight: Number(
-        readTypographyKey(TYPOGRAPHY_KEYS.lineHeight) ?? DEFAULT_TYPOGRAPHY.lineHeight,
-      ),
-      measure: Number(readTypographyKey(TYPOGRAPHY_KEYS.measure) ?? DEFAULT_TYPOGRAPHY.measure),
-      theme:
-        (readTypographyKey(TYPOGRAPHY_KEYS.theme) as Typography['theme']) ??
-        DEFAULT_TYPOGRAPHY.theme,
-    }),
-  )
+  // The server and the first client paint use the defaults; the stored choice is read after mount, so
+  // the markup matches and a stored value cannot cause a hydration mismatch.
+  const [typo, setTypo] = useState<Typography>(DEFAULT_TYPOGRAPHY)
+  useEffect(() => {
+    setTypo(
+      clampTypography({
+        fontScale: Number(
+          readTypographyKey(TYPOGRAPHY_KEYS.fontScale) ?? DEFAULT_TYPOGRAPHY.fontScale,
+        ),
+        lineHeight: Number(
+          readTypographyKey(TYPOGRAPHY_KEYS.lineHeight) ?? DEFAULT_TYPOGRAPHY.lineHeight,
+        ),
+        measure: Number(readTypographyKey(TYPOGRAPHY_KEYS.measure) ?? DEFAULT_TYPOGRAPHY.measure),
+        theme:
+          (readTypographyKey(TYPOGRAPHY_KEYS.theme) as Typography['theme']) ??
+          DEFAULT_TYPOGRAPHY.theme,
+      }),
+    )
+  }, [])
   const [highlights, setHighlights] = useState<Highlight[]>([])
   const [loaded, setLoaded] = useState(false)
   const [showContents, setShowContents] = useState(false)

@@ -40,7 +40,7 @@ import {
   type DiscriminatingTrialPlan,
 } from '@learning-hub/core/prototype-exemplar/prototype-exemplar-engine'
 import { planCategorizationStudy } from '@learning-hub/core/prototype-exemplar/study-plan'
-import { type StudyPlan } from '@learning-hub/core'
+import { type StudyPlan } from '@learning-hub/core/prototype-exemplar'
 import type { StoredPrototypeExemplarSession } from '@learning-hub/db'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton, Tabs } from '@/ui'
