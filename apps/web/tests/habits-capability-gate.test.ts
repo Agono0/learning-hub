@@ -13,32 +13,25 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { makeTestOwner } from './helpers/principal'
-import { restrictedBearerHeaders, restrictedPrincipalLookup } from './helpers/restricted-principal'
+import { mintRestrictedKey, type RestrictedKey } from './helpers/restricted-principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-habits-gate-')), 'api.db')
 
-/** The scopes the stub key carries, read at request time. */
-const keyScopes = vi.hoisted(() => ({ current: ['page:write'] as string[] }))
-
-vi.mock('@learning-hub/db', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@learning-hub/db')>()
-  return {
-    ...real,
-    principalLookup: () =>
-      restrictedPrincipalLookup(real.principalLookup(), { scopes: keyScopes.current }),
-  }
-})
-
 const ORIGIN = 'http://localhost:3000'
-const headers = restrictedBearerHeaders(ORIGIN)
+
+/** The two real keys this file sends: `page:write` and an unrelated `deck:read`. */
+let writeKey: RestrictedKey
+let narrowKey: RestrictedKey
+/** The key the requests below carry. A describe block switches it to the narrow one. */
+let key: RestrictedKey
 
 /** A bearer request. No cookie, so the session branch cannot answer for the key. */
 const keyed = (path: string, method = 'GET', body?: unknown) =>
   new Request(new URL(path, ORIGIN), {
     method,
-    headers: { ...headers, 'content-type': 'application/json' },
+    headers: { ...key.headers, 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 
@@ -52,6 +45,9 @@ let owner: Awaited<ReturnType<typeof makeTestOwner>>
 beforeAll(async () => {
   await import('@learning-hub/db').then((m) => m.initDb({ path: process.env.LEARNING_HUB_DB }))
   owner = await makeTestOwner({ origin: ORIGIN })
+  writeKey = mintRestrictedKey(owner, { origin: ORIGIN })
+  narrowKey = mintRestrictedKey(owner, { scopes: ['deck:read'], origin: ORIGIN })
+  key = writeKey
   list = await import('@/server/handlers/habits/route')
   checkin = await import('@/server/handlers/habits/checkin/route')
   reminders = await import('@/server/handlers/habits/reminders/route')
@@ -92,10 +88,10 @@ describe('a key holding the widest content scope', () => {
 
 describe('a key holding an unrelated scope', () => {
   beforeAll(() => {
-    keyScopes.current = ['deck:read']
+    key = narrowKey
   })
   afterAll(() => {
-    keyScopes.current = ['page:write']
+    key = writeKey
   })
 
   it('cannot read the habits list', async () => {
