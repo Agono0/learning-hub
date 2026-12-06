@@ -11,5 +11,6 @@ export const APP_MOTIVATION_LANES = [
   'a18-route-motivation',
   'failure-what',
   'l6-learning-capture',
+  's4-english-leftovers',
   's4-s50',
 ] as const
