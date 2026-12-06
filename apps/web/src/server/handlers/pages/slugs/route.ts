@@ -13,7 +13,7 @@ const query = z.object({ workspaceId: z.string().optional(), slug: z.string() })
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const { slug } = readQuery(req, query)
   const hit = resolveStoredPageSlug(workspaceId, slug)
   return Response.json(hit ?? { pageId: null, redirect: false })

@@ -28,7 +28,7 @@ import {
   type BlockProps,
   type BlockRegistry,
 } from './registry'
-import { CALLOUT_KINDS } from './specs'
+import { calloutMarker, parseCalloutFirstLine } from './callouts'
 import {
   escapeInline,
   markdownToRuns,
@@ -226,8 +226,13 @@ function writeBlock(
       pushQuote(out, indent, '> ', tag, textToMarkdownLines(block.text))
       return
     case 'callout': {
-      const kind = CALLOUT_KINDS.includes(props.kind as never) ? String(props.kind) : 'note'
-      pushQuote(out, indent, `> [!${kind}] `, tag, textToMarkdownLines(block.text))
+      pushQuote(
+        out,
+        indent,
+        `> ${calloutMarker(String(props.kind), props.fold)} `,
+        tag,
+        textToMarkdownLines(block.text),
+      )
       return
     }
     case 'code': {
@@ -487,13 +492,16 @@ export function importMarkdown(
       const quoteTail = takeBlockIdToken(group[group.length - 1])
       group[group.length - 1] = quoteTail.text
       let first = group[0]
-      const callout = /^\[!(\w+)\] ?/.exec(first)
-      const { carrier, rest } = parseCarrier(callout ? first.slice(callout[0].length) : first)
+      const marker = parseCalloutFirstLine(first)
+      const callout = marker?.known ? marker : null
+      const { carrier, rest } = parseCarrier(callout ? callout.title : first)
       first = rest
       const text = markdownToRuns([first, ...group.slice(1)].join('\n'))
-      const kind = callout?.[1]?.toLowerCase()
-      if (callout && kind && CALLOUT_KINDS.includes(kind as never)) {
-        add(depth, 'callout', { kind }, text, carrier ?? pendingCarrier, quoteTail.id)
+      if (callout) {
+        const props = callout.fold
+          ? { kind: callout.kind, fold: callout.fold }
+          : { kind: callout.kind }
+        add(depth, 'callout', props, text, carrier ?? pendingCarrier, quoteTail.id)
       } else add(depth, 'quote', {}, text, carrier ?? pendingCarrier, quoteTail.id)
       pendingCarrier = null
       lastWasParagraph = false

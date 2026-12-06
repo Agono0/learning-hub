@@ -14,6 +14,7 @@ import {
   type PropertyType,
 } from '@learning-hub/core/databases/index'
 import { getDb, type LearningHubDB } from '../client'
+import { assertScopeHeld, scopeHeld } from './scope-guard'
 import { databaseProperties, databaseValues, dbPropertyConversions } from '../schema'
 import { withTransaction } from '../transaction'
 import { assertDatabaseEditable, assertStructureOpen, getStoredDatabase } from './databases'
@@ -73,12 +74,25 @@ function writeConversion(
   undo: ConversionUndo,
 ): void {
   const property = state.properties.find((p) => p.id === undo.propertyId)
-  if (property)
+  if (property) {
+    // Same shape as the property write in databases.ts: the id alone is the conflict target.
+    assertScopeHeld(handle, {
+      table: databaseProperties,
+      tableName: 'database_properties',
+      key: eq(databaseProperties.id, property.id),
+      column: databaseProperties.databaseId,
+      expected: databaseId,
+    })
     handle
       .insert(databaseProperties)
       .values({ ...property, databaseId })
-      .onConflictDoUpdate({ target: databaseProperties.id, set: property })
+      .onConflictDoUpdate({
+        target: databaseProperties.id,
+        set: property,
+        setWhere: scopeHeld(databaseProperties.databaseId, databaseId),
+      })
       .run()
+  }
   for (const [rowId, entry] of Object.entries(undo.rows))
     writeCell(handle, rowId, undo.propertyId, entry.after)
 }
@@ -172,12 +186,24 @@ export function undoStoredConversion(
     const restored = undoConversion(before, undo, input.now)
     validateDatabase(restored)
     const property = restored.properties.find((p) => p.id === undo.propertyId)
-    if (property)
+    if (property) {
+      assertScopeHeld(handle, {
+        table: databaseProperties,
+        tableName: 'database_properties',
+        key: eq(databaseProperties.id, property.id),
+        column: databaseProperties.databaseId,
+        expected: input.databaseId,
+      })
       handle
         .insert(databaseProperties)
         .values({ ...property, databaseId: input.databaseId })
-        .onConflictDoUpdate({ target: databaseProperties.id, set: property })
+        .onConflictDoUpdate({
+          target: databaseProperties.id,
+          set: property,
+          setWhere: scopeHeld(databaseProperties.databaseId, input.databaseId),
+        })
         .run()
+    }
     for (const [rowId, entry] of Object.entries(undo.rows))
       writeCell(handle, rowId, undo.propertyId, entry.before.present ? entry.before.value : null)
     handle

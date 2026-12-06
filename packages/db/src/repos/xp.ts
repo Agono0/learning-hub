@@ -49,6 +49,13 @@ export interface AwardXpInput {
   amount?: number
   /** Free-form event metadata (shape documented at the call site). */
   meta?: Record<string, unknown>
+  /**
+   * The producer's own identity for this award, for awards that must land exactly once
+   * (`lesson:42`). A repeat of the same key inserts nothing instead of a second row, so the
+   * producer does not have to read the table first and race another writer. Leave it out for
+   * awards that may legitimately repeat (each review, each quest, each bounty).
+   */
+  dedupeKey?: string
   /** Wall-clock ms for the row; defaults to the schema's now() default. */
   atMs?: number
 }
@@ -57,6 +64,9 @@ export interface AwardXpInput {
  * Append one `xp_events` row (rule 8). The canonical XP path for every
  * non-grade producer; must be called with a transaction handle when it is
  * part of a multi-row write (rule 6).
+ *
+ * Pass `dedupeKey` when the award must happen once per thing it rewards: the write is then
+ * idempotent in the database rather than in the caller's check-then-write.
  * @throws when `source` has no canonical amount and none was passed.
  */
 export function awardXp(writer: XpWriter, input: AwardXpInput): void {
@@ -68,13 +78,16 @@ export function awardXp(writer: XpWriter, input: AwardXpInput): void {
       `awardXp: source "${input.source}" has no canonical amount — pass an explicit amount for dynamic sources`,
     )
   }
-  writer
-    .insert(xpEvents)
-    .values({
-      source: input.source,
-      amount,
-      meta: input.meta ?? {},
-      ...(input.atMs !== undefined ? { createdAt: new Date(input.atMs).toISOString() } : {}),
-    })
-    .run()
+  const insert = writer.insert(xpEvents).values({
+    source: input.source,
+    amount,
+    meta: input.meta ?? {},
+    ...(input.dedupeKey !== undefined ? { dedupeKey: input.dedupeKey } : {}),
+    ...(input.atMs !== undefined ? { createdAt: new Date(input.atMs).toISOString() } : {}),
+  })
+  // A keyed award is one award: the partial unique index (schema.ts, `xp_events_dedupe_idx`)
+  // turns the repeat into a no-op. An unkeyed award keeps the plain insert, so a duplicate there
+  // is still a duplicate the database will not silently swallow.
+  if (input.dedupeKey !== undefined) insert.onConflictDoNothing().run()
+  else insert.run()
 }

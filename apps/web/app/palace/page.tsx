@@ -16,7 +16,7 @@ import { Box, Eye, EyeOff, Map, MapPin, Play, Plus, Save, Trash2, X } from 'luci
 import type { CardContent, CardFormat } from '@learning-hub/core/types'
 import { palaceWalkOrder } from '@learning-hub/core/memory'
 import { apiGet, apiSend } from '@/lib/transport'
-import { EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
+import { EmptyState, IconButton, PageHeader, Skeleton, TextField } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
 import {
   AlertDialog,
@@ -223,8 +223,8 @@ export default function MemoryPalacePage() {
         {/* palace list */}
         <div className="space-y-3">
           <div className="panel space-y-2">
-            <input
-              className="input"
+            <TextField
+              label="New palace name"
               placeholder="new palace name…"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
@@ -281,6 +281,7 @@ export default function MemoryPalacePage() {
             <>
               <div className="flex flex-wrap items-center gap-2">
                 <input
+                  aria-label="Palace name"
                   className="input max-w-xs"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -309,6 +310,7 @@ export default function MemoryPalacePage() {
                         {i + 1}
                       </span>
                       <input
+                        aria-label={`Locus ${i + 1} name`}
                         className="input max-w-[200px]"
                         placeholder="locus (e.g. front door)"
                         value={item.name}
@@ -319,6 +321,7 @@ export default function MemoryPalacePage() {
                         }
                       />
                       <select
+                        aria-label={`Card for locus ${i + 1}`}
                         className="input max-w-[260px]"
                         value={item.cardId ?? ''}
                         onChange={(e) =>
@@ -346,8 +349,9 @@ export default function MemoryPalacePage() {
                         <Trash2 className="h-3.5 w-3.5" />
                       </IconButton>
                     </div>
-                    <input
-                      className="input mt-2"
+                    <TextField
+                      label={`Vivid image for locus ${i + 1}`}
+                      className="mt-2"
                       placeholder="vivid image — the more absurd, the stickier (e.g. a singing doormat)"
                       value={item.vividImage}
                       onChange={(e) =>

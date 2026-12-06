@@ -118,8 +118,13 @@ export const PATCH = withRoute(async (req: Request) => {
       .update(lessons)
       .set({ completedAt: new Date().toISOString() })
       .where(eq(lessons.id, lesson.id))
-    // Rule 7: XP via the canonical awardXp path (repos/xp.ts).
-    awardXp(db, { source: 'lesson', meta: { lessonId: lesson.id, title: lesson.title } })
+    // Rule 7: XP via the canonical awardXp path (repos/xp.ts). The key makes the award land once
+    // per lesson even when the completion flag is cleared and set again (`complete: false` below).
+    awardXp(db, {
+      source: 'lesson',
+      meta: { lessonId: lesson.id, title: lesson.title },
+      dedupeKey: `lesson:${lesson.id}`,
+    })
   }
   return Response.json({ ok: true, completed: true })
 })

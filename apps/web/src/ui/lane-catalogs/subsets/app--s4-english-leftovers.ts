@@ -134,6 +134,8 @@ registerLaneCatalogs({
     "s4.el.backup.import.reading": "Reading the file…",
     "s4.el.backup.import.title": "Import",
     "s4.el.backup.import.tooLarge": "File exceeds the 64MB backup limit",
+    "s4.el.backup.link.legacy": "Check an older backup file",
+    "s4.el.backup.link.safety": "Open the safety copies",
     "s4.el.backup.restore.body.mid": " (plain or E2EE encrypted). Smart Merge unions your offline reviews, XP, notes, and decks without wiping local progress; Replace All performs a clean destructive restore.",
     "s4.el.backup.restore.body.pre": "Pick any backup ",
     "s4.el.backup.restore.choose": "choose backup .json",

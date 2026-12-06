@@ -11,6 +11,6 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
   const { id } = await ctx.params
   const depth = Number(new URL(req.url).searchParams.get('depth') ?? '1')
   return pageAction(() =>
-    Response.json(storedLocalGraph(id, pageScope(req), Number.isFinite(depth) ? depth : 1)),
+    Response.json(storedLocalGraph(id, pageScope(req, 'content.read'), Number.isFinite(depth) ? depth : 1)),
   )
 })
