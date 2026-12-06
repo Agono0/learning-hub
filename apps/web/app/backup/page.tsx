@@ -524,7 +524,10 @@ export default function BackupPage() {
     setRestorePassphrase('')
     if (file.name.endsWith('.apkg')) {
       if (file.size > APKG_MAX_BYTES) {
-        log({ kind: 'error', text: t('s4.el.backup.import.apkgTooLarge', { mb: 50, name: file.name }) })
+        log({
+          kind: 'error',
+          text: t('s4.el.backup.import.apkgTooLarge', { mb: 50, name: file.name }),
+        })
         return
       }
       const payload = bytesToBase64(new Uint8Array(await file.arrayBuffer()))
@@ -719,6 +722,7 @@ export default function BackupPage() {
               type="password"
               className="input w-full"
               disabled={!encryptionEnabled}
+              aria-label={t('s4.el.backup.sync.passphrase.new')}
               placeholder={
                 syncQuery.data?.sync.hasPassphrase
                   ? t('s4.el.backup.sync.passphrase.saved')
@@ -999,6 +1003,7 @@ export default function BackupPage() {
           action={
             <input
               className="input max-w-[240px] text-xs"
+              aria-label={t('s4.el.backup.import.deckName.placeholder')}
               placeholder={t('s4.el.backup.import.deckName.placeholder')}
               value={deckName}
               onChange={(e) => setDeckName(e.target.value)}
