@@ -38,6 +38,7 @@ export const ar: Record<string, string> = {
   'route.title.settings.capture': 'إعدادات الالتقاط',
   'route.title.shared.detail': 'العنصر المشترك',
   'route.title.shared.join': 'الانضمام إلى عنصر مشترك',
+  'route.title.pages.trash': 'سلة محذوفات الصفحات',
   'route.title.tags': 'الوسوم',
   'route.title.tasks.finish-day': 'إنهاء اليوم',
   'route.title.tasks.projects': 'المشاريع',

@@ -79,7 +79,16 @@ export function WorkspaceRulesPanel({ workspaceId, t }: { workspaceId: string; t
   )
 
   if (!loaded) return <Skeleton className="h-32 w-full" />
-  if (failed || !rules) return <Callout tone="warning">{t('security.adminOnly')}</Callout>
+  if (failed || !rules)
+    return (
+      <div className="space-y-2">
+        {/* A failed read is not a refusal: this says what did not load, not who may see it. */}
+        <Callout tone="warning">{t('security.readFailed')}</Callout>
+        <Button variant="secondary" onClick={() => void load()}>
+          {t('security.readFailed.retry')}
+        </Button>
+      </div>
+    )
 
   const { state, deletion, members, terms: termsView } = rules
   const suspended = state.banner.state !== 'active'

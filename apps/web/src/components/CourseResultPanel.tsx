@@ -9,6 +9,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { resultFile, type LearnerResult } from '@learning-hub/core/grading'
 import { Button, Panel } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 
@@ -18,8 +19,8 @@ export function resultErrorKey(code: unknown): string {
   return 'l9.result.err.generic'
 }
 
-export function ResultCard({ result }: { result: LearnerResult }) {
-  const t = useAppTranslator('en')
+export function ResultCard({ result, locale }: { result: LearnerResult; locale?: string }) {
+  const t = useAppTranslator(locale)
   return (
     <div className="space-y-2" data-testid="result-card">
       <p className="text-sm">
@@ -72,14 +73,13 @@ export function ResultCard({ result }: { result: LearnerResult }) {
  */
 export function CourseResultPanel({
   submissionId,
-  locale,
+  locale: requestedLocale,
 }: {
   submissionId: number | null
   locale?: string
 }) {
-  const t = useAppTranslator(locale)
-  /** The locale the request and its formatting use: the prop, or the reader's stored choice. */
-  const activeLocale = t.locale
+  const t = useAppTranslator(requestedLocale)
+  const locale = t.locale
   const [result, setResult] = useState<LearnerResult | null>(null)
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
   const [note, setNote] = useState<string | null>(null)
@@ -89,7 +89,7 @@ export function CourseResultPanel({
     try {
       setResult(
         await apiGet<LearnerResult>(
-          `/api/curriculum/result?submissionId=${submissionId}&locale=${activeLocale}`,
+          `/api/curriculum/result?submissionId=${submissionId}&locale=${locale}`,
         ),
       )
       setLoad('ok')
@@ -97,7 +97,7 @@ export function CourseResultPanel({
       setNote(t.t(resultErrorKey((err as { detail?: { code?: string } })?.detail?.code)))
       setLoad('error')
     }
-  }, [submissionId, activeLocale, t])
+  }, [submissionId, locale, t])
 
   useEffect(() => {
     setLoad('loading')
@@ -146,7 +146,7 @@ export function CourseResultPanel({
         </p>
       ) : result ? (
         <>
-          <ResultCard result={result} />
+          <ResultCard result={result} locale={t.locale} />
           <Button type="button" onClick={download}>
             {t.t('l9.result.download')}
           </Button>

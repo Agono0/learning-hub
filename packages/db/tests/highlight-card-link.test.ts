@@ -14,6 +14,9 @@ import {
   type LearningHubDB,
 } from '../src/index'
 
+/** The install's own workspace: every row these tests write is 'local' (716's default). */
+const WS = 'local'
+
 let db: LearningHubDB
 beforeAll(async () => {
   db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'lh-hlink-')), 'h.db') })
@@ -34,13 +37,20 @@ it('adds a manual highlight with a note, links and unlinks a card, and refuses u
     .returning()
     .all()
 
-  expect(createManualHighlight({ sourceId: 9999, text: 'x' }, { db })).toBeNull()
-  expect(createManualHighlight({ sourceId: source.id, text: '   ' }, { db })).toBeNull()
-  expect(createManualHighlight({ sourceId: source.id, text: 'x', cardId: 9999 }, { db })).toBeNull()
+  expect(createManualHighlight({ sourceId: 9999, text: 'x' }, { workspaceId: WS, db })).toBeNull()
+  expect(
+    createManualHighlight({ sourceId: source.id, text: '   ' }, { workspaceId: WS, db }),
+  ).toBeNull()
+  expect(
+    createManualHighlight(
+      { sourceId: source.id, text: 'x', cardId: 9999 },
+      { workspaceId: WS, db },
+    ),
+  ).toBeNull()
 
   const h = createManualHighlight(
     { sourceId: source.id, text: ' Spacing beats cramming. ', note: ' my note ' },
-    { db },
+    { workspaceId: WS, db },
   )!
   expect(h).toMatchObject({
     text: 'Spacing beats cramming.',

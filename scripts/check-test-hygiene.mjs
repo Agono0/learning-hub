@@ -13,16 +13,24 @@
  *   3. Real clock and real randomness are reported per file, so the drift is
  *      visible. This one is a report, not a gate: the ratchet is a later
  *      change, and a noisy gate would be turned off within a week.
+ *   4. The suite does not shrink without saying so. The count of test files is
+ *      recorded in a repository file and the run fails when the tree holds
+ *      fewer than the baseline: a file that was deleted, renamed, or moved off
+ *      the runner's glob stops being collected, and nothing said how much had
+ *      stopped running (#3047). Growth always passes, because a gate that goes
+ *      red when someone adds a test is a gate people turn off; it prints the
+ *      one command that raises the baseline instead.
  *
- * Usage: node scripts/check-test-hygiene.mjs [--today YYYY-MM-DD]
+ * Usage: node scripts/check-test-hygiene.mjs [--today YYYY-MM-DD] [--update]
  */
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { checkEntry } from './lib/quarantine-rules.mjs'
 
 const TEST_ROOTS = ['packages', 'apps', 'tests']
 const QUARANTINE_FILE = 'tests/quarantine.json'
+const FILE_COUNT_BASELINE = 'tests/test-file-count-baseline.json'
 const GATE_FILE = 'tests/gate-required.json'
 const REAL_DOMAINS =
   /@(gmail|googlemail|yahoo|hotmail|outlook|live|icloud|aol)\.(com|co\.uk|fr|de)\b/i
@@ -66,6 +74,23 @@ export function gateRequired(root) {
   }
 }
 
+/**
+ * The number of test files the last accepted run recorded, or null when no baseline is committed.
+ * The count is this check's own walk over the test roots, not a runner's collected count: it is the
+ * one number a script can read without running the suite, and it moves exactly when a file stops
+ * being a test file.
+ */
+export function recordedFileCount(root) {
+  const file = join(root, FILE_COUNT_BASELINE)
+  if (!existsSync(file)) return null
+  try {
+    const recorded = JSON.parse(readFileSync(file, 'utf8'))?.files
+    return typeof recorded === 'number' ? recorded : null
+  } catch {
+    return null
+  }
+}
+
 /** Validate the quarantine list against the rules in scripts/lib/quarantine-rules.mjs. */
 export function checkQuarantine(root, today) {
   const file = join(root, QUARANTINE_FILE)
@@ -94,8 +119,14 @@ export function checkQuarantine(root, today) {
   return { entries, violations }
 }
 
-/** The full check: quarantine, real-person fixtures, and a clock/random report. */
-export function checkHygiene(root, { today = new Date().toISOString().slice(0, 10) } = {}) {
+/**
+ * The full check: quarantine, real-person fixtures, the file count, and a clock/random report.
+ * `ignoreFileCount` is for `--update`, which is the run that deliberately moves the baseline.
+ */
+export function checkHygiene(
+  root,
+  { today = new Date().toISOString().slice(0, 10), ignoreFileCount = false } = {},
+) {
   const files = testFiles(root)
   const quarantine = checkQuarantine(root, today)
   const violations = [...quarantine.violations]
@@ -109,15 +140,34 @@ export function checkHygiene(root, { today = new Date().toISOString().slice(0, 1
     const hits = text.match(CLOCK_RE)?.length ?? 0
     if (hits > 0) drift.push({ file, hits })
   }
+  const baseline = recordedFileCount(root)
+  if (!ignoreFileCount && baseline !== null && files.length < baseline) {
+    violations.push({
+      file: FILE_COUNT_BASELINE,
+      reason: `the tree holds ${files.length} test files and the baseline records ${baseline}: ${baseline - files.length} stopped being collected. If the removal was intended, raise the count in the same change with node scripts/check-test-hygiene.mjs --update`,
+    })
+  }
   drift.sort((a, b) => b.hits - a.hits || a.file.localeCompare(b.file))
-  return { files: files.length, violations, drift, quarantined: quarantine.entries.length }
+  return { files: files.length, baseline, violations, drift, quarantined: quarantine.entries.length }
 }
 
 function main(argv) {
   const root = fileURLToPath(new URL('..', import.meta.url))
   const todayIndex = argv.indexOf('--today')
   const today = todayIndex >= 0 ? argv[todayIndex + 1] : new Date().toISOString().slice(0, 10)
-  const result = checkHygiene(root, { today })
+  const update = argv.includes('--update')
+  const result = checkHygiene(root, { today, ignoreFileCount: update })
+  if (update && result.baseline !== result.files) {
+    writeFileSync(
+      join(root, FILE_COUNT_BASELINE),
+      `${JSON.stringify({ files: result.files, recordedAt: today }, null, 2)}\n`,
+    )
+    console.log(`Baseline updated: ${result.baseline} -> ${result.files} test files.`)
+  } else if (!update && result.baseline !== null && result.files > result.baseline) {
+    console.log(
+      `The suite grew: ${result.files} test files, baseline ${result.baseline}. Raise the baseline in the same change with node scripts/check-test-hygiene.mjs --update`,
+    )
+  }
   console.log(
     `Test hygiene: ${result.files} test files, ${result.quarantined} quarantined, ${result.drift.length} files touch the real clock or Math.random.`,
   )

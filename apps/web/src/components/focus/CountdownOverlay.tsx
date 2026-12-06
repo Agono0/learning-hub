@@ -39,10 +39,7 @@ export function CountdownOverlay({ remainingSeconds, onSkip, locale }: Props) {
     const now = Date.now()
     if (now - lastAnnouncedAt.current < ANNOUNCEMENT_RATE_LIMIT_MS) return
     lastAnnouncedAt.current = now
-    announce(
-      t('focus.countdown.aria', { n: String(remainingSeconds) }),
-      announcementPriority(false),
-    )
+    announce(t('focus.countdown.aria', { n: remainingSeconds }), announcementPriority(false))
   }, [remainingSeconds, announce, t])
 
   useEffect(() => {

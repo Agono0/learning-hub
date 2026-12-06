@@ -36,6 +36,36 @@ export function ContentText({
   )
 }
 
+/**
+ * An authored run inside a sentence the interface wrote (spec LMS-186). A paragraph takes the
+ * direction of the chrome around it, so an English sentence placed in an Arabic one takes the
+ * Arabic direction: its full stop moves to the start of the line and a question mark leaves its
+ * question. `bdi` isolates the run and its own direction keeps the punctuation where the author put
+ * it. The text is rendered exactly as written, so nothing is rewritten to fit the interface.
+ */
+export function ContentInline({
+  text,
+  courseLanguage,
+  className,
+  testId = 'content-inline',
+}: {
+  text: string
+  courseLanguage?: string | null
+  className?: string
+  testId?: string
+}) {
+  return (
+    <bdi
+      dir={contentDirection(text, courseLanguage)}
+      lang={courseLanguage ?? undefined}
+      data-testid={testId}
+      className={className}
+    >
+      {text}
+    </bdi>
+  )
+}
+
 /** The same rule for a block of rendered content (Markdown, a list, a table). */
 export function ContentBlock({
   text,

@@ -14,6 +14,7 @@ import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { AlertTriangle, RefreshCw } from 'lucide-react'
 import { classifyError, type AppError } from '@learning-hub/core/errors'
 import { Callout } from '@/ui/Feedback'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { Button } from '@/ui/Button'
 
 interface Props {
@@ -112,32 +113,68 @@ export class ErrorBoundary extends Component<Props, State> {
 
     return (
       <div role="alert" className="space-y-2">
-        <Callout tone="danger" title={`${this.props.label}: ${error.title}`}>
-          {error.recovery}
-        </Callout>
-        {canOfferRetry(attempts, error.canRetry) && (
-          <Button
-            variant="secondary"
-            icon={<RefreshCw className="h-3.5 w-3.5" aria-hidden />}
-            onClick={this.reset}
-          >
-            Try again
-          </Button>
-        )}
-        {attempts >= MAX_QUICK_RESETS && (
-          <Button
-            variant="ghost"
-            icon={<RefreshCw className="h-3.5 w-3.5" aria-hidden />}
-            onClick={() => window.location.reload()}
-          >
-            Reload the page
-          </Button>
-        )}
-        <p className="flex items-center gap-1.5 text-xs text-tertiary">
-          <AlertTriangle className="h-3 w-3" aria-hidden />
-          {error.code !== 'unknown' ? `Problem code: ${error.code}` : 'Report this if it repeats.'}
-        </p>
+        <CrashCallout
+          label={this.props.label}
+          error={error}
+          attempts={attempts}
+          onReset={this.reset}
+          onReload={() => window.location.reload()}
+        />
       </div>
     )
   }
+}
+
+/**
+ * The crash sentence in the reader's language. A class component cannot call a hook, so the body of
+ * the boundary is a function component: it says which part failed (the caller's translated label),
+ * what the failure was (the taxonomy's own title for the code), and what to do (the same taxonomy's
+ * recovery sentence), plus the two actions. All five strings come from the `s4.el.failure.*` family,
+ * whose English values are core's `COPY` sentences character for character.
+ */
+function CrashCallout({
+  label,
+  error,
+  attempts,
+  onReset,
+  onReload,
+}: {
+  label: string
+  error: AppError
+  attempts: number
+  onReset: () => void
+  onReload: () => void
+}) {
+  const { t } = useAppTranslator()
+  return (
+    <>
+      <Callout tone="danger" title={`${label}: ${t(`s4.el.failure.title.${error.code}`)}`}>
+        {t(`s4.el.failure.recovery.${error.code}`)}
+      </Callout>
+      {canOfferRetry(attempts, error.canRetry) && (
+        <Button
+          variant="secondary"
+          icon={<RefreshCw className="h-3.5 w-3.5" aria-hidden />}
+          onClick={onReset}
+        >
+          {t('s4.el.failure.retry')}
+        </Button>
+      )}
+      {attempts >= MAX_QUICK_RESETS && (
+        <Button
+          variant="ghost"
+          icon={<RefreshCw className="h-3.5 w-3.5" aria-hidden />}
+          onClick={onReload}
+        >
+          {t('s4.el.failure.reload')}
+        </Button>
+      )}
+      <p className="flex items-center gap-1.5 text-xs text-tertiary">
+        <AlertTriangle className="h-3 w-3" aria-hidden />
+        {error.code !== 'unknown'
+          ? t('s4.el.failure.problemCode', { code: error.code })
+          : t('s4.el.failure.reportIfRepeats')}
+      </p>
+    </>
+  )
 }

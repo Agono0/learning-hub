@@ -53,7 +53,7 @@ export function AttachmentManager({
       setFiles(r.files)
       setUsage(new Map(r.usage.map((u) => [u.fileId, u])))
     } catch (e) {
-      setError(writeFailureText(e, 'that attachment change'))
+      setError(writeFailureText(e, 'failure.what.attachmentChange'))
     }
   }, [workspaceId])
   useEffect(() => {
@@ -68,7 +68,7 @@ export function AttachmentManager({
       await reload()
       onChanged?.()
     } catch (e) {
-      setError(writeFailureText(e, 'that attachment change'))
+      setError(writeFailureText(e, 'failure.what.attachmentChange'))
     } finally {
       setBusy(false)
     }

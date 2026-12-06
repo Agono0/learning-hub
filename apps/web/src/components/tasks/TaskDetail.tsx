@@ -154,13 +154,13 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
       setSaveError(null)
       invalidate()
     },
-    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
+    onError: (e) => setSaveError(writeFailureText(e, 'failure.what.change')),
   })
 
   const tagM = useMutation({
     mutationFn: (tagIds: number[]) => apiSend(`/api/tasks/${taskId}/tags`, 'PUT', { tagIds }),
     onSuccess: invalidate,
-    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
+    onError: (e) => setSaveError(writeFailureText(e, 'failure.what.change')),
   })
 
   const subtaskM = useMutation({
@@ -169,25 +169,25 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
       setSubtaskTitle('')
       invalidate()
     },
-    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
+    onError: (e) => setSaveError(writeFailureText(e, 'failure.what.change')),
   })
 
   const subtaskDoneM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks/${id}/complete`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
+    onError: (e) => setSaveError(writeFailureText(e, 'failure.what.change')),
   })
 
   const reminderM = useMutation({
     mutationFn: (body: Record<string, unknown>) => apiSend('/api/tasks-reminders', 'POST', body),
     onSuccess: invalidate,
-    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
+    onError: (e) => setSaveError(writeFailureText(e, 'failure.what.change')),
   })
 
   const reminderDeleteM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks-reminders/${id}`, 'DELETE'),
     onSuccess: invalidate,
-    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
+    onError: (e) => setSaveError(writeFailureText(e, 'failure.what.change')),
   })
 
   const attachmentM = useMutation({
@@ -197,13 +197,13 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
       setAttachmentValue('')
       invalidate()
     },
-    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
+    onError: (e) => setSaveError(writeFailureText(e, 'failure.what.change')),
   })
 
   const attachmentDeleteM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks-attachments/${id}`, 'DELETE'),
     onSuccess: invalidate,
-    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
+    onError: (e) => setSaveError(writeFailureText(e, 'failure.what.change')),
   })
 
   const duplicateM = useMutation({
@@ -212,7 +212,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
       invalidate()
       onClose()
     },
-    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
+    onError: (e) => setSaveError(writeFailureText(e, 'failure.what.change')),
   })
 
   const deleteM = useMutation({
@@ -222,7 +222,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
       onDeleted?.()
       onClose()
     },
-    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
+    onError: (e) => setSaveError(writeFailureText(e, 'failure.what.change')),
   })
 
   function save(): void {

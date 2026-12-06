@@ -24,7 +24,9 @@ describe('retrieval forgetting page: deck list failure', () => {
   })
 
   it('keeps the deck select usable on the all-decks option after a failure', () => {
-    expect(page).toContain('<option value="">All decks</option>')
+    // The label is the catalog's (rfg.deck.all), so the check follows the key, not the words.
+    expect(page).toContain('<option value="">')
+    expect(page).toContain("t('rfg.deck.all')")
   })
 
   it('has EN and AR copy for both strings, and the Arabic copy is not the English text', () => {

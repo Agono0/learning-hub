@@ -10,7 +10,7 @@
 import React, { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Flame } from 'lucide-react'
-import { counterStreak, type CounterLogDay } from '@learning-hub/core'
+import { counterStreak, type CounterLogDay } from '@learning-hub/core/tasks/counters'
 import { apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'

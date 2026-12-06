@@ -22,10 +22,14 @@ const CONFIG = '.dependency-cruiser.cjs'
 
 function git(args) {
   const r = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 })
-  return r.status === 0 ? r.stdout : ''
+  // A failed git call used to hash as the empty string, so every tree state shared one cache key and
+  // a stale cruise from another tree was served as this tree's result. No key, no cache.
+  if (r.status !== 0)
+    throw new Error(`depcruise-shared: git ${args.join(' ')} failed (${r.status})`)
+  return r.stdout
 }
 
-function treeKey() {
+export function treeKey() {
   const h = createHash('sha1')
   h.update(git(['rev-parse', 'HEAD']))
   h.update(git(['diff', 'HEAD']))

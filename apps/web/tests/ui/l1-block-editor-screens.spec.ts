@@ -140,7 +140,7 @@ test('block editor loading and error states', async ({ page }) => {
   await page.reload({ waitUntil: 'domcontentloaded' })
   // The app shell also has assertive live regions with role=alert; this one is the block surface's.
   await expect(page.locator('section[aria-label="Page blocks"] p[role="alert"]')).toContainText(
-    'The blocks could not be loaded.',
+    "Couldn't load this. Wait a moment and try again. If it keeps failing, try again in a few minutes.",
   )
   for (const theme of ['light', 'dark'] as const) {
     await paint(page, theme)
