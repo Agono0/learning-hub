@@ -11,6 +11,7 @@
  * capture never blocks on setup. Parsed fields render as preview chips +
  * warnings — the user always sees what the input meant before it lands.
  */
+import './tasks-lane-catalogs'
 import React, { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, Plus } from 'lucide-react'
 import {
