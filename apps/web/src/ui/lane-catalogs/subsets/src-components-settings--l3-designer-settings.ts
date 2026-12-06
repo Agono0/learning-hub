@@ -10,6 +10,10 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l3-designer-settings": {
+    "permission.center.readiness.all": "All permissions granted",
+    "permission.center.readiness.none": "No permissions needed on this platform",
+    "permission.center.readiness.partial": "{granted} of {total} granted",
+    "permission.center.readiness.pending": "{granted} of {total} granted · {pending} pending",
     "settings.appearance.accent.custom": "Custom colour",
     "settings.appearance.accent.customHint": "Six-digit hex, such as #4f46e5.",
     "settings.appearance.accent.fails": "Too faint on the {surface} theme: {ratio}:1, needs {required}:1.",
@@ -54,6 +58,7 @@ registerLaneCatalogs({
     "settings.diagnostics.sizeKb": "{size} KB",
     "settings.diagnostics.title": "Diagnostics",
     "settings.permissions.checking": "Checking device permissions…",
+    "settings.permissions.unavailable": "Permission status unavailable on this device. Open the Permission Center for details.",
     "settings.shortcuts.conflict": "Same key as \"{other}\". Rebind one of them.",
     "settings.shortcuts.heading": "Keyboard shortcuts (this device)",
     "settings.shortcuts.hint": "Click a row's combo to capture a replacement; Escape cancels. Turn a shortcut off with the bell button. Conflicts name the other action.",

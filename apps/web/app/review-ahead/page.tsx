@@ -1,7 +1,7 @@
-import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/route-titles'
 import { ReviewAheadOffer } from '@/components/review/ReviewAheadOffer'
 
-export const metadata: Metadata = { title: 'Review ahead' }
+export const metadata = pageMetadata()
 
 /** Review ahead of schedule: the offer, its window and its price (spec 10.61 SAH-001). */
 export default function ReviewAheadPage() {

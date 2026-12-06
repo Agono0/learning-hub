@@ -1,7 +1,7 @@
-import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/route-titles'
 import { AccountDeletionPanel } from './panel'
 
-export const metadata: Metadata = { title: 'Delete account data' }
+export const metadata = pageMetadata()
 
 /**
  * Settings > Delete account data (spec 22.17). The request, its date, what goes and what stays, and

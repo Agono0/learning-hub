@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-06",
-  "unreachable": 467,
+  "unreachable": 474,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/access/expiry-notice.ts",
@@ -15,6 +15,7 @@
     "packages/core/src/ambient/scene-meta.ts",
     "packages/core/src/ambient/storage-budget.ts",
     "packages/core/src/analytics-retention.ts",
+    "packages/core/src/annotations/index.ts",
     "packages/core/src/announce/index.ts",
     "packages/core/src/assignments/states.ts",
     "packages/core/src/audio/catalogue.ts",
@@ -33,6 +34,7 @@
     "packages/core/src/billing/refund-request.ts",
     "packages/core/src/billing/spending-cap.ts",
     "packages/core/src/billing/standing-discount.ts",
+    "packages/core/src/blocks/text-schema.schema.ts",
     "packages/core/src/blocks/text-schema.ts",
     "packages/core/src/blueprint/directory.ts",
     "packages/core/src/blueprint/plugin.ts",
@@ -44,6 +46,7 @@
     "packages/core/src/categorization/gcm-attention.ts",
     "packages/core/src/categorization/index.ts",
     "packages/core/src/collaborative/rate-limit.ts",
+    "packages/core/src/collaborative/session.ts",
     "packages/core/src/collaborative/structure-ops.ts",
     "packages/core/src/commands/switcher.ts",
     "packages/core/src/content/blocks.ts",
@@ -147,6 +150,7 @@
     "packages/core/src/fragments/usage.ts",
     "packages/core/src/habits/reminder-schedule.ts",
     "packages/core/src/history-rules/activity-log.ts",
+    "packages/core/src/history-rules/index.ts",
     "packages/core/src/history/undo.ts",
     "packages/core/src/i18n/collation.ts",
     "packages/core/src/i18n/compact.ts",
@@ -158,6 +162,7 @@
     "packages/core/src/incident-response/index.ts",
     "packages/core/src/integrity/counts.ts",
     "packages/core/src/integrity/orphans.ts",
+    "packages/core/src/integrity/repair.ts",
     "packages/core/src/keyfirst/flows.ts",
     "packages/core/src/keyfirst/focus-return.ts",
     "packages/core/src/keyfirst/lists.ts",
@@ -173,6 +178,7 @@
     "packages/core/src/links/citation-grammar.ts",
     "packages/core/src/links/footnote-rules.ts",
     "packages/core/src/links/health-scan.ts",
+    "packages/core/src/links/integrity.ts",
     "packages/core/src/links/link-health.ts",
     "packages/core/src/links/link-mentions.ts",
     "packages/core/src/links/orphans.ts",
@@ -396,6 +402,7 @@
     "packages/core/src/private-vault/security-mail.ts",
     "packages/core/src/private-vault/share-link.ts",
     "packages/core/src/private-vault/shared-device-setting.ts",
+    "packages/core/src/private-vault/shared-device.ts",
     "packages/core/src/private-vault/storage-floor.ts",
     "packages/core/src/private-vault/store.ts",
     "packages/core/src/private-vault/support-access.ts",
@@ -562,6 +569,19 @@
         "packages/db/src/migrations/registry-ids.ts"
       ],
       "why": "four landings on 2026-12-06 brought these modules in without a reader: the brainstorm layer's original-idea engines (80aa3b694, eleven), the courses feedback guards (d68c736e6), the template-package update check (9148c1fcf) and the migration registry ids guard (536265996). Each needs the same decision as the rest of this file: wire it to a route or a page, or delete it."
+    },
+    {
+      "at": "427dbf14d",
+      "prefixes": [
+        "packages/core/src/annotations/index.ts",
+        "packages/core/src/blocks/text-schema.schema.ts",
+        "packages/core/src/collaborative/session.ts",
+        "packages/core/src/history-rules/index.ts",
+        "packages/core/src/integrity/repair.ts",
+        "packages/core/src/links/integrity.ts",
+        "packages/core/src/private-vault/shared-device.ts"
+      ],
+      "why": "check:callers was red on plain origin/main before this: measured at cb6cb8339 with six of these and at 427dbf14d with all seven, against a baseline last written at 7ae4602cc with 467 lines. Six are modules other files import but that no name-level path reaches a route or a page from. For two of them the root barrel deliberately does not carry the names - packages/core/src/index.ts says at line 175 and again at 240 that the private-vault lane's colliding names stay reachable only as '@learning-hub/core/private-vault', and the same note at line 186 keeps collaborative's seven colliding names on '@learning-hub/core/collaborative' - so a reader has to import the subpath and none does. The other four are re-exported through the barrel, and the caller list the report prints for them is identical to each other's, which is the shared-name limitation this script's header describes rather than six modules with the same seventy readers. The seventh is a different shape and not dead code: blocks/text-schema.schema.ts is the zod half of blocks/text-schema.ts, split out in #4254 (b35f5dac6) so a route reaching the logic does not pull zod in, and its only importer is packages/core/tests/obsidian-link-syntax.test.ts, which this gate does not count as a production caller. Wiring it means a route validating with it; nothing here is superseded. Each of the seven still needs its own decision - wire it to a reader or delete it - which is a pass of its own, not this one."
     }
   ]
 }

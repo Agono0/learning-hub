@@ -25,7 +25,7 @@ These entries own interactions on top of the layout rules in 13-view-layout-deta
   - [ ] Failed-drop return tested.
 - **Test plan:** UI tests.
 - **Sources:** board drag per `appflowy-inventory-03-boards.md` (verified as a concept); semantics proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `BOARD_DROP_TYPES`, `isBoardDropTarget`, `boardDropValue` and `boardRowKey` in `packages/core/src/databases/board-drag.ts` with `apps/web/src/components/databases/DatabaseBoard.tsx`; covered by `packages/core/tests/database-board-drag.test.ts`.
 - **Arabic and RTL:** columns lay out inline-start first; drop indicators mirror.
 
 ### DBS-316 Board cards: content and actions
@@ -47,7 +47,7 @@ These entries own interactions on top of the layout rules in 13-view-layout-deta
   - [ ] Open versus open-page paths tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] cards render the properties chosen in the board presentation (`presentationColumns` in `packages/core/src/databases/presentation.ts`); card-level actions beyond open and drag were not found.
 - **Arabic and RTL:** cards mirror; chips `dir="auto"`.
 
 ### DBS-317 Board column management
@@ -69,7 +69,7 @@ These entries own interactions on top of the layout rules in 13-view-layout-deta
   - [ ] WIP tint tested; drop not blocked.
 - **Test plan:** UI; unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] a board column is a group key, so columns follow the grouping property and its options (`query.ts:186`); there is no column add, rename or hide control of its own.
 - **Arabic and RTL:** column headers `dir="auto"`; header menu mirrors.
 
 ### DBS-318 Calendar drag and resize
@@ -92,7 +92,7 @@ These entries own interactions on top of the layout rules in 13-view-layout-deta
   - [ ] Undo after drag tested.
 - **Test plan:** UI.
 - **Sources:** calendar interactions per `appflowy-inventory-04-calendars.md` (verified as concepts); semantics proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] drag and resize: `moveCalendarDate` and `resizeCalendarDate` in `packages/core/src/databases/calendar.ts`; covered by `packages/core/tests/database-calendar.test.ts`.
 - **Arabic and RTL:** week direction follows the locale; drag mirrors.
 
 ### DBS-319 Calendar event creation
@@ -114,7 +114,7 @@ These entries own interactions on top of the layout rules in 13-view-layout-deta
   - [ ] Range-drag create tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] creating an event writes a row through the calendar route `[id]/calendar` (`queryCalendar` in `packages/core/src/databases/calendar.ts`); covered by `apps/web/tests/database-calendar-api.test.ts`.
 - **Arabic and RTL:** the popover localizes and mirrors.
 
 ### DBS-320 Multi-day and range display on the calendar
@@ -137,7 +137,7 @@ These entries own interactions on top of the layout rules in 13-view-layout-deta
   - [ ] Bad-range chip tested.
 - **Test plan:** unit fixtures; visual.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] a `DateValue` with `end` renders across its days (`calendarGrid` and `queryCalendar` in `packages/core/src/databases/calendar.ts`); covered by `packages/core/tests/database-calendar.test.ts`.
 - **Arabic and RTL:** bars flow inline-start; continuation markers mirror.
 
 ### DBS-321 Calendar view modes and navigation
@@ -160,7 +160,7 @@ These entries own interactions on top of the layout rules in 13-view-layout-deta
   - [ ] Hijri overlay tested when enabled.
 - **Test plan:** UI with fixed clock.
 - **Sources:** calendar modes per `appflowy-inventory-04-calendars.md` (verified as concepts); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] navigation is a focused week grid with `calendarGrid` and `CALENDAR_LIMITS` (`packages/core/src/databases/calendar.ts`); there is no month or agenda mode switch.
 - **Arabic and RTL:** Hijri overlay and week-start rules are the Arabic-surface rules here.
 
 ### DBS-322 Timeline interactions
@@ -183,7 +183,7 @@ These entries own interactions on top of the layout rules in 13-view-layout-deta
   - [ ] Unscheduled tray drag-in tested.
 - **Test plan:** UI.
 - **Sources:** timeline dependencies per DBS-205 and DBS-074 (short entries, authority LANES and parent); interactions proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] timeline bars can be moved and resized through `timelinePosition` and the route `[id]/timeline`; the drag interaction itself is in `apps/web/src/components/databases/DatabaseTimeline.tsx` and has no dedicated test.
 - **Arabic and RTL:** time axis flows inline-start; labels localize.
 
 ### DBS-323 Gallery card details
@@ -206,7 +206,7 @@ These entries own interactions on top of the layout rules in 13-view-layout-deta
   - [ ] Placeholder stability tested (same id, same pattern).
 - **Test plan:** UI; visual.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] gallery cards use `defaultGalleryPresentation` (cover property, card size, inline properties) in `packages/core/src/databases/presentation.ts`; card actions were not found.
 - **Arabic and RTL:** cards mirror; placeholders are direction-neutral.
 
 ### DBS-324 Feed view interactions
@@ -228,5 +228,5 @@ These entries own interactions on top of the layout rules in 13-view-layout-deta
   - [ ] Open-at-position tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] feed rows use `defaultFeedPresentation` (first date property, newest first) in `packages/core/src/databases/presentation.ts`; feed-specific interactions were not found.
 - **Arabic and RTL:** feed cards mirror; previews follow per-block direction (BLK-108).
