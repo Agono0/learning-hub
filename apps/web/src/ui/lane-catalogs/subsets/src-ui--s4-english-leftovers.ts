@@ -10,6 +10,10 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "s4-english-leftovers": {
+    "s4.el.failure.problemCode": "Problem code: {code}",
+    "s4.el.failure.reload": "Reload the page",
+    "s4.el.failure.reportIfRepeats": "Report this if it repeats.",
+    "s4.el.failure.retry": "Try again",
     "s4.el.shared.loadFailure.tryAgain": "Try again",
   },
 })
