@@ -49,6 +49,20 @@ function stripComments(src: string): string {
   return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
 }
 
+/**
+ * The same comments, blanked instead of removed: a comment becomes spaces and its newlines stay, so
+ * every line after it keeps its number. A law that reports a position has to read this, not
+ * `stripComments`, or its line is as many rows too high as there are comment lines above the call.
+ */
+function blankComments(src: string): string {
+  return src
+    .replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '))
+    .replace(
+      /^([ \t]*)\/\/.*$/gm,
+      (comment, indent: string) => indent + ' '.repeat(comment.length - indent.length),
+    )
+}
+
 // --- animation law (§3.5) -------------------------------------------------------------------
 
 /** Classes written as intent that were never defined anywhere. */
@@ -111,6 +125,24 @@ function alertConfirmOffenders(line: string): string[] {
     hits.push(m[0])
   }
   return hits
+}
+
+/**
+ * Every alert/confirm call in these sources, with the line it is actually on and the text as
+ * written. The report is a line number, so it comes from the raw source; the matcher runs on the
+ * comment-blanked copy of the same line, which keeps every line where it was.
+ */
+function alertConfirmHits(sources: Map<string, string>): { where: string; text: string }[] {
+  const found: { where: string; text: string }[] = []
+  for (const [file, raw] of sources) {
+    const blanked = blankComments(raw).split('\n')
+    raw.split('\n').forEach((line, i) => {
+      if (alertConfirmOffenders(blanked[i] ?? '').length > 0) {
+        found.push({ where: `${file.startsWith(WEB) ? rel(file) : file}:${i + 1}`, text: line })
+      }
+    })
+  }
+  return found
 }
 
 /**
@@ -203,17 +235,7 @@ describe('design laws (ui-design-signature §3.4-3.6)', () => {
   })
 
   it('never calls window.alert or window.confirm (§2 law 4 — calm surfaces only)', () => {
-    const found: { where: string; text: string }[] = []
-    for (const [file, src] of sourceOf) {
-      // strip comments so prose about the law doesn't trip the gate
-      stripComments(src)
-        .split('\n')
-        .forEach((line, i) => {
-          if (alertConfirmOffenders(line).length > 0) {
-            found.push({ where: `${rel(file)}:${i + 1}`, text: line })
-          }
-        })
-    }
+    const found = alertConfirmHits(sourceOf)
     const used = new Set<number>()
     const offenders = found
       .filter((hit) => {
@@ -257,6 +279,28 @@ describe('design laws (ui-design-signature §3.4-3.6)', () => {
     expect(unknownAnimations('animate-spin')).toEqual([])
     expect(unknownAnimations('animate-wiggle')).toEqual(['animate-wiggle'])
     expect(unknownAnimations('animate-in fade-in-0')).toEqual(['animate-in'])
+  })
+
+  it('reports the line the call is on, not the line a comment-stripped copy leaves it at', () => {
+    // The number in the report is what a person opens the file to find. This plant has five comment
+    // lines above the call, which is the shape that used to shift it: the law named
+    // TabsBlock.tsx:139 for a call at :147.
+    const planted = new Map([
+      [
+        'src/planted.tsx',
+        [
+          '/**',
+          ' * Three comment lines',
+          ' * above the call.',
+          ' */',
+          '// and one line comment',
+          "if (!window.confirm('Delete?')) return",
+        ].join('\n'),
+      ],
+    ])
+    const hits = alertConfirmHits(planted)
+    expect(hits.map((hit) => hit.where)).toEqual(['src/planted.tsx:6'])
+    expect(hits[0]!.text).toContain('window.confirm')
   })
 })
 
