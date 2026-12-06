@@ -29,7 +29,12 @@ export function SegmentedControl({
     <ToggleGroupPrimitive.Root
       type="single"
       className={cn(
-        'flex w-full items-stretch gap-1 rounded-lg border border-(--glass-border) p-1',
+        // Two columns below `sm`, one row above it. The columns are the rule that keeps a segment's
+        // text on one line at 390: at that width four choices in one row leave each of them about
+        // 68px, and "Full width" (or Arabic "عرض كامل") wraps inside its own pill, which makes that
+        // pill taller than its siblings and breaks the row. In two columns each segment has half
+        // the row, whatever the locale or the label.
+        'grid w-full grid-cols-2 items-stretch gap-1 rounded-lg border border-(--glass-border) p-1 sm:flex',
         className,
       )}
       {...props}
@@ -45,8 +50,8 @@ export function SegmentedItem({
   return (
     <ToggleGroupPrimitive.Item
       className={cn(
-        'relative inline-flex min-h-8 min-w-0 flex-1 items-center justify-center rounded-md px-1.5 py-1 sm:px-2',
-        'text-11 font-medium text-secondary transition-colors duration-(--duration-fast) sm:text-xs',
+        'relative inline-flex min-h-8 min-w-0 w-full items-center justify-center rounded-md px-1.5 py-1 sm:w-auto sm:flex-1 sm:px-2',
+        'whitespace-nowrap text-11 font-medium text-secondary transition-colors duration-(--duration-fast) sm:text-xs',
         'hover:text-ac-text data-[state=on]:text-ac-text',
         'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--ac-strong)',
         'focus-visible:ring-offset-1 focus-visible:ring-offset-(--hub-bg)',
@@ -64,13 +69,17 @@ export function SegmentedItem({
  * blueprint's tokens for a control changing state, and framer's `MotionConfig` at the Providers
  * root swaps it instantly under reduced motion. `id` must be unique per control.
  */
-export function SegmentedPill({ id }: { id: string }) {
+export function SegmentedPill({ id, star = false }: { id: string; star?: boolean }) {
   return (
     <motion.span
       aria-hidden="true"
       layoutId={id}
       className="absolute inset-0 rounded-md bg-hub-accent/20 shadow-sm ring-1 ring-(--ac-strong)"
       transition={{ duration: duration.micro / 1000, ease: ease.move }}
-    />
+    >
+      {/* React Bits `StarBorder` on the chosen pill only: one light travelling round its edge. It is
+          a masked ring, not a canvas, so the pill's box does not change. */}
+      {star ? <span className="lh-star-border" /> : null}
+    </motion.span>
   )
 }
