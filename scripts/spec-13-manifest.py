@@ -501,8 +501,13 @@ def load_repo_index():
     for pat in ('packages/*/src/**/*.ts', 'packages/*/src/**/*.tsx', 'apps/*/src/**/*.ts',
                 'apps/*/src/**/*.tsx', 'apps/web/app/**/*.ts', 'apps/web/app/**/*.tsx',
                 'scripts/*.py', 'scripts/*.mjs'):
-        for p in glob.glob(os.path.join(ROOT, pat), recursive=True):
+        for p in sorted(glob.glob(os.path.join(ROOT, pat), recursive=True)):
             index.setdefault(os.path.basename(p), []).append(os.path.relpath(p, ROOT))
+    # glob order is the filesystem's, which differs between checkouts: the evidence lines name the
+    # first two candidates, so an unsorted index made the manifest depend on the machine it was
+    # generated on. Sorting here makes the whole run reproducible.
+    for paths in index.values():
+        paths.sort()
     return index
 
 
@@ -510,7 +515,7 @@ def load_test_corpus():
     blobs = []
     for pat in ('apps/web/tests/*.test.ts*', 'apps/web/src/**/*.test.ts*',
                 'packages/*/tests/*.test.ts*', 'packages/*/src/**/*.test.ts*'):
-        for p in glob.glob(os.path.join(ROOT, pat), recursive=True):
+        for p in sorted(glob.glob(os.path.join(ROOT, pat), recursive=True)):
             blobs.append((os.path.basename(p), read(p)))
     return blobs
 
@@ -835,19 +840,16 @@ def folder_lines_without(rewritten):
 
 def check_outputs(texts, removed, kept, lines_before, generated_before, topics, counts, hw_rows):
     """Regenerate everything in memory and fail on any file that differs. Returns an exit code."""
+    # `--write` computes folder_lines_after from the folder as it stands after the topic files and
+    # the standard-behaviors page are written, and before README is written, so the count it records
+    # includes the README that was there before the run. The check has to do the same or it reports a
+    # one-line difference that no `--write` would produce.
     rewritten = set(texts) | {'00-standard-behaviors.md', 'README.md'}
-    # `folder_lines_after` counts the README the run would write, and the README prints that count,
-    # so the two settle on each other: iterate to the fixed point (two or three passes).
-    after = folder_lines()
-    manifest = readme_text = None
-    for _ in range(8):
-        manifest = manifest_doc(topics, counts, generated_before, lines_before, after, hw_rows)
-        readme_text = readme(manifest, removed, kept, hw_rows)
-        total = (folder_lines_without(rewritten) + sum(lines_of(t) for t in texts.values())
-                 + lines_of(STANDARD) + lines_of(readme_text))
-        if total == after:
-            break
-        after = total
+    readme_disk = read(os.path.join(SPEC, 'README.md'))
+    after = (folder_lines_without(rewritten) + sum(lines_of(t) for t in texts.values())
+             + lines_of(STANDARD) + sum(1 for _ in readme_disk.splitlines()))
+    manifest = manifest_doc(topics, counts, generated_before, lines_before, after, hw_rows)
+    readme_text = readme(manifest, removed, kept, hw_rows)
 
     problems = []
     disk = read(os.path.join(SPEC, 'manifest.json'))
