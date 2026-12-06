@@ -11,6 +11,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { en as en_l9b } from '@learning-hub/core/i18n/catalogs/lanes/l9b-tutor-attendance'
+import type { HostActionFrame } from '@learning-hub/core/groups/room-host'
 
 const wire = vi.hoisted(() => ({
   frames: [] as unknown[],
@@ -122,12 +123,20 @@ describe('/online: a room created here reaches its host tools', () => {
     await openAsHost()
 
     fireEvent.click(await screen.findByRole('button', { name: en_l9b['rooms.host.lock'] }))
-    expect(wire.frames).toContainEqual({ type: 'host_action', action: 'lock', locked: true })
+    expect(wire.frames).toContainEqual({
+      type: 'host_action',
+      action: 'lock',
+      locked: true,
+    } satisfies HostActionFrame)
 
     fireEvent.click(
       screen.getByRole('button', { name: `${en_l9b['rooms.queue.admit']}: Waiting One` }),
     )
-    expect(wire.frames).toContainEqual({ type: 'host_action', action: 'admit', target: 'wait-1' })
+    expect(wire.frames).toContainEqual({
+      type: 'host_action',
+      action: 'admit',
+      target: 'wait-1',
+    } satisfies HostActionFrame)
   })
 
   it('someone who is not the host sees no host tools', async () => {
