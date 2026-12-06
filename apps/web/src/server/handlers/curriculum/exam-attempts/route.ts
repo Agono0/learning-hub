@@ -6,6 +6,12 @@
  * one attempt, or all of them, as a mark the learner can undo for ten seconds (LMS-228). Every read
  * and every write is scoped to the signed-in learner: another learner's attempt answers not_found,
  * never forbidden, so an attempt id cannot be used to learn that someone else sat the exam.
+ *
+ * One thing the scoping cannot hide: a row written before attempts carried a learner (migration 741)
+ * has none, so it is shown in every learner's history rather than dropped, because dropping it would
+ * erase the history of whoever sat it. Such a row can therefore still appear as another learner's
+ * best, which is the limit of the no-backfill choice and ends when no rows without a learner are
+ * left. The eligibility and certificate reads do not count them: `bestExamScore` leaves them out.
  */
 import { z } from 'zod'
 import {
