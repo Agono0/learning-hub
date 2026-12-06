@@ -603,7 +603,7 @@ html.theme-e-ink .panel-solid {
 @layer components {
   .btn {
     @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white
-      bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:pointer-events-none;
+      bg-indigo-600 disabled:opacity-50 disabled:pointer-events-none;
     border-radius: var(--clay-radius-sm);
     border: 1px solid color-mix(in oklab, white 22%, transparent);
     /* No gloss over the fill. The 16% white gradient this used to carry lightened the accent under
@@ -618,7 +618,15 @@ html.theme-e-ink .panel-solid {
     transition-duration: var(--duration-fast);
     transition-timing-function: var(--ease-clay);
   }
+  /* Hover darkens the fill toward black instead of lightening it to `--ac-mid`. Lightening the accent
+     under a white label was the same failure the gloss above was removed for: `--ac-mid` fails AA in
+     every palette (forest 2.54:1, ocean 2.77:1, sunset 2.80:1, atelier 3.28:1, blossom 3.53:1,
+     midnight 4.23:1, calm 4.47:1). A color-mix toward black keeps the hue, deepens it, and the label
+     gains contrast instead of losing it (measured across all seven palettes: 6.42:1 worst case,
+     8.42:1 best, 7.00:1 in atelier). Written as a utility because a `components`-layer rule always
+     loses to the `bg-indigo-600` utility beside it. */
   .btn:hover {
+    @apply bg-[color-mix(in_oklab,var(--ac-strong)_86%,black)];
     transform: translateY(var(--state-hover-lift));
   }
   .btn:active {

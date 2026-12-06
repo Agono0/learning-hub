@@ -35,8 +35,8 @@ export default {
       const button = page.getByRole('button', { name: 'Model my cards' })
       check((await button.count()) === 1, 'the Model my cards button is not on the page')
       await button.click()
-      // Park the pointer: `.btn` lightens to `--ac-mid` on hover, and a shot taken with the cursor
-      // still on the CTA is a hover frame, not the button a reader sees at rest.
+      // Park the pointer: `.btn` changes fill on hover, and a shot taken with the cursor still on
+      // the CTA is a hover frame, not the button a reader sees at rest.
       await page.mouse.move(0, 0)
       await page.waitForTimeout(700)
 
@@ -103,37 +103,60 @@ export default {
         }
       }
 
-      // The CTA's label against its own fill, at rest. `.btn` lightens to `--ac-mid` on hover,
-      // where the white label drops to 3.28:1; at rest the fill is `--ac-strong` and 5.06:1. This
-      // asserts the state a reader sees, and survives a palette change because it reads the
-      // computed colours rather than a literal.
-      const ctaRatio = await page.evaluate(() => {
-        const ctx = document.createElement('canvas').getContext('2d')
-        ctx.canvas.width = 1
-        ctx.canvas.height = 1
-        const toRgb = (c) => {
-          ctx.clearRect(0, 0, 1, 1)
-          ctx.fillStyle = c
-          ctx.fillRect(0, 0, 1, 1)
-          const d = ctx.getImageData(0, 0, 1, 1).data
-          return [d[0], d[1], d[2]]
-        }
-        const lum = ([r, g, b]) => {
-          const f = (v) => {
-            v /= 255
-            return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
+      // The CTA's label against its own fill, at rest and while hovered. `.btn` used to lighten to
+      // `--ac-mid` on hover, which dropped the white label to 3.28:1 in atelier - below AA on the
+      // one control whose job is to be read and pressed. It now darkens toward black instead.
+      // Both states are asserted, and the fills must differ, so a future "fix" cannot satisfy the
+      // contrast check by making hover identical to rest. Ratios come from the rendered colours, so
+      // a palette change is covered without editing literals.
+      const measureCta = () =>
+        page.evaluate(() => {
+          const ctx = document.createElement('canvas').getContext('2d')
+          ctx.canvas.width = 1
+          ctx.canvas.height = 1
+          const toRgb = (c) => {
+            ctx.clearRect(0, 0, 1, 1)
+            ctx.fillStyle = c
+            ctx.fillRect(0, 0, 1, 1)
+            const d = ctx.getImageData(0, 0, 1, 1).data
+            return [d[0], d[1], d[2]]
           }
-          return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
-        }
-        const button = [...document.querySelectorAll('button')].find((b) =>
-          /Model my cards/.test(b.textContent),
-        )
-        const cs = getComputedStyle(button)
-        const a = lum(toRgb(cs.color))
-        const b = lum(toRgb(cs.backgroundColor))
-        return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100
-      })
-      check(ctaRatio >= 4.5, `the CTA label is ${ctaRatio}:1 against its resting fill`)
+          const lum = ([r, g, b]) => {
+            const f = (v) => {
+              v /= 255
+              return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+          }
+          const button = [...document.querySelectorAll('button')].find((b) =>
+            /Model my cards/.test(b.textContent),
+          )
+          const cs = getComputedStyle(button)
+          const fg = toRgb(cs.color)
+          const bg = toRgb(cs.backgroundColor)
+          const a = lum(fg)
+          const b = lum(bg)
+          return {
+            ratio: Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100,
+            fill: bg.join(','),
+          }
+        })
+
+      await page.mouse.move(0, 0)
+      await page.waitForTimeout(700)
+      const ctaRest = await measureCta()
+      check(ctaRest.ratio >= 4.5, `the CTA label is ${ctaRest.ratio}:1 against its resting fill`)
+
+      await button.hover()
+      await page.waitForTimeout(700)
+      const ctaHover = await measureCta()
+      check(ctaHover.ratio >= 4.5, `the CTA label is ${ctaHover.ratio}:1 against its hover fill`)
+      check(
+        ctaHover.fill !== ctaRest.fill,
+        'the CTA hover fill is identical to its resting fill, so the hover state is invisible',
+      )
+      await page.mouse.move(0, 0)
+      await page.waitForTimeout(700)
 
       const zeroSize = await page.evaluate(() =>
         [...document.querySelectorAll('button')].filter((b) => {
