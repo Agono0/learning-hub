@@ -25,6 +25,27 @@ export const ARTIFACT_PATH = artifactPath(
   'capacity.artifact.json',
 )
 
+/**
+ * The same artifact, looked up from both working directories this handler is started in: the app's
+ * (`apps/web`, which is what Next runs with) and the repository's (a test runner or a script started
+ * at the root). The route used to resolve only the app-relative path, so the same handler answered
+ * 200 or 404 depending on who started the process, and the 404 read as "no measurement has been
+ * written" while the measurement sat on disk.
+ */
+const ARTIFACT_PATHS = [
+  ARTIFACT_PATH,
+  artifactPath('packages', 'core', 'src', 'capacity', 'capacity.artifact.json'),
+]
+
+/** The first candidate that holds a measurement, or null when none does. */
+export async function readFirstCapacityArtifact(): Promise<CapacityArtifact | null> {
+  for (const path of ARTIFACT_PATHS) {
+    const artifact = await readCapacityArtifact(path)
+    if (artifact) return artifact
+  }
+  return null
+}
+
 export async function readCapacityArtifact(
   path: string = ARTIFACT_PATH,
 ): Promise<CapacityArtifact | null> {
@@ -57,7 +78,7 @@ export function observabilityContract() {
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  const artifact = await readCapacityArtifact()
+  const artifact = await readFirstCapacityArtifact()
   // A build without a measurement says so, rather than inventing an empty one that reads as calm.
   if (!artifact) {
     return Response.json({ ok: false, error: 'no measurement has been written' }, { status: 404 })
