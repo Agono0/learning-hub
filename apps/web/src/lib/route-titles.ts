@@ -293,6 +293,11 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/share/plan/accept': 'route.title.share.plan.accept',
   '/shared/welcome': 'route.title.shared.welcome',
   '/skill-graph': 'route.title.skill-graph',
+  '/courses/feedback': 'route.title.courses.feedback',
+  '/reading/inbox': 'route.title.reading.inbox',
+  '/reading/review': 'route.title.reading.review',
+  '/settings/account-deletion': 'route.title.settings.account-deletion',
+  '/templates/updates': 'route.title.templates.updates',
 }
 
 /** Routes whose title is owned elsewhere, with the reason. Never add a normal page here. */

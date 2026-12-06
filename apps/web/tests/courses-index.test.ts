@@ -101,6 +101,16 @@ describe('CourseCard', () => {
     const out = html(React.createElement(CourseCard, { course, t: arT }))
     expect(out).toContain('dir="auto"')
   })
+
+  it('keeps the Arabic lesson fraction in one run, so it cannot print as 5/2', () => {
+    // The characters are stored in logical order, so a string comparison cannot see the defect: the
+    // browser reverses the run's direction, not its characters. What it reverses is two isolated
+    // numbers either side of a slash, so the guard is that both numbers and the slash sit inside
+    // one isolate (#4785). Before the fix this was FSI 2 PDI / FSI 5 PDI.
+    const out = html(React.createElement(CourseCard, { course, t: arT }))
+    expect(out).toContain('\u20682/5\u2069')
+    expect(out).not.toContain('\u20682\u2069/')
+  })
 })
 
 describe('ContinueHero', () => {
@@ -112,6 +122,12 @@ describe('ContinueHero', () => {
     expect(out.split('>Statistics for Nurses<').length - 1).toBe(1)
     expect(out).toContain('2/5 lessons done')
     expect(out).toContain('href="/courses/lesson?id=31"')
+  })
+
+  it('keeps the Arabic continue-learning fraction in one run', () => {
+    const out = html(React.createElement(ContinueHero, { course, t: arT }))
+    expect(out).toContain('\u20682/5\u2069')
+    expect(out).not.toContain('\u20682\u2069/')
   })
 })
 

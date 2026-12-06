@@ -107,6 +107,7 @@
         "check:surface-catalogs",
         "check:surface-lane-manifests",
         "check:surface-lanes",
+        "check:surface-manifests",
         "check:sweep-baseline",
         "check:tests",
         "check:tooling",
@@ -180,7 +181,7 @@
     },
     {
       "path": ".github/workflows/pr-checks.yml",
-      "sha256": "cddd432c5ccfe088c39967ea2071d1c1caca66a7bc975e27541687ed964adf74",
+      "sha256": "5872b275388a4dc6b866db2fd2027e900f7a6d3563f04ae7a231375d5eab9fe4",
       "directScripts": [],
       "scriptClosure": []
     },
@@ -299,6 +300,7 @@
         "check:surface-catalogs",
         "check:surface-lane-manifests",
         "check:surface-lanes",
+        "check:surface-manifests",
         "check:sweep-baseline",
         "check:tests",
         "check:tooling",
@@ -1782,6 +1784,18 @@
     {
       "name": "check:surface-lanes",
       "command": "tsx scripts/check-surface-lanes.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:surface-manifests",
+      "command": "tsx scripts/gen-surface-manifests.mjs --check",
       "groups": [
         "members"
       ],
