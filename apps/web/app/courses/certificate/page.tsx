@@ -147,6 +147,7 @@ function Certificate() {
                 You’ve met every requirement of <bdi dir="auto">{data.course.title}</bdi>.
               </span>
             </p>
+            <p className="text-xs text-tertiary">{t.t('l9.certificate.claimNote')}</p>
             <Button
               icon={<Award className="h-4 w-4" />}
               loading={claim.isPending}
