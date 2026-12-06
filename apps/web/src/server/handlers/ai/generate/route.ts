@@ -7,7 +7,9 @@
  */
 import { safeMessage } from '../../errors'
 import { z } from 'zod'
-import { cards, getSource, withTransaction } from '@learning-hub/db'
+import { getSource } from '@learning-hub/db/repos/reading'
+import { cards } from '@learning-hub/db/schema/01-content'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { CLOZE_GENERATOR_SYSTEM, clozeGeneratorPrompt } from '@learning-hub/core/ai/prompts'
 import { clozeCardsSchema } from '@learning-hub/core/ai/transport'
 import {

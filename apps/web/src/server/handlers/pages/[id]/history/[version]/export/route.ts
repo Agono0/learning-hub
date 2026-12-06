@@ -1,4 +1,4 @@
-import { exportStoredPageVersion, getStoredPageVersion } from '@learning-hub/db'
+import { exportStoredPageVersion, getStoredPageVersion } from '@learning-hub/db/repos/page-history'
 import { exportVersion } from '@learning-hub/core/history/index'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -13,7 +13,12 @@ export const GET = withRoute(
     const { id, version } = await ctx.params
     const format = url.searchParams.get('format') === 'markdown' ? 'markdown' : 'json'
     return historyAction(() => {
-      const out = exportStoredPageVersion(id, pageScope(req, 'content.read'), parseVersion(version), format)
+      const out = exportStoredPageVersion(
+        id,
+        pageScope(req, 'content.read'),
+        parseVersion(version),
+        format,
+      )
       // HIS-027 rule 5: the file name and type come from the core export, so a title in any
       // script slugs to its letters; the body stays the stored read.
       const stored = getStoredPageVersion(id, pageScope(req, 'content.read'), out.version)

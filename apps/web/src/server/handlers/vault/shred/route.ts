@@ -17,7 +17,7 @@
  * is edited afterwards stops matching and every row after it stops linking.
  */
 import { z } from 'zod'
-import { vaultKeysRepo } from '@learning-hub/db'
+import * as vaultKeysRepo from '@learning-hub/db/repos/vault-keys'
 import {
   SHRED_CONFIRM_WORD,
   shredNotice,

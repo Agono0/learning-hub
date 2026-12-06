@@ -6,14 +6,14 @@
 import { queryId } from '@/lib/query-params'
 import { z } from 'zod'
 import { extractEpubBytes } from '@learning-hub/core/ingest'
+import { LOCAL_WORKSPACE_ID } from '@learning-hub/db/repos/plans-usage'
 import {
   createSource,
   deleteSource,
-  LOCAL_WORKSPACE_ID,
   listSourceLibrary,
   listSources,
-  readingStateRepo,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/reading'
+import * as readingStateRepo from '@learning-hub/db/repos/reading-state'
 import { codedHtmlLimit } from './_codes-html'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

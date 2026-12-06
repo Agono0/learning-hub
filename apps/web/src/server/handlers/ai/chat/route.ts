@@ -17,14 +17,14 @@
  */
 import { z } from 'zod'
 import { eq, like, or, sql } from 'drizzle-orm'
+import { db } from '@learning-hub/db/client'
 import {
-  db,
   createChatSession,
   getChatSession,
-  lessons,
-  notes,
   updateChatSessionMessages,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/canvas'
+import { notes } from '@learning-hub/db/schema/01-content'
+import { lessons } from '@learning-hub/db/schema/04-curriculum'
 import {
   FEYNMAN_STUDENT,
   SOCRATIC_SYSTEM,

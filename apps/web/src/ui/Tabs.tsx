@@ -3,6 +3,7 @@
 import React, { useEffect, useId, useRef } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { cx } from './cx'
+import { motionOK } from '@/lib/motion'
 import { duration, ease, motion } from '@/motion'
 import { tabDomId, tabPanelDomId } from '@/lib/control-a11y'
 import { compositeKeyIndex, reconcileCompositeIndex } from '@/lib/composite-navigation'
@@ -102,7 +103,12 @@ export function Tabs<K extends string>({ items, value, onChange, label, idPrefix
   const nudge = (direction: -1 | 1) => {
     const el = container.current
     if (!el) return
-    el.scrollBy({ left: direction * Math.round(el.clientWidth * 0.8), behavior: 'smooth' })
+    // A script-driven scroll ignores the CSS reduced-motion rule, so the guard is at the call:
+    // a learner who asked for stillness gets the jump without the animation.
+    el.scrollBy({
+      left: direction * Math.round(el.clientWidth * 0.8),
+      behavior: motionOK() ? 'smooth' : 'auto',
+    })
   }
 
   // w-fit: the strip is the width of its tabs. Full width, the inset panel reads as an empty field
@@ -111,6 +117,7 @@ export function Tabs<K extends string>({ items, value, onChange, label, idPrefix
     <button
       type="button"
       aria-label={side === 'start' ? 'Scroll tabs to the start' : 'Scroll tabs to the end'}
+      lang="en"
       onClick={() => nudge(side === 'start' ? -1 : 1)}
       className={cx(
         'absolute inset-y-1 z-20 grid w-7 place-items-center rounded-md text-neutral-500',

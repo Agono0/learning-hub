@@ -8,31 +8,40 @@
  * component that fetches this.
  */
 import { and, asc, eq, gte, sql } from 'drizzle-orm'
-import { db, userSettings } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
+import { getAgendaSkippedKinds } from '@learning-hub/db/repos/agenda-skips'
+import { getOpenFocusSession } from '@learning-hub/db/repos/focus-lock'
+import { getDailyQuest } from '@learning-hub/db/repos/quests'
+import { getDailyQuote } from '@learning-hub/db/repos/quotes'
 import {
-  courses,
-  examDates,
-  focusSessions,
-  getDailyQuest,
-  getDailyQuote,
   getDueCardCount,
-  getOpenFocusSession,
-  getAgendaSkippedKinds,
   getStreakRow,
   getTodayReviewTallies,
   getXpTotals,
-  journalEntries,
+} from '@learning-hub/db/repos/stats'
+import {
+  courses,
+  examDates,
   lessonProgress,
   lessons,
-  quests,
-  quotes,
-  streaks,
   units,
-} from '@learning-hub/db'
-import { buildAgenda, examDaysLeft, AGENDA_HREFS, FOCUS_TARGET_MINUTES, lessonHref, questAgendaLabel, type AgendaItem } from '@learning-hub/core/agenda'
+} from '@learning-hub/db/schema/04-curriculum'
+import { journalEntries, quotes } from '@learning-hub/db/schema/05-human-systems'
+import { quests, streaks } from '@learning-hub/db/schema/06-motivation-events'
+import { focusSessions } from '@learning-hub/db/schema/08-addiction-helper'
+import {
+  buildAgenda,
+  examDaysLeft,
+  AGENDA_HREFS,
+  FOCUS_TARGET_MINUTES,
+  lessonHref,
+  questAgendaLabel,
+  type AgendaItem,
+} from '@learning-hub/core/agenda'
 import { buildNotifications, type NotificationItem } from '@learning-hub/core/notifications'
 import { dayKey, isWeekend } from '@learning-hub/core/streaks'
-import { guardSection } from '@learning-hub/core'
+import { guardSection } from '@learning-hub/core/agenda'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

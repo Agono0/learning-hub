@@ -8,7 +8,7 @@
  * The drafts are bounded by the same caps as the parser (200 tasks in all, 50 subtasks each).
  */
 import { z } from 'zod'
-import { createPastedTasks } from '@learning-hub/db'
+import { createPastedTasks } from '@learning-hub/db/repos/task-paste'
 import { markdownTaskDraftSchema, MAX_PASTE_TASKS } from '@learning-hub/core/tasks/markdown'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

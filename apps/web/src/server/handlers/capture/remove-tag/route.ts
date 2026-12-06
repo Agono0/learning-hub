@@ -4,7 +4,7 @@
  * is just removed. 404 for an unknown capture.
  */
 import { z } from 'zod'
-import { captureAutoTagsRepo } from '@learning-hub/db'
+import * as captureAutoTagsRepo from '@learning-hub/db/repos/capture-auto-tags'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

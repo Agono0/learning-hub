@@ -13,7 +13,12 @@
  * 403 { error, code: 'owner_required' } for anyone who is not the owner.
  */
 import { z } from 'zod'
-import { getOwnerActorId, grantModerator, listModerators, revokeModerator } from '@learning-hub/db'
+import {
+  grantModerator,
+  listModerators,
+  revokeModerator,
+} from '@learning-hub/db/repos/marketplace-trust'
+import { getOwnerActorId } from '@learning-hub/db/repos/owner-auth'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

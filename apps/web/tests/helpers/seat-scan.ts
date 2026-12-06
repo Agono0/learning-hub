@@ -7,7 +7,17 @@
  * says what the rule says.
  */
 
-/** Calls that answer "does the caller belong to this workspace", and so discharge the rule. */
+/**
+ * Calls that answer "does the caller belong to this workspace", and so discharge the rule.
+ *
+ * Two names that used to be here are deliberately not: `assertMemberClaim(` and
+ * `memberIdForActor(`. Neither answers the question the rule asks. `assertMemberClaim(principal,
+ * workspaceId, memberId)` compares the member row to `principal.actorId` and returns without checking
+ * when the member id is null or unknown; it never reads `principal.workspaceId`, so an owner key
+ * pinned to workspace A passes it on workspace B. `memberIdForActor(workspaceId, actorId)` is a
+ * lookup that takes no principal at all. A handler may still call either one, but it only discharges
+ * the rule when the same method also reaches a workspace-pinned check from this list (#3461).
+ */
 export const SEAT_CHECKS = [
   'requireSeat(',
   'requireWorkspaceMember(',
@@ -23,9 +33,7 @@ export const SEAT_CHECKS = [
   'resolveWorkspace(',
   'resolveBillingWorkspace(',
   'boardWorkspace(',
-  'memberIdForActor(',
   'loadMemberCapabilities(',
-  'assertMemberClaim(',
   'courseActor(',
   'authorityRefusal(',
   // Helpers that carry the check in a sibling file. Each was proved by driving the route with a key

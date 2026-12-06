@@ -1,8 +1,9 @@
+import { pageMetadata } from '@/lib/route-titles'
 import React from 'react'
 import { DependencyPanels } from './dependency-params'
 import { DependencyHeader } from './DependencyHeader'
 
-export const metadata = { title: 'Course dependencies' }
+export const metadata = pageMetadata()
 
 /**
  * Course dependencies (spec LMS-211, LMS-212). Open it with `?deck=12` to see who an edit to a

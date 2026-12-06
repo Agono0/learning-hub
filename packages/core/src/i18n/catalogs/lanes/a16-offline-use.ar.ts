@@ -36,6 +36,11 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا تغييرات بانتظار الإرسال} one {تغيير واحد بانتظار الإرسال} two {تغييران بانتظار الإرسال} few {# تغييرات بانتظار الإرسال} many {# تغييرًا بانتظار الإرسال} other {# تغيير بانتظار الإرسال}}',
   'a16.offline.reconnect.lowBattery': 'تنتظر المزامنة الشاحن، حفاظًا على البطارية.',
   'a16.offline.reconnect.summary': 'أُرسل {sent}، وفشل {failed}',
+  'a16.offline.drain.progress': '{done} من {total}',
+  'a16.offline.drain.saved':
+    '{count, plural, zero {لم يُحفظ شيء} one {حُفظ #} two {حُفظ #} few {حُفظ #} many {حُفظ #} other {حُفظ #}}',
+  'a16.offline.drain.failed':
+    '{count, plural, zero {لم يفشل شيء} one {تعذّر إرسال #} two {تعذّر إرسال #} few {تعذّر إرسال #} many {تعذّر إرسال #} other {تعذّر إرسال #}}',
   'a16.offline.reconnect.summaryConflicts':
     'أُرسل {sent}، وفشل {failed}، و{conflicts} تحتاج اختيارك',
 }

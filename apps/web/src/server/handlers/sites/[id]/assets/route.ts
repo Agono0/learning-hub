@@ -5,7 +5,9 @@
  * the file and stores nothing (rule 2); a font without its licence line is refused (rule 3).
  */
 import { z } from 'zod'
-import { getImage, sitesRepo, workspaceStorageBytes } from '@learning-hub/db'
+import { getImage } from '@learning-hub/db/repos/images'
+import { workspaceStorageBytes } from '@learning-hub/db/repos/storage-usage'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { SITE_ASSET_LIMITS, SiteError } from '@learning-hub/core/sites'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

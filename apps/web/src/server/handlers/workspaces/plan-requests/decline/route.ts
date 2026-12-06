@@ -6,7 +6,7 @@
  * here. A decline needs a one-line note for the member.
  */
 import { z } from 'zod'
-import { planRequestsRepo } from '@learning-hub/db'
+import * as planRequestsRepo from '@learning-hub/db/repos/plan-requests'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

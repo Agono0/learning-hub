@@ -324,6 +324,9 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
           onKeyUp={(e) => setCaret(e.currentTarget.selectionStart ?? input.length)}
           placeholder={t('taskspanels.addbar-placeholder')}
           hint={t('taskspanels.addbar-hint')}
+          // The parse/paste failure belongs to this field: Field puts the message in
+          // aria-describedby and marks the input invalid, so tabbing back re-announces it.
+          error={error ?? undefined}
           disabled={busy}
         />
         <Button
@@ -443,12 +446,6 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
       {notice && (
         <p role="status" className="text-sm">
           {notice}
-        </p>
-      )}
-
-      {error && (
-        <p dir="auto" role="alert" className="text-sm text-danger-text">
-          {error}
         </p>
       )}
     </div>

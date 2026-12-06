@@ -17,7 +17,7 @@ const noop = () => {}
 function render(meta: BlockRenderProps['meta'], source = ''): string {
   const C = editorRenderers[meta.kind]!
   return renderToStaticMarkup(
-    React.createElement(C, { source, dir: 'ltr', meta, activate: noop, readOnly: false }),
+    React.createElement(C, { source, dir: 'ltr', meta, activate: noop, readOnly: false, renderers: null }),
   )
 }
 
@@ -182,10 +182,40 @@ describe('ColumnsBlock', () => {
     expect(html.indexOf('Column 1')).toBeLessThan(html.indexOf('Column 2'))
   })
 
+  it('draws a nested block through the map it is handed, and as Markdown without one', () => {
+    // The failure this guards: a block that draws at the top level and disappears one level down.
+    // A task list is the tell - SegmentView draws a checkbox, a Markdown preview draws a bullet.
+    const C = editorRenderers.columns!
+    const nested: BlockRenderProps['meta'] = {
+      kind: 'columns',
+      columns: [
+        { ratio: 0.5, body: '- [ ] nested task in a column' },
+        { ratio: 0.5, body: 'plain' },
+      ],
+    }
+    const props = {
+      source: '',
+      dir: 'ltr' as const,
+      meta: nested,
+      activate: noop,
+      readOnly: true,
+      renderers: null,
+    }
+    const withMap = renderToStaticMarkup(
+      React.createElement(C, { ...props, renderers: editorRenderers }),
+    )
+    expect(withMap).toContain('min-h-[1.6em]')
+    expect(withMap).toContain('type="checkbox"')
+    expect(withMap).toContain('nested task in a column')
+    const withoutMap = renderToStaticMarkup(React.createElement(C, props))
+    expect(withoutMap).not.toContain('min-h-[1.6em]')
+    expect(withoutMap).toContain('nested task in a column')
+  })
+
   it('offers no resize handle on a read-only page', () => {
     const C = editorRenderers.columns!
     const html = renderToStaticMarkup(
-      React.createElement(C, { source: '', dir: 'rtl', meta, activate: noop, readOnly: true }),
+      React.createElement(C, { source: '', dir: 'rtl', meta, activate: noop, readOnly: true, renderers: null }),
     )
     expect(html).not.toContain('role="separator"')
     expect(html).toContain('dir="rtl"')
@@ -227,6 +257,7 @@ describe('EditorDateBlock', () => {
         source: '',
         dir: 'ltr',
         meta: { kind: 'date', day: '2026-03-09' },
+        renderers: editorRenderers,
         activate: noop,
         readOnly: true,
       }),
@@ -244,6 +275,7 @@ describe('EditorDateBlock', () => {
         source: '',
         dir: 'ltr',
         meta: { kind: 'date', day: null },
+        renderers: editorRenderers,
         activate: noop,
         readOnly: true,
       }),
@@ -328,6 +360,7 @@ describe('TableEditor', () => {
         source: TABLE,
         dir: 'ltr',
         meta: { kind: 'table' },
+        renderers: editorRenderers,
         activate: noop,
         readOnly: false,
         setSource: noop,
@@ -357,6 +390,7 @@ describe('TableEditor', () => {
         source: 'plain',
         dir: 'ltr',
         meta: { kind: 'table' },
+        renderers: editorRenderers,
         activate: noop,
         readOnly: false,
         setSource: noop,
@@ -409,6 +443,7 @@ describe('EmbedBlock', () => {
         source: '',
         dir: 'ltr',
         meta: meta({ url: '', target: null }),
+        renderers: editorRenderers,
         activate: noop,
         readOnly: true,
       }),
@@ -427,6 +462,31 @@ describe('TabsBlock', () => {
     ],
   }
 
+  it('draws a nested block through the map it is handed, and as Markdown without one', () => {
+    const C = editorRenderers.tabs!
+    const nested: BlockRenderProps['meta'] = {
+      kind: 'tabs',
+      tabs: [{ label: 'Brew', body: '- [ ] nested task in a tab' }],
+    }
+    const props = {
+      source: '',
+      dir: 'ltr' as const,
+      meta: nested,
+      activate: noop,
+      readOnly: true,
+      renderers: null,
+    }
+    const withMap = renderToStaticMarkup(
+      React.createElement(C, { ...props, renderers: editorRenderers }),
+    )
+    expect(withMap).toContain('min-h-[1.6em]')
+    expect(withMap).toContain('type="checkbox"')
+    expect(withMap).toContain('nested task in a tab')
+    const withoutMap = renderToStaticMarkup(React.createElement(C, props))
+    expect(withoutMap).not.toContain('min-h-[1.6em]')
+    expect(withoutMap).toContain('nested task in a tab')
+  })
+
   it('draws an ARIA tablist with one selected tab, linked panels and the first tab visible', () => {
     const html = render(meta)
     expect(html).toContain('role="tablist"')
@@ -444,7 +504,7 @@ describe('TabsBlock', () => {
     expect(render(meta)).toContain('Add a tab')
     const C = editorRenderers.tabs!
     const html = renderToStaticMarkup(
-      React.createElement(C, { source: '', dir: 'rtl', meta, activate: noop, readOnly: true }),
+      React.createElement(C, { source: '', dir: 'rtl', meta, activate: noop, readOnly: true, renderers: null }),
     )
     expect(html).not.toContain('Add a tab')
     expect(html).toContain('dir="rtl"')
@@ -490,7 +550,7 @@ describe('empty bookmark and media cards', () => {
     for (const meta of [emptyBookmark, emptyMedia]) {
       const C = editorRenderers[meta.kind as 'bookmark' | 'media']!
       const html = renderToStaticMarkup(
-        React.createElement(C, { source: '', dir: 'ltr', meta, activate: noop, readOnly: true }),
+        React.createElement(C, { source: '', dir: 'ltr', meta, activate: noop, readOnly: true, renderers: null }),
       )
       expect(html).not.toContain('<input')
       expect(html).toContain('No address yet.')

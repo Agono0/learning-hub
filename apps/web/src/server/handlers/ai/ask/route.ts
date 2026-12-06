@@ -13,7 +13,9 @@
  * so an answer cannot be shown without the list of what it read.
  */
 import { z } from 'zod'
-import { getStoredPage, pageAccessFor, principalLookup } from '@learning-hub/db'
+import { principalLookup } from '@learning-hub/db/repos/owner-auth'
+import { pageAccessFor } from '@learning-hub/db/repos/page-access'
+import { getStoredPage } from '@learning-hub/db/repos/pages'
 import { roleRank } from '@learning-hub/core/access'
 import { createAppTranslator } from '@/lib/app-translator'
 import { searchContextFor, searchContextFooter } from '@learning-hub/core/ai/search-context'

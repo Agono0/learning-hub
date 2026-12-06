@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { getPeriodicTemplate, savePeriodicTemplate } from '@learning-hub/db'
+import { getPeriodicTemplate, savePeriodicTemplate } from '@learning-hub/db/repos/note-system'
 import { MAX_TEMPLATE_LENGTH } from '@learning-hub/core/pages/index'
 import { NOTE_TEMPLATE_VARIABLES, PERIODIC_KINDS } from '@learning-hub/core/note-system/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'

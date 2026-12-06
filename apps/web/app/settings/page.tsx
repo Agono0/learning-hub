@@ -1238,7 +1238,10 @@ export default function SettingsPage() {
             }
           />
           <p className="text-xs text-tertiary">{t('settings.reminders.intro')}</p>
-          <PermissionGate permission="notifications" reason="delivery of every reminder below" />
+          <PermissionGate
+            permission="notifications"
+            reason={t('settings.reminders.permissionReason')}
+          />
 
           <Toggle
             checked={remindersEnabled}

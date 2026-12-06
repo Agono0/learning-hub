@@ -6,7 +6,7 @@
  *      defaults to the end of the list).
  */
 import { z } from 'zod'
-import { createSection, listSections } from '@learning-hub/db'
+import { createSection, listSections } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { taskErrorResponse } from '../tasks/_shared'
 import { requirePrincipal } from '@/lib/auth'

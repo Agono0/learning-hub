@@ -24,6 +24,7 @@ import {
 } from '@learning-hub/core/audio/layering/saved-mixes'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import type { Translator } from '@learning-hub/core/i18n'
+import { currentNumerals } from '@/lib/format'
 
 const MIXES_KEY = 'ambient.mixes.v1'
 
@@ -109,7 +110,7 @@ export function SavedMixes({
         <p className="text-11 text-tertiary">
           {t('l6.mix.count', {
             count: mixes.length,
-            max: formatNumber(MAX_SAVED_MIXES, locale),
+            max: formatNumber(MAX_SAVED_MIXES, locale, undefined, currentNumerals()),
           })}
         </p>
         {mixes.length === 0 ? (

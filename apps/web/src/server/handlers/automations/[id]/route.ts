@@ -1,6 +1,6 @@
 /** /api/automations/:id?workspaceId= : read, replace or delete one rule. */
 import { z } from 'zod'
-import { automationsRepo } from '@learning-hub/db'
+import * as automationsRepo from '@learning-hub/db/repos/automations'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import type { Principal } from '@learning-hub/core/auth/index'

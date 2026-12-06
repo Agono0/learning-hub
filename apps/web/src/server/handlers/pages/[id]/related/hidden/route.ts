@@ -8,7 +8,11 @@
  * The person is the server-resolved principal, never a body field.
  */
 import { z } from 'zod'
-import { hideRelated, listHiddenRelated, restoreRelated } from '@learning-hub/db'
+import {
+  hideRelated,
+  listHiddenRelated,
+  restoreRelated,
+} from '@learning-hub/db/repos/page-relations'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../route'

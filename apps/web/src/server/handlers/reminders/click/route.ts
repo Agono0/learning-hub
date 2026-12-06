@@ -2,7 +2,7 @@
  * /api/reminders/click — Append-only record of user interactions with reminders.
  */
 import { z } from 'zod'
-import { recordReminderClick } from '@learning-hub/db'
+import { recordReminderClick } from '@learning-hub/db/repos/reminders'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -4,8 +4,8 @@
  * DELETE is the one delete path (LMS-183): it refuses a course with records and names the reason.
  */
 import { z } from 'zod'
+import { announceRetirement } from '@learning-hub/db/repos/announcements'
 import {
-  announceRetirement,
   cancelNoticesFor,
   courseLanguage,
   courseState,
@@ -24,7 +24,7 @@ import {
   trackCourses,
   trackSummary,
   unretireCourse,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/lifecycle'
 import {
   NO_COURSE_OPERATIONS,
   languageState,

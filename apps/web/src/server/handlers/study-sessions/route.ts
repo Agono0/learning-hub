@@ -13,7 +13,7 @@
  * The planner block comes from the caller: this lane does not own the block table.
  */
 import { z } from 'zod'
-import { studySessionsRepo } from '@learning-hub/db'
+import * as studySessionsRepo from '@learning-hub/db/repos/study-sessions'
 import { correctedMinutes } from '@learning-hub/core/study-session/corrections'
 import { decideStart } from '@learning-hub/core/study-session/start'
 import { readJson, readQuery, withRoute } from '@/lib/api'

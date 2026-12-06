@@ -42,6 +42,7 @@ function renderBlock() {
       activate={() => {}}
       readOnly={false}
       setSource={setSource}
+      renderers={null}
     />,
   )
   return setSource

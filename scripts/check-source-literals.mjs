@@ -33,6 +33,26 @@
  *   capital letter and no sentence punctuation is a Tailwind class list, not a sentence;
  * - a prose line inside a multi-line template literal, which reads as JSX text to this heuristic.
  *
+ * Two shapes are read as constructs rather than as lines, because a line that is part of one is not a
+ * literal however much it reads like prose:
+ * - a member of a multi-line `import { ... }` list (`type ArenaChallenge,`), and
+ * - a property of a multi-line object literal (`count: d?.reviews ?? 0,`), which is a key and a
+ *   value, not a sentence.
+ *
+ * The second one is decided by a scan, not by the shape of the line: `Tip: Click the cross icon` and
+ * `count: 12` are the same shape, and only the second one is inside an object. So the file is walked
+ * once with a brace stack that knows which `{` is an object literal and which is a block, and a
+ * `key: value` line is a property only when it sits inside the object one. A line that is JSX text
+ * between a tag and a tag is copy wherever it sits, colon or not.
+ *
+ * A file that ends inside an import list fails the gate. That is not a style rule: an import list
+ * that never closed is a construct that never closed, and every line under it was read as a member
+ * rather than as copy. The check exists because the version of this file that first shipped the
+ * import construct left 475 of them open and nothing said so.
+ *
+ * A line that starts with a JavaScript statement keyword is not read as prose either: `return
+ * formatAppSize(bytes)` is a statement, and no JSX text node begins with `return` or `const`.
+ *
  * Two modes, and the second one is a fallback, not a feature:
  * - with git able to answer, only added or changed lines in `apps/web/app` and `apps/web/src` are
  *   read, against `--base` (default `origin/main`, or `CI_BASE`);
@@ -102,17 +122,207 @@ export function isHardcodedCopy(raw) {
   return true
 }
 
+/** The words that start a JavaScript statement, which no JSX text node can start with. */
+const STATEMENT_START = /^(?:return|const|let|var|if|for|while|await|throw|export|import|type|interface|function|switch|case|default|else|try|catch|finally|do|new|delete|yield|async|class|enum|declare|break|continue)\b/
+
 /** Whether a whole line is bare JSX text rather than code. */
 export function isProseLine(line) {
   const text = line.trim()
   if (!text || text.length < 3) return false
+  if (STATEMENT_START.test(text)) return false
   if (/[<>{};=]/.test(text)) return false
   if (/^\/\/|^\*|^\/\*|^\)|^\]|^\}|^,/.test(text)) return false
   return isHardcodedCopy(text)
 }
 
+/** A line inside a multi-line `import { ... }` list: a member name, never copy. */
+export function opensImportBlock(line) {
+  const text = line.trim()
+  if (!/^import\b/.test(text)) return false
+  return !/\bfrom\s+['"]/.test(text) && !/;\s*$/.test(text)
+}
+
+/** A line that can be a member of an import list: `name,`, `type Name,`, `x as y,`, `}`. */
+const IMPORT_MEMBER = /^(?:\}|\*|(?:type\s+)?[A-Za-z_$][\w$]*(?:\s+as\s+[A-Za-z_$][\w$]*)?)\s*,?$/
+
+/** The tail of an import list: `} from 'x'`. */
+const IMPORT_TAIL = /\bfrom\s+['"]/
+
+/**
+ * Whether a line closes the import list it is in.
+ *
+ * Three ways, and the third is the one that matters: the list closes on its own specifier
+ * (`} from 'x'`), on a `;`, and on any line that could not be a member of an import list. That last
+ * one is the cap. Without it an import that never closes - a truncated file, a stray `{` in a
+ * comment - would swallow every line after it and turn findings into silence, which is worse than
+ * the false positives this change exists to remove.
+ */
+export function closesImportBlock(line) {
+  const text = line.trim()
+  if (IMPORT_TAIL.test(text) || /^['"]/.test(text) || /;\s*$/.test(text)) return true
+  return !IMPORT_MEMBER.test(text)
+}
+
+/** The shape of a property line: `key: value`. Whether it *is* one depends on where it sits. */
+export function isPropertyShape(line) {
+  return /^[A-Za-z_$][\w$]*\s*:\s*\S/.test(line.trim())
+}
+
+/**
+ * Which `{` this one is: an object literal, whose lines are properties, or a block, whose lines are
+ * statements. The difference is the token in front of it, because nothing else tells them apart.
+ *
+ * `previous` is the last significant character of the file before this line, which is what a `{` at
+ * the start of its own line is following: in `const rows = [\n  {`, that `{` opens an object.
+ */
+function openerKind(line, index, previous) {
+  const before = line.slice(0, index).trimEnd()
+  const prev = before === '' ? previous : before.slice(-1)
+  if (prev === '') return 'block'
+  if ('(,=:[?&|<{'.includes(prev)) return 'object'
+  if (')>]};'.includes(prev)) return 'block'
+  const word = /([A-Za-z_$][\w$]*)$/.exec(before)
+  // `return {`, a destructuring pattern (`const {`), an assertion (`as {`) and `readonly {` all
+  // open a value or a type literal rather than a block.
+  if (word && ['return', 'yield', 'default', 'const', 'let', 'var', 'as', 'satisfies', 'readonly'].includes(word[1])) {
+    return 'object'
+  }
+  // A type literal: `export interface Props {` and `enum Mode {` hold members, not statements.
+  if (/^\s*(?:export\s+)?(?:default\s+)?(?:declare\s+)?(?:interface|enum)\b/.test(line)) return 'object'
+  return 'block'
+}
+
+/**
+ * Advances the brace stack over one line, skipping strings, template literals and comments so that a
+ * `{` in copy or in a regular expression is not read as a construct.
+ */
+function scanLine(line, state, stack) {
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i]
+    if (state.blockComment) {
+      if (ch === '*' && line[i + 1] === '/') {
+        state.blockComment = false
+        i += 1
+      }
+      continue
+    }
+    if (state.template) {
+      if (ch === '\\') {
+        i += 1
+      } else if (ch === '`') {
+        state.template = false
+      } else if (ch === '$' && line[i + 1] === '{') {
+        stack.push('template')
+        state.template = false
+        i += 1
+      }
+      continue
+    }
+    if (ch === '/' && line[i + 1] === '/') return
+    if (ch === '/' && line[i + 1] === '*') {
+      state.blockComment = true
+      i += 1
+      continue
+    }
+    if (ch === "'" || ch === '"') {
+      for (i += 1; i < line.length; i += 1) {
+        if (line[i] === '\\') i += 1
+        else if (line[i] === ch) break
+      }
+      continue
+    }
+    if (ch === '`') {
+      state.template = true
+      continue
+    }
+    if (ch === '{') {
+      stack.push(openerKind(line, i, state.previous))
+      state.previous = ch
+      continue
+    }
+    if (ch === '}') {
+      if (stack[stack.length - 1] === 'template') {
+        stack.pop()
+        state.template = true
+      } else {
+        stack.pop()
+      }
+      state.previous = ch
+      continue
+    }
+    if (ch === '(') {
+      stack.push('params')
+      state.previous = ch
+      continue
+    }
+    if (ch === ')' && stack[stack.length - 1] === 'params') {
+      stack.pop()
+      state.previous = ch
+      continue
+    }
+    if (ch === '[') {
+      stack.push('array')
+      state.previous = ch
+      continue
+    }
+    if (ch === ']' && stack[stack.length - 1] === 'array') stack.pop()
+    if (!/\s/.test(ch)) state.previous = ch
+  }
+}
+
+/**
+ * What each line of a file sits inside: an import list, or the innermost `{` / `[` it is under.
+ *
+ * `openImportAtEof` is the assertion the caller makes: a file that ends here left a construct open.
+ */
+export function constructMap(src) {
+  const lines = src.split('\n')
+  const kinds = []
+  const inImport = []
+  const stack = []
+  const state = { blockComment: false, template: false, previous: '' }
+  let importOpen = false
+  for (const line of lines) {
+    const text = line.trim()
+    if (importOpen) {
+      if (text === '') {
+        // A blank line is neither a member nor a closer: a file that ends here ended inside the list.
+        inImport.push(true)
+      } else if (!closesImportBlock(line)) {
+        inImport.push(true)
+      } else if (IMPORT_MEMBER.test(text) || IMPORT_TAIL.test(text) || /^['"]/.test(text) || /;\s*$/.test(text)) {
+        // The list's own tail, which belongs to the list.
+        inImport.push(true)
+        importOpen = false
+      } else {
+        // A line that cannot be a member ends the list, and it is read as a line like any other.
+        inImport.push(false)
+        importOpen = false
+      }
+    } else if (opensImportBlock(line)) {
+      inImport.push(true)
+      importOpen = true
+    } else {
+      inImport.push(false)
+    }
+    kinds.push(stack.length > 0 ? stack[stack.length - 1] : null)
+    scanLine(line, state, stack)
+  }
+  return { kinds, inImport, openImportAtEof: importOpen, depthAtEof: stack.length }
+}
+
+/** Whether a line is JSX text between a tag and a tag, which is copy wherever it sits. */
+function isJsxTextLine(lines, index) {
+  let above = index - 1
+  while (above >= 0 && !lines[above].trim()) above -= 1
+  let below = index + 1
+  while (below < lines.length && !lines[below].trim()) below += 1
+  if (above < 0 || below >= lines.length) return false
+  return /[>}]\s*$/.test(lines[above].trim()) && /^</.test(lines[below].trim())
+}
+
 /** The hardcoded strings on one source line. */
-export function literalsOnLine(line) {
+export function literalsOnLine(line, options = {}) {
   const found = []
   const code = line.replace(/\/\/.*$/, '')
   for (const match of code.matchAll(ATTR_LITERAL)) {
@@ -123,7 +333,7 @@ export function literalsOnLine(line) {
     const text = unescape(match[1]).replace(/\s+/g, ' ').trim()
     if (isHardcodedCopy(text)) found.push({ text })
   }
-  if (found.length === 0 && isProseLine(line)) found.push({ text: line.trim() })
+  if (found.length === 0 && !options.inConstruct && isProseLine(line)) found.push({ text: line.trim() })
   return found
 }
 
@@ -188,10 +398,25 @@ export function sourceFiles(root = ROOT) {
 /** Findings for one file: hardcoded strings on the given lines, or on every line when none given. */
 export function findingsFor(file, src, lines) {
   const found = []
-  src.split('\n').forEach((line, index) => {
+  const source = src.split('\n')
+  const map = constructMap(src)
+  // A file whose braces do not balance is a file this scan lost track of, so its kinds are not
+  // trusted: every property-shaped line is read as a line again. More findings is the safe
+  // direction; a construct that was never really there would be silence.
+  const trusted = map.depthAtEof === 0
+  source.forEach((line, index) => {
     const lineNumber = index + 1
+    const kind = map.kinds[index]
+    const inConstruct =
+      map.inImport[index] ||
+      (trusted &&
+        (kind === 'object' || kind === 'params') &&
+        isPropertyShape(line) &&
+        !isJsxTextLine(source, index))
     if (lines && !lines.has(lineNumber)) return
-    for (const hit of literalsOnLine(line)) found.push({ file, line: lineNumber, text: hit.text })
+    for (const hit of literalsOnLine(line, { inConstruct })) {
+      found.push({ file, line: lineNumber, text: hit.text })
+    }
   })
   return found
 }
@@ -213,11 +438,20 @@ function main(argv) {
     )
   }
 
+  const unclosed = []
   const findings = files.flatMap((file) => {
     const path = join(ROOT, file)
     if (!existsSync(path)) return [{ file, line: 0, text: '(named by the diff, but not readable)' }]
-    return findingsFor(file, readFileSync(path, 'utf8'), wholeTree ? null : changed.get(file))
+    const src = readFileSync(path, 'utf8')
+    if (constructMap(src).openImportAtEof) unclosed.push(file)
+    return findingsFor(file, src, wholeTree ? null : changed.get(file))
   })
+
+  for (const file of unclosed) {
+    console.log(
+      `${file}: ends inside an import list - the construct never closed, so every line after it was read as a member rather than as copy`,
+    )
+  }
 
   for (const finding of findings) {
     console.log(
@@ -228,6 +462,10 @@ function main(argv) {
     console.log(
       `\nsource-literals: ${findings.length} hardcoded string(s) added. Put the sentence in the catalog and render it through t().`,
     )
+    return 1
+  }
+  if (unclosed.length > 0) {
+    console.log(`\nsource-literals: ${unclosed.length} file(s) end inside an import list.`)
     return 1
   }
   if (!quiet) console.log('source-literals: no new hardcoded strings')

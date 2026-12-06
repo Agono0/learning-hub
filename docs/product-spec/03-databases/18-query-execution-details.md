@@ -25,7 +25,7 @@ These entries define how a view's filter, sort and group config becomes rows on 
   - [ ] Offline same-path check (coordinate 08 lane).
 - **Test plan:** unit per stage; composition tests.
 - **Sources:** proposal; grounded on the operator and sort entries.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `queryDatabase` in `packages/core/src/databases/query.ts` runs validate, filter, sort, group, window in that order; covered by `packages/core/tests/database-query.test.ts`.
 - **Arabic and RTL:** none.
 
 ### DBS-271 Pagination and cursors
@@ -48,7 +48,7 @@ These entries define how a view's filter, sort and group config becomes rows on 
   - [ ] No-live-reorder rule tested.
 - **Test plan:** unit; integration with a concurrent-writer fixture.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] windowed reads take `offset` and `limit` (`queryDatabase` in `packages/core/src/databases/query.ts`) with `DATABASE_LIMITS.queryLimit` of 1000; there is no cursor.
 - **Arabic and RTL:** animations direction-neutral; pagers mirror.
 
 ### DBS-272 Live view updates
@@ -71,7 +71,7 @@ These entries define how a view's filter, sort and group config becomes rows on 
   - [ ] Deleted-marker and burst-collapse tested.
 - **Test plan:** UI tests with a fake event stream.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] a view re-runs `queryDatabase` on every read (`packages/db/src/repos/database-grid.ts`); there is no incremental path, so a live update is a full re-query.
 - **Arabic and RTL:** pill text localizes with plural rules (Arabic plural forms, LAN family).
 
 ### DBS-273 Filter migration on property changes
@@ -94,7 +94,7 @@ These entries define how a view's filter, sort and group config becomes rows on 
   - [ ] Notice contents and undo tested.
 - **Test plan:** unit matrix.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] a stored clause is re-validated on load and unknown operators are mapped by `canonicalOperator` (`packages/core/src/databases/operators.ts:772`); a property type change does not rewrite the clause's operand.
 - **Arabic and RTL:** notices localize.
 
 ### DBS-274 Filter error surfaces
@@ -116,7 +116,7 @@ These entries define how a view's filter, sort and group config becomes rows on 
   - [ ] Fail-open banner versus API 400 status split tested.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] filter errors are typed: `DatabaseError('invalid_filter')` and `('invalid_operator')` in `packages/core/src/databases/operators.ts` with `validateClause`; covered by `packages/core/tests/database-filters.test.ts`.
 - **Arabic and RTL:** error text localizes; clause chips mirror.
 
 ### DBS-275 Grouping edge cases
@@ -140,7 +140,7 @@ These entries define how a view's filter, sort and group config becomes rows on 
   - [ ] Count semantics tested against the pipeline stage.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] grouping edge cases (no-value group, deleted option, multi-value rows appearing in several groups) are handled in `query.ts:178-212`; covered by `packages/core/tests/database-grid-groups.test.ts`.
 - **Arabic and RTL:** group headers `dir="auto"`; counts per LAN-006.
 
 ### DBS-276 Query performance budgets and indexes
@@ -163,7 +163,7 @@ These entries define how a view's filter, sort and group config becomes rows on 
   - [ ] Timeout error tested.
 - **Test plan:** performance tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no performance budget and no index work: `query.ts:4` disclaims pushdown and no test asserts a query time.
 - **Arabic and RTL:** none.
 
 ### DBS-277 Quick-filter search within a database
@@ -186,7 +186,7 @@ These entries define how a view's filter, sort and group config becomes rows on 
   - [ ] Pseudo-clause AND-composition tested.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `queryDatabase` accepts a `search` string up to 4096 characters (`packages/core/src/databases/query.ts:32-130`); no quick-filter UI was found that sets it.
 - **Arabic and RTL:** the search box mirrors; matching is folding-correct for Arabic (DBS-100).
 
 ### DBS-278 View config validation and repair on load
@@ -208,7 +208,7 @@ These entries define how a view's filter, sort and group config becomes rows on 
   - [ ] Full-reset fallback and download tested.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `validateView` in `packages/core/src/databases/views.ts:65` and the fallback in `packages/core/src/databases/view-config.ts` (a config that cannot be read falls back to the default grid and flags it); covered by `packages/core/tests/database-view-config.test.ts`.
 - **Arabic and RTL:** notices localize.
 
 ### DBS-279 Query inspection for support
@@ -229,5 +229,5 @@ These entries define how a view's filter, sort and group config becomes rows on 
   - [ ] Clipboard output excludes row data (test).
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no query inspection: nothing exposes the filter, sort and group plan of a view for support.
 - **Arabic and RTL:** the panel localizes and mirrors.

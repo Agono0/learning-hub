@@ -8,13 +8,13 @@
  * DELETE /api/session-notes/:id — tombstone.
  */
 import { z } from 'zod'
-import { NOTE_MAX_CHARS } from '@learning-hub/core'
+import { NOTE_MAX_CHARS } from '@learning-hub/core/focus/session-notes'
 import {
   deleteSessionNote,
   editSessionNote,
   restoreSessionNote,
   setSessionNoteSubject,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/session-notes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

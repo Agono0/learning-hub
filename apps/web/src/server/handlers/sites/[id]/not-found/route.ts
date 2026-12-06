@@ -4,7 +4,8 @@
  * The status stays 404 whatever the text says; this route only owns the words, so an unpublished
  * page and a forbidden one keep answering with the same body as a missing one.
  */
-import { siteNavRepo, sitesRepo } from '@learning-hub/db'
+import * as siteNavRepo from '@learning-hub/db/repos/site-nav'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { z } from 'zod'
 import { withRoute, readJson } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

@@ -13,6 +13,7 @@ import {
 import { MotionSurface } from '@/motion'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
+import { currentNumerals } from '@/lib/format'
 
 /**
  * Page counts and local health checks (spec 04.26 PGS-370, PGS-374). Counts are computed here on the
@@ -83,7 +84,7 @@ export function PageInsightsPanel({
     [ran, markdown, staleDays, dismissed],
   )
 
-  const num = (n: number) => formatNumber(n, locale)
+  const num = (n: number) => formatNumber(n, locale, undefined, currentNumerals())
 
   function dismiss(f: HealthFinding) {
     const next = new Set(dismissed).add(f.key)
