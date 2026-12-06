@@ -48,7 +48,11 @@ describe('PermissionSummaryLine in Arabic', () => {
     expect(line.textContent).toContain('مُنحت 0 من 4')
     expect(line.textContent).toContain('قيد الانتظار')
     expect(line.textContent).toContain('، ')
-    // The English frame this replaced is gone.
-    expect(line.textContent).not.toMatch(/granted|of 4|pending/)
+    // The pending list names the permissions in Arabic: every id has a title in both catalogs, so
+    // usePermissionCopy.title cannot fall back to the English PERMISSION_CATALOG title.
+    expect(line.textContent).toContain('الإشعارات')
+    expect(line.textContent).toContain('إشعارات الويب')
+    // Nothing English survives in the line - neither the old frame nor the names it listed.
+    expect(line.textContent).not.toMatch(/granted|of 4|pending|notifications|web push/)
   })
 })
