@@ -12,6 +12,7 @@ import { handoffState, scoreBody, suggestedWaitLabel } from '@/lib/free-recall-r
 import { passageFingerprint, readDraft, writeDraft } from '@/lib/free-recall-draft'
 import { canStartStudy, MIN_PASSAGE_LENGTH } from '@/lib/free-recall-passage'
 import { EmptyState, LoadFailure, PageHeader, Panel } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import type { EiFact } from '@learning-hub/core/elaborative-interrogation'
 import type { RecallReport, UnitResult } from '@learning-hub/core/free-recall'
 
@@ -29,6 +30,9 @@ interface ScoreResponse {
 type Phase = 'edit' | 'study' | 'recall' | 'result'
 
 export default function FreeRecallPage() {
+  // The retry note is copy, not a sentence typed here: it lives in the lane catalog so a copy
+  // change reaches it, and the Arabic surface gets it too.
+  const { t } = useAppTranslator()
   const [phase, setPhase] = useState<Phase>('edit')
   const [passage, setPassage] = useState('')
   const [recall, setRecall] = useState('')
@@ -97,7 +101,7 @@ export default function FreeRecallPage() {
         error: e,
         what: 'sending the gaps to the bank',
         onRetry: () => void sendGaps(),
-        note: 'Some of these gaps may already be in the bank. Trying again will not add them twice.',
+        note: t('freeRecall.retryNote'),
       })
     } finally {
       setBusy(false)

@@ -2150,4 +2150,6 @@ export const en: Record<string, string> = {
     'One reminder per renewal, two mails per trial, one notice per pause.',
   'notifications.channel.billing_renewal.offConsequence':
     'You would only learn about a charge from your own records.',
+  'freeRecall.retryNote':
+    'Some of these gaps may already be in the bank. Trying again will not add them twice.',
 }

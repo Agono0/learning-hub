@@ -85,7 +85,9 @@ describe('sending the gaps, then retrying after a partial failure', () => {
     const send = await reachResult()
     fireEvent.click(send)
     const note = await screen.findByTestId('free-recall-retry-note')
-    expect(note.textContent).toContain('will not add them twice')
+    // The note is copy from the catalog, not a sentence typed here; the mocked translator answers
+    // with the key, so this asserts the page asks for the key rather than printing its own words.
+    expect(note.textContent).toBe('freeRecall.retryNote')
     // The first fact went through before the second failed.
     expect(bankCalls).toEqual([FACTS[0]!.statement, FACTS[1]!.statement])
 

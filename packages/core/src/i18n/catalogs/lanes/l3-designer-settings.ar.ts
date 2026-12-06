@@ -2089,4 +2089,6 @@ export const ar: Record<string, string> = {
     'تذكير واحد لكل تجديد، ورسالتان لكل تجربة، وإشعار واحد لكل إيقاف.',
   'notifications.channel.billing_renewal.offConsequence':
     'لن تعرف بموعد التحصيل إلا من سجلاتك أنت.',
+  'freeRecall.retryNote':
+    "قد تكون بعض هذه الفجوات في البنك بالفعل، والمحاولة مرة أخرى لن تضيفها مرتين.",
 }
