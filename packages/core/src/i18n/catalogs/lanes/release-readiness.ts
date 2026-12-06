@@ -32,7 +32,7 @@ const EN = {
   'release.rolloutHeading': 'Staged rollout',
   'release.installId': 'Install id',
   'release.stages': 'Rollout stages (percent, comma separated)',
-  'release.stagesHint': 'Each stage must be larger than the one before and the last must be 100.',
+  'release.stagesHint': 'Each stage must be larger than the one before and the last must be {max}.',
   'release.bucket': 'This install falls in bucket {bucket}.',
   'release.inRollout': 'This install is inside the first stage.',
   'release.outOfRollout': 'This install is not inside the first stage yet.',

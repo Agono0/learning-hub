@@ -18,7 +18,7 @@ registerLaneCatalogs({
     "online.hub.buddies.subtitle": "Support your study partners with friendly streak reminders or room study invites.",
     "online.hub.buddies.title": "Accountability Buddy Nudges",
     "online.hub.clans.closeForm": "Close Form",
-    "online.hub.clans.contribute": "Contribute 100 XP",
+    "online.hub.clans.contribute": "Contribute {n} XP",
     "online.hub.clans.empty.body": "Found the first study clan and invite your buddies to pool XP.",
     "online.hub.clans.empty.title": "No clans yet",
     "online.hub.clans.found": "Found a Study Clan",

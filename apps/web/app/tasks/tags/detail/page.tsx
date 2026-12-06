@@ -82,6 +82,7 @@ function TagDetailPageInner() {
   const [pageError, setPageError] = useState<string | null>(null)
   /** A name the server already holds (409) is shown on the field it belongs to, not at the foot of the page. */
   const [nameError, setNameError] = useState<string | null>(null)
+  const [statusMsg, setStatusMsg] = useState<string | null>(null)
 
   // The reader's calendar day, not the UTC date (#3143): `calendar.timezone`, else the device zone.
   const { zone } = useCalendarPrefs()
@@ -135,7 +136,11 @@ function TagDetailPageInner() {
       setNameError(null)
       setPageError(null)
     },
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate()
+      setPageError(null)
+      setStatusMsg(t('s4l.tasks-detail.saved'))
+    },
     onError: (e) => {
       if ((e as { status?: number }).status === 409) setNameError(t('s4r.tags.nameTaken'))
       else setPageError(writeFailureText(e, 'failure.what.change'))
@@ -148,7 +153,9 @@ function TagDetailPageInner() {
       invalidate()
       router.push('/tasks/tags')
     },
-    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
+    onError: (e) => {
+      setPageError(writeFailureText(e, 'failure.what.change'))
+    },
   })
 
   const tasks = useMemo(
@@ -253,12 +260,14 @@ function TagDetailPageInner() {
             </Button>
             <Button
               variant="danger"
+              disabled={deleteM.isPending}
               className="min-h-[44px]"
               onClick={() => {
                 void ask({
-                  title: t('s4r.tags.02'),
+                  title: t('s4l.tasks-detail.tagDeleteTitle'),
+                  description: t('s4l.tasks-detail.tagDeleteBody', { n: tasks.length }),
                   confirmLabel: t('s4r.tags.05'),
-                  cancelLabel: t('destructive.confirm.cancel'),
+                  cancelLabel: t('s4l.tasks-detail.cancel'),
                   destructive: true,
                 }).then((ok) => {
                   if (ok) deleteM.mutate()
@@ -301,6 +310,11 @@ function TagDetailPageInner() {
             </ul>
           )}
 
+          {statusMsg !== null && pageError === null && nameError === null && (
+            <p dir="auto" role="status" className="mt-4 text-sm text-body">
+              {statusMsg}
+            </p>
+          )}
           {pageError !== null && (
             <p dir="auto" role="alert" className="mt-4 text-sm text-danger-text">
               {pageError}

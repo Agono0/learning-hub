@@ -1651,7 +1651,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                 disabled={contributeMutation.isPending}
               >
                 <Zap className="h-3.5 w-3.5 text-status-warning-text" />{' '}
-                {t('online.hub.clans.contribute')}
+                {t('online.hub.clans.contribute', { n: 100 })}
               </Button>
               <Button
                 onClick={() => joinMutation.mutate(selectedGuildId)}

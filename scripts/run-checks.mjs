@@ -169,6 +169,12 @@ export const MEMBERS = [
   // ran: a check with no test in the runner can stop checking, and this one's file was written
   // without a script or a step pointing at it.
   'check:translators:test',
+  // A component whose only appearance in the suite is a stub that cannot render it is a component
+  // nothing exercises, which is how FormFieldsEditor and FormSettingsPanel stayed dead on mount
+  // (#3826). The gate reports the component, not the stub, because isolating a page from a heavy
+  // child is legitimate and the suite does it fifty times; the baseline carries a reason per entry.
+  'check:component-mocks',
+  'check:component-mocks:test',
   'check:unused',
   'check:wiring',
   'check:client-graph:test',

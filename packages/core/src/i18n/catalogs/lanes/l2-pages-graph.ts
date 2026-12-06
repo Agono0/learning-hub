@@ -192,8 +192,10 @@ export const en: Record<string, string> = {
   'search.filters.unsupported': 'Not applied by this index yet: {list}.',
   'search.page.title': 'Search Everything',
   'search.page.subtitle':
-    'Full-text search across all 17 knowledge surfaces plus your tasks — notes, cards, lessons, journal, quotes, reading, mind maps, canvases, palaces, goals, habits, captures and tutor chats.',
+    'Full-text search across all {n} knowledge surfaces plus your tasks — notes, cards, lessons, journal, quotes, reading, mind maps, canvases, palaces, goals, habits, captures and tutor chats.',
   'search.help.title': 'Search operators',
+  'search.nl.disclosure':
+    'Asking sends your question to the AI provider configured in Settings, which turns it into search terms. The results come from your own library; the model does not answer and does not see them.',
   'search.help.supported': 'Filters that work today: {list}',
   'search.help.syntax':
     'Quote a value with "double quotes". OR separates alternatives; - in front of a word excludes it; tag: matches the tag and its children, plain #bio does not.',
@@ -205,6 +207,9 @@ export const en: Record<string, string> = {
   'canvas.zoom.fit': 'Fit to content',
   'canvas.find.placeholder': 'Find item…',
   'canvas.find.aria': 'Find item',
+  'canvas.node.label': 'Canvas item: {text}',
+  'canvas.node.untitled': 'untitled',
+  'canvas.node.hint': 'Move this item with the arrow keys; hold Shift for a bigger step.',
   'canvas.views.save': 'Save view',
   'canvas.views.name-taken': 'A view with this name already exists.',
   'canvas.views.cap': 'You can save up to {cap} views per canvas.',

@@ -88,7 +88,8 @@ export const ar: Record<string, string> = {
     'تعذر تحميل قائمة العشائر. تأسيس عشيرة يعمل بعد رجوع الخدمة.',
   'online.hub.clans.empty.title': 'لا توجد عشائر بعد',
   'online.hub.clans.empty.body': 'أسّس أول عشيرة دراسة وادعُ رفقاءك لجمع النقاط.',
-  'online.hub.clans.contribute': 'ساهم بـ 100 نقطة',
+  'online.hub.clans.contribute':
+    'ساهم بـ {n, plural, zero {صفر نقاط} one {نقطة واحدة} two {نقطتين} few {# نقاط} many {# نقطة} other {# نقطة}}',
   'online.hub.clans.join': 'انضم إلى العشيرة',
   'online.hub.clans.level': 'عشيرة المستوى {level}',
   'online.hub.clans.xpBonus': '+{pct}% نقاط',
@@ -126,10 +127,10 @@ export const ar: Record<string, string> = {
   'online.hub.library.panel.publish.busy': 'جارٍ النشر…',
   'online.hub.library.panel.publish.action': 'نشر',
   'online.hub.library.panel.rating.summary':
-    '{score} من 5 · {count, plural, zero {لا تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}}',
+    '{score} من {max} · {count, plural, zero {لا تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}}',
   'online.hub.library.panel.rating.none': 'لم يُقيَّم بعد',
   'online.hub.library.panel.rating.yours': 'تقييمك',
-  'online.hub.library.panel.rating.rate': 'قيّم {value} من 5',
+  'online.hub.library.panel.rating.rate': 'قيّم {value} من {max}',
   'online.hub.library.panel.rating.importFirst': 'استورد العنصر قبل تقييمه',
   'online.hub.library.panel.themes.title': 'السمات على هذا الجهاز',
   'online.hub.library.panel.themes.intro':

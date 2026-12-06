@@ -1142,9 +1142,12 @@ CREATE TABLE IF NOT EXISTS `course_exam_attempts` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `course_id` integer NOT NULL,
   `score` real NOT NULL,
-  `passed` integer NOT NULL,
+  `passed` integer,
   `results` text NOT NULL DEFAULT '[]',
   `taken_at` text NOT NULL,
+  `learner_id` text,
+  `deleted_at` text,
+  `answers` text,
   `bank_id` integer,
   `bank_version` integer,
   FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
