@@ -18,6 +18,7 @@ import {
   CalendarClock,
   CalendarRange,
   Columns3,
+  Command,
   Compass,
   Cpu,
   DatabaseBackup,
@@ -68,6 +69,7 @@ import {
   Quote,
   Radar,
   Radio,
+  RefreshCw,
   Repeat,
   Repeat2,
   Route,
@@ -131,12 +133,17 @@ export const NAV: NavGroup[] = [
     items: [
       { href: '/', label: 'Dashboard', icon: LayoutDashboard, primary: true },
       { href: '/review', label: 'Review', icon: Repeat2, primary: true },
+      // Audit #3105: the review look-ahead had no entry point anywhere in the app; it sits
+      // beside Review, which is where a learner reaches for it.
+      { href: '/review-ahead', label: 'Review ahead', icon: CalendarClock, shortLabel: 'Ahead' },
       {
         href: '/courses',
         label: 'Courses',
         icon: GraduationCap,
         primary: true,
       },
+      // Audit #3125: the public certificate check was reachable only by typing the URL.
+      { href: '/verify', label: 'Check a certificate', icon: FileCheck, shortLabel: 'Verify' },
       {
         href: '/course-path',
         label: 'Course path',
@@ -267,6 +274,14 @@ export const NAV: NavGroup[] = [
     icon: Brain,
     defaultCollapsed: true,
     items: [
+      // Audit #3104: the practice sitting screen had no entry point; it is the first studio here
+      // because it is the one that runs a sitting rather than a single technique.
+      {
+        href: '/practice-studio',
+        label: 'Practice studio',
+        icon: FlaskConical,
+        shortLabel: 'Studio',
+      },
       { href: '/metacognition', label: 'Metacognition', icon: Brain },
       { href: '/generation', label: 'Generation', icon: Zap },
       {
@@ -484,6 +499,8 @@ export const NAV: NavGroup[] = [
       { href: '/sources', label: 'Source library', icon: BookOpen, shortLabel: 'Sources' },
       { href: '/capture/share', label: 'Share and scan', icon: Share2 },
       { href: '/inbox/automation', label: 'Inbox automation', icon: ListFilter },
+      // Audit #3124: triage is an inbox screen and belongs in the inbox run.
+      { href: '/triage', label: 'Highlight triage', icon: ListFilter, shortLabel: 'Triage' },
       { href: '/ink', label: 'Ink', icon: PenTool },
       { href: '/shared', label: 'Shared Materials', icon: Share2, shortLabel: 'Shared' },
       { href: '/share/plan', label: 'Share a plan', icon: Share2, shortLabel: 'Share' },
@@ -551,6 +568,12 @@ export const NAV: NavGroup[] = [
       // Filed with the discovery screens rather than the create/analyze tools. Both groups collapse,
       // so this is about where a maintainer looks for it, not about reaching it in one click.
       { href: '/diagnostics', label: 'Diagnostics', icon: FileWarning, shortLabel: 'Diag' },
+      {
+        href: '/diagnostics/quality',
+        label: 'Quality checks',
+        icon: FileCheck,
+        shortLabel: 'Quality',
+      },
       { href: '/diagnostics/reliability', label: 'Reliability', icon: Activity },
     ],
   },
@@ -645,6 +668,20 @@ export const NAV: NavGroup[] = [
       { href: '/settings/platform-runtime', label: 'Platform runtime', icon: ServerCog },
       { href: '/settings/operator', label: 'Operator console', icon: ServerCog },
       { href: '/settings/device', label: 'This device', icon: MonitorSmartphone },
+      // Audit #3103: the nearby-devices panel had a home but the screen had no door.
+      { href: '/nearby', label: 'Nearby devices', icon: Radar, shortLabel: 'Nearby' },
+      // Audits #3108, #3109, #3110, #3111, #3113, #3114, #3115, #3116, #3117, #3118, #3119:
+      // eleven settings screens were reachable only by typing the path. They sit with the other
+      // /settings/* entries above, which is where the shell already files that family.
+      { href: '/settings/account', label: 'Account', icon: UserCog },
+      { href: '/settings/browser', label: 'Browser support', icon: Globe },
+      { href: '/settings/compliance', label: 'Compliance checklist', icon: ShieldCheck },
+      { href: '/settings/direction', label: 'Text direction', icon: Compass },
+      { href: '/settings/platform-failures', label: 'Platform failures', icon: FileWarning },
+      { href: '/settings/policy', label: 'Platform refusals', icon: ShieldOff },
+      { href: '/settings/shortcuts', label: 'Shortcuts', icon: Command },
+      { href: '/settings/updates', label: 'Platform updates', icon: RefreshCw },
+      { href: '/settings/windows', label: 'Platform windows', icon: Columns3 },
       { href: '/settings/residency', label: 'Data residency', icon: Globe2 },
       // The sub-processor list is public to every member, and until this entry existed nothing
       // in the app linked to it, so the page was unreachable however finished it was.
@@ -663,12 +700,29 @@ export const NAV: NavGroup[] = [
       { href: '/settings/deletions', label: 'Deletions', icon: ScrollText },
       { href: '/settings/telemetry', label: 'Telemetry', icon: Radio },
       { href: '/settings/support', label: 'Help and support', icon: LifeBuoy },
+      // Audit #3121: the glossary was reachable only by URL; it is the reference that answers
+      // the vocabulary the rest of these screens use.
+      { href: '/terms', label: 'Terms glossary', icon: BookOpen, shortLabel: 'Glossary' },
       { href: '/feedback-studio', label: 'Feedback Studio', icon: Sparkles },
       {
         href: '/templates',
         label: 'Template Builder',
         icon: LayoutTemplate,
         shortLabel: 'Templates',
+      },
+      // Audits #3122 and #3123: theme collections and the pre-publish theme check both live
+      // under /themes and neither had an entry point.
+      {
+        href: '/themes/collections',
+        label: 'Theme collections',
+        icon: Images,
+        shortLabel: 'Themes',
+      },
+      {
+        href: '/themes/harness',
+        label: 'Theme check before publishing',
+        icon: Eye,
+        shortLabel: 'Theme check',
       },
     ],
   },
