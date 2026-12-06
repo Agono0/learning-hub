@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 811,
+    "refuse": 810,
     "scopes": 292,
     "seat": 116,
-    "capability": 353,
+    "capability": 354,
     "none": 161
   },
   "routes": {
@@ -42,7 +42,7 @@
       "POST": "capability:audit.read"
     },
     "/api/admin/audit/export": {
-      "GET": "refuse"
+      "GET": "capability:audit.read"
     },
     "/api/admin/audit/filters": {
       "GET": "refuse",
